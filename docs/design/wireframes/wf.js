@@ -151,7 +151,8 @@
       pow = `<span class="b pow ${dir}">${String(c.p).replace('-', '−')}${ar}</span>`;
     }
     const costDir = c.costBase !== undefined ? (c.cost > c.costBase ? 'buff' : c.cost < c.costBase ? 'debuff' : '') : '';
-    const cost = c.cost !== undefined && c.cost !== null ? `<span class="b cost ${costDir}">${c.cost}</span>` : '';
+    let kwClean = false;
+    const cost = c.cost !== undefined && c.cost !== null && !(g.clean && !costDir) ? `<span class="b cost ${costDir}">${c.cost}</span>` : '';
     // DON!! and keyword badges sit at the art window's bottom edge; on rested cards they move to the art-side corner.
     const bh2 = `var(--badge-h)`;
     const winBottom = c.r ? `bottom:var(--badge-inset)` : `top:calc(${ch * 0.58}px - ${bh2} - var(--badge-inset))`;
@@ -162,7 +163,10 @@
       const more = roomy ? (c.kw.length > 1 ? ` +${c.kw.length - 1}` : '') : (c.kw.length > 2 ? ` +${c.kw.length - 2}` : '');
       kw = `<span class="b kw ${roomy ? 'word' : ''}" style="${winBottom}" title="${esc(c.kw.map((k) => KW[k][1]).join(', '))}">${shown}${more}</span>`;
     }
-    const ctr = c.ctr ? `<span class="b ctr">${esc(c.ctr)}</span>` : '';
+    let ctr = c.ctr ? `<span class="b ctr">${esc(c.ctr)}</span>` : '';
+    // Clean full cards (M11 comp): nothing sits on the card unless it differs from the print. Printed cost,
+    // power, Counter, keywords and Event timing are read off the scan; a plate appears only for a changed value.
+    if (g.clean) { ctr = ''; kwClean = true; }
     const glyph = c.g ? `<span class="glyph" aria-hidden="true">${GLYPH[c.g][0]}</span>` : '';
     // Chip slots (board.md §2.3): upright cards use the art window's middle band; rested cards the band below.
     // 'top' is kept as an alias of 'mid'. One chip per slot: callers merge ("New" already means "can't attack").
@@ -180,7 +184,7 @@
     const mine = c.who === 'Your' || c.inHand || c.mine || o.mine;
     return `<${tag} class="${cls}" ${c.id ? `id="${c.id}"` : ''} style="left:${x}px;top:${y}px;width:${bw}px;height:${bh}px" aria-label="${esc(label)}" ${tag === 'button' ? 'type="button"' : 'role="img"'} data-name="${esc(c.n)}" data-g="${c.g || ''}" ${mine ? 'data-mine="1"' : ''}>
       ${peek}<span class="face" aria-hidden="true"><span class="art">${(window.WF_ART && c.cid && WF_ART[c.cid]) ? `<img class="real" alt="" src="${WF_ART[c.cid]}">` : '<span class="al">art</span>'}</span><span class="foot"><span class="nm">${esc(c.n).replace(/\.(?=\S)/g, '.​')}</span><span class="band"><span class="ini">${esc((c.colInit) || (COLOURS[c.col || 'blue'] || '')[0])}</span></span></span></span>
-      ${cost}${pow}${don}${kw}${ctr}${glyph}${chips}</${tag}>`;
+      ${cost}${g.clean && !/ (buff|debuff)"/.test(pow) ? '' : pow}${don}${kwClean ? '' : kw}${ctr}${glyph}${chips}</${tag}>`;
   }
   function autoName(c) {
     const bits = [c.who ? `${c.who} ${c.n}` : c.n];
@@ -427,6 +431,8 @@
     const roomy = opt.density ? opt.density === 'roomy' : isRoomy();
     const g = cfg.layout === 'playmat' ? playmat(roomy) : (roomy ? G.roomy : G.compact);
     const R = {};
+    if (cfg.clean) g.clean = true;
+    el.classList.toggle('comp', !!cfg.clean);
     const [cw, ch] = g.card;
     el.classList.toggle('roomy', roomy);
     el.classList.toggle('face-scan', cfg.face === 'scan');

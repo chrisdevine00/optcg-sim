@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board: design comp (M11)</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="wf.css">
+</head>
+<body class="board-page">
+<main class="stage" aria-label="Game: Rocks.D.Xebec (you) vs Kaido (Pirate AI)"></main>
+<div id="announce-polite" class="sr-only" role="status" aria-live="polite"></div>
+<script src="wf.js"></script>
+<script src="cards.js"></script>
+<script src="scenarios.js"></script>
+<script>
+// The comp is judged with real scans: ?art=1 loads a local, uncommitted URL map (art loads at runtime, never
+// committed). Without it every card is a drawn stand-in.
+if (new URLSearchParams(location.search).has('art')) document.write('<script src="/artmap.js"><\/script>');
+</script>
+<script>
+/*
+ * M11 design comp: the playmat with clean full cards (owner, 2026-11-28: "I want to read and see the actual
+ * cards, even if we have to zoom"). Nothing sits on a card unless it differs from the print: a changed power or
+ * cost, the given-DON!! count on the bottom-left corner, and state chips on the bottom edge. The hover preview
+ * shows the bare scan; Zoom (Z, or the Zoom button in the inspector) shows it at reading size.
+ */
+const STATES = [['main', 'Main phase'], ['preview', 'Hover preview'], ['zoom', 'Zoom (Z)'], ['defend', 'Defending']];
+const img = (cid, w, h) => (window.WF_ART && WF_ART[cid]) ? `<img alt="" src="${WF_ART[cid]}" width="${w}" height="${h}">` : `<div class="ph" style="width:${w}px;height:${h}px">full scan</div>`;
+WF.mountBoard((st) => {
+  let s;
+  if (st === 'defend') {
+    const opp = (c) => ({ ...c, who: 'Opponent’s' });
+    s = {
+      boardLabel: 'Game board, turn 8, opponent’s turn, you are defending',
+      opp: { idText: 'Kaido · Pirate AI', hand: 4, donDeck: 0, active: 5, rested: 3, life: 1, deck: 29,
+        leader: opp(K('OP17-058', { r: true, don: 2, p: 7000, st: ['opp-act', 'battle'], chips: [{ t: '⚔ attacking', cls: 'attack', pos: 'below' }], noRestChip: true })),
+        trash: { n: 6, top: K('OP17-077') },
+        chars: [opp(K('OP17-073', { chips: [{ t: 'New' }] })), opp(K('EB04-031')), opp(K('OP17-074')), opp(K('OP17-060', { r: true })), null] },
+      me: { donDeck: 2, active: 3, rested: 5, life: 3, deck: 27,
+        leader: K('OP17-039', { who: 'Your', st: ['battle'] }), trash: { n: 9, top: K('OP17-055') },
+        chars: [null, K('OP17-040'), K('OP17-046'), K('OP17-048', { r: true }), null],
+        hand: [K('OP17-056', { hand: true, st: ['legal'], g: 'play' }), K('OP08-051', { hand: true, st: ['legal'], g: 'play' }), K('OP17-055', { hand: true, st: ['legal'], g: 'play' }), K('OP17-045', { hand: true, st: ['dim'] }), K('OP17-048', { hand: true, st: ['dim'] })] },
+      mid: { turn: 'Turn 8 · Opponent’s turn', opp: true, battle: 'Block' },
+      decisionTall: true,
+      decision: { title: 'Block step · you are defending',
+        body: SCN.battle({ att: { name: 'Kaido', num: '7000', bd: '5000 + 2 DON!!' }, def: { name: 'Rocks.D.Xebec', num: '5000', bd: 'base' }, res: { cls: 'hit', text: 'Hit · Life 3 → 2', need: '+3000 to stop' } })
+          + `<p class="subtle" style="margin:10px 0 0">Counter cards are lit in your hand: Gloriosa +2000, Buckin +1000, Rocks Pirates +2000.</p>`,
+        foot: `<button class="btn" type="button">No block</button><span class="grow"></span><button class="btn primary big" type="button"><span class="lbl2">Take the hit</span><span class="sub">Life 3 → 2</span></button>` },
+      log: [SCN.opp(`${SCN.lk('Kaido')} attacks your Leader · 7000 vs 5000`)],
+      arrows: [{ from: 'opp.leader', to: 'me.leader', bend: 0, cut: 40 }],
+    };
+  } else {
+    s = SCN.mainBase();
+    const me = s.me;
+    me.leader.g = 'attack'; me.leader.st = ['legal'];
+    me.chars[2].g = 'attack'; me.chars[2].st = ['legal'];
+    me.donLegal = true;
+    me.hand.forEach((c) => { if (c.playable) { c.g = 'play'; c.st = ['legal']; } });
+    me.hand.push(K('OP17-048', { hand: true }));
+    s.decision = {
+      title: 'Your Main phase',
+      body: `<p style="margin:0 0 6px">Play a card, give DON!!, attack, or end your turn.</p>
+        <ul style="margin:0;padding-left:16px;line-height:20px">
+          <li><b>2 can attack:</b> your Leader, Shiki <span class="subtle">(⚔)</span></li>
+          <li><b>3 cards playable</b> from hand <span class="subtle">(▶)</span></li>
+          <li><b>2 DON!! active</b> · click your cost area to give</li>
+        </ul>`,
+      foot: `${SCN.rewind}<a class="btn primary big" data-key="E" href="#" aria-label="End turn (E). 2 can attack, 2 DON!! unused"><span class="lbl2">End turn <kbd>E</kbd></span><span class="sub">2 can attack · 2 DON!! unused</span></a>`,
+    };
+    const stats = `<dl><dt>Power</dt><dd><span class="live">7000</span> = 5000 printed + 2 DON!!</dd><dt>Life</dt><dd>5</dd><dt>DON!!</dt><dd>2 given</dd></dl>`;
+    const text = CARDS['OP17-039'].text;
+    if (st === 'preview') {
+      me.leader.st = ['legal', 'wf-focus'];
+      s.extra = (g) => {
+        const r = g.dock, roomy = g.W > 1600, w = roomy ? 300 : 236, h = Math.round(w * 88 / 63);
+        return `<aside class="cdock" aria-hidden="true" style="left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${roomy ? h + 26 : h + 26}px">
+          ${img('OP17-039', w, h)}
+          <div class="info"><h2>Rocks.D.Xebec</h2><div class="muted">OP17-039 · Leader · Blue</div>${stats}
+          <div class="hint"><kbd>Z</kbd> zoom to read · <kbd>I</kbd> pin</div></div></aside>`;
+      };
+    }
+    if (st === 'zoom') {
+      s.extra = (g) => {
+        const roomy = g.W > 1600, bw = g.mat[2], H = g.H;
+        const h = Math.min(838, H - 48), w = Math.round(h * 600 / 838), side = roomy ? 320 : 250;
+        const x = Math.round((bw - (w + 20 + side)) / 2), y = Math.round((H - h) / 2);
+        return `<div class="scrim" style="left:0;top:0;width:${bw}px;height:${H}px"></div>
+          <div class="zoom" role="dialog" aria-label="Zoom: Rocks.D.Xebec" style="left:${x}px;top:${y}px">
+            ${img('OP17-039', w, h)}
+            <div class="side"><h2>Rocks.D.Xebec</h2><div class="muted">OP17-039 · Leader · Blue · Rocks Pirates</div>${stats}
+              <p style="margin:0 0 10px">${text}</p>
+              <div class="muted" style="font-size:12px">The card’s text in our own type, for screen readers and small windows.</div>
+              <p style="margin:12px 0 0"><button class="btn small" type="button">Close <kbd>Esc</kbd></button></p></div></div>`;
+      };
+    }
+  }
+  s.layout = 'playmat'; s.face = 'scan'; s.clean = true;
+  return s;
+}, STATES);
+</script>
+</body>
+</html>

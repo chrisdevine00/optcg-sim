@@ -514,3 +514,45 @@ details.srcs summary { cursor: pointer; color: var(--color-text-muted); font-siz
 .face-text .card .art .al { font-size: 11px; }
 .face-text .card .foot { top: 50%; padding: 2px 5px 0; background: transparent; }
 .face-text .card .nm { -webkit-line-clamp: 3; }
+
+/* ---------- M11 design comp (23-comp.html): clean full cards on a finished mat ---------- */
+.comp .mat { background: radial-gradient(120% 90% at 50% 50%, #151c25 0%, var(--color-mat) 70%); }
+.comp .pmz { border-color: rgb(120 140 165 / 0.16); background: rgb(255 255 255 / 0.022); border-radius: 10px; }
+.comp .pml { background: transparent; color: rgb(174 183 195 / 0.55); font-size: 10px; letter-spacing: 0.14em; padding: 0; }
+.comp .pml.tl, .comp .pml.tr { top: 3px; } .comp .pml.bl, .comp .pml.br { bottom: 3px; }
+.comp .pml.tl, .comp .pml.bl { left: 9px; } .comp .pml.tr, .comp .pml.br { right: 9px; }
+.comp.roomy .pml { font-size: 11px; }
+.comp .slot.empty { border: 1px dashed rgb(120 140 165 / 0.18); border-radius: 8px; }
+.comp .slot.empty .zlabel { color: rgb(174 183 195 / 0.5); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; }
+/* The card: the scan and nothing else. A hairline edge and a soft shadow lift it off the mat. */
+.comp .card .face { background: #0c0f14; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55), 0 3px 10px rgb(0 0 0 / 0.45); }
+.comp.face-scan .card .art { left: 0; right: 0; top: 0; height: 100%; border-radius: 0; }
+.comp.face-scan .card .art img.real { inset: 0; width: 100%; height: 100%; }
+.comp .card.rested .art { filter: brightness(0.82) saturate(0.9); }
+/* What may touch a card: a changed value (top-right, over the printed power it replaces), and markers that
+   hang off the edge, never over the middle: given DON!! at the bottom-left, state chips on the bottom edge. */
+.comp .b.pow { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 2px 6px rgb(0 0 0 / 0.5); }
+.comp .b.don { top: auto !important; bottom: -7px !important; left: -6px !important; right: auto !important; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 2px 6px rgb(0 0 0 / 0.5); }
+.comp .don-peek { display: none; }
+.comp .cchip.mid, .comp .cchip.top { top: auto; bottom: -9px; }
+.comp .card.rested .cchip.mid { top: auto; bottom: -9px; }
+.comp .card.inhand .cchip.mid { bottom: auto; top: -9px; }
+.comp .back { border-color: #4a5a70; }
+.comp .costarea.pm .dl { color: rgb(174 183 195 / 0.8); }
+/* Hover preview and zoom */
+.comp .cdock { position: absolute; z-index: 40; background: var(--color-surface-2); border: 1px solid var(--color-line-strong); border-radius: 10px; box-shadow: var(--elev-3); display: flex; gap: 14px; padding: 12px; overflow: hidden; }
+.comp .cdock img, .comp .zoom img { display: block; border-radius: 4.5% / 3.2%; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.6), 0 6px 18px rgb(0 0 0 / 0.5); background: #0c0f14; }
+.comp .cdock .ph, .comp .zoom .ph { display: grid; place-items: center; border-radius: 8px; background: #23405e; color: var(--color-plate-base); font: 600 13px/1 var(--font-ui); }
+.comp .cdock .info { min-width: 0; font-size: 13px; line-height: 18px; }
+.comp .cdock .info h2 { margin: 0 0 2px; font: 600 16px/20px var(--font-ui); }
+.comp .cdock .info dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0; }
+.comp .cdock .info dt { color: var(--color-text-muted); } .comp .cdock .info dd { margin: 0; font-weight: 600; }
+.comp .cdock .hint { color: var(--color-text-muted); font-size: 12px; margin-top: 8px; }
+.comp .scrim { position: absolute; z-index: 45; background: rgb(5 7 10 / 0.78); }
+.comp .zoom { position: absolute; z-index: 46; display: flex; gap: 20px; align-items: flex-start; }
+.comp .zoom .side { width: 250px; background: var(--color-surface-2); border: 1px solid var(--color-line-strong); border-radius: 10px; padding: 14px; font-size: 13px; line-height: 18px; }
+.comp.roomy .zoom .side { width: 320px; font-size: 14px; line-height: 20px; }
+.comp .zoom .side h2 { margin: 0 0 2px; font: 600 17px/22px var(--font-ui); }
+.comp .zoom .side dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 10px 0; }
+.comp .zoom .side dt { color: var(--color-text-muted); } .comp .zoom .side dd { margin: 0; font-weight: 600; }
+.comp .zoom .side .live { color: var(--color-plate-buff, #7be0a8); }
