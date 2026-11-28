@@ -96,8 +96,9 @@ export default function SettingsRoute() {
           <p id="set-faces-hint" className="subtle">
             On the board, in your hand and in previews. Full card shows the whole scan (every
             available scan carries a SAMPLE watermark). Art window shows the clean top of the art
-            with the name below. Text first leads with the name and type. Live cost and power always
-            sit on their own plates.
+            with the name below. Text first leads with the name and type. With Full card nothing is
+            drawn over the card: live cost, power and state sit beside it. The other two show them
+            on plates.
           </p>
           <div className="set-seg">
             {FACE_MODES.map((o) => (
