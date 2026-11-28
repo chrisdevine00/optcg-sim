@@ -55,8 +55,10 @@ export interface Layout {
   /** Playmat: the width beside each slot kept for a card's tags. */
   tagGutter: number;
   density: 'compact' | 'roomy';
-  /** Hand peeks at 60% (compact height, §6.3). */
+  /** The hand peeks at 60%: always in the playmat arrangement, and in short rows windows (§6.3). */
   peek: boolean;
+  /** A short window (the rows arrangement's compact-height profile): no room for the coach. */
+  short: boolean;
   card: { w: number; h: number };
   slot: number;
   token: { w: number; h: number };
@@ -298,6 +300,7 @@ export function computeRows(W: number, H: number): Layout {
     tagGutter: 0,
     density: p.roomy ? 'roomy' : 'compact',
     peek: p.peek,
+    short: p.peek,
     card: { w, h },
     slot: h,
     token: { w: Math.round(w * 0.29), h: Math.round(w * 0.29 * RATIO) },

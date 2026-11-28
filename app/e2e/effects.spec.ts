@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { nextDecision, resolveChoose, startGame } from './game-support.ts';
+import { nextDecision, resolveChoose, startGame, chooseAttack } from './game-support.ts';
 
 test.describe('M4a: card effects through the UI', () => {
   test("Kaido's [When Attacking] DON!! −1 gives the opponent's Character −2000", async ({
@@ -11,6 +11,7 @@ test.describe('M4a: card effects through the UI', () => {
     expect(await nextDecision(page)).toBe('main');
     // Attack the opponent's Leader with the Kaido Leader.
     await page.locator('[data-zone="my-row"].bc-leader[data-glyph="attack"]').click();
+    await chooseAttack(page);
     await page.locator('[data-zone="opp-row"].bc-leader[data-glyph="target"]').click();
     await page.locator('#confirm-attack').click();
     // The optional ability asks first (CR 8-3-1-4: its DON!! −1 cost may be declined).
@@ -35,6 +36,7 @@ test.describe('M4a: card effects through the UI', () => {
     await startGame(page, 'scenario=kaido');
     expect(await nextDecision(page)).toBe('main');
     await page.locator('[data-zone="my-row"].bc-leader[data-glyph="attack"]').click();
+    await chooseAttack(page);
     await page.locator('[data-zone="opp-row"].bc-leader[data-glyph="target"]').click();
     await page.locator('#confirm-attack').click();
     expect(await nextDecision(page)).toBe('optional');

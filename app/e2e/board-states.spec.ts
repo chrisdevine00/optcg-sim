@@ -5,7 +5,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { nextDecision, serveArt, startGame } from './game-support.ts';
+import { nextDecision, serveArt, startGame, chooseAttack } from './game-support.ts';
 
 async function check(page: Page, info: TestInfo, name: string) {
   await page.waitForTimeout(450);
@@ -24,6 +24,7 @@ async function attackInLethal(page: Page) {
   await startGame(page, 'scenario=lethal&speed=4');
   expect(await nextDecision(page)).toBe('main');
   await page.locator('[data-zone="my-row"].bc-leader').click();
+  await chooseAttack(page);
   await page.locator('[data-zone="opp-row"].bc-leader').click();
 }
 
@@ -43,11 +44,11 @@ test.describe('board states', () => {
     await page.locator('#keep-btn').click();
     expect(await nextDecision(page)).toBe('main');
     await check(page, info, 'main');
-    // Inspector: I on a focused card; Escape returns focus.
+    // The detail view: I on a focused card; Escape returns focus.
     const card = page.locator('.bc[data-zone="hand"]').first();
     await card.focus();
     await page.keyboard.press('i');
-    await expect(page.getByRole('dialog', { name: /^Inspector/ })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: /^Card details/ })).toBeVisible();
     await check(page, info, 'inspector');
     await page.keyboard.press('Escape');
     await expect(card).toBeFocused();
@@ -76,6 +77,7 @@ test.describe('board states', () => {
     await startGame(page, 'scenario=defend&speed=4');
     await nextDecision(page);
     await page.locator('[data-zone="my-row"].bc-leader').click();
+    await chooseAttack(page);
     await page.locator('[data-zone="opp-row"].bc-leader').click();
     await page.locator('#confirm-attack').click();
     expect(await nextDecision(page)).toBe('block');
@@ -144,6 +146,7 @@ test.describe('adapted sizes', () => {
       await startGame(page, 'scenario=defend&speed=4');
       await nextDecision(page);
       await page.locator('[data-zone="my-row"].bc-leader').click();
+      await chooseAttack(page);
       await page.locator('[data-zone="opp-row"].bc-leader').click();
       const fits = () =>
         page.evaluate(() => {

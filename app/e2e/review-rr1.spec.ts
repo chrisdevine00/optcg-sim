@@ -1,11 +1,12 @@
 /** M3 re-review 1: M3-27 (inspector during a reveal), M3-28 (game over after a defence), M3-30. */
 import { expect, test, type Page } from '@playwright/test';
-import { nextDecision, startGame } from './game-support.ts';
+import { nextDecision, startGame, chooseAttack } from './game-support.ts';
 
 async function attackLeader(page: Page) {
   await startGame(page, 'scenario=defend&speed=4');
   expect(await nextDecision(page)).toBe('main');
   await page.locator('[data-zone="my-row"].bc-leader').click();
+  await chooseAttack(page);
   await page.locator('[data-zone="opp-row"].bc-leader').click();
   await page.locator('#confirm-attack').click();
   expect(await nextDecision(page)).toBe('block');
@@ -21,7 +22,7 @@ test('inspecting a card while R is held never leaves the keyboard dead (M3-27)',
   const card = page.locator('.bc[data-zone="hand"]').first();
   await card.focus();
   await page.keyboard.press('i');
-  await expect(page.getByRole('dialog', { name: /^Inspector/ })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: /^Card details/ })).toBeVisible();
   await page.keyboard.up('r');
   // The reveal ended: the inspector closes and focus returns to the veil.
   await expect(page.locator('.dock')).toHaveCount(0, { timeout: 20_000 });
@@ -39,6 +40,7 @@ test('game over is announced and takes focus after a defence was announced (M3-2
   await startGame(page, 'scenario=last&speed=4');
   expect(await nextDecision(page)).toBe('main');
   await page.locator('[data-zone="my-row"].bc-leader').click();
+  await chooseAttack(page);
   await page.locator('[data-zone="opp-row"].bc-leader').click();
   await page.locator('#confirm-attack').click();
   expect(await nextDecision(page)).toBe('counter');
@@ -52,6 +54,7 @@ test('game over is announced and takes focus after a defence was announced (M3-2
   expect(await nextDecision(page)).toBe('main');
   // Player 1's turn: their Leader hits Player 2's Leader at 0 Life.
   await page.locator('[data-zone="my-row"].bc-leader').click();
+  await chooseAttack(page);
   await page.locator('[data-zone="opp-row"].bc-leader').click();
   await page.locator('#confirm-attack').click();
   expect(await nextDecision(page)).toBe('over');

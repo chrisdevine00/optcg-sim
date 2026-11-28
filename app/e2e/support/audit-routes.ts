@@ -7,6 +7,7 @@
  * `setup` loads the e2e helpers inside itself, never at the top of the module.
  */
 import type { Page, TestInfo } from '@playwright/test';
+import { chooseAttack } from '../game-support.ts';
 
 export interface AuditEntry {
   /** Unique, kebab-case: used in file names and the report. */
@@ -83,6 +84,7 @@ async function explore(page: Page) {
 async function target(page: Page) {
   await explore(page);
   await page.locator('[data-zone="my-row"].bc-leader').click();
+  await chooseAttack(page);
   await page.locator('[data-zone="opp-row"].bc-leader').click();
   await page.locator('#confirm-attack').waitFor();
 }
@@ -99,6 +101,7 @@ async function defend(page: Page) {
   await g.startGame(page, 'scenario=defend&speed=4&aibudget=iterations');
   await g.nextDecision(page);
   await page.locator('[data-zone="my-row"].bc-leader').click();
+  await chooseAttack(page);
   await page.locator('[data-zone="opp-row"].bc-leader').click();
   await page.locator('#confirm-attack').click();
   await g.nextDecision(page);

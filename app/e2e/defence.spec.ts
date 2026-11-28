@@ -1,11 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import { nextDecision, startGame } from './game-support.ts';
+import { nextDecision, startGame, chooseAttack } from './game-support.ts';
 
 /** In the `defend` scenario (hotseat), Player 2 attacks Player 1's Leader: 7000 vs 5000. */
 async function attackLeader(page: Page) {
   await startGame(page, 'scenario=defend&speed=4');
   expect(await nextDecision(page)).toBe('main');
   await page.locator('[data-zone="my-row"].bc-leader').click();
+  await chooseAttack(page);
   await page.locator('[data-zone="opp-row"].bc-leader').click();
   await expect(page.getByTestId('attacker-power')).toHaveText('7000');
   await page.locator('#confirm-attack').click();

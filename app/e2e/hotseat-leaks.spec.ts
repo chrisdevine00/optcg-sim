@@ -5,7 +5,7 @@
  * (aria names, titles), in either live region, or in an open menu.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { nextDecision, startGame } from './game-support.ts';
+import { nextDecision, startGame, chooseAttack } from './game-support.ts';
 
 const P1_PRIVATE = [
   'Vergo',
@@ -57,6 +57,7 @@ test('hotseat never exposes a seat’s hidden cards while it is not revealed', a
   await expectHidden(page, P1_PRIVATE, 'attacker main');
   // 3. Player 2 attacks; Player 1 defends, veiled.
   await page.locator('[data-zone="my-row"].bc-leader').click();
+  await chooseAttack(page);
   await page.locator('[data-zone="opp-row"].bc-leader').click();
   await page.locator('#confirm-attack').click();
   expect(await nextDecision(page)).toBe('block');

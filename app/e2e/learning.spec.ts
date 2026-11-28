@@ -6,7 +6,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { nextDecision, serveArt, startGame } from './game-support.ts';
+import { nextDecision, serveArt, startGame, chooseAttack } from './game-support.ts';
 
 async function check(page: Page, info: TestInfo, name: string) {
   await page.waitForTimeout(450);
@@ -92,7 +92,7 @@ test.describe('the tiered lethal detector (learning-ui §3.1)', () => {
     // Show lights the step's cards on the board.
     await page.getByRole('button', { name: /^Show step 1/ }).focus();
     await page.keyboard.press('Enter');
-    await expect(page.locator('.cchip', { hasText: 'Step 1' }).first()).toBeVisible();
+    await expect(page.locator('.bc .tags .tg', { hasText: 'Step 1' }).first()).toBeVisible();
 
     // C collapses the coach; focus stays where it was (never the coach's choice).
     await page.keyboard.press('c');
@@ -213,6 +213,7 @@ test.describe('the battle panel (learning-ui §2.7)', () => {
     await lethalGame(page);
     await nextDecision(page);
     await page.locator('[data-zone="my-row"].bc-leader').click();
+    await chooseAttack(page);
     await page.locator('[data-zone="opp-row"].bc-leader').click();
     const box = page.getByTestId('what-they-could-have');
     await expect(box).toBeVisible();
@@ -343,7 +344,8 @@ test.describe('focus stays in the coach (L-07) and DON!! math on the board (L-09
     await lethalGame(page);
     await nextDecision(page);
     await page.locator('[data-zone="my-row"].bc-leader').click();
-    await expect(page.locator('.cchip', { hasText: 'to stop' })).toHaveCount(0);
+    await chooseAttack(page);
+    await expect(page.locator('.bc .tags .tg', { hasText: 'to stop' })).toHaveCount(0);
     await page.keyboard.press('Escape');
     await page.keyboard.press('c');
     const box = page.getByLabel('DON!! math on the board');
@@ -351,8 +353,9 @@ test.describe('focus stays in the coach (L-07) and DON!! math on the board (L-09
     await page.keyboard.press('Space');
     await expect(box).toBeChecked();
     await page.locator('[data-zone="my-row"].bc-leader').click();
+    await chooseAttack(page);
     // Kaido's Leader (5000) against theirs (5000): they need +1000 to stop it.
-    await expect(page.locator('.cchip', { hasText: '+1000 to stop' })).toBeVisible();
+    await expect(page.locator('.bc .tags .tg', { hasText: '+1000 to stop' })).toBeVisible();
     await page.screenshot({ path: `.cache/l/${info.project.name}-don-math.png` });
   });
 });
@@ -401,7 +404,7 @@ test.describe('the missed-lethal review (learning-ui §4.2–4.5)', () => {
     // Turn 9 as it began: Rocks at 1 Life, Kaido on the field, 4 DON!! active.
     await expect(page.locator('#endturn-btn')).toHaveCount(0);
     await page.getByRole('button', { name: /^Show step 1/ }).click();
-    await expect(page.locator('.cchip', { hasText: 'Step 1' }).first()).toBeVisible();
+    await expect(page.locator('.bc .tags .tg', { hasText: 'Step 1' }).first()).toBeVisible();
     await check(page, info, 'review-study');
     // Esc goes back to the Overview.
     await page.keyboard.press('Escape');

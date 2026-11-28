@@ -61,15 +61,17 @@ test.describe('M4b-19: face-up Life cards', () => {
       const theirs = page.locator('[data-zone="opp-row"].lface');
       await expect(mine).toHaveCount(1);
       await expect(theirs).toHaveCount(2);
-      // Art is shown (not a name tile), and every name is visible and unclipped.
+      // Art is shown (not a name tile). With full cards (M11) nothing is drawn on the card, the name
+      // plate included: each card's name is in its accessible name (and its preview and detail view).
       for (const el of await page.locator('.lface').all()) {
         await expect(el.locator('.face')).toBeVisible();
-        const clip = await el.locator('.lface-name').evaluate((n) => n.scrollWidth > n.clientWidth);
-        expect(clip).toBe(false);
-        await expect(el.locator('.lface-name')).toBeVisible();
+        await expect(el.locator('.lface-name')).toBeHidden();
       }
-      const names = await theirs.locator('.lface-name').allTextContents();
-      expect(new Set(names).size).toBe(2);
+      const names = await theirs.evaluateAll((els) =>
+        els.map((e) => e.querySelector('.sr-only')?.textContent ?? ''),
+      );
+      expect(names.some((n) => n.includes('Otama'))).toBe(true);
+      expect(names.some((n) => n.includes('Nami'))).toBe(true);
       // The two cards are offset, and stay inside the Life zone.
       const a = (await theirs.nth(0).boundingBox())!;
       const b = (await theirs.nth(1).boundingBox())!;
@@ -114,26 +116,25 @@ test.describe('M4b-19: face-up Life cards', () => {
       await theirs.hover();
       await expect(page.locator('.dock .dock-name')).not.toHaveText('Nami');
       await page.screenshot({ path: `.cache/m4b-19/hover-${w}x${h}.png` });
-      // Keyboard: focus, then "i" opens the pinned inspector.
+      // Keyboard: focus, then "i" opens the card's detail view (M11).
       await mine.focus();
       await page.keyboard.press('i');
-      const dlg = page.getByRole('dialog', { name: /Inspector: Nami/ });
+      const dlg = page.getByRole('dialog', { name: /Card details: Nami/ });
       await expect(dlg).toBeVisible();
       await page.screenshot({ path: `.cache/m4b-19/inspector-${w}x${h}.png` });
       await axe(page);
       await page.keyboard.press('Escape');
       await expect(dlg).toBeHidden();
-      // Enter opens the card menu, with Inspect.
+      // Enter opens the same view.
       await mine.focus();
       await page.keyboard.press('Enter');
-      await page.getByRole('menuitem', { name: /^Inspect/ }).click();
-      await expect(page.getByRole('dialog', { name: /Inspector: Nami/ })).toBeVisible();
+      await expect(dlg).toBeVisible();
       await page.keyboard.press('Escape');
       // Face-down Life: one summary item, no card, no name.
       const down = page.locator('[data-zone="my-row"].z.life');
       await down.focus();
       await page.keyboard.press('i');
-      await expect(page.getByRole('dialog', { name: /Inspector/ })).toHaveCount(0);
+      await expect(page.getByRole('dialog', { name: /Card details/ })).toHaveCount(0);
       // The face-up card covers the middle of the zone: hover the bottom edge, where a back shows.
       await down.hover({ position: { x: 10, y: (await down.boundingBox())!.height - 3 } });
       await page.waitForTimeout(600);

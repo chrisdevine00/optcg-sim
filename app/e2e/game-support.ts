@@ -21,6 +21,14 @@ export async function startGame(page: Page, query: string) {
   await expect(page.locator('#decision')).toBeVisible({ timeout: 15_000 });
 }
 
+/**
+ * A click on a card opens its detail view (M11, board.md §3.12); "Attack…" there starts targeting.
+ * Call it right after clicking an attacker.
+ */
+export async function chooseAttack(page: Page) {
+  await page.getByRole('menuitem', { name: /Attack…/ }).click();
+}
+
 export const decisionKind = (page: Page) => page.locator('#decision').getAttribute('data-kind');
 
 /** Waits until the screen's player owes a decision (or the game is over); returns its kind. */
@@ -71,9 +79,7 @@ export async function playMainPhase(page: Page) {
     const attacker = page.locator('[data-glyph="attack"]').first();
     if (!(await attacker.count())) break;
     await attacker.click();
-    // A card with an [Activate: Main] opens its menu first (M4a-03): choose Attack… there.
-    const attackItem = page.getByRole('menuitem', { name: /Attack…/ });
-    if (await attackItem.isVisible().catch(() => false)) await attackItem.click();
+    await chooseAttack(page);
     // The Leader if it can be attacked, else a rested Character ([Rush: Character] cannot hit Leaders).
     const leader = page.locator('[data-zone="opp-row"].bc-leader[data-glyph="target"]');
     const target = (await leader.count())

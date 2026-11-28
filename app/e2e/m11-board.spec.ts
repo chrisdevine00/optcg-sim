@@ -1,0 +1,311 @@
+/**
+ * M11 Track D (board.md revision 4): the playmat arrangement, clean full cards with tags beside them,
+ * the "Card faces" setting, the peeking hand, the card detail view, drag and drop, and the deck's
+ * chosen artwork on the board. Fixed scenario and seed; no clock is asserted.
+ */
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import meta from '../../docs/research/meta-lists.json' with { type: 'json' };
+import { serveArt, startGame } from './game-support.ts';
+
+const LATE = 'scenario=late&seed=7&speed=step';
+const box = async (page: Page, sel: string) => (await page.locator(sel).first().boundingBox())!;
+const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+test.describe('M11 board', () => {
+  test('the playmat arrangement: zones where the playsheet puts them', async ({ page }) => {
+    await startGame(page, LATE);
+    await expect(page.locator('.board.playmat')).toBeVisible();
+    const vw = page.viewportSize()!;
+    const life = await box(page, '[data-zid="life"]');
+    const leader = await box(page, '[data-zone="my-row"].bc-leader');
+    const deck = await box(page, '[data-zid="deck"]');
+    const trash = await box(page, '[data-zid="trash"]');
+    const don = await box(page, '[data-zid="donDeck"]');
+    const cost = await box(page, '[data-zid="costArea"]');
+    const chars = await box(page, '[data-zone="my-chars"].bc');
+    const hand = await box(page, '[data-zone="hand"].bc');
+    // Character area nearest the midline, then the Leader row, then the cost row along your edge.
+    expect(chars.y).toBeLessThan(leader.y);
+    expect(leader.y + leader.height).toBeLessThanOrEqual(cost.y);
+    // Life at the left beside both rows; DON!! deck under it; Deck at the right; Trash under the Deck.
+    expect(life.x + life.width).toBeLessThan(leader.x);
+    expect(life.y).toBeLessThanOrEqual(chars.y);
+    expect(life.y + life.height).toBeGreaterThanOrEqual(leader.y + leader.height - 1);
+    expect(don.y).toBeGreaterThanOrEqual(life.y + life.height);
+    expect(deck.x).toBeGreaterThan(leader.x + leader.width);
+    expect(trash.y).toBeGreaterThanOrEqual(deck.y + deck.height);
+    expect(Math.abs(trash.x - deck.x)).toBeLessThanOrEqual(1);
+    // The hand peeks from the bottom edge: its cards reach past the viewport.
+    expect(hand.y + hand.height).toBeGreaterThan(vw.height);
+    expect(hand.y).toBeGreaterThan(cost.y + cost.height);
+  });
+
+  test('a short window keeps the single Leader row (board.md §6.3)', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await startGame(page, LATE);
+    await expect(page.locator('.board.rows')).toBeVisible();
+    await expect(page.locator('.board.playmat')).toHaveCount(0);
+  });
+
+  test('full cards are clean: nothing is drawn on the card, tags sit beside it', async ({
+    page,
+  }) => {
+    await startGame(page, LATE);
+    const leader = page.locator('[data-zone="my-row"].bc-leader');
+    await expect(leader.locator('.face')).toHaveAttribute('data-faces', 'full');
+    await expect(leader.locator('.face')).toHaveAttribute('data-art', 'image');
+    // No plate, chip or corner glyph is visible on any board or hand card.
+    for (const sel of ['.board .bc > .bp', '.board .bc > .cchip', '.board .bc > .glyph'])
+      expect(
+        await page
+          .locator(sel)
+          .evaluateAll((els) => els.filter((e) => getComputedStyle(e).display !== 'none').length),
+      ).toBe(0);
+    // The scan covers the whole face.
+    const face = await box(page, '[data-zone="my-row"].bc-leader .face');
+    const img = await box(page, '[data-zone="my-row"].bc-leader .face img');
+    expect(Math.round(img.width)).toBe(Math.round(face.width));
+    expect(Math.round(img.height)).toBe(Math.round(face.height));
+    // A lit card's action tag is beside the card, outside its box.
+    const card = await box(page, '[data-zone="my-row"].bc-leader');
+    const tag = await box(page, '[data-zone="my-row"].bc-leader .tags .tg.act');
+    expect(tag.x).toBeGreaterThanOrEqual(card.x + card.width);
+    // Giving a DON!! changes the power: the new value and the DON!! count appear as tags, not on the card.
+    await page.locator('.costarea .rowbtn.legal').click();
+    await leader.click();
+    await expect(leader.locator('.tags .tg.pow.buff')).toHaveText('6000▲');
+    await expect(leader.locator('.tags .tg.don')).toContainText('1');
+    const pow = await box(page, '[data-zone="my-row"].bc-leader .tags .tg.pow');
+    expect(pow.x).toBeGreaterThanOrEqual(card.x + card.width);
+    // The accessible name still carries everything.
+    await expect(leader).toHaveAccessibleName(/6000 power/);
+  });
+
+  test('a card with no image keeps its plates (the print is not there to read)', async ({
+    page,
+  }) => {
+    await page.route(/optcgapi\.com/, (r) => r.abort());
+    await page.goto('./play?scenario=late&seed=7&speed=step&opp=rookie&start=1');
+    await expect(page.locator('#decision')).toBeVisible({ timeout: 15_000 });
+    const leader = page.locator('[data-zone="my-row"].bc-leader');
+    await expect(leader.locator('.face')).toHaveAttribute('data-art', 'text');
+    await expect(leader.locator('.bp.pow')).toBeVisible();
+    await expect(leader.locator('.tags')).toBeHidden();
+  });
+
+  test('Settings: Card faces switches the board, and the choice is kept', async ({ page }) => {
+    await serveArt(page);
+    await page.goto('./settings');
+    const group = page.getByRole('group', { name: 'Card faces' });
+    await expect(group.getByRole('radio', { name: 'Full card' })).toBeChecked();
+    await group.getByRole('radio', { name: 'Art window' }).check();
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Card faces: Art window.' }),
+    ).toBeVisible();
+    await startGame(page, LATE);
+    const leader = page.locator('[data-zone="my-row"].bc-leader');
+    await expect(leader.locator('.face')).toHaveAttribute('data-faces', 'window');
+    await expect(leader.locator('.bp.pow')).toBeVisible();
+    await expect(leader.locator('.face-name')).toBeVisible();
+    await expect(leader.locator('.tags')).toBeHidden();
+    await page.goto('./settings');
+    await expect(page.getByRole('radio', { name: 'Art window' })).toBeChecked();
+    await page.getByRole('radio', { name: 'Text first' }).check();
+    await startGame(page, LATE);
+    await expect(page.locator('[data-zone="my-row"].bc-leader .face')).toHaveAttribute(
+      'data-faces',
+      'text',
+    );
+    await expect(page.locator('[data-zone="my-row"].bc-leader .face-type')).toBeVisible();
+  });
+
+  test('the hand peeks, and a hovered or focused card slides up whole', async ({ page }) => {
+    await startGame(page, LATE);
+    const vh = page.viewportSize()!.height;
+    const card = page.locator('[data-zone="hand"].bc').nth(1);
+    const rest = (await card.boundingBox())!;
+    expect(rest.y + rest.height).toBeGreaterThan(vh);
+    await page.mouse.move(rest.x + rest.width / 2, rest.y + 12);
+    await expect
+      .poll(async () => {
+        const b = (await card.boundingBox())!;
+        return b.y + b.height;
+      })
+      .toBeLessThanOrEqual(vh);
+    // It keeps its hover while the pointer is in the space it left (no flicker at the screen edge).
+    await page.mouse.move(rest.x + rest.width / 2, vh - 2);
+    await page.waitForTimeout(300);
+    const held = (await card.boundingBox())!;
+    expect(held.y + held.height).toBeLessThanOrEqual(vh);
+    await page.mouse.move(5, 5);
+    await card.focus();
+    await expect
+      .poll(async () => {
+        const b = (await card.boundingBox())!;
+        return b.y + b.height;
+      })
+      .toBeLessThanOrEqual(vh);
+  });
+
+  test('a click on any card opens its detail view, with its actions; Escape returns focus', async ({
+    page,
+  }) => {
+    await startGame(page, LATE);
+    const playable = page.locator('[data-zone="hand"][data-glyph="play"]').first();
+    await playable.click();
+    const dialog = page.getByRole('dialog', { name: /^Card details: / });
+    await expect(dialog).toBeVisible();
+    // The scan at reading size, the text in our own type, and the action menu with focus on its first item.
+    // (It grows out of the card, so its box is read once it has settled.)
+    await expect
+      .poll(async () => (await dialog.locator('.dock-art .face').boundingBox())!.height)
+      .toBeGreaterThan(page.viewportSize()!.height * 0.8);
+    await expect(dialog.locator('#dock-text-body')).not.toBeEmpty();
+    await expect(dialog.getByRole('menuitem', { name: /^Play/ })).toBeFocused();
+    expect((await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(playable).toBeFocused();
+    await expect(page.locator('#decision')).toHaveAttribute('data-kind', 'main');
+    // An opponent's card: the same view, with nothing to do.
+    await page.locator('[data-zone="opp-row"].bc-leader').click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('menuitem')).toHaveCount(0);
+    await expect(dialog.getByRole('button', { name: 'Close (Escape)' })).toBeFocused();
+    // A click outside closes it.
+    await page.mouse.click(8, 8);
+    await expect(dialog).toHaveCount(0);
+    // An attacker: Attack… is an action inside the view, and it starts targeting.
+    await page.locator('[data-zone="my-row"].bc-leader').click();
+    await dialog.getByRole('menuitem', { name: /Attack…/ }).click();
+    await expect(page.locator('[data-zone="opp-row"].bc-leader')).toHaveAttribute(
+      'data-glyph',
+      'target',
+    );
+  });
+
+  test('drag a hand card onto your Character area: it is played', async ({ page }) => {
+    await startGame(page, LATE);
+    const card = page.locator('[data-zone="hand"][data-glyph="play"]').first();
+    const name = (await card.getAttribute('data-card'))!;
+    const before = await page.locator('[data-zone="my-chars"].bc').count();
+    const from = (await card.boundingBox())!;
+    const area = await box(page, '.pmzones .pmz');
+    const mine = (await page.locator('[data-zone="my-chars"].bc').first().boundingBox())!;
+    await page.mouse.move(from.x + from.width / 2, from.y + 14);
+    await page.mouse.down();
+    await page.mouse.move(from.x + from.width / 2 + 12, from.y - 10, { steps: 3 });
+    // Only the allowed spot lights, with its label; the card left a marker at home.
+    await expect(page.locator('.dspot.play')).toHaveCount(1);
+    await expect(page.locator('.dspot.play')).toContainText('rest');
+    await expect(page.locator('.board')).toHaveAttribute('data-dragging', 'play');
+    await page.mouse.move(mine.x + mine.width + 60, mine.y + 40, { steps: 8 });
+    await expect(page.locator('.dspot.play.over')).toHaveCount(1);
+    await page.mouse.up();
+    await expect(page.locator('.dspot')).toHaveCount(0);
+    await expect(page.locator(`[data-zone="my-chars"].bc[data-card="${name}"]`)).toHaveCount(1);
+    expect(await page.locator('[data-zone="my-chars"].bc').count()).toBe(before + 1);
+    // No detail view opened from the drag's release.
+    await expect(page.getByRole('dialog', { name: /^Card details: / })).toHaveCount(0);
+    void area;
+  });
+
+  test('a drag dropped off a spot does nothing; Escape cancels', async ({ page }) => {
+    await startGame(page, LATE);
+    const card = page.locator('[data-zone="hand"][data-glyph="play"]').first();
+    const hand = await page.locator('[data-zone="hand"].bc').count();
+    const from = (await card.boundingBox())!;
+    await page.mouse.move(from.x + from.width / 2, from.y + 14);
+    await page.mouse.down();
+    await page.mouse.move(200, 150, { steps: 8 });
+    await expect(page.locator('.board')).toHaveAttribute('data-nodrop', '1');
+    await page.mouse.up();
+    await expect(page.locator('.dspot')).toHaveCount(0);
+    expect(await page.locator('[data-zone="hand"].bc').count()).toBe(hand);
+    await page.mouse.move(from.x + from.width / 2, from.y + 14);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 40, from.y - 60, { steps: 5 });
+    await expect(page.locator('.dspot')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.dspot')).toHaveCount(0);
+    await page.mouse.up();
+    expect(await page.locator('[data-zone="hand"].bc').count()).toBe(hand);
+    await expect(page.locator('#decision')).toHaveAttribute('data-kind', 'main');
+  });
+
+  test('drag an attacker onto a target: it stops at the confirm step', async ({ page }) => {
+    await startGame(page, LATE);
+    const from = await box(page, '[data-zone="my-row"].bc-leader');
+    const to = await box(page, '[data-zone="opp-row"].bc-leader');
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(from.x + from.width / 2 + 20, from.y - 20, { steps: 3 });
+    await expect(page.locator('.dspot.attack').first()).toContainText('Attack');
+    await expect(page.locator('.drag-aim path').last()).toHaveAttribute('d', /^M/);
+    await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
+    await page.mouse.up();
+    await expect(page.locator('#confirm-attack')).toBeVisible();
+    // Nothing was committed by the drop: the battle has not started.
+    await expect(page.locator('#decision')).toHaveAttribute('data-kind', 'main');
+    await page.locator('#confirm-attack').click();
+    await expect(page.locator('#confirm-attack')).toHaveCount(0);
+  });
+
+  test('drag an active DON!! onto a card: it is given', async ({ page }) => {
+    await startGame(page, LATE);
+    const leader = page.locator('[data-zone="my-row"].bc-leader');
+    const tok = await box(page, '[data-zid="costArea"] .tok:not(.r)');
+    const to = (await leader.boundingBox())!;
+    await page.mouse.move(tok.x + tok.width / 2, tok.y + tok.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(tok.x + 20, tok.y - 20, { steps: 3 });
+    await expect(page.locator('.dspot.don').first()).toContainText('+1000');
+    await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
+    await page.mouse.up();
+    await expect(leader).toHaveAccessibleName(/6000 power, 1 DON!!/);
+    await expect(leader.locator('.tags .tg.don')).toContainText('1');
+  });
+
+  test('the board draws the artwork chosen in the deck', async ({ page }) => {
+    const rocks = (
+      meta as {
+        archetypes: { leaderId: string; lists: { main: { id: string; count: number }[] }[] }[];
+      }
+    ).archetypes.find((a) => a.leaderId === 'OP17-039')!;
+    const main = rocks.lists[0]!.main.flatMap((e) => Array.from({ length: e.count }, () => e.id));
+    await page.addInitScript(
+      (deck) => localStorage.setItem('optcg.decks.v1', JSON.stringify([deck])),
+      {
+        id: 'saved:m11-art',
+        name: 'Rocks, alt art',
+        leader: 'OP17-039',
+        main,
+        format: 'standard',
+        art: { 'OP17-039': 'OP17-039_p1' },
+        updatedAt: '2026-11-28T00:00:00.000Z',
+      },
+    );
+    await startGame(page, 'p1=saved:m11-art&p2=OP17-058&seed=7&speed=step');
+    const img = page.locator('[data-zone="my-row"].bc-leader .face img');
+    await expect(img).toHaveAttribute('src', /OP17-039_p1_/);
+    // The opponent's Leader, with no choice made, keeps its first artwork.
+    await expect(page.locator('[data-zone="opp-row"].bc-leader .face img')).not.toHaveAttribute(
+      'src',
+      /_p1_/,
+    );
+  });
+
+  test('axe: the board with art on and with art off', async ({ page }) => {
+    await startGame(page, LATE);
+    expect((await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations).toEqual([]);
+    await page.unroute(/https:\/\/(optcgapi\.com|optcg-api\.arjunbansal-ai\.workers\.dev)\/.*/);
+    await page.route(/optcgapi\.com/, (r) => r.abort());
+    await page.goto('./play?scenario=late&seed=7&speed=step&opp=rookie&start=1');
+    await expect(page.locator('[data-zone="my-row"].bc-leader .face')).toHaveAttribute(
+      'data-art',
+      'text',
+    );
+    expect((await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations).toEqual([]);
+  });
+});

@@ -4,7 +4,7 @@
  * the hand is shown, exposes nothing private to the other player.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { nextDecision, startGame } from './game-support.ts';
+import { nextDecision, startGame, chooseAttack } from './game-support.ts';
 
 const P1_PRIVATE = ['Vergo', 'Krieg', 'Hajrudin', 'Shinobu', 'Mocha'];
 const P2_PRIVATE = ['Fukurokuju', 'Urashima', 'Mohji'];
@@ -27,6 +27,7 @@ test('the defender’s veiled effect decisions name them, offer the reveal, and 
   expect(await nextDecision(page)).toBe('main');
   // Player 2's Marco attacks Player 1's Leader.
   await page.locator('[data-zone="my-chars"][data-glyph="attack"]').click();
+  await chooseAttack(page);
   await page.locator('[data-zone="opp-row"].bc-leader').click();
   await page.locator('#confirm-attack').click();
   // Player 1's Kaido Leader asks whether to use its DON!! −1, under the veil.

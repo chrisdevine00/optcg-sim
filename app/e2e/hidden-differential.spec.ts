@@ -10,7 +10,7 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { nextDecision, serveArt } from './game-support.ts';
+import { nextDecision, serveArt, chooseAttack } from './game-support.ts';
 
 interface C {
   id: string;
@@ -140,6 +140,7 @@ async function veiledStates(page: Page, spec: unknown): Promise<string[]> {
   await page.goto(url(spec));
   expect(await nextDecision(page)).toBe('main');
   await page.locator('[data-zone="my-chars"][data-glyph="attack"]').click();
+  await chooseAttack(page);
   await page.locator('[data-zone="opp-row"].bc-leader').click();
   await page.locator('#confirm-attack').click();
   const out: string[] = [];
@@ -212,6 +213,7 @@ test.describe('veiled screens depend on public information only', () => {
       await page.goto(url(spec));
       expect(await nextDecision(page)).toBe('main');
       await page.locator('[data-zone="my-chars"][data-glyph="attack"]').click();
+      await chooseAttack(page);
       await page.locator('[data-zone="opp-row"].bc-leader').click();
       await page.locator('#confirm-attack').click();
       // Kaido's own optional first (skipped), then the Counter step, then the damage decision.
@@ -244,6 +246,7 @@ test.describe('veiled screens depend on public information only', () => {
       await page.goto(url(spec));
       expect(await nextDecision(page)).toBe('main');
       await page.locator('[data-zone="my-chars"][data-glyph="attack"]').click();
+      await chooseAttack(page);
       await page.locator('[data-zone="opp-row"].bc-leader').click();
       await page.locator('#confirm-attack').click();
       expect(await nextDecision(page)).toBe('optional');
@@ -296,6 +299,7 @@ test.describe('veiled screens depend on public information only', () => {
       await page.goto(url(spec));
       expect(await nextDecision(page)).toBe('main');
       await page.locator('[data-zone="my-chars"][data-glyph="attack"]').click();
+      await chooseAttack(page);
       await page.locator('[data-zone="opp-row"].bc-leader').click();
       await page.locator('#confirm-attack').click();
       expect(await nextDecision(page)).toBe('optional');

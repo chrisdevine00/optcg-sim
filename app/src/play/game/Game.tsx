@@ -1171,7 +1171,7 @@ export function Game({
   // narrow or short (tablet, hand peek) there is no coach and the L key speaks its answer only.
   const coach = ctl.coach;
   const coachRoom =
-    L.supported && rail.w >= 320 && !L.peek && !ctl.hotseat && !ctl.readOnly && !tutorialOn;
+    L.supported && rail.w >= 320 && !L.short && !ctl.hotseat && !ctl.readOnly && !tutorialOn;
   const idleMain =
     mine && kind === 'main' && ui.kind === 'idle' && !view.battle && !view.result && !tall;
   const cmode: CoachMode =

@@ -2443,3 +2443,7 @@
     animation: none;
   }
 }
+/* A face-up Life card is clean too: its name is in the hover preview, the detail view and its accessible name. */
+.bc.clean:not(:has(.face[data-art='text'])) > .lface-name {
+  display: none;
+}

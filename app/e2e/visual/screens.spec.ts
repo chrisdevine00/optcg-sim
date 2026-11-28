@@ -12,7 +12,7 @@
  * present; the diff is over `maxDiffPixelRatio`. Absent baseline: the skip message names the workflow.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { nextDecision } from '../game-support.ts';
+import { nextDecision, chooseAttack } from '../game-support.ts';
 import { planted } from '../review-m8-support.ts';
 import { prepare, settle, skipReason } from './support.ts';
 
@@ -155,6 +155,7 @@ const SCREENS: Screen[] = [
       // The defend scenario: Player 2's 7000 attack on Player 1's 5000 Leader, one Counter staged.
       expect(await play(page, `scenario=defend&speed=step&opp=rookie&seed=7`)).toBe('main');
       await page.locator('[data-zone="my-row"].bc-leader').click();
+      await chooseAttack(page);
       await page.locator('[data-zone="opp-row"].bc-leader').click();
       await page.locator('#confirm-attack').click();
       expect(await nextDecision(page)).toBe('block');
