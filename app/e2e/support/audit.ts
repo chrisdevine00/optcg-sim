@@ -95,6 +95,15 @@ export async function tabSweep(page: Page, max = 60): Promise<SweepResult> {
   let ended: SweepResult['ended'] = 'max';
   for (let i = 0; i < max; i++) {
     await page.keyboard.press('Tab');
+    // Judge the stop as a person sees it: after the animations running now (a hand card sliding
+    // in, a scroll into view) have finished. Measured mid-animation under load, a card read as
+    // "fully hidden" (2026-11-28, drill-don at 720p). Capped at 2 s as a hang guard.
+    await page.evaluate(() =>
+      Promise.race([
+        Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))),
+        new Promise((r) => setTimeout(r, 2000)),
+      ]),
+    );
     const s = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement | null;
       const seen = (window as unknown as { __seen: WeakSet<Element> }).__seen;
