@@ -113,7 +113,9 @@ export function CardFace({
             draggable={false}
             onLoad={art.onLoad}
             onError={art.onError}
-            style={focus && faces !== 'full' ? { objectPosition: `${focus.x}% ${focus.y}%` } : undefined}
+            style={
+              focus && faces !== 'full' ? { objectPosition: `${focus.x}% ${focus.y}%` } : undefined
+            }
           />
         )}
         {showText && (

@@ -1955,3 +1955,491 @@
 .deck-problems ul {
   padding-left: 1.2em;
 }
+
+/* ---------- M11: playmat arrangement and clean full cards (board.md revision 4) ---------- */
+/* Zone outlines and labels: our own drawn mat, decorative only (no Bandai artwork, logo or lettering) */
+.pmzones {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pmz {
+  position: absolute;
+  border: 1px solid var(--color-mat-line);
+  border-radius: 10px;
+  background: var(--color-mat-zone);
+}
+.pml {
+  position: absolute;
+  font: var(--weight-semibold) 12px/14px var(--font-ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+  white-space: nowrap;
+}
+.pml.tr {
+  right: 9px;
+  top: 3px;
+}
+.pml.br {
+  right: 9px;
+  bottom: 3px;
+}
+.board.playmat .slot.outline {
+  background: transparent;
+}
+.board.playmat .costarea.pm {
+  background: transparent;
+  border: 0;
+}
+.costarea.pm .dl {
+  justify-content: center;
+}
+.costarea.pm .dl.given {
+  display: flex;
+  align-items: center;
+}
+.ca-sep {
+  position: absolute;
+  top: 18%;
+  bottom: 18%;
+  width: 1px;
+  background: var(--color-mat-line);
+}
+/* Life column: the count sits at the end away from the midline */
+.z.life.col .plate.life-count.bottom {
+  right: auto;
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%);
+}
+.z.life.col .plate.life-count.top {
+  right: auto;
+  left: 50%;
+  top: 4px;
+  transform: translateX(-50%);
+}
+/* Trash: the count sits beside the top card, never on it */
+.board.playmat .z.trash .plate.count.tl {
+  left: auto;
+  right: calc(100% + 4px);
+  top: auto;
+  bottom: 6px;
+}
+.board.playmat [data-zone='opp-row'].z.trash .plate.count.tl {
+  top: 2px;
+  bottom: auto;
+}
+
+/* Clean cards ("Card faces: Full card"): nothing is drawn on the card. The plates, chips and the corner
+   glyph give way to tags beside the card, unless the face fell back to text (no image), where the printed
+   values are not there to read. */
+.tags {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  gap: 3px;
+  pointer-events: none;
+}
+.bc.clean:not(:has(.face[data-art='text'])) > .tags {
+  display: flex;
+}
+.bc.clean:not(:has(.face[data-art='text'])) > :is(.bp, .cchip, .glyph, .don-peek) {
+  display: none;
+}
+.tags.side {
+  left: calc(100% + 5px);
+  top: 0;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.tags.below {
+  left: 0;
+  top: calc(100% + 3px);
+  flex-direction: row;
+}
+.tags.above {
+  left: 50%;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  flex-direction: row;
+}
+.tg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--color-plate);
+  color: var(--color-plate-text);
+  font: 700 12px/1 var(--font-num);
+  font-feature-settings: var(--font-num-features);
+  white-space: nowrap;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+.roomy .tg {
+  height: 20px;
+  font-size: 13px;
+  padding: 0 5px;
+}
+.tg.buff {
+  color: var(--color-plate-buff);
+}
+.tg.debuff {
+  color: var(--color-plate-debuff);
+}
+.tg.don .d {
+  color: var(--color-don);
+}
+.tg.don.off {
+  outline: 1px dashed var(--color-don);
+  color: var(--color-plate-base);
+}
+.tg.act {
+  width: 16px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.roomy .tg.act {
+  width: 20px;
+}
+.tg.you {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.tg.opp {
+  background: var(--color-opponent);
+  color: var(--color-on-opponent);
+}
+.tg.attack {
+  background: var(--color-attack);
+  color: var(--color-on-attack);
+}
+.tg.warn {
+  background: var(--color-warning);
+  color: var(--color-on-warning);
+}
+.tg.don:not(.off) {
+  color: var(--color-plate-text);
+}
+/* The full scan is not dimmed when rested: rotation and the tag say it */
+.bc.clean.rested .face[data-art='image'] .face-art {
+  filter: none;
+}
+/* The hand peeks from the bottom edge; a hovered or focused card slides up whole and keeps its hover
+   while the pointer is in the space it left (no flicker at the screen edge). */
+.hand.peek .bc-hand {
+  transition: transform 120ms var(--ease-standard);
+}
+.hand.peek .bc-hand:focus-visible,
+.hand.peek .bc-hand:hover {
+  transition-duration: 160ms;
+}
+.hand.peek .bc-hand::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 50%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hand.peek .bc-hand {
+    transition: none;
+  }
+}
+.board {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---------- M11: the card detail view (the pinned dock; board.md §3.12) ---------- */
+.detail-scrim {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: var(--z-dock);
+  background: rgb(5 7 10 / 0.8);
+  cursor: zoom-out;
+}
+.dock.pinned.detail {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 24px;
+  overflow: visible;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.dock.detail .dock-art {
+  flex: none;
+}
+.dock.detail .dock-art .face {
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.6),
+    0 14px 40px rgb(0 0 0 / 0.6);
+}
+.dock-side {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  padding: 16px 18px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 12px;
+  box-shadow: var(--elev-3);
+  overflow: hidden;
+}
+.dock.detail .dock-head {
+  position: static;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.dock.detail .dock-head h2 {
+  font: var(--weight-bold) 20px/26px var(--font-ui);
+}
+.dock.detail .dock-head p {
+  margin: 2px 0 0;
+  font-size: var(--text-sm);
+}
+.detail-tiles {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 8px;
+}
+.detail-tiles .dtile {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--color-surface-3);
+}
+.detail-tiles .dtile span {
+  font: var(--weight-medium) 12px/14px var(--font-ui);
+  color: var(--color-text-muted);
+}
+.detail-tiles .dtile b {
+  font: var(--weight-bold) 22px/24px var(--font-num);
+  font-feature-settings: var(--font-num-features);
+}
+.detail-tiles .dtile.live b {
+  color: var(--color-success-text);
+}
+.detail-why {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.detail-where {
+  margin: 6px 0 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-line);
+  font-size: var(--text-sm);
+}
+.dock.detail .dock-text {
+  padding: 0;
+  font-size: 15px;
+  line-height: 23px;
+}
+.dock.detail .dock-text p {
+  margin: 0 0 10px;
+}
+.tword {
+  font-weight: var(--weight-semibold);
+}
+.dock.detail .tword {
+  display: inline-block;
+  padding: 0 6px;
+  margin-right: 2px;
+  border-radius: 4px;
+  background: var(--color-surface-3);
+  font-size: 0.88em;
+  line-height: 1.5;
+}
+.detail-acts {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-line);
+}
+.popmenu.inline {
+  position: static;
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--text-md);
+}
+.popmenu.inline .mi {
+  min-height: 36px;
+  padding: 6px 8px;
+}
+.popmenu.inline .mi:not([aria-disabled='true']):first-child {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: var(--weight-semibold);
+}
+.mi-none {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+/* ---------- M11: drag and drop (board.md §4.3) ---------- */
+.drag-layer {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-dock);
+  pointer-events: none;
+}
+.drag-ghosts {
+  position: absolute;
+  inset: 0;
+}
+.bc.drag-ghost {
+  position: absolute;
+  transform-origin: 50% 60%;
+  will-change: transform;
+  outline: none;
+  animation: none;
+}
+.bc.drag-ghost .face {
+  transition: box-shadow 120ms var(--ease-standard);
+}
+.bc.drag-ghost.lifted .face {
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.6),
+    0 18px 34px rgb(0 0 0 / 0.6);
+}
+.tok.drag-ghost {
+  position: absolute;
+  box-shadow:
+    0 0 0 1px rgb(6 8 11 / 0.6),
+    0 10px 20px rgb(0 0 0 / 0.55);
+}
+.drag-aim {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+/* The card that was picked up leaves a faint outline at home; everything that is not a spot steps back */
+.bc[data-drag='src'] .bc-face {
+  opacity: 0.18;
+}
+.bc[data-drag='src'] {
+  outline: 1px dashed var(--color-line-strong);
+  outline-offset: 0;
+  box-shadow: none;
+  transform: none;
+}
+.bc[data-drag='aim'] {
+  outline: 3px solid var(--color-attack);
+  outline-offset: 3px;
+}
+.board[data-dragging] .bc:not([data-drag]):not(.drag-ghost) .bc-face {
+  opacity: 0.45;
+  transition: opacity 120ms;
+}
+.board[data-dragging] .bc:not([data-drag]) > .tags {
+  opacity: 0.35;
+}
+.board[data-dragging] .hand.peek .bc-hand:hover {
+  transform: none;
+}
+.board[data-dragging],
+.board[data-dragging] * {
+  cursor: grabbing !important;
+}
+.board[data-dragging][data-nodrop],
+.board[data-dragging][data-nodrop] * {
+  cursor: no-drop !important;
+}
+.dspot {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--color-accent);
+  border-radius: 10px;
+  background: rgb(108 196 255 / 0.1);
+  box-shadow: 0 0 14px var(--color-legal-glow);
+  transition:
+    transform 90ms var(--ease-standard),
+    background-color 90ms,
+    box-shadow 90ms;
+  animation: dspot-in 140ms var(--ease-standard) backwards;
+}
+.dspot.on-card {
+  place-items: end center;
+  background: transparent;
+}
+.dspot.attack {
+  border-color: var(--color-attack);
+  box-shadow: 0 0 14px rgb(255 107 122 / 0.3);
+}
+.dspot.don {
+  border-color: var(--color-don);
+  box-shadow: 0 0 14px rgb(183 163 255 / 0.3);
+}
+.dspot.over {
+  border-width: 3px;
+  background: rgb(108 196 255 / 0.2);
+  box-shadow: 0 0 22px rgb(108 196 255 / 0.5);
+}
+.dspot.on-card.over {
+  background: transparent;
+  transform: scale(1.04);
+}
+.dspot.attack.over {
+  box-shadow: 0 0 22px rgb(255 107 122 / 0.55);
+}
+.dspot.don.over {
+  box-shadow: 0 0 22px rgb(183 163 255 / 0.55);
+}
+.dspot-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--color-plate);
+  color: var(--color-plate-text);
+  font: var(--weight-semibold) 12px/15px var(--font-ui);
+  white-space: nowrap;
+}
+.dspot.on-card .dspot-label {
+  transform: translateY(60%);
+}
+.dspot-label span {
+  color: var(--color-plate-base);
+  font-weight: var(--weight-medium);
+}
+.roomy .dspot-label {
+  font-size: 13px;
+  line-height: 17px;
+}
+@keyframes dspot-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dspot,
+  .bc.drag-ghost,
+  .bc.drag-ghost .face {
+    transition: none;
+    animation: none;
+  }
+}

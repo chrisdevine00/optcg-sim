@@ -3,7 +3,7 @@
  * rectangles from `layout.ts`. One tab stop per zone, in reading order (accessibility.md §3.1); the
  * zones are `role="group"` inside the `role="application"` board.
  */
-import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
+import type { KeyboardEvent, MouseEvent, ReactNode, Ref } from 'react';
 import type { Card } from '@optcg/cards';
 import type { PlayerId, ProjectedView, ViewCard } from '@optcg/engine';
 import { CardFace } from '../../art/index.ts';
@@ -71,15 +71,20 @@ export interface BoardProps {
   arrow: { from: string; to: string; dashed: boolean; label?: string } | null;
   banner: string | null;
   label: string;
+  /** The board element, for the drag layer's coordinates. */
+  rootRef?: Ref<HTMLDivElement>;
+  /** Drawn over the cards in board coordinates (drop spots and the dragged card). */
+  overlay?: ReactNode;
 }
 
 const PHASES = ['Refresh', 'Draw', 'DON!!', 'Main', 'End'];
 
-export function Board(b: BoardProps) {
+export function Board({ rootRef, ...b }: BoardProps) {
   const { view, L } = b;
   const me = view.player;
   const op = other(me);
   const roomy = L.density === 'roomy';
+  const pm = L.arrangement === 'playmat';
   const ownersTurn = (p: PlayerId) => view.turn.activePlayer === p;
   const pos = new Map<string, Rect>();
 
@@ -165,6 +170,9 @@ export function Board(b: BoardProps) {
     let i = 0;
     const tw = L.token.w;
     const th = L.token.h;
+    // Playmat: this side's DON!! deck and Trash are card-sized piles (the opponent's are smaller).
+    const pile = R.pile ?? L.card;
+    const pk = pile.w / L.card.w;
     const labW = L.costLabelW;
     const inner = R.cost.w - labW - 6;
     const pitch = (n: number, w: number, gap: number) =>
@@ -172,16 +180,42 @@ export function Board(b: BoardProps) {
     const aTop = roomy ? 8 : 5;
     const rTop = aTop + th + (roomy ? 10 : 7);
     const gTop = rTop + tw + (roomy ? 10 : 7);
+    // Playmat cost area (board.md §3.4): one row. Active count and upright tokens, a divider, rested
+    // count and turned tokens, "given" at the right end.
+    const labA = roomy ? 70 : 52;
+    const labR = roomy ? 66 : 50;
+    const xA = 6 + labA;
+    const xR = xA + Math.max(1, d.active) * (tw + 3) + (roomy ? 34 : 26);
+    const ca = pm
+      ? {
+          btn: { left: 3, top: 3, height: R.cost.h - 6, width: xR - (roomy ? 26 : 21) },
+          act: { left: 6, top: 0, width: labA, height: R.cost.h },
+          aTok: (k: number) => ({ left: xA + k * (tw + 3), top: (R.cost.h - th) / 2 }),
+          rest: { left: xR, top: 0, width: labR, height: R.cost.h },
+          rTok: (k: number) => ({ left: xR + labR + k * (th + 3), top: (R.cost.h - tw) / 2 }),
+          given: { top: 0, height: R.cost.h, right: roomy ? 110 : 96, left: 'auto' as const },
+        }
+      : {
+          btn: { top: aTop - 3, height: th + 6 },
+          act: { top: aTop, width: labW, height: th },
+          aTok: (k: number) => ({ left: labW + k * pitch(d.active, tw, 1), top: aTop }),
+          rest: { top: rTop - (roomy ? 4 : 3), width: labW, height: tw + (roomy ? 8 : 6) },
+          rTok: (k: number) => ({ left: labW + k * pitch(d.rested, th, 2), top: rTop }),
+          given: { top: gTop },
+        };
     // With a face-up card in the stack the tiles are card-sized, and the face-up cards fan on
     // their own wider step so each one's top strip (its name) stays readable; the backs stay in
     // a tight stack beneath them (review M4b-19).
     const upN = z.life.filter((lc) => lc.card).length;
     const anyUp = upN > 0;
-    const lifeBackH = anyUp ? L.card.w : Math.round(L.card.w * 0.92);
+    // Playmat: Life is a column of portrait cards (board.md §3.3); rows: landscape cards in a box.
+    const lifeBackH = pm ? L.card.h : anyUp ? L.card.w : Math.round(L.card.w * 0.92);
+    const lifeBackW = pm ? L.card.w : R.life.w - 8;
+    const lifeBackX = pm ? (R.life.w - L.card.w) / 2 : 4;
     const stepFor = (n: number, want: number) =>
       n > 1 ? Math.min(want, (R.life.h - 8 - lifeBackH) / (n - 1)) : 0;
-    const lifeStep = stepFor(lifeN, L.card.w * 0.1);
-    const upStep = stepFor(upN, L.card.w * 0.34);
+    const lifeStep = stepFor(lifeN, pm ? L.card.h * 0.34 : L.card.w * 0.1);
+    const upStep = stepFor(upN, pm ? L.card.h * 0.34 : L.card.w * 0.34);
     const stackTop = (j: number, step: number) =>
       mine ? 4 + j * step : R.life.h - 4 - lifeBackH - j * step;
     const lifeTop = (k: number) => stackTop(k, lifeStep);
@@ -200,9 +234,12 @@ export function Board(b: BoardProps) {
         <span className="vis" aria-hidden="true">
           <span
             className="tok faded"
-            style={{ ...tok(tw, th), left: (R.donDeck.w - tw) / 2 - 3, top: 6 }}
+            style={{ ...tok(tw * pk, th * pk), left: (R.donDeck.w - tw * pk) / 2 - 3, top: 6 }}
           />
-          <span className="tok" style={{ ...tok(tw, th), left: (R.donDeck.w - tw) / 2, top: 10 }} />
+          <span
+            className="tok"
+            style={{ ...tok(tw * pk, th * pk), left: (R.donDeck.w - tw * pk) / 2, top: 10 }}
+          />
           <span className="dplate" aria-hidden="true">
             <span>DON!! deck</span>
             <b>{d.deck}</b>
@@ -213,14 +250,14 @@ export function Board(b: BoardProps) {
     items.push(
       <div
         key="ca"
-        className="z costarea"
+        className={`z costarea ${pm ? 'pm' : ''}`}
         data-zid={mine ? 'costArea' : undefined}
         style={rect(R.cost)}
       >
         <button
           type="button"
           className={`rowbtn ${mine && b.costLegal ? 'legal' : ''} ${mine && b.donMode ? 'selected' : ''}`}
-          style={{ top: aTop - 3, height: th + 6 }}
+          style={ca.btn}
           aria-pressed={mine ? b.donMode : undefined}
           onClick={mine ? b.onCostArea : undefined}
           {...item(zk, i++)}
@@ -234,7 +271,7 @@ export function Board(b: BoardProps) {
             )}
           </span>
         </button>
-        <span className="dl act" style={{ top: aTop, width: labW, height: th }} aria-hidden="true">
+        <span className="dl act" style={ca.act} aria-hidden="true">
           <b className="dn">{d.active}</b>
           <span>active</span>
         </span>
@@ -242,17 +279,16 @@ export function Board(b: BoardProps) {
           <span
             key={`a${k}`}
             className="tok"
-            style={{ ...tok(tw, th), left: labW + k * pitch(d.active, tw, 1), top: aTop }}
+            style={{ ...tok(tw, th), ...ca.aTok(k) }}
             aria-hidden="true"
           >
             ◆
           </span>
         ))}
-        <span
-          className="dl rest"
-          style={{ top: rTop - (roomy ? 4 : 3), width: labW, height: tw + (roomy ? 8 : 6) }}
-          aria-hidden="true"
-        >
+        {pm && (
+          <span className="ca-sep" style={{ left: xR - (roomy ? 12 : 9) }} aria-hidden="true" />
+        )}
+        <span className="dl rest" style={ca.rest} aria-hidden="true">
           <b>⟳ {d.rested}</b>
           <span>rested</span>
         </span>
@@ -260,13 +296,13 @@ export function Board(b: BoardProps) {
           <span
             key={`r${k}`}
             className="tok r"
-            style={{ ...tok(th, tw), left: labW + k * pitch(d.rested, th, 2), top: rTop }}
+            style={{ ...tok(th, tw), ...ca.rTok(k) }}
             aria-hidden="true"
           >
             ◆
           </span>
         ))}
-        <button type="button" className="dl given" style={{ top: gTop }} {...item(zk, i++)}>
+        <button type="button" className="dl given" style={ca.given} {...item(zk, i++)}>
           <span className="sr-only">{`${d.rested} rested DON!!, ${d.given} given to cards`}</span>
           <span className="vis" aria-hidden="true">
             {d.given ? `+${d.given} given to cards` : 'none given'}
@@ -310,7 +346,7 @@ export function Board(b: BoardProps) {
         <button
           key="life"
           type="button"
-          className="z life"
+          className={`z life ${pm ? 'col' : ''}`}
           data-zid={mine ? 'life' : undefined}
           style={rect(R.life)}
           {...item(zk, i++)}
@@ -321,18 +357,21 @@ export function Board(b: BoardProps) {
               lc.card ? null : (
                 <CardBack
                   key={k}
-                  className="land"
+                  className={pm ? '' : 'land'}
                   style={{
-                    left: 4,
+                    left: lifeBackX,
                     top: lifeTop(k),
-                    width: R.life.w - 8,
+                    width: lifeBackW,
                     height: lifeBackH,
                     zIndex: 10 - k,
                   }}
                 />
               ),
             )}
-            <span className="plate life-count bottom" aria-hidden="true">
+            <span
+              className={`plate life-count ${pm && !mine ? 'top' : 'bottom'}`}
+              aria-hidden="true"
+            >
               {lifeN} <small>Life</small>
             </span>
           </span>
@@ -357,18 +396,24 @@ export function Board(b: BoardProps) {
       const idx = i++;
       // Lower on the screen is higher in the stack, so every card shows its top strip.
       const rank = mine ? u : upN - u;
-      pos.set(lc.handle, { x: R.life.x, y: top, w: R.life.w, h: lifeBackH });
+      const upBox = {
+        x: R.life.x + (pm ? lifeBackX : 0),
+        y: top,
+        w: pm ? lifeBackW : R.life.w,
+        h: lifeBackH,
+      };
+      pos.set(lc.handle, upBox);
       items.push(
         <BoardCard
           key={lc.handle}
           view={lc}
           def={def}
-          box={{ x: R.life.x, y: top, w: R.life.w, h: lifeBackH }}
+          box={upBox}
           size={L.card}
           roomy={roomy}
           label={label}
           zone="life"
-          turned
+          turned={!pm}
           className="lface"
           style={{ ['--rank' as string]: rank }}
           donLive={ownersTurn(p)}
@@ -451,8 +496,8 @@ export function Board(b: BoardProps) {
             <span
               className="trash-face"
               style={{
-                ['--card-w' as string]: `${L.card.w}px`,
-                ['--card-h' as string]: `${L.card.h}px`,
+                ['--card-w' as string]: `${pile.w}px`,
+                ['--card-h' as string]: `${pile.h}px`,
               }}
             >
               <TrashFace def={trashDef} stacked={L.stacked} />
@@ -488,7 +533,7 @@ export function Board(b: BoardProps) {
       >
         {R.chars.map((r, k) => (
           <span key={`s${k}`} className="slot outline" style={rect(r)} aria-hidden="true">
-            {z.length === 0 && k === 2 && !showMulligan && (
+            {!pm && z.length === 0 && k === 2 && !showMulligan && (
               <span className="zlabel">Character area</span>
             )}
           </span>
@@ -533,7 +578,8 @@ export function Board(b: BoardProps) {
 
   return (
     <div
-      className={`board ${roomy ? 'roomy' : 'compact'}`}
+      ref={rootRef}
+      className={`board ${roomy ? 'roomy' : 'compact'} ${pm ? 'playmat' : 'rows'}`}
       role="application"
       aria-roledescription="game board"
       aria-label={b.label}
@@ -545,6 +591,22 @@ export function Board(b: BoardProps) {
           style={turnbar(L, view.turn.activePlayer === me)}
           aria-hidden="true"
         />
+      )}
+      {pm && (
+        // Zone outlines and labels in our own tokens: decorative, under the cards (board.md §1).
+        <div className="pmzones" aria-hidden="true">
+          {([L.opp, L.me] as const).map((R, k) => (
+            <span key={k}>
+              <span className="pmz" style={rect(R.charArea!)}>
+                <span className={`pml ${k ? 'tr' : 'br'}`}>Character area</span>
+              </span>
+              <span className="pmz" style={rect(R.cost)}>
+                <span className={`pml ${k ? 'tr' : 'br'}`}>Cost area</span>
+              </span>
+              <span className="pmz" style={rect(R.life)} />
+            </span>
+          ))}
+        </div>
       )}
       {/* 1. Opponent identity and hand */}
       <div className="zone" role="group" aria-label="Opponent" data-zone="opp-id">
@@ -687,6 +749,7 @@ export function Board(b: BoardProps) {
         )}
       </div>
       {b.arrow && <Arrow arrow={b.arrow} pos={pos} />}
+      {b.overlay}
       {b.banner && (
         <div
           className="banner"

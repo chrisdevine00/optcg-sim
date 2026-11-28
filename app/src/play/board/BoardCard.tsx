@@ -1,12 +1,17 @@
 /**
- * A card on the board or in the hand (board.md §2.3–§2.5): the art window face (card-face-study.md,
- * treatment C) with live values on opaque plates that stay upright when the card is rested, the
- * legal ring plus a corner glyph naming the action, and at most one chip per chip slot.
+ * A card on the board or in the hand (board.md §2.3–§2.5).
+ *
+ * With "Card faces: Full card" (the default, M11) nothing is drawn on the card: the whole scan shows,
+ * and only what the print cannot say sits beside it as small tags (a changed power or cost, given
+ * DON!!, a keyword an effect gave, state, the available action): at the card's right, below a rested
+ * card, above a hand card. With "Art window" or "Text first", or when no image loads, live values sit
+ * on opaque plates on the card as before, upright when the card is rested, with one chip per slot.
+ * Both are rendered; the stylesheet shows one (`.bc.clean` unless the face fell back to text).
  */
 import type { CSSProperties, KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import type { Card } from '@optcg/cards';
 import type { ViewCard } from '@optcg/engine';
-import { CardFace } from '../../art/index.ts';
+import { CardFace, useFaceMode } from '../../art/index.ts';
 import { num } from '../game/text.ts';
 
 export type Glyph = 'play' | 'attack' | 'don' | 'target' | 'block' | 'ability' | 'pick';
@@ -117,6 +122,11 @@ export function BoardCard(p: BoardCardProps) {
     .filter(Boolean)
     .join(' · ');
   const chipTone = chips[0]?.tone ?? '';
+  const clean = useFaceMode() === 'full';
+  // Keywords the card has now that its print does not show (an effect gave them).
+  const printed = `${def?.keywords.join(' ') ?? ''} ${def?.effectText ?? ''}`;
+  const gained = c.keywords.filter((k) => KW[k] && !printed.includes(k));
+  const inHand = p.zone === 'hand' || p.zone === 'mulligan';
   const style: CSSProperties = {
     ...p.style,
     left: x,
@@ -142,6 +152,7 @@ export function BoardCard(p: BoardCardProps) {
     p.battle ? 'battle' : '',
     p.raised ? 'raised' : '',
     p.hidden ? 'veiled' : '',
+    clean ? 'clean' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -230,6 +241,41 @@ export function BoardCard(p: BoardCardProps) {
       {p.acting && !chipText && (
         <span className="cchip mid opp" aria-hidden="true">
           {p.acting}
+        </span>
+      )}
+      {showStats && (
+        <span className={`tags ${inHand ? 'above' : rested ? 'below' : 'side'}`} aria-hidden="true">
+          {p.glyph && <span className={`tg act g-${p.glyph}`}>{GLYPHS[p.glyph][0]}</span>}
+          {!timing && c.power !== null && pDir && (
+            <span className={`tg pow ${pDir}`}>
+              {num(c.power)}
+              {pDir === 'buff' ? '▲' : '▼'}
+            </span>
+          )}
+          {c.cost !== null && cDir && (
+            <span className={`tg cost ${cDir}`}>
+              cost {Math.max(0, c.cost)}
+              {cDir === 'buff' ? '▲' : '▼'}
+            </span>
+          )}
+          {c.don > 0 && (
+            <span className={`tg don ${p.donLive === false ? 'off' : ''}`}>
+              <span className="d">◆</span>
+              {c.don}
+            </span>
+          )}
+          {gained.map((k) => (
+            <span key={k} className="tg kw">
+              {KW[k]![1]}
+            </span>
+          ))}
+          {rested && <span className="tg">⟳ Rested</span>}
+          {chips.map((ch) => (
+            <span key={ch.text} className={`tg ${ch.tone ?? ''}`}>
+              {ch.text}
+            </span>
+          ))}
+          {p.acting && chips.length === 0 && <span className="tg opp">{p.acting}</span>}
         </span>
       )}
       {p.children}

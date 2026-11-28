@@ -14,6 +14,7 @@ import { Game } from './game/Game.tsx';
 import { ReviewScreen } from './review/ReviewFlow.tsx';
 import { Setup, type SetupChoice } from './setup/Setup.tsx';
 import { deckById, deckByLeader, loadCards } from './setup/decks.ts';
+import { savedDeck } from '../decks/store.ts';
 import { priorCardIds } from '@optcg/ai';
 import { SCENARIOS, scenarioCardIds } from './setup/scenarios.ts';
 import { applyFirstGame } from '../tutorial/preset.ts';

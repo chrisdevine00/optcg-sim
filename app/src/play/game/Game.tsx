@@ -43,6 +43,8 @@ import { cardName, num, other, statusSummary } from './text.ts';
 import { NO_STAGING, type G, type Staging, type UiMode } from './ui.ts';
 import { confirmWaste, unpayable, UNPAYABLE_NOTE } from './unpayable.ts';
 import { CardDock, type DockState } from './Dock.tsx';
+import { useBoardDrag, type DragSource, type DropSpot } from './drag.tsx';
+import { ArtChoiceContext } from '../../art/index.ts';
 import { Dialogs, type DialogState } from './Dialogs.tsx';
 
 function useViewport() {
@@ -160,7 +162,6 @@ export function Game({
     gotoRef.current = v;
     setGotoState(v);
   };
-  const [menuFor, setMenuFor] = useState<string | null>(null);
   const ui: UiMode =
     ui0.key === decisionKey ||
     (ui0.ui.kind === 'don' && legal.give.size > 0 && ui0.turn === view.turn.number)
@@ -175,6 +176,14 @@ export function Game({
     setMenuFor(null);
     if (m.kind !== 'don') resetDonIntent();
   };
+
+  // The card detail view (M11): the pinned dock, which carries the card's actions. A click, Enter or I
+  // on a card opens it; what used to be the popover action menu lives inside it.
+  const menuFor = dock.pinned ? dock.handle : null;
+  function setMenuFor(h: string | null) {
+    if (h) setDock({ handle: h, pinned: true, how: 'focus' });
+    else setDock((d) => (d.pinned ? { handle: null, pinned: false, how: 'hover' } : d));
+  }
 
   // Card lookups by handle in the current view.
   const index = new Map<
@@ -489,11 +498,8 @@ export function Game({
         }
         setUi({ kind: 'idle' });
       }
-      // A card with an [Activate: Main] opens its menu (Attack… and Activate), M4a-03.
-      if (legal.attacks.has(h) && !viaKey && activateAbilities(c.view.card).length === 0) {
-        setUi({ kind: 'target', attacker: h });
-        return;
-      }
+      // A click on any card opens its detail view (M11); Attack… is one of its actions, and a drag
+      // onto a target is the direct way.
       if (
         c.owner === me &&
         (c.zone === 'hand' ||
@@ -535,22 +541,10 @@ export function Game({
   const openMenu = (h: string, viaKey: boolean) => {
     const c = index.get(h);
     if (!c) return;
-    if (!viaKey) {
-      // Unlit card in idle: its whyNot, nothing selected (board.md §4.2).
-      if (mine && kind === 'main' && c.owner === me) {
-        const r =
-          c.zone === 'hand'
-            ? ctl.session.whyNot(me, { type: 'playCard', card: h })
-            : ctl.session.whyNot(me, {
-                type: 'attack',
-                attacker: h,
-                target: view.zones[opp].leader[0]!.handle,
-              });
-        if (r) flashWhy(h, r.text + (r.rule ? ` (${r.rule})` : ''));
-      }
-      if (c.view.card) setDock({ handle: h, pinned: false, how: 'hover' });
-      return;
-    }
+    // Any face-up card: its detail view. An unlit card's actions are listed there with the reason
+    // each one is unavailable (board.md §4.2); a face-down card has nothing to show.
+    if (!c.view.card) return;
+    void viaKey;
     rememberFocus();
     setMenuFor(h);
   };
@@ -1001,11 +995,101 @@ export function Game({
     return () => clearTimeout(t);
   }, [ctl, ctl.toast]);
 
+  // ---------------- Drag and drop (board.md §4.3, M11) ----------------
+  // An accelerator over the click flow: the same legal actions, the same confirm steps.
+  const boardRef = useRef<HTMLDivElement>(null);
+  const dragSourceOf = (t: HTMLElement): DragSource | null => {
+    if (!mine || kind !== 'main' || dialog || dock.pinned) return null;
+    if (ui.kind !== 'idle' && ui.kind !== 'selected' && ui.kind !== 'don') return null;
+    const board = boardRef.current;
+    if (!board) return null;
+    const o = board.getBoundingClientRect();
+    const rectOf = (h: string): Rect | null => {
+      const r = board.querySelector(`[data-handle="${h}"]`)?.getBoundingClientRect();
+      return r && r.width ? { x: r.x - o.x, y: r.y - o.y, w: r.width, h: r.height } : null;
+    };
+    const cardEl = t.closest<HTMLElement>('.bc[data-handle]');
+    if (cardEl) {
+      const h = cardEl.dataset.handle!;
+      const c = index.get(h);
+      const play = legal.play.get(h);
+      if (c && play && c.zone === 'hand') {
+        const def = c.view.card ? cards.get(c.view.card) : undefined;
+        const cost = c.view.cost ?? def?.cost ?? 0;
+        const area = def?.category === 'Stage' ? L.me.stage : (L.me.charArea ?? L.me.chars[2]!);
+        return {
+          kind: 'play',
+          el: cardEl,
+          spots: [
+            {
+              key: 'play',
+              rect: area,
+              label: def?.category === 'Character' ? 'Play here' : `Play ${def?.category ?? ''}`,
+              sub: `rest ${Math.max(0, cost)} DON!!`,
+              tone: 'play',
+              drop: () => confirmWaste(g, h, play, () => act(play)),
+            },
+          ],
+        };
+      }
+      const attacks = legal.attacks.get(h);
+      if (c && attacks?.length && ui.kind !== 'don') {
+        const spots: DropSpot[] = [];
+        for (const a of attacks) {
+          if (a.type !== 'attack') continue;
+          const r = rectOf(a.target);
+          const tv = index.get(a.target)?.view;
+          if (!r) continue;
+          spots.push({
+            key: a.target,
+            rect: r,
+            handle: a.target,
+            label: 'Attack',
+            sub:
+              c.view.power !== null && tv && tv.power !== null
+                ? `${num(c.view.power)} vs ${num(tv.power)}`
+                : undefined,
+            tone: 'attack',
+            // A drag aims the attack; it still stops at the confirm step (PD-3).
+            drop: () => {
+              setUi({ kind: 'confirm', attacker: h, target: a.target });
+              setTimeout(() => document.getElementById('confirm-attack')?.focus(), 30);
+            },
+          });
+        }
+        return spots.length ? { kind: 'attack', el: cardEl, spots } : null;
+      }
+      return null;
+    }
+    // An active DON!! from your cost area onto a card.
+    const inCost = t.closest('[data-zid="costArea"]');
+    if (inCost && legal.give.size > 0 && t.closest('.rowbtn, .tok:not(.r), .dl.act')) {
+      const spots: DropSpot[] = [];
+      for (const h of legal.give.keys()) {
+        const r = rectOf(h);
+        const v = index.get(h)?.view;
+        if (!r) continue;
+        spots.push({
+          key: h,
+          rect: r,
+          handle: h,
+          label: '+1000',
+          sub: v && v.power !== null ? `${num(v.power)} → ${num(v.power + 1000)}` : undefined,
+          tone: 'don',
+          drop: () => giveOne(g, h),
+        });
+      }
+      return spots.length ? { kind: 'don', el: null, spots } : null;
+    }
+    return null;
+  };
+  const drag = useBoardDrag(boardRef, dragSourceOf, !ctl.readOnly);
+
   // ---------------- Preview dock timing (board.md §3.12) ----------------
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const onPreview = (h: string | null, how: 'hover' | 'focus') => {
     clearTimeout(hoverTimer.current);
-    if (dock.pinned) return;
+    if (dock.pinned || drag.dragging) return;
     if (h === null) {
       hoverTimer.current = setTimeout(
         () =>
@@ -1184,191 +1268,168 @@ export function Game({
   const countTarget = ui.kind === 'count' ? ui.target : null;
 
   return (
-    <main
-      className={`play ${L.density} ${L.rail.w < 320 ? 'narrow-rail' : ''}`}
-      style={style}
-      data-me={me}
-      // Measured AI turns (flows F21), for the pacing check: "turn:ms@speed/moves/thinkMs", then (M10
-      // WP3) the wait's parts "/transferMs/queueMs/setupMs/searchMs"; a reader of the first four
-      // fields is unchanged.
-      data-ai-turns={ctl.aiTurns
-        .filter((t) => !t.skipped)
-        .map(
-          (t) =>
-            `${t.turn}:${t.ms}@${t.speed}/${t.moves}/${t.thinkMs}/${t.transferMs}/${t.queueMs}/${t.setupMs}/${t.searchMs}`,
-        )
-        .join(' ')}
-    >
-      {!L.supported ? (
-        <SmallScreen onHome={onHome} />
-      ) : (
-        <>
-          {/* Under the hotseat curtain nothing behind it is reachable or read (review M3-01, M3-07). */}
-          <div className="stage-wrap" inert={ctl.curtainFor ? true : undefined}>
-            <a
-              className="skip-link"
-              href="#decision"
-              onClick={(e) => {
-                e.preventDefault();
-                focusDecision();
-              }}
-            >
-              Skip to decision
-            </a>
-            <h1 className="sr-only">
-              OPTCG Sim game: {names.player.p1} vs {names.player.p2}
-            </h1>
-            <Board
-              view={view}
-              L={L}
-              cards={cards}
-              names={names}
-              legal={legal}
-              slots={slots}
-              deco={deco}
-              roving={roving}
-              onRove={(z, i) => setRoving((r) => (r[z] === i ? r : { ...r, [z]: i }))}
-              onCard={(h, e: RMouseEvent<HTMLElement>) => {
-                e.stopPropagation();
-                activate(h, e.detail === 0);
-              }}
-              onCardKey={(_h, _e: RKeyboardEvent<HTMLElement>) => undefined}
-              onPreview={onPreview}
-              onCostArea={() => {
-                if (!mine || kind !== 'main') return;
-                if (legal.give.size === 0) {
-                  const r = ctl.session.whyNot(me, {
-                    type: 'giveDon',
-                    target: view.zones[me].leader[0]!.handle,
-                  });
-                  if (r) setWhy({ text: r.text, at: null });
-                  return;
+    <ArtChoiceContext.Provider value={ctl.config.art ?? null}>
+      <main
+        className={`play ${L.density} ${L.rail.w < 320 ? 'narrow-rail' : ''}`}
+        style={style}
+        data-me={me}
+        // Measured AI turns (flows F21), for the pacing check: "turn:ms@speed/moves/thinkMs", then (M10
+        // WP3) the wait's parts "/transferMs/queueMs/setupMs/searchMs"; a reader of the first four
+        // fields is unchanged.
+        data-ai-turns={ctl.aiTurns
+          .filter((t) => !t.skipped)
+          .map(
+            (t) =>
+              `${t.turn}:${t.ms}@${t.speed}/${t.moves}/${t.thinkMs}/${t.transferMs}/${t.queueMs}/${t.setupMs}/${t.searchMs}`,
+          )
+          .join(' ')}
+      >
+        {!L.supported ? (
+          <SmallScreen onHome={onHome} />
+        ) : (
+          <>
+            {/* Under the hotseat curtain nothing behind it is reachable or read (review M3-01, M3-07). */}
+            <div className="stage-wrap" inert={ctl.curtainFor ? true : undefined}>
+              <a
+                className="skip-link"
+                href="#decision"
+                onClick={(e) => {
+                  e.preventDefault();
+                  focusDecision();
+                }}
+              >
+                Skip to decision
+              </a>
+              <h1 className="sr-only">
+                OPTCG Sim game: {names.player.p1} vs {names.player.p2}
+              </h1>
+              <Board
+                view={view}
+                L={L}
+                cards={cards}
+                names={names}
+                legal={legal}
+                slots={slots}
+                deco={deco}
+                roving={roving}
+                onRove={(z, i) => setRoving((r) => (r[z] === i ? r : { ...r, [z]: i }))}
+                onCard={(h, e: RMouseEvent<HTMLElement>) => {
+                  e.stopPropagation();
+                  activate(h, e.detail === 0);
+                }}
+                onCardKey={(_h, _e: RKeyboardEvent<HTMLElement>) => undefined}
+                onPreview={onPreview}
+                onCostArea={() => {
+                  if (!mine || kind !== 'main') return;
+                  if (legal.give.size === 0) {
+                    const r = ctl.session.whyNot(me, {
+                      type: 'giveDon',
+                      target: view.zones[me].leader[0]!.handle,
+                    });
+                    if (r) setWhy({ text: r.text, at: null });
+                    return;
+                  }
+                  setUi(ui.kind === 'don' ? { kind: 'idle' } : { kind: 'don' });
+                }}
+                onTrash={(p) => {
+                  rememberFocus();
+                  setDialog({ kind: 'trash', player: p });
+                }}
+                costLegal={
+                  mine &&
+                  kind === 'main' &&
+                  legal.give.size > 0 &&
+                  ui.kind !== 'target' &&
+                  ui.kind !== 'confirm'
                 }
-                setUi(ui.kind === 'don' ? { kind: 'idle' } : { kind: 'don' });
-              }}
-              onTrash={(p) => {
-                rememberFocus();
-                setDialog({ kind: 'trash', player: p });
-              }}
-              costLegal={
-                mine &&
-                kind === 'main' &&
-                legal.give.size > 0 &&
-                ui.kind !== 'target' &&
-                ui.kind !== 'confirm'
-              }
-              donMode={ui.kind === 'don'}
-              handHidden={ctl.hotseat ? (ctl.handHidden() ? ctl.handVeil : 'none') : 'none'}
-              onShowHand={() => ctl.showHand()}
-              onRevealSticky={() => ctl.setReveal(true, true)}
-              onRevealStart={(id) => {
-                ctl.setReveal(true);
-                const end = (e: PointerEvent) => {
-                  if (e.pointerId !== id) return;
-                  ctl.setReveal(false);
-                  window.removeEventListener('pointerup', end);
-                  window.removeEventListener('pointercancel', end);
-                };
-                window.addEventListener('pointerup', end);
-                window.addEventListener('pointercancel', end);
-              }}
-              mulligan={
-                view.turn.phase === 'setup' &&
-                view.zones[me].hand.length > 0 &&
-                view.zones[me].life.length === 0
-              }
-              midline={midline}
-              oppActivity={
-                view.turn.activePlayer !== me
-                  ? ctl.thinking
-                    ? `${names.player[opp]} is thinking…${ctl.config.tier === 'emperor' ? ' The Emperor thinks longer.' : ''}`
-                    : ctl.activity
-                  : ''
-              }
-              oppThinking={ctl.thinking}
-              oppTier={ctl.config.tier[0]!.toUpperCase() + ctl.config.tier.slice(1)}
-              arrow={arrow}
-              banner={banner}
-              label={boardLabel}
-            />
-            <div className="rail" style={{ left: rail.x, width: rail.w, height: L.H }}>
-              {studyRail ? (
-                <div className="study-rail" style={{ top: logTop, height: L.H - logTop }}>
-                  {studyRail}
-                </div>
-              ) : (
-                <>
-                  <DecisionPanel
-                    g={g}
-                    top={decTop}
-                    parts={parts}
-                    focusSignal={focusSignal}
-                    bodyHidden={cmode === 'tall'}
-                    {...(!tutorialOn && !ctl.hotseat && !ctl.readOnly
-                      ? {
-                          ...(blunderCommitLabel(g) !== undefined
-                            ? { commitLabel: blunderCommitLabel(g)! }
-                            : {}),
-                          ...(ctl.blunder.note ? { commitDescribedBy: BLUNDER_NOTE_ID } : {}),
-                          onCommitIntent: () => ctl.blunder.prime(),
-                          noteSlot: (
-                            <>
-                              <BlunderNote g={g} />
-                              <StagedNote g={g} />
-                              {/* The decision panel owns the rail (a defence, a choice): the hint shows here. */}
-                              {coachRoom &&
-                                cmode === 'strip' &&
-                                tall &&
-                                coach.hint.status !== 'idle' && (
-                                  <div className="hint-in-decision">
-                                    <HintBody g={g} />
-                                  </div>
-                                )}
-                            </>
-                          ),
-                        }
-                      : {})}
-                    {...(tutorialOn ? { tutorial: true } : {})}
-                    {...(tutorialSlot || drillSlot
-                      ? { tutorialSlot: tutorialSlot ?? drillSlot }
-                      : {})}
-                  />
-                  {ctl.toast && (
-                    <p className="toast" style={{ top: decTop - 34 }} role="status">
-                      {ctl.toast}
-                      {ctl.session.canForward && (
-                        <button type="button" className="linkbtn" onClick={() => ctl.forward()}>
-                          ⟳ Forward
-                        </button>
-                      )}
-                    </p>
-                  )}
-                  <div
-                    inert={
-                      dialog?.kind === 'trash' ||
-                      dialog?.kind === 'why' ||
-                      (dock.pinned && dockOpen)
-                        ? true
-                        : undefined
-                    }
-                  >
-                    <GameLog
-                      top={logTop}
-                      height={logH}
-                      lines={lines}
-                      names={names}
-                      ticker={logTicker}
-                      onLink={() => undefined}
-                      onRewindTo={(i) => requestRewind(() => ctl.rewindTo(i))}
-                      canRewind={!view.result && ctl.canRewind()}
-                      hasWhy={(i) => ctl.whyAt(i) !== null}
-                      onWhy={(i) => {
-                        rememberFocus();
-                        setDialog({ kind: 'why', index: i });
-                      }}
-                    />
+                donMode={ui.kind === 'don'}
+                handHidden={ctl.hotseat ? (ctl.handHidden() ? ctl.handVeil : 'none') : 'none'}
+                onShowHand={() => ctl.showHand()}
+                onRevealSticky={() => ctl.setReveal(true, true)}
+                onRevealStart={(id) => {
+                  ctl.setReveal(true);
+                  const end = (e: PointerEvent) => {
+                    if (e.pointerId !== id) return;
+                    ctl.setReveal(false);
+                    window.removeEventListener('pointerup', end);
+                    window.removeEventListener('pointercancel', end);
+                  };
+                  window.addEventListener('pointerup', end);
+                  window.addEventListener('pointercancel', end);
+                }}
+                mulligan={
+                  view.turn.phase === 'setup' &&
+                  view.zones[me].hand.length > 0 &&
+                  view.zones[me].life.length === 0
+                }
+                midline={midline}
+                oppActivity={
+                  view.turn.activePlayer !== me
+                    ? ctl.thinking
+                      ? `${names.player[opp]} is thinking…${ctl.config.tier === 'emperor' ? ' The Emperor thinks longer.' : ''}`
+                      : ctl.activity
+                    : ''
+                }
+                oppThinking={ctl.thinking}
+                oppTier={ctl.config.tier[0]!.toUpperCase() + ctl.config.tier.slice(1)}
+                arrow={arrow}
+                banner={banner}
+                label={boardLabel}
+                rootRef={boardRef}
+                overlay={drag.overlay}
+              />
+              <div className="rail" style={{ left: rail.x, width: rail.w, height: L.H }}>
+                {studyRail ? (
+                  <div className="study-rail" style={{ top: logTop, height: L.H - logTop }}>
+                    {studyRail}
                   </div>
-                  {coachRoom && (
+                ) : (
+                  <>
+                    <DecisionPanel
+                      g={g}
+                      top={decTop}
+                      parts={parts}
+                      focusSignal={focusSignal}
+                      bodyHidden={cmode === 'tall'}
+                      {...(!tutorialOn && !ctl.hotseat && !ctl.readOnly
+                        ? {
+                            ...(blunderCommitLabel(g) !== undefined
+                              ? { commitLabel: blunderCommitLabel(g)! }
+                              : {}),
+                            ...(ctl.blunder.note ? { commitDescribedBy: BLUNDER_NOTE_ID } : {}),
+                            onCommitIntent: () => ctl.blunder.prime(),
+                            noteSlot: (
+                              <>
+                                <BlunderNote g={g} />
+                                <StagedNote g={g} />
+                                {/* The decision panel owns the rail (a defence, a choice): the hint shows here. */}
+                                {coachRoom &&
+                                  cmode === 'strip' &&
+                                  tall &&
+                                  coach.hint.status !== 'idle' && (
+                                    <div className="hint-in-decision">
+                                      <HintBody g={g} />
+                                    </div>
+                                  )}
+                              </>
+                            ),
+                          }
+                        : {})}
+                      {...(tutorialOn ? { tutorial: true } : {})}
+                      {...(tutorialSlot || drillSlot
+                        ? { tutorialSlot: tutorialSlot ?? drillSlot }
+                        : {})}
+                    />
+                    {ctl.toast && (
+                      <p className="toast" style={{ top: decTop - 34 }} role="status">
+                        {ctl.toast}
+                        {ctl.session.canForward && (
+                          <button type="button" className="linkbtn" onClick={() => ctl.forward()}>
+                            ⟳ Forward
+                          </button>
+                        )}
+                      </p>
+                    )}
                     <div
                       inert={
                         dialog?.kind === 'trash' ||
@@ -1378,183 +1439,223 @@ export function Game({
                           : undefined
                       }
                     >
-                      <CoachPanel
-                        g={g}
-                        top={coachTop}
-                        height={coachH}
-                        mode={cmode}
-                        decisionTall={tall}
-                        onWhy={() => {
-                          const i = ctl.lastWhy();
-                          if (i !== null) {
-                            rememberFocus();
-                            setDialog({ kind: 'why', index: i });
-                          }
+                      <GameLog
+                        top={logTop}
+                        height={logH}
+                        lines={lines}
+                        names={names}
+                        ticker={logTicker}
+                        onLink={() => undefined}
+                        onRewindTo={(i) => requestRewind(() => ctl.rewindTo(i))}
+                        canRewind={!view.result && ctl.canRewind()}
+                        hasWhy={(i) => ctl.whyAt(i) !== null}
+                        onWhy={(i) => {
+                          rememberFocus();
+                          setDialog({ kind: 'why', index: i });
                         }}
                       />
                     </div>
-                  )}
-                </>
-              )}
-              <RailHeader
-                top={0}
-                height={rail.head}
-                noticeH={rail.notice}
-                turnChip={
-                  view.turn.phase === 'setup'
-                    ? 'Setup'
-                    : result
-                      ? 'Game over'
-                      : names.hotseat
-                        ? `${names.player[view.turn.activePlayer]}’s turn`
-                        : view.turn.activePlayer === me
-                          ? 'Your turn'
-                          : 'Opponent’s turn'
-                }
-                myTurn={view.turn.activePlayer === me}
-                menuOpen={dialog?.kind === 'menu'}
-                onMenu={() => {
-                  rememberFocus();
-                  setDialog({ kind: 'menu' });
-                }}
-                onFullscreen={() => {
-                  if (document.fullscreenElement) void document.exitFullscreen();
-                  else void document.documentElement.requestFullscreen?.().catch(() => undefined);
-                }}
-                onHome={onHome}
-                rewound={ctl.session.rewound}
-                puzzle={
-                  ctl.puzzle
-                    ? ctl.puzzleState() === 'solved'
-                      ? 'Practice · solved'
-                      : ctl.puzzleState() === 'failed'
-                        ? 'Practice · not this time'
-                        : 'Practice'
-                    : ctl.config.restore && !ctl.readOnly
-                      ? 'From review'
-                      : null
-                }
-              />
-            </div>
-            {dock.handle && dockRect && (
-              <CardDock
-                g={g}
-                handle={dock.handle}
-                pinned={dock.pinned}
-                rect={dockRect}
-                onClose={() => {
-                  setDock({ handle: null, pinned: false, how: 'hover' });
-                  const back = focusMemory.el;
-                  if (dock.pinned && back?.isConnected) back.focus();
-                  else if (dock.pinned)
-                    document.querySelector<HTMLElement>(`[data-handle="${dock.handle}"]`)?.focus();
-                }}
-              />
-            )}
-            {menuFor && index.get(menuFor) && (
-              <ActionMenu
-                g={g}
-                handle={menuFor}
-                onClose={(refocus) => {
-                  setMenuFor(null);
-                  if (refocus)
-                    document.querySelector<HTMLElement>(`[data-handle="${menuFor}"]`)?.focus();
-                }}
-                onTarget={(h) => {
-                  setMenuFor(null);
-                  setUi({ kind: 'target', attacker: h });
-                  const first = legal.attacks.get(h)?.[0];
-                  if (first?.type === 'attack')
-                    setTimeout(
-                      () =>
-                        document
-                          .querySelector<HTMLElement>(`[data-handle="${first.target}"]`)
-                          ?.focus(),
-                      30,
-                    );
-                }}
-                onCount={(h) => {
-                  setMenuFor(null);
-                  setUi({ kind: 'count', target: h, n: 1 });
-                }}
-              />
-            )}
-            {countTarget && ui.kind === 'count' && (
-              <CountDialog
-                g={g}
-                target={countTarget}
-                n={ui.n}
-                setN={(n) => setUi({ kind: 'count', target: countTarget, n })}
-                onClose={() => {
-                  setUi({ kind: 'idle' });
-                  document.querySelector<HTMLElement>(`[data-handle="${countTarget}"]`)?.focus();
-                }}
-              />
-            )}
-            {why && (
-              <div
-                className="whynot"
-                role="status"
-                style={
-                  why.at
-                    ? { left: Math.min(why.at.x, L.boardW - 300), top: Math.max(4, why.at.y - 40) }
-                    : { left: L.axis - 150, top: L.mid.y - 44 }
-                }
-              >
-                {why.text}
+                    {coachRoom && (
+                      <div
+                        inert={
+                          dialog?.kind === 'trash' ||
+                          dialog?.kind === 'why' ||
+                          (dock.pinned && dockOpen)
+                            ? true
+                            : undefined
+                        }
+                      >
+                        <CoachPanel
+                          g={g}
+                          top={coachTop}
+                          height={coachH}
+                          mode={cmode}
+                          decisionTall={tall}
+                          onWhy={() => {
+                            const i = ctl.lastWhy();
+                            if (i !== null) {
+                              rememberFocus();
+                              setDialog({ kind: 'why', index: i });
+                            }
+                          }}
+                        />
+                      </div>
+                    )}
+                  </>
+                )}
+                <RailHeader
+                  top={0}
+                  height={rail.head}
+                  noticeH={rail.notice}
+                  turnChip={
+                    view.turn.phase === 'setup'
+                      ? 'Setup'
+                      : result
+                        ? 'Game over'
+                        : names.hotseat
+                          ? `${names.player[view.turn.activePlayer]}’s turn`
+                          : view.turn.activePlayer === me
+                            ? 'Your turn'
+                            : 'Opponent’s turn'
+                  }
+                  myTurn={view.turn.activePlayer === me}
+                  menuOpen={dialog?.kind === 'menu'}
+                  onMenu={() => {
+                    rememberFocus();
+                    setDialog({ kind: 'menu' });
+                  }}
+                  onFullscreen={() => {
+                    if (document.fullscreenElement) void document.exitFullscreen();
+                    else void document.documentElement.requestFullscreen?.().catch(() => undefined);
+                  }}
+                  onHome={onHome}
+                  rewound={ctl.session.rewound}
+                  puzzle={
+                    ctl.puzzle
+                      ? ctl.puzzleState() === 'solved'
+                        ? 'Practice · solved'
+                        : ctl.puzzleState() === 'failed'
+                          ? 'Practice · not this time'
+                          : 'Practice'
+                      : ctl.config.restore && !ctl.readOnly
+                        ? 'From review'
+                        : null
+                  }
+                />
               </div>
-            )}
-            {goto && (
-              <div className="goto" role="status" style={{ left: L.axis - 160, top: L.mid.y - 70 }}>
-                Go to: <kbd>h</kbd> hand · <kbd>c</kbd> Characters · <kbd>l</kbd> Leader row ·{' '}
-                <kbd>m</kbd> midline · <kbd>p</kbd> decision · <kbd>g</kbd> log · Shift for the
-                opponent
-              </div>
-            )}
-            <Dialogs
-              g={g}
-              dialog={dialog}
-              lines={lines}
-              onClose={() => {
-                setDialog(null);
-                const back = focusMemory.el;
-                // After the dialog unmounts: a native dialog's close() moves focus itself (M3-25).
-                requestAnimationFrame(() => {
-                  if (back?.isConnected) back.focus();
-                  else focusDecision();
-                });
-              }}
-              setDialog={setDialog}
-            />
-          </div>
-          {ctl.curtainFor && (
-            <div
-              className="curtain"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="curtain-title"
-            >
-              <div className="curtain-card">
-                <h2 id="curtain-title">Pass to {names.player[ctl.curtainFor]}</h2>
-                <p>
-                  Both hands are hidden. {names.player[ctl.curtainFor]}: press Space when you are
-                  ready.
-                </p>
-                <button
-                  type="button"
-                  className="btn primary big"
-                  autoFocus
-                  onClick={() => ctl.liftCurtain()}
+              {dock.handle && dockRect && (dock.pinned || !drag.dragging) && (
+                <CardDock
+                  g={g}
+                  handle={dock.handle}
+                  pinned={dock.pinned}
+                  rect={dockRect}
+                  onClose={() => {
+                    setDock({ handle: null, pinned: false, how: 'hover' });
+                    // Closing the detail view drops the selection it made (M11).
+                    if (dock.pinned && ui.kind === 'selected') setUi({ kind: 'idle' });
+                    const back = focusMemory.el;
+                    if (dock.pinned && back?.isConnected) back.focus();
+                    else if (dock.pinned)
+                      document
+                        .querySelector<HTMLElement>(`[data-handle="${dock.handle}"]`)
+                        ?.focus();
+                  }}
                 >
-                  I’m {names.player[ctl.curtainFor]} · show my side <kbd>Space</kbd>
-                </button>
-              </div>
+                  {dock.pinned && (
+                    <ActionMenu
+                      g={g}
+                      handle={dock.handle}
+                      onClose={(refocus) => {
+                        const h = dock.handle;
+                        setMenuFor(null);
+                        if (refocus)
+                          document.querySelector<HTMLElement>(`[data-handle="${h}"]`)?.focus();
+                      }}
+                      onTarget={(h) => {
+                        setMenuFor(null);
+                        setUi({ kind: 'target', attacker: h });
+                        const first = legal.attacks.get(h)?.[0];
+                        if (first?.type === 'attack')
+                          setTimeout(
+                            () =>
+                              document
+                                .querySelector<HTMLElement>(`[data-handle="${first.target}"]`)
+                                ?.focus(),
+                            30,
+                          );
+                      }}
+                      onCount={(h) => {
+                        setMenuFor(null);
+                        setUi({ kind: 'count', target: h, n: 1 });
+                      }}
+                    />
+                  )}
+                </CardDock>
+              )}
+              {countTarget && ui.kind === 'count' && (
+                <CountDialog
+                  g={g}
+                  target={countTarget}
+                  n={ui.n}
+                  setN={(n) => setUi({ kind: 'count', target: countTarget, n })}
+                  onClose={() => {
+                    setUi({ kind: 'idle' });
+                    document.querySelector<HTMLElement>(`[data-handle="${countTarget}"]`)?.focus();
+                  }}
+                />
+              )}
+              {why && (
+                <div
+                  className="whynot"
+                  role="status"
+                  style={
+                    why.at
+                      ? {
+                          left: Math.min(why.at.x, L.boardW - 300),
+                          top: Math.max(4, why.at.y - 40),
+                        }
+                      : { left: L.axis - 150, top: L.mid.y - 44 }
+                  }
+                >
+                  {why.text}
+                </div>
+              )}
+              {goto && (
+                <div
+                  className="goto"
+                  role="status"
+                  style={{ left: L.axis - 160, top: L.mid.y - 70 }}
+                >
+                  Go to: <kbd>h</kbd> hand · <kbd>c</kbd> Characters · <kbd>l</kbd> Leader row ·{' '}
+                  <kbd>m</kbd> midline · <kbd>p</kbd> decision · <kbd>g</kbd> log · Shift for the
+                  opponent
+                </div>
+              )}
+              <Dialogs
+                g={g}
+                dialog={dialog}
+                lines={lines}
+                onClose={() => {
+                  setDialog(null);
+                  const back = focusMemory.el;
+                  // After the dialog unmounts: a native dialog's close() moves focus itself (M3-25).
+                  requestAnimationFrame(() => {
+                    if (back?.isConnected) back.focus();
+                    else focusDecision();
+                  });
+                }}
+                setDialog={setDialog}
+              />
             </div>
-          )}
-        </>
-      )}
-      <Announcer polite={ctl.polite} assertive={ctl.assertive} />
-    </main>
+            {ctl.curtainFor && (
+              <div
+                className="curtain"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="curtain-title"
+              >
+                <div className="curtain-card">
+                  <h2 id="curtain-title">Pass to {names.player[ctl.curtainFor]}</h2>
+                  <p>
+                    Both hands are hidden. {names.player[ctl.curtainFor]}: press Space when you are
+                    ready.
+                  </p>
+                  <button
+                    type="button"
+                    className="btn primary big"
+                    autoFocus
+                    onClick={() => ctl.liftCurtain()}
+                  >
+                    I’m {names.player[ctl.curtainFor]} · show my side <kbd>Space</kbd>
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+        <Announcer polite={ctl.polite} assertive={ctl.assertive} />
+      </main>
+    </ArtChoiceContext.Provider>
   );
 }
 
@@ -1623,12 +1724,6 @@ function ActionMenu({
   onCount: (h: string) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const pos = placeBeside(anchorOf(handle), 260, 200, g.L.boardW);
-  useLayoutEffect(() => {
-    ref.current
-      ?.querySelector<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])')
-      ?.focus();
-  }, [handle, g.L.boardW]);
   const c = g.cardOf(handle);
   const items: { label: string; key?: string; run?: () => void; disabled?: string }[] = [];
   const play = g.legal.play.get(handle);
@@ -1680,19 +1775,19 @@ function ActionMenu({
       });
     }
   }
-  if (c?.card) items.push({ label: 'Inspect', key: 'I', run: () => g.openInspector(handle) });
   const run = (i: (typeof items)[number]) => {
     if (i.disabled || !i.run) return;
     onClose(false);
     i.run();
   };
+  if (items.length === 0)
+    return <p className="subtle mi-none">Nothing to do with this card right now.</p>;
   return (
     <div
       ref={ref}
-      className="popmenu"
+      className="popmenu inline"
       role="menu"
       aria-label={`Actions for ${g.nameOf(handle)}`}
-      style={pos}
       onKeyDown={(e) => {
         const els = [...(ref.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
         const i = els.indexOf(document.activeElement as HTMLElement);
@@ -1704,7 +1799,7 @@ function ActionMenu({
           e.preventDefault();
           els[(i + (e.key === 'ArrowDown' ? 1 : els.length - 1)) % els.length]?.focus();
         } else if (e.key === 'Tab') {
-          onClose(false);
+          // The detail view keeps focus inside itself.
         } else {
           const hit = items.find((x) => x.key && x.key.toLowerCase() === e.key.toLowerCase());
           if (hit) {
@@ -1715,7 +1810,6 @@ function ActionMenu({
         }
       }}
     >
-      <div className="ph">{g.nameOf(handle)}</div>
       {items.map((i) => (
         <button
           key={i.label}
