@@ -146,9 +146,9 @@ test('counter or take it: a Counter staged, the live maths, then committed as on
 }, info) => {
   test.setTimeout(180_000);
   await noArt(page);
-  // sid e2e-c3: the first item is a should-counter item, where staging stops the attack (the bank's
-  // seeded order moves whenever the bank grows (M11 Track C, twice); e2e-c1 and e2e-c2 now open take items).
-  await page.goto('drills/counter/run?source=bank&count=10&sid=e2e-c3');
+  // sid e2e-c6: the first item is a should-counter item, where staging stops the attack (the bank's
+  // seeded order moves whenever the bank grows (M11 Track C, twice; M11 Pudding); e2e-c1 to e2e-c3 now open take items).
+  await page.goto('drills/counter/run?source=bank&count=10&sid=e2e-c6');
   await expect(page.locator('#decision')).toHaveAttribute('data-kind', 'counter', {
     timeout: 45_000,
   });
