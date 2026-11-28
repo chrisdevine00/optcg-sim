@@ -556,3 +556,24 @@ details.srcs summary { cursor: pointer; color: var(--color-text-muted); font-siz
 .comp .zoom .side dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 10px 0; }
 .comp .zoom .side dt { color: var(--color-text-muted); } .comp .zoom .side dd { margin: 0; font-weight: 600; }
 .comp .zoom .side .live { color: var(--color-plate-buff, #7be0a8); }
+
+/* Comp 2 (owner, 2026-11-28): the ENTIRE card is always visible. Nothing is drawn on a card: tags sit beside it. */
+.comp .card .glyph, .comp .card .cchip, .comp .card .b { display: none; }
+.comp .tags { position: absolute; display: flex; gap: 3px; z-index: 5; pointer-events: none; }
+.comp .tags.side { left: calc(100% + 5px); top: 0; flex-direction: column; align-items: flex-start; }
+.comp .tags.below { left: 0; top: calc(100% + 3px); flex-direction: row; }
+.comp .tags.above { left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); flex-direction: row; }
+.comp .tg { display: inline-flex; align-items: center; gap: 2px; height: 16px; padding: 0 4px; border-radius: 4px; background: var(--color-plate); color: var(--color-plate-text); font: 700 11px/1 var(--font-num); font-feature-settings: var(--font-num-features); white-space: nowrap; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1); }
+.comp.roomy .tg { height: 20px; font-size: 13px; padding: 0 5px; }
+.comp .tg.buff { color: var(--color-plate-buff); } .comp .tg.debuff { color: var(--color-plate-debuff); }
+.comp .tg.don i { color: var(--color-don); font-style: normal; }
+.comp .tg.act { background: var(--color-accent); color: var(--color-on-accent); border-radius: 50%; width: 16px; padding: 0; justify-content: center; }
+.comp.roomy .tg.act { width: 20px; }
+.comp .tg.attack { background: var(--color-attack); color: var(--color-on-attack); }
+.comp .card.rested .art { filter: none; }
+.comp .card.dim .face { opacity: 0.45; }
+/* Trash: the count sits beside the top card, not on it */
+.comp [aria-label^="Your trash"] > .plate { top: auto !important; left: 50% !important; bottom: 2px; transform: translateX(-50%); }
+.comp [aria-label^="Opponent’s trash"] > .plate { left: auto !important; right: calc(100% + 4px); top: 2px !important; }
+.comp .costarea.pm .dl.given { right: 96px !important; }
+.comp [aria-label^="Your trash"] > .plate { top: calc(100% + 3px) !important; bottom: auto; }

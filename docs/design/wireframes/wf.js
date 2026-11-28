@@ -64,12 +64,12 @@
    * tokens); your DON!! deck and Trash reach down beside the hand, and the opponent's are drawn smaller to fit
    * beside their strip.
    */
-  function playmat(roomy) {
+  function playmat(roomy, clean) {
     const base = roomy ? G.roomy : G.compact;
     const W = base.W, H = base.H, boardW = base.mat[2];
     const P = roomy
       ? { strip: 40, g: 10, gH: 10, mid: 52, bottom: 8, margin: 24, peek: false }
-      : { strip: 28, g: 6, gH: 6, mid: 36, bottom: 3, margin: 16, peek: true };
+      : { strip: 28, g: 6, gH: 6, mid: 36, bottom: 3, margin: 16, peek: !clean };
     const RATIO = 88 / 63, E = 0.4, hf = P.peek ? 0.6 : 1;
     const fixed = P.strip + 7 * P.g + P.gH + P.mid + P.bottom;
     let h = Math.floor((H - fixed) / (4 + hf + 2 * E));
@@ -93,25 +93,27 @@
     const lx = axis - h / 2;
     const oppSmallH = P.strip + g + e;        // the opponent's DON!! deck and Trash fit beside their strip
     const R = (a, b, c, d) => [Math.round(a), Math.round(b), Math.round(c), Math.round(d)];
-    const pitch = h + g;
+    // Clean cards (M11 comp 2): nothing is drawn on a card, so each slot has a gutter to its right for tags
+    const tg = clean ? (roomy ? 44 : 30) : 0;
+    const pitch = h + g + tg;
     const out = {
       ...base, playmat: true, peek: P.peek, card: [w, h], slot: h, tok: [Math.round(w * 0.29), Math.round(w * 0.29 * RATIO)],
       axis, handGap: 8, gap: g, colW, e,
       oppSmall: [Math.round(oppSmallH / RATIO), oppSmallH],
       oppId: R(inner0, yStrip, axis - 1.5 * w - inner0 - g, P.strip),
-      oppHand: R(axis - 1.5 * w, yStrip, 3 * w + (inner1 - axis - 1.5 * w) , P.strip),
+      oppHand: R(axis - 1.5 * w, yStrip, 3 * w + (inner1 - axis - 1.5 * w) - (clean ? 70 : 0), P.strip),
       oppDonDeck: R(leftX, 0, colW, oppSmallH), oppTrash: R(rightX, 0, colW, oppSmallH),
       oppCost: R(inner0, yOppE, inner1 - inner0, e),
-      oppLife: R(leftX, yOppL, colW, 2 * h + g), oppLeader: R(lx, yOppL, h, h), oppStage: R(lx + h + g, yOppL, h, h),
+      oppLife: R(leftX, yOppL, colW, 2 * h + g), oppLeader: R(lx, yOppL, h, h), oppStage: R(lx + pitch, yOppL, h, h),
       oppDeck: R(rightX, yOppL, colW, h),
       charX: [-2, -1, 0, 1, 2].map((k) => Math.round(axis + k * pitch - h / 2)), oppCharY: yOppC, myCharY: yMyC,
       mid: R(m, yMid, boardW - 2 * m, P.mid), midCentre: [Math.round(axis - 260), Math.round(axis + 260)],
-      myLife: R(leftX, yMyC, colW, 2 * h + g), myLeader: R(lx, yMyL, h, h), myStage: R(lx + h + g, yMyL, h, h),
+      myLife: R(leftX, yMyC, colW, 2 * h + g), myLeader: R(lx, yMyL, h, h), myStage: R(lx + pitch, yMyL, h, h),
       myDeck: R(rightX, yMyL, colW, h),
       myCost: R(inner0, yMyE, inner1 - inner0, e),
       myDonDeck: R(leftX, yMyE, colW, H - yMyE - P.bottom), myTrash: R(rightX, yMyE, colW, H - yMyE - P.bottom),
       myHand: R(inner0, yHand, inner1 - inner0, handH),
-      charArea: { opp: R(axis - 2.5 * h - 2 * g - 6, yOppC - 4, 5 * h + 4 * g + 12, h + 8), me: R(axis - 2.5 * h - 2 * g - 6, yMyC - 4, 5 * h + 4 * g + 12, h + 8) },
+      charArea: { opp: R(axis - 2 * pitch - h / 2 - 6, yOppC - 4, 4 * pitch + h + tg + 12, h + 8), me: R(axis - 2 * pitch - h / 2 - 6, yMyC - 4, 4 * pitch + h + tg + 12, h + 8) },
       rows: { yStrip, yOppE, yOppL, yOppC, yMid, yMyC, yMyL, yMyE, yHand },
     };
     out.handMax = Math.floor((out.myHand[2] + 8) / (w + 8));
@@ -184,7 +186,19 @@
     const mine = c.who === 'Your' || c.inHand || c.mine || o.mine;
     return `<${tag} class="${cls}" ${c.id ? `id="${c.id}"` : ''} style="left:${x}px;top:${y}px;width:${bw}px;height:${bh}px" aria-label="${esc(label)}" ${tag === 'button' ? 'type="button"' : 'role="img"'} data-name="${esc(c.n)}" data-g="${c.g || ''}" ${mine ? 'data-mine="1"' : ''}>
       ${peek}<span class="face" aria-hidden="true"><span class="art">${(window.WF_ART && c.cid && WF_ART[c.cid]) ? `<img class="real" alt="" src="${WF_ART[c.cid]}">` : '<span class="al">art</span>'}</span><span class="foot"><span class="nm">${esc(c.n).replace(/\.(?=\S)/g, '.​')}</span><span class="band"><span class="ini">${esc((c.colInit) || (COLOURS[c.col || 'blue'] || '')[0])}</span></span></span></span>
-      ${cost}${g.clean && !/ (buff|debuff)"/.test(pow) ? '' : pow}${don}${kwClean ? '' : kw}${ctr}${glyph}${chips}</${tag}>`;
+      ${g.clean ? cleanTags(c, base, costDir) : `${cost}${pow}${don}${kw}${ctr}${glyph}${chips}`}</${tag}>`;
+  }
+  // Clean cards: every marker sits beside the card, never on it (gutter at the right; below a rested card;
+  // above a hand card). Only what the print cannot say: a changed power or cost, given DON!!, state, the action.
+  function cleanTags(c, base, costDir) {
+    const t = [];
+    if (c.g) t.push(`<span class="tg act" aria-hidden="true">${GLYPH[c.g][0]}</span>`);
+    if (c.p !== undefined && c.p !== null && !c.timing && c.p !== base) t.push(`<span class="tg ${c.p > base ? 'buff' : 'debuff'}">${String(c.p).replace('-', '−')}${c.p > base ? '▲' : '▼'}</span>`);
+    if (costDir) t.push(`<span class="tg ${costDir}">cost ${c.cost}</span>`);
+    if (c.don) t.push(`<span class="tg don"><i aria-hidden="true">◆</i>${c.don}</span>`);
+    (c.chips || []).forEach((x) => t.push(`<span class="tg ${x.cls || ''}">${String(x.t).replace('✓ ', '')}</span>`));
+    if (c.r && !c.noRestChip) t.push('<span class="tg" aria-hidden="true">⟳ Rested</span>');
+    return t.length ? `<span class="tags ${c.inHand ? 'above' : c.r ? 'below' : 'side'}" aria-hidden="true">${t.join('')}</span>` : '';
   }
   function autoName(c) {
     const bits = [c.who ? `${c.who} ${c.n}` : c.n];
@@ -429,7 +443,7 @@
   /* ---------- Board ---------- */
   function renderBoard(el, cfg, opt = {}) {
     const roomy = opt.density ? opt.density === 'roomy' : isRoomy();
-    const g = cfg.layout === 'playmat' ? playmat(roomy) : (roomy ? G.roomy : G.compact);
+    const g = cfg.layout === 'playmat' ? playmat(roomy, !!cfg.clean) : (roomy ? G.roomy : G.compact);
     const R = {};
     if (cfg.clean) g.clean = true;
     el.classList.toggle('comp', !!cfg.clean);
