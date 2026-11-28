@@ -94,6 +94,11 @@ export interface GameConfig {
   aiDeck?: string[];
   /** Search budgets: `ms` in play (the default), `iterations` for tests that must repeat. */
   aiBudgets?: 'iterations' | 'ms';
+  /**
+   * Chosen artworks (card number → artwork id) from the saved decks in this game: cosmetic, read by
+   * the board, hand and previews (M11). The human's deck wins where both decks name a card.
+   */
+  art?: Record<string, string>;
   /** Tests: an in-process stand-in for the worker. */
   aiPort?: (cards: Card[], game: GameInfo) => AiPort;
   /**

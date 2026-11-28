@@ -24,6 +24,7 @@ import {
 } from '../tutorial/timing.ts';
 import type { TutorialTimingLog } from '../tutorial/types.ts';
 import { Link } from '../router.tsx';
+import { FACE_MODES, setFaceMode, useFaceMode } from '../art/index.ts';
 import { OfflineLine } from '../shell/OfflineLine.tsx';
 import { DataSection } from './DataSection.tsx';
 import './settings.css';
@@ -54,6 +55,7 @@ export default function SettingsRoute() {
   const [welcomeAsked, setWelcomeAsked] = useState(() => loadWelcome() !== null);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [said, setSaid] = useState('');
+  const faces = useFaceMode();
 
   const change = (patch: Partial<CoachProfile>, words: string) => {
     const next = { ...loadProfile(), ...patch };
@@ -86,6 +88,36 @@ export default function SettingsRoute() {
         Stored in this browser only. Changes apply at once and to the next game you start.
       </p>
       <OfflineLine />
+
+      <section aria-labelledby="set-cards">
+        <h2 id="set-cards">Cards</h2>
+        <fieldset className="set-faces" aria-describedby="set-faces-hint">
+          <legend>Card faces</legend>
+          <p id="set-faces-hint" className="subtle">
+            On the board, in your hand and in previews. Full card shows the whole scan (every
+            available scan carries a SAMPLE watermark). Art window shows the clean top of the art
+            with the name below. Text first leads with the name and type. Live cost and power always
+            sit on their own plates.
+          </p>
+          <div className="set-seg">
+            {FACE_MODES.map((o) => (
+              <label key={o.v}>
+                <input
+                  type="radio"
+                  name="set-faces"
+                  value={o.v}
+                  checked={faces === o.v}
+                  onChange={() => {
+                    setFaceMode(o.v);
+                    setSaid(`Card faces: ${o.label}.`);
+                  }}
+                />
+                {o.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </section>
 
       <section aria-labelledby="set-coach">
         <h2 id="set-coach">Coach</h2>

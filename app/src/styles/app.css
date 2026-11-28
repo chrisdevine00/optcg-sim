@@ -422,6 +422,46 @@ kbd {
   padding-left: 4px;
 }
 
+/* "Card faces: Full card" (M11, card-face-study.md §6, the default): once the scan loads it covers the whole
+   face, frame and all; until then the art-window frame shows, so nothing shifts. Plates (z 2) stay on top. */
+.face[data-faces='full'][data-art='image'] .face-art {
+  inset: 0;
+  z-index: 1;
+}
+.face[data-faces='full'] .face-art img {
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  object-fit: cover;
+}
+/* "Text first" (treatment B): name and type lead below a small crop of the clean art band. */
+.face[data-faces='text'] .face-art {
+  inset: calc(var(--badge-h) + var(--badge-inset) + 4px) 7% auto;
+  height: 27%;
+  border-radius: 3px;
+}
+.face[data-faces='text'] .face-art img {
+  width: 100%;
+  left: 0;
+  top: -26%;
+}
+.face[data-faces='text'] .face-foot {
+  top: calc(var(--badge-h) + var(--badge-inset) + 31% + 6px);
+  padding-top: 2px;
+}
+.face[data-faces='text'] .face-name {
+  -webkit-line-clamp: 3;
+}
+.face[data-faces='text'][data-art='text'] .face-art {
+  inset: 0 0 42% 0;
+  height: auto;
+  border-radius: 0;
+}
+.face[data-faces='text'][data-art='text'] .face-foot {
+  top: 58%;
+}
+
 /* ---------- Card browser ---------- */
 /* The browser fills the viewport on wide screens; only the filter column and the results scroll. DOM order is
    results first (search, then the grid), filters second, so the keyboard reaches the results first (M1-02). */

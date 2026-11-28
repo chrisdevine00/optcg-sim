@@ -134,6 +134,7 @@ async function startGame(choice: SetupChoice): Promise<GameController> {
   config.aiCardIds = [theirDeck.spec.leader, ...theirDeck.spec.main];
   config.aiDeck = theirDeck.spec.main;
   config.myDeck = mineDeck.spec.main;
+  config.art = { ...savedDeck(choice.theirDeck)?.art, ...savedDeck(choice.myDeck)?.art };
   const chooser: PlayerId | undefined =
     choice.first === 'me' ? 'p1' : choice.first === 'opp' ? 'p2' : undefined;
   const ctl = new GameController(

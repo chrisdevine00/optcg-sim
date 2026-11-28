@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { Artwork, Card } from '@optcg/cards';
 import { imageCandidates } from './sources.ts';
 import { reportArtFailure, useArtStatus } from './status.ts';
+import { useFaceMode, type FaceMode } from './faceMode.ts';
+import { useChosenArtwork } from './artChoice.tsx';
 
 const INITIALS: Record<string, string> = {
   Red: 'R',
@@ -54,17 +56,21 @@ const LEGAL_WORDS: Record<string, string> = {
 };
 
 /**
- * Card face, treatment C from docs/design/card-face-study.md: the scan's clean upper band as an "art window"
- * (no SAMPLE watermark), our own name footer and colour band, and live stats on opaque plates. When no image
- * loads, the same frame shows the card as text, so nothing shifts when art arrives or fails. `tile` adds the
- * browser's extras: a type line in the footer and a Standard-legality chip.
+ * Card face (docs/design/card-face-study.md §6). `full` (the default, the owner's choice in M11): the whole
+ * scan, SAMPLE watermark included, laid over the frame once it loads. `window` (treatment C): the scan's clean
+ * upper band as an art window with our own name footer and colour band. `text` (treatment B): name and type
+ * lead, with a small art crop. Live stats sit on opaque plates in every mode. When no image loads, the same
+ * frame shows the card as text, so nothing shifts when art arrives or fails. `tile` adds the browser's
+ * extras (a type line and a Standard-legality chip) and always uses the art window, so the grids keep
+ * their names readable.
  */
 export function CardFace({
   card,
-  artwork = card.artworks[0],
+  artwork: artworkProp,
   load = true,
   tile = false,
   plates = true,
+  mode,
 }: {
   card: Card;
   artwork?: Artwork | undefined;
@@ -72,7 +78,13 @@ export function CardFace({
   tile?: boolean;
   /** False on the board, which draws live values on its own plates (board.md §2.3). */
   plates?: boolean;
+  /** Overrides the "Card faces" setting. */
+  mode?: FaceMode;
 }) {
+  const chosen = useChosenArtwork(card);
+  const artwork = artworkProp ?? chosen;
+  const setting = useFaceMode();
+  const faces: FaceMode = mode ?? (tile ? 'window' : setting);
   const art = useArt(artwork, load);
   const focus = card.artFocus;
   const showText = !art.src && !art.waiting;
@@ -86,6 +98,7 @@ export function CardFace({
       className={`face${tile ? ' face-tile' : ''}`}
       aria-hidden="true"
       data-art={showText ? 'text' : art.loaded ? 'image' : 'loading'}
+      data-faces={faces}
     >
       <span className="face-art">
         {art.src && (
@@ -100,7 +113,7 @@ export function CardFace({
             draggable={false}
             onLoad={art.onLoad}
             onError={art.onError}
-            style={focus ? { objectPosition: `${focus.x}% ${focus.y}%` } : undefined}
+            style={focus && faces !== 'full' ? { objectPosition: `${focus.x}% ${focus.y}%` } : undefined}
           />
         )}
         {showText && (
@@ -142,7 +155,7 @@ export function CardFace({
       )}
       <span className="face-foot">
         <span className="face-name">{card.name.replace(/\.(?=\S)/g, '.\u200b')}</span>
-        {tile && card.types.length > 0 && (
+        {(tile || faces === 'text') && card.types.length > 0 && (
           <span className="face-type">{card.types.join(' / ')}</span>
         )}
         <span className="face-band" style={{ background: band }}>
