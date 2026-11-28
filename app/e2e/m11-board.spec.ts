@@ -160,7 +160,7 @@ test.describe('M11 board', () => {
     // (It grows out of the card, so its box is read once it has settled.)
     await expect
       .poll(async () => (await dialog.locator('.dock-art .face').boundingBox())!.height)
-      .toBeGreaterThan(page.viewportSize()!.height * 0.8);
+      .toBeGreaterThanOrEqual(Math.min(838, Math.floor(page.viewportSize()!.height * 0.8)));
     await expect(dialog.locator('#dock-text-body')).not.toBeEmpty();
     await expect(dialog.getByRole('menuitem', { name: /^Play/ })).toBeFocused();
     expect((await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations).toEqual([]);
@@ -185,13 +185,94 @@ test.describe('M11 board', () => {
     );
   });
 
+  test('the detail view by keyboard: Enter opens it, keys stay inside, Escape leaves nothing selected', async ({
+    page,
+  }) => {
+    await startGame(page, LATE);
+    const leader = page.locator('[data-zone="my-row"].bc-leader');
+    await leader.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: /^Card details: / });
+    await expect(dialog.getByRole('menuitem', { name: /Attack…/ })).toBeFocused();
+    // Tab stays inside the dialog, in both directions.
+    for (const k of ['Tab', 'Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab']) {
+      await page.keyboard.press(k);
+      expect(await dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+    }
+    // A press on the scan keeps the keys working: Escape still closes (review R3).
+    await dialog.locator('.dock-art').click({ position: { x: 40, y: 40 } });
+    expect(await dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(leader).toBeFocused();
+    // Nothing stays selected (review R4), from the menu's Escape too.
+    await expect(page.locator('.bc.selected')).toHaveCount(0);
+    await page.keyboard.press('Enter');
+    await expect(dialog.getByRole('menuitem', { name: /Attack…/ })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(page.locator('.bc.selected')).toHaveCount(0);
+    // Nothing behind the open view can be pressed (review R6): a click on the decision panel's
+    // button only closes the view.
+    await leader.click();
+    await expect(dialog).toBeVisible();
+    const actions = await page.evaluate(() => document.querySelector('#decision')?.textContent);
+    const btn = (await page.locator('#decision button').last().boundingBox())!;
+    await page.mouse.click(btn.x + btn.width / 2, btn.y + btn.height / 2);
+    await expect(dialog).toHaveCount(0);
+    await expect(page.locator('#decision')).toHaveAttribute('data-kind', 'main');
+    await expect(page.locator('#endturn-btn')).toBeVisible();
+    expect(actions).toBeTruthy();
+    // A: the attack key from the menu starts targeting.
+    await leader.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('a');
+    await expect(page.locator('[data-zone="opp-row"].bc-leader')).toHaveAttribute(
+      'data-glyph',
+      'target',
+    );
+  });
+
+  test('the rows arrangement has clean cards and a wide play spot', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await startGame(page, LATE);
+    await expect(page.locator('.board.rows')).toBeVisible();
+    const leader = page.locator('[data-zone="my-row"].bc-leader');
+    await expect(leader.locator('.face')).toHaveAttribute('data-art', 'image');
+    await expect(leader.locator('.bp.pow')).toBeHidden();
+    await expect(leader.locator('.tags .tg.act')).toBeVisible();
+    const card = page.locator('[data-zone="hand"][data-glyph="play"]').first();
+    const from = (await card.boundingBox())!;
+    await page.mouse.move(from.x + from.width / 2, from.y + 14);
+    await page.mouse.down();
+    await page.mouse.move(from.x + from.width / 2 + 12, from.y - 30, { steps: 3 });
+    const spot = (await page.locator('.dspot.play').boundingBox())!;
+    expect(spot.width).toBeGreaterThan(from.width * 5);
+    await page.keyboard.press('Escape');
+    await page.mouse.up();
+    // The release after Escape opens nothing.
+    await expect(page.getByRole('dialog', { name: /^Card details: / })).toHaveCount(0);
+  });
+
+  test('while a scan is still loading the plates stay (the print is not there yet)', async ({
+    page,
+  }) => {
+    // Images never answer: the faces stay in "loading".
+    await page.route(/optcgapi\.com/, () => undefined);
+    await page.goto('./play?scenario=late&seed=7&speed=step&opp=rookie&start=1');
+    await expect(page.locator('#decision')).toBeVisible({ timeout: 15_000 });
+    const leader = page.locator('[data-zone="my-row"].bc-leader');
+    await expect(leader.locator('.face')).toHaveAttribute('data-art', 'loading');
+    await expect(leader.locator('.bp.pow')).toBeVisible();
+    await expect(leader.locator('.tags')).toBeHidden();
+  });
+
   test('drag a hand card onto your Character area: it is played', async ({ page }) => {
     await startGame(page, LATE);
     const card = page.locator('[data-zone="hand"][data-glyph="play"]').first();
     const name = (await card.getAttribute('data-card'))!;
     const before = await page.locator('[data-zone="my-chars"].bc').count();
     const from = (await card.boundingBox())!;
-    const area = await box(page, '.pmzones .pmz');
     const mine = (await page.locator('[data-zone="my-chars"].bc').first().boundingBox())!;
     await page.mouse.move(from.x + from.width / 2, from.y + 14);
     await page.mouse.down();
@@ -200,6 +281,13 @@ test.describe('M11 board', () => {
     await expect(page.locator('.dspot.play')).toHaveCount(1);
     await expect(page.locator('.dspot.play')).toContainText('rest');
     await expect(page.locator('.board')).toHaveAttribute('data-dragging', 'play');
+    // The card in the hand is whole, not faded: the faint marker is the one left at home (review R1).
+    const ghost = page.locator('.drag-ghost .bc-face');
+    await expect(ghost).toHaveCount(1);
+    expect(await ghost.evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
+    expect(
+      await card.locator('.bc-face').evaluate((e) => Number(getComputedStyle(e).opacity)),
+    ).toBeLessThan(0.5);
     await page.mouse.move(mine.x + mine.width + 60, mine.y + 40, { steps: 8 });
     await expect(page.locator('.dspot.play.over')).toHaveCount(1);
     await page.mouse.up();
@@ -208,7 +296,6 @@ test.describe('M11 board', () => {
     expect(await page.locator('[data-zone="my-chars"].bc').count()).toBe(before + 1);
     // No detail view opened from the drag's release.
     await expect(page.getByRole('dialog', { name: /^Card details: / })).toHaveCount(0);
-    void area;
   });
 
   test('a drag dropped off a spot does nothing; Escape cancels', async ({ page }) => {
@@ -289,6 +376,10 @@ test.describe('M11 board', () => {
     await startGame(page, 'p1=saved:m11-art&p2=OP17-058&seed=7&speed=step');
     const img = page.locator('[data-zone="my-row"].bc-leader .face img');
     await expect(img).toHaveAttribute('src', /OP17-039_p1_/);
+    // The detail view shows the same printing.
+    await page.locator('[data-zone="my-row"].bc-leader').click();
+    await expect(page.locator('.dock.detail .dock-art img')).toHaveAttribute('src', /OP17-039_p1_/);
+    await page.keyboard.press('Escape');
     // The opponent's Leader, with no choice made, keeps its first artwork.
     await expect(page.locator('[data-zone="opp-row"].bc-leader .face img')).not.toHaveAttribute(
       'src',

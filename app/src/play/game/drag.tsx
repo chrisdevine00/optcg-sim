@@ -9,7 +9,7 @@
  * The ghost and the aiming line are drawn imperatively (they follow the pointer every frame); the
  * spots are React state, which changes only when the pointer enters or leaves one.
  */
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Rect } from '../board/layout.ts';
 
 export interface DropSpot {
@@ -49,10 +49,16 @@ interface Live {
 }
 
 export function useBoardDrag(
-  boardRef: RefObject<HTMLElement | null>,
+  /** The board element (held in state, so a remounted board is bound again). */
+  board: HTMLElement | null,
   /** What a press on `target` may drag, from the current legal actions; null for nothing. */
   sourceOf: (target: HTMLElement) => DragSource | null,
   enabled: boolean,
+  /**
+   * Changes whenever what a drag was started against may no longer hold (a new decision, the hand
+   * hidden): a drag in progress is cancelled, so a drop never acts on a state that has moved on.
+   */
+  cancelKey: string,
 ): { overlay: ReactNode; dragging: boolean } {
   const [view, setView] = useState<{ spots: DropSpot[]; over: number } | null>(null);
   const layer = useRef<HTMLDivElement>(null);
@@ -62,9 +68,18 @@ export function useBoardDrag(
     sourceRef.current = sourceOf;
   });
 
+  const cancelRef = useRef<(() => void) | null>(null);
   useEffect(() => {
-    const board = boardRef.current;
+    cancelRef.current?.();
+  }, [cancelKey]);
+
+  useEffect(() => {
     if (!board || !enabled) return;
+    let alive = true;
+    // A piece that is settling after a drop: no second drag starts until it has landed.
+    let settling = false;
+    // Escape ended a drag while the button was still down: the click of its release is swallowed.
+    let swallowRelease = false;
     const origin = () => board.getBoundingClientRect();
     const local = (e: PointerEvent) => {
       const o = origin();
@@ -140,6 +155,7 @@ export function useBoardDrag(
         ghost.removeAttribute('data-handle');
         ghost.removeAttribute('data-zone');
         ghost.removeAttribute('data-item');
+        ghost.removeAttribute('data-drag');
         ghost.tabIndex = -1;
         ghost.setAttribute('aria-hidden', 'true');
         ghost.className = 'bc drag-ghost';
@@ -173,14 +189,27 @@ export function useBoardDrag(
       setView({ spots: d.src.spots, over: -1 });
       void p;
     };
-    const hit = (d: Live, p: { x: number; y: number }) =>
-      d.src.spots.findIndex(
-        (s) =>
-          p.x >= s.rect.x - 8 &&
-          p.x <= s.rect.x + s.rect.w + 8 &&
-          p.y >= s.rect.y - 8 &&
-          p.y <= s.rect.y + s.rect.h + 8,
-      );
+    // The spot under the pointer; failing that, the nearest one within 8 px (so a near miss still lands).
+    const hit = (d: Live, p: { x: number; y: number }) => {
+      const within = (s: DropSpot, m: number) =>
+        p.x >= s.rect.x - m &&
+        p.x <= s.rect.x + s.rect.w + m &&
+        p.y >= s.rect.y - m &&
+        p.y <= s.rect.y + s.rect.h + m;
+      const inside = d.src.spots.findIndex((s) => within(s, 0));
+      if (inside >= 0) return inside;
+      let best = -1;
+      let bestD = Infinity;
+      d.src.spots.forEach((s, i) => {
+        if (!within(s, 8)) return;
+        const dist = Math.hypot(p.x - (s.rect.x + s.rect.w / 2), p.y - (s.rect.y + s.rect.h / 2));
+        if (dist < bestD) {
+          bestD = dist;
+          best = i;
+        }
+      });
+      return best;
+    };
     const move = (d: Live, p: { x: number; y: number }) => {
       const over = hit(d, p);
       if (over !== d.over) {
@@ -230,16 +259,21 @@ export function useBoardDrag(
         if (fade) el.style.opacity = '0';
         setTimeout(res, dur + 20);
       });
-    const finish = async (d: Live, cancel: boolean) => {
-      const spot = !cancel && d.over >= 0 ? d.src.spots[d.over]! : null;
-      // The click that follows a drag's pointerup must not also act on the card under it.
+    // The click that follows a drag's pointerup must not also act on the card under it.
+    const swallowClick = () => {
       const swallow = (e: MouseEvent) => {
         e.stopPropagation();
         e.preventDefault();
       };
       window.addEventListener('click', swallow, { capture: true, once: true });
       setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 80);
+    };
+    const finish = async (d: Live, cancel: boolean, released: boolean) => {
+      const spot = !cancel && d.over >= 0 ? d.src.spots[d.over]! : null;
+      if (released) swallowClick();
+      else swallowRelease = true;
       live.current = null;
+      settling = true;
       if (d.ghost) {
         if (spot?.handle)
           await settle(
@@ -257,12 +291,20 @@ export function useBoardDrag(
           );
         else await settle(d.ghost, 'translate(0, 0) scale(1)', 220, false);
       }
+      settling = false;
+      if (!alive) return;
       cleanup(d);
       spot?.drop();
     };
+    cancelRef.current = () => {
+      const d = live.current;
+      if (!d) return;
+      if (d.started) void finish(d, true, false);
+      else live.current = null;
+    };
 
     const down = (e: PointerEvent) => {
-      if (e.button !== 0 || e.pointerType === 'touch' || live.current) return;
+      if (e.button !== 0 || e.pointerType === 'touch' || live.current || settling) return;
       const t = e.target as HTMLElement | null;
       if (!t || !board.contains(t)) return;
       const src = sourceRef.current(t);
@@ -293,20 +335,24 @@ export function useBoardDrag(
       move(d, p);
     };
     const up = (e: PointerEvent) => {
+      if (swallowRelease) {
+        swallowRelease = false;
+        swallowClick();
+      }
       const d = live.current;
       if (!d || e.pointerId !== d.pointerId) return;
       if (!d.started) {
         live.current = null;
         return;
       }
-      void finish(d, e.type === 'pointercancel');
+      void finish(d, e.type === 'pointercancel', true);
     };
     const key = (e: KeyboardEvent) => {
       const d = live.current;
       if (e.key !== 'Escape' || !d?.started) return;
       e.preventDefault();
       e.stopPropagation();
-      void finish(d, true);
+      void finish(d, true, false);
     };
     const noNative = (e: Event) => e.preventDefault();
     board.addEventListener('pointerdown', down);
@@ -322,9 +368,17 @@ export function useBoardDrag(
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
       window.removeEventListener('keydown', key, true);
+      alive = false;
+      cancelRef.current = null;
       if (live.current) cleanup(live.current);
+      else {
+        // A piece was settling: clear what it left on the board.
+        delete board.dataset.dragging;
+        delete board.dataset.nodrop;
+        board.querySelectorAll<HTMLElement>('[data-drag]').forEach((n) => delete n.dataset.drag);
+      }
     };
-  }, [boardRef, enabled]);
+  }, [board, enabled]);
 
   const overlay = (
     <div className="drag-layer" aria-hidden="true">

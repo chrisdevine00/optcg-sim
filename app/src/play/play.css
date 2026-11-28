@@ -2041,10 +2041,10 @@
   gap: 3px;
   pointer-events: none;
 }
-.bc.clean:not(:has(.face[data-art='text'])) > .tags {
+.bc.clean:has(.face[data-art='image']) > .tags {
   display: flex;
 }
-.bc.clean:not(:has(.face[data-art='text'])) > :is(.bp, .cchip, .glyph, .don-peek) {
+.bc.clean:has(.face[data-art='image']) > :is(.bp, .cchip, .glyph, .don-peek) {
   display: none;
 }
 .tags.side {
@@ -2163,8 +2163,10 @@
   left: 0;
   top: 0;
   z-index: var(--z-dock);
-  background: rgb(5 7 10 / 0.8);
   cursor: zoom-out;
+}
+.dock.detail:focus {
+  outline: none;
 }
 .dock.pinned.detail {
   display: flex;
@@ -2444,6 +2446,21 @@
   }
 }
 /* A face-up Life card is clean too: its name is in the hover preview, the detail view and its accessible name. */
-.bc.clean:not(:has(.face[data-art='text'])) > .lface-name {
+.bc.clean:has(.face[data-art='image']) > .lface-name {
   display: none;
+}
+
+/* Forced colours: tags and drop labels keep an edge when their fills are replaced. */
+@media (forced-colors: active) {
+  .tg,
+  .dspot-label,
+  .dtile {
+    border: 1px solid CanvasText;
+  }
+  .dspot {
+    border-color: Highlight;
+  }
+  .bc[data-drag='aim'] {
+    outline-color: Highlight;
+  }
 }

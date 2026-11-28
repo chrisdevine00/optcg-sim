@@ -68,6 +68,18 @@ export function CardDock({
     );
     (first ?? ref.current?.querySelector<HTMLElement>('.dock-close'))?.focus();
   }, [pinned, handle]);
+  // Escape closes the view wherever focus is (a click on the scan leaves it on the page).
+  useEffect(() => {
+    if (!pinned) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || ref.current?.contains(e.target as Node)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      onClose();
+    };
+    window.addEventListener('keydown', key, true);
+    return () => window.removeEventListener('keydown', key, true);
+  });
   // The scan grows out of the card that was opened; the panel follows (instant under reduced motion).
   useLayoutEffect(() => {
     if (!pinned || reduced()) return;
@@ -210,7 +222,13 @@ export function CardDock({
       <>
         <div
           className="detail-scrim"
-          style={{ width: boardW, height: H }}
+          // It covers the whole window, so nothing behind the view can be pressed while it is open; only
+          // the board is darkened, so the log and the decision stay readable.
+          style={{
+            width: g.L.W,
+            height: H,
+            background: `linear-gradient(to right, rgb(5 7 10 / 0.8) ${boardW}px, transparent ${boardW}px)`,
+          }}
           onClick={onClose}
           aria-hidden="true"
         />
@@ -225,7 +243,15 @@ export function CardDock({
           }}
           role="dialog"
           aria-modal="true"
+          tabIndex={-1}
           aria-label={`Card details: ${card.name}`}
+          // A press on the scan or the text keeps focus in the dialog, so its keys keep working.
+          onMouseDown={(e) => {
+            if (!(e.target as HTMLElement).closest('button, [tabindex="0"]')) {
+              e.preventDefault();
+              ref.current?.focus();
+            }
+          }}
           // The card's text is the dialog's description, so it is read on open (M3 pass F7).
           aria-describedby="dock-text-body"
           onKeyDown={(e) => {
@@ -242,7 +268,8 @@ export function CardDock({
               ];
               const i = els.indexOf(document.activeElement as HTMLElement);
               e.preventDefault();
-              els[(i + (e.shiftKey ? els.length - 1 : 1)) % els.length]?.focus();
+              const next = i < 0 ? (e.shiftKey ? els.length - 1 : 0) : i + (e.shiftKey ? -1 : 1);
+              els[(next + els.length) % els.length]?.focus();
             }
           }}
         >

@@ -124,8 +124,12 @@ export function BoardCard(p: BoardCardProps) {
   const chipTone = chips[0]?.tone ?? '';
   const clean = useFaceMode() === 'full';
   // Keywords the card has now that its print does not show (an effect gave them).
-  const printed = `${def?.keywords.join(' ') ?? ''} ${def?.effectText ?? ''}`;
-  const gained = c.keywords.filter((k) => KW[k] && !printed.includes(k));
+  // (Printed means in the card's keyword list, or a keyword line of its own text: "[Blocker] (…)".)
+  const printsKw = (k: string) =>
+    !!def &&
+    ((def.keywords as readonly string[]).includes(k) ||
+      new RegExp(`(^|\\n)\\s*\\[${k}\\]`).test(def.effectText));
+  const gained = c.keywords.filter((k) => KW[k] && !printsKw(k));
   const inHand = p.zone === 'hand' || p.zone === 'mulligan';
   const style: CSSProperties = {
     ...p.style,

@@ -997,11 +997,11 @@ export function Game({
 
   // ---------------- Drag and drop (board.md §4.3, M11) ----------------
   // An accelerator over the click flow: the same legal actions, the same confirm steps.
-  const boardRef = useRef<HTMLDivElement>(null);
+  const [boardEl, setBoardEl] = useState<HTMLDivElement | null>(null);
   const dragSourceOf = (t: HTMLElement): DragSource | null => {
     if (!mine || kind !== 'main' || dialog || dock.pinned) return null;
     if (ui.kind !== 'idle' && ui.kind !== 'selected' && ui.kind !== 'don') return null;
-    const board = boardRef.current;
+    const board = boardEl;
     if (!board) return null;
     const o = board.getBoundingClientRect();
     const rectOf = (h: string): Rect | null => {
@@ -1016,7 +1016,11 @@ export function Game({
       if (c && play && c.zone === 'hand') {
         const def = c.view.card ? cards.get(c.view.card) : undefined;
         const cost = c.view.cost ?? def?.cost ?? 0;
-        const area = def?.category === 'Stage' ? L.me.stage : (L.me.charArea ?? L.me.chars[2]!);
+        // Rows arrangement: the span of the five Character slots.
+        const first = L.me.chars[0]!;
+        const last = L.me.chars[4]!;
+        const span = { x: first.x, y: first.y, w: last.x + last.w - first.x, h: first.h };
+        const area = def?.category === 'Stage' ? L.me.stage : (L.me.charArea ?? span);
         return {
           kind: 'play',
           el: cardEl,
@@ -1083,7 +1087,12 @@ export function Game({
     }
     return null;
   };
-  const drag = useBoardDrag(boardRef, dragSourceOf, !ctl.readOnly);
+  const drag = useBoardDrag(
+    boardEl,
+    dragSourceOf,
+    !ctl.readOnly,
+    `${decisionKey}|${ctl.handHidden()}`,
+  );
 
   // ---------------- Preview dock timing (board.md §3.12) ----------------
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -1375,7 +1384,7 @@ export function Game({
                 arrow={arrow}
                 banner={banner}
                 label={boardLabel}
-                rootRef={boardRef}
+                rootRef={setBoardEl}
                 overlay={drag.overlay}
               />
               <div className="rail" style={{ left: rail.x, width: rail.w, height: L.H }}>
@@ -1548,6 +1557,8 @@ export function Game({
                       onClose={(refocus) => {
                         const h = dock.handle;
                         setMenuFor(null);
+                        // Escape from the menu closes the view and drops the selection it made.
+                        if (refocus && ui.kind === 'selected') setUi({ kind: 'idle' });
                         if (refocus)
                           document.querySelector<HTMLElement>(`[data-handle="${h}"]`)?.focus();
                       }}
