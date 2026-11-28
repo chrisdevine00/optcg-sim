@@ -71,6 +71,10 @@ export function CardDock({
       style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }}
       aria-label={pinned ? `Inspector: ${card.name}` : undefined}
       aria-hidden={pinned ? undefined : true}
+      // Chrome makes a scrolling box with nothing focusable inside a Tab stop of its own. When the
+      // card text overflows (wider fonts on Linux), the hover preview became one: an aria-hidden Tab
+      // stop the audit found "fully hidden" (2026-11-28, drill-don on CI). -1 keeps it out of the order.
+      tabIndex={pinned ? undefined : -1}
       // The hover preview is never a Tab stop (M3-30): it holds nothing focusable, and (pointer-events: none)
       // it never takes a click from what is under it. Game.tsx keeps it open while the pointer is inside its
       // box (WCAG 1.4.13 hoverable, M10 W5-1).

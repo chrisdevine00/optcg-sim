@@ -98,3 +98,28 @@ test('the hover preview stays open while the pointer is on it, and closes when t
   await page.mouse.move(2, 2);
   await expect(dock).toHaveCount(0, { timeout: 20_000 });
 });
+
+// The unpinned hover preview is never a Tab stop, even when its text overflows and it scrolls
+// (Chrome makes such a scroller focusable on its own). Found on Linux CI, where wider fonts made the
+// text overflow (drill-don audit, 2026-11-28). Revert: drop tabIndex={-1} on the unpinned dock.
+test('the hover preview is never a Tab stop, even when its text overflows', async ({ page }) => {
+  await startGame(page, 'scenario=full&speed=4');
+  await nextDecision(page);
+  // Force the overflow a long card text causes on Linux.
+  await page.addStyleTag({ content: '.dock:not(.pinned) { height: 80px !important; }' });
+  const card = page.locator('.bc[data-zone="hand"]').first();
+  const cb = (await card.boundingBox())!;
+  await page.mouse.move(cb.x + cb.width / 2, cb.y + cb.height / 2);
+  const dock = page.locator('.dock:not(.pinned)');
+  await expect(dock).toBeVisible({ timeout: 20_000 });
+  expect(await dock.evaluate((d) => d.scrollHeight > d.clientHeight)).toBe(true);
+  // The guard itself: Chrome's focusable-scroller rule does not fire in every layout here (it did on
+  // Linux CI), so the attribute that rules it out is checked directly as well.
+  await expect(dock).toHaveAttribute('tabindex', '-1');
+  let reached = false;
+  for (let i = 0; i < 80 && !reached; i++) {
+    await page.keyboard.press('Tab');
+    reached = await page.evaluate(() => !!document.activeElement?.closest('.dock:not(.pinned)'));
+  }
+  expect(reached).toBe(false);
+});
