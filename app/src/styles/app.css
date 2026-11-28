@@ -1085,3 +1085,7 @@ kbd {
   font-weight: normal;
   font-size: var(--text-sm);
 }
+/* Full card: the scan carries its own cost, power and Counter, so the face's own plates give way once it loads. */
+.face[data-faces='full'][data-art='image'] > .plate {
+  display: none;
+}
