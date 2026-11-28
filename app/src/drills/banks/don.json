@@ -5281,7 +5281,7 @@
         "firstPlayer": "p2",
         "p1": {
           "leader": "OP18-021",
-          "hand": ["ST18-004", "OP18-072", "ST18-004", "EB02-017", "ST18-004", "OP18-061"],
+          "hand": ["OP18-061", "EB02-035", "OP18-061", "EB02-017", "OP18-031", "OP15-035"],
           "life": ["OP01-081", "OP01-081", "OP01-081", "OP01-081"],
           "characters": ["EB02-017", "OP18-072"],
           "costArea": {
@@ -5293,23 +5293,25 @@
             "EB02-017",
             "EB02-017",
             "EB02-017",
-            "PRB02-012",
-            "PRB02-012",
-            "PRB02-012",
-            "PRB02-012",
+            "OP18-070",
+            "OP18-070",
+            "OP18-070",
+            "OP18-070",
+            "OP15-035",
+            "OP15-035",
+            "OP15-035",
             "OP18-061",
             "OP18-061",
             "OP18-061",
             "OP18-061",
-            "ST18-004",
-            "ST18-004",
-            "ST18-004",
-            "ST18-004",
-            "OP18-066",
-            "OP18-066",
-            "OP18-066",
-            "OP18-066",
-            "OP18-072",
+            "OP18-031",
+            "OP18-031",
+            "OP18-031",
+            "OP18-031",
+            "EB02-035",
+            "EB02-035",
+            "EB02-035",
+            "EB02-035",
             "OP18-072",
             "OP18-072",
             "OP18-072",
@@ -5318,42 +5320,36 @@
             "OP18-034",
             "OP18-034",
             "EB02-061",
-            "EB02-061",
-            "OP18-038",
-            "OP18-038",
-            "OP18-038",
-            "OP18-038",
-            "OP18-075",
-            "OP18-075",
-            "OP18-075",
-            "OP18-075",
+            "OP18-118",
+            "OP18-118",
+            "OP18-118",
+            "OP18-074",
+            "OP18-074",
+            "OP18-074",
+            "OP18-074",
             "OP18-076",
             "OP18-076",
             "OP18-076",
             "OP18-076",
-            "OP18-077",
-            "OP18-077",
-            "OP18-077",
-            "OP18-077",
             "OP18-078",
             "OP18-078",
             "OP18-078",
-            "OP18-078"
+            "OP18-078",
+            "OP18-075",
+            "OP18-075",
+            "OP18-077",
+            "OP18-077"
           ]
         },
         "p2": {
           "leader": "OP17-039",
           "characters": [
             {
-              "card": "OP17-045",
-              "rested": true
-            },
-            {
-              "card": "OP17-052",
+              "card": "OP17-046",
               "rested": true
             }
           ],
-          "life": ["OP01-081", "OP01-081", "OP01-081"],
+          "life": ["OP01-081", "OP01-081", "OP01-081", "OP01-081"],
           "hand": [],
           "costArea": {
             "active": 9,
@@ -5418,7 +5414,7 @@
       "lines": [
         {
           "id": "spend",
-          "label": "Play The Franky Family (5), play Iceburg (2), play Nami (1)",
+          "label": "Play Sanji & Pudding (5), play Iceburg (2), play Nami (1)",
           "actions": [
             {
               "type": "playCard",
@@ -5427,12 +5423,12 @@
             },
             {
               "type": "playCard",
-              "card": "$xa54si0",
+              "card": "$98kk91s",
               "player": "p1"
             },
             {
               "type": "pick",
-              "choice": "$liqc9lm",
+              "choice": "$eykxt0x",
               "player": "p1"
             },
             {
@@ -5457,17 +5453,17 @@
             },
             {
               "type": "pick",
-              "choice": "$0o64hkp",
+              "choice": "$9sb9jv8",
               "player": "p1"
             },
             {
               "type": "order",
-              "first": "$9sb9jv8",
+              "first": "$0o64hkp",
               "player": "p1"
             },
             {
               "type": "order",
-              "first": "$eykxt0x",
+              "first": "$qf9x1vn",
               "player": "p1"
             },
             {
@@ -5566,7 +5562,7 @@
         },
         {
           "id": "play-give-one",
-          "label": "Play The Franky Family (5), give 1 DON!! to your Leader, attack",
+          "label": "Play Sanji & Pudding (5), give 1 DON!! to your Leader, attack",
           "actions": [
             {
               "type": "playCard",
@@ -5607,8 +5603,13 @@
         },
         {
           "id": "two-cheaper",
-          "label": "Play Zoro-Juurou (4), play Zoro-Juurou (4)",
+          "label": "Play Sanji & Pudding (5), play Iceburg (2)",
           "actions": [
+            {
+              "type": "playCard",
+              "card": "$r71io9f",
+              "player": "p1"
+            },
             {
               "type": "playCard",
               "card": "$98kk91s",
@@ -5616,7 +5617,12 @@
             },
             {
               "type": "pick",
-              "choice": "$pqa6fax",
+              "choice": "$eykxt0x",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$m20k6za",
               "player": "p1"
             },
             {
@@ -5630,44 +5636,14 @@
               "player": "p1"
             },
             {
-              "type": "order",
-              "first": "$liqc9lm",
-              "player": "p1"
-            },
-            {
-              "type": "playCard",
-              "card": "$ism0a3b",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$0o64hkp",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$9sb9jv8",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$eykxt0x",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$wrv4ffr",
-              "player": "p1"
-            },
-            {
               "type": "endTurn",
               "player": "p1"
             }
           ],
-          "unused": 0
+          "unused": 1
         }
       ],
-      "best": ["spend", "give-attack", "two-cheaper"],
+      "best": ["spend", "give-attack"],
       "hold": false
     },
     {
@@ -6960,154 +6936,154 @@
       "hold": false
     },
     {
-      "id": "don-51",
+      "id": "don-56",
       "drill": "don",
       "lesson": "L09-don-efficiency",
       "source": {
         "kind": "bank",
-        "seed": 51
+        "seed": 56
       },
-      "mine": "OP18-021",
-      "theirs": "OP13-001",
+      "mine": "OP17-058",
+      "theirs": "OP17-058",
       "first": false,
       "certainty": "any-hand",
       "label": "any-hand",
       "scenario": {
-        "seed": 51,
-        "turn": 6,
+        "seed": 56,
+        "turn": 4,
         "activePlayer": "p1",
         "firstPlayer": "p2",
         "p1": {
-          "leader": "OP18-021",
-          "hand": ["OP18-034", "OP18-061", "EB02-017", "OP18-061", "OP18-034"],
+          "leader": "OP17-058",
+          "hand": ["OP17-075", "EB04-032", "EB04-032", "OP17-075", "EB04-032"],
           "life": ["OP01-081", "OP01-081", "OP01-081", "OP01-081"],
-          "characters": ["PRB02-012"],
+          "characters": ["OP17-073", "OP17-074"],
           "costArea": {
-            "active": 6,
+            "active": 4,
             "rested": 0
           },
           "decklist": [
-            "EB02-017",
-            "EB02-017",
-            "EB02-017",
-            "EB02-017",
-            "PRB02-012",
-            "PRB02-012",
-            "PRB02-012",
-            "PRB02-012",
-            "OP18-061",
-            "OP18-061",
-            "OP18-061",
-            "OP18-061",
-            "ST18-004",
-            "ST18-004",
-            "ST18-004",
-            "ST18-004",
-            "OP18-066",
-            "OP18-066",
-            "OP18-066",
-            "OP18-066",
-            "OP18-072",
-            "OP18-072",
-            "OP18-072",
-            "OP18-072",
-            "OP18-034",
-            "OP18-034",
-            "OP18-034",
-            "OP18-034",
-            "EB02-061",
-            "EB02-061",
-            "OP18-038",
-            "OP18-038",
-            "OP18-038",
-            "OP18-038",
-            "OP18-075",
-            "OP18-075",
-            "OP18-075",
-            "OP18-075",
-            "OP18-076",
-            "OP18-076",
-            "OP18-076",
-            "OP18-076",
-            "OP18-077",
-            "OP18-077",
-            "OP18-077",
-            "OP18-077",
-            "OP18-078",
-            "OP18-078",
-            "OP18-078",
-            "OP18-078"
+            "EB04-030",
+            "EB04-031",
+            "EB04-031",
+            "EB04-031",
+            "EB04-031",
+            "EB04-032",
+            "EB04-032",
+            "EB04-032",
+            "EB04-032",
+            "EB04-040",
+            "OP07-077",
+            "OP07-077",
+            "OP07-077",
+            "OP07-077",
+            "OP09-077",
+            "OP09-077",
+            "OP15-078",
+            "OP15-078",
+            "OP15-078",
+            "OP15-078",
+            "OP17-060",
+            "OP17-061",
+            "OP17-061",
+            "OP17-061",
+            "OP17-062",
+            "OP17-062",
+            "OP17-062",
+            "OP17-063",
+            "OP17-063",
+            "OP17-063",
+            "OP17-065",
+            "OP17-065",
+            "OP17-073",
+            "OP17-073",
+            "OP17-073",
+            "OP17-073",
+            "OP17-074",
+            "OP17-074",
+            "OP17-074",
+            "OP17-074",
+            "OP17-075",
+            "OP17-075",
+            "OP17-075",
+            "OP17-075",
+            "OP17-076",
+            "OP17-077",
+            "ST34-004",
+            "ST34-004",
+            "ST34-004",
+            "ST34-004"
           ]
         },
         "p2": {
-          "leader": "OP13-001",
+          "leader": "OP17-058",
           "characters": [
             {
-              "card": "OP14-031",
+              "card": "EB04-031",
               "rested": true
             },
             {
-              "card": "OP13-027",
+              "card": "EB04-032",
               "rested": true
             }
           ],
-          "life": ["OP01-081", "OP01-081", "OP01-081", "OP01-081"],
+          "life": ["OP01-081", "OP01-081", "OP01-081"],
           "hand": [],
           "costArea": {
-            "active": 7,
+            "active": 5,
             "rested": 0
           },
           "decklist": [
-            "EB04-002",
-            "EB04-002",
-            "EB04-002",
-            "EB04-002",
-            "EB04-007",
-            "EB04-007",
-            "EB04-007",
-            "EB04-007",
-            "OP01-016",
-            "OP01-016",
-            "OP01-016",
-            "OP01-016",
-            "OP04-016",
-            "OP04-016",
-            "OP05-038",
-            "OP05-038",
-            "OP12-037",
-            "OP13-027",
-            "OP13-027",
-            "OP13-027",
-            "OP13-027",
-            "OP13-040",
-            "OP13-118",
-            "OP13-118",
-            "OP13-118",
-            "OP14-022",
-            "OP14-022",
-            "OP14-022",
-            "OP14-022",
-            "OP14-031",
-            "OP14-031",
-            "OP14-031",
-            "OP14-031",
-            "OP15-032",
-            "OP15-032",
-            "OP15-035",
-            "OP15-035",
-            "OP15-035",
-            "OP15-035",
-            "OP17-022",
-            "OP17-022",
-            "ST21-003",
-            "ST21-003",
-            "ST31-004",
-            "ST31-004",
-            "ST31-004",
-            "ST31-005",
-            "ST31-005",
-            "ST31-005",
-            "ST31-005"
+            "EB04-030",
+            "EB04-031",
+            "EB04-031",
+            "EB04-031",
+            "EB04-031",
+            "EB04-032",
+            "EB04-032",
+            "EB04-032",
+            "EB04-032",
+            "EB04-040",
+            "OP07-077",
+            "OP07-077",
+            "OP07-077",
+            "OP07-077",
+            "OP09-077",
+            "OP09-077",
+            "OP15-078",
+            "OP15-078",
+            "OP15-078",
+            "OP15-078",
+            "OP17-060",
+            "OP17-061",
+            "OP17-061",
+            "OP17-061",
+            "OP17-062",
+            "OP17-062",
+            "OP17-062",
+            "OP17-063",
+            "OP17-063",
+            "OP17-063",
+            "OP17-065",
+            "OP17-065",
+            "OP17-073",
+            "OP17-073",
+            "OP17-073",
+            "OP17-073",
+            "OP17-074",
+            "OP17-074",
+            "OP17-074",
+            "OP17-074",
+            "OP17-075",
+            "OP17-075",
+            "OP17-075",
+            "OP17-075",
+            "OP17-076",
+            "OP17-077",
+            "ST34-004",
+            "ST34-004",
+            "ST34-004",
+            "ST34-004"
           ]
         }
       },
@@ -7116,36 +7092,26 @@
       "lines": [
         {
           "id": "spend",
-          "label": "Play Franky (6)",
+          "label": "Play X.Drake (2), play X.Drake (2)",
           "actions": [
             {
               "type": "playCard",
-              "card": "$w7t9jfl",
+              "card": "$n1nrb2z",
               "player": "p1"
             },
             {
-              "type": "pick",
-              "choice": "$5uooph3",
+              "type": "optional",
+              "accept": false,
               "player": "p1"
             },
             {
-              "type": "pick",
-              "choice": "$mmpv3hy",
+              "type": "playCard",
+              "card": "$zu9bokj",
               "player": "p1"
             },
             {
-              "type": "order",
-              "first": "$nx7opk0",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$po3u7ln",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$pwfd045",
+              "type": "optional",
+              "accept": false,
               "player": "p1"
             },
             {
@@ -7157,43 +7123,43 @@
         },
         {
           "id": "give-attack",
-          "label": "Give 6 DON!! to your Leader, attack",
+          "label": "Give 4 DON!! to your Leader, attack",
           "actions": [
             {
               "type": "giveDon",
-              "target": "$ztche7o",
+              "target": "$l5hmrxg",
               "player": "p1"
             },
             {
               "type": "giveDon",
-              "target": "$ztche7o",
+              "target": "$l5hmrxg",
               "player": "p1"
             },
             {
               "type": "giveDon",
-              "target": "$ztche7o",
+              "target": "$l5hmrxg",
               "player": "p1"
             },
             {
               "type": "giveDon",
-              "target": "$ztche7o",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$ztche7o",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$ztche7o",
+              "target": "$l5hmrxg",
               "player": "p1"
             },
             {
               "type": "attack",
-              "attacker": "$ztche7o",
-              "target": "$s8c9177",
+              "attacker": "$l5hmrxg",
+              "target": "$t7lcegb",
               "player": "p1"
+            },
+            {
+              "type": "optional",
+              "accept": false,
+              "player": "p1"
+            },
+            {
+              "type": "optional",
+              "accept": false,
+              "player": "p2"
             },
             {
               "type": "block",
@@ -7225,47 +7191,42 @@
               "player": "p1"
             }
           ],
-          "unused": 6
+          "unused": 4
         },
         {
           "id": "play-give-one",
-          "label": "Play Franky (6), attack",
+          "label": "Play X.Drake (2), give 1 DON!! to your Leader, attack",
           "actions": [
             {
               "type": "playCard",
-              "card": "$w7t9jfl",
+              "card": "$n1nrb2z",
               "player": "p1"
             },
             {
-              "type": "pick",
-              "choice": "$5uooph3",
+              "type": "optional",
+              "accept": false,
               "player": "p1"
             },
             {
-              "type": "pick",
-              "choice": "$mmpv3hy",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$nx7opk0",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$po3u7ln",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$pwfd045",
+              "type": "giveDon",
+              "target": "$l5hmrxg",
               "player": "p1"
             },
             {
               "type": "attack",
-              "attacker": "$ztche7o",
-              "target": "$s8c9177",
+              "attacker": "$l5hmrxg",
+              "target": "$t7lcegb",
               "player": "p1"
+            },
+            {
+              "type": "optional",
+              "accept": false,
+              "player": "p1"
+            },
+            {
+              "type": "optional",
+              "accept": false,
+              "player": "p2"
             },
             {
               "type": "block",
@@ -7286,71 +7247,10 @@
               "player": "p1"
             }
           ],
-          "unused": 0
-        },
-        {
-          "id": "two-cheaper",
-          "label": "Play Iceburg (2), play Iceburg (2)",
-          "actions": [
-            {
-              "type": "playCard",
-              "card": "$zgekta5",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$nx7opk0",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$po3u7ln",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$mmpv3hy",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$pwfd045",
-              "player": "p1"
-            },
-            {
-              "type": "playCard",
-              "card": "$16unwoq",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$ny191q5",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$r7tn29f",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$bmtt7eh",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$gvhelnl",
-              "player": "p1"
-            },
-            {
-              "type": "endTurn",
-              "player": "p1"
-            }
-          ],
-          "unused": 2
+          "unused": 1
         }
       ],
-      "best": ["spend", "give-attack", "play-give-one"],
+      "best": ["spend", "give-attack"],
       "hold": false
     },
     {
@@ -7373,7 +7273,7 @@
         "firstPlayer": "p1",
         "p1": {
           "leader": "OP18-021",
-          "hand": ["OP15-069", "OP18-075", "OP18-076", "OP18-078", "OP18-078"],
+          "hand": ["OP18-061", "OP18-075", "OP18-076", "OP18-077", "OP18-078"],
           "life": ["OP01-081", "OP01-081", "OP01-081", "OP01-081"],
           "characters": [],
           "costArea": {
@@ -7383,13 +7283,6 @@
           "decklist": [
             "EB02-017",
             "EB02-017",
-            "EB02-017",
-            "EB02-017",
-            "OP15-069",
-            "OP15-069",
-            "OP15-069",
-            "OP15-069",
-            "OP18-070",
             "OP18-070",
             "OP18-070",
             "OP18-061",
@@ -7399,24 +7292,29 @@
             "ST18-004",
             "ST18-004",
             "ST18-004",
-            "EB02-035",
-            "EB02-035",
-            "EB02-035",
-            "EB02-035",
-            "OP18-027",
-            "OP18-027",
-            "OP18-027",
-            "OP18-034",
-            "OP18-034",
-            "OP18-034",
-            "OP18-034",
+            "ST18-004",
+            "OP18-031",
+            "OP18-031",
+            "OP18-031",
+            "OP18-031",
+            "OP18-066",
+            "OP18-066",
+            "OP18-066",
+            "OP18-066",
+            "OP18-072",
+            "OP18-072",
+            "OP18-072",
             "EB02-061",
-            "OP18-038",
-            "OP18-038",
-            "OP18-038",
-            "OP18-038",
-            "OP12-037",
-            "OP12-037",
+            "EB02-061",
+            "OP18-034",
+            "OP18-034",
+            "OP15-078",
+            "OP15-078",
+            "OP09-078",
+            "OP09-078",
+            "OP09-078",
+            "OP09-078",
+            "EB02-021",
             "OP18-075",
             "OP18-075",
             "OP18-075",
@@ -7425,12 +7323,14 @@
             "OP18-076",
             "OP18-076",
             "OP18-076",
-            "OP18-078",
-            "OP18-078",
-            "OP18-078",
-            "OP18-078",
             "OP18-077",
-            "OP18-077"
+            "OP18-077",
+            "OP18-077",
+            "OP18-077",
+            "OP18-078",
+            "OP18-078",
+            "OP18-078",
+            "OP18-078"
           ]
         },
         "p2": {
@@ -7506,7 +7406,7 @@
       "lines": [
         {
           "id": "spend",
-          "label": "Play Nola (1)",
+          "label": "Play Iceburg (2)",
           "actions": [
             {
               "type": "playCard",
@@ -7514,19 +7414,59 @@
               "player": "p1"
             },
             {
+              "type": "pick",
+              "choice": "$6ubmvwn",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$unsneo9",
+              "player": "p1"
+            },
+            {
+              "type": "order",
+              "first": "$3kl3f0q",
+              "player": "p1"
+            },
+            {
+              "type": "order",
+              "first": "$x6mijl6",
+              "player": "p1"
+            },
+            {
               "type": "endTurn",
               "player": "p1"
             }
           ],
-          "unused": 2
+          "unused": 1
         },
         {
           "id": "leader-last",
-          "label": "Play Nola (1), use your Leader's effect (DON!! −1: play a Stage)",
+          "label": "Play Iceburg (2), use your Leader's effect (DON!! −1: play a Stage)",
           "actions": [
             {
               "type": "playCard",
               "card": "$41h1iab",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$6ubmvwn",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$unsneo9",
+              "player": "p1"
+            },
+            {
+              "type": "order",
+              "first": "$3kl3f0q",
+              "player": "p1"
+            },
+            {
+              "type": "order",
+              "first": "$x6mijl6",
               "player": "p1"
             },
             {
@@ -7559,7 +7499,7 @@
               "player": "p1"
             }
           ],
-          "unused": 1
+          "unused": 0
         },
         {
           "id": "leader-first",
@@ -7585,7 +7525,7 @@
             },
             {
               "type": "playCard",
-              "card": "$x6mijl6",
+              "card": "$41h1iab",
               "player": "p1"
             },
             {
@@ -7595,12 +7535,12 @@
             },
             {
               "type": "pick",
-              "choice": "$3kl3f0q",
+              "choice": "$6ubmvwn",
               "player": "p1"
             },
             {
               "type": "order",
-              "first": "$6ubmvwn",
+              "first": "$3kl3f0q",
               "player": "p1"
             },
             {
@@ -7663,7 +7603,7 @@
         },
         {
           "id": "spend-give",
-          "label": "Play Nola (1), give 2 DON!! to your Leader, attack",
+          "label": "Play Iceburg (2), give 1 DON!! to your Leader, attack",
           "actions": [
             {
               "type": "playCard",
@@ -7671,8 +7611,23 @@
               "player": "p1"
             },
             {
-              "type": "giveDon",
-              "target": "$orqz2by",
+              "type": "pick",
+              "choice": "$6ubmvwn",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$unsneo9",
+              "player": "p1"
+            },
+            {
+              "type": "order",
+              "first": "$3kl3f0q",
+              "player": "p1"
+            },
+            {
+              "type": "order",
+              "first": "$x6mijl6",
               "player": "p1"
             },
             {
@@ -7708,45 +7663,41 @@
           "unused": 0
         }
       ],
-      "best": ["leader-first", "give-attack", "spend-give"],
+      "best": ["leader-last", "leader-first", "give-attack", "spend-give"],
       "hold": false
     },
     {
-      "id": "don-1000017",
+      "id": "don-1000007",
       "drill": "don",
       "lesson": "L09-don-efficiency",
       "source": {
         "kind": "bank",
-        "seed": 1000017
+        "seed": 1000007
       },
       "mine": "OP18-021",
-      "theirs": "OP17-039",
+      "theirs": "OP15-058",
       "first": true,
       "certainty": "any-hand",
       "label": "any-hand",
       "scenario": {
-        "seed": 1000017,
-        "turn": 3,
+        "seed": 1000007,
+        "turn": 7,
         "activePlayer": "p1",
         "firstPlayer": "p1",
         "p1": {
           "leader": "OP18-021",
-          "hand": ["OP18-078", "OP18-078", "OP18-061", "OP18-078", "OP18-076", "OP18-061"],
+          "hand": ["OP18-061", "ST18-004", "OP18-077", "OP18-076", "OP18-066", "OP18-076"],
           "life": ["OP01-081", "OP01-081", "OP01-081", "OP01-081"],
-          "characters": ["PRB02-012", "ST18-004"],
+          "characters": ["OP18-031"],
           "costArea": {
-            "active": 3,
+            "active": 7,
             "rested": 0
           },
           "decklist": [
             "EB02-017",
             "EB02-017",
-            "EB02-017",
-            "EB02-017",
-            "PRB02-012",
-            "PRB02-012",
-            "PRB02-012",
-            "PRB02-012",
+            "OP18-070",
+            "OP18-070",
             "OP18-061",
             "OP18-061",
             "OP18-061",
@@ -7755,6 +7706,10 @@
             "ST18-004",
             "ST18-004",
             "ST18-004",
+            "OP18-031",
+            "OP18-031",
+            "OP18-031",
+            "OP18-031",
             "OP18-066",
             "OP18-066",
             "OP18-066",
@@ -7762,17 +7717,17 @@
             "OP18-072",
             "OP18-072",
             "OP18-072",
-            "OP18-072",
-            "OP18-034",
-            "OP18-034",
-            "OP18-034",
-            "OP18-034",
             "EB02-061",
             "EB02-061",
-            "OP18-038",
-            "OP18-038",
-            "OP18-038",
-            "OP18-038",
+            "OP18-034",
+            "OP18-034",
+            "OP15-078",
+            "OP15-078",
+            "OP09-078",
+            "OP09-078",
+            "OP09-078",
+            "OP09-078",
+            "EB02-021",
             "OP18-075",
             "OP18-075",
             "OP18-075",
@@ -7792,487 +7747,70 @@
           ]
         },
         "p2": {
-          "leader": "OP17-039",
+          "leader": "OP15-058",
           "characters": [
             {
-              "card": "OP08-051",
-              "rested": true
-            }
-          ],
-          "life": ["OP01-081", "OP01-081", "OP01-081", "OP01-081"],
-          "hand": [],
-          "costArea": {
-            "active": 2,
-            "rested": 0
-          },
-          "decklist": [
-            "OP08-051",
-            "OP08-051",
-            "OP08-051",
-            "OP17-040",
-            "OP17-040",
-            "OP17-040",
-            "OP17-040",
-            "OP17-042",
-            "OP17-044",
-            "OP17-044",
-            "OP17-044",
-            "OP17-045",
-            "OP17-045",
-            "OP17-045",
-            "OP17-045",
-            "OP17-046",
-            "OP17-046",
-            "OP17-046",
-            "OP17-046",
-            "OP17-048",
-            "OP17-048",
-            "OP17-048",
-            "OP17-048",
-            "OP17-049",
-            "OP17-049",
-            "OP17-049",
-            "OP17-049",
-            "OP17-050",
-            "OP17-050",
-            "OP17-050",
-            "OP17-052",
-            "OP17-052",
-            "OP17-052",
-            "OP17-052",
-            "OP17-054",
-            "OP17-054",
-            "OP17-054",
-            "OP17-054",
-            "OP17-055",
-            "OP17-055",
-            "OP17-055",
-            "OP17-055",
-            "OP17-056",
-            "OP17-056",
-            "OP17-056",
-            "OP17-056",
-            "OP17-118",
-            "OP17-118",
-            "OP17-118",
-            "OP17-118"
-          ]
-        }
-      },
-      "prefix": [],
-      "hand": "harder",
-      "lines": [
-        {
-          "id": "spend",
-          "label": "Play Iceburg (2)",
-          "actions": [
-            {
-              "type": "playCard",
-              "card": "$o1ih88n",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$0bztbjz",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$fk93cqn",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$ftk47g3",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$hond3th",
-              "player": "p1"
-            },
-            {
-              "type": "endTurn",
-              "player": "p1"
-            }
-          ],
-          "unused": 1
-        },
-        {
-          "id": "leader-last",
-          "label": "Play Iceburg (2), use your Leader's effect (DON!! −1: play a Stage)",
-          "actions": [
-            {
-              "type": "playCard",
-              "card": "$o1ih88n",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$0bztbjz",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$fk93cqn",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$ftk47g3",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$hond3th",
-              "player": "p1"
-            },
-            {
-              "type": "activate",
-              "card": "$j0y4mf0",
-              "ability": "play-stage",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": {
-                "from": "costActive"
-              },
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$awtzgjd",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": {
-                "option": "1"
-              },
-              "player": "p1"
-            },
-            {
-              "type": "endTurn",
-              "player": "p1"
-            }
-          ],
-          "unused": 0
-        },
-        {
-          "id": "leader-first",
-          "label": "Use your Leader's effect (DON!! −1: play a Stage), play Iceburg (2)",
-          "actions": [
-            {
-              "type": "activate",
-              "card": "$j0y4mf0",
-              "ability": "play-stage",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$awtzgjd",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": {
-                "option": "1"
-              },
-              "player": "p1"
-            },
-            {
-              "type": "playCard",
-              "card": "$o1ih88n",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$0bztbjz",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$5j1xu9k",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$ftk47g3",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$hond3th",
-              "player": "p1"
-            },
-            {
-              "type": "endTurn",
-              "player": "p1"
-            }
-          ],
-          "unused": 0
-        },
-        {
-          "id": "give-attack",
-          "label": "Give 3 DON!! to Zoro-Juurou, attack",
-          "actions": [
-            {
-              "type": "giveDon",
-              "target": "$q4dxu2s",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$q4dxu2s",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$q4dxu2s",
-              "player": "p1"
-            },
-            {
-              "type": "attack",
-              "attacker": "$q4dxu2s",
-              "target": "$vmx8il0",
-              "player": "p1"
-            },
-            {
-              "type": "block",
-              "blocker": null,
-              "player": "p2"
-            },
-            {
-              "type": "endCounter",
-              "player": "p2"
-            },
-            {
-              "type": "trigger",
-              "activate": false,
-              "player": "p2"
-            },
-            {
-              "type": "endTurn",
-              "player": "p1"
-            }
-          ],
-          "unused": 0
-        },
-        {
-          "id": "spend-give",
-          "label": "Play Iceburg (2), give 1 DON!! to Zoro-Juurou, attack",
-          "actions": [
-            {
-              "type": "playCard",
-              "card": "$o1ih88n",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$0bztbjz",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$fk93cqn",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$ftk47g3",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$hond3th",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$q4dxu2s",
-              "player": "p1"
-            },
-            {
-              "type": "attack",
-              "attacker": "$q4dxu2s",
-              "target": "$vmx8il0",
-              "player": "p1"
-            },
-            {
-              "type": "block",
-              "blocker": null,
-              "player": "p2"
-            },
-            {
-              "type": "endCounter",
-              "player": "p2"
-            },
-            {
-              "type": "trigger",
-              "activate": false,
-              "player": "p2"
-            },
-            {
-              "type": "endTurn",
-              "player": "p1"
-            }
-          ],
-          "unused": 0
-        }
-      ],
-      "best": ["leader-last", "leader-first", "give-attack", "spend-give"],
-      "hold": false
-    },
-    {
-      "id": "don-1000022",
-      "drill": "don",
-      "lesson": "L09-don-efficiency",
-      "source": {
-        "kind": "bank",
-        "seed": 1000022
-      },
-      "mine": "OP18-021",
-      "theirs": "OP18-021",
-      "first": false,
-      "certainty": "any-hand",
-      "label": "any-hand",
-      "scenario": {
-        "seed": 1000022,
-        "turn": 8,
-        "activePlayer": "p1",
-        "firstPlayer": "p2",
-        "p1": {
-          "leader": "OP18-021",
-          "hand": ["EB02-035", "OP18-031", "OP18-077", "EB02-035", "OP18-031"],
-          "life": ["OP01-081", "OP01-081", "OP01-081", "OP01-081"],
-          "characters": ["OP15-035", "OP18-072"],
-          "costArea": {
-            "active": 8,
-            "rested": 0
-          },
-          "decklist": [
-            "EB02-017",
-            "EB02-017",
-            "EB02-017",
-            "EB02-017",
-            "OP18-070",
-            "OP18-070",
-            "OP18-070",
-            "OP18-070",
-            "OP15-035",
-            "OP15-035",
-            "OP15-035",
-            "OP18-061",
-            "OP18-061",
-            "OP18-061",
-            "OP18-061",
-            "OP18-031",
-            "OP18-031",
-            "OP18-031",
-            "OP18-031",
-            "EB02-035",
-            "EB02-035",
-            "EB02-035",
-            "EB02-035",
-            "OP18-072",
-            "OP18-072",
-            "OP18-072",
-            "OP18-034",
-            "OP18-034",
-            "OP18-034",
-            "OP18-034",
-            "EB02-061",
-            "OP18-118",
-            "OP18-118",
-            "OP18-118",
-            "OP18-074",
-            "OP18-074",
-            "OP18-074",
-            "OP18-074",
-            "OP18-076",
-            "OP18-076",
-            "OP18-076",
-            "OP18-076",
-            "OP18-078",
-            "OP18-078",
-            "OP18-078",
-            "OP18-078",
-            "OP18-075",
-            "OP18-075",
-            "OP18-077",
-            "OP18-077"
-          ]
-        },
-        "p2": {
-          "leader": "OP18-021",
-          "characters": [
-            {
-              "card": "OP18-034",
-              "rested": true
-            },
-            {
-              "card": "PRB02-012",
+              "card": "OP12-071",
               "rested": true
             }
           ],
           "life": ["OP01-081", "OP01-081", "OP01-081"],
           "hand": [],
           "costArea": {
-            "active": 9,
+            "active": 6,
             "rested": 0
           },
           "decklist": [
-            "EB02-017",
-            "EB02-017",
-            "EB02-017",
-            "EB02-017",
-            "PRB02-012",
-            "PRB02-012",
-            "PRB02-012",
-            "PRB02-012",
-            "OP18-061",
-            "OP18-061",
-            "OP18-061",
-            "OP18-061",
-            "ST18-004",
-            "ST18-004",
-            "ST18-004",
-            "ST18-004",
-            "OP18-066",
-            "OP18-066",
-            "OP18-066",
-            "OP18-066",
-            "OP18-072",
-            "OP18-072",
-            "OP18-072",
-            "OP18-072",
-            "OP18-034",
-            "OP18-034",
-            "OP18-034",
-            "OP18-034",
-            "EB02-061",
-            "EB02-061",
-            "OP18-038",
-            "OP18-038",
-            "OP18-038",
-            "OP18-038",
-            "OP18-075",
-            "OP18-075",
-            "OP18-075",
-            "OP18-075",
-            "OP18-076",
-            "OP18-076",
-            "OP18-076",
-            "OP18-076",
-            "OP18-077",
-            "OP18-077",
-            "OP18-077",
-            "OP18-077",
-            "OP18-078",
-            "OP18-078",
-            "OP18-078",
-            "OP18-078"
+            "OP05-077",
+            "OP05-077",
+            "OP09-077",
+            "OP10-067",
+            "OP10-067",
+            "OP10-067",
+            "OP12-071",
+            "OP12-071",
+            "OP12-071",
+            "OP12-071",
+            "OP13-076",
+            "OP15-061",
+            "OP15-061",
+            "OP15-061",
+            "OP15-061",
+            "OP15-066",
+            "OP15-067",
+            "OP15-067",
+            "OP15-067",
+            "OP15-067",
+            "OP15-071",
+            "OP15-071",
+            "OP15-071",
+            "OP15-071",
+            "OP15-074",
+            "OP15-074",
+            "OP15-074",
+            "OP15-075",
+            "OP15-075",
+            "OP15-075",
+            "OP15-075",
+            "OP15-076",
+            "OP15-076",
+            "OP15-076",
+            "OP15-076",
+            "OP15-077",
+            "OP15-077",
+            "OP15-077",
+            "OP15-077",
+            "OP15-078",
+            "OP15-078",
+            "OP15-078",
+            "OP15-078",
+            "OP15-118",
+            "OP15-118",
+            "OP15-118",
+            "ST10-010",
+            "ST10-010",
+            "ST10-010",
+            "ST10-010"
           ]
         }
       },
@@ -8281,45 +7819,45 @@
       "lines": [
         {
           "id": "spend",
-          "label": "Play Sanji & Pudding (5)",
+          "label": "Play Zambai (5), play Iceburg (2)",
           "actions": [
             {
               "type": "playCard",
-              "card": "$denpjql",
+              "card": "$la55gvq",
+              "player": "p1"
+            },
+            {
+              "type": "playCard",
+              "card": "$l9uv34j",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$5aqhdcy",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$bpsblw5",
+              "player": "p1"
+            },
+            {
+              "type": "order",
+              "first": "$39www24",
+              "player": "p1"
+            },
+            {
+              "type": "order",
+              "first": "$dlxpd2l",
               "player": "p1"
             },
             {
               "type": "endTurn",
               "player": "p1"
-            }
-          ],
-          "unused": 3
-        },
-        {
-          "id": "leader-last",
-          "label": "Play Sanji & Pudding (5), use your Leader's effect (DON!! −1: play a Stage), play Laboon (1)",
-          "actions": [
-            {
-              "type": "playCard",
-              "card": "$denpjql",
-              "player": "p1"
-            },
-            {
-              "type": "activate",
-              "card": "$der4g26",
-              "ability": "play-stage",
-              "player": "p1"
             },
             {
               "type": "pick",
-              "choice": {
-                "from": "costActive"
-              },
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$9f0xuae",
+              "choice": "$e1fyiuq",
               "player": "p1"
             },
             {
@@ -8327,394 +7865,54 @@
               "choice": {
                 "option": "1"
               },
-              "player": "p1"
-            },
-            {
-              "type": "playCard",
-              "card": "$7n0x8yy",
-              "player": "p1"
-            },
-            {
-              "type": "endTurn",
               "player": "p1"
             }
           ],
           "unused": 1
         },
         {
-          "id": "leader-first",
-          "label": "Use your Leader's effect (DON!! −1: play a Stage), play Franky (6)",
-          "actions": [
-            {
-              "type": "activate",
-              "card": "$der4g26",
-              "ability": "play-stage",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$9f0xuae",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": {
-                "option": "1"
-              },
-              "player": "p1"
-            },
-            {
-              "type": "playCard",
-              "card": "$u9nfmbl",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$c5l882y",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$9sh84zi",
-              "player": "p1"
-            },
-            {
-              "type": "endTurn",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$der4g26",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": {
-                "option": "1"
-              },
-              "player": "p1"
-            }
-          ],
-          "unused": 2
-        },
-        {
-          "id": "give-attack",
-          "label": "Give 8 DON!! to The Franky Family, attack",
-          "actions": [
-            {
-              "type": "giveDon",
-              "target": "$1zlb8hu",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$1zlb8hu",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$1zlb8hu",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$1zlb8hu",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$1zlb8hu",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$1zlb8hu",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$1zlb8hu",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$1zlb8hu",
-              "player": "p1"
-            },
-            {
-              "type": "attack",
-              "attacker": "$1zlb8hu",
-              "target": "$bkbdab6",
-              "player": "p1"
-            },
-            {
-              "type": "block",
-              "blocker": null,
-              "player": "p2"
-            },
-            {
-              "type": "endCounter",
-              "player": "p2"
-            },
-            {
-              "type": "trigger",
-              "activate": false,
-              "player": "p2"
-            },
-            {
-              "type": "endTurn",
-              "player": "p1"
-            }
-          ],
-          "unused": 0
-        },
-        {
-          "id": "spend-give",
-          "label": "Play Sanji & Pudding (5), give 3 DON!! to The Franky Family, attack",
-          "actions": [
-            {
-              "type": "playCard",
-              "card": "$denpjql",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$1zlb8hu",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$1zlb8hu",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$1zlb8hu",
-              "player": "p1"
-            },
-            {
-              "type": "attack",
-              "attacker": "$1zlb8hu",
-              "target": "$bkbdab6",
-              "player": "p1"
-            },
-            {
-              "type": "block",
-              "blocker": null,
-              "player": "p2"
-            },
-            {
-              "type": "endCounter",
-              "player": "p2"
-            },
-            {
-              "type": "trigger",
-              "activate": false,
-              "player": "p2"
-            },
-            {
-              "type": "endTurn",
-              "player": "p1"
-            }
-          ],
-          "unused": 0
-        }
-      ],
-      "best": ["give-attack", "spend-give"],
-      "hold": false
-    },
-    {
-      "id": "don-1000023",
-      "drill": "don",
-      "lesson": "L09-don-efficiency",
-      "source": {
-        "kind": "bank",
-        "seed": 1000023
-      },
-      "mine": "OP18-021",
-      "theirs": "OP17-058",
-      "first": false,
-      "certainty": "any-hand",
-      "label": "any-hand",
-      "scenario": {
-        "seed": 1000023,
-        "turn": 8,
-        "activePlayer": "p1",
-        "firstPlayer": "p2",
-        "p1": {
-          "leader": "OP18-021",
-          "hand": ["OP18-077", "OP18-078", "OP18-066", "OP18-066", "OP18-077", "OP18-072"],
-          "life": ["OP01-081", "OP01-081", "OP01-081", "OP01-081"],
-          "characters": [],
-          "costArea": {
-            "active": 8,
-            "rested": 0
-          },
-          "decklist": [
-            "EB02-017",
-            "EB02-017",
-            "EB02-017",
-            "EB02-017",
-            "PRB02-012",
-            "PRB02-012",
-            "PRB02-012",
-            "PRB02-012",
-            "OP18-061",
-            "OP18-061",
-            "OP18-061",
-            "OP18-061",
-            "ST18-004",
-            "ST18-004",
-            "ST18-004",
-            "ST18-004",
-            "OP18-066",
-            "OP18-066",
-            "OP18-066",
-            "OP18-066",
-            "OP18-072",
-            "OP18-072",
-            "OP18-072",
-            "OP18-072",
-            "OP18-034",
-            "OP18-034",
-            "OP18-034",
-            "OP18-034",
-            "EB02-061",
-            "EB02-061",
-            "OP18-038",
-            "OP18-038",
-            "OP18-038",
-            "OP18-038",
-            "OP18-075",
-            "OP18-075",
-            "OP18-075",
-            "OP18-075",
-            "OP18-076",
-            "OP18-076",
-            "OP18-076",
-            "OP18-076",
-            "OP18-077",
-            "OP18-077",
-            "OP18-077",
-            "OP18-077",
-            "OP18-078",
-            "OP18-078",
-            "OP18-078",
-            "OP18-078"
-          ]
-        },
-        "p2": {
-          "leader": "OP17-058",
-          "characters": [
-            {
-              "card": "OP17-074",
-              "rested": true
-            }
-          ],
-          "life": ["OP01-081", "OP01-081", "OP01-081", "OP01-081"],
-          "hand": [],
-          "costArea": {
-            "active": 9,
-            "rested": 0
-          },
-          "decklist": [
-            "EB04-031",
-            "EB04-031",
-            "EB04-031",
-            "EB04-031",
-            "EB04-032",
-            "EB04-032",
-            "EB04-032",
-            "EB04-032",
-            "OP07-076",
-            "OP07-076",
-            "OP07-077",
-            "OP07-077",
-            "OP07-077",
-            "OP07-077",
-            "OP09-077",
-            "OP15-069",
-            "OP15-069",
-            "OP15-069",
-            "OP15-069",
-            "OP15-078",
-            "OP15-078",
-            "OP15-078",
-            "OP17-060",
-            "OP17-060",
-            "OP17-061",
-            "OP17-061",
-            "OP17-061",
-            "OP17-061",
-            "OP17-062",
-            "OP17-062",
-            "OP17-062",
-            "OP17-062",
-            "OP17-063",
-            "OP17-063",
-            "OP17-063",
-            "OP17-065",
-            "OP17-065",
-            "OP17-073",
-            "OP17-073",
-            "OP17-073",
-            "OP17-073",
-            "OP17-074",
-            "OP17-074",
-            "OP17-074",
-            "OP17-074",
-            "OP17-077",
-            "OP17-077",
-            "ST34-004",
-            "ST34-004",
-            "ST34-004"
-          ]
-        }
-      },
-      "prefix": [],
-      "hand": "harder",
-      "lines": [
-        {
-          "id": "spend",
-          "label": "Play Zambai (5)",
-          "actions": [
-            {
-              "type": "playCard",
-              "card": "$x8v3d04",
-              "player": "p1"
-            },
-            {
-              "type": "endTurn",
-              "player": "p1"
-            }
-          ],
-          "unused": 3
-        },
-        {
           "id": "leader-last",
-          "label": "Play Zambai (5), use your Leader's effect (DON!! −1: play a Stage)",
+          "label": "Play Zambai (5), play Iceburg (2), use your Leader's effect (DON!! −1: play a Stage)",
           "actions": [
             {
               "type": "playCard",
-              "card": "$x8v3d04",
+              "card": "$la55gvq",
+              "player": "p1"
+            },
+            {
+              "type": "playCard",
+              "card": "$l9uv34j",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$5aqhdcy",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$bpsblw5",
+              "player": "p1"
+            },
+            {
+              "type": "order",
+              "first": "$39www24",
+              "player": "p1"
+            },
+            {
+              "type": "order",
+              "first": "$dlxpd2l",
               "player": "p1"
             },
             {
               "type": "activate",
-              "card": "$6un0jvy",
+              "card": "$e1fyiuq",
               "ability": "play-stage",
               "player": "p1"
             },
             {
               "type": "pick",
-              "choice": {
-                "from": "costActive"
-              },
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$i2dt66x",
+              "choice": "$2a9cako",
               "player": "p1"
             },
             {
@@ -8727,9 +7925,21 @@
             {
               "type": "endTurn",
               "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$e1fyiuq",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": {
+                "option": "1"
+              },
+              "player": "p1"
             }
           ],
-          "unused": 2
+          "unused": 1
         },
         {
           "id": "leader-first",
@@ -8737,13 +7947,13 @@
           "actions": [
             {
               "type": "activate",
-              "card": "$6un0jvy",
+              "card": "$e1fyiuq",
               "ability": "play-stage",
               "player": "p1"
             },
             {
               "type": "pick",
-              "choice": "$i2dt66x",
+              "choice": "$2a9cako",
               "player": "p1"
             },
             {
@@ -8755,11 +7965,23 @@
             },
             {
               "type": "playCard",
-              "card": "$x8v3d04",
+              "card": "$la55gvq",
               "player": "p1"
             },
             {
               "type": "endTurn",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$e1fyiuq",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": {
+                "option": "1"
+              },
               "player": "p1"
             }
           ],
@@ -8767,58 +7989,48 @@
         },
         {
           "id": "give-attack",
-          "label": "Give 8 DON!! to your Leader, attack",
+          "label": "Give 7 DON!! to your Leader, attack",
           "actions": [
             {
               "type": "giveDon",
-              "target": "$6un0jvy",
+              "target": "$e1fyiuq",
               "player": "p1"
             },
             {
               "type": "giveDon",
-              "target": "$6un0jvy",
+              "target": "$e1fyiuq",
               "player": "p1"
             },
             {
               "type": "giveDon",
-              "target": "$6un0jvy",
+              "target": "$e1fyiuq",
               "player": "p1"
             },
             {
               "type": "giveDon",
-              "target": "$6un0jvy",
+              "target": "$e1fyiuq",
               "player": "p1"
             },
             {
               "type": "giveDon",
-              "target": "$6un0jvy",
+              "target": "$e1fyiuq",
               "player": "p1"
             },
             {
               "type": "giveDon",
-              "target": "$6un0jvy",
+              "target": "$e1fyiuq",
               "player": "p1"
             },
             {
               "type": "giveDon",
-              "target": "$6un0jvy",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$6un0jvy",
+              "target": "$e1fyiuq",
               "player": "p1"
             },
             {
               "type": "attack",
-              "attacker": "$6un0jvy",
-              "target": "$7cfx9p5",
+              "attacker": "$e1fyiuq",
+              "target": "$jgvf6v5",
               "player": "p1"
-            },
-            {
-              "type": "optional",
-              "accept": false,
-              "player": "p2"
             },
             {
               "type": "block",
@@ -8836,622 +8048,59 @@
             },
             {
               "type": "endTurn",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$e1fyiuq",
               "player": "p1"
             }
           ],
           "unused": 0
         },
         {
-          "id": "spend-give",
-          "label": "Play Zambai (5), give 3 DON!! to your Leader, attack",
+          "id": "hold",
+          "label": "Do nothing and end the turn",
           "actions": [
-            {
-              "type": "playCard",
-              "card": "$x8v3d04",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$6un0jvy",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$6un0jvy",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$6un0jvy",
-              "player": "p1"
-            },
-            {
-              "type": "attack",
-              "attacker": "$6un0jvy",
-              "target": "$7cfx9p5",
-              "player": "p1"
-            },
-            {
-              "type": "optional",
-              "accept": false,
-              "player": "p2"
-            },
-            {
-              "type": "block",
-              "blocker": null,
-              "player": "p2"
-            },
-            {
-              "type": "endCounter",
-              "player": "p2"
-            },
-            {
-              "type": "trigger",
-              "activate": false,
-              "player": "p2"
-            },
             {
               "type": "endTurn",
               "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$e1fyiuq",
+              "player": "p1"
             }
           ],
-          "unused": 0
+          "unused": 7
         }
       ],
-      "best": ["give-attack", "spend-give"],
+      "best": ["give-attack"],
       "hold": false
     },
     {
-      "id": "don-1000029",
+      "id": "don-1000009",
       "drill": "don",
       "lesson": "L09-don-efficiency",
       "source": {
         "kind": "bank",
-        "seed": 1000029
+        "seed": 1000009
       },
       "mine": "OP18-021",
-      "theirs": "OP17-058",
+      "theirs": "OP14-041",
       "first": false,
       "certainty": "any-hand",
       "label": "any-hand",
       "scenario": {
-        "seed": 1000029,
-        "turn": 4,
-        "activePlayer": "p1",
-        "firstPlayer": "p2",
-        "p1": {
-          "leader": "OP18-021",
-          "hand": ["EB02-017", "OP18-078", "PRB02-012", "OP18-075", "OP18-076"],
-          "life": ["OP01-081", "OP01-081", "OP01-081", "OP01-081"],
-          "characters": ["OP18-072", "OP18-066"],
-          "costArea": {
-            "active": 4,
-            "rested": 0
-          },
-          "decklist": [
-            "EB02-017",
-            "EB02-017",
-            "EB02-017",
-            "EB02-017",
-            "PRB02-012",
-            "PRB02-012",
-            "PRB02-012",
-            "PRB02-012",
-            "OP18-061",
-            "OP18-061",
-            "OP18-061",
-            "OP18-061",
-            "ST18-004",
-            "ST18-004",
-            "ST18-004",
-            "ST18-004",
-            "OP18-066",
-            "OP18-066",
-            "OP18-066",
-            "OP18-066",
-            "OP18-072",
-            "OP18-072",
-            "OP18-072",
-            "OP18-072",
-            "OP18-034",
-            "OP18-034",
-            "OP18-034",
-            "OP18-034",
-            "EB02-061",
-            "EB02-061",
-            "OP18-038",
-            "OP18-038",
-            "OP18-038",
-            "OP18-038",
-            "OP18-075",
-            "OP18-075",
-            "OP18-075",
-            "OP18-075",
-            "OP18-076",
-            "OP18-076",
-            "OP18-076",
-            "OP18-076",
-            "OP18-077",
-            "OP18-077",
-            "OP18-077",
-            "OP18-077",
-            "OP18-078",
-            "OP18-078",
-            "OP18-078",
-            "OP18-078"
-          ]
-        },
-        "p2": {
-          "leader": "OP17-058",
-          "characters": [
-            {
-              "card": "OP17-075",
-              "rested": true
-            }
-          ],
-          "life": ["OP01-081", "OP01-081", "OP01-081"],
-          "hand": [],
-          "costArea": {
-            "active": 5,
-            "rested": 0
-          },
-          "decklist": [
-            "EB04-030",
-            "EB04-031",
-            "EB04-031",
-            "EB04-031",
-            "EB04-031",
-            "EB04-032",
-            "EB04-032",
-            "EB04-032",
-            "EB04-032",
-            "EB04-040",
-            "OP07-077",
-            "OP07-077",
-            "OP07-077",
-            "OP07-077",
-            "OP09-077",
-            "OP09-077",
-            "OP15-078",
-            "OP15-078",
-            "OP15-078",
-            "OP15-078",
-            "OP17-060",
-            "OP17-061",
-            "OP17-061",
-            "OP17-061",
-            "OP17-062",
-            "OP17-062",
-            "OP17-062",
-            "OP17-063",
-            "OP17-063",
-            "OP17-063",
-            "OP17-065",
-            "OP17-065",
-            "OP17-073",
-            "OP17-073",
-            "OP17-073",
-            "OP17-073",
-            "OP17-074",
-            "OP17-074",
-            "OP17-074",
-            "OP17-074",
-            "OP17-075",
-            "OP17-075",
-            "OP17-075",
-            "OP17-075",
-            "OP17-076",
-            "OP17-077",
-            "ST34-004",
-            "ST34-004",
-            "ST34-004",
-            "ST34-004"
-          ]
-        }
-      },
-      "prefix": [],
-      "hand": "harder",
-      "lines": [
-        {
-          "id": "spend",
-          "label": "Play Nami (2), play Nami (1)",
-          "actions": [
-            {
-              "type": "playCard",
-              "card": "$ntwiabz",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$73totu5",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$993bc3g",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$ejchzn8",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$kqhx6i5",
-              "player": "p1"
-            },
-            {
-              "type": "playCard",
-              "card": "$17fg7ql",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$8ulkowe",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$esyfa01",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$sd68zqy",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$sl36z8t",
-              "player": "p1"
-            },
-            {
-              "type": "endTurn",
-              "player": "p1"
-            }
-          ],
-          "unused": 1
-        },
-        {
-          "id": "leader-last",
-          "label": "Play Nami (2), play Nami (1), use your Leader's effect (DON!! −1: play a Stage)",
-          "actions": [
-            {
-              "type": "playCard",
-              "card": "$ntwiabz",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$73totu5",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$993bc3g",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$ejchzn8",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$kqhx6i5",
-              "player": "p1"
-            },
-            {
-              "type": "playCard",
-              "card": "$17fg7ql",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$8ulkowe",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$esyfa01",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$sd68zqy",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$sl36z8t",
-              "player": "p1"
-            },
-            {
-              "type": "activate",
-              "card": "$ngjiea3",
-              "ability": "play-stage",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": {
-                "from": "costActive"
-              },
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$73totu5",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": {
-                "option": "1"
-              },
-              "player": "p1"
-            },
-            {
-              "type": "endTurn",
-              "player": "p1"
-            }
-          ],
-          "unused": 0
-        },
-        {
-          "id": "leader-first",
-          "label": "Use your Leader's effect (DON!! −1: play a Stage), play Nami (2), play Nami (1)",
-          "actions": [
-            {
-              "type": "activate",
-              "card": "$ngjiea3",
-              "ability": "play-stage",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$j5dgb5i",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": {
-                "option": "1"
-              },
-              "player": "p1"
-            },
-            {
-              "type": "playCard",
-              "card": "$ntwiabz",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$73totu5",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$993bc3g",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$kqhx6i5",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$u02yqwg",
-              "player": "p1"
-            },
-            {
-              "type": "playCard",
-              "card": "$17fg7ql",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$8ulkowe",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$cb716uo",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$esyfa01",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$sd68zqy",
-              "player": "p1"
-            },
-            {
-              "type": "endTurn",
-              "player": "p1"
-            }
-          ],
-          "unused": 0
-        },
-        {
-          "id": "give-attack",
-          "label": "Give 4 DON!! to The Franky Family, attack",
-          "actions": [
-            {
-              "type": "giveDon",
-              "target": "$5io3ht8",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$5io3ht8",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$5io3ht8",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$5io3ht8",
-              "player": "p1"
-            },
-            {
-              "type": "attack",
-              "attacker": "$5io3ht8",
-              "target": "$ga3apvt",
-              "player": "p1"
-            },
-            {
-              "type": "optional",
-              "accept": false,
-              "player": "p2"
-            },
-            {
-              "type": "block",
-              "blocker": null,
-              "player": "p2"
-            },
-            {
-              "type": "endCounter",
-              "player": "p2"
-            },
-            {
-              "type": "trigger",
-              "activate": false,
-              "player": "p2"
-            },
-            {
-              "type": "endTurn",
-              "player": "p1"
-            }
-          ],
-          "unused": 0
-        },
-        {
-          "id": "spend-give",
-          "label": "Play Nami (2), play Nami (1), give 1 DON!! to The Franky Family, attack",
-          "actions": [
-            {
-              "type": "playCard",
-              "card": "$ntwiabz",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$73totu5",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$993bc3g",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$ejchzn8",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$kqhx6i5",
-              "player": "p1"
-            },
-            {
-              "type": "playCard",
-              "card": "$17fg7ql",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$8ulkowe",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$esyfa01",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$sd68zqy",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$sl36z8t",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$5io3ht8",
-              "player": "p1"
-            },
-            {
-              "type": "attack",
-              "attacker": "$5io3ht8",
-              "target": "$ga3apvt",
-              "player": "p1"
-            },
-            {
-              "type": "optional",
-              "accept": false,
-              "player": "p2"
-            },
-            {
-              "type": "block",
-              "blocker": null,
-              "player": "p2"
-            },
-            {
-              "type": "endCounter",
-              "player": "p2"
-            },
-            {
-              "type": "trigger",
-              "activate": false,
-              "player": "p2"
-            },
-            {
-              "type": "endTurn",
-              "player": "p1"
-            }
-          ],
-          "unused": 0
-        }
-      ],
-      "best": ["leader-last", "leader-first", "give-attack", "spend-give"],
-      "hold": false
-    },
-    {
-      "id": "don-1000031",
-      "drill": "don",
-      "lesson": "L09-don-efficiency",
-      "source": {
-        "kind": "bank",
-        "seed": 1000031
-      },
-      "mine": "OP18-021",
-      "theirs": "OP05-098",
-      "first": false,
-      "certainty": "any-hand",
-      "label": "any-hand",
-      "scenario": {
-        "seed": 1000031,
+        "seed": 1000009,
         "turn": 6,
         "activePlayer": "p1",
         "firstPlayer": "p2",
         "p1": {
           "leader": "OP18-021",
-          "hand": ["OP18-077", "OP15-035", "OP18-078", "OP18-061", "EB02-017"],
+          "hand": ["OP18-075", "OP18-031", "OP18-031", "OP18-061", "OP18-077", "OP18-076"],
           "life": ["OP01-081", "OP01-081", "OP01-081", "OP01-081"],
-          "characters": ["OP15-035", "EB02-017"],
+          "characters": ["OP18-070"],
           "costArea": {
             "active": 6,
             "rested": 0
@@ -9463,23 +8112,17 @@
             "EB02-017",
             "OP18-070",
             "OP18-070",
-            "OP18-070",
-            "OP18-070",
-            "OP15-035",
-            "OP15-035",
-            "OP15-035",
             "OP18-061",
             "OP18-061",
             "OP18-061",
             "OP18-061",
+            "OP08-067",
+            "OP08-067",
+            "OP08-067",
+            "OP08-067",
             "OP18-031",
             "OP18-031",
-            "OP18-031",
-            "OP18-031",
-            "EB02-035",
-            "EB02-035",
-            "EB02-035",
-            "EB02-035",
+            "OP18-072",
             "OP18-072",
             "OP18-072",
             "OP18-072",
@@ -9487,37 +8130,43 @@
             "OP18-034",
             "OP18-034",
             "OP18-034",
-            "EB02-061",
             "OP18-118",
             "OP18-118",
             "OP18-118",
-            "OP18-074",
-            "OP18-074",
-            "OP18-074",
-            "OP18-074",
-            "OP18-076",
-            "OP18-076",
-            "OP18-076",
-            "OP18-076",
-            "OP18-078",
-            "OP18-078",
-            "OP18-078",
-            "OP18-078",
+            "OP18-118",
+            "OP17-022",
+            "OP17-022",
+            "OP17-022",
+            "OP17-022",
+            "OP09-078",
+            "OP09-078",
             "OP18-075",
             "OP18-075",
+            "OP18-075",
+            "OP18-075",
+            "OP18-076",
+            "OP18-076",
+            "OP18-076",
+            "OP18-076",
             "OP18-077",
-            "OP18-077"
+            "OP18-077",
+            "OP18-077",
+            "OP18-077",
+            "OP18-078",
+            "OP18-078",
+            "OP18-078",
+            "OP18-078"
           ]
         },
         "p2": {
-          "leader": "OP05-098",
+          "leader": "OP14-041",
           "characters": [
             {
-              "card": "OP17-114",
+              "card": "OP11-054",
               "rested": true
             },
             {
-              "card": "OP17-102",
+              "card": "OP14-107",
               "rested": true
             }
           ],
@@ -9528,56 +8177,56 @@
             "rested": 0
           },
           "decklist": [
-            "EB02-052",
-            "EB02-052",
             "EB04-058",
             "EB04-058",
             "EB04-058",
             "EB04-058",
+            "OP06-058",
+            "OP06-106",
+            "OP06-106",
             "OP06-115",
-            "OP06-115",
-            "OP06-115",
-            "OP06-115",
-            "OP11-106",
-            "OP11-106",
-            "OP11-106",
-            "OP11-106",
-            "OP13-113",
-            "OP13-113",
+            "OP07-057",
+            "OP11-054",
+            "OP11-054",
             "OP14-104",
             "OP14-104",
             "OP14-104",
+            "OP14-104",
+            "OP14-105",
+            "OP14-105",
+            "OP14-105",
+            "OP14-105",
+            "OP14-107",
+            "OP14-107",
+            "OP14-107",
+            "OP14-107",
+            "OP14-108",
+            "OP14-108",
+            "OP14-108",
+            "OP14-112",
+            "OP14-112",
+            "OP14-112",
+            "OP14-112",
+            "OP14-114",
+            "OP14-114",
+            "OP14-114",
+            "OP14-114",
+            "OP14-118",
+            "OP15-113",
+            "OP15-113",
+            "OP15-113",
+            "OP15-113",
+            "OP16-113",
+            "OP16-113",
+            "OP16-113",
+            "OP16-113",
             "OP16-119",
             "OP16-119",
-            "OP16-119",
-            "OP16-119",
-            "OP17-102",
-            "OP17-102",
-            "OP17-102",
-            "OP17-102",
-            "OP17-106",
-            "OP17-106",
-            "OP17-106",
-            "OP17-107",
-            "OP17-107",
-            "OP17-107",
-            "OP17-107",
             "OP17-109",
             "OP17-109",
             "OP17-109",
             "OP17-109",
-            "OP17-112",
-            "OP17-112",
-            "OP17-112",
-            "OP17-112",
-            "OP17-113",
-            "OP17-113",
-            "OP17-113",
-            "OP17-113",
-            "OP17-114",
-            "OP17-114",
-            "OP17-114",
-            "OP17-114"
+            "ST17-004"
           ]
         }
       },
@@ -9586,61 +8235,545 @@
       "lines": [
         {
           "id": "spend",
-          "label": "Play Iceburg (2), play Laboon (1), play Nami (1)",
+          "label": "Play Nico Robin (4), play Iceburg (2)",
           "actions": [
             {
               "type": "playCard",
-              "card": "$kmkinii",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$7k1tc94",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$erdzzdx",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$4aqc1yh",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$f4sguio",
+              "card": "$23vjo99",
               "player": "p1"
             },
             {
               "type": "playCard",
-              "card": "$cmg1b2m",
-              "player": "p1"
-            },
-            {
-              "type": "playCard",
-              "card": "$o0uk328",
+              "card": "$7qosaze",
               "player": "p1"
             },
             {
               "type": "pick",
-              "choice": "$42uyhlz",
+              "choice": "$etqp01i",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$hf6dmie",
               "player": "p1"
             },
             {
               "type": "order",
-              "first": "$1ljn8s2",
+              "first": "$ng6cdon",
               "player": "p1"
             },
             {
               "type": "order",
-              "first": "$obp9wom",
+              "first": "$o4amfzp",
+              "player": "p1"
+            },
+            {
+              "type": "endTurn",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$lrgrpsi",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": {
+                "option": "1"
+              },
+              "player": "p1"
+            }
+          ],
+          "unused": 1
+        },
+        {
+          "id": "leader-last",
+          "label": "Play Nico Robin (4), play Iceburg (2), use your Leader's effect (DON!! −1: play a Stage)",
+          "actions": [
+            {
+              "type": "playCard",
+              "card": "$23vjo99",
+              "player": "p1"
+            },
+            {
+              "type": "playCard",
+              "card": "$7qosaze",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$etqp01i",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$hf6dmie",
               "player": "p1"
             },
             {
               "type": "order",
-              "first": "$t1w9a88",
+              "first": "$ng6cdon",
+              "player": "p1"
+            },
+            {
+              "type": "order",
+              "first": "$o4amfzp",
+              "player": "p1"
+            },
+            {
+              "type": "activate",
+              "card": "$lrgrpsi",
+              "ability": "play-stage",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$1eh14dy",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": {
+                "option": "1"
+              },
+              "player": "p1"
+            },
+            {
+              "type": "endTurn",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$lrgrpsi",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": {
+                "option": "1"
+              },
+              "player": "p1"
+            }
+          ],
+          "unused": 1
+        },
+        {
+          "id": "leader-first",
+          "label": "Use your Leader's effect (DON!! −1: play a Stage), play Nico Robin (4)",
+          "actions": [
+            {
+              "type": "activate",
+              "card": "$lrgrpsi",
+              "ability": "play-stage",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$1eh14dy",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": {
+                "option": "1"
+              },
+              "player": "p1"
+            },
+            {
+              "type": "playCard",
+              "card": "$23vjo99",
+              "player": "p1"
+            },
+            {
+              "type": "endTurn",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$lrgrpsi",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": {
+                "option": "1"
+              },
+              "player": "p1"
+            }
+          ],
+          "unused": 2
+        },
+        {
+          "id": "give-attack",
+          "label": "Give 6 DON!! to your Leader, attack",
+          "actions": [
+            {
+              "type": "giveDon",
+              "target": "$lrgrpsi",
+              "player": "p1"
+            },
+            {
+              "type": "giveDon",
+              "target": "$lrgrpsi",
+              "player": "p1"
+            },
+            {
+              "type": "giveDon",
+              "target": "$lrgrpsi",
+              "player": "p1"
+            },
+            {
+              "type": "giveDon",
+              "target": "$lrgrpsi",
+              "player": "p1"
+            },
+            {
+              "type": "giveDon",
+              "target": "$lrgrpsi",
+              "player": "p1"
+            },
+            {
+              "type": "giveDon",
+              "target": "$lrgrpsi",
+              "player": "p1"
+            },
+            {
+              "type": "attack",
+              "attacker": "$lrgrpsi",
+              "target": "$4p23p1a",
+              "player": "p1"
+            },
+            {
+              "type": "block",
+              "blocker": null,
+              "player": "p2"
+            },
+            {
+              "type": "endCounter",
+              "player": "p2"
+            },
+            {
+              "type": "trigger",
+              "activate": false,
+              "player": "p2"
+            },
+            {
+              "type": "endTurn",
+              "player": "p1"
+            }
+          ],
+          "unused": 0
+        },
+        {
+          "id": "hold",
+          "label": "Do nothing and end the turn",
+          "actions": [
+            {
+              "type": "endTurn",
+              "player": "p1"
+            }
+          ],
+          "unused": 6
+        }
+      ],
+      "best": ["give-attack"],
+      "hold": false
+    },
+    {
+      "id": "don-1000010",
+      "drill": "don",
+      "lesson": "L09-don-efficiency",
+      "source": {
+        "kind": "bank",
+        "seed": 1000010
+      },
+      "mine": "OP18-021",
+      "theirs": "OP18-021",
+      "first": false,
+      "certainty": "any-hand",
+      "label": "any-hand",
+      "scenario": {
+        "seed": 1000010,
+        "turn": 4,
+        "activePlayer": "p1",
+        "firstPlayer": "p2",
+        "p1": {
+          "leader": "OP18-021",
+          "hand": ["OP18-076", "OP18-077", "EB02-017", "OP18-070", "OP18-061", "OP18-031"],
+          "life": ["OP01-081", "OP01-081", "OP01-081", "OP01-081"],
+          "characters": [],
+          "costArea": {
+            "active": 4,
+            "rested": 0
+          },
+          "decklist": [
+            "EB02-017",
+            "EB02-017",
+            "OP18-070",
+            "OP18-070",
+            "OP18-061",
+            "OP18-061",
+            "OP18-061",
+            "OP18-061",
+            "ST18-004",
+            "ST18-004",
+            "ST18-004",
+            "ST18-004",
+            "OP18-031",
+            "OP18-031",
+            "OP18-031",
+            "OP18-031",
+            "OP18-066",
+            "OP18-066",
+            "OP18-066",
+            "OP18-066",
+            "OP18-072",
+            "OP18-072",
+            "OP18-072",
+            "EB02-061",
+            "EB02-061",
+            "OP18-034",
+            "OP18-034",
+            "OP15-078",
+            "OP15-078",
+            "OP09-078",
+            "OP09-078",
+            "OP09-078",
+            "OP09-078",
+            "EB02-021",
+            "OP18-075",
+            "OP18-075",
+            "OP18-075",
+            "OP18-075",
+            "OP18-076",
+            "OP18-076",
+            "OP18-076",
+            "OP18-076",
+            "OP18-077",
+            "OP18-077",
+            "OP18-077",
+            "OP18-077",
+            "OP18-078",
+            "OP18-078",
+            "OP18-078",
+            "OP18-078"
+          ]
+        },
+        "p2": {
+          "leader": "OP18-021",
+          "characters": [
+            {
+              "card": "OP18-072",
+              "rested": true
+            }
+          ],
+          "life": ["OP01-081", "OP01-081", "OP01-081"],
+          "hand": [],
+          "costArea": {
+            "active": 5,
+            "rested": 0
+          },
+          "decklist": [
+            "EB02-017",
+            "EB02-017",
+            "OP18-070",
+            "OP18-070",
+            "OP18-061",
+            "OP18-061",
+            "OP18-061",
+            "OP18-061",
+            "ST18-004",
+            "ST18-004",
+            "ST18-004",
+            "ST18-004",
+            "OP18-031",
+            "OP18-031",
+            "OP18-031",
+            "OP18-031",
+            "OP18-066",
+            "OP18-066",
+            "OP18-066",
+            "OP18-066",
+            "OP18-072",
+            "OP18-072",
+            "OP18-072",
+            "EB02-061",
+            "EB02-061",
+            "OP18-034",
+            "OP18-034",
+            "OP15-078",
+            "OP15-078",
+            "OP09-078",
+            "OP09-078",
+            "OP09-078",
+            "OP09-078",
+            "EB02-021",
+            "OP18-075",
+            "OP18-075",
+            "OP18-075",
+            "OP18-075",
+            "OP18-076",
+            "OP18-076",
+            "OP18-076",
+            "OP18-076",
+            "OP18-077",
+            "OP18-077",
+            "OP18-077",
+            "OP18-077",
+            "OP18-078",
+            "OP18-078",
+            "OP18-078",
+            "OP18-078"
+          ]
+        }
+      },
+      "prefix": [],
+      "hand": "harder",
+      "lines": [
+        {
+          "id": "spend",
+          "label": "Play Nico Robin (4)",
+          "actions": [
+            {
+              "type": "playCard",
+              "card": "$2zll06j",
+              "player": "p1"
+            },
+            {
+              "type": "endTurn",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$27ynvc2",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": {
+                "option": "1"
+              },
+              "player": "p1"
+            }
+          ],
+          "unused": 1
+        },
+        {
+          "id": "leader-last",
+          "label": "Play Nico Robin (4), use your Leader's effect (DON!! −1: play a Stage)",
+          "actions": [
+            {
+              "type": "playCard",
+              "card": "$2zll06j",
+              "player": "p1"
+            },
+            {
+              "type": "activate",
+              "card": "$27ynvc2",
+              "ability": "play-stage",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$dsxsnd1",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": {
+                "option": "1"
+              },
+              "player": "p1"
+            },
+            {
+              "type": "endTurn",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$27ynvc2",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": {
+                "option": "1"
+              },
+              "player": "p1"
+            }
+          ],
+          "unused": 1
+        },
+        {
+          "id": "leader-first",
+          "label": "Use your Leader's effect (DON!! −1: play a Stage), play Iceburg (2), play Nami (1)",
+          "actions": [
+            {
+              "type": "activate",
+              "card": "$27ynvc2",
+              "ability": "play-stage",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$dsxsnd1",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": {
+                "option": "1"
+              },
+              "player": "p1"
+            },
+            {
+              "type": "playCard",
+              "card": "$y5skevo",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$jucf44f",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$qoehjhj",
+              "player": "p1"
+            },
+            {
+              "type": "order",
+              "first": "$mupzx0p",
+              "player": "p1"
+            },
+            {
+              "type": "order",
+              "first": "$v6g63c5",
+              "player": "p1"
+            },
+            {
+              "type": "playCard",
+              "card": "$v9qhjs2",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$32523pt",
+              "player": "p1"
+            },
+            {
+              "type": "order",
+              "first": "$9ifpjh3",
+              "player": "p1"
+            },
+            {
+              "type": "order",
+              "first": "$chlwfod",
+              "player": "p1"
+            },
+            {
+              "type": "order",
+              "first": "$rkzkenr",
               "player": "p1"
             },
             {
@@ -9648,70 +8781,317 @@
               "player": "p1"
             }
           ],
-          "unused": 2
+          "unused": 0
         },
         {
-          "id": "leader-last",
-          "label": "Play Iceburg (2), play Laboon (1), play Nami (1), use your Leader's effect (DON!! −1: play a Stage)",
+          "id": "give-attack",
+          "label": "Give 4 DON!! to your Leader, attack",
+          "actions": [
+            {
+              "type": "giveDon",
+              "target": "$27ynvc2",
+              "player": "p1"
+            },
+            {
+              "type": "giveDon",
+              "target": "$27ynvc2",
+              "player": "p1"
+            },
+            {
+              "type": "giveDon",
+              "target": "$27ynvc2",
+              "player": "p1"
+            },
+            {
+              "type": "giveDon",
+              "target": "$27ynvc2",
+              "player": "p1"
+            },
+            {
+              "type": "attack",
+              "attacker": "$27ynvc2",
+              "target": "$nqrgc45",
+              "player": "p1"
+            },
+            {
+              "type": "block",
+              "blocker": null,
+              "player": "p2"
+            },
+            {
+              "type": "endCounter",
+              "player": "p2"
+            },
+            {
+              "type": "trigger",
+              "activate": false,
+              "player": "p2"
+            },
+            {
+              "type": "endTurn",
+              "player": "p1"
+            }
+          ],
+          "unused": 0
+        },
+        {
+          "id": "hold",
+          "label": "Do nothing and end the turn",
+          "actions": [
+            {
+              "type": "endTurn",
+              "player": "p1"
+            }
+          ],
+          "unused": 4
+        }
+      ],
+      "best": ["leader-first", "give-attack"],
+      "hold": false
+    },
+    {
+      "id": "don-1000019",
+      "drill": "don",
+      "lesson": "L09-don-efficiency",
+      "source": {
+        "kind": "bank",
+        "seed": 1000019
+      },
+      "mine": "OP18-021",
+      "theirs": "OP15-058",
+      "first": false,
+      "certainty": "any-hand",
+      "label": "any-hand",
+      "scenario": {
+        "seed": 1000019,
+        "turn": 4,
+        "activePlayer": "p1",
+        "firstPlayer": "p2",
+        "p1": {
+          "leader": "OP18-021",
+          "hand": ["OP18-061", "OP18-075", "OP18-075", "OP18-078", "OP18-076", "OP18-070"],
+          "life": ["OP01-081", "OP01-081", "OP01-081", "OP01-081"],
+          "characters": ["ST18-004", "OP18-066"],
+          "costArea": {
+            "active": 4,
+            "rested": 0
+          },
+          "decklist": [
+            "EB02-017",
+            "EB02-017",
+            "OP18-070",
+            "OP18-070",
+            "OP18-061",
+            "OP18-061",
+            "OP18-061",
+            "OP18-061",
+            "ST18-004",
+            "ST18-004",
+            "ST18-004",
+            "ST18-004",
+            "OP18-031",
+            "OP18-031",
+            "OP18-031",
+            "OP18-031",
+            "OP18-066",
+            "OP18-066",
+            "OP18-066",
+            "OP18-066",
+            "OP18-072",
+            "OP18-072",
+            "OP18-072",
+            "EB02-061",
+            "EB02-061",
+            "OP18-034",
+            "OP18-034",
+            "OP15-078",
+            "OP15-078",
+            "OP09-078",
+            "OP09-078",
+            "OP09-078",
+            "OP09-078",
+            "EB02-021",
+            "OP18-075",
+            "OP18-075",
+            "OP18-075",
+            "OP18-075",
+            "OP18-076",
+            "OP18-076",
+            "OP18-076",
+            "OP18-076",
+            "OP18-077",
+            "OP18-077",
+            "OP18-077",
+            "OP18-077",
+            "OP18-078",
+            "OP18-078",
+            "OP18-078",
+            "OP18-078"
+          ]
+        },
+        "p2": {
+          "leader": "OP15-058",
+          "characters": [
+            {
+              "card": "OP15-118",
+              "rested": true
+            },
+            {
+              "card": "OP15-067",
+              "rested": true
+            }
+          ],
+          "life": ["OP01-081", "OP01-081", "OP01-081", "OP01-081"],
+          "hand": [],
+          "costArea": {
+            "active": 5,
+            "rested": 0
+          },
+          "decklist": [
+            "OP05-077",
+            "OP05-077",
+            "OP09-077",
+            "OP10-067",
+            "OP10-067",
+            "OP10-067",
+            "OP12-071",
+            "OP12-071",
+            "OP12-071",
+            "OP12-071",
+            "OP13-076",
+            "OP15-061",
+            "OP15-061",
+            "OP15-061",
+            "OP15-061",
+            "OP15-066",
+            "OP15-067",
+            "OP15-067",
+            "OP15-067",
+            "OP15-067",
+            "OP15-071",
+            "OP15-071",
+            "OP15-071",
+            "OP15-071",
+            "OP15-074",
+            "OP15-074",
+            "OP15-074",
+            "OP15-075",
+            "OP15-075",
+            "OP15-075",
+            "OP15-075",
+            "OP15-076",
+            "OP15-076",
+            "OP15-076",
+            "OP15-076",
+            "OP15-077",
+            "OP15-077",
+            "OP15-077",
+            "OP15-077",
+            "OP15-078",
+            "OP15-078",
+            "OP15-078",
+            "OP15-078",
+            "OP15-118",
+            "OP15-118",
+            "OP15-118",
+            "ST10-010",
+            "ST10-010",
+            "ST10-010",
+            "ST10-010"
+          ]
+        }
+      },
+      "prefix": [],
+      "hand": "harder",
+      "lines": [
+        {
+          "id": "spend",
+          "label": "Play Iceburg (2), play Tom (1)",
           "actions": [
             {
               "type": "playCard",
-              "card": "$kmkinii",
+              "card": "$lzk07nh",
               "player": "p1"
             },
             {
               "type": "pick",
-              "choice": "$7k1tc94",
+              "choice": "$e5t63zg",
               "player": "p1"
             },
             {
               "type": "pick",
-              "choice": "$erdzzdx",
+              "choice": "$rfkb2p0",
               "player": "p1"
             },
             {
               "type": "order",
-              "first": "$4aqc1yh",
+              "first": "$jio8urj",
               "player": "p1"
             },
             {
               "type": "order",
-              "first": "$f4sguio",
+              "first": "$m7v8s9c",
               "player": "p1"
             },
             {
               "type": "playCard",
-              "card": "$cmg1b2m",
+              "card": "$0pq3dzw",
               "player": "p1"
             },
             {
+              "type": "optional",
+              "accept": false,
+              "player": "p1"
+            },
+            {
+              "type": "endTurn",
+              "player": "p1"
+            }
+          ],
+          "unused": 1
+        },
+        {
+          "id": "leader-last",
+          "label": "Play Iceburg (2), play Tom (1), use your Leader's effect (DON!! −1: play a Stage)",
+          "actions": [
+            {
               "type": "playCard",
-              "card": "$o0uk328",
+              "card": "$lzk07nh",
               "player": "p1"
             },
             {
               "type": "pick",
-              "choice": "$42uyhlz",
+              "choice": "$e5t63zg",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$rfkb2p0",
               "player": "p1"
             },
             {
               "type": "order",
-              "first": "$1ljn8s2",
+              "first": "$jio8urj",
               "player": "p1"
             },
             {
               "type": "order",
-              "first": "$obp9wom",
+              "first": "$m7v8s9c",
               "player": "p1"
             },
             {
-              "type": "order",
-              "first": "$t1w9a88",
+              "type": "playCard",
+              "card": "$0pq3dzw",
+              "player": "p1"
+            },
+            {
+              "type": "optional",
+              "accept": false,
               "player": "p1"
             },
             {
               "type": "activate",
-              "card": "$zl9wms7",
+              "card": "$ig5ay3k",
               "ability": "play-stage",
               "player": "p1"
             },
@@ -9724,7 +9104,7 @@
             },
             {
               "type": "pick",
-              "choice": "$42uyhlz",
+              "choice": "$a21j6uc",
               "player": "p1"
             },
             {
@@ -9739,21 +9119,21 @@
               "player": "p1"
             }
           ],
-          "unused": 1
+          "unused": 0
         },
         {
           "id": "leader-first",
-          "label": "Use your Leader's effect (DON!! −1: play a Stage), play Sanji & Pudding (5)",
+          "label": "Use your Leader's effect (DON!! −1: play a Stage), play Iceburg (2), play Tom (1)",
           "actions": [
             {
               "type": "activate",
-              "card": "$zl9wms7",
+              "card": "$ig5ay3k",
               "ability": "play-stage",
               "player": "p1"
             },
             {
               "type": "pick",
-              "choice": "$6kbjiez",
+              "choice": "$a21j6uc",
               "player": "p1"
             },
             {
@@ -9765,7 +9145,37 @@
             },
             {
               "type": "playCard",
-              "card": "$4aqc1yh",
+              "card": "$lzk07nh",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$bclfthb",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$e5t63zg",
+              "player": "p1"
+            },
+            {
+              "type": "order",
+              "first": "$m7v8s9c",
+              "player": "p1"
+            },
+            {
+              "type": "order",
+              "first": "$rfkb2p0",
+              "player": "p1"
+            },
+            {
+              "type": "playCard",
+              "card": "$0pq3dzw",
+              "player": "p1"
+            },
+            {
+              "type": "optional",
+              "accept": false,
               "player": "p1"
             },
             {
@@ -9777,42 +9187,32 @@
         },
         {
           "id": "give-attack",
-          "label": "Give 6 DON!! to your Leader, attack",
+          "label": "Give 4 DON!! to Zoro-Juurou, attack",
           "actions": [
             {
               "type": "giveDon",
-              "target": "$zl9wms7",
+              "target": "$ndarpsf",
               "player": "p1"
             },
             {
               "type": "giveDon",
-              "target": "$zl9wms7",
+              "target": "$ndarpsf",
               "player": "p1"
             },
             {
               "type": "giveDon",
-              "target": "$zl9wms7",
+              "target": "$ndarpsf",
               "player": "p1"
             },
             {
               "type": "giveDon",
-              "target": "$zl9wms7",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$zl9wms7",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$zl9wms7",
+              "target": "$ndarpsf",
               "player": "p1"
             },
             {
               "type": "attack",
-              "attacker": "$zl9wms7",
-              "target": "$a1zavya",
+              "attacker": "$ndarpsf",
+              "target": "$l84bxvg",
               "player": "p1"
             },
             {
@@ -9838,77 +9238,52 @@
         },
         {
           "id": "spend-give",
-          "label": "Play Iceburg (2), play Laboon (1), play Nami (1), give 2 DON!! to your Leader, attack",
+          "label": "Play Iceburg (2), play Tom (1), give 1 DON!! to Zoro-Juurou, attack",
           "actions": [
             {
               "type": "playCard",
-              "card": "$kmkinii",
+              "card": "$lzk07nh",
               "player": "p1"
             },
             {
               "type": "pick",
-              "choice": "$7k1tc94",
+              "choice": "$e5t63zg",
               "player": "p1"
             },
             {
               "type": "pick",
-              "choice": "$erdzzdx",
+              "choice": "$rfkb2p0",
               "player": "p1"
             },
             {
               "type": "order",
-              "first": "$4aqc1yh",
+              "first": "$jio8urj",
               "player": "p1"
             },
             {
               "type": "order",
-              "first": "$f4sguio",
+              "first": "$m7v8s9c",
               "player": "p1"
             },
             {
               "type": "playCard",
-              "card": "$cmg1b2m",
+              "card": "$0pq3dzw",
               "player": "p1"
             },
             {
-              "type": "playCard",
-              "card": "$o0uk328",
-              "player": "p1"
-            },
-            {
-              "type": "pick",
-              "choice": "$42uyhlz",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$1ljn8s2",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$obp9wom",
-              "player": "p1"
-            },
-            {
-              "type": "order",
-              "first": "$t1w9a88",
+              "type": "optional",
+              "accept": false,
               "player": "p1"
             },
             {
               "type": "giveDon",
-              "target": "$zl9wms7",
-              "player": "p1"
-            },
-            {
-              "type": "giveDon",
-              "target": "$zl9wms7",
+              "target": "$ndarpsf",
               "player": "p1"
             },
             {
               "type": "attack",
-              "attacker": "$zl9wms7",
-              "target": "$a1zavya",
+              "attacker": "$ndarpsf",
+              "target": "$l84bxvg",
               "player": "p1"
             },
             {
@@ -9933,7 +9308,332 @@
           "unused": 0
         }
       ],
-      "best": ["leader-first", "give-attack", "spend-give"],
+      "best": ["leader-last", "leader-first", "give-attack", "spend-give"],
+      "hold": false
+    },
+    {
+      "id": "don-1000021",
+      "drill": "don",
+      "lesson": "L09-don-efficiency",
+      "source": {
+        "kind": "bank",
+        "seed": 1000021
+      },
+      "mine": "OP18-021",
+      "theirs": "EB02-010",
+      "first": false,
+      "certainty": "any-hand",
+      "label": "any-hand",
+      "scenario": {
+        "seed": 1000021,
+        "turn": 4,
+        "activePlayer": "p1",
+        "firstPlayer": "p2",
+        "p1": {
+          "leader": "OP18-021",
+          "hand": ["EB02-017", "OP18-031", "OP08-067", "OP18-077", "OP18-076", "OP18-061"],
+          "life": ["OP01-081", "OP01-081", "OP01-081", "OP01-081"],
+          "characters": ["OP18-070"],
+          "costArea": {
+            "active": 4,
+            "rested": 0
+          },
+          "decklist": [
+            "EB02-017",
+            "EB02-017",
+            "EB02-017",
+            "EB02-017",
+            "OP18-070",
+            "OP18-070",
+            "OP18-061",
+            "OP18-061",
+            "OP18-061",
+            "OP18-061",
+            "OP08-067",
+            "OP08-067",
+            "OP08-067",
+            "OP08-067",
+            "OP18-031",
+            "OP18-031",
+            "OP18-072",
+            "OP18-072",
+            "OP18-072",
+            "OP18-072",
+            "OP18-034",
+            "OP18-034",
+            "OP18-034",
+            "OP18-034",
+            "OP18-118",
+            "OP18-118",
+            "OP18-118",
+            "OP18-118",
+            "OP17-022",
+            "OP17-022",
+            "OP17-022",
+            "OP17-022",
+            "OP09-078",
+            "OP09-078",
+            "OP18-075",
+            "OP18-075",
+            "OP18-075",
+            "OP18-075",
+            "OP18-076",
+            "OP18-076",
+            "OP18-076",
+            "OP18-076",
+            "OP18-077",
+            "OP18-077",
+            "OP18-077",
+            "OP18-077",
+            "OP18-078",
+            "OP18-078",
+            "OP18-078",
+            "OP18-078"
+          ]
+        },
+        "p2": {
+          "leader": "EB02-010",
+          "characters": [
+            {
+              "card": "OP13-027",
+              "rested": true
+            }
+          ],
+          "life": ["OP01-081", "OP01-081", "OP01-081"],
+          "hand": [],
+          "costArea": {
+            "active": 5,
+            "rested": 0
+          },
+          "decklist": [
+            "EB02-017",
+            "EB02-017",
+            "EB02-017",
+            "EB02-017",
+            "PRB02-012",
+            "PRB02-012",
+            "PRB02-012",
+            "PRB02-012",
+            "OP18-026",
+            "OP18-026",
+            "OP18-026",
+            "OP18-026",
+            "ST18-001",
+            "ST18-001",
+            "ST18-001",
+            "ST18-001",
+            "ST18-004",
+            "ST18-004",
+            "ST18-004",
+            "ST18-004",
+            "EB02-035",
+            "EB02-035",
+            "EB02-035",
+            "EB02-035",
+            "OP13-027",
+            "OP13-027",
+            "OP18-034",
+            "OP18-034",
+            "OP18-034",
+            "OP18-034",
+            "EB02-061",
+            "EB02-061",
+            "EB02-061",
+            "OP15-032",
+            "OP15-032",
+            "OP15-078",
+            "OP15-078",
+            "OP15-078",
+            "OP15-078",
+            "OP09-078",
+            "OP09-078",
+            "OP09-078",
+            "OP09-078",
+            "OP18-038",
+            "OP18-038",
+            "OP18-038",
+            "OP18-038",
+            "OP12-037",
+            "OP12-037",
+            "OP13-040"
+          ]
+        }
+      },
+      "prefix": [],
+      "hand": "harder",
+      "lines": [
+        {
+          "id": "spend",
+          "label": "Play Nico Robin (4)",
+          "actions": [
+            {
+              "type": "playCard",
+              "card": "$d8wswyw",
+              "player": "p1"
+            },
+            {
+              "type": "endTurn",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$ctc9kad",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": {
+                "option": "1"
+              },
+              "player": "p1"
+            }
+          ],
+          "unused": 1
+        },
+        {
+          "id": "leader-last",
+          "label": "Play Nico Robin (4), use your Leader's effect (DON!! −1: play a Stage)",
+          "actions": [
+            {
+              "type": "playCard",
+              "card": "$d8wswyw",
+              "player": "p1"
+            },
+            {
+              "type": "activate",
+              "card": "$ctc9kad",
+              "ability": "play-stage",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$iprzxiy",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": {
+                "option": "1"
+              },
+              "player": "p1"
+            },
+            {
+              "type": "endTurn",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$ctc9kad",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": {
+                "option": "1"
+              },
+              "player": "p1"
+            }
+          ],
+          "unused": 1
+        },
+        {
+          "id": "leader-first",
+          "label": "Use your Leader's effect (DON!! −1: play a Stage), play Charlotte Pudding (3)",
+          "actions": [
+            {
+              "type": "activate",
+              "card": "$ctc9kad",
+              "ability": "play-stage",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": "$iprzxiy",
+              "player": "p1"
+            },
+            {
+              "type": "pick",
+              "choice": {
+                "option": "1"
+              },
+              "player": "p1"
+            },
+            {
+              "type": "playCard",
+              "card": "$ehvd6ph",
+              "player": "p1"
+            },
+            {
+              "type": "endTurn",
+              "player": "p1"
+            }
+          ],
+          "unused": 0
+        },
+        {
+          "id": "give-attack",
+          "label": "Give 4 DON!! to your Leader, attack",
+          "actions": [
+            {
+              "type": "giveDon",
+              "target": "$ctc9kad",
+              "player": "p1"
+            },
+            {
+              "type": "giveDon",
+              "target": "$ctc9kad",
+              "player": "p1"
+            },
+            {
+              "type": "giveDon",
+              "target": "$ctc9kad",
+              "player": "p1"
+            },
+            {
+              "type": "giveDon",
+              "target": "$ctc9kad",
+              "player": "p1"
+            },
+            {
+              "type": "attack",
+              "attacker": "$ctc9kad",
+              "target": "$f9fac45",
+              "player": "p1"
+            },
+            {
+              "type": "block",
+              "blocker": null,
+              "player": "p2"
+            },
+            {
+              "type": "endCounter",
+              "player": "p2"
+            },
+            {
+              "type": "trigger",
+              "activate": false,
+              "player": "p2"
+            },
+            {
+              "type": "endTurn",
+              "player": "p1"
+            }
+          ],
+          "unused": 0
+        },
+        {
+          "id": "hold",
+          "label": "Do nothing and end the turn",
+          "actions": [
+            {
+              "type": "endTurn",
+              "player": "p1"
+            }
+          ],
+          "unused": 4
+        }
+      ],
+      "best": ["leader-first", "give-attack"],
       "hold": false
     },
     {

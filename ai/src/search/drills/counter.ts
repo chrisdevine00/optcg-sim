@@ -415,7 +415,7 @@ export const FOCUS_SEEDS = 1_500;
 export const isFocusItem = (i: { source: { kind: string; seed?: number } }): boolean =>
   i.source.kind === 'bank' && (i.source.seed ?? 0) >= FOCUS_SEED_BASE;
 export const FOCUS_WANT: Record<CounterItem['detector'], number> = {
-  'should-counter': 4,
+  'should-counter': 6,
   'counter-wasted-a': 2,
   'counter-wasted-b': 2,
 };

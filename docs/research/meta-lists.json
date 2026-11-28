@@ -3907,12 +3907,166 @@
       "tierOnepieceGg": null,
       "tierOpmetagame": null,
       "tierOpmetagameLabel": null,
-      "handAdded": "Added by hand 2026-11-28 (M11 Track C). OP18 Leader with no top-8 result yet (best placing 28th of 121), so the three lists are the best-placed lists that need no card the simulator has not scripted yet: 28th of 121, 28th of 60, 100th of 105 (record 0-2). Better-placed Franky lists (34th of 95, 3-2; 69th of 105, 1-2) run Charlotte Pudding OP08-067 and other block-2 cards that are held. In the four cached OP18-era events (2026-11-16 to 11-23, 379 decks) it is 2.9% of decks. meta:update replaces the lists as top-8s arrive. The 2026-11-28 refresh found its first top-8 list (2nd, [OP18] ChinoizeCup #141 WEDNESDAY, 2026-11-25), which runs Charlotte Pudding OP08-067 (block 2, held); the three playable lists are kept by hand until that card is scripted (BACKLOG §15).",
+      "handAdded": "Added by hand 2026-11-28 (M11 Track C), then upgraded the same day (M11 Pudding). The 2026-11-28 refresh found its first top-8 list: 2nd of 78 (zockerdima, 5-1, [OP18] ChinoizeCup #141 WEDNESDAY, 2026-11-25), which runs Charlotte Pudding OP08-067 (block 2), now scripted as a named exception to the block-2 hold. The other two lists are the best-placed others that need no unscripted card: 14th of 78 (Simpiii, 4-2, same event) and 28th of 121 (trocheesy, 4-3, #136). Better-placed or equal lists that stay out: 28th of 60 (2-1, #138) and 34th of 95 (3-2, #137, which runs Eustass \"Captain\" Kid OP05-074 and Birdcage OP05-040, block 2, unscripted). In the four cached OP18-era events before #141 (2026-11-16 to 11-23, 379 decks) it is 2.9% of decks. meta:update replaces the lists as top-8s arrive.",
       "sources": [
         "https://play.limitlesstcg.com/api/tournaments?game=OP",
         "https://onepiece.limitlesstcg.com/cards/OP18-021"
       ],
       "lists": [
+        {
+          "event": "[OP18] ChinoizeCup #141 WEDNESDAY",
+          "date": "2026-11-25",
+          "placing": "2nd",
+          "player": "zockerdima",
+          "url": "https://play.limitlesstcg.com/tournament/6afdc376b2fccaf0272d582d/player/zockerdima/decklist",
+          "leader": "OP18-021",
+          "main": [
+            {
+              "id": "EB02-017",
+              "count": 4
+            },
+            {
+              "id": "OP18-070",
+              "count": 2
+            },
+            {
+              "id": "OP18-061",
+              "count": 4
+            },
+            {
+              "id": "OP08-067",
+              "count": 4
+            },
+            {
+              "id": "OP18-031",
+              "count": 2
+            },
+            {
+              "id": "OP18-072",
+              "count": 4
+            },
+            {
+              "id": "OP18-034",
+              "count": 4
+            },
+            {
+              "id": "OP18-118",
+              "count": 4
+            },
+            {
+              "id": "OP17-022",
+              "count": 4
+            },
+            {
+              "id": "OP09-078",
+              "count": 2
+            },
+            {
+              "id": "OP18-075",
+              "count": 4
+            },
+            {
+              "id": "OP18-076",
+              "count": 4
+            },
+            {
+              "id": "OP18-077",
+              "count": 4
+            },
+            {
+              "id": "OP18-078",
+              "count": 4
+            }
+          ],
+          "players": 78,
+          "record": {
+            "wins": 5,
+            "losses": 1,
+            "ties": 0
+          },
+          "source": "Limitless platform API /tournaments/{id}/standings"
+        },
+        {
+          "event": "[OP18] ChinoizeCup #141 WEDNESDAY",
+          "date": "2026-11-25",
+          "placing": "14th",
+          "player": "Simpiii",
+          "url": "https://play.limitlesstcg.com/tournament/6afdc376b2fccaf0272d582d/player/simpiii/decklist",
+          "leader": "OP18-021",
+          "main": [
+            {
+              "id": "EB02-017",
+              "count": 2
+            },
+            {
+              "id": "OP18-070",
+              "count": 2
+            },
+            {
+              "id": "OP18-061",
+              "count": 4
+            },
+            {
+              "id": "ST18-004",
+              "count": 4
+            },
+            {
+              "id": "OP18-031",
+              "count": 4
+            },
+            {
+              "id": "OP18-066",
+              "count": 4
+            },
+            {
+              "id": "OP18-072",
+              "count": 3
+            },
+            {
+              "id": "EB02-061",
+              "count": 2
+            },
+            {
+              "id": "OP18-034",
+              "count": 2
+            },
+            {
+              "id": "OP15-078",
+              "count": 2
+            },
+            {
+              "id": "OP09-078",
+              "count": 4
+            },
+            {
+              "id": "EB02-021",
+              "count": 1
+            },
+            {
+              "id": "OP18-075",
+              "count": 4
+            },
+            {
+              "id": "OP18-076",
+              "count": 4
+            },
+            {
+              "id": "OP18-077",
+              "count": 4
+            },
+            {
+              "id": "OP18-078",
+              "count": 4
+            }
+          ],
+          "players": 78,
+          "record": {
+            "wins": 4,
+            "losses": 2,
+            "ties": 0
+          },
+          "source": "Limitless platform API /tournaments/{id}/standings"
+        },
         {
           "event": "[OP18] ChinoizeCup #136 MONDAY",
           "date": "2026-11-16",
@@ -3986,152 +4140,6 @@
           "record": {
             "wins": 4,
             "losses": 3,
-            "ties": 0
-          },
-          "source": "Limitless platform API /tournaments/{id}/standings"
-        },
-        {
-          "event": "[OP18] ChinoizeCup #138 WEDNESDAY",
-          "date": "2026-11-18",
-          "placing": "28th",
-          "player": "Chromos",
-          "url": "https://play.limitlesstcg.com/tournament/6af58c7300d53a11f5b91e38/player/chromos/decklist",
-          "leader": "OP18-021",
-          "main": [
-            {
-              "id": "EB02-017",
-              "count": 4
-            },
-            {
-              "id": "OP15-069",
-              "count": 4
-            },
-            {
-              "id": "OP18-070",
-              "count": 3
-            },
-            {
-              "id": "OP18-061",
-              "count": 4
-            },
-            {
-              "id": "ST18-004",
-              "count": 3
-            },
-            {
-              "id": "EB02-035",
-              "count": 4
-            },
-            {
-              "id": "OP18-027",
-              "count": 3
-            },
-            {
-              "id": "OP18-034",
-              "count": 4
-            },
-            {
-              "id": "EB02-061",
-              "count": 1
-            },
-            {
-              "id": "OP18-038",
-              "count": 4
-            },
-            {
-              "id": "OP12-037",
-              "count": 2
-            },
-            {
-              "id": "OP18-075",
-              "count": 4
-            },
-            {
-              "id": "OP18-076",
-              "count": 4
-            },
-            {
-              "id": "OP18-078",
-              "count": 4
-            },
-            {
-              "id": "OP18-077",
-              "count": 2
-            }
-          ],
-          "players": 60,
-          "record": {
-            "wins": 2,
-            "losses": 1,
-            "ties": 0
-          },
-          "source": "Limitless platform API /tournaments/{id}/standings"
-        },
-        {
-          "event": "[OP18] ChinoizeCup #139 MONDAY",
-          "date": "2026-11-23",
-          "placing": "100th",
-          "player": "Ziiaaaac",
-          "url": "https://play.limitlesstcg.com/tournament/6afdc0fcb2fccaf0272d581c/player/ziiaaaac/decklist",
-          "leader": "OP18-021",
-          "main": [
-            {
-              "id": "EB02-017",
-              "count": 4
-            },
-            {
-              "id": "PRB02-012",
-              "count": 4
-            },
-            {
-              "id": "OP18-061",
-              "count": 4
-            },
-            {
-              "id": "ST18-004",
-              "count": 4
-            },
-            {
-              "id": "OP18-066",
-              "count": 4
-            },
-            {
-              "id": "OP18-072",
-              "count": 4
-            },
-            {
-              "id": "OP18-034",
-              "count": 4
-            },
-            {
-              "id": "EB02-061",
-              "count": 2
-            },
-            {
-              "id": "OP18-038",
-              "count": 4
-            },
-            {
-              "id": "OP18-075",
-              "count": 4
-            },
-            {
-              "id": "OP18-076",
-              "count": 4
-            },
-            {
-              "id": "OP18-077",
-              "count": 4
-            },
-            {
-              "id": "OP18-078",
-              "count": 4
-            }
-          ],
-          "players": 105,
-          "record": {
-            "wins": 0,
-            "losses": 2,
             "ties": 0
           },
           "source": "Limitless platform API /tournaments/{id}/standings"

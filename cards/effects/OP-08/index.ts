@@ -2,6 +2,7 @@
 import type { CardScript } from '../../src/dsl.ts';
 import { OP08_036 } from './OP08-036.ts';
 import { OP08_051 } from './OP08-051.ts';
+import { OP08_067 } from './OP08-067.ts';
 import { OP08_074 } from './OP08-074.ts';
 import { OP08_098 } from './OP08-098.ts';
 import { OP08_109 } from './OP08-109.ts';
@@ -11,6 +12,7 @@ import { OP08_115 } from './OP08-115.ts';
 const SET: readonly CardScript[] = [
   OP08_036,
   OP08_051,
+  OP08_067,
   OP08_074,
   OP08_098,
   OP08_109,

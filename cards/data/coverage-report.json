@@ -145,7 +145,6 @@
   {"block":2,"category":"Event","held":true,"id":"OP08-076","legality":"legal","set":"OP-08","status":"unscripted","tags":["addDon"],"untagged":0,"weight":41},
   {"block":2,"category":"Character","held":true,"id":"OP08-047","legality":"legal","set":"OP-08","status":"unscripted","tags":["cost:returnOwnCharacter","move","timing:onPlay"],"untagged":0,"weight":37},
   {"block":2,"category":"Event","held":true,"id":"OP08-077","legality":"legal","set":"OP-08","status":"unscripted","tags":["cost:donMinus","ko"],"untagged":0,"weight":21},
-  {"block":2,"category":"Character","held":true,"id":"OP08-067","legality":"legal","set":"OP-08","status":"unscripted","tags":["addDon","returnDon","timing:autoEvent"],"untagged":0,"weight":11},
   {"block":2,"category":"Character","held":true,"id":"OP08-050","legality":"legal","set":"OP-08","status":"unscripted","tags":["draw","lookAtTop","move","timing:onPlay"],"untagged":0,"weight":10},
   {"block":2,"category":"Character","held":true,"id":"OP08-118","legality":"legal","set":"OP-08","status":"unscripted","tags":["ko","timing:onPlay"],"untagged":1,"weight":9},
   {"block":2,"category":"Character","held":true,"id":"OP08-007","legality":"legal","set":"OP-08","status":"unscripted","tags":["lookAtTop","timing:onPlay","timing:whenAttacking"],"untagged":0,"weight":8},
@@ -562,8 +561,8 @@
   {"cards":44,"dsl":"trash","implemented":"yes","kind":"cost","primitive":"cost:trashFromHand","weight":289},
   {"cards":41,"dsl":"donMinus","implemented":"yes","kind":"cost","primitive":"cost:donMinus","weight":358},
   {"cards":39,"dsl":"rest","implemented":"yes","kind":"action","primitive":"rest","weight":24},
-  {"cards":32,"dsl":"addDon","implemented":"yes","kind":"action","primitive":"addDon","weight":835},
   {"cards":32,"dsl":"cost","implemented":"yes","kind":"action","primitive":"costMod","weight":128},
+  {"cards":31,"dsl":"addDon","implemented":"yes","kind":"action","primitive":"addDon","weight":824},
   {"cards":30,"dsl":"grant","implemented":"yes","kind":"action","primitive":"grantKeyword","weight":18},
   {"cards":28,"dsl":"trashFromHand","implemented":"yes","kind":"action","primitive":"trashFromHand","weight":89},
   {"cards":28,"dsl":"restSelf","implemented":"yes","kind":"cost","primitive":"cost:restSelf","weight":54},
@@ -571,7 +570,7 @@
   {"cards":20,"dsl":"onKO","implemented":"yes","kind":"timing","primitive":"timing:onKO","weight":18},
   {"cards":19,"dsl":null,"implemented":"unknown","kind":"cost","primitive":"cost:other","weight":27},
   {"cards":18,"dsl":"trashSelf","implemented":"yes","kind":"cost","primitive":"cost:trashSelf","weight":210},
-  {"cards":18,"dsl":null,"implemented":"unknown","kind":"timing","primitive":"timing:autoEvent","weight":38},
+  {"cards":17,"dsl":null,"implemented":"unknown","kind":"timing","primitive":"timing:autoEvent","weight":27},
   {"cards":17,"dsl":"activate","implemented":"yes","kind":"action","primitive":"activateAbility","weight":11},
   {"cards":16,"dsl":"restDon","implemented":"yes","kind":"cost","primitive":"cost:restDon","weight":180},
   {"cards":15,"dsl":"reveal","implemented":"yes","kind":"action","primitive":"reveal","weight":59},
@@ -587,8 +586,8 @@
   {"cards":9,"dsl":null,"implemented":"unknown","kind":"action","primitive":"(replacement ability)","weight":0},
   {"cards":9,"dsl":null,"implemented":"unknown","kind":"timing","primitive":"timing:replacement","weight":0},
   {"cards":7,"dsl":"move","implemented":"yes","kind":"cost","primitive":"cost:returnOwnCharacter","weight":58},
-  {"cards":7,"dsl":"returnDon","implemented":"yes","kind":"action","primitive":"returnDon","weight":26},
   {"cards":6,"dsl":"giveDon","implemented":"yes","kind":"action","primitive":"giveDon","weight":18},
+  {"cards":6,"dsl":"returnDon","implemented":"yes","kind":"action","primitive":"returnDon","weight":15},
   {"cards":5,"dsl":"trash","implemented":"yes","kind":"cost","primitive":"cost:trashOwnCharacter","weight":27},
   {"cards":4,"dsl":"negate","implemented":"yes","kind":"action","primitive":"negateEffects","weight":15},
   {"cards":3,"dsl":"setBasePower","implemented":"yes","kind":"action","primitive":"setBasePower","weight":251},
@@ -612,7 +611,7 @@
  "standard": {
   "byBlock": {
    "1": {"keywords":0,"pct":100,"playingFully":5,"scripted":5,"total":5,"unscripted":0,"vanilla":0},
-   "2": {"keywords":9,"pct":12.66,"playingFully":77,"scripted":25,"total":608,"unscripted":531,"vanilla":43},
+   "2": {"keywords":9,"pct":12.83,"playingFully":78,"scripted":26,"total":608,"unscripted":530,"vanilla":43},
    "3": {"keywords":1,"pct":98.93,"playingFully":645,"scripted":563,"total":652,"unscripted":7,"vanilla":81},
    "4": {"keywords":0,"pct":98.44,"playingFully":504,"scripted":469,"total":512,"unscripted":8,"vanilla":35},
    "5": {"keywords":1,"pct":99.56,"playingFully":453,"scripted":422,"total":455,"unscripted":2,"vanilla":30},
@@ -631,7 +630,7 @@
    "OP-05": {"keywords":4,"pct":14.29,"playingFully":17,"scripted":6,"total":119,"unscripted":102,"vanilla":7},
    "OP-06": {"keywords":2,"pct":11.21,"playingFully":13,"scripted":4,"total":116,"unscripted":103,"vanilla":7},
    "OP-07": {"keywords":1,"pct":9.24,"playingFully":11,"scripted":4,"total":119,"unscripted":108,"vanilla":6},
-   "OP-08": {"keywords":1,"pct":15.13,"playingFully":18,"scripted":7,"total":119,"unscripted":101,"vanilla":10},
+   "OP-08": {"keywords":1,"pct":15.97,"playingFully":19,"scripted":8,"total":119,"unscripted":100,"vanilla":10},
    "OP-09": {"keywords":0,"pct":99.16,"playingFully":118,"scripted":108,"total":119,"unscripted":1,"vanilla":10},
    "OP-10": {"keywords":0,"pct":98.32,"playingFully":117,"scripted":106,"total":119,"unscripted":2,"vanilla":11},
    "OP-11": {"keywords":0,"pct":99.16,"playingFully":118,"scripted":97,"total":119,"unscripted":1,"vanilla":21},
@@ -676,7 +675,7 @@
    "ST-35": {"keywords":0,"pct":100,"playingFully":5,"scripted":5,"total":5,"unscripted":0,"vanilla":0},
    "ST-36": {"keywords":0,"pct":100,"playingFully":5,"scripted":5,"total":5,"unscripted":0,"vanilla":0}
   },
-  "overall": {"keywords":11,"pct":75.57,"playingFully":1695,"scripted":1495,"total":2243,"unscripted":548,"vanilla":189},
+  "overall": {"keywords":11,"pct":75.61,"playingFully":1696,"scripted":1496,"total":2243,"unscripted":547,"vanilla":189},
   "unknown": {
    "count": 118,
    "ids": [

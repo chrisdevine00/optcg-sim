@@ -117,8 +117,6 @@ const BIAS_ONLY = new Set<string>([
   // A 1-cost searcher is worth little in one rollout beside a held card.
   'seed 2: opens with a Nami searcher on T1',
   'seed 3: opens with a searcher on T1',
-  // The free Stage is a two-step line (the draw and DON!! come after the DON!! -1).
-  'seed 1: plays a Stage with the Leader’s DON!! -1 on T2',
   // Franky is not played at all by search alone with this hand (the Stage waits in hand as a Counter).
   'seed 2: plays a Stage before Franky OP18-034',
 ]);
@@ -208,7 +206,7 @@ for (const [tier, biases] of PLANTED) {
     });
 
     t('seed 2: plays a Stage before Franky OP18-034', () => {
-      const s = franky(7, 7, { hand: ['OP18-034', 'OP18-077', 'OP18-038'] });
+      const s = franky(7, 7, { hand: ['OP18-034', 'OP18-077'] });
       const { steps } = play(s, 'p1', { biases });
       const franky34 = played(steps, 'OP18-034');
       expect(franky34).toBeGreaterThanOrEqual(0);
@@ -216,6 +214,18 @@ for (const [tier, biases] of PLANTED) {
         ...[played(steps, 'OP18-077'), activated(steps, 'play-stage')].filter((i) => i >= 0),
       );
       expect(stage).toBeLessThan(franky34);
+    });
+
+    t('seed 5: plays Charlotte Pudding before the Leader’s DON!! -1', () => {
+      const s = franky(3, 4, {
+        hand: ['OP08-067', 'OP18-075'],
+        costArea: { active: 4, rested: 0 },
+      });
+      const { steps } = play(s, 'p1', { biases });
+      const pud = played(steps, 'OP08-067');
+      const act = activated(steps, 'play-stage');
+      expect(pud).toBeGreaterThanOrEqual(0);
+      if (act >= 0) expect(pud).toBeLessThan(act);
     });
 
     t('seed 3: opens with a searcher on T1', () => {

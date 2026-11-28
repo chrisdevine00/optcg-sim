@@ -16,6 +16,7 @@ export const G4_LEADERS = ['EB02-010', 'OP18-021'] as const;
 
 export const NAMIS = ['EB02-017', 'PRB02-012'];
 export const SANJI_PUDDING = 'EB02-035';
+export const PUDDING = 'OP08-067';
 export const STAGES = ['OP18-075', 'OP18-076', 'OP18-077', 'OP18-078'];
 export const FRANKY_CHAR = 'OP18-034';
 export const FRANKY_SEARCHERS = ['OP18-061', 'EB02-017', 'PRB02-012', 'OP18-070'];
@@ -196,6 +197,15 @@ export class PlanTallyG4 {
           const onField = r.view.zones[this.ai].stage.some((h) => STAGES.includes(h.card ?? ''));
           this.count(2, before || onField);
         }
+      }
+      // 5. Charlotte Pudding before the Leader's DON!! -1 when both are legal at one decision.
+      const both = mains.find(
+        (r) => this.legalPlay(r.view, [PUDDING]) && this.legalActivate(r.view, 'play-stage'),
+      );
+      if (both) {
+        const play = mains.findIndex((r) => this.isPlay(r, [PUDDING]));
+        const act = mains.findIndex((r) => this.isActivate(r, 'play-stage'));
+        this.count(5, act < 0 || (play >= 0 && play < act));
       }
       // 3. A searcher on T1 or T2 (when the Leader's Stage line is not on offer: one DON!! pays one).
       if (tl.own <= 2 && !stageLegal && this.legalPlay(first.view, FRANKY_SEARCHERS))
