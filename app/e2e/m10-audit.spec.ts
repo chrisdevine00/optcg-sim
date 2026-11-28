@@ -115,7 +115,9 @@ test.describe('WCAG 2.2 AA audit (M10 WP4)', () => {
         unnamed: sweep.stops.filter((s) => !s.name).length,
       };
       for (const s of fully)
-        problems.push(`${e.name}: focus stop "${s.name}" is fully hidden (2.4.11)`);
+        problems.push(
+          `${e.name}: focus stop "${s.name}" is fully hidden (2.4.11)${s.cover ? ` under ${s.cover}` : ''}`,
+        );
       for (const s of sweep.stops.filter((x) => !x.name))
         problems.push(`${e.name}: a tab stop (${s.tag}) has no name (4.1.2)`);
 

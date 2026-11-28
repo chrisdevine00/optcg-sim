@@ -77,6 +77,8 @@ export interface Stop {
   tag: string;
   /** `none`, `partly` or `fully` obscured by something else at the sampled points. */
   obscured: 'none' | 'partly' | 'fully' | 'offscreen';
+  /** What sits on top at the centre point when the stop is not on top there (for the report). */
+  cover?: string;
 }
 export interface SweepResult {
   stops: Stop[];
@@ -137,11 +139,16 @@ export async function tabSweep(page: Page, max = 60): Promise<SweepResult> {
       ].map(([fx, fy]) => [r.left + r.width * fx!, r.top + r.height * fy!] as const);
       let inside = 0;
       let on = 0;
+      let cover = '';
       for (const [x, y] of pts) {
         if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
         on++;
         const top = document.elementFromPoint(x, y);
         if (top && (el === top || el.contains(top) || top.contains(el))) inside++;
+        else if (!cover && top) {
+          const t = top as HTMLElement;
+          cover = `${t.tagName.toLowerCase()}${t.id ? '#' + t.id : ''}${t.className && typeof t.className === 'string' ? '.' + t.className.trim().split(/\s+/).join('.') : ''}${t.dataset?.zone ? `[zone=${t.dataset.zone}]` : ''} at ${Math.round(x)},${Math.round(y)}; stop ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)}`;
+        }
       }
       const obscured: Stop['obscured'] =
         r.width === 0 || r.height === 0 || on === 0
@@ -157,6 +164,7 @@ export async function tabSweep(page: Page, max = 60): Promise<SweepResult> {
           el.tagName.toLowerCase() +
           (el.getAttribute('role') ? `[${el.getAttribute('role')}]` : ''),
         obscured,
+        cover,
       };
     });
     if ('end' in s) {
