@@ -61,6 +61,9 @@ test.describe('M5a: the Pirate AI', () => {
     await page.screenshot({ path: `.cache/m5a/${test.info().project.name}-why.png` });
     await page.keyboard.press('Escape');
     await expect(panel).toBeHidden();
+    // Focus returns to the chip that opened the panel (on the next frame: wait for it, or it lands
+    // after the focus below and the W key is pressed from the log, where board keys do not apply).
+    await expect(why.last()).toBeFocused();
     // W opens "Why?" for the last AI move.
     await page.locator('#decision-title').focus();
     await page.keyboard.press('w');
