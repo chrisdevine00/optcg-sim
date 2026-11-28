@@ -64,12 +64,12 @@
    * tokens); your DON!! deck and Trash reach down beside the hand, and the opponent's are drawn smaller to fit
    * beside their strip.
    */
-  function playmat(roomy, clean) {
+  function playmat(roomy, clean, peek) {
     const base = roomy ? G.roomy : G.compact;
     const W = base.W, H = base.H, boardW = base.mat[2];
     const P = roomy
-      ? { strip: 40, g: 10, gH: 10, mid: 52, bottom: 8, margin: 24, peek: false }
-      : { strip: 28, g: 6, gH: 6, mid: 36, bottom: 3, margin: 16, peek: !clean };
+      ? { strip: 40, g: 10, gH: 10, mid: 52, bottom: 8, margin: 24, peek: peek === true }
+      : { strip: 28, g: 6, gH: 6, mid: 36, bottom: 3, margin: 16, peek: peek ?? !clean };
     const RATIO = 88 / 63, E = 0.4, hf = P.peek ? 0.6 : 1;
     const fixed = P.strip + 7 * P.g + P.gH + P.mid + P.bottom;
     let h = Math.floor((H - fixed) / (4 + hf + 2 * E));
@@ -184,7 +184,7 @@
     const label = c.aria || autoName(c);
     const tag = o.tag || 'button';
     const mine = c.who === 'Your' || c.inHand || c.mine || o.mine;
-    return `<${tag} class="${cls}" ${c.id ? `id="${c.id}"` : ''} style="left:${x}px;top:${y}px;width:${bw}px;height:${bh}px" aria-label="${esc(label)}" ${tag === 'button' ? 'type="button"' : 'role="img"'} data-name="${esc(c.n)}" data-g="${c.g || ''}" ${mine ? 'data-mine="1"' : ''}>
+    return `<${tag} class="${cls}" ${c.id ? `id="${c.id}"` : ''} style="left:${x}px;top:${y}px;width:${bw}px;height:${bh}px" aria-label="${esc(label)}" ${tag === 'button' ? 'type="button"' : 'role="img"'} data-name="${esc(c.n)}" data-cid="${c.cid || ''}" data-g="${c.g || ''}" ${mine ? 'data-mine="1"' : ''}>
       ${peek}<span class="face" aria-hidden="true"><span class="art">${(window.WF_ART && c.cid && WF_ART[c.cid]) ? `<img class="real" alt="" src="${WF_ART[c.cid]}">` : '<span class="al">art</span>'}</span><span class="foot"><span class="nm">${esc(c.n).replace(/\.(?=\S)/g, '.​')}</span><span class="band"><span class="ini">${esc((c.colInit) || (COLOURS[c.col || 'blue'] || '')[0])}</span></span></span></span>
       ${g.clean ? cleanTags(c, base, costDir) : `${cost}${pow}${don}${kw}${ctr}${glyph}${chips}`}</${tag}>`;
   }
@@ -323,7 +323,7 @@
     const add = (r, t, pos) => Z.push(`<div class="pmz" style="${px(r)}">${t ? `<span class="pml ${pos}">${t}</span>` : ''}</div>`);
     for (const [pre, mine] of [['opp', false], ['my', true]]) {
       const ca = g.charArea[mine ? 'me' : 'opp'];
-      add(ca, 'Character area', mine ? 'tl' : 'bl');
+      add(ca, 'Character area', g.clean ? (mine ? 'tr' : 'br') : (mine ? 'tl' : 'bl'));
       add(g[pre + 'Cost'], 'Cost area', mine ? 'tr' : 'br');
       // The side columns are outlined but carry no edge label: their count plates already name them ("4 Life",
       // "30 Deck", "6 Trash", "DON!! deck 3"), and an edge label there would collide with the next zone.
@@ -443,7 +443,7 @@
   /* ---------- Board ---------- */
   function renderBoard(el, cfg, opt = {}) {
     const roomy = opt.density ? opt.density === 'roomy' : isRoomy();
-    const g = cfg.layout === 'playmat' ? playmat(roomy, !!cfg.clean) : (roomy ? G.roomy : G.compact);
+    const g = cfg.layout === 'playmat' ? playmat(roomy, !!cfg.clean, cfg.peek) : (roomy ? G.roomy : G.compact);
     const R = {};
     if (cfg.clean) g.clean = true;
     el.classList.toggle('comp', !!cfg.clean);

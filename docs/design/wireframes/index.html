@@ -64,6 +64,7 @@ const S = [
   ['21-errors', 'Errors and empty states', 'engine failure, AI crash, art failed, storage full, stale review, old lists, empty reviews', []],
   ['22-playmat', 'Board: playmat layout (M11)', 'official playsheet zones in our style; full card faces; the Art window and Text first settings', ['main', 'defend', 'raise', 'art', 'text', 'start']],
   ['23-comp', 'Board: design comp (M11)', 'clean full cards on the finished mat; hover preview; zoom. Judged with real scans (?art=1, local only)', ['main', 'preview', 'zoom', 'defend']],
+  ['24-interactions', 'Board: interaction prototype (M11)', 'try it: the hand peeks and a hovered card slides up; click a card for the detail view; drag to the lit spots (play, attack, give DON!!). Stills in m11-shots/interactions/', []],
 ];
 document.getElementById('list').innerHTML = S.map(([f, t, d, st], i) => `<li><div class="n"><span class="num0">${String(i + 1).padStart(2, '0')}</span><a href="${f}.html">${t}</a></div><div class="st">${d}</div>${st.length ? `<div class="st">States: ${st.map((s) => `<a href="${f}.html#${s}">${s}</a>`).join(' · ')}</div>` : ''}<div class="st subtle">shots/${f}${st.length ? '--&lt;state&gt;' : ''}-1280.png, -1920.png</div></li>`).join('');
 </script>

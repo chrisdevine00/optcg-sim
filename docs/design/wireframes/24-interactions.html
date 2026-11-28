@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board: interaction prototype (M11)</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="wf.css">
+</head>
+<body class="board-page">
+<main class="stage" aria-label="Game: Rocks.D.Xebec (you) vs Kaido (Pirate AI)"></main>
+<div id="announce-polite" class="sr-only" role="status" aria-live="polite"></div>
+<script src="wf.js"></script>
+<script src="cards.js"></script>
+<script src="scenarios.js"></script>
+<script>
+// Judged with real scans: ?art=1 loads a local, uncommitted URL map (art loads at runtime, never committed).
+if (new URLSearchParams(location.search).has('art')) document.write('<script src="/artmap.js"><\/script>');
+</script>
+<script>
+/*
+ * M11 interaction prototype (owner, 2026-11-28). Three behaviours to try, on the comp 2 board (nothing is drawn
+ * on a card):
+ *   1. The hand peeks from the bottom edge; a hovered or focused card slides up to show the whole card.
+ *   2. A click on any card opens the detail view: the scan at reading size and the card's information in our
+ *      own type, with the card's actions.
+ *   3. Drag and drop onto the allowed spots: a Character from the hand to an empty slot, an attacker onto a
+ *      target (the confirm step still follows), a DON!! from the cost area onto a card.
+ * It is a prototype of feel, not of rules: the state below is a toy, not the engine.
+ *
+ * Motion (ms, easing; all instant under prefers-reduced-motion):
+ *   hand raise 160 out / 120 back, standard     pick-up lift 120, standard (scale 1.06, tilt up to 5°)
+ *   snap to a spot 90, standard                 drop settle 200, decelerate     spring back 220, decelerate
+ *   detail view: scan grows from the card 200, decelerate; panel fades in 160 after 60
+ */
+const stage = document.querySelector('.stage');
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).has('still');
+const ms = (n) => (RM ? 0 : n);
+const EASE = 'cubic-bezier(0.2, 0, 0, 1)', DECEL = 'cubic-bezier(0, 0, 0, 1)';
+const KWTXT = { blocker: ['Blocker', 'When another of your cards is attacked, you may rest this card to take the attack instead.'], rushc: ['Rush: Character', 'Can attack Characters on the turn it is played.'], rush: ['Rush', 'Can attack on the turn it is played.'] };
+
+let S, G, R, pending = null, mode = null, logExtra = [];
+function reset() {
+  S = SCN.mainBase();
+  S.me.hand.push(K('OP17-048', { hand: true }));
+  S.opp.leader = { ...S.opp.leader, who: 'Opponent’s' };
+  pending = null; mode = null; logExtra = [];
+}
+const emptySlots = () => S.me.chars.map((c, i) => (c ? null : i)).filter((i) => i !== null);
+const canPlay = (c) => c.kind === 'Character' && c.cost <= S.me.active && emptySlots().length > 0;
+const canAttack = (c) => c && !c.r && !c.isNew && !pending;
+const attackTargets = () => [['opp.leader', S.opp.leader], ...S.opp.chars.map((c, i) => [`opp.c${i + 1}`, c]).filter(([, c]) => c && c.r)];
+
+function render() {
+  const me = S.me, opp = S.opp;
+  me.leader.id = 'me-leader'; opp.leader.id = 'opp-leader';
+  me.chars.forEach((c, i) => { if (c) { c.id = `me-c${i + 1}`; c.who = 'Your'; c.isNew = c.isNew ?? !!(c.chips || []).length; } });
+  opp.chars.forEach((c, i) => { if (c) c.id = `opp-c${i + 1}`; });
+  me.hand.forEach((c, i) => { c.id = `me-h${i}`; const p = canPlay(c); c.st = p ? ['legal'] : []; c.g = p ? 'play' : ''; });
+  [me.leader, ...me.chars].forEach((c) => { if (!c) return; const a = canAttack(c); c.st = a ? ['legal'] : []; c.g = a ? 'attack' : ''; });
+  me.donLegal = me.active > 0 && !pending;
+  const attackers = [me.leader, ...me.chars].filter(canAttack).length, playable = me.hand.filter(canPlay).length;
+  const cfg = { ...S, layout: 'playmat', face: 'scan', clean: true, peek: true,
+    log: [...S.log, ...logExtra],
+    arrows: pending ? [{ from: pending.fromKey, to: pending.toKey, bend: 0, cut: 40 }] : [] };
+  if (pending) {
+    cfg.decision = { title: 'Confirm attack',
+      body: SCN.battle({ att: { name: pending.from.n, num: String(pending.from.p), bd: pending.from.don ? `${pending.from.base} + ${pending.from.don} DON!!` : 'printed' }, def: { name: pending.to.n, num: String(pending.to.p), bd: 'printed' }, res: pending.from.p >= pending.to.p ? { cls: 'ok', text: pending.toKey === 'opp.leader' ? `Hit · their Life ${opp.life} → ${opp.life - 1}` : `${pending.to.n} is K.O.'d`, need: 'if they do not counter' } : { cls: 'hit', text: 'The attack fails', need: `${pending.to.p - pending.from.p + 1000} short` } })
+        + '<p class="subtle" style="margin:10px 0 0">A drag aims the attack. It still needs this confirm.</p>',
+      foot: '<button class="btn" type="button" id="p-cancel">Cancel <kbd>Esc</kbd></button><span class="grow"></span><button class="btn primary big" type="button" id="p-confirm"><span class="lbl2">Confirm attack <kbd>↵</kbd></span><span class="sub">' + pending.from.p + ' vs ' + pending.to.p + '</span></button>' };
+  } else {
+    cfg.decision = { title: mode ? (mode.kind === 'play' ? `Play ${mode.card.n}: choose a slot` : `${mode.card.n} attacks: choose a target`) : 'Your Main phase',
+      body: `<p style="margin:0 0 6px"><b>Prototype.</b> Try each of these:</p>
+        <ul style="margin:0;padding-left:16px;line-height:20px">
+          <li><b>Hover</b> a hand card: it slides up</li>
+          <li><b>Click</b> any card: the detail view</li>
+          <li><b>Drag</b> a lit hand card to an empty slot (${playable} playable)</li>
+          <li><b>Drag</b> a lit attacker onto a target (${attackers} can attack)</li>
+          <li><b>Drag</b> an active DON!! onto a card (${me.active} active)</li>
+        </ul>`,
+      foot: `<button class="btn" type="button" id="p-reset">⟲ Reset</button><span class="grow"></span><button class="btn primary big" type="button"><span class="lbl2">End turn <kbd>E</kbd></span><span class="sub">${attackers} can attack · ${me.active} DON!! unused</span></button>` };
+  }
+  ({ g: G, R } = WF.renderBoard(stage, cfg));
+  fit();
+  stage.insertAdjacentHTML('beforeend', '<div id="fx" class="fx"></div>');
+  if (mode) showSpots(spotsFor(mode.kind, mode.card), true);
+}
+
+/* ---------- Allowed spots ---------- */
+function spotsFor(kind, card) {
+  if (kind === 'play') return emptySlots().map((i) => ({ key: `me.c${i + 1}`, slot: i, label: 'Play here', sub: `rest ${card.cost} DON!!` }));
+  if (kind === 'attack') return attackTargets().map(([key, c]) => ({ key, target: c, label: 'Attack', sub: `${card.p} vs ${c.p}`, tone: 'attack' }));
+  if (kind === 'don') return [['me.leader', S.me.leader], ...S.me.chars.map((c, i) => [`me.c${i + 1}`, c])].filter(([, c]) => c).map(([key, c]) => ({ key, target: c, label: '+1000', sub: `${c.p} → ${c.p + 1000}`, tone: 'don' }));
+  return [];
+}
+const fx = () => document.getElementById('fx');
+function showSpots(spots, clickable) {
+  fx().querySelectorAll('.dspot').forEach((e) => e.remove());
+  stage.classList.add('dragging');
+  spots.forEach((s, i) => {
+    const r = R[s.key]; const cardLike = s.target && !(s.target.r);
+    const [cw, ch] = G.card; const w = s.target ? (s.target.r ? ch : cw) : cw, h = s.target ? (s.target.r ? cw : ch) : ch;
+    const x = r[0] + (r[2] - w) / 2 - 5, y = r[1] + (r[3] - h) / 2 - 5;
+    fx().insertAdjacentHTML('beforeend', `<${clickable ? 'button type="button"' : 'div'} class="dspot ${s.tone || ''} ${s.target ? 'on-card' : ''}" data-i="${i}" style="left:${x}px;top:${y}px;width:${w + 10}px;height:${h + 10}px"><span class="dl2"><b>${s.label}</b><span>${s.sub}</span></span></${clickable ? 'button' : 'div'}>`);
+    s.rect = [x, y, w + 10, h + 10];
+    const el = s.target && document.getElementById(s.target.id); if (el) el.classList.add('droptarget');
+  });
+  return spots;
+}
+function clearSpots() { stage.classList.remove('dragging'); if (fx()) fx().innerHTML = ''; stage.querySelectorAll('.droptarget,.dragsrc').forEach((e) => e.classList.remove('droptarget', 'dragsrc')); }
+const hit = (spots, x, y) => spots.find((s) => x >= s.rect[0] - 8 && x <= s.rect[0] + s.rect[2] + 8 && y >= s.rect[1] - 8 && y <= s.rect[1] + s.rect[3] + 8);
+
+/* ---------- Outcomes ---------- */
+function say(t) { document.getElementById('announce-polite').textContent = t; }
+function doPlay(card, slot) {
+  const me = S.me; me.hand.splice(me.hand.indexOf(card), 1);
+  me.active -= card.cost; me.rested += card.cost;
+  const c = K(card.cid, { who: 'Your', chips: [{ t: 'New' }] }); c.isNew = !(c.kw || []).includes('rushc'); me.chars[slot] = c;
+  logExtra.push(SCN.you(`Play ${SCN.lk(card.n)} · ${me.active} DON!! active`)); say(`Played ${card.n}.`);
+}
+function doDon(target) { S.me.active -= 1; target.don = (target.don || 0) + 1; target.p += 1000; logExtra.push(SCN.you(`Give 1 DON!! to ${SCN.lk(target.n)} · ${target.p}`)); say(`${target.n} is now ${target.p}.`); }
+function doAttackConfirm() {
+  const { from, to, toKey } = pending; from.r = true;
+  logExtra.push(SCN.you(`${SCN.lk(from.n)} attacks ${toKey === 'opp.leader' ? 'their Leader' : SCN.lk(to.n)} · ${from.p} vs ${to.p}`));
+  if (from.p >= to.p) {
+    if (toKey === 'opp.leader') { S.opp.life -= 1; S.opp.hand += 1; logExtra.push(`<li>Hit · their Life ${S.opp.life + 1} → ${S.opp.life}</li>`); }
+    else { S.opp.chars[S.opp.chars.indexOf(to)] = null; S.opp.trash = { n: S.opp.trash.n + 1, top: to }; logExtra.push(`<li>${to.n} is K.O.'d</li>`); }
+  } else logExtra.push('<li>The attack fails</li>');
+  pending = null;
+}
+
+/* ---------- Drag ---------- */
+let drag = null;
+// A window smaller than the design size shows the whole board scaled down (prototype only; the app never scales)
+let SC = 1;
+function fit() { SC = Math.min(1, window.innerWidth / G.W, window.innerHeight / G.H); stage.style.transformOrigin = '0 0'; stage.style.transform = SC < 1 ? `scale(${SC})` : ''; }
+const pt = (e) => { const b = stage.getBoundingClientRect(); return [(e.clientX - b.left) / SC, (e.clientY - b.top) / SC]; };
+function cardOf(el) {
+  const id = el.id; const me = S.me;
+  if (id === 'me-leader') return [me.leader, 'me.leader'];
+  if (id === 'opp-leader') return [S.opp.leader, 'opp.leader'];
+  let m = /^me-c(\d)$/.exec(id); if (m) return [me.chars[m[1] - 1], `me.c${m[1]}`];
+  m = /^opp-c(\d)$/.exec(id); if (m) return [S.opp.chars[m[1] - 1], `opp.c${m[1]}`];
+  m = /^me-h(\d+)$/.exec(id); if (m) return [me.hand[+m[1]], `me.hand.${+m[1] + 1}`];
+  return [null, null];
+}
+stage.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0 || document.querySelector('.detail')) return;
+  if (mode) return;
+  const cardEl = e.target.closest('.card'); const rowbtn = e.target.closest('.costarea.pm .rowbtn, .costarea.pm .tok:not(.r), .costarea.pm .dl.act');
+  const [x, y] = pt(e);
+  if (rowbtn && rowbtn.closest('[aria-label^="Your cost area"]') && S.me.active > 0 && !pending) drag = { kind: 'don', x0: x, y0: y, started: false };
+  else if (cardEl) {
+    const [card, key] = cardOf(cardEl);
+    const kind = card && !pending ? (card.inHand && canPlay(card) ? 'play' : (!card.inHand && key.startsWith('me.') && canAttack(card) ? 'attack' : null)) : null;
+    drag = { kind, card, key, el: cardEl, x0: x, y0: y, started: false };
+  } else return;
+  e.preventDefault();
+  stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const [x, y] = pt(e);
+  if (!drag.started) {
+    if (!drag.kind || Math.hypot(x - drag.x0, y - drag.y0) < 6) return;
+    startDrag(x, y);
+  }
+  moveDrag(x, y);
+});
+function startDrag(x, y) {
+  drag.started = true;
+  drag.spots = showSpots(spotsFor(drag.kind, drag.card));
+  stage.classList.add('grabbing');
+  if (drag.kind === 'play') {
+    const b = drag.el.getBoundingClientRect(), sb = stage.getBoundingClientRect();
+    const ghost = drag.el.cloneNode(true); ghost.removeAttribute('id'); ghost.className = 'card ghost ' + [...drag.el.classList].filter((c) => c.startsWith('c-')).join(' ');
+    ghost.querySelectorAll('.tags').forEach((t) => t.remove());
+    Object.assign(ghost.style, { left: (b.left - sb.left) / SC + 'px', top: (b.top - sb.top) / SC + 'px', width: b.width / SC + 'px', height: b.height / SC + 'px' });
+    fx().appendChild(ghost); drag.ghost = ghost; drag.home = [(b.left - sb.left) / SC, (b.top - sb.top) / SC];
+    drag.el.classList.add('dragsrc');
+  } else if (drag.kind === 'don') {
+    const [tw, th] = G.tok;
+    fx().insertAdjacentHTML('beforeend', `<span class="tok ghost" style="--tok-w:${tw}px;--tok-h:${th}px;left:${drag.x0 - tw / 2}px;top:${drag.y0 - th / 2}px">◆</span>`);
+    drag.ghost = fx().lastElementChild; drag.home = [drag.x0 - tw / 2, drag.y0 - th / 2];
+  } else {
+    fx().insertAdjacentHTML('beforeend', `<svg class="aim" width="${G.mat[2]}" height="${G.H}"><defs><marker id="aimh" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--color-attack)"/></marker></defs><path fill="none" stroke="var(--color-attack)" stroke-width="4" stroke-linecap="round" marker-end="url(#aimh)"/></svg>`);
+    drag.aim = fx().querySelector('.aim > path'); drag.el.classList.add('aiming');
+  }
+  requestAnimationFrame(() => drag && drag.ghost && drag.ghost.classList.add('lifted'));
+}
+function moveDrag(x, y) {
+  const over = hit(drag.spots, x, y);
+  if (over !== drag.over) { fx().querySelectorAll('.dspot').forEach((el) => el.classList.toggle('over', over && +el.dataset.i === drag.spots.indexOf(over))); drag.over = over; }
+  stage.classList.toggle('nodrop', !over);
+  if (drag.aim) {
+    const r = R[drag.key]; const fxp = r[0] + r[2] / 2, fyp = r[1] + r[3] / 2;
+    const tx = over ? over.rect[0] + over.rect[2] / 2 : x, ty = over ? over.rect[1] + over.rect[3] / 2 : y;
+    const mx = (fxp + tx) / 2 + (ty - fyp) * 0.08, my = (fyp + ty) / 2;
+    drag.aim.setAttribute('d', `M${fxp},${fyp} Q${mx},${my} ${tx},${ty}`);
+    return;
+  }
+  const g = drag.ghost; const w = g.offsetWidth, h = g.offsetHeight;
+  let dx = x - drag.x0, dy = y - drag.y0, tilt = Math.max(-5, Math.min(5, (x - (drag.lastX ?? x)) * 0.9));
+  drag.lastX = x;
+  if (over) { dx = over.rect[0] + over.rect[2] / 2 - (drag.home[0] + w / 2); dy = over.rect[1] + over.rect[3] / 2 - (drag.home[1] + h / 2); tilt = 0; }
+  g.style.transition = over || RM ? `transform ${ms(90)}ms ${EASE}` : 'transform 60ms linear';
+  g.style.transform = `translate(${dx}px, ${dy}px) scale(${over ? 1.02 : 1.06}) rotate(${RM ? 0 : tilt}deg)`;
+}
+const settle = (el, transform, dur) => new Promise((res) => { el.style.transition = `transform ${ms(dur)}ms ${DECEL}, box-shadow ${ms(dur)}ms ${DECEL}`; el.classList.remove('lifted'); el.style.transform = transform; setTimeout(res, ms(dur) + 20); });
+async function endDrag(cancel) {
+  const d = drag; drag = null; if (!d) return;
+  stage.classList.remove('grabbing', 'nodrop');
+  if (!d.started) { if (d.el && !cancel) openDetail(d.card, d.el, d.key); return; }
+  const over = cancel ? null : d.over;
+  if (d.kind === 'attack') {
+    if (over) pending = { from: d.card, fromKey: d.key, to: over.target, toKey: over.key };
+    clearSpots(); render(); if (pending) document.getElementById('p-confirm').focus();
+    return;
+  }
+  if (over) {
+    const w = d.ghost.offsetWidth, h = d.ghost.offsetHeight;
+    await settle(d.ghost, `translate(${over.rect[0] + over.rect[2] / 2 - (d.home[0] + w / 2)}px, ${over.rect[1] + over.rect[3] / 2 - (d.home[1] + h / 2)}px) scale(1)`, 200);
+    if (d.kind === 'play') doPlay(d.card, over.slot); else doDon(over.target);
+  } else await settle(d.ghost, 'translate(0, 0) scale(1)', 220);
+  clearSpots(); render();
+}
+stage.addEventListener('pointerup', () => endDrag(false));
+stage.addEventListener('pointercancel', () => endDrag(true));
+
+/* ---------- Click path: the same spots, chosen with a click ---------- */
+stage.addEventListener('click', (e) => {
+  const t = e.target.closest('button, a');
+  if (!t) return;
+  if (t.id === 'p-reset') { reset(); render(); }
+  else if (t.id === 'p-confirm') { doAttackConfirm(); render(); }
+  else if (t.id === 'p-cancel') { pending = null; render(); }
+  else if (t.classList.contains('dspot') && mode) {
+    const s = spotsFor(mode.kind, mode.card)[+t.dataset.i]; const m = mode; mode = null; clearSpots();
+    if (m.kind === 'play') doPlay(m.card, s.slot); else pending = { from: m.card, fromKey: m.key, to: s.target, toKey: s.key };
+    render();
+  }
+});
+
+/* ---------- Detail view ---------- */
+function openDetail(card, el, key) {
+  if (!card) {
+    const cid = el.dataset.cid; if (!cid || !CARDS[cid]) return; card = K(cid); key = '';
+  }
+  const d = CARDS[card.cid] || {}; const roomy = G.W > 1600, bw = G.mat[2], H = G.H;
+  const h = Math.min(838, H - (roomy ? 120 : 64)), w = Math.round(h * 600 / 838), side = roomy ? 420 : 320;
+  const x = Math.round((bw - (w + 24 + side)) / 2), y = Math.round((H - h) / 2);
+  const mine = key.startsWith('me.'), inHand = !!card.inHand;
+  const where = !key ? 'In the trash' : inHand ? 'In your hand' : `${mine ? 'On your field' : 'On the opponent’s field'} · ${card.r ? 'rested' : 'active'}${card.isNew ? ' · played this turn' : ''}`;
+  const stat = (k, v, cls = '') => `<div class="dstat ${cls}"><span>${k}</span><b>${v}</b></div>`;
+  const live = card.p !== undefined && card.p !== null && card.base !== undefined && card.p !== card.base;
+  const stats = [
+    d.cost !== undefined ? stat('Cost', d.cost) : '',
+    d.p !== undefined ? stat('Power', card.p ?? d.p, live ? 'live' : '') : '',
+    d.ctr ? stat('Counter', d.ctr) : '',
+    d.life ? stat('Life', d.life) : '',
+  ].join('');
+  const why = live ? `<p class="dwhy"><b>${card.p}</b> = ${card.base} printed${card.don ? ` + ${card.don} DON!! (+${card.don * 1000}, on your turn)` : ''}</p>` : '';
+  const text = d.text ? d.text.split(/(?<=\.)\s+(?=\[)/).map((p) => `<p>${WF.esc(p).replace(/\[([^\]]+)\]/g, '<b class="tword">$1</b>')}</p>`).join('') : '<p class="subtle">No effect.</p>';
+  const kws = (d.kw || []).filter((k) => KWTXT[k]).map((k) => `<p><b class="tword">${KWTXT[k][0]}</b> ${KWTXT[k][1]}</p>`).join('');
+  const acts = [];
+  if (inHand && canPlay(card)) acts.push(`<button class="btn primary" type="button" data-act="play">▶ Play · rest ${card.cost} DON!!</button>`);
+  if (inHand && !canPlay(card) && d.kind === 'Character') acts.push(`<span class="subtle">Can’t play now: costs ${d.cost}, you have ${S.me.active} active DON!!.</span>`);
+  if (mine && !inHand && canAttack(card)) acts.push('<button class="btn primary" type="button" data-act="attack">⚔ Attack</button>');
+  if (mine && !inHand && card.isNew) acts.push('<span class="subtle">Played this turn: it can’t attack until your next turn.</span>');
+  const scan = (window.WF_ART && WF_ART[card.cid]) ? `<img class="dscan" alt="" src="${WF_ART[card.cid]}" width="${w}" height="${h}">` : `<div class="dscan ph c-${d.col || 'blue'}" style="width:${w}px;height:${h}px">full scan</div>`;
+  stage.insertAdjacentHTML('beforeend', `<div class="detail" role="dialog" aria-modal="true" aria-labelledby="dt-name">
+    <div class="scrim" style="left:0;top:0;width:${bw}px;height:${H}px"></div>
+    <div class="dwrap" style="left:${x}px;top:${y}px">
+      ${scan}
+      <div class="dside" style="width:${side}px;max-height:${h}px">
+        <div class="dhead"><div><h2 id="dt-name">${WF.esc(d.n)}</h2><div class="muted">${card.cid} · ${d.kind} · ${({ blue: 'Blue', purple: 'Purple', red: 'Red', green: 'Green', yellow: 'Yellow', black: 'Black' })[d.col] || ''}</div></div>
+          <button class="btn small dclose" type="button" aria-label="Close (Escape)">✕</button></div>
+        <div class="dstats">${stats}</div>${why}
+        <div class="dwhere">${where}${card.don ? ` · ${card.don} DON!! given` : ''}</div>
+        <div class="dtext">${text}${kws}</div>
+        ${acts.length ? `<div class="dacts">${acts.join('')}</div>` : ''}
+      </div></div></div>`);
+  const dv = stage.lastElementChild, sc = dv.querySelector('.dscan'), sd = dv.querySelector('.dside');
+  // The scan grows out of the card that was clicked; the panel follows
+  const b = el.getBoundingClientRect(), sb = stage.getBoundingClientRect();
+  const k = b.height / SC / h, tx = (b.left - sb.left + b.width / 2) / SC - (x + w / 2), ty = (b.top - sb.top + b.height / 2) / SC - (y + h / 2);
+  if (!RM) {
+    sc.animate([{ transform: `translate(${tx}px, ${ty}px) scale(${k})`, opacity: 0.6 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: DECEL });
+    sd.animate([{ opacity: 0, transform: 'translateX(-12px)' }, { opacity: 1, transform: 'none' }], { duration: 160, delay: 60, easing: DECEL, fill: 'backwards' });
+    dv.querySelector('.scrim').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
+  }
+  const close = (then) => { dv.remove(); const back = document.getElementById(el.id); if (back) back.focus({ preventScroll: true }); if (then) then(); };
+  dv.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-act]');
+    if (a) return close(() => { mode = { kind: a.dataset.act, card, key }; render(); });
+    if (e.target.closest('.dclose') || e.target.classList.contains('scrim')) close();
+  });
+  dv._close = close;
+  dv.querySelector('.dclose').focus();
+}
+window.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  const dv = document.querySelector('.detail');
+  if (dv) dv._close(); else if (drag) endDrag(true); else if (mode) { mode = null; clearSpots(); render(); } else if (pending) { pending = null; render(); }
+});
+// Keyboard: Enter or Space on a focused card opens the detail view
+stage.addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('card') && !document.querySelector('.detail')) { e.preventDefault(); const [c, k] = cardOf(e.target); openDetail(c, e.target, k || ''); }
+});
+
+// The hand reaches below the bottom edge on purpose; focusing a card there must never scroll the board
+const pin = () => { stage.scrollTop = 0; document.documentElement.scrollTop = 0; document.body.scrollTop = 0; };
+stage.addEventListener('scroll', pin); window.addEventListener('scroll', pin, true);
+stage.addEventListener('dragstart', (e) => e.preventDefault()); // the scans are images: no native image drag
+reset(); render();
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 100); });
+// Still frames (shoot script): expose a few hooks
+window.PROTO = { openDetail: (id) => { const el = document.getElementById(id); const [c, k] = cardOf(el); openDetail(c, el, k || ''); }, rect: (k) => R[k], state: () => S };
+</script>
+</body>
+</html>

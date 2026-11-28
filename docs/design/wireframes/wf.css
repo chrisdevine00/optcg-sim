@@ -577,3 +577,71 @@ details.srcs summary { cursor: pointer; color: var(--color-text-muted); font-siz
 .comp [aria-label^="Opponent’s trash"] > .plate { left: auto !important; right: calc(100% + 4px); top: 2px !important; }
 .comp .costarea.pm .dl.given { right: 96px !important; }
 .comp [aria-label^="Your trash"] > .plate { top: calc(100% + 3px) !important; bottom: auto; }
+
+/* ---------- M11 interaction prototype (24-interactions.html) ---------- */
+.comp .fx { position: absolute; inset: 0; pointer-events: none; z-index: 50; }
+.comp .fx > button { pointer-events: auto; }
+/* Hand: peeks from the bottom edge; hover or focus slides the whole card up, and its neighbours give way */
+.comp.pm.peek .card.inhand { transition: transform 120ms var(--ease-standard); }
+.comp.pm.peek .card.inhand:hover, .comp.pm.peek .card.inhand:focus-visible { transform: translateY(-43%); transition-duration: 160ms; z-index: 30; }
+.comp.pm.peek .zitem:has(.card.inhand:hover) + .zitem .card.inhand { transform: translateX(7px); }
+.comp.pm.peek .zitem:has(+ .zitem .card.inhand:hover) .card.inhand { transform: translateX(-7px); }
+.comp.dragging.pm.peek .card.inhand:hover { transform: none; }
+/* Drag: the card lifts, the allowed spots light with a label, everything else steps back */
+.comp .card.ghost { position: absolute; z-index: 60; pointer-events: none; transform-origin: 50% 60%; will-change: transform; }
+.comp .card.ghost .face { transition: box-shadow 120ms var(--ease-standard); }
+.comp .card.ghost.lifted .face { box-shadow: 0 0 0 1px rgb(0 0 0 / 0.6), 0 18px 34px rgb(0 0 0 / 0.6); }
+.comp .tok.ghost { z-index: 60; pointer-events: none; box-shadow: 0 0 0 1px rgb(6 8 11 / 0.6), 0 10px 20px rgb(0 0 0 / 0.55); }
+.comp .card.dragsrc .face { opacity: 0.18; }
+.comp .card.dragsrc { outline: 1px dashed rgb(174 183 195 / 0.5); outline-offset: 0; box-shadow: none; }
+.comp.dragging .card:not(.droptarget):not(.ghost):not(.aiming):not(.dragsrc) .face { opacity: 0.45; transition: opacity 120ms; }
+.comp.dragging .tags { opacity: 0.35; }
+.comp.grabbing, .comp.grabbing * { cursor: grabbing !important; }
+.comp.grabbing.nodrop, .comp.grabbing.nodrop * { cursor: no-drop !important; }
+.comp .card.inhand.legal, .comp .card.legal { cursor: grab; }
+.comp .dspot { position: absolute; border: 2px solid var(--color-accent); border-radius: 9px; background: rgb(108 196 255 / 0.1); box-shadow: 0 0 14px rgb(108 196 255 / 0.25); display: grid; place-items: center; padding: 0; color: inherit; font: inherit; transition: transform 90ms var(--ease-standard), background-color 90ms, box-shadow 90ms; animation: spot-in 140ms var(--ease-standard) backwards; }
+.comp .dspot.on-card { background: transparent; place-items: end center; }
+.comp .dspot.attack { border-color: var(--color-attack); box-shadow: 0 0 14px rgb(255 107 107 / 0.3); background: rgb(255 107 107 / 0.08); }
+.comp .dspot.attack.on-card { background: transparent; }
+.comp .dspot.don { border-color: var(--color-don); box-shadow: 0 0 14px rgb(180 150 255 / 0.3); }
+.comp .dspot.over { border-width: 3px; transform: scale(1.04); background: rgb(108 196 255 / 0.22); box-shadow: 0 0 22px rgb(108 196 255 / 0.5); }
+.comp .dspot.on-card.over { background: transparent; }
+.comp .dspot.attack.over { box-shadow: 0 0 22px rgb(255 107 107 / 0.55); }
+.comp .dspot.don.over { box-shadow: 0 0 22px rgb(180 150 255 / 0.55); }
+.comp button.dspot { cursor: pointer; }
+.comp .dl2 { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 2px 6px; border-radius: 5px; background: var(--color-plate); color: var(--color-plate-text); font: 600 11px/14px var(--font-ui); white-space: nowrap; }
+.comp .dspot.on-card .dl2 { transform: translateY(60%); }
+.comp .dl2 b { font-weight: 700; } .comp .dl2 span { color: var(--color-plate-base); font-weight: 500; }
+.comp.roomy .dl2 { font-size: 13px; line-height: 17px; }
+.comp .aim { position: absolute; left: 0; top: 0; }
+.comp .card.aiming { outline: 3px solid var(--color-attack); outline-offset: 3px; }
+@keyframes spot-in { from { opacity: 0; transform: scale(0.94); } }
+/* Detail view: the scan at reading size, and the card in our own type */
+.comp .detail .scrim { background: rgb(5 7 10 / 0.8); cursor: zoom-out; }
+.comp .dwrap { position: absolute; z-index: 46; display: flex; gap: 24px; align-items: flex-start; }
+.comp .dscan { display: block; border-radius: 4.5% / 3.2%; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.6), 0 14px 40px rgb(0 0 0 / 0.6); background: #0c0f14; }
+.comp .dscan.ph { display: grid; place-items: center; background: var(--art); color: var(--color-plate-base); font: 600 14px/1 var(--font-ui); }
+.comp .dside { display: flex; flex-direction: column; background: var(--color-surface-2); border: 1px solid var(--color-line-strong); border-radius: 12px; padding: 16px 18px; overflow: auto; box-shadow: var(--elev-3); }
+.comp .dhead { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+.comp .dhead h2 { margin: 0 0 2px; font: 700 20px/26px var(--font-ui); }
+.comp.roomy .dhead h2 { font-size: 24px; line-height: 30px; }
+.comp .dstats { display: flex; gap: 8px; margin: 14px 0 6px; }
+.comp .dstat { flex: 1; min-width: 0; padding: 7px 10px; border-radius: 8px; background: var(--color-surface-3); display: flex; flex-direction: column; gap: 2px; }
+.comp .dstat span { font: 500 12px/14px var(--font-ui); color: var(--color-text-muted); }
+.comp .dstat b { font: 700 22px/24px var(--font-num); font-feature-settings: var(--font-num-features); }
+.comp.roomy .dstat b { font-size: 26px; line-height: 28px; }
+.comp .dstat.live b { color: var(--color-success-text, #7be0a8); }
+.comp .dwhy { margin: 0 0 4px; font-size: 13px; color: var(--color-text-muted); }
+.comp .dwhy b { color: var(--color-text); }
+.comp .dwhere { margin: 6px 0 12px; padding-bottom: 12px; border-bottom: 1px solid var(--color-line); font-size: 13px; color: var(--color-text-muted); }
+.comp .dtext { font-size: 15px; line-height: 23px; }
+.comp.roomy .dtext { font-size: 17px; line-height: 26px; }
+.comp .dtext p { margin: 0 0 10px; }
+.comp .tword { display: inline-block; padding: 0 6px; margin-right: 2px; border-radius: 4px; background: var(--color-surface-3); font-weight: 600; font-size: 0.88em; line-height: 1.5; }
+.comp .dacts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--color-line); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .comp .card.inhand, .comp .dspot, .comp .card.ghost { transition: none !important; animation: none !important; } }
+/* A raised hand card keeps its hover while the pointer is in the space it left (no flicker at the screen edge) */
+.comp.pm.peek .card.inhand::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 50%; }
+.comp img { -webkit-user-drag: none; user-select: none; } .comp .card { touch-action: none; user-select: none; }
+.comp [aria-label^="Your trash"] > .plate { top: auto !important; bottom: 6px; left: auto !important; right: calc(100% + 4px); transform: none; }
+.comp { user-select: none; -webkit-user-select: none; } .comp .dside { user-select: text; -webkit-user-select: text; }
