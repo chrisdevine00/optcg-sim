@@ -252,7 +252,7 @@ Board scope (focus inside the board's application region; no dialog or menu open
    | Rock-paper-scissors (only when chosen in Settings; "Roll for it" is the default and needs no keys) | `R` rock, `P` paper, `S` scissors | `R` rewind list, `P` current decision, `S` skip |
    | First or second | `1` first, `2` second | none |
    | Mulligan | `K` keep, `R` redraw | `K` pause AI, `R` rewind list |
-   | Action menu (a card's popover) | the letter printed on each item (`P` Play, `I` Inspect) | `P`, `I` |
+   | Action menu (in a card's detail view, M11) | the letter printed on each item (`P` Play, `A` Attack…, `+` Give DON!!…, `E` Activate) | `P`, `A`, `+`, `E` |
    | Lethal puzzle | `N` No lethal | none |
    | Mulligan trainer item | `K` keep, `R` redraw | as mulligan |
    | Drills, any item (timer on) | `Space` pause the clock (shown on the timer) | none |
@@ -291,7 +291,7 @@ No author content may cover the focused element, even partly where avoidable, an
 | Overlay | Rule |
 | --- | --- |
 | Hover zoom (pointer) | It appears in the preview dock (`board.md` §3.12), which checks the focused or hovered element's rectangle and opens at its alternate position if it would intersect. Its default place is over the log and coach, below the rail notice; while the decision panel is tall it opens on the board's top-left (UX-V1). It never covers the decision panel or the rail notice, and it closes when focus moves on. After any keyboard input, hover zoom is suppressed until the pointer moves again. |
-| Inspector (`I`) | The pinned, focusable state of the preview dock (`board.md` §3.12), with the dock's width and art size, below the rail notice and above the decision panel, with a rail-only scrim over the log and coach, which are inert while it is pinned. Focus moves into it, and Escape returns focus to the card. It never overlaps the card it describes. |
+| Card detail view (click, Enter or `I` on a card; M11) | The pinned, focusable state of the preview dock (`board.md` §3.12): a dialog centred over the board with the scan at reading size, the card in our own type and the card's action menu (it replaced the inspector and the action popover). A scrim covers the board, which is inert under it; the rail stays visible. Focus moves to the first available action, or to Close when there is none; Tab stays inside; Escape returns focus to the card. Dragging (`board.md` §4.3) is a pointer shortcut for moves the detail view and the keys already offer, so no action needs a drag (WCAG 2.5.7). |
 | Action menu, Count dialog | Placed beside the card, flipping side to stay clear of it. The board never scrolls. |
 | Reveal tray (hidden-zone candidates) | Docked over the log, below the rail notice, with a scrim over the rail only, like the trash viewer (review-1 C2). The log and coach under the scrim are inert. It never covers the board, the rail notice or the decision panel. |
 | Life-card reveal (Trigger) | Not a tray: while the decision panel is tall, the revealed card renders inside the decision body above the two choices (`board.md` §3.12, UX-V1). Nothing covers the panel, the notice or the board. |

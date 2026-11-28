@@ -1,6 +1,6 @@
 # Board
 
-**As of:** 2026-11-28 (M11 revision 3: the playmat arrangement and full card faces, on the owner's decision; DECISIONS 2026-11-28). Revision 2 (2026-10-28, review-1 fixes) is in git history.
+**As of:** 2026-11-28 (M11 revision 4: the playmat arrangement; clean full cards with tags beside them; the hand peeks at every size; the card detail view; drag and drop. All four on the owner's approval of the comps and the interaction prototype, DECISIONS 2026-11-28). Revision 2 (2026-10-28, review-1 fixes) is in git history.
 **Inputs:** `PROMPT.md` (Phase 4 "Board layout", Accessibility, Performance), `principles.md`, `docs/research/rules-digest.md` §D, §E, §I, `docs/ARCHITECTURE.md` §2.3, §2.7, §4.1, §5, `docs/plan-review-1.md` UX-5, UX-7, UX-9, UX-10, `docs/research/competitive-teardown.md`.
 **Companion files:**
 - `visual-system.md` and `tokens.css`: colours, type, motion.
@@ -72,8 +72,8 @@ The cost row is short (one row of DON!! tokens), so your DON!! deck and Trash, f
 
 | Target | Board and hand card | Slot (Character, Leader, Stage) | Preview dock card art |
 |---|---|---|---|
-| 1280×720 | **80 × 112** (hand peeks at 60%) | 112 × 112 | 168 × 235 |
-| 1920×1080 | **111 × 155** (hand in full) | 155 × 155 | 240 × 335 |
+| 1280×720 | **80 × 112** (hand peeks at 60%) | 112 × 112 | 200 × 279 (hover); detail view 470 × 656 |
+| 1920×1080 | **119 × 166** (hand peeks at 60%) | 166 × 166 | 240 × 335 (hover); detail view 687 × 960 |
 | Tablet 1180×740 | 86 × 120 | 120 × 120 | 152 × 212 |
 | Tablet 1024×690 | 80 × 112 | 112 × 112 | 144 × 201 |
 | Short desktop 1280×600 | 77 × 108 | 108 × 108 | 140 × 196 |
@@ -87,7 +87,7 @@ The cost row is short (one row of DON!! tokens), so your DON!! deck and Trash, f
 
 `viewport height = strip + 7 gaps + hand gap + midline + bottom margin + 4 card heights + 2 cost rows + hand`
 
-A cost row is 0.4 card heights (one row of DON!! tokens, which are 0.29 card widths). The hand is 1 card height at 1920×1080 and 0.6 (peeking) at 1280×720, where a full hand would put the board card at 75 × 104, under the 76 px floor. So 1280×720 is 5.4 card heights plus 115 px of fixed bands, and 1920×1080 is 5.8 plus 180. The calculator then checks the horizontal fit. Revision 2's single Leader row needed 5 card heights; the playmat's second row along each edge costs about 5% of card size at 1280 and 12% at 1920.
+A cost row is 0.4 card heights (one row of DON!! tokens, which are 0.29 card widths). The hand peeks at 0.6 card heights at every size (the owner's choice, 2026-11-28: it peeks from the bottom edge and a card slides up whole on hover or focus). So the budget is 5.4 card heights plus the fixed bands: 115 px at 1280×720, 180 px at 1920×1080. The calculator then checks the horizontal fit: the five Character slots, each with a **tag gutter** to its right (§2.6: 30 px at 1280, 44 at 1920; 16 or 0 where width is short), must fit between the side columns, and the card shrinks until they do. Revision 2's single Leader row needed 5 card heights; at 1280 the playmat's cards are 5% smaller (80 against 84 wide), and at 1920 6% (119 against 126).
 
 **Short windows keep revision 2's rows** (§6.3). Where the playmat arrangement would put cards under 76 px wide (about 690 px of viewport height at 1280 wide, for example a 1366×768 laptop with browser chrome), the board uses revision 2's arrangement instead: DON!! deck, cost area, Life, Leader, Stage, Deck and Trash in one Leader row. That is a mode change, not a shrink (§6.1, PD-6).
 
@@ -104,6 +104,8 @@ At board size the printed text on any scan is unreadable: a 117 px card prints i
 Touch target size never binds: 76 × 106 is well above the 44 px comfort target. Below 76 px the layout does not shrink further. It changes mode (§6), and below the minimum supported viewport the board does not render (§6.4).
 
 ### 2.3 Where the badges sit
+
+**Revision 4.** With "Card faces: Full card" (the default) nothing in this section is drawn on a card: §2.6 replaces it. The plates and chips below apply to the "Art window" and "Text first" settings, and to any card whose image did not load (its printed values are not there to read).
 
 Badges are opaque plates (`--color-plate`) with theme-invariant colours, so contrast never depends on the art underneath. They scale with card width through the `--badge-*` tokens. They **stay upright when the card is rested** and re-anchor to the corners of the rotated card's bounding box, so a rested card's power reads exactly like an active one.
 
@@ -173,34 +175,56 @@ Focus and legal combine: the legal ring sits inside and the focus ring outside i
 
 ---
 
+### 2.6 Clean cards: tags beside the card (revision 4)
+
+The owner's rule (2026-11-28): **the entire card is always visible. No text is laid over a card; anything a card needs to say is beside it, in the hover preview, or in the detail view.** With "Card faces: Full card":
+
+- **The card is the scan, whole.** No plate, chip, glyph or DON!! token edge is drawn on it, on the board, in the hand, in Life (face up) or on the Trash's top card. A rested card is not dimmed; rotation says it.
+- **Tags** carry only what the print cannot say. Each is a small opaque plate (16 px high at 1280, 20 at 1920; 12 px and 13 px bold tabular) outside the card's edge:
+
+| Tag | Shown when | Looks like |
+|---|---|---|
+| Action | the card has a legal action in this decision | the §2.5 glyph in an accent disc (▶ ⚔ ◆ ⌖ ⚡ ✓) |
+| Power | live power differs from the printed power (DON!!, effects, a staged Counter) | `7000▲` in the buff colour, `3000▼` in the debuff colour |
+| Cost | live cost differs from the printed cost | `cost 2▼` |
+| DON!! | DON!! are given to the card | `◆2`; outlined on the opponent's turn, when they add no power |
+| Keyword | an effect gave a keyword the print does not show | the keyword's short word ("Blocker", "Rush") |
+| State | rested; played this turn; attacking; selected; chosen; "Effect not automated" | `⟳ Rested`, `New`, `✓ Selected`, … |
+
+- **Where they sit.** At the right of an upright board card, stacked from its top edge, in the slot's own margin and the tag gutter; in a row below a rested card (the band its rotation leaves in the square slot); in a row above a hand card. They never sit on another card at rest; a label may cross a neighbour's edge only for the moment of a drag (§4.3).
+- **Unchanged values are read from the card.** At board size the printed numbers are small (the printed power is about 8 px tall at 1280). That is the price of the rule, and the owner accepted it: the hover preview shows the scan larger with the live values beside it, and a click opens the detail view at reading size (§3.12).
+- **States that are not text stay on the card's edge:** the legal ring and glow, the selected lift, the focus ring, the battle ring, and the dim veil on cards that are not candidates. None covers the art with a mark.
+- **Accessible names are unchanged.** Every tag is `aria-hidden`; the card's name carries the same facts in words, as before.
+- **Fallback.** A card whose image fails draws the text face with its plates (§2.3), so its numbers are never missing.
+
 ## 3. Zones
 
 ### 3.1 Exact rectangles at 1280×720
 
-All values are CSS px from the viewport's top-left. "Opp" means opponent. The axis is x = 480. Board rows are the playmat arrangement (M11); the calculator is `WF.playmat()` in `docs/design/wireframes/wf.js`, ported to `app/src/play/board/layout.ts` in M11 D3.
+All values are CSS px from the viewport's top-left. "Opp" means opponent. The axis is x = 480. Board rows are the playmat arrangement (M11). The calculator is `computeLayout` in `app/src/play/board/layout.ts` (`computePlaymat`), ported from `WF.playmat()` in `docs/design/wireframes/wf.js`; `app/test/layout.test.ts` asserts these tables.
 
 | Zone | x | y | w | h | Notes |
 |---|---:|---:|---:|---:|---|
-| Opp DON!! deck | 16 | 0 | 88 | 79 | At 70% (card 57 × 79) beside the strip; back plus "DON!! deck N" plate |
+| Opp DON!! deck | 32 | 0 | 57 | 79 | At 71% (a 57 × 79 pile) beside the strip; back plus "DON!! deck N" plate |
 | Opponent identity | 110 | 0 | 244 | 28 | "Opp · Kaido · Pirate AI", status word ("Thinking") |
-| Opponent hand (backs) | 360 | 0 | 490 | 28 | Backs peek from the top edge; "N cards" at the right; known cards face up with a "Known" tag (ARCH §2.7) |
-| Opp Trash | 856 | 0 | 88 | 79 | At 70%; top card face up, count plate; opens the trash viewer |
+| Opponent hand (backs) | 360 | 0 | 420 | 28 | Backs peek from the top edge; "N cards" at the right; known cards face up with a "Known" tag (ARCH §2.7) |
+| Opp Trash | 872 | 0 | 57 | 79 | At 71%; top card face up, the count beside it; opens the trash viewer |
 | Opp cost area | 110 | 34 | 740 | 45 | One row: active count and upright tokens, rested count and turned tokens, "+N given" at the right (§3.4) |
 | Opp Life | 16 | 85 | 88 | 230 | Column beside their Leader and Character rows; top of the pile nearest the midline (§3.3) |
 | Opp Leader slot | 424 | 85 | 112 | 112 | On the axis |
-| Opp Stage slot | 542 | 85 | 112 | 112 | Square, so a rested Stage fits |
-| Opp Deck | 856 | 85 | 88 | 112 | Back (80 × 112) plus count |
-| Opp Character slots 1–5 | 188, 306, 424, 542, 660 | 203 | 112 | 112 | Pitch 118; slot 3 on the axis; one "Character area" outline round all five (182, 199, 596 × 120) |
+| Opp Stage slot | 572 | 85 | 112 | 112 | One pitch (148) right of the Leader |
+| Opp Deck | 860 | 85 | 80 | 112 | Back plus count |
+| Opp Character slots 1–5 | 128, 276, 424, 572, 720 | 203 | 112 | 112 | Pitch 148 = slot 112 + gap 6 + tag gutter 30; slot 3 on the axis; one "Character area" outline round all five (125, 199, 740 × 120) |
 | Midline band | 16 | 321 | 928 | 36 | Left: opponent activity. Centre: turn and phase (520 wide, x 220–740). Right: pending-effects chip. |
-| My Character slots 1–5 | 188, 306, 424, 542, 660 | 363 | 112 | 112 | Outline 182, 359, 596 × 120 |
+| My Character slots 1–5 | 128, 276, 424, 572, 720 | 363 | 112 | 112 | Outline 125, 359, 740 × 120 |
 | My Life | 16 | 363 | 88 | 230 | Column beside your Character and Leader rows |
 | My Leader slot | 424 | 481 | 112 | 112 | |
-| My Stage slot | 542 | 481 | 112 | 112 | |
-| My Deck | 856 | 481 | 88 | 112 | |
+| My Stage slot | 572 | 481 | 112 | 112 | |
+| My Deck | 860 | 481 | 80 | 112 | |
 | My cost area | 110 | 599 | 740 | 45 | |
-| My DON!! deck | 16 | 599 | 88 | 118 | Full size (80 × 112), reaching down beside the hand |
-| My Trash | 856 | 599 | 88 | 118 | Full size, reaching down beside the hand |
-| My hand | 110 | 650 | 740 | 67 | Cards 80 × 112 peeking at 60% (67 px); a hovered or focused card rises 42% to show in full; 8 px gap, centred on the axis; 8 cards before overlap |
+| My DON!! deck | 20 | 599 | 80 | 112 | Full size, reaching down beside the hand |
+| My Trash | 860 | 599 | 80 | 112 | Full size, reaching down beside the hand; the count sits at its left |
+| My hand | 110 | 650 | 740 | 67 | Cards 80 × 112 peeking at 60% (67 px); a hovered or focused card slides up 42% to show whole; 8 px gap, centred on the axis; 8 cards before overlap |
 | Rail header | 960 | 0 | 320 | 44 | Turn chip ("Your turn" / "Opponent's turn"), game menu (Concede, Rematch, Settings, Keyboard shortcuts), Rules reference, Settings, Fullscreen |
 | **Rail notice** | 960 | 44 | 320 | 32 | "Unofficial fan tool. Not affiliated with or endorsed by Bandai, Shueisha or Toei Animation." in 12 px on two lines, plus a 24 × 24 ⓘ whose tooltip and accessible name carry the full disclaimer, including "One Piece and all card names, text and art belong to their respective owners." The notice's own accessible name is the full text too. The board's footer equivalent (C15). |
 | Event log (coach collapsed) | 960 | 76 | 320 | 348 | 32 px header plus 13 rows of 24 px |
@@ -217,34 +241,34 @@ All values are CSS px from the viewport's top-left. "Opp" means opponent. The ax
 | Preview dock (default) | 872 | 80 | 400 | 384 | Over the log and coach only: below the rail notice, above the decision panel (§3.12) |
 | Preview dock (decision tall) | 16 | 40 | 400 | 384 | The board's top-left; never over the tall panel (§3.12) |
 
-The vertical budget: strip 28, seven 6 px gaps, a 6 px hand gap, a 36 px midline, four rows of 112, two cost rows of 45, a 67 px peeking hand and a 3 px bottom margin, for 720 in total. The rail rows are unchanged from revision 2.
+The vertical budget: strip 28, seven 6 px gaps, a 6 px hand gap, a 36 px midline, four rows of 112, two cost rows of 45, a 67 px peeking hand and a 3 px bottom margin, for 720 in total. The rail rows are unchanged from revision 2, except that the preview dock's alternate position follows the new strip (16, 34 at 1280; 24, 50 at 1920).
 
 ### 3.2 Exact rectangles at 1920×1080
 
-The axis is x = 760. Gaps are 10, the hand gap 10, margins 24, strip 40, midline 52, cost rows 62, bottom margin 8.
+The axis is x = 760. Gaps are 10, the hand gap 10, margins 24, strip 40, midline 52, cost rows 66, the peeking hand 100, bottom margin 8. Cards are 119 × 166.
 
 | Zone | x | y | w | h |
 |---|---:|---:|---:|---:|
-| Opp DON!! deck (at 72%, card 80 × 112) | 24 | 0 | 119 | 112 |
-| Opponent identity | 153 | 0 | 431 | 40 |
-| Opponent hand (backs) | 594 | 0 | 774 | 40 |
-| Opp Trash (at 72%) | 1377 | 0 | 119 | 112 |
-| Opp cost area | 153 | 50 | 1214 | 62 |
-| Opp Life | 24 | 122 | 119 | 320 |
-| Opp Leader slot | 683 | 122 | 155 | 155 |
-| Opp Stage slot | 848 | 122 | 155 | 155 |
-| Opp Deck | 1377 | 122 | 119 | 155 |
-| Opp Character slots 1–5 (outline 347, 283, 827 × 163) | 353, 518, 683, 848, 1013 | 287 | 155 | 155 |
-| Midline band (turn and phase at x 500–1020) | 24 | 452 | 1472 | 52 |
-| My Character slots 1–5 (outline 347, 510, 827 × 163) | 353, 518, 683, 848, 1013 | 514 | 155 | 155 |
-| My Life | 24 | 514 | 119 | 320 |
-| My Leader slot | 683 | 679 | 155 | 155 |
-| My Stage slot | 848 | 679 | 155 | 155 |
-| My Deck | 1377 | 679 | 119 | 155 |
-| My cost area | 153 | 844 | 1214 | 62 |
-| My DON!! deck | 24 | 844 | 119 | 228 |
-| My Trash | 1377 | 844 | 119 | 228 |
-| My hand (in full; 10 cards before overlap) | 153 | 916 | 1214 | 155 |
+| Opp DON!! deck (a 83 × 116 pile, 70%) | 46 | 0 | 83 | 116 |
+| Opponent identity | 161 | 0 | 411 | 40 |
+| Opponent hand (backs) | 582 | 0 | 708 | 40 |
+| Opp Trash (70%) | 1391 | 0 | 83 | 116 |
+| Opp cost area | 161 | 50 | 1198 | 66 |
+| Opp Life | 24 | 126 | 127 | 342 |
+| Opp Leader slot | 677 | 126 | 166 | 166 |
+| Opp Stage slot | 897 | 126 | 166 | 166 |
+| Opp Deck | 1373 | 126 | 119 | 166 |
+| Opp Character slots 1–5 (pitch 220 = 166 + 10 + gutter 44; outline 234, 298, 1096 × 174) | 237, 457, 677, 897, 1117 | 302 | 166 | 166 |
+| Midline band (turn and phase at x 500–1020) | 24 | 478 | 1472 | 52 |
+| My Character slots 1–5 (outline 234, 536, 1096 × 174) | 237, 457, 677, 897, 1117 | 540 | 166 | 166 |
+| My Life | 24 | 540 | 127 | 342 |
+| My Leader slot | 677 | 716 | 166 | 166 |
+| My Stage slot | 897 | 716 | 166 | 166 |
+| My Deck | 1373 | 716 | 119 | 166 |
+| My cost area | 161 | 892 | 1198 | 66 |
+| My DON!! deck | 28 | 892 | 119 | 166 |
+| My Trash | 1373 | 892 | 119 | 166 |
+| My hand (peeks at 60%; 9 cards before overlap) | 161 | 968 | 1198 | 100 |
 | Rail header | 1520 | 0 | 400 | 56 |
 | Rail notice (two lines at 12 px; full text as its name) | 1520 | 56 | 400 | 32 |
 | Event log (coach collapsed / open) | 1520 | 88 | 400 | 608 / 288 |
@@ -289,8 +313,8 @@ The real DON!! card art is not used. DON!! appear as our own **tokens**: a round
 - **Deck:** our card back plus a count plate. At 5 cards or fewer, a warning chip shows "5 left" (deck-out loses at once, digest item 3). It is not openable.
 - **Trash:** under the Deck, at the right edge along the player's edge (the opponent's at about 70%). The top card face up (the same face treatment as the board), a count plate, and the ▤ "Open" affordance on hover and focus. Clicking it or pressing Enter opens the **trash viewer**. That is a dialog docked over the rail's log area, with a scrim over the rail only. It lists cards newest first with filters by category, and Esc closes it and returns focus. Both trashes are open areas (CR 3-5-2).
 - **Your hand:** face up, in the order you chose (ARCH §2.7), centred on the axis between your DON!! deck and Trash, with an 8 px gap.
-  - Above 8 cards at 1280 (10 at 1920), cards overlap with an even pitch.
-  - At 1280×720 the hand **peeks**: the top 60% of each card shows (cost, power, Counter and the top of the art; every hand badge sits in the top 60%). A hovered or focused card rises by 42% of its height to show in full and comes to the front, so it is never covered. At 1920×1080 the hand shows in full and a hovered or focused card rises by 25%.
+  - Above 8 cards at 1280 (9 at 1920), cards overlap with an even pitch.
+  - The hand **peeks from the bottom edge** at every size in the playmat arrangement (the owner's choice): the top 60% of each card shows. A hovered or focused card **slides up by 42% of its height** so the whole card is visible, and comes to the front (160 ms out, 120 ms back, standard easing; instant under reduced motion). It keeps its hover while the pointer is in the space it left, so it never flickers at the screen edge. A staged Counter rises 12 px, so it never covers your cost row.
   - Drag to reorder (keyboard: `accessibility.md`).
 - **Opponent hand:** backs in canonical order (ARCH §2.7), peeking from the top edge, with "N cards". A known card (revealed and still in hand) shows face up at strip size with a "Known" tag, and the preview works on it.
 
@@ -426,7 +450,17 @@ The preview shows the card bigger, with our own rendering of its text, so it is 
 
 Raised hand cards, popovers and the dock all keep the focused element visible. The rail and decision panel are columns, not overlays, so sticky chrome never covers focus.
 
-**Inspector** (C19, UX-R40). The inspector is the **pinned, focusable state of the preview dock**, not a second component. `I`, "Inspect" in the action menu, or a long-press pins the dock: it gains a header ("Captain John · pinned", ✕ "Unpin and close (Esc)"), takes focus, and adds what the preview leaves out: rulings, the "Effect not automated" detail, art variant and data source. It opens at the dock's x and width with the dock's art size (art 168 × 235 at 1280, 240 × 335 at 1920), so the "large" view is never smaller than the hover preview. Because it stays open, it starts below the rail notice and ends above the decision panel (400 × 384 at 1280, 480 × 644 at 1920), so the disclaimer and the rail header stay visible and usable; its body scrolls inside itself. Esc unpins it and returns focus to the card. The board and the decision panel stay usable while it is pinned, and it never covers the decision panel. The log and coach it covers are inert under a rail-only scrim, so Tab never lands on something hidden behind it (WCAG 2.4.11).
+**The card detail view** (revision 4, the owner's request: "when any card is clicked there needs to be a detail view that gives you the card info in an easier to read way"). It replaces revision 2's pinned inspector and its action popover; it is the same component as the preview dock, pinned.
+
+- **How it opens.** A click on any face-up card, Enter on a focused card, or `I`. Clicks that answer a question the board is already asking keep their meaning: a lit target in targeting mode, a recipient in DON!! mode, a Blocker or Counter while defending, a pick in a choice.
+- **What it is.** A dialog centred over the board (the rail stays visible), with a scrim over the board. On the left, the bare scan at reading size: as tall as the window allows, up to the scan's native 838 px (470 × 656 at 1280×720, 687 × 960 at 1920×1080). On the right, a panel in our own type (320 px at 1280, 420 at 1920):
+  - name; number, category, colours and types;
+  - Cost, Power, Counter and Life as large figures, the live value in the buff colour where it differs from the print, with the reason in words below ("7000 = 5000 base + 2000 DON!!");
+  - where the card is and its state ("On your field · rested · 2 DON!! given");
+  - the effect text, one effect per paragraph with its timing word set apart, [Trigger], and the "Effect not automated" note where it applies; it scrolls inside the panel if long;
+  - **the card's actions**, as a menu: "▶ Play · rest 2 DON!!", "⚔ Attack…", "◆ Give DON!!…", "✦ Activate: …", each with its key. An action that is not available is listed disabled with its reason ("Play: not enough DON!!"), which is where an unlit card's `whyNot` now shows. The first available action has focus when the view opens, so Enter then Enter still plays a card.
+- **Motion.** The scan grows out of the card that was opened (200 ms, decelerate) and the panel fades in behind it (160 ms after 60); instant under reduced motion.
+- **Closing.** Esc, the ✕ or a click on the scrim. Focus returns to the card, and the selection the view made is dropped. Tab stays inside the dialog; everything under the scrim is inert.
 
 ### 3.13 Coach dock and reflow
 
@@ -485,18 +519,18 @@ Drag exists because experienced players expect it, and it saves one click per mo
 There is at most **one selected source** at a time. The board is always in one of five modes, and the decision panel names the mode.
 
 1. **Idle.** Legal sources are lit (§2.5).
-2. **Source selected.** Click a lit card. It rises with a ✓, an **action popover** anchors to it, and the decision panel lists the same actions. The popover lists only legal actions, each with its consequence:
+2. **Source selected.** Click a card. Its **detail view** opens (§3.12) with its actions, and the decision panel lists the same actions. (Revision 2 anchored an action popover to the card; the detail view carries the same menu.) The menu lists the legal actions, each with its consequence:
    - "Play · 3 DON!!"
    - "Attack"
    - "Give DON!!"
    - "Activate: Main · ① rest 1 DON!!"
 
    An illegal action that a player might expect appears disabled with its `whyNot` reason ("Attack: played this turn, no [Rush]"). That is the only place a disabled action is shown. It teaches without offering.
-3. **Targeting.** For a field card that can attack, **attack is the default action**. Selecting it lights its legal attack targets straight away with ⌖. A click on a target goes directly to confirm, skipping the popover. Other actions stay in the popover.
+3. **Targeting.** "Attack…" in the detail view (or `A`) lights the attacker's legal targets with ⌖; a click on a target goes to confirm. Dragging the attacker onto a target (§4.3) is the direct way and skips the detail view. (Revision 2 made a click on an attacker enter targeting at once; a click now always opens the detail view, so every card behaves the same.)
 4. **Confirm.** For attacks only, from the main phase. The battle panel shows the preview and the primary button reads "Confirm attack". Enter confirms and Esc steps back one mode.
 5. **Committed.** The engine applies the action, the log writes the line, and the board returns to idle. In DON!! mode it stays in DON!! mode (below).
 
-**Click outside or Esc** steps back one mode. Clicking an unlit card in idle shows its `whyNot` in a small popover and selects nothing.
+**Click outside or Esc** steps back one mode. Clicking an unlit card in idle opens its detail view, where each unavailable action is listed with its `whyNot` reason.
 
 **Playing a card.** Click the hand card, then "Play". If the card has no choices to make, it is played (no confirm; Rewind undoes it). If it does have choices (On Play targets), they follow as an effect-choice decision in the decision panel (`flows.md`).
 
@@ -508,17 +542,21 @@ There is at most **one selected source** at a time. The board is always in one o
 
 ### 4.3 Drag (accelerator)
 
-| Drag | Drop | Result |
-|---|---|---|
-| Hand card (playable) | Anywhere on your field | Same as Play. Choices follow in the decision panel. |
-| Your attacker | A lit target | Goes to the **confirm** state. It is not committed on drop. |
-| Active DON!! token (or the active row) | A lit recipient | Gives 1 DON!!. Drag again for more. |
-| Hand card | Another hand position | Reorders the hand. |
+Built in M11 (`app/src/play/game/drag.tsx`), to the owner's brief: "dragging and dropping to the allowed spots on the board; the interactions and transitions should feel natural and purposeful". A drag is the same move as the click path, read from the same legal actions; it can do nothing a click cannot.
 
-- A drag starts after 8 px of movement. On touch, it starts after 8 px once the long-press timer has been cancelled.
-- While dragging, the lit targets are the same as in click mode. The dragged card follows the pointer at `--elev-drag`, and the attack arrow follows it.
-- Dropping on an unlit area snaps the card back with its `whyNot` as a toast near the drop point. Nothing reaches the engine.
-- A drag never commits anything that click mode would confirm.
+| Drag | Allowed spots (lit, each with a label) | On drop |
+|---|---|---|
+| A playable hand card | Your Character area for a Character or an Event ("Play here · rest 2 DON!!"); your Stage slot for a Stage | Same as Play, through the same "this wastes DON!!" check. The card takes the next free slot (§3.7). Choices follow in the decision panel. |
+| Your attacker | Each legal target ("Attack · 9000 vs 5000") | Goes to the **confirm** step with the battle panel. It is not committed on drop. |
+| An active DON!! (a token or the active group in your cost area) | Each legal recipient ("+1000 · 7000 → 8000") | Gives 1 DON!!. Drag again for more. |
+
+- **Start.** After 6 px of movement with a mouse or pen. A press without movement is still a click (the detail view). Touch keeps tap and long-press; touch drag is not built yet.
+- **Pick-up.** A hand card lifts (scale 1.06, a deeper shadow, up to 5° of tilt toward the movement) and leaves a dashed outline at home. A DON!! lifts as one token. An attacker does not move: an arrow runs from it to the pointer, because an attack aims, it does not travel.
+- **While dragging.** Only the allowed spots light; every other card steps back to 45%. Over a spot, its ring thickens; a spot that is a card pulls the dragged token to its centre (90 ms). Over nothing, the cursor says "no drop". The hover preview stays closed.
+- **Drop.** On a spot: the piece settles (120 to 200 ms, decelerate) and the move is made. Anywhere else, or Esc: it springs home (220 ms) and nothing reaches the engine.
+- **Labels** on spots are the one place text may cross a card's edge, and only while a drag is in progress.
+- **Reduced motion:** no lift, tilt or settle; the spots, the outline and the arrow still show.
+- A drag never commits anything that click mode would confirm (PD-3). Hand reordering by drag is not built.
 
 ### 4.4 Keyboard (summary; `accessibility.md` owns the key map)
 
@@ -693,6 +731,12 @@ These reading pages are responsive. (Open question OQ-1, proposed decision PD-5.
 - full-height cost rows (cards would fall to about 60 px wide at 1280×720, under the 76 px floor);
 - a full hand at 1280×720 (75 × 104 cards, under the floor), so the hand peeks there, as revision 2 already did below 650 px;
 - the opponent's DON!! deck and Trash at full size (their side has no hand band to reach into; full size would cost another 5% of card size on both sides).
+
+**PD-8. Clean cards, the detail view and drag (M11, owner's decisions on the comps, 2026-11-28).** *Context:* shown comp 1 (full scans with plates only where a value changed), the owner asked for nothing over the cards at all ("I want the full cards. I don't want text laid over top. Text on cards should be handled as a hover or clickable overlay"), then for the hand to peek and slide up, a detail view on click, and drag and drop to the allowed spots, and approved the interaction prototype (`docs/design/wireframes/24-interactions.html`). *Decision:* §2.6 (tags beside the card), §3.5 (peeking hand at every size), §3.12 (the detail view, which carries the action menu) and §4.3 (drag). *Alternatives rejected:*
+- plates only for changed values (comp 1): still text on the card;
+- a tag strip under every row: it costs card height at every size, where a gutter beside each slot costs only spare width;
+- keeping the click on an attacker as "enter targeting": then some cards open the detail view and others do not; the drag is the fast path instead;
+- a separate zoom key: the detail view is the zoom.
 
 **PD-3. Click-to-select is primary; drag is an accelerator; every move has a keyboard path.** *Context:* PROMPT defaults to both, with click primary. Touch, keyboard and confirm steps all favour click. *Decision:* a single-source selection model with an action popover, where attack is the default action of an attacker. A click on a lit target goes straight to confirm. Drags produce exactly the same states and never bypass a confirm. DON!! giving has a persistent DON!! mode for speed and a stepper for precision. *Alternatives rejected:*
 - drag as primary: imprecise on trackpads and touch, and no keyboard analogue;
