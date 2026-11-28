@@ -243,6 +243,9 @@ const SCREENS: Screen[] = [
     show: async (page) => {
       await page.goto('./settings');
       await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
+      // The store gate shows the same heading while the store opens, then the chunk's empty fallback:
+      // a slow runner shot that blank (Linux runs 46187111111 and 46189179826). Wait for the page itself.
+      await expect(page.getByRole('radio', { name: 'Full card' })).toBeVisible();
     },
   },
   {
