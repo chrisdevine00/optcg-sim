@@ -5,6 +5,7 @@
  */
 import type { Card } from '../src/schema.ts';
 import { looseText, printedKeywords, type RawRow } from './normalize.ts';
+import { LIMITLESS_IMAGE_BASE } from './sources.ts';
 
 export interface LimitlessCard {
   id: string;
@@ -25,6 +26,11 @@ export interface LimitlessCard {
   rarity: string | null;
   /** Product name of the base printing, such as "The Dominance of God". */
   product: string | null;
+  /**
+   * The page's own scan of this printing, a full URL under LIMITLESS_IMAGE_BASE (600 x 838 WebP, SAMPLE),
+   * or null when the page shows none for this card.
+   */
+  image: string | null;
 }
 
 const decode = (s: string) =>
@@ -46,6 +52,15 @@ const strip = (html: string) =>
       .filter(Boolean)
       .join('\n'),
   );
+
+/** The card's scan: the main card image, only when it is on the Limitless CDN and names this card. */
+function scanOf(html: string, id: string): string | null {
+  const src = /<img class="card shadow[^"]*" src="([^"]+)"/.exec(html)?.[1] ?? null;
+  if (!src || !src.startsWith(LIMITLESS_IMAGE_BASE)) return null;
+  return src.slice(LIMITLESS_IMAGE_BASE.length).split('/').at(-1)?.startsWith(`${id}_`)
+    ? src
+    : null;
+}
 
 export function parseLimitless(html: string): LimitlessCard {
   const pick = (re: RegExp) => re.exec(html)?.[1]?.trim() ?? null;
@@ -107,6 +122,7 @@ export function parseLimitless(html: string): LimitlessCard {
     rarity: currentPrint[1] ?? null,
     product: currentPrint[0]?.replace(/\s*\([A-Z0-9-]+\)\s*$/, '') ?? null,
     standard: pick(/<div>Standard<\/div>\s*<div class="[^"]*">\s*([^<]+?)\s*<\/div>/),
+    image: scanOf(html, id),
   };
 }
 
@@ -125,8 +141,8 @@ export const RARITY_CODES: Record<string, string> = {
 
 /**
  * One Limitless card page as an optcgapi-shaped row, so a product optcgapi lacks goes through the same
- * normalizer as every other card. The row has no image (no new image host; text face until optcgapi
- * has the set). Throws on a rarity it does not know rather than guessing.
+ * normalizer as every other card. Its image is the page's own scan on the Limitless CDN (owner,
+ * 2026-11-29), until optcgapi has the set. Throws on a rarity it does not know rather than guessing.
  */
 export function limitlessRow(c: LimitlessCard, setCode: string): RawRow {
   const rarity = c.rarity === null ? null : RARITY_CODES[c.rarity];
@@ -150,7 +166,7 @@ export function limitlessRow(c: LimitlessCard, setCode: string): RawRow {
     rarity,
     set_id: setCode,
     set_name: c.product,
-    card_image: null,
+    card_image: c.image,
   };
 }
 

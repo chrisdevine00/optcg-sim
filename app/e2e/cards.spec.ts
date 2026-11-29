@@ -65,7 +65,8 @@ const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
   'base64',
 );
-const IMAGES = /https:\/\/(optcgapi\.com|optcg-api\.arjunbansal-ai\.workers\.dev)\/.*/;
+const IMAGES =
+  /https:\/\/(optcgapi\.com|limitlesstcg\.nyc3\.cdn\.digitaloceanspaces\.com|optcg-api\.arjunbansal-ai\.workers\.dev)\/.*/;
 
 async function serveArt(page: Page) {
   await page.route(IMAGES, (r) => r.fulfill({ status: 200, contentType: 'image/png', body: PNG }));

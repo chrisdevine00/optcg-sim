@@ -44,8 +44,10 @@
    "artworks": [
     {
      "artworkId": "OP18-001",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-001_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "L"
     }
@@ -60,7 +62,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-001",
-   "fetchedAt": "2026-11-28T02:55:20.983Z",
+   "fetchedAt": "2026-11-29T14:21:03.914Z",
    "dataSource": "limitless"
   },
   {
@@ -98,8 +100,10 @@
    "artworks": [
     {
      "artworkId": "OP18-002",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-002_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -114,7 +118,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-002",
-   "fetchedAt": "2026-11-28T02:55:22.674Z",
+   "fetchedAt": "2026-11-29T14:21:05.589Z",
    "dataSource": "limitless"
   },
   {
@@ -147,8 +151,10 @@
    "artworks": [
     {
      "artworkId": "OP18-003",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-003_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -163,7 +169,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-003",
-   "fetchedAt": "2026-11-28T02:55:24.351Z",
+   "fetchedAt": "2026-11-29T14:21:07.261Z",
    "dataSource": "limitless"
   },
   {
@@ -202,8 +208,10 @@
    "artworks": [
     {
      "artworkId": "OP18-004",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-004_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -218,7 +226,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-004",
-   "fetchedAt": "2026-11-28T02:55:26.035Z",
+   "fetchedAt": "2026-11-29T14:21:08.937Z",
    "dataSource": "limitless"
   },
   {
@@ -257,8 +265,10 @@
    "artworks": [
     {
      "artworkId": "OP18-005",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-005_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -273,7 +283,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-005",
-   "fetchedAt": "2026-11-28T02:55:27.752Z",
+   "fetchedAt": "2026-11-29T14:21:10.615Z",
    "dataSource": "limitless"
   },
   {
@@ -311,8 +321,10 @@
    "artworks": [
     {
      "artworkId": "OP18-006",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-006_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -327,7 +339,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-006",
-   "fetchedAt": "2026-11-28T02:55:29.423Z",
+   "fetchedAt": "2026-11-29T14:21:12.279Z",
    "dataSource": "limitless"
   },
   {
@@ -366,8 +378,10 @@
    "artworks": [
     {
      "artworkId": "OP18-007",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-007_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -382,7 +396,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-007",
-   "fetchedAt": "2026-11-28T02:55:31.105Z",
+   "fetchedAt": "2026-11-29T14:21:13.960Z",
    "dataSource": "limitless"
   },
   {
@@ -420,8 +434,10 @@
    "artworks": [
     {
      "artworkId": "OP18-008",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-008_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -436,7 +452,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-008",
-   "fetchedAt": "2026-11-28T02:55:32.781Z",
+   "fetchedAt": "2026-11-29T14:21:15.631Z",
    "dataSource": "limitless"
   },
   {
@@ -477,8 +493,10 @@
    "artworks": [
     {
      "artworkId": "OP18-009",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-009_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -493,7 +511,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-009",
-   "fetchedAt": "2026-11-28T02:55:34.466Z",
+   "fetchedAt": "2026-11-29T14:21:17.338Z",
    "dataSource": "limitless"
   },
   {
@@ -533,8 +551,10 @@
    "artworks": [
     {
      "artworkId": "OP18-010",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-010_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -549,7 +569,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-010",
-   "fetchedAt": "2026-11-28T02:55:36.205Z",
+   "fetchedAt": "2026-11-29T14:21:19.011Z",
    "dataSource": "limitless"
   },
   {
@@ -587,8 +607,10 @@
    "artworks": [
     {
      "artworkId": "OP18-011",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-011_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "SR"
     }
@@ -603,7 +625,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-011",
-   "fetchedAt": "2026-11-28T02:55:37.875Z",
+   "fetchedAt": "2026-11-29T14:21:20.697Z",
    "dataSource": "limitless"
   },
   {
@@ -642,8 +664,10 @@
    "artworks": [
     {
      "artworkId": "OP18-012",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-012_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -658,7 +682,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-012",
-   "fetchedAt": "2026-11-28T02:55:39.566Z",
+   "fetchedAt": "2026-11-29T14:21:22.401Z",
    "dataSource": "limitless"
   },
   {
@@ -696,8 +720,10 @@
    "artworks": [
     {
      "artworkId": "OP18-013",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-013_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -712,7 +738,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-013",
-   "fetchedAt": "2026-11-28T02:55:41.246Z",
+   "fetchedAt": "2026-11-29T14:21:24.081Z",
    "dataSource": "limitless"
   },
   {
@@ -751,8 +777,10 @@
    "artworks": [
     {
      "artworkId": "OP18-014",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-014_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -767,7 +795,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-014",
-   "fetchedAt": "2026-11-28T02:55:42.932Z",
+   "fetchedAt": "2026-11-29T14:21:25.769Z",
    "dataSource": "limitless"
   },
   {
@@ -806,8 +834,10 @@
    "artworks": [
     {
      "artworkId": "OP18-015",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-015_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -822,7 +852,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-015",
-   "fetchedAt": "2026-11-28T02:55:44.647Z",
+   "fetchedAt": "2026-11-29T14:21:27.447Z",
    "dataSource": "limitless"
   },
   {
@@ -863,8 +893,10 @@
    "artworks": [
     {
      "artworkId": "OP18-016",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-016_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -879,7 +911,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-016",
-   "fetchedAt": "2026-11-28T02:55:46.321Z",
+   "fetchedAt": "2026-11-29T14:21:29.124Z",
    "dataSource": "limitless"
   },
   {
@@ -918,8 +950,10 @@
    "artworks": [
     {
      "artworkId": "OP18-017",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-017_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -934,7 +968,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-017",
-   "fetchedAt": "2026-11-28T02:55:47.993Z",
+   "fetchedAt": "2026-11-29T14:21:30.799Z",
    "dataSource": "limitless"
   },
   {
@@ -970,8 +1004,10 @@
    "artworks": [
     {
      "artworkId": "OP18-018",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-018_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -986,7 +1022,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-018",
-   "fetchedAt": "2026-11-28T02:55:49.667Z",
+   "fetchedAt": "2026-11-29T14:21:32.477Z",
    "dataSource": "limitless"
   },
   {
@@ -1023,8 +1059,10 @@
    "artworks": [
     {
      "artworkId": "OP18-019",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-019_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -1039,7 +1077,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-019",
-   "fetchedAt": "2026-11-28T02:55:51.340Z",
+   "fetchedAt": "2026-11-29T14:21:34.144Z",
    "dataSource": "limitless"
   },
   {
@@ -1075,8 +1113,10 @@
    "artworks": [
     {
      "artworkId": "OP18-020",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-020_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -1091,7 +1131,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-020",
-   "fetchedAt": "2026-11-28T02:55:53.092Z",
+   "fetchedAt": "2026-11-29T14:21:35.818Z",
    "dataSource": "limitless"
   },
   {
@@ -1126,14 +1166,21 @@
      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569118",
      "date": "2026-11-27",
      "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP18-021",
+     "date": "2026-11-27",
+     "use": "cross-check"
     }
    ],
    "textFixes": [],
    "artworks": [
     {
      "artworkId": "OP18-021",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-021_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "L"
     }
@@ -1148,7 +1195,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-021",
-   "fetchedAt": "2026-11-28T02:55:54.779Z",
+   "fetchedAt": "2026-11-29T14:21:37.492Z",
    "dataSource": "limitless"
   },
   {
@@ -1187,8 +1234,10 @@
    "artworks": [
     {
      "artworkId": "OP18-022",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-022_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "L"
     }
@@ -1203,7 +1252,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-022",
-   "fetchedAt": "2026-11-28T02:55:56.478Z",
+   "fetchedAt": "2026-11-29T14:21:39.169Z",
    "dataSource": "limitless"
   },
   {
@@ -1241,8 +1290,10 @@
    "artworks": [
     {
      "artworkId": "OP18-023",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-023_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -1257,7 +1308,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-023",
-   "fetchedAt": "2026-11-28T02:55:58.163Z",
+   "fetchedAt": "2026-11-29T14:21:40.852Z",
    "dataSource": "limitless"
   },
   {
@@ -1298,8 +1349,10 @@
    "artworks": [
     {
      "artworkId": "OP18-024",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-024_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -1314,7 +1367,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-024",
-   "fetchedAt": "2026-11-28T02:55:59.844Z",
+   "fetchedAt": "2026-11-29T14:21:42.522Z",
    "dataSource": "limitless"
   },
   {
@@ -1353,8 +1406,10 @@
    "artworks": [
     {
      "artworkId": "OP18-025",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-025_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -1369,7 +1424,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-025",
-   "fetchedAt": "2026-11-28T02:56:01.514Z",
+   "fetchedAt": "2026-11-29T14:21:44.203Z",
    "dataSource": "limitless"
   },
   {
@@ -1402,14 +1457,21 @@
      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569118",
      "date": "2026-11-27",
      "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP18-026",
+     "date": "2026-11-27",
+     "use": "cross-check"
     }
    ],
    "textFixes": [],
    "artworks": [
     {
      "artworkId": "OP18-026",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-026_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -1424,7 +1486,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-026",
-   "fetchedAt": "2026-11-28T02:56:03.203Z",
+   "fetchedAt": "2026-11-29T14:21:45.879Z",
    "dataSource": "limitless"
   },
   {
@@ -1459,14 +1521,21 @@
      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569118",
      "date": "2026-11-27",
      "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP18-027",
+     "date": "2026-11-27",
+     "use": "cross-check"
     }
    ],
    "textFixes": [],
    "artworks": [
     {
      "artworkId": "OP18-027",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-027_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -1481,7 +1550,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-027",
-   "fetchedAt": "2026-11-28T02:56:04.892Z",
+   "fetchedAt": "2026-11-29T14:21:47.558Z",
    "dataSource": "limitless"
   },
   {
@@ -1519,8 +1588,10 @@
    "artworks": [
     {
      "artworkId": "OP18-028",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-028_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -1535,7 +1606,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-028",
-   "fetchedAt": "2026-11-28T02:56:06.609Z",
+   "fetchedAt": "2026-11-29T14:21:49.234Z",
    "dataSource": "limitless"
   },
   {
@@ -1577,8 +1648,10 @@
    "artworks": [
     {
      "artworkId": "OP18-029",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-029_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -1593,7 +1666,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-029",
-   "fetchedAt": "2026-11-28T02:56:08.289Z",
+   "fetchedAt": "2026-11-29T14:21:50.918Z",
    "dataSource": "limitless"
   },
   {
@@ -1632,8 +1705,10 @@
    "artworks": [
     {
      "artworkId": "OP18-030",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-030_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -1648,7 +1723,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-030",
-   "fetchedAt": "2026-11-28T02:56:09.951Z",
+   "fetchedAt": "2026-11-29T14:21:52.594Z",
    "dataSource": "limitless"
   },
   {
@@ -1681,14 +1756,21 @@
      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569118",
      "date": "2026-11-27",
      "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP18-031",
+     "date": "2026-11-27",
+     "use": "cross-check"
     }
    ],
    "textFixes": [],
    "artworks": [
     {
      "artworkId": "OP18-031",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-031_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "SR"
     }
@@ -1703,7 +1785,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-031",
-   "fetchedAt": "2026-11-28T02:56:11.617Z",
+   "fetchedAt": "2026-11-29T14:21:54.276Z",
    "dataSource": "limitless"
   },
   {
@@ -1742,8 +1824,10 @@
    "artworks": [
     {
      "artworkId": "OP18-032",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-032_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -1758,7 +1842,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-032",
-   "fetchedAt": "2026-11-28T02:56:13.293Z",
+   "fetchedAt": "2026-11-29T14:21:55.964Z",
    "dataSource": "limitless"
   },
   {
@@ -1798,8 +1882,10 @@
    "artworks": [
     {
      "artworkId": "OP18-033",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-033_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -1814,7 +1900,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-033",
-   "fetchedAt": "2026-11-28T02:56:14.967Z",
+   "fetchedAt": "2026-11-29T14:21:57.639Z",
    "dataSource": "limitless"
   },
   {
@@ -1848,14 +1934,21 @@
      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569118",
      "date": "2026-11-27",
      "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP18-034",
+     "date": "2026-11-27",
+     "use": "cross-check"
     }
    ],
    "textFixes": [],
    "artworks": [
     {
      "artworkId": "OP18-034",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-034_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "SR"
     }
@@ -1870,7 +1963,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-034",
-   "fetchedAt": "2026-11-28T02:56:16.662Z",
+   "fetchedAt": "2026-11-29T14:21:59.314Z",
    "dataSource": "limitless"
   },
   {
@@ -1902,8 +1995,10 @@
    "artworks": [
     {
      "artworkId": "OP18-035",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-035_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -1918,7 +2013,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-035",
-   "fetchedAt": "2026-11-28T02:56:18.332Z",
+   "fetchedAt": "2026-11-29T14:22:00.986Z",
    "dataSource": "limitless"
   },
   {
@@ -1957,8 +2052,10 @@
    "artworks": [
     {
      "artworkId": "OP18-036",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-036_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -1973,7 +2070,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-036",
-   "fetchedAt": "2026-11-28T02:56:20.049Z",
+   "fetchedAt": "2026-11-29T14:22:02.682Z",
    "dataSource": "limitless"
   },
   {
@@ -2014,8 +2111,10 @@
    "artworks": [
     {
      "artworkId": "OP18-037",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-037_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -2030,7 +2129,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-037",
-   "fetchedAt": "2026-11-28T02:56:21.749Z",
+   "fetchedAt": "2026-11-29T14:22:04.370Z",
    "dataSource": "limitless"
   },
   {
@@ -2061,14 +2160,21 @@
      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569118",
      "date": "2026-11-27",
      "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP18-038",
+     "date": "2026-11-27",
+     "use": "cross-check"
     }
    ],
    "textFixes": [],
    "artworks": [
     {
      "artworkId": "OP18-038",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-038_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -2083,7 +2189,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-038",
-   "fetchedAt": "2026-11-28T02:56:23.421Z",
+   "fetchedAt": "2026-11-29T14:22:06.045Z",
    "dataSource": "limitless"
   },
   {
@@ -2120,8 +2226,10 @@
    "artworks": [
     {
      "artworkId": "OP18-039",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-039_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -2136,7 +2244,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-039",
-   "fetchedAt": "2026-11-28T02:56:25.116Z",
+   "fetchedAt": "2026-11-29T14:22:07.727Z",
    "dataSource": "limitless"
   },
   {
@@ -2173,8 +2281,10 @@
    "artworks": [
     {
      "artworkId": "OP18-040",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-040_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -2189,7 +2299,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-040",
-   "fetchedAt": "2026-11-28T02:56:26.801Z",
+   "fetchedAt": "2026-11-29T14:22:09.405Z",
    "dataSource": "limitless"
   },
   {
@@ -2227,8 +2337,10 @@
    "artworks": [
     {
      "artworkId": "OP18-041",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-041_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "L"
     }
@@ -2243,7 +2355,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-041",
-   "fetchedAt": "2026-11-28T02:56:28.472Z",
+   "fetchedAt": "2026-11-29T14:22:11.088Z",
    "dataSource": "limitless"
   },
   {
@@ -2283,8 +2395,10 @@
    "artworks": [
     {
      "artworkId": "OP18-042",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-042_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -2299,7 +2413,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-042",
-   "fetchedAt": "2026-11-28T02:56:30.165Z",
+   "fetchedAt": "2026-11-29T14:22:12.750Z",
    "dataSource": "limitless"
   },
   {
@@ -2333,8 +2447,10 @@
    "artworks": [
     {
      "artworkId": "OP18-043",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-043_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -2349,7 +2465,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-043",
-   "fetchedAt": "2026-11-28T02:56:31.885Z",
+   "fetchedAt": "2026-11-29T14:22:14.434Z",
    "dataSource": "limitless"
   },
   {
@@ -2387,8 +2503,10 @@
    "artworks": [
     {
      "artworkId": "OP18-044",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-044_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -2403,7 +2521,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-044",
-   "fetchedAt": "2026-11-28T02:56:33.558Z",
+   "fetchedAt": "2026-11-29T14:22:16.128Z",
    "dataSource": "limitless"
   },
   {
@@ -2442,8 +2560,10 @@
    "artworks": [
     {
      "artworkId": "OP18-045",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-045_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -2458,7 +2578,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-045",
-   "fetchedAt": "2026-11-28T02:56:35.232Z",
+   "fetchedAt": "2026-11-29T14:22:17.809Z",
    "dataSource": "limitless"
   },
   {
@@ -2498,8 +2618,10 @@
    "artworks": [
     {
      "artworkId": "OP18-046",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-046_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "SR"
     }
@@ -2514,7 +2636,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-046",
-   "fetchedAt": "2026-11-28T02:56:36.913Z",
+   "fetchedAt": "2026-11-29T14:22:19.493Z",
    "dataSource": "limitless"
   },
   {
@@ -2553,8 +2675,10 @@
    "artworks": [
     {
      "artworkId": "OP18-047",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-047_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -2569,7 +2693,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-047",
-   "fetchedAt": "2026-11-28T02:56:38.590Z",
+   "fetchedAt": "2026-11-29T14:22:21.171Z",
    "dataSource": "limitless"
   },
   {
@@ -2609,8 +2733,10 @@
    "artworks": [
     {
      "artworkId": "OP18-048",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-048_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "SR"
     }
@@ -2625,7 +2751,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-048",
-   "fetchedAt": "2026-11-28T02:56:40.265Z",
+   "fetchedAt": "2026-11-29T14:22:22.855Z",
    "dataSource": "limitless"
   },
   {
@@ -2663,8 +2789,10 @@
    "artworks": [
     {
      "artworkId": "OP18-049",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-049_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -2679,7 +2807,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-049",
-   "fetchedAt": "2026-11-28T02:56:41.936Z",
+   "fetchedAt": "2026-11-29T14:22:24.525Z",
    "dataSource": "limitless"
   },
   {
@@ -2720,8 +2848,10 @@
    "artworks": [
     {
      "artworkId": "OP18-050",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-050_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -2736,7 +2866,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-050",
-   "fetchedAt": "2026-11-28T02:56:43.632Z",
+   "fetchedAt": "2026-11-29T14:22:26.205Z",
    "dataSource": "limitless"
   },
   {
@@ -2775,8 +2905,10 @@
    "artworks": [
     {
      "artworkId": "OP18-051",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-051_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -2791,7 +2923,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-051",
-   "fetchedAt": "2026-11-28T02:56:45.308Z",
+   "fetchedAt": "2026-11-29T14:22:27.890Z",
    "dataSource": "limitless"
   },
   {
@@ -2830,8 +2962,10 @@
    "artworks": [
     {
      "artworkId": "OP18-052",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-052_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -2846,7 +2980,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-052",
-   "fetchedAt": "2026-11-28T02:56:46.985Z",
+   "fetchedAt": "2026-11-29T14:22:29.567Z",
    "dataSource": "limitless"
   },
   {
@@ -2884,8 +3018,10 @@
    "artworks": [
     {
      "artworkId": "OP18-053",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-053_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -2900,7 +3036,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-053",
-   "fetchedAt": "2026-11-28T02:56:48.652Z",
+   "fetchedAt": "2026-11-29T14:22:31.271Z",
    "dataSource": "limitless"
   },
   {
@@ -2939,8 +3075,10 @@
    "artworks": [
     {
      "artworkId": "OP18-054",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-054_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -2955,7 +3093,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-054",
-   "fetchedAt": "2026-11-28T02:56:50.333Z",
+   "fetchedAt": "2026-11-29T14:22:32.950Z",
    "dataSource": "limitless"
   },
   {
@@ -2994,8 +3132,10 @@
    "artworks": [
     {
      "artworkId": "OP18-055",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-055_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -3010,7 +3150,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-055",
-   "fetchedAt": "2026-11-28T02:56:52.017Z",
+   "fetchedAt": "2026-11-29T14:22:34.617Z",
    "dataSource": "limitless"
   },
   {
@@ -3049,8 +3189,10 @@
    "artworks": [
     {
      "artworkId": "OP18-056",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-056_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -3065,7 +3207,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-056",
-   "fetchedAt": "2026-11-28T02:56:53.702Z",
+   "fetchedAt": "2026-11-29T14:22:36.292Z",
    "dataSource": "limitless"
   },
   {
@@ -3101,8 +3243,10 @@
    "artworks": [
     {
      "artworkId": "OP18-057",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-057_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -3117,7 +3261,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-057",
-   "fetchedAt": "2026-11-28T02:56:55.372Z",
+   "fetchedAt": "2026-11-29T14:22:37.976Z",
    "dataSource": "limitless"
   },
   {
@@ -3154,8 +3298,10 @@
    "artworks": [
     {
      "artworkId": "OP18-058",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-058_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -3170,7 +3316,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-058",
-   "fetchedAt": "2026-11-28T02:56:57.045Z",
+   "fetchedAt": "2026-11-29T14:22:39.671Z",
    "dataSource": "limitless"
   },
   {
@@ -3207,8 +3353,10 @@
    "artworks": [
     {
      "artworkId": "OP18-059",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-059_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -3223,7 +3371,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-059",
-   "fetchedAt": "2026-11-28T02:56:58.726Z",
+   "fetchedAt": "2026-11-29T14:22:41.357Z",
    "dataSource": "limitless"
   },
   {
@@ -3263,8 +3411,10 @@
    "artworks": [
     {
      "artworkId": "OP18-060",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-060_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "L"
     }
@@ -3279,7 +3429,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-060",
-   "fetchedAt": "2026-11-28T02:57:00.433Z",
+   "fetchedAt": "2026-11-29T14:22:43.048Z",
    "dataSource": "limitless"
   },
   {
@@ -3312,14 +3462,21 @@
      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569118",
      "date": "2026-11-27",
      "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP18-061",
+     "date": "2026-11-27",
+     "use": "cross-check"
     }
    ],
    "textFixes": [],
    "artworks": [
     {
      "artworkId": "OP18-061",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-061_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "SR"
     }
@@ -3334,7 +3491,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-061",
-   "fetchedAt": "2026-11-28T02:57:02.115Z",
+   "fetchedAt": "2026-11-29T14:22:44.717Z",
    "dataSource": "limitless"
   },
   {
@@ -3367,8 +3524,10 @@
    "artworks": [
     {
      "artworkId": "OP18-062",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-062_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -3383,7 +3542,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-062",
-   "fetchedAt": "2026-11-28T02:57:03.784Z",
+   "fetchedAt": "2026-11-29T14:22:46.401Z",
    "dataSource": "limitless"
   },
   {
@@ -3422,8 +3581,10 @@
    "artworks": [
     {
      "artworkId": "OP18-063",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-063_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -3438,7 +3599,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-063",
-   "fetchedAt": "2026-11-28T02:57:05.470Z",
+   "fetchedAt": "2026-11-29T14:22:48.075Z",
    "dataSource": "limitless"
   },
   {
@@ -3477,8 +3638,10 @@
    "artworks": [
     {
      "artworkId": "OP18-064",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-064_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -3493,7 +3656,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-064",
-   "fetchedAt": "2026-11-28T02:57:07.152Z",
+   "fetchedAt": "2026-11-29T14:22:49.756Z",
    "dataSource": "limitless"
   },
   {
@@ -3532,8 +3695,10 @@
    "artworks": [
     {
      "artworkId": "OP18-065",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-065_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "SR"
     }
@@ -3548,7 +3713,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-065",
-   "fetchedAt": "2026-11-28T02:57:08.821Z",
+   "fetchedAt": "2026-11-29T14:22:51.432Z",
    "dataSource": "limitless"
   },
   {
@@ -3581,14 +3746,21 @@
      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569118",
      "date": "2026-11-27",
      "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP18-066",
+     "date": "2026-11-27",
+     "use": "cross-check"
     }
    ],
    "textFixes": [],
    "artworks": [
     {
      "artworkId": "OP18-066",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-066_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -3603,7 +3775,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-066",
-   "fetchedAt": "2026-11-28T02:57:10.499Z",
+   "fetchedAt": "2026-11-29T14:22:53.115Z",
    "dataSource": "limitless"
   },
   {
@@ -3641,8 +3813,10 @@
    "artworks": [
     {
      "artworkId": "OP18-067",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-067_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -3657,7 +3831,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-067",
-   "fetchedAt": "2026-11-28T02:57:12.177Z",
+   "fetchedAt": "2026-11-29T14:22:54.795Z",
    "dataSource": "limitless"
   },
   {
@@ -3695,8 +3869,10 @@
    "artworks": [
     {
      "artworkId": "OP18-068",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-068_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -3711,7 +3887,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-068",
-   "fetchedAt": "2026-11-28T02:57:13.859Z",
+   "fetchedAt": "2026-11-29T14:22:56.466Z",
    "dataSource": "limitless"
   },
   {
@@ -3751,8 +3927,10 @@
    "artworks": [
     {
      "artworkId": "OP18-069",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-069_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -3767,7 +3945,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-069",
-   "fetchedAt": "2026-11-28T02:57:15.538Z",
+   "fetchedAt": "2026-11-29T14:22:58.260Z",
    "dataSource": "limitless"
   },
   {
@@ -3800,14 +3978,21 @@
      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569118",
      "date": "2026-11-27",
      "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP18-070",
+     "date": "2026-11-27",
+     "use": "cross-check"
     }
    ],
    "textFixes": [],
    "artworks": [
     {
      "artworkId": "OP18-070",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-070_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -3822,7 +4007,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-070",
-   "fetchedAt": "2026-11-28T02:57:17.215Z",
+   "fetchedAt": "2026-11-29T14:22:59.936Z",
    "dataSource": "limitless"
   },
   {
@@ -3860,8 +4045,10 @@
    "artworks": [
     {
      "artworkId": "OP18-071",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-071_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -3876,7 +4063,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-071",
-   "fetchedAt": "2026-11-28T02:57:18.911Z",
+   "fetchedAt": "2026-11-29T14:23:01.680Z",
    "dataSource": "limitless"
   },
   {
@@ -3911,14 +4098,21 @@
      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569118",
      "date": "2026-11-27",
      "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP18-072",
+     "date": "2026-11-27",
+     "use": "cross-check"
     }
    ],
    "textFixes": [],
    "artworks": [
     {
      "artworkId": "OP18-072",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-072_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -3933,7 +4127,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-072",
-   "fetchedAt": "2026-11-28T02:57:20.614Z",
+   "fetchedAt": "2026-11-29T14:23:03.356Z",
    "dataSource": "limitless"
   },
   {
@@ -3966,8 +4160,10 @@
    "artworks": [
     {
      "artworkId": "OP18-073",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-073_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -3982,7 +4178,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-073",
-   "fetchedAt": "2026-11-28T02:57:22.301Z",
+   "fetchedAt": "2026-11-29T14:23:05.026Z",
    "dataSource": "limitless"
   },
   {
@@ -4013,14 +4209,21 @@
      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569118",
      "date": "2026-11-27",
      "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP18-074",
+     "date": "2026-11-27",
+     "use": "cross-check"
     }
    ],
    "textFixes": [],
    "artworks": [
     {
      "artworkId": "OP18-074",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-074_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -4035,7 +4238,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-074",
-   "fetchedAt": "2026-11-28T02:57:23.973Z",
+   "fetchedAt": "2026-11-29T14:23:06.708Z",
    "dataSource": "limitless"
   },
   {
@@ -4065,14 +4268,21 @@
      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569118",
      "date": "2026-11-27",
      "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP18-075",
+     "date": "2026-11-27",
+     "use": "cross-check"
     }
    ],
    "textFixes": [],
    "artworks": [
     {
      "artworkId": "OP18-075",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-075_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -4087,7 +4297,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-075",
-   "fetchedAt": "2026-11-28T02:57:25.654Z",
+   "fetchedAt": "2026-11-29T14:23:08.422Z",
    "dataSource": "limitless"
   },
   {
@@ -4117,14 +4327,21 @@
      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569118",
      "date": "2026-11-27",
      "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP18-076",
+     "date": "2026-11-27",
+     "use": "cross-check"
     }
    ],
    "textFixes": [],
    "artworks": [
     {
      "artworkId": "OP18-076",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-076_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -4139,7 +4356,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-076",
-   "fetchedAt": "2026-11-28T02:57:27.325Z",
+   "fetchedAt": "2026-11-29T14:23:10.199Z",
    "dataSource": "limitless"
   },
   {
@@ -4169,14 +4386,21 @@
      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569118",
      "date": "2026-11-27",
      "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP18-077",
+     "date": "2026-11-27",
+     "use": "cross-check"
     }
    ],
    "textFixes": [],
    "artworks": [
     {
      "artworkId": "OP18-077",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-077_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -4191,7 +4415,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-077",
-   "fetchedAt": "2026-11-28T02:57:29.003Z",
+   "fetchedAt": "2026-11-29T14:23:11.872Z",
    "dataSource": "limitless"
   },
   {
@@ -4221,14 +4445,21 @@
      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569118",
      "date": "2026-11-27",
      "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP18-078",
+     "date": "2026-11-27",
+     "use": "cross-check"
     }
    ],
    "textFixes": [],
    "artworks": [
     {
      "artworkId": "OP18-078",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-078_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -4243,7 +4474,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-078",
-   "fetchedAt": "2026-11-28T02:57:30.684Z",
+   "fetchedAt": "2026-11-29T14:23:13.557Z",
    "dataSource": "limitless"
   },
   {
@@ -4282,8 +4513,10 @@
    "artworks": [
     {
      "artworkId": "OP18-079",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-079_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "L"
     }
@@ -4298,7 +4531,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-079",
-   "fetchedAt": "2026-11-28T02:57:32.363Z",
+   "fetchedAt": "2026-11-29T14:23:15.237Z",
    "dataSource": "limitless"
   },
   {
@@ -4337,8 +4570,10 @@
    "artworks": [
     {
      "artworkId": "OP18-080",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-080_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -4353,7 +4588,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-080",
-   "fetchedAt": "2026-11-28T02:57:34.039Z",
+   "fetchedAt": "2026-11-29T14:23:16.915Z",
    "dataSource": "limitless"
   },
   {
@@ -4392,8 +4627,10 @@
    "artworks": [
     {
      "artworkId": "OP18-081",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-081_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -4408,7 +4645,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-081",
-   "fetchedAt": "2026-11-28T02:57:35.721Z",
+   "fetchedAt": "2026-11-29T14:23:18.599Z",
    "dataSource": "limitless"
   },
   {
@@ -4447,8 +4684,10 @@
    "artworks": [
     {
      "artworkId": "OP18-082",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-082_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -4463,7 +4702,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-082",
-   "fetchedAt": "2026-11-28T02:57:37.404Z",
+   "fetchedAt": "2026-11-29T14:23:20.282Z",
    "dataSource": "limitless"
   },
   {
@@ -4502,8 +4741,10 @@
    "artworks": [
     {
      "artworkId": "OP18-083",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-083_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -4518,7 +4759,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-083",
-   "fetchedAt": "2026-11-28T02:57:39.080Z",
+   "fetchedAt": "2026-11-29T14:23:21.961Z",
    "dataSource": "limitless"
   },
   {
@@ -4557,8 +4798,10 @@
    "artworks": [
     {
      "artworkId": "OP18-084",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-084_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "SR"
     }
@@ -4573,7 +4816,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-084",
-   "fetchedAt": "2026-11-28T02:57:40.776Z",
+   "fetchedAt": "2026-11-29T14:23:23.631Z",
    "dataSource": "limitless"
   },
   {
@@ -4611,8 +4854,10 @@
    "artworks": [
     {
      "artworkId": "OP18-085",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-085_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -4627,7 +4872,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-085",
-   "fetchedAt": "2026-11-28T02:57:42.449Z",
+   "fetchedAt": "2026-11-29T14:23:25.328Z",
    "dataSource": "limitless"
   },
   {
@@ -4667,8 +4912,10 @@
    "artworks": [
     {
      "artworkId": "OP18-086",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-086_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -4683,7 +4930,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-086",
-   "fetchedAt": "2026-11-28T02:57:44.130Z",
+   "fetchedAt": "2026-11-29T14:23:27.000Z",
    "dataSource": "limitless"
   },
   {
@@ -4723,8 +4970,10 @@
    "artworks": [
     {
      "artworkId": "OP18-087",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-087_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -4739,7 +4988,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-087",
-   "fetchedAt": "2026-11-28T02:57:45.793Z",
+   "fetchedAt": "2026-11-29T14:23:28.691Z",
    "dataSource": "limitless"
   },
   {
@@ -4778,8 +5027,10 @@
    "artworks": [
     {
      "artworkId": "OP18-088",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-088_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -4794,7 +5045,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-088",
-   "fetchedAt": "2026-11-28T02:57:47.464Z",
+   "fetchedAt": "2026-11-29T14:23:30.361Z",
    "dataSource": "limitless"
   },
   {
@@ -4834,8 +5085,10 @@
    "artworks": [
     {
      "artworkId": "OP18-089",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-089_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -4850,7 +5103,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-089",
-   "fetchedAt": "2026-11-28T02:57:49.127Z",
+   "fetchedAt": "2026-11-29T14:23:32.063Z",
    "dataSource": "limitless"
   },
   {
@@ -4882,8 +5135,10 @@
    "artworks": [
     {
      "artworkId": "OP18-090",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-090_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -4898,7 +5153,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-090",
-   "fetchedAt": "2026-11-28T02:57:50.815Z",
+   "fetchedAt": "2026-11-29T14:23:33.760Z",
    "dataSource": "limitless"
   },
   {
@@ -4938,8 +5193,10 @@
    "artworks": [
     {
      "artworkId": "OP18-091",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-091_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -4954,7 +5211,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-091",
-   "fetchedAt": "2026-11-28T02:57:52.495Z",
+   "fetchedAt": "2026-11-29T14:23:35.434Z",
    "dataSource": "limitless"
   },
   {
@@ -4993,8 +5250,10 @@
    "artworks": [
     {
      "artworkId": "OP18-092",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-092_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -5009,7 +5268,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-092",
-   "fetchedAt": "2026-11-28T02:57:54.166Z",
+   "fetchedAt": "2026-11-29T14:23:37.122Z",
    "dataSource": "limitless"
   },
   {
@@ -5049,8 +5308,10 @@
    "artworks": [
     {
      "artworkId": "OP18-093",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-093_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -5065,7 +5326,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-093",
-   "fetchedAt": "2026-11-28T02:57:55.839Z",
+   "fetchedAt": "2026-11-29T14:23:38.813Z",
    "dataSource": "limitless"
   },
   {
@@ -5103,8 +5364,10 @@
    "artworks": [
     {
      "artworkId": "OP18-094",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-094_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -5119,7 +5382,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-094",
-   "fetchedAt": "2026-11-28T02:57:57.512Z",
+   "fetchedAt": "2026-11-29T14:23:40.487Z",
    "dataSource": "limitless"
   },
   {
@@ -5156,8 +5419,10 @@
    "artworks": [
     {
      "artworkId": "OP18-095",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-095_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -5172,7 +5437,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-095",
-   "fetchedAt": "2026-11-28T02:57:59.194Z",
+   "fetchedAt": "2026-11-29T14:23:42.165Z",
    "dataSource": "limitless"
   },
   {
@@ -5209,8 +5474,10 @@
    "artworks": [
     {
      "artworkId": "OP18-096",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-096_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -5225,7 +5492,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-096",
-   "fetchedAt": "2026-11-28T02:58:00.870Z",
+   "fetchedAt": "2026-11-29T14:23:43.832Z",
    "dataSource": "limitless"
   },
   {
@@ -5263,8 +5530,10 @@
    "artworks": [
     {
      "artworkId": "OP18-097",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-097_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -5279,7 +5548,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-097",
-   "fetchedAt": "2026-11-28T02:58:02.544Z",
+   "fetchedAt": "2026-11-29T14:23:45.521Z",
    "dataSource": "limitless"
   },
   {
@@ -5320,8 +5589,10 @@
    "artworks": [
     {
      "artworkId": "OP18-098",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-098_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -5336,7 +5607,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-098",
-   "fetchedAt": "2026-11-28T02:58:04.218Z",
+   "fetchedAt": "2026-11-29T14:23:47.204Z",
    "dataSource": "limitless"
   },
   {
@@ -5374,8 +5645,10 @@
    "artworks": [
     {
      "artworkId": "OP18-099",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-099_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -5390,7 +5663,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-099",
-   "fetchedAt": "2026-11-28T02:58:05.893Z",
+   "fetchedAt": "2026-11-29T14:23:48.877Z",
    "dataSource": "limitless"
   },
   {
@@ -5428,8 +5701,10 @@
    "artworks": [
     {
      "artworkId": "OP18-100",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-100_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "SR"
     }
@@ -5444,7 +5719,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-100",
-   "fetchedAt": "2026-11-28T02:58:07.565Z",
+   "fetchedAt": "2026-11-29T14:23:50.543Z",
    "dataSource": "limitless"
   },
   {
@@ -5482,8 +5757,10 @@
    "artworks": [
     {
      "artworkId": "OP18-101",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-101_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -5498,7 +5775,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-101",
-   "fetchedAt": "2026-11-28T02:58:09.243Z",
+   "fetchedAt": "2026-11-29T14:23:52.207Z",
    "dataSource": "limitless"
   },
   {
@@ -5530,8 +5807,10 @@
    "artworks": [
     {
      "artworkId": "OP18-102",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-102_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -5546,7 +5825,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-102",
-   "fetchedAt": "2026-11-28T02:58:10.925Z",
+   "fetchedAt": "2026-11-29T14:23:53.888Z",
    "dataSource": "limitless"
   },
   {
@@ -5584,8 +5863,10 @@
    "artworks": [
     {
      "artworkId": "OP18-103",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-103_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -5600,7 +5881,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-103",
-   "fetchedAt": "2026-11-28T02:58:12.600Z",
+   "fetchedAt": "2026-11-29T14:23:55.565Z",
    "dataSource": "limitless"
   },
   {
@@ -5641,8 +5922,10 @@
    "artworks": [
     {
      "artworkId": "OP18-104",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-104_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -5657,7 +5940,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-104",
-   "fetchedAt": "2026-11-28T02:58:14.278Z",
+   "fetchedAt": "2026-11-29T14:23:57.260Z",
    "dataSource": "limitless"
   },
   {
@@ -5695,8 +5978,10 @@
    "artworks": [
     {
      "artworkId": "OP18-105",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-105_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -5711,7 +5996,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-105",
-   "fetchedAt": "2026-11-28T02:58:15.957Z",
+   "fetchedAt": "2026-11-29T14:23:58.941Z",
    "dataSource": "limitless"
   },
   {
@@ -5752,8 +6037,10 @@
    "artworks": [
     {
      "artworkId": "OP18-106",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-106_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -5768,7 +6055,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-106",
-   "fetchedAt": "2026-11-28T02:58:17.657Z",
+   "fetchedAt": "2026-11-29T14:24:00.625Z",
    "dataSource": "limitless"
   },
   {
@@ -5808,8 +6095,10 @@
    "artworks": [
     {
      "artworkId": "OP18-107",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-107_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -5824,7 +6113,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-107",
-   "fetchedAt": "2026-11-28T02:58:19.325Z",
+   "fetchedAt": "2026-11-29T14:24:02.324Z",
    "dataSource": "limitless"
   },
   {
@@ -5862,8 +6151,10 @@
    "artworks": [
     {
      "artworkId": "OP18-108",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-108_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -5878,7 +6169,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-108",
-   "fetchedAt": "2026-11-28T02:58:21.000Z",
+   "fetchedAt": "2026-11-29T14:24:04.011Z",
    "dataSource": "limitless"
   },
   {
@@ -5918,8 +6209,10 @@
    "artworks": [
     {
      "artworkId": "OP18-109",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-109_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -5934,7 +6227,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-109",
-   "fetchedAt": "2026-11-28T02:58:22.683Z",
+   "fetchedAt": "2026-11-29T14:24:05.701Z",
    "dataSource": "limitless"
   },
   {
@@ -5972,8 +6265,10 @@
    "artworks": [
     {
      "artworkId": "OP18-110",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-110_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -5988,7 +6283,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-110",
-   "fetchedAt": "2026-11-28T02:58:24.380Z",
+   "fetchedAt": "2026-11-29T14:24:07.397Z",
    "dataSource": "limitless"
   },
   {
@@ -6029,8 +6324,10 @@
    "artworks": [
     {
      "artworkId": "OP18-111",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-111_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -6045,7 +6342,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-111",
-   "fetchedAt": "2026-11-28T02:58:26.052Z",
+   "fetchedAt": "2026-11-29T14:24:09.070Z",
    "dataSource": "limitless"
   },
   {
@@ -6086,8 +6383,10 @@
    "artworks": [
     {
      "artworkId": "OP18-112",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-112_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -6102,7 +6401,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-112",
-   "fetchedAt": "2026-11-28T02:58:27.732Z",
+   "fetchedAt": "2026-11-29T14:24:10.737Z",
    "dataSource": "limitless"
   },
   {
@@ -6140,8 +6439,10 @@
    "artworks": [
     {
      "artworkId": "OP18-113",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-113_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "SR"
     }
@@ -6156,7 +6457,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-113",
-   "fetchedAt": "2026-11-28T02:58:29.426Z",
+   "fetchedAt": "2026-11-29T14:24:12.409Z",
    "dataSource": "limitless"
   },
   {
@@ -6194,8 +6495,10 @@
    "artworks": [
     {
      "artworkId": "OP18-114",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-114_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -6210,7 +6513,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-114",
-   "fetchedAt": "2026-11-28T02:58:31.119Z",
+   "fetchedAt": "2026-11-29T14:24:14.079Z",
    "dataSource": "limitless"
   },
   {
@@ -6246,8 +6549,10 @@
    "artworks": [
     {
      "artworkId": "OP18-115",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-115_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -6262,7 +6567,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-115",
-   "fetchedAt": "2026-11-28T02:58:32.788Z",
+   "fetchedAt": "2026-11-29T14:24:15.744Z",
    "dataSource": "limitless"
   },
   {
@@ -6298,8 +6603,10 @@
    "artworks": [
     {
      "artworkId": "OP18-116",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-116_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -6314,7 +6621,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-116",
-   "fetchedAt": "2026-11-28T02:58:34.458Z",
+   "fetchedAt": "2026-11-29T14:24:17.423Z",
    "dataSource": "limitless"
   },
   {
@@ -6345,8 +6652,10 @@
    "artworks": [
     {
      "artworkId": "OP18-117",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-117_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -6361,7 +6670,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-117",
-   "fetchedAt": "2026-11-28T02:58:36.133Z",
+   "fetchedAt": "2026-11-29T14:24:19.099Z",
    "dataSource": "limitless"
   },
   {
@@ -6394,14 +6703,21 @@
      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569118",
      "date": "2026-11-27",
      "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP18-118",
+     "date": "2026-11-27",
+     "use": "cross-check"
     }
    ],
    "textFixes": [],
    "artworks": [
     {
      "artworkId": "OP18-118",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-118_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "SEC"
     }
@@ -6416,7 +6732,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-118",
-   "fetchedAt": "2026-11-28T02:58:37.813Z",
+   "fetchedAt": "2026-11-29T14:24:20.791Z",
    "dataSource": "limitless"
   },
   {
@@ -6455,8 +6771,10 @@
    "artworks": [
     {
      "artworkId": "OP18-119",
-     "imageUrls": {},
-     "source": "none",
+     "imageUrls": {
+      "full": "OP18/OP18-119_EN.webp"
+     },
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "SEC"
     }
@@ -6471,7 +6789,7 @@
     }
    },
    "sourceUrl": "https://onepiece.limitlesstcg.com/cards/OP18-119",
-   "fetchedAt": "2026-11-28T02:58:39.519Z",
+   "fetchedAt": "2026-11-29T14:24:22.483Z",
    "dataSource": "limitless"
   }
  ]

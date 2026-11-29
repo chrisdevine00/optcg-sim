@@ -24,12 +24,30 @@ describe('image sources (ADR 0007 fallback order)', () => {
     expect(imageCandidates(art({ imageUrls: {} }))).toEqual([]);
   });
 
+  it('loads a Limitless-sourced card from the Limitless CDN, and never from optcgapi', () => {
+    const op18 = art({
+      artworkId: 'OP18-021',
+      imageUrls: { full: 'OP18/OP18-021_EN.webp' },
+      source: 'limitless',
+      product: 'OP-18',
+    });
+    expect(imageCandidates(op18)).toEqual([
+      'https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/one-piece/OP18/OP18-021_EN.webp',
+    ]);
+    // A card with no image anywhere stays a text face.
+    expect(imageCandidates(art({ source: 'none', imageUrls: {} }))).toEqual([]);
+  });
+
   it('returns no candidates for a missing artwork, so the text card is drawn', () => {
     expect(imageCandidates(undefined)).toEqual([]);
   });
 
   it('lists the hosts the service worker may cache', () => {
-    expect(IMAGE_HOSTS).toEqual(['optcgapi.com', 'optcg-api.arjunbansal-ai.workers.dev']);
+    expect(IMAGE_HOSTS).toEqual([
+      'optcgapi.com',
+      'limitlesstcg.nyc3.cdn.digitaloceanspaces.com',
+      'optcg-api.arjunbansal-ai.workers.dev',
+    ]);
   });
 });
 

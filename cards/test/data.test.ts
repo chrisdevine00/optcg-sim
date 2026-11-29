@@ -47,7 +47,11 @@ describe('generated card data', () => {
   it('commits text only: every artwork points at a remote image path, never a local file', () => {
     for (const c of cards.values()) {
       for (const a of c.artworks)
-        if (a.imageUrls.full) expect(a.imageUrls.full).toMatch(/^[^/]+\.(jpe?g|png|webp)$/i);
+        if (a.imageUrls.full)
+          // optcgapi: a bare file name; Limitless: one set folder, then the file (`OP18/OP18-021_EN.webp`).
+          expect(a.imageUrls.full).toMatch(
+            a.source === 'limitless' ? /^[A-Z0-9]+\/[^/]+\.webp$/ : /^[^/]+\.(jpe?g|png|webp)$/i,
+          );
     }
     const files = readdirSync(new URL('./', root), { recursive: true }) as string[];
     expect(files.filter((f) => /\.(png|jpe?g|webp|gif|avif)$/i.test(f))).toEqual([]);
@@ -68,11 +72,15 @@ describe('OP-18 from Limitless card pages (ADR 0015)', () => {
     ]);
   });
 
-  it('records the source per card and adds no image host: every card is a text face', () => {
+  it('records the source per card, and every card has its Limitless scan (owner, 2026-11-29)', () => {
     for (const c of op18.cards) {
       expect(c.dataSource, c.id).toBe('limitless');
       expect(c.sourceUrl).toBe(`https://onepiece.limitlesstcg.com/cards/${c.id}`);
-      for (const a of c.artworks) expect(a).toMatchObject({ source: 'none', imageUrls: {} });
+      for (const a of c.artworks)
+        expect(a).toMatchObject({
+          source: 'limitless',
+          imageUrls: { full: `OP18/${a.artworkId}_EN.webp` },
+        });
     }
     // Every other card still comes from optcgapi.
     const others = [...cards.values()].filter((c) => c.set !== 'OP-18');

@@ -5,7 +5,8 @@ const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
   'base64',
 );
-const IMAGES = /https:\/\/(optcgapi\.com|optcg-api\.arjunbansal-ai\.workers\.dev)\/.*/;
+const IMAGES =
+  /https:\/\/(optcgapi\.com|limitlesstcg\.nyc3\.cdn\.digitaloceanspaces\.com|optcg-api\.arjunbansal-ai\.workers\.dev)\/.*/;
 
 /** Tests never touch the network or Bandai art: a generated 1×1 PNG stands in. */
 export async function serveArt(page: Page) {

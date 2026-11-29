@@ -112,6 +112,12 @@ function seed(
 }
 
 export const LIMITLESS_BASE = 'https://onepiece.limitlesstcg.com';
+/**
+ * Where Limitless card pages take their scans from (the same SAMPLE scan as optcgapi). Used for a product
+ * optcgapi lacks, the owner's call of 2026-11-29 (ADR 0015 amendment); the app owns the base URL too.
+ */
+export const LIMITLESS_IMAGE_BASE =
+  'https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/one-piece/';
 const LIMITLESS_DELAY_MS = 1500;
 
 /**

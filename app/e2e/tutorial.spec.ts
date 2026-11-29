@@ -115,7 +115,8 @@ test.describe('a full pointer run', () => {
     await check(page, info, 'complete');
     // No network beyond the app origin and the art origins (usability-plan §7.1).
     const app = new URL(page.url()).origin;
-    const art = /optcgapi\.com|optcg-api\.arjunbansal-ai\.workers\.dev/;
+    const art =
+      /optcgapi\.com|limitlesstcg\.nyc3\.cdn\.digitaloceanspaces\.com|optcg-api\.arjunbansal-ai\.workers\.dev/;
     expect([...requests].filter((o) => o !== app && !art.test(o))).toEqual([]);
 
     // The exported JSON is the run, with the schema field.

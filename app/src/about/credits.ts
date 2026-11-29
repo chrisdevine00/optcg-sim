@@ -55,10 +55,15 @@ export const CREDITS: readonly Credit[] = [
     id: 'limitless',
     name: 'Limitless',
     url: 'https://onepiece.limitlesstcg.com',
-    role: 'Tournament decklists and play rates from the Limitless Play public API, and card text from its card pages: the data of OP-18 until optcgapi.com has the set (those cards show as text, with no image), and a cross-check for the rest.',
+    role: 'Tournament decklists and play rates from the Limitless Play public API, and card text from its card pages: the data of OP-18 until optcgapi.com has the set, and a cross-check for the rest. The OP-18 card images are the scans its card pages show, which your browser loads from its image server while you play; each carries the SAMPLE watermark.',
     terms:
-      'Its developer documentation asks for no key for public reads and sets no attribution rule; it is credited here anyway, and it is read slowly and cached.',
-    hosts: ['onepiece.limitlesstcg.com', 'play.limitlesstcg.com', 'docs.limitlesstcg.com'],
+      'Its developer documentation asks for no key for public reads and sets no attribution rule; it is credited here anyway, and it is read slowly and cached. Its site grants no licence for its images: they are shown from its servers, never copied into this project, and only until optcgapi.com has the set.',
+    hosts: [
+      'onepiece.limitlesstcg.com',
+      'play.limitlesstcg.com',
+      'docs.limitlesstcg.com',
+      new URL(IMAGE_SOURCES.limitless.base).host,
+    ],
   },
   {
     id: 'opmetagame',

@@ -16,9 +16,10 @@ export type Block = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 'X';
 
 /**
  * Image sources known to the app's art module. The base URL of each lives only in `app/src/art/`.
- * `none`: no image yet (a card read from Limitless, ADR 0015); the card shows its text face.
+ * `limitless`: the Limitless CDN scan of a card read from a Limitless page (ADR 0015, images since
+ * 2026-11-29). `none`: no image; the card shows its text face.
  */
-export type ImageSource = 'optcgapi' | 'none';
+export type ImageSource = 'optcgapi' | 'limitless' | 'none';
 
 export interface Artwork {
   /**

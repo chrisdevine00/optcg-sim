@@ -436,7 +436,9 @@ test.describe('Content-Security-Policy', () => {
     await expect(page.getByRole('heading', { level: 1, name: /Keep or redraw/ })).toBeFocused();
 
     // The fallback: every art host fails, the card is drawn as text.
-    await page.unroute(/https:\/\/(optcgapi\.com|optcg-api\.arjunbansal-ai\.workers\.dev)\/.*/);
+    await page.unroute(
+      /https:\/\/(optcgapi\.com|limitlesstcg\.nyc3\.cdn\.digitaloceanspaces\.com|optcg-api\.arjunbansal-ai\.workers\.dev)\/.*/,
+    );
     await page.route(/https:\/\/optcgapi\.com\/.*/, (r) => r.abort());
     await page.goto('./cards?set=OP-17');
     await expect(page.locator('.face[data-art="text"]').first()).toBeVisible({ timeout: 20_000 });

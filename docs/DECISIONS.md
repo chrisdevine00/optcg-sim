@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-11-29 — OP-18 card art from the Limitless image CDN, until optcgapi has the set
+
+- **Context:** with full card art the default everywhere (previous entry), OP-18 was the one set still drawn as text: optcgapi.com has no OP-18 rows or images (checked 2026-11-29: `/api/sets/OP-18/` "Card was not found"). The candidates, each checked that day: Limitless's CDN has all 119 scans and allows cross-site `<img>`; arjunkai has them but stays off until its maintainer approves; Scrydex is paid; the official site blocks cross-site images (CORP same-site). All serve the same SAMPLE scan. The owner chose Limitless ("Yes, add Limitless").
+- **Decision:** ADR 0015 amended (images). `parseLimitless` reads each page's scan; a Limitless artwork is `source: "limitless"` with a path under `IMAGE_SOURCES.limitless.base`; `imageCandidates` loads it from there; credits, CREDITS.md and the CSP follow from the host list. Tests: the parser accepts only the Limitless CDN and only a file naming the card (`cards/test/limitless-source.test.ts`), every OP-18 artwork has its path (`cards/test/data.test.ts`), the candidate URL (`app/test/art.test.ts`); e2e routes include the new host so no test reaches it.
+- **The data rebuild:** a `--refresh` on 2026-11-29 found optcgapi had dropped the line breaks from 19 scripted starter-deck texts and broken ST02-010's type split overnight (upstream faults, nothing to do with images). That refresh was not taken: the build used the cached optcgapi responses the committed data came from (fetched 2026-11-28 01:53) plus today's Limitless pages, so the only data changes are the OP-18 artworks, the pages' fetch dates, 16 OP-18 cards' recorded Limitless cross-check (2026-11-27), and OP08-067's cross-check date matching its override (2026-11-28). The starter regression is noted in BACKLOG for the next refresh.
+- **Rejected:** waiting for optcgapi (no date); arjunkai (asks for an approval only the owner can seek); Scrydex (a cost); copying the scans into the repository (never: art loads at runtime).
+
 ## 2026-11-28 — Full card art is the default through the whole app, not only in games
 
 - **Context:** after seeing the live M11 board the owner opened the Cards page and found the grid still on the cropped art window: `CardFace` forced `tile` faces (the card browser and the deck editor) to `window` whatever the setting, and the Meta tiles and guide chips cropped Leader art into squares. Owner: "I want full card art to be the default through the entire app."

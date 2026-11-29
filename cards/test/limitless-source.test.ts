@@ -18,7 +18,9 @@ const page = (o: {
   text: string;
   types: string;
   rarity: string;
-}) => `<div class="card-text">
+  /** The card's scan as the page serves it (2026-11-29); absent means the page shows none. */
+  img?: string;
+}) => `${o.img ? `<div class="card-image"><img class="card shadow resp-w" src="${o.img}" width=600 height=838 data-lightbox="on" data-src="${o.img}"></div>\n` : ''}<div class="card-text">
     <div class="card-text-section">
         <p class="card-text-title">
             <span class="card-text-name"><a href="/cards/${o.id}">${o.name}</a></span>
@@ -51,6 +53,7 @@ const franky = page({
   text: 'All Stage cards in your hand have a +3000 Counter.<br>[Activate: Main] [Once Per Turn] DON!! −1: Play up to 1 Stage card with a cost of 5 or less from your hand.',
   types: 'Water Seven/The Franky Family/Straw Hat Crew',
   rarity: 'Leader',
+  img: 'https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/one-piece/OP18/OP18-021_EN.webp',
 });
 
 const event = page({
@@ -89,7 +92,21 @@ describe('Limitless card pages as a source (ADR 0015)', () => {
     expect(() => limitlessRow(parseLimitless(odd), 'OP-18')).toThrow(/unknown Limitless rarity/);
   });
 
-  it('assembles through the normalizer into a card with its source and no image', () => {
+  it("reads the page's own scan, only from the Limitless CDN and only when it names the card", () => {
+    expect(parseLimitless(franky).image).toBe(
+      'https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/one-piece/OP18/OP18-021_EN.webp',
+    );
+    expect(parseLimitless(event).image).toBeNull();
+    const elsewhere = franky.replaceAll(
+      'limitlesstcg.nyc3.cdn.digitaloceanspaces.com',
+      'example.com',
+    );
+    expect(parseLimitless(elsewhere).image).toBeNull();
+    const other = franky.replaceAll('OP18-021_EN', 'OP18-022_EN');
+    expect(parseLimitless(other).image).toBeNull();
+  });
+
+  it('assembles through the normalizer into a card with its source and its Limitless scan', () => {
     const rows = [franky, event].map((h) => ({
       ...limitlessRow(parseLimitless(h), 'OP-18'),
       file: 'limitless' as const,
@@ -106,7 +123,13 @@ describe('Limitless card pages as a source (ADR 0015)', () => {
       textFixes: [],
     });
     expect(f.artworks).toEqual([
-      { artworkId: 'OP18-021', imageUrls: {}, source: 'none', product: 'OP-18', rarity: 'L' },
+      {
+        artworkId: 'OP18-021',
+        imageUrls: { full: 'OP18/OP18-021_EN.webp' },
+        source: 'limitless',
+        product: 'OP-18',
+        rarity: 'L',
+      },
     ]);
     const e = asm.cards.get('OP18-116')!;
     expect(e.triggerText).toBe(

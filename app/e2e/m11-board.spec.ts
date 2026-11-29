@@ -421,7 +421,9 @@ test.describe('M11 board', () => {
   test('axe: the board with art on and with art off', async ({ page }) => {
     await startGame(page, LATE);
     expect((await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations).toEqual([]);
-    await page.unroute(/https:\/\/(optcgapi\.com|optcg-api\.arjunbansal-ai\.workers\.dev)\/.*/);
+    await page.unroute(
+      /https:\/\/(optcgapi\.com|limitlesstcg\.nyc3\.cdn\.digitaloceanspaces\.com|optcg-api\.arjunbansal-ai\.workers\.dev)\/.*/,
+    );
     await page.route(/optcgapi\.com/, (r) => r.abort());
     await page.goto('./play?scenario=late&seed=7&speed=step&opp=rookie&start=1');
     await expect(page.locator('[data-zone="my-row"].bc-leader .face')).toHaveAttribute(

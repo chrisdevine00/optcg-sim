@@ -19,7 +19,13 @@ import {
   stripName,
   type RawRow,
 } from './normalize.ts';
-import { cardSourceUrl, IMAGE_BASE, limitlessCardUrl, type SourceFile } from './sources.ts';
+import {
+  cardSourceUrl,
+  IMAGE_BASE,
+  LIMITLESS_IMAGE_BASE,
+  limitlessCardUrl,
+  type SourceFile,
+} from './sources.ts';
 import type { TypeVocabulary } from './types-vocab.ts';
 
 export interface SourcedRow extends RawRow {
@@ -226,7 +232,10 @@ function artworks(id: string, rows: SourcedRow[]): Artwork[] {
   const out: Artwork[] = [];
   const byPid = new Map<string, Artwork[]>();
   for (const r of rows) {
-    const path = r.card_image ? r.card_image.replace(IMAGE_BASE, '') : undefined;
+    const lim = r.file === 'limitless';
+    const path = r.card_image
+      ? r.card_image.replace(lim ? LIMITLESS_IMAGE_BASE : IMAGE_BASE, '')
+      : undefined;
     const pid = r.card_image_id.trim().startsWith(id)
       ? r.card_image_id.trim()
       : `${id}#${r.card_image_id.trim()}`;
@@ -243,8 +252,8 @@ function artworks(id: string, rows: SourcedRow[]): Artwork[] {
     const a: Artwork = {
       artworkId: same.length ? `${pid}#${same.length + 1}` : pid,
       imageUrls: path ? { full: path } : {},
-      // A Limitless row has no image: no new image host (ADR 0015), so the card shows its text face.
-      source: r.file === 'limitless' ? 'none' : 'optcgapi',
+      // A Limitless row's image is the Limitless CDN scan (owner, 2026-11-29); without one, the text face.
+      source: lim ? (path ? 'limitless' : 'none') : 'optcgapi',
       product: productOf(r, id),
       rarity: r.rarity ?? '',
     };
