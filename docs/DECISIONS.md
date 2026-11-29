@@ -2,6 +2,14 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-11-29 — Franky's Pudding first: the bias counts DON!! spent elsewhere, a second copy, and rewards the play
+
+- **Context:** the nightly of 2026-11-29 (59514340) failed Franky's seed 5, "Plays Charlotte Pudding before the Leader's DON!! -1 when both are legal at one decision" (0.8): 23/59 in the property job and 27/52 in game-plan-g4. A logged sweep showed why. The Pirate chooses one move at a time and the `playBeforeActivate` bias penalised only the activation itself while the card was playable and not yet on the field: (1) a searcher, a Stage or DON!! given to attackers first left Pudding unaffordable, and the DON!! -1 came after with no penalty; (2) with one Pudding out the bias stood aside, though each copy adds its own DON!! (once per turn per copy) and the seed counts those turns. Raising the penalty alone changed nothing (30/87 at 3, 8, 15 and 30).
+- **Decision** (`ai/src/search/pirate.ts` `mainBias`): while the card is playable and the source's ability is legal and would be used (its `activate` bias's `when` holds), (a) a move whose DON!! spending before the card leaves too little for it pays `penalty`; (b) the activation is penalised whether or not a copy is already out; (c) playing the card gains `penalty`, because a penalty alone made holding every DON!! look best (a planted turn ended with 4 DON!! active). Franky's penalty 3.0 to 8.0 (0.5 short of margin at 3: 50/57 against 52/55 at 8 before (c)). Luffy's EB02-035 bias uses the same code at 3.0.
+- **Measured** (40 Pirate games per Leader against five meta Leaders, seeds 80000+; before → after on the same seeds): Franky seed 5 29/81 → 43/46, other seeds unchanged, wins 19 → 21 of 40; Luffy seed 3 5/14 → 10/13, wins 2 → 3 of 40. Tests: two planted Franky seed-5 positions in `ai/test/game-plan-g4.test.ts` (a searcher in hand; one Pudding already out), which fail on revert and are in `BIAS_ONLY` for search alone.
+- **Found, not fixed:** Luffy's biases cost games (2 of 40 on against 12 off, before this change too). BACKLOG §16.
+- **Rejected:** loosening the seed (the guide's line is right: Pudding makes the DON!! -1 DON!!-neutral); a larger penalty only (measured: no effect).
+
 ## 2026-11-29 — OP-18 card art from the Limitless image CDN, until optcgapi has the set
 
 - **Context:** with full card art the default everywhere (previous entry), OP-18 was the one set still drawn as text: optcgapi.com has no OP-18 rows or images (checked 2026-11-29: `/api/sets/OP-18/` "Card was not found"). The candidates, each checked that day: Limitless's CDN has all 119 scans and allows cross-site `<img>`; arjunkai has them but stays off until its maintainer approves; Scrydex is paid; the official site blocks cross-site images (CORP same-site). All serve the same SAMPLE scan. The owner chose Limitless ("Yes, add Limitless").

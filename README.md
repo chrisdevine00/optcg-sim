@@ -2,7 +2,7 @@
 
 A browser-based One Piece Card Game practice simulator that is also a strategy teacher. Play full games against an AI that runs real meta decks with real card art, then learn from a coach and a post-game review. Unofficial fan tool.
 
-**Play it:** https://chrisdevine00.github.io/optcg-sim/ (release 1.0.0; see `CHANGELOG.md`).
+**Play it:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; see `CHANGELOG.md`).
 
 ## Status
 

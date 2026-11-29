@@ -12,6 +12,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import pkg from '../package.json' with { type: 'json' };
 import { nextDecision, playMainPhase, resolveChoose, serveArt, startGame } from './game-support.ts';
 
 const SHOTS = '.cache/m10wp6';
@@ -130,7 +131,8 @@ test.describe('About', () => {
     await expect(facts).toContainText(live.build);
     await expect(facts).toContainText(live.cardsThrough);
     await expect(facts).toContainText(live.engine);
-    expect(live.release).toBe('1.0.0');
+    // The release is the app's package.json version (CHANGELOG), whatever it is at this commit.
+    expect(live.release).toBe(pkg.version);
     await expect(page.getByText('Licence: to be chosen by the owner.')).toBeVisible();
     await expect(page.getByTestId('about-notice')).toContainText(
       'unofficial, non-commercial fan tool',
@@ -242,7 +244,7 @@ test.describe('error boundary', () => {
     await expect(page.getByTestId('failure-status')).toHaveText('Details copied.');
     const text = await page.evaluate(() => navigator.clipboard.readText());
     expect(text.split('\n')).toEqual([
-      `OPTCG Sim 1.0.0 (build ${live.build})`,
+      `OPTCG Sim ${pkg.version} (build ${live.build})`,
       'Route: /settings',
       'Where: settings',
       'Error: Error: boom in settings',

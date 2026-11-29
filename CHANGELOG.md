@@ -11,6 +11,54 @@ versions saved game records.
 Weekly data refreshes (card data and tournament lists, by their reviewed pull requests) are collected
 here and released as patch versions.
 
+## [1.1.0] - date set at release
+
+M11: the new ban list, OP-18, Franky and Luffy as trained archetypes, and the playmat board with full
+card art.
+
+### Added
+
+- OP-18 "The Dominance of God": 118 of its 119 cards play fully (111 by script, 7 with no effect to
+  script). Its card text comes from Limitless card pages, and its images from Limitless's image
+  server, until optcgapi.com has the set.
+- Franky (OP18-021) and Monkey.D.Luffy Green/Purple (EB02-010) as full archetypes: a deck guide
+  each, AI game plans, a matchup row in every other guide, drills built around each Leader's
+  ability, and "Practise with Franky" and "Practise with Luffy" links. Franky trains on his first
+  top-8 list (2nd of 78, 2026-11-25), which needed Charlotte Pudding (OP08-067), now scripted.
+- The playmat board: the real playsheet's zone layout drawn in our own style, a hand that peeks from
+  the bottom edge, a detail view for any card, and drag and drop to play, attack and give DON!!.
+- Settings: "Card faces" (Full card, Art window, Text first).
+
+### Changed
+
+- Full card art is the default everywhere: the board, the hand, previews, the card browser, the
+  deck editor, the Meta Explorer and the guides. With Full card nothing is drawn over a card; what
+  the print cannot say sits in small tags beside it.
+- The ban list effective 2026-11-27: EB05-001 may not be used with OP13-001 or OP01-002.
+- The tournament lists, as of 2026-11-28: 29 events, 2,026 decklists, 17 archetypes.
+- A click on a card opens its detail view; an attack starts from "Attack…" there, from `A`, or by
+  dragging.
+
+### Fixed
+
+- The AI playing Franky plays Charlotte Pudding before its Leader's DON!! −1 (it spent the DON!!
+  elsewhere first), and Luffy's Sanji & Pudding goes first in the same way.
+- A hidden-information leak in the AI's guess of the opponent's cards: an effect whose source had
+  gone to a hidden zone could show which card it was.
+- The card preview could become a keyboard stop when its text overflowed.
+
+### Known limits
+
+- OP18-117 Buster Call plays as stats only (it needs a whole-deck search the engine does not have).
+- The Franky and Luffy guides are low confidence: few top results so far, and no written guide
+  exists for either.
+- Three archetypes in the lists have no guide yet: Buggy (OP09-042), Saint Gunko (OP18-060) and
+  Luffy (ST10-002).
+- The AI playing Luffy (Green/Purple) is weak: its game-plan rules cost it games.
+- Drag and drop works with a mouse or pen, not by touch.
+- Card images load from optcgapi.com, and OP-18's from Limitless; all carry the SAMPLE watermark.
+- The 1.0.0 limits below still apply, except the card-image line.
+
 ## [1.0.0] - date set at release
 
 The first release: M0 to M10.
