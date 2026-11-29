@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Card } from '@optcg/cards';
-import { useArt } from '../art/index.ts';
+import { useArt, useFaceMode } from '../art/index.ts';
 import { Inspector } from '../cards/Inspector.tsx';
 import { loadCards } from '../play/setup/decks.ts';
 import { Link } from '../router.tsx';
@@ -112,9 +112,11 @@ function Block({ b }: { b: GuideBlock }) {
 /** A card's art as a small decorative window: the name beside it is the chip's label. */
 function ChipArt({ card }: { card: Card }) {
   const art = useArt(card.artworks[0]);
+  const faces = useFaceMode();
   return art.src ? (
     <img
       className="meta-chip-art"
+      data-faces={faces}
       src={art.src}
       alt=""
       loading="lazy"
@@ -122,7 +124,7 @@ function ChipArt({ card }: { card: Card }) {
       onError={art.onError}
     />
   ) : (
-    <span className="meta-chip-art" aria-hidden="true" />
+    <span className="meta-chip-art" aria-hidden="true" data-faces={faces} />
   );
 }
 

@@ -76,6 +76,11 @@
   object-fit: cover;
   display: block;
 }
+/* "Card faces: Full card" (the default): the whole Leader card at 63:88, not a square crop (2026-11-28). */
+.meta-tile-art[data-faces='full'] {
+  width: 72px;
+  height: 101px;
+}
 .meta-tile-body {
   min-width: 0;
 }
@@ -230,6 +235,11 @@ button.meta-chip:hover {
   object-fit: cover;
   object-position: top;
   background: #1d2530;
+}
+.meta-chip-art[data-faces='full'] {
+  width: 32px;
+  height: 45px;
+  object-position: center;
 }
 .meta-foot {
   margin-top: var(--space-10);

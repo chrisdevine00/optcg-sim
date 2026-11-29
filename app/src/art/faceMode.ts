@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * "Card faces" (card-face-study.md §6, M11): how a card is drawn on the board, in the hand, in previews,
+ * "Card faces" (card-face-study.md §6, M11): how a card is drawn everywhere in the app (board, hand, previews, browser and deck grids, Meta, guides),
  * trigger reveals and drills. `full` is the whole scan (SAMPLE watermark included, the owner's default),
  * `window` the clean art window (treatment C), `text` the text-first face (treatment B). Stored in this
  * browser only; purely cosmetic.

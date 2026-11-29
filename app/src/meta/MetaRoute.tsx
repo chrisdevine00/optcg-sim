@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import type { Card } from '@optcg/cards';
-import { useArt } from '../art/index.ts';
+import { useArt, useFaceMode } from '../art/index.ts';
 import { DECKS, loadCards } from '../play/setup/decks.ts';
 import { Link, navigate } from '../router.tsx';
 import {
@@ -32,8 +32,10 @@ const ALL = tiles();
 
 function LeaderArt({ card }: { card: Card | undefined }) {
   const art = useArt(card?.artworks[0]);
+  // "Card faces" reaches the Meta tiles too: Full card shows the whole Leader card (2026-11-28).
+  const faces = useFaceMode();
   return (
-    <span className="meta-tile-art" aria-hidden="true">
+    <span className="meta-tile-art" aria-hidden="true" data-faces={faces}>
       {art.src && (
         <img src={art.src} alt="" loading="lazy" onLoad={art.onLoad} onError={art.onError} />
       )}

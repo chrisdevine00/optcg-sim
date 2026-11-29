@@ -94,11 +94,11 @@ export default function SettingsRoute() {
         <fieldset className="set-faces" aria-describedby="set-faces-hint">
           <legend>Card faces</legend>
           <p id="set-faces-hint" className="subtle">
-            On the board, in your hand and in previews. Full card shows the whole scan (every
-            available scan carries a SAMPLE watermark). Art window shows the clean top of the art
-            with the name below. Text first leads with the name and type. With Full card nothing is
-            drawn over the card: live cost, power and state sit beside it. The other two show them
-            on plates.
+            Everywhere cards are shown: the board, your hand, previews, the card browser, decks,
+            Meta and guides. Full card shows the whole scan (every available scan carries a SAMPLE
+            watermark). Art window shows the clean top of the art with the name below. Text first
+            leads with the name and type. With Full card nothing is drawn over the card: live cost,
+            power and state sit beside it. The other two show them on plates.
           </p>
           <div className="set-seg">
             {FACE_MODES.map((o) => (

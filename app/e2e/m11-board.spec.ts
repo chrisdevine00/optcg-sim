@@ -120,6 +120,37 @@ test.describe('M11 board', () => {
     await expect(page.locator('[data-zone="my-row"].bc-leader .face-type')).toBeVisible();
   });
 
+  test('Card faces reaches the whole app: the card browser, Meta tiles and guides follow it', async ({
+    page,
+  }) => {
+    // The owner's word (2026-11-28): full card art is the default everywhere, not only on the board.
+    await serveArt(page);
+    await page.goto('./cards?set=OP-17');
+    const face = page.getByRole('button', { name: /, OP17-039,/ }).locator('.face');
+    await expect(face).toHaveAttribute('data-faces', 'full');
+    await expect(face).toHaveAttribute('data-art', 'image');
+    // The scan covers the whole tile, frame and all.
+    const art = (await face.locator('.face-art').boundingBox())!;
+    const whole = (await face.boundingBox())!;
+    expect(Math.abs(art.height - whole.height)).toBeLessThanOrEqual(1);
+    await page.goto('./meta');
+    const tileArt = page.locator('.meta-tile-art').first();
+    await expect(tileArt).toHaveAttribute('data-faces', 'full');
+    const t = (await tileArt.boundingBox())!;
+    expect(Math.round(t.height)).toBe(Math.round((t.width * 88) / 63));
+    await page.goto('./meta/EB02-010');
+    await expect(page.locator('img.meta-chip-art').first()).toHaveAttribute('data-faces', 'full');
+    // The setting still switches them all.
+    await page.goto('./settings');
+    await page.getByRole('radio', { name: 'Art window' }).check();
+    await page.goto('./cards?set=OP-17');
+    await expect(
+      page.getByRole('button', { name: /, OP17-039,/ }).locator('.face'),
+    ).toHaveAttribute('data-faces', 'window');
+    await page.goto('./meta');
+    await expect(page.locator('.meta-tile-art').first()).toHaveAttribute('data-faces', 'window');
+  });
+
   test('the hand peeks, and a hovered or focused card slides up whole', async ({ page }) => {
     await startGame(page, LATE);
     const vh = page.viewportSize()!.height;

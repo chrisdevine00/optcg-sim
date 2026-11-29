@@ -61,8 +61,8 @@ const LEGAL_WORDS: Record<string, string> = {
  * upper band as an art window with our own name footer and colour band. `text` (treatment B): name and type
  * lead, with a small art crop. Live stats sit on opaque plates in every mode. When no image loads, the same
  * frame shows the card as text, so nothing shifts when art arrives or fails. `tile` adds the browser's
- * extras (a type line and a Standard-legality chip) and always uses the art window, so the grids keep
- * their names readable.
+ * extras (a type line and a Standard-legality chip); grids follow the setting like everywhere else (the
+ * owner's word, 2026-11-28: full card art is the default through the whole app).
  */
 export function CardFace({
   card,
@@ -84,7 +84,7 @@ export function CardFace({
   const chosen = useChosenArtwork(card);
   const artwork = artworkProp ?? chosen;
   const setting = useFaceMode();
-  const faces: FaceMode = mode ?? (tile ? 'window' : setting);
+  const faces: FaceMode = mode ?? setting;
   const art = useArt(artwork, load);
   const focus = card.artFocus;
   const showText = !art.src && !art.waiting;
