@@ -119,6 +119,10 @@ const BIAS_ONLY = new Set<string>([
   'seed 3: opens with a searcher on T1',
   // Franky is not played at all by search alone with this hand (the Stage waits in hand as a Counter).
   'seed 2: plays a Stage before Franky OP18-034',
+  // Search alone spends the DON!! on a searcher, or uses the DON!! -1 with one Pudding already out:
+  // one rollout does not see the rested DON!! a Pudding adds (nightly 2026-11-29).
+  'seed 5: plays Pudding before spending its DON!! on a searcher',
+  'seed 5: never uses the Leader’s DON!! -1 before a second Pudding',
 ]);
 
 const PLANTED: [Tier, boolean][] = [
@@ -218,6 +222,35 @@ for (const [tier, biases] of PLANTED) {
 
     t('seed 5: plays Charlotte Pudding before the Leader’s DON!! -1', () => {
       const s = franky(3, 4, {
+        hand: ['OP08-067', 'OP18-075'],
+        costArea: { active: 4, rested: 0 },
+      });
+      const { steps } = play(s, 'p1', { biases });
+      const pud = played(steps, 'OP08-067');
+      const act = activated(steps, 'play-stage');
+      expect(pud).toBeGreaterThanOrEqual(0);
+      if (act >= 0) expect(pud).toBeLessThan(act);
+    });
+
+    // Nightly 2026-11-29 (23/59): with Pudding playable the search spent the DON!! on a searcher
+    // first, then used the Leader's DON!! -1 with Pudding no longer affordable.
+    t('seed 5: plays Pudding before spending its DON!! on a searcher', () => {
+      const s = franky(3, 4, {
+        hand: ['OP08-067', 'OP18-075', 'OP18-061'],
+        costArea: { active: 4, rested: 0 },
+      });
+      const { steps } = play(s, 'p1', { biases });
+      const pud = played(steps, 'OP08-067');
+      const act = activated(steps, 'play-stage');
+      expect(pud).toBeGreaterThanOrEqual(0);
+      if (act >= 0) expect(pud).toBeLessThan(act);
+    });
+
+    // Each copy on the field adds its own DON!! when the Leader returns one, so a second copy also
+    // goes first (the nightly counted these turns; the bias skipped them).
+    t('seed 5: never uses the Leader’s DON!! -1 before a second Pudding', () => {
+      const s = franky(3, 4, {
+        characters: ['OP08-067'],
         hand: ['OP08-067', 'OP18-075'],
         costArea: { active: 4, rested: 0 },
       });

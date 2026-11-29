@@ -433,9 +433,55 @@ export function mainBias(root: GameState, me: PlayerId, ctx: SimContext, setup: 
   const myChars = queries.zone(root, me, 'characters');
   const readyAttackers = new Set(legal.flatMap((a) => (a.type === 'attack' ? [a.attacker] : [])))
     .size;
+  // `playBeforeActivate`: the card is playable now, and the source's ability is legal and would be
+  // used (its `activate` bias's condition holds, so the move it precedes is really coming).
+  const cardLegal = (id: string) =>
+    legal.flatMap((x) =>
+      x.type === 'playCard' && queries.card(root, x.card).card === id ? [x] : [],
+    );
+  const pudCost = (bias: { card: string }): number | null => {
+    const x = cardLegal(bias.card)[0];
+    return x && x.type === 'playCard' ? (queries.card(root, x.card).cost ?? 0) : null;
+  };
+  const sourceReady = (bias: { source: string; ability: string }): boolean => {
+    const act = legal.find(
+      (x) =>
+        x.type === 'activate' &&
+        x.ability === bias.ability &&
+        queries.card(root, x.card).card === bias.source,
+    );
+    if (!act) return false;
+    const gate = pb?.biases.find(
+      (x) => x.kind === 'activate' && x.card === bias.source && x.ability === bias.ability,
+    );
+    return (
+      !gate || gate.kind !== 'activate' || activateWhenMet(root, me, setup.cards, gate.when, [])
+    );
+  };
   return (c: Candidate): number => {
     if (!pb) return 0;
     let b = 0;
+    // `playBeforeActivate`: nor spend the DON!! the card needs on something else first while both
+    // are on offer. The search picks one move at a time, so a searcher, a Stage or DON!! given to
+    // attackers left Franky's Pudding unaffordable and the Leader's DON!! -1 came after with no
+    // penalty (nightly 2026-11-29: 23/59 and 27/52 against 0.8).
+    for (const bias of pb.biases) {
+      if (bias.kind !== 'playBeforeActivate') continue;
+      const need = pudCost(bias);
+      if (need === null || !sourceReady(bias)) continue;
+      let spent = 0;
+      for (const a of c.actions) {
+        if (a.type === 'playCard' && queries.card(root, a.card).card === bias.card) {
+          // And the card itself is the move: a penalty alone made holding every DON!! look best
+          // (a planted turn ended with 4 DON!! active rather than play the second copy).
+          b += bias.penalty;
+          break;
+        }
+        if (a.type === 'giveDon') spent += 1;
+        else if (a.type === 'playCard') spent += queries.card(root, a.card).cost ?? 0;
+      }
+      if (spent > 0 && donActive - spent < need) b -= bias.penalty;
+    }
     let gaveLeader = false;
     for (const a of c.actions) {
       for (const bias of pb.biases) {
@@ -490,7 +536,8 @@ export function mainBias(root: GameState, me: PlayerId, ctx: SimContext, setup: 
           a.type === 'activate' &&
           a.ability === bias.ability &&
           queries.card(root, a.card).card === bias.source &&
-          !chars.some((ch) => ch.card === bias.card) &&
+          // Each copy on the field adds its own DON!! (once per turn per copy), so a second copy
+          // still goes first (the guides' seed counts it; nightly 2026-11-29).
           legal.some((x) => x.type === 'playCard' && queries.card(root, x.card).card === bias.card)
         ) {
           const at = c.actions.indexOf(a);
