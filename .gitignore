@@ -16,3 +16,7 @@ docs/design/wireframes/shots/
 
 # Scripted screen-reader pass output (uploaded by the a11y-nvda workflow, never committed)
 app/a11y/results/
+
+# The owner's own files (card-back images picked in Settings, the rule manual): never committed
+local/
+/rule_manual.pdf

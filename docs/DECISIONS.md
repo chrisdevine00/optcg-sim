@@ -2,6 +2,14 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-11-30 — Card backs: the player's own images, in their browser only; the preview can be moved and closed
+
+- **Context:** the owner asked for the real One Piece card backs "in the appropriate colors", and for the card details overlay to be repositionable and closable. No card-back image exists on the hosts the app loads art from (optcgapi has DON!! fronts only; Limitless none), and the standing rule is that no Bandai art is committed. The owner supplied the official rule manual (PDF), whose pages 3, 4 and 6 picture the three backs (Leader red, deck card navy and gold, DON!! white and teal).
+- **Decision (owner chose "in my browser only"):** Settings gains "Card backs": pick an image file for the card back and one for the DON!! card back. `app/src/art/cardBacks.ts` scales it to at most 378 x 528, stores it as a data URL in `localStorage` (`optcg.cardBacks.v1`) and puts it on the root element as `--back-card` / `--back-don`; `play.css` uses them for decks, Life (turned for a Life card on its side), the opponent's hand and the DON!! decks. Nothing is uploaded, shipped or committed; with none picked the board draws its own back, so the public site is unchanged. The three images extracted from the owner's manual sit in `local/card-backs/` (gitignored, with the manual) for him to pick. The Leader back has no place on the board (a Leader is never face down), so it has no setting.
+- **Preview:** the unpinned card preview carries a pointer-only bar (drag to move, remembered in `optcg.dockPos`; put back; close without moving focus, so it stays closed); the detail view drags by its header. The bar's controls are spans: the preview still holds nothing focusable (M3-30).
+- **Amends:** visual-system.md's "our card backs ... never imitate the printed ones" now describes the default only.
+- **Rejected:** committing the images (the repo and site are public); a new outside image host (none found, two searches).
+
 ## 2026-11-30 — Board input: drag moves your cards on your side; everything else is select, card button, target, Confirm
 
 - **Context:** the owner, working through the tutorial, found that some moves were drags and some clicks with no pattern, and could not drag a Character to the trash when told to trash one. Drag was an accelerator over a click-first model (board.md PD-3), the prompts only said "click", and a card's actions sat in the detail view (PD-8) and again in the panel.

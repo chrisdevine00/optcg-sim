@@ -2573,3 +2573,33 @@
 .dock-head.movable:active {
   cursor: grabbing;
 }
+
+/* The player's own card backs (Settings, "Card backs"; app/src/art/cardBacks.ts). The image is on
+   the root element as --back-card / --back-don, only when one was picked in this browser. */
+.has-back-card .back,
+.has-back-card .back-face {
+  background: var(--back-card) center / cover no-repeat;
+  border-color: rgb(0 0 0 / 0.4);
+}
+.has-back-card .back::after {
+  display: none;
+}
+/* A Life card lying on its side: the upright image, turned. */
+.has-back-card .back.land {
+  background: none;
+  overflow: hidden;
+}
+.has-back-card .back.land::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(100% * 63 / 88);
+  height: calc(100% * 88 / 63);
+  background: var(--back-card) center / cover no-repeat;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.has-back-don .dondeck .tok {
+  background: var(--back-don) center / cover no-repeat;
+  border-color: rgb(0 0 0 / 0.4);
+}

@@ -287,7 +287,7 @@ export function BoardCard(p: BoardCardProps) {
   );
 }
 
-/** Our own card back (never the printed back). */
+/** Our own card back, or the player's own image if they picked one in Settings (art/cardBacks.ts). */
 export function CardBack({ style, className = '' }: { style?: CSSProperties; className?: string }) {
   return <span className={`back ${className}`} style={style} aria-hidden="true" />;
 }

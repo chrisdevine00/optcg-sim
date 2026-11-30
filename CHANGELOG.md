@@ -11,6 +11,12 @@ versions saved game records.
 Weekly data refreshes (card data and tournament lists, by their reviewed pull requests) are collected
 here and released as patch versions.
 
+### Added
+
+- Settings, "Card backs": pick your own images for face-down cards (the card back and the DON!!
+  card back). They are stored in your browser only and never uploaded; without one the board draws
+  its own back.
+
 ### Changed
 
 - Board input, first part (owner's rule: drag only moves your own cards on your own side; every

@@ -7,7 +7,7 @@
 
 ## 1. Stance
 
-The product should feel like a well-made instrument: a quiet slate surface, precise numbers, and colour reserved for the cards and for state. It must not look like the official One Piece Card Game. That brand uses red, black and gold, heavy condensed italic display type, and rope, compass and pirate motifs, and we use none of them. There are no textures, no gloss, and no gradients on chrome. Our card backs and DON!! tokens are our own geometric designs and never imitate the printed ones.
+The product should feel like a well-made instrument: a quiet slate surface, precise numbers, and colour reserved for the cards and for state. It must not look like the official One Piece Card Game. That brand uses red, black and gold, heavy condensed italic display type, and rope, compass and pirate motifs, and we use none of them. There are no textures, no gloss, and no gradients on chrome. Our card backs and DON!! tokens are our own geometric designs and never imitate the printed ones. (A player may pick their own card-back images in Settings; they stay in that browser and are not part of the product: DECISIONS 2026-11-30.)
 
 **M11 (owner's decision, 2026-11-28).** Two things move toward the real game, and the stance holds for everything else:
 - **Cards are the full official scan** on the board, in the hand and in previews, SAMPLE watermark included (`card-face-study.md` §6). The scan is the one place the printed card's frame and colours appear; our plates sit on top of it.

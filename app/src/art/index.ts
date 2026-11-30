@@ -10,3 +10,14 @@ export {
   useFaceMode,
   type FaceMode,
 } from './faceMode.ts';
+export {
+  BACK_KINDS,
+  BACKS_KEY,
+  applyCardBacks,
+  clearCardBack,
+  fileToBack,
+  getCardBacks,
+  setCardBack,
+  useCardBacks,
+  type BackKind,
+} from './cardBacks.ts';

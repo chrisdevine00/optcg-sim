@@ -24,7 +24,16 @@ import {
 } from '../tutorial/timing.ts';
 import type { TutorialTimingLog } from '../tutorial/types.ts';
 import { Link } from '../router.tsx';
-import { FACE_MODES, setFaceMode, useFaceMode } from '../art/index.ts';
+import {
+  BACK_KINDS,
+  FACE_MODES,
+  clearCardBack,
+  fileToBack,
+  setCardBack,
+  setFaceMode,
+  useCardBacks,
+  useFaceMode,
+} from '../art/index.ts';
 import { OfflineLine } from '../shell/OfflineLine.tsx';
 import { DataSection } from './DataSection.tsx';
 import './settings.css';
@@ -56,6 +65,7 @@ export default function SettingsRoute() {
   const [confirming, setConfirming] = useState<string | null>(null);
   const [said, setSaid] = useState('');
   const faces = useFaceMode();
+  const backs = useCardBacks();
 
   const change = (patch: Partial<CoachProfile>, words: string) => {
     const next = { ...loadProfile(), ...patch };
@@ -117,6 +127,64 @@ export default function SettingsRoute() {
               </label>
             ))}
           </div>
+        </fieldset>
+        <fieldset className="set-faces set-backs" aria-describedby="set-backs-hint">
+          <legend>Card backs</legend>
+          <p id="set-backs-hint" className="subtle">
+            Use your own images for face-down cards. Pick an image file from this device; it is
+            stored in this browser only and is never uploaded. Without one, the board draws its own
+            plain back.
+          </p>
+          {BACK_KINDS.map((k) => (
+            <div key={k.v} className="set-back">
+              {backs[k.v] ? (
+                <img src={backs[k.v]} alt="" width={45} height={63} />
+              ) : (
+                <span className="set-back-none" aria-hidden="true" />
+              )}
+              <div>
+                <label htmlFor={`set-back-${k.v}`}>
+                  {k.label} <span className="subtle">({k.where})</span>
+                </label>
+                <div className="set-back-acts">
+                  <input
+                    id={`set-back-${k.v}`}
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const input = e.currentTarget;
+                      const file = input.files?.[0];
+                      if (!file) return;
+                      fileToBack(file)
+                        .then((url) =>
+                          setSaid(
+                            setCardBack(k.v, url)
+                              ? `${k.label} set.`
+                              : `${k.label} set for now; this browser would not store it.`,
+                          ),
+                        )
+                        .catch(() => setSaid(`That file is not an image this browser can read.`))
+                        .finally(() => {
+                          input.value = '';
+                        });
+                    }}
+                  />
+                  {backs[k.v] && (
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => {
+                        clearCardBack(k.v);
+                        setSaid(`${k.label} removed.`);
+                      }}
+                    >
+                      Remove<span className="sr-only"> {k.label}</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
         </fieldset>
       </section>
 
