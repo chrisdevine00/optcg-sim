@@ -11,6 +11,12 @@ versions saved game records.
 Weekly data refreshes (card data and tournament lists, by their reviewed pull requests) are collected
 here and released as patch versions.
 
+### Fixed
+
+- The Luffy (EB02-010) AI no longer uses its Leader's DON!! −2 at the start of every turn. It sent 2
+  DON!! back with nothing spent, so its DON!! stayed near 4 all game; it now uses the ability after
+  spending DON!!, and wins 19 of 40 test games against meta Leaders instead of 1.
+
 ## [1.1.0] - date set at release
 
 M11: the new ban list, OP-18, Franky and Luffy as trained archetypes, and the playmat board with full

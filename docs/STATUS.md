@@ -10,9 +10,10 @@
 - **M11 is done** (plan M11, tracks A to D; CHANGELOG 1.1.0). Since the track notes below:
   - **Full card art everywhere** (DECISIONS 2026-11-28 "Full card art is the default through the whole app"): the card browser, deck editor, Meta tiles and guide chips follow "Card faces" (default Full card).
   - **OP-18 art from the Limitless image CDN** (ADR 0015 amended; DECISIONS 2026-11-29): all 119 OP-18 cards show their scans until optcgapi has the set. The data was rebuilt from the 2026-11-28 optcgapi cache: a 2026-11-29 refresh had lost line breaks in 19 starter-deck texts upstream and was not taken (BACKLOG §15).
+  - **Luffy's AI fixed after the release** (DECISIONS 2026-11-29 "Luffy's DON!! −2: no bonus"): the playbook's bonus for the Leader's DON!! −2 on every turn made it open each turn with it and keep its DON!! near 4 (1 win in 40); bonus removed, seed 1 now checks it is used after spending DON!!; 19 wins in 40, Sanji & Pudding first 45/48.
   - **Franky's Pudding-first fixed** (DECISIONS 2026-11-29 "Franky's Pudding first"): the nightly of 59514340 failed seed 5 (23/59, 27/52 against 0.8); the bias now counts DON!! spent elsewhere first and a second copy, and rewards the play; a 40-game sweep reads 43/46 (Luffy's seed 3 10/13, was 5/14).
   - **Release 1.1.0:** `app/package.json` 1.1.0, CHANGELOG entry, README; the release e2e reads the version from `package.json`. Not tagged: `v1.0.0` and `v1.1.0` wait on the owner (S3, screen-reader passes, licence).
-- **Open from M11:** the owner looks at the live board; Luffy's playbook biases cost games (2 to 3 of 40 on, 12 off; BACKLOG §16); guides for Buggy OP09-042, Saint Gunko OP18-060 and Luffy ST10-002 (BACKLOG §15); OP18-117 Buster Call (G7); touch drag (BACKLOG §17); the next card refresh must handle the optcgapi starter-text regression.
+- **Open from M11:** the owner looks at the live board; guides for Buggy OP09-042, Saint Gunko OP18-060 and Luffy ST10-002 (BACKLOG §15); OP18-117 Buster Call (G7); touch drag (BACKLOG §17); the next card refresh must handle the optcgapi starter-text regression.
 
 ## M11 track notes (2026-11-28)
 

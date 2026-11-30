@@ -13,6 +13,7 @@
     "weights.don 1.1: the Leader returns 2 DON!! and sets 2 active, and Sanji & Pudding refunds one; DON!! on the field count a little more.",
     "counterAggression 1.05, faceBias 0.95/1.0/1.05: a Straw Hat Crew midrange deck whose Leader defends (inference).",
     "mulligan: our reasoning (no SH- tag): a searcher, and a couple of Counter cards; going second one piece short is fine, going first the searcher is required.",
+    "seed 1 has no bonus (2026-11-29): a +3.0 bonus for the DON!! -2 on every turn made the Pirate open each turn with it, returning 2 DON!! with none spent, so its DON!! stayed near 4 all game; it won 1 of 40 against five meta Leaders with the bias and 20 of 40 without (bonus gated on rested DON!! 8-10 of 40, late game only 15-16). The bias stays for its condition ('when', 'unmetPenalty') and its citation; search alone uses the ability after spending DON!!, which seed 1 now checks.",
     "seed 3 uses the playBeforeActivate bias: Sanji & Pudding must already be on the field when the Leader's DON!! -2 returns two DON!!, or its refund does not happen."
   ],
   "goFirst": false,
@@ -58,10 +59,10 @@
       "card": "EB02-010",
       "ability": "set-active",
       "fromOwnTurn": 2,
-      "bonus": 3.0,
+      "bonus": 0,
       "when": { "kind": "ownCharactersAllType", "type": "Straw Hat Crew" },
       "unmetPenalty": 25,
-      "cite": "Its guide (our reasoning from the Leader's text): DON!! -2 sets 2 DON!! active and gives the Leader +1000 until the end of the opponent's next turn.",
+      "cite": "Its guide (our reasoning from the Leader's text): use DON!! -2 after spending DON!! that turn, so it sets spent DON!! active; the Leader also gains +1000 until the end of the opponent's next turn.",
       "citeSource": "CARD-18"
     },
     {
@@ -87,7 +88,7 @@
   "assertions": [
     {
       "seed": 1,
-      "text": "Uses the Leader's DON!! -2 on every own turn from T2 on which it is legal and its condition holds (a Character on the field, every Character Straw Hat Crew).",
+      "text": "Uses the Leader's DON!! -2 only after spending DON!! that turn: when it uses it, at least 2 of its DON!! are rested or given (never as the opening move with every DON!! active).",
       "threshold": 0.8,
       "source": "CARD-18 (threshold is inference)"
     },

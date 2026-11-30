@@ -131,18 +131,13 @@ export class PlanTallyG4 {
     for (const tl of this.turns) {
       if (tl.won) continue;
       const mains = this.mains(tl);
-      // 1. The Leader's DON!! -2 on every turn from T2 on which it is legal.
-      // Only where its condition holds; paying it with the condition false is seed 4.
-      if (
-        tl.own >= 2 &&
-        mains.some(
-          (r) => this.legalActivate(r.view, 'set-active') && this.luffyConditionHolds(r.view),
-        )
-      )
-        this.count(
-          1,
-          mains.some((r) => this.isActivate(r, 'set-active')),
-        );
+      // 1. The Leader's DON!! -2 only after spending DON!!: at its use, at least 2 DON!! are rested
+      // or given (2026-11-29; "on every turn" made it open each turn with it and lose).
+      for (const r of mains)
+        if (this.isActivate(r, 'set-active') && this.luffyConditionHolds(r.view)) {
+          const d = r.view.don[this.ai];
+          this.count(1, (d?.rested ?? 0) + (d?.given ?? 0) >= 2);
+        }
       // 4. No DON!! -2 paid while its condition fails.
       for (const r of mains)
         if (this.isActivate(r, 'set-active')) this.count(4, this.luffyConditionHolds(r.view));

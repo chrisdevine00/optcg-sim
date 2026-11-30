@@ -112,8 +112,6 @@ const activated = (steps: Steps, ability: string) =>
  * a run with the biases off (M11 Track C).
  */
 const BIAS_ONLY = new Set<string>([
-  // Nothing in one rollout pays for a DON!! -2 that only returns DON!! and sets as many active.
-  'seed 1: uses the Leader’s DON!! -2 on T3 with only Straw Hat Crew Characters',
   // A 1-cost searcher is worth little in one rollout beside a held card.
   'seed 2: opens with a Nami searcher on T1',
   'seed 3: opens with a searcher on T1',
@@ -139,15 +137,24 @@ for (const [tier, biases] of PLANTED) {
     });
 
   describe(`Luffy (EB02-010) game plan, planted, ${label}`, () => {
-    t('seed 1: uses the Leader’s DON!! -2 on T3 with only Straw Hat Crew Characters', () => {
-      const s = luffy(5, 5, {
-        characters: ['ST18-001'],
-        hand: ['OP12-037', 'OP13-040'],
-        costArea: { active: 3, rested: 2 },
-      });
-      const { steps } = play(s, 'p1', { biases });
-      expect(activated(steps, 'set-active')).toBeGreaterThanOrEqual(0);
-    });
+    // 2026-11-29: a bonus for the DON!! -2 "on every turn" made the Pirate open each turn with it,
+    // returning 2 DON!! with none spent (1 win in 40). If it uses it, it has spent DON!! first.
+    t(
+      'seed 1: does not open the turn with the Leader’s DON!! -2 while every DON!! is active',
+      () => {
+        const s = luffy(5, 5, {
+          characters: ['ST18-001'],
+          hand: ['OP12-037', 'OP13-040'],
+          costArea: { active: 5, rested: 0 },
+        });
+        const { steps } = play(s, 'p1', { biases });
+        const act = activated(steps, 'set-active');
+        if (act >= 0) {
+          const d = steps[act]!.view.don.p1!;
+          expect(d.rested + d.given).toBeGreaterThanOrEqual(2);
+        }
+      },
+    );
 
     t('seed 2: opens with a Nami searcher on T1', () => {
       const s = luffy(1, 1, { hand: ['EB02-017', 'OP12-037', 'OP13-040', 'OP09-078', 'ST18-001'] });
