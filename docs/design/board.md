@@ -504,35 +504,37 @@ Departures, each for a reason: the Leader sits on the axis rather than right of 
 
 ## 4. Input model
 
-### 4.1 Click first, drag as an accelerator
+### 4.1 Two rules: drag moves your cards on your side; everything else is select, button, target, Confirm
 
-**Click (tap) is the primary input. Drag is an accelerator for the same moves. Every move also has a keyboard path.** Click is primary for four reasons:
-- it works the same with a mouse, a trackpad, touch and the keyboard;
-- it keeps precise targeting off the wrist;
-- it lets each move pause for a confirm where one is due;
-- it is what the keyboard model maps onto.
+The owner's rule (2026-11-30, PD-9), which replaces "click first, drag as an accelerator" (PD-3):
 
-Drag exists because experienced players expect it, and it saves one click per move. (Proposed decision PD-3.)
+1. **Drag and drop moves your own cards onto your own side of the board**, and nothing else: a hand card to your Character area or Stage slot, a DON!! onto one of your cards, a card to your trash when the game asks for one, a revealed Trigger card to your hand.
+2. **Every other action** (attack, block, counter, an ability, an effect's targets) is: select your card, press the **button attached to that card** that names the action (the action bar, §4.2), choose a lit target by tapping it or drawing a line to it, then press **Confirm** on the card.
+
+So whether a move is a drag depends on one thing: does one of your cards end up somewhere else on your side. Every drag keeps a button and a keyboard path (WCAG 2.5.7, `accessibility.md`), and touch uses the taps.
+
+**Built so far (slice 1, 2026-11-30):** the action bar and the attack flow. Block, counter, abilities, effect targets, and the trash and Trigger drags follow in slice 2 once the owner has tried the attack; until then they keep their earlier inputs.
 
 ### 4.2 Selection model
 
 There is at most **one selected source** at a time. The board is always in one of five modes, and the decision panel names the mode.
 
 1. **Idle.** Legal sources are lit (§2.5).
-2. **Source selected.** Click a card. Its **detail view** opens (§3.12) with its actions, and the decision panel lists the same actions. (Revision 2 anchored an action popover to the card; the detail view carries the same menu.) The menu lists the legal actions, each with its consequence:
-   - "Play · 3 DON!!"
+2. **Source selected.** Click one of your cards that can act. The **action bar** appears, attached to the card's top edge (below it when there is no room; never on the card's face, because a board card at 1280×720 cannot hold readable buttons). It is a row of buttons, one per action, each at least 32 px tall, and the decision panel lists the same actions:
+   - "Play · rest 3 DON!!"
    - "Attack"
    - "Give DON!!"
-   - "Activate: Main · ① rest 1 DON!!"
+   - "Activate" (the ability's text is the button's name and tooltip)
+   - "Details", which opens the card's detail view (§3.12). The detail view shows the card only; it no longer carries the actions.
 
-   An illegal action that a player might expect appears disabled with its `whyNot` reason ("Attack: played this turn, no [Rush]"). That is the only place a disabled action is shown. It teaches without offering.
-3. **Targeting.** "Attack…" in the detail view (or `A`) lights the attacker's legal targets with ⌖; a click on a target goes to confirm. Dragging the attacker onto a target (§4.3) is the direct way and skips the detail view. (Revision 2 made a click on an attacker enter targeting at once; a click now always opens the detail view, so every card behaves the same.)
-4. **Confirm.** For attacks only, from the main phase. The battle panel shows the preview and the primary button reads "Confirm attack". Enter confirms and Esc steps back one mode.
+   An illegal action that a player might expect appears disabled, with its `whyNot` reason on a line under the buttons ("Attack: played this turn, no [Rush]"). That is the only place a disabled action is shown. Focus moves to the first usable button; arrow keys move along the bar, and each action's letter (P, A, +, E, I) works from it.
+3. **Targeting.** "Attack" on the bar (or `A`) lights the attacker's legal targets with ⌖, and the bar reads "Choose a target: tap it or draw a line to it" with Cancel. Tap a lit target, or draw a line from the attacker to it (§4.3). A line drawn straight from the card, without pressing Attack first, does the same.
+4. **Confirm.** The bar's button reads **Confirm**, beside Cancel; a dashed line runs from the attacker to the target, and the battle panel shows the preview with its own "Confirm attack". Enter confirms and Esc steps back one mode.
 5. **Committed.** The engine applies the action, the log writes the line, and the board returns to idle. In DON!! mode it stays in DON!! mode (below).
 
-**Click outside or Esc** steps back one mode. Clicking an unlit card in idle opens its detail view, where each unavailable action is listed with its `whyNot` reason.
+**Click outside or Esc** steps back one mode. Clicking a card that cannot act (an opponent's card, or one of yours outside your Main phase) opens its detail view.
 
-**Playing a card.** Click the hand card, then "Play". If the card has no choices to make, it is played (no confirm; Rewind undoes it). If it does have choices (On Play targets), they follow as an effect-choice decision in the decision panel (`flows.md`).
+**Playing a card.** Drag the hand card to your Character area (§4.3), or select it and press "Play" on its action bar. If the card has no choices to make, it is played (no confirm; Rewind undoes it). If it does have choices (On Play targets), they follow as an effect-choice decision in the decision panel (`flows.md`).
 
 **Giving DON!!** There are two paths, and both produce one log line and one rewind step per recipient.
 - **DON!! mode (fast):** click your cost area's active row, or a token in it. The decision panel says "Giving DON!! · 4 active". Every legal recipient, meaning your Leader and Characters, lights with ◆. Each click on a recipient gives 1 DON!!, and its badge and power tick up at once. The mode stays on until you press Esc, click empty mat, click Done, or run out of active DON!!. Consecutive gives to the same card share one `intentId`, so the log reads "Give 3 DON!! to Zoro".
@@ -540,9 +542,9 @@ There is at most **one selected source** at a time. The board is always in one o
 
 **Counter staging and multi-pick** use the staged and chosen states (§2.5). A pick is offered only while the choice can still be completed. The UI sends picks to the engine in canonical order on commit (ARCH §2.3). `flows.md` owns the scripts.
 
-### 4.3 Drag (accelerator)
+### 4.3 Drag
 
-Built in M11 (`app/src/play/game/drag.tsx`), to the owner's brief: "dragging and dropping to the allowed spots on the board; the interactions and transitions should feel natural and purposeful". A drag is the same move as the click path, read from the same legal actions; it can do nothing a click cannot.
+Built in M11 (`app/src/play/game/drag.tsx`), to the owner's brief: "dragging and dropping to the allowed spots on the board; the interactions and transitions should feel natural and purposeful". A drag is the same move as the button path, read from the same legal actions; it can do nothing a button cannot. Under the 2026-11-30 rule (§4.1) the first and third rows are drags proper (your card moves on your side); the second is the attack's aiming line, which chooses a target and never commits.
 
 | Drag | Allowed spots (lit, each with a label) | On drop |
 |---|---|---|
@@ -550,7 +552,7 @@ Built in M11 (`app/src/play/game/drag.tsx`), to the owner's brief: "dragging and
 | Your attacker | Each legal target ("Attack · 9000 vs 5000") | Goes to the **confirm** step with the battle panel. It is not committed on drop. |
 | An active DON!! (a token or the active group in your cost area) | Each legal recipient ("+1000 · 7000 → 8000") | Gives 1 DON!!. Drag again for more. |
 
-- **Start.** After 6 px of movement with a mouse or pen. A press without movement is still a click (the detail view). Touch keeps tap and long-press; touch drag is not built yet.
+- **Start.** After 6 px of movement with a mouse or pen, in any Main-phase mode but the DON!! count stepper (so a line can be drawn after pressing Attack, or to re-aim before Confirm). A press without movement is still a click (the action bar). Touch keeps tap and long-press; touch drag is not built yet.
 - **Pick-up.** A hand card lifts (scale 1.06, a deeper shadow, up to 5° of tilt toward the movement) and leaves a dashed outline at home. A DON!! lifts as one token. An attacker does not move: an arrow runs from it to the pointer, because an attack aims, it does not travel.
 - **While dragging.** Only the allowed spots light; every other card steps back to 45%. Over a spot, its ring thickens; a spot that is a card pulls the dragged token to its centre (90 ms). Over nothing, the cursor says "no drop". The hover preview stays closed.
 - **Drop.** On a spot: the piece settles (120 to 200 ms, decelerate) and the move is made. Anywhere else, or Esc: it springs home (220 ms) and nothing reaches the engine.
@@ -737,6 +739,11 @@ These reading pages are responsive. (Open question OQ-1, proposed decision PD-5.
 - a tag strip under every row: it costs card height at every size, where a gutter beside each slot costs only spare width;
 - keeping the click on an attacker as "enter targeting": then some cards open the detail view and others do not; the drag is the fast path instead;
 - a separate zoom key: the detail view is the zoom.
+
+**PD-9. Drag moves your cards on your side; every other action is select, card button, target, Confirm (owner, 2026-11-30).** *Context:* working through the tutorial, the owner could not tell which moves were drags and which were clicks, and was told to trash a card he could not drag to the trash. Drag was an accelerator over a click-first model (PD-3), the prompts only said "click", and a card's actions sat in the detail view and again in the panel. *Decision:* §4.1's two rules; the action bar on the card (§4.2) leads, the detail view shows the card only, and the panel keeps a matching list for the keyboard, screen readers and choices with no card of yours to attach to. An attack may start from the Attack button or from a line drawn from the card; both end at Confirm on the card. Counter will be tap-to-stage with one confirm on the attacked card. Built attack first for the owner to try. *This reverses:* PD-3's "click is primary", and PD-8's detail view carrying the action menu (its "a click always opens the detail view" too). *Alternatives rejected:*
+- drag as the default for everything (the first plan): the player still has to learn which moves can be dragged;
+- dropping an attack line commits the attack: the owner kept the confirm;
+- touch drag in the same change: it needs its own press-and-hold design (BACKLOG §17).
 
 **PD-3. Click-to-select is primary; drag is an accelerator; every move has a keyboard path.** *Context:* PROMPT defaults to both, with click primary. Touch, keyboard and confirm steps all favour click. *Decision:* a single-source selection model with an action popover, where attack is the default action of an attacker. A click on a lit target goes straight to confirm. Drags produce exactly the same states and never bypass a confirm. DON!! giving has a persistent DON!! mode for speed and a stepper for precision. *Alternatives rejected:*
 - drag as primary: imprecise on trackpads and touch, and no keyboard analogue;

@@ -429,7 +429,7 @@ test.describe('the missed-lethal review (learning-ui §4.2–4.5)', () => {
     if (await page.locator('#don-done').isVisible()) await page.locator('#don-done').click();
     const attackLeader = async (card: ReturnType<Page['locator']>) => {
       await card.click();
-      const item = page.getByRole('menuitem', { name: /Attack…/ });
+      const item = page.getByRole('menuitem', { name: /^Attack/ });
       if (await item.isVisible().catch(() => false)) await item.click();
       await page.locator('[data-zone="opp-row"].bc-leader').click();
       await page.locator('#confirm-attack').click();

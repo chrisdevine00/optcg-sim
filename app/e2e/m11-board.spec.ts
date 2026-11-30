@@ -179,27 +179,44 @@ test.describe('M11 board', () => {
       .toBeLessThanOrEqual(vh);
   });
 
-  test('a click on any card opens its detail view, with its actions; Escape returns focus', async ({
+  test('a click on your card shows its action bar; Details opens the detail view; Escape returns focus', async ({
     page,
   }) => {
     await startGame(page, LATE);
     const playable = page.locator('[data-zone="hand"][data-glyph="play"]').first();
     await playable.click();
     const dialog = page.getByRole('dialog', { name: /^Card details: / });
+    const bar = page.getByRole('menu', { name: /^Actions for / });
+    // The card's actions are buttons attached to the card (board.md §4.2, PD-9); no dialog opens.
+    await expect(bar.getByRole('menuitem', { name: /^Play/ })).toBeFocused();
+    await expect(dialog).toHaveCount(0);
+    // The bar sits beside the card, not on it, inside the board, with 24 px targets (WCAG 2.5.8).
+    // (The hand slides up under the selection; the bar follows it.)
+    await expect
+      .poll(async () => {
+        const bb = (await bar.boundingBox())!;
+        const cb = (await playable.boundingBox())!;
+        return bb.y + bb.height <= cb.y + 1 || bb.y >= cb.y + cb.height - 1;
+      })
+      .toBe(true);
+    for (const item of await bar.getByRole('menuitem').all())
+      expect((await item.boundingBox())!.height).toBeGreaterThanOrEqual(24);
+    expect((await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations).toEqual([]);
+    // Details: the scan at reading size and the text in our own type; no actions inside.
+    await bar.getByRole('menuitem', { name: 'Details' }).click();
     await expect(dialog).toBeVisible();
-    // The scan at reading size, the text in our own type, and the action menu with focus on its first item.
     // (It grows out of the card, so its box is read once it has settled.)
     await expect
       .poll(async () => (await dialog.locator('.dock-art .face').boundingBox())!.height)
       .toBeGreaterThanOrEqual(Math.min(838, Math.floor(page.viewportSize()!.height * 0.8)));
     await expect(dialog.locator('#dock-text-body')).not.toBeEmpty();
-    await expect(dialog.getByRole('menuitem', { name: /^Play/ })).toBeFocused();
+    await expect(dialog.getByRole('menuitem')).toHaveCount(0);
     expect((await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations).toEqual([]);
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect(playable).toBeFocused();
     await expect(page.locator('#decision')).toHaveAttribute('data-kind', 'main');
-    // An opponent's card: the same view, with nothing to do.
+    // An opponent's card: the detail view, with nothing to do.
     await page.locator('[data-zone="opp-row"].bc-leader').click();
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('menuitem')).toHaveCount(0);
@@ -207,24 +224,92 @@ test.describe('M11 board', () => {
     // A click outside closes it.
     await page.mouse.click(8, 8);
     await expect(dialog).toHaveCount(0);
-    // An attacker: Attack… is an action inside the view, and it starts targeting.
-    await page.locator('[data-zone="my-row"].bc-leader').click();
-    await dialog.getByRole('menuitem', { name: /Attack…/ }).click();
-    await expect(page.locator('[data-zone="opp-row"].bc-leader')).toHaveAttribute(
-      'data-glyph',
-      'target',
-    );
   });
 
-  test('the detail view by keyboard: Enter opens it, keys stay inside, Escape leaves nothing selected', async ({
+  test('attack from the action bar: Attack, tap a target, Confirm on the card; Cancel steps out', async ({
     page,
   }) => {
     await startGame(page, LATE);
     const leader = page.locator('[data-zone="my-row"].bc-leader');
+    const target = page.locator('[data-zone="opp-row"].bc-leader');
+    const bar = page.getByRole('menu', { name: /^Actions for / });
+    await leader.click();
+    await bar.getByRole('menuitem', { name: /^Attack/ }).click();
+    await expect(target).toHaveAttribute('data-glyph', 'target');
+    await expect(bar).toContainText('Choose a target');
+    // Cancel leaves nothing selected and nothing declared.
+    await bar.getByRole('menuitem', { name: 'Cancel' }).click();
+    await expect(bar).toHaveCount(0);
+    await expect(page.locator('.bc.selected')).toHaveCount(0);
+    // Again, through to Confirm: the button on the card changes from Attack to Confirm.
+    await leader.click();
+    await bar.getByRole('menuitem', { name: /^Attack/ }).click();
+    await target.click();
+    const confirm = bar.getByRole('menuitem', { name: /^Confirm attack on / });
+    await expect(confirm).toContainText('Confirm');
+    await expect(bar.getByRole('menuitem', { name: /^Attack/ })).toHaveCount(0);
+    await expect(page.locator('#decision')).toHaveAttribute('data-kind', 'main');
+    expect((await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations).toEqual([]);
+    await confirm.click();
+    await expect(
+      page
+        .locator('.log-row')
+        .filter({ hasText: /attacks/ })
+        .first(),
+    ).toBeVisible();
+    await expect(bar).toHaveCount(0);
+  });
+
+  test('a line drawn from the card aims the attack; the card then carries Confirm', async ({
+    page,
+  }) => {
+    await startGame(page, LATE);
+    const from = (await page.locator('[data-zone="my-row"].bc-leader').boundingBox())!;
+    const to = (await page.locator('[data-zone="opp-row"].bc-leader').boundingBox())!;
+    const bar = page.getByRole('menu', { name: /^Actions for / });
+    const line = async () => {
+      await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 12 });
+      await page.mouse.up();
+    };
+    // Straight from the card, with nothing pressed first.
+    await line();
+    await expect(bar.getByRole('menuitem', { name: /^Confirm attack on / })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await expect(bar).toHaveCount(0);
+    // And after pressing Attack: the line chooses the target, and still stops at Confirm.
+    await page.locator('[data-zone="my-row"].bc-leader').click();
+    await bar.getByRole('menuitem', { name: /^Attack/ }).click();
+    await line();
+    await expect(page.locator('#decision')).toHaveAttribute('data-kind', 'main');
+    await bar.getByRole('menuitem', { name: /^Confirm attack on / }).click();
+    await expect(
+      page
+        .locator('.log-row')
+        .filter({ hasText: /attacks/ })
+        .first(),
+    ).toBeVisible();
+  });
+
+  test('the action bar and the detail view by keyboard: keys stay inside the view, Escape leaves nothing selected', async ({
+    page,
+  }) => {
+    await startGame(page, LATE);
+    const leader = page.locator('[data-zone="my-row"].bc-leader');
+    const bar = page.getByRole('menu', { name: /^Actions for / });
     await leader.focus();
     await page.keyboard.press('Enter');
+    await expect(bar.getByRole('menuitem', { name: /^Attack/ })).toBeFocused();
+    // Arrow keys move along the bar.
+    await page.keyboard.press('ArrowRight');
+    expect(await bar.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+    await expect(bar.getByRole('menuitem', { name: /^Attack/ })).not.toBeFocused();
+    // I opens the detail view from the bar.
+    await page.keyboard.press('i');
     const dialog = page.getByRole('dialog', { name: /^Card details: / });
-    await expect(dialog.getByRole('menuitem', { name: /Attack…/ })).toBeFocused();
+    await expect(dialog).toBeVisible();
     // Tab stays inside the dialog, in both directions.
     for (const k of ['Tab', 'Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab']) {
       await page.keyboard.press(k);
@@ -236,16 +321,18 @@ test.describe('M11 board', () => {
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect(leader).toBeFocused();
-    // Nothing stays selected (review R4), from the menu's Escape too.
+    // Nothing stays selected (review R4), from the bar's Escape too.
     await expect(page.locator('.bc.selected')).toHaveCount(0);
     await page.keyboard.press('Enter');
-    await expect(dialog.getByRole('menuitem', { name: /Attack…/ })).toBeFocused();
+    await expect(bar.getByRole('menuitem', { name: /^Attack/ })).toBeFocused();
     await page.keyboard.press('Escape');
-    await expect(dialog).toHaveCount(0);
+    await expect(bar).toHaveCount(0);
+    await expect(leader).toBeFocused();
     await expect(page.locator('.bc.selected')).toHaveCount(0);
     // Nothing behind the open view can be pressed (review R6): a click on the decision panel's
     // button only closes the view.
-    await leader.click();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('i');
     await expect(dialog).toBeVisible();
     const actions = await page.evaluate(() => document.querySelector('#decision')?.textContent);
     const btn = (await page.locator('#decision button').last().boundingBox())!;
@@ -254,7 +341,7 @@ test.describe('M11 board', () => {
     await expect(page.locator('#decision')).toHaveAttribute('data-kind', 'main');
     await expect(page.locator('#endturn-btn')).toBeVisible();
     expect(actions).toBeTruthy();
-    // A: the attack key from the menu starts targeting.
+    // A: the attack key from the bar starts targeting.
     await leader.focus();
     await page.keyboard.press('Enter');
     await page.keyboard.press('a');

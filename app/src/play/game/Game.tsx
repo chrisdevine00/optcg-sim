@@ -177,8 +177,8 @@ export function Game({
     if (m.kind !== 'don') resetDonIntent();
   };
 
-  // The card detail view (M11): the pinned dock, which carries the card's actions. A click, Enter or I
-  // on a card opens it; what used to be the popover action menu lives inside it.
+  // The card detail view (M11): the pinned dock, which shows the card. Details on a card's action
+  // bar, I, or a click on a card that cannot act opens it; the actions are on the bar (PD-9).
   const menuFor = dock.pinned ? dock.handle : null;
   function setMenuFor(h: string | null) {
     if (h) setDock({ handle: h, pinned: true, how: 'focus' });
@@ -498,8 +498,8 @@ export function Game({
         }
         setUi({ kind: 'idle' });
       }
-      // A click on any card opens its detail view (M11); Attack… is one of its actions, and a drag
-      // onto a target is the direct way.
+      // A click on a card that can act selects it and shows its action bar (PD-9): Attack is one
+      // of its buttons, and a line drawn from the card to a target is the other way in.
       if (
         c.owner === me &&
         (c.zone === 'hand' ||
@@ -508,9 +508,9 @@ export function Game({
           legal.activate.has(h) ||
           activateAbilities(c.view.card).length > 0)
       ) {
-        setUi({ kind: 'selected', handle: h });
+        // Its actions appear on the card itself (the action bar); the detail view is one of them.
         rememberFocus();
-        setMenuFor(h);
+        setUi({ kind: 'selected', handle: h });
         return;
       }
     }
@@ -541,8 +541,8 @@ export function Game({
   const openMenu = (h: string, viaKey: boolean) => {
     const c = index.get(h);
     if (!c) return;
-    // Any face-up card: its detail view. An unlit card's actions are listed there with the reason
-    // each one is unavailable (board.md §4.2); a face-down card has nothing to show.
+    // Any face-up card: its detail view; a face-down card has nothing to show. (A card of yours
+    // that could act in your Main phase gets the action bar instead, board.md §4.2.)
     if (!c.view.card) return;
     void viaKey;
     rememberFocus();
@@ -1000,7 +1000,7 @@ export function Game({
   const [boardEl, setBoardEl] = useState<HTMLDivElement | null>(null);
   const dragSourceOf = (t: HTMLElement): DragSource | null => {
     if (!mine || kind !== 'main' || dialog || dock.pinned) return null;
-    if (ui.kind !== 'idle' && ui.kind !== 'selected' && ui.kind !== 'don') return null;
+    if (ui.kind === 'count') return null;
     const board = boardEl;
     if (!board) return null;
     const o = board.getBoundingClientRect();
@@ -1275,6 +1275,23 @@ export function Game({
 
   // Count mode popover anchor.
   const countTarget = ui.kind === 'count' ? ui.target : null;
+  // The action bar's card: the selection, or the attacker while its attack is aimed and confirmed.
+  const barHandle =
+    ui.kind === 'selected'
+      ? ui.handle
+      : ui.kind === 'target' || ui.kind === 'confirm'
+        ? ui.attacker
+        : null;
+  const barFor =
+    barHandle &&
+    mine &&
+    kind === 'main' &&
+    !dialog &&
+    !dock.pinned &&
+    !ctl.readOnly &&
+    index.has(barHandle)
+      ? barHandle
+      : null;
 
   return (
     <ArtChoiceContext.Provider value={ctl.config.art ?? null}>
@@ -1549,39 +1566,7 @@ export function Game({
                         .querySelector<HTMLElement>(`[data-handle="${dock.handle}"]`)
                         ?.focus();
                   }}
-                >
-                  {dock.pinned && (
-                    <ActionMenu
-                      g={g}
-                      handle={dock.handle}
-                      onClose={(refocus) => {
-                        const h = dock.handle;
-                        setMenuFor(null);
-                        // Escape from the menu closes the view and drops the selection it made.
-                        if (refocus && ui.kind === 'selected') setUi({ kind: 'idle' });
-                        if (refocus)
-                          document.querySelector<HTMLElement>(`[data-handle="${h}"]`)?.focus();
-                      }}
-                      onTarget={(h) => {
-                        setMenuFor(null);
-                        setUi({ kind: 'target', attacker: h });
-                        const first = legal.attacks.get(h)?.[0];
-                        if (first?.type === 'attack')
-                          setTimeout(
-                            () =>
-                              document
-                                .querySelector<HTMLElement>(`[data-handle="${first.target}"]`)
-                                ?.focus(),
-                            30,
-                          );
-                      }}
-                      onCount={(h) => {
-                        setMenuFor(null);
-                        setUi({ kind: 'count', target: h, n: 1 });
-                      }}
-                    />
-                  )}
-                </CardDock>
+                />
               )}
               {countTarget && ui.kind === 'count' && (
                 <CountDialog
@@ -1593,6 +1578,27 @@ export function Game({
                     setUi({ kind: 'idle' });
                     document.querySelector<HTMLElement>(`[data-handle="${countTarget}"]`)?.focus();
                   }}
+                />
+              )}
+              {barFor && (
+                <ActionBar
+                  g={g}
+                  handle={barFor}
+                  board={boardEl}
+                  onTarget={(h) => {
+                    setUi({ kind: 'target', attacker: h });
+                    const first = legal.attacks.get(h)?.[0];
+                    if (first?.type === 'attack')
+                      setTimeout(
+                        () =>
+                          document
+                            .querySelector<HTMLElement>(`[data-handle="${first.target}"]`)
+                            ?.focus(),
+                        30,
+                      );
+                  }}
+                  onCount={(h) => setUi({ kind: 'count', target: h, n: 1 })}
+                  onDetails={(h) => openInspector(h)}
                 />
               )}
               {why && (
@@ -1721,24 +1727,62 @@ function activateAbilities(cardId: string | null | undefined) {
   );
 }
 
-function ActionMenu({
+/**
+ * The action bar (board.md §4.2, owner 2026-11-30): the selected card's actions as buttons attached
+ * to the card, on the board. An attack walks it through three states: the actions (Attack), "Choose
+ * a target" while the legal targets are lit, then Confirm once one is chosen. It replaces the
+ * action menu the detail view carried; the right panel lists the same actions.
+ */
+function ActionBar({
   g,
   handle,
-  onClose,
+  board,
   onTarget,
   onCount,
+  onDetails,
 }: {
   g: G;
   handle: string;
-  onClose: (refocus: boolean) => void;
+  board: HTMLElement | null;
   onTarget: (h: string) => void;
   onCount: (h: string) => void;
+  onDetails: (h: string) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  const ui = g.ui;
   const c = g.cardOf(handle);
-  const items: { label: string; key?: string; run?: () => void; disabled?: string }[] = [];
+  const items: {
+    label: string;
+    name?: string;
+    key?: string;
+    run?: () => void;
+    disabled?: string;
+    primary?: boolean;
+    id?: string;
+  }[] = [];
   const play = g.legal.play.get(handle);
-  if (g.mine && g.legal.kind === 'main') {
+  const back = () => {
+    g.setUi({ kind: 'idle' });
+    document.querySelector<HTMLElement>(`[data-handle="${handle}"]`)?.focus();
+  };
+  if (ui.kind === 'confirm') {
+    const atk = g.legal.attacks
+      .get(ui.attacker)
+      ?.find((a) => a.type === 'attack' && a.target === ui.target);
+    if (atk)
+      items.push({
+        label: 'Confirm',
+        name: `Confirm attack on ${g.nameOf(ui.target)}`,
+        key: 'Enter',
+        primary: true,
+        id: 'bar-confirm',
+        run: () => g.act(atk),
+      });
+    items.push({ label: 'Cancel', run: back });
+  } else if (ui.kind === 'target') {
+    items.push({ label: 'Cancel', run: back });
+  } else if (g.mine && g.legal.kind === 'main') {
     if (play)
       items.push({
         label: `▶ Play · rest ${c?.playCost ?? c?.card?.cost ?? 0} DON!!${unpayable(g, handle, play) ? ` · ${UNPAYABLE_NOTE}` : ''}`,
@@ -1753,7 +1797,7 @@ function ActionMenu({
       });
     }
     if (g.legal.attacks.has(handle))
-      items.push({ label: '⚔ Attack…', key: 'A', run: () => onTarget(handle) });
+      items.push({ label: '⚔ Attack', key: 'A', run: () => onTarget(handle) });
     else if (c && c.owner === g.me && (c.zone === 'characters' || c.zone === 'leader')) {
       const r = g.ctl.session.whyNot(g.me, {
         type: 'attack',
@@ -1763,7 +1807,7 @@ function ActionMenu({
       if (r) items.push({ label: 'Attack', disabled: r.text });
     }
     if (g.legal.give.has(handle))
-      items.push({ label: '◆ Give DON!!…', key: '+', run: () => onCount(handle) });
+      items.push({ label: '◆ Give DON!!', key: '+', run: () => onCount(handle) });
     // [Activate: Main] abilities (review M4a-03): usable ones run, others say why not.
     if (
       c &&
@@ -1785,33 +1829,76 @@ function ActionMenu({
         }
       });
     }
+    items.push({ label: 'Details', key: 'I', run: () => onDetails(handle) });
   }
+  // Sits just above the card (below it when there is no room), inside the board.
+  const stateKey = `${handle}|${ui.kind}|${items.length}|${g.L.boardW}|${g.L.H}`;
+  useLayoutEffect(() => {
+    const place = () => {
+      const el = ref.current;
+      const card = board?.querySelector<HTMLElement>(`[data-handle="${handle}"]`);
+      if (!el || !card || !board) return;
+      const o = board.getBoundingClientRect();
+      const r = card.getBoundingClientRect();
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      const above = r.y - o.y - h - 6;
+      const next = {
+        left: Math.round(
+          Math.max(4, Math.min(r.x - o.x + r.width / 2 - w / 2, g.L.boardW - w - 4)),
+        ),
+        top: Math.round(above >= 4 ? above : Math.min(r.y - o.y + r.height + 6, g.L.H - h - 4)),
+      };
+      setPos((p) => (p && p.left === next.left && p.top === next.top ? p : next));
+    };
+    place();
+    // The card may still be moving (the hand slides up when a card in it is selected): follow it
+    // until it has settled.
+    const t0 = performance.now();
+    let raf = requestAnimationFrame(function tick() {
+      place();
+      if (performance.now() - t0 < 600) raf = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stateKey, board]);
+  // The first action takes focus when the bar opens or changes state, as the action menu did.
+  useEffect(() => {
+    if (ui.kind === 'target') return; // focus is on the first lit target
+    ref.current
+      ?.querySelector<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])')
+      ?.focus({ preventScroll: true });
+  }, [handle, ui.kind]);
   const run = (i: (typeof items)[number]) => {
     if (i.disabled || !i.run) return;
-    onClose(false);
     i.run();
   };
-  if (items.length === 0)
-    return <p className="subtle mi-none">Nothing to do with this card right now.</p>;
+  const why = items.filter((i) => i.disabled);
   return (
     <div
       ref={ref}
-      className="popmenu inline"
+      className={`actionbar ${ui.kind}`}
       role="menu"
       aria-label={`Actions for ${g.nameOf(handle)}`}
+      aria-orientation="horizontal"
+      style={pos ? { left: pos.left, top: pos.top } : { left: 0, top: 0, opacity: 0 }}
       onKeyDown={(e) => {
         const els = [...(ref.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
         const i = els.indexOf(document.activeElement as HTMLElement);
-        if (e.key === 'Escape') {
+        const step =
+          e.key === 'ArrowRight' || e.key === 'ArrowDown'
+            ? 1
+            : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+              ? els.length - 1
+              : 0;
+        if (step) {
           e.preventDefault();
           e.stopPropagation();
-          onClose(true);
-        } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-          e.preventDefault();
-          els[(i + (e.key === 'ArrowDown' ? 1 : els.length - 1)) % els.length]?.focus();
-        } else if (e.key === 'Tab') {
-          // The detail view keeps focus inside itself.
-        } else {
+          els[(i + step) % els.length]?.focus();
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          // The focused button's own click; keep the board's Enter handler out of it.
+          e.stopPropagation();
+        } else if (e.key !== 'Escape' && e.key !== 'Tab') {
           const hit = items.find((x) => x.key && x.key.toLowerCase() === e.key.toLowerCase());
           if (hit) {
             e.preventDefault();
@@ -1821,23 +1908,42 @@ function ActionMenu({
         }
       }}
     >
-      {items.map((i) => (
-        <button
-          key={i.label}
-          type="button"
-          role="menuitem"
-          className="mi"
-          aria-disabled={i.disabled ? true : undefined}
-          aria-keyshortcuts={i.key}
-          onClick={() => run(i)}
-        >
-          <span>
-            {glyph(i.label).glyph && <span aria-hidden="true">{glyph(i.label).glyph} </span>}
-            {glyph(i.label).text}
-            {i.disabled && <span className="mi-why">: {i.disabled}</span>}
-          </span>
-          {i.key && <kbd aria-hidden="true">{i.key}</kbd>}
-        </button>
+      {ui.kind === 'target' && (
+        <span className="ab-note" role="status">
+          Choose a target: tap it or draw a line to it
+        </span>
+      )}
+      <div className="ab-row">
+        {items.map((i) => {
+          const gl = glyph(i.label);
+          // The visible words start the accessible name (WCAG 2.5.3); the rest is read, not shown.
+          const m = /^(Activate)(: .*)$/.exec(gl.text) ?? /^(Confirm)( .*)$/.exec(i.name ?? '');
+          return (
+            <button
+              key={i.label}
+              id={i.id}
+              type="button"
+              role="menuitem"
+              className={`mi${i.primary ? ' primary' : ''}`}
+              aria-disabled={i.disabled ? true : undefined}
+              aria-keyshortcuts={i.key}
+              title={m && m[1] === 'Activate' ? gl.text : undefined}
+              onClick={() => run(i)}
+            >
+              {gl.glyph && <span aria-hidden="true">{gl.glyph}</span>}
+              <span className="mi-t">
+                {m ? m[1] : gl.text}
+                {m && <span className="sr-only">{m[2]}</span>}
+              </span>
+              {i.key && i.key !== 'Enter' && <kbd aria-hidden="true">{i.key}</kbd>}
+            </button>
+          );
+        })}
+      </div>
+      {why.map((i) => (
+        <p key={i.label} className="ab-why">
+          {glyph(i.label).text.replace(/^Activate: .*/, 'Activate')}: {i.disabled}
+        </p>
       ))}
     </div>
   );

@@ -2,10 +2,10 @@
  * The hover preview and the card detail view (board.md §3.12, M11).
  *
  * Unpinned, it is the hover or focus preview: the card bigger, its live values and its text, docked
- * out of the way. Pinned, it is the **detail view** that a click (or Enter, or I) on any card opens:
- * a centred overlay with the scan at reading size and, beside it, the card in our own type: live
- * values with their reason, where the card is, its text, and the card's actions (`children`, the
- * action menu). It takes focus; Escape, the close button or a click outside closes it and returns
+ * out of the way. Pinned, it is the **detail view** (Details on a card's action bar, I, or a click
+ * on a card that cannot act): a centred overlay with the scan at reading size and, beside it, the
+ * card in our own type: live values with their reason, where the card is and its text. The card's
+ * actions are on its action bar, not here (board.md PD-9). It takes focus; Escape, the close button or a click outside closes it and returns
  * focus to the card.
  */
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';

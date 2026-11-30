@@ -38,9 +38,10 @@ const POINTER: Record<string, (page: Page) => Promise<void>> = {
   },
   't4-attack': async (page) => {
     await page.locator('[data-zone="my-row"].bc-leader').click();
-    await page.getByRole('menuitem', { name: /Attack/ }).click();
+    // As the step says: Attack on the card, tap their Leader, Confirm on the card (PD-9).
+    await page.getByRole('menuitem', { name: /^Attack/ }).click();
     await page.locator('[data-zone="opp-row"].bc-leader').click();
-    await page.locator('#confirm-attack').click();
+    await page.locator('#bar-confirm').click();
   },
   't5-defend': async (page) => {
     await myTurn(page, 'block');

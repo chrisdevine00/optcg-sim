@@ -23,11 +23,11 @@ export async function startGame(page: Page, query: string) {
 }
 
 /**
- * A click on a card opens its detail view (M11, board.md §3.12); "Attack…" there starts targeting.
+ * A click on a card shows its action bar (board.md §4.2, PD-9); "Attack" there starts targeting.
  * Call it right after clicking an attacker.
  */
 export async function chooseAttack(page: Page) {
-  await page.getByRole('menuitem', { name: /Attack…/ }).click();
+  await page.getByRole('menuitem', { name: /^Attack/ }).click();
 }
 
 export const decisionKind = (page: Page) => page.locator('#decision').getAttribute('data-kind');

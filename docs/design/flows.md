@@ -53,7 +53,7 @@ The single most frequent interaction decision. The product has almost no "Are yo
 
 1. **Multi-part decisions are staged and committed once.** Counters, Blocker choice, multi-target effects, DON!! counts, card ordering. The commit button names what it will do ("Block with Yamato and play 2 counters"). Pressing it *is* the confirmation required by principle 3.
 2. **Single-step actions apply immediately in practice modes**, with a one-line undo toast ("Played Nami · Rewind (U)") that lasts 5 s at 1× and is also reachable from the rewind control for the rest of the game. This covers play, give DON!!, activate, end turn.
-3. **Attacks use preview-then-commit** (F5): the first click on a target shows the battle math; a second click on the same target, Enter, or a drag commits. One extra click buys the math, which is the teaching moment.
+3. **Attacks use preview-then-commit** (F5): choosing a target (a tap, or a line drawn from the attacker) shows the battle math; **Confirm** on the attacker's action bar, Confirm attack in the panel, a second click on the same target, or Enter commits. A dropped line never commits (board.md PD-9). One extra click buys the math, which is the teaching moment.
 4. **In Strict mode** there is no undo, so single-step actions that reveal information or end a window (end turn, take the hit, decline a Trigger) need a second press on the same control within 3 s. The control's label changes to "Press again to end turn". No dialog.
 5. **Real dialogs exist only for** conceding, leaving a game that will not be saved, deleting saved data, and importing a progress file that will overwrite existing data.
 
@@ -145,7 +145,7 @@ The tutorial has the eight steps from PROMPT Learning layer §1. Each step is on
 | T1 | Zones (`t1-zones`) | None: visit the nine zones on your side | "Click each lit zone on your side, one after another." / "Or press G then L to reach your Leader row, then use the arrow keys: Left and Right along a row, Up and Down between rows." | What each zone is for (CR 3-1-1); each visit shows that zone's one line |
 | T2 | Your first turn (`t2-first-turn`) | Play Jinbe (ST21-005, cost 2) | "Click Jinbe in your hand, then choose Play." / "Or press G then H to reach your hand, where Jinbe is first, press Enter, then P." Draw and DON!! run on their own; you go second. | What a turn is and what costs what (CR 6-3-1, 6-4-1, 6-5-3-1) |
 | T3 | DON!! and power (`t3-don-and-power`) | Give 1 DON!! to your Leader | "Click your DON!! cost area, then click your Leader." / "Or focus your Leader and press plus, then Enter." (the Leader is reached with G then L and Right) | +1000 per DON!!, on your turn only (CR 6-5-5-2); the power read is the Leader's, from the board |
-| T4 | Attacking the Leader (`t4-attack`) | Attack their Leader with your Leader (their rested Decalvan Brothers could be attacked in a game, not here) | "Click your Leader, choose Attack, click their Leader, then press Confirm attack." / "Or focus your Leader and press A, move to their Leader and press Enter, then press Enter on Confirm attack." | Targets: Leader or rested Characters; a tie goes to the attacker; the hit takes a Life card into their hand (CR 7-1-4-1) |
+| T4 | Attacking the Leader (`t4-attack`) | Attack their Leader with your Leader (their rested Decalvan Brothers could be attacked in a game, not here) | "Select your Leader and press Attack. Tap their Leader or draw a line to it, then press Confirm." / "Or focus your Leader and press A, move to their Leader and press Enter, then press Enter on Confirm attack." | Targets: Leader or rested Characters; a tie goes to the attacker; the hit takes a Life card into their hand (CR 7-1-4-1) |
 | T5 | Being attacked (`t5-defend`) | Stage Jinbe's Counter, then Counter +1000. "Take the hit" is inert: "Not in this step: this one teaches countering. Stage Jinbe, then press Counter." | "Click Jinbe in your hand to stage him, then press Counter." / "Or press G then H, press Space on Jinbe to stage him, then press P and Enter." | Block Step, then Counter Step (CR 7-1-2, 7-1-3); their Leader 5000 against yours 5000 |
 | T6 | Triggers (`t6-trigger`) | Take the hit, then either Activate or Add to hand (the top Life card is Gum-Gum Dawn Whip) | "Choose Take the hit. When the Life card shows, choose Activate to use its Trigger, or Add to hand to keep the card." / "Or press Tab until you reach Take the hit and press Enter. For the Trigger, press Enter on Activate Trigger, or Tab and Enter to add the card to your hand." | A Life card's Trigger replaces adding it to your hand (CR 10-1-5-1) |
 | T7 | Your Leader's ability (`t7-leader`) | Activate Luffy's [Activate: Main], give 2 DON!! | "Click your Leader and choose Activate: Main, then give 2 DON!! and pick your Character." / "Or press G then L, press Right until your Leader is focused, press Enter, then E, and Tab to 2 DON!! and press Enter." | The Leader defines the deck; once per turn, with 1 DON!! on it |
@@ -253,7 +253,7 @@ CR 5-2-1-6: each player draws 5; starting with the player going first, each may 
 ### F4b. Play a card
 
 1. **Player:** clicks a playable hand card (or drags it to the field).
-   **System:** the card rises with a ✓, its action popover opens beside it ("Play · 4 DON!!", `board.md` §4.2) and the decision panel lists the same actions, with the 4 DON!! that will rest highlighted in the cost area. This is a preview, not a confirm dialog: choosing Play plays it. Dragging onto the field plays it directly.
+   **System:** the card rises with a ✓, its action bar appears on it ("Play · rest 4 DON!!", `board.md` §4.2) and the decision panel lists the same actions, with the 4 DON!! that will rest highlighted in the cost area. This is a preview, not a confirm dialog: choosing Play plays it. Dragging onto the field plays it directly.
    **Keys:** arrows to the card in hand, Enter opens the action menu, Enter on "Play" (or P while the menu is open; menu-scoped letters are shown on the items).
    **SR (polite):** "Gloriosa, cost 4. Play for 4 DON!!? Enter to play."
 
@@ -319,7 +319,7 @@ See F5.
    - **Your [When Attacking] effects** listed as "will ask" rows ("Rocks Leader: trash 1 to reveal").
    **SR (polite):** "Target their Leader, 5000. They need 5000 to stop it. Enter to attack."
 
-3. **Player:** commits by clicking the same target again, pressing Enter, or releasing a drag on it.
+3. **Player:** commits with Confirm on the attacker's action bar, Confirm attack in the panel, a second click on the same target, or Enter. Releasing a drawn line on a target only chooses it (board.md §4.2, PD-9).
    **System:** `reduce(declareAttack)`. The attacker rotates to rested and an arrow draws to the target (300 ms). The battle panel switches to **live** state. The midline stepper is the only stepper: it reads `Main › Battle: Attack › Block › Counter › Damage` (`board.md` §3.8), and the panel shows only the current step's status ("Kaido is considering…").
    **SR (polite):** "Shiki attacks their Leader."
    **Edge:** in Strict mode the commit is the same; there is no undo afterwards.

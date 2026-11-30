@@ -70,7 +70,7 @@ The words the tutorial shows, one block per step. The player is Starter Deck ST-
 
 - title: Attacking the Leader
 - intro: To attack, rest one of your active cards and pick their Leader or one of their rested Characters. If your power is at least theirs, the attack hits and they take a Life card into their hand.
-- prompt: Click your Leader, choose Attack, click their Leader, then press Confirm attack.
+- prompt: Select your Leader and press Attack. Tap their Leader or draw a line to it, then press Confirm.
 - keys: Or press G then L, press Right until your Leader is focused, press A, then Enter on their Leader, then Enter on Confirm attack.
 - blocked: Not yet. First, attack their Leader with your Leader: their active Character cannot be attacked.
 - done: Your Leader's {leaderPower} against their Leader's {theirPower} is a tie, and a tie goes to the attacker, so it hit. They now have {oppLife} Life.

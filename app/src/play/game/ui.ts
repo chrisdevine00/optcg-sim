@@ -8,7 +8,7 @@ import type { Names } from './text.ts';
 
 export type UiMode =
   | { kind: 'idle' }
-  /** A source is selected; its action menu is open (hand card, or a field card with no attack). */
+  /** A source is selected; its action bar is on the card (board.md §4.2, PD-9). */
   | { kind: 'selected'; handle: string }
   /** Targeting: the attacker's legal targets are lit (attack is an attacker's default action). */
   | { kind: 'target'; attacker: string }

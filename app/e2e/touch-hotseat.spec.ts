@@ -11,8 +11,8 @@ test('a defender on a touch screen can see their hand and stage Counters', async
   await startGame(page, 'scenario=defend&speed=4');
   expect(await nextDecision(page)).toBe('main');
   await page.locator('[data-zone="my-row"].bc-leader').tap();
-  // A tap opens the card's detail view (M11); Attack… there starts targeting.
-  await page.getByRole('menuitem', { name: /Attack…/ }).tap();
+  // A tap shows the card's action bar (PD-9); Attack there starts targeting.
+  await page.getByRole('menuitem', { name: /^Attack/ }).tap();
   await page.locator('[data-zone="opp-row"].bc-leader').tap();
   await page.locator('#confirm-attack').tap();
   expect(await nextDecision(page)).toBe('block');
@@ -41,8 +41,8 @@ test('the commit ends a touch reveal before a same-seat decision (M3-38)', async
   await startGame(page, 'scenario=defend&speed=4');
   expect(await nextDecision(page)).toBe('main');
   await page.locator('[data-zone="my-row"].bc-leader').tap();
-  // A tap opens the card's detail view (M11); Attack… there starts targeting.
-  await page.getByRole('menuitem', { name: /Attack…/ }).tap();
+  // A tap shows the card's action bar (PD-9); Attack there starts targeting.
+  await page.getByRole('menuitem', { name: /^Attack/ }).tap();
   await page.locator('[data-zone="opp-row"].bc-leader').tap();
   await page.locator('#confirm-attack').tap();
   expect(await nextDecision(page)).toBe('block');

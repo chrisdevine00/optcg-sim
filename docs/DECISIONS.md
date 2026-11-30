@@ -2,6 +2,14 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-11-30 — Board input: drag moves your cards on your side; everything else is select, card button, target, Confirm
+
+- **Context:** the owner, working through the tutorial, found that some moves were drags and some clicks with no pattern, and could not drag a Character to the trash when told to trash one. Drag was an accelerator over a click-first model (board.md PD-3), the prompts only said "click", and a card's actions sat in the detail view (PD-8) and again in the panel.
+- **Decision (owner's rule and four answers; board.md §4.1, §4.2, PD-9):** (1) drag and drop only moves your own cards onto your own side (hand to Character area or Stage, DON!! to your card, a card to your trash when asked, a Trigger card to your hand); (2) every other action is select your card, press the button attached to it (the action bar), tap a lit target or draw a line to it, then Confirm on the card. Card buttons lead: the detail view shows the card only, and the panel keeps a matching list. An attack may start from the Attack button or from a line drawn from the card; a dropped line never commits (the owner kept the confirm). Counter will be tap-to-stage with one confirm on the attacked card. Rollout: attack first, then the rest after the owner tries it.
+- **Slice 1 (this change):** `ActionBar` in `app/src/play/game/Game.tsx` replaces the detail view's `ActionMenu`; selecting a card no longer pins the detail view ("Details" on the bar opens it); the bar walks an attack through Attack, "Choose a target" and Confirm; drag works from every Main-phase mode but the count stepper. Still `role="menu"` with `menuitem` buttons and the same letters (P, A, +, E, I).
+- **Reverses:** PD-3 (click primary, drag an accelerator) and the part of PD-8 that put the actions in the detail view and made every click open it.
+- **Rejected:** drag as the default for every move (the first plan this session); commit on drop; touch drag in the same change (BACKLOG §17).
+
 ## 2026-11-30 — Franky's DON!! −1 and OP18-034: no bonus, no "Stage first"; seeds 1 and 2 corrected
 
 - **Context:** after Luffy's fix (below), Franky (OP18-021) still did worse with its biases (19 to 21 of 40) than without (26). Bisect, Pirate games against five meta Leaders, only Franky's biases changed: 80 games (seeds 70000+): all 34, none 44, without seed 1 35, without seed 2 40, without seed 3 27, without seed 5 29. 120 fresh games (seeds 90000+): all 50, none 71, without seed 2 61; without seed 2 and with seed 1's bonus at 0, 81; also removing seeds 3 and 5 from that, 70; without seeds 2 and 3, 54; without seeds 2 and 5, 49. Two rules cost games, and the other two help.

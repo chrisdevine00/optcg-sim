@@ -58,12 +58,13 @@ test.describe('M4a: card effects through the UI', () => {
     expect(await nextDecision(page)).toBe('main');
     // Stussy needs 3 active DON!! to rest and p1 has 2: the item is there, disabled, with why.
     await page.locator('[data-zone="my-chars"][data-card="OP17-054"]').click();
-    const no = page.getByRole('menuitem', { name: /Activate: Up to 1 of your opponent/ });
+    const no = page.getByRole('menuitem', { name: /Activate ?: Up to 1 of your opponent/ });
     await expect(no).toHaveAttribute('aria-disabled', 'true');
-    await expect(no).toContainText("can't pay");
+    // The reason is on a line under the action bar's buttons.
+    await expect(page.getByRole('menu')).toContainText("can't pay");
     await page.keyboard.press('Escape');
     await page.locator('[data-zone="my-chars"][data-card="EB04-031"]').click();
-    const use = page.getByRole('menuitem', { name: /Activate: Add up to 1 active/ });
+    const use = page.getByRole('menuitem', { name: /Activate ?: Add up to 1 active/ });
     await expect(use).toBeVisible();
     await use.click();
     // "Add up to 1" asks how many (most first) for each of its two parts (E-Q11).

@@ -11,6 +11,15 @@ versions saved game records.
 Weekly data refreshes (card data and tournament lists, by their reviewed pull requests) are collected
 here and released as patch versions.
 
+### Changed
+
+- Board input, first part (owner's rule: drag only moves your own cards on your own side; every
+  other action is select, a button on the card, a target, Confirm). Selecting one of your cards now
+  shows its actions as buttons attached to the card instead of opening the detail view; "Details"
+  on that bar opens the view. An attack reads Attack, then "Choose a target" (tap one, or draw a
+  line to it), then Confirm on the card. A line can also be drawn straight from the card. Block,
+  counter, abilities and the trash and Trigger drags follow.
+
 ### Fixed
 
 - The Luffy (EB02-010) AI no longer uses its Leader's DON!! −2 at the start of every turn. It sent 2
