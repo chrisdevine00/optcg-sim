@@ -1,11 +1,11 @@
 {
-  "asOf": "2026-11-28",
+  "asOf": "2026-11-30",
   "format": "English (NA/EU/OC/LATAM/ME) Standard Regulation, Blocks 2-5 legal (Apr 1 2026 - Mar 31 2027); newest legal booster OP17 (released 2026-08-28); banned/restricted list effective 2026-10-12 (OP14-020 banned)",
   "window": {
-    "from": "2026-08-30",
-    "to": "2026-11-28"
+    "from": "2026-09-01",
+    "to": "2026-11-30"
   },
-  "countingMethod": "Sum of final placings 1-8 per leader card ID across 29 Limitless-platform online Standard events (24+ players, decklists published) from 2026-08-30 to 2026-11-28, written by npm run meta:update. Skipped: Extra Regulation events, events with a card not in the card snapshot (not yet released in English), and decklists that break the current Standard list (banned, rotated, over a restricted limit). metaShare = percent of all 2026 counted decklists. Archetypes: the top 12 leaders by top-8 count, plus any earlier archetype (kept until a person removes it).",
+  "countingMethod": "Sum of final placings 1-8 per leader card ID across 28 Limitless-platform online Standard events (24+ players, decklists published) from 2026-09-01 to 2026-11-30, written by npm run meta:update. Skipped: Extra Regulation events, events with a card not in the card snapshot (not yet released in English), and decklists that break the current Standard list (banned, rotated, over a restricted limit). metaShare = percent of all 1930 counted decklists. Archetypes: the top 12 leaders by top-8 count, plus any earlier archetype (kept until a person removes it).",
   "tierNote": "tier (onepiece.gg) is null for every archetype: onepiece.gg robots.txt disallows anthropic-ai and Claude-Web, so its pages were not opened. tierOpmetagame is from https://opmetagame.com/tier-list/ (OP-17 meta, October 2026), mapped by leader name and color.",
   "excluded": [
     {
@@ -27,13 +27,13 @@
       "colors": [
         "Blue"
       ],
-      "top8Count": 32,
+      "top8Count": 33,
       "top8ByEra": {
         "OP16 (2026-07-30..08-20)": 0,
         "OP17 pre-ban (08-21..10-11)": 22,
         "OP17 post-ban or ban-adopting (10-01..10-28)": 10
       },
-      "metaShare": 16.9,
+      "metaShare": 16.7,
       "metaSharePostBan": 16.1,
       "tier": null,
       "tierOnepieceGg": null,
@@ -272,6 +272,273 @@
       ]
     },
     {
+      "id": "ST30-001-luffy-ace",
+      "leaderId": "ST30-001",
+      "name": "Luffy & Ace",
+      "colors": [
+        "Red",
+        "Green"
+      ],
+      "top8Count": 14,
+      "top8ByEra": {
+        "OP16 (2026-07-30..08-20)": 2,
+        "OP17 pre-ban (08-21..10-11)": 10,
+        "OP17 post-ban or ban-adopting (10-01..10-28)": 8
+      },
+      "metaShare": 6.9,
+      "metaSharePostBan": 12.3,
+      "tier": null,
+      "tierOnepieceGg": null,
+      "tierOpmetagame": "S",
+      "tierOpmetagameLabel": "Red/Green Luffy & Ace",
+      "sources": [
+        "https://play.limitlesstcg.com/api/tournaments?game=OP",
+        "https://onepiece.limitlesstcg.com/cards/ST30-001",
+        "https://opmetagame.com/tier-list/"
+      ],
+      "lists": [
+        {
+          "event": "[OP17] ChinoizeCup #110 Tuesday",
+          "date": "2026-09-15",
+          "placing": "1st",
+          "player": "FenoHS",
+          "url": "https://play.limitlesstcg.com/tournament/6aa26598a4272c53be64cb9e/player/fenohs/decklist",
+          "leader": "ST30-001",
+          "main": [
+            {
+              "id": "OP01-016",
+              "count": 4
+            },
+            {
+              "id": "EB02-017",
+              "count": 4
+            },
+            {
+              "id": "EB04-002",
+              "count": 4
+            },
+            {
+              "id": "OP12-015",
+              "count": 4
+            },
+            {
+              "id": "ST30-012",
+              "count": 4
+            },
+            {
+              "id": "ST21-014",
+              "count": 4
+            },
+            {
+              "id": "ST31-001",
+              "count": 4
+            },
+            {
+              "id": "OP04-016",
+              "count": 4
+            },
+            {
+              "id": "OP12-018",
+              "count": 4
+            },
+            {
+              "id": "OP14-019",
+              "count": 4
+            },
+            {
+              "id": "OP17-017",
+              "count": 3
+            },
+            {
+              "id": "OP12-037",
+              "count": 2
+            },
+            {
+              "id": "OP06-017",
+              "count": 1
+            },
+            {
+              "id": "ST31-005",
+              "count": 4
+            }
+          ],
+          "players": 60,
+          "record": {
+            "wins": 6,
+            "losses": 0,
+            "ties": 0
+          },
+          "source": "Limitless platform API /tournaments/{id}/standings"
+        },
+        {
+          "event": "[OP17.5] ChinoizeCup #122 Tuesday",
+          "date": "2026-10-13",
+          "placing": "2nd",
+          "player": "not_dev",
+          "url": "https://play.limitlesstcg.com/tournament/6ac7880385920e4d25366a20/player/not_dev/decklist",
+          "leader": "ST30-001",
+          "main": [
+            {
+              "id": "OP01-016",
+              "count": 4
+            },
+            {
+              "id": "EB02-017",
+              "count": 4
+            },
+            {
+              "id": "EB04-002",
+              "count": 4
+            },
+            {
+              "id": "OP12-006",
+              "count": 2
+            },
+            {
+              "id": "OP12-015",
+              "count": 4
+            },
+            {
+              "id": "ST30-012",
+              "count": 4
+            },
+            {
+              "id": "OP13-037",
+              "count": 2
+            },
+            {
+              "id": "OP14-031",
+              "count": 1
+            },
+            {
+              "id": "ST21-014",
+              "count": 4
+            },
+            {
+              "id": "ST31-001",
+              "count": 4
+            },
+            {
+              "id": "OP04-016",
+              "count": 3
+            },
+            {
+              "id": "OP17-017",
+              "count": 3
+            },
+            {
+              "id": "OP12-037",
+              "count": 2
+            },
+            {
+              "id": "OP13-040",
+              "count": 2
+            },
+            {
+              "id": "OP06-017",
+              "count": 2
+            },
+            {
+              "id": "ST21-017",
+              "count": 1
+            },
+            {
+              "id": "ST31-005",
+              "count": 4
+            }
+          ],
+          "players": 64,
+          "record": {
+            "wins": 5,
+            "losses": 1,
+            "ties": 0
+          },
+          "source": "Limitless platform API /tournaments/{id}/standings"
+        },
+        {
+          "event": "[OP17] ChinoizeCup #113 Tuesday",
+          "date": "2026-09-22",
+          "placing": "2nd",
+          "player": "Gringoloco",
+          "url": "https://play.limitlesstcg.com/tournament/6aab0e3ff1243e65f9802fec/player/gringoloco/decklist",
+          "leader": "ST30-001",
+          "main": [
+            {
+              "id": "OP01-016",
+              "count": 4
+            },
+            {
+              "id": "EB02-017",
+              "count": 4
+            },
+            {
+              "id": "EB04-002",
+              "count": 4
+            },
+            {
+              "id": "ST21-003",
+              "count": 1
+            },
+            {
+              "id": "OP12-015",
+              "count": 4
+            },
+            {
+              "id": "ST30-012",
+              "count": 4
+            },
+            {
+              "id": "PRB02-005",
+              "count": 1
+            },
+            {
+              "id": "ST21-014",
+              "count": 4
+            },
+            {
+              "id": "ST31-001",
+              "count": 4
+            },
+            {
+              "id": "OP04-016",
+              "count": 4
+            },
+            {
+              "id": "OP13-040",
+              "count": 3
+            },
+            {
+              "id": "OP17-017",
+              "count": 3
+            },
+            {
+              "id": "OP01-055",
+              "count": 2
+            },
+            {
+              "id": "OP12-037",
+              "count": 2
+            },
+            {
+              "id": "OP06-018",
+              "count": 2
+            },
+            {
+              "id": "ST31-005",
+              "count": 4
+            }
+          ],
+          "players": 64,
+          "record": {
+            "wins": 5,
+            "losses": 1,
+            "ties": 0
+          },
+          "source": "Limitless platform API /tournaments/{id}/standings"
+        }
+      ]
+    },
+    {
       "id": "OP13-004-sabo",
       "leaderId": "OP13-004",
       "name": "Sabo",
@@ -279,13 +546,13 @@
         "Red",
         "Black"
       ],
-      "top8Count": 14,
+      "top8Count": 13,
       "top8ByEra": {
         "OP16 (2026-07-30..08-20)": 0,
         "OP17 pre-ban (08-21..10-11)": 11,
         "OP17 post-ban or ban-adopting (10-01..10-28)": 5
       },
-      "metaShare": 8.8,
+      "metaShare": 7.2,
       "metaSharePostBan": 7.3,
       "tier": null,
       "tierOnepieceGg": null,
@@ -552,280 +819,13 @@
       ]
     },
     {
-      "id": "ST30-001-luffy-ace",
-      "leaderId": "ST30-001",
-      "name": "Luffy & Ace",
-      "colors": [
-        "Red",
-        "Green"
-      ],
-      "top8Count": 14,
-      "top8ByEra": {
-        "OP16 (2026-07-30..08-20)": 2,
-        "OP17 pre-ban (08-21..10-11)": 10,
-        "OP17 post-ban or ban-adopting (10-01..10-28)": 8
-      },
-      "metaShare": 6.7,
-      "metaSharePostBan": 12.3,
-      "tier": null,
-      "tierOnepieceGg": null,
-      "tierOpmetagame": "S",
-      "tierOpmetagameLabel": "Red/Green Luffy & Ace",
-      "sources": [
-        "https://play.limitlesstcg.com/api/tournaments?game=OP",
-        "https://onepiece.limitlesstcg.com/cards/ST30-001",
-        "https://opmetagame.com/tier-list/"
-      ],
-      "lists": [
-        {
-          "event": "[OP17] ChinoizeCup #110 Tuesday",
-          "date": "2026-09-15",
-          "placing": "1st",
-          "player": "FenoHS",
-          "url": "https://play.limitlesstcg.com/tournament/6aa26598a4272c53be64cb9e/player/fenohs/decklist",
-          "leader": "ST30-001",
-          "main": [
-            {
-              "id": "OP01-016",
-              "count": 4
-            },
-            {
-              "id": "EB02-017",
-              "count": 4
-            },
-            {
-              "id": "EB04-002",
-              "count": 4
-            },
-            {
-              "id": "OP12-015",
-              "count": 4
-            },
-            {
-              "id": "ST30-012",
-              "count": 4
-            },
-            {
-              "id": "ST21-014",
-              "count": 4
-            },
-            {
-              "id": "ST31-001",
-              "count": 4
-            },
-            {
-              "id": "OP04-016",
-              "count": 4
-            },
-            {
-              "id": "OP12-018",
-              "count": 4
-            },
-            {
-              "id": "OP14-019",
-              "count": 4
-            },
-            {
-              "id": "OP17-017",
-              "count": 3
-            },
-            {
-              "id": "OP12-037",
-              "count": 2
-            },
-            {
-              "id": "OP06-017",
-              "count": 1
-            },
-            {
-              "id": "ST31-005",
-              "count": 4
-            }
-          ],
-          "players": 60,
-          "record": {
-            "wins": 6,
-            "losses": 0,
-            "ties": 0
-          },
-          "source": "Limitless platform API /tournaments/{id}/standings"
-        },
-        {
-          "event": "[OP17.5] ChinoizeCup #122 Tuesday",
-          "date": "2026-10-13",
-          "placing": "2nd",
-          "player": "not_dev",
-          "url": "https://play.limitlesstcg.com/tournament/6ac7880385920e4d25366a20/player/not_dev/decklist",
-          "leader": "ST30-001",
-          "main": [
-            {
-              "id": "OP01-016",
-              "count": 4
-            },
-            {
-              "id": "EB02-017",
-              "count": 4
-            },
-            {
-              "id": "EB04-002",
-              "count": 4
-            },
-            {
-              "id": "OP12-006",
-              "count": 2
-            },
-            {
-              "id": "OP12-015",
-              "count": 4
-            },
-            {
-              "id": "ST30-012",
-              "count": 4
-            },
-            {
-              "id": "OP13-037",
-              "count": 2
-            },
-            {
-              "id": "OP14-031",
-              "count": 1
-            },
-            {
-              "id": "ST21-014",
-              "count": 4
-            },
-            {
-              "id": "ST31-001",
-              "count": 4
-            },
-            {
-              "id": "OP04-016",
-              "count": 3
-            },
-            {
-              "id": "OP17-017",
-              "count": 3
-            },
-            {
-              "id": "OP12-037",
-              "count": 2
-            },
-            {
-              "id": "OP13-040",
-              "count": 2
-            },
-            {
-              "id": "OP06-017",
-              "count": 2
-            },
-            {
-              "id": "ST21-017",
-              "count": 1
-            },
-            {
-              "id": "ST31-005",
-              "count": 4
-            }
-          ],
-          "players": 64,
-          "record": {
-            "wins": 5,
-            "losses": 1,
-            "ties": 0
-          },
-          "source": "Limitless platform API /tournaments/{id}/standings"
-        },
-        {
-          "event": "[OP17] ChinoizeCup #113 Tuesday",
-          "date": "2026-09-22",
-          "placing": "2nd",
-          "player": "Gringoloco",
-          "url": "https://play.limitlesstcg.com/tournament/6aab0e3ff1243e65f9802fec/player/gringoloco/decklist",
-          "leader": "ST30-001",
-          "main": [
-            {
-              "id": "OP01-016",
-              "count": 4
-            },
-            {
-              "id": "EB02-017",
-              "count": 4
-            },
-            {
-              "id": "EB04-002",
-              "count": 4
-            },
-            {
-              "id": "ST21-003",
-              "count": 1
-            },
-            {
-              "id": "OP12-015",
-              "count": 4
-            },
-            {
-              "id": "ST30-012",
-              "count": 4
-            },
-            {
-              "id": "PRB02-005",
-              "count": 1
-            },
-            {
-              "id": "ST21-014",
-              "count": 4
-            },
-            {
-              "id": "ST31-001",
-              "count": 4
-            },
-            {
-              "id": "OP04-016",
-              "count": 4
-            },
-            {
-              "id": "OP13-040",
-              "count": 3
-            },
-            {
-              "id": "OP17-017",
-              "count": 3
-            },
-            {
-              "id": "OP01-055",
-              "count": 2
-            },
-            {
-              "id": "OP12-037",
-              "count": 2
-            },
-            {
-              "id": "OP06-018",
-              "count": 2
-            },
-            {
-              "id": "ST31-005",
-              "count": 4
-            }
-          ],
-          "players": 64,
-          "record": {
-            "wins": 5,
-            "losses": 1,
-            "ties": 0
-          },
-          "source": "Limitless platform API /tournaments/{id}/standings"
-        }
-      ]
-    },
-    {
       "id": "OP05-098-enel-yellow",
       "leaderId": "OP05-098",
       "name": "Enel",
       "colors": [
         "Yellow"
       ],
-      "top8Count": 13,
+      "top8Count": 12,
       "top8ByEra": {
         "OP16 (2026-07-30..08-20)": 1,
         "OP17 pre-ban (08-21..10-11)": 4,
@@ -1074,7 +1074,7 @@
         "OP17 pre-ban (08-21..10-11)": 21,
         "OP17 post-ban or ban-adopting (10-01..10-28)": 2
       },
-      "metaShare": 6.4,
+      "metaShare": 5.5,
       "metaSharePostBan": 2.6,
       "tier": null,
       "tierOnepieceGg": null,
@@ -1321,7 +1321,7 @@
         "OP17 pre-ban (08-21..10-11)": 11,
         "OP17 post-ban or ban-adopting (10-01..10-28)": 4
       },
-      "metaShare": 6.4,
+      "metaShare": 5.6,
       "metaSharePostBan": 7.9,
       "tier": null,
       "tierOnepieceGg": null,
@@ -1575,169 +1575,85 @@
       ]
     },
     {
-      "id": "OP17-079-luffy-black",
-      "leaderId": "OP17-079",
-      "name": "Monkey.D.Luffy",
+      "id": "OP09-042-buggy",
+      "leaderId": "OP09-042",
+      "name": "Buggy",
       "colors": [
-        "Black"
+        "Blue"
       ],
-      "top8Count": 10,
-      "top8ByEra": {
-        "OP16 (2026-07-30..08-20)": 0,
-        "OP17 pre-ban (08-21..10-11)": 9,
-        "OP17 post-ban or ban-adopting (10-01..10-28)": 5
-      },
-      "metaShare": 6.9,
-      "metaSharePostBan": 10.2,
+      "top8Count": 9,
+      "metaShare": 5.1,
       "tier": null,
-      "tierOnepieceGg": null,
-      "tierOpmetagame": "S",
-      "tierOpmetagameLabel": "Black Luffy (name match; page shows no card ID)",
       "sources": [
-        "https://play.limitlesstcg.com/api/tournaments?game=OP",
-        "https://onepiece.limitlesstcg.com/cards/OP17-079",
-        "https://opmetagame.com/tier-list/"
+        "https://play.limitlesstcg.com/api/tournaments?game=OP"
       ],
       "lists": [
         {
-          "event": "[OP17.5] ChinoizeCup #118 Monday",
-          "date": "2026-10-05",
+          "event": "[OP18] ChinoizeCup #139 MONDAY",
+          "date": "2026-11-23",
           "placing": "1st",
-          "player": "trocheesy",
-          "url": "https://play.limitlesstcg.com/tournament/6abcfca9783097f8dcb7408b/player/trocheesy/decklist",
-          "leader": "OP17-079",
+          "player": "NinjaTrain",
+          "url": "https://play.limitlesstcg.com/tournament/6afdc0fcb2fccaf0272d581c/player/ninjatrain/decklist",
+          "leader": "OP09-042",
           "main": [
             {
-              "id": "OP17-086",
+              "id": "OP09-056",
               "count": 4
             },
             {
-              "id": "OP17-094",
+              "id": "ST25-002",
               "count": 4
             },
             {
-              "id": "OP17-084",
+              "id": "ST25-004",
+              "count": 4
+            },
+            {
+              "id": "ST25-005",
+              "count": 4
+            },
+            {
+              "id": "OP16-056",
+              "count": 4
+            },
+            {
+              "id": "OP09-048",
+              "count": 4
+            },
+            {
+              "id": "ST33-004",
+              "count": 4
+            },
+            {
+              "id": "OP16-051",
               "count": 2
             },
             {
-              "id": "OP17-080",
-              "count": 4
-            },
-            {
-              "id": "OP17-081",
-              "count": 4
-            },
-            {
-              "id": "OP17-082",
-              "count": 4
-            },
-            {
-              "id": "OP17-087",
-              "count": 4
-            },
-            {
-              "id": "OP17-095",
-              "count": 4
-            },
-            {
-              "id": "OP17-090",
+              "id": "P-084",
               "count": 2
             },
             {
-              "id": "OP17-089",
-              "count": 3
-            },
-            {
-              "id": "OP15-088",
+              "id": "ST25-003",
               "count": 4
             },
             {
-              "id": "OP17-119",
+              "id": "EB05-021",
               "count": 4
             },
             {
-              "id": "OP17-093",
+              "id": "OP09-051",
               "count": 4
             },
             {
-              "id": "OP17-098",
-              "count": 1
+              "id": "OP09-057",
+              "count": 4
             },
             {
-              "id": "ST14-017",
+              "id": "EB02-031",
               "count": 2
             }
           ],
-          "players": 64,
-          "record": {
-            "wins": 6,
-            "losses": 0,
-            "ties": 0
-          },
-          "source": "Limitless platform API /tournaments/{id}/standings"
-        },
-        {
-          "event": "[OP17] ChinoizeCup #116 Tuesday",
-          "date": "2026-09-29",
-          "placing": "1st",
-          "player": "snorlax1cynda",
-          "url": "https://play.limitlesstcg.com/tournament/6ab4e651e905c1db687493fe/player/snorlax1cynda/decklist",
-          "leader": "OP17-079",
-          "main": [
-            {
-              "id": "OP17-086",
-              "count": 4
-            },
-            {
-              "id": "OP17-094",
-              "count": 4
-            },
-            {
-              "id": "OP17-084",
-              "count": 2
-            },
-            {
-              "id": "OP17-080",
-              "count": 4
-            },
-            {
-              "id": "OP17-081",
-              "count": 4
-            },
-            {
-              "id": "OP17-082",
-              "count": 4
-            },
-            {
-              "id": "OP17-087",
-              "count": 4
-            },
-            {
-              "id": "OP17-095",
-              "count": 4
-            },
-            {
-              "id": "OP17-089",
-              "count": 4
-            },
-            {
-              "id": "OP15-088",
-              "count": 4
-            },
-            {
-              "id": "OP17-119",
-              "count": 4
-            },
-            {
-              "id": "OP17-093",
-              "count": 4
-            },
-            {
-              "id": "ST14-017",
-              "count": 4
-            }
-          ],
-          "players": 119,
+          "players": 105,
           "record": {
             "wins": 7,
             "losses": 0,
@@ -1746,83 +1662,165 @@
           "source": "Limitless platform API /tournaments/{id}/standings"
         },
         {
-          "event": "ROAD TO FINALS UTRECHT - WIN A CASE",
-          "date": "2026-08-30",
-          "placing": "1st",
-          "player": "Jonathan_Frakes",
-          "url": "https://play.limitlesstcg.com/tournament/6a438fca83fd320299bd49ef/player/jonathan_frakes/decklist",
-          "leader": "OP17-079",
+          "event": "[EB05] ChinoizeCup #131 TUESDAY",
+          "date": "2026-11-03",
+          "placing": "3rd",
+          "player": "Gyan",
+          "url": "https://play.limitlesstcg.com/tournament/6ae3115f80a8f79408d20af6/player/gyan/decklist",
+          "leader": "OP09-042",
           "main": [
             {
-              "id": "OP17-094",
+              "id": "OP09-056",
               "count": 4
             },
             {
-              "id": "OP17-086",
+              "id": "ST25-002",
+              "count": 4
+            },
+            {
+              "id": "ST25-005",
+              "count": 4
+            },
+            {
+              "id": "OP16-056",
+              "count": 4
+            },
+            {
+              "id": "ST25-001",
               "count": 3
             },
             {
-              "id": "OP17-084",
+              "id": "OP09-048",
+              "count": 4
+            },
+            {
+              "id": "OP12-049",
+              "count": 4
+            },
+            {
+              "id": "OP16-051",
               "count": 2
             },
             {
-              "id": "OP17-080",
+              "id": "P-084",
+              "count": 1
+            },
+            {
+              "id": "ST25-003",
               "count": 4
             },
             {
-              "id": "OP17-081",
+              "id": "EB05-021",
               "count": 4
             },
             {
-              "id": "OP17-082",
+              "id": "OP09-051",
               "count": 4
             },
             {
-              "id": "OP17-095",
+              "id": "OP09-057",
               "count": 4
             },
             {
-              "id": "OP17-087",
-              "count": 3
-            },
-            {
-              "id": "OP17-091",
-              "count": 3
-            },
-            {
-              "id": "OP17-090",
+              "id": "OP06-058",
               "count": 2
             },
             {
-              "id": "OP17-089",
-              "count": 3
-            },
-            {
-              "id": "OP15-088",
-              "count": 4
-            },
-            {
-              "id": "OP17-119",
-              "count": 4
-            },
-            {
-              "id": "OP17-093",
-              "count": 4
-            },
-            {
-              "id": "OP17-098",
+              "id": "OP09-060",
               "count": 2
             }
           ],
-          "players": 240,
+          "players": 53,
           "record": {
-            "wins": 10,
-            "losses": 2,
+            "wins": 5,
+            "losses": 1,
+            "ties": 0
+          },
+          "source": "Limitless platform API /tournaments/{id}/standings"
+        },
+        {
+          "event": "[OP18] ChinoizeCup #141 WEDNESDAY",
+          "date": "2026-11-25",
+          "placing": "4th",
+          "player": "Kevnoa",
+          "url": "https://play.limitlesstcg.com/tournament/6afdc376b2fccaf0272d582d/player/kevnoa/decklist",
+          "leader": "OP09-042",
+          "main": [
+            {
+              "id": "OP09-056",
+              "count": 4
+            },
+            {
+              "id": "OP18-047",
+              "count": 2
+            },
+            {
+              "id": "OP18-051",
+              "count": 2
+            },
+            {
+              "id": "ST25-002",
+              "count": 4
+            },
+            {
+              "id": "ST25-005",
+              "count": 4
+            },
+            {
+              "id": "OP16-056",
+              "count": 4
+            },
+            {
+              "id": "ST25-001",
+              "count": 2
+            },
+            {
+              "id": "OP09-048",
+              "count": 4
+            },
+            {
+              "id": "OP12-049",
+              "count": 2
+            },
+            {
+              "id": "P-084",
+              "count": 2
+            },
+            {
+              "id": "ST25-003",
+              "count": 4
+            },
+            {
+              "id": "EB05-021",
+              "count": 4
+            },
+            {
+              "id": "OP09-051",
+              "count": 4
+            },
+            {
+              "id": "OP18-059",
+              "count": 2
+            },
+            {
+              "id": "OP09-057",
+              "count": 4
+            },
+            {
+              "id": "OP16-058",
+              "count": 2
+            }
+          ],
+          "players": 78,
+          "record": {
+            "wins": 5,
+            "losses": 1,
             "ties": 0
           },
           "source": "Limitless platform API /tournaments/{id}/standings"
         }
-      ]
+      ],
+      "guidePending": true
     },
     {
       "id": "OP12-061-rosinante",
@@ -1838,7 +1836,7 @@
         "OP17 pre-ban (08-21..10-11)": 2,
         "OP17 post-ban or ban-adopting (10-01..10-28)": 3
       },
-      "metaShare": 3.2,
+      "metaShare": 3.4,
       "metaSharePostBan": 4.4,
       "tier": null,
       "tierOnepieceGg": null,
@@ -2104,7 +2102,7 @@
         "OP17 pre-ban (08-21..10-11)": 8,
         "OP17 post-ban or ban-adopting (10-01..10-28)": 1
       },
-      "metaShare": 4.6,
+      "metaShare": 4.7,
       "metaSharePostBan": 4.1,
       "tier": null,
       "tierOnepieceGg": null,
@@ -2284,11 +2282,11 @@
           "source": "Limitless platform API /tournaments/{id}/standings"
         },
         {
-          "event": "[OP18] ChinoizeCup #138 WEDNESDAY",
-          "date": "2026-11-18",
+          "event": "[OP18] ChinoizeCup #139 MONDAY",
+          "date": "2026-11-23",
           "placing": "3rd",
-          "player": "Canepis",
-          "url": "https://play.limitlesstcg.com/tournament/6af58c7300d53a11f5b91e38/player/canepis/decklist",
+          "player": "penguino s",
+          "url": "https://play.limitlesstcg.com/tournament/6afdc0fcb2fccaf0272d581c/player/penaraul05/decklist",
           "leader": "OP15-058",
           "main": [
             {
@@ -2300,12 +2298,12 @@
               "count": 4
             },
             {
-              "id": "OP15-066",
+              "id": "OP15-067",
               "count": 4
             },
             {
-              "id": "OP15-067",
-              "count": 4
+              "id": "OP15-066",
+              "count": 2
             },
             {
               "id": "ST10-010",
@@ -2324,15 +2322,19 @@
               "count": 4
             },
             {
+              "id": "OP07-064",
+              "count": 1
+            },
+            {
+              "id": "OP15-060",
+              "count": 1
+            },
+            {
               "id": "OP15-075",
               "count": 4
             },
             {
               "id": "OP15-076",
-              "count": 4
-            },
-            {
-              "id": "OP15-077",
               "count": 4
             },
             {
@@ -2344,267 +2346,31 @@
               "count": 3
             },
             {
+              "id": "OP15-077",
+              "count": 3
+            },
+            {
               "id": "OP13-076",
-              "count": 1
+              "count": 2
             },
             {
               "id": "OP05-077",
-              "count": 3
+              "count": 2
+            },
+            {
+              "id": "OP09-077",
+              "count": 1
             }
           ],
-          "players": 60,
+          "players": 105,
           "record": {
-            "wins": 5,
+            "wins": 6,
             "losses": 1,
             "ties": 0
           },
           "source": "Limitless platform API /tournaments/{id}/standings"
         }
       ]
-    },
-    {
-      "id": "OP09-042-buggy",
-      "leaderId": "OP09-042",
-      "name": "Buggy",
-      "colors": [
-        "Blue"
-      ],
-      "top8Count": 8,
-      "metaShare": 4.2,
-      "tier": null,
-      "sources": [
-        "https://play.limitlesstcg.com/api/tournaments?game=OP"
-      ],
-      "lists": [
-        {
-          "event": "[EB05] ChinoizeCup #131 TUESDAY",
-          "date": "2026-11-03",
-          "placing": "3rd",
-          "player": "Gyan",
-          "url": "https://play.limitlesstcg.com/tournament/6ae3115f80a8f79408d20af6/player/gyan/decklist",
-          "leader": "OP09-042",
-          "main": [
-            {
-              "id": "OP09-056",
-              "count": 4
-            },
-            {
-              "id": "ST25-002",
-              "count": 4
-            },
-            {
-              "id": "ST25-005",
-              "count": 4
-            },
-            {
-              "id": "OP16-056",
-              "count": 4
-            },
-            {
-              "id": "ST25-001",
-              "count": 3
-            },
-            {
-              "id": "OP09-048",
-              "count": 4
-            },
-            {
-              "id": "OP12-049",
-              "count": 4
-            },
-            {
-              "id": "OP16-051",
-              "count": 2
-            },
-            {
-              "id": "P-084",
-              "count": 1
-            },
-            {
-              "id": "ST25-003",
-              "count": 4
-            },
-            {
-              "id": "EB05-021",
-              "count": 4
-            },
-            {
-              "id": "OP09-051",
-              "count": 4
-            },
-            {
-              "id": "OP09-057",
-              "count": 4
-            },
-            {
-              "id": "OP06-058",
-              "count": 2
-            },
-            {
-              "id": "OP09-060",
-              "count": 2
-            }
-          ],
-          "players": 53,
-          "record": {
-            "wins": 5,
-            "losses": 1,
-            "ties": 0
-          },
-          "source": "Limitless platform API /tournaments/{id}/standings"
-        },
-        {
-          "event": "[OP18] ChinoizeCup #141 WEDNESDAY",
-          "date": "2026-11-25",
-          "placing": "4th",
-          "player": "Kevnoa",
-          "url": "https://play.limitlesstcg.com/tournament/6afdc376b2fccaf0272d582d/player/kevnoa/decklist",
-          "leader": "OP09-042",
-          "main": [
-            {
-              "id": "OP09-056",
-              "count": 4
-            },
-            {
-              "id": "OP18-047",
-              "count": 2
-            },
-            {
-              "id": "OP18-051",
-              "count": 2
-            },
-            {
-              "id": "ST25-002",
-              "count": 4
-            },
-            {
-              "id": "ST25-005",
-              "count": 4
-            },
-            {
-              "id": "OP16-056",
-              "count": 4
-            },
-            {
-              "id": "ST25-001",
-              "count": 2
-            },
-            {
-              "id": "OP09-048",
-              "count": 4
-            },
-            {
-              "id": "OP12-049",
-              "count": 2
-            },
-            {
-              "id": "P-084",
-              "count": 2
-            },
-            {
-              "id": "ST25-003",
-              "count": 4
-            },
-            {
-              "id": "EB05-021",
-              "count": 4
-            },
-            {
-              "id": "OP09-051",
-              "count": 4
-            },
-            {
-              "id": "OP18-059",
-              "count": 2
-            },
-            {
-              "id": "OP09-057",
-              "count": 4
-            },
-            {
-              "id": "OP16-058",
-              "count": 2
-            }
-          ],
-          "players": 78,
-          "record": {
-            "wins": 5,
-            "losses": 1,
-            "ties": 0
-          },
-          "source": "Limitless platform API /tournaments/{id}/standings"
-        },
-        {
-          "event": "[OP18] ChinoizeCup #137 TUESDAY",
-          "date": "2026-11-17",
-          "placing": "4th",
-          "player": "BMKid",
-          "url": "https://play.limitlesstcg.com/tournament/6af58a2900d53a11f5b91e31/player/bmkid/decklist",
-          "leader": "OP09-042",
-          "main": [
-            {
-              "id": "OP09-056",
-              "count": 4
-            },
-            {
-              "id": "OP17-050",
-              "count": 4
-            },
-            {
-              "id": "ST25-002",
-              "count": 4
-            },
-            {
-              "id": "ST25-004",
-              "count": 4
-            },
-            {
-              "id": "ST25-005",
-              "count": 4
-            },
-            {
-              "id": "OP16-056",
-              "count": 4
-            },
-            {
-              "id": "OP09-048",
-              "count": 4
-            },
-            {
-              "id": "ST33-004",
-              "count": 4
-            },
-            {
-              "id": "ST25-003",
-              "count": 4
-            },
-            {
-              "id": "EB05-021",
-              "count": 4
-            },
-            {
-              "id": "OP09-051",
-              "count": 4
-            },
-            {
-              "id": "OP09-057",
-              "count": 4
-            },
-            {
-              "id": "OP06-058",
-              "count": 2
-            }
-          ],
-          "players": 95,
-          "record": {
-            "wins": 5,
-            "losses": 1,
-            "ties": 0
-          },
-          "source": "Limitless platform API /tournaments/{id}/standings"
-        }
-      ],
-      "guidePending": true
     },
     {
       "id": "OP18-060-saint-gunko",
@@ -2614,8 +2380,8 @@
         "Purple",
         "Black"
       ],
-      "top8Count": 8,
-      "metaShare": 2.3,
+      "top8Count": 9,
+      "metaShare": 3.4,
       "tier": null,
       "sources": [
         "https://play.limitlesstcg.com/api/tournaments?game=OP"
@@ -2852,6 +2618,256 @@
       "guidePending": true
     },
     {
+      "id": "OP17-079-luffy-black",
+      "leaderId": "OP17-079",
+      "name": "Monkey.D.Luffy",
+      "colors": [
+        "Black"
+      ],
+      "top8Count": 8,
+      "top8ByEra": {
+        "OP16 (2026-07-30..08-20)": 0,
+        "OP17 pre-ban (08-21..10-11)": 9,
+        "OP17 post-ban or ban-adopting (10-01..10-28)": 5
+      },
+      "metaShare": 6.5,
+      "metaSharePostBan": 10.2,
+      "tier": null,
+      "tierOnepieceGg": null,
+      "tierOpmetagame": "S",
+      "tierOpmetagameLabel": "Black Luffy (name match; page shows no card ID)",
+      "sources": [
+        "https://play.limitlesstcg.com/api/tournaments?game=OP",
+        "https://onepiece.limitlesstcg.com/cards/OP17-079",
+        "https://opmetagame.com/tier-list/"
+      ],
+      "lists": [
+        {
+          "event": "[OP17.5] ChinoizeCup #118 Monday",
+          "date": "2026-10-05",
+          "placing": "1st",
+          "player": "trocheesy",
+          "url": "https://play.limitlesstcg.com/tournament/6abcfca9783097f8dcb7408b/player/trocheesy/decklist",
+          "leader": "OP17-079",
+          "main": [
+            {
+              "id": "OP17-086",
+              "count": 4
+            },
+            {
+              "id": "OP17-094",
+              "count": 4
+            },
+            {
+              "id": "OP17-084",
+              "count": 2
+            },
+            {
+              "id": "OP17-080",
+              "count": 4
+            },
+            {
+              "id": "OP17-081",
+              "count": 4
+            },
+            {
+              "id": "OP17-082",
+              "count": 4
+            },
+            {
+              "id": "OP17-087",
+              "count": 4
+            },
+            {
+              "id": "OP17-095",
+              "count": 4
+            },
+            {
+              "id": "OP17-090",
+              "count": 2
+            },
+            {
+              "id": "OP17-089",
+              "count": 3
+            },
+            {
+              "id": "OP15-088",
+              "count": 4
+            },
+            {
+              "id": "OP17-119",
+              "count": 4
+            },
+            {
+              "id": "OP17-093",
+              "count": 4
+            },
+            {
+              "id": "OP17-098",
+              "count": 1
+            },
+            {
+              "id": "ST14-017",
+              "count": 2
+            }
+          ],
+          "players": 64,
+          "record": {
+            "wins": 6,
+            "losses": 0,
+            "ties": 0
+          },
+          "source": "Limitless platform API /tournaments/{id}/standings"
+        },
+        {
+          "event": "[OP17] ChinoizeCup #116 Tuesday",
+          "date": "2026-09-29",
+          "placing": "1st",
+          "player": "snorlax1cynda",
+          "url": "https://play.limitlesstcg.com/tournament/6ab4e651e905c1db687493fe/player/snorlax1cynda/decklist",
+          "leader": "OP17-079",
+          "main": [
+            {
+              "id": "OP17-086",
+              "count": 4
+            },
+            {
+              "id": "OP17-094",
+              "count": 4
+            },
+            {
+              "id": "OP17-084",
+              "count": 2
+            },
+            {
+              "id": "OP17-080",
+              "count": 4
+            },
+            {
+              "id": "OP17-081",
+              "count": 4
+            },
+            {
+              "id": "OP17-082",
+              "count": 4
+            },
+            {
+              "id": "OP17-087",
+              "count": 4
+            },
+            {
+              "id": "OP17-095",
+              "count": 4
+            },
+            {
+              "id": "OP17-089",
+              "count": 4
+            },
+            {
+              "id": "OP15-088",
+              "count": 4
+            },
+            {
+              "id": "OP17-119",
+              "count": 4
+            },
+            {
+              "id": "OP17-093",
+              "count": 4
+            },
+            {
+              "id": "ST14-017",
+              "count": 4
+            }
+          ],
+          "players": 119,
+          "record": {
+            "wins": 7,
+            "losses": 0,
+            "ties": 0
+          },
+          "source": "Limitless platform API /tournaments/{id}/standings"
+        },
+        {
+          "event": "[OP17] ChinoizeCup #105 Wednesday",
+          "date": "2026-09-02",
+          "placing": "2nd",
+          "player": "TheEgman",
+          "url": "https://play.limitlesstcg.com/tournament/6a8f06390580a332c84204b0/player/theegman/decklist",
+          "leader": "OP17-079",
+          "main": [
+            {
+              "id": "OP17-086",
+              "count": 4
+            },
+            {
+              "id": "OP17-094",
+              "count": 4
+            },
+            {
+              "id": "OP05-082",
+              "count": 3
+            },
+            {
+              "id": "OP17-080",
+              "count": 4
+            },
+            {
+              "id": "OP17-081",
+              "count": 4
+            },
+            {
+              "id": "OP17-087",
+              "count": 4
+            },
+            {
+              "id": "OP17-091",
+              "count": 4
+            },
+            {
+              "id": "OP17-095",
+              "count": 3
+            },
+            {
+              "id": "OP17-089",
+              "count": 3
+            },
+            {
+              "id": "OP15-088",
+              "count": 2
+            },
+            {
+              "id": "OP17-119",
+              "count": 4
+            },
+            {
+              "id": "OP17-093",
+              "count": 3
+            },
+            {
+              "id": "OP17-098",
+              "count": 3
+            },
+            {
+              "id": "OP17-096",
+              "count": 2
+            },
+            {
+              "id": "ST14-017",
+              "count": 3
+            }
+          ],
+          "players": 64,
+          "record": {
+            "wins": 5,
+            "losses": 1,
+            "ties": 0
+          },
+          "source": "Limitless platform API /tournaments/{id}/standings"
+        }
+      ]
+    },
+    {
       "id": "ST10-002-monkey-d-luffy",
       "leaderId": "ST10-002",
       "name": "Monkey.D.Luffy",
@@ -2859,8 +2875,8 @@
         "Purple",
         "Red"
       ],
-      "top8Count": 7,
-      "metaShare": 2.1,
+      "top8Count": 8,
+      "metaShare": 2.5,
       "tier": null,
       "sources": [
         "https://play.limitlesstcg.com/api/tournaments?game=OP"
@@ -3110,7 +3126,7 @@
         "OP17 pre-ban (08-21..10-11)": 1,
         "OP17 post-ban or ban-adopting (10-01..10-28)": 2
       },
-      "metaShare": 1.3,
+      "metaShare": 1.5,
       "metaSharePostBan": 1.5,
       "tier": null,
       "tierOnepieceGg": null,
@@ -3373,7 +3389,7 @@
         "OP17 pre-ban (08-21..10-11)": 3,
         "OP17 post-ban or ban-adopting (10-01..10-28)": 2
       },
-      "metaShare": 2.6,
+      "metaShare": 2.7,
       "metaSharePostBan": 5.6,
       "tier": null,
       "tierOnepieceGg": null,
@@ -3639,7 +3655,7 @@
         "OP17 pre-ban (08-21..10-11)": 1,
         "OP17 post-ban or ban-adopting (10-01..10-28)": 4
       },
-      "metaShare": 0.7,
+      "metaShare": 0.8,
       "metaSharePostBan": 2.9,
       "tier": null,
       "tierOnepieceGg": null,
@@ -3901,7 +3917,7 @@
         "Purple"
       ],
       "top8Count": 1,
-      "metaShare": 0.6,
+      "metaShare": 0.8,
       "metaSharePostBan": 0,
       "tier": null,
       "tierOnepieceGg": null,
@@ -3982,164 +3998,6 @@
           "record": {
             "wins": 5,
             "losses": 1,
-            "ties": 0
-          },
-          "source": "Limitless platform API /tournaments/{id}/standings"
-        },
-        {
-          "event": "[OP18] ChinoizeCup #141 WEDNESDAY",
-          "date": "2026-11-25",
-          "placing": "14th",
-          "player": "Simpiii",
-          "url": "https://play.limitlesstcg.com/tournament/6afdc376b2fccaf0272d582d/player/simpiii/decklist",
-          "leader": "OP18-021",
-          "main": [
-            {
-              "id": "EB02-017",
-              "count": 2
-            },
-            {
-              "id": "OP18-070",
-              "count": 2
-            },
-            {
-              "id": "OP18-061",
-              "count": 4
-            },
-            {
-              "id": "ST18-004",
-              "count": 4
-            },
-            {
-              "id": "OP18-031",
-              "count": 4
-            },
-            {
-              "id": "OP18-066",
-              "count": 4
-            },
-            {
-              "id": "OP18-072",
-              "count": 3
-            },
-            {
-              "id": "EB02-061",
-              "count": 2
-            },
-            {
-              "id": "OP18-034",
-              "count": 2
-            },
-            {
-              "id": "OP15-078",
-              "count": 2
-            },
-            {
-              "id": "OP09-078",
-              "count": 4
-            },
-            {
-              "id": "EB02-021",
-              "count": 1
-            },
-            {
-              "id": "OP18-075",
-              "count": 4
-            },
-            {
-              "id": "OP18-076",
-              "count": 4
-            },
-            {
-              "id": "OP18-077",
-              "count": 4
-            },
-            {
-              "id": "OP18-078",
-              "count": 4
-            }
-          ],
-          "players": 78,
-          "record": {
-            "wins": 4,
-            "losses": 2,
-            "ties": 0
-          },
-          "source": "Limitless platform API /tournaments/{id}/standings"
-        },
-        {
-          "event": "[OP18] ChinoizeCup #136 MONDAY",
-          "date": "2026-11-16",
-          "placing": "28th",
-          "player": "trocheesy",
-          "url": "https://play.limitlesstcg.com/tournament/6af5879bdcbca32da6c4f034/player/trocheesy/decklist",
-          "leader": "OP18-021",
-          "main": [
-            {
-              "id": "EB02-017",
-              "count": 4
-            },
-            {
-              "id": "OP18-070",
-              "count": 4
-            },
-            {
-              "id": "OP15-035",
-              "count": 3
-            },
-            {
-              "id": "OP18-061",
-              "count": 4
-            },
-            {
-              "id": "OP18-031",
-              "count": 4
-            },
-            {
-              "id": "EB02-035",
-              "count": 4
-            },
-            {
-              "id": "OP18-072",
-              "count": 3
-            },
-            {
-              "id": "OP18-034",
-              "count": 4
-            },
-            {
-              "id": "EB02-061",
-              "count": 1
-            },
-            {
-              "id": "OP18-118",
-              "count": 3
-            },
-            {
-              "id": "OP18-074",
-              "count": 4
-            },
-            {
-              "id": "OP18-076",
-              "count": 4
-            },
-            {
-              "id": "OP18-078",
-              "count": 4
-            },
-            {
-              "id": "OP18-075",
-              "count": 2
-            },
-            {
-              "id": "OP18-077",
-              "count": 2
-            }
-          ],
-          "players": 121,
-          "record": {
-            "wins": 4,
-            "losses": 3,
             "ties": 0
           },
           "source": "Limitless platform API /tournaments/{id}/standings"
