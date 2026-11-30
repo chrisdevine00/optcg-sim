@@ -8,7 +8,14 @@
  * actions are on its action bar, not here (board.md PD-9). It takes focus; Escape, the close button or a click outside closes it and returns
  * focus to the card.
  */
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from 'react';
 import { automation } from '@optcg/cards';
 import { CardFace } from '../../art/index.ts';
 import { SCRIPTED } from '../../cards/scripts.ts';
@@ -48,6 +55,9 @@ export function CardDock({
   rect,
   onClose,
   children,
+  moved,
+  onMove,
+  onReset,
 }: {
   g: G;
   handle: string;
@@ -57,9 +67,37 @@ export function CardDock({
   onClose: () => void;
   /** The card's actions, shown in the detail view. */
   children?: ReactNode;
+  /** The preview was dragged to a place of the player's own (owner, 2026-11-30). */
+  moved?: boolean;
+  /** Drag of the preview's bar: its new top-left; `done` on release (then it is remembered). */
+  onMove?: (x: number, y: number, done: boolean) => void;
+  /** Put the preview back in its default place. */
+  onReset?: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const c = g.cardOf(handle);
+  // The detail view can be dragged by its header; it re-centres for the next card.
+  const [off, setOff] = useState<{ handle: string; x: number; y: number } | null>(null);
+  const offset = off && off.handle === handle ? off : { x: 0, y: 0 };
+  /** Pointer drag of a bar: `to` gets the pointer's movement since the press. */
+  const dragBar =
+    (to: (dx: number, dy: number, done: boolean) => void) =>
+    (e: ReactPointerEvent<HTMLElement>) => {
+      if (e.button !== 0 || (e.target as HTMLElement).closest('button, .dock-btn')) return;
+      e.preventDefault();
+      const x0 = e.clientX;
+      const y0 = e.clientY;
+      const move = (m: PointerEvent) => to(m.clientX - x0, m.clientY - y0, false);
+      const up = (m: PointerEvent) => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', up);
+        to(m.clientX - x0, m.clientY - y0, true);
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+    };
   useEffect(() => {
     if (!pinned) return;
     // The first action if the card has one (as the action menu always did), else the close button.
@@ -236,8 +274,11 @@ export function CardDock({
           ref={ref}
           className="dock pinned detail"
           style={{
-            left: Math.round((boardW - (sw + 24 + side)) / 2),
-            top: Math.round((H - sh) / 2),
+            left: Math.max(
+              8 - (sw + 24 + side) / 2,
+              Math.min(Math.round((boardW - (sw + 24 + side)) / 2) + offset.x, g.L.W - 80),
+            ),
+            top: Math.max(0, Math.min(Math.round((H - sh) / 2) + offset.y, H - 48)),
             width: sw + 24 + side,
             height: sh,
           }}
@@ -275,7 +316,14 @@ export function CardDock({
         >
           {face(sw)}
           <div className="dock-side" style={{ width: side }}>
-            <div className="dock-head">
+            <div
+              className="dock-head movable"
+              title="Drag to move"
+              onPointerDown={(e) => {
+                const from = { ...offset };
+                dragBar((dx, dy) => setOff({ handle, x: from.x + dx, y: from.y + dy }))(e);
+              }}
+            >
               <div>
                 <h2>{card.name}</h2>
                 <p className="subtle">
@@ -359,6 +407,29 @@ export function CardDock({
       // box (WCAG 1.4.13 hoverable, M10 W5-1).
       aria-hidden={true}
     >
+      {/* Pointer-only controls (the preview is aria-hidden; Escape closes it from the keyboard):
+          drag the bar to move the preview, ↺ puts it back, ✕ closes it. */}
+      {onMove && (
+        <div
+          className="dock-bar"
+          // A press here never moves keyboard focus: focus returning to the card would reopen the
+          // preview that ✕ just closed.
+          onMouseDown={(e) => e.preventDefault()}
+          title="Drag to move"
+          onPointerDown={dragBar((dx, dy, done) => onMove(rect.x + dx, rect.y + dy, done))}
+        >
+          <span className="dock-grip">⠿ Drag to move</span>
+          {/* Spans, not buttons: the preview must hold nothing focusable (M3-30). */}
+          {moved && onReset && (
+            <span className="dock-btn" title="Put back" onClick={onReset}>
+              ↺
+            </span>
+          )}
+          <span className="dock-btn dock-x" title="Close" onClick={onClose}>
+            ✕
+          </span>
+        </div>
+      )}
       <div className="dock-body">
         {face(artW)}
         <div className="dock-info">

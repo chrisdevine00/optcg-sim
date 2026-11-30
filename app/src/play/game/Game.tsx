@@ -72,6 +72,7 @@ function markAnnounced(key: string) {
 }
 
 /** Where focus returns when a dialog, menu or the inspector closes (accessibility §4.3). */
+const DOCK_POS_KEY = 'optcg.dockPos';
 const focusMemory: { el: HTMLElement | null } = { el: null };
 const veilFocus = { pending: false };
 function markVeilFocus() {
@@ -151,6 +152,26 @@ export function Game({
   const [pk0, setPk0] = useState<{ key: string; p: string[] }>({ key: decisionKey, p: [] });
   const [roving, setRoving] = useState<Record<string, number>>({});
   const [dock, setDock] = useState<DockState>({ handle: null, pinned: false, how: 'hover' });
+  // Where the player dragged the card preview, if anywhere (kept between games on this device).
+  const [dockPos, setDockPos0] = useState<{ x: number; y: number } | null>(() => {
+    try {
+      const p = JSON.parse(window.localStorage.getItem(DOCK_POS_KEY) ?? 'null') as unknown;
+      const q = p as { x?: unknown; y?: unknown } | null;
+      return q && typeof q.x === 'number' && typeof q.y === 'number' ? { x: q.x, y: q.y } : null;
+    } catch {
+      return null;
+    }
+  });
+  const setDockPos = (p: { x: number; y: number } | null, keep: boolean) => {
+    setDockPos0(p);
+    if (!keep) return;
+    try {
+      if (p) window.localStorage.setItem(DOCK_POS_KEY, JSON.stringify(p));
+      else window.localStorage.removeItem(DOCK_POS_KEY);
+    } catch {
+      // Private mode or blocked storage: the place holds for this game only.
+    }
+  };
   const [dialog, setDialog] = useState<DialogState>(null);
   const [why, setWhy] = useState<{ text: string; at: Rect | null } | null>(null);
   const [goto, setGotoState] = useState(false);
@@ -1239,7 +1260,15 @@ export function Game({
       )
       .forEach((el) => add(el));
     avoid.push(L.mid);
-    return placeDock(L, avoid, tall, dock.pinned);
+    const r = placeDock(L, avoid, tall, dock.pinned);
+    // The player's own place for the preview (dragged there; remembered) wins over ours.
+    if (r && dockPos && !dock.pinned)
+      return {
+        ...r,
+        x: Math.max(0, Math.min(dockPos.x, L.W - r.w)),
+        y: Math.max(0, Math.min(dockPos.y, L.H - r.h)),
+      };
+    return r;
   })();
 
   // WCAG 1.4.13 hoverable (M10 W5-1): a hover preview stays open while the pointer is inside its box, so
@@ -1555,6 +1584,9 @@ export function Game({
                   handle={dock.handle}
                   pinned={dock.pinned}
                   rect={dockRect}
+                  moved={!!dockPos}
+                  onMove={(x, y, done) => setDockPos({ x: Math.round(x), y: Math.round(y) }, done)}
+                  onReset={() => setDockPos(null, true)}
                   onClose={() => {
                     setDock({ handle: null, pinned: false, how: 'hover' });
                     // Closing the detail view drops the selection it made (M11).

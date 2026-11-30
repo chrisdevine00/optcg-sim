@@ -504,6 +504,8 @@ Departures, each for a reason: the Leader sits on the axis rather than right of 
 
 ## 4. Input model
 
+**The card preview and detail view can be moved (owner, 2026-11-30).** The preview that stays beside a selected or focused card carries a bar: drag it to move the preview anywhere (the place is remembered on the device, `optcg.dockPos`, and wins over §3.12's placement), ↺ puts it back, ✕ closes it until the next card is hovered or focused. The bar is pointer-only (the preview is hidden from assistive technology; Escape closes it). The detail view can be dragged by its header and re-centres for the next card.
+
 ### 4.1 Two rules: drag moves your cards on your side; everything else is select, button, target, Confirm
 
 The owner's rule (2026-11-30, PD-9), which replaces "click first, drag as an accelerator" (PD-3):

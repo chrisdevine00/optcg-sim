@@ -351,6 +351,63 @@ test.describe('M11 board', () => {
     );
   });
 
+  test('the card preview can be dragged by its bar, put back, and closed; its place is remembered', async ({
+    page,
+  }) => {
+    await startGame(page, LATE);
+    await page.locator('[data-zone="my-row"].bc-leader').click();
+    const preview = page.locator('.dock:not(.pinned)');
+    const bar = preview.locator('.dock-bar');
+    await expect(bar).toBeVisible();
+    const home = (await preview.boundingBox())!;
+    const grip = (await bar.boundingBox())!;
+    // Drag it 200 px left and 60 px down by the bar.
+    await page.mouse.move(grip.x + 40, grip.y + grip.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(grip.x - 160, grip.y + grip.height / 2 + 60, { steps: 8 });
+    await page.mouse.up();
+    const moved = (await preview.boundingBox())!;
+    expect(Math.round(moved.x)).toBe(Math.round(home.x) - 200);
+    expect(Math.round(moved.y)).toBe(Math.round(home.y) + 60);
+    expect(await page.evaluate(() => window.localStorage.getItem('optcg.dockPos'))).toBeTruthy();
+    // The card stays selected, with its action bar.
+    await expect(page.getByRole('menu', { name: /^Actions for / })).toBeVisible();
+    // Put back.
+    await bar.getByTitle('Put back').click();
+    await expect
+      .poll(async () => Math.round((await preview.boundingBox())!.x))
+      .toBe(Math.round(home.x));
+    expect(await page.evaluate(() => window.localStorage.getItem('optcg.dockPos'))).toBeNull();
+    // Close: it goes, and does not come back on its own.
+    await bar.getByTitle('Close').click();
+    await expect(preview).toHaveCount(0);
+    await page.waitForTimeout(700);
+    await expect(preview).toHaveCount(0);
+    await expect(page.getByRole('menu', { name: /^Actions for / })).toBeVisible();
+  });
+
+  test('the detail view can be dragged by its header', async ({ page }) => {
+    await startGame(page, LATE);
+    await page.locator('[data-zone="opp-row"].bc-leader').click();
+    const dialog = page.getByRole('dialog', { name: /^Card details: / });
+    await expect(dialog).toBeVisible();
+    const head = dialog.locator('.dock-head');
+    // (It grows out of the card; read its box once it has settled.)
+    await page.waitForTimeout(300);
+    const a = (await dialog.boundingBox())!;
+    const h = (await head.boundingBox())!;
+    await page.mouse.move(h.x + 30, h.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(h.x + 30 - 120, h.y + 10 + 40, { steps: 6 });
+    await page.mouse.up();
+    const b = (await dialog.boundingBox())!;
+    expect(Math.round(b.x)).toBe(Math.round(a.x) - 120);
+    expect(Math.round(b.y)).toBe(Math.round(a.y) + 40);
+    // Still open, and Escape still closes it.
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+  });
+
   test('the rows arrangement has clean cards and a wide play spot', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 600 });
     await startGame(page, LATE);

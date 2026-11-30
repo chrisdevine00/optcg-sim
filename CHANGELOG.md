@@ -19,6 +19,9 @@ here and released as patch versions.
   on that bar opens the view. An attack reads Attack, then "Choose a target" (tap one, or draw a
   line to it), then Confirm on the card. A line can also be drawn straight from the card. Block,
   counter, abilities and the trash and Trigger drags follow.
+- The card preview beside a selected card has a bar: drag it to move the preview (its place is
+  remembered on this device), ↺ puts it back, ✕ closes it. The full detail view can be dragged by
+  its header.
 
 ### Fixed
 
