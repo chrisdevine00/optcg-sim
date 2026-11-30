@@ -7,6 +7,7 @@
   "notes": [
     "Written from the guide's 'Game plan by turn' and 'Playbook seeds'. No written deck guide exists for this Leader (one top-8 list, the 2nd of 78 in ChinoizeCup #141 on 2026-11-25, plus two lower placings): every claim is our reasoning from card text [CARD-18], so the guide is confidence low and the mulligan rule is labelled our reasoning, not sourced.",
     "Charlotte Pudding OP08-067 (the 2nd-place list plays four): the Leader's DON!! -1 returns one DON!!, and Pudding (on the field, your turn, once) adds a rested DON!! for it, so the ability is DON!!-neutral and the Stage nets one. Seed 5 uses the playBeforeActivate bias so Pudding is out first. Source: the guide and the card text [CARD-18]; Shanks OP17-022 (the same list's 10-cost finisher) is a win condition.",
+    "Seeds 1 and 2 changed 2026-11-29 (DECISIONS \"Franky's DON!! -1 and OP18-034\"): a +3.0 bonus for the DON!! -1 whenever a Stage was in hand made the Pirate use it at almost every chance, 44% of the time as the turn's opening move (an active DON!! returned) and to replace its Stage with its last one in hand; and seed 2's avoidPlay held Franky OP18-034 back while any Stage was in hand, though his On Play plays a Straw Hat Crew Stage from hand for free and his rest then goes off. 120 games against five meta Leaders: 50 wins with both, 81 with the bonus at 0 and seed 2's biases removed (71 with no biases at all). Seed 1's bias stays for its condition and citation.",
     "Every number here is an inference: the guide gives the direction, not the value. weights, faceBias, counterAggression, cardValue and bias sizes were set by reasoning and have not been tuned on their own.",
     "Bias sizes were chosen so the planted game-plan tests pass; ai/test/game-plan-g4.test.ts runs every seed with the biases off too, and lists the seeds that pass only because a bias encodes the guide's line.",
     "Citations ('cite', 'citeSource') are what 'Why?' shows when a move follows the line; only biases whose condition is public carry one.",
@@ -67,43 +68,11 @@
       "card": "OP18-021",
       "ability": "play-stage",
       "fromOwnTurn": 1,
-      "bonus": 3.0,
+      "bonus": 0,
       "when": { "kind": "handStage", "maxCost": 5 },
       "unmetPenalty": 25,
-      "cite": "Its guide (our reasoning from the Leader's text): DON!! -1 plays a Stage of cost 5 or less from hand, so the Stage's draw and DON!! come without paying its cost.",
+      "cite": "Its guide (our reasoning from the Leader's text): DON!! -1 plays a Stage of cost 5 or less from hand, so the Stage's draw and DON!! come without paying its cost; use it after spending DON!!, so the DON!! it returns is a spent one.",
       "citeSource": "CARD-18"
-    },
-    {
-      "seed": 2,
-      "kind": "avoidPlay",
-      "card": "OP18-034",
-      "whileInHand": "OP18-075",
-      "fromOwnTurn": 1,
-      "penalty": 3.0
-    },
-    {
-      "seed": 2,
-      "kind": "avoidPlay",
-      "card": "OP18-034",
-      "whileInHand": "OP18-076",
-      "fromOwnTurn": 1,
-      "penalty": 3.0
-    },
-    {
-      "seed": 2,
-      "kind": "avoidPlay",
-      "card": "OP18-034",
-      "whileInHand": "OP18-077",
-      "fromOwnTurn": 1,
-      "penalty": 3.0
-    },
-    {
-      "seed": 2,
-      "kind": "avoidPlay",
-      "card": "OP18-034",
-      "whileInHand": "OP18-078",
-      "fromOwnTurn": 1,
-      "penalty": 3.0
     },
     {
       "seed": 3,
@@ -128,13 +97,13 @@
   "assertions": [
     {
       "seed": 1,
-      "text": "Uses the Leader's DON!! -1 to play a Stage on its own turns T1 to T3 whenever a Stage of cost 5 or less is in hand and the ability is legal.",
+      "text": "Uses the Leader's DON!! -1 only after spending DON!! that turn: when it uses it, at least 1 of its DON!! is rested or given, so the DON!! returned is a spent one.",
       "threshold": 0.8,
       "source": "CARD-18 (threshold is inference)"
     },
     {
       "seed": 2,
-      "text": "Plays a Stage before Franky OP18-034 when it holds both.",
+      "text": "When it plays Franky OP18-034 holding a Stage of cost 5 or more, a Stage is on its field when his rest is checked: played earlier, or played by his own On Play (the Stages are Straw Hat Crew).",
       "threshold": 0.8,
       "source": "CARD-18 (threshold is inference)"
     },

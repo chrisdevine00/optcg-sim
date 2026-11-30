@@ -172,27 +172,24 @@ export class PlanTallyG4 {
       // 4. No DON!! -1 paid with no Stage of cost 5 or less in hand.
       for (const r of mains)
         if (this.isActivate(r, 'play-stage')) this.count(4, this.frankyConditionHolds(r.view));
-      // 1. The Leader's DON!! -1 plays a Stage on T1 to T3 (a Stage of cost 5 or less in hand).
-      if (tl.own <= 3 && stageLegal && this.frankyConditionHolds(first.view))
-        this.count(
-          1,
-          mains.some((r) => this.isActivate(r, 'play-stage')),
-        );
-      // 2. A Stage before Franky OP18-034: judged where Franky is played with a Stage in hand.
-      const frankyAt = mains.findIndex((r) => this.isPlay(r, [FRANKY_CHAR]));
-      if (frankyAt >= 0) {
-        const r = mains[frankyAt]!;
-        const stageInHand = first.view.zones[this.ai].hand.some((h) =>
-          STAGES.includes(h.card ?? ''),
-        );
-        if (stageInHand) {
-          const before = mains
-            .slice(0, frankyAt)
-            .some((x) => this.isPlay(x, STAGES) || this.isActivate(x, 'play-stage'));
-          const onField = r.view.zones[this.ai].stage.some((h) => STAGES.includes(h.card ?? ''));
-          this.count(2, before || onField);
+      // 1. The Leader's DON!! -1 only after spending DON!!: at its use, at least 1 DON!! is rested or
+      // given (2026-11-29; "whenever a Stage is in hand" made it open turns with it and lose).
+      for (const r of mains)
+        if (this.isActivate(r, 'play-stage') && this.frankyConditionHolds(r.view)) {
+          const d = r.view.don[this.ai];
+          this.count(1, (d?.rested ?? 0) + (d?.given ?? 0) >= 1);
         }
-      }
+      // 2. Franky OP18-034's rest goes off: played with a Stage in hand, a Stage is on the field at
+      // the next Main decision (played before him, or by his own On Play; the Stages are Straw Hat
+      // Crew). 2026-11-29: "a Stage first" held him back for nothing.
+      mains.forEach((r, i) => {
+        if (!this.isPlay(r, [FRANKY_CHAR])) return;
+        const has = (v: ProjectedView, zone: 'hand' | 'stage') =>
+          v.zones[this.ai][zone].some((h) => STAGES.includes(h.card ?? ''));
+        const next = mains[i + 1];
+        if (next && (has(r.view, 'hand') || has(r.view, 'stage')))
+          this.count(2, has(next.view, 'stage'));
+      });
       // 5. Charlotte Pudding before the Leader's DON!! -1 when both are legal at one decision.
       const both = mains.find(
         (r) => this.legalPlay(r.view, [PUDDING]) && this.legalActivate(r.view, 'play-stage'),

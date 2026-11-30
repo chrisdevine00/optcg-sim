@@ -16,6 +16,9 @@ here and released as patch versions.
 - The Luffy (EB02-010) AI no longer uses its Leader's DON!! −2 at the start of every turn. It sent 2
   DON!! back with nothing spent, so its DON!! stayed near 4 all game; it now uses the ability after
   spending DON!!, and wins 19 of 40 test games against meta Leaders instead of 1.
+- The Franky (OP18-021) AI no longer opens turns with its Leader's DON!! −1 or holds Franky OP18-034
+  back until a Stage is out (his On Play plays the Stage himself). It wins 81 of 120 test games
+  against meta Leaders instead of 50.
 
 ## [1.1.0] - date set at release
 

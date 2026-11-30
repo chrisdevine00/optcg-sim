@@ -8,7 +8,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { type Action, type DeckSpec, type GameState } from '@optcg/engine';
+import { queries, type Action, type DeckSpec, type GameState } from '@optcg/engine';
 import { PLAYBOOKS } from '../src/index.ts';
 import { playMatch } from './support/match.ts';
 import { expectTalliesMeetThresholds } from './support/rate.ts';
@@ -115,8 +115,6 @@ const BIAS_ONLY = new Set<string>([
   // A 1-cost searcher is worth little in one rollout beside a held card.
   'seed 2: opens with a Nami searcher on T1',
   'seed 3: opens with a searcher on T1',
-  // Franky is not played at all by search alone with this hand (the Stage waits in hand as a Counter).
-  'seed 2: plays a Stage before Franky OP18-034',
   // Search alone spends the DON!! on a searcher, or uses the DON!! -1 with one Pudding already out:
   // one rollout does not see the rested DON!! a Pudding adds (nightly 2026-11-29).
   'seed 5: plays Pudding before spending its DON!! on a searcher',
@@ -210,21 +208,32 @@ for (const [tier, biases] of PLANTED) {
   });
 
   describe(`Franky (OP18-021) game plan, planted, ${label}`, () => {
-    t('seed 1: plays a Stage with the Leader’s DON!! -1 on T2', () => {
-      const s = franky(3, 3, { hand: ['OP18-075', 'OP18-061', 'OP18-038'] });
-      const { steps } = play(s, 'p1', { biases });
-      expect(activated(steps, 'play-stage')).toBeGreaterThanOrEqual(0);
-    });
+    // 2026-11-29: a bonus for the DON!! -1 whenever a Stage was in hand made the Pirate open turns
+    // with it, returning an active DON!!. If it uses it, it has spent DON!! first.
+    t(
+      'seed 1: does not open the turn with the Leader’s DON!! -1 while every DON!! is active',
+      () => {
+        const s = franky(5, 5, { hand: ['OP18-075', 'OP18-076', 'OP18-072', 'OP18-061'] });
+        const { steps } = play(s, 'p1', { biases });
+        const act = activated(steps, 'play-stage');
+        if (act >= 0) {
+          const d = steps[act]!.view.don.p1!;
+          expect(d.rested + d.given).toBeGreaterThanOrEqual(1);
+        }
+      },
+    );
 
-    t('seed 2: plays a Stage before Franky OP18-034', () => {
-      const s = franky(7, 7, { hand: ['OP18-034', 'OP18-077'] });
-      const { steps } = play(s, 'p1', { biases });
-      const franky34 = played(steps, 'OP18-034');
-      expect(franky34).toBeGreaterThanOrEqual(0);
-      const stage = Math.min(
-        ...[played(steps, 'OP18-077'), activated(steps, 'play-stage')].filter((i) => i >= 0),
-      );
-      expect(stage).toBeLessThan(franky34);
+    // 2026-11-29: Franky's On Play plays a Straw Hat Crew Stage from hand for free, and the Stage
+    // check reads the field after it, so he need not wait for a Stage to be out first.
+    t('seed 2: Franky OP18-034 rests a Character, with a Stage on the field by his rest', () => {
+      const s = franky(7, 7, { hand: ['OP18-034', 'OP18-077'] }, { characters: ['OP17-041'] });
+      const { steps, state } = play(s, 'p1', { biases });
+      expect(played(steps, 'OP18-034')).toBeGreaterThanOrEqual(0);
+      expect(queries.zone(state, 'p1', 'stage').length).toBe(1);
+      // Wang Zhi (cost 4, Blocker) was rested; an active Character cannot be attacked, so if it is
+      // gone it was rested first.
+      const wang = queries.zone(state, 'p2', 'characters')[0];
+      expect(wang === undefined || wang.rested).toBe(true);
     });
 
     t('seed 5: plays Charlotte Pudding before the Leader’s DON!! -1', () => {
