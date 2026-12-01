@@ -22,6 +22,7 @@ import { TUTORIAL_ZONES, type TutorialZone } from './types.ts';
 import { CONTENT_META } from './copy.ts';
 import { RuleLink } from '../rules/RuleLink.tsx';
 import '../play/play.css';
+import { Confetti } from '../shell/Confetti.tsx';
 import './tutorial.css';
 
 const ZONE_NAMES: Record<TutorialZone, string> = {
@@ -280,7 +281,32 @@ function StepCard({ runner, onLeave }: { runner: TutorialRunner; onLeave: () => 
       aria-label="Tutorial"
       data-testid="tutorial-card"
       data-step={step.id}
+      data-done={done ? '' : undefined}
     >
+      {/* Where you are in the eight steps (the heading says it in words). */}
+      <ol className="tut-steps" aria-hidden="true">
+        {Array.from({ length: STEP_COUNT }, (_, i) => (
+          <li
+            key={i}
+            data-state={
+              i < runner.index || (i === runner.index && done)
+                ? 'done'
+                : i === runner.index
+                  ? 'now'
+                  : 'todo'
+            }
+          />
+        ))}
+      </ol>
+      {/* A big, brief "well done" over the board when a step is completed: decoration, drawn only
+          when Effects is Full and motion is not reduced; the words below are what is announced. */}
+      {done && (
+        <div className="tut-burst" aria-hidden="true" key={`${step.id}|${runner.attempt}`}>
+          {/* The words are drawn by the stylesheet: decoration, not page text. */}
+          <span className="tut-burst-mark" data-t="✓" />
+          <span className="tut-burst-text" data-t={runner.isLast ? 'You won!' : 'Nicely done!'} />
+        </div>
+      )}
       <div
         id="tutorial-text"
         className="tut-text"
@@ -294,9 +320,14 @@ function StepCard({ runner, onLeave }: { runner: TutorialRunner; onLeave: () => 
         </h3>
         <p className="tut-intro">{runner.text('intro')}</p>
         {done ? (
-          <p className="tut-notice good" data-testid="tutorial-done">
-            {runner.text('done')}
-          </p>
+          <>
+            <p className="tut-success" aria-hidden="true">
+              <span className="tut-success-mark">✓</span> Step complete
+            </p>
+            <p className="tut-notice good" data-testid="tutorial-done">
+              {runner.text('done')}
+            </p>
+          </>
         ) : (
           <p className="tut-prompt">
             <b>Do this:</b> {runner.text('prompt')} <span className="tut-keys">{keys}</span>
@@ -384,6 +415,10 @@ function Completion({ runner }: { runner: TutorialRunner }) {
     <div className="shell">
       <Header />
       <main className="page tut-done" id="main">
+        <Confetti pieces={110} />
+        <p className="tut-trophy" aria-hidden="true">
+          ★
+        </p>
         <h1 tabIndex={-1}>Tutorial complete in {minutesWords(log.totalActiveMs)}</h1>
         <p role="status">
           You have the basics: the zones, DON!! and power, attacking, defending, Triggers, your

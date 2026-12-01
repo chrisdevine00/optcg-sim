@@ -110,3 +110,202 @@
 .tut-done .lessons {
   color: var(--color-text-muted);
 }
+
+/* ---------- The user-experience pass (owner, 2026-11-30) ---------- */
+/* Where you are: eight segments above the step. */
+.tut-steps {
+  list-style: none;
+  display: flex;
+  gap: 4px;
+  margin: 0 0 8px;
+  padding: 0;
+}
+.tut-steps li {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-surface-3);
+  transition: background-color var(--dur-slow) var(--ease-standard);
+}
+.tut-steps li[data-state='done'] {
+  background: var(--color-success-text);
+}
+.tut-steps li[data-state='now'] {
+  background: var(--color-warning);
+}
+.tut-card {
+  box-shadow: var(--elev-2, 0 6px 18px rgb(0 0 0 / 0.35));
+  transition:
+    border-color var(--dur-slow) var(--ease-standard),
+    background-color var(--dur-slow) var(--ease-standard);
+}
+.tut-card h3 {
+  font-size: var(--text-md, 15px);
+  line-height: 20px;
+}
+/* What to do now is the loudest thing in the card. */
+.tut-prompt {
+  padding: 8px 10px;
+  border: 2px solid var(--color-warning);
+  border-radius: var(--radius-2);
+  background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+  font-size: var(--text-md, 15px);
+  line-height: 1.45;
+}
+/* A completed step turns the card green and says so, big. */
+.tut-card[data-done] {
+  border-left-color: var(--color-success-text);
+  background: color-mix(in srgb, var(--color-success-text) 9%, var(--color-surface-1));
+}
+.tut-success {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 6px;
+  color: var(--color-success-text);
+  font: 800 20px/1.2 var(--font-display, var(--font-ui));
+}
+.tut-success-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-success-text);
+  color: var(--color-bg);
+  font-size: 18px;
+}
+.tut-burst {
+  display: none;
+}
+.tut-trophy {
+  margin: 0;
+  font-size: 64px;
+  line-height: 1;
+  color: #ffd166;
+}
+.tut-done h1 {
+  font-size: clamp(28px, 4vw, 44px);
+}
+
+/* Moving parts: only with Effects on and motion not reduced (`.fx`, art/effects.ts). */
+.fx .play [data-tutorial-lit] {
+  animation: tut-pulse 1.5s var(--ease-enter) infinite;
+}
+/* Glows are a ring layer whose opacity breathes: nothing is repainted and nothing moves. */
+.fx .tut-prompt,
+.fx .tut-card .btn.primary {
+  position: relative;
+}
+.fx .tut-prompt::after,
+.fx .tut-card .btn.primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-warning) 40%, transparent);
+  opacity: 0;
+  animation: tut-breathe 1.8s var(--ease-soft) infinite;
+}
+.fx .tut-card .btn.primary::after {
+  box-shadow: 0 0 0 6px rgb(108 196 255 / 0.45);
+}
+@keyframes tut-breathe {
+  50% {
+    opacity: 1;
+  }
+}
+.fx .tut-card {
+  animation: tut-card-in 320ms var(--ease-enter) backwards;
+}
+@keyframes tut-card-in {
+  from {
+    transform: translateY(8px);
+  }
+}
+.fx .tut-notice:not(.good) {
+  animation: tut-nudge 360ms var(--ease-standard) 1;
+}
+@keyframes tut-nudge {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  55% {
+    transform: translateX(4px);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+}
+.fx .tut-success {
+  animation: tut-pop 420ms var(--ease-pop) backwards;
+}
+.fx .tut-success-mark {
+  animation: tut-pop 520ms var(--ease-pop) 120ms backwards;
+}
+@keyframes tut-pop {
+  from {
+    transform: scale(0.4);
+  }
+}
+/* The big "well done": over the middle of the board, there and gone in under two seconds. */
+.fx .tut-burst {
+  display: flex;
+  position: fixed;
+  left: calc((100vw - var(--rail-w, 320px)) / 2);
+  top: 42%;
+  z-index: 75;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 30px;
+  border-radius: 999px;
+  background: rgb(6 8 11 / 0.9);
+  border: 2px solid var(--color-success-text);
+  color: var(--color-success-text);
+  font: 800 40px/1.1 var(--font-display, var(--font-ui));
+  white-space: nowrap;
+  pointer-events: none;
+  animation: tut-burst 1700ms var(--ease-pop) both;
+}
+.tut-burst-mark::after,
+.tut-burst-text::after {
+  content: attr(data-t);
+}
+.tut-burst-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--color-success-text);
+  color: var(--color-bg);
+}
+@keyframes tut-burst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  14% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+  22% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  78% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -62%) scale(1);
+  }
+}
+.fx .tut-trophy {
+  animation: tut-pop 700ms var(--ease-pop) backwards;
+}

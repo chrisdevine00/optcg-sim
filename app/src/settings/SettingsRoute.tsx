@@ -28,12 +28,15 @@ import {
   BACK_KINDS,
   DEFAULT_BACKS,
   FACE_MODES,
+  FX_MODES,
   clearCardBack,
   fileToBack,
   setCardBack,
   setFaceMode,
+  setFx,
   useCardBacks,
   useFaceMode,
+  useFx,
 } from '../art/index.ts';
 import { OfflineLine } from '../shell/OfflineLine.tsx';
 import { DataSection } from './DataSection.tsx';
@@ -67,6 +70,7 @@ export default function SettingsRoute() {
   const [said, setSaid] = useState('');
   const faces = useFaceMode();
   const backs = useCardBacks();
+  const fx = useFx();
 
   const change = (patch: Partial<CoachProfile>, words: string) => {
     const next = { ...loadProfile(), ...patch };
@@ -122,6 +126,30 @@ export default function SettingsRoute() {
                   onChange={() => {
                     setFaceMode(o.v);
                     setSaid(`Card faces: ${o.label}.`);
+                  }}
+                />
+                {o.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset className="set-faces" aria-describedby="set-fx-hint">
+          <legend>Effects</legend>
+          <p id="set-fx-hint" className="subtle">
+            Foil on rare cards, bursts for hits and K.O.s, the turn banner, the win celebration and
+            the tutorial’s pulses. They never play when your device asks for reduced motion.
+          </p>
+          <div className="set-seg">
+            {FX_MODES.map((o) => (
+              <label key={o.v}>
+                <input
+                  type="radio"
+                  name="set-fx"
+                  value={o.v}
+                  checked={fx === o.v}
+                  onChange={() => {
+                    setFx(o.v);
+                    setSaid(`Effects: ${o.label}.`);
                   }}
                 />
                 {o.label}

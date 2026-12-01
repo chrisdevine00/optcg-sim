@@ -1,0 +1,174 @@
+/*
+ * Effects that belong to the whole app (owner, 2026-11-30): foil on rare cards and the small
+ * moves that make a press feel like one. Everything that moves is under `.fx` (art/effects.ts):
+ * the class is on the root element only when Effects is Full and motion is not reduced. Only
+ * transform, opacity, background-position and box-shadow animate.
+ *
+ * Easing: things that arrive decelerate (--ease-enter), things that leave accelerate
+ * (--ease-exit), things that travel or settle use --ease-move, and a pop overshoots a little
+ * (--ease-pop, below). Nothing is linear except a sheen crossing a card.
+ */
+:root {
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-soft: cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+/* ---------- Foil: Leaders, Super Rares, alternate arts (holo) and Secret Rares (gold) ---------- */
+.face[data-foil][data-art='image']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 22%,
+    rgb(255 255 255 / 0.55) 36%,
+    rgb(110 220 255 / 0.5) 43%,
+    rgb(255 130 235 / 0.45) 50%,
+    rgb(255 228 120 / 0.5) 57%,
+    transparent 72%
+  );
+  background-size: 300% 300%;
+  background-position: var(--foil-x, 100%) var(--foil-y, 50%);
+  mix-blend-mode: color-dodge;
+  opacity: 0;
+}
+.face[data-foil='gold'][data-art='image']::after {
+  background-image: linear-gradient(
+    115deg,
+    transparent 22%,
+    rgb(255 244 200 / 0.6) 36%,
+    rgb(255 205 90 / 0.6) 46%,
+    rgb(255 170 60 / 0.5) 54%,
+    rgb(255 244 200 / 0.5) 62%,
+    transparent 74%
+  );
+}
+/* Still, where effects are on but motion is not: a faint sheen in one place. */
+:root[data-fx='full'] .face[data-foil][data-art='image']::after {
+  opacity: 0.16;
+  background-position: 58% 50%;
+}
+/* Moving: the sheen crosses the card when the card is hovered, focused, selected or arrives. */
+.fx .face[data-foil][data-art='image']::after {
+  opacity: 0;
+  background-position: 100% 50%;
+  transition: opacity var(--dur-base) var(--ease-standard);
+}
+.fx
+  :is(a, button, li, .bc, .tile, .deck-tile):is(:hover, :focus-visible)
+  .face[data-foil][data-art='image']::after,
+.fx .bc.selected .face[data-foil][data-art='image']::after {
+  opacity: 0.6;
+  animation: foil-sweep 1.4s var(--ease-soft) 1;
+}
+.fx .bc .face[data-foil][data-art='image']::after {
+  animation: foil-arrive 1.1s var(--ease-soft) 1;
+}
+@keyframes foil-sweep {
+  from {
+    background-position: 100% 50%;
+  }
+  to {
+    background-position: 0% 50%;
+  }
+}
+@keyframes foil-arrive {
+  0% {
+    opacity: 0;
+    background-position: 100% 50%;
+  }
+  30% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    background-position: 0% 50%;
+  }
+}
+/* The big card in the preview: the sheen drifts on its own, and follows the pointer when the
+   preview is kept (Dock.tsx sets --foil-x / --foil-y and the tilt). */
+.fx .dock .face[data-foil][data-art='image']::after {
+  opacity: 0.5;
+  animation: foil-drift 5s var(--ease-soft) infinite alternate;
+}
+.fx .dock[data-tilt] .face[data-foil][data-art='image']::after {
+  animation: none;
+  opacity: 0.7;
+  transition: none;
+}
+@keyframes foil-drift {
+  from {
+    background-position: 85% 40%;
+  }
+  to {
+    background-position: 15% 60%;
+  }
+}
+.fx .dock-art {
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform var(--dur-base) var(--ease-standard);
+  will-change: transform;
+}
+.fx .dock[data-tilt] .dock-art {
+  transition: transform 60ms linear;
+}
+
+/* ---------- Presses and arrivals ---------- */
+.fx .btn {
+  transition:
+    transform var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard);
+}
+.fx .btn:active:not(:disabled, [aria-disabled='true']) {
+  transform: scale(0.97);
+}
+.fx .page > h1 {
+  animation: fx-rise var(--dur-slow) var(--ease-enter) backwards;
+}
+/* (No fade on text anywhere in the effects: a contrast check, or an eye, may land mid-fade.) */
+@keyframes fx-rise {
+  from {
+    transform: translateY(8px);
+  }
+}
+
+/* ---------- Confetti (the win, the tutorial's end): pieces fall once and are gone ---------- */
+.fx-confetti {
+  display: none;
+}
+.fx .fx-confetti {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  overflow: hidden;
+  pointer-events: none;
+}
+.fx .fx-confetti i {
+  position: absolute;
+  top: -4vh;
+  left: var(--x);
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--c);
+  opacity: 0;
+  animation: fx-fall var(--t) var(--ease-exit) var(--d) 1 both;
+}
+@keyframes fx-fall {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx), 108vh, 0) rotate(var(--r));
+  }
+}

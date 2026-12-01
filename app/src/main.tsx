@@ -5,16 +5,19 @@ import '@fontsource-variable/fraunces/wght.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/app.css';
+import './styles/fx.css';
 import { App } from './App.tsx';
 import { initStore } from './store/open.ts';
 import { registerServiceWorker } from './update/updates.ts';
 import { applyCardBacks } from './art/cardBacks.ts';
+import { applyFx } from './art/effects.ts';
 
 // Render at once. The saved-games store (IndexedDB, or the in-memory fallback; never rejects) opens in
 // parallel and marks itself ready; the routes that read saved data wait for it under StoreGate, the
 // rest never do (M10 WP1).
 // The player's own card-back images, if they picked any (this browser only).
 applyCardBacks();
+applyFx();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

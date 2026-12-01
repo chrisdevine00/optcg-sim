@@ -203,7 +203,8 @@ export function BoardCard(p: BoardCardProps) {
         </span>
       )}
       {showStats && !timing && c.power !== null && (
-        <span className={`bp pow ${pDir}`} aria-hidden="true">
+        // (Keyed by the number: a changed power is a new element, so the pop plays; fx.css.)
+        <span key={c.power} className={`bp pow ${pDir}`} aria-hidden="true">
           {num(c.power)}
           {pDir === 'buff' ? (
             <span className="ar">▲</span>
@@ -251,7 +252,7 @@ export function BoardCard(p: BoardCardProps) {
         <span className={`tags ${inHand ? 'above' : rested ? 'below' : 'side'}`} aria-hidden="true">
           {p.glyph && <span className={`tg act g-${p.glyph}`}>{GLYPHS[p.glyph][0]}</span>}
           {!timing && c.power !== null && pDir && (
-            <span className={`tg pow ${pDir}`}>
+            <span key={c.power} className={`tg pow ${pDir}`}>
               {num(c.power)}
               {pDir === 'buff' ? '▲' : '▼'}
             </span>

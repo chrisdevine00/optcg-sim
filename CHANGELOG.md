@@ -13,6 +13,12 @@ here and released as patch versions.
 
 ### Added
 
+- Effects (Settings, "Effects": Full or Calm; never under reduced motion). Foil on Leaders, Super
+  Rares, Secret Rares and alternate arts, with a shine that follows the pointer on the big card
+  in the preview. On the board: cards drop in, a hit flashes Life and shakes the board, a K.O.
+  bursts, a new turn sweeps a banner, a win shows Victory with confetti.
+- The tutorial shows where you are in its eight steps, glows around what to do next, keeps lit
+  zones pulsing, and marks a completed step with a big "Step complete".
 - Training decks and the Train page. Five ready-made decks (four Franky lists and a Luffy
   Green/Purple list) can be picked in Setup under "Training decks". Each has a page under Train
   (from Decks or Learn) that lines it up against every deck in the current meta, biggest first:

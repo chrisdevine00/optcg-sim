@@ -40,11 +40,13 @@ import { useFocusRescue } from './focus.ts';
 import { Arrows, spokenArrows } from '../arrows.tsx';
 // The board and rail styles come with the board, wherever it is shown (a direct load of a review).
 import '../play.css';
+import '../fx.css';
 import { legalOf } from './legal.ts';
-import { cardName, num, other, statusSummary } from './text.ts';
+import { cardName, num, other, statusSummary, winnerWords } from './text.ts';
 import { NO_STAGING, type G, type Staging, type UiMode } from './ui.ts';
 import { confirmWaste, unpayable, UNPAYABLE_NOTE } from './unpayable.ts';
 import { CardDock, type DockState } from './Dock.tsx';
+import { BoardFx } from './Fx.tsx';
 import { useBoardDrag, type DragSource, type DropSpot } from './drag.tsx';
 import { ArtChoiceContext } from '../../art/index.ts';
 import { Dialogs, type DialogState } from './Dialogs.tsx';
@@ -1735,6 +1737,26 @@ export function Game({
                   }}
                 />
               )}
+              <BoardFx
+                view={view}
+                me={me}
+                board={boardEl}
+                turnWords={turnWords.split(' · ')[1] ?? turnWords}
+                resultWords={
+                  !view.result
+                    ? null
+                    : !('winner' in view.result)
+                      ? 'Draw'
+                      : !names.hotseat && view.result.winner === me
+                        ? 'Victory!'
+                        : winnerWords(names, view.result.winner)
+                }
+                won={
+                  !!view.result &&
+                  'winner' in view.result &&
+                  (names.hotseat || view.result.winner === me)
+                }
+              />
               {bar && (
                 <ActionBar
                   g={g}

@@ -22,3 +22,14 @@ export {
   useCardBacks,
   type BackKind,
 } from './cardBacks.ts';
+export {
+  FX_KEY,
+  FX_MODES,
+  applyFx,
+  foilOf,
+  fxOn,
+  getFx,
+  setFx,
+  useFx,
+  type FxMode,
+} from './effects.ts';

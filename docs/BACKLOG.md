@@ -142,3 +142,10 @@ Done: React renders at once and `StoreGate` holds only the routes that read save
 - No "Not yet" feedback when a drag is refused in the tutorial; no shared e2e `drag()` helper (three specs carry their own).
 - A choice whose source is not a card of yours on the board (an Event, an opponent's effect, looked-at cards) has no card bar; the panel is its only place.
 - The defence bar sits above the attacked card and can cover the card in front of it, like the Main-phase bar.
+
+## 20. Effects carries (2026-11-30)
+
+- The browser suite is slower with effects on (about 11.5 min locally, from 6.5): presses wait for entry animations. Watch CI time; a test-only "effects off" default would hide real behaviour, so it was not added.
+- Not built: sound, card travel between zones, foil by printed finish (the data has rarity only), per-effect settings, effects on Meta, Decks and Learn beyond the title rise and button press.
+- `docs/benchmarks.md`'s frame measurement was not re-run with effects on.
+- visual-system.md still says "no gloss"; DECISIONS 2026-11-30 limits that to chrome. The document should be revised when the look settles.

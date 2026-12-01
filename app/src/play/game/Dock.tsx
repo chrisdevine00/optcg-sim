@@ -178,6 +178,27 @@ export function CardDock({
   const face = (w: number) => (
     <div
       className="dock-art"
+      // The kept preview's card tilts toward the pointer and its foil follows it (styles/fx.css;
+      // decoration only, and only where the `fx` class allows it).
+      onPointerMove={(e) => {
+        const box = e.currentTarget.getBoundingClientRect();
+        const px = (e.clientX - box.x) / box.width;
+        const py = (e.clientY - box.y) / box.height;
+        const el = ref.current;
+        if (!el) return;
+        el.dataset.tilt = '';
+        el.style.setProperty('--tilt-y', `${((px - 0.5) * 16).toFixed(1)}deg`);
+        el.style.setProperty('--tilt-x', `${((0.5 - py) * 12).toFixed(1)}deg`);
+        el.style.setProperty('--foil-x', `${Math.round((1 - px) * 100)}%`);
+        el.style.setProperty('--foil-y', `${Math.round(py * 100)}%`);
+      }}
+      onPointerLeave={() => {
+        const el = ref.current;
+        if (!el) return;
+        delete el.dataset.tilt;
+        for (const v of ['--tilt-x', '--tilt-y', '--foil-x', '--foil-y'])
+          el.style.removeProperty(v);
+      }}
       style={{
         ['--card-w' as string]: `${w}px`,
         ['--card-h' as string]: `${Math.round((w * 88) / 63)}px`,

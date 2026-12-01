@@ -4,6 +4,7 @@ import { imageCandidates } from './sources.ts';
 import { reportArtFailure, useArtStatus } from './status.ts';
 import { useFaceMode, type FaceMode } from './faceMode.ts';
 import { useChosenArtwork } from './artChoice.tsx';
+import { foilOf } from './effects.ts';
 
 const INITIALS: Record<string, string> = {
   Red: 'R',
@@ -99,6 +100,8 @@ export function CardFace({
       aria-hidden="true"
       data-art={showText ? 'text' : art.loaded ? 'image' : 'loading'}
       data-faces={faces}
+      // Foil is drawn by the stylesheet, over a loaded scan only (styles/fx.css).
+      data-foil={foilOf(card.rarity, artwork?.artworkId)}
     >
       <span className="face-art">
         {art.src && (
