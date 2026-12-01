@@ -1,28 +1,31 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * Card backs. By default the board shows the official One Piece Card Game backs: the deck card
- * back and the DON!! card back, two small images shipped with the app in `public/card-backs/`
+ * Card backs, and the DON!! card's front. By default the board shows the official One Piece Card
+ * Game images: the deck card back, the DON!! card back and the DON!! card front, three small images shipped with the app in `public/card-backs/`
  * (owner, 2026-11-30: the one exception to "no Bandai art in the repo"; DECISIONS). They are
  * preloaded at start, so the first board never shows a blank back.
  *
  * In Settings a player can put an image of their own in place of either. That image is stored in
  * this browser only (localStorage, as a small data URL) and never leaves it.
  *
- * The board reads the backs through two CSS custom properties on the root element (`--back-card`,
- * `--back-don`) and the classes `has-back-card` / `has-back-don` (play.css), so no component needs
+ * The board reads them through CSS custom properties on the root element (`--back-card`,
+ * `--back-don`, `--back-don-front`) and the classes `has-back-card` / `has-back-don` /
+ * `has-back-don-front` (play.css), so no component needs
  * to know.
  */
-export type BackKind = 'card' | 'don';
+export type BackKind = 'card' | 'don' | 'don-front';
 export const BACK_KINDS: { v: BackKind; label: string; where: string }[] = [
   { v: 'card', label: 'Card back', where: 'decks, Life cards and the opponent’s hand' },
   { v: 'don', label: 'DON!! card back', where: 'the DON!! decks' },
+  { v: 'don-front', label: 'DON!! card front', where: 'the DON!! cards in the cost areas' },
 ];
 export const BACKS_KEY = 'optcg.cardBacks.v1';
 /** The backs shipped with the app (301 x 421 WebP, from the official rule manual). */
 export const DEFAULT_BACKS: Record<BackKind, string> = {
   card: `${import.meta.env.BASE_URL}card-backs/card.webp`,
   don: `${import.meta.env.BASE_URL}card-backs/don.webp`,
+  'don-front': `${import.meta.env.BASE_URL}card-backs/don-front.webp`,
 };
 /** Stored at most this big: six times a card's 63 x 88 proportions. */
 const MAX_W = 378;

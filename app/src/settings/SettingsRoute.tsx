@@ -132,8 +132,9 @@ export default function SettingsRoute() {
         <fieldset className="set-faces set-backs" aria-describedby="set-backs-hint">
           <legend>Card backs</legend>
           <p id="set-backs-hint" className="subtle">
-            Face-down cards show the official card backs. To use an image of your own instead, pick
-            a file from this device; it is stored in this browser only and is never uploaded.
+            Face-down cards show the official card backs, and DON!! cards the official DON!! front.
+            To use an image of your own instead, pick a file from this device; it is stored in this
+            browser only and is never uploaded.
           </p>
           {BACK_KINDS.map((k) => (
             <div key={k.v} className="set-back">

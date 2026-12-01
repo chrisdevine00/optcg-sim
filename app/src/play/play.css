@@ -2484,3 +2484,28 @@
   background: var(--back-don) center / cover no-repeat;
   border-color: rgb(0 0 0 / 0.4);
 }
+/* A DON!! card face up (the cost area, and the one being dragged): the official front. The ◆ is
+   the plain token's mark, so it goes. A rested DON!! is the same card turned on its side, a
+   little dimmer; its count beside it says "rested" in words. */
+.has-back-don-front .costarea .tok,
+.has-back-don-front .tok.drag-ghost {
+  background: #e9e7e4 var(--back-don-front) center / cover no-repeat;
+  border-radius: 2px;
+  color: transparent;
+  font-size: 0;
+}
+.has-back-don-front .costarea .tok.r {
+  background: none;
+  overflow: hidden;
+  filter: brightness(0.72);
+}
+.has-back-don-front .costarea .tok.r::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(100% * 63 / 88);
+  height: calc(100% * 88 / 63);
+  background: #e9e7e4 var(--back-don-front) center / cover no-repeat;
+  transform: translate(-50%, -50%) rotate(90deg);
+}

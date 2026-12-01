@@ -28,9 +28,11 @@ test('the official card backs are the default, preloaded; your own image replace
     await page
       .locator('link[rel="preload"][as="image"]')
       .evaluateAll((ls) => ls.map((l) => (l as HTMLLinkElement).href.split('/').pop())),
-  ).toEqual(['card.webp', 'don.webp']);
+  ).toEqual(['card.webp', 'don.webp', 'don-front.webp']);
+  // A DON!! card in the cost area shows the official front; a rested one is the same card turned.
+  expect(await bg('.costarea .tok:not(.r)')(page)).toMatch(/card-backs\/don-front\.webp"\)$/);
   // The files are really served, as images.
-  for (const f of ['card.webp', 'don.webp']) {
+  for (const f of ['card.webp', 'don.webp', 'don-front.webp']) {
     const res = await page.request.get(`./card-backs/${f}`);
     expect(res.status()).toBe(200);
     expect(res.headers()['content-type']).toContain('image/webp');
@@ -40,7 +42,7 @@ test('the official card backs are the default, preloaded; your own image replace
   const card = page.getByLabel(/^Card back/);
   const don = page.getByLabel(/^DON!! card back/);
   // Each kind shows the back in use: the official one until an image is picked.
-  await expect(page.locator('.set-back img')).toHaveCount(2);
+  await expect(page.locator('.set-back img')).toHaveCount(3);
   await expect(page.locator('.set-back img[data-own]')).toHaveCount(0);
   await card.setInputFiles({ name: 'back.png', mimeType: 'image/png', buffer: PNG });
   await expect(page.locator('.set-back img[data-own]')).toHaveCount(1);

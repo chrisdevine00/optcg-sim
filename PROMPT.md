@@ -72,7 +72,7 @@ When you are started with "Read PROMPT.md and docs/STATUS.md, then continue": re
 
 ### Things you must not do
 
-- Do not commit card images or any Bandai art into the repository. Art loads at runtime from the chosen source. The one exception (owner, 2026-11-30): the two official card backs (deck card, DON!! card) are shipped in `app/public/card-backs/`.
+- Do not commit card images or any Bandai art into the repository. Art loads at runtime from the chosen source. The one exception (owner, 2026-11-30): three official images are shipped in `app/public/card-backs/`: the deck card back, the DON!! card back and the DON!! card front.
 - Do not scrape or hammer any site in violation of its terms or robots policy; cache aggressively and prefer bulk endpoints.
 - Do not add accounts, servers, databases, analytics, ads, or payments. Everything is static and local-first.
 - Do not use the official One Piece Card Game logo or claim affiliation. Every page footer says the project is an unofficial fan tool and that One Piece and all card names, text, and art belong to their respective owners.
@@ -267,7 +267,7 @@ Attack declaration (an active Leader or an active Character that is not summonin
 
 ## Card data and art pipeline
 
-Card data is fetched once by a script and committed as JSON; card art is never committed and loads at runtime from the chosen source (the two card backs are the one exception, owner 2026-11-30). This keeps the repo legal, the app fast, and the API unbothered.
+Card data is fetched once by a script and committed as JSON; card art is never committed and loads at runtime from the chosen source (the two card backs and the DON!! card front are the one exception, owner 2026-11-30). This keeps the repo legal, the app fast, and the API unbothered.
 
 ### `npm run cards:update`
 
@@ -426,7 +426,7 @@ After M10, continue with a backlog file `docs/BACKLOG.md` ordered by value: seal
 ### Legal posture
 
 - This is an unofficial, non-commercial fan tool. It is not affiliated with or endorsed by Bandai, Shueisha, or Toei Animation. The disclaimer appears in the footer of every page and in the README.
-- Card images are displayed from their source at runtime and are never redistributed from this repository or build, except the two official card backs (owner, 2026-11-30; `docs/DECISIONS.md`). Card text is factual game data; store it, cite its source, and never claim it as original.
+- Card images are displayed from their source at runtime and are never redistributed from this repository or build, except the two official card backs and the DON!! card front (owner, 2026-11-30; `docs/DECISIONS.md`). Card text is factual game data; store it, cite its source, and never claim it as original.
 - Follow every data source's terms of use; where terms forbid an intended use, choose another source and record why.
 - Keep the image module swappable so a takedown or a terms change is a one-line fix, not a rebuild.
 

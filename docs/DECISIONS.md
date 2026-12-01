@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-11-30 — The DON!! card front ships too
+
+- **Context:** with the official backs live, the owner asked: "I also want the don's to have backs and fronts. The don front should be from the official game as well."
+- **Decision:** `app/public/card-backs/don-front.webp` (302 x 421, 15 KB), the DON!! card front from page 6 of the rule manual the owner supplied, cropped to the card's edge. DON!! cards in the cost areas and the one being dragged show it; a rested DON!! is the same card turned on its side and dimmed (its count still says "rested" in words). The DON!! decks keep the DON!! back. It is a third `BackKind` (`don-front`), so Settings can replace it with the player's own image like the other two, and it is preloaded with them.
+- **Rule:** the exception to "no Bandai art in the repo" is now three images (deck card back, DON!! card back, DON!! card front), by the owner's request, in PROMPT.md, CLAUDE.md, the README and the credits. Card faces still load at runtime.
+- **Not changed:** DON!! given to a card stays a count tag beside the card (the owner's rule: nothing is drawn over a card).
+
 ## 2026-11-30 — Training decks and `/train`: the owner's five lists against the meta
 
 - **Context:** the owner gave five lists they plan to play and "want to get good with" (four Franky OP18-021 variants: base tuned, GP crossover, GP crossover + Sanji & Pudding, budget without OP18-118; and a Luffy EB02-010 reference list, IceLoom, 4th, Regional Lille 2026-04-11) and asked for training for them "along with decks they would need to face in today's meta". Both archetypes already had a guide, a playbook, drills and tournament lists (M11 Track C); the exact lists and a way to practise them matchup by matchup did not exist.

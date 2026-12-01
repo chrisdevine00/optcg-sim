@@ -25,7 +25,7 @@ here and released as patch versions.
 
 ### Changed
 
-- Face-down cards show the official One Piece Card Game card backs by default (deck cards and DON!! cards). They are shipped with the app and preloaded. Settings, "Card backs", still lets you use your own image instead.
+- Face-down cards show the official One Piece Card Game card backs by default (deck cards and DON!! cards), and DON!! cards in the cost area show the official DON!! front. They are shipped with the app and preloaded. Settings, "Card backs", still lets you use your own image instead.
 - One card preview instead of two views. The preview appears on hover and stays when you click the card; the centred detail view is gone. The kept preview can be moved, put back and closed, and the board keeps working under it. A card's actions stay on the card's own bar.
 - The attack line draws over the cards, so the cards between attacker and target no longer hide it.
 
