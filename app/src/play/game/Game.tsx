@@ -19,12 +19,14 @@ import { computeLayout, placeDock, type Layout, type Rect } from '../board/layou
 import {
   DecisionPanel,
   commitDefence,
+  commitPicks,
   counterOptions,
   defenceNumbers,
   defendingTarget,
   donIntent,
   giveOne,
   isTall,
+  pickState,
   resetDonIntent,
   stagedActions,
   toggleCounter,
@@ -457,6 +459,17 @@ export function Game({
         out.extraName = [`staged ${st + 1} of ${staging.counters.length}`];
       }
     }
+    if (
+      kind === 'counter' &&
+      c.owner === me &&
+      c.zone === 'hand' &&
+      !ctl.handHidden() &&
+      legal.activate.get(h)?.length
+    ) {
+      out.legal = true;
+      out.glyph = 'play';
+      if (ui.kind === 'selected' && ui.handle === h) out.selected = true;
+    }
     if (kind === 'choose' && legal.picks.has(h)) {
       out.legal = true;
       out.glyph = 'target';
@@ -556,6 +569,21 @@ export function Game({
     }
     if ((kind === 'block' || kind === 'counter') && counterOpts?.has(h) && !ctl.handHidden()) {
       toggleCounter(g, h);
+      return;
+    }
+    // An Event [Counter] in hand during the Counter Step: select it; its bar activates it.
+    if (
+      kind === 'counter' &&
+      c.owner === me &&
+      c.zone === 'hand' &&
+      !ctl.handHidden() &&
+      legal.activate.get(h)?.length
+    ) {
+      setUi(
+        ui.kind === 'selected' && ui.handle === h
+          ? { kind: 'idle' }
+          : { kind: 'selected', handle: h },
+      );
       return;
     }
     if (kind === 'choose' && legal.picks.has(h)) {
@@ -1038,7 +1066,67 @@ export function Game({
   // An accelerator over the click flow: the same legal actions, the same confirm steps.
   const [boardEl, setBoardEl] = useState<HTMLDivElement | null>(null);
   const dragSourceOf = (t: HTMLElement): DragSource | null => {
-    if (!mine || kind !== 'main' || dialog) return null;
+    if (!mine || dialog) return null;
+    // Two more drags move your own card on your own side (PD-9, slice 2). A card an effect has
+    // you trash goes to your trash pile; a Life card you may keep goes to your hand.
+    if (kind === 'choose' && ctl.revealed()) {
+      const el = t.closest<HTMLElement>('.bc[data-handle]');
+      const h = el?.dataset.handle;
+      const c = h ? index.get(h) : undefined;
+      const d = view.decision;
+      // The engine's prompt names where the cards go; only "trash" has a pile to drop on.
+      if (
+        !el ||
+        !h ||
+        !c ||
+        c.owner !== me ||
+        !legal.picks.has(h) ||
+        !(d?.purpose === 'characterLimit' || /\btrash/i.test(d?.prompt ?? ''))
+      )
+        return null;
+      const max = d?.max ?? 1;
+      return {
+        kind: 'play',
+        el,
+        spots: [
+          {
+            key: 'trash',
+            rect: L.me.trash,
+            label: 'Trash',
+            sub: max === 1 ? 'drop to confirm' : `${picks.length} of ${max} chosen`,
+            tone: 'play',
+            drop: () => {
+              if (max === 1) commitPicks(g, [h]);
+              else if (!picks.includes(h) && picks.length < max) {
+                const next = [...picks, h];
+                // The last card dropped completes the choice, so the drop is the confirm.
+                if (next.length === max) commitPicks(g, next);
+                else setPicks(next);
+              }
+            },
+          },
+        ],
+      };
+    }
+    if (kind === 'trigger' && ctl.revealed()) {
+      const el = t.closest<HTMLElement>('[data-zid="life"]');
+      const toHand = legal.triggers.find((a) => a.type === 'trigger' && !a.activate);
+      if (!el || !toHand) return null;
+      return {
+        kind: 'play',
+        el,
+        spots: [
+          {
+            key: 'hand',
+            rect: L.hand,
+            label: 'Add to hand',
+            tone: 'play',
+            drop: () => act(toHand),
+          },
+        ],
+      };
+    }
+    if (kind !== 'main') return null;
     if (ui.kind === 'count') return null;
     const board = boardEl;
     if (!board) return null;
@@ -1322,10 +1410,49 @@ export function Game({
 
   // Count mode popover anchor.
   const countTarget = ui.kind === 'count' ? ui.target : null;
-  const barFor =
-    barHandle && mine && kind === 'main' && !dialog && !ctl.readOnly && index.has(barHandle)
-      ? barHandle
-      : null;
+  // The card bar (board.md §4.2, PD-9): on the selected card in your Main phase; in a defence on
+  // the card that defends (the staged Blocker, else the attacked card); for an effect's choice on
+  // the card whose effect it is, when that card is yours and on the board; for a Life card with a
+  // decision on your Life. Elsewhere the decision panel is the only place, as before.
+  const onMyBoard = (h: string | undefined): h is string => {
+    const c = h ? index.get(h) : undefined;
+    return !!c && c.owner === me && ['leader', 'characters', 'stage'].includes(c.zone);
+  };
+  const barOpen = mine && !dialog && !ctl.readOnly;
+  const bar: { mode: BarMode; handle: string; anchor?: string; label: string } | null = !barOpen
+    ? null
+    : kind === 'main'
+      ? barHandle && index.has(barHandle)
+        ? { mode: 'main', handle: barHandle, label: `Actions for ${nameOf(barHandle)}` }
+        : null
+      : !ctl.revealed()
+        ? null
+        : kind === 'counter' && ui.kind === 'selected' && index.has(ui.handle)
+          ? { mode: 'event', handle: ui.handle, label: `Actions for ${nameOf(ui.handle)}` }
+          : (kind === 'block' || kind === 'counter') && view.battle
+            ? (() => {
+                const h = staging.blocker ?? view.battle.target;
+                return index.has(h)
+                  ? { mode: 'defence' as const, handle: h, label: `Defence for ${nameOf(h)}` }
+                  : null;
+              })()
+            : kind === 'choose' &&
+                !view.decision?.options?.length &&
+                legal.picks.size > 0 &&
+                onMyBoard(view.decision?.source?.handle)
+              ? {
+                  mode: 'choose',
+                  handle: view.decision.source.handle,
+                  label: `Choice for ${nameOf(view.decision.source.handle)}`,
+                }
+              : kind === 'trigger'
+                ? {
+                    mode: 'trigger',
+                    handle: '',
+                    anchor: '[data-zid="life"]',
+                    label: 'Your Life card',
+                  }
+                : null;
 
   return (
     <ArtChoiceContext.Provider value={ctl.config.art ?? null}>
@@ -1608,10 +1735,13 @@ export function Game({
                   }}
                 />
               )}
-              {barFor && (
+              {bar && (
                 <ActionBar
                   g={g}
-                  handle={barFor}
+                  mode={bar.mode}
+                  handle={bar.handle}
+                  anchor={bar.anchor}
+                  label={bar.label}
                   board={boardEl}
                   onTarget={(h) => {
                     setUi({ kind: 'target', attacker: h });
@@ -1761,16 +1891,27 @@ function activateAbilities(cardId: string | null | undefined) {
  * a target" while the legal targets are lit, then Confirm once one is chosen. It replaces the
  * action menu the detail view carried; the right panel lists the same actions.
  */
+/** What the card bar is for (board.md §4.2): the action differs, the shape does not. */
+type BarMode = 'main' | 'defence' | 'event' | 'choose' | 'trigger';
+
 function ActionBar({
   g,
+  mode,
   handle,
+  anchor,
+  label,
   board,
   onTarget,
   onCount,
   onDetails,
 }: {
   g: G;
+  mode: BarMode;
   handle: string;
+  /** Where the bar sits when it is not on a card (your Life, for a Life card's decision). */
+  anchor?: string | undefined;
+  /** The bar's accessible name. */
+  label: string;
   board: HTMLElement | null;
   onTarget: (h: string) => void;
   onCount: (h: string) => void;
@@ -1794,7 +1935,82 @@ function ActionBar({
     g.setUi({ kind: 'idle' });
     document.querySelector<HTMLElement>(`[data-handle="${handle}"]`)?.focus();
   };
-  if (ui.kind === 'confirm') {
+  /** One line above the buttons: what is being decided, in numbers where there are any. */
+  let note: string | null = null;
+  if (mode === 'defence') {
+    // The card that defends carries the running total and the two commits (owner, 2026-11-30).
+    const s = g.staging;
+    const n = defenceNumbers(g, s);
+    const staged = !!s.blocker || s.counters.length > 0;
+    const verdict = !n.hits
+      ? 'the attack fails'
+      : n.ap === n.tp
+        ? 'tied: the attacker wins'
+        : 'still hits';
+    note = `${num(n.tp)} vs ${num(n.ap)}: ${verdict}${staged ? '' : ' · tap a lit Blocker or Counter card'}`;
+    if (staged)
+      items.push({
+        label:
+          s.blocker && s.counters.length
+            ? `Confirm block and Counter +${num(n.total)}`
+            : s.blocker
+              ? 'Confirm block'
+              : `Confirm Counter +${num(n.total)}`,
+        primary: !n.hits,
+        id: 'bar-defend',
+        run: () => commitDefence(g, s),
+      });
+    items.push({
+      label: 'Take the hit',
+      id: 'bar-take-hit',
+      run: () => commitDefence(g, NO_STAGING),
+    });
+    if (staged) items.push({ label: 'Clear', run: () => g.setStaging(NO_STAGING) });
+  } else if (mode === 'event') {
+    // An Event [Counter] in hand: select it, then activate it from its own bar.
+    const a = g.legal.activate.get(handle)?.[0];
+    note = `[Counter] · rest ${c?.playCost ?? c?.card?.cost ?? 0} DON!!`;
+    if (a)
+      items.push({
+        label: 'Activate Counter',
+        primary: true,
+        id: 'bar-event',
+        run: () => {
+          g.setUi({ kind: 'idle' });
+          confirmWaste(g, handle, a, () => g.act(a));
+        },
+      });
+    items.push({ label: 'Cancel', run: back });
+  } else if (mode === 'choose') {
+    // An effect of this card asks for cards: tap lit ones, then confirm here.
+    const p = pickState(g);
+    note = `${g.view.decision?.prompt ?? 'Choose'} · ${p.chosen.length} of ${p.max}`;
+    items.push({
+      label: p.chosen.length === 0 && p.min === 0 ? 'Choose none' : 'Confirm choice',
+      primary: true,
+      id: 'bar-choose',
+      ...(p.ready ? { run: () => commitPicks(g) } : { disabled: 'tap a lit card first' }),
+    });
+    if (p.chosen.length > 0) items.push({ label: 'Reset', run: () => g.setPicks([]) });
+  } else if (mode === 'trigger') {
+    const activate = g.legal.triggers.find((a) => a.type === 'trigger' && a.activate);
+    const toHand = g.legal.triggers.find((a) => a.type === 'trigger' && !a.activate);
+    const id = g.ctl.pendingLifeCard();
+    note = `${(id && g.cards.get(id)?.name) || 'Your Life card'}: use its [Trigger], or keep it`;
+    const why = activate ? null : g.ctl.session.whyNot(g.me, { type: 'trigger', activate: true });
+    items.push({
+      label: 'Use Trigger',
+      id: 'bar-trigger',
+      ...(activate ? { run: () => g.act(activate) } : { disabled: why?.text ?? 'not available' }),
+    });
+    if (toHand)
+      items.push({
+        label: 'Add to hand',
+        primary: true,
+        id: 'bar-trigger-hand',
+        run: () => g.act(toHand),
+      });
+  } else if (ui.kind === 'confirm') {
     const atk = g.legal.attacks
       .get(ui.attacker)
       ?.find((a) => a.type === 'attack' && a.target === ui.target);
@@ -1860,23 +2076,44 @@ function ActionBar({
     items.push({ label: 'Details', key: 'I', run: () => onDetails(handle) });
   }
   // Sits just above the card (below it when there is no room), inside the board.
-  const stateKey = `${handle}|${ui.kind}|${items.length}|${g.L.boardW}|${g.L.H}`;
+  const stateKey = `${mode}|${handle}|${ui.kind}|${items.length}|${note ?? ''}|${g.L.boardW}|${g.L.H}`;
   useLayoutEffect(() => {
     const place = () => {
       const el = ref.current;
-      const card = board?.querySelector<HTMLElement>(`[data-handle="${handle}"]`);
+      const card = board?.querySelector<HTMLElement>(anchor ?? `[data-handle="${handle}"]`);
       if (!el || !card || !board) return;
       const o = board.getBoundingClientRect();
       const r = card.getBoundingClientRect();
       const w = el.offsetWidth;
       const h = el.offsetHeight;
-      const above = r.y - o.y - h - 6;
-      const next = {
-        left: Math.round(
-          Math.max(4, Math.min(r.x - o.x + r.width / 2 - w / 2, g.L.boardW - w - 4)),
-        ),
-        top: Math.round(above >= 4 ? above : Math.min(r.y - o.y + r.height + 6, g.L.H - h - 4)),
-      };
+      const cx = r.x - o.x + r.width / 2;
+      const cy = r.y - o.y + r.height / 2;
+      const clampX = (x: number) => Math.max(4, Math.min(x, g.L.boardW - w - 4));
+      const clampY = (y: number) => Math.max(4, Math.min(y, g.L.H - h - 4));
+      // Above the card, else below, else beside it: the first place that covers no card the
+      // player may need to press (a lit Blocker in front of the attacked Leader, for one).
+      const spots = [
+        { left: clampX(cx - w / 2), top: r.y - o.y - h - 6 },
+        { left: clampX(cx - w / 2), top: r.y - o.y + r.height + 6 },
+        { left: r.x - o.x + r.width + 8, top: clampY(cy - h / 2) },
+        { left: r.x - o.x - w - 8, top: clampY(cy - h / 2) },
+      ].filter(
+        (p) => p.top >= 4 && p.top + h <= g.L.H - 4 && p.left >= 4 && p.left + w <= g.L.boardW - 4,
+      );
+      const busy = [...board.querySelectorAll<HTMLElement>('.bc.legal, .bc.selected')]
+        .filter((b) => b !== card)
+        .map((b) => b.getBoundingClientRect());
+      const clear = (p: { left: number; top: number }) =>
+        !busy.some(
+          (b) =>
+            p.left < b.x - o.x + b.width &&
+            p.left + w > b.x - o.x &&
+            p.top < b.y - o.y + b.height &&
+            p.top + h > b.y - o.y,
+        );
+      const pick = spots.find(clear) ??
+        spots[0] ?? { left: clampX(cx - w / 2), top: clampY(r.y - o.y + r.height + 6) };
+      const next = { left: Math.round(pick.left), top: Math.round(pick.top) };
       setPos((p) => (p && p.left === next.left && p.top === next.top ? p : next));
     };
     place();
@@ -1893,10 +2130,13 @@ function ActionBar({
   // The first action takes focus when the bar opens or changes state, as the action menu did.
   useEffect(() => {
     if (ui.kind === 'target') return; // focus is on the first lit target
+    // A defence, a choice or a Life card keeps focus where the decision panel put it: the panel
+    // stays the keyboard's place for those, with its own rules for what Enter may send.
+    if (mode !== 'main' && mode !== 'event') return;
     ref.current
       ?.querySelector<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])')
       ?.focus({ preventScroll: true });
-  }, [handle, ui.kind]);
+  }, [handle, ui.kind, mode]);
   const run = (i: (typeof items)[number]) => {
     if (i.disabled || !i.run) return;
     i.run();
@@ -1905,9 +2145,9 @@ function ActionBar({
   return (
     <div
       ref={ref}
-      className={`actionbar ${ui.kind}`}
+      className={`actionbar ${mode === 'main' ? ui.kind : mode}`}
       role="menu"
-      aria-label={`Actions for ${g.nameOf(handle)}`}
+      aria-label={label}
       aria-orientation="horizontal"
       style={pos ? { left: pos.left, top: pos.top } : { left: 0, top: 0, opacity: 0 }}
       onKeyDown={(e) => {
@@ -1936,11 +2176,13 @@ function ActionBar({
         }
       }}
     >
-      {ui.kind === 'target' && (
+      {mode === 'main' && ui.kind === 'target' && (
         <span className="ab-note" role="status">
           Choose a target: tap it or draw a line to it
         </span>
       )}
+      {/* Not a live region: the decision panel already announces these numbers. */}
+      {note && <span className="ab-note">{note}</span>}
       <div className="ab-row">
         {items.map((i) => {
           const gl = glyph(i.label);

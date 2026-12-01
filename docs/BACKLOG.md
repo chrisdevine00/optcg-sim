@@ -135,3 +135,10 @@ Done: React renders at once and `StoreGate` holds only the routes that read save
 - Buggy OP09-042, Saint Gunko OP18-060 and ST10-002 have no guide, so no plan row and no playbook ("No guide yet" on the Train page).
 - Progress shows win rates by Leader name; a by-matchup table (deck id against opponent archetype) could reuse `train/model.ts` `records`.
 - The Train page has no visual baseline and is reached from Decks, Learn and Setup only (no header entry).
+
+## 19. Board input, slice 2 carries (2026-11-30)
+
+- The trash drag reads the engine's prompt text ("trash") to know where a pick goes. A `destination` field on `Decision` (a projection, no rules change) would replace that.
+- No "Not yet" feedback when a drag is refused in the tutorial; no shared e2e `drag()` helper (three specs carry their own).
+- A choice whose source is not a card of yours on the board (an Event, an opponent's effect, looked-at cards) has no card bar; the panel is its only place.
+- The defence bar sits above the attacked card and can cover the card in front of it, like the Main-phase bar.

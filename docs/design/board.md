@@ -540,6 +540,8 @@ There is at most **one selected source** at a time. The board is always in one o
 
 **Click outside or Esc** steps back one mode. Clicking a card that cannot act (an opponent's card, or one of yours outside your Main phase) keeps its preview open (§3.12).
 
+**Outside your Main phase the same bar carries the decision (slice 2, 2026-11-30).** *Defence:* on the card that defends (the staged Blocker, else the attacked card): the running total in numbers and words, Confirm block / Confirm Counter +N, Take the hit, Clear. *An Event [Counter] in hand:* select it; its bar has Activate Counter. *An effect's choice:* on the card whose effect it is, when it is yours and on the board: the prompt, "n of max", Confirm choice (or Choose none). *A Life card:* beside your Life: Use Trigger, Add to hand. These bars never take focus: the decision panel keeps it, with its own rule that Enter never sends a Counter that still loses. They show only while your hand is shown. Two drags join §4.3: a card you must trash onto your trash pile, and a Life card you keep onto your hand.
+
 **Playing a card.** Drag the hand card to your Character area (§4.3), or select it and press "Play" on its action bar. If the card has no choices to make, it is played (no confirm; Rewind undoes it). If it does have choices (On Play targets), they follow as an effect-choice decision in the decision panel (`flows.md`).
 
 **Giving DON!!** There are two paths, and both produce one log line and one rewind step per recipient.

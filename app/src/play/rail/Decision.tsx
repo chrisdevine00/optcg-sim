@@ -1768,6 +1768,26 @@ export function needsDone(picked: number, max: number): boolean {
   return picked < max || max === 0;
 }
 
+/** The picks made so far that are still legal, and whether they can be sent. */
+export function pickState(g: G): { chosen: string[]; min: number; max: number; ready: boolean } {
+  const min = g.view.decision?.min ?? 0;
+  const max = g.view.decision?.max ?? 1;
+  const chosen = g.picks.filter((h) => g.legal.picks.has(h));
+  return { chosen, min, max, ready: chosen.length >= min && chosen.length <= max };
+}
+
+/** Send the picks (the panel's Done, the card bar's Confirm, a drop on the trash). */
+export function commitPicks(g: G, picked?: string[]) {
+  const { chosen: now, max } = pickState(g);
+  const chosen = picked ?? now;
+  // Picks go to the engine in canonical (candidate) order, then `done` if still owed.
+  const order = [...g.legal.picks.entries()].filter(([h]) => chosen.includes(h)).map(([, a]) => a);
+  const seq: Action[] = [...order];
+  if (needsDone(chosen.length, max)) seq.push({ type: 'done', player: g.me });
+  g.ctl.actSequence(seq);
+  g.setPicks([]);
+}
+
 function chooseContent(g: G): Content {
   const options = optionChoice(g);
   if (options) return options;
@@ -1801,16 +1821,7 @@ function chooseContent(g: G): Content {
   const makingRoom = d.purpose === 'characterLimit';
   const playing = g.ctl.pendingPlay;
   const ready = chosen.length >= min && chosen.length <= max;
-  const commit = () => {
-    // Picks go to the engine in canonical (candidate) order, then `done` if still owed.
-    const order = [...g.legal.picks.entries()]
-      .filter(([h]) => chosen.includes(h))
-      .map(([, a]) => a);
-    const seq: Action[] = [...order];
-    if (needsDone(chosen.length, max)) seq.push({ type: 'done', player: g.me });
-    g.ctl.actSequence(seq);
-    g.setPicks([]);
-  };
+  const commit = () => commitPicks(g);
   return {
     title: makingRoom ? `Make room for ${playing ?? 'the new Character'}` : 'Choose',
     tall: true,

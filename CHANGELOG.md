@@ -25,6 +25,14 @@ here and released as patch versions.
 
 ### Changed
 
+- Board input, second part. When you are attacked, the card that defends shows the running
+  total with Confirm and Take the hit; tap Counter cards in your hand to add them. An Event
+  [Counter] in hand can be selected and activated from its own bar. An effect of one of your
+  cards is confirmed on that card. A Life card's choice (Use Trigger, Add to hand) sits beside
+  your Life. A card you must trash can be dragged to your trash pile, and a Life card you keep
+  can be dragged to your hand. The panel on the right still does all of it.
+- The tutorial's steps describe the new way to act.
+- Card backs no longer show white at their corners.
 - Face-down cards show the official One Piece Card Game card backs by default (deck cards and DON!! cards), and DON!! cards in the cost area show the official DON!! front. They are shipped with the app and preloaded. Settings, "Card backs", still lets you use your own image instead.
 - One card preview instead of two views. The preview appears on hover and stays when you click the card; the centred detail view is gone. The kept preview can be moved, put back and closed, and the board keeps working under it. A card's actions stay on the card's own bar.
 - The attack line draws over the cards, so the cards between attacker and target no longer hide it.

@@ -2,6 +2,16 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-11-30 — Board input, slice 2: defence, effect choices and Life cards on the card; two more drags
+
+- **Context:** the owner tried slice 1 ("The action bar is great") and said to build the rest without waiting for approval. Slice 2 follows the plan approved with PD-9.
+- **The card bar is one component with five modes** (`ActionBar`, `BarMode` in `Game.tsx`): `main` (slice 1); `defence`, on the card that defends (the staged Blocker, else the attacked card), with the running total ("6000 vs 7000: still hits"), **Confirm block / Confirm Counter +N**, **Take the hit** and **Clear**; `event`, on an Event [Counter] selected in hand, with **Activate Counter**; `choose`, on the card whose effect asks for cards, when that card is yours and on the board, with the engine's prompt, the count and **Confirm choice**; `trigger`, beside your Life, with **Use Trigger** and **Add to hand**.
+- **Focus:** only the `main` and `event` bars take focus. In a defence, a choice or a Life card decision the panel keeps focus and its own rules (Enter never sends a Counter that still loses); the bar is the pointer's place. The bar's Confirm for a Counter that still loses is not the primary button, and its note says "still hits".
+- **Hidden hands:** outside the Main phase the bar shows only while the hand is shown (`ctl.revealed()`), so a veiled hotseat defence draws nothing private.
+- **Two more drags, both "my card, my side":** a card an effect has you trash, or the Character you trash to make room, onto your trash pile (one card to choose: the drop is the confirm; several: each drop stages one and the last completes it); the Life card you may keep, onto your hand. The trash drag is offered when the decision's purpose is `characterLimit` or the engine's prompt names the trash: a reading of the prompt's words by the UI, used only to offer a drop spot for a pick the engine already lists as legal. A `destination` field on the decision would replace it (BACKLOG).
+- **The tutorial** says what the board now does (t2 and t3 lead with the drag, t5 and t6 use the buttons on the card, t7 "press Activate"); the lesson's own limits hold for the bar (t5's Take the hit on the card is inert like the panel's).
+- **Not built:** "Not yet" feedback when a drag is refused in the tutorial; a shared e2e drag helper; a bar for choices whose source is not a card of yours on the board (Events, the opponent's effects, looked-at cards): those stay in the panel, as planned.
+
 ## 2026-11-30 — The DON!! card front ships too
 
 - **Context:** with the official backs live, the owner asked: "I also want the don's to have backs and fronts. The don front should be from the official game as well."

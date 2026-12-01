@@ -48,14 +48,18 @@ test.describe('a wrong move', () => {
     await myTurn(page, 'block');
     await page.locator('#take-hit').click();
     await expect(page.getByTestId('tutorial-notice')).toHaveText(
-      'Not in this step: this one teaches countering. Stage Jinbe, then press Counter.',
+      'Not in this step: this one teaches countering. Tap Jinbe, then press Confirm Counter above your Leader.',
     );
+    // The same button on the card (slice 2) obeys the lesson too.
+    await page.locator('#bar-take-hit').click();
+    await expect(page.getByTestId('tutorial-notice')).toBeVisible();
     await check(page, info, 'take-the-hit-inert');
     // Still five Life: nothing was taken.
     await expect(page.getByRole('button', { name: /^Your Life, 5 cards/ })).toBeVisible();
     await myTurn(page, 'counter');
     await hand(page, 'Jinbe').click();
-    await page.locator('#commit-defence').click();
+    // As the step says: Confirm Counter on the card that defends.
+    await page.locator('#bar-defend').click();
     await expect(page.getByTestId('tutorial-done')).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole('button', { name: /^Your Life, 5 cards/ })).toBeVisible();
   });

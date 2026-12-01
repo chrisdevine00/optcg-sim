@@ -50,7 +50,7 @@ The words the tutorial shows, one block per step. The player is Starter Deck ST-
 
 - title: Your first turn
 - intro: Each turn you draw a card, take 2 DON!!, and then spend DON!! to play cards: a card costs as many DON!! as its cost. You go second, so you have {donActive} DON!! to spend and your hand has {hand} cards, but nobody can attack on their own first turn.
-- prompt: Click Jinbe in your hand, then choose Play.
+- prompt: Drag Jinbe from your hand onto your Character area. Or select him and press Play.
 - keys: Or press G then H to reach your hand, where Jinbe is first, press Enter, then P.
 - blocked: Not yet. First, play Jinbe: he costs 2 and you have {donActive} DON!! active.
 - done: Jinbe is in play, and his cost is why {donActive} DON!! is left to spend. He cannot attack this turn.
@@ -60,7 +60,7 @@ The words the tutorial shows, one block per step. The player is Starter Deck ST-
 
 - title: DON!! and power
 - intro: Each DON!! you give to a card adds 1000 power to it, but only during your turn. Give one to your Leader, which shows {leaderPower} now, and watch the number.
-- prompt: Click your DON!! cost area, then click your Leader.
+- prompt: Drag a DON!! card from your cost area onto your Leader. Or click the cost area, then your Leader.
 - keys: Or press G then L, press Right until your Leader is focused, press plus, then Enter.
 - blocked: Not yet. First, give 1 DON!! to your Leader.
 - done: Your Leader shows {leaderPower}, which is its {leaderBase} plus 1000 for the DON!! on it. On your opponent's turn it shows {leaderBase} again.
@@ -80,9 +80,9 @@ The words the tutorial shows, one block per step. The player is Starter Deck ST-
 
 - title: Being attacked
 - intro: When they attack you may block with a Blocker, play Counter cards from your hand, or take the hit. Their Leader has {theirPower} and yours has {leaderPower}, and a tie goes to the attacker, so yours must end up higher than theirs.
-- prompt: Click Jinbe in your hand to stage him, then press Counter.
+- prompt: Tap Jinbe in your hand to stage his Counter. The total shows above your Leader: press Confirm Counter there.
 - keys: Or press G then H, press Space on Jinbe to stage him, then press P and Enter.
-- blocked: Not in this step: this one teaches countering. Stage Jinbe, then press Counter.
+- blocked: Not in this step: this one teaches countering. Tap Jinbe, then press Confirm Counter above your Leader.
 - done: Jinbe's Counter lifted your Leader above their {theirPower}, so the attack failed and you still have {life} Life.
 - rule: CR 7-1-3-1
 
@@ -90,17 +90,17 @@ The words the tutorial shows, one block per step. The player is Starter Deck ST-
 
 - title: Triggers
 - intro: Some Life cards have a [Trigger]. When a hit takes one, you may reveal it and use its effect instead of adding it to your hand.
-- prompt: Choose Take the hit. When the Life card shows, choose Activate to use its Trigger, or Add to hand to keep the card.
+- prompt: Press Take the hit above your Leader. When the Life card shows, press Use Trigger beside your Life, or Add to hand to keep the card.
 - keys: Or press Tab until you reach Take the hit and press Enter. For the Trigger, press Enter on Activate Trigger, or Tab and Enter to add the card to your hand.
 - blocked: Not yet. First, take the hit: you have no Counter to play.
-- done: The hit took 1 Life, so you have {life} left. Activate uses the card's [Trigger] without paying anything; Add to hand keeps the card for later.
+- done: The hit took 1 Life, so you have {life} left. Use Trigger uses the card's [Trigger] without paying anything; Add to hand keeps the card for later.
 - rule: CR 10-1-5-1
 
 ## t7-leader
 
 - title: Your Leader's ability
 - intro: A Leader can have an ability of its own, and Luffy's [Activate: Main] works once each turn while he has 1 DON!! on him. It gives up to 2 of your rested DON!! to one of your Characters.
-- prompt: Click your Leader and choose Activate: Main, then give 2 DON!! and pick your Character.
+- prompt: Select your Leader and press Activate. Then choose 2 DON!! and pick your Character.
 - keys: Or press G then L, press Right until your Leader is focused, press Enter, then E, and Tab to 2 DON!! and press Enter.
 - blocked: Not yet. First, use your Leader's Activate: Main.
 - done: That Character now has {donOnCharacter} DON!! and shows {characterPower} this turn. The Leader decides how a deck plays, so read yours.
