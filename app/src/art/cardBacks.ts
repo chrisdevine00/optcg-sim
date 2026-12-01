@@ -1,13 +1,15 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * "Card backs" (owner, 2026-11-30): the player's own images for the back of a deck card and of a
- * DON!! card, picked from their device in Settings. They are stored in this browser only
- * (localStorage, as small data URLs) and never leave it: no card back is shipped with the app or
- * committed to the repo (PROMPT.md: no Bandai art in the repo). With none picked, the board draws
- * its own geometric back.
+ * Card backs. By default the board shows the official One Piece Card Game backs: the deck card
+ * back and the DON!! card back, two small images shipped with the app in `public/card-backs/`
+ * (owner, 2026-11-30: the one exception to "no Bandai art in the repo"; DECISIONS). They are
+ * preloaded at start, so the first board never shows a blank back.
  *
- * The board reads them through two CSS custom properties on the root element (`--back-card`,
+ * In Settings a player can put an image of their own in place of either. That image is stored in
+ * this browser only (localStorage, as a small data URL) and never leaves it.
+ *
+ * The board reads the backs through two CSS custom properties on the root element (`--back-card`,
  * `--back-don`) and the classes `has-back-card` / `has-back-don` (play.css), so no component needs
  * to know.
  */
@@ -17,6 +19,11 @@ export const BACK_KINDS: { v: BackKind; label: string; where: string }[] = [
   { v: 'don', label: 'DON!! card back', where: 'the DON!! decks' },
 ];
 export const BACKS_KEY = 'optcg.cardBacks.v1';
+/** The backs shipped with the app (301 x 421 WebP, from the official rule manual). */
+export const DEFAULT_BACKS: Record<BackKind, string> = {
+  card: `${import.meta.env.BASE_URL}card-backs/card.webp`,
+  don: `${import.meta.env.BASE_URL}card-backs/don.webp`,
+};
 /** Stored at most this big: six times a card's 63 x 88 proportions. */
 const MAX_W = 378;
 const MAX_H = 528;
@@ -47,16 +54,25 @@ export function getCardBacks(): Backs {
   return backs;
 }
 
-/** Put the current backs on the root element for the stylesheet. */
+/** Put the current backs on the root element for the stylesheet, and preload the shipped ones. */
 export function applyCardBacks() {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   const b = getCardBacks();
   for (const k of BACK_KINDS) {
-    const url = b[k.v];
-    root.classList.toggle(`has-back-${k.v}`, !!url);
-    if (url) root.style.setProperty(`--back-${k.v}`, `url("${url}")`);
-    else root.style.removeProperty(`--back-${k.v}`);
+    const own = b[k.v];
+    const url = own ?? DEFAULT_BACKS[k.v];
+    root.classList.add(`has-back-${k.v}`);
+    root.style.setProperty(`--back-${k.v}`, `url("${url}")`);
+    const id = `preload-back-${k.v}`;
+    if (!own && !document.getElementById(id)) {
+      const link = document.createElement('link');
+      link.id = id;
+      link.rel = 'preload';
+      link.as = 'image';
+      link.href = url;
+      document.head.append(link);
+    }
   }
 }
 

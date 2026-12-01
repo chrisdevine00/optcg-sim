@@ -884,11 +884,14 @@ function Arrow({
   const x2 = t.x + t.w / 2;
   // The ⌖ sits in the lower half of the art window, clear of the plates and the name (UX-R13).
   const y2 = t.y + t.h * 0.45;
-  // The line runs under the cards, so it never crosses a plate or chip; only the last stretch,
-  // from the target's edge to its ⌖, draws on top.
+  // The whole line draws over the cards, so the cards between the two never hide it (owner,
+  // 2026-11-30). It leaves from the attacker's edge, so the attacker's own values stay readable.
   const ey = y1 < y2 ? t.y - 2 : t.y + t.h + 2;
   const k = (ey - y1) / (y2 - y1 || 1);
   const ex = x1 + (x2 - x1) * k;
+  const sy = y1 < y2 ? a.y + a.h + 2 : a.y - 2;
+  const ks = (sy - y1) / (y2 - y1 || 1);
+  const sx = x1 + (x2 - x1) * ks;
   const len = Math.hypot(x2 - ex, y2 - ey) || 1;
   const hx = x2 - ((x2 - ex) / len) * 13;
   const hy = y2 - ((y2 - ey) / len) * 13;
@@ -897,15 +900,15 @@ function Arrow({
     <>
       <svg className="arrow" aria-hidden="true" width="100%" height="100%">
         <line
-          x1={x1}
-          y1={y1}
+          x1={sx}
+          y1={sy}
           x2={ex}
           y2={ey}
           {...stroke}
           strokeDasharray={arrow.dashed ? '10 8' : undefined}
         />
         {arrow.label && (
-          <text x={(x1 + ex) / 2 + 8} y={(y1 + ey) / 2} className="arrow-label">
+          <text x={(sx + ex) / 2 + 8} y={(sy + ey) / 2} className="arrow-label">
             {arrow.label}
           </text>
         )}

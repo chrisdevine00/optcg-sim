@@ -70,6 +70,14 @@ The rules the engine implements, version 1.2.1. The rule explanations here are o
 
 Terms: The official site’s terms do not allow bulk reproduction of its text, so none is copied; rules are cited by number.
 
+## The official card backs
+
+https://en.onepiece-cardgame.com/rules/
+
+The two images shown on face-down cards: the deck card back and the DON!! card back, taken from the official rule manual. They are Bandai’s, and they are the only card art shipped with the app; every card face loads from the art hosts above.
+
+Terms: Used without a licence, in an unofficial, non-commercial fan tool, by the owner’s decision (docs/DECISIONS.md, 2026-11-30). They will be removed on request.
+
 ## Inter
 
 https://github.com/rsms/inter

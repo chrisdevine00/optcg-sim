@@ -179,7 +179,7 @@ test.describe('M11 board', () => {
       .toBeLessThanOrEqual(vh);
   });
 
-  test('a click on your card shows its action bar; Details opens the detail view; Escape returns focus', async ({
+  test('a click on your card shows its action bar and keeps its preview; Details moves focus into it', async ({
     page,
   }) => {
     await startGame(page, LATE);
@@ -187,9 +187,12 @@ test.describe('M11 board', () => {
     await playable.click();
     const dialog = page.getByRole('dialog', { name: /^Card details: / });
     const bar = page.getByRole('menu', { name: /^Actions for / });
-    // The card's actions are buttons attached to the card (board.md §4.2, PD-9); no dialog opens.
+    // The card's actions are buttons attached to the card (board.md §4.2, PD-9). Its preview stays
+    // beside it (one view since 2026-11-30): no centred view, nothing covers the board.
     await expect(bar.getByRole('menuitem', { name: /^Play/ })).toBeFocused();
-    await expect(dialog).toHaveCount(0);
+    await expect(dialog).toBeVisible();
+    await expect(dialog).not.toHaveAttribute('aria-modal', 'true');
+    await expect(page.locator('.detail-scrim')).toHaveCount(0);
     // The bar sits beside the card, not on it, inside the board, with 24 px targets (WCAG 2.5.8).
     // (The hand slides up under the selection; the bar follows it.)
     await expect
@@ -202,28 +205,31 @@ test.describe('M11 board', () => {
     for (const item of await bar.getByRole('menuitem').all())
       expect((await item.boundingBox())!.height).toBeGreaterThanOrEqual(24);
     expect((await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations).toEqual([]);
-    // Details: the scan at reading size and the text in our own type; no actions inside.
-    await bar.getByRole('menuitem', { name: 'Details' }).click();
-    await expect(dialog).toBeVisible();
-    // (It grows out of the card, so its box is read once it has settled.)
-    await expect
-      .poll(async () => (await dialog.locator('.dock-art .face').boundingBox())!.height)
-      .toBeGreaterThanOrEqual(Math.min(838, Math.floor(page.viewportSize()!.height * 0.8)));
+    // The kept preview: the scan and the text in our own type; no actions inside.
     await expect(dialog.locator('#dock-text-body')).not.toBeEmpty();
     await expect(dialog.getByRole('menuitem')).toHaveCount(0);
+    // Details moves focus into it, so it is read; Escape closes it and gives focus back.
+    await bar.getByRole('menuitem', { name: 'Details' }).click();
+    await expect(dialog.getByRole('button', { name: 'Close (Escape)' })).toBeFocused();
     expect((await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations).toEqual([]);
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
+    // The card is still selected and its bar has focus again; Escape then drops the selection.
+    expect(await bar.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(bar).toHaveCount(0);
     await expect(playable).toBeFocused();
     await expect(page.locator('#decision')).toHaveAttribute('data-kind', 'main');
-    // An opponent's card: the detail view, with nothing to do.
-    await page.locator('[data-zone="opp-row"].bc-leader').click();
+    // An opponent's card: its preview stays too, with nothing to do; a click leaves focus alone.
+    const theirs = page.locator('[data-zone="opp-row"].bc-leader');
+    await theirs.click();
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('menuitem')).toHaveCount(0);
-    await expect(dialog.getByRole('button', { name: 'Close (Escape)' })).toBeFocused();
-    // A click outside closes it.
-    await page.mouse.click(8, 8);
-    await expect(dialog).toHaveCount(0);
+    await expect(theirs).toBeFocused();
+    // The board under it keeps working: End turn is not covered or inert.
+    await expect(page.locator('#endturn-btn')).toBeEnabled();
+    await dialog.getByRole('button', { name: 'Close (Escape)' }).click();
+    await expect(page.locator('.dock')).toHaveCount(0);
   });
 
   test('attack from the action bar: Attack, tap a target, Confirm on the card; Cancel steps out', async ({
@@ -306,41 +312,21 @@ test.describe('M11 board', () => {
     await page.keyboard.press('ArrowRight');
     expect(await bar.evaluate((d) => d.contains(document.activeElement))).toBe(true);
     await expect(bar.getByRole('menuitem', { name: /^Attack/ })).not.toBeFocused();
-    // I opens the detail view from the bar.
+    // I moves focus into the kept preview from the bar.
     await page.keyboard.press('i');
     const dialog = page.getByRole('dialog', { name: /^Card details: / });
-    await expect(dialog).toBeVisible();
-    // Tab stays inside the dialog, in both directions.
-    for (const k of ['Tab', 'Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab']) {
-      await page.keyboard.press(k);
-      expect(await dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);
-    }
+    await expect(dialog.getByRole('button', { name: 'Close (Escape)' })).toBeFocused();
     // A press on the scan keeps the keys working: Escape still closes (review R3).
     await dialog.locator('.dock-art').click({ position: { x: 40, y: 40 } });
     expect(await dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
-    await expect(leader).toBeFocused();
-    // Nothing stays selected (review R4), from the bar's Escape too.
-    await expect(page.locator('.bc.selected')).toHaveCount(0);
-    await page.keyboard.press('Enter');
-    await expect(bar.getByRole('menuitem', { name: /^Attack/ })).toBeFocused();
+    // Focus is back on the bar; Escape there drops the selection and returns to the card.
+    expect(await bar.evaluate((d) => d.contains(document.activeElement))).toBe(true);
     await page.keyboard.press('Escape');
     await expect(bar).toHaveCount(0);
     await expect(leader).toBeFocused();
     await expect(page.locator('.bc.selected')).toHaveCount(0);
-    // Nothing behind the open view can be pressed (review R6): a click on the decision panel's
-    // button only closes the view.
-    await page.keyboard.press('Enter');
-    await page.keyboard.press('i');
-    await expect(dialog).toBeVisible();
-    const actions = await page.evaluate(() => document.querySelector('#decision')?.textContent);
-    const btn = (await page.locator('#decision button').last().boundingBox())!;
-    await page.mouse.click(btn.x + btn.width / 2, btn.y + btn.height / 2);
-    await expect(dialog).toHaveCount(0);
-    await expect(page.locator('#decision')).toHaveAttribute('data-kind', 'main');
-    await expect(page.locator('#endturn-btn')).toBeVisible();
-    expect(actions).toBeTruthy();
     // A: the attack key from the bar starts targeting.
     await leader.focus();
     await page.keyboard.press('Enter');
@@ -356,7 +342,7 @@ test.describe('M11 board', () => {
   }) => {
     await startGame(page, LATE);
     await page.locator('[data-zone="my-row"].bc-leader').click();
-    const preview = page.locator('.dock:not(.pinned)');
+    const preview = page.locator('.dock');
     const bar = preview.locator('.dock-bar');
     await expect(bar).toBeVisible();
     const home = (await preview.boundingBox())!;
@@ -386,26 +372,37 @@ test.describe('M11 board', () => {
     await expect(page.getByRole('menu', { name: /^Actions for / })).toBeVisible();
   });
 
-  test('the detail view can be dragged by its header', async ({ page }) => {
+  test('the preview appears on hover, stays once the card is clicked, and another hover passes over it', async ({
+    page,
+  }) => {
     await startGame(page, LATE);
-    await page.locator('[data-zone="opp-row"].bc-leader').click();
-    const dialog = page.getByRole('dialog', { name: /^Card details: / });
-    await expect(dialog).toBeVisible();
-    const head = dialog.locator('.dock-head');
-    // (It grows out of the card; read its box once it has settled.)
-    await page.waitForTimeout(300);
-    const a = (await dialog.boundingBox())!;
-    const h = (await head.boundingBox())!;
-    await page.mouse.move(h.x + 30, h.y + 10);
-    await page.mouse.down();
-    await page.mouse.move(h.x + 30 - 120, h.y + 10 + 40, { steps: 6 });
-    await page.mouse.up();
-    const b = (await dialog.boundingBox())!;
-    expect(Math.round(b.x)).toBe(Math.round(a.x) - 120);
-    expect(Math.round(b.y)).toBe(Math.round(a.y) + 40);
-    // Still open, and Escape still closes it.
+    const theirs = page.locator('[data-zone="opp-row"].bc-leader');
+    const mine = page.locator('[data-zone="my-row"].bc-leader');
+    const passing = page.locator('.dock:not(.pinned)');
+    const kept = page.getByRole('dialog', { name: /^Card details: / });
+    // Hover: a passing preview, hidden from assistive technology, with nothing to focus.
+    await theirs.hover();
+    await expect(passing).toBeVisible();
+    await expect(passing).toHaveAttribute('aria-hidden', 'true');
+    await expect(passing.locator('button')).toHaveCount(0);
+    const name = (await passing.locator('.dock-name').textContent())!;
+    // Click: the same preview stays, in the same place, as a dialog with a real close button.
+    const at = (await passing.boundingBox())!;
+    await theirs.click();
+    await expect(kept).toBeVisible();
+    await expect(kept.locator('.dock-name')).toHaveText(name);
+    const now = (await kept.boundingBox())!;
+    expect([Math.round(now.x), Math.round(now.y)]).toEqual([Math.round(at.x), Math.round(at.y)]);
+    await expect(page.locator('.detail-scrim')).toHaveCount(0);
+    // Hovering another card shows that card for as long as the pointer is on it...
+    await mine.hover();
+    await expect(passing.locator('.dock-name')).not.toHaveText(name);
+    // ...and the kept card comes back when the pointer leaves.
+    await page.mouse.move(8, 8);
+    await expect(kept.locator('.dock-name')).toHaveText(name);
+    // Escape with nothing else to step out of closes it.
     await page.keyboard.press('Escape');
-    await expect(dialog).toHaveCount(0);
+    await expect(page.locator('.dock')).toHaveCount(0);
   });
 
   test('the rows arrangement has clean cards and a wide play spot', async ({ page }) => {
@@ -551,9 +548,9 @@ test.describe('M11 board', () => {
     await startGame(page, 'p1=saved:m11-art&p2=OP17-058&seed=7&speed=step');
     const img = page.locator('[data-zone="my-row"].bc-leader .face img');
     await expect(img).toHaveAttribute('src', /OP17-039_p1_/);
-    // The detail view shows the same printing.
+    // The kept preview shows the same printing.
     await page.locator('[data-zone="my-row"].bc-leader').click();
-    await expect(page.locator('.dock.detail .dock-art img')).toHaveAttribute('src', /OP17-039_p1_/);
+    await expect(page.locator('.dock.pinned .dock-art img')).toHaveAttribute('src', /OP17-039_p1_/);
     await page.keyboard.press('Escape');
     // The opponent's Leader, with no choice made, keeps its first artwork.
     await expect(page.locator('[data-zone="opp-row"].bc-leader .face img')).not.toHaveAttribute(

@@ -10,6 +10,6 @@ On every start:
 Standing rules (restated from PROMPT.md so they are never missed):
 - Keep `docs/STATUS.md` current at the end of every milestone and before any long task.
 - Record every non-trivial decision in `docs/DECISIONS.md`, newest first.
-- Never commit card images or any Bandai art. Art loads at runtime.
+- Never commit card images or any Bandai art. Art loads at runtime. The one exception (owner, 2026-11-30): the two official card backs (deck card, DON!! card) are shipped in `app/public/card-backs/`. Nothing else: no card faces, no other art.
 - The app must build and run at every commit on `main`.
 - Rules logic lives only in `engine/`. The UI asks the engine what is legal.

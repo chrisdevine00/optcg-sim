@@ -111,17 +111,13 @@
   gap: var(--space-3);
   margin: var(--space-2) 0;
 }
-.set-back img,
-.set-back-none {
+.set-back img {
   flex: none;
   width: 45px;
   height: 63px;
   border-radius: 3px;
   border: 1px solid var(--color-line-strong);
   object-fit: cover;
-}
-.set-back-none {
-  background: var(--color-surface-3);
 }
 .set-back-acts {
   display: flex;

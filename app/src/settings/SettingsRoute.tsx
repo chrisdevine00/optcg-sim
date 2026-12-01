@@ -26,6 +26,7 @@ import type { TutorialTimingLog } from '../tutorial/types.ts';
 import { Link } from '../router.tsx';
 import {
   BACK_KINDS,
+  DEFAULT_BACKS,
   FACE_MODES,
   clearCardBack,
   fileToBack,
@@ -131,17 +132,18 @@ export default function SettingsRoute() {
         <fieldset className="set-faces set-backs" aria-describedby="set-backs-hint">
           <legend>Card backs</legend>
           <p id="set-backs-hint" className="subtle">
-            Use your own images for face-down cards. Pick an image file from this device; it is
-            stored in this browser only and is never uploaded. Without one, the board draws its own
-            plain back.
+            Face-down cards show the official card backs. To use an image of your own instead, pick
+            a file from this device; it is stored in this browser only and is never uploaded.
           </p>
           {BACK_KINDS.map((k) => (
             <div key={k.v} className="set-back">
-              {backs[k.v] ? (
-                <img src={backs[k.v]} alt="" width={45} height={63} />
-              ) : (
-                <span className="set-back-none" aria-hidden="true" />
-              )}
+              <img
+                src={backs[k.v] ?? DEFAULT_BACKS[k.v]}
+                alt=""
+                width={45}
+                height={63}
+                data-own={backs[k.v] ? '' : undefined}
+              />
               <div>
                 <label htmlFor={`set-back-${k.v}`}>
                   {k.label} <span className="subtle">({k.where})</span>
@@ -175,10 +177,10 @@ export default function SettingsRoute() {
                       className="btn"
                       onClick={() => {
                         clearCardBack(k.v);
-                        setSaid(`${k.label} removed.`);
+                        setSaid(`${k.label}: back to the official one.`);
                       }}
                     >
-                      Remove<span className="sr-only"> {k.label}</span>
+                      Use the official one<span className="sr-only"> for {k.label}</span>
                     </button>
                   )}
                 </div>

@@ -12,6 +12,7 @@ export {
 } from './faceMode.ts';
 export {
   BACK_KINDS,
+  DEFAULT_BACKS,
   BACKS_KEY,
   applyCardBacks,
   clearCardBack,

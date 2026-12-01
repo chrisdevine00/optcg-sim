@@ -108,6 +108,15 @@ export const CREDITS: readonly Credit[] = [
     hosts: ['en.onepiece-cardgame.com'],
   },
   {
+    id: 'card-backs',
+    name: 'The official card backs',
+    url: 'https://en.onepiece-cardgame.com/rules/',
+    role: 'The two images shown on face-down cards: the deck card back and the DON!! card back, taken from the official rule manual. They are Bandai’s, and they are the only card art shipped with the app; every card face loads from the art hosts above.',
+    terms:
+      'Used without a licence, in an unofficial, non-commercial fan tool, by the owner’s decision (docs/DECISIONS.md, 2026-11-30). They will be removed on request.',
+    hosts: [],
+  },
+  {
     id: 'inter',
     name: 'Inter',
     url: 'https://github.com/rsms/inter',

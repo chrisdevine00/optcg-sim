@@ -72,8 +72,8 @@ The cost row is short (one row of DON!! tokens), so your DON!! deck and Trash, f
 
 | Target | Board and hand card | Slot (Character, Leader, Stage) | Preview dock card art |
 |---|---|---|---|
-| 1280×720 | **80 × 112** (hand peeks at 60%) | 112 × 112 | 200 × 279 (hover); detail view 470 × 656 |
-| 1920×1080 | **119 × 166** (hand peeks at 60%) | 166 × 166 | 240 × 335 (hover); detail view 687 × 960 |
+| 1280×720 | **80 × 112** (hand peeks at 60%) | 112 × 112 | 200 × 279 (preview) |
+| 1920×1080 | **119 × 166** (hand peeks at 60%) | 166 × 166 | 240 × 335 (preview) |
 | Tablet 1180×740 | 86 × 120 | 120 × 120 | 152 × 212 |
 | Tablet 1024×690 | 80 × 112 | 112 × 112 | 144 × 201 |
 | Short desktop 1280×600 | 77 × 108 | 108 × 108 | 140 × 196 |
@@ -413,7 +413,7 @@ Counter        [Rocks Pirates +2000 ✓] [Buckin +1000] [No Authority +2000 · 1
   - **Damage step:** the panel shows the result for 600 ms at 1× before the Life card moves.
 - **Attacker's side** (your attack): the defender line shows their power. The need line reads "They need +3000 to survive · 4 cards in hand". Any estimate of their Counters carries a certainty word (principle 9) and belongs to the coach, not the panel.
 - **Double Attack and Banish** add a line: "Double Attack: 2 damage" or "Banish: Life card is trashed, no Trigger".
-- **On the board, at the same time:** a 4 px `--color-attack` arrow runs from the attacker to its target, dashed while you are choosing and solid once declared, with a ⌖ on the target. Both power plates grow 1.25×. The Blocker re-route bends the arrow and adds a "Blocked by Nami" label.
+- **On the board, at the same time:** a 4 px `--color-attack` arrow runs from the attacker to its target, dashed while you are choosing and solid once declared, with a ⌖ on the target. Both power plates grow 1.25×. The Blocker re-route bends the arrow and adds a "Blocked by Nami" label. The whole line draws **over** the cards (`--z-arrow`), from the attacker's edge to the ⌖, so a card standing between the two never hides it; only the battle plates and chips draw above it (owner, 2026-11-30: a line under the cards was hard to see).
 
 ### 3.11 Event log (always visible)
 
@@ -449,6 +449,10 @@ The preview shows the card bigger, with our own rendering of its text, so it is 
 | Drag in progress | Suppressed. |
 
 Raised hand cards, popovers and the dock all keep the focused element visible. The rail and decision panel are columns, not overlays, so sticky chrome never covers focus.
+
+**One preview; a click keeps it (owner, 2026-11-30).** There is no separate detail view. The preview appears on hover or focus and is then *passing*: hidden from assistive technology, nothing focusable inside, gone when the pointer or focus leaves. A click on any face-up card (or `I`, Enter on a card that cannot act, or Details on the action bar) **keeps** it: the same box in the same place becomes a non-modal dialog named "Card details: <name>", described by the card text, with a real close button, a line saying where the card is, and a scrollable text region. Nothing is darkened and nothing under it is inert: the board, the action bar and the decision panel keep working. A click never moves focus into it; the keyboard paths do, so it is read. While one card is kept, hovering another card shows that card in passing, and the kept card returns when the pointer leaves. A preview kept by selecting your own card goes when the selection ends; one kept on a card that cannot act stays until ✕ or Escape (Escape steps out of targeting and selection first). The card's actions are never in the preview: they are on the card's action bar (PD-9).
+
+*Superseded:* revision 4's centred detail view (a modal with the scan at reading size, value tiles and a scrim). The owner found it showed the same information as the preview, bigger and in the way. Its text follows for the record.
 
 **The card detail view** (revision 4, the owner's request: "when any card is clicked there needs to be a detail view that gives you the card info in an easier to read way"). It replaces revision 2's pinned inspector and its action popover; it is the same component as the preview dock, pinned.
 
@@ -504,7 +508,7 @@ Departures, each for a reason: the Leader sits on the axis rather than right of 
 
 ## 4. Input model
 
-**The card preview and detail view can be moved (owner, 2026-11-30).** The preview that stays beside a selected or focused card carries a bar: drag it to move the preview anywhere (the place is remembered on the device, `optcg.dockPos`, and wins over §3.12's placement), ↺ puts it back, ✕ closes it until the next card is hovered or focused. The bar is pointer-only (the preview is hidden from assistive technology; Escape closes it). The detail view can be dragged by its header and re-centres for the next card.
+**The preview can be moved (owner, 2026-11-30).** It carries a bar: drag it to move the preview anywhere (the place is remembered on the device, `optcg.dockPos`), ↺ puts it back, ✕ closes it. On the passing preview these are pointer-only spans (it must hold nothing focusable, M3-30); on the kept preview ↺ and ✕ are buttons. Moving is a convenience with a default place, so it needs no keyboard equivalent.
 
 ### 4.1 Two rules: drag moves your cards on your side; everything else is select, button, target, Confirm
 
@@ -527,14 +531,14 @@ There is at most **one selected source** at a time. The board is always in one o
    - "Attack"
    - "Give DON!!"
    - "Activate" (the ability's text is the button's name and tooltip)
-   - "Details", which opens the card's detail view (§3.12). The detail view shows the card only; it no longer carries the actions.
+   - "Details", which moves focus into the card's kept preview (§3.12), so the keyboard and screen readers can read it. The preview shows the card only; it never carries the actions.
 
    An illegal action that a player might expect appears disabled, with its `whyNot` reason on a line under the buttons ("Attack: played this turn, no [Rush]"). That is the only place a disabled action is shown. Focus moves to the first usable button; arrow keys move along the bar, and each action's letter (P, A, +, E, I) works from it.
 3. **Targeting.** "Attack" on the bar (or `A`) lights the attacker's legal targets with ⌖, and the bar reads "Choose a target: tap it or draw a line to it" with Cancel. Tap a lit target, or draw a line from the attacker to it (§4.3). A line drawn straight from the card, without pressing Attack first, does the same.
 4. **Confirm.** The bar's button reads **Confirm**, beside Cancel; a dashed line runs from the attacker to the target, and the battle panel shows the preview with its own "Confirm attack". Enter confirms and Esc steps back one mode.
 5. **Committed.** The engine applies the action, the log writes the line, and the board returns to idle. In DON!! mode it stays in DON!! mode (below).
 
-**Click outside or Esc** steps back one mode. Clicking a card that cannot act (an opponent's card, or one of yours outside your Main phase) opens its detail view.
+**Click outside or Esc** steps back one mode. Clicking a card that cannot act (an opponent's card, or one of yours outside your Main phase) keeps its preview open (§3.12).
 
 **Playing a card.** Drag the hand card to your Character area (§4.3), or select it and press "Play" on its action bar. If the card has no choices to make, it is played (no confirm; Rewind undoes it). If it does have choices (On Play targets), they follow as an effect-choice decision in the decision panel (`flows.md`).
 

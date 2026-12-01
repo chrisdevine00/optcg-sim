@@ -152,6 +152,11 @@ export function Game({
   const [pk0, setPk0] = useState<{ key: string; p: string[] }>({ key: decisionKey, p: [] });
   const [roving, setRoving] = useState<Record<string, number>>({});
   const [dock, setDock] = useState<DockState>({ handle: null, pinned: false, how: 'hover' });
+  // The preview that stays: the card that was clicked (`sel`: kept by its selection, so it goes
+  // when the selection does) or asked for (I, Details, a card that cannot act). `dock` above is
+  // the passing hover or focus preview, which shows over it and gives way to it again.
+  const [kept0, setKept0] = useState<{ handle: string; sel: boolean } | null>(null);
+  const [keptFocus, setKeptFocus] = useState(false);
   // Where the player dragged the card preview, if anywhere (kept between games on this device).
   const [dockPos, setDockPos0] = useState<{ x: number; y: number } | null>(() => {
     try {
@@ -194,17 +199,8 @@ export function Game({
   const setPicks = (p: string[]) => setPk0({ key: decisionKey, p });
   const setUi = (m: UiMode) => {
     setUi0({ key: decisionKey, turn: view.turn.number, ui: m });
-    setMenuFor(null);
     if (m.kind !== 'don') resetDonIntent();
   };
-
-  // The card detail view (M11): the pinned dock, which shows the card. Details on a card's action
-  // bar, I, or a click on a card that cannot act opens it; the actions are on the bar (PD-9).
-  const menuFor = dock.pinned ? dock.handle : null;
-  function setMenuFor(h: string | null) {
-    if (h) setDock({ handle: h, pinned: true, how: 'focus' });
-    else setDock((d) => (d.pinned ? { handle: null, pinned: false, how: 'hover' } : d));
-  }
 
   // Card lookups by handle in the current view.
   const index = new Map<
@@ -237,9 +233,11 @@ export function Game({
     ctl.act(a, intentId);
   };
 
+  /** Keep a card's preview open and move focus into it (I, Details, a link in a dialog). */
   const openInspector = (h: string) => {
     rememberFocus();
-    setDock({ handle: h, pinned: true, how: 'focus' });
+    setKept0({ handle: h, sel: false });
+    setKeptFocus(true);
   };
 
   const g: G = {
@@ -276,11 +274,25 @@ export function Game({
 
   // A pinned inspector whose card left the rendered view (a reveal ended) closes, and focus
   // returns to the hand veil, so the keyboard never dead-ends (review M3-27).
-  const dockOpen = dock.handle !== null && !!index.get(dock.handle)?.view.card;
-  if (dock.handle !== null && !dockOpen) {
-    if (dock.pinned) markVeilFocus();
+  const faceUp = (h: string) => !!index.get(h)?.view.card;
+  if (dock.handle !== null && !faceUp(dock.handle))
     setDock({ handle: null, pinned: false, how: 'hover' });
+  // The action bar's card: the selection, or the attacker while its attack is aimed and confirmed.
+  const barHandle =
+    ui.kind === 'selected'
+      ? ui.handle
+      : ui.kind === 'target' || ui.kind === 'confirm'
+        ? ui.attacker
+        : null;
+  const keptLive = !!kept0 && faceUp(kept0.handle) && (!kept0.sel || barHandle === kept0.handle);
+  const kept = keptLive ? kept0.handle : null;
+  if (kept0 && !keptLive) {
+    if (!kept0.sel && document.activeElement?.closest('.dock')) markVeilFocus();
+    setKept0(null);
   }
+  /** What the preview shows: the passing card if there is one, else the kept card. */
+  const shown = dock.handle !== null && faceUp(dock.handle) ? dock.handle : kept;
+  const keptShown = shown !== null && shown === kept;
   useEffect(() => {
     if (takeVeilFocus()) document.querySelector<HTMLElement>('.hand-veil')?.focus();
   });
@@ -532,6 +544,9 @@ export function Game({
         // Its actions appear on the card itself (the action bar); the detail view is one of them.
         rememberFocus();
         setUi({ kind: 'selected', handle: h });
+        // Its preview stays while it is selected (owner, 2026-11-30).
+        setKept0({ handle: h, sel: true });
+        setKeptFocus(false);
         return;
       }
     }
@@ -565,9 +580,10 @@ export function Game({
     // Any face-up card: its detail view; a face-down card has nothing to show. (A card of yours
     // that could act in your Main phase gets the action bar instead, board.md §4.2.)
     if (!c.view.card) return;
-    void viaKey;
     rememberFocus();
-    setMenuFor(h);
+    setKept0({ handle: h, sel: false });
+    // From the keyboard, focus moves into the preview so it is read; a click leaves focus alone.
+    if (viaKey) setKeptFocus(true);
   };
 
   // ---------------- Keyboard (accessibility.md §3) ----------------
@@ -599,7 +615,8 @@ export function Game({
   const onKey = (e: KeyboardEvent) => {
     const t = e.target as HTMLElement | null;
     if (isTyping(t)) return;
-    if (dialog || (dock.pinned && dockOpen)) return; // dialogs handle their own keys
+    if (dialog) return; // dialogs handle their own keys
+    if (t?.closest('.dock')) return; // so does the kept preview
     if (ctl.curtainFor) {
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
@@ -623,7 +640,6 @@ export function Game({
       ctl.showHand();
       return;
     }
-    if (menuFor) return;
     const inBoard = !!t?.closest('.board');
     const inDecision = !!t?.closest('#decision');
     const scoped = inBoard || inDecision || t === document.body || !t;
@@ -735,7 +751,10 @@ export function Game({
         const back = ui.kind === 'target' ? ui.attacker : ui.kind === 'selected' ? ui.handle : null;
         setUi({ kind: 'idle' });
         if (back) document.querySelector<HTMLElement>(`[data-handle="${back}"]`)?.focus();
-      } else if (dock.handle) setDock({ handle: null, pinned: false, how: 'hover' });
+      } else if (dock.handle || kept0) {
+        setDock({ handle: null, pinned: false, how: 'hover' });
+        setKept0(null);
+      }
       return;
     }
 
@@ -810,7 +829,6 @@ export function Game({
     switch (key) {
       case 'p':
       case 'P':
-        if (menuFor) return;
         e.preventDefault();
         focusDecision();
         return;
@@ -1020,7 +1038,7 @@ export function Game({
   // An accelerator over the click flow: the same legal actions, the same confirm steps.
   const [boardEl, setBoardEl] = useState<HTMLDivElement | null>(null);
   const dragSourceOf = (t: HTMLElement): DragSource | null => {
-    if (!mine || kind !== 'main' || dialog || dock.pinned) return null;
+    if (!mine || kind !== 'main' || dialog) return null;
     if (ui.kind === 'count') return null;
     const board = boardEl;
     if (!board) return null;
@@ -1119,7 +1137,7 @@ export function Game({
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const onPreview = (h: string | null, how: 'hover' | 'focus') => {
     clearTimeout(hoverTimer.current);
-    if (dock.pinned || drag.dragging) return;
+    if (drag.dragging) return;
     if (h === null) {
       hoverTimer.current = setTimeout(
         () =>
@@ -1237,7 +1255,7 @@ export function Game({
 
   // The dock avoids the focused element, the battle's cards and every lit card (UX-V11).
   const dockRect = (() => {
-    if (!dock.handle) return null;
+    if (!shown) return null;
     const avoid: Rect[] = [];
     const add = (el: Element | null | undefined) => {
       const r = el?.getBoundingClientRect();
@@ -1248,7 +1266,7 @@ export function Game({
         ? document.activeElement
         : null,
     );
-    add(document.querySelector(`[data-handle="${dock.handle}"]`));
+    add(document.querySelector(`[data-handle="${shown}"]`));
     if (view.battle) {
       add(document.querySelector(`[data-handle="${view.battle.attacker}"]`));
       add(document.querySelector(`[data-handle="${view.battle.target}"]`));
@@ -1260,9 +1278,9 @@ export function Game({
       )
       .forEach((el) => add(el));
     avoid.push(L.mid);
-    const r = placeDock(L, avoid, tall, dock.pinned);
+    const r = placeDock(L, avoid, tall, keptShown);
     // The player's own place for the preview (dragged there; remembered) wins over ours.
-    if (r && dockPos && !dock.pinned)
+    if (r && dockPos)
       return {
         ...r,
         x: Math.max(0, Math.min(dockPos.x, L.W - r.w)),
@@ -1278,7 +1296,7 @@ export function Game({
   const pointerInDock = useRef(false);
   // Re-subscribed on every render, so the handler always sees the current box and preview timer.
   useEffect(() => {
-    const box = dock.handle && !dock.pinned ? dockRect : null;
+    const box = shown && !keptShown ? dockRect : null;
     const move = (e: PointerEvent) => {
       const now =
         !!box &&
@@ -1304,21 +1322,8 @@ export function Game({
 
   // Count mode popover anchor.
   const countTarget = ui.kind === 'count' ? ui.target : null;
-  // The action bar's card: the selection, or the attacker while its attack is aimed and confirmed.
-  const barHandle =
-    ui.kind === 'selected'
-      ? ui.handle
-      : ui.kind === 'target' || ui.kind === 'confirm'
-        ? ui.attacker
-        : null;
   const barFor =
-    barHandle &&
-    mine &&
-    kind === 'main' &&
-    !dialog &&
-    !dock.pinned &&
-    !ctl.readOnly &&
-    index.has(barHandle)
+    barHandle && mine && kind === 'main' && !dialog && !ctl.readOnly && index.has(barHandle)
       ? barHandle
       : null;
 
@@ -1486,13 +1491,7 @@ export function Game({
                       </p>
                     )}
                     <div
-                      inert={
-                        dialog?.kind === 'trash' ||
-                        dialog?.kind === 'why' ||
-                        (dock.pinned && dockOpen)
-                          ? true
-                          : undefined
-                      }
+                      inert={dialog?.kind === 'trash' || dialog?.kind === 'why' ? true : undefined}
                     >
                       <GameLog
                         top={logTop}
@@ -1513,11 +1512,7 @@ export function Game({
                     {coachRoom && (
                       <div
                         inert={
-                          dialog?.kind === 'trash' ||
-                          dialog?.kind === 'why' ||
-                          (dock.pinned && dockOpen)
-                            ? true
-                            : undefined
+                          dialog?.kind === 'trash' || dialog?.kind === 'why' ? true : undefined
                         }
                       >
                         <CoachPanel
@@ -1578,25 +1573,26 @@ export function Game({
                   }
                 />
               </div>
-              {dock.handle && dockRect && (dock.pinned || !drag.dragging) && (
+              {shown && dockRect && (keptShown || !drag.dragging) && (
                 <CardDock
                   g={g}
-                  handle={dock.handle}
-                  pinned={dock.pinned}
+                  handle={shown}
+                  pinned={keptShown}
+                  wantFocus={keptFocus}
+                  onFocused={() => setKeptFocus(false)}
                   rect={dockRect}
                   moved={!!dockPos}
                   onMove={(x, y, done) => setDockPos({ x: Math.round(x), y: Math.round(y) }, done)}
                   onReset={() => setDockPos(null, true)}
                   onClose={() => {
+                    // Focus goes back to where it was only if it was inside the preview.
+                    const inside = !!document.activeElement?.closest('.dock');
                     setDock({ handle: null, pinned: false, how: 'hover' });
-                    // Closing the detail view drops the selection it made (M11).
-                    if (dock.pinned && ui.kind === 'selected') setUi({ kind: 'idle' });
+                    setKept0(null);
+                    if (!inside) return;
                     const back = focusMemory.el;
-                    if (dock.pinned && back?.isConnected) back.focus();
-                    else if (dock.pinned)
-                      document
-                        .querySelector<HTMLElement>(`[data-handle="${dock.handle}"]`)
-                        ?.focus();
+                    if (back?.isConnected) back.focus();
+                    else document.querySelector<HTMLElement>(`[data-handle="${shown}"]`)?.focus();
                   }}
                 />
               )}

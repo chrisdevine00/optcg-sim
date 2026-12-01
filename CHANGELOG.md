@@ -14,20 +14,23 @@ here and released as patch versions.
 ### Added
 
 - Settings, "Card backs": pick your own images for face-down cards (the card back and the DON!!
-  card back). They are stored in your browser only and never uploaded; without one the board draws
-  its own back.
+  card back). They are stored in your browser only and never uploaded; without one the board shows
+  the official backs (see Changed).
 
 ### Changed
 
+- Face-down cards show the official One Piece Card Game card backs by default (deck cards and DON!! cards). They are shipped with the app and preloaded. Settings, "Card backs", still lets you use your own image instead.
+- One card preview instead of two views. The preview appears on hover and stays when you click the card; the centred detail view is gone. The kept preview can be moved, put back and closed, and the board keeps working under it. A card's actions stay on the card's own bar.
+- The attack line draws over the cards, so the cards between attacker and target no longer hide it.
+
 - Board input, first part (owner's rule: drag only moves your own cards on your own side; every
   other action is select, a button on the card, a target, Confirm). Selecting one of your cards now
-  shows its actions as buttons attached to the card instead of opening the detail view; "Details"
-  on that bar opens the view. An attack reads Attack, then "Choose a target" (tap one, or draw a
+  shows its actions as buttons attached to the card; "Details" on that bar moves focus into the
+  card's preview. An attack reads Attack, then "Choose a target" (tap one, or draw a
   line to it), then Confirm on the card. A line can also be drawn straight from the card. Block,
   counter, abilities and the trash and Trigger drags follow.
 - The card preview beside a selected card has a bar: drag it to move the preview (its place is
-  remembered on this device), ↺ puts it back, ✕ closes it. The full detail view can be dragged by
-  its header.
+  remembered on this device), ↺ puts it back, ✕ closes it.
 
 ### Fixed
 
