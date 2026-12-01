@@ -126,3 +126,12 @@ Done: React renders at once and `StoreGate` holds only the routes that read save
 - **The shortcut sheet still says "Inspect the focused card"** for `I`; it opens the detail view. Wording only.
 - **1366×768 laptops with browser chrome (about 1366×650)** are below the board's supported size in both arrangements (rows: 74 px cards without the short-window profile, which starts under 650 px). This predates M11 (`computeRows`), found while probing sizes; the profile's 650 px line should probably move up.
 - **Owner checks still open for this track:** the live result at the owner's own window size; whether tags at 12 px read well in play; the opponent's DON!! deck and Trash at 70%.
+
+## 18. Training decks carries (2026-11-30)
+
+- The mulligan trainer draws its hands from the archetype's tournament lists. Items drawn from the owner's exact lists need the lists added as a `ListSet` in `ai/src/search/drills/mulligan.ts` and the bank regenerated; the same holds for the board drills' decklists.
+- The Franky playbook (`ai/playbooks/OP18-021.json`) was tuned on the tournament lists. Cards only the training lists run (Trafalgar Law OP09-069, Sanji OP07-064, Nami PRB02-012, Sanji & Pudding EB02-035, Monkey.D.Luffy EB02-061) have no `cardValue` or seed; the Luffy playbook does not know Mamaragan-era lines without OP-18 cards. Matters when the AI plays these lists (as the opponent), not when the owner does.
+- Matchup plans are per archetype, written for tournament lists; the Train page flags plan cards a list cut (Shanks OP17-022, Charlotte Pudding OP08-067). Plans written for the owner's lists would replace those lines.
+- Buggy OP09-042, Saint Gunko OP18-060 and ST10-002 have no guide, so no plan row and no playbook ("No guide yet" on the Train page).
+- Progress shows win rates by Leader name; a by-matchup table (deck id against opponent archetype) could reuse `train/model.ts` `records`.
+- The Train page has no visual baseline and is reached from Decks, Learn and Setup only (no header entry).

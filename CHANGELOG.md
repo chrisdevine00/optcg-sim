@@ -13,6 +13,12 @@ here and released as patch versions.
 
 ### Added
 
+- Training decks and the Train page. Five ready-made decks (four Franky lists and a Luffy
+  Green/Purple list) can be picked in Setup under "Training decks". Each has a page under Train
+  (from Decks or Learn) that lines it up against every deck in the current meta, biggest first:
+  a plan for the matchup, a Play button, and your win-loss record with that deck against that
+  opponent. Records count games played from now on.
+- When You're at Sea You Fight against Pirates!! (OP05-076) is automated.
 - Settings, "Card backs": pick your own images for face-down cards (the card back and the DON!!
   card back). They are stored in your browser only and never uploaded; without one the board shows
   the official backs (see Changed).

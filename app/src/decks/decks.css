@@ -428,3 +428,16 @@
   flex-basis: 100%;
   margin: 0;
 }
+.deck-training {
+  list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+}
+.deck-training li {
+  margin: 6px 0;
+}
+.deck-training a {
+  display: inline-block;
+  min-height: 24px;
+  line-height: 24px;
+}

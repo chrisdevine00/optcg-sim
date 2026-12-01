@@ -18,6 +18,8 @@ import {
   loadCardsReport,
   SAVED,
   savedOptions,
+  TRAINING,
+  TRAINING_DECKS,
   TUTORIAL,
   TUTORIAL_DECKS,
 } from './decks.ts';
@@ -210,8 +212,8 @@ export function Setup({
         </p>
       )}
       <p className="lede">
-        Pick two decks (the fourteen meta decks, or your own from Decks), an opponent and who goes
-        first.
+        Pick two decks (the meta decks, the training decks, or your own from Decks), an opponent and
+        who goes first.
       </p>
       <ul className="lede automation" data-testid="automation">
         {[myDeck, theirDeck].map((id, i) => {
@@ -467,7 +469,9 @@ function DeckPicker({
       ? saved
       : current.archetype === TUTORIAL
         ? TUTORIAL_DECKS
-        : DECKS.filter((d) => d.archetype === current.archetype);
+        : current.archetype === TRAINING
+          ? TRAINING_DECKS
+          : DECKS.filter((d) => d.archetype === current.archetype);
   return (
     <fieldset className={`setup-col deck-picker ${compact ? 'compact' : ''}`}>
       <legend>{legend}</legend>
@@ -482,12 +486,15 @@ function DeckPicker({
                 ? saved[0]!.id
                 : e.target.value === TUTORIAL
                   ? TUTORIAL_DECKS[name === 'theirs' ? 1 : 0]!.id
-                  : DECKS.find((d) => d.archetype === e.target.value)!.id,
+                  : e.target.value === TRAINING
+                    ? TRAINING_DECKS[0]!.id
+                    : DECKS.find((d) => d.archetype === e.target.value)!.id,
             )
           }
           name={`${name}-archetype`}
         >
           {saved.length > 0 && <option value={SAVED}>Your decks ({saved.length})</option>}
+          <option value={TRAINING}>Training decks ({TRAINING_DECKS.length})</option>
           <option value={TUTORIAL}>Tutorial decks (Starter Decks ST-21 and ST-22)</option>
           {ARCHETYPES.map((a) => (
             <option key={a.id} value={a.id}>
@@ -506,7 +513,7 @@ function DeckPicker({
         >
           {inGroup.map((d, i) => (
             <option key={d.id} value={d.id}>
-              {d.archetype === SAVED || d.archetype === TUTORIAL
+              {d.archetype === SAVED || d.archetype === TUTORIAL || d.archetype === TRAINING
                 ? `${d.name} · ${d.leader}`
                 : `List ${i + 1}: ${d.source}`}
             </option>
@@ -517,6 +524,10 @@ function DeckPicker({
         {current.spec.main.length} cards · {current.name} ·{' '}
         {current.archetype === SAVED ? (
           <Link to={`/decks/${current.id.replace(/^saved:/, '')}`}>edit in the deck builder</Link>
+        ) : current.archetype === TRAINING ? (
+          <Link to={`/train/${current.id.replace(/^training:/, '')}`}>
+            train this deck against the meta
+          </Link>
         ) : current.archetype === TUTORIAL ? (
           <span>the counts are approximate: the product list is not checked yet</span>
         ) : (

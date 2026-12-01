@@ -388,6 +388,8 @@ export const AUDIT_ROUTES: AuditEntry[] = [
     },
   },
   { name: 'progress', path: '/progress', heading: /./ },
+  { name: 'train', path: '/train', heading: /./ },
+  { name: 'train-deck', path: '/train/franky-gp', heading: /./ },
   { name: 'decks', path: '/decks', heading: /./ },
   {
     name: 'decks-builder',

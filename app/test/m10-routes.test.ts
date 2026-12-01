@@ -37,8 +37,9 @@ describe('M10 wiring in App.tsx', () => {
       expect(app, name).toMatch(new RegExp(`<Guard name="${name}" path=\\{path\\} gated>`));
     for (const name of ['cards', 'about', 'home'])
       expect(app, name).toMatch(new RegExp(`<Guard name="${name}" path=\\{path\\}>`));
-    expect(app).toMatch(
-      /GATED_M9[^=]*= new Set\(\['drills', 'drill-start', 'drill-run', 'progress'\]\)/,
+    // (Whitespace is the formatter's: the set is compared without it.)
+    expect(app.replace(/\s+/g, '')).toContain(
+      "newSet(['drills','drill-start','drill-run','progress','train',])",
     );
   });
   it('uses NotFound for an unknown path', () => {

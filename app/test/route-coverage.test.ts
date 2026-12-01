@@ -71,6 +71,7 @@ describe('route manifest', () => {
       'rules-entry',
       'rules-show',
       'progress',
+      'train',
     ])
       expect(pages.has(p as never), `M9 page ${p} has no audit entry`).toBe(true);
   });

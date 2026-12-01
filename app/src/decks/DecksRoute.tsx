@@ -19,6 +19,7 @@ import { CardFace } from '../art/index.ts';
 import { META_IDS } from '../cards/meta.ts';
 import { emptyFilters, filterCards, type CostFilter } from '../cards/filters.ts';
 import { DECKS } from '../play/setup/decks.ts';
+import { TRAINING_DECKS } from './training.ts';
 import { Link, navigate, usePath } from '../router.tsx';
 import { useAllCards } from './allCards.ts';
 import { ExportDialog } from './ExportDialog.tsx';
@@ -129,6 +130,19 @@ function DeckList() {
           </span>
         </span>
       </div>
+      <h2 className="deck-h2">Training decks</h2>
+      <p className="muted">
+        The lists you plan to play, ready to use.{' '}
+        <Link to="/train">Train them against the meta</Link>
+      </p>
+      <ul className="deck-training">
+        {TRAINING_DECKS.map((d) => (
+          <li key={d.id}>
+            <Link to={`/train/${d.id.replace(/^training:/, '')}`}>{d.name}</Link>{' '}
+            <span className="subtle">{d.note}</span>
+          </li>
+        ))}
+      </ul>
       <h2 className="deck-h2">Your decks</h2>
       {decks.length === 0 ? (
         <p className="muted">No saved decks yet.</p>

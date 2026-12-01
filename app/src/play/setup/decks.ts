@@ -9,6 +9,7 @@ import type { DeckSpec } from '@optcg/engine';
 import { SCRIPTED } from '../../cards/scripts.ts';
 import meta from '../../../../docs/research/meta-lists.json';
 import { savedDeck, savedDecks, type SavedDeck } from '../../decks/store.ts';
+import { TRAINING_DECKS as TRAINING_LISTS, trainingSpec } from '../../decks/training.ts';
 import { TUTORIAL_DECK_IDS, TUTORIAL_DECK_ST21, TUTORIAL_DECK_ST22 } from '../../tutorial/decks.ts';
 
 export interface DeckOption {
@@ -87,6 +88,21 @@ export const TUTORIAL_DECKS: DeckOption[] = [
   },
 ];
 
+/** The archetype value of the owner's training decks (decks/training.ts). */
+export const TRAINING = 'training';
+
+/** The training decks as playable options (`training:franky-gp`, ...). */
+export const TRAINING_DECKS: DeckOption[] = TRAINING_LISTS.map((d) => ({
+  id: d.id,
+  archetype: TRAINING,
+  leader: d.leader,
+  name: d.name,
+  colors: ARCHETYPES.find((a) => a.id === d.archetypeId)?.colors ?? [],
+  source: 'A training deck',
+  url: d.url,
+  spec: trainingSpec(d),
+}));
+
 function savedOption(d: SavedDeck | undefined): DeckOption | undefined {
   if (!d?.leader) return undefined;
   return {
@@ -111,6 +127,7 @@ export const savedOptions = (): DeckOption[] =>
 export const deckById = (id: string): DeckOption | undefined =>
   DECKS.find((d) => d.id === id) ??
   TUTORIAL_DECKS.find((d) => d.id === id) ??
+  TRAINING_DECKS.find((d) => d.id === id) ??
   (id.startsWith('saved:') ? savedOption(savedDeck(id)) : undefined);
 
 /** The format a deck is checked in: a saved deck's own, Standard for the meta lists. */

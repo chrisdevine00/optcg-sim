@@ -69,8 +69,8 @@ export default function LearnRoute({ path }: { path: string }) {
         {LESSONS.length} lessons in {stages.length} stages. Untimed; leave and come back any time.
       </p>
       <p className="subtle">
-        <Link to="/drills">Drills</Link> · <Link to="/rules">Rules reference</Link> ·{' '}
-        <Link to="/progress">Your progress</Link>
+        <Link to="/drills">Drills</Link> · <Link to="/train">Train your decks</Link> ·{' '}
+        <Link to="/rules">Rules reference</Link> · <Link to="/progress">Your progress</Link>
       </p>
 
       {!data.ready ? (

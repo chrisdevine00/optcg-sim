@@ -1,0 +1,93 @@
+/* /train (app/src/train/TrainRoute.tsx): rows that wrap, so nothing scrolls sideways at 400%. */
+.train-decks,
+.train-opps,
+.train-links,
+.train-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.train-decks {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+.train-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-3);
+  background: var(--color-surface-1);
+  text-decoration: none;
+  color: var(--color-text);
+}
+.train-deck:hover {
+  background: var(--color-surface-2);
+}
+.train-list {
+  margin: var(--space-3) 0;
+}
+.train-list ul {
+  columns: 16rem;
+  margin: var(--space-2) 0 var(--space-3);
+}
+/* Stacked links: 24 px tall each, so neighbours are never closer than a target (WCAG 2.5.8). */
+.train-links li {
+  margin: 6px 0;
+}
+.train-links a {
+  display: inline-block;
+  min-height: 24px;
+  line-height: 24px;
+}
+.train-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+}
+.train-bar .field {
+  min-width: 0;
+}
+.train-total {
+  margin: 0;
+  flex: 1 1 12rem;
+}
+.train-opps {
+  display: grid;
+  gap: var(--space-2);
+}
+.train-opp {
+  padding: var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-3);
+  background: var(--color-surface-1);
+  min-width: 0;
+}
+.train-opp-head,
+.train-opp-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.train-opp-head h3 {
+  margin: 0;
+  font-size: var(--text-md, 1rem);
+}
+.train-plan {
+  margin: var(--space-2) 0;
+  overflow-wrap: anywhere;
+}
+.train-missing {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.train-rec {
+  flex: 1 1 10rem;
+  font-variant-numeric: tabular-nums;
+}

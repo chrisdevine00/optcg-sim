@@ -471,7 +471,6 @@
   {"block":2,"category":"Character","held":true,"id":"OP05-091","legality":"legal","set":"OP-05","status":"unscripted","tags":["move","play","timing:onPlay"],"untagged":0,"weight":4},
   {"block":2,"category":"Event","held":true,"id":"OP05-018","legality":"legal","set":"OP-05","status":"unscripted","tags":["play","powerMod"],"untagged":0,"weight":3},
   {"block":2,"category":"Stage","held":true,"id":"OP05-040","legality":"legal","set":"OP-05","status":"unscripted","tags":["ko","skipRefresh","timing:endOfYourTurn"],"untagged":1,"weight":3},
-  {"block":2,"category":"Event","held":true,"id":"OP05-076","legality":"legal","set":"OP-05","status":"unscripted","tags":["activateAbility","lookAtTop"],"untagged":0,"weight":3},
   {"block":2,"category":"Character","held":true,"id":"OP05-016","legality":"legal","set":"OP-05","status":"unscripted","tags":["cost:trashFromHand","play","restrict:cannotActivateBlocker","timing:whenAttacking"],"untagged":0,"weight":2},
   {"block":2,"category":"Stage","held":true,"id":"OP05-021","legality":"legal","set":"OP-05","status":"unscripted","tags":["cost:restSelf","cost:trashFromHand","lookAtTop"],"untagged":0,"weight":2},
   {"block":2,"category":"Event","held":true,"id":"OP05-096","legality":"legal","set":"OP-05","status":"unscripted","tags":["chooseOne","draw","ko","move"],"untagged":0,"weight":2},
@@ -557,7 +556,7 @@
   {"cards":80,"dsl":"play","implemented":"yes","kind":"action","primitive":"play","weight":419},
   {"cards":72,"dsl":"whenAttacking","implemented":"yes","kind":"timing","primitive":"timing:whenAttacking","weight":512},
   {"cards":70,"dsl":"draw","implemented":"yes","kind":"action","primitive":"draw","weight":212},
-  {"cards":57,"dsl":"lookAtTop","implemented":"yes","kind":"action","primitive":"lookAtTop","weight":195},
+  {"cards":56,"dsl":"lookAtTop","implemented":"yes","kind":"action","primitive":"lookAtTop","weight":192},
   {"cards":44,"dsl":"trash","implemented":"yes","kind":"cost","primitive":"cost:trashFromHand","weight":289},
   {"cards":41,"dsl":"donMinus","implemented":"yes","kind":"cost","primitive":"cost:donMinus","weight":358},
   {"cards":39,"dsl":"rest","implemented":"yes","kind":"action","primitive":"rest","weight":24},
@@ -571,8 +570,8 @@
   {"cards":19,"dsl":null,"implemented":"unknown","kind":"cost","primitive":"cost:other","weight":27},
   {"cards":18,"dsl":"trashSelf","implemented":"yes","kind":"cost","primitive":"cost:trashSelf","weight":210},
   {"cards":17,"dsl":null,"implemented":"unknown","kind":"timing","primitive":"timing:autoEvent","weight":27},
-  {"cards":17,"dsl":"activate","implemented":"yes","kind":"action","primitive":"activateAbility","weight":11},
   {"cards":16,"dsl":"restDon","implemented":"yes","kind":"cost","primitive":"cost:restDon","weight":180},
+  {"cards":16,"dsl":"activate","implemented":"yes","kind":"action","primitive":"activateAbility","weight":8},
   {"cards":15,"dsl":"reveal","implemented":"yes","kind":"action","primitive":"reveal","weight":59},
   {"cards":12,"dsl":"chooseOne","implemented":"yes","kind":"action","primitive":"chooseOne","weight":7},
   {"cards":12,"dsl":"cannotBeKOd","implemented":"yes","kind":"restriction","primitive":"restrict:cannotBeKO","weight":0},
@@ -611,7 +610,7 @@
  "standard": {
   "byBlock": {
    "1": {"keywords":0,"pct":100,"playingFully":5,"scripted":5,"total":5,"unscripted":0,"vanilla":0},
-   "2": {"keywords":9,"pct":12.83,"playingFully":78,"scripted":26,"total":608,"unscripted":530,"vanilla":43},
+   "2": {"keywords":9,"pct":12.99,"playingFully":79,"scripted":27,"total":608,"unscripted":529,"vanilla":43},
    "3": {"keywords":1,"pct":98.93,"playingFully":645,"scripted":563,"total":652,"unscripted":7,"vanilla":81},
    "4": {"keywords":0,"pct":98.44,"playingFully":504,"scripted":469,"total":512,"unscripted":8,"vanilla":35},
    "5": {"keywords":1,"pct":99.56,"playingFully":453,"scripted":422,"total":455,"unscripted":2,"vanilla":30},
@@ -627,7 +626,7 @@
    "OP-02": {"keywords":0,"pct":100,"playingFully":3,"scripted":3,"total":3,"unscripted":0,"vanilla":0},
    "OP-03": {"keywords":0,"pct":100,"playingFully":6,"scripted":6,"total":6,"unscripted":0,"vanilla":0},
    "OP-04": {"keywords":0,"pct":100,"playingFully":4,"scripted":4,"total":4,"unscripted":0,"vanilla":0},
-   "OP-05": {"keywords":4,"pct":14.29,"playingFully":17,"scripted":6,"total":119,"unscripted":102,"vanilla":7},
+   "OP-05": {"keywords":4,"pct":15.13,"playingFully":18,"scripted":7,"total":119,"unscripted":101,"vanilla":7},
    "OP-06": {"keywords":2,"pct":11.21,"playingFully":13,"scripted":4,"total":116,"unscripted":103,"vanilla":7},
    "OP-07": {"keywords":1,"pct":9.24,"playingFully":11,"scripted":4,"total":119,"unscripted":108,"vanilla":6},
    "OP-08": {"keywords":1,"pct":15.97,"playingFully":19,"scripted":8,"total":119,"unscripted":100,"vanilla":10},
@@ -675,7 +674,7 @@
    "ST-35": {"keywords":0,"pct":100,"playingFully":5,"scripted":5,"total":5,"unscripted":0,"vanilla":0},
    "ST-36": {"keywords":0,"pct":100,"playingFully":5,"scripted":5,"total":5,"unscripted":0,"vanilla":0}
   },
-  "overall": {"keywords":11,"pct":75.61,"playingFully":1696,"scripted":1496,"total":2243,"unscripted":547,"vanilla":189},
+  "overall": {"keywords":11,"pct":75.66,"playingFully":1697,"scripted":1497,"total":2243,"unscripted":546,"vanilla":189},
   "unknown": {
    "count": 118,
    "ids": [

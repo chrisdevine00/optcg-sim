@@ -1,0 +1,169 @@
+/**
+ * `/train` as data (owner, 2026-11-30): a training deck against the decks it has to face today.
+ * The opponents are the meta archetypes of `docs/research/meta-lists.json`, biggest share first;
+ * each row carries the plan from the deck's own archetype guide (its Matchups table) and the
+ * player's record with this deck against that archetype, read from their saved games. Pure: the
+ * page passes the guides and the games in.
+ */
+import meta from '../../../docs/research/meta-lists.json';
+import type { TrainingDeck } from '../decks/training.ts';
+import type { Guide, GuideMatchup } from '../meta/types.ts';
+import type { GameMeta } from '../store/types.ts';
+
+interface MetaArchetype {
+  id: string;
+  leaderId: string;
+  name: string;
+  colors: string[];
+  metaShare: number;
+  guidePending?: boolean;
+  lists: { main: { id: string; count: number }[] }[];
+}
+const ARCHETYPES = (meta as unknown as { archetypes: MetaArchetype[] }).archetypes;
+
+export const metaAsOf = (): string => (meta as unknown as { asOf: string }).asOf;
+
+export interface Record3 {
+  won: number;
+  lost: number;
+  drawn: number;
+}
+export interface Opponent {
+  archetypeId: string;
+  leaderId: string;
+  name: string;
+  colors: string[];
+  /** Share of top-8 placings in the counted window, in percent. */
+  share: number;
+  /** No guide or playbook yet: the AI plays it from its list alone, and some cards may not be automated. */
+  pending: boolean;
+  /** How many tournament lists the app holds for it (the Play link rotates through them). */
+  lists: number;
+  /** The same archetype as the deck being trained. */
+  mirror: boolean;
+}
+
+/** Every meta archetype, biggest share first (ties: the file's order). */
+export function opponents(deck: TrainingDeck): Opponent[] {
+  return ARCHETYPES.map((a, i) => ({ a, i }))
+    .sort((x, y) => y.a.metaShare - x.a.metaShare || x.i - y.i)
+    .map(({ a }) => ({
+      archetypeId: a.id,
+      leaderId: a.leaderId,
+      name: a.name,
+      colors: a.colors,
+      share: a.metaShare,
+      pending: !!a.guidePending,
+      lists: a.lists.length,
+      mirror: a.id === deck.archetypeId,
+    }));
+}
+
+/** Games that count: finished against the AI with this deck, not rewound and not replayed from a review. */
+const counts = (m: GameMeta, deckId: string): boolean =>
+  m.myDeck === deckId && !!m.opponentArchetype && m.tags.length === 0;
+
+/** This deck's record against each archetype, from the saved games. */
+export function records(
+  games: readonly { meta: GameMeta }[],
+  deckId: string,
+): Map<string, Record3> {
+  const out = new Map<string, Record3>();
+  for (const g of games) {
+    if (!counts(g.meta, deckId)) continue;
+    const r = out.get(g.meta.opponentArchetype!) ?? { won: 0, lost: 0, drawn: 0 };
+    if (g.meta.result === 'won') r.won++;
+    else if (g.meta.result === 'lost') r.lost++;
+    else r.drawn++;
+    out.set(g.meta.opponentArchetype!, r);
+  }
+  return out;
+}
+
+export const played = (r: Record3 | undefined): number => (r ? r.won + r.lost + r.drawn : 0);
+
+export function total(recs: ReadonlyMap<string, Record3>): Record3 {
+  const t = { won: 0, lost: 0, drawn: 0 };
+  for (const r of recs.values()) {
+    t.won += r.won;
+    t.lost += r.lost;
+    t.drawn += r.drawn;
+  }
+  return t;
+}
+
+export const recordWords = (r: Record3 | undefined): string =>
+  !r || played(r) === 0
+    ? 'Not played yet'
+    : `${r.won} won, ${r.lost} lost${r.drawn ? `, ${r.drawn} drawn` : ''}`;
+
+/** The plan against an opponent, from the guide of the deck's own archetype. */
+export const planFor = (
+  guides: readonly Guide[],
+  deck: TrainingDeck,
+  opponentLeader: string,
+): GuideMatchup | undefined =>
+  guides
+    .find((g) => g.leaderId === deck.leader)
+    ?.matchups.find((m) => m.opponent === opponentLeader);
+
+/** Every card in the archetype's tournament lists (the page loads them to name a card a plan mentions). */
+export const archetypeCardIds = (deck: TrainingDeck): string[] => [
+  ...new Set(
+    (ARCHETYPES.find((a) => a.id === deck.archetypeId)?.lists ?? []).flatMap((l) =>
+      l.main.map((c) => c.id),
+    ),
+  ),
+];
+
+const CARD_ID = /\b([A-Z]{1,3}\d{2}-\d{3})\b/g;
+
+/**
+ * Cards a plan names that this list does not run. The guide's plans were written for the
+ * archetype's tournament lists, so a plan may lean on a card the training list cut: a card
+ * counts when one of those tournament lists runs it and this list has none.
+ */
+export function planCardsNotInList(planText: string, deck: TrainingDeck): string[] {
+  const mine = new Set(deck.main.map(([, id]) => id));
+  const archetype = new Set(
+    (ARCHETYPES.find((a) => a.id === deck.archetypeId)?.lists ?? []).flatMap((l) =>
+      l.main.map((c) => c.id),
+    ),
+  );
+  const out: string[] = [];
+  for (const m of planText.matchAll(CARD_ID)) {
+    const id = m[1]!;
+    if (archetype.has(id) && !mine.has(id) && !out.includes(id)) out.push(id);
+  }
+  return out;
+}
+
+export type Tier = 'rookie' | 'pirate' | 'warlord' | 'emperor';
+export const TIERS: { v: Tier; label: string }[] = [
+  { v: 'pirate', label: 'Pirate (plays each deck’s game plan)' },
+  { v: 'warlord', label: 'Warlord (searches deeper)' },
+  { v: 'emperor', label: 'Emperor (strongest)' },
+  { v: 'rookie', label: 'Rookie (easiest)' },
+];
+
+/**
+ * The link that starts the game: this deck against the opponent's next tournament list (the lists
+ * rotate with the games already played, so all of them are met), at the chosen AI tier.
+ */
+export function playHref(deck: TrainingDeck, o: Opponent, tier: Tier, gamesPlayed: number): string {
+  const list = (gamesPlayed % Math.max(1, o.lists)) + 1;
+  return `/play?p1=${encodeURIComponent(deck.id)}&p2=${encodeURIComponent(`${o.archetypeId}#${list}`)}&opp=${tier}&start=1`;
+}
+
+/** What to play next: the biggest-share opponent with the fewest games, guided ones first. */
+export function nextUp(
+  list: readonly Opponent[],
+  recs: ReadonlyMap<string, Record3>,
+): Opponent | undefined {
+  return [...list]
+    .filter((o) => !o.pending)
+    .sort(
+      (a, b) =>
+        played(recs.get(a.archetypeId)) - played(recs.get(b.archetypeId)) || b.share - a.share,
+    )[0];
+}

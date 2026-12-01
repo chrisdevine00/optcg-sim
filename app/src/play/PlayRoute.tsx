@@ -13,7 +13,8 @@ import { GameController, type GameConfig, type Speed } from './game/controller.t
 import { Game } from './game/Game.tsx';
 import { ReviewScreen } from './review/ReviewFlow.tsx';
 import { Setup, type SetupChoice } from './setup/Setup.tsx';
-import { deckById, deckByLeader, loadCards } from './setup/decks.ts';
+import { trainingDeck } from '../decks/training.ts';
+import { ARCHETYPES, TRAINING, deckById, deckByLeader, loadCards } from './setup/decks.ts';
 import { savedDeck } from '../decks/store.ts';
 import { priorCardIds } from '@optcg/ai';
 import { SCENARIOS, scenarioCardIds } from './setup/scenarios.ts';
@@ -47,7 +48,20 @@ function scenarioFrom(name: string): (typeof SCENARIOS)[string] {
 }
 
 /** The save seam's view of a controller (M8 WP0). */
-export function sourceOf(ctl: GameController, deckName?: string): SaveSource {
+export function sourceOf(
+  ctl: GameController,
+  deckName?: string,
+  decks?: { myDeck: string; theirDeck: string },
+): SaveSource {
+  // A meta list's archetype (`OP17-039-rocks`); a training deck counts as its own archetype's.
+  const theirs = decks ? deckById(decks.theirDeck) : undefined;
+  const opponentArchetype = !theirs
+    ? undefined
+    : theirs.archetype === TRAINING
+      ? trainingDeck(theirs.id)?.archetypeId
+      : ARCHETYPES.some((a) => a.id === theirs.archetype)
+        ? theirs.archetype
+        : undefined;
   const leaderOf = (p: PlayerId) => {
     const id = ctl.session.view(p).zones[p].leader[0]?.card;
     return (id && ctl.cards.get(id)?.name) || '';
@@ -60,6 +74,8 @@ export function sourceOf(ctl: GameController, deckName?: string): SaveSource {
     record: () => ctl.session.exportRecord(),
     leaderOf,
     ...(deckName ? { deckName } : {}),
+    ...(decks ? { myDeck: decks.myDeck } : {}),
+    ...(opponentArchetype ? { opponentArchetype } : {}),
     turn: () => ctl.session.view('p1').turn.number,
   };
 }
@@ -170,7 +186,12 @@ export default function PlayRoute() {
   } | null>(null);
   const openReview = (c: GameController) => {
     const record = c.session.exportRecord();
-    const src = sourceOf(c, last.current ? deckById(last.current.myDeck)?.name : undefined);
+    const src = sourceOf(
+      c,
+      last.current ? deckById(last.current.myDeck)?.name : undefined,
+      // A scenario plays its own decks, not the ones Setup named.
+      last.current && !last.current.scenario ? last.current : undefined,
+    );
     setReviewing({
       record,
       meta: metaFrom(src, record, Date.now()),
@@ -202,7 +223,10 @@ export default function PlayRoute() {
     if (!ctl) return;
     const save = () => {
       const deck = last.current ? deckById(last.current.myDeck)?.name : undefined;
-      void gameSaver.observe(ctl, sourceOf(ctl, deck));
+      void gameSaver.observe(
+        ctl,
+        sourceOf(ctl, deck, last.current && !last.current.scenario ? last.current : undefined),
+      );
     };
     save();
     return ctl.subscribe(save);

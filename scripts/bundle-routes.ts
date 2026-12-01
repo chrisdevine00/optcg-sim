@@ -40,6 +40,7 @@ export const ROUTE_LABELS: Record<string, string> = {
   'src/rules/RuleEntry.tsx': 'Rule entry',
   'src/rules/ShowMe.tsx': 'Show me',
   'src/progress/ProgressRoute.tsx': 'Progress',
+  'src/train/TrainRoute.tsx': 'Train',
 };
 
 /** Static closure of a manifest key (the key included); terminates on cycles. */

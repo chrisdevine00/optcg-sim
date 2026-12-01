@@ -32,6 +32,10 @@ export interface GameMeta {
   opponentLeader: string;
   tier: AiTier;
   deckName: string;
+  /** The deck id I played (`training:franky-gp`, `OP18-021-franky#1`, `saved:…`); games before 2026-11-30 have none. */
+  myDeck?: string;
+  /** The opponent's meta archetype id (`OP17-039-rocks`), when their deck was a meta list. */
+  opponentArchetype?: string;
   /** The last game turn. */
   turns: number;
   /** Epoch ms. */

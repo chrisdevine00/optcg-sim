@@ -286,6 +286,10 @@ function meta(v: unknown): GameMeta {
     opponentLeader: str(o.opponentLeader, 'opponentLeader', 100),
     tier: oneOf(o.tier, 'a tier', STORED_TIERS),
     deckName: str(o.deckName, 'deckName', 200),
+    ...(o.myDeck !== undefined ? { myDeck: str(o.myDeck, 'myDeck', 200) } : {}),
+    ...(o.opponentArchetype !== undefined
+      ? { opponentArchetype: str(o.opponentArchetype, 'opponentArchetype', 200) }
+      : {}),
     turns: int(o.turns, 'turns', 0, 10_000),
     endedAt: int(o.endedAt, 'endedAt', 0, 8_640_000_000_000_000),
     tags: arr(o.tags, 'tags', 20).map((t) => str(t, 'a tag', 60)),

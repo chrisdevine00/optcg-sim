@@ -26,6 +26,9 @@ export interface SaveSource {
   record(): SessionRecord;
   leaderOf(p: PlayerId): string;
   deckName?: string;
+  /** The deck id the human played, and the opponent's meta archetype id (the Train page's records). */
+  myDeck?: string;
+  opponentArchetype?: string;
   /** The last game turn. */
   turn(): number;
 }
@@ -39,6 +42,8 @@ export function metaFrom(src: SaveSource, record: SessionRecord, endedAt: number
     opponentLeader: src.leaderOf(src.me === 'p1' ? 'p2' : 'p1'),
     tier: src.tier,
     deckName: src.deckName ?? '',
+    ...(src.myDeck ? { myDeck: src.myDeck } : {}),
+    ...(src.opponentArchetype ? { opponentArchetype: src.opponentArchetype } : {}),
     turns: src.turn(),
     endedAt,
     tags: record.rewinds.length > 0 ? ['Rewound'] : [],
