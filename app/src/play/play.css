@@ -2459,8 +2459,23 @@
    colour under it shows while it loads. */
 .has-back-card .back,
 .has-back-card .back-face {
-  background: #14213d var(--back-card) center / cover no-repeat;
+  background: #14213d var(--back-card) center / 107% 107% no-repeat;
   border-color: rgb(0 0 0 / 0.4);
+}
+/* The printed image has its own rounded corners on a white ground. The image is drawn 7% larger
+   than the box, which pushes those white corners outside it, and the box is rounded in proportion
+   to its size like the card (owner, 2026-11-30: white showed at the corners). */
+.has-back-card .back,
+.has-back-card .back-face,
+.has-back-don .dondeck .tok {
+  border-radius: 5% / 3.6%;
+  border-width: 0;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.45),
+    var(--elev-1);
+}
+.has-back-card .back.land {
+  border-radius: 3.6% / 5%;
 }
 .has-back-card .back::after {
   display: none;
@@ -2477,11 +2492,11 @@
   top: 50%;
   width: calc(100% * 63 / 88);
   height: calc(100% * 88 / 63);
-  background: var(--back-card) center / cover no-repeat;
+  background: var(--back-card) center / 107% 107% no-repeat;
   transform: translate(-50%, -50%) rotate(90deg);
 }
 .has-back-don .dondeck .tok {
-  background: var(--back-don) center / cover no-repeat;
+  background: #f4f4f2 var(--back-don) center / 107% 107% no-repeat;
   border-color: rgb(0 0 0 / 0.4);
 }
 /* A DON!! card face up (the cost area, and the one being dragged): the official front. The ◆ is
