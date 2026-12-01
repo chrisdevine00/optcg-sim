@@ -10,6 +10,30 @@ import {
 } from '../tutorial/progress.ts';
 import { OfflineLine } from '../shell/OfflineLine.tsx';
 
+/** Where to go next, beyond the two buttons: the parts of the app a new visitor would not guess. */
+const WHERE: { to: string; title: string; text: string }[] = [
+  {
+    to: '/train',
+    title: 'Train for a tournament',
+    text: 'Your lists against today’s most-played ones, with a plan and a record for each.',
+  },
+  {
+    to: '/drills',
+    title: 'Practise one skill',
+    text: 'Mulligans, lethal, Counter or take it, and where the DON!! goes: short, scored rounds.',
+  },
+  {
+    to: '/meta',
+    title: 'See what wins right now',
+    text: 'The lists that place, a guide for each, and how they match up.',
+  },
+  {
+    to: '/rules',
+    title: 'Check a rule',
+    text: 'The rules in plain words, each with its number and a position that shows it.',
+  },
+];
+
 export function Home() {
   // The welcome question (flows F1): asked until it is answered; a finished tutorial ends it.
   const [welcome, setWelcome] = useState<Welcome | null>(loadWelcome);
@@ -22,7 +46,13 @@ export function Home() {
   };
 
   return (
-    <main className="page" id="main">
+    <main className="page home" id="main">
+      {/* Decoration: three face-down cards, fanned (the card backs of art/cardBacks.ts). */}
+      <div className="home-art" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
       <h1>OPTCG Sim</h1>
       <p className="lede">
         A One Piece Card Game practice simulator and strategy teacher. Play a full game against the
@@ -84,6 +114,14 @@ export function Home() {
           </>
         )}
       </p>
+      <ul className="home-tiles">
+        {WHERE.map((w) => (
+          <li key={w.to}>
+            <Link to={w.to}>{w.title}</Link>
+            <span>{w.text}</span>
+          </li>
+        ))}
+      </ul>
       <p className="muted small">
         Card data from optcgapi.com, through {manifest.newestSet}; {manifest.verifiedCount} cards
         verified by hand.

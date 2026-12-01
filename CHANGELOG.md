@@ -17,6 +17,8 @@ here and released as patch versions.
   Rares, Secret Rares and alternate arts, with a shine that follows the pointer on the big card
   in the preview. On the board: cards drop in, a hit flashes Life and shakes the board, a K.O.
   bursts, a new turn sweeps a banner, a win shows Victory with confetti.
+- Home has a new look and four tiles to the parts of the app a visitor would miss (Train, drills,
+  the meta, the rules).
 - The tutorial shows where you are in its eight steps, glows around what to do next, keeps lit
   zones pulsing, and marks a completed step with a big "Step complete".
 - Training decks and the Train page. Five ready-made decks (four Franky lists and a Luffy
