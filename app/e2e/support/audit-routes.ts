@@ -277,6 +277,10 @@ export const AUDIT_ROUTES: AuditEntry[] = [
         match: /text spacing clips div\.rail/,
         why: 'Under the 1.4.12 override the primary button label wraps to three lines and the button ends 4 px past the rail; the label stays whole and visible, only its bottom border is cut (severity 1; BACKLOG, board footer height is set by the layout).',
       },
+      {
+        match: /text spacing clips main\.play/,
+        why: 'The same button as the rail finding above, seen on the page box too at 1280x720: since 2026-12-02 the hand peeks inside the window, so the page box is no longer already cut by the hand and the 2 px now count as new.',
+      },
     ],
     setup: defend,
   },

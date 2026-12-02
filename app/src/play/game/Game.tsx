@@ -14,7 +14,14 @@ import {
 } from 'react';
 import { SCRIPTS } from '@optcg/cards';
 import type { Action, PlayerId } from '@optcg/engine';
-import { Board, PhaseStepper, ZONE_ORDER, type CardDeco, type ZoneKey } from '../board/Board.tsx';
+import {
+  Board,
+  PhaseStepper,
+  ZONE_ORDER,
+  type CardDeco,
+  type Spread,
+  type ZoneKey,
+} from '../board/Board.tsx';
 import { computeLayout, placeDock, type Layout, type Rect } from '../board/layout.ts';
 import {
   DecisionPanel,
@@ -156,6 +163,9 @@ export function Game({
   const [pk0, setPk0] = useState<{ key: string; p: string[] }>({ key: decisionKey, p: [] });
   const [roving, setRoving] = useState<Record<string, number>>({});
   const [dock, setDock] = useState<DockState>({ handle: null, pinned: false, how: 'hover' });
+  // The spread (board.md §3.16): the whole hand pulled out, and a look put away to see the board.
+  const [handOut0, setHandOut] = useState(false);
+  const [lookAway, setLookAway] = useState<string | null>(null);
   // The preview that stays: the card that was clicked (`sel`: kept by its selection, so it goes
   // when the selection does) or asked for (I, Details, a card that cannot act). `dock` above is
   // the passing hover or focus preview, which shows over it and gives way to it again.
@@ -767,6 +777,10 @@ export function Game({
       }
       e.preventDefault();
       if (why) setWhy(null);
+      if (handOut0) {
+        setHandOut(false);
+        return;
+      }
       if (
         mine &&
         (kind === 'block' || kind === 'counter') &&
@@ -821,6 +835,13 @@ export function Game({
     }
 
     const focusedHandle = t?.dataset.handle ?? null;
+
+    // V: pull the whole hand out into the middle, or put it back (board.md §3.16).
+    if ((key === 'v' || key === 'V') && !ctl.readOnly && !ctl.handHidden()) {
+      e.preventDefault();
+      setHandOut(!handOut0);
+      return;
+    }
 
     // Decision-scoped letters (accessibility §3.15 item 7) override board letters.
     if (mine && kind === 'mulligan' && (key === 'k' || key === 'K' || key === 'r' || key === 'R')) {
@@ -1344,6 +1365,82 @@ export function Game({
   const logTicker = geomTall || cmode === 'tall';
 
   // The dock avoids the focused element, the battle's cards and every lit card (UX-V11).
+  // ---------------- The spread ----------------
+  // Cards an effect is showing this player (a search of the deck's top cards, a choice from a
+  // trash): every one, large, in the middle of the board, so each can be read before choosing.
+  const offBoardPicks =
+    mine && kind === 'choose'
+      ? [...legal.picks.keys()].filter((h) => {
+          const z = index.get(h)?.zone;
+          return z === 'trash' || z === 'deck';
+        })
+      : [];
+  const lookCards = mine
+    ? [
+        ...(view.looking ?? []).filter((c) => c.card),
+        ...offBoardPicks
+          .filter((h) => !(view.looking ?? []).some((c) => c.handle === h))
+          .map((h) => index.get(h)!.view),
+      ]
+    : [];
+  const lookOn =
+    lookCards.length > 0 &&
+    !view.result &&
+    !view.decision?.options?.length &&
+    (kind === 'choose' || kind === 'order' || kind === 'optional');
+  const handOut =
+    handOut0 && !lookOn && !ctl.handHidden() && !view.result && view.zones[me].hand.length > 0;
+  const lookPick = lookOn && kind === 'choose' ? pickState(g) : null;
+  const spread: Spread | null =
+    lookOn && lookAway !== decisionKey
+      ? {
+          kind: 'look',
+          title: lookPick ? 'Choose from these cards' : 'The cards you are looking at',
+          prompt: view.decision?.prompt,
+          count: lookPick
+            ? `${lookPick.chosen.length} of ${lookPick.min === lookPick.max ? lookPick.max : `up to ${lookPick.max}`} chosen · point at a card to read it, click to choose`
+            : 'Point at a card to read it. Answer in the panel on the right.',
+          cards: lookCards,
+          off: new Set(
+            lookPick
+              ? lookCards.filter((c) => !legal.picks.has(c.handle)).map((c) => c.handle)
+              : [],
+          ),
+          buttons: [
+            { label: 'See the board', onClick: () => setLookAway(decisionKey) },
+            ...(lookPick
+              ? [
+                  {
+                    label: 'Clear',
+                    onClick: () => setPicks([]),
+                    disabled: lookPick.chosen.length === 0,
+                  },
+                  {
+                    label:
+                      lookPick.chosen.length === 0 && lookPick.min === 0
+                        ? 'Take none'
+                        : 'Confirm choice',
+                    onClick: () => commitPicks(g),
+                    disabled: !lookPick.ready,
+                    primary: true,
+                    id: 'spread-confirm',
+                  },
+                ]
+              : []),
+          ],
+        }
+      : handOut
+        ? {
+            kind: 'hand',
+            title: `${names.hotseat ? `${names.player[me]}’s` : 'Your'} hand`,
+            count: 'Point at a card to read it. Click one to pick it up.',
+            cards: view.zones[me].hand,
+            off: new Set(),
+            buttons: [{ label: 'Put the hand back', onClick: () => setHandOut(false), keys: 'V' }],
+            onScrim: () => setHandOut(false),
+          }
+        : null;
+
   const dockRect = (() => {
     if (!shown) return null;
     const avoid: Rect[] = [];
@@ -1368,7 +1465,9 @@ export function Game({
       )
       .forEach((el) => add(el));
     avoid.push(L.mid);
-    const r = placeDock(L, avoid, tall, keptShown);
+    // Over a spread the preview takes its home over the log: the cards fill the board, and reading
+    // each one is the point (board.md §3.16).
+    const r = spread ? L.dock : placeDock(L, avoid, tall, keptShown);
     // The player's own place for the preview (dragged there; remembered) wins over ours.
     if (r && dockPos)
       return {
@@ -1504,8 +1603,26 @@ export function Game({
                 onRove={(z, i) => setRoving((r) => (r[z] === i ? r : { ...r, [z]: i }))}
                 onCard={(h, e: RMouseEvent<HTMLElement>) => {
                   e.stopPropagation();
+                  // A card picked from the spread-out hand goes back with the hand, selected.
+                  if (handOut) {
+                    setHandOut(false);
+                    setTimeout(
+                      () => document.querySelector<HTMLElement>(`[data-handle="${h}"]`)?.focus(),
+                      30,
+                    );
+                  }
                   activate(h, e.detail === 0);
                 }}
+                spread={spread}
+                spreadBack={
+                  lookOn && lookAway === decisionKey
+                    ? {
+                        label: `Show the ${lookCards.length === 1 ? 'card' : `${lookCards.length} cards`}`,
+                        onClick: () => setLookAway(null),
+                      }
+                    : null
+                }
+                onHandOut={ctl.readOnly ? undefined : () => setHandOut(true)}
                 onCardKey={(_h, _e: RKeyboardEvent<HTMLElement>) => undefined}
                 onPreview={onPreview}
                 onCostArea={() => {

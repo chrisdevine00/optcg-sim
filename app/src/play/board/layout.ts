@@ -337,21 +337,27 @@ export function computeRows(W: number, H: number): Layout {
  * cards at `MIN_CARD_W`: the vertical budget is four card rows, two cost rows of 0.4 cards and a hand
  * peeking at 0.6, and the Character area with its tag gutters must fit between the side columns.
  */
+/** How much of a hand card shows above the bottom edge in the playmat arrangement. */
+export const PLAYMAT_HAND_PEEK = 0.3;
+
 function computePlaymat(base: Layout): Layout | null {
   const { H, boardW } = base;
   const roomy = base.density === 'roomy';
   const P = roomy
     ? { strip: 40, g: 10, gH: 10, mid: 52, bottom: 8, margin: 24, gutters: [44, 30, 16] }
     : { strip: 28, g: 6, gH: 6, mid: 36, bottom: 3, margin: 16, gutters: [30, 16, 0] };
+  // The opponent's cost row is short (their DON!! cards are full width, tucked under its top edge);
+  // this player's is a full card high, so DON!! cards are the size of every other card. The hand
+  // peeks at 0.3 (owner, 2026-12-02).
   const E = 0.4;
-  const HF = 0.6;
+  const HF = PLAYMAT_HAND_PEEK;
   const g = P.g;
   const fixed = P.strip + 7 * g + P.gH + P.mid + P.bottom;
-  const total = (h: number) => fixed + 4 * h + 2 * Math.round(E * h) + Math.round(HF * h);
+  const total = (h: number) => fixed + 5 * h + Math.round(E * h) + Math.round(HF * h);
   const fitsAcross = (w: number, h: number, tg: number) =>
     4 * (h + g + tg) + h + tg + 6 <= boardW - 2 * (P.margin + w + 8 + g);
   // The biggest card that fits with a gutter of at least 16 px; without one only if nothing else fits.
-  const w0 = Math.round(Math.floor((H - fixed) / (4 + HF + 2 * E)) / RATIO);
+  const w0 = Math.round(Math.floor((H - fixed) / (5 + HF + E)) / RATIO);
   let w = 0;
   let tg = -1;
   for (const allowed of [P.gutters.filter((t) => t >= 16), P.gutters]) {
@@ -384,7 +390,7 @@ function computePlaymat(base: Layout): Layout | null {
   const yMyL = y;
   y += h + g;
   const yMyE = y;
-  y += e + P.gH;
+  y += h + P.gH;
   const yHand = y;
   const colW = w + 8;
   const leftX = P.margin;
@@ -404,7 +410,7 @@ function computePlaymat(base: Layout): Layout | null {
     const pileY = mine ? yE : 0;
     return {
       donDeck: r(leftX + (colW - pile.w) / 2, pileY, pile.w, pile.h),
-      cost: r(inner0, yE, inner1 - inner0, e),
+      cost: r(inner0, yE, inner1 - inner0, mine ? h : e),
       life: r(leftX, mine ? yC : yL, colW, 2 * h + g),
       leader: r(lx, yL, h, h),
       stage: r(lx + pitch, yL, h, h),
@@ -427,7 +433,7 @@ function computePlaymat(base: Layout): Layout | null {
     peek: true,
     card: { w, h },
     slot: h,
-    token: { w: Math.round(w * 0.29), h: Math.round(w * 0.29 * RATIO) },
+    token: { w, h },
     gap: g,
     margin: P.margin,
     axis,

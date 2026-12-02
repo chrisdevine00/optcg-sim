@@ -34,6 +34,13 @@ h1 {
   outline-offset: 6px;
   box-shadow: 0 0 0 6px var(--color-focus-gap);
 }
+/* A page heading takes focus after navigation so a screen reader starts there. It is not a control,
+   so it shows no ring (owner, 2026-12-02); buttons, links and cards keep theirs. */
+h1[tabindex='-1']:focus-visible,
+h1[tabindex='-1']:focus {
+  outline: none;
+  box-shadow: none;
+}
 .shell {
   min-height: 100%;
   display: flex;

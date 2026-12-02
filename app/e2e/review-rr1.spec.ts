@@ -87,7 +87,8 @@ test('the hover preview stays open while the pointer is on it, and closes when t
   await nextDecision(page);
   const card = page.locator('.bc[data-zone="hand"]').first();
   const cb = (await card.boundingBox())!;
-  await page.mouse.move(cb.x + cb.width / 2, cb.y + cb.height / 2);
+  // The hand peeks: only the top of a card is inside the window.
+  await page.mouse.move(cb.x + cb.width / 2, cb.y + 10);
   const dock = page.locator('.dock');
   await expect(dock).toBeVisible({ timeout: 20_000 });
   const db = (await dock.boundingBox())!;
@@ -112,7 +113,8 @@ test('the hover preview is never a Tab stop, even when its text overflows', asyn
   await page.addStyleTag({ content: '.dock:not(.pinned) { height: 80px !important; }' });
   const card = page.locator('.bc[data-zone="hand"]').first();
   const cb = (await card.boundingBox())!;
-  await page.mouse.move(cb.x + cb.width / 2, cb.y + cb.height / 2);
+  // The hand peeks: only the top of a card is inside the window.
+  await page.mouse.move(cb.x + cb.width / 2, cb.y + 10);
   const dock = page.locator('.dock:not(.pinned)');
   await expect(dock).toBeVisible({ timeout: 20_000 });
   expect(await dock.evaluate((d) => d.scrollHeight > d.clientHeight)).toBe(true);

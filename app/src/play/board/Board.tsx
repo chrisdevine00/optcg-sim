@@ -3,16 +3,41 @@
  * rectangles from `layout.ts`. One tab stop per zone, in reading order (accessibility.md §3.1); the
  * zones are `role="group"` inside the `role="application"` board.
  */
-import type { KeyboardEvent, MouseEvent, ReactNode, Ref } from 'react';
+import type { CSSProperties, KeyboardEvent, MouseEvent, ReactNode, Ref } from 'react';
 import type { Card } from '@optcg/cards';
 import type { PlayerId, ProjectedView, ViewCard } from '@optcg/engine';
 import { CardFace } from '../../art/index.ts';
 import { cardAccessibleName, num, other, type Names } from '../game/text.ts';
 import type { Legal } from '../game/legal.ts';
 import { BoardCard, CardBack, GLYPHS, type Chip, type Glyph } from './BoardCard.tsx';
-import type { Layout, Rect } from './layout.ts';
+import { PLAYMAT_HAND_PEEK, type Layout, type Rect } from './layout.ts';
 
-export type ZoneKey = 'opp-id' | 'opp-row' | 'opp-chars' | 'mid' | 'my-chars' | 'my-row' | 'hand';
+export type ZoneKey =
+  'opp-id' | 'opp-row' | 'opp-chars' | 'mid' | 'my-chars' | 'my-row' | 'hand' | 'spread';
+
+/**
+ * Cards laid out large across the middle of the board (board.md §3.16): the cards a search or
+ * another effect is showing this player, or their whole hand pulled out to read.
+ */
+export interface Spread {
+  kind: 'look' | 'hand';
+  title: string;
+  prompt?: string;
+  count?: string;
+  cards: ViewCard[];
+  /** Cards shown that the effect does not let this player choose. */
+  off: ReadonlySet<string>;
+  buttons: {
+    label: string;
+    onClick: () => void;
+    disabled?: boolean;
+    primary?: boolean;
+    id?: string;
+    keys?: string;
+  }[];
+  /** A click on the dimmed board behind the cards (the hand: put it back). */
+  onScrim?: () => void;
+}
 export const ZONE_ORDER: ZoneKey[] = [
   'opp-id',
   'opp-row',
@@ -75,6 +100,12 @@ export interface BoardProps {
   rootRef?: Ref<HTMLDivElement>;
   /** Drawn over the cards in board coordinates (drop spots and the dragged card). */
   overlay?: ReactNode;
+  /** Cards spread across the middle of the board, when there are some to read. */
+  spread?: Spread | null;
+  /** A spread that is put away for a moment: the button that brings it back. */
+  spreadBack?: { label: string; onClick: () => void } | null;
+  /** Pull the whole hand out into the middle (absent where that is not offered). */
+  onHandOut?: () => void;
 }
 
 const PHASES = ['Refresh', 'Draw', 'DON!!', 'Main', 'End'];
@@ -107,10 +138,12 @@ export function Board({ rootRef, ...b }: BoardProps) {
     zk: ZoneKey,
     i: number,
     size = L.card,
+    style?: CSSProperties,
+    more: { className?: string; extra?: string[] } = {},
   ) => {
     const d = b.deco(c.handle);
     const def = c.card ? b.cards.get(c.card) : undefined;
-    const extra = [...(d.extraName ?? [])];
+    const extra = [...(d.extraName ?? []), ...(more.extra ?? [])];
     if (d.glyph) extra.push(GLYPHS[d.glyph][1]);
     const label = cardAccessibleName(c, {
       cards: b.cards,
@@ -129,6 +162,8 @@ export function Board({ rootRef, ...b }: BoardProps) {
         def={def}
         box={box}
         size={size}
+        style={style}
+        className={more.className}
         roomy={roomy}
         label={label}
         zone={zone}
@@ -185,15 +220,35 @@ export function Board({ rootRef, ...b }: BoardProps) {
     const labA = roomy ? 70 : 52;
     const labR = roomy ? 66 : 50;
     const xA = 6 + labA;
-    const xR = xA + Math.max(1, d.active) * (tw + 3) + (roomy ? 34 : 26);
+    const RH = R.cost.h;
+    const sepW = roomy ? 34 : 26;
+    const givenRight = mine ? (roomy ? 14 : 10) : roomy ? 110 : 96;
+    const givenW = (roomy ? 136 : 114) + givenRight;
+    // Playmat: DON!! cards are the size of every other card and overlap like a spread of cards.
+    // Both groups close up together when the row is short of room.
+    const room = R.cost.w - xA - sepW - labR - givenW - 8;
+    const wantA = Math.max(0, d.active - 1) * tw * 0.42;
+    const wantR = Math.max(0, d.rested - 1) * th * 0.36;
+    const slack = room - tw - (d.rested ? th : 0);
+    const squeeze = wantA + wantR > 0 ? Math.min(1, Math.max(0.05, slack / (wantA + wantR))) : 1;
+    const pA = tw * 0.42 * squeeze;
+    const pR = th * 0.36 * squeeze;
+    const xR = pm
+      ? xA + tw + Math.max(0, d.active - 1) * pA + sepW
+      : xA + Math.max(1, d.active) * (tw + 3) + sepW;
+    // This player's row is a card high. The opponent's is short: their cards hang from under its
+    // top edge, cut off by the row (board.md §3.4).
     const ca = pm
       ? {
-          btn: { left: 3, top: 3, height: R.cost.h - 6, width: xR - (roomy ? 26 : 21) },
-          act: { left: 6, top: 0, width: labA, height: R.cost.h },
-          aTok: (k: number) => ({ left: xA + k * (tw + 3), top: (R.cost.h - th) / 2 }),
-          rest: { left: xR, top: 0, width: labR, height: R.cost.h },
-          rTok: (k: number) => ({ left: xR + labR + k * (th + 3), top: (R.cost.h - tw) / 2 }),
-          given: { top: 0, height: R.cost.h, right: roomy ? 110 : 96, left: 'auto' as const },
+          btn: { left: 3, top: 3, height: RH - 6, width: xR - (roomy ? 26 : 21) },
+          act: { left: 6, top: 0, width: labA, height: RH },
+          aTok: (k: number) => ({ left: xA + k * pA, top: RH - th }),
+          rest: { left: xR, top: 0, width: labR, height: RH },
+          rTok: (k: number) => ({
+            left: xR + labR + k * pR,
+            top: RH - tw - (mine ? (th - tw) / 2 : 0),
+          }),
+          given: { top: 0, height: RH, right: givenRight, left: 'auto' as const },
         }
       : {
           btn: { top: aTop - 3, height: th + 6 },
@@ -234,11 +289,19 @@ export function Board({ rootRef, ...b }: BoardProps) {
         <span className="vis" aria-hidden="true">
           <span
             className="tok faded"
-            style={{ ...tok(tw * pk, th * pk), left: (R.donDeck.w - tw * pk) / 2 - 3, top: 6 }}
+            style={{
+              ...tok(tw * pk, th * pk),
+              left: (R.donDeck.w - tw * pk) / 2 - 3,
+              top: pm ? -3 : 6,
+            }}
           />
           <span
             className="tok"
-            style={{ ...tok(tw * pk, th * pk), left: (R.donDeck.w - tw * pk) / 2, top: 10 }}
+            style={{
+              ...tok(tw * pk, th * pk),
+              left: (R.donDeck.w - tw * pk) / 2,
+              top: pm ? 0 : 10,
+            }}
           />
           <span className="dplate" aria-hidden="true">
             <span>DON!! deck</span>
@@ -275,16 +338,6 @@ export function Board({ rootRef, ...b }: BoardProps) {
           <b className="dn">{d.active}</b>
           <span>active</span>
         </span>
-        {Array.from({ length: d.active }, (_, k) => (
-          <span
-            key={`a${k}`}
-            className="tok"
-            style={{ ...tok(tw, th), ...ca.aTok(k) }}
-            aria-hidden="true"
-          >
-            ◆
-          </span>
-        ))}
         {pm && (
           <span className="ca-sep" style={{ left: xR - (roomy ? 12 : 9) }} aria-hidden="true" />
         )}
@@ -292,16 +345,28 @@ export function Board({ rootRef, ...b }: BoardProps) {
           <b>⟳ {d.rested}</b>
           <span>rested</span>
         </span>
-        {Array.from({ length: d.rested }, (_, k) => (
-          <span
-            key={`r${k}`}
-            className="tok r"
-            style={{ ...tok(th, tw), ...ca.rTok(k) }}
-            aria-hidden="true"
-          >
-            ◆
-          </span>
-        ))}
+        <span className={`ca-toks ${mine ? '' : 'clip'}`} aria-hidden="true">
+          {Array.from({ length: d.active }, (_, k) => (
+            <span
+              key={`a${k}`}
+              className="tok"
+              style={{ ...tok(tw, th), ...ca.aTok(k) }}
+              aria-hidden="true"
+            >
+              ◆
+            </span>
+          ))}
+          {Array.from({ length: d.rested }, (_, k) => (
+            <span
+              key={`r${k}`}
+              className="tok r"
+              style={{ ...tok(th, tw), ...ca.rTok(k) }}
+              aria-hidden="true"
+            >
+              ◆
+            </span>
+          ))}
+        </span>
         <button type="button" className="dl given" style={ca.given} {...item(zk, i++)}>
           <span className="sr-only">{`${d.rested} rested DON!!, ${d.given} given to cards`}</span>
           <span className="vis" aria-hidden="true">
@@ -558,8 +623,19 @@ export function Board({ rootRef, ...b }: BoardProps) {
   const handZ = view.zones[me].hand;
   const H = L.hand;
   const cw = L.card.w;
-  const maxNo = Math.floor((H.w + 8) / (cw + 8));
-  const handPitch = handZ.length <= maxNo ? cw + 8 : (H.w - cw) / Math.max(1, handZ.length - 1);
+  // Playmat: the hand is held like a fan (owner, 2026-12-02): cards overlap a little, tilt away from
+  // the middle and sit on a shallow arc. Rows: side by side, as before.
+  const handStep = pm ? Math.round(cw * 0.84) : cw + 8;
+  const handPitch = Math.min(handStep, (H.w - cw) / Math.max(1, handZ.length - 1));
+  const fan = (i: number): CSSProperties => {
+    if (!pm) return {};
+    const t = handZ.length > 1 ? (i - (handZ.length - 1) / 2) / ((handZ.length - 1) / 2) : 0;
+    const spread = Math.min(9, 1.6 * (handZ.length - 1));
+    return {
+      ['--fan-rot' as string]: `${(t * spread).toFixed(2)}deg`,
+      ['--fan-dy' as string]: `${(t * t * L.card.h * 0.07).toFixed(1)}px`,
+    };
+  };
   const handW = handZ.length ? cw + (handZ.length - 1) * handPitch : 0;
   const handX0 = Math.max(H.x, Math.min(L.axis - handW / 2, H.x + H.w - handW));
 
@@ -572,6 +648,52 @@ export function Board({ rootRef, ...b }: BoardProps) {
         return card(c, box, 'hand', me, 'my-chars', i, s);
       })
     : null;
+
+  // ---------------- The spread ----------------
+  const sp = b.spread ?? null;
+  const spreadView = (() => {
+    if (!sp) return null;
+    const n = sp.cards.length;
+    const rows = n <= 8 ? 1 : n <= 20 ? 2 : 3;
+    const per = Math.ceil(n / rows);
+    const ratio = L.card.h / L.card.w;
+    const headH = sp.prompt ? 104 : 76;
+    const footH = 64;
+    const rowGap = 14;
+    const gap = roomy ? 18 : 12;
+    const availW = L.boardW - 2 * (roomy ? 56 : 36);
+    const availH = L.H - headH - footH - 40;
+    let w = Math.min(L.card.w * 2.6, (availH - (rows - 1) * rowGap) / rows / ratio);
+    if (per * w + (per - 1) * gap > availW)
+      w = Math.max(L.card.w * 1.3, (availW - (per - 1) * gap) / per);
+    w = Math.round(w);
+    const h = Math.round(w * ratio);
+    const pitch = per > 1 ? Math.min(w + gap, (availW - w) / (per - 1)) : 0;
+    const blockH = rows * h + (rows - 1) * rowGap;
+    const top = Math.max(8, Math.round((L.H - headH - blockH - footH) / 2));
+    const boxes = sp.cards.map((_, i) => {
+      const row = Math.floor(i / per);
+      const inRow = Math.min(per, n - row * per);
+      const k = i - row * per;
+      const rowW = w + (inRow - 1) * pitch;
+      const t = inRow > 1 ? (k - (inRow - 1) / 2) / ((inRow - 1) / 2) : 0;
+      const tilt = rows === 1 ? Math.min(5, 1.1 * (inRow - 1)) : 0;
+      return {
+        box: {
+          x: Math.round(L.boardW / 2 - rowW / 2 + k * pitch),
+          y: top + headH + row * (h + rowGap),
+          w,
+          h,
+        },
+        style: {
+          ['--fan-rot' as string]: `${(t * tilt).toFixed(2)}deg`,
+          ['--fan-dy' as string]: `${(rows === 1 ? t * t * h * 0.04 : 0).toFixed(1)}px`,
+        } as CSSProperties,
+      };
+    });
+    return { size: { w, h }, boxes, top, headH, footTop: top + headH + blockH + 14 };
+  })();
+  const handOut = sp?.kind === 'hand';
 
   const oppBack = Math.min(L.card.w * 0.55, 46);
   const showN = Math.min(oppHand.length, 10);
@@ -686,7 +808,10 @@ export function Board({ rootRef, ...b }: BoardProps) {
       {leaderRow(me, L.me, 'my-row')}
       {/* 7. Your hand */}
       <div
-        className={`zone hand ${L.peek ? 'peek' : ''}`}
+        className={`zone hand ${L.peek ? 'peek' : ''} ${pm ? 'fan' : ''}`}
+        style={{
+          ['--hand-lift' as string]: `${pm ? -Math.round((1 - PLAYMAT_HAND_PEEK) * 100) - 2 : -42}%`,
+        }}
         role="group"
         aria-label={`${whoseWord(me)} hand, ${n(handZ.length, 'card')}`}
         data-zone="hand"
@@ -728,6 +853,10 @@ export function Board({ rootRef, ...b }: BoardProps) {
           <button type="button" className="hand-veil plain" style={rect(H)} {...item('hand', 0)}>
             Your opening hand is shown above.
           </button>
+        ) : handOut ? (
+          <button type="button" className="hand-veil plain" style={rect(H)} {...item('hand', 0)}>
+            Your hand is spread out above.
+          </button>
         ) : handZ.length === 0 ? (
           <button type="button" className="z empty-zone" style={rect(H)} {...item('hand', 0)}>
             <span className="sr-only">{'Your hand, empty'}</span>
@@ -744,10 +873,118 @@ export function Board({ rootRef, ...b }: BoardProps) {
               me,
               'hand',
               i,
+              L.card,
+              fan(i),
             ),
           )
         )}
+        {b.onHandOut && pm && !handOut && b.handHidden === 'none' && handZ.length > 0 && (
+          <button
+            type="button"
+            className="hand-out"
+            style={{
+              left: L.me.donDeck.x - (L.card.w + 8 - L.me.donDeck.w) / 2,
+              top: H.y + 2,
+              width: L.card.w + 8,
+              height: Math.max(24, H.h - 4),
+            }}
+            aria-keyshortcuts="V"
+            onClick={b.onHandOut}
+          >
+            <span aria-hidden="true">▴ </span>Spread hand <kbd aria-hidden="true">V</kbd>
+          </button>
+        )}
       </div>
+      {sp && spreadView && (
+        <div
+          className={`zone spread ${sp.kind}`}
+          role="group"
+          aria-label={sp.title}
+          data-zone="spread"
+        >
+          <div
+            className="spread-scrim"
+            style={{ width: L.boardW, height: L.H }}
+            onClick={sp.onScrim}
+            aria-hidden="true"
+          />
+          <div
+            className="spread-head"
+            style={{ left: 0, width: L.boardW, top: spreadView.top, height: spreadView.headH }}
+          >
+            <p className="spread-title">{sp.title}</p>
+            {sp.prompt && <p className="spread-prompt">{sp.prompt}</p>}
+            {sp.count && <p className="spread-count">{sp.count}</p>}
+          </div>
+          {sp.cards.map((c, i) =>
+            card(
+              c,
+              spreadView.boxes[i]!.box,
+              'hand',
+              me,
+              'spread',
+              i,
+              spreadView.size,
+              spreadView.boxes[i]!.style,
+              sp.off.has(c.handle)
+                ? { className: 'bc-spread off', extra: ['can’t be chosen for this effect'] }
+                : { className: 'bc-spread' },
+            ),
+          )}
+          {sp.cards.map((c, i) =>
+            sp.off.has(c.handle) ? (
+              <span
+                key={`off-${c.handle}`}
+                className="spread-off"
+                style={{
+                  left: spreadView.boxes[i]!.box.x,
+                  width: spreadView.size.w,
+                  top: spreadView.boxes[i]!.box.y + spreadView.size.h - 26,
+                }}
+                aria-hidden="true"
+              >
+                Can’t be chosen
+              </span>
+            ) : null,
+          )}
+          <div
+            className="spread-foot"
+            style={{ left: 0, width: L.boardW, top: spreadView.footTop }}
+          >
+            {sp.buttons.map((x) => (
+              <button
+                key={x.label}
+                type="button"
+                id={x.id}
+                className={`btn ${x.primary ? 'primary' : ''}`}
+                aria-disabled={x.disabled || undefined}
+                aria-keyshortcuts={x.keys}
+                onClick={() => {
+                  if (!x.disabled) x.onClick();
+                }}
+              >
+                {x.label}
+                {x.keys && (
+                  <>
+                    {' '}
+                    <kbd aria-hidden="true">{x.keys}</kbd>
+                  </>
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {!sp && b.spreadBack && (
+        <button
+          type="button"
+          className="spread-back btn primary"
+          style={{ left: L.axis, top: L.mid.y + L.mid.h + 8 }}
+          onClick={b.spreadBack.onClick}
+        >
+          {b.spreadBack.label}
+        </button>
+      )}
       {b.arrow && <Arrow arrow={b.arrow} pos={pos} />}
       {b.overlay}
       {b.banner && (

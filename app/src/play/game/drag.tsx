@@ -173,8 +173,12 @@ export function useBoardDrag(
         const tok = document.createElement('span');
         tok.className = 'tok drag-ghost';
         tok.textContent = '◆';
-        const w = 24;
-        const h = 34;
+        // The size of a DON!! card in the cost area (card-sized on the playmat), else a token.
+        const like = document
+          .querySelector('.board [data-zid="costArea"] .tok:not(.r)')
+          ?.getBoundingClientRect();
+        const w = like?.width ?? 24;
+        const h = like?.height ?? 34;
         d.home = { x: d.x0 - w / 2, y: d.y0 - h / 2, w, h };
         Object.assign(tok.style, {
           left: `${d.home.x}px`,

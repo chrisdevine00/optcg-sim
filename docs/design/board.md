@@ -72,8 +72,8 @@ The cost row is short (one row of DON!! tokens), so your DON!! deck and Trash, f
 
 | Target | Board and hand card | Slot (Character, Leader, Stage) | Preview dock card art |
 |---|---|---|---|
-| 1280×720 | **80 × 112** (hand peeks at 60%) | 112 × 112 | 200 × 279 (preview) |
-| 1920×1080 | **119 × 166** (hand peeks at 60%) | 166 × 166 | 240 × 335 (preview) |
+| 1280×720 | **76 × 106** (hand peeks at 30%; revision of 2026-12-02) | 106 × 106 | 200 × 279 (preview) |
+| 1920×1080 | **112 × 156** (hand peeks at 30%; revision of 2026-12-02) | 156 × 156 | 240 × 335 (preview) |
 | Tablet 1180×740 | 86 × 120 | 120 × 120 | 152 × 212 |
 | Tablet 1024×690 | 80 × 112 | 112 × 112 | 144 × 201 |
 | Short desktop 1280×600 | 77 × 108 | 108 × 108 | 140 × 196 |
@@ -488,6 +488,17 @@ The coach is a **collapsible panel in the rail**, between the log and the decisi
 (C20.) The opening hand fans out **over your empty Character row**, which is empty before turn 1, at most 1.15 × the hand-card size (97 × 135 at 1280, 145 × 202 at 1920), centred on the axis. The fan never covers your Leader: at 1280 the Character row ends at y 455 and the Leader slot starts at y 463, so a 135 px card centred on the row (y 329–464) is moved up 4 px to clear it. Keep and Redraw are in the decision panel (one home, principle 8), with Keep on the left; the hand is a readable list for screen readers, and `I` inspects a card. Life is not placed yet ("Life · placed after the mulligan").
 
 ---
+
+### 3.16 The spread, card-sized DON!! and the fanned hand (owner, 2026-12-02)
+
+This section revises §3.4 and §3.5 and adds the spread. Where it disagrees with them, or with the coordinate tables in §3.1 and §3.2, this section and `app/test/layout.test.ts` are right.
+
+- **Budget.** Four card rows, this player's cost row at one card height, the opponent's at 0.4, and a hand peeking at 0.3: 5.7 card heights plus the fixed bands. Cards are 76 × 106 at 1280×720 and 112 × 156 at 1920×1080.
+- **DON!! cards** are card-sized on the playmat. Your row: the active count, active DON!! upright and overlapping (a step of 0.42 card widths), a divider, the rested count, rested DON!! turned on their side (a step of 0.36 card heights), "given" at the right. Both groups close up together when the row is short. The opponent's row is 0.4 card heights: their DON!! cards are full width, hang from under the row's top edge and are cut off by it. The active group is still one button; DON!! cards are drawing only. A dragged DON!! is card-sized.
+- **The hand** peeks at 30%. Cards step 0.84 card widths, tilt up to 9° away from the middle and drop up to 7% of a card height toward the ends. A hovered, focused or selected card straightens and slides up whole. A staged Counter rises 14 px.
+- **The spread.** Cards laid out large (up to 2.6 board-card widths) across the middle of the board over a dimmed board: one row up to 8 cards, two up to 20, three beyond; overlapping when they do not fit. One row is fanned a little (up to 5°). A hovered or focused card straightens, lifts 10 px and shows the preview, which sits over the log while a spread is open.
+  - **A look** (a search of the deck's top cards; a choice from a trash or a deck): title "Choose from these cards", the engine's prompt, "N of M chosen". Cards that cannot be chosen are greyed and labelled "Can't be chosen". A click chooses or un-chooses. Under the cards: **See the board** (puts the cards away; "Show the N cards" brings them back), **Clear**, and **Confirm choice** (or **Take none**). The panel keeps its list and Done for the keyboard and screen readers.
+  - **The hand:** "Spread hand" beside the hand, or **V**. Title "Your hand". A click on a card puts the hand back with that card selected. **Put the hand back**, V, Escape or a click on the dimmed board closes it. Not offered while a hotseat hand is hidden.
 
 ### 3.15 Checked against the official playsheet
 

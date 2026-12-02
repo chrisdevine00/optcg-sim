@@ -149,3 +149,11 @@ Done: React renders at once and `StoreGate` holds only the routes that read save
 - Not built: sound, card travel between zones, foil by printed finish (the data has rarity only), per-effect settings, effects on Meta, Decks and Learn beyond the title rise and button press.
 - `docs/benchmarks.md`'s frame measurement was not re-run with effects on.
 - visual-system.md still says "no gloss"; DECISIONS 2026-11-30 limits that to chrome. The document should be revised when the look settles.
+
+## 21. Spread, DON!! and hand carries (2026-12-02)
+
+- board.md §3.1 and §3.2 (the coordinate tables) still carry the 80 x 112 and 119 x 166 numbers; `app/test/layout.test.ts` has the new ones. Rewrite the tables when the layout settles.
+- The rows arrangement (windows shorter than 720 px) keeps small DON!! tokens and a flat hand. The playmat now needs 720 px of height for 76 px cards; consider a lower floor.
+- The spread is not used for choices among cards on the board or in the hand, or for the trash viewer.
+- A spread of more than 20 cards (a large trash) uses three rows of small overlapped cards; a scrolling or paged spread would read better.
+- The opponent's DON!! cards are cut off by their short row; the owner has not seen it yet.

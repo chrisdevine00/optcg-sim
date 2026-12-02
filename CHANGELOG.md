@@ -13,6 +13,10 @@ here and released as patch versions.
 
 ### Added
 
+- A search now lays its cards out large across the middle of the board. Point at one to read it,
+  click to choose, then Confirm. Cards the effect does not allow are greyed. "See the board"
+  puts them away for a moment.
+- "Spread hand" (or V) lays your whole hand out the same way.
 - Effects (Settings, "Effects": Full or Calm; never under reduced motion). Foil on Leaders, Super
   Rares, Secret Rares and alternate arts, with a shine that follows the pointer on the big card
   in the preview. On the board: cards drop in, a hit flashes Life and shakes the board, a K.O.
@@ -33,6 +37,11 @@ here and released as patch versions.
 
 ### Changed
 
+- DON!! cards are the size of every other card. Yours overlap in a row along your edge; rested
+  ones are turned on their side.
+- Your hand is held like a fan and shows less of each card until you point at one. Cards on the
+  board are about 5% smaller to make the room.
+- Page headings no longer show an outline after you navigate.
 - Board input, second part. When you are attacked, the card that defends shows the running
   total with Confirm and Take the hit; tap Counter cards in your hand to add them. An Event
   [Counter] in hand can be selected and activated from its own bar. An effect of one of your

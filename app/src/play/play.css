@@ -352,11 +352,27 @@
 }
 .hand.peek .bc-hand:focus-visible,
 .hand.peek .bc-hand:hover {
-  transform: translateY(-42%);
+  transform: translateY(var(--hand-lift, -42%));
 }
 /* A staged card rises only a little in peek mode, so it never covers your Leader row. */
 .hand.peek .bc-hand.raised:not(:hover):not(:focus-visible) {
   transform: translateY(-12px);
+}
+/* The playmat hand is held like a fan: each card tilts away from the middle and sits on a shallow
+   arc (the angle and drop come from Board.tsx). A hovered, focused or selected card straightens
+   and slides up whole. */
+.hand.fan .bc-hand {
+  transform-origin: 50% 120%;
+  transform: translateY(var(--fan-dy, 0)) rotate(var(--fan-rot, 0deg));
+}
+.hand.fan .bc-hand:focus-visible,
+.hand.fan .bc-hand:hover,
+.hand.fan .bc-hand.selected {
+  transform: translateY(var(--hand-lift, -42%));
+  z-index: var(--z-card-raised);
+}
+.hand.fan .bc-hand.raised:not(:hover):not(:focus-visible) {
+  transform: translateY(calc(var(--fan-dy, 0px) - 14px)) rotate(var(--fan-rot, 0deg));
 }
 
 /* Card back: our own geometric design, never the printed back */
@@ -2248,6 +2264,9 @@
 .board[data-dragging] .hand.peek .bc-hand:hover {
   transform: none;
 }
+.board[data-dragging] .hand.fan .bc-hand:hover {
+  transform: translateY(var(--fan-dy, 0)) rotate(var(--fan-rot, 0deg));
+}
 .board[data-dragging],
 .board[data-dragging] * {
   cursor: grabbing !important;
@@ -2504,12 +2523,13 @@
    little dimmer; its count beside it says "rested" in words. */
 .has-back-don-front .costarea .tok,
 .has-back-don-front .tok.drag-ghost {
-  background: #e9e7e4 var(--back-don-front) center / cover no-repeat;
-  border-radius: 2px;
+  background: #e9e7e4 var(--back-don-front) center / 107% 107% no-repeat;
+  border-radius: 5% / 3.6%;
   color: transparent;
   font-size: 0;
 }
 .has-back-don-front .costarea .tok.r {
+  border-radius: 3.6% / 5%;
   background: none;
   overflow: hidden;
   filter: brightness(0.72);
@@ -2521,6 +2541,116 @@
   top: 50%;
   width: calc(100% * 63 / 88);
   height: calc(100% * 88 / 63);
-  background: #e9e7e4 var(--back-don-front) center / cover no-repeat;
+  background: #e9e7e4 var(--back-don-front) center / 107% 107% no-repeat;
   transform: translate(-50%, -50%) rotate(90deg);
+}
+
+/* DON!! cards in the cost area sit in one layer; the opponent's short row cuts theirs off. */
+.ca-toks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ca-toks.clip {
+  overflow: hidden;
+  border-radius: 6px;
+}
+.board.playmat .costarea .tok {
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.5),
+    -2px 0 5px rgb(0 0 0 / 0.35);
+}
+
+/* ---------- The spread (board.md §3.16): cards laid out large across the middle ---------- */
+.spread-scrim {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: calc(var(--z-dock) - 4);
+  background: rgb(6 8 11 / 0.82);
+}
+.spread-head,
+.spread-foot {
+  position: absolute;
+  z-index: calc(var(--z-dock) - 3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  text-align: center;
+  pointer-events: none;
+}
+.spread-foot {
+  flex-direction: row;
+  justify-content: center;
+  gap: 10px;
+}
+.spread-foot > * {
+  pointer-events: auto;
+}
+.spread-title {
+  margin: 0;
+  font: var(--weight-display) var(--text-xl) / 1.2 var(--font-display);
+  color: var(--color-text);
+}
+.spread-prompt,
+.spread-count {
+  margin: 0;
+  max-width: min(760px, 86%);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  color: var(--color-text);
+}
+.spread-count {
+  color: var(--color-text-muted);
+}
+.board .bc.bc-spread {
+  z-index: calc(var(--z-dock) - 3);
+  transform-origin: 50% 130%;
+  transform: translateY(var(--fan-dy, 0)) rotate(var(--fan-rot, 0deg));
+  transition: transform 160ms var(--ease-standard);
+}
+.board .bc.bc-spread:hover,
+.board .bc.bc-spread:focus-visible,
+.board .bc.bc-spread.selected {
+  z-index: calc(var(--z-dock) - 2);
+  transform: translateY(-10px);
+}
+.board .bc.bc-spread.off .bc-face {
+  filter: saturate(0.35) brightness(0.6);
+}
+.spread-off {
+  position: absolute;
+  z-index: calc(var(--z-dock) - 2);
+  text-align: center;
+  font: var(--weight-semibold) 12px/18px var(--font-ui);
+  color: var(--color-text);
+  background: rgb(6 8 11 / 0.88);
+  border-radius: var(--radius-1);
+  pointer-events: none;
+}
+.spread-back {
+  position: absolute;
+  z-index: var(--z-popover);
+  transform: translateX(-50%);
+}
+.hand-out {
+  position: absolute;
+  z-index: 3;
+  border: 1px solid var(--color-mat-line);
+  border-radius: 6px;
+  background: var(--color-mat-zone);
+  color: var(--color-text);
+  font: var(--weight-semibold) 12px/14px var(--font-ui);
+  padding: 0 4px;
+  white-space: nowrap;
+}
+.hand-out:hover {
+  border-color: var(--color-accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .board .bc.bc-spread {
+    transition: none;
+  }
 }

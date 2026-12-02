@@ -317,6 +317,7 @@ const KEYS: [string, string][] = [
   ['A', 'Attack with the focused card'],
   ['+ or =', 'Give DON!! to the focused card'],
   ['I', 'Inspect the focused card'],
+  ['V', 'Spread your whole hand across the board, or put it back'],
   ['E', 'End turn'],
   ['U / Shift+U', 'Rewind one move / back to my last decision'],
   ['R', 'Rewind list'],
