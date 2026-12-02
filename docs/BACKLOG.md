@@ -157,3 +157,4 @@ Done: React renders at once and `StoreGate` holds only the routes that read save
 - The spread is not used for choices among cards on the board or in the hand, or for the trash viewer.
 - A spread of more than 20 cards (a large trash) uses three rows of small overlapped cards; a scrolling or paged spread would read better.
 - The opponent's DON!! cards are cut off by their short row; the owner has not seen it yet.
+- The Perf workflow failed on 56682a3b (the effects commit, before this work): Lighthouse performance on `/cards` read 82 against a bound of 85. Frame times were fine. Not investigated: it may be the foil layers on the card grid or runner noise; re-run it and compare with Effects set to Calm.
