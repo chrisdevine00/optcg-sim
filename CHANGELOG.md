@@ -37,6 +37,10 @@ here and released as patch versions.
 
 ### Changed
 
+- Card art in a grid appears at once instead of fading in.
+- For maintainers: the nightly Lighthouse run scales its CPU slowdown to the speed of the machine
+  it runs on, as the frame tests do, so scores from different nights can be compared; it prints
+  the machine's benchmark and the rate it applied, and saves what the main thread was doing.
 - DON!! cards are the size of every other card. Yours overlap in a row along your edge; rested
   ones are turned on their side.
 - Your hand is held like a fan and shows less of each card until you point at one. Cards on the
@@ -65,6 +69,9 @@ here and released as patch versions.
 
 ### Fixed
 
+- The card browser no longer stutters while a screen of card art arrives on a slow machine. Art
+  that arrives together is shown together, already decoded, and the foil shine is drawn only on
+  the card you point at, focus or select (it had been sitting faintly on every rare card).
 - The Luffy (EB02-010) AI no longer uses its Leader's DON!! −2 at the start of every turn. It sent 2
   DON!! back with nothing spent, so its DON!! stayed near 4 all game; it now uses the ability after
   spending DON!!, and wins 19 of 40 test games against meta Leaders instead of 1.

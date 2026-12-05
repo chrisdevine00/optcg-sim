@@ -5,6 +5,16 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
+## Slice 0 (2026-12-04): the Perf workflow's `/cards` failure, found and fixed
+
+On the branch `claude/zen-sammet-e790cc`, **not merged**: `main` still fails the nightly Perf run until it is.
+
+- **Cause** (DECISIONS 2026-12-04): on a hosted runner the main thread waited for the compositor, which decodes a screen of about 100 scans in software; the page added one frame, one fade layer and, on rare cards, one foil layer per scan. No JavaScript cost; the owner's Mac never showed it.
+- **Fix** (`app/src/art/`, `app/src/styles/`): scans are shown in 100 ms batches, decoded first; the foil layer exists only on a card that is showing its sheen; a tile's scan appears without a fade.
+- **Measured on hosted runners at the fixed 4x:** `/cards` 74 before (runner benchmark 46.7 ms), 91 and 93 after on two runners at 46.7 and 46.8 ms. `/play` does the same work as before and read 87 to 90 on those runners.
+- **The measurement:** Lighthouse's CPU rate is now scaled to the runner as the frame specs' is (`PERF_CALIBRATE`, set in `perf.yml`); two runners at 46.7 and 29.8 ms gave the same scores on every route (`/cards` 100, `/play` 98; runs 47466310225 and 47466321461, both green). The bounds are unchanged. The run also writes `lighthouse-diagnostics.json`, and the Lighthouse files now reach the artifact (`lighthouse-results/`).
+- **Open:** BACKLOG §21 (the first render of the grid is what is left on `/cards`; the Play route bundle is at 214.0 of 215 KB gz; a card-back scaling flake at the edge of the visual tolerance).
+
 ## Where we are (2026-11-29, checkpoint 12: M11 closed as release 1.1.0)
 
 - **M11 is done** (plan M11, tracks A to D; CHANGELOG 1.1.0). Since the track notes below:

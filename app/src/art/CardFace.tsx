@@ -46,10 +46,14 @@ export function useArt(artwork: Artwork | undefined, load = true) {
      * compositor decodes it as part of drawing the frame, and every later frame waits for that.
      */
     onLoad: (e: SyntheticEvent<HTMLImageElement>) => {
-      const show = () =>
-        applyArtResult(() => setState({ ...current, started: true, loaded: true }));
       const img = e.currentTarget;
-      // A decode that is refused (the element left the page, say) is not a failed image.
+      const show = () => {
+        // A decode can settle after its image was replaced (another art, another source): that
+        // result is about an element no longer on the page, and must not undo the new one's.
+        if (!img.isConnected) return;
+        applyArtResult(() => setState({ ...current, started: true, loaded: true }));
+      };
+      // A decode that is refused is not a failed image: the download succeeded, so show it.
       if (typeof img.decode === 'function') img.decode().then(show, show);
       else show();
     },

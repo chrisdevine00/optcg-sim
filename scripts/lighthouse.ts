@@ -4,7 +4,8 @@
  * min and max.
  *
  *   npm run build && npm run perf:lighthouse -- [--runs 3] [--routes home,play] [--assert]
- *                                               [--release] [--mobile] [--out test-results]
+ *                                               [--release] [--mobile] [--traces]
+ *                                               [--out test-results]
  *
  * With `PERF_CALIBRATE` set (the hosted perf job sets it) "CPU 4x" means the reference machine
  * slowed four times, as it does for the frame specs: the host's speed is timed first with the same
@@ -14,12 +15,13 @@
  *
  * It builds nothing: it expects `app/dist`. It serves that with scripts/serve-dist.ts and drives
  * Playwright's Chromium (found through `chromium.executablePath()`, launched by chrome-launcher).
- * Writes `test-results/lighthouse.json` and `.md` whatever the verdict, and beside them
- * `lighthouse-diagnostics.json`: for each route's median run, what the main thread spent its time
- * on (by kind of work, by script, and every long task), so a missed bound can be read from the
- * artifact. `--traces` also saves that run's Chromium trace (`lighthouse-trace-<route>.json.gz`).
- * Asserts only with
- * `--assert` (the perf workflow passes it): performance median >= 85 and accessibility median >= 90
+ * Writes `lighthouse.json` and `.md` to `--out` (`test-results` unless given; the perf workflow
+ * gives `lighthouse-results`, because Playwright empties `test-results/`) whatever the verdict, and
+ * beside them `lighthouse-diagnostics.json`: for each route's median run, what the main thread
+ * spent its time on (by kind of work, by script, and every long task), so a missed bound can be
+ * read from the artifact. `--traces` also saves that run's Chromium trace
+ * (`lighthouse-trace-<route>.json.gz`). Asserts only with `--assert` (the perf workflow passes
+ * it): performance median >= 85 and accessibility median >= 90
  * per route, which is the 1.5-times-bound form of the requirement of 90 (docs/runbooks/testing.md
  * "Time and statistics"). `--release` is 5 runs asserted at the requirement, 90. `--mobile` records
  * Lighthouse's default mobile profile once per route for information and never asserts it.
@@ -217,7 +219,8 @@ const fmt = (r: Run) =>
  * Times this host as the frame specs do (perf-frames.spec.ts): the same workload, in a page of a
  * browser Playwright launched, so the figure is comparable with REFERENCE_BENCH_MS and with the
  * `hostBenchMs` in every `frames-*.json`. (Timed in a second tab of Lighthouse's own browser it
- * read twice as slow on the reference machine: a tab that is not in front is given less processor.)
+ * read twice as slow on the reference machine, 31.8 ms against 15.5; the likely reason is that a
+ * tab that is not in front is given less processor.)
  */
 async function calibrate(): Promise<Calibration> {
   const browser = await chromium.launch();

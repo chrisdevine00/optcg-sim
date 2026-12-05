@@ -15,7 +15,7 @@
 
 /* ---------- Foil: Leaders, Super Rares, alternate arts (holo) and Secret Rares (gold) ---------- */
 /* The sheen is a blend layer, and a blend layer is paid for every time its card is drawn: a screen
-   of the card browser has a dozen foil cards. So this rule only describes the layer; it has no
+   of the card browser has about ten foil cards. So this rule only describes the layer; it has no
    `content`, and nothing is generated until a rule below, each for a card that is showing its
    sheen now, gives it one. */
 .face[data-foil][data-art='image']::after {
