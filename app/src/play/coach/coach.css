@@ -312,6 +312,14 @@
 .coach-strip .coach-chevron {
   flex: none;
 }
+/* Six sections (a deck with a Combos tab): each button is as wide as its word needs. */
+.coach-strip.six .coach-btn {
+  flex: 1 1 auto;
+  padding: 0 3px;
+}
+.coach-strip.six .spacer {
+  display: none;
+}
 
 .coach-stale {
   margin: 4px 0 8px;
@@ -437,4 +445,63 @@
   .tp {
     transition: none;
   }
+}
+
+/* The Combos tab (train/combos.ts): this turn's line, then each combo with what is missing. */
+.coach-combos p {
+  margin: 0 0 6px;
+}
+.combo-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.combo-pick {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  gap: 6px;
+  align-items: baseline;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-2);
+  background: var(--color-surface-1);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.combo-pick[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+.combo-list li[data-ready] .combo-mark {
+  color: var(--color-warning-text);
+}
+.combo-state {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+.combo-state.ready {
+  color: var(--color-success-text);
+  font-weight: var(--weight-semibold);
+}
+.combo-missing {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  padding-left: 30px;
+}
+.combo-steps {
+  margin: 4px 0 4px 30px;
+  padding-left: 16px;
+}
+.combo-toggle {
+  display: block;
+  margin: 0 0 6px;
+}
+.combo-source {
+  font-size: var(--text-xs);
 }

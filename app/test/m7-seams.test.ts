@@ -158,6 +158,7 @@ describe('the coach profile migration', () => {
       blunder: false,
       muted: [],
       alerts: false,
+      combos: true,
     });
   });
 

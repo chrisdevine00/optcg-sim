@@ -200,3 +200,12 @@ Done: React renders at once and `StoreGate` holds only the routes that read save
 - **Fixed 2026-12-05: a large hand slid under the "Spread hand" button** (a bug from the 2026-12-02 hand work). With about nine or more cards the leftmost hand card sat under the button, which took the press meant for the card; two full-game tests timed out on it under load and once on CI. The hand now starts to the right of the button (`handLeft` in `Board.tsx`; `spread.spec.ts` "a large hand stays clear").
 - **`tutorial-keyboard.spec.ts` "the eight steps from the keyboard"** fails under a loaded local run and passes alone and on CI; not investigated.
 
+## 26. Board lessons and combos carries (2026-12-05)
+
+- **Lessons for the other decks.** `lines/index.ts` is keyed by archetype and holds Franky only. The Luffy (Green/Purple) training list has none.
+- **No lesson for The Franky Family's −3000 or Mini-Merry.** Both are combos in the coach tab with no board lesson.
+- **The Sanji lists have no lesson of their own cards** (Sanji OP07-064 as a second Blocker, Sanji & Pudding with Thousand Sunny). The six lessons use the Standard list; the Zambai lesson says so on a list without him.
+- **The card preview can cover the lesson card** while a card is selected at 1280x720, as it does in the tutorial. The current step is then hidden until the card is put down.
+- **Combo checks are one-sided.** "Ready" means the engine offers the first move; nothing weighs what the opponent can do back, or whether the combo is the best use of the turn. The hint is still the place for that.
+- **The Combos tab has no link to the lesson** that teaches a combo (a game is in progress); the Train page has the links.
+- **Lessons and the marks setting are not in the data export** (`optcg.lines.v1`; the setting is in the coach profile, which is).

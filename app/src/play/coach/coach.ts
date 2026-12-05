@@ -150,6 +150,8 @@ export class Coach {
   wantTall = false;
   /** The hint (M7 WP4): asked by H or the button only, never by itself. */
   hint: HintState = NO_HINT;
+  /** The combo picked in the Combos tab (train/combos.ts): its cards are numbered on the board. */
+  combo: string | null = null;
   /** Bumps when the player asked for the hint (H): focus goes to its result. */
   hintFocus = 0;
   /** The last `hintFocus` the hint section acted on (so a remount never moves focus). */
@@ -877,6 +879,13 @@ export class Coach {
   clearShown(): void {
     if (!this.shown) return;
     this.shown = null;
+    this.host.notify();
+  }
+
+  /** Pick a combo to number on the board, or none (the Combos tab). */
+  pickCombo(id: string | null): void {
+    if (this.combo === id) return;
+    this.combo = id;
     this.host.notify();
   }
 }

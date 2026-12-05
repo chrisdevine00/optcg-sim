@@ -15,7 +15,8 @@ export type M9Page =
   | 'rules-entry'
   | 'rules-show'
   | 'progress'
-  | 'train';
+  | 'train'
+  | 'train-line';
 
 export interface M9Match {
   page: M9Page;
@@ -50,7 +51,9 @@ export function m9Route(rawPath: string): M9Match | null {
       return seg.length === 1 ? some('progress') : null;
     case 'train':
       // `/train`, `/train/<deck>` and `/train/<deck>/<opponent Leader>`
-      return seg.length <= 3 ? some('train') : null;
+      if (seg.length <= 3) return some('train');
+      // `/train/<deck>/lines/<lesson>`: a board lesson, full-screen like a drill
+      return seg.length === 4 && b === 'lines' ? some('train-line', true) : null;
     default:
       return null;
   }

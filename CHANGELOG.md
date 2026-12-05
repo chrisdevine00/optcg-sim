@@ -13,6 +13,15 @@ here and released as patch versions.
 
 ### Added
 
+- Board lessons for the Franky deck (Train, then a Franky list, then "Board lessons"). Six set
+  positions on the real board, each teaching one line in order and saying why: a free Stage every
+  turn, Stages as Counters, Zambai's Rush, Franky resting a Blocker and attacking it, Thousand
+  Sunny's second attack, and Monkey.D.Luffy stopping a Blocker. The wrong order is refused with the
+  reason. The lines are our reasoning from card text.
+- Combos by turn. In a game with a Franky list the coach has a Combos tab: what this turn is for,
+  which combos are ready now and what the others are missing. The cards of a ready combo are marked
+  on the board with a star; a checkbox in the tab turns the marks off. The Train page lists the
+  same combos by the turn they start.
 - A sealed event for OP-18 (Home, or "play a sealed event" on New game). Open six packs, build a
   40-card deck from what you open (any colours, any number of copies), and play three rounds
   against AI opponents who built from their own packs. Your Leader is the six-colour

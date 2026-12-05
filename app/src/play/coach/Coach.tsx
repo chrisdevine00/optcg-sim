@@ -73,7 +73,9 @@ export function CoachPanel({
   const hasWhy = g.ctl.lastWhy() !== null && !g.ctl.hotseat;
   const hintB = hintBadge(g);
   const tempoB = coach.tempo ? tempoBadge(coach.tempo.ledger) : null;
-  const tab: CoachTab = profile.tab;
+  // A deck with no combos written has no Combos tab: a remembered one falls back to the hint.
+  const tab: CoachTab = profile.tab === 'combos' && !g.combos ? 'hint' : profile.tab;
+  const combosReady = g.combos?.now.filter((c) => c.state.ready).length ?? 0;
 
   // Focus goes to the section's result only when the player pressed a coach key (§2.1).
   const signal = coach.focusSignal;
@@ -110,7 +112,11 @@ export function CoachPanel({
       aria-label="Coach"
       data-mode={mode}
     >
-      <div className="coach-strip" role="group" aria-label="Coach sections">
+      <div
+        className={`coach-strip${g.combos ? ' six' : ''}`}
+        role="group"
+        aria-label="Coach sections"
+      >
         {canHint && (
           <button
             type="button"
@@ -190,6 +196,24 @@ export function CoachPanel({
             )}
           </button>
         )}
+        {g.combos && (
+          <button
+            type="button"
+            className="coach-btn"
+            id="coach-combos"
+            aria-pressed={open && !decisionTall && tab === 'combos'}
+            {...busyProps}
+            onClick={() => pick('combos')}
+          >
+            Combos
+            {combosReady > 0 && (
+              <span className="coach-badge neutral" data-testid="combos-badge">
+                {combosReady}
+                <span className="sr-only"> ready</span>
+              </span>
+            )}
+          </button>
+        )}
         {decisionTall && (
           <span id="coach-busy" className="sr-only">
             {BUSY_REASON}
@@ -230,6 +254,8 @@ export function CoachPanel({
             <MathSection g={g} />
           ) : tab === 'tempo' ? (
             <TempoSection g={g} />
+          ) : tab === 'combos' ? (
+            <CombosSection g={g} />
           ) : tab === 'hint' ? (
             canHint ? (
               <HintBody g={g} />
@@ -242,6 +268,84 @@ export function CoachPanel({
         </div>
       )}
     </section>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Combos (train/combos.ts): what your deck can do this turn, and which of it is ready now
+// ---------------------------------------------------------------------------------------------
+
+function CombosSection({ g }: { g: G }) {
+  const c = g.combos;
+  const coach = g.ctl.coach;
+  if (!c) return <p className="subtle">This deck has no combos written yet.</p>;
+  const picked = c.now.find((x) => x.combo.id === coach.combo) ?? null;
+  return (
+    <div className="coach-combos" data-testid="coach-combos">
+      <p className="combo-turn">
+        <b>{c.mine ? `Your turn ${c.turn}.` : 'Their turn.'}</b>{' '}
+        {c.mine ? c.plan : 'Your defences show when you are attacked.'}
+      </p>
+      {c.now.length === 0 ? (
+        <p className="subtle">
+          Combos are checked in your Main Phase and when you are attacked, not while something is
+          resolving.
+        </p>
+      ) : (
+        <ul className="combo-list">
+          {c.now.map(({ combo, state }) => {
+            const on = picked?.combo.id === combo.id;
+            return (
+              <li key={combo.id} data-ready={state.ready ? '' : undefined} data-combo={combo.id}>
+                <button
+                  type="button"
+                  className="combo-pick"
+                  aria-pressed={on}
+                  aria-expanded={on}
+                  onClick={() => coach.pickCombo(on ? null : combo.id)}
+                >
+                  <span className="combo-mark" aria-hidden="true">
+                    {state.ready ? '★' : '○'}
+                  </span>
+                  <span className="combo-name">{combo.name}</span>
+                  <span className={`combo-state${state.ready ? ' ready' : ''}`}>
+                    {state.ready ? 'Ready' : 'Not yet'}
+                  </span>
+                </button>
+                {!state.ready && (
+                  <p className="combo-missing">Missing: {state.missing.join('; ')}.</p>
+                )}
+                {on && (
+                  <>
+                    <ol className="combo-steps">
+                      {combo.steps.map((s) => (
+                        <li key={s}>{s}</li>
+                      ))}
+                    </ol>
+                    <p className="subtle">
+                      {combo.why}
+                      {state.pieces.length > 0 && ' Its cards are numbered on the board.'}
+                    </p>
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <label className="combo-toggle">
+        <input
+          type="checkbox"
+          checked={coach.profile.combos}
+          onChange={(e) => coach.setProfile({ combos: e.target.checked })}
+        />{' '}
+        Mark ready combos on the board
+      </label>
+      <p className="subtle combo-source">
+        Our reasoning from card text, not sourced results. “Ready” means the engine offers the first
+        move now.
+      </p>
+    </div>
   );
 }
 

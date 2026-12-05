@@ -39,7 +39,7 @@ describe('M10 wiring in App.tsx', () => {
       expect(app, name).toMatch(new RegExp(`<Guard name="${name}" path=\\{path\\}>`));
     // (Whitespace is the formatter's: the set is compared without it.)
     expect(app.replace(/\s+/g, '')).toContain(
-      "newSet(['drills','drill-start','drill-run','progress','train',])",
+      "newSet(['drills','drill-start','drill-run','progress','train','train-line',])",
     );
   });
   it('uses NotFound for an unknown path', () => {

@@ -38,6 +38,8 @@ import {
   total,
   type Tier,
 } from './model.ts';
+import { finishedLessons, isFinished, lessonsFor, notInList } from '../lines/index.ts';
+import { combosByTurn } from './combos.ts';
 import { Matchup } from './Matchup.tsx';
 import { listNote } from './plans.ts';
 import './train.css';
@@ -154,6 +156,13 @@ export default function TrainRoute({ path }: { path: string }) {
     );
 
   const arch = encodeURIComponent(deck.archetypeId);
+  const mainIds = deck.main.map(([, id]) => id);
+  const lessons = lessonsFor(deck.archetypeId);
+  const finished = finishedLessons();
+  const lessonsDone = lessons.filter((l) => isFinished(finished, deck.archetypeId, l.id)).length;
+  const byTurn = combosByTurn(deck.leader, mainIds);
+  const lessonLink = (id: string | undefined) =>
+    id && lessons.some((l) => l.id === id) ? `/train/${slug}/lines/${id}` : null;
   return (
     <main
       className="page train"
@@ -222,12 +231,102 @@ export default function TrainRoute({ path }: { path: string }) {
             ))}
             .
           </li>
+          {lessons.length > 0 && (
+            <li data-testid="train-path-lines">
+              <b>The deck’s own lines, on the board.</b>{' '}
+              <Link to={`/train/${slug}/lines/${lessons[0]!.id}`}>
+                {lessonsDone === 0 ? 'Start the board lessons' : 'Board lessons'}
+              </Link>
+              : {lessonsDone} of {lessons.length} done. Then look for them in games with the coach’s
+              Combos tab.
+            </li>
+          )}
           <li data-testid="train-path-matchups">
             <b>The matchups.</b> {opps.filter((o) => played(recs.get(o.archetypeId)) > 0).length} of{' '}
             {opps.length} played. Each deck below has a plan, a matchup page and a record.
           </li>
         </ol>
       </section>
+
+      {lessons.length > 0 && (
+        <section aria-labelledby="train-lines" data-testid="train-lines">
+          <h2 id="train-lines">Board lessons: the lines of this deck</h2>
+          <p className="subtle">
+            Set positions with this deck’s cards, on the real rules. Each walks one line in order,
+            says why, and stops you when the order is wrong. They are our reasoning from card text,
+            not sourced play.
+          </p>
+          <ol className="train-lines">
+            {lessons.map((l) => {
+              const missing = notInList(l, mainIds);
+              const done = isFinished(finished, deck.archetypeId, l.id);
+              return (
+                <li key={l.id} data-lesson={l.id} data-done={done ? '' : undefined}>
+                  <Link to={`/train/${slug}/lines/${l.id}`}>{l.title}</Link>{' '}
+                  {done && <span className="chip success">Done</span>}
+                  <span className="subtle train-line-when">{l.when}</span>
+                  {missing.length > 0 && (
+                    <span className="subtle train-line-when">
+                      Uses {missing.map(nameOf).join(' and ')}, which this list does not run.
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
+
+      {byTurn.some((t) => t.combos.length > 0) && (
+        <section aria-labelledby="train-combos" data-testid="train-combos">
+          <h2 id="train-combos">Combos to look for, by turn</h2>
+          <p className="subtle">
+            Turns are your own: turn 1 is your first. In a game, open the coach’s <b>Combos</b> tab:
+            it shows the line for the turn you are on, says which combos are ready and what the
+            others are missing, and marks the cards of a ready one on the board with a ★.
+          </p>
+          <div className="meta-scroll" role="region" aria-label="Combos by turn" tabIndex={0}>
+            <table className="meta-table train-combos">
+              <thead>
+                <tr>
+                  <th scope="col">Your turn</th>
+                  <th scope="col">What the turn is for</th>
+                  <th scope="col">Combos that start here</th>
+                </tr>
+              </thead>
+              <tbody>
+                {byTurn.map((t, i) => (
+                  <tr key={t.turn}>
+                    <th scope="row">
+                      {t.turn}
+                      {i === byTurn.length - 1 ? ' and later' : ''}
+                    </th>
+                    <td>{t.plan}</td>
+                    <td>
+                      {t.combos.length === 0 ? (
+                        <span className="subtle">The earlier ones still apply.</span>
+                      ) : (
+                        <ul className="train-combo-list">
+                          {t.combos.map((c) => {
+                            const to = lessonLink(c.lesson);
+                            return (
+                              <li key={c.id}>
+                                <b>{c.name}.</b> {c.why}
+                                {c.defence && ' (On their turn.)'}{' '}
+                                {to && <Link to={to}>Practise on the board</Link>}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       <section aria-labelledby="train-gauntlet">
         <h2 id="train-gauntlet">The decks to beat</h2>

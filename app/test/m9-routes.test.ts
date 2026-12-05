@@ -25,6 +25,7 @@ const PAGES: Record<M9Page, () => Promise<{ default: (p: { path: string }) => Re
   'rules-show': () => import('../src/rules/ShowMe.tsx'),
   progress: () => import('../src/progress/ProgressRoute.tsx'),
   train: () => import('../src/train/TrainRoute.tsx'),
+  'train-line': () => import('../src/lines/LineRoute.tsx'),
 };
 
 const PATHS: [string, M9Page, boolean][] = [
@@ -44,6 +45,8 @@ const PATHS: [string, M9Page, boolean][] = [
   ['/progress', 'progress', false],
   ['/train', 'train', false],
   ['/train/franky-gp', 'train', false],
+  ['/train/franky-base/OP13-004', 'train', false],
+  ['/train/franky-base/lines/free-stage', 'train-line', true],
 ];
 
 describe('M9 routes', () => {

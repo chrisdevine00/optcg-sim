@@ -189,6 +189,14 @@ The decks are Starter Deck ST-21 (Monkey.D.Luffy, yours: you always go second) a
 5. **Finished:** "Event finished: 2-1", the rounds, and **Start a new event**.
 6. **Edge:** **Leave this event** asks first, then deletes its packs and deck. A rewound game does not count for its round.
 
+### F3L. A board lesson for a deck's line (2026-12-05)
+
+1. `/train/<deck>` lists the deck's lessons, each with when the line comes up and a Done chip once finished. A lesson opens at `/train/<deck>/lines/<lesson>`.
+2. The board is a set position on the real engine. The lesson's card sits in the decision panel (the tutorial's place): the title, the steps of the line with the current one written out and its reason, **Start again** and **Leave lesson**. The cards of the current step are lit.
+3. Only the current step's moves are offered. Anything else does nothing and the card says why ("Not yet: play Nami first…"). The choosers, the action bar and the defence panel are the game's own.
+4. When the last step is done the card says what the line was worth and offers **Next lesson** (the last one: **Back to training**).
+5. In a game with that deck, the coach's **Combos** tab names the line for this turn, says which combos are ready and what the others are missing, and the board marks a ready combo's cards with a ★. Picking a combo numbers its cards in order.
+
 ### F3a. Choose decks and AI
 
 1. **State:** Setup screen, three columns at 1280×720 (your deck, opponent, game options); stacked on tablet.

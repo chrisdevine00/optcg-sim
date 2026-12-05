@@ -36,6 +36,7 @@ const M9_PAGES: Record<M9Page, LazyExoticComponent<(p: { path: string }) => Reac
   'rules-show': lazy(() => import('./rules/ShowMe.tsx')),
   progress: lazy(() => import('./progress/ProgressRoute.tsx')),
   train: lazy(() => import('./train/TrainRoute.tsx')),
+  'train-line': lazy(() => import('./lines/LineRoute.tsx')),
 };
 
 /** M9 pages that read or write the saved-data store: they sit under `StoreGate` (M10 WP1 fills it). */
@@ -45,6 +46,7 @@ const GATED_M9: ReadonlySet<M9Page> = new Set([
   'drill-run',
   'progress',
   'train',
+  'train-line',
 ]);
 
 const Fallback = () => <main className="page" id="main" aria-busy="true" />;

@@ -1,4 +1,5 @@
 /** Board interaction modes (board.md §4.2, accessibility.md §3.2). */
+import type { ComboNow } from '../../train/combos.ts';
 import type { Card } from '@optcg/cards';
 import type { Action, PlayerId, ProjectedView } from '@optcg/engine';
 import type { Layout } from '../board/layout.ts';
@@ -67,4 +68,9 @@ export interface G {
   openRewindList: () => void;
   /** Run a rewind if allowed now (hotseat: after the other player agrees). */
   requestRewind: (run: () => void) => void;
+  /**
+   * The player's deck has combos written (train/combos.ts): what to look for now, the line for this
+   * turn of theirs, and that turn's number. Absent for a deck with none, hotseat and the tutorial.
+   */
+  combos?: { now: ComboNow[]; plan: string | null; turn: number; mine: boolean } | undefined;
 }

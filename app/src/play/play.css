@@ -2124,6 +2124,12 @@
   background: var(--color-warning);
   color: var(--color-on-warning);
 }
+/* A card of a combo your deck can make now (the coach's Combos tab; train/combos.ts). */
+.tg.combo {
+  background: var(--color-surface-1);
+  color: var(--color-warning-text);
+  box-shadow: inset 0 0 0 1px var(--color-warning);
+}
 .tg.don:not(.off) {
   color: var(--color-plate-text);
 }

@@ -38,7 +38,7 @@ const KW: Record<string, [string, string]> = {
 
 export interface Chip {
   text: string;
-  tone?: 'you' | 'opp' | 'attack' | 'warn' | 'don';
+  tone?: 'you' | 'opp' | 'attack' | 'warn' | 'don' | 'combo';
 }
 
 export interface BoardCardProps {

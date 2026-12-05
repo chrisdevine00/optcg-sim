@@ -395,6 +395,21 @@ export const AUDIT_ROUTES: AuditEntry[] = [
   { name: 'train', path: '/train', heading: /./ },
   { name: 'train-deck', path: '/train/franky-gp', heading: /./ },
   { name: 'train-matchup', path: '/train/franky-base/OP13-004', heading: /./ },
+  {
+    name: 'train-line',
+    path: '/train/franky-base/lines/free-stage',
+    heading: /./,
+    board: true,
+    noFocus: 'the lesson is a board: focus is on its card in the decision panel',
+    own: true,
+    setup: async (page) => {
+      const { serveArt } = await game();
+      await serveArt(page);
+      await page.goto('./train/franky-base/lines/free-stage');
+      await page.getByTestId('line-card').waitFor({ timeout: 30_000 });
+      await page.locator('#decision').waitFor();
+    },
+  },
   { name: 'sealed', path: '/sealed', heading: 'Sealed event' },
   { name: 'decks', path: '/decks', heading: /./ },
   {

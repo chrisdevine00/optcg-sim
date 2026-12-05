@@ -57,6 +57,7 @@ import { BoardFx } from './Fx.tsx';
 import { useBoardDrag, type DragSource, type DropSpot } from './drag.tsx';
 import { ArtChoiceContext } from '../../art/index.ts';
 import { Dialogs, type DialogState } from './Dialogs.tsx';
+import { combosFor, combosNow, ownTurn, turnPlan } from '../../train/combos.ts';
 
 function useViewport() {
   const read = () => ({ w: window.innerWidth, h: window.innerHeight });
@@ -352,6 +353,21 @@ export function Game({
     for (const c of [...sim.view.zones[me].leader, ...sim.view.zones[me].characters])
       stagedPowers.set(c.handle, c.power);
   }
+  // Combos your deck can make (train/combos.ts): a deck with none written, hotseat and the
+  // tutorial have nothing here. What is ready is read from the player's own view and the engine's
+  // own legal actions.
+  const myLeaderId = view.zones[me].leader[0]?.card ?? null;
+  const comboList = ctl.coach.supported ? combosFor(myLeaderId, ctl.config.myDeck) : [];
+  const comboNow = comboList.length > 0 && ctl.revealed() ? combosNow(view, comboList) : [];
+  const comboPicked = comboNow.find((c) => c.combo.id === ctl.coach.combo) ?? null;
+  const comboMarks = ctl.coach.profile.combos;
+  if (comboList.length > 0)
+    g.combos = {
+      now: comboNow,
+      plan: turnPlan(myLeaderId, ownTurn(view)),
+      turn: ownTurn(view),
+      mine: view.turn.activePlayer === me,
+    };
   const donMathOn = !ctl.hotseat && ctl.coach.profile.donMath;
   const donMathTag = (target: string): string | null => {
     const tp = cardOf(target)?.power ?? 0;
@@ -395,6 +411,17 @@ export function Game({
     if (lit?.refs.includes(h)) {
       out.selected = true;
       out.chips!.push({ text: `Step ${lit.step + 1}`, tone: 'you' });
+    }
+    // A combo picked in the coach numbers its cards; otherwise a card of a ready combo says which.
+    if (comboPicked) {
+      const at = comboPicked.state.pieces.indexOf(h);
+      if (at >= 0) {
+        out.selected = true;
+        out.chips!.push({ text: `${at + 1} · ${comboPicked.combo.short}`, tone: 'you' });
+      }
+    } else if (comboMarks && comboNow.length > 0) {
+      const first = comboNow.find((c) => c.state.ready && c.state.pieces.includes(h));
+      if (first) out.chips!.push({ text: `★ ${first.combo.short}`, tone: 'combo' });
     }
     if (battle && (battle.attacker === h || battle.target === h || staging.blocker === h))
       out.battle = true;
