@@ -6646,8 +6646,14 @@
    "effectText": "[Main] You may trash all of your Life cards: If your Leader is [Spandam], trash all Characters and play up to a total of 5 {Vice Admiral} type Character cards with different card names from your deck or trash. Then, shuffle your deck.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569118",
+     "date": "2026-12-05",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {

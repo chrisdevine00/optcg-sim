@@ -37,6 +37,7 @@ import {
   placeLife,
   rest,
   setActive,
+  shuffleDeck,
 } from '../ops/index.ts';
 import type { Dest, Restriction } from '@optcg/cards';
 import {
@@ -609,12 +610,17 @@ function selectCards(
 ): InstanceId[] | typeof WAIT {
   const c = ctxOf(d, f);
   const g = take(f);
-  if (Array.isArray(g))
+  // A search of the whole deck (OP-18 wave G7): the cards that can be chosen are shown to the
+  // chooser alone while they choose (`look`), and no longer once they have.
+  const searchesDeck = (Array.isArray(sel.from) ? sel.from : [sel.from]).includes('deck');
+  if (Array.isArray(g)) {
+    if (searchesDeck) delete f.look;
     return bind(
       f,
       sel,
       g.filter((x): x is InstanceId => typeof x === 'string'),
     );
+  }
   let cands = pool(c, sel);
   if (o.restrict) cands = cands.filter(o.restrict);
   if (!sel.pick) return bind(f, sel, cands);
@@ -651,6 +657,7 @@ function selectCards(
     role: o.role,
   };
   if (secret) dec.secret = true;
+  if (searchesDeck) f.look = cands.filter((id) => d.card(id).zone === 'deck');
   const zones = Array.isArray(sel.from) ? sel.from : [sel.from];
   if (secret && !sel.filter && zones.length === 1 && zones[0] === 'hand' && !o.restrict)
     dec.publicCount = true;
@@ -688,6 +695,7 @@ function describe(sel: Selector, mine: boolean): string {
     hand: 'cards in hand',
     trash: 'cards in trash',
     deckTop: 'top card of the deck',
+    deck: 'cards in deck',
     donCostArea: 'DON!! cards',
     self: 'this card',
   };
@@ -1734,6 +1742,11 @@ function action(d: Draft, f: EffectFrame, a: EffectAction): Out {
     if (ids.length === 0) return 'next';
     f.acted = true;
     turnFaceDown(d, ids, you);
+    return 'next';
+  }
+  if ('shuffleDeck' in a) {
+    // "Then, shuffle your deck" (G7): seeded, and it ends what either player knew of the order.
+    shuffleDeck(d, you);
     return 'next';
   }
   if ('trashLifeUntil' in a) {

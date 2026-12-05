@@ -8,6 +8,7 @@ import { loadSet } from '@optcg/cards/browser';
 import type { DeckSpec } from '@optcg/engine';
 import { SCRIPTED } from '../../cards/scripts.ts';
 import meta from '../../../../docs/research/meta-lists.json';
+import { EXTRA_ARCHETYPES } from '../../decks/extra-archetypes.ts';
 import { leaderNames } from '../../decks/names.ts';
 import { parseSealedDeckId, poolOf, SEALED_LEADER } from '../../sealed/model.ts';
 import { sealedEvent } from '../../sealed/store.ts';
@@ -51,7 +52,15 @@ interface MetaArchetype {
   lists: MetaList[];
 }
 
-export const ARCHETYPES = (meta as unknown as { archetypes: MetaArchetype[] }).archetypes;
+/**
+ * The meta file's archetypes, then the decks to play against that it does not hold
+ * (decks/extra-archetypes.ts). One that the meta file has since gained is left out here.
+ */
+const META_ARCHETYPES = (meta as unknown as { archetypes: MetaArchetype[] }).archetypes;
+export const ARCHETYPES: MetaArchetype[] = [
+  ...META_ARCHETYPES,
+  ...EXTRA_ARCHETYPES.filter((x) => !META_ARCHETYPES.some((a) => a.leaderId === x.leaderId)),
+];
 
 const LEADER_NAMES = leaderNames(ARCHETYPES);
 

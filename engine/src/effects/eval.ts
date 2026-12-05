@@ -111,6 +111,10 @@ function zoneIds(c: Ctx, p: PlayerId, z: SZone): InstanceId[] {
       return ps.trash;
     case 'deckTop':
       return ps.deck.slice(0, 1);
+    // A search of the whole deck (OP-18 wave G7). `zonesPool` sorts the ids, so the pool never
+    // carries the deck's order.
+    case 'deck':
+      return ps.deck;
     // Only a `play` of the card a reveal showed reads it (G53): the validator allows no other use.
     case 'lifeTop':
       return ps.life.slice(0, 1);
@@ -157,7 +161,7 @@ export function hiddenPool(sel: Selector): boolean {
   // The top card an earlier `reveal` showed to both players is no secret: a pool that is only that
   // bound card (a `ref` filter over the top of the deck or Life, G53) is read in the open.
   if (zones.every((z) => z === 'deckTop' || z === 'lifeTop') && readsRef(sel.filter)) return false;
-  return zones.some((z) => z === 'hand' || z === 'deckTop');
+  return zones.some((z) => z === 'hand' || z === 'deckTop' || z === 'deck');
 }
 
 /** Does the filter name a bound card (top level, or inside `all`)? */

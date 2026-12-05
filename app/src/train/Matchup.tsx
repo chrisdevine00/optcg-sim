@@ -163,7 +163,10 @@ export function Matchup({
       </h1>
       <p className="train-opp-head">
         <span className="subtle">{opp.leaderId}</span>
-        <span className="chip">{opp.share}% of the meta</span>
+        {opp.hard && <span className="chip warning">Hard matchup</span>}
+        <span className="chip">
+          {opp.extra ? 'No top-8 results counted' : `${opp.share}% of the meta`}
+        </span>
         {opp.mirror && <span className="chip">Mirror</span>}
         {opp.pending && <span className="chip warning">No guide yet</span>}
       </p>

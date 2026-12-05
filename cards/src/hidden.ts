@@ -27,6 +27,7 @@ import { isEffect } from './dsl-validate.ts';
 const HIDDEN: ReadonlySet<Zone> = new Set<Zone>([
   'hand',
   'deckTop',
+  'deck',
   'lifeTop',
   'lifeTopOrBottom',
   'looked',
@@ -91,6 +92,7 @@ function action(a: Action): boolean {
   // Only a number the controller names, told to both players (G44).
   if ('chooseNumber' in a) return false;
   if ('trashLifeUntil' in a) return false; // trashed face up
+  if ('shuffleDeck' in a) return false; // reads nothing
   // Turns the face-up cards of your own Life face-down: reads no hidden card, and what it hides
   // was public (G41).
   if ('turnLifeFaceDown' in a) return false;

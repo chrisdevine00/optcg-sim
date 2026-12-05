@@ -37,9 +37,12 @@ const get = (v: ProjectedView, id: string) => now(v).find((c) => c.combo.id === 
 const ids = (v: ProjectedView, handles: string[]) => handles.map((h) => idOf(v, h));
 
 describe('which combos a list sees', () => {
-  it('the Standard list sees every Franky combo', () => {
+  it('the Standard list sees every Franky combo but Nola’s (it runs no Nola)', () => {
     expect(combosFor('OP18-021', STANDARD).map((c) => c.id)).toEqual(
-      FRANKY_COMBOS.map((c) => c.id),
+      FRANKY_COMBOS.map((c) => c.id).filter((id) => id !== 'nola-shield'),
+    );
+    expect(combosFor('OP18-021', mainOf('training:franky-trigger')).map((c) => c.id)).toContain(
+      'nola-shield',
     );
   });
   it('the Sanji & Pudding list has no Zambai, so no Rush swap', () => {
@@ -80,7 +83,10 @@ describe('turns', () => {
     expect(rows.map((r) => r.turn)).toEqual([1, 2, 3, 4, 5]);
     expect(rows[0]!.combos.map((c) => c.id)).toEqual(['free-stage', 'stage-counter']);
     expect(rows[4]!.combos.map((c) => c.id)).toEqual(['luffy-lock']);
-    expect(rows.flatMap((r) => r.combos)).toHaveLength(FRANKY_COMBOS.length);
+    expect(rows.flatMap((r) => r.combos)).toHaveLength(FRANKY_COMBOS.length - 1);
+    expect(
+      combosByTurn('OP18-021', mainOf('training:franky-trigger'))[0]!.combos.map((c) => c.id),
+    ).toEqual(['free-stage', 'nola-shield', 'stage-counter']);
   });
 });
 
@@ -179,5 +185,40 @@ describe('what is ready, from the lessons’ positions', () => {
     const v = viewOf(start('stage-counter'));
     expect(v.decision?.player).toBe('p2');
     expect(now(v)).toEqual([]);
+  });
+});
+
+describe('Nola’s shield (the Trigger-proof tech list)', () => {
+  const TECH = mainOf('training:franky-trigger');
+  const position = (nola: 'hand' | 'field') =>
+    createFromScenario({
+      seed: 9,
+      turn: 4,
+      activePlayer: 'p1',
+      firstPlayer: 'p2',
+      p1: {
+        leader: F.LEADER,
+        life: [F.NAMI, F.NAMI],
+        hand: nola === 'hand' ? ['OP15-069', F.SHARK] : [F.SHARK],
+        characters: nola === 'field' ? ['OP15-069', F.ZORO] : [F.ZORO],
+        deck: [F.GIANT, F.GIANT, F.GIANT],
+        costArea: { active: 2, rested: 2 },
+      },
+      p2: { leader: O.LEADER, life: [O.ELMY], deck: [O.ELMY, O.ELMY, O.ELMY] },
+      cards: lookup,
+    }).state;
+  const shield = (v: ProjectedView) =>
+    combosNow(v, combosFor('OP18-021', TECH)).find((c) => c.combo.id === 'nola-shield')!;
+
+  it('in hand: not ready, and it says to play her before attacking', () => {
+    const c = shield(viewOf(position('hand')));
+    expect(c.state.ready).toBe(false);
+    expect(c.state.missing).toEqual(['Nola is in your hand: play her before you attack']);
+  });
+  it('on the field with DON!!: ready, on Nola and the Characters she covers', () => {
+    const v = viewOf(position('field'));
+    const c = shield(v);
+    expect(c.state.ready).toBe(true);
+    expect(ids(v, c.state.pieces)).toEqual(['OP15-069', F.ZORO]);
   });
 });

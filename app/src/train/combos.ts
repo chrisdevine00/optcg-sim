@@ -82,6 +82,7 @@ const F = {
   SHARK: 'OP18-076',
   HORSE: 'OP18-077',
   MERRY: 'OP18-078',
+  NOLA: 'OP15-069',
 } as const;
 const STAGES = [F.SUNNY, F.SHARK, F.HORSE, F.MERRY] as const;
 const SEARCHERS = ['EB02-017', 'PRB02-012', 'OP09-069', 'OP18-061'] as const;
@@ -317,6 +318,37 @@ export const FRANKY_COMBOS: readonly Combo[] = [
       else if (!canPlay(v, luffy)) missing.push('not enough DON!! for Monkey.D.Luffy (9)');
       if (!target) missing.push('they have no active Character');
       return state(handles(luffy, target), missing);
+    },
+  },
+  {
+    id: 'nola-shield',
+    name: 'Nola: 1 DON!! instead of losing a Character',
+    short: 'Shield',
+    fromTurn: 1,
+    steps: [
+      'Play Nola (1 DON!!) before you attack into their Life.',
+      'When a Trigger or an effect would remove a Character of yours with 7000 base power or less, return 1 DON!! instead: choose a rested one.',
+      'One DON!! covers every such Character one effect removes at once.',
+    ],
+    why: 'It works on your own turn, which is when a Life Trigger fires. It does not stop a Character being rested.',
+    cards: [F.NOLA],
+    find(v) {
+      const out = inZone(v, 'characters', [F.NOLA])[0];
+      const inHand = inZone(v, 'hand', [F.NOLA])[0];
+      const covered = mine(v, 'characters')
+        .filter((c) => c.card !== F.NOLA)
+        .slice(0, 3);
+      const missing: string[] = [];
+      if (!out && inHand)
+        missing.push(
+          canPlay(v, inHand)
+            ? 'Nola is in your hand: play her before you attack'
+            : 'Nola is in your hand, and you have no DON!! left to play her',
+        );
+      else if (!out) missing.push('no Nola');
+      if (out && v.don[v.player].active + v.don[v.player].rested + v.don[v.player].given === 0)
+        missing.push('no DON!! on your field to return');
+      return state(handles(out ?? inHand, ...covered), missing);
     },
   },
   {

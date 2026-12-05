@@ -56,8 +56,16 @@ export const MAX_NON_CHARACTERS = 8;
  * usually buys (cost + 2 thousand), its Counter, its keywords, and what its effect does. An Event
  * or a Stage: what it does, and an Event's [Counter].
  */
+/**
+ * Cards that play fully and still have no place in a 40-card sealed deck. OP18-117 Buster Call
+ * trashes all of your own Life and every Character for up to five Vice Admirals from your deck or
+ * trash: a sealed pool rarely holds two of them.
+ */
+const NOT_FOR_SEALED: ReadonlySet<string> = new Set(['OP18-117']);
+
 export function sealedValue(card: Card): number {
   if (card.category === 'Leader') return -Infinity;
+  if (NOT_FOR_SEALED.has(card.id)) return -1;
   // A card whose effect the simulator cannot run yet is not worth a slot (an Event would be dead).
   if (!playsFully(automation(card, SCRIPTED_IDS))) return card.category === 'Character' ? 0.5 : -1;
   const role = ROLE_VALUE[roleOf(card)];

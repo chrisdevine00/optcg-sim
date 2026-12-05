@@ -53,6 +53,8 @@ export const IMPLEMENTED = {
     'hand',
     'trash',
     'deckTop',
+    // Only as a source of a `play`, with a `shuffleDeck` after it (OP-18 wave G7).
+    'deck',
     'self',
     'donCostArea',
     // Only as the source of a `move` (the top Life card to a hand): see `selector`.
@@ -110,6 +112,8 @@ export const IMPLEMENTED = {
     'giveDon',
     'skipRefresh',
     'trashLifeUntil',
+    // OP-18 wave G7.
+    'shuffleDeck',
     // M6b wave 5 (G41, G44).
     'turnLifeFaceDown',
     'chooseNumber',
@@ -188,6 +192,8 @@ interface Ctx {
   noAlt?: boolean;
   /** A selector may name the top Life card (only a `move` can read it). */
   lifeOk?: boolean;
+  /** Inside a `play`: the one place the whole deck may be searched (G7). */
+  deckOk?: boolean;
   /** The ability watches `trashedFromHand`, so `{ eventCount }` has a count to read (G22). */
   evCount?: boolean;
   /** The ability is an `onKO` auto, so `{ koCause }` has a K.O. to read (G28). */
@@ -272,6 +278,7 @@ const ZONES = [
   'hand',
   'trash',
   'deckTop',
+  'deck',
   'lifeTop',
   'lifeTopOrBottom',
   'looked',
@@ -554,6 +561,8 @@ function selector(c: Ctx, path: string, v: unknown): void {
       err(c, `${path}.from`, `zone ${z} is not implemented in the runtime yet`);
     if ((z === 'lifeTop' || z === 'lifeTopOrBottom') && !c.lifeOk)
       err(c, `${path}.from`, `${z} can only be the source of a move to a hand or the trash`);
+    if (z === 'deck' && !c.deckOk)
+      err(c, `${path}.from`, 'the whole deck can only be searched as the source of a play');
   }
   enumOf(c, `${path}.owner`, v.owner, [...P, 'any']);
   if (v.filter !== undefined) filter(c, `${path}.filter`, v.filter);
@@ -1029,6 +1038,7 @@ function action(c: Ctx, path: string, v: unknown): void {
       'reveal',
       'move',
       'trashLifeUntil',
+      'shuffleDeck',
       'turnLifeFaceDown',
       'chooseNumber',
       'play',
@@ -1194,6 +1204,9 @@ function action(c: Ctx, path: string, v: unknown): void {
       return moveShape(c, p, x.what, x.to);
     case 'trashLifeUntil':
       return int(c, p, x);
+    case 'shuffleDeck':
+      if (x !== 'you') err(c, p, "expected 'you'");
+      return;
     case 'turnLifeFaceDown':
       // G41: only "all of your Life cards" (the cost form turns the top N).
       if (x !== 'all') err(c, p, "expected 'all'");
@@ -1203,20 +1216,29 @@ function action(c: Ctx, path: string, v: unknown): void {
       if (!isObj(x)) return;
       // The top of the deck or Life is only the card an earlier `reveal` showed (G53).
       c.lifeOk = true;
+      c.deckOk = true;
       selector(c, `${p}.what`, x.what);
       c.lifeOk = false;
+      c.deckOk = false;
       zonesIn(
         c,
         `${p}.what`,
         x.what,
-        ['hand', 'trash', 'self', 'deckTop', 'lifeTop'],
-        'the runtime plays cards from hand, trash, "this card" ([Trigger]) or a revealed top card only',
+        ['hand', 'trash', 'self', 'deckTop', 'lifeTop', 'deck'],
+        'the runtime plays cards from hand, trash, "this card" ([Trigger]), a revealed top card or a searched deck only',
       );
       if (x.rested !== undefined && x.rested !== true) err(c, `${p}.rested`, 'expected true');
       const w = x.what;
       if (isObj(w)) {
         const zs = (Array.isArray(w.from) ? w.from : [w.from]) as string[];
         const pk = isObj(w.pick) ? w.pick : undefined;
+        // A search of the whole deck (G7): your own, chosen by you, a pick (never "all of them").
+        if (zs.includes('deck')) {
+          if (w.owner !== 'you' || w.chooser !== undefined || w.blind !== undefined)
+            err(c, `${p}.what`, 'a searched deck is yours and you choose: owner "you", no chooser');
+          if (!pk || typeof pk.upTo !== 'number')
+            err(c, `${p}.what.pick`, 'a search of the deck needs { upTo: n }');
+        }
         if (zs.includes('deckTop') || zs.includes('lifeTop')) {
           if (zs.length !== 1 || w.owner !== 'you' || w.chooser !== undefined)
             err(c, `${p}.what`, 'the revealed top card is yours alone: one zone, owner "you"');

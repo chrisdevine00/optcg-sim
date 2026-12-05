@@ -12,6 +12,7 @@ import { TRAINING_DECKS, trainingDeck, trainingSpec } from '../src/decks/trainin
 import { TRAINING_DECKS as OPTIONS, deckById } from '../src/play/setup/decks.ts';
 import type { GameMeta } from '../src/store/types.ts';
 import {
+  hardFirst,
   nextUp,
   opponents,
   planCardsNotInList,
@@ -29,9 +30,10 @@ for (const f of readdirSync(dir))
 const lookup = (id: string) => cards.get(id);
 
 describe('training decks', () => {
-  it('are the five lists the owner gave: four Franky, one Luffy Green/Purple', () => {
+  it('are the owner’s lists: five Franky (one a test list of 2026-12-05), one Luffy Green/Purple', () => {
     expect(TRAINING_DECKS.map((d) => [d.id, d.leader])).toEqual([
       ['training:franky-base', 'OP18-021'],
+      ['training:franky-trigger', 'OP18-021'],
       ['training:franky-gp', 'OP18-021'],
       ['training:franky-gp-pudding', 'OP18-021'],
       ['training:franky-budget', 'OP18-021'],
@@ -74,7 +76,7 @@ describe('training decks', () => {
   });
 
   it('are playable deck options: Setup and /play?p1= resolve them', () => {
-    expect(OPTIONS).toHaveLength(5);
+    expect(OPTIONS).toHaveLength(6);
     for (const d of TRAINING_DECKS) {
       const o = deckById(d.id)!;
       expect(o.archetype).toBe('training');
@@ -133,11 +135,35 @@ describe('the Train page model', () => {
     expect(recordWords(undefined)).toBe('Not played yet');
   });
 
-  it('"Play next" is the least-played guided opponent, biggest share first', () => {
+  it('"Play next" is the least-played opponent: a hard matchup first, then the biggest share', () => {
     expect(nextUp(opps, new Map())!.archetypeId).toBe('OP17-039-rocks');
+    // Rocks played once: the next hard matchup, though it has no guide.
     const recs = records([game({})], deck.id);
-    expect(nextUp(opps, recs)!.archetypeId).toBe('OP13-004-sabo');
-    expect(nextUp(opps, recs)!.pending).toBe(false);
+    expect(nextUp(opps, recs)!.archetypeId).toBe('OP18-079-spandam');
+    expect(nextUp(opps, recs)!.hard).toBe(true);
+    // With every hard matchup played once, the biggest guided share that is not.
+    const more = records(
+      [
+        game({}),
+        ...opps.filter((o) => o.hard).map((o) => game({ opponentArchetype: o.archetypeId })),
+      ],
+      deck.id,
+    );
+    expect(nextUp(opps, more)!.archetypeId).toBe('OP13-004-sabo');
+    expect(nextUp(opps, more)!.pending).toBe(false);
+  });
+
+  it('hard matchups are listed first, in the order to learn them; the rest keep their order', () => {
+    const first = hardFirst(deck, opps);
+    const hard = first.filter((o) => o.hard).map((o) => o.leaderId);
+    expect(first.slice(0, hard.length).map((o) => o.leaderId)).toEqual(hard);
+    expect(hard.slice(0, 2)).toEqual(['OP17-039', 'OP18-079']);
+    const rest = first.slice(hard.length);
+    for (let i = 1; i < rest.length; i++)
+      expect(rest[i - 1]!.share).toBeGreaterThanOrEqual(rest[i]!.share);
+    // A deck with no hard matchups written keeps the order it had.
+    const luffy = trainingDeck('training:luffy-gp')!;
+    expect(hardFirst(luffy, opponents(luffy))).toEqual(opponents(luffy));
   });
 
   it('the Play link starts this deck against the opponent, rotating through their lists', () => {

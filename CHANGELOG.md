@@ -13,6 +13,12 @@ here and released as patch versions.
 
 ### Added
 
+- Spandam (OP18-079) as an opponent, with Bandai's official list. Buster Call now plays: it trashes
+  every Character, puts Spandam at 0 Life and plays five Vice Admirals from the deck or trash.
+- Hard matchups on the Train page for Franky: Rocks, Spandam and Saint Gunko are listed first, and
+  "Play next" offers them first.
+- A new training list, Franky · Trigger-proof tech: the Standard list with 2 Nola and a 4th
+  Monkey.D.Luffy, for decks that remove your Characters with Life Triggers.
 - Board lessons for the Franky deck (Train, then a Franky list, then "Board lessons"). Six set
   positions on the real board, each teaching one line in order and saying why: a free Stage every
   turn, Stages as Counters, Zambai's Rush, Franky resting a Blocker and attacking it, Thousand

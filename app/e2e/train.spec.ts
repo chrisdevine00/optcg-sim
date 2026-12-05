@@ -7,11 +7,11 @@ import { expect, test } from '@playwright/test';
 import { playToEnd, serveArt } from './game-support.ts';
 import { axe } from './m9-support.ts';
 
-test('the five training decks, and one deck against the meta', async ({ page }, info) => {
+test('the six training decks, and one deck against the meta', async ({ page }, info) => {
   await serveArt(page);
   await page.goto('train');
   await expect(page.getByRole('heading', { level: 1, name: 'Train a deck' })).toBeFocused();
-  await expect(page.locator('.train-deck')).toHaveCount(5);
+  await expect(page.locator('.train-deck')).toHaveCount(6);
   await axe(page, info, 'train');
   await page.getByRole('link', { name: /^Franky · Sanji Blocker tech/ }).click();
   await expect(
@@ -54,6 +54,17 @@ test('the five training decks, and one deck against the meta', async ({ page }, 
     'Mirror',
   );
   await expect(page.getByRole('link', { name: /^Play next: Rocks\.D\.Xebec/ })).toBeVisible();
+  // The hard matchups come first: Rocks, then Spandam (not a meta deck: the official list).
+  await expect(rocks).toHaveAttribute('data-hard', '');
+  await expect(rocks).toContainText('Hard matchup');
+  const spandam = rows.nth(1);
+  await expect(spandam).toHaveAttribute('data-archetype', 'OP18-079-spandam');
+  await expect(spandam).toContainText('No top-8 results counted');
+  await expect(spandam.locator('.train-plan')).toContainText('Buster Call');
+  await expect(spandam.getByRole('link', { name: /^Play/ })).toHaveAttribute(
+    'href',
+    /p2=OP18-079-spandam%231/,
+  );
   await axe(page, info, 'train-deck', true);
 });
 
@@ -63,7 +74,7 @@ test('Setup offers the training decks', async ({ page }) => {
   const mine = page.locator('select[name="mine-archetype"]');
   await expect(mine).toHaveValue('training');
   await expect(page.locator('select[name="mine-list"]')).toHaveValue('training:luffy-gp');
-  await expect(page.locator('select[name="mine-list"] option')).toHaveCount(5);
+  await expect(page.locator('select[name="mine-list"] option')).toHaveCount(6);
   // Every card of the list is automated, the newly scripted OP05-076 included.
   await expect(page.getByTestId('automation')).not.toContainText('not automated');
   await expect(

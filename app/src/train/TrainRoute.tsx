@@ -26,6 +26,7 @@ import type { GameMeta } from '../store/types.ts';
 import {
   TIERS,
   archetypeCardIds,
+  hardFirst,
   metaAsOf,
   nextUp,
   opponents,
@@ -116,7 +117,7 @@ export default function TrainRoute({ path }: { path: string }) {
     };
   }, [deck]);
 
-  const opps = useMemo(() => (deck ? opponents(deck) : []), [deck]);
+  const opps = useMemo(() => (deck ? hardFirst(deck, opponents(deck)) : []), [deck]);
   const recs = useMemo(() => records(games ?? [], deck?.id ?? ''), [games, deck]);
   const next = useMemo(() => nextUp(opps, recs), [opps, recs]);
   const sum = total(recs);
@@ -331,9 +332,15 @@ export default function TrainRoute({ path }: { path: string }) {
       <section aria-labelledby="train-gauntlet">
         <h2 id="train-gauntlet">The decks to beat</h2>
         <p className="subtle">
-          Every deck in the meta counted to {metaAsOf()}, biggest share of top-8 finishes first. The
-          plans come from this deck’s archetype guide. Your record counts finished games with this
-          deck against the AI, in this browser; rewound games are left out.
+          {opps.some((o) => o.hard) && (
+            <>
+              <b>Hard matchups first</b>: the ones to learn before the rest, from your own research
+              (no result in the app backs the choice yet; your record here will).{' '}
+            </>
+          )}
+          Then every deck in the meta counted to {metaAsOf()}, biggest share of top-8 finishes
+          first. The plans come from this deck’s archetype guide. Your record counts finished games
+          with this deck against the AI, in this browser; rewound games are left out.
         </p>
         <div className="train-bar">
           <label className="field">
@@ -378,12 +385,20 @@ export default function TrainRoute({ path }: { path: string }) {
             // A note for this list says what to do without the card; otherwise the card is named.
             const missing = plan && !note ? planCardsNotInList(spansText(plan), deck) : [];
             return (
-              <li key={o.archetypeId} className="train-opp" data-archetype={o.archetypeId}>
+              <li
+                key={o.archetypeId}
+                className="train-opp"
+                data-archetype={o.archetypeId}
+                data-hard={o.hard ? '' : undefined}
+              >
                 <div className="train-opp-head">
                   <h3>
                     {o.name} <span className="subtle">{o.leaderId}</span>
                   </h3>
-                  <span className="chip">{o.share}% of the meta</span>
+                  {o.hard && <span className="chip warning">Hard matchup</span>}
+                  <span className="chip">
+                    {o.extra ? 'No top-8 results counted' : `${o.share}% of the meta`}
+                  </span>
                   {o.mirror && <span className="chip">Mirror</span>}
                   {o.pending && <span className="chip warning">No guide yet</span>}
                 </div>

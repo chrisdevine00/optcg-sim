@@ -341,3 +341,25 @@ test('a deck with no combos written has no Combos tab', async ({ page }) => {
   await expect(page.locator('#coach-hint')).toBeVisible();
   await expect(page.locator('#coach-combos')).toHaveCount(0);
 });
+
+test('Spandam is an opponent: its matchup page, the tech list’s note, and a game that starts', async ({
+  page,
+}) => {
+  await serveArt(page);
+  await page.goto('./train/franky-trigger/OP18-079');
+  await expect(page.locator('h1')).toContainText('Spandam');
+  await expect(page.getByTestId('mu-plan')).toContainText('Buster Call');
+  await expect(page.getByTestId('mu-note')).toContainText('Nola');
+  await expect(page.locator('main')).toContainText('Hard matchup');
+  await expect(page.locator('main')).toContainText('Spandam · Official list');
+
+  // Setup lists it with the meta decks, and a game against it starts with every card automated.
+  await page.goto('./play?p1=training%3Afranky-trigger&p2=OP18-079-spandam%231');
+  await expect(page.locator('select[name="theirs-archetype"]')).toHaveValue('OP18-079-spandam');
+  await expect(page.getByTestId('automation')).not.toContainText('not automated');
+  await page.goto(
+    './play?p1=training%3Afranky-trigger&p2=OP18-079-spandam%231&opp=rookie&seed=3&start=1',
+  );
+  await toMain(page);
+  await expect(page.locator('#coach-combos')).toBeVisible();
+});

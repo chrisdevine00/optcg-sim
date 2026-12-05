@@ -67,6 +67,26 @@ export const TRAINING_DECKS: readonly TrainingDeck[] = [
     ],
   },
   {
+    id: 'training:franky-trigger',
+    name: 'Franky · Trigger-proof tech',
+    leader: FRANKY,
+    archetypeId: FRANKY_ARCH,
+    from: 'The Standard list with three swaps for decks that remove Characters with Life Triggers and effects (Spandam, Rocks): 2 Nola for 2 Trafalgar Law, and a 4th Monkey.D.Luffy for a Nico Robin. A test list (2026-12-05), not a tournament result.',
+    note: '2 Nola OP15-069 and a 4th Monkey.D.Luffy OP18-118 in; Trafalgar Law out; 1 Nico Robin.',
+    url: '',
+    main: [
+      [2, 'OP15-069'], // Nola
+      ...FRANKY_CORE,
+      [3, 'OP18-066'], // Zambai
+      [3, 'OP18-072'], // The Franky Family
+      [4, 'OP18-034'], // Franky
+      [1, 'OP18-031'], // Nico Robin
+      [1, 'EB02-061'], // Monkey.D.Luffy
+      [4, 'OP18-118'], // Monkey.D.Luffy
+      ...FRANKY_TAIL,
+    ],
+  },
+  {
     id: 'training:franky-gp',
     name: 'Franky · Sanji Blocker tech',
     leader: FRANKY,

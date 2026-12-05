@@ -295,6 +295,13 @@ export type Zone =
   | 'hand'
   | 'trash'
   | 'deckTop'
+  /**
+   * Your whole deck, searched (OP-18 wave G7, OP18-117 Buster Call: "play ... from your deck or
+   * trash. Then, shuffle your deck"). Only the source of a `play`, owner `you`; the cards that
+   * match are shown to you alone while you choose, and the deck's order is never told. The
+   * ability shuffles afterwards (`shuffleDeck`).
+   */
+  | 'deck'
   | 'lifeTop'
   | 'lifeTopOrBottom'
   | 'looked'
@@ -536,6 +543,8 @@ export type Action =
   | { chooseNumber: { min: number; max: number; bind: Name } }
   | { move: { what: Selector; to: Dest } }
   | { trashLifeUntil: number }
+  /** "Then, shuffle your deck" (G7): after a search of the deck. Seeded, and ends what anyone knew of its order. */
+  | { shuffleDeck: 'you' }
   /**
    * "Turn all of your Life cards face-down" (G41): every face-up card of your Life area turns
    * face-down (the cost form turns the top N, G8). Face-down cards stay as they are.

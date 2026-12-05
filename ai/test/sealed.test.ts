@@ -64,7 +64,7 @@ describe('a sealed deck from a pool', () => {
   it('values a card by what is printed on it', () => {
     const v = (id: string) => sealedValue(cards.get(id)!);
     expect(v('OP18-021')).toBe(-Infinity); // a Leader is never in the deck
-    expect(v('OP18-117')).toBeLessThan(0); // Buster Call: an Event the simulator cannot play yet
+    expect(v('OP18-117')).toBeLessThan(0); // Buster Call plays, and has no place in a sealed 40
     // The same card is worth more with a Counter, and more again as a Blocker.
     const plain = { ...cards.get('OP18-090')!, counter: null, keywords: [] };
     const withCounter = { ...plain, counter: 2000 };

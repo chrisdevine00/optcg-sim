@@ -98,7 +98,7 @@ Done: React renders at once and `StoreGate` holds only the routes that read save
 ## 15. OP-18 carries (docs/reviews/m6b-OP-18.md, 2026-11-27)
 
 - ~~R4: Rookie and the AI helpers (`ai/src/session.ts` `counterOf`, `ai/src/choose.ts`, `ai/src/search/hint-line.ts`) read the printed Counter, so a Stage under OP18-021 Franky ranks as 0 for them; the search AIs and the review use the engine's value. The lethal profile (`ai/src/search/lethal/profile.ts`) also counts only printed Counters in the opponent's hidden hand, so it underestimates a Franky deck's defence. For Track C (Franky as an archetype).~~ Fixed 2026-11-28 (M11 Track C): `leaderCounterGrants` (`ai/src/knowledge.ts`) reads a Leader's public hand-Counter grant from its script and `counterValueOf(card, leaderId)` applies it (archetype average and biggest Counter, the lethal profile's plain Counter and defence bound, the review's hand totals, the lethal threat's own hand); Rookie takes the engine's value from the view. Tests `ai/test/counter-grant.test.ts`.
-- OP18-117 Buster Call (OP-18 wave G7, size L): "play up to a total of 5 {Vice Admiral} type Character cards with different card names from your deck or trash. Then, shuffle your deck" needs a whole-deck search (a `deck` selector zone whose candidates the opponent's view hides, deck order never told) and a `shuffleDeck` action with a `DeckShuffled` event; the "trash all of your Life cards" cost is done (G4). Stats-only until then (10 of 3,324 cached decklists).
+- ~~OP18-117 Buster Call (OP-18 wave G7, size L)~~ done 2026-12-05 (DECISIONS; `engine/test/cards/m6b-op18/g7.test.ts`). Was: "play up to a total of 5 {Vice Admiral} type Character cards with different card names from your deck or trash. Then, shuffle your deck" needs a whole-deck search (a `deck` selector zone whose candidates the opponent's view hides, deck order never told) and a `shuffleDeck` action with a `DeckShuffled` event; the "trash all of your Life cards" cost is done (G4). Stats-only until then (10 of 3,324 cached decklists).
 - ~~OP18-R8~~ done 2026-11-28 (ENGINE_VERSION 0.5.19, `giveDon.upTo`). Was (severity 2): `giveDon` with `each` over targets with no pick ("your Leader and all of your Characters ... up to 2 rested DON!! each", OP18-046) never offers 0 for a target (E-Q11, CR 4-8-1). Fix in the `each` branch of `run.ts` (offer "None" when there is no target pick); it changes older cards with the same shape, so bump ENGINE_VERSION and re-record goldens. The blind `it.fails` in `engine/test/independent/cards/op18/OP18-046.test.ts` turns into a test.
 - ~~OP18-R9~~ done 2026-11-28 (`CardView/ViewCard.playCost`, the Play labels). Was (severity 2): the view and the Play labels show the card's cost, not the engine's play cost, so OP18-097's discount is invisible (the button says "rest 5 DON!!" and rests 4). Add `ViewCard.playCost` from `playCostOf` for the viewer's own hand cards and read it in `app/src/play/game/Game.tsx` and `rail/Decision.tsx` Play labels and the hand plate; optionally in `ai/src/search/pirate.ts` heuristics. Legality is right.
 
@@ -190,7 +190,7 @@ Done: React renders at once and `StoreGate` holds only the routes that read save
 - **Alternate-art pulls** need alternate printings in the data.
 - **The opponent's Leader reads "Monkey.D.Luffy" on the board**, as the player's does; the panel uses the opponent's event name.
 - **P-800** shows 4 Life (as first printed; the errata makes it 5). It is not used; an override would need a citable source.
-- **OP18-117 Buster Call** is a dead card in a sealed deck until engine wave G7.
+- ~~**OP18-117 Buster Call** is a dead card in a sealed deck~~ built 2026-12-05; with the six-colour Leader it resolves (that Leader counts as [Spandam]). Was: until engine wave G7.
 - **Draft**, which the tournament rules also allow (pods of four).
 
 ## 25. Found while publishing the 2026-12-04 slices
@@ -209,3 +209,16 @@ Done: React renders at once and `StoreGate` holds only the routes that read save
 - **Combo checks are one-sided.** "Ready" means the engine offers the first move; nothing weighs what the opponent can do back, or whether the combo is the best use of the turn. The hint is still the place for that.
 - **The Combos tab has no link to the lesson** that teaches a combo (a game is in progress); the Train page has the links.
 - **Lessons and the marks setting are not in the data export** (`optcg.lines.v1`; the setting is in the coach profile, which is).
+
+## 27. Hard matchups carries (2026-12-05)
+
+- **Two board lessons per hard matchup** (Rocks, Spandam, Saint Gunko): part 2 of the plan the owner saw, not built. Spandam's are "the hit on their Leader goes last" and "the turn after Buster Call".
+- **The coach's "against this deck" watch:** part 3, not built. What their next turn threatens at their DON!! count, and what to hold.
+- **No guide or playbook for Spandam or Saint Gunko.** The AI plays each from its list; the Franky plans against them are reasoning from card text.
+- **Zoro & Sogeking OP18-027 and Monkey.D.Luffy PRB02-005** are four-ofs in both winning Japanese Franky lists the owner linked and are in none of the training lists. Untested here.
+- **P-084 Buggy** (one Buggy list) does not play.
+- **The Spandam list is Bandai's recommended deck,** not a tournament list. The 5-2 ChinoizeCup list the Thornberry article describes was not readable from the page.
+- **Open, and first in line: why the AI's Spandam beats almost everything** (Rocks 44 to 6, Kaido 48 to 2, Franky 88 to 12 at Pirate; `docs/research/franky-hard-matchups.md`). Either the AI plays into Life Triggers badly, or a CP Trigger script is stronger than its card. Re-audit the eleven CP scripts and watch games before trusting any number against Spandam.
+- **The Trigger-proof tech list is not supported by the batch** (no gain against Spandam or Rocks, 17 games worse against Saint Gunko). Next: Nola as a swap that keeps the searchers.
+- **The AI as Spandam was never tuned:** when it casts Buster Call, and how it stacks Life, come from the general search.
+

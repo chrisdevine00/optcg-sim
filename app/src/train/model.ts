@@ -6,11 +6,12 @@
  * page passes the guides and the games in.
  */
 import meta from '../../../docs/research/meta-lists.json';
+import { EXTRA_ARCHETYPES } from '../decks/extra-archetypes.ts';
 import { leaderNames } from '../decks/names.ts';
 import type { TrainingDeck } from '../decks/training.ts';
 import type { Guide, GuideMatchup, Span } from '../meta/types.ts';
 import type { GameMeta } from '../store/types.ts';
-import { extraPlan } from './plans.ts';
+import { extraPlan, HARD_MATCHUPS, isHard } from './plans.ts';
 
 interface MetaArchetype {
   id: string;
@@ -21,7 +22,12 @@ interface MetaArchetype {
   guidePending?: boolean;
   lists: { main: { id: string; count: number }[] }[];
 }
-const ARCHETYPES = (meta as unknown as { archetypes: MetaArchetype[] }).archetypes;
+const META = (meta as unknown as { archetypes: MetaArchetype[] }).archetypes;
+/** The meta archetypes, then the decks to play against that the meta file does not hold. */
+const ARCHETYPES: MetaArchetype[] = [
+  ...META,
+  ...EXTRA_ARCHETYPES.filter((x) => !META.some((a) => a.leaderId === x.leaderId)),
+];
 const CARD_ID = /\b([A-Z]{1,3}\d{2}-\d{3})\b/g;
 
 export const metaAsOf = (): string => (meta as unknown as { asOf: string }).asOf;
@@ -44,6 +50,10 @@ export interface Opponent {
   lists: number;
   /** The same archetype as the deck being trained. */
   mirror: boolean;
+  /** One of the trained deck's hard matchups (train/plans.ts): learned first. */
+  hard: boolean;
+  /** Not from the meta file: a deck added to play against, with no top-8 share to show. */
+  extra: boolean;
 }
 
 /** Every meta archetype, biggest share first (ties: the file's order). */
@@ -59,7 +69,19 @@ export function opponents(deck: TrainingDeck): Opponent[] {
       pending: !!a.guidePending,
       lists: a.lists.length,
       mirror: a.id === deck.archetypeId,
+      hard: isHard(deck.archetypeId, a.leaderId),
+      extra: !META.includes(a),
     }));
+}
+
+/** The hard matchups first, in the order they are to be learned; then the rest as they were. */
+export function hardFirst(deck: TrainingDeck, list: readonly Opponent[]): Opponent[] {
+  const order = HARD_MATCHUPS[deck.archetypeId] ?? [];
+  const at = (o: Opponent) => (o.hard ? order.indexOf(o.leaderId) : order.length);
+  return list
+    .map((o, i) => ({ o, i }))
+    .sort((a, b) => at(a.o) - at(b.o) || a.i - b.i)
+    .map((x) => x.o);
 }
 
 /** Games that count: finished against the AI with this deck, not rewound and not replayed from a review. */
@@ -186,16 +208,21 @@ export function playHref(deck: TrainingDeck, o: Opponent, tier: Tier, gamesPlaye
   return `/play?p1=${encodeURIComponent(deck.id)}&p2=${encodeURIComponent(`${o.archetypeId}#${list}`)}&opp=${tier}&start=1`;
 }
 
-/** What to play next: the biggest-share opponent with the fewest games, guided ones first. */
+/**
+ * What to play next: the opponent with the fewest games; among those, a hard matchup before the
+ * rest, then the biggest share. A deck with no guide is offered only when it is a hard matchup.
+ */
 export function nextUp(
   list: readonly Opponent[],
   recs: ReadonlyMap<string, Record3>,
 ): Opponent | undefined {
   return [...list]
-    .filter((o) => !o.pending)
+    .filter((o) => !o.pending || o.hard)
     .sort(
       (a, b) =>
-        played(recs.get(a.archetypeId)) - played(recs.get(b.archetypeId)) || b.share - a.share,
+        played(recs.get(a.archetypeId)) - played(recs.get(b.archetypeId)) ||
+        Number(b.hard) - Number(a.hard) ||
+        b.share - a.share,
     )[0];
 }
 
