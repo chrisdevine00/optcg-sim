@@ -194,12 +194,17 @@ test.describe('M11 board', () => {
     await expect(dialog).not.toHaveAttribute('aria-modal', 'true');
     await expect(page.locator('.detail-scrim')).toHaveCount(0);
     // The bar sits beside the card, not on it, inside the board, with 24 px targets (WCAG 2.5.8).
-    // (The hand slides up under the selection; the bar follows it.)
+    // (The hand slides up under the selection; the bar follows it.) Above the card when there is
+    // room; when a card the player may need is in the way (their Leader, just above a lifted hand
+    // card at 1280x720), to its side. Either way it never covers the card it belongs to.
     await expect
       .poll(async () => {
         const bb = (await bar.boundingBox())!;
         const cb = (await playable.boundingBox())!;
-        return bb.y + bb.height <= cb.y + 1 || bb.y >= cb.y + cb.height - 1;
+        const above = bb.y + bb.height <= cb.y + 1;
+        const below = bb.y >= cb.y + cb.height - 1;
+        const beside = bb.x >= cb.x + cb.width - 1 || bb.x + bb.width <= cb.x + 1;
+        return above || below || beside;
       })
       .toBe(true);
     for (const item of await bar.getByRole('menuitem').all())

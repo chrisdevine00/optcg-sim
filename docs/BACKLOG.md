@@ -193,3 +193,8 @@ Done: React renders at once and `StoreGate` holds only the routes that read save
 - **OP18-117 Buster Call** is a dead card in a sealed deck until engine wave G7.
 - **Draft**, which the tournament rules also allow (pods of four).
 
+## 25. Found while publishing the 2026-12-04 slices
+
+- **The action bar beside a lifted hand card at 1280x720.** With the hand peeking at 0.3, a selected hand card's top is about 40 px under the Leader, so the bar has no room above it when the Leader is lit and goes to the card's side (by design: above, else below, else beside). The test for it accepted only above or below and failed CI twice; it now accepts beside too. Whether beside reads well is the owner's to judge; more room above (a taller lift, or the bar over the cost area) would keep it above.
+- **`usability-s2.spec.ts` 2.3 (the hint names "2000 of counters")** was flaky once on CI at 1080p (run for 4f4623e6) and under load locally; not investigated.
+
