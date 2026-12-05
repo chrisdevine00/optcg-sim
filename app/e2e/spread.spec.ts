@@ -148,3 +148,27 @@ test('a page heading takes focus without a ring', async ({ page }) => {
   expect(await h1.evaluate((e) => getComputedStyle(e).outlineStyle)).toBe('none');
   expect(await h1.evaluate((e) => getComputedStyle(e).boxShadow)).toBe('none');
 });
+
+test('a large hand stays clear of the Spread hand button: every card can be pressed', async ({
+  page,
+}) => {
+  // Twelve cards in hand: the hand is as wide as it gets (found 2026-12-04: its leftmost card slid
+  // under the button, which then took the press meant for the card).
+  const big = { ...spec, p1: { ...spec.p1, hand: Array.from({ length: 12 }, () => FILLER) } };
+  await startGame(
+    page,
+    `scenario=json:${Buffer.from(JSON.stringify(big)).toString('base64url')}&speed=4`,
+  );
+  const button = page.getByRole('button', { name: /^Spread hand/ });
+  await expect(button).toBeVisible();
+  const cards = page.locator('.bc[data-zone="hand"]');
+  await expect(cards).toHaveCount(12);
+  const bb = (await button.boundingBox())!;
+  for (const c of await cards.all()) {
+    const cb = (await c.boundingBox())!;
+    expect(cb.x, 'a hand card starts right of the button').toBeGreaterThanOrEqual(bb.x + bb.width);
+  }
+  // The leftmost card takes its own press.
+  await cards.first().click();
+  await expect(cards.first()).toHaveClass(/selected/);
+});

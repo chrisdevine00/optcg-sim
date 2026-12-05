@@ -626,7 +626,24 @@ export function Board({ rootRef, ...b }: BoardProps) {
   // Playmat: the hand is held like a fan (owner, 2026-12-02): cards overlap a little, tilt away from
   // the middle and sit on a shallow arc. Rows: side by side, as before.
   const handStep = pm ? Math.round(cw * 0.84) : cw + 8;
-  const handPitch = Math.min(handStep, (H.w - cw) / Math.max(1, handZ.length - 1));
+  // The "Spread hand" button sits at the hand's left end, under the DON!! deck. The hand starts to
+  // its right, with room for a tilted card's corner: a card under the button could not be pressed.
+  const handOutBtn =
+    !!b.onHandOut && pm && b.spread?.kind !== 'hand' && b.handHidden === 'none' && handZ.length > 0
+      ? {
+          left: L.me.donDeck.x - (cw + 8 - L.me.donDeck.w) / 2,
+          top: H.y + 2,
+          width: cw + 8,
+          height: Math.max(24, H.h - 4),
+        }
+      : null;
+  // A fanned card turns about its foot by up to 9 degrees, so its top corner reaches left by
+  // about 0.16 of its height.
+  const handLeft = handOutBtn
+    ? Math.max(H.x, handOutBtn.left + handOutBtn.width + 6 + Math.ceil(L.card.h * 0.17))
+    : H.x;
+  const handRoom = H.x + H.w - handLeft;
+  const handPitch = Math.min(handStep, (handRoom - cw) / Math.max(1, handZ.length - 1));
   const fan = (i: number): CSSProperties => {
     if (!pm) return {};
     const t = handZ.length > 1 ? (i - (handZ.length - 1) / 2) / ((handZ.length - 1) / 2) : 0;
@@ -637,7 +654,7 @@ export function Board({ rootRef, ...b }: BoardProps) {
     };
   };
   const handW = handZ.length ? cw + (handZ.length - 1) * handPitch : 0;
-  const handX0 = Math.max(H.x, Math.min(L.axis - handW / 2, H.x + H.w - handW));
+  const handX0 = Math.max(handLeft, Math.min(L.axis - handW / 2, H.x + H.w - handW));
 
   const mulliganCards = b.mulligan
     ? handZ.map((c, i) => {
@@ -878,16 +895,11 @@ export function Board({ rootRef, ...b }: BoardProps) {
             ),
           )
         )}
-        {b.onHandOut && pm && !handOut && b.handHidden === 'none' && handZ.length > 0 && (
+        {handOutBtn && (
           <button
             type="button"
             className="hand-out"
-            style={{
-              left: L.me.donDeck.x - (L.card.w + 8 - L.me.donDeck.w) / 2,
-              top: H.y + 2,
-              width: L.card.w + 8,
-              height: Math.max(24, H.h - 4),
-            }}
+            style={handOutBtn}
             aria-keyshortcuts="V"
             onClick={b.onHandOut}
           >

@@ -176,8 +176,9 @@ test.describe('reduced motion', () => {
       });
     expect((await anim(page)).name).toBe('tut-pulse');
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    // The app drops its `fx` class when the setting changes (art/effects.ts), a moment after it does.
+    await expect.poll(async () => (await anim(page)).name).toBe('none');
     const reduced = await anim(page);
-    expect(reduced.name).toBe('none');
     // A thicker static ring stands in for the pulse.
     expect(parseFloat(reduced.width)).toBeGreaterThanOrEqual(5);
   });

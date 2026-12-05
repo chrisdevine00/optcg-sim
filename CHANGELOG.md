@@ -87,6 +87,9 @@ here and released as patch versions.
 
 ### Fixed
 
+- With a large hand, the leftmost card no longer sits under the "Spread hand" button, where it
+  could not be pressed.
+- On a training deck's matchup page, focus stays on a card's button after its card view closes.
 - The card browser no longer stutters while a screen of card art arrives on a slow machine. Art
   that arrives together is shown together, already decoded, and the foil shine is drawn only on
   the card you point at, focus or select (it had been sitting faintly on every rare card).

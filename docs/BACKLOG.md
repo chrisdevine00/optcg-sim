@@ -197,4 +197,6 @@ Done: React renders at once and `StoreGate` holds only the routes that read save
 
 - **The action bar beside a lifted hand card at 1280x720.** With the hand peeking at 0.3, a selected hand card's top is about 40 px under the Leader, so the bar has no room above it when the Leader is lit and goes to the card's side (by design: above, else below, else beside). The test for it accepted only above or below and failed CI twice; it now accepts beside too. Whether beside reads well is the owner's to judge; more room above (a taller lift, or the bar over the cost area) would keep it above.
 - **`usability-s2.spec.ts` 2.3 (the hint names "2000 of counters")** was flaky once on CI at 1080p (run for 4f4623e6) and under load locally; not investigated.
+- **Fixed 2026-12-05: a large hand slid under the "Spread hand" button** (a bug from the 2026-12-02 hand work). With about nine or more cards the leftmost hand card sat under the button, which took the press meant for the card; two full-game tests timed out on it under load and once on CI. The hand now starts to the right of the button (`handLeft` in `Board.tsx`; `spread.spec.ts` "a large hand stays clear").
+- **`tutorial-keyboard.spec.ts` "the eight steps from the keyboard"** fails under a loaded local run and passes alone and on CI; not investigated.
 
