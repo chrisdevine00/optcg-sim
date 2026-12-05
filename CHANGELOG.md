@@ -70,6 +70,8 @@ here and released as patch versions.
 
 ### Changed
 
+- The AI and the coach now know the list of an added opponent (Spandam) when they guess its hidden
+  cards. Before, they guessed from the most played cards of every colour.
 - Card art in a grid appears at once instead of fading in.
 - For maintainers: the nightly Lighthouse run scales its CPU slowdown to the speed of the machine
   it runs on, as the frame tests do, so scores from different nights can be compared; it prints

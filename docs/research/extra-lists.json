@@ -1,0 +1,100 @@
+{
+  "note": "Decks to play against that docs/research/meta-lists.json does not hold: no top-8 result, so the weekly meta refresh never writes them. Same shape as an archetype of that file. Read by the app (app/src/decks/extra-archetypes.ts) and by the AI's prior (ai/src/knowledge.ts). Delete an entry when the meta file gains its Leader.",
+  "archetypes": [
+    {
+      "id": "OP18-079-spandam",
+      "leaderId": "OP18-079",
+      "name": "Spandam",
+      "colors": [
+        "Black",
+        "Yellow"
+      ],
+      "metaShare": 0,
+      "guidePending": true,
+      "lists": [
+        {
+          "event": "Official recommended deck",
+          "date": "2026-12-04",
+          "placing": "Recommended",
+          "url": "https://en.onepiece-cardgame.com/feature/deck/deck_120.php",
+          "leader": "OP18-079",
+          "build": "Official list",
+          "main": [
+            {
+              "id": "OP18-105",
+              "count": 4
+            },
+            {
+              "id": "OP18-108",
+              "count": 4
+            },
+            {
+              "id": "OP18-110",
+              "count": 4
+            },
+            {
+              "id": "OP17-109",
+              "count": 4
+            },
+            {
+              "id": "EB04-058",
+              "count": 4
+            },
+            {
+              "id": "OP18-109",
+              "count": 2
+            },
+            {
+              "id": "OP18-100",
+              "count": 4
+            },
+            {
+              "id": "OP18-103",
+              "count": 4
+            },
+            {
+              "id": "OP18-098",
+              "count": 1
+            },
+            {
+              "id": "OP18-099",
+              "count": 4
+            },
+            {
+              "id": "OP18-104",
+              "count": 1
+            },
+            {
+              "id": "OP18-106",
+              "count": 1
+            },
+            {
+              "id": "OP18-111",
+              "count": 1
+            },
+            {
+              "id": "OP18-112",
+              "count": 1
+            },
+            {
+              "id": "OP16-119",
+              "count": 3
+            },
+            {
+              "id": "OP18-113",
+              "count": 4
+            },
+            {
+              "id": "OP18-116",
+              "count": 2
+            },
+            {
+              "id": "OP18-117",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

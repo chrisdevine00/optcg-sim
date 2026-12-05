@@ -13,10 +13,16 @@ import {
   priorCardIds,
   priorFor,
 } from '../src/index.ts';
+import extraLists from '../../docs/research/extra-lists.json';
 import { cardMap, metaDecks } from './support.ts';
 import { playMatch } from './support/match.ts';
 
+/** Leaders of the extra lists (a deck with no top-8 result): the prior has their list, and no playbook. */
+const EXTRA = (extraLists as unknown as { archetypes: { leaderId: string }[] }).archetypes.map(
+  (a) => a.leaderId,
+);
 const META = new Set(metaDecks().map((d) => d.leader));
+const LISTED = new Set([...META, ...EXTRA]);
 const TEACH = 'OP09-081';
 
 const standardOk = (c: Card) => ['legal', 'restricted'].includes(c.legality.standard.status);
@@ -31,10 +37,20 @@ describe('the prior for any Leader', () => {
     }
   });
 
+  it('a Leader in the extra lists has its list as the prior, not a synthetic one', () => {
+    expect(EXTRA).toContain('OP18-079');
+    const p = priorFor('OP18-079');
+    expect(p.synthetic).toBeUndefined();
+    expect(p.archetypeId).toBe('OP18-079-spandam');
+    expect(p.lists).toHaveLength(1);
+    expect(p.lists[0]!.cards.reduce((n, c) => n + c.count, 0)).toBe(50);
+    expect(priorCardIds('OP18-079')).toContain('OP18-117');
+  });
+
   it('a non-meta Leader gets a synthetic prior of legal cards in its colours', () => {
     const cards = cardMap();
     const leaders = [...cards.values()].filter(
-      (c) => c.category === 'Leader' && !META.has(c.id) && standardOk(c),
+      (c) => c.category === 'Leader' && !LISTED.has(c.id) && standardOk(c),
     );
     expect(leaders.length).toBeGreaterThan(50);
     expect(leaders.some((l) => l.id === TEACH)).toBe(true);

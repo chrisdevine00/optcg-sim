@@ -72,10 +72,86 @@ are evidence that the AI is not a fair stand-in for a person in this matchup.
 - The AI's Franky is not the owner: its Franky playbook was last measured at 81 wins of 120 against
   a mixed field (DECISIONS 2026-11-29) and knows none of the matchup plans written since.
 
+## Why the AI's Spandam wins so much: investigated the same day
+
+**No card error was found, and one AI error was found and fixed. What is left is how the deck works
+against an opponent that attacks the Leader every turn.**
+
+### 1. The cards
+
+Every card of the official list with an effect was read again against its printed text: the Leader,
+Buster Call, Spandam OP18-105, Funkfreed, Blueno, Charlotte Pudding OP17-109, Borsalino, Fukurou,
+Kalifa, Kaku, Jabra, Rob Lucci, Marshall.D.Teach and Iron Body Empty Tree. All match. Nothing in
+the game logs was illegal.
+
+### 2. The AI did not know the list (fixed)
+
+Spandam is not in the meta file, so the AI guessed a Spandam player's hidden cards from the
+synthetic prior, which for a Leader newer than the frequency table is every colour's most played
+cards. The Spandam AI, meanwhile, knew its opponent's real lists. The AI now reads
+`docs/research/extra-lists.json` for its prior as well. Wins of 100 against Spandam, before and
+after:
+
+| Deck | Before | After |
+|---|---|---|
+| Franky · Standard | 12 | 18 |
+| Franky · Trigger-proof tech | 12 | 20 |
+| Rocks.D.Xebec (list 1) | 12 (6 of 50) | 21 |
+| Sabo (list 1) | 54 (27 of 50) | 68 |
+
+### 3. What happens in the games
+
+Thirty games each of Rocks and of Franky · Standard against Spandam, counted from the events
+(before the fix; per game):
+
+| | Rocks | Franky |
+|---|---|---|
+| Attacks on Spandam's Leader | 7.7 | 8.4 |
+| Damage those dealt | 4.1 | 4.5 |
+| Life cards with a [Trigger] turned up | 2.1 | 2.3 |
+| Own Characters removed on its own turn (a Trigger) | 1.8 | 2.7 |
+| Life Spandam added during the game | 1.8 | 2.5 |
+| Own Life trashed by an effect | 0.5 | 0.9 |
+| Spandam's Leader ability used | 0.1 | 0.3 |
+
+So the AI's Spandam barely uses its Leader. It wins because the attacker loses two or three
+Characters a game on its own turn to Triggers, and Spandam ends up with six or more Life to get
+through. The Pirate AI attacks the Leader every turn regardless.
+
+### 4. The deck that beats it
+
+Sabo wins 68 of 100. Sabo's large Characters gain +12 cost, so no Trigger of the list ("cost 8 or
+less", "cost 6 or less") can take them. That fits the mechanism in 3, and it is the one piece of
+evidence here for "bodies the Triggers cannot reach".
+
+### 5. Franky's list does not move it
+
+Five Franky lists against Spandam after the fix, 100 games each:
+
+| List | Wins |
+|---|---|
+| Bandai's recommended Franky list (3 Chopper, 2 Shanks, 4 Zoro & Sogeking) | 24 |
+| Shumai's 1st-place list (4 Zoro & Sogeking, 4 Monkey.D.Luffy PRB02-005) | 21 |
+| Franky · Trigger-proof tech | 20 |
+| Standard with 3 Chopper OP18-029 for 3 Zambai | 20 |
+| Franky · Standard | 18 |
+
+All inside the noise of one another. In the AI's hands no list tested gets Franky above about one
+game in four. **The list is not the lever; how the deck is played is,** and the AI does not play
+the plan a person would (attack early, then make the Leader hit last; hold attacks into face-up
+Triggers; keep Monkey.D.Luffy and a Rush attacker for the turn after Buster Call).
+
+### What is still not known
+
+- Whether a person playing that plan does much better. Nothing here can show it: the owner's own
+  games against the AI's Spandam will.
+- Whether Spandam is this strong between people. The deck has one recorded 5-2 online finish.
+
 ## Next, if this is pursued
 
-- Find out which of the two explanations holds: re-audit the CP Trigger scripts against their
-  texts, and watch a few AI games against Spandam for what the Triggers take.
+- Teach the AI the plan against a Trigger deck (the Leader hit last, no attack into a face-up
+  removal Trigger without a reason), then run these batches again. Until then an AI number against
+  Spandam measures the AI.
 - Test Nola as a swap that keeps the searchers (for example for 2 Zambai or 2 The Franky Family).
 - Test the two cards both linked winning lists run four of: Zoro & Sogeking OP18-027 and
   Monkey.D.Luffy PRB02-005.

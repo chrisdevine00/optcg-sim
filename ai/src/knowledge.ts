@@ -13,6 +13,7 @@ import {
   type Color,
 } from '@optcg/cards';
 import { EVENT_LEADERS } from '@optcg/engine';
+import extraLists from '../../docs/research/extra-lists.json';
 import meta from '../../docs/research/meta-lists.json';
 import frequencyJson from '../../cards/data/play-frequency.json';
 
@@ -104,7 +105,21 @@ interface MetaArchetype {
   lists: MetaList[];
 }
 
-const FILE_ARCHETYPES = (meta as unknown as { archetypes: MetaArchetype[] }).archetypes;
+/**
+ * The meta file's archetypes, then the decks to play against that it does not hold
+ * (`docs/research/extra-lists.json`: a list with no top-8 result, such as Bandai's recommended
+ * Spandam deck). Without them the guess at such an opponent's hidden cards is the synthetic prior,
+ * which for a Leader newer than the frequency table is every colour's most played cards: measured
+ * 2026-12-05, the Pirate AI's Franky won 12 of 100 against Spandam that way and 20 to 24 of 100
+ * knowing the list. An entry whose Leader the meta file has is left out.
+ */
+const META_FILE = (meta as unknown as { archetypes: MetaArchetype[] }).archetypes;
+const FILE_ARCHETYPES: MetaArchetype[] = [
+  ...META_FILE,
+  ...(extraLists as unknown as { archetypes: MetaArchetype[] }).archetypes.filter(
+    (x) => !META_FILE.some((a) => a.leaderId === x.leaderId),
+  ),
+];
 let ARCHETYPES = FILE_ARCHETYPES;
 
 /**
