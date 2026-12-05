@@ -6,6 +6,12 @@
  *   npm run build && npm run perf:lighthouse -- [--runs 3] [--routes home,play] [--assert]
  *                                               [--release] [--mobile] [--out test-results]
  *
+ * With `PERF_CALIBRATE` set (the hosted perf job sets it) "CPU 4x" means the reference machine
+ * slowed four times, as it does for the frame specs: the host's speed is timed first with the same
+ * in-page workload (`cpuBenchMs`), and the multiplier Lighthouse applies is `calibratedRate(4, host)`.
+ * The benchmark and the rate applied are printed and written beside the scores. Unset (the
+ * reference machine), the multiplier is 4.
+ *
  * It builds nothing: it expects `app/dist`. It serves that with scripts/serve-dist.ts and drives
  * Playwright's Chromium (found through `chromium.executablePath()`, launched by chrome-launcher).
  * Writes `test-results/lighthouse.json` and `.md` whatever the verdict, and beside them
@@ -24,6 +30,8 @@ import { gzipSync } from 'node:zlib';
 import { chromium } from '@playwright/test';
 import { launch } from 'chrome-launcher';
 import lighthouse from 'lighthouse';
+import { cpuBenchMs } from '../app/e2e/support/perf.ts';
+import { calibratedRate, REFERENCE_BENCH_MS } from '../app/e2e/support/perf-stats.ts';
 import { PERF_ROUTES } from './perf-routes.ts';
 import { BASE, serveDist } from './serve-dist.ts';
 
@@ -68,6 +76,21 @@ export function summarise(runs: Run[]): { median: Run; min: Run; max: Run } {
     min: pick((x) => Math.min(...x)),
     max: pick((x) => Math.max(...x)),
   };
+}
+
+/** How the CPU multiplier was scaled to this host (PERF_CALIBRATE); the benchmarks are ms. */
+export interface Calibration {
+  hostBenchMs: number;
+  referenceBenchMs: number;
+  nominalRate: number;
+  appliedRate: number;
+}
+
+/** The throttle's CPU part in words: the rate applied, and the benchmark it came from. */
+export function cpuLine(nominal: number, c: Calibration | null): string {
+  if (!c)
+    return `CPU ${nominal}x (not calibrated: the multiplier is applied to this host as it is)`;
+  return `CPU ${c.nominalRate}x of the reference machine (this host's benchmark ${c.hostBenchMs.toFixed(1)} ms against the reference's ${c.referenceBenchMs} ms, so the rate applied is ${c.appliedRate}x)`;
 }
 
 interface Args {
@@ -190,27 +213,64 @@ function toRun(lhr: Lhr): Run {
 const fmt = (r: Run) =>
   `${r.performance} | ${r.accessibility} | ${r.bestPractices} | ${r.lcp} | ${r.fcp} | ${r.tbt} | ${r.cls} | ${(r.bytes / 1024).toFixed(0)}`;
 
+/**
+ * Times this host as the frame specs do (perf-frames.spec.ts): the same workload, in a page of a
+ * browser Playwright launched, so the figure is comparable with REFERENCE_BENCH_MS and with the
+ * `hostBenchMs` in every `frames-*.json`. (Timed in a second tab of Lighthouse's own browser it
+ * read twice as slow on the reference machine: a tab that is not in front is given less processor.)
+ */
+async function calibrate(): Promise<Calibration> {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.goto('about:blank');
+    const hostBenchMs = await cpuBenchMs(page);
+    return {
+      hostBenchMs,
+      referenceBenchMs: REFERENCE_BENCH_MS,
+      nominalRate: THROTTLE.cpuSlowdownMultiplier,
+      appliedRate: calibratedRate(THROTTLE.cpuSlowdownMultiplier, hostBenchMs),
+    };
+  } finally {
+    await browser.close();
+  }
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const routes = PERF_ROUTES.filter((r) => !args.routes || args.routes.includes(r.name));
   if (routes.length === 0) throw new Error('No route matches --routes');
   const { server, port } = await serveDist({ spa: true });
+  // Before Lighthouse's browser starts, so the two never compete for the processor.
+  const calibration = process.env.PERF_CALIBRATE ? await calibrate() : null;
   const chromePath = chromium.executablePath();
   const chrome = await launch({
     chromePath,
     chromeFlags: ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run'],
   });
   let chromeVersion = '';
+  const cpuRate = calibration?.appliedRate ?? THROTTLE.cpuSlowdownMultiplier;
   const out: {
     lighthouse: string;
-    throttle: typeof THROTTLE & { formFactor: string; screen: string };
+    throttle: Omit<typeof THROTTLE, 'cpuSlowdownMultiplier'> & {
+      cpuSlowdownMultiplier: number;
+      formFactor: string;
+      screen: string;
+    };
+    calibration: Calibration | null;
     chrome: string;
     runsPerRoute: number;
     routes: { name: string; path: string; runs: Run[]; median: Run; min: Run; max: Run }[];
     mobile?: { name: string; run: Run }[];
   } = {
     lighthouse: '',
-    throttle: { ...THROTTLE, formFactor: 'desktop', screen: '1350x940' },
+    throttle: {
+      ...THROTTLE,
+      cpuSlowdownMultiplier: cpuRate,
+      formFactor: 'desktop',
+      screen: '1350x940',
+    },
+    calibration,
     chrome: '',
     runsPerRoute: args.runs,
     routes: [],
@@ -241,6 +301,7 @@ async function main() {
               throttlingMethod: 'simulate' as const,
               throttling: {
                 ...THROTTLE,
+                cpuSlowdownMultiplier: cpuRate,
                 requestLatencyMs: 0,
                 downloadThroughputKbps: 0,
                 uploadThroughputKbps: 0,
@@ -301,7 +362,7 @@ async function main() {
     JSON.stringify({ throttle: out.throttle, routes: diagnostics }, null, 2) + '\n',
   );
   const md = [
-    `Lighthouse ${out.lighthouse}, ${out.chrome}; desktop 1350x940, simulated throttle RTT ${THROTTLE.rttMs} ms, ${THROTTLE.throughputKbps / 1024} Mbps, CPU ${THROTTLE.cpuSlowdownMultiplier}x; ${args.runs} cold run(s) per route, median (min to max of performance).`,
+    `Lighthouse ${out.lighthouse}, ${out.chrome}; desktop 1350x940, simulated throttle RTT ${THROTTLE.rttMs} ms, ${THROTTLE.throughputKbps / 1024} Mbps, ${cpuLine(THROTTLE.cpuSlowdownMultiplier, calibration)}; ${args.runs} cold run(s) per route, median (min to max of performance).`,
     '',
     '| Route | Performance | Accessibility | Best practices | LCP ms | FCP ms | TBT ms | CLS | Transfer KB |',
     '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',

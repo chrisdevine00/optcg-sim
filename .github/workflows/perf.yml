@@ -2,6 +2,8 @@ name: Perf
 # M10: Lighthouse and frame timing, measured with fixed throttles (Lighthouse simulated 40 ms RTT,
 # 10 Mbps, CPU 4x; frames at CPU 4x through CDP) and asserted here, not per push, at about 1.5 times
 # the requirement (docs/runbooks/testing.md "Time and statistics"; DECISIONS 2026-11-27 "M10 plan").
+# "CPU 4x" is the reference machine slowed four times: both steps time this runner first and scale
+# the rate (PERF_CALIBRATE; DECISIONS 2026-11-27 "M10 release gate" and 2026-12-04).
 # Separate from nightly.yml so a slow strength job never delays or masks it. Dispatch with
 # `release: true` for the release gate (5 Lighthouse runs per route, asserted at the requirement, 90).
 on:
@@ -34,6 +36,8 @@ jobs:
       # route's median run) whatever the verdict; asserts with --assert. Its own folder: Playwright
       # empties test-results/ when the frame specs start.
       - run: npm run perf:lighthouse -- --out lighthouse-results --assert ${{ inputs.release && '--release' || '' }} ${{ inputs.traces && '--traces' || '' }}
+        env:
+          PERF_CALIBRATE: '1'
       # The frame specs build their own (pinned-meta) copy through Playwright's web server.
       - run: npm run perf:frames
         if: always()
