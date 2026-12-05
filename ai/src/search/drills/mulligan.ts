@@ -169,6 +169,50 @@ export function mulliganBank(
   return [...items, ...extra];
 }
 
+/** How many hands per seat `listItems` deals from one list. */
+export const LIST_HANDS = 24;
+
+/**
+ * Hands dealt from one exact list (owner, 2026-12-04: training for the list you play, not for the
+ * archetype's tournament lists). Not a bank: the app deals them when a drill names a deck. Each seat
+ * gets `perSeat` different hands from a seeded walk, so the same deck deals the same hands; the item
+ * carries the list (`deck`), so its verdict and odds are the list's own.
+ */
+export function listItems(
+  key: string,
+  leaderId: string,
+  archetypeId: string,
+  deck: readonly string[],
+  perSeat = LIST_HANDS,
+): MulliganItem[] {
+  const out: MulliganItem[] = [];
+  for (const first of [true, false]) {
+    const seen = new Set<string>();
+    for (let k = 0; seen.size < perSeat && k < perSeat * 20; k++) {
+      const seed = (first ? 0 : 500_000) + k;
+      const hand = handOf([deck], seed);
+      const sorted = [...hand].sort().join();
+      if (seen.has(sorted)) continue;
+      seen.add(sorted);
+      out.push({
+        id: `mulligan-${key}-${first ? '1st' : '2nd'}-${seen.size}`,
+        drill: 'mulligan',
+        lesson: MULLIGAN_LESSON,
+        source: { kind: 'bank', seed },
+        mine: leaderId,
+        theirs: null,
+        first,
+        certainty: 'any-hand',
+        label: 'guide',
+        hand,
+        archetypeId,
+        deck: [...deck],
+      });
+    }
+  }
+  return out;
+}
+
 /** The generator `scripts/drill-bank.ts` registers: the bank on the pinned lists, committed like the others. */
 export function generateMulliganBank(
   cards: Cards,

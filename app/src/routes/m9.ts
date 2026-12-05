@@ -49,7 +49,8 @@ export function m9Route(rawPath: string): M9Match | null {
     case 'progress':
       return seg.length === 1 ? some('progress') : null;
     case 'train':
-      return seg.length <= 2 ? some('train') : null; // `/train` and `/train/<deck>`
+      // `/train`, `/train/<deck>` and `/train/<deck>/<opponent Leader>`
+      return seg.length <= 3 ? some('train') : null;
     default:
       return null;
   }

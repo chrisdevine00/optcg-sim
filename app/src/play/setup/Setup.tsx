@@ -26,6 +26,7 @@ import {
 import { TUTORIAL_DECK_IDS } from '../../tutorial/decks.ts';
 import { SCENARIOS } from './scenarios.ts';
 import { checkSetupDeck, unavailableText } from './check.ts';
+import { getMainDeck } from '../../decks/mainDeck.ts';
 import { deckTitle } from '../../decks/names.ts';
 import { PreviewButton } from '../../decks/PreviewButton.tsx';
 
@@ -116,7 +117,10 @@ export function Setup({
   error: string | null;
 }) {
   const [url] = useState(fromUrl);
-  const [myDeck, setMyDeck] = useState(url.myDeck ?? DECKS[0]!.id);
+  // No deck in the address: the player's main deck (decks/mainDeck.ts), else the first meta list.
+  const [myDeck, setMyDeck] = useState(
+    () => url.myDeck ?? deckById(getMainDeck())?.id ?? DECKS[0]!.id,
+  );
   const [theirDeck, setTheirDeck] = useState(
     url.theirDeck ?? DECKS.find((d) => d.leader === 'OP17-058')?.id ?? DECKS[3]!.id,
   );

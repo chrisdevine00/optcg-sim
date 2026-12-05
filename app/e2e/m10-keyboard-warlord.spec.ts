@@ -126,7 +126,9 @@ test('a whole game against the Warlord, keyboard only (nightly)', async ({ page 
   page.on('pageerror', (e) => errors.push(e.message));
 
   await serveArt(page);
-  await page.goto('./play?seed=7&first=me&opp=warlord&speed=4&skip=1&aibudget=iterations&start=1');
+  await page.goto(
+    './play?p1=OP17-039-rocks%231&seed=7&first=me&opp=warlord&speed=4&skip=1&aibudget=iterations&start=1',
+  );
   await page.locator('#decision').waitFor({ timeout: 30_000 });
 
   let decisions = 0;

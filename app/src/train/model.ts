@@ -6,9 +6,11 @@
  * page passes the guides and the games in.
  */
 import meta from '../../../docs/research/meta-lists.json';
+import { leaderNames } from '../decks/names.ts';
 import type { TrainingDeck } from '../decks/training.ts';
-import type { Guide, GuideMatchup } from '../meta/types.ts';
+import type { Guide, GuideMatchup, Span } from '../meta/types.ts';
 import type { GameMeta } from '../store/types.ts';
+import { extraPlan } from './plans.ts';
 
 interface MetaArchetype {
   id: string;
@@ -20,6 +22,7 @@ interface MetaArchetype {
   lists: { main: { id: string; count: number }[] }[];
 }
 const ARCHETYPES = (meta as unknown as { archetypes: MetaArchetype[] }).archetypes;
+const CARD_ID = /\b([A-Z]{1,3}\d{2}-\d{3})\b/g;
 
 export const metaAsOf = (): string => (meta as unknown as { asOf: string }).asOf;
 
@@ -107,6 +110,36 @@ export const planFor = (
     .find((g) => g.leaderId === deck.leader)
     ?.matchups.find((m) => m.opponent === opponentLeader);
 
+/**
+ * The plan as spans, wherever it comes from: the guide's row, else a training plan (train/plans.ts:
+ * a deck with no guide yet, or the mirror), which is always our reasoning.
+ */
+export function planSpans(
+  guides: readonly Guide[],
+  deck: TrainingDeck,
+  opponentLeader: string,
+): Span[] | undefined {
+  const row = planFor(guides, deck, opponentLeader);
+  if (row) return row.plan;
+  const extra = extraPlan(deck.archetypeId, opponentLeader);
+  return extra ? [{ kind: 'text', text: `${extra} ` }, { kind: 'inference' }] : undefined;
+}
+
+/** Card numbers in a piece of plan text, in order, once each. */
+export function cardIdsIn(text: string): string[] {
+  const out: string[] = [];
+  for (const m of text.matchAll(CARD_ID)) if (!out.includes(m[1]!)) out.push(m[1]!);
+  return out;
+}
+
+/** The archetype's tournament lists, as the file has them. */
+export const listsOf = (archetypeId: string): { main: { id: string; count: number }[] }[] =>
+  ARCHETYPES.find((a) => a.id === archetypeId)?.lists ?? [];
+
+/** An opponent by its Leader id (the matchup page's address). */
+export const opponentByLeader = (deck: TrainingDeck, leaderId: string): Opponent | undefined =>
+  opponents(deck).find((o) => o.leaderId === leaderId);
+
 /** Every card in the archetype's tournament lists (the page loads them to name a card a plan mentions). */
 export const archetypeCardIds = (deck: TrainingDeck): string[] => [
   ...new Set(
@@ -115,8 +148,6 @@ export const archetypeCardIds = (deck: TrainingDeck): string[] => [
     ),
   ),
 ];
-
-const CARD_ID = /\b([A-Z]{1,3}\d{2}-\d{3})\b/g;
 
 /**
  * Cards a plan names that this list does not run. The guide's plans were written for the
@@ -166,4 +197,25 @@ export function nextUp(
       (a, b) =>
         played(recs.get(a.archetypeId)) - played(recs.get(b.archetypeId)) || b.share - a.share,
     )[0];
+}
+
+const NAMES = leaderNames(ARCHETYPES);
+
+export interface MatchupRow {
+  archetypeId: string;
+  leaderId: string;
+  /** "Luffy (Black)": told apart by colour where two archetypes share a Leader name. */
+  name: string;
+  rec: Record3;
+}
+
+/** A deck's record by opposing archetype, most games first: the Progress page's main-deck table. */
+export function matchupRows(games: readonly { meta: GameMeta }[], deckId: string): MatchupRow[] {
+  const recs = records(games, deckId);
+  return ARCHETYPES.flatMap((a) => {
+    const rec = recs.get(a.id);
+    return rec
+      ? [{ archetypeId: a.id, leaderId: a.leaderId, name: NAMES.get(a.leaderId) ?? a.name, rec }]
+      : [];
+  }).sort((x, y) => played(y.rec) - played(x.rec));
 }

@@ -12,6 +12,7 @@ import { drillOfPath, queryOf } from './DrillRun.tsx';
 import { EXIT } from './session.ts';
 import { BASE_SECONDS, factorOfPercent, limitWords, TIMER_CHOICES } from './timer.ts';
 import { DEFAULT_COUNT, DRILL_LESSON, DRILL_NAMES, SESSION_COUNTS } from './types.ts';
+import { trainingDeck } from '../decks/training.ts';
 import './drills.css';
 
 export default function DrillStart({ path }: { path: string }) {
@@ -41,6 +42,9 @@ export default function DrillStart({ path }: { path: string }) {
   const start = () => {
     const p = new URLSearchParams();
     if (archetype) p.set('archetype', archetype);
+    // A training deck's own hands, and a matchup's own items, come from the link that opened this page.
+    if (q.deck) p.set('deck', q.deck);
+    if (q.vs) p.set('vs', q.vs);
     if (seat) p.set('seat', seat);
     p.set('source', source);
     p.set('count', String(count));
@@ -56,6 +60,12 @@ export default function DrillStart({ path }: { path: string }) {
         Lesson: <Link to={`/learn/${DRILL_LESSON[drill]}`}>{lessonName(DRILL_LESSON[drill])}</Link>.
         You pass with {exit.needed} of {exit.of}, untimed.
       </p>
+      {drill === 'mulligan' && q.deck && trainingDeck(q.deck) && (
+        <p data-testid="drill-deck">
+          Hands are dealt from your list: <b>{trainingDeck(q.deck)!.name}</b>.
+        </p>
+      )}
+      {drill !== 'mulligan' && q.vs && <p data-testid="drill-vs">Only positions against {q.vs}.</p>}
       {drill === 'mulligan' && (
         <p className="subtle">
           A deck with no sourced mulligan rule has no items here; picking it says so.

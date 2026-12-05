@@ -19,6 +19,7 @@ import { ChooseLineScreen } from './items/ChooseLine.tsx';
 import { MulliganItemScreen } from './items/MulliganItem.tsx';
 import { loadBank } from './banks.ts';
 import { droppedNote, flagBank, markFlagPractised, workerRequester } from './intake.ts';
+import { trainingDeck, trainingSpec } from '../decks/training.ts';
 import { loadDrillAi } from './load.ts';
 import { AnswerScreen, LeaveDialog, SummaryScreen } from './Screens.tsx';
 import {
@@ -57,6 +58,8 @@ export function queryOf(search: string): DrillQuery & { sid?: string } {
     ...((SESSION_COUNTS as readonly number[]).includes(count ?? -1) ? { count: count! } : {}),
     ...(num('timer') !== undefined ? { timer: num('timer')! } : {}),
     ...(p.get('flag') ? { flag: p.get('flag')! } : {}),
+    ...(p.get('deck') ? { deck: p.get('deck')! } : {}),
+    ...(p.get('vs') ? { vs: p.get('vs')! } : {}),
     ...(p.get('sid') ? { sid: p.get('sid')! } : {}),
   };
 }
@@ -163,6 +166,15 @@ export default function DrillRun({ path, clock = () => new Date() }: DrillRunPro
         if (q.flag) {
           const only = bankItems.filter((e) => e.item.id === `flag:${q.flag}`);
           bankItems = only;
+        }
+        // A training deck's own hands (mulligan): dealt from that exact list, in place of the bank's.
+        const own = drill === 'mulligan' && q.deck ? trainingDeck(q.deck) : undefined;
+        if (own) {
+          const spec = trainingSpec(own);
+          await ensure([spec.leader, ...spec.main]);
+          bankItems = ai
+            .listItems(own.id, own.leader, own.archetypeId, spec.main)
+            .map((item) => ({ item }));
         }
         const filtered = filterEntries(bankItems, q, archetypeIdOf);
         const picked = pickItems(filtered, { count, sid, source: q.source });

@@ -5,6 +5,7 @@
  * `recommend.ts`); nothing is sent anywhere.
  */
 import type { FlagKind } from '@optcg/ai';
+import type { GameMeta } from '../store/types.ts';
 import { useEffect, useMemo, useState } from 'react';
 import { DRILL_LESSON, DRILL_NAMES, DRILL_SLUGS } from '../drills/types.ts';
 import { drillWords } from '../learn/LearnRoute.tsx';
@@ -12,6 +13,10 @@ import { LESSONS } from '../learn/lessons.ts';
 import { StatusChip } from '../learn/StatusChip.tsx';
 import { Link } from '../router.tsx';
 import { download } from '../tutorial/timing.ts';
+import { DEFAULT_MAIN, useMainDeck } from '../decks/mainDeck.ts';
+import { deckTitle } from '../decks/names.ts';
+import { deckById } from '../play/setup/decks.ts';
+import { matchupRows, played } from '../train/model.ts';
 import { getStore } from '../store/index.ts';
 import { settleStore } from '../store/open.ts';
 import { AccuracyChart, CountBar } from './Charts.tsx';
@@ -75,6 +80,55 @@ function RateTable({ caption, first, rows }: { caption: string; first: string; r
         ))}
       </tbody>
     </table>
+  );
+}
+
+/** The main deck's record against each deck it has met (owner, 2026-12-04; BACKLOG §18). */
+function MainDeckMatchups({ games }: { games: readonly { meta: GameMeta }[] }) {
+  const main = useMainDeck();
+  const deck = deckById(main) ?? deckById(DEFAULT_MAIN);
+  if (!deck) return null;
+  const rows = matchupRows(games, deck.id);
+  const slug = deck.id.startsWith('training:') ? deck.id.replace(/^training:/, '') : null;
+  return (
+    <>
+      <h3>Your main deck by matchup</h3>
+      <p className="subtle">
+        {deckTitle(deck)}. {slug ? <Link to={`/train/${slug}`}>Train this deck</Link> : null}
+      </p>
+      {rows.length === 0 ? (
+        <p data-testid="pg-main-none">
+          No finished games with this deck yet. Games against the AI appear here, by the deck they
+          were against.
+        </p>
+      ) : (
+        <table className="pg-grid" data-testid="pg-main">
+          <caption className="sr-only">Your main deck’s record by opposing deck</caption>
+          <thead>
+            <tr>
+              <th scope="col">Against</th>
+              <th scope="col">Games</th>
+              <th scope="col">Won</th>
+              <th scope="col">Lost</th>
+              <th scope="col">Drawn</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.archetypeId}>
+                <th scope="row">
+                  {slug ? <Link to={`/train/${slug}/${r.leaderId}`}>{r.name}</Link> : r.name}
+                </th>
+                <td>{played(r.rec)}</td>
+                <td>{r.rec.won}</td>
+                <td>{r.rec.lost}</td>
+                <td>{r.rec.drawn}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </>
   );
 }
 
@@ -243,6 +297,7 @@ export default function ProgressRoute({ path }: { path: string }) {
                 <RateTable caption="Win rate by AI tier" first="Tier" rows={rates.byTier} />
               </>
             )}
+            <MainDeckMatchups games={data.input.games} />
             {rates.excludedNote && <p className="subtle">{rates.excludedNote}.</p>}
           </section>
 

@@ -41,6 +41,8 @@ export const ROUTE_LABELS: Record<string, string> = {
   'src/rules/ShowMe.tsx': 'Show me',
   'src/progress/ProgressRoute.tsx': 'Progress',
   'src/train/TrainRoute.tsx': 'Train',
+  // Not a page: Home's "Your main deck" card, fetched after Home paints.
+  'src/decks/MainDeckCard.tsx': 'Home main deck',
 };
 
 /** Static closure of a manifest key (the key included); terminates on cycles. */

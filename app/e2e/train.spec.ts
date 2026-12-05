@@ -34,7 +34,7 @@ test('the five training decks, and one deck against the meta', async ({ page }, 
   );
   await expect(page.getByRole('link', { name: 'Mulligan trainer' })).toHaveAttribute(
     'href',
-    /\/drills\/mulligan\?archetype=OP18-021-franky$/,
+    /\/drills\/mulligan\?archetype=OP18-021-franky&deck=training%3Afranky-gp$/,
   );
 
   // The meta, biggest share first, each with a plan from the Franky guide and no record yet.

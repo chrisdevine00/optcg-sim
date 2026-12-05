@@ -166,3 +166,12 @@ Done: React renders at once and `StoreGate` holds only the routes that read save
 - **Choose from the preview.** `DeckPreview` takes `onChoose`, but no page uses it: Setup still picks by two dropdowns. A picker that shows decks as tiles with Leader art (flows F3a) would use it.
 - **No visual baseline** for the preview dialog.
 
+## 23. Main deck and matchup training carries (2026-12-04)
+
+- **Keep rule by matchup.** The matchup page shows the deck's one keep rule. A sourced Franky guide, or measured games, would let it say what changes against, say, Rocks.
+- **Board drills by matchup.** `vs=<Leader>` filters the bank, but the bank holds few positions per pair, so many matchups have none. The page says "when the bank has any"; a count beside each link, or positions generated per matchup, would be better.
+- **Notes for the other lists.** `LIST_NOTES` covers Franky · Standard and Franky · Sanji & Pudding tech only.
+- **Results behind the plans.** Every Franky plan is reasoning from card text. `/train` records the owner's games; a plan could cite that record once there are enough.
+- **Setup still says nothing about the main deck** beyond opening with it (no "your main deck" label on the picker).
+- Done from §18: the by-matchup table on Progress; mulligan hands from the exact lists (dealt in the browser, not a bank).
+

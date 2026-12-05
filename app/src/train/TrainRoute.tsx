@@ -14,6 +14,8 @@ import { TRAINING_DECKS, trainingSpec, type TrainingDeck } from '../decks/traini
 import { Spans } from '../meta/GuideRoute.tsx';
 import { loadGuides, spansText } from '../meta/guides.ts';
 import type { Guide } from '../meta/types.ts';
+import { MainDeckButton } from '../decks/MainDeckControls.tsx';
+import { useMainDeck } from '../decks/mainDeck.ts';
 import { PreviewButton } from '../decks/PreviewButton.tsx';
 import { deckById, loadCards } from '../play/setup/decks.ts';
 import { Link, navigate } from '../router.tsx';
@@ -28,7 +30,7 @@ import {
   nextUp,
   opponents,
   planCardsNotInList,
-  planFor,
+  planSpans,
   playHref,
   played,
   recordWords,
@@ -36,6 +38,8 @@ import {
   total,
   type Tier,
 } from './model.ts';
+import { Matchup } from './Matchup.tsx';
+import { listNote } from './plans.ts';
 import './train.css';
 
 const TIER_KEY = 'optcg.train.tier';
@@ -67,6 +71,9 @@ export default function TrainRoute({ path }: { path: string }) {
     typeof window === 'undefined' ? 'pirate' : readTier(),
   );
   const storeReady = useStoreReady();
+  const main = useMainDeck();
+  // The main deck first; the others in the file's order.
+  const listed = [...TRAINING_DECKS].sort((a, b) => Number(b.id === main) - Number(a.id === main));
 
   useEffect(() => {
     document.title = `${deck ? `${deck.name} · ` : ''}Train · OPTCG Sim`;
@@ -113,6 +120,10 @@ export default function TrainRoute({ path }: { path: string }) {
   const sum = total(recs);
   const nameOf = (id: string) => cards.get(id)?.name ?? id;
 
+  const versus = path.replace(/\/+$/, '').split('/').filter(Boolean)[2];
+  if (deck && versus)
+    return <Matchup deck={deck} opponentLeader={versus} path={path} tier={tier} />;
+
   if (!deck)
     return (
       <main className="page train" id="main" aria-labelledby="page-title" data-path={path}>
@@ -124,10 +135,13 @@ export default function TrainRoute({ path }: { path: string }) {
           meta. Pick one.
         </p>
         <ul className="train-decks">
-          {TRAINING_DECKS.map((d) => (
+          {listed.map((d) => (
             <li key={d.id}>
               <Link className="train-deck" to={`/train/${slugOf(d)}`}>
-                <b>{d.name}</b>
+                <b>
+                  {d.name}
+                  {d.id === main && <span className="chip train-main">Main deck</span>}
+                </b>
                 <span className="subtle">
                   {d.leader} · {d.note}
                 </span>
@@ -166,6 +180,7 @@ export default function TrainRoute({ path }: { path: string }) {
 
       <p className="train-list">
         <PreviewButton deck={deckById(deck.id)} label="Preview the list" className="btn" />{' '}
+        <MainDeckButton deckId={deck.id} />{' '}
         <button
           type="button"
           className="btn"
@@ -184,24 +199,34 @@ export default function TrainRoute({ path }: { path: string }) {
       </p>
 
       <section aria-labelledby="train-practice">
-        <h2 id="train-practice">Practice for this deck</h2>
-        <ul className="train-links">
+        <h2 id="train-practice">The training path</h2>
+        <ol className="train-path">
           <li>
-            <Link to={`/meta/${deck.leader}`}>Read the archetype guide</Link>: the game plan by turn
-            and the mulligan rule.
+            <b>Learn the deck.</b> <Link to={`/meta/${deck.leader}`}>Read the archetype guide</Link>
+            : the game plan by turn and the mulligan rule.
           </li>
-          {DRILLS.map((d) => (
-            <li key={d.slug}>
-              <Link to={`/drills/${d.slug}?archetype=${arch}`}>{d.label}</Link>
-              {d.slug === 'mulligan' && (
-                <span className="subtle">
-                  {' '}
-                  (hands are drawn from the archetype’s tournament lists, not from this exact list)
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
+          <li>
+            <b>Opening hands.</b>{' '}
+            <Link to={`/drills/mulligan?archetype=${arch}&deck=${encodeURIComponent(deck.id)}`}>
+              Mulligan trainer
+            </Link>
+            : keep or redraw, with hands dealt from this exact list.
+          </li>
+          <li>
+            <b>The decisions that decide games.</b>{' '}
+            {DRILLS.filter((d) => d.slug !== 'mulligan').map((d, i) => (
+              <span key={d.slug}>
+                {i > 0 && ', '}
+                <Link to={`/drills/${d.slug}?archetype=${arch}`}>{d.label}</Link>
+              </span>
+            ))}
+            .
+          </li>
+          <li data-testid="train-path-matchups">
+            <b>The matchups.</b> {opps.filter((o) => played(recs.get(o.archetypeId)) > 0).length} of{' '}
+            {opps.length} played. Each deck below has a plan, a matchup page and a record.
+          </li>
+        </ol>
       </section>
 
       <section aria-labelledby="train-gauntlet">
@@ -249,8 +274,10 @@ export default function TrainRoute({ path }: { path: string }) {
         <ol className="train-opps">
           {opps.map((o) => {
             const rec = recs.get(o.archetypeId);
-            const plan = planFor(guides, deck, o.leaderId);
-            const missing = plan ? planCardsNotInList(spansText(plan.plan), deck) : [];
+            const plan = planSpans(guides, deck, o.leaderId);
+            const note = listNote(deck.id, o.leaderId);
+            // A note for this list says what to do without the card; otherwise the card is named.
+            const missing = plan && !note ? planCardsNotInList(spansText(plan), deck) : [];
             return (
               <li key={o.archetypeId} className="train-opp" data-archetype={o.archetypeId}>
                 <div className="train-opp-head">
@@ -263,9 +290,7 @@ export default function TrainRoute({ path }: { path: string }) {
                 </div>
                 <p className="train-plan">
                   {plan ? (
-                    <Spans spans={plan.plan} />
-                  ) : o.mirror ? (
-                    <span className="subtle">The mirror: the guide gives no plan for it.</span>
+                    <Spans spans={plan} />
                   ) : (
                     <span className="subtle">
                       No plan written yet
@@ -275,6 +300,11 @@ export default function TrainRoute({ path }: { path: string }) {
                     </span>
                   )}
                 </p>
+                {note && (
+                  <p className="train-note">
+                    <b>With this list:</b> {note} <span className="meta-infer">our reasoning</span>
+                  </p>
+                )}
                 {missing.length > 0 && (
                   <p className="train-missing">
                     This list does not run {missing.map((id) => `${nameOf(id)} (${id})`).join(', ')}
@@ -290,6 +320,12 @@ export default function TrainRoute({ path }: { path: string }) {
                     <span className="sr-only">
                       {' '}
                       against {o.name} ({o.leaderId})
+                    </span>
+                  </Link>
+                  <Link to={`/train/${slugOf(deck)}/${o.leaderId}`}>
+                    Matchup page
+                    <span className="sr-only">
+                      : {o.name} ({o.leaderId})
                     </span>
                   </Link>
                   {!o.pending && (

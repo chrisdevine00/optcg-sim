@@ -106,3 +106,64 @@
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+.train-main {
+  margin-left: var(--space-2);
+}
+/* The training path: four numbered steps. */
+.train-path {
+  margin: var(--space-2) 0 var(--space-4);
+  padding-left: var(--space-5);
+}
+.train-path li {
+  margin: var(--space-2) 0;
+  line-height: var(--leading-lg);
+}
+.train-path a {
+  display: inline-block;
+  min-height: 24px;
+}
+/* What changes for this exact list, under a plan. */
+.train-note {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--color-accent);
+}
+/* The matchup page (Matchup.tsx). */
+.train-cards,
+.train-their,
+.train-recent,
+.train-keep {
+  list-style: none;
+  margin: var(--space-2) 0 var(--space-3);
+  padding: 0;
+}
+.train-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+.train-cards li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.train-their li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+.train-their li > span:first-child {
+  flex: 1;
+  min-width: 16rem;
+}
+.train-keep li,
+.train-recent li {
+  margin: 6px 0;
+}
+.train-recent a {
+  display: inline-block;
+  min-height: 24px;
+}

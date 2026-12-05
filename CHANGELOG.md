@@ -13,6 +13,14 @@ here and released as patch versions.
 
 ### Added
 
+- A main deck. New games open with it, Home shows it with your record and the next deck to
+  play, and Train lists it first. It starts as Franky · Standard; change it in Settings, or
+  with "Make this my main deck" on any deck's preview.
+- A page for each matchup of a training deck: the plan, what changes for that exact list, the
+  cards to know, the opponent's lists with previews, your record and recent games, and drills.
+  Franky now has a plan against every deck in the meta, the mirror included.
+- The mulligan trainer can deal hands from your exact list (from a training deck's page).
+- Progress shows your main deck's record against each deck it has met.
 - Deck preview. A "Preview" button beside a deck (New game, Train, Decks, a Meta guide's lists)
   opens it before you choose it: as a list by cost or as a grid of cards, each with how many
   copies the deck runs. Click a card to read it.

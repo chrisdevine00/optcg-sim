@@ -38,6 +38,7 @@ import {
   useFaceMode,
   useFx,
 } from '../art/index.ts';
+import { MainDeckSetting } from '../decks/MainDeckControls.tsx';
 import { OfflineLine } from '../shell/OfflineLine.tsx';
 import { DataSection } from './DataSection.tsx';
 import './settings.css';
@@ -103,6 +104,11 @@ export default function SettingsRoute() {
         Stored in this browser only. Changes apply at once and to the next game you start.
       </p>
       <OfflineLine />
+
+      <section aria-labelledby="set-main">
+        <h2 id="set-main">Decks</h2>
+        <MainDeckSetting onSaid={setSaid} />
+      </section>
 
       <section aria-labelledby="set-cards">
         <h2 id="set-cards">Cards</h2>

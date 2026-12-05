@@ -12,7 +12,7 @@
  * present; the diff is over `maxDiffPixelRatio`. Absent baseline: the skip message names the workflow.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { nextDecision, chooseAttack } from '../game-support.ts';
+import { nextDecision, chooseAttack, withDeck } from '../game-support.ts';
 import { planted } from '../review-m8-support.ts';
 import { prepare, settle, skipReason } from './support.ts';
 
@@ -36,7 +36,7 @@ const ROCKS = [
 
 /** Starts a game screen: the board is up and the decision panel is on screen. */
 async function play(page: Page, query: string): Promise<string> {
-  await page.goto(`./play?${query}&start=1`);
+  await page.goto(`./play?${withDeck(query)}&start=1`);
   await expect(page.locator('#decision')).toBeVisible({ timeout: 15_000 });
   return nextDecision(page);
 }

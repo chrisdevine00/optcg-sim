@@ -37,6 +37,8 @@ export interface DrillEntry {
 
 export interface Filters {
   archetype?: string | undefined;
+  /** The opposing Leader; a mulligan item has none and always passes. */
+  vs?: string | undefined;
   seat?: 'first' | 'second' | undefined;
   source?: SourceFilter | undefined;
 }
@@ -56,6 +58,7 @@ export function filterEntries(
 ): DrillEntry[] {
   return entries.filter((e) => {
     if (f.archetype && archetypeOfItem(e.item, archetypeOfLeader) !== f.archetype) return false;
+    if (f.vs && e.item.drill !== 'mulligan' && e.item.theirs !== f.vs) return false;
     if (f.seat === 'first' && !e.item.first) return false;
     if (f.seat === 'second' && e.item.first) return false;
     if (f.source === 'bank' && isFromGame(e)) return false;

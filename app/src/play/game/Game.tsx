@@ -2263,7 +2263,15 @@ function ActionBar({
       place();
       if (performance.now() - t0 < 600) raf = requestAnimationFrame(tick);
     });
-    return () => cancelAnimationFrame(raf);
+    // A slide that ends later than that (a slow machine, or the hand settling after the pointer
+    // leaves it) still ends with the bar beside the card: every finished move on the board re-places it.
+    board?.addEventListener('transitionend', place);
+    board?.addEventListener('animationend', place);
+    return () => {
+      cancelAnimationFrame(raf);
+      board?.removeEventListener('transitionend', place);
+      board?.removeEventListener('animationend', place);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stateKey, board]);
   // The first action takes focus when the bar opens or changes state, as the action menu did.

@@ -15,6 +15,7 @@ import {
   type DeckOption,
 } from '../play/setup/decks.ts';
 import { groupByCost } from './model.ts';
+import { MainDeckButton } from './MainDeckControls.tsx';
 import { deckTitle } from './names.ts';
 import './deck-preview.css';
 
@@ -294,6 +295,9 @@ export function DeckPreview({
       </div>
 
       <div className="pv-foot">
+        <span className="pv-foot-main">
+          <MainDeckButton deckId={deck.id} />
+        </span>
         {onChoose && (
           <button type="button" className="btn primary" onClick={onChoose}>
             {chooseLabel}

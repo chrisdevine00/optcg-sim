@@ -3,6 +3,7 @@
  * focus back to this button when it closes.
  */
 import { lazy, Suspense, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { DeckOption } from '../play/setup/decks.ts';
 import { deckTitle } from './names.ts';
 
@@ -45,23 +46,26 @@ export function PreviewButton({
       >
         {label}
       </button>
-      {open && (
-        <Suspense fallback={null}>
-          <DeckPreview
-            deck={deck}
-            onClose={close}
-            chooseLabel={chooseLabel}
-            onChoose={
-              onChoose
-                ? () => {
-                    onChoose();
-                    close();
-                  }
-                : undefined
-            }
-          />
-        </Suspense>
-      )}
+      {/* In the page body, not beside the button: the button may sit in a paragraph or a table cell. */}
+      {open &&
+        createPortal(
+          <Suspense fallback={null}>
+            <DeckPreview
+              deck={deck}
+              onClose={close}
+              chooseLabel={chooseLabel}
+              onChoose={
+                onChoose
+                  ? () => {
+                      onChoose();
+                      close();
+                    }
+                  : undefined
+              }
+            />
+          </Suspense>,
+          document.body,
+        )}
     </>
   );
 }

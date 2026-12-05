@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { manifest } from '@optcg/cards/browser';
 import { Link, navigate } from '../router.tsx';
 import {
@@ -9,6 +9,9 @@ import {
   type Welcome,
 } from '../tutorial/progress.ts';
 import { OfflineLine } from '../shell/OfflineLine.tsx';
+
+// The main deck's card reads the deck lists and saved games: fetched after the first paint.
+const MainDeckCard = lazy(() => import('../decks/MainDeckCard.tsx'));
 
 /** Where to go next, beyond the two buttons: the parts of the app a new visitor would not guess. */
 const WHERE: { to: string; title: string; text: string }[] = [
@@ -81,7 +84,7 @@ export function Home() {
             >
               I know the rules: start a game
               <span className="sub">
-                Rocks vs Kaido, Pirate AI. Change anything first if you like.
+                Your main deck against Kaido, Pirate AI. Change anything first if you like.
               </span>
             </button>
             <button
@@ -114,6 +117,12 @@ export function Home() {
           </>
         )}
       </p>
+      {/* The space is held while the card loads, so nothing below it moves. */}
+      <div className="home-main-slot">
+        <Suspense fallback={null}>
+          <MainDeckCard />
+        </Suspense>
+      </div>
       <ul className="home-tiles">
         {WHERE.map((w) => (
           <li key={w.to}>

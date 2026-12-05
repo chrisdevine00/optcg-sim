@@ -17,6 +17,8 @@ export {
   mulliganBank,
   mulliganCoverage,
   mulliganLabel,
+  listItems,
+  LIST_HANDS,
 } from './mulligan.ts';
 export { explainCounter, judgeCounter, type CounterChoice } from './counter.ts';
 export { explainDon, judgeDonLine } from './don.ts';

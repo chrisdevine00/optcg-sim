@@ -16,6 +16,7 @@ export {
   judgeMulligan,
   lethalHeaderOf,
   lethalVerdictOf,
+  listItems,
   metaListSets,
   mulliganCoverage,
   mulliganItemFromFlag,

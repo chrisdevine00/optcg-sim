@@ -57,6 +57,10 @@ export type SourceFilter = 'mine' | 'bank';
 /** What `/drills/:drill?…` and `/drills/:drill/run?…` read: all optional. */
 export interface DrillQuery {
   archetype?: string;
+  /** A training deck (`training:franky-base`): mulligan hands are dealt from that exact list. */
+  deck?: string;
+  /** The opposing Leader of a board item (`OP17-039`): a matchup's own lethal, Counter and DON!! items. */
+  vs?: string;
   seat?: 'first' | 'second';
   source?: SourceFilter;
   count?: number;

@@ -13,12 +13,20 @@ export async function serveArt(page: Page) {
   await page.route(IMAGES, (r) => r.fulfill({ status: 200, contentType: 'image/png', body: PNG }));
 }
 
+/**
+ * The flows were written against the first meta list (Rocks). Since 2026-12-04 Setup opens with the
+ * player's main deck, so a flow that names no deck names that list.
+ */
+export const FIRST_META = 'OP17-039-rocks%231';
+export const withDeck = (query: string): string =>
+  /(^|&)(p1|scenario|preset)=/.test(query) ? query : `p1=${FIRST_META}&${query}`;
+
 export async function startGame(page: Page, query: string) {
   await serveArt(page);
   // The M3/M4a flows were built against Rookie; since M5a the setup default is Pirate, so a flow
   // that names no opponent keeps Rookie explicitly (Pirate flows say opp=pirate).
   const q = /(^|&)opp=/.test(query) ? query : `${query}&opp=rookie`;
-  await page.goto(`./play?${q}&start=1`);
+  await page.goto(`./play?${withDeck(q)}&start=1`);
   await expect(page.locator('#decision')).toBeVisible({ timeout: 15_000 });
 }
 
