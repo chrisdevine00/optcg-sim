@@ -4,6 +4,7 @@ dist/
 coverage/
 playwright-report/
 test-results/
+lighthouse-results/
 *.log
 .vite/
 # Screenshots of third-party products and card art are never committed (PROMPT.md: no Bandai art in repo)

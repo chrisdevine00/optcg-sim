@@ -30,9 +30,10 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run build
-      # Writes test-results/lighthouse.json, .md and lighthouse-diagnostics.json (what the main
-      # thread did in each route's median run) whatever the verdict; asserts with --assert.
-      - run: npm run perf:lighthouse -- --assert ${{ inputs.release && '--release' || '' }} ${{ inputs.traces && '--traces' || '' }}
+      # Writes lighthouse.json, .md and lighthouse-diagnostics.json (what the main thread did in each
+      # route's median run) whatever the verdict; asserts with --assert. Its own folder: Playwright
+      # empties test-results/ when the frame specs start.
+      - run: npm run perf:lighthouse -- --out lighthouse-results --assert ${{ inputs.release && '--release' || '' }} ${{ inputs.traces && '--traces' || '' }}
       # The frame specs build their own (pinned-meta) copy through Playwright's web server.
       - run: npm run perf:frames
         if: always()
@@ -44,4 +45,6 @@ jobs:
         if: always()
         with:
           name: perf
-          path: test-results/
+          path: |
+            lighthouse-results/
+            test-results/
