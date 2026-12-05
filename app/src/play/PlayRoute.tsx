@@ -13,7 +13,7 @@ import { GameController, type GameConfig, type Speed } from './game/controller.t
 import { Game } from './game/Game.tsx';
 import { Setup, type SetupChoice } from './setup/Setup.tsx';
 import { trainingDeck } from '../decks/training.ts';
-import { ARCHETYPES, TRAINING, deckById, deckByLeader, loadCards } from './setup/decks.ts';
+import { ARCHETYPES, SEALED, TRAINING, deckById, deckByLeader, loadCards } from './setup/decks.ts';
 import { savedDeck } from '../decks/store.ts';
 import { priorCardIds } from '@optcg/ai';
 import { SCENARIOS, scenarioCardIds } from './setup/scenarios.ts';
@@ -158,7 +158,12 @@ async function startGame(choice: SetupChoice): Promise<GameController> {
     // And for theirs: the lethal detector's biggest Counter (ARCHITECTURE §4.4).
     ...priorCardIds(theirDeck.spec.leader),
   ]);
-  if (config.mode === 'ai') config.names.p2 = cards.get(theirDeck.leader)?.name ?? 'Opponent';
+  // A sealed opponent goes by its name in the event (both sides have the same Leader).
+  if (config.mode === 'ai')
+    config.names.p2 =
+      theirDeck.archetype === SEALED
+        ? theirDeck.name
+        : (cards.get(theirDeck.leader)?.name ?? 'Opponent');
   config.aiCardIds = [theirDeck.spec.leader, ...theirDeck.spec.main];
   config.aiDeck = theirDeck.spec.main;
   config.myDeck = mineDeck.spec.main;
@@ -172,6 +177,11 @@ async function startGame(choice: SetupChoice): Promise<GameController> {
         seed: choice.seed ?? seedNow(),
         decks: { p1: mineDeck.spec, p2: theirDeck.spec },
         ...(chooser ? { chooser } : {}),
+        // A sealed event's round: both decks are 40 cards on the event Leader, and the engine
+        // checks them as sealed decks (the format is saved with the game, so it replays).
+        ...(mineDeck.archetype === SEALED && theirDeck.archetype === SEALED
+          ? { format: 'sealed' as const }
+          : {}),
       },
     },
     config,
@@ -251,7 +261,8 @@ export default function PlayRoute() {
     ctl?.dispose();
     setCtl(null);
     setReviewing(null);
-    navigate('/');
+    // A sealed event's round goes back to the event, where the result is waiting.
+    navigate(last.current?.myDeck.startsWith('sealed:') ? '/sealed' : '/');
   };
   if (ctl && reviewing) {
     return (

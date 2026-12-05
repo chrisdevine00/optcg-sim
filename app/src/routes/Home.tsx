@@ -21,6 +21,11 @@ const WHERE: { to: string; title: string; text: string }[] = [
     text: 'Your lists against today’s most-played ones, with a plan and a record for each.',
   },
   {
+    to: '/sealed',
+    title: 'Open packs: a sealed event',
+    text: 'Six OP-18 packs, a 40-card deck from what you open, three rounds against the AI.',
+  },
+  {
     to: '/drills',
     title: 'Practise one skill',
     text: 'Mulligans, lethal, Counter or take it, and where the DON!! goes: short, scored rounds.',

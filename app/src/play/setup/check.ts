@@ -18,13 +18,15 @@ export function checkSetupDeck(
   cards: ReadonlyMap<string, Card>,
   unavailable: ReadonlySet<string>,
   format: DeckFormat,
+  /** Sealed: the cards the deck must come from. */
+  pool?: readonly string[],
 ): DeckCheck {
   const ids = [...new Set([spec.leader, ...spec.main])];
   const missing = ids.filter((id) => unavailable.has(id) && !cards.has(id));
   if (missing.length > 0) return { unavailable: missing, problems: [] };
   return {
     unavailable: [],
-    problems: deckErrors(spec, (c) => cards.get(c), format).map((e) => e.message),
+    problems: deckErrors(spec, (c) => cards.get(c), format, pool).map((e) => e.message),
   };
 }
 

@@ -13,6 +13,8 @@ import {
   automationLine,
   deckById,
   deckFormat,
+  SEALED,
+  sealedPoolOf,
   DECKS,
   deckByLeader,
   loadCardsReport,
@@ -179,7 +181,10 @@ export function Setup({
         problems: ['This deck was not found (deleted in another tab?).'],
       };
     if (!cardsReady) return { seat, unavailable: [], problems: [] };
-    return { seat, ...checkSetupDeck(d.spec, deckCards, unavailable, deckFormat(id)) };
+    return {
+      seat,
+      ...checkSetupDeck(d.spec, deckCards, unavailable, deckFormat(id), sealedPoolOf(id)),
+    };
   });
   const problems = checks.flatMap((c) => c.problems.map((text) => ({ seat: c.seat, text })));
   const cantLoad = checks.some((c) => c.unavailable.length > 0);
@@ -220,6 +225,9 @@ export function Setup({
       <p className="lede">
         Pick two decks (the meta decks, the training decks, or your own from Decks), an opponent and
         who goes first.
+      </p>
+      <p className="subtle">
+        Or open packs instead: <Link to="/sealed">play a sealed event</Link>.
       </p>
       <ul className="lede automation" data-testid="automation">
         {[myDeck, theirDeck].map((id, i) => {
@@ -477,7 +485,9 @@ function DeckPicker({
         ? TUTORIAL_DECKS
         : current.archetype === TRAINING
           ? TRAINING_DECKS
-          : DECKS.filter((d) => d.archetype === current.archetype);
+          : current.archetype === SEALED
+            ? [current]
+            : DECKS.filter((d) => d.archetype === current.archetype);
   return (
     <fieldset className={`setup-col deck-picker ${compact ? 'compact' : ''}`}>
       <legend>{legend}</legend>
@@ -499,6 +509,8 @@ function DeckPicker({
           }
           name={`${name}-archetype`}
         >
+          {/* A sealed event's deck is chosen on the event's page, and shown here when it is. */}
+          {current.archetype === SEALED && <option value={SEALED}>Sealed event</option>}
           {saved.length > 0 && <option value={SAVED}>Your decks ({saved.length})</option>}
           <option value={TRAINING}>Training decks ({TRAINING_DECKS.length})</option>
           <option value={TUTORIAL}>Tutorial decks (Starter Decks ST-21 and ST-22)</option>
@@ -519,9 +531,11 @@ function DeckPicker({
         >
           {inGroup.map((d, i) => (
             <option key={d.id} value={d.id}>
-              {d.archetype === SAVED || d.archetype === TUTORIAL || d.archetype === TRAINING
-                ? `${d.name} · ${d.leader}`
-                : `${d.build ?? `List ${i + 1}`}: ${d.source}`}
+              {d.archetype === SEALED
+                ? deckTitle(d)
+                : d.archetype === SAVED || d.archetype === TUTORIAL || d.archetype === TRAINING
+                  ? `${d.name} · ${d.leader}`
+                  : `${d.build ?? `List ${i + 1}`}: ${d.source}`}
             </option>
           ))}
         </select>
@@ -534,6 +548,8 @@ function DeckPicker({
           <Link to={`/train/${current.id.replace(/^training:/, '')}`}>
             train this deck against the meta
           </Link>
+        ) : current.archetype === SEALED ? (
+          <Link to="/sealed">back to the sealed event</Link>
         ) : current.archetype === TUTORIAL ? (
           <span>the counts are approximate: the product list is not checked yet</span>
         ) : (

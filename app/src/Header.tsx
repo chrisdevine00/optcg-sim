@@ -13,7 +13,11 @@ const NAV = [
 ];
 
 /** M9: drills and the rules reference sit under Learn, so their paths keep Learn current. */
-const ALSO: Record<string, string[]> = { '/learn': ['/drills', '/rules'] };
+const ALSO: Record<string, string[]> = {
+  '/learn': ['/drills', '/rules'],
+  // A sealed event and training are ways to play: their pages keep Play current.
+  '/play': ['/sealed'],
+};
 
 export const navItems = NAV;
 export const isCurrent = (path: string, to: string): boolean =>

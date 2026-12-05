@@ -41,6 +41,7 @@ export const ROUTE_LABELS: Record<string, string> = {
   'src/rules/ShowMe.tsx': 'Show me',
   'src/progress/ProgressRoute.tsx': 'Progress',
   'src/train/TrainRoute.tsx': 'Train',
+  'src/sealed/SealedRoute.tsx': 'Sealed',
   // Not a page: Home's "Your main deck" card, fetched after Home paints.
   'src/decks/MainDeckCard.tsx': 'Home main deck',
 };

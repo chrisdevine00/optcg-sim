@@ -3,7 +3,16 @@
  * (a card's text is public), and the archetype prior built from the sourced tournament lists in
  * `docs/research/meta-lists.json`. Nothing here reads a game.
  */
-import { COLORS, SCRIPTS, type Card, type CardCategory, type Color } from '@optcg/cards';
+import {
+  COLORS,
+  openPacks,
+  PACKS,
+  SCRIPTS,
+  type Card,
+  type CardCategory,
+  type Color,
+} from '@optcg/cards';
+import { EVENT_LEADERS } from '@optcg/engine';
 import meta from '../../docs/research/meta-lists.json';
 import frequencyJson from '../../cards/data/play-frequency.json';
 
@@ -219,6 +228,46 @@ function syntheticPrior(leaderId: string): Prior {
   };
 }
 
+/** The set the app's sealed events open (one for now; the pack file is per set). */
+export const SEALED_SET = 'OP-18';
+
+/**
+ * The prior for the event Leader of a sealed game (owner, 2026-12-04): the opponent built a 40-card
+ * deck from six packs of the sealed set, so a hidden card of theirs is a card of that set, at about
+ * the rate packs give it, and never a tournament list's. `pool` is every non-Leader card of the
+ * set (the lethal bound reads it: any of them may be in the hand). `lists` are three 40-card
+ * guesses for determinization: the first forty non-Leader cards of six packs opened with three
+ * fixed numbers, so the guesses hold Commons and Uncommons at pack rates and a few Rares.
+ */
+function sealedPrior(leaderId: string): Prior {
+  const spec = PACKS[SEALED_SET]!;
+  const leaders = new Set(spec.cards.L ?? []);
+  const guess = (seed: number): { id: string; count: number }[] => {
+    let s = seed >>> 0;
+    const draw = (n: number) => {
+      s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+      return s % n;
+    };
+    const counts = new Map<string, number>();
+    let n = 0;
+    for (const id of openPacks(spec, draw).flat()) {
+      if (leaders.has(id) || n >= 40) continue;
+      counts.set(id, (counts.get(id) ?? 0) + 1);
+      n++;
+    }
+    return [...counts].map(([id, count]) => ({ id, count }));
+  };
+  return {
+    leaderId,
+    archetypeId: `sealed-${SEALED_SET}`,
+    synthetic: true,
+    pool: Object.entries(spec.cards)
+      .flatMap(([r, ids]) => (r === 'L' ? [] : ids))
+      .sort(),
+    lists: [11, 23, 37].map((seed, i) => ({ date: '', weight: 3 - i, cards: guess(seed) })),
+  };
+}
+
 const SYNTHETIC = new Map<string, Prior>();
 
 /**
@@ -230,7 +279,11 @@ export function priorFor(leaderId: string): Prior {
   const a = ARCHETYPES.find((x) => x.leaderId === leaderId);
   if (!a || a.lists.length === 0) {
     let p = SYNTHETIC.get(leaderId);
-    if (!p) SYNTHETIC.set(leaderId, (p = syntheticPrior(leaderId)));
+    if (!p)
+      SYNTHETIC.set(
+        leaderId,
+        (p = EVENT_LEADERS.has(leaderId) ? sealedPrior(leaderId) : syntheticPrior(leaderId)),
+      );
     return p;
   }
   const sorted = [...a.lists].sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : 0));

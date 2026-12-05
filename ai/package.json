@@ -7,6 +7,7 @@
     ".": "./src/app.ts",
     "./drills": "./src/drills.ts",
     "./review": "./src/review.ts",
+    "./sealed": "./src/sealed/build.ts",
     "./worker": "./src/worker.ts"
   },
   "dependencies": {

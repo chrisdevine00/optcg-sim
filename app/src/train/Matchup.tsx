@@ -53,6 +53,7 @@ export function Matchup({
 }) {
   const slug = deck.id.replace(/^training:/, '');
   const opp = opponentByLeader(deck, opponentLeader);
+  const oppName = opp?.name;
   const [guides, setGuides] = useState<Guide[]>([]);
   const [games, setGames] = useState<GameSummary[] | null>(null);
   const [cards, setCards] = useState<ReadonlyMap<string, Card>>(new Map());
@@ -76,9 +77,10 @@ export function Matchup({
   const missing = spans && !note ? planCardsNotInList(spansText(spans), deck) : [];
 
   useEffect(() => {
-    document.title = `${deck.name} against ${opp?.name ?? opponentLeader} · Train · OPTCG Sim`;
+    document.title = `${deck.name} against ${oppName ?? opponentLeader} · Train · OPTCG Sim`;
+    // Once per matchup: a later re-render (cards or games arriving) must not take the focus back.
     document.getElementById('page-title')?.focus();
-  }, [deck, opp, opponentLeader]);
+  }, [deck, oppName, opponentLeader]);
   useEffect(() => {
     let alive = true;
     void loadGuides().then((g) => alive && setGuides(g));

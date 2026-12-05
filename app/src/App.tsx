@@ -20,6 +20,7 @@ const SettingsRoute = lazy(() => import('./settings/SettingsRoute.tsx'));
 const ReviewsRoute = lazy(() => import('./play/review/ReviewsRoute.tsx'));
 const LessonRoute = lazy(() => import('./learn/LessonRoute.tsx'));
 const AboutRoute = lazy(() => import('./about/AboutRoute.tsx'));
+const SealedRoute = lazy(() => import('./sealed/SealedRoute.tsx'));
 
 // M9: every new route is its own lazy chunk, so the initial bundle does not grow (WP0).
 const M9_PAGES: Record<M9Page, LazyExoticComponent<(p: { path: string }) => ReactNode>> = {
@@ -158,6 +159,10 @@ function Routes({ path }: { path: string }) {
       ) : path === '/settings' ? (
         <Guard name="settings" path={path} gated>
           <SettingsRoute />
+        </Guard>
+      ) : path === '/sealed' ? (
+        <Guard name="sealed" path={path} gated>
+          <SealedRoute path={path} />
         </Guard>
       ) : path === '/about' ? (
         <Guard name="about" path={path}>

@@ -15,10 +15,22 @@ import {
   type RulesClause,
 } from '@optcg/cards';
 import type { CardId, CardLookup, DeckSpec } from './api.ts';
-import { DECK_RULES, DECK_SIZE, MAX_COPIES } from './defs.ts';
+import { DECK_RULES, DECK_SIZE, EVENT_LEADERS, MAX_COPIES, SEALED_DECK_SIZE } from './defs.ts';
 
-/** `standard`: CR plus Standard legality. `extra`: CR plus bans and pairs. `free`: CR only. */
-export type DeckFormat = 'standard' | 'extra' | 'free';
+/**
+ * `standard`: CR plus Standard legality. `extra`: CR plus bans and pairs. `free`: CR only.
+ * `sealed`: Bandai's sealed rules sheet ("One Piece Card Game Sealed Format Rules", linked from the
+ * OP-18 release event): a 40-card deck from the packs you opened, deck colour requirements
+ * ignored, no 4-copy limit, nothing banned; the Leader is an event Leader (`EVENT_LEADERS`).
+ */
+export type DeckFormat = 'standard' | 'extra' | 'free' | 'sealed';
+
+/** How many cards a deck of this format holds. */
+export const deckSizeFor = (format: DeckFormat): number =>
+  format === 'sealed' ? SEALED_DECK_SIZE : DECK_SIZE;
+/** The most copies of one card number, or null where the format sets no limit. */
+export const copyLimitFor = (format: DeckFormat): number | null =>
+  format === 'sealed' ? null : MAX_COPIES;
 
 export type DeckIssueCode =
   | 'unknownLeader'
@@ -33,7 +45,11 @@ export type DeckIssueCode =
   | 'restricted'
   | 'bannedPair'
   | 'rotated'
-  | 'legalityUnknown';
+  | 'legalityUnknown'
+  /** An event Leader outside a sealed deck, or a sealed deck led by another Leader. */
+  | 'eventLeader'
+  /** Sealed: more copies of a card than the opened packs hold. */
+  | 'notInPool';
 
 export interface DeckIssue {
   code: DeckIssueCode;
@@ -98,6 +114,8 @@ export function deckIssues(
   format: DeckFormat = 'standard',
   /** The rules clauses of a card (tests pass their own; the default reads the scripts). */
   rulesOf: (id: CardId) => readonly RulesClause[] = deckRulesOf,
+  /** Sealed: the cards opened (one id per copy). Given, every card of the deck must come from it. */
+  pool?: readonly CardId[],
 ): DeckIssue[] {
   const out: DeckIssue[] = [];
   const err = (code: DeckIssueCode, rule: string, cards: CardId[], message: string) =>
@@ -110,11 +128,30 @@ export function deckIssues(
   }
   if (leader.category !== 'Leader')
     err('notLeader', 'CR 5-1-2', [deck.leader], `${label(leader, deck.leader)} is not a Leader.`);
-  if (deck.main.length !== DECK_SIZE) {
+  const sealed = format === 'sealed';
+  const size = deckSizeFor(format);
+  if (deck.main.length !== size) {
     const n = deck.main.length;
-    const fix = n > DECK_SIZE ? `remove ${n - DECK_SIZE}` : `add ${DECK_SIZE - n}`;
-    err('size', 'CR 5-1-2', [], `${n} cards: the deck needs exactly ${DECK_SIZE} (${fix}).`);
+    const fix = n > size ? `remove ${n - size}` : `add ${size - n}`;
+    err(
+      'size',
+      sealed ? 'Sealed rules' : 'CR 5-1-2',
+      [],
+      `${n} cards: the deck needs exactly ${size} (${fix}).`,
+    );
   }
+  // "This Leader can only be used in designated events according to the rules."
+  if (EVENT_LEADERS.has(deck.leader) !== sealed)
+    err(
+      'eventLeader',
+      sealed ? 'Sealed rules' : `${deck.leader} (Leader rule)`,
+      [deck.leader],
+      sealed
+        ? `${label(leader, deck.leader)} is not an event Leader: a sealed deck here is led by the six-colour Monkey.D.Luffy.`
+        : `${label(leader, deck.leader)} can only be used in designated events (a sealed event).`,
+    );
+  const have = new Map<CardId, number>();
+  for (const id of pool ?? []) have.set(id, (have.get(id) ?? 0) + 1);
 
   const counts = new Map<CardId, number>();
   for (const id of deck.main) counts.set(id, (counts.get(id) ?? 0) + 1);
@@ -131,7 +168,8 @@ export function deckIssues(
         [id],
         `${label(c, id)} is a Leader; the deck holds only Characters, Events and Stages.`,
       );
-    const off = c.colors.filter((x) => !leader.colors.includes(x));
+    // Sealed: "can ignore deck colour requirements based on their leader".
+    const off = sealed ? [] : c.colors.filter((x) => !leader.colors.includes(x));
     if (off.length)
       err(
         'color',
@@ -140,7 +178,17 @@ export function deckIssues(
         `${label(c, id)} is ${off.join(' and ')}, a colour the Leader does not have.`,
       );
     const anyNumber = rulesOf(id).some((r) => 'anyNumberInDeck' in r);
-    if (n > MAX_COPIES && !anyNumber)
+    if (pool && n > (have.get(id) ?? 0))
+      err(
+        'notInPool',
+        'Sealed rules',
+        [id],
+        (have.get(id) ?? 0) === 0
+          ? `${label(c, id)} is not among the cards you opened.`
+          : `${n} copies of ${label(c, id)}: you opened ${have.get(id)}.`,
+      );
+    // Sealed: "There is no 4-card limit".
+    if (!sealed && n > MAX_COPIES && !anyNumber)
       err(
         'copies',
         'CR 5-1-2-3',
@@ -163,7 +211,7 @@ export function deckIssues(
         `${label(leader, deck.leader)} forbids ${banned.map((id) => label(lookup(id), id)).join(', ')} in the deck.`,
       );
   }
-  if (format === 'free') return out;
+  if (format === 'free' || format === 'sealed') return out;
 
   // Format checks: the Leader and every card number in the deck.
   const ids = [deck.leader, ...counts.keys()];
@@ -223,5 +271,9 @@ export function deckIssues(
 }
 
 /** Errors only (what blocks play). */
-export const deckErrors = (deck: DeckSpec, lookup: CardLookup, format: DeckFormat = 'standard') =>
-  deckIssues(deck, lookup, format).filter((i) => i.severity === 'error');
+export const deckErrors = (
+  deck: DeckSpec,
+  lookup: CardLookup,
+  format: DeckFormat = 'standard',
+  pool?: readonly CardId[],
+) => deckIssues(deck, lookup, format, deckRulesOf, pool).filter((i) => i.severity === 'error');

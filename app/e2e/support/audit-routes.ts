@@ -394,6 +394,8 @@ export const AUDIT_ROUTES: AuditEntry[] = [
   { name: 'progress', path: '/progress', heading: /./ },
   { name: 'train', path: '/train', heading: /./ },
   { name: 'train-deck', path: '/train/franky-gp', heading: /./ },
+  { name: 'train-matchup', path: '/train/franky-base/OP13-004', heading: /./ },
+  { name: 'sealed', path: '/sealed', heading: 'Sealed event' },
   { name: 'decks', path: '/decks', heading: /./ },
   {
     name: 'decks-builder',

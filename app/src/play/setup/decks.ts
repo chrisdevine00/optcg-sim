@@ -9,6 +9,8 @@ import type { DeckSpec } from '@optcg/engine';
 import { SCRIPTED } from '../../cards/scripts.ts';
 import meta from '../../../../docs/research/meta-lists.json';
 import { leaderNames } from '../../decks/names.ts';
+import { parseSealedDeckId, poolOf, SEALED_LEADER } from '../../sealed/model.ts';
+import { sealedEvent } from '../../sealed/store.ts';
 import { savedDeck, savedDecks, type SavedDeck } from '../../decks/store.ts';
 import { TRAINING_DECKS as TRAINING_LISTS, trainingSpec } from '../../decks/training.ts';
 import { TUTORIAL_DECK_IDS, TUTORIAL_DECK_ST21, TUTORIAL_DECK_ST22 } from '../../tutorial/decks.ts';
@@ -141,15 +143,58 @@ export const savedOptions = (): DeckOption[] =>
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .flatMap((d) => savedOption(d) ?? []);
 
-/** A meta list (`OP17-039-rocks#1`) or a saved deck (`saved:...`). */
+/** The archetype value of a sealed event's decks (sealed/model.ts). */
+export const SEALED = 'sealed';
+
+/**
+ * A deck of a sealed event (`sealed:<event>:r<round>:me` or `:opp`): the player's current build, or
+ * that round's opponent, both on the event Leader. The deck is read when it is asked for, so a
+ * change made between rounds is the deck the next round uses.
+ */
+function sealedOption(id: string): DeckOption | undefined {
+  const at = parseSealedDeckId(id);
+  const e = at ? sealedEvent(at.eventId) : undefined;
+  const opp = e?.opponents[(at?.round ?? 0) - 1];
+  if (!at || !e || !opp) return undefined;
+  const mine = at.seat === 'me';
+  return {
+    id,
+    archetype: SEALED,
+    leader: SEALED_LEADER,
+    name: mine ? 'Your sealed deck' : opp.name,
+    title: mine ? `Your sealed deck · round ${at.round}` : `${opp.name} · round ${at.round}`,
+    about: mine
+      ? 'The 40 cards you built from your six packs.'
+      : 'A 40-card deck an AI opponent built from its own six packs.',
+    colors: [],
+    source: `Sealed event, ${e.set}`,
+    url: '',
+    spec: { leader: SEALED_LEADER, main: (mine ? e.deck : opp.deck).slice() },
+  };
+}
+
+/** The cards a sealed deck must come from: the player's opened packs; an opponent's deck is its own pool. */
+export function sealedPoolOf(id: string): string[] | undefined {
+  const at = parseSealedDeckId(id);
+  const e = at ? sealedEvent(at.eventId) : undefined;
+  if (!at || !e) return undefined;
+  return at.seat === 'me' ? poolOf(e) : e.opponents[at.round - 1]?.deck.slice();
+}
+
+/** A meta list (`OP17-039-rocks#1`), a saved deck (`saved:...`) or a sealed event's deck. */
 export const deckById = (id: string): DeckOption | undefined =>
   DECKS.find((d) => d.id === id) ??
   TUTORIAL_DECKS.find((d) => d.id === id) ??
   TRAINING_DECKS.find((d) => d.id === id) ??
-  (id.startsWith('saved:') ? savedOption(savedDeck(id)) : undefined);
+  (id.startsWith('saved:')
+    ? savedOption(savedDeck(id))
+    : id.startsWith('sealed:')
+      ? sealedOption(id)
+      : undefined);
 
-/** The format a deck is checked in: a saved deck's own, Standard for the meta lists. */
-export const deckFormat = (id: string): 'standard' | 'extra' => savedDeck(id)?.format ?? 'standard';
+/** The format a deck is checked in: a saved deck's own, sealed for a sealed event's, Standard otherwise. */
+export const deckFormat = (id: string): 'standard' | 'extra' | 'sealed' =>
+  id.startsWith('sealed:') ? 'sealed' : (savedDeck(id)?.format ?? 'standard');
 
 export interface DeckCoverage {
   /** Different card numbers in the deck, Leader included. */

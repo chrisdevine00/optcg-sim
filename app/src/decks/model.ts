@@ -3,7 +3,13 @@
  * here: legality comes from the engine's `deckIssues` (one source with Setup and game start).
  */
 import { automation, playsFully, type Card } from '@optcg/cards';
-import { deckIssues, type DeckFormat, type DeckIssue, type DeckIssueCode } from '@optcg/engine';
+import {
+  copyLimitFor,
+  deckIssues,
+  deckSizeFor,
+  type DeckIssue,
+  type DeckIssueCode,
+} from '@optcg/engine';
 import { SCRIPTED } from '../cards/scripts.ts';
 import type { SavedDeck } from './store.ts';
 import standard from '../../../cards/format/standard.json';
@@ -24,8 +30,9 @@ const BAN_LIST = [...FMT.banned, ...FMT.bannedPairs]
   .sort()
   .at(-1);
 
-export const DECK_SIZE = 50;
-export const MAX_COPIES = 4;
+// The numbers are the engine's (rules live in engine/): a constructed deck's size and copy limit.
+export const DECK_SIZE = deckSizeFor('standard');
+export const MAX_COPIES = copyLimitFor('standard') ?? 4;
 
 export const countOf = (main: readonly string[], id: string) =>
   main.reduce((n, x) => (x === id ? n + 1 : n), 0);
@@ -178,7 +185,7 @@ export function fitsLeader(card: Card, leader: Card | undefined): boolean {
 }
 
 /** Legal in the deck's format (banned, rotated and unknown-block cards are not). */
-export function legalIn(card: Card, format: Exclude<DeckFormat, 'free'>): boolean {
+export function legalIn(card: Card, format: 'standard' | 'extra'): boolean {
   const s = card.legality[format].status;
   return s === 'legal' || s === 'restricted';
 }

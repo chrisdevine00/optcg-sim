@@ -180,6 +180,15 @@ The decks are Starter Deck ST-21 (Monkey.D.Luffy, yours: you always go second) a
 
 **Goal:** from Home to the mulligan in two clicks with defaults; every choice is changeable.
 
+### F3s. A sealed event (2026-12-04, ADR 0016)
+
+1. **Start** (`/sealed`, from Home or New game): the rules in five lines with their source, the opponents' strength, **Get your six packs**.
+2. **Open:** "0 of 6 opened"; **Open pack 1** shows its twelve cards (a card opens the inspector); **Open them all** skips ahead. The newest pack is on top. **SR (polite):** "Pack 2 of 6 opened. Rare or better: ...".
+3. **Build:** the pool on the left (press a card to add it; **Read** opens it; filters by colour and kind), the deck on the right by cost (**−** removes one). Above: "37 / 40", Characters with a Counter, a count by cost, the engine's problems in its own words, **Suggest a deck**, **Clear**, **Start the rounds** (off until the deck is legal). **SR (polite):** "Added Zambai. Deck 12 of 40."
+4. **Rounds:** three rows, the record, **Play round N** on the next one; a played round shows its result, **Review** and **Their deck**. **Change your deck** returns to step 3 and **Use this deck** comes back. The game is an ordinary game; when it ends, Home returns here.
+5. **Finished:** "Event finished: 2-1", the rounds, and **Start a new event**.
+6. **Edge:** **Leave this event** asks first, then deletes its packs and deck. A rewound game does not count for its round.
+
 ### F3a. Choose decks and AI
 
 1. **State:** Setup screen, three columns at 1280×720 (your deck, opponent, game options); stacked on tablet.

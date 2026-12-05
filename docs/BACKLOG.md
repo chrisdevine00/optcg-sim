@@ -4,7 +4,7 @@ Ordered by value (PROMPT.md "After M10"). Items carried from closed milestones c
 
 1. **Warlord at least 65% against Pirate** (PLAN M5b target, not met; DECISIONS 2026-11-23). Measured 61.5% (123/200), flat in budget. Leads: tune the heuristic's weights by self-play on a larger sample than 200 games; give the opponent's turn in rollouts a policy that removes Characters and counters like a player; score defence decisions on shared samples. Use the parallel gate runner pattern (13 processes, about 13 minutes per 200 games) and always re-check on fresh seeds.
 2. **M10 must close these M6 carries** (**note, M10 fix round: M6-14 is deferred by the M10 plan, DECISIONS 2026-11-27 "M10 plan", and BACKLOG §14; it stays open pending the owner's yes to that deferral, since this item is his instruction**) (docs/reviews/m6-review.md; F17 states them as requirements): M6-3 arrow keys in the builder grid, Tab between panes, Enter/Backspace to add and remove, `A` to cycle art (F17 steps 1 and 6); N-2 the grid's 127 Tab stops (roving focus fixes it) and a skip link back from the deck pane; M6-14 colour and set filters, DON!! deck size, group by category; severity 1 items M6-11, 15, 17 to 21, N-4 (Setup's automation line beside an invalid deck; "Unknown card" for every card when loading fails).
-3. Sealed mode.
+3. ~~Sealed mode.~~ Built 2026-12-04 for OP-18 (ADR 0016); carries in §24.
 4. More AI depth: Emperor measurably stronger than Warlord.
 5. More archetypes.
 6. Japanese-format toggle.
@@ -174,4 +174,16 @@ Done: React renders at once and `StoreGate` holds only the routes that read save
 - **Results behind the plans.** Every Franky plan is reasoning from card text. `/train` records the owner's games; a plan could cite that record once there are enough.
 - **Setup still says nothing about the main deck** beyond opening with it (no "your main deck" label on the picker).
 - Done from §18: the by-matchup table on Progress; mulligan hands from the exact lists (dealt in the browser, not a bank).
+
+## 24. Sealed event carries (2026-12-04)
+
+- **AI strength in sealed is unmeasured.** The deck builder's card values and the search's weights were set for constructed. A gate like the constructed one (a few hundred sealed games per tier, fresh seeds) would say whether Warlord beats Pirate here, and whether the builder's curve is right.
+- **The events are not in the data export** (`optcg.sealed.v1` is localStorage, like saved decks). Export and import them with the rest, or move them to the progress store.
+- **Round clock and time-out tiebreakers** (Floor Rules: 35 minutes, then 3 turns, then Life, deck, Characters).
+- **Other sets.** A set needs its pack file (`cards/data/packs/<SET>.json`); the route, the AI prior (`SEALED_SET`) and the copy assume OP-18.
+- **Alternate-art pulls** need alternate printings in the data.
+- **The opponent's Leader reads "Monkey.D.Luffy" on the board**, as the player's does; the panel uses the opponent's event name.
+- **P-800** shows 4 Life (as first printed; the errata makes it 5). It is not used; an override would need a citable source.
+- **OP18-117 Buster Call** is a dead card in a sealed deck until engine wave G7.
+- **Draft**, which the tournament rules also allow (pods of four).
 

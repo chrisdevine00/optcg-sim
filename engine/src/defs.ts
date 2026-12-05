@@ -3,6 +3,7 @@
  * card data is injected at game start and the state stays self-contained plain JSON).
  */
 import {
+  EVENT_LEADER_IDS,
   hasBaseEffectText,
   printedTimings,
   SCRIPTS,
@@ -36,8 +37,24 @@ export const DECK_RULES: Readonly<Record<CardId, RulesClause[]>> = {
   'OP18-093': [{ anyNumberInDeck: true }],
 };
 
+/**
+ * The six-colour Monkey.D.Luffy Leaders handed out at sealed events ("Rainbow Luffy"): "This Leader
+ * can only be used in designated events according to the rules. This Leader is treated as a card
+ * with all card names, types, and attributes according to the rules." They are legal in a sealed
+ * deck only (deck.ts), and a name, type or attribute check of them holds (effects/eval.ts). They
+ * have no script: the cards have no number and no entry on the official card list to verify a
+ * script against (`EVENT_LEADER_IDS` in @optcg/cards).
+ * P-800 is the 2023 printing with 4 Life printed (Bandai's errata of 17 Nov 2023 makes it 5);
+ * P-900 (Sealed Battle 2024 Vol.2, 5 Life) is the one the app's sealed events use.
+ */
+export const EVENT_LEADERS: ReadonlySet<CardId> = new Set(EVENT_LEADER_IDS);
+/** The Leader of the app's sealed events. */
+export const SEALED_LEADER: CardId = 'P-900';
+
 export const STANDARD_DON = 10;
 export const DECK_SIZE = 50;
+/** A sealed deck (Bandai's sealed rules sheet: "players build a 40-card deck"). */
+export const SEALED_DECK_SIZE = 40;
 export const MAX_COPIES = 4;
 export const OPENING_HAND = 5;
 
@@ -84,6 +101,7 @@ export function toDef(card: Card): Def {
   };
   // "Under the rules of this game, also treat this card's name as ..." (EB04-038).
   if (alsoNamed?.length) def.alsoNamed = alsoNamed;
+  if (EVENT_LEADERS.has(card.id)) def.allIdentities = true;
   return def;
 }
 

@@ -9,9 +9,21 @@ import type { Card } from './schema.ts';
  */
 export type Automation = 'vanilla' | 'keywords' | 'scripted' | 'not-automated';
 
+/**
+ * The six-colour Monkey.D.Luffy event Leaders ("Rainbow Luffy", sealed play). Their whole text is
+ * two rules lines, "can only be used in designated events" and "treated as a card with all card
+ * names, types, and attributes", which the engine applies itself (engine/src/deck.ts,
+ * effects/eval.ts): there is no effect to script. They carry no script because a script must cite
+ * verified card text, and these cards have no number and are not on the official card list (the
+ * ids are optcgapi's). P-800 is the 2023 printing with 4 Life printed (errata: 5); P-900 has 5.
+ */
+export const EVENT_LEADER_IDS: readonly string[] = ['P-700', 'P-800', 'P-900'];
+
 /** Effect scripts by card number. None exist yet (M4); the index is passed in so the UI stays honest. */
 export function automation(card: Card, scripted: ReadonlySet<string> = new Set()): Automation {
   if (scripted.has(card.id)) return 'scripted';
+  // Rules text the engine applies: nothing to script, and the card plays fully.
+  if (EVENT_LEADER_IDS.includes(card.id)) return 'vanilla';
   if (!card.effectText && !card.triggerText) return 'vanilla';
   if (card.verified && !card.triggerText && card.keywords.length > 0) {
     // Keyword lines and their reminder text only.

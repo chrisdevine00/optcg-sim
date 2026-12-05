@@ -27,7 +27,7 @@ export type CardLookup = (id: CardId) => Card | undefined;
 
 export interface DeckSpec {
   leader: CardId;
-  /** 50 card ids (repeats allowed up to the copy limit); validated by the engine at start. */
+  /** The deck's card ids, one per copy (50; 40 in a sealed game); validated by the engine at start. */
   main: CardId[];
 }
 
@@ -35,6 +35,12 @@ export interface GameSetup {
   seed: number;
   cards: CardLookup;
   decks: Record<PlayerId, DeckSpec>;
+  /**
+   * `sealed`: both decks are checked as sealed decks (40 cards, any colours, no copy limit, an
+   * event Leader: deck.ts). Omitted: the CR deck rules (50 cards). Saved with the game, so a
+   * sealed game replays (ADR 0016).
+   */
+  format?: 'sealed';
   /** Who won rock-paper-scissors and so chooses first or second (CR 5-2-1-4). Random if omitted. */
   chooser?: PlayerId;
 }

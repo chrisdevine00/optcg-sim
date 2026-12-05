@@ -1,0 +1,83 @@
+/**
+ * Booster packs for sealed play (cards/src/packs.ts): the OP-18 pack file matches the set, a pack
+ * holds what its slots say, and the same numbers open the same packs.
+ */
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { openPack, openPacks, PACKS, perPack, type Draw } from '../src/packs.ts';
+import type { SetFile } from '../src/schema.ts';
+
+const spec = PACKS['OP-18']!;
+const set = JSON.parse(
+  readFileSync(fileURLToPath(new URL('../data/sets/OP-18.json', import.meta.url)), 'utf8'),
+) as SetFile;
+const rarityOf = new Map(set.cards.map((c) => [c.id, c.rarity]));
+
+/** A small seeded generator: tests need repeatable numbers, not the engine's. */
+function seeded(seed: number): Draw {
+  let s = seed >>> 0;
+  return (n) => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return s % n;
+  };
+}
+
+describe('the OP-18 pack file', () => {
+  it('lists every card of the set once, under its rarity', () => {
+    const listed = Object.entries(spec.cards).flatMap(([r, ids]) => ids.map((id) => [id, r]));
+    expect(listed).toHaveLength(set.cards.length);
+    expect(new Set(listed.map(([id]) => id)).size).toBe(set.cards.length);
+    for (const [id, r] of listed) expect(rarityOf.get(id!), id).toBe(r);
+  });
+
+  it('is 12 cards a pack, 6 packs a player, and says its odds are an estimate', () => {
+    expect(spec.cardsPerPack).toBe(12);
+    expect(spec.slots.reduce((s, x) => s + x.count, 0)).toBe(12);
+    expect(spec.packsPerPlayer).toBe(6);
+    expect(spec.estimate).toBe(true);
+    expect(spec.source).toMatch(/does not publish/);
+  });
+
+  it('averages 7 Commons and 3 Uncommons a pack, and about 4 Leaders a box', () => {
+    expect(perPack(spec, 'C')).toBe(7);
+    expect(perPack(spec, 'UC')).toBe(3);
+    expect(perPack(spec, 'L') * 24).toBeCloseTo(4, 1);
+    expect(perPack(spec, 'SR') * 24).toBeCloseTo(7, 1);
+    expect(perPack(spec, 'SEC') * 24).toBeCloseTo(0.6, 1);
+  });
+});
+
+describe('opening packs', () => {
+  it('a pack is 12 different cards of the set: 7 Commons, 3 Uncommons, 2 Rare or better', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const pack = openPack(spec, seeded(seed));
+      expect(pack).toHaveLength(12);
+      expect(new Set(pack).size).toBe(12);
+      const r = pack.map((id) => rarityOf.get(id));
+      expect(r.filter((x) => x === 'C')).toHaveLength(7);
+      expect(r.filter((x) => x === 'UC')).toHaveLength(3);
+      expect(r.filter((x) => x !== 'C' && x !== 'UC')).toHaveLength(2);
+    }
+  });
+
+  it('the same numbers open the same six packs; other numbers open others', () => {
+    const a = openPacks(spec, seeded(42));
+    expect(a).toHaveLength(6);
+    expect(openPacks(spec, seeded(42))).toEqual(a);
+    expect(openPacks(spec, seeded(43))).not.toEqual(a);
+  });
+
+  it('over many packs the rare slots follow their odds', () => {
+    const seen: Record<string, number> = {};
+    const draw = seeded(7);
+    const packs = 4000;
+    for (let i = 0; i < packs; i++)
+      for (const id of openPack(spec, draw)) {
+        const r = rarityOf.get(id)!;
+        seen[r] = (seen[r] ?? 0) + 1;
+      }
+    for (const r of ['R', 'SR', 'L', 'SEC'])
+      expect(seen[r]! / packs, r).toBeCloseTo(perPack(spec, r), 1);
+  });
+});

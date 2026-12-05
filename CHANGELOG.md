@@ -13,6 +13,11 @@ here and released as patch versions.
 
 ### Added
 
+- A sealed event for OP-18 (Home, or "play a sealed event" on New game). Open six packs, build a
+  40-card deck from what you open (any colours, any number of copies), and play three rounds
+  against AI opponents who built from their own packs. Your Leader is the six-colour
+  Monkey.D.Luffy ("Rainbow Luffy"). "Suggest a deck" builds a legal 40 you can change, and you
+  can change your deck between rounds. Pack odds are estimates: Bandai does not publish them.
 - A main deck. New games open with it, Home shows it with your record and the next deck to
   play, and Train lists it first. It starts as Franky · Standard; change it in Settings, or
   with "Make this my main deck" on any deck's preview.

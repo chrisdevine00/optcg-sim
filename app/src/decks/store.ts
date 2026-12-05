@@ -3,7 +3,6 @@
  * hundred bytes; DECISIONS 2026-11-23 "M6 deck storage"). Decks reference card numbers only; the
  * chosen alt art per card is cosmetic and stored with the deck.
  */
-import type { DeckFormat } from '@optcg/engine';
 
 export interface SavedDeck {
   /** `saved:<random>`; the prefix keeps it apart from the meta lists' ids in Setup. */
@@ -11,7 +10,7 @@ export interface SavedDeck {
   name: string;
   leader: string | null;
   main: string[];
-  format: Exclude<DeckFormat, 'free'>;
+  format: 'standard' | 'extra';
   /** Card number → artwork id (cosmetic). */
   art: Record<string, string>;
   updatedAt: string;

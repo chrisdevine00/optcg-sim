@@ -29,6 +29,8 @@ export interface MatchOptions {
   seed: number;
   decks: Record<PlayerId, DeckSpec>;
   tiers: Record<PlayerId, AiTier>;
+  /** A sealed game (40-card decks on the event Leader). */
+  format?: 'sealed';
   budgets?: 'iterations' | { turn: Budget; defence: Budget };
   k?: number;
   /** Called after every decision, with the deciding seat's view before it. */
@@ -110,7 +112,12 @@ export function playMatch(opts: MatchOptions): MatchResult {
       ...(opts.seats?.[p] ?? {}),
     });
   }
-  let state = createGame({ seed: opts.seed, cards: lookup, decks: opts.decks }).state;
+  let state = createGame({
+    seed: opts.seed,
+    cards: lookup,
+    decks: opts.decks,
+    ...(opts.format ? { format: opts.format } : {}),
+  }).state;
   const timing: MatchResult['timing'] = {
     p1: { turnMs: [], decisionMs: [] },
     p2: { turnMs: [], decisionMs: [] },

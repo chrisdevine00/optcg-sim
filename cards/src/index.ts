@@ -30,6 +30,7 @@ export { ATTRIBUTES, CATEGORIES, COLORS, KEYWORDS, validateCard } from './valida
 export {
   automation,
   coverage,
+  EVENT_LEADER_IDS,
   playsFully,
   type Automation,
   type CoverageCount,
@@ -106,3 +107,13 @@ export {
   type BuildRole,
   type OwnCard,
 } from './builds.ts';
+export {
+  openPack,
+  openPacks,
+  PACKS,
+  perPack,
+  slotOdds,
+  type Draw,
+  type PackSlot,
+  type PackSpec,
+} from './packs.ts';

@@ -46,9 +46,12 @@ export {
   type ScenarioOver,
 } from './scenario-of.ts';
 export { InvalidSetup, validateDeck } from './setup.ts';
+export { EVENT_LEADERS, SEALED_DECK_SIZE, SEALED_LEADER } from './defs.ts';
 export {
+  copyLimitFor,
   deckErrors,
   deckIssues,
+  deckSizeFor,
   type DeckFormat,
   type DeckIssue,
   type DeckIssueCode,

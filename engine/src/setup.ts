@@ -107,8 +107,8 @@ function addCard(
  * Problems with a deck under the CR deck-construction rules; empty when legal. The same checks as
  * `deckIssues(deck, lookup, 'free')` (one source for the builder, Setup and game start).
  */
-export function validateDeck(deck: DeckSpec, defs: DefTable): string[] {
-  return deckIssues(deck, defs.lookup, 'free').map((i) => `${i.message} (${i.rule})`);
+export function validateDeck(deck: DeckSpec, defs: DefTable, format?: 'sealed'): string[] {
+  return deckIssues(deck, defs.lookup, format ?? 'free').map((i) => `${i.message} (${i.rule})`);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -118,7 +118,7 @@ export function validateDeck(deck: DeckSpec, defs: DefTable): string[] {
 export function createGame(setup: GameSetup): Step {
   const defs = new DefTable(setup.cards);
   for (const p of PLAYERS) {
-    const errors = validateDeck(setup.decks[p], defs);
+    const errors = validateDeck(setup.decks[p], defs, setup.format);
     if (errors.length) throw new InvalidSetup(`${p} deck: ${errors.join(' ')}`);
     // Copy every definition the deck uses into state (ARCHITECTURE §2.1).
     for (const id of [setup.decks[p].leader, ...setup.decks[p].main]) defs.get(id);

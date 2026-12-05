@@ -189,6 +189,13 @@ function matchesOf(c: Ctx, id: InstanceId, f: Filter): boolean {
   if ('power' in f) return cmp(c, lk ? lk.power : dvOf(c, id).power, f.power);
   if ('basePower' in f) return cmp(c, lk ? lk.basePower : dvOf(c, id).basePower, f.basePower);
   if ('hasCounter' in f) return (def.counter ?? 0) > 0 === f.hasCounter;
+  // "Treated as a card with all card names, types, and attributes" (the event Leader): every
+  // check of this card's name, type or attribute holds, whatever it asks for.
+  if (
+    def.allIdentities &&
+    ('type' in f || 'typeIncludes' in f || 'name' in f || 'nameIncludes' in f || 'attribute' in f)
+  )
+    return true;
   if ('type' in f) return def.types.includes(f.type);
   if ('typeIncludes' in f) return def.types.some((t) => t.includes(f.typeIncludes));
   if ('name' in f) return def.name === f.name || (def.alsoNamed?.includes(f.name) ?? false);

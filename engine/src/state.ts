@@ -50,6 +50,11 @@ export interface Def {
    */
   alsoNamed?: string[];
   /**
+   * The card is treated as having every card name, type and attribute (`EVENT_LEADERS`, defs.ts: the
+   * six-colour event Leader). A name, type or attribute check of this card holds.
+   */
+  allIdentities?: true;
+  /**
    * Abilities the engine can run: the card's script (`cards/effects`), or none. Tests may inject
    * abilities through `engine/src/testing.ts` to exercise the hooks (ADR 0013).
    */
