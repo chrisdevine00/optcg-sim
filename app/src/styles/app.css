@@ -273,6 +273,11 @@ kbd {
 .face[data-art='image'] .face-art img {
   opacity: 1;
 }
+/* A grid's scans arrive by the dozen. A fade on each is a compositor layer for each while it runs,
+   and the grid is drawn again as each one ends, so a tile's scan appears at once. */
+.face-tile .face-art img {
+  transition: none;
+}
 .face-text {
   position: absolute;
   top: calc(var(--badge-h) + var(--badge-inset) + 3px);

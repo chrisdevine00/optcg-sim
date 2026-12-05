@@ -19,6 +19,27 @@ const MINUS = '−';
 /** Text with ASCII minus replaced by the true minus (visual-system §3.3). */
 const num = (n: number) => String(n).replace('-', MINUS);
 
+/** How long image results are held so the ones that arrive together are applied together. */
+export const ART_BATCH_MS = 100;
+const waitingResults: (() => void)[] = [];
+let flushTimer: ReturnType<typeof setTimeout> | undefined;
+
+/**
+ * Applies image results (loaded, failed) in batches. A screen of the card browser is about 100
+ * scans that finish one by one; applied one by one, each is its own render, style pass, layout and
+ * paint, and each of those frames waits for the compositor, which is busy drawing the scans that
+ * came before. Held for one short window they are one render and one frame. Order is kept, so the
+ * last result for a face still wins.
+ */
+function applySoon(result: () => void) {
+  waitingResults.push(result);
+  flushTimer ??= setTimeout(() => {
+    flushTimer = undefined;
+    // One task: React applies every state change made here as a single render.
+    for (const run of waitingResults.splice(0)) run();
+  }, ART_BATCH_MS);
+}
+
 /**
  * One art source chain for an artwork: tries each candidate URL, then gives up so the caller draws text.
  * Keyed by artwork id and the retry epoch, so switching art or pressing Retry restarts the chain.
@@ -39,11 +60,12 @@ export function useArt(artwork: Artwork | undefined, load = true) {
     /** True when sources existed but none loaded (the host failed), as opposed to "no image". */
     failed: candidates.length > 0 && current.index >= candidates.length,
     waiting: !started && candidates.length > 0,
-    onLoad: () => setState({ ...current, started: true, loaded: true }),
-    onError: () => {
-      if (current.index + 1 >= candidates.length) reportArtFailure();
-      setState({ ...current, started: true, index: current.index + 1, loaded: false });
-    },
+    onLoad: () => applySoon(() => setState({ ...current, started: true, loaded: true })),
+    onError: () =>
+      applySoon(() => {
+        if (current.index + 1 >= candidates.length) reportArtFailure();
+        setState({ ...current, started: true, index: current.index + 1, loaded: false });
+      }),
   };
 }
 
