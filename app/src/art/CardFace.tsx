@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type SyntheticEvent } from 'react';
 import type { Artwork, Card } from '@optcg/cards';
 import { applyArtResult } from './batch.ts';
 import { imageCandidates } from './sources.ts';
@@ -41,7 +41,18 @@ export function useArt(artwork: Artwork | undefined, load = true) {
     /** True when sources existed but none loaded (the host failed), as opposed to "no image". */
     failed: candidates.length > 0 && current.index >= candidates.length,
     waiting: !started && candidates.length > 0,
-    onLoad: () => applyArtResult(() => setState({ ...current, started: true, loaded: true })),
+    /**
+     * The scan is shown once it is decoded, not once it is downloaded: shown undecoded, the
+     * compositor decodes it as part of drawing the frame, and every later frame waits for that.
+     */
+    onLoad: (e: SyntheticEvent<HTMLImageElement>) => {
+      const show = () =>
+        applyArtResult(() => setState({ ...current, started: true, loaded: true }));
+      const img = e.currentTarget;
+      // A decode that is refused (the element left the page, say) is not a failed image.
+      if (typeof img.decode === 'function') img.decode().then(show, show);
+      else show();
+    },
     onError: () =>
       applyArtResult(() => {
         if (current.index + 1 >= candidates.length) reportArtFailure();
