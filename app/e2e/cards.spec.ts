@@ -395,6 +395,47 @@ test.describe('card browser', () => {
     expect(overlaps).toEqual([]);
   });
 
+  // DECISIONS 2026-12-04: a screen of scans made `/cards` miss its Lighthouse bound on the hosted
+  // runners. The number is the Perf workflow's; this is the mechanism, per push. Reverts that fail
+  // it: giving the foil rule a `content` at rest (the first check), a fade on a tile's scan (the
+  // second), a foil rule that no longer answers to the pointer or to reduced motion (the last two).
+  test('scans at rest are plain images: no foil layer until a tile is pointed at, and no fade', async ({
+    page,
+  }) => {
+    await serveArt(page);
+    await page.goto('./cards?set=OP-17');
+    const leader = tile(page, 'OP17-001');
+    const face = leader.locator('.face');
+    await expect(face).toHaveAttribute('data-art', 'image');
+    await expect(face).toHaveAttribute('data-foil', 'holo');
+    expect(await page.evaluate(() => document.documentElement.classList.contains('fx'))).toBe(true);
+    const sheen = () =>
+      face.evaluate((e) => {
+        const s = getComputedStyle(e, '::after');
+        return s.content === 'none' ? 'none' : `drawn at ${s.opacity}`;
+      });
+    await page.mouse.move(0, 0);
+    expect(await sheen()).toBe('none');
+    const scans = page.locator('.face-tile[data-art="image"] .face-art img');
+    expect(await scans.count()).toBeGreaterThan(10);
+    expect(
+      await scans.evaluateAll(
+        (imgs) =>
+          imgs.filter((i) => {
+            const s = getComputedStyle(i);
+            return s.opacity !== '1' || s.transitionDuration !== '0s';
+          }).length,
+      ),
+    ).toBe(0);
+    await leader.hover();
+    await expect.poll(sheen).toBe('drawn at 0.6');
+    await page.mouse.move(0, 0);
+    await expect.poll(sheen).toBe('none');
+    // Motion reduced: the faint still sheen, as before.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect.poll(sheen).toBe('drawn at 0.16');
+  });
+
   test('falls back to the text card face when images are blocked, and says so honestly', async ({
     page,
   }) => {

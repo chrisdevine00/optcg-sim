@@ -14,8 +14,11 @@
 }
 
 /* ---------- Foil: Leaders, Super Rares, alternate arts (holo) and Secret Rares (gold) ---------- */
+/* The sheen is a blend layer, and a blend layer is paid for every time its card is drawn: a screen
+   of the card browser has about ten foil cards. So this rule only describes the layer; it has no
+   `content`, and nothing is generated until a rule below, each for a card that is showing its
+   sheen now, gives it one. */
 .face[data-foil][data-art='image']::after {
-  content: '';
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -47,24 +50,26 @@
   );
 }
 /* Still, where effects are on but motion is not: a faint sheen in one place. */
-:root[data-fx='full'] .face[data-foil][data-art='image']::after {
+:root[data-fx='full']:not(.fx) .face[data-foil][data-art='image']::after {
+  content: '';
   opacity: 0.16;
   background-position: 58% 50%;
 }
-/* Moving: the sheen crosses the card when the card is hovered, focused, selected or arrives. */
+/* Moving: the sheen crosses the card when the card is hovered, focused, selected or arrives, and
+   is not there otherwise. */
 .fx .face[data-foil][data-art='image']::after {
-  opacity: 0;
   background-position: 100% 50%;
-  transition: opacity var(--dur-base) var(--ease-standard);
 }
 .fx
   :is(a, button, li, .bc, .tile, .deck-tile):is(:hover, :focus-visible)
   .face[data-foil][data-art='image']::after,
 .fx .bc.selected .face[data-foil][data-art='image']::after {
+  content: '';
   opacity: 0.6;
   animation: foil-sweep 1.4s var(--ease-soft) 1;
 }
 .fx .bc .face[data-foil][data-art='image']::after {
+  content: '';
   animation: foil-arrive 1.1s var(--ease-soft) 1;
 }
 @keyframes foil-sweep {
@@ -91,6 +96,7 @@
 /* The big card in the preview: the sheen drifts on its own, and follows the pointer when the
    preview is kept (Dock.tsx sets --foil-x / --foil-y and the tilt). */
 .fx .dock .face[data-foil][data-art='image']::after {
+  content: '';
   opacity: 0.5;
   animation: foil-drift 5s var(--ease-soft) infinite alternate;
 }

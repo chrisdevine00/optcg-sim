@@ -45,6 +45,26 @@ They run in the nightly workflow behind `TIMING=1`, `REVIEW_GATE=1` and `E2E_FUL
 A new wall-clock requirement gets both halves: a deterministic per-push test of the mechanism that
 honours it, and a nightly measurement of the number.
 
+**The Perf workflow** (`perf.yml`: Lighthouse on six routes, then the frame specs) follows the same
+rule, and both of its steps mean the same machine by "CPU 4x": the reference machine (Apple M4 Pro)
+slowed four times. A hosted runner is two to three times slower than the reference and differs
+two-fold from night to night, so with `PERF_CALIBRATE=1` each step first times the runner with one
+arithmetic workload (`cpuBenchMs`, reference 15.5 ms) and applies `calibratedRate(4, host)`: 1.3x on
+a 46.7 ms runner, 2.1x on a 29.8 ms one, and those two gave the same Lighthouse score on every route
+(DECISIONS 2026-12-04). The benchmark and the rate applied are in the first line of
+`lighthouse-results/lighthouse.md` and in every `frames-*.json`; quote them with any score. Run
+without `PERF_CALIBRATE` (the reference machine, or to compare with an old run) the multiplier is 4.
+The bounds do not move: Lighthouse performance 85 nightly and 90 for a release (`--release`),
+accessibility 90.
+
+When a Lighthouse bound is missed, read `lighthouse-results/lighthouse-diagnostics.json` before the
+code: for each route's median run it lists every task over 50 ms with its split by kind of work.
+Script time points at the page's code; "other" is usually the main thread waiting (for the
+compositor, which on a hosted runner draws and decodes in software). Dispatch with `traces: true`
+for that run's Chromium trace, and compare a task's wall time with its processor time (`dur` and
+`tdur` on its `RunTask` event). The calibrated score is the reference machine's: a wait that only a
+slow software renderer has will not fail it, so guard such a mechanism with a per-push test.
+
 ## 3. Statistics: a rate over sampled games is a confidence interval
 
 Never `expect(wins / games).toBeGreaterThanOrEqual(p)`, and never a threshold over a handful of

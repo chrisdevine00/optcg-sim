@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, type SyntheticEvent } from 'react';
 import type { Artwork, Card } from '@optcg/cards';
+import { applyArtResult } from './batch.ts';
 import { imageCandidates } from './sources.ts';
 import { reportArtFailure, useArtStatus } from './status.ts';
 import { useFaceMode, type FaceMode } from './faceMode.ts';
@@ -22,7 +23,8 @@ const num = (n: number) => String(n).replace('-', MINUS);
 /**
  * One art source chain for an artwork: tries each candidate URL, then gives up so the caller draws text.
  * Keyed by artwork id and the retry epoch, so switching art or pressing Retry restarts the chain.
- * `load` defers the first request (the grid holds it while the user is scrolling fast).
+ * `load` defers the first request (the grid holds it while the user is scrolling fast). Results are
+ * applied in batches (batch.ts), so a screen of scans arriving is a few renders, not one per scan.
  */
 export function useArt(artwork: Artwork | undefined, load = true) {
   const { epoch } = useArtStatus();
@@ -39,11 +41,27 @@ export function useArt(artwork: Artwork | undefined, load = true) {
     /** True when sources existed but none loaded (the host failed), as opposed to "no image". */
     failed: candidates.length > 0 && current.index >= candidates.length,
     waiting: !started && candidates.length > 0,
-    onLoad: () => setState({ ...current, started: true, loaded: true }),
-    onError: () => {
-      if (current.index + 1 >= candidates.length) reportArtFailure();
-      setState({ ...current, started: true, index: current.index + 1, loaded: false });
+    /**
+     * The scan is shown once it is decoded, not once it is downloaded: shown undecoded, the
+     * compositor decodes it as part of drawing the frame, and every later frame waits for that.
+     */
+    onLoad: (e: SyntheticEvent<HTMLImageElement>) => {
+      const img = e.currentTarget;
+      const show = () => {
+        // A decode can settle after its image was replaced (another art, another source): that
+        // result is about an element no longer on the page, and must not undo the new one's.
+        if (!img.isConnected) return;
+        applyArtResult(() => setState({ ...current, started: true, loaded: true }));
+      };
+      // A decode that is refused is not a failed image: the download succeeded, so show it.
+      if (typeof img.decode === 'function') img.decode().then(show, show);
+      else show();
     },
+    onError: () =>
+      applyArtResult(() => {
+        if (current.index + 1 >= candidates.length) reportArtFailure();
+        setState({ ...current, started: true, index: current.index + 1, loaded: false });
+      }),
   };
 }
 
