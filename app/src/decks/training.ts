@@ -12,6 +12,7 @@ import type { DeckSpec } from '@optcg/engine';
 export interface TrainingDeck {
   /** `training:<slug>`: the deck id in Setup and in `/play?p1=`. */
   id: string;
+  /** The Leader and what the list is built for (decks/names.ts), written by hand. */
   name: string;
   leader: string;
   /** The meta archetype this list belongs to: its guide, playbook and drills apply. */
@@ -47,7 +48,7 @@ const FRANKY_CORE = [
 export const TRAINING_DECKS: readonly TrainingDeck[] = [
   {
     id: 'training:franky-base',
-    name: 'Franky · base tuned list',
+    name: 'Franky · Standard',
     leader: FRANKY,
     archetypeId: FRANKY_ARCH,
     from: 'The 7-1 Japanese winner’s list, with the Nico Robin change for the expected meta.',
@@ -67,10 +68,10 @@ export const TRAINING_DECKS: readonly TrainingDeck[] = [
   },
   {
     id: 'training:franky-gp',
-    name: 'Franky · GP crossover',
+    name: 'Franky · Sanji Blocker tech',
     leader: FRANKY,
     archetypeId: FRANKY_ARCH,
-    from: 'The base list with 2 Law swapped for 2 Nami (PRB02-012) and 2 Zambai for 2 Sanji. The version you said you would play.',
+    from: 'The Standard list with 2 Law swapped for 2 Nami (PRB02-012) and 2 Zambai for 2 Sanji, a Blocker with a 2000 Counter. Called the GP crossover before 2026-12-04.',
     note: '2 Nami PRB02-012 and 2 Sanji OP07-064 in; Law out; 1 Zambai.',
     url: '',
     main: [
@@ -88,10 +89,10 @@ export const TRAINING_DECKS: readonly TrainingDeck[] = [
   },
   {
     id: 'training:franky-gp-pudding',
-    name: 'Franky · GP crossover + Sanji & Pudding',
+    name: 'Franky · Sanji & Pudding tech',
     leader: FRANKY,
     archetypeId: FRANKY_ARCH,
-    from: 'The GP crossover with the last Zambai as Sanji & Pudding, a test for the Thousand Sunny combo.',
+    from: 'The Sanji Blocker tech list with the last Zambai as Sanji & Pudding, a test for the Thousand Sunny combo.',
     note: '1 Sanji & Pudding EB02-035 in place of the last Zambai.',
     url: '',
     main: [
@@ -109,10 +110,10 @@ export const TRAINING_DECKS: readonly TrainingDeck[] = [
   },
   {
     id: 'training:franky-budget',
-    name: 'Franky · budget, no OP18-118',
+    name: 'Franky · Budget (no Secret Rare Luffy)',
     leader: FRANKY,
     archetypeId: FRANKY_ARCH,
-    from: 'The GP crossover while waiting for the Secret Rare Luffy: 2 Luffy EB02-061, a 3rd Sanji and a 3rd Nico Robin.',
+    from: 'The Sanji Blocker tech list while waiting for the Secret Rare Luffy: 2 Luffy EB02-061, a 3rd Sanji and a 3rd Nico Robin.',
     note: 'No Monkey.D.Luffy OP18-118; 3 Sanji, 3 Nico Robin, 2 Luffy EB02-061.',
     url: '',
     main: [
@@ -129,7 +130,7 @@ export const TRAINING_DECKS: readonly TrainingDeck[] = [
   },
   {
     id: 'training:luffy-gp',
-    name: 'Luffy Green/Purple · Lille reference list',
+    name: 'Luffy (Green/Purple) · Standard, pre-OP-18',
     leader: LUFFY,
     archetypeId: LUFFY_ARCH,
     from: 'A reference list, not your own: IceLoom, 4th place, Regional Lille, 2026-04-11. It is from before the 2026-10-12 banlist and before OP-18; it is still legal in Standard today.',

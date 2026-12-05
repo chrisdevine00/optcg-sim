@@ -158,3 +158,11 @@ Done: React renders at once and `StoreGate` holds only the routes that read save
 - A spread of more than 20 cards (a large trash) uses three rows of small overlapped cards; a scrolling or paged spread would read better.
 - The opponent's DON!! cards are cut off by their short row; the owner has not seen it yet.
 - The Perf workflow failed on 56682a3b (the effects commit, before this work): Lighthouse performance on `/cards` read 82 against a bound of 85. Frame times were fine. Not investigated: it may be the foil layers on the card grid or runner noise; re-run it and compare with Effects set to Calm.
+
+## 22. Deck names and preview carries (2026-12-04)
+
+- **Names from a one-of.** A list whose only card of its own is a single copy is named for it ("Tony Tony.Chopper package"). A floor of two copies, or "Variant" when nothing stands out, would read better.
+- **Role patterns** (`roleOf`, `cards/src/builds.ts`) were checked against the cards today's lists differ by. A wider check against the pool would find misses (a removal Event worded another way).
+- **Choose from the preview.** `DeckPreview` takes `onChoose`, but no page uses it: Setup still picks by two dropdowns. A picker that shows decks as tiles with Leader art (flows F3a) would use it.
+- **No visual baseline** for the preview dialog.
+

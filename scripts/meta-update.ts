@@ -19,6 +19,7 @@ import {
   candidate,
   DEFAULTS,
   frequency,
+  labelBuilds,
   report,
   tally,
   type EventData,
@@ -153,6 +154,7 @@ async function main() {
   const t = tally(events, lookup, opts, knownSets);
   const current = JSON.parse(readFileSync(META, 'utf8')) as MetaFile;
   const cand = candidate(current, t, lookup, opts, today);
+  labelBuilds(cand.meta, lookup);
   const freq = frequency(t, opts, today, snapshot);
   const body = report({
     cand,

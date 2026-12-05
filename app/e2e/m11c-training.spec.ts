@@ -41,7 +41,7 @@ test('Meta: both tiles, the guides, and the play links', async ({ page }, info) 
   // Play this deck: Setup has Franky as the player's deck, and the game starts.
   await page.getByRole('link', { name: 'Play this deck', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/play\\?p1=${FRANKY}%231$`));
-  await expect(page.getByText('50 cards · Franky · source decklist')).toBeVisible();
+  await expect(page.getByText(/^50 cards · Franky · .+ · source decklist$/)).toBeVisible();
   await page.getByRole('button', { name: 'Start game' }).click();
   await expect(page.locator('#decision')).toBeVisible({ timeout: 20_000 });
 
@@ -54,7 +54,9 @@ test('Meta: both tiles, the guides, and the play links', async ({ page }, info) 
   ).toBeFocused();
   await page.getByRole('link', { name: 'Play against this deck' }).click();
   await expect(page).toHaveURL(new RegExp(`/play\\?p2=${LUFFY}%231$`));
-  await expect(page.getByText('50 cards · Monkey.D.Luffy · source decklist').first()).toBeVisible();
+  await expect(
+    page.getByText(/^50 cards · Luffy \(Green\/Purple\) · .+ · source decklist$/).first(),
+  ).toBeVisible();
 });
 
 test('Setup can pick both decks, and the game starts', async ({ page }) => {

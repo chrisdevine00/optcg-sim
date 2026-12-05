@@ -14,7 +14,8 @@ import { TRAINING_DECKS, trainingSpec, type TrainingDeck } from '../decks/traini
 import { Spans } from '../meta/GuideRoute.tsx';
 import { loadGuides, spansText } from '../meta/guides.ts';
 import type { Guide } from '../meta/types.ts';
-import { loadCards } from '../play/setup/decks.ts';
+import { PreviewButton } from '../decks/PreviewButton.tsx';
+import { deckById, loadCards } from '../play/setup/decks.ts';
 import { Link, navigate } from '../router.tsx';
 import { getStore } from '../store/index.ts';
 import { settleStore } from '../store/open.ts';
@@ -131,6 +132,7 @@ export default function TrainRoute({ path }: { path: string }) {
                   {d.leader} · {d.note}
                 </span>
               </Link>
+              <PreviewButton deck={deckById(d.id)} />
             </li>
           ))}
         </ul>
@@ -162,15 +164,8 @@ export default function TrainRoute({ path }: { path: string }) {
         )}
       </p>
 
-      <details className="train-list">
-        <summary>The list (50 cards)</summary>
-        <ul>
-          {deck.main.map(([n, id]) => (
-            <li key={id}>
-              {n} {nameOf(id)} <span className="subtle">{id}</span>
-            </li>
-          ))}
-        </ul>
+      <p className="train-list">
+        <PreviewButton deck={deckById(deck.id)} label="Preview the list" className="btn" />{' '}
         <button
           type="button"
           className="btn"
@@ -186,7 +181,7 @@ export default function TrainRoute({ path }: { path: string }) {
         >
           Edit a copy in the deck builder
         </button>
-      </details>
+      </p>
 
       <section aria-labelledby="train-practice">
         <h2 id="train-practice">Practice for this deck</h2>

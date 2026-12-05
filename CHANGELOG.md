@@ -13,6 +13,11 @@ here and released as patch versions.
 
 ### Added
 
+- Deck preview. A "Preview" button beside a deck (New game, Train, Decks, a Meta guide's lists)
+  opens it before you choose it: as a list by cost or as a grid of cards, each with how many
+  copies the deck runs. Click a card to read it.
+- Deck names say what a list is built for: "Kaido · Tempo tech", "Rocks.D.Xebec · Standard",
+  "Franky · Sanji Blocker tech". The tournament a list came from is shown under the name.
 - A search now lays its cards out large across the middle of the board. Point at one to read it,
   click to choose, then Confirm. Cards the effect does not allow are greyed. "See the board"
   puts them away for a moment.

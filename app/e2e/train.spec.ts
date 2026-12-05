@@ -13,15 +13,19 @@ test('the five training decks, and one deck against the meta', async ({ page }, 
   await expect(page.getByRole('heading', { level: 1, name: 'Train a deck' })).toBeFocused();
   await expect(page.locator('.train-deck')).toHaveCount(5);
   await axe(page, info, 'train');
-  await page.getByRole('link', { name: /^Franky · GP crossover\b(?! \+)/ }).click();
+  await page.getByRole('link', { name: /^Franky · Sanji Blocker tech/ }).click();
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Franky · GP crossover' }),
+    page.getByRole('heading', { level: 1, name: 'Franky · Sanji Blocker tech' }),
   ).toBeFocused();
 
-  // The list, with card names once the data has loaded.
-  await page.getByText('The list (50 cards)').click();
-  await expect(page.locator('.train-list li')).toHaveCount(16);
-  await expect(page.locator('.train-list li').first()).toContainText('2 Nami PRB02-012');
+  // The list, in the preview: every card with its count, once the data has loaded.
+  await page.getByRole('button', { name: /^Preview the list/ }).click();
+  const preview = page.getByRole('dialog', { name: 'Franky · Sanji Blocker tech' });
+  await expect(preview.getByTestId('pv-facts')).toContainText('50 cards');
+  await expect(preview.locator('.pv-row')).toHaveCount(16);
+  await expect(preview.locator('.pv-row').filter({ hasText: 'PRB02-012' })).toContainText('2 ×');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: /^Preview the list/ })).toBeFocused();
 
   // The practice built for the archetype.
   await expect(page.getByRole('link', { name: 'Read the archetype guide' })).toHaveAttribute(

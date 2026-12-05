@@ -8,7 +8,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Card } from '@optcg/cards';
 import { useArt, useFaceMode } from '../art/index.ts';
 import { Inspector } from '../cards/Inspector.tsx';
-import { loadCards } from '../play/setup/decks.ts';
+import { PreviewButton } from '../decks/PreviewButton.tsx';
+import { deckById, loadCards } from '../play/setup/decks.ts';
 import { Link } from '../router.tsx';
 import { cardIdsIn, loadGuides } from './guides.ts';
 import {
@@ -406,7 +407,11 @@ export default function GuideRoute({ path }: { path: string }) {
                         </Link>{' '}
                         <Link to={play('p2', `${archetypeIdOf(guide.leaderId)}#${i + 1}`)}>
                           Play against this list<span className="sr-only">, {l.event}</span>
-                        </Link>
+                        </Link>{' '}
+                        <PreviewButton
+                          deck={deckById(`${archetypeIdOf(guide.leaderId)}#${i + 1}`)}
+                          className="linkbtn"
+                        />
                       </td>
                     </tr>
                   ))}

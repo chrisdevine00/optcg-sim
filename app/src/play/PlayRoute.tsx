@@ -2,7 +2,7 @@
  * `/play`: game setup (flows F3a), then the board. Lazy-loaded so the engine, the AI client and the
  * board stay out of the initial bundle.
  */
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { PlayerId } from '@optcg/engine';
 import type { SessionRecord } from '../session/index.ts';
 import type { GameMeta } from '../store/types.ts';
@@ -11,7 +11,6 @@ import { Header } from '../Header.tsx';
 import { navigate } from '../router.tsx';
 import { GameController, type GameConfig, type Speed } from './game/controller.ts';
 import { Game } from './game/Game.tsx';
-import { ReviewScreen } from './review/ReviewFlow.tsx';
 import { Setup, type SetupChoice } from './setup/Setup.tsx';
 import { trainingDeck } from '../decks/training.ts';
 import { ARCHETYPES, TRAINING, deckById, deckByLeader, loadCards } from './setup/decks.ts';
@@ -21,6 +20,12 @@ import { SCENARIOS, scenarioCardIds } from './setup/scenarios.ts';
 import { applyFirstGame } from '../tutorial/preset.ts';
 import { gameSaver, metaFrom, type SaveSource } from './save-game.ts';
 import './play.css';
+
+// The review opens after a game ends, so it is fetched then: the game itself does not carry it
+// (the Play route's bundle cap, scripts/bundle-budget.ts; DECISIONS 2026-12-04).
+const ReviewScreen = lazy(() =>
+  import('./review/ReviewFlow.tsx').then((m) => ({ default: m.ReviewScreen })),
+);
 
 /** A named scenario, or one described in the URL as `json:<base64url of the spec>`. */
 function scenarioFrom(name: string): (typeof SCENARIOS)[string] {
@@ -46,6 +51,12 @@ function scenarioFrom(name: string): (typeof SCENARIOS)[string] {
     throw new Error('The scenario in the address needs a Leader for each player.');
   return o as (typeof SCENARIOS)[string];
 }
+
+/** A deck's name as it is saved with a game: the Leader and the build (decks/names.ts). */
+const titleOf = (id: string): string | undefined => {
+  const d = deckById(id);
+  return d ? (d.title ?? d.name) : undefined;
+};
 
 /** The save seam's view of a controller (M8 WP0). */
 export function sourceOf(
@@ -188,7 +199,7 @@ export default function PlayRoute() {
     const record = c.session.exportRecord();
     const src = sourceOf(
       c,
-      last.current ? deckById(last.current.myDeck)?.name : undefined,
+      last.current ? titleOf(last.current.myDeck) : undefined,
       // A scenario plays its own decks, not the ones Setup named.
       last.current && !last.current.scenario ? last.current : undefined,
     );
@@ -222,7 +233,7 @@ export default function PlayRoute() {
   useEffect(() => {
     if (!ctl) return;
     const save = () => {
-      const deck = last.current ? deckById(last.current.myDeck)?.name : undefined;
+      const deck = last.current ? titleOf(last.current.myDeck) : undefined;
       void gameSaver.observe(
         ctl,
         sourceOf(ctl, deck, last.current && !last.current.scenario ? last.current : undefined),
@@ -244,15 +255,17 @@ export default function PlayRoute() {
   };
   if (ctl && reviewing) {
     return (
-      <ReviewScreen
-        gameId={reviewing.id}
-        record={reviewing.record}
-        meta={reviewing.meta}
-        cards={ctl.cards}
-        backLabel="Back to the board"
-        onBack={() => setReviewing(null)}
-        onHome={goHome}
-      />
+      <Suspense fallback={<main className="page" id="main" aria-busy="true" />}>
+        <ReviewScreen
+          gameId={reviewing.id}
+          record={reviewing.record}
+          meta={reviewing.meta}
+          cards={ctl.cards}
+          backLabel="Back to the board"
+          onBack={() => setReviewing(null)}
+          onHome={goHome}
+        />
+      </Suspense>
     );
   }
   if (ctl) {

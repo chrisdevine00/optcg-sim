@@ -18,7 +18,9 @@ import { manifest } from '@optcg/cards/browser';
 import { CardFace } from '../art/index.ts';
 import { META_IDS } from '../cards/meta.ts';
 import { emptyFilters, filterCards, type CostFilter } from '../cards/filters.ts';
-import { DECKS } from '../play/setup/decks.ts';
+import { DECKS, deckById, savedOptions } from '../play/setup/decks.ts';
+import { deckTitle } from './names.ts';
+import { PreviewButton } from './PreviewButton.tsx';
 import { TRAINING_DECKS } from './training.ts';
 import { Link, navigate, usePath } from '../router.tsx';
 import { useAllCards } from './allCards.ts';
@@ -87,6 +89,7 @@ export default function DecksRoute() {
 
 function DeckList() {
   const decks = useDecks();
+  const saved = savedOptions();
   const { cards } = useAllCards();
   const [from, setFrom] = useState('');
   const newDeck = (init?: Partial<SavedDeck>) => navigate(deckPath(createDeck(init).id));
@@ -112,7 +115,7 @@ function DeckList() {
               <option value="">Choose a list…</option>
               {DECKS.map((d) => (
                 <option key={d.id} value={d.id}>
-                  {d.name}: {d.source}
+                  {deckTitle(d)}: {d.source}
                 </option>
               ))}
             </select>
@@ -122,11 +125,16 @@ function DeckList() {
               disabled={!from}
               onClick={() => {
                 const d = DECKS.find((x) => x.id === from)!;
-                newDeck({ name: `${d.name} (copy)`, leader: d.spec.leader, main: d.spec.main });
+                newDeck({
+                  name: `${deckTitle(d)} (copy)`,
+                  leader: d.spec.leader,
+                  main: d.spec.main,
+                });
               }}
             >
               Copy list
             </button>
+            <PreviewButton deck={DECKS.find((x) => x.id === from)} className="btn" />
           </span>
         </span>
       </div>
@@ -139,7 +147,7 @@ function DeckList() {
         {TRAINING_DECKS.map((d) => (
           <li key={d.id}>
             <Link to={`/train/${d.id.replace(/^training:/, '')}`}>{d.name}</Link>{' '}
-            <span className="subtle">{d.note}</span>
+            <span className="subtle">{d.note}</span> <PreviewButton deck={deckById(d.id)} />
           </li>
         ))}
       </ul>
@@ -172,6 +180,7 @@ function DeckList() {
                       </span>
                     )}
                   </Link>
+                  <PreviewButton deck={saved.find((o) => o.id === d.id)} />
                 </li>
               );
             })}

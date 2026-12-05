@@ -26,6 +26,8 @@ import {
 import { TUTORIAL_DECK_IDS } from '../../tutorial/decks.ts';
 import { SCENARIOS } from './scenarios.ts';
 import { checkSetupDeck, unavailableText } from './check.ts';
+import { deckTitle } from '../../decks/names.ts';
+import { PreviewButton } from '../../decks/PreviewButton.tsx';
 
 /**
  * Turn-time copy (review M5a-21). It must match docs/benchmarks.md "Pacing"; `app/test/setup-copy.test.ts`
@@ -515,13 +517,13 @@ function DeckPicker({
             <option key={d.id} value={d.id}>
               {d.archetype === SAVED || d.archetype === TUTORIAL || d.archetype === TRAINING
                 ? `${d.name} · ${d.leader}`
-                : `List ${i + 1}: ${d.source}`}
+                : `${d.build ?? `List ${i + 1}`}: ${d.source}`}
             </option>
           ))}
         </select>
       </label>
       <p className="subtle small">
-        {current.spec.main.length} cards · {current.name} ·{' '}
+        {current.spec.main.length} cards · {deckTitle(current)} ·{' '}
         {current.archetype === SAVED ? (
           <Link to={`/decks/${current.id.replace(/^saved:/, '')}`}>edit in the deck builder</Link>
         ) : current.archetype === TRAINING ? (
@@ -535,6 +537,9 @@ function DeckPicker({
             source decklist
           </a>
         )}
+      </p>
+      <p className="deck-preview-row">
+        <PreviewButton deck={current} label="Preview this deck" where={legend} />
       </p>
       {unavailable.length > 0 && (
         <div className="deck-problems" data-testid={`deck-unavailable-${name}`}>

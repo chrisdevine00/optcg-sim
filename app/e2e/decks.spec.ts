@@ -25,7 +25,7 @@ const ROCKS = [
 
 async function importDeck(page: Page, text: string) {
   await page.goto('./decks');
-  await page.getByRole('button', { name: 'New deck' }).click();
+  await page.getByRole('button', { name: 'New deck', exact: true }).click();
   await expect(page.locator('.builder')).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: 'Import', exact: true }).click();
   await page.locator('#import-text').fill(text);
@@ -55,7 +55,7 @@ test.describe('M6: deck builder', () => {
 
   test('an import with an unknown ID suggests the card its name matches', async ({ page }) => {
     await page.goto('./decks');
-    await page.getByRole('button', { name: 'New deck' }).click();
+    await page.getByRole('button', { name: 'New deck', exact: true }).click();
     await page.getByRole('button', { name: 'Import', exact: true }).click();
     await page.locator('#import-text').fill('1xOP17-039\n4 OP17-999 Charlotte Linlin');
     await expect(page.getByRole('button', { name: /^Import 0 cards$/ })).toBeDisabled();
@@ -167,7 +167,7 @@ test.describe('M6: deck builder', () => {
       await importDeck(other, ROCKS);
       await other.close();
       await page.goto('./decks');
-      await page.getByRole('button', { name: 'New deck' }).click();
+      await page.getByRole('button', { name: 'New deck', exact: true }).click();
       await expect(page.locator('.builder')).toBeVisible({ timeout: 20_000 });
       const n = await page.evaluate(
         () => (JSON.parse(localStorage.getItem('optcg.decks.v1') ?? '[]') as unknown[]).length,

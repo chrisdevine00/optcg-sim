@@ -2654,3 +2654,8 @@
     transition: none;
   }
 }
+
+/* Setup: the "Preview this deck" button under a deck picker. */
+.deck-preview-row {
+  margin: 0;
+}

@@ -113,7 +113,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Don Marlon package"
         },
         {
           "event": "[OP17.5] ChinoizeCup #121 Monday",
@@ -182,7 +183,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Kaido package"
         },
         {
           "event": "[OP17.5] Win a box | Rumble league #12",
@@ -251,7 +253,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Tempo tech"
         }
       ]
     },
@@ -358,7 +361,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Black Hole package"
         },
         {
           "event": "[OP17 NEW BANNED] Win a box | Rumble league #11",
@@ -431,7 +435,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Consistency"
         },
         {
           "event": "[OP17] Win a box | Rumble league #10",
@@ -504,7 +509,8 @@
             "losses": 2,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Baby 5 package"
         }
       ]
     },
@@ -618,7 +624,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Counter-heavy"
         },
         {
           "event": "[OP17.5] ChinoizeCup #122 Tuesday",
@@ -703,7 +710,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Roronoa Zoro package"
         },
         {
           "event": "[OP17.5] ChinoizeCup #121 Monday",
@@ -788,7 +796,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Consistency"
         }
       ]
     },
@@ -899,7 +908,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Counter-heavy"
         },
         {
           "event": "[OP17.5] ChinoizeCup #122 Tuesday",
@@ -976,7 +986,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Counter-heavy · Nami"
         },
         {
           "event": "[OP17.5] Win a box | Rumble league #12",
@@ -1065,7 +1076,8 @@
             "losses": 2,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Monkey.D.Luffy package"
         }
       ]
     },
@@ -1171,7 +1183,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Nola package"
         },
         {
           "event": "[OP17.5] ChinoizeCup #122 Tuesday",
@@ -1260,7 +1273,8 @@
             "losses": 2,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "X.Drake package"
         },
         {
           "event": "[OP17.5] Win a box | Rumble league #12",
@@ -1341,7 +1355,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Black Maria package"
         }
       ]
     },
@@ -1451,7 +1466,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Sanji package"
         },
         {
           "event": "[OP17.5] ChinoizeCup #121 Monday",
@@ -1520,7 +1536,8 @@
             "losses": 0,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Tempo tech"
         },
         {
           "event": "[OP17] ChinoizeCup #103 Monday",
@@ -1597,7 +1614,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Roronoa Zoro package"
         }
       ]
     },
@@ -1704,7 +1722,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Enel package"
         },
         {
           "event": "[OP17] ChinoizeCup #116 Tuesday",
@@ -1789,7 +1808,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Franky package"
         },
         {
           "event": "[OP17] ChinoizeCup #112 Monday",
@@ -1874,7 +1894,8 @@
             "losses": 0,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Sanji package"
         }
       ]
     },
@@ -1976,7 +1997,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Consistency"
         },
         {
           "event": "[OP17.5] ChinoizeCup #118 Monday",
@@ -2053,7 +2075,8 @@
             "losses": 0,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Consistency · Pirates Docking Six"
         },
         {
           "event": "[OP17 NEW BANNED] Win a box | Rumble league #11",
@@ -2134,7 +2157,8 @@
             "losses": 2,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Hand pressure"
         }
       ]
     },
@@ -2248,7 +2272,8 @@
             "losses": 2,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Removal tech"
         },
         {
           "event": "[OP17 NEW BANNED] Win a box | Rumble league #11",
@@ -2337,7 +2362,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Removal tech · Silvers Rayleigh"
         },
         {
           "event": "[OP17] ChinoizeCup #109 Monday",
@@ -2414,7 +2440,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Boa Hancock package"
         }
       ]
     },
@@ -2520,7 +2547,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "\"Buddha\" Sengoku package"
         },
         {
           "event": "[OP17.5] ChinoizeCup #118 Monday",
@@ -2601,7 +2629,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Consistency"
         },
         {
           "event": "[OP17 NEW BANNED] Win a box | Rumble league #11",
@@ -2678,7 +2707,8 @@
             "losses": 0,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Consistency · Donquixote Rosinante"
         }
       ]
     },
@@ -2776,7 +2806,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Consistency"
         },
         {
           "event": "[OP17.5] ChinoizeCup #121 Monday",
@@ -2853,7 +2884,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Top end"
         },
         {
           "event": "[OP17.5] ChinoizeCup #118 Monday",
@@ -2926,7 +2958,8 @@
             "losses": 2,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Removal tech"
         }
       ]
     },
@@ -3028,7 +3061,8 @@
             "losses": 0,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Raki package"
         },
         {
           "event": "[OP17.5] ChinoizeCup #121 Monday",
@@ -3109,7 +3143,8 @@
             "losses": 2,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Consistency"
         },
         {
           "event": "[OP17.5] Win a box | Rumble league #12",
@@ -3182,7 +3217,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "El Thor package"
         }
       ]
     },
@@ -3279,7 +3315,8 @@
             "losses": 2,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Sanji package"
         },
         {
           "event": "[OP17.5] Win a box | Rumble league #12",
@@ -3364,7 +3401,8 @@
             "losses": 2,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Counter-heavy"
         },
         {
           "event": "[OP18] ChinoizeCup #137 TUESDAY",
@@ -3449,7 +3487,8 @@
             "losses": 2,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Nico Robin package"
         }
       ]
     },
@@ -3542,7 +3581,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Shanks package"
         },
         {
           "event": "[OP18] ChinoizeCup #141 WEDNESDAY",
@@ -3623,7 +3663,8 @@
             "losses": 2,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Consistency"
         },
         {
           "event": "[OP18] ChinoizeCup #136 MONDAY",
@@ -3700,7 +3741,8 @@
             "losses": 3,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Sanji & Pudding package"
         }
       ]
     }

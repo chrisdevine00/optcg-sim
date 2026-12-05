@@ -441,3 +441,13 @@
   min-height: 24px;
   line-height: 24px;
 }
+/* A saved deck's card: the link to the builder, and the Preview button under it. */
+.deck-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+.deck-card .deck-card-link {
+  align-self: stretch;
+}

@@ -7,6 +7,7 @@
 import { automation, playsFully, type Card } from '@optcg/cards';
 import meta from '../../../docs/research/meta-lists.json';
 import { SCRIPTED } from '../cards/scripts.ts';
+import { leaderNames } from '../decks/names.ts';
 import { dateRange } from './stale.ts';
 import type { Cell, Guide, GuideMatchup, Tile } from './types.ts';
 
@@ -41,19 +42,8 @@ export const countingMethod = (): string => META.countingMethod;
 export const metaAsOf = (): string => META.asOf;
 
 /** "Luffy (Black)", "Enel (Purple)": two archetypes with one Leader name are told apart by colour. */
-export function displayNames(archetypes: readonly MetaArchetype[] = META.archetypes) {
-  const count = new Map<string, number>();
-  for (const a of archetypes) count.set(a.name, (count.get(a.name) ?? 0) + 1);
-  const out = new Map<string, string>();
-  for (const a of archetypes)
-    out.set(
-      a.leaderId,
-      (count.get(a.name) ?? 0) > 1
-        ? `${a.name.replace(/^Monkey\.D\./, '')} (${a.colors.join('/')})`
-        : a.name,
-    );
-  return out;
-}
+export const displayNames = (archetypes: readonly MetaArchetype[] = META.archetypes) =>
+  leaderNames(archetypes);
 
 const NAMES = displayNames();
 

@@ -121,7 +121,8 @@
             "losses": 0,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Standard"
         },
         {
           "event": "[EB05] ChinoizeCup #133 MONDAY",
@@ -194,7 +195,8 @@
             "losses": 0,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Standard · Don Marlon"
         },
         {
           "event": "[EB05] ChinoizeCup #125 TUESDAY",
@@ -267,7 +269,8 @@
             "losses": 0,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Standard · Captain John"
         }
       ]
     },
@@ -381,7 +384,8 @@
             "losses": 0,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Brook package"
         },
         {
           "event": "[EB05] ChinoizeCup #124 MONDAY",
@@ -462,7 +466,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Ripley package"
         },
         {
           "event": "[OP17]Win a Box - Aegean Pirate Cup #6",
@@ -547,7 +552,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Tony Tony.Chopper package"
         }
       ]
     },
@@ -648,7 +654,8 @@
             "losses": 0,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Counter-heavy"
         },
         {
           "event": "[OP17.5] ChinoizeCup #122 Tuesday",
@@ -733,7 +740,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Roronoa Zoro package"
         },
         {
           "event": "[OP17] ChinoizeCup #113 Tuesday",
@@ -814,7 +822,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "You Can Be My Samurai!! package"
         }
       ]
     },
@@ -914,7 +923,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Consistency"
         },
         {
           "event": "[OP17] ChinoizeCup #106 Monday",
@@ -983,7 +993,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Shiryu package"
         },
         {
           "event": "[EB05] ChinoizeCup #127 MONDAY",
@@ -1056,7 +1067,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Consistency · Genbo"
         }
       ]
     },
@@ -1158,7 +1170,8 @@
             "losses": 0,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Standard"
         },
         {
           "event": "[OP17] ChinoizeCup #110 Tuesday",
@@ -1231,7 +1244,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Standard · Charlotte Brulee"
         },
         {
           "event": "[OP17] ChinoizeCup #109 Monday",
@@ -1304,7 +1318,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Standard · Baby 5"
         }
       ]
     },
@@ -1408,7 +1423,8 @@
             "losses": 0,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Black Maria package"
         },
         {
           "event": "[OP17]Win a Box - Aegean Pirate Cup #6",
@@ -1489,7 +1505,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Nola package"
         },
         {
           "event": "[OP17] ChinoizeCup #107 Tuesday",
@@ -1570,7 +1587,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Kaido package"
         }
       ]
     },
@@ -1674,7 +1692,8 @@
             "losses": 0,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Franky package"
         },
         {
           "event": "[OP17] ChinoizeCup #116 Tuesday",
@@ -1743,7 +1762,8 @@
             "losses": 0,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Consistency"
         },
         {
           "event": "ROAD TO FINALS UTRECHT - WIN A CASE",
@@ -1820,7 +1840,8 @@
             "losses": 2,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Removal tech"
         }
       ]
     },
@@ -1925,7 +1946,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Consistency"
         },
         {
           "event": "[EB05] ChinoizeCup #125 TUESDAY",
@@ -2006,7 +2028,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Consistency · Sugar"
         },
         {
           "event": "[OP17.5] ChinoizeCup #118 Monday",
@@ -2087,7 +2110,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Consistency · Tsuru"
         }
       ]
     },
@@ -2200,7 +2224,8 @@
             "losses": 0,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Sanji package"
         },
         {
           "event": "[OP18] ChinoizeCup #141 WEDNESDAY",
@@ -2281,7 +2306,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Consistency"
         },
         {
           "event": "[OP18] ChinoizeCup #138 WEDNESDAY",
@@ -2358,7 +2384,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Consistency · Franky"
         }
       ]
     },
@@ -2451,7 +2478,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Consistency"
         },
         {
           "event": "[OP18] ChinoizeCup #141 WEDNESDAY",
@@ -2532,7 +2560,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Mr.1(Daz.Bonez) package"
         },
         {
           "event": "[OP18] ChinoizeCup #137 TUESDAY",
@@ -2601,7 +2630,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Borsalino package"
         }
       ],
       "guidePending": true
@@ -2696,7 +2726,8 @@
             "losses": 0,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Counter-heavy"
         },
         {
           "event": "[OP18] ChinoizeCup #137 TUESDAY",
@@ -2773,7 +2804,8 @@
             "losses": 0,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Roronoa Zoro package"
         },
         {
           "event": "[OP18] ChinoizeCup #136 MONDAY",
@@ -2846,7 +2878,8 @@
             "losses": 0,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Lightning Dragon package"
         }
       ],
       "guidePending": true
@@ -2937,7 +2970,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Lightning Dragon package"
         },
         {
           "event": "[OP17] ChinoizeCup #106 Monday",
@@ -3018,7 +3052,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Monkey.D.Garp package"
         },
         {
           "event": "[OP18] ChinoizeCup #141 WEDNESDAY",
@@ -3091,7 +3126,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Jewelry Bonney package"
         }
       ],
       "guidePending": true
@@ -3189,7 +3225,8 @@
             "losses": 0,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Electrical Luna package"
         },
         {
           "event": "[OP18] ChinoizeCup #137 TUESDAY",
@@ -3270,7 +3307,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Tempo tech"
         },
         {
           "event": "[OP17]Win a Box - Aegean Pirate Cup #6",
@@ -3355,7 +3393,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Jewelry Bonney package"
         }
       ]
     },
@@ -3464,7 +3503,8 @@
             "losses": 0,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Gecko Moria package"
         },
         {
           "event": "[EB05] ChinoizeCup #131 TUESDAY",
@@ -3545,7 +3585,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Boa Hancock package"
         },
         {
           "event": "[OP17] ChinoizeCup #107 Tuesday",
@@ -3622,7 +3663,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Slave Arrow package"
         }
       ]
     },
@@ -3726,7 +3768,8 @@
             "losses": 0,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Raki package"
         },
         {
           "event": "[OP17] ChinoizeCup #115 Monday",
@@ -3807,7 +3850,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Monkey.D.Luffy package"
         },
         {
           "event": "[OP17.5] ChinoizeCup #121 Monday",
@@ -3888,7 +3932,8 @@
             "losses": 2,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "The Earth Will Not Lose! package"
         }
       ]
     },
@@ -3984,7 +4029,8 @@
             "losses": 1,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Shanks package"
         },
         {
           "event": "[OP18] ChinoizeCup #141 WEDNESDAY",
@@ -4065,7 +4111,8 @@
             "losses": 2,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Consistency"
         },
         {
           "event": "[OP18] ChinoizeCup #136 MONDAY",
@@ -4142,7 +4189,8 @@
             "losses": 3,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Sanji & Pudding package"
         }
       ]
     },
@@ -4242,7 +4290,8 @@
             "losses": 2,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Sanji package"
         },
         {
           "event": "[OP17.5] Win a box | Rumble league #12",
@@ -4327,7 +4376,8 @@
             "losses": 2,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Counter-heavy"
         },
         {
           "event": "[OP18] ChinoizeCup #137 TUESDAY",
@@ -4412,7 +4462,8 @@
             "losses": 2,
             "ties": 0
           },
-          "source": "Limitless platform API /tournaments/{id}/standings"
+          "source": "Limitless platform API /tournaments/{id}/standings",
+          "build": "Nico Robin package"
         }
       ]
     }

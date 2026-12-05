@@ -8,6 +8,7 @@ import { loadSet } from '@optcg/cards/browser';
 import type { DeckSpec } from '@optcg/engine';
 import { SCRIPTED } from '../../cards/scripts.ts';
 import meta from '../../../../docs/research/meta-lists.json';
+import { leaderNames } from '../../decks/names.ts';
 import { savedDeck, savedDecks, type SavedDeck } from '../../decks/store.ts';
 import { TRAINING_DECKS as TRAINING_LISTS, trainingSpec } from '../../decks/training.ts';
 import { TUTORIAL_DECK_IDS, TUTORIAL_DECK_ST21, TUTORIAL_DECK_ST22 } from '../../tutorial/decks.ts';
@@ -16,7 +17,14 @@ export interface DeckOption {
   id: string;
   archetype: string;
   leader: string;
+  /** The Leader's card name for a meta list; a deck's own name otherwise. */
   name: string;
+  /** What a meta list is built for ("Standard", "Tempo tech"): decks/names.ts. */
+  build?: string;
+  /** "Kaido · Tempo tech": the Leader and the build, where a deck is chosen or shown. */
+  title?: string;
+  /** One or two sentences on what the list is (the training decks; meta lists compute theirs). */
+  about?: string;
   colors: Color[];
   /** "6th · ChinoizeCup #122 Tuesday · 2026-10-13" */
   source: string;
@@ -31,6 +39,7 @@ interface MetaList {
   url: string;
   leader: string;
   main: { id: string; count: number }[];
+  build?: string;
 }
 interface MetaArchetype {
   id: string;
@@ -42,12 +51,20 @@ interface MetaArchetype {
 
 export const ARCHETYPES = (meta as unknown as { archetypes: MetaArchetype[] }).archetypes;
 
+const LEADER_NAMES = leaderNames(ARCHETYPES);
+
+/** The lists of one archetype as the file has them (the preview names a list against its siblings). */
+export const archetypeLists = (archetype: string): readonly { id: string; count: number }[][] =>
+  ARCHETYPES.find((a) => a.id === archetype)?.lists.map((l) => l.main) ?? [];
+
 export const DECKS: DeckOption[] = ARCHETYPES.flatMap((a) =>
   a.lists.map((l, i) => ({
     id: `${a.id}#${i + 1}`,
     archetype: a.id,
     leader: a.leaderId,
     name: a.name,
+    build: l.build ?? `List ${i + 1}`,
+    title: `${LEADER_NAMES.get(a.leaderId) ?? a.name} · ${l.build ?? `List ${i + 1}`}`,
     colors: a.colors,
     source: `${l.placing} · ${l.event.replace(/^\[[^\]]*\]\s*/, '')} · ${l.date}`,
     url: l.url,
@@ -97,6 +114,7 @@ export const TRAINING_DECKS: DeckOption[] = TRAINING_LISTS.map((d) => ({
   archetype: TRAINING,
   leader: d.leader,
   name: d.name,
+  about: `${d.from} ${d.note}`,
   colors: ARCHETYPES.find((a) => a.id === d.archetypeId)?.colors ?? [],
   source: 'A training deck',
   url: d.url,

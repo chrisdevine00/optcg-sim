@@ -10,6 +10,7 @@
  * rotated, over a restricted limit).
  */
 import type { Card, CardCategory, Color, Legality } from '../src/schema.ts';
+import { buildsOf } from '../src/builds.ts';
 
 /** `GET /tournaments?game=OP` entry. */
 export interface LimitlessTournament {
@@ -53,6 +54,8 @@ export interface MetaList {
   players: number;
   record: { wins: number; losses: number; ties: number } | null;
   source: string;
+  /** What the list is built for ("Standard", "Removal tech"): written by `labelBuilds`. */
+  build?: string;
 }
 
 export interface Archetype {
@@ -517,4 +520,21 @@ export function report(r: ReportInput): string {
     t.skipped.map((s) => `${s.event}: ${s.reason}`),
   );
   return lines.join('\n') + '\n';
+}
+
+/**
+ * Writes `build` on every list: what it is built for, named against the Leader's other lists
+ * (cards/src/builds.ts). Run by meta:update before it writes, and by `npm run meta:builds`.
+ */
+export function labelBuilds(meta: MetaFile, lookup: (id: string) => Card | undefined): MetaFile {
+  for (const a of meta.archetypes) {
+    const builds = buildsOf(
+      a.lists.map((l) => l.main),
+      lookup,
+    );
+    a.lists.forEach((l, i) => {
+      l.build = builds[i]!.label;
+    });
+  }
+  return meta;
 }

@@ -91,3 +91,18 @@
   flex: 1 1 10rem;
   font-variant-numeric: tabular-nums;
 }
+/* A deck's row: the link to its page, and the Preview button beside it. */
+.train-decks li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.train-decks .train-deck {
+  flex: 1;
+  min-width: 0;
+}
+.train-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

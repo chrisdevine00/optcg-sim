@@ -186,6 +186,7 @@ The decks are Starter Deck ST-21 (Monkey.D.Luffy, yours: you always go second) a
    - **Your deck:** the last deck used, or a saved deck, or an archetype list from the meta explorer. Each shows leader art, name, colours, and scripting coverage ("50 of 50 cards automated").
    - **Opponent:** an archetype from the meta explorer (it brings its playbook) or one of your saved decks (the AI then uses the generic playbook, labelled as such). Tier: Rookie, Pirate, Warlord (default), Emperor, each with a one-line description and its typical turn time.
    - **Game options:** mode (Practice default, Strict, Hotseat, Open hands), who goes first (**Roll for it** default · I go first · I go second · AI chooses; "Rock-paper-scissors" is a setting under Game), coach verbosity.
+   - **Preview (2026-12-04):** each deck picker has **Preview this deck**: a dialog with the deck's name (the Leader and what the list is built for), where it comes from, and every card with its count, as a list by cost or a grid of cards; a card opens the inspector (DECISIONS 2026-12-04).
    **Keys:** Tab between columns; arrows within a list; Enter opens a picker; S starts.
    **SR (polite):** "Setup. Your deck: Rocks. Opponent: Kaido, Pirate. Start button."
 

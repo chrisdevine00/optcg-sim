@@ -91,7 +91,7 @@ const game = (over: Partial<GameMeta>): { meta: GameMeta } => ({
     myLeader: 'Franky',
     opponentLeader: 'Rocks.D.Xebec',
     tier: 'pirate',
-    deckName: 'Franky · GP crossover',
+    deckName: 'Franky · Sanji Blocker tech',
     myDeck: 'training:franky-gp',
     opponentArchetype: 'OP17-039-rocks',
     turns: 9,
