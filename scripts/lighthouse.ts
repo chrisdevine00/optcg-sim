@@ -8,7 +8,11 @@
  *
  * It builds nothing: it expects `app/dist`. It serves that with scripts/serve-dist.ts and drives
  * Playwright's Chromium (found through `chromium.executablePath()`, launched by chrome-launcher).
- * Writes `test-results/lighthouse.json` and `.md` whatever the verdict. Asserts only with
+ * Writes `test-results/lighthouse.json` and `.md` whatever the verdict, and beside them
+ * `lighthouse-diagnostics.json`: for each route's median run, what the main thread spent its time
+ * on (by kind of work, by script, and every long task), so a missed bound can be read from the
+ * artifact. `--traces` also saves that run's Chromium trace (`lighthouse-trace-<route>.json.gz`).
+ * Asserts only with
  * `--assert` (the perf workflow passes it): performance median >= 85 and accessibility median >= 90
  * per route, which is the 1.5-times-bound form of the requirement of 90 (docs/runbooks/testing.md
  * "Time and statistics"). `--release` is 5 runs asserted at the requirement, 90. `--mobile` records
@@ -16,6 +20,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { chromium } from '@playwright/test';
 import { launch } from 'chrome-launcher';
 import lighthouse from 'lighthouse';
@@ -71,6 +76,7 @@ interface Args {
   assert: boolean;
   release: boolean;
   mobile: boolean;
+  traces: boolean;
   out: string;
 }
 
@@ -81,6 +87,7 @@ function parseArgs(argv: string[]): Args {
     assert: false,
     release: false,
     mobile: false,
+    traces: false,
     out: 'test-results',
   };
   for (let i = 0; i < argv.length; i++) {
@@ -94,6 +101,7 @@ function parseArgs(argv: string[]): Args {
       a.assert = true;
       a.runs = Math.max(a.runs, 5);
     } else if (k === '--mobile') a.mobile = true;
+    else if (k === '--traces') a.traces = true;
     else if (k !== '--') throw new Error(`Unknown argument ${k}`);
   }
   if (!Number.isInteger(a.runs) || a.runs < 1) throw new Error('--runs needs a positive integer');
@@ -102,10 +110,67 @@ function parseArgs(argv: string[]): Args {
 
 type Lhr = {
   lighthouseVersion: string;
-  environment: { hostUserAgent: string };
+  environment: { hostUserAgent: string; benchmarkIndex: number };
   categories: Record<string, { score: number | null }>;
-  audits: Record<string, { numericValue?: number }>;
+  audits: Record<
+    string,
+    {
+      numericValue?: number;
+      details?: { items?: Record<string, unknown>[]; debugData?: Record<string, unknown> };
+    }
+  >;
 };
+
+/** What explains one run's blocking time: all times are ms as Lighthouse reports them (simulated). */
+export interface Diagnosis {
+  /** Lighthouse's own measure of the host's speed (higher is faster), taken before the load. */
+  benchmarkIndex: number;
+  performance: number;
+  tbt: number;
+  /** Main-thread time by kind of work, largest first (`mainthread-work-breakdown`). */
+  mainThread: { group: string; ms: number }[];
+  /** Main-thread time by script (`bootup-time`). */
+  bootup: { url: string; total: number; scripting: number; scriptParseCompile: number }[];
+  /** Every task over 50 ms with its split by kind of work (`long-tasks`), in start order. */
+  longTasks: Record<string, unknown>[];
+  /** Counts of tasks and requests (`diagnostics`). */
+  totals: Record<string, unknown>;
+}
+
+/** The index of the median run: the middle one by performance, ties broken by blocking time. */
+export function medianIndex(runs: readonly Run[]): number {
+  const order = runs
+    .map((r, i) => ({ r, i }))
+    .sort((a, b) => a.r.performance - b.r.performance || b.r.tbt - a.r.tbt);
+  return order[(order.length - 1) >> 1]?.i ?? 0;
+}
+
+export function diagnose(lhr: Lhr): Diagnosis {
+  const items = (id: string) => lhr.audits[id]?.details?.items ?? [];
+  const n = (x: unknown) => (typeof x === 'number' ? Math.round(x * 10) / 10 : NaN);
+  const long = lhr.audits['long-tasks']?.details?.debugData as
+    { urls?: string[]; tasks?: ({ urlIndex: number } & Record<string, unknown>)[] } | undefined;
+  return {
+    benchmarkIndex: lhr.environment.benchmarkIndex,
+    performance: Math.round((lhr.categories.performance?.score ?? 0) * 100),
+    tbt: Math.round(lhr.audits['total-blocking-time']?.numericValue ?? NaN),
+    mainThread: items('mainthread-work-breakdown').map((i) => ({
+      group: String(i.group),
+      ms: n(i.duration),
+    })),
+    bootup: items('bootup-time').map((i) => ({
+      url: String(i.url),
+      total: n(i.total),
+      scripting: n(i.scripting),
+      scriptParseCompile: n(i.scriptParseCompile),
+    })),
+    longTasks: (long?.tasks ?? []).map(({ urlIndex, ...t }) => ({
+      url: long?.urls?.[urlIndex] ?? '',
+      ...t,
+    })),
+    totals: items('diagnostics')[0] ?? {},
+  };
+}
 
 function toRun(lhr: Lhr): Run {
   const score = (id: string) => Math.round((lhr.categories[id]?.score ?? 0) * 100);
@@ -150,8 +215,13 @@ async function main() {
     runsPerRoute: args.runs,
     routes: [],
   };
+  const diagnostics: ({
+    name: string;
+    medianRun: number;
+    benchmarkIndexes: number[];
+  } & Diagnosis)[] = [];
   try {
-    const audit = async (path: string, desktop: boolean): Promise<Lhr> => {
+    const audit = async (path: string, desktop: boolean): Promise<{ lhr: Lhr; trace: unknown }> => {
       const url = `http://127.0.0.1:${port}${BASE}${path}`;
       const flags = {
         port: chrome.port,
@@ -185,20 +255,38 @@ async function main() {
         throw new Error(`${url}: ${lhr.runtimeError.code} ${lhr.runtimeError.message}`);
       out.lighthouse = lhr.lighthouseVersion;
       chromeVersion = lhr.environment.hostUserAgent;
-      return lhr;
+      return { lhr, trace: (res.artifacts as { Trace?: unknown }).Trace };
     };
+    mkdirSync(args.out, { recursive: true });
     for (const route of routes) {
       const runs: Run[] = [];
+      const kept: { diagnosis: Diagnosis; trace: unknown }[] = [];
       for (let i = 0; i < args.runs; i++) {
-        runs.push(toRun(await audit(route.path, true)));
-        console.log(`${route.name} run ${i + 1}/${args.runs}: ${fmt(runs[i]!)}`);
+        const { lhr, trace } = await audit(route.path, true);
+        runs.push(toRun(lhr));
+        kept.push({ diagnosis: diagnose(lhr), trace: args.traces ? trace : undefined });
+        console.log(
+          `${route.name} run ${i + 1}/${args.runs}: ${fmt(runs[i]!)} (benchmark index ${lhr.environment.benchmarkIndex})`,
+        );
       }
       out.routes.push({ name: route.name, path: route.path, runs, ...summarise(runs) });
+      const mid = medianIndex(runs);
+      diagnostics.push({
+        name: route.name,
+        medianRun: mid + 1,
+        benchmarkIndexes: kept.map((k) => k.diagnosis.benchmarkIndex),
+        ...kept[mid]!.diagnosis,
+      });
+      if (kept[mid]!.trace)
+        writeFileSync(
+          join(args.out, `lighthouse-trace-${route.name}.json.gz`),
+          gzipSync(JSON.stringify(kept[mid]!.trace)),
+        );
     }
     if (args.mobile) {
       out.mobile = [];
       for (const route of routes) {
-        out.mobile.push({ name: route.name, run: toRun(await audit(route.path, false)) });
+        out.mobile.push({ name: route.name, run: toRun((await audit(route.path, false)).lhr) });
       }
     }
   } finally {
@@ -207,8 +295,11 @@ async function main() {
   }
   out.chrome = chromeVersion;
 
-  mkdirSync(args.out, { recursive: true });
   writeFileSync(join(args.out, 'lighthouse.json'), JSON.stringify(out, null, 2) + '\n');
+  writeFileSync(
+    join(args.out, 'lighthouse-diagnostics.json'),
+    JSON.stringify({ throttle: out.throttle, routes: diagnostics }, null, 2) + '\n',
+  );
   const md = [
     `Lighthouse ${out.lighthouse}, ${out.chrome}; desktop 1350x940, simulated throttle RTT ${THROTTLE.rttMs} ms, ${THROTTLE.throughputKbps / 1024} Mbps, CPU ${THROTTLE.cpuSlowdownMultiplier}x; ${args.runs} cold run(s) per route, median (min to max of performance).`,
     '',
