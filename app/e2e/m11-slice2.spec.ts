@@ -47,9 +47,15 @@ test.describe('slice 2: actions on the card', () => {
     // Tap Counter cards in hand: the total runs on the card.
     const counters = page.locator('[data-zone="hand"][data-glyph="play"]');
     await counters.first().click();
+    // One card is not enough yet: the bar says how much more, and that more cards can be added.
     await expect(bar.locator('.ab-note')).toContainText('6000 vs 7000: still hits');
-    await expect(page.locator('#bar-defend')).toHaveText(/Confirm Counter \+1000/);
+    await expect(bar.locator('.ab-note')).toContainText(
+      '+2000 more stops it: tap another lit card',
+    );
+    await expect(page.locator('#bar-defend')).toHaveText(/Play \+1000 anyway/);
     await expect(page.locator('#bar-defend')).not.toHaveClass(/primary/);
+    // "Take the hit" comes before it: the commit that saves nothing is never the first button.
+    await expect(bar.getByRole('menuitem').first()).toHaveText('Take the hit');
     await page.locator('[data-zone="hand"][data-glyph="play"]').first().click();
     await expect(bar.locator('.ab-note')).toContainText('tied: the attacker wins');
     await page.locator('[data-zone="hand"][data-glyph="play"]').first().click();
@@ -153,5 +159,82 @@ test.describe('slice 2: actions on the card', () => {
     // One card to choose: the drop is the confirm. The card left the field for the trash.
     await expect(page.locator(`[data-zone="my-chars"].bc[data-handle="${handle}"]`)).toHaveCount(0);
     expect(before).toBe(5);
+  });
+});
+
+test.describe('2026-12-05: more than one Counter, and a card can be read while defending', () => {
+  test('a Counter card dragged onto the defended card is added; a second one too', async ({
+    page,
+  }) => {
+    await attacked(page);
+    await page.keyboard.down('r');
+    const bar = page.getByRole('menu', { name: /^Defence for / });
+    await expect(bar).toBeVisible();
+    const leader = page.locator('[data-zone="my-row"].bc-leader');
+    const lit = page.locator('[data-zone="hand"][data-glyph="play"]');
+    const to = mid((await leader.boundingBox())!);
+    // Hand cards overlap (each covers the right edge of the one before it): grab a card by its
+    // left edge, the part that always shows.
+    const grip = async () => {
+      const b = (await lit.first().boundingBox())!;
+      // (and near its top: the hand peeks from the bottom edge, so a card's middle can be off-screen)
+      return { x: b.x + 20, y: b.y + 14 };
+    };
+    // The first card: dropped on the Leader, it is staged, not played.
+    await drag(page, await grip(), to);
+    await expect(page.locator('.dspot-label')).toContainText(/Counter \+1000/);
+    await page.mouse.up();
+    await expect(bar.locator('.ab-note')).toContainText('6000 vs 7000: still hits');
+    await expect(page.locator('#decision')).toHaveAttribute('data-kind', /block|counter/);
+    // A second and a third: the same way, and the defence is still open. (A dropped card flies to
+    // its place first; the next drag starts once it has landed.)
+    const landed = () => expect(page.locator('.drag-ghosts > *')).toHaveCount(0);
+    await landed();
+    await drag(page, await grip(), to);
+    await page.mouse.up();
+    await expect(bar.locator('.ab-note')).toContainText('tied: the attacker wins');
+    await landed();
+    await drag(page, await grip(), to);
+    await page.mouse.up();
+    await expect(bar.locator('.ab-note')).toContainText('8000 vs 7000: the attack fails');
+    await expect(page.locator('#bar-defend')).toHaveText(/Confirm Counter \+3000/);
+    await page.locator('#bar-defend').click();
+    await page.keyboard.up('r');
+    await expect(page.locator('.log-row').filter({ hasText: 'Attack fails' })).toHaveCount(1);
+  });
+
+  test('pointing at a card while defending opens its preview, with what the card can do', async ({
+    page,
+  }) => {
+    await attacked(page);
+    await page.keyboard.down('r');
+    await expect(page.getByRole('menu', { name: /^Defence for / })).toBeVisible();
+    const card = page.locator('[data-zone="hand"][data-glyph="play"]').first();
+    await card.hover();
+    const dock = page.locator('.dock');
+    await expect(dock).toBeVisible();
+    await expect(dock.getByTestId('dock-moves')).toContainText('Add to the Counter: +1000');
+    // The preview covers neither the card it shows, nor the two cards of the battle, nor the bar.
+    const box = (await dock.boundingBox())!;
+    const clear = async (sel: string) => {
+      const b = (await page.locator(sel).first().boundingBox())!;
+      return (
+        b.x >= box.x + box.width ||
+        b.x + b.width <= box.x ||
+        b.y >= box.y + box.height ||
+        b.y + b.height <= box.y
+      );
+    };
+    expect(await clear('[data-zone="my-row"].bc-leader')).toBe(true);
+    expect(await clear('[data-zone="opp-row"].bc-leader')).toBe(true);
+    expect(await clear('.actionbar')).toBe(true);
+    // Staging the card changes the move it lists; the opponent's Leader can be read too.
+    await card.click();
+    await page.locator('[data-zone="hand"][data-glyph="pick"]').first().hover();
+    await expect(dock.getByTestId('dock-moves')).toContainText('Take out of the Counter (+1000)');
+    await page.locator('[data-zone="opp-row"].bc-leader').hover();
+    await expect(dock).toContainText('Leader');
+    await expect(dock.getByTestId('dock-moves')).toHaveCount(0);
+    await page.keyboard.up('r');
   });
 });

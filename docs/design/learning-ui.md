@@ -82,7 +82,7 @@ Verbosity never changes the words, only how much is open. The snapshot tests in 
 
 - **Request:** Why or W for the last AI move; "Why?" links on any AI log line or battle-panel row (flows F10).
 - **Content:** the stored `Explanation` from that decision. Only public information (flows D9), and its certainty chip reads **"Public information only"** (`explanations.md`, certainty by context). AI turn plans show executed steps only; the rest reads "Further steps hidden until played".
-- **Empty states:** "Only legal move." for forced moves. "Rookie picks a random legal move, except that it always blocks or counters a lethal attack." for Rookie.
+- **Empty states:** "Only legal move." for forced moves. "Rookie picks a random legal move, except that it always blocks or counters a lethal attack and never declares an attack that cannot win." for Rookie.
 - Examples: `explanations.md` E12 (block), E13 (counter), E14 (turn plan), E16 (leader ability).
 
 ### 2.6 Lethal detector

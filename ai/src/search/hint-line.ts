@@ -710,13 +710,20 @@ function defenceHint(
     ctx,
   );
   const chosen = ranked[0]?.c ?? cands[0]!;
-  const canonical = expand(root, setup, view, chosen.actions);
-  const viewActions =
-    canonical.some(
-      (a) => a.type === 'counter' || (a.type === 'activate' && a.ability === 'counter'),
-    ) && canonical[canonical.length - 1]!.type !== 'endCounter'
-      ? [...canonical, { type: 'endCounter', player: me } as Action]
-      : canonical;
+  // A defence that plays Counters ends the Counter Step after them. The end is expanded with the
+  // rest, so a choice a [Counter] Event asks for (whom its +2000 goes to) is answered before it:
+  // added after the expansion, the end came while that choice was still open and the step could not
+  // be replayed (found 2026-12-05, when Rookie's games changed and a sampled position had one).
+  const covers = (a: Action) =>
+    a.type === 'counter' || (a.type === 'activate' && a.ability === 'counter');
+  const viewActions = expand(
+    root,
+    setup,
+    view,
+    chosen.actions.some(covers) && chosen.actions[chosen.actions.length - 1]!.type !== 'endCounter'
+      ? [...chosen.actions, { type: 'endCounter', player: me } as Action]
+      : chosen.actions,
+  );
   // Facts from the numbers the view shows: the battle and the cards staged.
   const n = battleNumbers(root);
   const handles = view.skeleton.handles;

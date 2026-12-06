@@ -5,8 +5,11 @@
  * out of the way, hidden from assistive technology and holding nothing focusable. Once the card is
  * clicked (or I, or Details on its action bar) the same preview **stays**: it is then a non-modal
  * dialog named for the card, with a real close button, and the board under it keeps working. The
- * card's actions are on its action bar, never here (board.md PD-9). The centred detail view that a
- * click used to open is gone: it showed the same things, bigger.
+ * centred detail view that a click used to open is gone: it showed the same things, bigger.
+ *
+ * The card's moves are listed here too (owner, 2026-12-05; until then they were on its action bar
+ * only, board.md PD-9): the same list the bar shows (`moves.ts`). In a passing preview they are
+ * words, since it takes no pointer; in one that stays they are buttons.
  */
 import {
   useEffect,
@@ -18,6 +21,7 @@ import { automation } from '@optcg/cards';
 import { CardFace } from '../../art/index.ts';
 import { SCRIPTED } from '../../cards/scripts.ts';
 import type { Rect } from '../board/layout.ts';
+import type { CardMove } from './moves.ts';
 import { num } from './text.ts';
 import type { G } from './ui.ts';
 
@@ -54,7 +58,10 @@ export function CardDock({
   onReset,
   wantFocus = false,
   onFocused,
+  moves = [],
 }: {
+  /** What the player can do with the card now (moves.ts); empty when nothing. */
+  moves?: CardMove[];
   g: G;
   handle: string;
   /** The preview stays (the card was clicked): it can be read, focused and closed. */
@@ -309,6 +316,32 @@ export function CardDock({
           {card.types.length > 0 && <p className="subtle">{card.types.join(' / ')}</p>}
           {stats}
           {pinned && <p className="subtle dock-where">{where}</p>}
+          {moves.length > 0 && (
+            <div
+              className="dock-moves"
+              data-testid="dock-moves"
+              {...(pinned ? { role: 'group', 'aria-label': 'What you can do with this card' } : {})}
+            >
+              <span className="dock-moves-h">You can</span>
+              {moves.map((m) =>
+                pinned && m.run ? (
+                  <button
+                    key={m.label}
+                    type="button"
+                    className="btn small dock-move"
+                    onClick={() => m.run?.()}
+                  >
+                    {m.label}
+                  </button>
+                ) : (
+                  <span key={m.label} className="dock-move" data-off={m.disabled ? '' : undefined}>
+                    {m.label}
+                    {m.disabled ? `: ${m.disabled}` : ''}
+                  </span>
+                ),
+              )}
+            </div>
+          )}
         </div>
       </div>
       <div

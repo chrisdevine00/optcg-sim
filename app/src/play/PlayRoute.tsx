@@ -115,7 +115,9 @@ async function startGame(choice: SetupChoice): Promise<GameController> {
   };
   if (choice.scenario) {
     const sc = scenarioFrom(choice.scenario);
-    const { mode, ...spec } = sc;
+    const { mode, ...named } = sc;
+    // A seed in the address replaces the scenario's own (the same position, other AI choices).
+    const spec = choice.seed !== undefined ? { ...named, seed: choice.seed } : named;
     const p1Leader = typeof sc.p1.leader === 'string' ? sc.p1.leader : sc.p1.leader.card;
     const p2Leader = typeof sc.p2.leader === 'string' ? sc.p2.leader : sc.p2.leader.card;
     // The AI's own list (its decklist, or its archetype's first list), and the public prior for

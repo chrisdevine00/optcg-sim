@@ -1,6 +1,7 @@
 /**
  * Rookie (ARCHITECTURE §4.2): a uniformly random legal action, except that it always blocks or
- * counters an attack that would win the game. It sees only its own `PlayerView` and picks only from
+ * counters an attack that would win the game, and (owner, 2026-12-05) never declares an attack
+ * that cannot win as declared. It sees only its own `PlayerView` and picks only from
  * `view.actions`, with a seeded RNG (never `Math.random`).
  */
 import {
@@ -14,6 +15,7 @@ import {
   type ViewCard,
 } from '@optcg/engine';
 import { minimal, type Explanation } from './explanation.ts';
+import { hasOnAttackEffect } from './on-attack.ts';
 
 export interface Decided {
   action: Action;
@@ -60,14 +62,30 @@ export function attackIsLethal(view: PlayerView): boolean {
   return (attacker?.power ?? 0) >= (leader.power ?? 0);
 }
 
+/**
+ * An attack that fails for certain: the attacker's power is below the target's now, and the card
+ * does nothing on attacking. Once an attack is declared only the defender can add power (Counters),
+ * so such an attack never lands and never costs the defender a card; it only rests the attacker,
+ * which can then be attacked. A random player made one in five of its attacks this way, which read
+ * as a fault rather than as a weak opponent.
+ */
+export function hopelessAttack(view: PlayerView, a: Action): boolean {
+  if (a.type !== 'attack') return false;
+  const attacker = cardByHandle(view, a.attacker);
+  const target = cardByHandle(view, a.target);
+  if (!attacker || !target) return false;
+  return (attacker.power ?? 0) < (target.power ?? 0) && !hasOnAttackEffect(attacker.card);
+}
+
 function pick<T>(items: readonly T[], rng: RngState): [T, RngState] {
   const [i, next] = nextInt(rng, items.length);
   return [items[i]!, next];
 }
 
 export function rookie(view: PlayerView, ctx: RookieContext): Decided {
-  // Never concede: a random concession would end games for no reason.
-  const options = view.actions.filter((a) => a.type !== 'concede');
+  // Never concede: a random concession would end games for no reason. Never an attack that
+  // cannot win as declared (ending the turn is always there instead).
+  const options = view.actions.filter((a) => a.type !== 'concede' && !hopelessAttack(view, a));
   if (options.length === 0) throw new Error('Rookie was asked to decide with no legal action.');
   const rng: RngState = seedRng(ctx.seed);
   const kind = view.decision?.kind;
@@ -106,7 +124,7 @@ export function rookie(view: PlayerView, ctx: RookieContext): Decided {
     action,
     options,
     'random',
-    'Rookie picks a random legal move, except that it always blocks or counters a lethal attack.',
+    'Rookie picks a random legal move, except that it always blocks or counters a lethal attack and never declares an attack that cannot win.',
   );
 }
 

@@ -369,7 +369,7 @@ function WhySection({
       {!ex ? (
         <p className="subtle">
           {g.ctl.config.tier === 'rookie'
-            ? 'Rookie picks a random legal move, except that it always blocks or counters a lethal attack.'
+            ? 'Rookie picks a random legal move, except that it always blocks or counters a lethal attack and never declares an attack that cannot win.'
             : 'No AI move to explain yet.'}
         </p>
       ) : (

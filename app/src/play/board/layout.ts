@@ -465,7 +465,14 @@ const hits = (a: Rect, b: Rect) =>
  * the focused element, it moves onto the board. On the board it avoids the attacker, the defender,
  * every lit card and the focused element, shrinking if no position is clear.
  */
-export function placeDock(L: Layout, avoid: Rect[], tall: boolean, pinned = false): Rect | null {
+export function placeDock(
+  L: Layout,
+  avoid: Rect[],
+  tall: boolean,
+  pinned = false,
+  /** What the preview must never cover, even when nothing on the board is clear (see below). */
+  must?: Rect[],
+): Rect | null {
   if (!tall && !avoid.some((a) => hits(a, L.dock))) return L.dock;
   // Never smaller than 80%, so the 63:88 art and the text keep their size (review M3-29).
   const sizes = [1, 0.9, 0.8].map((k) => ({
@@ -481,8 +488,22 @@ export function placeDock(L: Layout, avoid: Rect[], tall: boolean, pinned = fals
     }
   }
   // Nothing on the board is clear. Outside a tall decision the dock goes over the log, its
-  // default home. During one, a hover preview stays closed (the card's name carries the same
-  // information) and the inspector the player asked for takes the board's top-left.
+  // default home.
   if (!tall) return L.dock;
-  return pinned ? L.dockAlt : null;
+  // During a tall decision (a defence, a long choice, a lesson) the log is under the decision, so
+  // the preview goes over the board and may cover cards the decision is not about: it never covers
+  // the card it shows, the two cards of a battle, the card's own bar or what has focus (`must`).
+  // Until 2026-12-05 a hover preview stayed closed here; the owner could not read a card while
+  // defending without acting on it (DECISIONS 2026-12-05).
+  if (must) {
+    for (const s of sizes) {
+      for (let y = L.dockAlt.y; y + s.h <= L.H - 8; y += 8) {
+        for (let x = L.dockAlt.x; x + s.w <= L.boardW - 8; x += 8) {
+          const r = { x, y, w: s.w, h: s.h };
+          if (!must.some((a) => hits(a, r))) return r;
+        }
+      }
+    }
+  }
+  return pinned || must ? L.dockAlt : null;
 }

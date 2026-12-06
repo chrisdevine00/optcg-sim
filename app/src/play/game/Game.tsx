@@ -12,7 +12,6 @@ import {
   type KeyboardEvent as RKeyboardEvent,
   type MouseEvent as RMouseEvent,
 } from 'react';
-import { SCRIPTS } from '@optcg/cards';
 import type { Action, PlayerId } from '@optcg/engine';
 import {
   Board,
@@ -51,13 +50,14 @@ import '../fx.css';
 import { legalOf } from './legal.ts';
 import { cardName, num, other, statusSummary, winnerWords } from './text.ts';
 import { NO_STAGING, type G, type Staging, type UiMode } from './ui.ts';
-import { confirmWaste, unpayable, UNPAYABLE_NOTE } from './unpayable.ts';
+import { confirmWaste } from './unpayable.ts';
 import { CardDock, type DockState } from './Dock.tsx';
 import { BoardFx } from './Fx.tsx';
 import { useBoardDrag, type DragSource, type DropSpot } from './drag.tsx';
 import { ArtChoiceContext } from '../../art/index.ts';
 import { Dialogs, type DialogState } from './Dialogs.tsx';
 import { combosFor, combosNow, ownTurn, turnPlan } from '../../train/combos.ts';
+import { activateAbilities, cardMoves, mainMoves } from './moves.ts';
 
 function useViewport() {
   const read = () => ({ w: window.innerWidth, h: window.innerHeight });
@@ -246,6 +246,34 @@ export function Game({
   const nameOf = (h: string) => cardName(cards, index.get(h)?.view.card);
   const act = (a: Action, intentId?: string) => {
     ctl.act(a, intentId);
+  };
+  /** Choose or unchoose a card an effect asks for (a click on it, or the move in its preview). */
+  const togglePick = (h: string) => {
+    const max = view.decision?.max ?? 1;
+    setPicks(
+      picks.includes(h)
+        ? picks.filter((x) => x !== h)
+        : picks.length < max
+          ? [...picks, h]
+          : max === 1
+            ? [h]
+            : picks,
+    );
+  };
+  /** Start aiming an attack from a card (its bar's Attack, or the move in its preview). */
+  const startTarget = (h: string) => {
+    setUi({ kind: 'target', attacker: h });
+    const first = legal.attacks.get(h)?.[0];
+    if (first?.type === 'attack')
+      setTimeout(
+        () => document.querySelector<HTMLElement>(`[data-handle="${first.target}"]`)?.focus(),
+        30,
+      );
+  };
+  const moveHooks = {
+    onTarget: startTarget,
+    onCount: (h: string) => setUi({ kind: 'count', target: h, n: 1 }),
+    onPick: togglePick,
   };
 
   /** Keep a card's preview open and move focus into it (I, Details, a link in a dialog). */
@@ -626,16 +654,7 @@ export function Game({
       return;
     }
     if (kind === 'choose' && legal.picks.has(h)) {
-      const max = view.decision?.max ?? 1;
-      setPicks(
-        picks.includes(h)
-          ? picks.filter((x) => x !== h)
-          : picks.length < max
-            ? [...picks, h]
-            : max === 1
-              ? [h]
-              : picks,
-      );
+      togglePick(h);
       return;
     }
     openMenu(h, viaKey);
@@ -1176,6 +1195,32 @@ export function Game({
         ],
       };
     }
+    // A Counter card dragged onto the card being defended is added to the defence (staged, like a
+    // tap): any number of them, one drop each. Nothing is played until the defence is confirmed.
+    if ((kind === 'block' || kind === 'counter') && counterOpts && !ctl.handHidden()) {
+      const el = t.closest<HTMLElement>('.bc[data-handle]');
+      const h = el?.dataset.handle;
+      const defended = defendingTarget(g, staging);
+      const box = boardEl?.getBoundingClientRect();
+      const r = boardEl?.querySelector(`[data-handle="${defended}"]`)?.getBoundingClientRect();
+      if (!el || !h || !box || !r || !counterOpts.has(h)) return null;
+      if (staging.counters.some((c) => c.card === h)) return null;
+      return {
+        kind: 'play',
+        el,
+        spots: [
+          {
+            key: 'defend',
+            rect: { x: r.x - box.x, y: r.y - box.y, w: r.width, h: r.height },
+            label: `Counter +${num(cardOf(h)?.counter ?? 0)}`,
+            sub: 'drop to add',
+            tone: 'play',
+            handle: defended,
+            drop: () => toggleCounter(g, h),
+          },
+        ],
+      };
+    }
     if (kind !== 'main') return null;
     if (ui.kind === 'count') return null;
     const board = boardEl;
@@ -1485,6 +1530,11 @@ export function Game({
       add(document.querySelector(`[data-handle="${view.battle.attacker}"]`));
       add(document.querySelector(`[data-handle="${view.battle.target}"]`));
     }
+    // A card's own bar (its moves, the running defence) is never under the preview.
+    document.querySelectorAll('.actionbar').forEach((el) => add(el));
+    // What the preview may never cover; everything added below it may be covered when a tall
+    // decision leaves no clear place (layout.ts `placeDock`).
+    const must = avoid.slice();
     // Every card, count and cost area stays visible, and the midline (review M3-15).
     document
       .querySelectorAll(
@@ -1494,7 +1544,7 @@ export function Game({
     avoid.push(L.mid);
     // Over a spread the preview takes its home over the log: the cards fill the board, and reading
     // each one is the point (board.md §3.16).
-    const r = spread ? L.dock : placeDock(L, avoid, tall, keptShown);
+    const r = spread ? L.dock : placeDock(L, avoid, tall, keptShown, must);
     // The player's own place for the preview (dragged there; remembered) wins over ours.
     if (r && dockPos)
       return {
@@ -1851,6 +1901,7 @@ export function Game({
                   g={g}
                   handle={shown}
                   pinned={keptShown}
+                  moves={cardMoves(g, shown, moveHooks)}
                   wantFocus={keptFocus}
                   onFocused={() => setKeptFocus(false)}
                   rect={dockRect}
@@ -1909,19 +1960,8 @@ export function Game({
                   anchor={bar.anchor}
                   label={bar.label}
                   board={boardEl}
-                  onTarget={(h) => {
-                    setUi({ kind: 'target', attacker: h });
-                    const first = legal.attacks.get(h)?.[0];
-                    if (first?.type === 'attack')
-                      setTimeout(
-                        () =>
-                          document
-                            .querySelector<HTMLElement>(`[data-handle="${first.target}"]`)
-                            ?.focus(),
-                        30,
-                      );
-                  }}
-                  onCount={(h) => setUi({ kind: 'count', target: h, n: 1 })}
+                  onTarget={moveHooks.onTarget}
+                  onCount={moveHooks.onCount}
                   onDetails={(h) => openInspector(h)}
                 />
               )}
@@ -2041,16 +2081,6 @@ function placeBeside(
   return { left, top };
 }
 
-/** A card's scripted [Activate: Main] abilities, in printed order. */
-function activateAbilities(cardId: string | null | undefined) {
-  if (!cardId) return [];
-  return (SCRIPTS[cardId]?.abilities ?? []).filter(
-    (a) =>
-      a.kind === 'activate' &&
-      (Array.isArray(a.when) ? a.when.includes('activateMain') : a.when === 'activateMain'),
-  );
-}
-
 /**
  * The action bar (board.md §4.2, owner 2026-11-30): the selected card's actions as buttons attached
  * to the card, on the board. An attack walks it through three states: the actions (Attack), "Choose
@@ -2096,7 +2126,6 @@ function ActionBar({
     primary?: boolean;
     id?: string;
   }[] = [];
-  const play = g.legal.play.get(handle);
   const back = () => {
     g.setUi({ kind: 'idle' });
     document.querySelector<HTMLElement>(`[data-handle="${handle}"]`)?.focus();
@@ -2113,24 +2142,32 @@ function ActionBar({
       : n.ap === n.tp
         ? 'tied: the attacker wins'
         : 'still hits';
-    note = `${num(n.tp)} vs ${num(n.ap)}: ${verdict}${staged ? '' : ' · tap a lit Blocker or Counter card'}`;
-    if (staged)
-      items.push({
-        label:
-          s.blocker && s.counters.length
-            ? `Confirm block and Counter +${num(n.total)}`
-            : s.blocker
-              ? 'Confirm block'
-              : `Confirm Counter +${num(n.total)}`,
-        primary: !n.hits,
-        id: 'bar-defend',
-        run: () => commitDefence(g, s),
-      });
+    // Counters that do not stop the attack yet: say how much more it takes and that more cards can
+    // be added (owner, 2026-12-05: "Confirm Counter" after one card read as the only way on, and
+    // sent a defence that saved nothing). The commit is then last, and says "anyway".
+    const short = staged && n.hits && s.counters.length > 0 && !s.blocker;
+    note = short
+      ? `${num(n.tp)} vs ${num(n.ap)}: ${verdict} · +${num(n.need)} more stops it: tap another lit card`
+      : `${num(n.tp)} vs ${num(n.ap)}: ${verdict}${staged ? '' : ' · tap a lit Blocker or Counter card'}`;
+    const confirm = {
+      label: short
+        ? `Play +${num(n.total)} anyway`
+        : s.blocker && s.counters.length
+          ? `Confirm block and Counter +${num(n.total)}`
+          : s.blocker
+            ? 'Confirm block'
+            : `Confirm Counter +${num(n.total)}`,
+      primary: !n.hits,
+      id: 'bar-defend',
+      run: () => commitDefence(g, s),
+    };
+    if (staged && !short) items.push(confirm);
     items.push({
       label: 'Take the hit',
       id: 'bar-take-hit',
       run: () => commitDefence(g, NO_STAGING),
     });
+    if (short) items.push(confirm);
     if (staged) items.push({ label: 'Clear', run: () => g.setStaging(NO_STAGING) });
   } else if (mode === 'event') {
     // An Event [Counter] in hand: select it, then activate it from its own bar.
@@ -2193,52 +2230,8 @@ function ActionBar({
   } else if (ui.kind === 'target') {
     items.push({ label: 'Cancel', run: back });
   } else if (g.mine && g.legal.kind === 'main') {
-    if (play)
-      items.push({
-        label: `▶ Play · rest ${c?.playCost ?? c?.card?.cost ?? 0} DON!!${unpayable(g, handle, play) ? ` · ${UNPAYABLE_NOTE}` : ''}`,
-        key: 'P',
-        run: () => confirmWaste(g, handle, play, () => g.act(play)),
-      });
-    else if (c?.zone === 'hand' && c.owner === g.me) {
-      const r = g.ctl.session.whyNot(g.me, { type: 'playCard', card: handle });
-      items.push({
-        label: 'Play',
-        disabled: r ? `${r.text}${r.rule ? ` (${r.rule})` : ''}` : 'Not now',
-      });
-    }
-    if (g.legal.attacks.has(handle))
-      items.push({ label: '⚔ Attack', key: 'A', run: () => onTarget(handle) });
-    else if (c && c.owner === g.me && (c.zone === 'characters' || c.zone === 'leader')) {
-      const r = g.ctl.session.whyNot(g.me, {
-        type: 'attack',
-        attacker: handle,
-        target: g.view.zones[g.opp].leader[0]!.handle,
-      });
-      if (r) items.push({ label: 'Attack', disabled: r.text });
-    }
-    if (g.legal.give.has(handle))
-      items.push({ label: '◆ Give DON!!', key: '+', run: () => onCount(handle) });
-    // [Activate: Main] abilities (review M4a-03): usable ones run, others say why not.
-    if (
-      c &&
-      c.owner === g.me &&
-      (c.zone === 'leader' || c.zone === 'characters' || c.zone === 'stage')
-    ) {
-      activateAbilities(c.card?.id).forEach((ab, i) => {
-        const a = g.legal.activate
-          .get(handle)
-          ?.find((x) => x.type === 'activate' && x.ability === ab.id);
-        const label = `✦ Activate: ${ab.label ?? 'effect'}`;
-        if (a) items.push({ label, key: i === 0 ? 'E' : undefined, run: () => g.act(a) });
-        else {
-          const r = g.ctl.session.whyNot(g.me, { type: 'activate', card: handle, ability: ab.id });
-          items.push({
-            label,
-            disabled: r ? `${r.text}${r.rule ? ` (${r.rule})` : ''}` : 'Not now',
-          });
-        }
-      });
-    }
+    // The same list the card's preview shows (moves.ts), then the way into that preview.
+    items.push(...mainMoves(g, handle, { onTarget, onCount, onPick: () => undefined }));
     items.push({ label: 'Details', key: 'I', run: () => onDetails(handle) });
   }
   // Sits just above the card (below it when there is no room), inside the board.

@@ -938,6 +938,16 @@ function scriptMentions(cardId: string, words: string[]): boolean {
   return words.some((w) => json.includes(w));
 }
 
+/** An attack whose attacker is below its target's power now, from a card with no [When Attacking]. */
+export function certainToFail(s: GameState, a: Action): boolean {
+  if (a.type !== 'attack') return false;
+  const at = queries.card(s, a.attacker);
+  return (
+    (at.power ?? 0) < (queries.card(s, a.target).power ?? 0) &&
+    !scriptMentions(at.card, ['whenAttacking'])
+  );
+}
+
 /**
  * Candidate moves at a Main decision. Moves that cannot matter are left out, so the planner never
  * shows a pointless move that happened to score level: DON!! for a card that cannot attack this
@@ -1157,7 +1167,12 @@ export function planTurn(
       }));
     let chosen: Candidate;
     if (ranked.length === 0) {
-      chosen = { actions: [quickAction(root, ctx)] };
+      // The clock ran out before any candidate was scored: the quick policy's move. Its attack rule
+      // is for rollouts and swings whatever it has; an attack that cannot win as declared is not
+      // played for real (owner, 2026-12-05: about 1 in 100 of Pirate's attacks came from here).
+      const quick = quickAction(root, ctx);
+      const end = legalActions(root).find((a) => a.type === 'endTurn');
+      chosen = { actions: [end && certainToFail(root, quick) ? end : quick] };
       incomplete = true;
     } else chosen = ranked[0]!.c;
     for (let i = 0; i < chosen.actions.length; i++) {

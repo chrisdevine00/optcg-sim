@@ -70,6 +70,8 @@ here and released as patch versions.
 
 ### Changed
 
+- A card's preview now lists what you can do with it (play, attack, add to the Counter, choose it),
+  the same moves as the bar on the card. In a preview that stays open they are buttons.
 - The AI and the coach now know the list of an added opponent (Spandam) when they guess its hidden
   cards. Before, they guessed from the most played cards of every colour.
 - Card art in a grid appears at once instead of fading in.
@@ -104,6 +106,14 @@ here and released as patch versions.
 
 ### Fixed
 
+- Defending with more than one Counter card. After one card that was not enough, the bar on your
+  card offered "Confirm Counter", which sent that card alone and ended the defence. It now says how
+  much more is needed and that you can tap another card. You can also drag Counter cards onto the
+  card you are defending.
+- A card can be read during any decision. Pointing at a card while defending, or during a long
+  choice, now opens its preview; before, it stayed closed when the board had no clear space.
+- The Rookie AI no longer declares an attack that cannot win, and neither does the Pirate AI when
+  it runs out of thinking time.
 - With a large hand, the leftmost card no longer sits under the "Spread hand" button, where it
   could not be pressed.
 - On a training deck's matchup page, focus stays on a card's button after its card view closes.

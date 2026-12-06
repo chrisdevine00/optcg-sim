@@ -151,7 +151,10 @@ test.describe('focus is never lost to the page body (accessibility §4.3)', () =
     page,
   }) => {
     test.setTimeout(240_000);
-    await startGame(page, M3);
+    // Seed 9: Rookie attacks twice on its turn (King, then its Leader). With the scenario's own
+    // seed it no longer attacks here: until 2026-12-05 its attacks included ones that could not
+    // win, which it no longer declares.
+    await startGame(page, `${M3}&seed=9`);
     await nextDecision(page);
     await page.evaluate(() => {
       const w = window as unknown as { __alerts: Node[] };

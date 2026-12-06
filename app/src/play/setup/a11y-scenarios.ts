@@ -15,8 +15,11 @@ export const A11Y_SCENARIOS: Record<string, Spec> = {
   /**
    * M3 script (§11.3): you (Kaido, OP17-058) against Rookie (Kaido), turn 3, your Main Phase.
    * Turn 3, not 1: on turn 1 no one may attack, so step 7 would hear that reason instead of "it was
-   * played this turn". With seed 11 and the script's own moves, Rookie's turn 4 attacks with King
-   * (7000) first, then twice for no damage, then its Leader hits and reveals your [Trigger].
+   * played this turn". With seed 11 and the script's own moves, Rookie's turn 4 attacked with King
+   * (7000) first, then twice for no damage, then its Leader hit and revealed your [Trigger]. Since
+   * 2026-12-05 Rookie declares no attack that cannot win, so that turn is different and the
+   * script's steps 9 to 11 need walking again (BACKLOG section 28). A `seed=` in the address
+   * replaces this one.
    * - Step 5: Black Maria (OP08-074) is a playable Character with no [On Play].
    * - Step 9: your two Kaido (OP17-062) are Blockers; your hand holds Counters: X.Drake +2000,
    *   Nola +2000, Yamato +1000. The AI's King (EB04-031, 7000) attacks your 5000 Leader, so

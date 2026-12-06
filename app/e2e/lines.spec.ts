@@ -363,3 +363,19 @@ test('Spandam is an opponent: its matchup page, the tech list’s note, and a ga
   await toMain(page);
   await expect(page.locator('#coach-combos')).toBeVisible();
 });
+
+test('a selected card’s preview lists its moves, and they work from there', async ({ page }) => {
+  await open(page, 'free-stage');
+  await mine(page, 'main');
+  // Nami is selected: her bar is on the card, and her preview lists the same move as a button.
+  await page.locator('[data-zone="hand"][data-tutorial-lit]').first().click();
+  const dock = page.locator('.dock.pinned');
+  await expect(dock).toBeVisible();
+  const moves = dock.getByTestId('dock-moves');
+  await expect(moves).toContainText('You can');
+  await expect(page.getByRole('menuitem', { name: /Play/ })).toBeVisible();
+  await moves.getByRole('button', { name: /Play · rest 1 DON!!/ }).click();
+  // Played from the preview: her search opens.
+  await mine(page, 'choose');
+  await expect(page.locator('#decision')).toContainText('Nami');
+});

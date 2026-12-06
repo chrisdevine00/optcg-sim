@@ -315,8 +315,8 @@ export function Setup({
               <span>
                 <b>Rookie AI</b>{' '}
                 <span className="subtle">
-                  · plays random legal moves, but always defends a lethal attack ·{' '}
-                  {TURN_TIME_ROOKIE}
+                  · plays random legal moves, but always defends a lethal attack and never attacks
+                  when it cannot win · {TURN_TIME_ROOKIE}
                 </span>
               </span>
             </label>
