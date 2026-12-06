@@ -141,6 +141,26 @@ game in four. **The list is not the lever; how the deck is played is,** and the 
 the plan a person would (attack early, then make the Leader hit last; hold attacks into face-up
 Triggers; keep Monkey.D.Luffy and a Rush attacker for the turn after Buster Call).
 
+### 6. A stronger pilot, and two lists the owner approved (later the same day)
+
+The owner asked for a Spandam-beating list and approved two to test. First the pilot: with the
+Warlord AI playing Franky · Standard against the Pirate AI's Spandam, Franky won **20 of 40**, against
+18 of 100 when both were Pirate. So the lists were tested with **Warlord on both sides**, the fair
+version of that, about 60 games each (seeds 9000 up; Franky p1 on even seeds):
+
+| List | Swaps from Standard | Wins |
+|---|---|---|
+| Franky · Standard | none | 13 of 60 (22%) |
+| A: Banish top end | +3 Queen OP17-065, +1 Monkey.D.Luffy OP18-118; −3 Zambai, −1 Monkey.D.Luffy EB02-061 | 17 of 64 (27%) |
+| B: Shields | +2 Nola OP15-069, +3 Sanji OP18-026; −2 Trafalgar Law, −2 Nico Robin, −1 Monkey.D.Luffy EB02-061 | 16 of 64 (25%) |
+
+With about 60 games a result is good to roughly ±11 points, so these three are the same number.
+The 20 of 40 was the stronger AI beating the weaker one, not Franky beating Spandam: at equal
+strength Franky wins about one game in four, at Pirate and at Warlord alike, with seven different
+lists now tried between the two tiers.
+
+**Neither approved list is supported, and no list change tested so far is.**
+
 ### What is still not known
 
 - Whether a person playing that plan does much better. Nothing here can show it: the owner's own

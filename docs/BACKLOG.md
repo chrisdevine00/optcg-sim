@@ -220,6 +220,6 @@ Done: React renders at once and `StoreGate` holds only the routes that read save
 - **The Spandam list is Bandai's recommended deck,** not a tournament list. The 5-2 ChinoizeCup list the Thornberry article describes was not readable from the page.
 - ~~Why the AI's Spandam beats almost everything~~ investigated 2026-12-05 (DECISIONS; `docs/research/franky-hard-matchups.md`): no card error; the AI's prior did not know the list (fixed); the rest is Triggers taking two or three of the attacker's Characters a game.
 - **The AI does not play around Life Triggers.** It attacks the Leader every turn into face-up removal Triggers and never orders its attacks so the Leader hit is last. Against Spandam every deck but Sabo wins about one game in five. A playbook rule for Trigger decks, then the batches again.
-- **No Franky list tested does better against the AI's Spandam** (five lists, 18 to 24 wins of 100); the tech list is 17 games worse against Saint Gunko. The list is not the lever in the AI's hands.
+- **No Franky list tested does better against the AI's Spandam** (five lists at Pirate, 18 to 24 wins of 100; Standard and two more at Warlord on both sides, 22% to 27% of about 60); the tech list is 17 games worse against Saint Gunko. The list is not the lever in the AI's hands.
 - **The AI as Spandam was never tuned:** when it casts Buster Call, and how it stacks Life, come from the general search.
 
