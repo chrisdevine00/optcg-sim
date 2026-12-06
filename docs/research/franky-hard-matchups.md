@@ -161,6 +161,59 @@ lists now tried between the two tiers.
 
 **Neither approved list is supported, and no list change tested so far is.**
 
+### 7. What Franky's wins have in common (2026-12-06)
+
+The owner asked to stop trying lists and look at the games Franky wins. 500 games of Franky ·
+Standard against the official Spandam list, Pirate AI on both sides, seeds 20000 to 20499, every
+event counted. Franky won **112 (22.4%)**, in line with every run before.
+
+**Things that made no difference:** going first (23% against 22%), a redrawn opening hand, two or
+more Stages or a searcher in the opening hand, and how much damage Franky had dealt by its third turn.
+
+**Things that went with winning:**
+
+| | Franky's win rate |
+|---|---|
+| Characters on Franky's board at the start of its turn 4: none / 1 / 2 / 3 / 4 or more | 10% / 19% / 22% / 27% / 30% |
+| Monkey.D.Luffy OP18-118 played (games that reached Franky's turn 6) | 34%, against 16% when not |
+| Franky (6) played by Franky's turn 4 (games that reached turn 5) | 26%, against 17% |
+| Three or more attacks on Spandam's Leader in Franky's first three turns | 7% (28 games) |
+
+Attacking the Leader early cost Characters: no early Leader attacks lost 0.02 Characters to
+Triggers in those turns and had 2.9 on the board at turn 4; three or more lost 0.64 and had 1.1.
+
+**Things on Spandam's side, which Franky does not choose:** Franky won 14% when Spandam played Kaku
+(26% when not), 17% with Rob Lucci (30%), 19% with Marshall.D.Teach (25%), 13% when Fukurou's
+Trigger turned up. And the AI's Spandam played its own deck badly in two ways: it used its Leader's
+Life ability in **20 of 500 games**, and when it cast Buster Call (105 games) Franky won **45%**,
+twice its usual rate.
+
+**The test of the strongest Franky-side signal.** "Don't attack early, build the board" was tried
+directly, on the same 500 seeds, with the AI's Franky told to hold its attacks:
+
+| Plan | Wins of 500 | Board at turn 4 | Spandam's Life at turn 4 |
+|---|---|---|---|
+| As it plays now | 112 (22.4%) | 2.13 | 3.82 |
+| No attacks in its first 3 turns | 98 (19.6%) | 2.70 | 4.57 |
+| No attacks in its first 2 turns | 115 (23.0%) | 2.27 | 4.23 |
+
+Holding back built the wider board and lost fewer Characters, as the correlation said, and did not
+win more games: Spandam simply kept its Life. So the wide board went with winning because good
+draws give both, not because not attacking produces wins. **The correlation was not a plan.**
+
+Also: on the same seed, a small change in Franky's play flipped about one game in four (120 of 500
+pairs), so a single game in this matchup says very little.
+
+**What the study supports:**
+
+- Nothing Franky chooses, in its list or in how it opens, moved the result in any test so far.
+- The games are decided mostly by Spandam's draws (its 7 to 10 cost bodies and its removal
+  Triggers) and by Franky landing Monkey.D.Luffy OP18-118, the one body no Trigger reaches.
+- The AI's Spandam is weaker than the deck: it hardly uses its Leader and casts Buster Call when it
+  should not. A person playing Spandam well would likely beat Franky more often, not less.
+- **The matchup looks unfavourable for Franky.** Time spent on Rocks (40 of 100 at Pirate) and Saint
+  Gunko (53 of 100) is likely to pay more than time spent on Spandam.
+
 ### What is still not known
 
 - Whether a person playing that plan does much better. Nothing here can show it: the owner's own
