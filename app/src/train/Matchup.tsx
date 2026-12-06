@@ -276,6 +276,16 @@ export function Matchup({
                   against {deckTitle(d)}, list {i + 1}
                 </span>
               </Link>
+              <Link
+                className="btn small"
+                to={`/watch?a=${encodeURIComponent(deck.id)}&b=${encodeURIComponent(d.id)}&start=1`}
+              >
+                Watch the AI
+                <span className="sr-only">
+                  {' '}
+                  play {deckTitle(deck)} against {deckTitle(d)}, list {i + 1}
+                </span>
+              </Link>
             </li>
           ))}
         </ul>

@@ -13,6 +13,10 @@ here and released as patch versions.
 
 ### Added
 
+- Watch the AI (`/watch`): pick two decks and a strength for each side, and the AI plays both. The
+  panel shows the other side's hand and the reason the AI gave for every move. Flag a move with a
+  note (the game pauses for it), then copy the notes or download the game to share. The same seed
+  plays the same game. Linked from Home, Play's setup and each matchup on the Train page.
 - Spandam (OP18-079) as an opponent, with Bandai's official list. Buster Call now plays: it trashes
   every Character, puts Spandam at 0 Life and plays five Vice Admirals from the deck or trash.
 - Hard matchups on the Train page for Franky: Rocks, Spandam and Saint Gunko are listed first, and

@@ -72,8 +72,40 @@ export type Speed = 'step' | 0.5 | 1 | 2 | 4;
 export const SPEEDS: Speed[] = ['step', 0.5, 1, 2, 4];
 export const speedLabel = (s: Speed) => (s === 'step' ? 'Step' : `${s}×`);
 
+/**
+ * Watch mode (`GameConfig.mode: 'watch'`): the AI plays both seats, each from its own worker that
+ * receives only its own seat's deck and views, as in a game against a person. The screen shows
+ * `GameConfig.human`'s side; nothing on it can be played.
+ */
+export interface WatchSides {
+  /** Each seat's own main deck (what its worker is told it plays). */
+  decks: Record<PlayerId, string[]>;
+  /** Each seat's own card ids, Leader included (its worker's card data). */
+  cardIds: Record<PlayerId, string[]>;
+  tiers: Record<PlayerId, AiTier>;
+}
+
+/** One decision the AI made in watch mode, with its reason and search figures. */
+export interface WatchDecision {
+  /** The action index the decision was applied at. */
+  index: number;
+  /** The log index of the move it belongs to (a follow-up pick joins its move). */
+  move: number;
+  seat: PlayerId;
+  kind: string;
+  action: Action;
+  explanation: Explanation | null;
+  /** How many legal answers it had (1: forced). */
+  options: number;
+  ms: number;
+  stats?: { rollouts: number; actions: number; planned: boolean };
+  turn: number;
+}
+
 export interface GameConfig {
-  mode: 'ai' | 'hotseat';
+  mode: 'ai' | 'hotseat' | 'watch';
+  /** Watch mode: each seat's deck and strength (`mode: 'watch'` only). */
+  watch?: WatchSides;
   /** The human's side against the AI. */
   human: PlayerId;
   names: Record<PlayerId, string>;
@@ -249,7 +281,8 @@ export class GameController {
   readonly coach: Coach;
   /** The blunder warning before a commit (M7 WP5); inert unless the player switched it on. */
   readonly blunder: BlunderGuard;
-  private ai: AiPort | null;
+  /** One AI worker per AI seat: the opponent's against a person, both seats' in watch mode. */
+  private ais: Partial<Record<PlayerId, AiPort>> = {};
   private listeners = new Set<() => void>();
   version = 0;
   private gen = 0;
@@ -306,10 +339,12 @@ export class GameController {
     const seats: Record<PlayerId, 'human' | 'ai'> =
       config.mode === 'hotseat'
         ? { p1: 'human', p2: 'human' }
-        : ({ [config.human]: 'human', [other(config.human)]: 'ai' } as Record<
-            PlayerId,
-            'human' | 'ai'
-          >);
+        : config.mode === 'watch'
+          ? { p1: 'ai', p2: 'ai' }
+          : ({ [config.human]: 'human', [other(config.human)]: 'ai' } as Record<
+              PlayerId,
+              'human' | 'ai'
+            >);
     this.session = config.restore
       ? GameSession.fromRecord((id) => cards.get(id), config.restore.record)
       : new GameSession((id) => cards.get(id), start, seats);
@@ -318,7 +353,8 @@ export class GameController {
     this.puzzleFrom = config.restore?.record.actions.length ?? 0;
     this.coach = new Coach({
       me: config.human,
-      hotseat: config.mode === 'hotseat',
+      // Watch mode has no player to coach: the coach is off, as in hotseat.
+      hotseat: config.mode !== 'ai',
       readOnly: this.readOnly,
       puzzle: this.puzzle !== null,
       cards,
@@ -373,7 +409,24 @@ export class GameController {
       this.blunder.sync();
     });
     this.seat = config.mode === 'hotseat' ? (this.session.decider() ?? 'p1') : config.human;
-    this.ai = null;
+    if (config.mode === 'watch') {
+      const w = config.watch;
+      if (!w) throw new Error('Watch mode needs both seats’ decks.');
+      for (const p of ['p1', 'p2'] as const) {
+        const v = this.session.view(p);
+        const leader = v.zones[p].leader[0]?.card ?? '';
+        const opponentLeader = v.zones[other(p)].leader[0]?.card ?? '';
+        const game: GameInfo = {
+          tier: w.tiers[p],
+          ownDeck: w.decks[p],
+          leader,
+          opponentLeader,
+          budgets: config.aiBudgets ?? 'ms',
+        };
+        const init = aiInitCards(cards, w.cardIds[p], opponentLeader);
+        this.ais[p] = config.aiPort ? config.aiPort(init, game) : new AiClient(init, game);
+      }
+    }
     if (config.mode === 'ai') {
       const aiSeat = other(config.human);
       const v = this.session.view(aiSeat);
@@ -387,13 +440,13 @@ export class GameController {
         budgets: config.aiBudgets ?? 'ms',
       };
       const init = aiInitCards(cards, config.aiCardIds ?? [], opponentLeader);
-      this.ai = config.aiPort ? config.aiPort(init, game) : new AiClient(init, game);
+      this.ais[aiSeat] = config.aiPort ? config.aiPort(init, game) : new AiClient(init, game);
     }
     if (config.mode === 'hotseat') {
       this.curtainFor = this.seat;
       this.curtainSeen[this.seat] = this.turnKey();
     }
-    if (config.alwaysSkip) this.skipping = true;
+    if (config.alwaysSkip && config.mode !== 'watch') this.skipping = true;
     if (config.startPaused) this.paused = true;
   }
 
@@ -464,7 +517,7 @@ export class GameController {
     this.gen++;
     this.coach.dispose();
     this.blunder.dispose();
-    this.ai?.terminate();
+    for (const p of ['p1', 'p2'] as const) this.ais[p]?.terminate();
     this.wake?.();
   }
 
@@ -476,12 +529,34 @@ export class GameController {
     return this.config.mode === 'hotseat';
   }
 
+  /** Watch mode: the AI plays both seats and the screen only looks. */
+  get watching(): boolean {
+    return this.config.mode === 'watch';
+  }
+
+  /** Watch mode: the side the screen shows (its hand face up, the other in the watch panel). */
+  watchFrom(p: PlayerId): void {
+    if (!this.watching || this.seat === p) return;
+    this.seat = p;
+    this.logCache = null;
+    this.notifyRaw();
+  }
+
+  /** The strength of the AI on a seat (in watch mode each seat has its own). */
+  tierOf(p: PlayerId): AiTier {
+    return this.config.watch?.tiers[p] ?? this.config.tier;
+  }
+
+  /** Watch mode: every AI decision so far, oldest first. */
+  readonly decisions: WatchDecision[] = [];
+
   /** The player the screen belongs to right now. */
   get me(): PlayerId {
     return this.seat;
   }
 
   seatOf(p: PlayerId): 'human' | 'ai' {
+    if (this.watching) return 'ai';
     return this.hotseat || p === this.config.human ? 'human' : 'ai';
   }
 
@@ -603,11 +678,14 @@ export class GameController {
   canRewind(): boolean {
     // The tutorial steps back by whole steps only (flows G2); the runner does that, not the log.
     if (this.config.tutorial) return false;
+    // Watch mode: both AIs would have to forget their plans; a new game from the seed is the way.
+    if (this.watching) return false;
     return this.revealed();
   }
 
   names(): Names {
-    return { me: this.me, player: this.config.names, hotseat: this.hotseat };
+    // Watch mode names both sides, as hotseat does: neither of them is "you".
+    return { me: this.me, player: this.config.names, hotseat: this.hotseat || this.watching };
   }
 
   /** True when the screen's player owes the current decision and may act on it now. */
@@ -676,7 +754,7 @@ export class GameController {
   /** The log as lines, from the screen player's projected events (board.md §3.11). */
   private logCache: { key: string; lines: LogLine[] } | null = null;
   logLines(): LogLine[] {
-    const key = `${this.session.version}|${this.me}|${this.hotseat}`;
+    const key = `${this.session.version}|${this.me}|${this.hotseat}|${this.watching}`;
     if (this.logCache?.key === key) return this.logCache.lines;
     const lines = this.buildLog();
     this.logCache = { key, lines };
@@ -836,7 +914,12 @@ export class GameController {
   private lastAi: { intentId: string; start: number; end: number; donTarget?: string } | null =
     null;
   /** A decision requested ahead, while the previous move animated (ARCHITECTURE §4.1). */
-  private prefetched: { at: number; id: number; result: Promise<AiDecision> } | null = null;
+  private prefetched: {
+    at: number;
+    seat: PlayerId;
+    id: number;
+    result: Promise<AiDecision>;
+  } | null = null;
   /** Measured AI turns (flows F21): wall-clock ms, the human's own decisions excluded. */
   readonly aiTurns: {
     turn: number;
@@ -882,15 +965,22 @@ export class GameController {
 
   /** The AI seat's own view: a search view for the searching tiers. It is all the worker gets. */
   private aiView(d: PlayerId): PlayerView | SearchView {
-    const v = this.config.tier === 'rookie' ? this.session.view(d) : this.session.searchView(d);
+    const v = this.tierOf(d) === 'rookie' ? this.session.view(d) : this.session.searchView(d);
     // Public card data for every card the AI can now identify (its view shows them anyway).
     const cards: Card[] = [];
     for (const id of visibleCardIds(v as ProjectedView)) {
       const c = this.cards.get(id);
       if (c) cards.push(c);
     }
-    this.ai!.reveal(cards);
+    this.portOf(d).reveal(cards);
     return v;
+  }
+
+  /** The worker of an AI seat. */
+  private portOf(d: PlayerId): AiPort {
+    const port = this.ais[d];
+    if (!port) throw new Error(`No AI plays ${d}.`);
+    return port;
   }
 
   private seedAt(at: number): number {
@@ -901,9 +991,9 @@ export class GameController {
     const at = this.session.actionCount;
     const p = this.prefetched;
     this.prefetched = null;
-    if (p && p.at === at) return p;
-    if (p) this.ai!.cancel(p.id);
-    return this.ai!.decide(this.aiView(d), this.config.tier, this.seedAt(at));
+    if (p && p.at === at && p.seat === d) return p;
+    if (p) this.ais[p.seat]?.cancel(p.id);
+    return this.portOf(d).decide(this.aiView(d), this.tierOf(d), this.seedAt(at));
   }
 
   /** Ask for the AI's next decision now, so it searches while the last move animates. */
@@ -913,7 +1003,7 @@ export class GameController {
     const at = this.session.actionCount;
     const r = this.requestDecision(d);
     r.result.catch(() => undefined);
-    this.prefetched = { at, id: r.id, result: r.result };
+    this.prefetched = { at, seat: d, id: r.id, result: r.result };
   }
 
   private async aiStep(d: PlayerId): Promise<void> {
@@ -937,8 +1027,8 @@ export class GameController {
         thinkMs: 0,
         split: { transferMs: 0, queueMs: 0, setupMs: 0, searchMs: 0 },
       };
-      if (this.config.tier !== 'rookie') {
-        const plan = this.ai!.planTurn(
+      if (this.tierOf(d) !== 'rookie') {
+        const plan = this.portOf(d).planTurn(
           this.aiView(d) as SearchView,
           this.seedAt(this.session.actionCount),
         );
@@ -972,6 +1062,8 @@ export class GameController {
     }
     let action: Action;
     let explanation: Explanation | null = null;
+    let decidedMs = 0;
+    let decidedStats: AiDecision['stats'];
     {
       // "Thinking" only on the AI's own turn: on the player's turn its presence would depend on
       // whether the AI had a choice (review M5a-01); the considering beat covers the search.
@@ -994,6 +1086,8 @@ export class GameController {
         if (this.aiTurn && ownTurn) this.thought(now() - t0, r.parts);
         action = r.action;
         explanation = r.explanation;
+        decidedMs = r.ms;
+        decidedStats = r.stats;
       } catch (e) {
         if (e instanceof Error && e.message === 'cancelled') throw new Cancelled();
         // A failed request still owes a move: the only one if it is forced, else the rookie
@@ -1061,6 +1155,19 @@ export class GameController {
       ...(action.type === 'giveDon' ? { donTarget: action.target } : {}),
     };
     if (this.aiTurn && ownTurn && !follow) this.aiTurn.moves++;
+    if (this.watching)
+      this.decisions.push({
+        index: before,
+        move: moveStart,
+        seat: d,
+        kind,
+        action,
+        explanation,
+        options: options.length,
+        ms: Math.round(decidedMs),
+        ...(decidedStats ? { stats: decidedStats } : {}),
+        turn: view.turn.number,
+      });
     // "Why?" for every AI move, from its first decision (flows F10; review M5a-01).
     if (explanation && !this.aiWhy.has(moveStart)) this.aiWhy.set(moveStart, explanation);
     // A follow-up joins its move's log line: announce that line again with what it added, so
@@ -1196,14 +1303,14 @@ export class GameController {
     const mine = this.session.view(this.me).zones[this.me].leader[0]?.card;
     const myLeader = mine ? this.cards.get(mine)?.name : undefined;
     const label = (p: PlayerId) => {
-      if (this.hotseat) return this.config.names[p];
+      if (this.hotseat || this.watching) return this.config.names[p];
       if (p === this.me) return 'You';
       return this.config.names[p] === myLeader ? 'Opponent' : this.config.names[p];
     };
     if (l.kind === 'turn') {
       const n = /Turn (\d+)/.exec(l.text)?.[1] ?? '';
       if (!l.actor) return `Turn ${n}.`;
-      return this.hotseat || l.actor !== this.me
+      return this.hotseat || this.watching || l.actor !== this.me
         ? `${label(l.actor)}’s turn ${n}.`
         : `Your turn ${n}.`;
     }
@@ -1288,11 +1395,11 @@ export class GameController {
       this.gameOverAnnounced = true;
       const text =
         'winner' in r
-          ? `Game over. ${this.hotseat ? `${this.config.names[r.winner]} wins` : r.winner === this.me ? 'You win' : 'You lose'} on turn ${this.session.view('p1').turn.number}.`
+          ? `Game over. ${this.hotseat || this.watching ? `${this.config.names[r.winner]} wins` : r.winner === this.me ? 'You win' : 'You lose'} on turn ${this.session.view('p1').turn.number}.`
           : 'Game over. Draw.';
       this.assertive = { text, seq: this.assertive.seq + 1 };
       // flows F15: then, politely, what can be done next.
-      this.say('Rematch, or New game.');
+      this.say(this.watching ? 'Watch it again, or a new game.' : 'Rematch, or New game.');
       this.stopSkipping('end');
       this.focusDecision++;
     }
@@ -1557,14 +1664,18 @@ export class GameController {
     this.revealSticky = false;
     this.gen++;
     this.pumping = false;
-    if (this.aiRequest !== null) this.ai?.cancel(this.aiRequest);
+    // Only a game against the AI rewinds (watch mode has none), so one worker holds these ids.
+    const ports = Object.values(this.ais);
+    for (const port of ports) {
+      if (this.aiRequest !== null) port.cancel(this.aiRequest);
+      if (this.prefetched) port.cancel(this.prefetched.id);
+      if (this.planRequest !== null) port.cancel(this.planRequest);
+      // The worker forgets its plan and battle memory (review M5a-11).
+      port.reset();
+    }
     this.aiRequest = null;
-    if (this.prefetched) this.ai?.cancel(this.prefetched.id);
     this.prefetched = null;
-    if (this.planRequest !== null) this.ai?.cancel(this.planRequest);
     this.planRequest = null;
-    // The worker forgets its plan and battle memory (review M5a-11).
-    this.ai?.reset();
     this.lastAi = null;
     this.aiTurn = null;
     this.wake?.();

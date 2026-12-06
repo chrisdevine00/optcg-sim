@@ -26,6 +26,11 @@ const WHERE: { to: string; title: string; text: string }[] = [
     text: 'Six OP-18 packs, a 40-card deck from what you open, three rounds against the AI.',
   },
   {
+    to: '/watch',
+    title: 'Watch the AI play',
+    text: 'Two decks, the AI on both sides, and its reason for every move. Flag what looks wrong.',
+  },
+  {
     to: '/drills',
     title: 'Practise one skill',
     text: 'Mulligans, lethal, Counter or take it, and where the DON!! goes: short, scored rounds.',

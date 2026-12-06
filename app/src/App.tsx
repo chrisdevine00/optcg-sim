@@ -21,6 +21,7 @@ const ReviewsRoute = lazy(() => import('./play/review/ReviewsRoute.tsx'));
 const LessonRoute = lazy(() => import('./learn/LessonRoute.tsx'));
 const AboutRoute = lazy(() => import('./about/AboutRoute.tsx'));
 const SealedRoute = lazy(() => import('./sealed/SealedRoute.tsx'));
+const WatchRoute = lazy(() => import('./watch/WatchRoute.tsx'));
 
 // M9: every new route is its own lazy chunk, so the initial bundle does not grow (WP0).
 const M9_PAGES: Record<M9Page, LazyExoticComponent<(p: { path: string }) => ReactNode>> = {
@@ -113,6 +114,13 @@ function Routes({ path }: { path: string }) {
     return (
       <Guard name="play" path={path} gated>
         <PlayRoute />
+      </Guard>
+    );
+  if (path === '/watch')
+    // Watch the AI play both sides: its setup page, then a full-screen board like /play.
+    return (
+      <Guard name="watch" path={path} gated>
+        <WatchRoute />
       </Guard>
     );
   if (path.startsWith('/reviews/'))

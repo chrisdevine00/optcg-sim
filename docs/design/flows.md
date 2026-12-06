@@ -632,6 +632,15 @@ Two different things (ARCHITECTURE §2.7, plan-review UX-7).
 5. **Coach in hotseat:** available to whoever owes the decision, but its panel is hidden behind the curtain at handoff. Lethal detector runs in `public` mode for each side.
 6. **Edge:** a hotseat game can be saved and resumed; resuming starts at a curtain.
 
+### F13c. Watch the AI (the AI on both sides; DECISIONS 2026-12-06)
+
+1. **Setup (`/watch`):** side A's deck and AI strength, side B's, who chooses first, a seed (optional) and "Repeatable" (on: a fixed search effort, so the same seed plays the same game). Linked from Home, Play's setup and each of their lists on a Train matchup page ("Watch the AI").
+2. **State:** the board shows side A at the bottom with its hand face up; side B's hand is listed in the rail panel. "Watch from B's side" swaps them. Each side's AI has its own worker and sees only its own cards.
+3. **Panel (the rail):** the status ("Turn 4: Franky's turn", "Paused.", "Spandam won on turn 9."), Pause or Next move, Skip to the end, the speeds; the latest decision with the AI's reason, evidence, line, the number of legal answers, its rollouts and whether it came from its turn plan; every decision as a list (pick one to read it; "Follow the latest" returns).
+4. **Flag:** "Flag" on a decision pauses the game, pins the decision and opens a note. "Copy notes" puts the decks, strengths, seed, the address that sets the game up again and each flagged move (action number, the AI's reason, the note) on the clipboard; "Download game" saves the record with the decisions and flags.
+5. **Keys:** K pause, `.` next move at Step, `[` and `]` speed, S skip to the end, W the last move's "Why?".
+6. **End:** Watch it again (same seed), New game with a new seed, Change decks. Nothing is saved to the player's games or records; there is no rewind.
+
 ---
 
 ## F14. Concede

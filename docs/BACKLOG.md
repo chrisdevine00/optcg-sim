@@ -225,11 +225,18 @@ Done: React renders at once and `StoreGate` holds only the routes that read save
 
 ## 28. From the owner's sealed games (2026-12-05)
 
-- **Asked for, not built: a mode to watch the AI play a deck** against another, to refine the AI's logic and the decks together.
+- **Built 2026-12-06: watch mode** (`/watch`; DECISIONS 2026-12-06). Carries in §29.
 - **The quick policy still makes attacks that cannot win in simulation** (`finisher` in `ai/src/search/sim.ts`): the searching tiers play positions forward with it. Fixing it changes every search result; measure before and after with the strength gates.
 - **A scenario from an address with no decklist for the AI** makes Pirate and Warlord fall back to the Rookie policy with no word on screen (`onFallback`). Real games carry the deck; a note on the board when the fallback is used would make it visible.
 - **The preview in a tall decision can cover your Life or DON!! area** while you point at a card. It moves away when the pointer leaves.
 - **board.md PD-9 and §3.12** still say a card's actions are never in its preview and that a hover preview stays closed in a tall decision; DECISIONS 2026-12-05 replaces both.
 - **The manual screen-reader script §11.3 (scenario `a11y-m3`, seed 11)** expected Rookie's turn 4 to attack with King, then twice for no damage, then with its Leader. Rookie no longer makes the two attacks for no damage, so steps 9 to 11 need walking again, with a seed that gives the King attack and the Leader hit (seed 9 does when the turn is ended at once).
 - **The AI's Spandam hardly uses its Leader** (its Life ability in 20 of 500 games) and casts Buster Call when it is not worth it (Franky wins 45% of those games, twice its usual rate). It has no playbook; one would make it a fairer sparring partner (`docs/research/franky-hard-matchups.md` §7).
+
+## 29. Watch mode carries (2026-12-06)
+
+- **The alternatives the AI weighed** (its top few moves and their values) are not shown: the worker posts only the chosen move (protocol, review M5a-15). A debug answer for watch mode only would show them.
+- **Open a downloaded game file at a flagged move:** the file holds the record; a loader (`/watch?file`, or a test helper that rebuilds the position and asks the AI again) would make a flag a test case in one step.
+- **No rewind in watch mode;** Watch it again replays the seed from the start.
+- **The other side's hand is a text list** in the panel, without the card preview.
 

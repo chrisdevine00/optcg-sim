@@ -227,7 +227,8 @@ export function Setup({
         who goes first.
       </p>
       <p className="subtle">
-        Or open packs instead: <Link to="/sealed">play a sealed event</Link>.
+        Or open packs instead: <Link to="/sealed">play a sealed event</Link>. Or{' '}
+        <Link to="/watch">watch the AI play two decks</Link>, with its reason for every move.
       </p>
       <ul className="lede automation" data-testid="automation">
         {[myDeck, theirDeck].map((id, i) => {
@@ -455,7 +456,7 @@ export function Setup({
   );
 }
 
-function DeckPicker({
+export function DeckPicker({
   legend,
   name,
   value,

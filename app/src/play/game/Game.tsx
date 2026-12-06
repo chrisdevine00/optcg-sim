@@ -999,7 +999,7 @@ export function Game({
         return;
       case 's':
       case 'S':
-        if (!ctl.hotseat && view.turn.activePlayer !== me) {
+        if (!ctl.hotseat && (ctl.watching || view.turn.activePlayer !== me)) {
           e.preventDefault();
           ctl.skip();
         }
@@ -1655,16 +1655,30 @@ export function Game({
           <>
             {/* Under the hotseat curtain nothing behind it is reachable or read (review M3-01, M3-07). */}
             <div className="stage-wrap" inert={ctl.curtainFor ? true : undefined}>
-              <a
-                className="skip-link"
-                href="#decision"
-                onClick={(e) => {
-                  e.preventDefault();
-                  focusDecision();
-                }}
-              >
-                Skip to decision
-              </a>
+              {studyRail ? (
+                // Study and watch mode have no decision panel: the rail's own panel is the target.
+                <a
+                  className="skip-link"
+                  href="#study-rail"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById('study-rail')?.focus();
+                  }}
+                >
+                  Skip to the side panel
+                </a>
+              ) : (
+                <a
+                  className="skip-link"
+                  href="#decision"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    focusDecision();
+                  }}
+                >
+                  Skip to decision
+                </a>
+              )}
               <h1 className="sr-only">
                 OPTCG Sim game: {names.player.p1} vs {names.player.p2}
               </h1>
@@ -1749,12 +1763,12 @@ export function Game({
                 oppActivity={
                   view.turn.activePlayer !== me
                     ? ctl.thinking
-                      ? `${names.player[opp]} is thinking…${ctl.config.tier === 'emperor' ? ' The Emperor thinks longer.' : ''}`
+                      ? `${names.player[opp]} is thinking…${ctl.tierOf(opp) === 'emperor' ? ' The Emperor thinks longer.' : ''}`
                       : ctl.activity
                     : ''
                 }
                 oppThinking={ctl.thinking}
-                oppTier={ctl.config.tier[0]!.toUpperCase() + ctl.config.tier.slice(1)}
+                oppTier={ctl.tierOf(opp)[0]!.toUpperCase() + ctl.tierOf(opp).slice(1)}
                 arrow={arrow}
                 banner={banner}
                 label={boardLabel}
@@ -1763,7 +1777,12 @@ export function Game({
               />
               <div className="rail" style={{ left: rail.x, width: rail.w, height: L.H }}>
                 {studyRail ? (
-                  <div className="study-rail" style={{ top: logTop, height: L.H - logTop }}>
+                  <div
+                    className="study-rail"
+                    id="study-rail"
+                    tabIndex={-1}
+                    style={{ top: logTop, height: L.H - logTop }}
+                  >
                     {studyRail}
                   </div>
                 ) : (

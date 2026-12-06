@@ -19,7 +19,8 @@ import type { GameMeta, ReviewStore } from '../store/types.ts';
 
 /** What the saver reads from a game: a `GameController` fits through `sourceOf`. */
 export interface SaveSource {
-  mode: 'ai' | 'hotseat';
+  /** Only a game against the AI is saved: hotseat and watch-mode games are not. */
+  mode: 'ai' | 'hotseat' | 'watch';
   me: PlayerId;
   tier: AiTier;
   result: GameResult | null;

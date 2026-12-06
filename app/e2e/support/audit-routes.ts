@@ -411,6 +411,7 @@ export const AUDIT_ROUTES: AuditEntry[] = [
     },
   },
   { name: 'sealed', path: '/sealed', heading: 'Sealed event' },
+  { name: 'watch', path: '/watch', heading: 'Watch the AI' },
   { name: 'decks', path: '/decks', heading: /./ },
   {
     name: 'decks-builder',

@@ -2,6 +2,16 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-06 — Watch mode: the AI plays both decks, with its reason for every move
+
+- **Context:** the owner: "I also want to create a mode where I can watch the AI play Franky against a deck to see what it would do so we can refine logic and the decks together."
+- **Decision:** a new page, `/watch` (its own chunk, `app/src/watch/`), and a third game mode, `GameConfig.mode: 'watch'`, in the game controller. Both seats are AI seats, each with **its own worker that receives only its own deck and its own views**, exactly as against a person (ARCHITECTURE §4.3): neither side sees the other's hand or list beyond the public prior. The screen shows side A's board; side B's hand is listed in the panel, and "Watch from <B>'s side" swaps them. The panel takes the rail (Game's `studyRail` slot): pace controls (Pause, Step and Next move, speeds, Skip to the end), the latest decision with the AI's claim, evidence, line, how many legal answers it had, its rollouts and whether it came from its turn plan, and the list of every decision.
+- **Flags:** any decision can be flagged with a note; flagging pauses the game and pins that decision so the note is written about the move it names. "Copy notes" gives text with both decks, both strengths, the seed, the address that sets the game up again, and each flagged move with its action number, the AI's reason and the note. "Download game" gives the whole session record (it rebuilds every position) with the decisions and flags (`watchFile`).
+- **Repeatable by default:** the AI searches a fixed number of iterations (the `iterations` budgets the batch tests use), so the same seed plays the same game (tested) and the AI watched is the one the simulations measure. "Repeatable" off gives the app's timed search, where the seed fixes only the shuffle.
+- **Not saved:** a watched game is not one of the player's games and stays out of every record (`gameSaver` saves only `mode: 'ai'`). There is no rewind in watch mode (both AIs would have to forget their plans); Watch it again replays the seed.
+- **Board:** in watch mode the board names both sides (as hotseat does), the coach is off, and with a rail panel in place of the decision panel the board's skip link goes to that panel ("Skip to the side panel"; the review's Study board gets the same).
+- **Rejected:** a replay of a game simulated in the worker (no live pace, no board animations, and a second code path for the board); showing the alternatives the AI weighed (its search keeps them private by design, protocol review M5a-15; a debug channel for watch mode only is a follow-up, BACKLOG §29).
+
 ## 2026-12-05 — Three things from the owner's sealed games: more than one Counter, a card can always be read, the AI does not attack when it cannot win
 
 - **Context:** the owner, after playing sealed matches: "I couldn't add more than 1 card to counter an attack"; "I couldn't seem to see the card details until I performed an action with the card. I'm thinking we need to enable the detail view at all times and possibly add the potential moves to the detail card as well as attached to the card"; "the AI attacks when it is going to fail instead of just passing the turn. Is there a reason for that?"

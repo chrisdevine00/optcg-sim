@@ -1,0 +1,406 @@
+/**
+ * `/watch`: the AI plays both seats, and the page shows why it made each move (watch/model.ts).
+ * Setup picks the two decks and each side's strength; the board shows side A (or B, from the
+ * panel) with the other side's hand in the panel. Nothing is saved: a watched game is not one of
+ * the player's games, and stays out of every record.
+ */
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { AiTier } from '@optcg/ai';
+import { priorCardIds } from '@optcg/ai';
+import type { PlayerId } from '@optcg/engine';
+import { Footer } from '../Footer.tsx';
+import { Header } from '../Header.tsx';
+import { navigate } from '../router.tsx';
+import { getMainDeck } from '../decks/mainDeck.ts';
+import { deckTitle } from '../decks/names.ts';
+import { GameController, type GameConfig } from '../play/game/controller.ts';
+import { Game } from '../play/game/Game.tsx';
+import {
+  DeckPicker,
+  TURN_TIME_PIRATE,
+  TURN_TIME_ROOKIE,
+  TURN_TIME_WARLORD,
+} from '../play/setup/Setup.tsx';
+import { DECKS, deckById, loadCards } from '../play/setup/decks.ts';
+import {
+  choiceFromQuery,
+  notesText,
+  queryOf,
+  sideNames,
+  tierWord,
+  watchFile,
+  WATCH_TIERS,
+  type Flag,
+  type WatchChoice,
+  type WatchHeader,
+} from './model.ts';
+import { decisionRows, WatchPanel } from './WatchPanel.tsx';
+import '../play/play.css';
+import '../play/review/review.css';
+import './watch.css';
+
+const TIER_ABOUT: Record<string, string> = {
+  rookie: `random legal moves, but defends lethal and never attacks when it cannot win · ${TURN_TIME_ROOKIE}`,
+  pirate: `plays its deck’s plan one turn at a time · ${TURN_TIME_PIRATE}`,
+  warlord: `searches deeper, the strongest the app offers by default · ${TURN_TIME_WARLORD}`,
+};
+
+function seedNow(): number {
+  const a = new Uint32Array(1);
+  crypto.getRandomValues(a);
+  return a[0]! % 2147483647;
+}
+
+/** The opponent the Train page leads with for Franky (Spandam), else the second meta list. */
+const defaultB = () =>
+  DECKS.find((d) => d.leader === 'OP18-079')?.id ??
+  DECKS.find((d) => d.leader === 'OP17-039')?.id ??
+  DECKS[1]!.id;
+
+async function startWatch(c: WatchChoice, seed: number): Promise<GameController> {
+  const A = deckById(c.a);
+  const B = deckById(c.b);
+  if (!A || !B) throw new Error('One of the decks was not found.');
+  const cards = await loadCards([
+    A.spec.leader,
+    ...A.spec.main,
+    B.spec.leader,
+    ...B.spec.main,
+    // Each side's public guess at the other's list (ARCHITECTURE §4.3).
+    ...priorCardIds(A.spec.leader),
+    ...priorCardIds(B.spec.leader),
+  ]);
+  const names = sideNames(
+    cards.get(A.spec.leader)?.name ?? 'Side A',
+    cards.get(B.spec.leader)?.name ?? 'Side B',
+  );
+  const config: GameConfig = {
+    mode: 'watch',
+    human: 'p1',
+    names,
+    tier: c.tierA,
+    autoSkip: true,
+    alwaysSkip: false,
+    speed: 1,
+    aiBudgets: c.repeatable ? 'iterations' : 'ms',
+    watch: {
+      decks: { p1: A.spec.main, p2: B.spec.main },
+      cardIds: { p1: [A.spec.leader, ...A.spec.main], p2: [B.spec.leader, ...B.spec.main] },
+      tiers: { p1: c.tierA, p2: c.tierB },
+    },
+  };
+  const chooser: PlayerId | undefined = c.first === 'a' ? 'p1' : c.first === 'b' ? 'p2' : undefined;
+  return new GameController(
+    cards,
+    { setup: { seed, decks: { p1: A.spec, p2: B.spec }, ...(chooser ? { chooser } : {}) } },
+    config,
+  );
+}
+
+function download(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export default function WatchRoute() {
+  const [initial] = useState(() =>
+    choiceFromQuery(
+      window.location.search,
+      { a: deckById(getMainDeck())?.id ?? DECKS[0]!.id, b: defaultB() },
+      (id) => !!deckById(id),
+    ),
+  );
+  const [choice, setChoice] = useState<WatchChoice>(initial);
+  const [ctl, setCtl] = useState<GameController | null>(null);
+  const [seed, setSeed] = useState<number | null>(null);
+  const [side, setSide] = useState<PlayerId>('p1');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [flags, setFlags] = useState<Map<number, Flag>>(new Map());
+  const [copied, setCopied] = useState(false);
+
+  const begin = (c: WatchChoice, s: number) => {
+    setChoice(c);
+    setLoading(true);
+    setError(null);
+    startWatch(c, s)
+      .then((next) => {
+        setCtl((old) => {
+          old?.dispose();
+          return next;
+        });
+        setSeed(s);
+        setSide('p1');
+        setFlags(new Map());
+        // The address names this game, so a reload or a shared link sets it up again.
+        window.history.replaceState(null, '', `${window.location.pathname}${queryOf(c, s)}`);
+        next.start();
+      })
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
+      .finally(() => setLoading(false));
+  };
+  const started = useRef(false);
+  useEffect(() => {
+    if (initial.start && !started.current) {
+      started.current = true;
+      begin(initial, initial.seed ?? seedNow());
+    }
+    // Autostart once, from the address only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => () => ctl?.dispose(), [ctl]);
+  useEffect(() => {
+    document.title = ctl ? 'Watching the AI · OPTCG Sim' : 'Watch the AI · OPTCG Sim';
+  }, [ctl]);
+  // The panel's side switch moves the screen's seat; the board remounts on it.
+  useEffect(() => {
+    if (!ctl) return;
+    return ctl.subscribe(() => setSide(ctl.me));
+  }, [ctl]);
+
+  const header = useMemo(() => {
+    if (!ctl || seed === null) return null;
+    return (): WatchHeader => {
+      const v = ctl.session.view('p1');
+      const r = v.result;
+      // The view does not name the first player: turn 1's Main Phase belongs to them.
+      const firstPlayer = ctl.decisions.find((d) => d.turn === 1 && d.kind === 'main')?.seat;
+      const A = deckById(choice.a)!;
+      const B = deckById(choice.b)!;
+      return {
+        names: ctl.config.names,
+        decks: { p1: { id: A.id, title: deckTitle(A) }, p2: { id: B.id, title: deckTitle(B) } },
+        tiers: { p1: choice.tierA, p2: choice.tierB },
+        seed,
+        repeatable: choice.repeatable,
+        first: firstPlayer ?? null,
+        status: r
+          ? 'winner' in r
+            ? `${ctl.config.names[r.winner]} won on turn ${v.turn.number}`
+            : `A draw on turn ${v.turn.number}`
+          : `In progress, turn ${v.turn.number}`,
+        url: `${window.location.origin}${window.location.pathname}${queryOf(choice, seed)}&start=1`,
+      };
+    };
+  }, [ctl, seed, choice]);
+
+  if (ctl && header) {
+    const setFlag = (index: number, note: string | null) =>
+      setFlags((old) => {
+        const next = new Map(old);
+        if (note === null) next.delete(index);
+        else next.set(index, { index, note });
+        return next;
+      });
+    return (
+      <Game
+        key={`${seed}:${side}`}
+        ctl={ctl}
+        onHome={() => {
+          ctl.dispose();
+          setCtl(null);
+          navigate('/');
+        }}
+        onNewGame={() => {
+          ctl.dispose();
+          setCtl(null);
+        }}
+        onRematch={() => begin(choice, seedNow())}
+        studyRail={
+          <WatchPanel
+            ctl={ctl}
+            flags={flags}
+            setFlag={setFlag}
+            copied={copied}
+            onCopy={() => {
+              const text = notesText(header(), decisionRows(ctl), [...flags.values()]);
+              void navigator.clipboard?.writeText(text).then(
+                () => {
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 2000);
+                },
+                () => download(`watch-notes-${seed}.md`, text),
+              );
+            }}
+            onDownload={() =>
+              download(
+                `watch-${seed}.json`,
+                JSON.stringify(
+                  watchFile(
+                    header(),
+                    decisionRows(ctl),
+                    [...flags.values()],
+                    ctl.session.exportRecord(),
+                  ),
+                  null,
+                  1,
+                ),
+              )
+            }
+            onAgain={() => begin(choice, seed!)}
+            onNewSeed={() => begin({ ...choice, seed: undefined }, seedNow())}
+            onChange={() => {
+              ctl.dispose();
+              setCtl(null);
+            }}
+          />
+        }
+      />
+    );
+  }
+
+  return (
+    <div className="shell">
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <Header />
+      <WatchSetup
+        initial={choice}
+        loading={loading}
+        error={error}
+        onStart={(c) => begin(c, c.seed ?? seedNow())}
+      />
+      <Footer />
+    </div>
+  );
+}
+
+function WatchSetup({
+  initial,
+  loading,
+  error,
+  onStart,
+}: {
+  initial: WatchChoice;
+  loading: boolean;
+  error: string | null;
+  onStart: (c: WatchChoice) => void;
+}) {
+  const [a, setA] = useState(initial.a);
+  const [b, setB] = useState(initial.b);
+  const [tierA, setTierA] = useState<AiTier>(initial.tierA);
+  const [tierB, setTierB] = useState<AiTier>(initial.tierB);
+  const [first, setFirst] = useState(initial.first);
+  const [seed, setSeed] = useState(initial.seed !== undefined ? String(initial.seed) : '');
+  const [repeatable, setRepeatable] = useState(initial.repeatable);
+  const tierPicker = (label: string, name: string, v: AiTier, set: (t: AiTier) => void) => (
+    <div className="radio-list" role="radiogroup" aria-label={label}>
+      <p className="field-label">{label}</p>
+      {WATCH_TIERS.map((t) => (
+        <label key={t} className="check">
+          <input type="radio" name={name} checked={v === t} onChange={() => set(t)} />
+          <span>
+            <b>{tierWord(t)}</b> <span className="subtle">· {TIER_ABOUT[t]}</span>
+          </span>
+        </label>
+      ))}
+    </div>
+  );
+  return (
+    <main className="page setup" id="main">
+      <h1>Watch the AI</h1>
+      <p className="lede">
+        The AI plays both decks. Each side sees only its own cards, as in a real game; you see both
+        hands, and the reason it gives for every move. Flag the moves that look wrong, add a note,
+        and copy the notes to share: the seed and the move number find the exact position again.
+      </p>
+      <form
+        className="setup-grid"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onStart({
+            a,
+            b,
+            tierA,
+            tierB,
+            first,
+            ...(/^\d+$/.test(seed) ? { seed: Number(seed) } : {}),
+            repeatable,
+          });
+        }}
+      >
+        <fieldset className="setup-col">
+          <legend>Side A (shown at the bottom)</legend>
+          <DeckPicker legend="Deck" name="a" value={a} onChange={setA} problems={[]} compact />
+          {tierPicker('Side A’s AI', 'ta', tierA, setTierA)}
+        </fieldset>
+        <fieldset className="setup-col">
+          <legend>Side B</legend>
+          <DeckPicker legend="Deck" name="b" value={b} onChange={setB} problems={[]} compact />
+          {tierPicker('Side B’s AI', 'tb', tierB, setTierB)}
+        </fieldset>
+        <fieldset className="setup-col">
+          <legend>Game</legend>
+          <div className="radio-list" role="radiogroup" aria-label="Who chooses first or second">
+            <p className="field-label">Who chooses first or second</p>
+            {(
+              [
+                ['roll', 'Roll for it', 'the seeded roll decides who chooses'],
+                ['a', 'Side A chooses', ''],
+                ['b', 'Side B chooses', ''],
+              ] as const
+            ).map(([v, label, sub]) => (
+              <label key={v} className="check">
+                <input
+                  type="radio"
+                  name="first"
+                  checked={first === v}
+                  onChange={() => setFirst(v)}
+                />
+                <span>
+                  {label} {sub && <span className="subtle">· {sub}</span>}
+                </span>
+              </label>
+            ))}
+          </div>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={repeatable}
+              onChange={(e) => setRepeatable(e.target.checked)}
+            />
+            <span>
+              Repeatable{' '}
+              <span className="subtle">
+                · the AI searches a fixed amount, so the same seed plays the same game (and it is
+                the AI our batch tests run). Off: it searches for a fixed time, as in a game.
+              </span>
+            </span>
+          </label>
+          <label className="field">
+            <span>Seed (optional)</span>
+            <input
+              className="input"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              value={seed}
+              onChange={(e) => setSeed(e.target.value.replace(/\D/g, ''))}
+              name="seed"
+              placeholder="a new one each game"
+            />
+          </label>
+          {error && (
+            <p className="notice warning-notice" role="alert">
+              Couldn’t start: {error}
+            </p>
+          )}
+          <button
+            type="submit"
+            className="btn primary big start"
+            aria-busy={loading}
+            disabled={loading}
+          >
+            {loading ? 'Loading cards…' : 'Start watching'}
+          </button>
+        </fieldset>
+      </form>
+    </main>
+  );
+}
