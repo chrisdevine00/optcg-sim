@@ -13,14 +13,14 @@
 | Verdict | Rulings |
 | --- | --- |
 | tested | 700 (63 of them from the general rules Q&A) |
-| fixed | 41 (14 card scripts, 27 engine gaps fixed 2026-12-07) |
-| engine-gap | 2 (both wait on the owner: Bandai's sources disagree) |
+| fixed | 43 (14 card scripts; the 29 engine gaps, fixed 2026-12-07) |
+| engine-gap | 0 |
 | not-applicable | 8 |
 | not-scripted | 653 |
 
 **Fixed card scripts (14 rows, 13 cards):** OP18-051 Mr.4 & Miss.MerryChristmas (the cost 5 slot is now picked first, so a cost 5 pick can no longer leave a cost 6 Character unreachable: the owner's report), OP18-005 Kung Fu Jugon, OP17-010 Fossa, OP17-117 Maser Saber, OP16-025, OP16-029, OP16-048, OP16-057, OP16-058, OP12-017 Color of Observation Haki, EB02-012, EB02-033, EB02-059. Most were a Leader "treated as a card with all card names" (the sealed event's Leader) not counting where the card names a card.
 
-## Engine gaps, by cause (29 rows; 27 fixed 2026-12-07)
+## Engine gaps, by cause (29 rows, all fixed 2026-12-07)
 
 Fixed (each row's `verdict` is now `fixed`, its test a plain `it`; DECISIONS 2026-12-07):
 
@@ -32,7 +32,7 @@ Fixed (each row's `verdict` is now `fixed`, its test a plain `it`; DECISIONS 202
 6. **Cost effects in order (2).** Permanent cost effects before timed ones, the turn player's first; a cost-filtered one is checked again with everything applied. qa_op10 Q47, Q49 (OP10-042 Usopp).
 7. **Singles (2).** qa_op13 Q9: OP13-028 Shanks's ban covers only playing from hand by paying the cost. qa_op16 Q27: the rules' trash to make room is not "removed from the field" (it still "leaves the field").
 
-Still open (the owner decides; BACKLOG §30):
+Where Bandai's sources disagreed, the owner chose the Q&A (2026-12-07):
 
-- **qa_op16 Q31, OP16-048 Buggy:** the Q&A lets an attacked [Prisoner of Impel Down] given [Blocker] block the attack on itself; Comprehensive Rules 10-1-4-1 says [Blocker] protects "one of your other cards", and an attacked Character is normally rested.
-- **qa_op16 Q43, OP16-081 Otama:** the Q&A allows the -2000 when only the opponent has a cost 8 or more Character; the card text in our data says "If you have". The script follows the card text.
+- **qa_op16 Q31, OP16-048 Buggy:** the card being attacked may use a [Blocker] another card's effect gave it against that attack, rested as it is. Its own [Blocker] (printed, or from its own text) still protects only "one of your other cards" (CR 10-1-4-1).
+- **qa_op16 Q43, OP16-081 Otama:** a Character with a cost of 8 or more on either field counts, though the card text reads "If you have".

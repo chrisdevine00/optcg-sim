@@ -2,6 +2,12 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-07 — Where Bandai's Q&A and its rules or card text disagree, the Q&A wins (ENGINE_VERSION 0.5.21)
+
+- **Context:** the last two audit rows: OP16-048 Q31 (an attacked [Prisoner] given [Blocker] may block that attack; CR 10-1-4-1 says [Blocker] protects "one of your other cards") and OP16-081 Q43 (Otama's -2000 with only the opponent's cost 8 Character; the card text says "If you have"). The owner: "Follow the Q&A".
+- **Decision:** the card being attacked may use a [Blocker] that another card's effect gave it against that attack, rested as it is (`check` in `actions.ts`: a `grant` modifier whose source is another card). Its own [Blocker], printed or from its own text (OP17-083 Jinbe's conditional one), still cannot protect itself: the Q&A is about a [Blocker] another card gives after the attack, and letting every attacked [Blocker] block for itself would change many battles no ruling covers (the Jinbe and redirect tests keep that). Otama's script reads a cost 8 or more Character on either field (`owner: 'any'`, noted in its `rulings`).
+- **Versions:** ENGINE_VERSION 0.5.21 (a new block option); goldens and drill banks regenerated.
+
 ## 2026-12-07 — 27 of the 29 engine gaps the Q&A audit found are fixed (ENGINE_VERSION 0.5.20)
 
 - **Context:** the owner, after the Q&A audit: "Yes, fix them" (the 29 rulings the engine got wrong, BACKLOG §30).

@@ -557,30 +557,24 @@ describe('OP16-047 Donquixote Doflamingo', () => {
 });
 
 describe('OP16-048 Buggy', () => {
-  // ENGINE GAP: a Character that is attacked is rested, and the engine only lets an active
-  // Character block (Blocker rests it), so the attacked [Prisoner] given [Blocker] is not offered as
-  // a blocker; the official answer is that it can block the attack aimed at itself.
-  it.fails(
-    'Q31: a [Prisoner of Impel Down] that is being attacked and is given [Blocker] can block that attack',
-    () => {
-      const g = game(
-        { leader: 'OP16-022', characters: ['OP16-048', rested(PRISONER)] },
-        { leader: PLAIN_BLUE, characters: [V.c6] },
-        { turn: 4, activePlayer: 'p2' },
-      );
-      g.act({
-        type: 'attack',
-        attacker: g.find('p2', 'characters', V.c6),
-        target: g.find('p1', 'characters', PRISONER),
-      });
-      acceptUse(g, 'OP16-048');
-      pick(g, [g.find('p1', 'characters', PRISONER)]);
-      const prisoner = g.find('p1', 'characters', PRISONER);
-      expect(g.card(prisoner).keywords).toContain('Blocker');
-      expectDecision(g, 'block', 'p1');
-      expect(g.isLegal({ type: 'block', blocker: prisoner, player: 'p1' })).toBe(true);
-    },
-  );
+  it('Q31: a [Prisoner of Impel Down] that is being attacked and is given [Blocker] can block that attack', () => {
+    const g = game(
+      { leader: 'OP16-022', characters: ['OP16-048', rested(PRISONER)] },
+      { leader: PLAIN_BLUE, characters: [V.c6] },
+      { turn: 4, activePlayer: 'p2' },
+    );
+    g.act({
+      type: 'attack',
+      attacker: g.find('p2', 'characters', V.c6),
+      target: g.find('p1', 'characters', PRISONER),
+    });
+    acceptUse(g, 'OP16-048');
+    pick(g, [g.find('p1', 'characters', PRISONER)]);
+    const prisoner = g.find('p1', 'characters', PRISONER);
+    expect(g.card(prisoner).keywords).toContain('Blocker');
+    expectDecision(g, 'block', 'p1');
+    expect(g.isLegal({ type: 'block', blocker: prisoner, player: 'p1' })).toBe(true);
+  });
 
   it('Q60: a Leader treated as every card name is a [Prisoner of Impel Down] and can gain [Blocker]', () => {
     const g = game(
@@ -860,21 +854,16 @@ describe('OP16-080 Marshall.D.Teach (Leader)', () => {
 });
 
 describe('OP16-081 Otama', () => {
-  // OPEN QUESTION, not decided: the official answer lets Otama give -2000 when only the opponent has a
-  // Character with a cost of 8 or more, but the card (official card list, 2026-11) reads "If you have a
-  // Character with a cost of 8 or more", and the script follows that text: the rest cost is paid and
-  // nothing else happens. The test records what the answer says.
-  it.fails(
-    'Q43: with no cost 8 Character of your own but one on the opponent field, -2000 can still be given',
-    () => {
-      const g = game(
-        { leader: RED_LEADER, characters: ['OP16-081'] },
-        { leader: PLAIN_BLUE, characters: [BIG10] },
-      );
-      g.act({ type: 'activate', card: g.find('p1', 'characters', 'OP16-081'), ability: 'shrink' });
-      expect(offers(g, g.find('p2', 'characters', BIG10))).toBe(true);
-    },
-  );
+  // The official answer lets Otama give -2000 when only the opponent has a Character with a cost of 8
+  // or more, though the card list reads "If you have". The owner chose the answer (2026-12-07).
+  it('Q43: with no cost 8 Character of your own but one on the opponent field, -2000 can still be given', () => {
+    const g = game(
+      { leader: RED_LEADER, characters: ['OP16-081'] },
+      { leader: PLAIN_BLUE, characters: [BIG10] },
+    );
+    g.act({ type: 'activate', card: g.find('p1', 'characters', 'OP16-081'), ability: 'shrink' });
+    expect(offers(g, g.find('p2', 'characters', BIG10))).toBe(true);
+  });
 });
 
 describe('OP16-084 Kouzuki Momonosuke', () => {

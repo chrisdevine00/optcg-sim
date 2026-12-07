@@ -221,9 +221,22 @@ export function check(s: State, player: PlayerId, a: Intent | null): Reason | nu
         return r('Only your Leader or one of your Characters can block.', 'CR 10-1-4-1');
       if (!derive(s, a.blocker).keywords.includes('Blocker'))
         return r("This card doesn't have [Blocker].", 'CR 10-1-4-1');
-      if (a.blocker === b.target)
+      // The card being attacked may use a [Blocker] another card's effect gave it against that
+      // attack, rested as it is (official OP16 Q&A Q31, OP16-048 Buggy). Its own [Blocker], printed
+      // or from its own text, protects only "one of your other cards" (CR 10-1-4-1).
+      const self = a.blocker === b.target;
+      if (
+        self &&
+        !s.mods.some(
+          (m) =>
+            m.kind === 'grant' &&
+            m.keyword === 'Blocker' &&
+            m.target === a.blocker &&
+            m.source !== a.blocker,
+        )
+      )
         return r("The card being attacked can't use its own [Blocker].", 'CR 10-1-4-1');
-      if (c.rested) return r("A rested card can't block.", 'CR 10-1-4-1');
+      if (c.rested && !self) return r("A rested card can't block.", 'CR 10-1-4-1');
       // Blocking rests the blocker, so a card that cannot be rested cannot block (rules-digest 57).
       if (derive(s, a.blocker).cannotBeRested)
         return r('An effect says this card cannot be rested, so it cannot block.', 'QA-GR');

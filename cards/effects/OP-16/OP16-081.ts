@@ -12,7 +12,7 @@ export const OP16_081: CardScript = {
     {
       id: 'shrink',
       label:
-        "Rest this Character: with a Character of cost 8 or more, give up to 1 of your opponent's Characters -2000 power during this turn",
+        "Rest this Character: with a Character of cost 8 or more on either field, give up to 1 of your opponent's Characters -2000 power during this turn",
       kind: 'activate',
       when: 'activateMain',
       cost: [
@@ -25,7 +25,7 @@ export const OP16_081: CardScript = {
           if: {
             exists: {
               from: 'characters',
-              owner: 'you',
+              owner: 'any',
               filter: {
                 cost: {
                   gte: 8,
@@ -53,5 +53,8 @@ export const OP16_081: CardScript = {
         },
       ],
     },
+  ],
+  rulings: [
+    'official OP16 Q&A Q43 (owner, 2026-12-07: follow the Q&A): a Character with a cost of 8 or more on either field counts, though the card text reads "If you have"',
   ],
 };

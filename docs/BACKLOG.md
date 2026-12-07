@@ -242,10 +242,7 @@ Done: React renders at once and `StoreGate` holds only the routes that read save
 
 ## 30. Engine gaps from the Q&A audit (2026-12-06)
 
-27 of the 29 were fixed on 2026-12-07 (DECISIONS 2026-12-07). Two wait on the owner, as Bandai's own sources disagree; each keeps an `it.fails` test in `engine/test/qa/qa_op16.test.ts`:
-
-- **OP16-048 Buggy (qa_op16 Q31):** the Q&A says an attacked [Prisoner of Impel Down] given [Blocker] can block the attack on itself. Comprehensive Rules 10-1-4-1: [Blocker] activates when "one of your other cards" is attacked, by resting the blocker, and the attacked Character is normally rested already.
-- **OP16-081 Otama (qa_op16 Q43):** the Q&A allows the -2000 when only the opponent has a cost 8 or more Character; our card text reads "If you have a Character with a cost of 8 or more". The script follows the card text.
+All 29 were fixed on 2026-12-07 (DECISIONS 2026-12-07); for the two where Bandai's Q&A and the rules or card text disagree (OP16-048 Q31, OP16-081 Q43) the owner chose the Q&A.
 
 - **A prompt for each of two picks:** OP18-051's "cost 5 or less" and "cost 6 or less" picks read the same on screen ("Choose up to 1 of Characters"); `Selector` has no prompt.
 - **The Pirate AI plays OP18-051 badly:** it takes the first candidate in each pick, so it bottom-decks its own Mr.4 and leaves the opponent's cost 6 Character.

@@ -122,6 +122,9 @@ here and released as patch versions.
   the other's replacement; "add all your Life" cannot be paid with no Life; Usopp's +1 cost and a
   -2 this turn end at the cost Bandai gives; Shanks's "cannot play from hand" lets effects play from
   hand. Games saved before this change open read-only ("older version"), as after every rules change.
+- Two cards follow Bandai's Q&A where it differs from the rulebook or the card text: a [Prisoner of
+  Impel Down] that Buggy (OP16-048) gives [Blocker] while it is being attacked can block that attack,
+  and Otama (OP16-081) counts a cost 8 or more Character on either side.
 - Defending with more than one Counter card. After one card that was not enough, the bar on your
   card offered "Confirm Counter", which sent that card alone and ended the defence. It now says how
   much more is needed and that you can tap another card. You can also drag Counter cards onto the

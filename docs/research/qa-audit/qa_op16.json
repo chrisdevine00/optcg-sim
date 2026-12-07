@@ -220,10 +220,10 @@
     {
       "n": 31,
       "card": "OP16-048",
-      "verdict": "engine-gap",
+      "verdict": "fixed",
       "about": "A [Prisoner of Impel Down] that is being attacked and is given [Blocker] by Buggy can block that attack.",
       "test": "engine/test/qa/qa_op16.test.ts > Q31: a [Prisoner of Impel Down] that is being attacked and is given [Blocker] can block that attack",
-      "note": "Engine refuses: the attacked card cannot block itself (\"CR 10-1-4-1\") and an attacked Character is rested, so it is not offered. Needs a change in engine/src/actions.ts. Test is it.fails."
+      "note": "Engine gap fixed 2026-12-07. Was: Engine refuses: the attacked card cannot block itself (\"CR 10-1-4-1\") and an attacked Character is rested, so it is not offered. Needs a change in engine/src/actions.ts. Test is it.fails."
     },
     {
       "n": 32,
@@ -310,10 +310,10 @@
     {
       "n": 43,
       "card": "OP16-081",
-      "verdict": "engine-gap",
+      "verdict": "fixed",
       "about": "Ruling says Otama can give -2000 when only the opponent has a cost 8 or more Character.",
       "test": "engine/test/qa/qa_op16.test.ts > Q43: with no cost 8 Character of your own but one on the opponent field, -2000 can still be given",
-      "note": "UNDECIDED: the official card text (card list, 2026-11) reads \"If you have a Character with a cost of 8 or more\" and the script follows it, so the engine does not offer the target. Conflict between Q&A and card text for the owner. Test is it.fails."
+      "note": "Owner chose the Q&A 2026-12-07; script changed. Was: UNDECIDED: the official card text (card list, 2026-11) reads \"If you have a Character with a cost of 8 or more\" and the script follows it, so the engine does not offer the target. Conflict between Q&A and card text for the owner. Test is it.fails."
     },
     {
       "n": 44,
