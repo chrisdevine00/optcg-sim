@@ -40,7 +40,15 @@ export default defineConfig({
       testMatch: /ipad-smoke/,
       use: { ...devices['iPad Pro 11 landscape'] },
     },
-    { name: 'ipad-portrait', testMatch: /ipad-smoke/, use: { ...devices['iPad Pro 11'] } },
+    // Portrait as a 13-inch iPad (1032 wide, over the board's floor). The 834 px iPad's fit (the
+    // viewport meta changed after load) is not applied by Playwright's WebKit; real Safari applies
+    // it (checked in the iOS Simulator) and Chromium's mobile emulation tests it per push
+    // (tablet-portrait.spec.ts).
+    {
+      name: 'ipad-portrait',
+      testMatch: /ipad-smoke/,
+      use: { ...devices['iPad Pro 11'], viewport: { width: 1032, height: 1376 } },
+    },
   ],
   webServer: {
     // PINNED_META: the e2e build uses the pinned meta lists (app/vite.config.ts).
