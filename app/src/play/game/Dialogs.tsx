@@ -8,6 +8,7 @@ import { certaintyLabel } from '@optcg/ai';
 import type { PlayerId } from '@optcg/engine';
 import type { LogLine } from './text.ts';
 import type { G } from './ui.ts';
+import { getHandsOn, setHandsOn } from '../handsOn.ts';
 import { lessonName } from '../coach/ExplanationView.tsx';
 
 export type DialogState =
@@ -385,6 +386,19 @@ function GameMenu({
       () => (onClose(), g.requestRewind(() => g.ctl.forward())),
       !g.ctl.session.canForward || !g.ctl.canRewind(),
     ],
+    ...(g.ctl.config.mode === 'ai' && !g.ctl.config.tutorial && !g.ctl.readOnly
+      ? ([
+          [
+            `Hands-on table: ${getHandsOn().on ? 'on' : 'off'}`,
+            () => {
+              const h = getHandsOn();
+              setHandsOn({ ...h, on: !h.on });
+              g.ctl.handsOnChanged();
+              onClose();
+            },
+          ],
+        ] as [string, () => void, boolean?][])
+      : []),
     ['Keyboard shortcuts', () => setDialog({ kind: 'shortcuts' })],
     ['Concede…', () => setDialog({ kind: 'concede' }), !!g.view.result],
     ['New game', () => (onClose(), g.onNewGame())],

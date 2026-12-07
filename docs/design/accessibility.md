@@ -493,7 +493,7 @@ The criteria that need design decisions are listed here. The rest (for example 2
 | 2.5.1 Pointer gestures | Long-press zoom has `I` and the Inspect menu item; no multi-point gestures. |
 | 2.5.2 Pointer cancellation | Actions fire on pointer-up; a drag dropped outside a legal target, or cancelled with Escape, does nothing. |
 | 2.5.3 Label in name | Visible button text starts the accessible name ("End turn", not "Finish"). |
-| 2.5.7 Dragging movements | Click is primary (PROMPT.md); drag is only an accelerator. |
+| 2.5.7 Dragging movements | Click is primary (PROMPT.md); drag is only an accelerator. The hands-on table's steps (board.md §4.3a) are each a click on the card or pile, and Enter (Do it) or D (Do the rest) from the chore bar, which takes focus where the decision panel would. |
 | 2.5.8 Target size | §5. |
 | 3.2.1 / 3.2.2 On focus, on input | Focus never triggers an action; toggles never commit. Only explicit commit buttons and Enter commit. |
 | 3.2.6 Consistent help | Help (shortcut sheet, rules reference) is in the same header position on every page. |

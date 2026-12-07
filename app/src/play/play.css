@@ -2765,3 +2765,54 @@ span.dock-move[data-off] {
 .deck-preview-row {
   margin: 0;
 }
+
+/* ---------- The hands-on table (owner, 2026-12-07): the steps done by hand ---------- */
+.decision.chores .dec-head {
+  justify-content: space-between;
+}
+.chores-left {
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+.decision.chores .dec-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  overflow: auto;
+}
+.chores-what {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-md, 15px);
+}
+.chores-how {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+.chores-foot {
+  display: flex;
+  gap: 8px;
+  padding: 8px 14px;
+}
+.chores-foot .btn {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+/* The pile or area the step in hand starts from: lit, as a legal card is */
+.board [data-chore] {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+  box-shadow: 0 0 14px var(--color-legal-glow);
+  cursor: pointer;
+}
+.fx .board [data-chore] {
+  animation: chore-glow 1.6s var(--ease-standard) infinite;
+}
+@keyframes chore-glow {
+  50% {
+    box-shadow: 0 0 22px var(--color-legal-glow);
+  }
+}

@@ -24,6 +24,7 @@ import {
 } from '../tutorial/timing.ts';
 import type { TutorialTimingLog } from '../tutorial/types.ts';
 import { Link } from '../router.tsx';
+import { CHORE_GROUPS, setHandsOn, useHandsOn } from '../play/handsOn.ts';
 import {
   BACK_KINDS,
   DEFAULT_BACKS,
@@ -225,6 +226,8 @@ export default function SettingsRoute() {
         </fieldset>
       </section>
 
+      <HandsOnSection say={setSaid} />
+
       <section aria-labelledby="set-coach">
         <h2 id="set-coach">Coach</h2>
         <p className="subtle">
@@ -422,6 +425,47 @@ export default function SettingsRoute() {
         {said}
       </p>
     </main>
+  );
+}
+
+/**
+ * The hands-on table (owner, 2026-12-07): the table's bookkeeping done by hand, group by group.
+ * Games against the AI only; it can also be switched from the game's menu.
+ */
+function HandsOnSection({ say }: { say: (t: string) => void }) {
+  const h = useHandsOn();
+  return (
+    <section aria-labelledby="set-handson">
+      <h2 id="set-handson">Play</h2>
+      <Check
+        id="set-handson-on"
+        checked={h.on}
+        label="Hands-on table"
+        hint="Do the table’s bookkeeping yourself, as with real cards: the game leaves it for you to drag or click (in games against the AI). Off, the game does it for you."
+        onChange={(on) => {
+          setHandsOn({ ...h, on });
+          say(`Hands-on table ${on ? 'on' : 'off'}.`);
+        }}
+      />
+      {h.on && (
+        <fieldset className="set-handson-groups">
+          <legend>What you do by hand</legend>
+          {CHORE_GROUPS.map((g) => (
+            <Check
+              key={g.v}
+              id={`set-handson-${g.v}`}
+              checked={h.groups[g.v]}
+              label={g.label}
+              hint={g.hint}
+              onChange={(on) => {
+                setHandsOn({ ...h, groups: { ...h.groups, [g.v]: on } });
+                say(`${g.label}: ${on ? 'by hand' : 'done for you'}.`);
+              }}
+            />
+          ))}
+        </fieldset>
+      )}
+    </section>
   );
 }
 

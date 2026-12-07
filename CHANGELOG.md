@@ -17,6 +17,11 @@ here and released as patch versions.
   pulled into a spot as it nears it, snaps to the slot it will really take, and lands there in
   place of the real card. A drop off every spot springs home with "Not there". Cards can now be
   dragged by finger on a tablet; the card rides above the fingertip so it stays in view.
+- Hands-on table (Settings → Play, or the game menu): do the table's bookkeeping yourself, as with
+  real cards. Draw your card, place your DON!!, stand up your cards, rest DON!! to pay, turn your
+  attacker sideways and put K.O.'d cards in the trash, by dragging, clicking, sweeping across your
+  DON!!, or pressing Enter. Each part can be switched off, and "Do the rest" (D) finishes the steps
+  left. The AI waits while you do them.
 - The board works on every iPad both ways up: in portrait it is no longer refused (a smaller
   iPad shows the whole board scaled to the screen). Holding a finger on a card opens its preview
   without selecting it. Added to the Home Screen, the app opens full screen.

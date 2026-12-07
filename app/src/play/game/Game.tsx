@@ -59,6 +59,9 @@ import { ArtChoiceContext } from '../../art/index.ts';
 import { Dialogs, type DialogState } from './Dialogs.tsx';
 import { combosFor, combosNow, ownTurn, turnPlan } from '../../train/combos.ts';
 import { activateAbilities, cardMoves, mainMoves } from './moves.ts';
+import { choreZones, clickDoes, describeRun, type Chore } from './chores.ts';
+import { useHandsOn } from '../handsOn.ts';
+import { motionReduced } from '../../art/effects.ts';
 
 /**
  * A tablet in portrait narrower than the board (an 11-inch iPad is 834 px, a mini 744): while a
@@ -187,6 +190,24 @@ export function Game({
   const names = ctl.names();
   const cards = ctl.cards;
   const decisionKey = `${ctl.session.actionCount}|${view.decision?.kind ?? ''}|${view.decision?.player ?? ''}|${me}`;
+  // ---------------- Hands-on table (chores.ts; owner, 2026-12-07) ----------------
+  // While steps by hand are pending the board shows the table as it was before them, offers no
+  // decision, and the chore bar takes the decision panel's place.
+  const handsOn = useHandsOn();
+  useEffect(() => {
+    ctl.handsOnChanged();
+  }, [ctl, handsOn]);
+  const choreRun: Chore[] = ctl.choreRun();
+  const choring = choreRun.length > 0;
+  /** Cards a step of the current run is done on, with the word their tag shows. */
+  const choreCards = new Map<string, string>();
+  for (const c of choreRun) {
+    if (c.kind === 'stand') choreCards.set(c.handle, 'Stand up');
+    else if (c.kind === 'turn') choreCards.set(c.handle, 'Turn sideways');
+    else if (c.kind === 'donBack') choreCards.set(c.from, 'DON!! back');
+    else if (c.kind === 'move' && c.was)
+      choreCards.set(c.was.handle, c.to === 'trash' ? 'To trash' : `To ${c.to}`);
+  }
 
   // Transient modes belong to one decision: when the decision changes they reset, except that
   // DON!! mode survives its own gives (board.md §4.2). Kept with their key, derived in render.
@@ -465,6 +486,14 @@ export function Game({
     const c = index.get(h);
     const out: CardDeco = { chips: [] };
     if (!c) return out;
+    if (choring) {
+      const word = choreCards.get(h);
+      if (word) {
+        out.legal = true;
+        out.chips!.push({ text: word, tone: 'you' });
+      }
+      return out;
+    }
     if (stagedPowers.has(h) && stagedPowers.get(h) !== c.view.power)
       out.power = stagedPowers.get(h)!;
     const owner = c.owner;
@@ -737,6 +766,19 @@ export function Game({
     const t = e.target as HTMLElement | null;
     if (isTyping(t)) return;
     if (dialog) return; // dialogs handle their own keys
+    // Hands-on table: D does every step left; Enter (off a button) does the step in hand.
+    if (ctl.pendingChores().length > 0 && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.key === 'd' || e.key === 'D') {
+        e.preventDefault();
+        ctl.doAllChores();
+        return;
+      }
+      if (e.key === 'Enter' && !t?.closest('button, a, [role="menuitem"]')) {
+        e.preventDefault();
+        ctl.doChore();
+        return;
+      }
+    }
     if (t?.closest('.dock')) return; // so does the kept preview
     if (ctl.curtainFor) {
       if (e.key === ' ' || e.key === 'Enter') {
@@ -1169,7 +1211,72 @@ export function Game({
   // ---------------- Drag and drop (board.md §4.3, M11) ----------------
   // An accelerator over the click flow: the same legal actions, the same confirm steps.
   const [boardEl, setBoardEl] = useState<HTMLDivElement | null>(null);
+  const choreDrag = (t: HTMLElement): DragSource | null => {
+    const c = choreRun[0];
+    if (!c || !boardEl) return null;
+    const zoneRect = (z: string): Rect | null =>
+      z === 'trash'
+        ? L.me.trash
+        : z === 'hand'
+          ? L.hand
+          : z === 'deck'
+            ? L.me.deck
+            : z === 'life'
+              ? L.me.life
+              : z === 'costArea'
+                ? L.me.cost
+                : z === 'donDeck'
+                  ? L.me.donDeck
+                  : null;
+    const label: Record<string, string> = {
+      trash: 'Trash',
+      hand: 'To hand',
+      deck: 'To deck',
+      life: 'To Life',
+      costArea: c.kind === 'donBack' ? 'DON!! back' : 'Place DON!!',
+      donDeck: 'DON!! deck',
+    };
+    const zones = choreZones(c);
+    const spotFor = (id: number): DropSpot | null => {
+      const rect = zoneRect(zones.to);
+      if (!rect) return null;
+      return {
+        key: `chore-${id}`,
+        rect,
+        ...(zones.to === 'trash' ? { land: rect } : {}),
+        label: label[zones.to] ?? 'Here',
+        tone: zones.to === 'costArea' ? 'don' : 'play',
+        drop: () => void ctl.doChore(id),
+      };
+    };
+    // A card of the run (to stand up, to move, or the card whose DON!! comes back).
+    const cardEl = t.closest<HTMLElement>('.bc[data-handle]');
+    const h = cardEl?.dataset.handle ?? null;
+    const zid = t.closest<HTMLElement>('[data-zid]')?.dataset.zid ?? null;
+    for (const x of choreRun) {
+      if (x.kind === 'stand' || x.kind === 'turn' || x.kind === 'restDon' || x.kind === 'standDon')
+        return null; // clicks and sweeps, not drags
+      if (x.kind === 'donBack' && h === x.from) {
+        const spot = spotFor(x.id);
+        return spot ? { kind: 'don', el: null, spots: [spot] } : null;
+      }
+      if (x.kind === 'move' && x.was && h === x.was.handle && cardEl) {
+        const spot = spotFor(x.id);
+        return spot ? { kind: 'play', el: cardEl, spots: [spot] } : null;
+      }
+      const from = choreZones(x).from;
+      if (from && zid === from) {
+        const spot = spotFor(x.id);
+        if (!spot) return null;
+        if (from === 'donDeck') return { kind: 'don', el: null, spots: [spot] };
+        const pile = t.closest<HTMLElement>(`[data-zid="${from}"]`);
+        return { kind: 'play', el: pile, spots: [spot] };
+      }
+    }
+    return null;
+  };
   const dragSourceOf = (t: HTMLElement): DragSource | null => {
+    if (choring) return dialog ? null : choreDrag(t);
     if (!mine || dialog) return null;
     // Two more drags move your own card on your own side (PD-9, slice 2). A card an effect has
     // you trash goes to your trash pile; a Life card you may keep goes to your hand.
@@ -1281,7 +1388,7 @@ export function Game({
         const area = def?.category === 'Stage' ? L.me.stage : (L.me.charArea ?? span);
         // Where the card will really go: the Stage slot, or the empty Character slot nearest the
         // centre (board.md §3.7), at the size of a card on the field. An Event has no place.
-        const taken = ctl.session.characterSlots(me);
+        const taken = ctl.characterSlots(me);
         const free = FILL_ORDER.find((i) => !taken.includes(i));
         const slot =
           def?.category === 'Stage'
@@ -1371,6 +1478,103 @@ export function Game({
     !ctl.readOnly,
     `${decisionKey}|${ctl.handHidden()}`,
   );
+
+  // ---------------- Hands-on table: clicks, sweeps and the lit zones ----------------
+  const [choreNudge, setChoreNudge] = useState(0);
+  useEffect(() => {
+    const board = boardEl;
+    if (!board) return;
+    const target = (t: HTMLElement) => ({
+      handle: t.closest<HTMLElement>('.bc[data-handle]')?.dataset.handle ?? null,
+      zid: t.closest<HTMLElement>('[data-zid]')?.dataset.zid ?? null,
+    });
+    // A sweep across the cost area rests (or stands up) one DON!! per stretch of travel, by mouse,
+    // pen or finger. A press without travel is a click (one DON!!).
+    let sweep: { x: number; y: number; id: number; did: number } | null = null;
+    const STRETCH = 22;
+    const sweeping = () => {
+      const k = ctl.choreRun()[0]?.kind;
+      return k === 'restDon' || k === 'standDon' || k === 'returnDon';
+    };
+    const down = (e: PointerEvent) => {
+      if (!ctl.pendingChores().length || !sweeping()) return;
+      if (target(e.target as HTMLElement).zid !== 'costArea') return;
+      // (No pointer capture: a press without travel must stay a click on the cost area.)
+      sweep = { x: e.clientX, y: e.clientY, id: e.pointerId, did: 0 };
+    };
+    const move = (e: PointerEvent) => {
+      if (!sweep || e.pointerId !== sweep.id) return;
+      const d = Math.hypot(e.clientX - sweep.x, e.clientY - sweep.y);
+      if (d < STRETCH) return;
+      sweep.x = e.clientX;
+      sweep.y = e.clientY;
+      if (!sweeping() || !ctl.doChore()) sweep = null;
+      else sweep.did++;
+    };
+    let swallowNext = false;
+    const up = (e: PointerEvent) => {
+      if (!sweep || e.pointerId !== sweep.id) return;
+      // A sweep that did something is not also a click.
+      if (sweep.did > 0) swallowNext = true;
+      sweep = null;
+    };
+    const click = (e: MouseEvent) => {
+      if (!ctl.pendingChores().length) return;
+      if (swallowNext) {
+        swallowNext = false;
+        e.stopPropagation();
+        e.preventDefault();
+        return;
+      }
+      const t = e.target as HTMLElement;
+      const { handle, zid } = target(t);
+      const run = ctl.choreRun();
+      const c = run.find((x) => clickDoes(x, handle, zid));
+      if (c) {
+        e.stopPropagation();
+        e.preventDefault();
+        ctl.doChore(c.id);
+        return;
+      }
+      // Your own piles and cost area answer only the step in hand: anything else says what it is.
+      if (zid) {
+        e.stopPropagation();
+        e.preventDefault();
+        setChoreNudge((n) => n + 1);
+      }
+    };
+    board.addEventListener('pointerdown', down);
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+    board.addEventListener('click', click, true);
+    return () => {
+      board.removeEventListener('pointerdown', down);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      board.removeEventListener('click', click, true);
+    };
+  }, [boardEl, ctl]);
+  // The zones the current step starts from (or is done in) are lit, as legal cards are.
+  const choreZoneKey = choring
+    ? choreRun
+        .map((c) => {
+          const z = choreZones(c);
+          return c.kind === 'restDon' || c.kind === 'standDon' || c.kind === 'returnDon'
+            ? 'costArea'
+            : (z.from ?? '');
+        })
+        .filter(Boolean)
+        .join(' ')
+    : '';
+  useEffect(() => {
+    const board = boardEl;
+    if (!board) return;
+    board.querySelectorAll<HTMLElement>('[data-chore]').forEach((el) => delete el.dataset.chore);
+    for (const z of new Set(choreZoneKey.split(' ').filter(Boolean)))
+      board.querySelector<HTMLElement>(`[data-zid="${z}"]`)?.setAttribute('data-chore', '1');
+  });
 
   // ---------------- Long press by finger (board.md §3.12) ----------------
   // A finger held still on a face-up card for 450 ms opens its preview and keeps it, without
@@ -1511,7 +1715,7 @@ export function Game({
     : null;
   const boardLabel = `Game board, turn ${view.turn.number}, ${view.turn.activePlayer === me ? 'your' : 'opponent’s'} ${view.turn.phase === 'main' && view.battle ? 'battle' : view.turn.phase} phase${ctl.readOnly ? ', read-only' : ''}`;
 
-  const slots = { p1: ctl.session.characterSlots('p1'), p2: ctl.session.characterSlots('p2') };
+  const slots = { p1: ctl.characterSlots('p1'), p2: ctl.characterSlots('p2') };
 
   const rail = L.rail;
   // The tutorial's step card needs the room, so its panel always has the tall geometry (WP6).
@@ -1912,41 +2116,54 @@ export function Game({
                   </div>
                 ) : (
                   <>
-                    <DecisionPanel
-                      g={g}
-                      top={decTop}
-                      parts={parts}
-                      focusSignal={focusSignal}
-                      bodyHidden={cmode === 'tall'}
-                      {...(!tutorialOn && !ctl.hotseat && !ctl.readOnly
-                        ? {
-                            ...(blunderCommitLabel(g) !== undefined
-                              ? { commitLabel: blunderCommitLabel(g)! }
-                              : {}),
-                            ...(ctl.blunder.note ? { commitDescribedBy: BLUNDER_NOTE_ID } : {}),
-                            onCommitIntent: () => ctl.blunder.prime(),
-                            noteSlot: (
-                              <>
-                                <BlunderNote g={g} />
-                                <StagedNote g={g} />
-                                {/* The decision panel owns the rail (a defence, a choice): the hint shows here. */}
-                                {coachRoom &&
-                                  cmode === 'strip' &&
-                                  tall &&
-                                  coach.hint.status !== 'idle' && (
-                                    <div className="hint-in-decision">
-                                      <HintBody g={g} />
-                                    </div>
-                                  )}
-                              </>
-                            ),
-                          }
-                        : {})}
-                      {...(tutorialOn ? { tutorial: true } : {})}
-                      {...(tutorialSlot || drillSlot
-                        ? { tutorialSlot: tutorialSlot ?? drillSlot }
-                        : {})}
-                    />
+                    {choring ? (
+                      <ChoreBar
+                        run={choreRun}
+                        left={ctl.pendingChores().length}
+                        name={nameOf}
+                        top={decTop}
+                        height={parts[0] + parts[1] + parts[2]}
+                        nudge={choreNudge}
+                        onOne={() => ctl.doChore()}
+                        onAll={() => ctl.doAllChores()}
+                      />
+                    ) : (
+                      <DecisionPanel
+                        g={g}
+                        top={decTop}
+                        parts={parts}
+                        focusSignal={focusSignal}
+                        bodyHidden={cmode === 'tall'}
+                        {...(!tutorialOn && !ctl.hotseat && !ctl.readOnly
+                          ? {
+                              ...(blunderCommitLabel(g) !== undefined
+                                ? { commitLabel: blunderCommitLabel(g)! }
+                                : {}),
+                              ...(ctl.blunder.note ? { commitDescribedBy: BLUNDER_NOTE_ID } : {}),
+                              onCommitIntent: () => ctl.blunder.prime(),
+                              noteSlot: (
+                                <>
+                                  <BlunderNote g={g} />
+                                  <StagedNote g={g} />
+                                  {/* The decision panel owns the rail (a defence, a choice): the hint shows here. */}
+                                  {coachRoom &&
+                                    cmode === 'strip' &&
+                                    tall &&
+                                    coach.hint.status !== 'idle' && (
+                                      <div className="hint-in-decision">
+                                        <HintBody g={g} />
+                                      </div>
+                                    )}
+                                </>
+                              ),
+                            }
+                          : {})}
+                        {...(tutorialOn ? { tutorial: true } : {})}
+                        {...(tutorialSlot || drillSlot
+                          ? { tutorialSlot: tutorialSlot ?? drillSlot }
+                          : {})}
+                      />
+                    )}
                     {ctl.toast && (
                       <p className="toast" style={{ top: decTop - 34 }} role="status">
                         {ctl.toast}
@@ -2639,6 +2856,90 @@ function CountDialog({
         </button>
       </div>
     </div>
+  );
+}
+
+/**
+ * The hands-on table's bar (owner, 2026-12-07): the step in hand, how to do it on the board, and
+ * the keyboard path (WCAG 2.5.7): "Do it" does one step, "Do the rest" every step left.
+ */
+function ChoreBar({
+  run,
+  left,
+  name,
+  top,
+  height,
+  nudge,
+  onOne,
+  onAll,
+}: {
+  run: Chore[];
+  left: number;
+  name: (h: string) => string;
+  top: number;
+  height: number;
+  nudge: number;
+  onOne: () => void;
+  onAll: () => void;
+}) {
+  const { what, how } = describeRun(run, name);
+  const ref = useRef<HTMLButtonElement>(null);
+  const box = useRef<HTMLElement>(null);
+  // A press on the wrong pile shakes the bar once (none with reduced motion).
+  useEffect(() => {
+    if (nudge === 0 || motionReduced()) return;
+    box.current?.animate(
+      [
+        { transform: 'translateX(0)' },
+        { transform: 'translateX(-6px)' },
+        { transform: 'translateX(5px)' },
+        { transform: 'translateX(-3px)' },
+        { transform: 'translateX(0)' },
+      ],
+      { duration: 320, easing: 'ease-out' },
+    );
+  }, [nudge]);
+  // The bar is where the decision would be: the keyboard lands on "Do it" when it appears (as a
+  // new decision's panel takes focus), and stays there from step to step.
+  useEffect(() => {
+    const t = setTimeout(() => ref.current?.focus(), 30);
+    return () => clearTimeout(t);
+  }, []);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const a = document.activeElement;
+      if (!a || a === document.body || !a.isConnected) ref.current?.focus();
+    }, 30);
+    return () => clearTimeout(t);
+  }, [what]);
+  return (
+    <section
+      id="chores"
+      ref={box}
+      className="decision chores"
+      style={{ top, height }}
+      aria-labelledby="chores-title"
+      data-kind={run[0]?.kind ?? 'none'}
+    >
+      <div className="dec-head">
+        <h2 id="chores-title">By hand</h2>
+        <span className="chores-left">{left === 1 ? 'last step' : `${left} steps left`}</span>
+      </div>
+      <div className="dec-body">
+        <p className="chores-what" aria-live="polite">
+          {what}
+        </p>
+        <p className="chores-how">{how}</p>
+      </div>
+      <div className="dec-foot chores-foot">
+        <button type="button" ref={ref} className="btn primary" id="chore-one" onClick={onOne}>
+          Do it <kbd>Enter</kbd>
+        </button>
+        <button type="button" className="btn" id="chore-all" onClick={onAll}>
+          Do the rest <kbd>D</kbd>
+        </button>
+      </div>
+    </section>
   );
 }
 

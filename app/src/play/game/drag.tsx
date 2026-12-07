@@ -630,7 +630,10 @@ export function useBoardDrag(
         start(d);
       }
       e.preventDefault();
-      const over = hit(d, aimPoint(d));
+      // By finger the card above the fingertip is judged first, then the fingertip itself: a target
+      // at the screen's edge (the hand strip) is reached with the finger where the card cannot go.
+      let over = hit(d, aimPoint(d));
+      if (over < 0 && d.touch) over = hit(d, d.p);
       if (over !== d.over) {
         d.over = over;
         mark(d, true);

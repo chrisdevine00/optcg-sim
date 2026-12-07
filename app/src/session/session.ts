@@ -375,6 +375,19 @@ export class GameSession {
     return this.eventsByAction.slice(index).flatMap((ev) => ev.map((e) => e.type));
   }
 
+  /**
+   * The events of every action from `index` on as `viewer` may see them (projected: hidden cards
+   * carry no id, cards are named by the viewer's handles). For the hands-on table (chores.ts).
+   */
+  eventsFrom(index: number, viewer: PlayerId): GameEvent[] {
+    return this.eventsByAction.slice(index).flatMap((ev) => projectEvents(ev, viewer));
+  }
+
+  /** The game's opening events (the deal, the Life cards) as `viewer` may see them. */
+  startEventsFor(viewer: PlayerId): GameEvent[] {
+    return projectEvents(this.startEvents, viewer);
+  }
+
   /** The actions of one player that the UI recorded, for "back to my last decision". */
   moves(): Move[] {
     const out: Move[] = [];

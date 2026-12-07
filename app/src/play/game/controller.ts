@@ -26,6 +26,8 @@ import { AiClient, type AiDecision, type AiParts, type CoachPort } from './ai-cl
 import { BlunderGuard } from '../coach/blunder.ts';
 import { Coach } from '../coach/coach.ts';
 import { PoliteQueue } from './politeQueue.ts';
+import { choresFrom, currentRun, stage as stageChores, type Chore } from './chores.ts';
+import { activeGroups } from '../handsOn.ts';
 import { readsHiddenZone, type VeiledProps } from './veiled.tsx';
 import { describeMove, other, turnSummary, type LogLine, type Names } from './text.ts';
 
@@ -448,6 +450,120 @@ export class GameController {
     }
     if (config.alwaysSkip && config.mode !== 'watch') this.skipping = true;
     if (config.startPaused) this.paused = true;
+    // Hands-on table: a new game's deal and Life cards are the first steps by hand.
+    if (this.handsOnLive() && !config.restore && this.session.actionCount === 0) {
+      const now = this.session.view(this.me);
+      this.chores = choresFrom({
+        events: this.session.startEventsFor(this.me),
+        before: now,
+        after: now,
+        me: this.me,
+        groups: activeGroups(),
+        slotsBefore: [],
+        setup: true,
+        nextId: () => ++this.choreSeq,
+      });
+    }
+    this.snapshot();
+  }
+
+  // -------------------------------------------------------------------------------------------
+  // The hands-on table (chores.ts; owner, 2026-12-07)
+  // -------------------------------------------------------------------------------------------
+
+  /** The steps the human still does by hand, in order; empty when the mode is off. */
+  private chores: Chore[] = [];
+  private choreSeq = 0;
+  private choreVersion = 0;
+  /** The human's view and Character slots after the last action: the "before" of the next. */
+  private prevView: ProjectedView | null = null;
+  private prevSlots: number[] = [];
+  private stageCache: { key: string; view: ProjectedView; slots: number[] } | null = null;
+
+  /** Only a game against the AI, on its own board (no tutorial, review, puzzle or drill). */
+  private handsOnLive(): boolean {
+    return (
+      this.config.mode === 'ai' &&
+      !this.config.tutorial &&
+      !this.readOnly &&
+      this.puzzle === null &&
+      activeGroups().size > 0
+    );
+  }
+
+  private snapshot(): void {
+    this.prevView = this.session.view(this.me);
+    this.prevSlots = this.session.characterSlots(this.me);
+  }
+
+  /** The steps still to do (the first of them is the one shown). */
+  pendingChores(): readonly Chore[] {
+    return this.chores;
+  }
+
+  /** The steps that may be done now: the first pending one and the rest of its kind's run. */
+  choreRun(): Chore[] {
+    return currentRun(this.chores);
+  }
+
+  private choreStage(): { view: ProjectedView; slots: number[] } | null {
+    if (this.chores.length === 0) return null;
+    const key = `${this.session.version}|${this.choreVersion}`;
+    if (this.stageCache?.key !== key) {
+      const s = stageChores(
+        this.session.view(this.me),
+        this.me,
+        this.chores,
+        this.session.characterSlots(this.me),
+      );
+      this.stageCache = { key, ...s };
+    }
+    return this.stageCache;
+  }
+
+  /** The human's Character slots as drawn (while steps are pending, as they were before them). */
+  characterSlots(p: PlayerId): number[] {
+    if (p === this.me && this.revealed()) {
+      const s = this.choreStage();
+      if (s) return s.slots;
+    }
+    return this.session.characterSlots(p);
+  }
+
+  /**
+   * Do one unit of a step (one DON!!, one card): the first pending step, or `id` when it is in the
+   * current run. False when there is nothing to do or `id` is not doable yet.
+   */
+  doChore(id?: number): boolean {
+    const run = currentRun(this.chores);
+    const c = id === undefined ? run[0] : run.find((x) => x.id === id);
+    if (!c) return false;
+    c.done += 1;
+    if (c.done >= c.n) this.chores.splice(this.chores.indexOf(c), 1);
+    this.choreVersion++;
+    this.bump();
+    if (this.chores.length === 0) void this.pump();
+    return true;
+  }
+
+  /** Do every step left ("Do the rest", or the mode switched off). */
+  doAllChores(): void {
+    if (this.chores.length === 0) return;
+    this.chores = [];
+    this.choreVersion++;
+    this.bump();
+    void this.pump();
+  }
+
+  /** The setting changed: steps of groups now off are done at once. */
+  handsOnChanged(): void {
+    const groups = this.handsOnLive() ? activeGroups() : new Set();
+    const keep = this.chores.filter((c) => groups.has(c.group));
+    if (keep.length === this.chores.length) return;
+    this.chores = keep;
+    this.choreVersion++;
+    this.bump();
+    if (this.chores.length === 0) void this.pump();
   }
 
   // -------------------------------------------------------------------------------------------
@@ -571,7 +687,9 @@ export class GameController {
 
   /** The view the screen renders: the seat's own, or only what both players may see. */
   view(): ProjectedView {
-    return this.revealed() ? this.session.view(this.me) : this.session.publicView(this.me);
+    if (!this.revealed()) return this.session.publicView(this.me);
+    // Hands-on table: the board as it was before the steps still to do (no decision, no action).
+    return this.choreStage()?.view ?? this.session.view(this.me);
   }
 
   /**
@@ -579,6 +697,7 @@ export class GameController {
    * see (Take the hit, a Blocker, the damage decision), so nothing hidden is lit or listed.
    */
   actions(): Action[] {
+    if (this.chores.length > 0) return [];
     const all = this.legalActions();
     const t = this.config.tutorial;
     if (!t) return all;
@@ -844,7 +963,16 @@ export class GameController {
         if (g !== this.gen || this.disposed) return;
         const d = this.session.decider();
         if (!d) {
+          this.chores = [];
           this.finish();
+          return;
+        }
+        // Hands-on table: nothing moves on (no decision for the human, no move by the AI) until
+        // the human has done the steps by hand; `doChore` starts the loop again.
+        if (this.chores.length > 0) {
+          this.stopSkipping('decision');
+          this.settled = true;
+          this.bump();
           return;
         }
         if (this.seatOf(d) === 'ai') {
@@ -1260,6 +1388,22 @@ export class GameController {
 
   /** Log, announce and record what the last action(s) did (accessibility §9.3). */
   private afterApply(before: number, actor: PlayerId, auto: boolean, from = before): void {
+    if (this.handsOnLive() && this.prevView) {
+      const steps = choresFrom({
+        events: this.session.eventsFrom(before, this.me),
+        before: this.prevView,
+        after: this.session.view(this.me),
+        me: this.me,
+        groups: activeGroups(),
+        slotsBefore: this.prevSlots,
+        nextId: () => ++this.choreSeq,
+      });
+      if (steps.length) {
+        this.chores.push(...steps);
+        this.choreVersion++;
+      }
+    }
+    this.snapshot();
     // `from` < `before` when the action joined an earlier move: its merged line is spoken again,
     // whole, so nothing it added goes unheard (review M5a-03).
     const lines = this.linesSince(from);
@@ -1656,6 +1800,10 @@ export class GameController {
   // -------------------------------------------------------------------------------------------
 
   private restart(): void {
+    // A rewind starts from a settled board: no step by hand is left over.
+    this.chores = [];
+    this.choreVersion++;
+    this.snapshot();
     // A rewound puzzle is a new attempt: its result is announced again (review L-06).
     this.puzzleNoted = false;
     if (this.puzzle && this.toast?.startsWith('Not this time')) this.toast = null;
@@ -1749,6 +1897,7 @@ export class GameController {
   forward(): void {
     this.restart();
     if (this.session.forward()) this.toast = 'Forward one move.';
+    this.snapshot();
     this.bump();
     void this.pump();
   }

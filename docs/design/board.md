@@ -579,6 +579,28 @@ Built in M11 (`app/src/play/game/drag.tsx`), to the owner's brief: "dragging and
 - **Reduced motion** (the system setting or the app's own): no lift, lean, pull, overshoot or flight; the card moves with the pointer and the move is made at once. The spots, the outline and the arrow still show. **Effects "Calm"** keeps the snap and the flight and drops the lean and every overshoot.
 - A drag never commits anything that click mode would confirm (PD-3). Hand reordering by drag is not built.
 
+### 4.3a The hands-on table (2026-12-07)
+
+The owner: "a setting that makes me do everything like trashing cards, setting up my DON, resting cards ... as real as possible". **Settings → Play → Hands-on table** (off by default; also in the game menu), in games against the AI. With it on, the table's bookkeeping the game would do at once is left for the player, by group: the deal and the start of the turn; paying costs; attacking and blocking; clean-up; effects (each a checkbox).
+
+- **What it is.** A presentation layer (`app/src/play/game/chores.ts`). The engine applies each action whole, as always; the app reads that action's events for the human's own seat, turns each piece of bookkeeping into a step, and draws the board **as it was before the steps still to do** (`stage`). Records, reviews and replays are the same with it on or off (a unit test plays one game both ways).
+- **What waits.** While a step is pending there is no decision for the human and the AI does not move: at a real table the opponent waits too. The opponent's own bookkeeping stays automatic.
+- **Order.** Steps are done in the table's order (DON!! back from your cards, stand up, draw, place DON!!; rest DON!! to pay, then the card's [On Play]). A run of steps of one kind may be done in any order (stand up any of three rested cards first).
+- **Gestures** (each with a click and a key path):
+
+| Step | Gesture | Click | Key |
+|---|---|---|---|
+| Draw (and the opening 5) | Drag the deck to the hand | The deck | Enter |
+| Place Life cards | Drag the deck to Life | The deck | Enter |
+| Place DON!! | Drag from the DON!! deck to the cost area | The DON!! deck | Enter |
+| Rest DON!! to pay; stand DON!! up | Sweep across the cost area (one DON!! per 22 px) | The cost area, once per DON!! | Enter |
+| Stand a card up; turn an attacker or Blocker sideways | — | The card | Enter |
+| DON!! back from a card | Drag from the card to the cost area | The card | Enter |
+| A card to the trash, hand or deck | Drag it there | The card | Enter |
+
+- **The chore bar** takes the decision panel's place: the step in words, how to do it, **Do it** (Enter, one step) and **Do the rest** (D, every step left). The lit pile or area, and a "Stand up" / "To trash" tag on the card, show where. A press on another of your piles shakes the bar and does nothing.
+- **Not in it:** shuffling, the mulligan's put-back, the order of searched cards (the engine asks where order matters), a [Trigger] card being resolved (it is not on the board), hotseat, the tutorial, review and watch mode.
+
 ### 4.4 Keyboard (summary; `accessibility.md` owns the key map)
 
 - Tab moves between zones, one stop per zone, in the order of §1 (decision panel straight after the hand). Arrow keys move within a zone (roving tabindex; the zone remembers its last card), Up and Down jump to the zone above or below, Enter or Space selects, and Esc steps back. `P` jumps to the decision, and `G` then a letter goes to a zone.
