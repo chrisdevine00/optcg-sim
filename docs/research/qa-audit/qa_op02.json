@@ -1,0 +1,431 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_op02.pdf?20240405",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "OP02-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 2,
+   "card": "OP02-002",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 3,
+   "card": "OP02-002",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 4,
+   "card": "OP02-004",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 5,
+   "card": "OP02-009",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 6,
+   "card": "OP02-009",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 7,
+   "card": "OP02-009",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 8,
+   "card": "OP02-013",
+   "verdict": "tested",
+   "about": "Ace gains [Rush] even if you give no Character -3000 power (\"Then, if\" is separate).",
+   "test": "engine/test/cards/OP02-013.test.ts > \"Then, if\": Rush is granted even when no opposing Character is chosen or there is none"
+  },
+  {
+   "n": 9,
+   "card": "OP02-013",
+   "verdict": "tested",
+   "about": "The -3000 power effect works with a non-{Whitebeard Pirates} Leader, but Ace gains no [Rush].",
+   "test": "engine/test/cards/OP02-013.test.ts > with a Leader whose type does not include \"Whitebeard Pirates\" there is no [Rush] and no attack"
+  },
+  {
+   "n": 10,
+   "card": "OP02-013",
+   "verdict": "tested",
+   "about": "The same Character cannot be chosen twice to receive -6000 power.",
+   "test": "engine/test/qa/qa_op02.test.ts > Q10: the same Character cannot be chosen twice to take -6000 power"
+  },
+  {
+   "n": 11,
+   "card": "OP02-014",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 12,
+   "card": "OP02-018",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 13,
+   "card": "OP02-023",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 14,
+   "card": "OP02-023",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 15,
+   "card": "OP02-023",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 16,
+   "card": "OP02-024",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 17,
+   "card": "OP02-024",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 18,
+   "card": "OP02-025",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 19,
+   "card": "OP02-025",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 20,
+   "card": "OP02-025",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 21,
+   "card": "OP02-025",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 22,
+   "card": "OP02-025",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 23,
+   "card": "OP02-026",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 24,
+   "card": "OP02-026",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 25,
+   "card": "OP02-026",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 26,
+   "card": "OP02-027",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 27,
+   "card": "OP02-027",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 28,
+   "card": "OP02-030",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 29,
+   "card": "OP02-030",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 30,
+   "card": "OP02-031",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 31,
+   "card": "OP02-035",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 32,
+   "card": "OP02-049",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 33,
+   "card": "OP02-049",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 34,
+   "card": "OP02-050",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 35,
+   "card": "OP02-051",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 36,
+   "card": "OP02-051",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 37,
+   "card": "OP02-051",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 38,
+   "card": "OP02-059",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 39,
+   "card": "OP02-062",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 40,
+   "card": "OP02-062",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 41,
+   "card": "OP02-062",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 42,
+   "card": "OP02-063",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 43,
+   "card": "OP02-064",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 44,
+   "card": "OP02-064",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 45,
+   "card": "OP02-064",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 46,
+   "card": "OP02-065",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 47,
+   "card": "OP02-065",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 48,
+   "card": "OP02-066",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 49,
+   "card": "OP02-067",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 50,
+   "card": "OP02-068",
+   "verdict": "tested",
+   "about": "The [Trigger] can return one of your own Characters to your hand.",
+   "test": "engine/test/cards/OP02-068.test.ts > [Trigger]: returns up to 1 Character with a cost of 2 or less (either side) to its owner’s hand"
+  },
+  {
+   "n": 51,
+   "card": "OP02-068",
+   "verdict": "tested",
+   "about": "The Counter can be played without trashing a card; then nobody gains +3000 power.",
+   "test": "engine/test/cards/OP02-068.test.ts > declining the optional cost keeps the card and gives no power"
+  },
+  {
+   "n": 52,
+   "card": "OP02-069",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 53,
+   "card": "OP02-069",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 54,
+   "card": "OP02-069",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 55,
+   "card": "OP02-070",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 56,
+   "card": "OP02-070",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 57,
+   "card": "OP02-071",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 58,
+   "card": "OP02-071",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 59,
+   "card": "OP02-082",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 60,
+   "card": "OP02-085",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 61,
+   "card": "OP02-085",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 62,
+   "card": "OP02-089",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 63,
+   "card": "OP02-089",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 64,
+   "card": "OP02-089",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 65,
+   "card": "OP02-089",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 66,
+   "card": "OP02-089",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 67,
+   "card": "OP02-090",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 68,
+   "card": "OP02-090",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 69,
+   "card": "OP02-091",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 70,
+   "card": "OP02-091",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 71,
+   "card": "OP02-093",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 72,
+   "card": "OP02-093",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 73,
+   "card": "OP02-102",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 74,
+   "card": "OP02-110",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 75,
+   "card": "OP02-110",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 76,
+   "card": "OP02-110",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 77,
+   "card": "OP02-112",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 78,
+   "card": "OP02-113",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 79,
+   "card": "OP02-113",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 80,
+   "card": "OP02-120",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 81,
+   "card": "OP02-121",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 82,
+   "card": "OP02-121",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 83,
+   "card": "OP02-121",
+   "verdict": "not-scripted"
+  }
+ ]
+}

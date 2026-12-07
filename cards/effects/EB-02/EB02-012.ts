@@ -16,7 +16,7 @@ export const EB02_012: CardScript = {
       conditions: [
         {
           exists: {
-            from: 'characters',
+            from: ['leader', 'characters'],
             owner: 'you',
             filter: {
               name: 'Sarfunkel',
@@ -39,5 +39,6 @@ export const EB02_012: CardScript = {
   ],
   rulings: [
     'reading: "a [Sarfunkel]" is a Sarfunkel Character on your field (Sarfunkel is a Character card); the Blocker is a granted keyword, not printed',
+    'official Q&A EB02: a Leader treated as a card with all card names counts as the [Sarfunkel], so the Leader is searched too',
   ],
 };

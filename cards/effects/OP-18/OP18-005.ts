@@ -29,7 +29,7 @@ export const OP18_005: CardScript = {
               mul: [
                 {
                   count: {
-                    from: 'characters',
+                    from: ['leader', 'characters'],
                     owner: 'you',
                     filter: {
                       name: 'Kung Fu Jugon',
@@ -46,5 +46,6 @@ export const OP18_005: CardScript = {
   ],
   rulings: [
     'Q1 proposed reading (m6b-audit OP-18): [Kung Fu Jugon] are counted among your own Characters, this one included (a lone Jugon is +1000)',
+    'official Q&A OP-18 (QA audit 2026-12-06): your Leader counts too when an effect treats it as a card with all card names (the event Leader P-700/P-800/P-900), +1000 for it as well',
   ],
 };

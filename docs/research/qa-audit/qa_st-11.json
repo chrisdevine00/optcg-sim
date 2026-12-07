@@ -1,0 +1,16 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_st-11.pdf?20240119",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "ST11-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 2,
+   "card": "ST11-004",
+   "verdict": "not-scripted"
+  }
+ ]
+}

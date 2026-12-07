@@ -19,7 +19,7 @@ export const OP16_029: CardScript = {
         {
           if: {
             exists: {
-              from: 'characters',
+              from: ['leader', 'characters'],
               owner: 'you',
               filter: {
                 name: 'Bunkov',

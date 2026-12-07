@@ -1,0 +1,126 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_st-15-20.pdf?20241011",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "ST15-004",
+   "verdict": "tested",
+   "about": "With a Whitebeard Leader and no Life, Thatch can be played; the power drop still happens but no Life card is added.",
+   "test": "engine/test/qa/qa_st-15-20.test.ts > Q1: with no Life cards it can still be played, and the -2000 still applies (no Life card is added)"
+  },
+  {
+   "n": 2,
+   "card": "ST15-004",
+   "verdict": "tested",
+   "about": "Skipping the -2000 does not allow skipping the Life card: it must still be added to hand when possible.",
+   "test": "engine/test/qa/qa_st-15-20.test.ts > Q2: skipping the -2000 does not let me skip adding the Life card to my hand"
+  },
+  {
+   "n": 3,
+   "card": "ST16-002",
+   "verdict": "tested",
+   "about": "Gordon's +1000 per trashed card goes to a single Leader or Character, not to two Characters each.",
+   "test": "engine/test/qa/qa_st-15-20.test.ts > Q3: the +1000 per trashed card goes to one Leader or Character, not 1000 each to two Characters"
+  },
+  {
+   "n": 4,
+   "card": "ST16-003",
+   "verdict": "tested",
+   "about": "Katakuri counts himself among the 6 rested cards when he is rested, and gains +2000.",
+   "test": "engine/test/cards/ST16-003.test.ts > Katakuri himself counts when rested"
+  },
+  {
+   "n": 5,
+   "card": "ST17-001",
+   "verdict": "tested",
+   "about": "The revealed Warlord is the first of the 2 cards drawn; then 1 card from hand goes on top of the deck.",
+   "test": "engine/test/cards/ST17-001.test.ts > [On Play]: reveals the top card; a \"The Seven Warlords of the Sea\" card: draw 2 and place 1 card from hand on top of the deck"
+  },
+  {
+   "n": 6,
+   "card": "ST17-001",
+   "verdict": "tested",
+   "about": "A revealed card that is not a Warlord goes back on top of the deck and nothing else happens.",
+   "test": "engine/test/cards/ST17-001.test.ts > must not fire: a card of another type is only revealed and stays on top",
+   "note": "The engine keeps it on top; face-down state of a deck card is not observable in play."
+  },
+  {
+   "n": 7,
+   "card": "ST17-002",
+   "verdict": "tested",
+   "about": "Without a Warlord Leader the cost (return your own Character) can still be paid, but no opposing Character is returned.",
+   "test": "engine/test/cards/ST17-002.test.ts > must not fire: with a Leader that is not a Warlord the Character is returned as the cost and nothing else happens"
+  },
+  {
+   "n": 8,
+   "card": "ST18-002",
+   "verdict": "tested",
+   "about": "With an empty hand and 8 or more DON!!, the trash is skipped and the 2 cards are still drawn.",
+   "test": "engine/test/cards/ST18-002.test.ts > with an empty hand the trash is skipped and the 2 cards are still drawn"
+  },
+  {
+   "n": 9,
+   "card": "ST19-003",
+   "verdict": "tested",
+   "about": "Trashing a Character with Tashigi's [Activate: Main] is not a K.O., so its [On K.O.] does not activate.",
+   "test": "engine/test/qa/qa_st-15-20.test.ts > Q9: a Character trashed by its [Activate: Main] was not K.O.d, so its [On K.O.] does not activate"
+  },
+  {
+   "n": 10,
+   "card": "ST19-003",
+   "verdict": "tested",
+   "about": "Tashigi's cost-0 trash does not require the [Smoker] Leader; any Leader works.",
+   "test": "engine/test/qa/qa_st-15-20.test.ts > Q10: the cost-0 trash works with a Leader that is not [Smoker]"
+  },
+  {
+   "n": 11,
+   "card": "ST19-004",
+   "verdict": "tested",
+   "about": "With an empty trash, Hina's cost cannot be paid, so the DON!! cannot be given.",
+   "test": "engine/test/cards/ST19-004.test.ts > with an empty trash the cost cannot be paid: the Activate is not offered"
+  },
+  {
+   "n": 12,
+   "card": "ST19-005",
+   "verdict": "tested",
+   "about": "With an empty trash, Garp's cost cannot be paid, so no -1 cost is given.",
+   "test": "engine/test/cards/ST19-005.test.ts > with an empty trash the cost cannot be paid: not offered"
+  },
+  {
+   "n": 13,
+   "card": "ST20-001",
+   "verdict": "tested",
+   "about": "If the top Life card is already face-up it cannot be turned face-up, so the cost is unpayable.",
+   "test": "engine/test/cards/ST20-001.test.ts > the top card already face-up cannot be turned face-up: not offered (M6b-Q59 reading)"
+  },
+  {
+   "n": 14,
+   "card": "ST20-002",
+   "verdict": "tested",
+   "about": "With 0 Life the Life-trash replacement cannot be used, so the K.O. by an effect happens.",
+   "test": "engine/test/cards/ST20-002.test.ts > with no Life cards the replacement is not offered and the K.O. happens"
+  },
+  {
+   "n": 15,
+   "card": "ST20-005",
+   "verdict": "tested",
+   "about": "If the opponent picks the 2-card mode, the opponent chooses and trashes 2 cards from their own hand.",
+   "test": "engine/test/cards/ST20-005.test.ts > mode 1: the opponent trashes 2 cards from their own hand (their choice)"
+  },
+  {
+   "n": 16,
+   "card": "ST20-005",
+   "verdict": "tested",
+   "about": "If the opponent picks the Life mode, it is the opponent's top Life card that is trashed.",
+   "test": "engine/test/cards/ST20-005.test.ts > mode 2: trashes the top card of the opponent's Life (not damage: no [Trigger], not to the hand)"
+  },
+  {
+   "n": 17,
+   "card": "ST20-005",
+   "verdict": "tested",
+   "about": "The opponent may still pick the Life mode with no Life; it simply does nothing.",
+   "test": "engine/test/cards/ST20-005.test.ts > declining the optional cost: nothing is trashed and no choice is asked; with no Life, mode 2 does nothing"
+  }
+ ]
+}

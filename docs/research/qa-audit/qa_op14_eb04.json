@@ -1,0 +1,465 @@
+{
+  "source": "https://en.onepiece-cardgame.com/pdf/qa_op14_eb04.pdf?20260626",
+  "checked": "2026-12-06",
+  "rulings": [
+    {
+      "n": 1,
+      "card": "OP14-001",
+      "verdict": "tested",
+      "about": "The swap takes two of your own Characters; an opposing Character can never be one of the pair.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q1: the swap only takes your own Characters; an opposing Character cannot be one of the two"
+    },
+    {
+      "n": 2,
+      "card": "OP14-001",
+      "verdict": "tested",
+      "about": "If one swapped Character leaves the field, the survivor keeps the swapped base power to end of turn.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q2: if one of the two selected Characters leaves, the other keeps the swapped power"
+    },
+    {
+      "n": 3,
+      "card": "OP14-001",
+      "verdict": "tested",
+      "about": "Swapping a Law already at -2000 with a 0-power Character: its base becomes 0, so it shows -2000.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q3: swapping with a Law that carries -2000 gives it base 0, so its power is -2000",
+      "note": "Law's replacement is driven for real (opposing K.O. effect, accept)."
+    },
+    {
+      "n": 4,
+      "card": "OP14-002",
+      "verdict": "tested",
+      "about": "With 4000 power or less the whole When Attacking effect (draw and K.O.) is skipped.",
+      "test": "engine/test/cards/OP14-002.test.ts > boundary: 4000 power (2 DON!!) does not fire; 5000 does"
+    },
+    {
+      "n": 5,
+      "card": "OP14-003",
+      "verdict": "tested",
+      "about": "A Character whose base power was raised to 7000 counts as 7000 base for \"5000 base power or less\" protection.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q5: a Character whose base power was raised to 7000 can K.O. it with its effect",
+      "note": "Raised base set with a basePower modifier; Marcus Mars text in our data differs from the question's."
+    },
+    {
+      "n": 6,
+      "card": "OP14-009",
+      "verdict": "tested",
+      "about": "Only your own Characters can be the selected Character; an opponent's Character cannot be selected.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q6: the Leader and a Character are swapped; an opposing Character cannot be the selected one"
+    },
+    {
+      "n": 7,
+      "card": "OP14-017",
+      "verdict": "tested",
+      "about": "If one of the two swapped Characters leaves, the remaining one keeps the swapped power until end of turn.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q7: if one of the two swapped Characters leaves, the other keeps the swapped power"
+    },
+    {
+      "n": 8,
+      "card": "OP14-020",
+      "verdict": "not-scripted"
+    },
+    {
+      "n": 9,
+      "card": "OP14-020",
+      "verdict": "not-scripted"
+    },
+    {
+      "n": 10,
+      "card": "OP14-021",
+      "verdict": "tested",
+      "about": "Becoming rested by attacking fires the \"becomes rested\" trigger together with When Attacking.",
+      "test": "engine/test/cards/OP14-021.test.ts > [Your Turn] when rested (by attacking): may add the top Life card to your hand; then 1 rested Character or Stage will not become active"
+    },
+    {
+      "n": 11,
+      "card": "OP14-024",
+      "verdict": "tested",
+      "about": "The \"rest up to 1 of your opponent's cards\" can hit an active Leader, Character, Stage or DON!! card.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q11: the rest from [On K.O.] can also take an active DON!! card of the opponent"
+    },
+    {
+      "n": 12,
+      "card": "OP14-027",
+      "verdict": "tested",
+      "about": "Attacking rests the Character, so its \"becomes rested\" effect fires.",
+      "test": "engine/test/cards/OP14-027.test.ts > [Your Turn] when rested (attacking): rests up to 1 opposing Character with 7000 base power or less"
+    },
+    {
+      "n": 13,
+      "card": "OP14-028",
+      "verdict": "tested",
+      "about": "Attacking rests the Character, so its \"becomes rested\" effect fires.",
+      "test": "engine/test/cards/OP14-028.test.ts > [Your Turn] when rested: K.O.s up to 1 of the opponent's rested Characters with a cost of 2 or less"
+    },
+    {
+      "n": 14,
+      "card": "OP14-029",
+      "verdict": "tested",
+      "about": "\"Rest 2 of your cards\" may use any two active Leader, Character, Stage or DON!! cards.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q14: the 2 cards rested as the cost are active Leader, Character, Stage or DON!! cards",
+      "note": "DON!! cards are offered after card picks (canonical order), so a lone DON!! is the second pick."
+    },
+    {
+      "n": 15,
+      "card": "OP14-029",
+      "verdict": "tested",
+      "about": "Tashigi may rest herself both for her replacement effect and as part of her two-card Activate cost.",
+      "test": "engine/test/cards/OP14-029.test.ts > she may rest herself; declining lets the K.O. happen",
+      "note": "Second half (cost) is covered by OP14-029.test.ts > Tashigi may rest herself as one of the 2 cards."
+    },
+    {
+      "n": 16,
+      "card": "OP14-031",
+      "verdict": "tested",
+      "about": "With 5 or more DON!! rested, the end-of-turn \"up to 5\" set can take fewer, e.g. 4.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q16: with 5 or more DON!! rested, the end-of-turn set may be for fewer than 5"
+    },
+    {
+      "n": 17,
+      "card": "OP14-032",
+      "verdict": "tested",
+      "about": "Attacking rests the Character, so its \"becomes rested\" effect fires.",
+      "test": "engine/test/cards/OP14-032.test.ts > [Your Turn] when rested: rests up to 1 of the opponent's Characters with a cost of 4 or less"
+    },
+    {
+      "n": 18,
+      "card": "OP14-033",
+      "verdict": "tested",
+      "about": "A K.O.'d Perona cannot pay her own On K.O. cost by resting herself; another card must be rested.",
+      "test": "engine/test/cards/OP14-033.test.ts > pays by resting a card, then plays the chosen green Character",
+      "note": "Existing test shows the Leader being auto-rested because Perona herself is gone."
+    },
+    {
+      "n": 19,
+      "card": "OP14-034",
+      "verdict": "tested",
+      "about": "The Character about to be K.O.'d may itself be the card rested by the replacement.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q19: the Character about to be K.O.d can itself be the one rested instead"
+    },
+    {
+      "n": 20,
+      "card": "OP14-035",
+      "verdict": "tested",
+      "about": "Attacking rests the Character, so its \"becomes rested\" effect fires.",
+      "test": "engine/test/cards/OP14-035.test.ts > attacking rests it: up to 1 rested opposing Character with cost 4 or less skips the next Refresh"
+    },
+    {
+      "n": 21,
+      "card": "OP14-040",
+      "verdict": "tested",
+      "about": "With 4 rested DON!! and 2 cards in hand the Activate: Main can be used twice (no once-per-turn).",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q21: with 4 rested DON!! and 2 cards in hand, the [Activate: Main] can be used twice"
+    },
+    {
+      "n": 22,
+      "card": "OP14-041",
+      "verdict": "tested",
+      "about": "On the opponent's turn the draw on playing a Character is mandatory, not optional.",
+      "test": "engine/test/cards/OP14-041.test.ts > draws 1 when a Character is played during your opponent's turn (a [Trigger] play), and the draw is mandatory"
+    },
+    {
+      "n": 23,
+      "card": "OP14-044",
+      "verdict": "tested",
+      "about": "A revealed Whitebeard Pirates card is drawn as part of the 2, then you trash 1 from hand.",
+      "test": "engine/test/cards/OP14-044.test.ts > [On Play]: a revealed {Whitebeard Pirates} card: draw 2 (the revealed card first) and trash 1"
+    },
+    {
+      "n": 24,
+      "card": "OP14-045",
+      "verdict": "tested",
+      "about": "A card trashed from your hand by an opponent's Trigger (e.g. Brook) gives Kuroobi [Rush].",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q24: a card trashed from your hand by an opponent's [Trigger] ([Brook]) gives it [Rush]"
+    },
+    {
+      "n": 25,
+      "card": "OP14-048",
+      "verdict": "tested",
+      "about": "Your whole hand is trashed even if you returned no opposing Character.",
+      "test": "engine/test/cards/OP14-048.test.ts > \"Then\" is not \"if you do\": returning nothing (up to 1) still trashes your hand"
+    },
+    {
+      "n": 26,
+      "card": "OP14-048",
+      "verdict": "tested",
+      "about": "Even played as your only card (hand now empty), the On Play still returns an opposing Character.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q26: played as the only card in hand, its [On Play] still returns an opposing Character"
+    },
+    {
+      "n": 27,
+      "card": "OP14-049",
+      "verdict": "tested",
+      "about": "A card trashed from your hand by an opponent's Trigger (e.g. Brook) gives Jinbe [Rush].",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q27: a card trashed from your hand by an opponent's [Trigger] ([Brook]) gives it [Rush]"
+    },
+    {
+      "n": 28,
+      "card": "OP14-053",
+      "verdict": "tested",
+      "about": "A K.O.'d Vista whose base power was set to 6000 counts for Ace's draw (read as it was on the field).",
+      "test": "engine/test/cards/OP13-002.test.ts > official Q&A (OP14-053 Vista): a Character K.O.'d with its base power set to 6000 counts, read as it was on the field",
+      "note": "Test lives in OP13-002.test.ts (Ace's Leader effect)."
+    },
+    {
+      "n": 29,
+      "card": "OP14-054",
+      "verdict": "tested",
+      "about": "With 5 or fewer cards in hand nothing is trashed at end of turn; trashing only runs from 6 or more.",
+      "test": "engine/test/cards/OP14-054.test.ts > [End of Your Turn]: exactly 5 cards in hand: nothing is trashed (boundary)"
+    },
+    {
+      "n": 30,
+      "card": "OP14-056",
+      "verdict": "tested",
+      "about": "Negating Wadatsumi's own effect does not remove effects it gained from other cards.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q30: negating Wadatsumi's own effect leaves effects it gained from other cards in place",
+      "note": "Shown with a granted [Rush] that survives the negation."
+    },
+    {
+      "n": 31,
+      "card": "OP14-057",
+      "verdict": "tested",
+      "about": "Fish-Man or Merfolk Characters played after the Main resolves do not get the +1000.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q31: Characters of the type played after the [Main] do not gain the +1000"
+    },
+    {
+      "n": 32,
+      "card": "OP14-059",
+      "verdict": "tested",
+      "about": "Counting the Event itself in hand (3 cards), 2 remain when it resolves, so you draw 2.",
+      "test": "engine/test/cards/OP14-059.test.ts > [Main]: with [Jinbe] as Leader and 2 cards in hand, draws 2"
+    },
+    {
+      "n": 33,
+      "card": "OP14-060",
+      "verdict": "tested",
+      "about": "The attack target can only be redirected to your Leader or a Donquixote Pirates Character, never an opposing one.",
+      "test": "engine/test/cards/OP14-060.test.ts > may choose only the Leader or a {Donquixote Pirates} Character, active or rested"
+    },
+    {
+      "n": 34,
+      "card": "OP14-069",
+      "verdict": "tested",
+      "about": "Without a Donquixote Pirates Leader you can still pay DON!! -3 and pick the second mode (cannot be rested).",
+      "test": "engine/test/cards/OP14-069.test.ts > mode 2: up to 3 opposing Characters with a cost of 7 or less cannot be rested"
+    },
+    {
+      "n": 35,
+      "card": "OP14-070",
+      "verdict": "tested",
+      "about": "Resting to block does not trigger the DON!! return and set-active effect; it needs an opposing Character's effect.",
+      "test": "engine/test/cards/OP14-070.test.ts > being rested by the attack declaration or a block does not trigger it"
+    },
+    {
+      "n": 36,
+      "card": "OP14-078",
+      "verdict": "tested",
+      "about": "With a non-Donquixote Pirates Leader the whole Counter effect, including the later +2000, gives nothing.",
+      "test": "engine/test/cards/OP14-078.test.ts > with a Leader that is not {Donquixote Pirates} the DON!! is returned and no power is given"
+    },
+    {
+      "n": 37,
+      "card": "OP14-079",
+      "verdict": "tested",
+      "about": "\"Your effects\" means the Crocodile player's: their own effects cannot remove opposing Characters, but other parts (mill) still work.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q37: \"your effects\" are those of the Crocodile player: their own mill still works but their K.O. removes nothing",
+      "note": "EB01-051 is not scripted, so its shape (mill 2, K.O. cost 5 or less) is planted on a vanilla."
+    },
+    {
+      "n": 38,
+      "card": "OP14-079",
+      "verdict": "tested",
+      "about": "When you K.O. your own Character to pay, the cost-reduction effect resolves first, then that Character's On K.O.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q38: K.O.'ing your own Character to pay: the cost-reduction effect resolves first, then its [On K.O.]"
+    },
+    {
+      "n": 39,
+      "card": "OP14-080",
+      "verdict": "tested",
+      "about": "When you K.O. your own Character to pay, the +1000 effect resolves first, then that Character's On K.O.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q39: K.O.'ing your own Character to pay: the +1000 effect resolves first, then its [On K.O.]"
+    },
+    {
+      "n": 40,
+      "card": "OP14-080",
+      "verdict": "tested",
+      "about": "A Character played after the Activate: Main does not gain the +1000 power.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q40: a Character played after the [Activate: Main] does not gain the +1000"
+    },
+    {
+      "n": 41,
+      "card": "OP14-082",
+      "verdict": "tested",
+      "about": "A Thriller Bark Pirates Character played after the On K.O. resolves does not gain the +4 cost.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q41: a {Thriller Bark Pirates} Character played after the [On K.O.] does not gain the +4 cost"
+    },
+    {
+      "n": 42,
+      "card": "OP14-082",
+      "verdict": "tested",
+      "about": "Its Trigger cannot play Oinkchuck itself from the trash; it is not in the trash while resolving.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q42: its [Trigger] cannot play this card itself from the trash"
+    },
+    {
+      "n": 43,
+      "card": "OP14-089",
+      "verdict": "tested",
+      "about": "Its Trigger cannot play Ryuma itself from the trash; it is not in the trash while resolving.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q43: its [Trigger] cannot play this card itself from the trash"
+    },
+    {
+      "n": 44,
+      "card": "OP14-096",
+      "verdict": "tested",
+      "about": "With 9 cards in trash the Counter still works, because the Event itself is in the trash when it resolves.",
+      "test": "engine/test/cards/OP14-096.test.ts > [Counter]: the Event is trashed before it resolves (CR 8-4-2) so it counts itself: 9 others are enough"
+    },
+    {
+      "n": 45,
+      "card": "OP14-098",
+      "verdict": "tested",
+      "about": "A Baroque Works Character played after the Main resolves does not gain the +3 cost.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q45: a Baroque Works Character played after the [Main] does not gain the +3 cost"
+    },
+    {
+      "n": 46,
+      "card": "OP14-100",
+      "verdict": "tested",
+      "about": "Its Trigger cannot play Absalom itself from the trash; it is not in the trash while resolving.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q46: its [Trigger] cannot play this card itself from the trash"
+    },
+    {
+      "n": 47,
+      "card": "OP14-102",
+      "verdict": "tested",
+      "about": "Its Trigger cannot play Kumacy itself from the trash; it is not in the trash while resolving.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q47: its [Trigger] cannot play this card itself from the trash"
+    },
+    {
+      "n": 48,
+      "card": "OP14-109",
+      "verdict": "tested",
+      "about": "Its Trigger cannot play Victoria Cindry itself from the trash; it is not in the trash while resolving.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q48: its [Trigger] cannot play this card itself from the trash"
+    },
+    {
+      "n": 49,
+      "card": "OP14-110",
+      "verdict": "tested",
+      "about": "Its Trigger cannot play Dr. Hogback itself from the trash; it is not in the trash while resolving.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q49: its [Trigger] cannot play this card itself from the trash"
+    },
+    {
+      "n": 50,
+      "card": "OP14-111",
+      "verdict": "tested",
+      "about": "Its Trigger cannot play Perona itself from the trash; it is not in the trash while resolving.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q50: its [Trigger] cannot play this card itself from the trash"
+    },
+    {
+      "n": 51,
+      "card": "OP14-112",
+      "verdict": "tested",
+      "about": "Without a Seven Warlords Leader neither clause runs, so no card is taken from the opponent's Life.",
+      "test": "engine/test/cards/OP14-112.test.ts > does nothing without a {The Seven Warlords of the Sea} Leader (both clauses are gated)"
+    },
+    {
+      "n": 52,
+      "card": "OP14-115",
+      "verdict": "tested",
+      "about": "Declining to add a card to Life still leaves you taking 1 damage afterwards.",
+      "test": "engine/test/cards/OP14-115.test.ts > declining the add: the damage still happens (\"Then\" is not \"if you do\")"
+    },
+    {
+      "n": 53,
+      "card": "OP14-119",
+      "verdict": "tested",
+      "about": "Attacking rests the Character, so its \"becomes rested\" effect fires.",
+      "test": "engine/test/cards/OP14-119.test.ts > attacking rests it: an opposing cost 9 Character cannot be rested by effects until the end of the opponent's next End Phase"
+    },
+    {
+      "n": 54,
+      "card": "OP14-120",
+      "verdict": "tested",
+      "about": "An opposing Character of cost 10 still counts for the \"cost 8 or more\" draw, though it cannot be the target.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q54: when the opponent only has a cost 10 Character, the [On Play] still draws 1 card"
+    },
+    {
+      "n": 55,
+      "card": "EB04-011",
+      "verdict": "tested",
+      "about": "Alone, it counts itself: draw 1 card, then trash 1 card from hand.",
+      "test": "engine/test/cards/EB04-011.test.ts > alone it counts itself: draw 1, trash 1"
+    },
+    {
+      "n": 56,
+      "card": "EB04-011",
+      "verdict": "tested",
+      "about": "[Rush: Character] lets it attack only rested Characters the turn it is played, not active ones or the Leader.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q56: [Rush: Character] attacks a rested Character the turn it is played, never an active one"
+    },
+    {
+      "n": 57,
+      "card": "EB04-015",
+      "verdict": "tested",
+      "about": "A K.O.'d Jinbe cannot rest itself to pay; the cost needs another card to rest.",
+      "test": "engine/test/cards/EB04-015.test.ts > nothing active to rest (Leader and DON!! all rested): the cost cannot be paid"
+    },
+    {
+      "n": 58,
+      "card": "EB04-016",
+      "verdict": "tested",
+      "about": "After Bird Neptunian's Activate: Main, another Character's end-of-turn \"set DON!! active\" is blocked.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q58: after its [Activate: Main], another Character's [End of Your Turn] cannot set a DON!! card as active",
+      "note": "OP07-021 Urouge is not scripted; its [End of Your Turn] is planted on a vanilla."
+    },
+    {
+      "n": 59,
+      "card": "EB04-018",
+      "verdict": "tested",
+      "about": "Played rested by an effect, Megalo cannot pay \"rest this Character\", so its On Play K.O. cannot be used.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q59: played rested by an effect, its [On Play] cannot be paid (it is not active to rest)"
+    },
+    {
+      "n": 60,
+      "card": "OP14-020",
+      "verdict": "not-scripted"
+    },
+    {
+      "n": 61,
+      "card": "OP14-041",
+      "verdict": "tested",
+      "about": "Several Characters played at once on the opponent's turn draw one card per Character with Hancock.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q61: several Characters played at once on the opponent's turn draw one card each",
+      "note": "Uses Gecko Moria's Trigger playing three Characters."
+    },
+    {
+      "n": 62,
+      "card": "EB04-022",
+      "verdict": "tested",
+      "about": "With 5 or fewer opposing hand cards you still pay the trash cost; the opponent just places nothing.",
+      "test": "engine/test/cards/EB04-022.test.ts > with 5 opposing hand cards (one below the threshold) nothing is placed, but the cost was paid"
+    },
+    {
+      "n": 63,
+      "card": "EB04-034",
+      "verdict": "tested",
+      "about": "With 3 Events in trash, trashing an Event as the cost makes 4, so the +2000 applies.",
+      "test": "engine/test/cards/EB04-034.test.ts > with 3 Events in the trash plus the trashed Event (4): +2000 to your Leader during this battle"
+    },
+    {
+      "n": 64,
+      "card": "EB04-038",
+      "verdict": "not-applicable",
+      "about": "The official Q&A row for this card has no question or answer text.",
+      "note": "Row is blank in the PDF (page 10); nothing to test."
+    },
+    {
+      "n": 65,
+      "card": "EB04-040",
+      "verdict": "tested",
+      "about": "With no Kaido card on the field you can still rest 6 DON!! and rest an opposing Character.",
+      "test": "engine/test/qa/qa_op14_eb04.test.ts > Q65: with no [Kaido] on the field, the [Main] still rests 6 DON!! and rests an opposing Character"
+    }
+  ]
+}

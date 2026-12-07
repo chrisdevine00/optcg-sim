@@ -1,0 +1,34 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_st-31.pdf?20260717",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "ST31-002",
+   "verdict": "tested",
+   "about": "Jinbe's [On Play] can play the Stage ST31-005 Thousand Sunny (cost 1, {Straw Hat Crew}).",
+   "test": "engine/test/qa/qa_st-31.test.ts > Q1: the [On Play] can play ST31-005 Thousand Sunny (a Stage with a cost of 1)"
+  },
+  {
+   "n": 2,
+   "card": "ST31-003",
+   "verdict": "tested",
+   "about": "The 3 given DON!! count those on this Character, your other Characters and your Leader together.",
+   "test": "engine/test/cards/ST31-003.test.ts > [Opponent's Turn]: with a total of 3 or more given DON!!, gains [Blocker] and +3000 power"
+  },
+  {
+   "n": 3,
+   "card": "ST31-003",
+   "verdict": "tested",
+   "about": "If the opponent's [When Attacking] drops your given DON!! total below 3, Brook can no longer use [Blocker] against that attack.",
+   "test": "engine/test/qa/qa_st-31.test.ts > Q3: if p2's [When Attacking] removes a Character with given DON!! and the total drops below 3, Brook can no longer block that attack"
+  },
+  {
+   "n": 4,
+   "card": "ST31-004",
+   "verdict": "tested",
+   "about": "For [Rush], the 3 given DON!! count those on Luffy, other Characters and the Leader together.",
+   "test": "engine/test/qa/qa_st-31.test.ts > Q4: the 3 given DON!! needed for [Rush] count those on this Character, other Characters and the Leader together"
+  }
+ ]
+}

@@ -1,0 +1,369 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_op10.pdf?20250228",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "OP10-003",
+   "verdict": "tested",
+   "about": "Using a Counter Event and declining its \"you may trash\" cost still lets Sugar add and set active a DON!!.",
+   "test": "engine/test/qa/qa_op10.test.ts > Q1: using a Counter Event and declining its \"you may trash\" cost still adds the DON!!"
+  },
+  {
+   "n": 2,
+   "card": "OP10-003",
+   "verdict": "tested",
+   "about": "An Event's [Trigger] activated from Life on the opponent's turn does not count as activating an Event for Sugar.",
+   "test": "engine/test/qa/qa_op10.test.ts > Q2: an Event's [Trigger] from the Life area does not add a DON!!"
+  },
+  {
+   "n": 3,
+   "card": "OP10-003",
+   "verdict": "tested",
+   "about": "Sugar's End of Your Turn checks power while this turn's boosts are still applied.",
+   "test": "engine/test/qa/qa_op10.test.ts > Q3: [End of Your Turn] reads the Character's power with this turn's boosts still on it"
+  },
+  {
+   "n": 4,
+   "card": "OP10-008",
+   "verdict": "tested",
+   "about": "Playing Scotch at a full field, trashing the Rock that fetched it, still lets Scotch play another Rock.",
+   "test": "engine/test/qa/qa_op10.test.ts > Q4: Scotch played with a full field, trashing the Rock that played it, can play another Rock",
+   "note": "Written as the mirror position (Scotch played first, Rock fetched and trashed); the Rock page has the exact one."
+  },
+  {
+   "n": 5,
+   "card": "OP10-010",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 6,
+   "card": "OP10-016",
+   "verdict": "tested",
+   "about": "Monet gives -1000 power even when no rested DON!! can be given first.",
+   "test": "engine/test/cards/OP10-016.test.ts > \"Then\" is not \"If you do\": giving none (0) or having no rested DON!! still gives -1000"
+  },
+  {
+   "n": 7,
+   "card": "OP10-016",
+   "verdict": "tested",
+   "about": "Monet gives the rested DON!! even when there is no opposing Character to receive -1000.",
+   "test": "engine/test/qa/qa_op10.test.ts > Q7: with no opposing Character to give -1000 to, she can still give the rested DON!!"
+  },
+  {
+   "n": 8,
+   "card": "OP10-017",
+   "verdict": "tested",
+   "about": "Rock played with 4 others and trashed to play Scotch lets Scotch play another Rock.",
+   "test": "engine/test/qa/qa_op10.test.ts > Q8: Rock played with 4 other Characters, trashed to play Scotch, lets Scotch play another Rock"
+  },
+  {
+   "n": 9,
+   "card": "OP10-022",
+   "verdict": "tested",
+   "about": "Trafalgar Law cannot return a Character when the total cost of your Characters is 4 or less.",
+   "test": "engine/test/cards/OP10-022.test.ts > boundary of the condition: a total cost of 5 is enough, 4 is not; it needs [DON!! x1]"
+  },
+  {
+   "n": 10,
+   "card": "OP10-022",
+   "verdict": "tested",
+   "about": "A revealed card that is not a {Supernovas} Character returns to the top of Life face-down.",
+   "test": "engine/test/qa/qa_op10.test.ts > Q10: a revealed card that is not a {Supernovas} Character goes back on top of Life face-down"
+  },
+  {
+   "n": 11,
+   "card": "OP10-026",
+   "verdict": "tested",
+   "about": "Kin'emon (0 power) places itself plus exactly one 0-power Kin'emon from trash, never two from trash.",
+   "test": "engine/test/cards/OP10-026.test.ts > with two 0-power [Kin'emon] in the trash, the player chooses which one is placed"
+  },
+  {
+   "n": 12,
+   "card": "OP10-027",
+   "verdict": "tested",
+   "about": "Kin'emon (1000 power) places itself plus exactly one 1000-power Kin'emon from trash, never two from trash.",
+   "test": "engine/test/qa/qa_op10.test.ts > Q12: two 1000-power [Kin'emon] in the trash: only one is placed, together with this Character"
+  },
+  {
+   "n": 13,
+   "card": "OP10-030",
+   "verdict": "tested",
+   "about": "After Smoker's Character effect, the Leader's DON!! set-active effect can still be used the same turn.",
+   "test": "engine/test/cards/OP10-030.test.ts > must not stop a Leader effect from setting DON!! as active, and the lock ends with the turn"
+  },
+  {
+   "n": 14,
+   "card": "OP10-030",
+   "verdict": "tested",
+   "about": "After Smoker's effect, a Character's End of Your Turn DON!! set-active effect cannot set DON!! active.",
+   "test": "engine/test/qa/qa_op10.test.ts > Q14: after Smoker's [Activate: Main], a Character's [End of Your Turn] cannot set DON!! active"
+  },
+  {
+   "n": 15,
+   "card": "OP10-032",
+   "verdict": "tested",
+   "about": "A rested Tashigi cannot use her replacement to rest herself again.",
+   "test": "engine/test/cards/OP10-032.test.ts > a rested Tashigi cannot rest herself again: no offer, the removal happens"
+  },
+  {
+   "n": 16,
+   "card": "OP10-032",
+   "verdict": "engine-gap",
+   "about": "Tashigi K.O.d together with another green Character while active can rest instead: other green stays, she is K.O.d.",
+   "test": "engine/test/qa/qa_op10.test.ts > Q16: K.O.d together with another green Character while active, she can rest instead: only she is K.O.d",
+   "note": "Engine offers no replacement at all when the replacing card is itself among the cards removed by the same effect: both are K.O.d with no prompt. Same shape as Q20 (Sabo)."
+  },
+  {
+   "n": 17,
+   "card": "OP10-041",
+   "verdict": "tested",
+   "about": "Radio Knife may rest a Character and then K.O. that same just-rested Character (cost 5 or less).",
+   "test": "engine/test/cards/OP10-041.test.ts > a Character rested by this effect can be K.O.'d at cost 5 or less (rest then K.O. the same card)"
+  },
+  {
+   "n": 18,
+   "card": "OP10-042",
+   "verdict": "engine-gap",
+   "about": "A Dressrosa Character's On K.O. and Usopp's Opponent's Turn effect may be activated in any order the player chooses.",
+   "test": "engine/test/qa/qa_op10.test.ts > Q18: a Dressrosa Character's [On K.O.] and Usopp's [Opponent's Turn] effect can resolve in either order",
+   "note": "Engine resolves Usopp's confirmation first and never asks for an order (the two effects belong to different batches, so flow.ts drainPending offers no order decision). The order changes the outcome when the On K.O. draws."
+  },
+  {
+   "n": 19,
+   "card": "OP10-042",
+   "verdict": "tested",
+   "about": "Usopp's effect can draw when your Dressrosa Character is K.O.d by the opponent's attack.",
+   "test": "engine/test/cards/OP10-042.test.ts > a K.O. in battle counts (\"K.O.'d\" has any cause)"
+  },
+  {
+   "n": 20,
+   "card": "OP10-049",
+   "verdict": "engine-gap",
+   "about": "Sabo K.O.d together with another base-cost-7-or-less Character can return himself to hand instead, saving the other.",
+   "test": "engine/test/qa/qa_op10.test.ts > Q20: Sabo K.O.d together with another base cost 7 or less Character can return himself to the hand instead",
+   "note": "Same engine behaviour as Q16: no replacement is offered when the replacing card is also being K.O.d by the same effect; both are K.O.d."
+  },
+  {
+   "n": 21,
+   "card": "OP10-057",
+   "verdict": "tested",
+   "about": "Leo with Usopp as Leader: adding 0 or 1 cards still places the rest at the bottom and trashes 1 from hand.",
+   "test": "engine/test/qa/qa_op10.test.ts > Q21: adding only 1 card still places the rest at the bottom and trashes 1 card from the hand"
+  },
+  {
+   "n": 22,
+   "card": "OP10-058",
+   "verdict": "tested",
+   "about": "Rebecca revealing a single {Dressrosa} Character plays it active, not rested.",
+   "test": "engine/test/cards/OP10-058.test.ts > revealing 1 card plays it active; revealing none plays nothing"
+  },
+  {
+   "n": 23,
+   "card": "OP10-058",
+   "verdict": "engine-gap",
+   "about": "The player chooses the order of the [On Play] effects of the two Characters Rebecca played (one active, one rested).",
+   "test": "engine/test/qa/qa_op10.test.ts > Q23: the player who played the two Characters chooses the order of their [On Play] effects",
+   "note": "Engine asks no order decision: the two plays are separate batches and their [On Play] effects resolve in the order played."
+  },
+  {
+   "n": 24,
+   "card": "OP10-058",
+   "verdict": "engine-gap",
+   "about": "A Character Rebecca played and that was then trashed to fit the field limit cannot activate its [On Play].",
+   "test": "engine/test/qa/qa_op10.test.ts > Q24: a Character trashed before its [On Play] resolves cannot then activate it",
+   "note": "Engine still resolves the trashed Character's [On Play] (a planted draw happens) after it has left the field."
+  },
+  {
+   "n": 25,
+   "card": "OP10-067",
+   "verdict": "tested",
+   "about": "Senor Pink still sets a DON!! active when it added no Event to hand.",
+   "test": "engine/test/cards/OP10-067.test.ts > with no valid Event in the trash the DON!! is still set active (\"Then\")"
+  },
+  {
+   "n": 26,
+   "card": "OP10-069",
+   "verdict": "tested",
+   "about": "Fighting Fish cannot K.O. if its DON!! -1 cost returned its only given DON!!, ending [DON!! x1].",
+   "test": "engine/test/qa/qa_op10.test.ts > Q26: the only DON!! given is returned by the cost: [DON!! x1] no longer holds, so no K.O."
+  },
+  {
+   "n": 27,
+   "card": "OP10-070",
+   "verdict": "tested",
+   "about": "Trebol's protection stays on a Character that later gets base power 2000 or more in the same turn.",
+   "test": "engine/test/qa/qa_op10.test.ts > Q27: a Character covered by [On Play] stays covered when its base power later becomes 2000 or more"
+  },
+  {
+   "n": 28,
+   "card": "OP10-071",
+   "verdict": "tested",
+   "about": "Two Doflamingo can both use their Opponent's Attack effect, the second resting the DON!! the first added.",
+   "test": "engine/test/qa/qa_op10.test.ts > Q28: two Doflamingo can both use [On Your Opponent's Attack], resting the DON!! the first one added"
+  },
+  {
+   "n": 29,
+   "card": "OP10-087",
+   "verdict": "tested",
+   "about": "Chopper's effect does nothing, including no deck trash, when the opponent holds 4 or fewer cards.",
+   "test": "engine/test/cards/OP10-087.test.ts > with 4 cards (boundary) nothing happens, and the deck is not trashed (the \"Then\" is inside the \"If\")"
+  },
+  {
+   "n": 30,
+   "card": "OP10-091",
+   "verdict": "tested",
+   "about": "Brook trashes 2 from the deck even when no Character is K.O.d.",
+   "test": "engine/test/cards/OP10-091.test.ts > \"up to 1\": with no K.O. the deck is still trashed"
+  },
+  {
+   "n": 31,
+   "card": "OP10-095",
+   "verdict": "tested",
+   "about": "Zoro trashes 2 from the deck even when no Character is K.O.d.",
+   "test": "engine/test/cards/OP10-095.test.ts > \"up to 1\": no K.O. still trashes 2 cards"
+  },
+  {
+   "n": 32,
+   "card": "OP10-097",
+   "verdict": "tested",
+   "about": "With 9 cards in trash, the Event itself makes 10 on resolution, so the chosen Character gains [Banish].",
+   "test": "engine/test/cards/OP10-097.test.ts > [Main]: +2000 to a {Dressrosa} Character this turn; with 10+ cards in the trash it also gains [Banish]"
+  },
+  {
+   "n": 33,
+   "card": "OP10-098",
+   "verdict": "not-applicable",
+   "about": "Negating a \"any number in your deck\" deck-construction clause with Liberation has no effect on the match.",
+   "note": "Deck construction limits are not enforced or modelled by the simulator, so there is nothing to negate or test."
+  },
+  {
+   "n": 34,
+   "card": "OP10-098",
+   "verdict": "not-applicable",
+   "about": "If Liberation negates the Leader Nami and the opponent's deck hits 0 that turn, the opponent loses.",
+   "note": "OP03-040 Nami has no script: her \"win instead of losing\" replacement is never applied, so an emptied deck is always a loss, which is the ruled outcome. No negation path to test."
+  },
+  {
+   "n": 35,
+   "card": "OP10-098",
+   "verdict": "tested",
+   "about": "A Character K.O.d while its effect is negated by Liberation cannot activate its On K.O..",
+   "test": "engine/test/qa/qa_op10.test.ts > Q35: a Character K.O.d while its effect is negated cannot activate its [On K.O.]"
+  },
+  {
+   "n": 36,
+   "card": "OP10-098",
+   "verdict": "tested",
+   "about": "Liberation's negation does not remove keywords granted to the Character by other cards.",
+   "test": "engine/test/qa/qa_op10.test.ts > Q36: negating a card does not remove keywords granted to it by other cards"
+  },
+  {
+   "n": 37,
+   "card": "OP10-099",
+   "verdict": "tested",
+   "about": "Kid may give [Blocker] to a chosen Character that is already active.",
+   "test": "engine/test/cards/OP10-099.test.ts > an active chosen Character still gains [Blocker] (\"That Character\")"
+  },
+  {
+   "n": 38,
+   "card": "OP10-100",
+   "verdict": "tested",
+   "about": "Inazuma's Trigger counts total Life excluding itself: with 5 left it is played, with 6 it is not.",
+   "test": "engine/test/cards/OP10-100.test.ts > with a Revolutionary Army Leader and a total of 5 Life cards left, it is played"
+  },
+  {
+   "n": 39,
+   "card": "OP10-102",
+   "verdict": "tested",
+   "about": "Ivankov can still give +1000 to up to 3 Characters when you have 0 Life cards.",
+   "test": "engine/test/cards/OP10-102.test.ts > with no Life cards nothing is added (the boost still applies)"
+  },
+  {
+   "n": 40,
+   "card": "OP10-110",
+   "verdict": "tested",
+   "about": "Heat & Wire's Trigger counts Life excluding itself: with 2 or less left it is played.",
+   "test": "engine/test/cards/OP10-110.test.ts > with 2 or less Life cards left it is played"
+  },
+  {
+   "n": 41,
+   "card": "OP10-116",
+   "verdict": "tested",
+   "about": "Damned Punk still K.O.s up to 1 Character when there are no Life cards to look at.",
+   "test": "engine/test/qa/qa_op10.test.ts > Q41: with no Life cards to look at, the K.O. still happens"
+  },
+  {
+   "n": 42,
+   "card": "OP10-116",
+   "verdict": "tested",
+   "about": "Damned Punk may look at a face-up Life card; it stays face-up when placed on top or bottom.",
+   "test": "engine/test/qa/qa_op10.test.ts > Q42: a face-up Life card can be looked at, and stays face-up when placed back"
+  },
+  {
+   "n": 43,
+   "card": "OP10-118",
+   "verdict": "tested",
+   "about": "Luffy's once-per-turn K.O. protection is not optional: the player cannot choose to let it be K.O.d.",
+   "test": "engine/test/cards/OP10-118.test.ts > once per turn it is not K.O.'d by an opponent's effect: the first is prevented, the second is not"
+  },
+  {
+   "n": 44,
+   "card": "OP10-118",
+   "verdict": "tested",
+   "about": "Luffy's When Attacking still places 3 cards from trash when the opponent has 4 or fewer cards; nothing else happens.",
+   "test": "engine/test/cards/OP10-118.test.ts > the opponent with exactly 4 cards in hand trashes nothing (boundary), though the cost is paid"
+  },
+  {
+   "n": 45,
+   "card": "OP10-119",
+   "verdict": "tested",
+   "about": "Trafalgar Law's On Play still adds a {Supernovas} Character to Life when your Leader is not {Supernovas}.",
+   "test": "engine/test/cards/OP10-119.test.ts > a Leader that is not {Supernovas} gets no DON!!, but the Life add still happens"
+  },
+  {
+   "n": 46,
+   "card": "OP10-042",
+   "verdict": "tested",
+   "about": "Usopp's effect always resolves before the On Play of a Character played by Franky's On K.O..",
+   "test": "engine/test/qa/qa_op10.test.ts > Q46: Usopp's effect resolves before the [On Play] of a Character played by an [On K.O.]"
+  },
+  {
+   "n": 47,
+   "card": "OP10-042",
+   "verdict": "engine-gap",
+   "about": "Bartolomeo at cost 4 under Usopp, given -2 cost by an auto effect, ends at cost 2.",
+   "test": "engine/test/qa/qa_op10.test.ts > Q47: Bartolomeo (base cost 3) at 4 under Usopp and given -2 cost this turn ends at cost 2",
+   "note": "Engine reads Usopp's \"cost 2 or more\" after the timed -2 (3 - 2 = 1), drops the +1 and ends at 1. Official order: permanent +1 first (4), then -2 (2)."
+  },
+  {
+   "n": 48,
+   "card": "OP10-042",
+   "verdict": "tested",
+   "about": "Bartolomeo given -3 cost falls to 1 or less, Usopp's +1 stops applying, and it ends at cost 0.",
+   "test": "engine/test/qa/qa_op10.test.ts > Q48: given -3 cost, Bartolomeo falls to cost 1 or less, Usopp stops applying, and it ends at cost 0"
+  },
+  {
+   "n": 49,
+   "card": "OP10-042",
+   "verdict": "engine-gap",
+   "about": "With the turn player's permanent -3 (Issho) processed first, Usopp's +1 never applies and Bartolomeo ends at cost 0.",
+   "test": "engine/test/qa/qa_op10.test.ts > Q49: with the turn player's permanent -3 cost effect processed first, Usopp's +1 never applies: cost 0",
+   "note": "Engine puts a permanent -3 and Usopp's +1 in one stage that reads the printed cost 3, so both apply: 3 - 3 + 1 = 1."
+  },
+  {
+   "n": 50,
+   "card": "OP10-098",
+   "verdict": "tested",
+   "about": "Liberation cannot K.O. a base cost 7 Character whose current cost has been lowered to 6 or less.",
+   "test": "engine/test/qa/qa_op10.test.ts > Q50: a base cost 7 Character whose cost was lowered to 5 cannot be K.O.d"
+  },
+  {
+   "n": 51,
+   "card": "OP10-098",
+   "verdict": "tested",
+   "about": "Liberation's base-cost-4 K.O. cannot take a base cost 5 Character whose current cost is 4 or less.",
+   "test": "engine/test/qa/qa_op10.test.ts > Q51: a base cost 5 Character at current cost 4 cannot be the base cost 4 or less K.O.: only 1 K.O. in all"
+  }
+ ]
+}

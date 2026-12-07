@@ -1,0 +1,81 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_st-07.pdf?20230609",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "ST07-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 2,
+   "card": "ST07-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 3,
+   "card": "ST07-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 4,
+   "card": "ST07-010",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 5,
+   "card": "ST07-010",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 6,
+   "card": "ST07-010",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 7,
+   "card": "ST07-011",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 8,
+   "card": "ST07-013",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 9,
+   "card": "ST07-015",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 10,
+   "card": "ST07-015",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 11,
+   "card": "ST07-015",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 12,
+   "card": "ST07-015",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 13,
+   "card": "ST07-017",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 14,
+   "card": "ST07-017",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 15,
+   "card": "ST07-017",
+   "verdict": "not-scripted"
+  }
+ ]
+}

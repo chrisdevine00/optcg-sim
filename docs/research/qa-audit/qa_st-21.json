@@ -1,0 +1,34 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_st-21.pdf?20250228",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "ST21-003",
+   "verdict": "tested",
+   "about": "After the selected Character has attacked, other Characters or the Leader attacking the same turn can still be blocked.",
+   "test": "engine/test/cards/ST21-003.test.ts > a Character that was not selected can still be blocked"
+  },
+  {
+   "n": 2,
+   "card": "ST21-015",
+   "verdict": "tested",
+   "about": "Other cards named [Roronoa Zoro], such as OP01-025, cannot be played by this [On K.O.].",
+   "test": "engine/test/cards/ST21-015.test.ts > with only excluded cards in hand (a 7000 red, another [Roronoa Zoro]) nothing is played"
+  },
+  {
+   "n": 3,
+   "card": "ST21-015",
+   "verdict": "tested",
+   "about": "When Yasopp is played on the opponent's turn, \"until the end of your opponent's next turn\" means the end of that current turn.",
+   "test": "engine/test/qa/qa_st-21.test.ts > Q3: Yasopp played by [On K.O.] on the opponent turn: \"until the end of your opponent's next turn\" ends with that same turn"
+  },
+  {
+   "n": 4,
+   "card": "ST21-017",
+   "verdict": "tested",
+   "about": "You can give -5000 to one Character and K.O. a different Character with 2000 power or less.",
+   "test": "engine/test/cards/ST21-017.test.ts > [Main]: the K.O. may take a different Character that already has 2000 power or less"
+  }
+ ]
+}

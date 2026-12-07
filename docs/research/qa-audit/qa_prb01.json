@@ -1,0 +1,50 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_prb01.pdf?20261120",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "PRB01-001",
+   "verdict": "tested",
+   "about": "A Character with an [On Play]/[When Attacking] effect cannot be given [Rush].",
+   "test": "engine/test/qa/qa_prb01.test.ts > Q1: a Character with a combined [On Play]/[When Attacking] effect cannot gain [Rush]"
+  },
+  {
+   "n": 2,
+   "card": "PRB01-001",
+   "verdict": "tested",
+   "about": "On the first turn a Character given [Rush] still cannot attack.",
+   "test": "engine/test/qa/qa_prb01.test.ts > Q2: on the first turn of the game a Character given [Rush] still cannot attack"
+  },
+  {
+   "n": 3,
+   "card": "PRB01-001",
+   "verdict": "tested",
+   "about": "A printed [On Play] whose condition is not met (OP05-005 under a non-{Revolutionary Army} Leader) still blocks the Rush grant.",
+   "test": "engine/test/qa/qa_prb01.test.ts > Q3: [On Play] with a condition the Leader does not meet (OP05-005 Karasu) still counts as an [On Play] effect"
+  },
+  {
+   "n": 4,
+   "card": "PRB01-001",
+   "verdict": "tested",
+   "about": "An [On Play] whose cost was not paid still counts as an [On Play] effect, so no Rush.",
+   "test": "engine/test/qa/qa_prb01.test.ts > Q4: an [On Play] whose cost was not paid (so it did not trigger) still counts as an [On Play] effect"
+  },
+  {
+   "n": 5,
+   "card": "PRB01-001",
+   "verdict": "engine-gap",
+   "about": "A Character whose [On Play] is negated by \"negate the effect\" counts as having no [On Play] and can gain [Rush].",
+   "test": "engine/test/qa/qa_prb01.test.ts > Q5: a Character with an [On Play] whose effect is negated by \"negate the effect\" counts as without an [On Play]",
+   "note": "The script's filter reads printed text (hasTiming) and ignores negation; the DSL has no 'is negated' filter. Needs a DSL/engine filter."
+  },
+  {
+   "n": 6,
+   "card": "PRB01-001",
+   "verdict": "tested",
+   "about": "A global \"[On Play] effects are negated\" does not make an [On Play] Character count as without one.",
+   "test": "engine/test/qa/qa_prb01.test.ts > Q6: \"[On Play] effects are negated\" (OP09-081) does not make a Character with an [On Play] count as without one",
+   "note": "OP09-081 is not scripted; the test only checks the printed-text filter keeps the Character ineligible."
+  }
+ ]
+}

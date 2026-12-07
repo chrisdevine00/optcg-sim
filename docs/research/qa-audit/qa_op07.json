@@ -1,0 +1,174 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_op07.pdf?20250228",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "OP07-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 2,
+   "card": "OP07-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 3,
+   "card": "OP07-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 4,
+   "card": "OP07-002",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 5,
+   "card": "OP07-002",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 6,
+   "card": "OP07-014",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 7,
+   "card": "OP07-017",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 8,
+   "card": "OP07-019",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 9,
+   "card": "OP07-024",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 10,
+   "card": "OP07-026",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 11,
+   "card": "OP07-026",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 12,
+   "card": "OP07-029",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 13,
+   "card": "OP07-031",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 14,
+   "card": "OP07-038",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 15,
+   "card": "OP07-042",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 16,
+   "card": "OP07-043",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 17,
+   "card": "OP07-059",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 18,
+   "card": "OP07-059",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 19,
+   "card": "OP07-064",
+   "verdict": "tested",
+   "about": "Trafalgar Law ST10-001's effect can play this Sanji, which costs 3 less once the DON!! -3 cost is paid.",
+   "test": "engine/test/qa/qa_op07.test.ts > Q19: after ST10-001 Trafalgar Law's DON!! -3 cost Sanji costs 3 less in hand, so its effect can play it (cost 4 or less)",
+   "note": "ST10-001 is not scripted; its [Activate: Main] text is planted."
+  },
+  {
+   "n": 20,
+   "card": "OP07-085",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 21,
+   "card": "OP07-088",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 22,
+   "card": "OP07-090",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 23,
+   "card": "OP07-091",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 24,
+   "card": "OP07-093",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 25,
+   "card": "OP07-094",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 26,
+   "card": "OP07-095",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 27,
+   "card": "OP07-096",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 28,
+   "card": "OP07-097",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 29,
+   "card": "OP07-107",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 30,
+   "card": "OP07-111",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 31,
+   "card": "OP07-119",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 32,
+   "card": "OP07-019",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 33,
+   "card": "OP07-029",
+   "verdict": "not-scripted"
+  }
+ ]
+}

@@ -1,0 +1,457 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_rules.pdf?20250228",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "topic": "Deck and Leader setup",
+   "verdict": "tested",
+   "about": "Both decks are placed and shuffled before the Leaders are revealed face up; reveal comes after deck placement.",
+   "test": "engine/test/rules/setup.test.ts > CR 5-2-1-2 / 5-2-1-3: decks are shuffled and Leaders placed face up before the choice"
+  },
+  {
+   "n": 2,
+   "topic": "Life placement order",
+   "verdict": "tested",
+   "about": "Life is set from the deck top, so the deck's top card ends at the bottom of the Life cards.",
+   "test": "engine/test/rules/setup.test.ts > CR 5-2-1-7 / 2-9-2-1: Life is placed after both redraws, the deck top ending at the bottom"
+  },
+  {
+   "n": 3,
+   "topic": "Power at 0 or less",
+   "verdict": "tested",
+   "about": "A Character reduced to 0 or negative power by an effect stays on the field.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q3: a Character reduced to 0 power or less by an effect stays on the field"
+  },
+  {
+   "n": 4,
+   "topic": "Moving given DON!!",
+   "verdict": "tested",
+   "about": "DON!! already given cannot be moved to another card; giving only takes DON!! from the cost area.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q4: a DON!! card given to a Character cannot be moved to another card; giving takes DON!! from the cost area"
+  },
+  {
+   "n": 5,
+   "topic": "Second Stage",
+   "verdict": "tested",
+   "about": "A second Stage may be played: pay its cost, trash the old Stage by rule, place the new one.",
+   "test": "engine/test/rules/zones-and-play.test.ts > CR 3-8-5-1 / RL-07: playing a 2nd Stage pays, trashes the old one by rule, and places the new one active"
+  },
+  {
+   "n": 6,
+   "topic": "Hand size",
+   "verdict": "tested",
+   "about": "There is no limit to the number of cards in hand.",
+   "test": "engine/test/rules/numbers-and-scenarios.test.ts > QA-GR: there is no hand-size limit"
+  },
+  {
+   "n": 7,
+   "topic": "Negative power",
+   "verdict": "tested",
+   "about": "-10000 on a 6000 power Character leaves it at -4000 power.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q7: -10000 power on a 6000 power Character makes it -4000 power"
+  },
+  {
+   "n": 8,
+   "topic": "DON!! on negative power",
+   "verdict": "tested",
+   "about": "One DON!! given to a Character at -4000 power makes it -3000.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q8: 1 DON!! given to a Character at -4000 power makes it -3000 power"
+  },
+  {
+   "n": 9,
+   "topic": "Cost below 0",
+   "verdict": "tested",
+   "about": "A cost that would fall below 0 is treated as 0 (a negative intermediate still carries through later changes).",
+   "test": "engine/test/rules/numbers-and-scenarios.test.ts > CR 1-3-6-2 / 1-3-6-2-1: cost floors at 0, and a negative intermediate carries through"
+  },
+  {
+   "n": 10,
+   "topic": "Negative cost after bounce",
+   "verdict": "tested",
+   "about": "A Character returned to hand loses its cost effects, so it must be played at its printed cost.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q10: a Character that had a negative cost returns to hand and is played at its printed cost"
+  },
+  {
+   "n": 11,
+   "topic": "Type including XX",
+   "verdict": "tested",
+   "about": "'A type including \"XX\"' also matches types such as \"Former XX\".",
+   "test": "engine/test/qa/qa_rules.test.ts > Q11: a type including \"Baroque Works\" also matches \"Former Baroque Works\"",
+   "note": "Tested with {Former Baroque Works} against OP18-048; no card with an \"XX Allies\" type was needed to show the substring rule."
+  },
+  {
+   "n": 12,
+   "topic": "0-cost card, no DON!!",
+   "verdict": "tested",
+   "about": "A 0-cost card can be played with no DON!! in the cost area.",
+   "test": "engine/test/rules/zones-and-play.test.ts > a 0-cost card can be played with no DON!! (QA-GR)"
+  },
+  {
+   "n": 13,
+   "topic": "Refresh Phase DON!!",
+   "verdict": "tested",
+   "about": "In the Refresh Phase all given DON!! must return to the cost area; the player cannot keep one given.",
+   "test": "engine/test/rules/turn.test.ts > CR 6-2-3 / 6-2-4: given DON!! return rested, then every rested card of the turn player becomes active",
+   "note": "The engine has no action to keep a DON!! given in the Refresh Phase: refresh returns every given DON!! automatically."
+  },
+  {
+   "n": 14,
+   "topic": "Attacker or target leaves",
+   "verdict": "tested",
+   "about": "If the attacker or target changes area during the battle, the battle ends at the end of that step.",
+   "test": "engine/test/rules/battle.test.ts > CR 7-1-1-4: if the target leaves during the Attack Step, the battle skips to its end (RL-34)",
+   "note": "Also covered by battle.test.ts 'CR 7-1-2-3' (attacker leaves in the Block Step) and 'CR 7-1-3-1-3' (target leaves in the Counter Step)."
+  },
+  {
+   "n": 15,
+   "topic": "-2000 vs -2000",
+   "verdict": "tested",
+   "about": "A -2000 attacker beats a -2000 Character (K.O.) or Leader (1 damage); ties go to the attacker.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q15: a Character at -2000 power wins against a Leader or Character at -2000 power"
+  },
+  {
+   "n": 16,
+   "topic": "0 vs 0",
+   "verdict": "tested",
+   "about": "A 0 power attacker beats a 0 power Character and K.O.s it; ties go to the attacker.",
+   "test": "engine/test/rules/battle.test.ts > CR 7-1-4-1: the attacker wins ties, including 0 vs 0 and negative vs negative"
+  },
+  {
+   "n": 17,
+   "topic": "[DON!! xN] with extra DON!!",
+   "verdict": "tested",
+   "about": "A [DON!! x1] effect still works when the card has more than one DON!! given.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q17: a [DON!! x1] effect still applies when the card has more than 1 DON!! given"
+  },
+  {
+   "n": 18,
+   "topic": "DON!! -N returns given DON!!",
+   "verdict": "tested",
+   "about": "A DON!! -N cost may return DON!! given to Leader or Characters, not only cost-area DON!!.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q18: a [DON!! -1] cost may return a DON!! card that is given to a Leader or Character"
+  },
+  {
+   "n": 19,
+   "topic": "Counter of a field Character",
+   "verdict": "tested",
+   "about": "Counters are used only from the hand; a Character on the field cannot use its Counter value.",
+   "test": "engine/test/rules/battle.test.ts > only the defender acts, only from hand, and only cards with a Counter value"
+  },
+  {
+   "n": 20,
+   "topic": "Counter on a non-attacked card",
+   "verdict": "tested",
+   "about": "A Counter may boost any of your cards, not only the one attacked, and ends with the battle.",
+   "test": "engine/test/rules/battle.test.ts > a Character Counter from hand is free, may target any of the defender's cards, and lasts the battle"
+  },
+  {
+   "n": 21,
+   "topic": "Character Counter cost",
+   "verdict": "tested",
+   "about": "Using a Character card's Counter costs nothing.",
+   "test": "engine/test/rules/battle.test.ts > a Character Counter from hand is free, may target any of the defender's cards, and lasts the battle"
+  },
+  {
+   "n": 22,
+   "topic": "Event Counter in Main",
+   "verdict": "tested",
+   "about": "An Event's [Counter] can be used only in a Counter Step, never in your Main Phase.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q22: an Event with [Counter] cannot be played in the Main Phase, only in the Counter Step"
+  },
+  {
+   "n": 23,
+   "topic": "Sixth Character",
+   "verdict": "tested",
+   "about": "Playing a sixth Character trashes one by rule, which is not a K.O., so no [On K.O.] triggers.",
+   "test": "engine/test/rules/zones-and-play.test.ts > CR 3-7-6 / 3-7-6-1 / RL-04: a 6th Character: pay, trash 1 by rule (no K.O.), then place; never 6",
+   "note": "Also battle.test.ts 'CR 10-2-1-3' (trash by effect is not a K.O.)."
+  },
+  {
+   "n": 24,
+   "topic": "[On K.O.] meaning",
+   "verdict": "tested",
+   "about": "[On K.O.] fires when the Character with it is K.O.'d, not when it K.O.s an opposing Character.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q24: [On K.O.] activates when its own Character is K.O.'d, not when it K.O.s another"
+  },
+  {
+   "n": 25,
+   "topic": "Once Per Turn, same name",
+   "verdict": "tested",
+   "about": "Each same-name copy may use its own [Once Per Turn] effect in the same turn.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q25: Characters with the same name each activate their own [Once Per Turn] effect in a turn"
+  },
+  {
+   "n": 26,
+   "topic": "[On Play] mandatory",
+   "verdict": "tested",
+   "about": "An [On Play] must activate; only a cost within it may be declined, and the card is still played.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q26: an [On Play] without a cost always activates; with a cost, the cost may be declined and the card is still played"
+  },
+  {
+   "n": 27,
+   "topic": "[When Attacking]",
+   "verdict": "tested",
+   "about": "[When Attacking] fires only when the card with it attacks, not when another card does.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q27: [When Attacking] activates when its own card attacks, not when another card attacks"
+  },
+  {
+   "n": 28,
+   "topic": "Two [Blocker]s",
+   "verdict": "tested",
+   "about": "Only one [Blocker] can be activated per battle.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q28: only 1 [Blocker] can be activated in a battle, even when several are available"
+  },
+  {
+   "n": 29,
+   "topic": "Blocker of the attacked card",
+   "verdict": "tested",
+   "about": "The card being attacked cannot activate its own [Blocker].",
+   "test": "engine/test/rules/battle.test.ts > the card being attacked cannot use its own [Blocker]"
+  },
+  {
+   "n": 30,
+   "topic": "Counter on the blocker",
+   "verdict": "tested",
+   "about": "After [Blocker] is activated, a Counter can raise that card's power.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q30: a Counter can raise the power of the Character that has just activated [Blocker]"
+  },
+  {
+   "n": 31,
+   "topic": "Blocker is optional",
+   "verdict": "tested",
+   "about": "A player may decline to activate [Blocker].",
+   "test": "engine/test/rules/battle.test.ts > only an active card with [Blocker], other than the target, may block; declining is allowed"
+  },
+  {
+   "n": 32,
+   "topic": "Rested [Blocker]",
+   "verdict": "tested",
+   "about": "A rested Character's [Blocker] cannot be activated.",
+   "test": "engine/test/rules/battle.test.ts > only an active card with [Blocker], other than the target, may block; declining is allowed"
+  },
+  {
+   "n": 33,
+   "topic": "[Banish] choice",
+   "verdict": "tested",
+   "about": "A [Banish] hit always trashes the Life card; it cannot be added to hand and no [Trigger] runs.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q33: a [Banish] hit always trashes the Life card; it is not added to hand and no [Trigger] runs",
+   "note": "Also battle.test.ts 'CR 10-1-3-1' (Banish with Double Attack)."
+  },
+  {
+   "n": 34,
+   "topic": "[Double Attack] damage",
+   "verdict": "tested",
+   "about": "A [Double Attack] success always deals 2 damage; the attacker cannot choose 1.",
+   "test": "engine/test/rules/battle.test.ts > CR 7-1-4-1-1-3 / 10-1-2-1: [Double Attack] deals 2; against 1 Life it does not win (RL-20)"
+  },
+  {
+   "n": 35,
+   "topic": "[Double Attack] second point",
+   "verdict": "tested",
+   "about": "The second damage is still dealt after the first point's [Trigger] removes the attacker or its [Double Attack].",
+   "test": "engine/test/rules/battle.test.ts > RL-20: Double Attack stays 2 even if the attacker leaves during the first point's [Trigger]"
+  },
+  {
+   "n": 36,
+   "topic": "[Double Attack] at 1 Life",
+   "verdict": "tested",
+   "about": "Dealing 2 with [Double Attack] against 1 Life takes it to 0 but does not win the game.",
+   "test": "engine/test/rules/battle.test.ts > CR 7-1-4-1-1-3 / 10-1-2-1: [Double Attack] deals 2; against 1 Life it does not win (RL-20)"
+  },
+  {
+   "n": 37,
+   "topic": "Hand without [Trigger]",
+   "verdict": "tested",
+   "about": "The damaged player may add the Life card to hand without using its [Trigger].",
+   "test": "engine/test/rules/damage-and-game-end.test.ts > CR 10-1-5-2: declining adds the card to hand unrevealed"
+  },
+  {
+   "n": 38,
+   "topic": "[Trigger] from effect-moved Life",
+   "verdict": "tested",
+   "about": "[Trigger] applies only to damage; moving Life by an effect offers no [Trigger].",
+   "test": "engine/test/rules/damage-and-game-end.test.ts > QA-GR: moving Life by an effect is not damage and offers no [Trigger]"
+  },
+  {
+   "n": 39,
+   "topic": "Up to 0",
+   "verdict": "tested",
+   "about": "An 'up to N' instruction may choose 0 cards.",
+   "test": "engine/test/rules/numbers-and-scenarios.test.ts > CR 1-3-5 / 1-3-5-1 / 4-8-1: an \"up to\" choice allows 0"
+  },
+  {
+   "n": 40,
+   "topic": "No target present",
+   "verdict": "tested",
+   "about": "An effect with a target can be activated with no target present; it resolves and does nothing.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q40: an effect that names a target can still be activated when there is no target; nothing happens"
+  },
+  {
+   "n": 41,
+   "topic": "'During this turn' after source moves",
+   "verdict": "tested",
+   "about": "A resolved 'during this turn' effect lasts even if its source card moved to another area.",
+   "test": "engine/test/rules/turn.test.ts > RL-12: a resolved \"during this turn\" boost outlives its source leaving the field"
+  },
+  {
+   "n": 42,
+   "topic": "Event [Trigger] and 'activate an Event'",
+   "verdict": "tested",
+   "about": "Using an Event's [Trigger] from Life is not activating an Event, so 'when you activate an Event' does not fire.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q42: activating an Event's [Trigger] instead of adding it to hand is not \"activating an Event\"",
+   "note": "A control in the test shows the same watcher does fire when the Event is played from hand."
+  },
+  {
+   "n": 43,
+   "topic": "Top and bottom of Life",
+   "verdict": "tested",
+   "about": "'Top' and 'bottom' of the Life cards mean the very first and very last card.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q43: \"1 card from the top of your Life cards\" is the very top card, and \"bottom\" the very last one"
+  },
+  {
+   "n": 44,
+   "topic": "Placing into Life",
+   "verdict": "tested",
+   "about": "A card placed at the top or bottom of Life goes to that end, into an empty Life area too, face-down.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q44: a card placed at the bottom of an empty Life area goes into it, face-down",
+   "note": "Only the bottom placement into an empty Life area is tested; top placement is exercised in the EB02-053 card test."
+  },
+  {
+   "n": 45,
+   "topic": "Looking at Life added from deck",
+   "verdict": "tested",
+   "about": "A card added to Life from the deck is hidden from both players.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q45: a card added to Life from the deck is hidden from both players"
+  },
+  {
+   "n": 46,
+   "topic": "Face-up Life [Trigger]",
+   "verdict": "tested",
+   "about": "A face-up Life card's [Trigger] can still be activated when it is taken as damage.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q46: the [Trigger] of a face-up Life card can be activated"
+  },
+  {
+   "n": 47,
+   "topic": "Online event Life look",
+   "verdict": "not-applicable",
+   "about": "Webcam tournament procedure for 'look at an opponent's Life'; the simulator uses its own look-at-Life flow.",
+   "note": "Concerns how a physical-camera online tournament treats Life-look effects; the simulator hides the card and shows it to the looker alone (see Q48/Q49 tests)."
+  },
+  {
+   "n": 48,
+   "topic": "Life look: own card to opp's Life",
+   "verdict": "tested",
+   "about": "After looking at your Life card, it can only return to the top or bottom of your own Life.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q48: after looking at your own Life card the placement choice is top or bottom of your Life, never your opponent's"
+  },
+  {
+   "n": 49,
+   "topic": "Life look: opp's card to own Life",
+   "verdict": "tested",
+   "about": "After looking at an opposing Life card, it can only return to the top or bottom of their Life.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q49: after looking at your opponent's Life card it goes back to the top or bottom of their Life, never yours"
+  },
+  {
+   "n": 50,
+   "topic": "DON!! set active or rested",
+   "verdict": "tested",
+   "about": "Effects that set DON!! active or rested reach only cost-area DON!!, not given DON!! or the DON!! deck.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q50: effects that set DON!! active or rested only reach the cost area, never given DON!!"
+  },
+  {
+   "n": 51,
+   "topic": "[Double Attack] [Trigger] timing",
+   "verdict": "tested",
+   "about": "With [Double Attack], the first Life card's [Trigger] resolves before the second damage is dealt.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q51: with [Double Attack], a [Trigger] from the first Life card resolves before the second damage"
+  },
+  {
+   "n": 52,
+   "topic": "OP03-074 [Trigger] cost",
+   "verdict": "tested",
+   "about": "Activating Top Knot's [Main] via [Trigger] still requires paying its DON!! -N cost; without paying, nothing happens.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q52: the [Main] effect cannot be used without paying its DON!! -1 cost",
+   "note": "Top Knot is not scripted, so its text is planted in the test from the printed text (cost DON!! -1)."
+  },
+  {
+   "n": 53,
+   "topic": "Attack timing order",
+   "verdict": "tested",
+   "about": "The attacker's [When Attacking] resolves before the defender's [On Your Opponent's Attack].",
+   "test": "engine/test/rules/battle.test.ts > [When Attacking] resolves before [On Your Opponent's Attack], before the Block Step"
+  },
+  {
+   "n": 54,
+   "topic": "[On Your Opponent's Attack] other target",
+   "verdict": "tested",
+   "about": "[On Your Opponent's Attack] activates even when the attack targets a different card.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q54: [On Your Opponent's Attack] activates even when the attack targets a different card"
+  },
+  {
+   "n": 55,
+   "topic": "All-names Leader vs <Slash> guard",
+   "verdict": "tested",
+   "about": "A Leader treated as having every attribute counts as <Slash>, so it cannot K.O. a Character protected from <Slash> cards in battle.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q55: it cannot K.O. in battle a Character that cannot be K.O.'d by <Slash> attribute cards"
+  },
+  {
+   "n": 56,
+   "topic": "All-names Leader and {XX} type",
+   "verdict": "tested",
+   "about": "A Leader treated as having every type meets 'If your Leader has the {XX} type'.",
+   "test": "engine/test/rules/sealed.test.ts > \"If your Leader has the {Alabasta} type\": holds, as it does for an Alabasta Leader"
+  },
+  {
+   "n": 57,
+   "topic": "All-names Leader and type including",
+   "verdict": "tested",
+   "about": "A Leader treated as having every type meets 'type includes \"XX\"'.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q57: it satisfies \"a type including \\\"XX\\\"\" (a Leader with a type including \"Baroque Works\")"
+  },
+  {
+   "n": 58,
+   "topic": "All-names Leader and Kung Fu Jugon",
+   "verdict": "tested",
+   "about": "A Leader treated as having every name counts as 'a [Kung Fu Jugon] other than this Character'.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q58: with such a Leader, [Kung Fu Jugon] gains [Blocker] from \"a [Kung Fu Jugon] other than this Character\"",
+   "note": "OP04-005 is not scripted; its text is planted in the test from the printed text."
+  },
+  {
+   "n": 59,
+   "topic": "Rest 1 DON!! cost wording",
+   "verdict": "tested",
+   "about": "'You may rest 1 of your DON!! cards:' and the circled-1 cost are the same cost: resting 1 active cost-area DON!!.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q59: \"You may rest 1 of your DON!! cards:\" is an optional cost of resting 1 active cost-area DON!!",
+   "note": "Both wordings are the one engine cost {restDon: 1}; the card data uses the 'rest 1 of your DON!!' wording only."
+  },
+  {
+   "n": 60,
+   "topic": "Cannot be rested: attack",
+   "verdict": "tested",
+   "about": "A Character that cannot be rested cannot attack.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q60: a Character that cannot be rested cannot attack"
+  },
+  {
+   "n": 61,
+   "topic": "Cannot be rested: rest-self cost",
+   "verdict": "tested",
+   "about": "A Character that cannot be rested cannot activate an effect whose cost is resting it.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q61: a Character that cannot be rested cannot activate an effect whose cost is resting it"
+  },
+  {
+   "n": 62,
+   "topic": "Cannot be rested: [Blocker]",
+   "verdict": "tested",
+   "about": "A Character that cannot be rested cannot activate [Blocker].",
+   "test": "engine/test/qa/qa_rules.test.ts > Q62: a Character that cannot be rested cannot activate [Blocker]"
+  },
+  {
+   "n": 63,
+   "topic": "Cannot be rested: other effects",
+   "verdict": "tested",
+   "about": "A Character that cannot be rested is not rested by either player's other cards' effects.",
+   "test": "engine/test/qa/qa_rules.test.ts > Q63: a Character that cannot be rested is not rested by the effects of either player's other cards"
+  }
+ ]
+}

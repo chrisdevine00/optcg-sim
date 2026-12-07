@@ -16,7 +16,7 @@ export const EB02_033: CardScript = {
       conditions: [
         {
           exists: {
-            from: 'stage',
+            from: ['leader', 'stage'],
             owner: 'you',
             filter: {
               name: 'Merry Go',
@@ -39,5 +39,6 @@ export const EB02_033: CardScript = {
   ],
   rulings: [
     'reading: [Merry Go] is a Stage (any of the cards of that name); a granted Blocker, not printed',
+    'official Q&A EB02: a Leader treated as a card with all card names counts as the [Merry Go], so the Leader is searched too',
   ],
 };

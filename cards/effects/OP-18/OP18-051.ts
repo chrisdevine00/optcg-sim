@@ -29,7 +29,7 @@ export const OP18_051: CardScript = {
             select: {
               from: 'characters',
               owner: 'any',
-              filter: { cost: { lte: 6 } },
+              filter: { cost: { lte: 5 } },
               pick: { upTo: 1 },
               bind: 'a',
             },
@@ -40,7 +40,7 @@ export const OP18_051: CardScript = {
             select: {
               from: 'characters',
               owner: 'any',
-              filter: { all: [{ cost: { lte: 5 } }, { not: { ref: 'a' } }] },
+              filter: { all: [{ cost: { lte: 6 } }, { not: { ref: 'a' } }] },
               pick: { upTo: 1 },
               bind: 'b',
             },
@@ -62,6 +62,6 @@ export const OP18_051: CardScript = {
     },
   ],
   rulings: [
-    'reading (M6b audit Q11): "Character" is either field\'s; the two picks are separate selections (the second excludes the first) and one move places both, so the owner of both is asked the order; the first pick is made before the second (cost 6 or less, then cost 5 or less)',
+    'reading (M6b audit Q11): "Character" is either field\'s; the two picks are separate selections (the second excludes the first) and one move places both, so the owner of both is asked the order; the cost 5 or less slot is picked first and the cost 6 or less slot second (QA audit 2026-12-06): the slots are not ordered by the text, and picking the looser slot first lets a cost 5 pick strand a cost 6 Character (the cost 6 or less Character could then never be chosen), so the owner could end up placing only one Character; this order reaches every legal pair',
   ],
 };

@@ -1,0 +1,20 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_st-32.pdf?20260717",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "ST32-003",
+   "verdict": "tested",
+   "about": "The [On Play] cannot play a Character with cost 6 or more; only [Perona] or a <Slash> Character of cost 5 or less.",
+   "test": "engine/test/cards/ST32-003.test.ts > ST32-003 Dracule Mihawk > [On Play] with a <Slash> Leader: play a cost 5 or less [Perona] or <Slash> Character from hand > offers [Perona] and <Slash> Characters with a cost of 5 or less, not a cost 6 <Slash> or another attribute"
+  },
+  {
+   "n": 2,
+   "card": "ST32-005",
+   "verdict": "tested",
+   "about": "On the first turn of the game this Character cannot attack Characters.",
+   "test": "engine/test/qa/qa_st-32.test.ts > Q2: on the first turn of the game this Character cannot attack, even a rested Character"
+  }
+ ]
+}

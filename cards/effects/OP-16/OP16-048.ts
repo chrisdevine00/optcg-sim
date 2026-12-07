@@ -60,7 +60,7 @@ export const OP16_048: CardScript = {
           do: {
             grant: {
               target: {
-                from: 'characters',
+                from: ['leader', 'characters'],
                 owner: 'you',
                 filter: {
                   name: 'Prisoner of Impel Down',

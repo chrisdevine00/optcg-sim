@@ -21,7 +21,7 @@ export const OP16_057: CardScript = {
             cmp: [
               {
                 count: {
-                  from: 'characters',
+                  from: ['leader', 'characters'],
                   owner: 'you',
                   filter: {
                     name: 'Prisoner of Impel Down',

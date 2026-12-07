@@ -1,0 +1,169 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_eb05.pdf?20261106",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "EB05-006",
+   "verdict": "tested",
+   "about": "The power swing may be aimed at either side: -4000 on your own Character, +3000 on an opponent's.",
+   "test": "engine/test/qa/qa_eb05.test.ts > Q1: -4000 may go on my own Character and +3000 on an opposing one"
+  },
+  {
+   "n": 2,
+   "card": "EB05-006",
+   "verdict": "tested",
+   "about": "The Life card is added to hand as the cost before the mode is chosen, so you can see it first.",
+   "test": "engine/test/qa/qa_eb05.test.ts > Q2: the Life card is already in my hand when I choose between the two effects"
+  },
+  {
+   "n": 3,
+   "card": "EB05-008",
+   "verdict": "tested",
+   "about": "The [Counter] still works with no Characters, because the condition only requires none of cost 5 or more.",
+   "test": "engine/test/qa/qa_eb05.test.ts > Q3: [Counter] works with no Characters at all (the condition is \"none of cost 5 or more\")"
+  },
+  {
+   "n": 4,
+   "card": "EB05-011",
+   "verdict": "tested",
+   "about": "If the top Life card is already face-down the \"turn face-down\" cost cannot be paid, so nothing rests.",
+   "test": "engine/test/cards/EB05-011.test.ts > cannot be paid when the top Life card is face-down"
+  },
+  {
+   "n": 5,
+   "card": "EB05-014",
+   "verdict": "tested",
+   "about": "[On Play] can take two {Neptunian} cards or two [Megalo] cards, not only one of each.",
+   "test": "engine/test/qa/qa_eb05.test.ts > Q5: [On Play] may add 2 {Neptunian} cards, and 2 [Megalo] cards"
+  },
+  {
+   "n": 6,
+   "card": "EB05-020",
+   "verdict": "tested",
+   "about": "The Event can be used on the first turn: rest the [Shirahoshi] Leader and draw 2.",
+   "test": "engine/test/qa/qa_eb05.test.ts > Q6: on my first turn I can rest my Leader [Shirahoshi] and draw 2"
+  },
+  {
+   "n": 7,
+   "card": "EB05-028",
+   "verdict": "tested",
+   "about": "The opponent of the Hancock player chooses which 4 cards to trash from their own hand.",
+   "test": "engine/test/cards/EB05-028.test.ts > [On Play] with 9 cards in the opponent's hand, the opponent chooses and trashes 4"
+  },
+  {
+   "n": 8,
+   "card": "EB05-033",
+   "verdict": "tested",
+   "about": "Without a {Straw Hat Crew} Leader, or without the 6-DON!! deficit, the [On Play] does nothing, including no DON!! added.",
+   "test": "engine/test/cards/EB05-033.test.ts > without a {Straw Hat Crew} Leader nothing happens even with the DON!! gap; engine/test/cards/EB05-033.test.ts > with only 5 fewer DON!! than the opponent the condition fails: nothing happens"
+  },
+  {
+   "n": 9,
+   "card": "EB05-034",
+   "verdict": "tested",
+   "about": "If the DON!! -2 cost leaves 6 or fewer DON!!, the cost is paid but the -4000 is not given.",
+   "test": "engine/test/cards/EB05-034.test.ts > with only 6 DON!! left after paying the cost the DON!! is still returned but nobody loses power"
+  },
+  {
+   "n": 10,
+   "card": "EB05-045",
+   "verdict": "tested",
+   "about": "Ms. Monday's [On Play] may K.O. Ms. Monday herself.",
+   "test": "engine/test/cards/EB05-045.test.ts > [On Play] with no other Baroque Works Character she may K.O. herself, which fires [On K.O.]"
+  },
+  {
+   "n": 11,
+   "card": "EB05-045",
+   "verdict": "tested",
+   "about": "You may choose not to K.O. anything with the [On Play] (\"up to 1\").",
+   "test": "engine/test/cards/EB05-045.test.ts > [On Play] \"up to 1\": may K.O. nothing"
+  },
+  {
+   "n": 12,
+   "card": "EB05-046",
+   "verdict": "tested",
+   "about": "Trashing the cost card counts: with 9 in trash, paying 1 makes 10 and the Leader's base power becomes 7000.",
+   "test": "engine/test/cards/EB05-046.test.ts > with 10 or more cards in the trash after paying: the Leader base power becomes 7000 this turn"
+  },
+  {
+   "n": 13,
+   "card": "EB05-052",
+   "verdict": "tested",
+   "about": "With 0 Life and a lethal hit on the Leader, trashing Gloriosa instead prevents the loss.",
+   "test": "engine/test/qa/qa_eb05.test.ts > Q13: with 0 Life, trashing Gloriosa instead of the lethal damage keeps me in the game"
+  },
+  {
+   "n": 14,
+   "card": "EB05-052",
+   "verdict": "tested",
+   "about": "Against a Double Attack, one Gloriosa trash negates both points of damage.",
+   "test": "engine/test/cards/EB05-052.test.ts > a Double Attack hit is one damage: one trash stops both Life cards"
+  },
+  {
+   "n": 15,
+   "card": "EB05-052",
+   "verdict": "tested",
+   "about": "Gloriosa also replaces damage dealt by an effect, such as EB03-055 Nico Robin's [On K.O.].",
+   "test": "engine/test/qa/qa_eb05.test.ts > Q15: damage from an effect (the [On K.O.] of EB03-055 Nico Robin) is replaced too"
+  },
+  {
+   "n": 16,
+   "card": "EB05-057",
+   "verdict": "tested",
+   "about": "The rested DON!! may go to a Leader or Character with several attributes if one is <Special> or <Wisdom>.",
+   "test": "engine/test/qa/qa_eb05.test.ts > Q16: a rested DON!! can go to a Character with several attributes when one is <Special> or <Wisdom>"
+  },
+  {
+   "n": 17,
+   "card": "EB05-059",
+   "verdict": "tested",
+   "about": "Daifuku with Linlin on the field has base power 8000 during your turn, so it does not get the 4000-base immunity.",
+   "test": "engine/test/qa/qa_eb05.test.ts > Q17: Daifuku (4000) is not immune while Linlin makes its base power 8000 during my turn"
+  },
+  {
+   "n": 18,
+   "card": "EB05-061",
+   "verdict": "tested",
+   "about": "Nami's replacement also applies when Nami herself would be removed by an opponent's effect.",
+   "test": "engine/test/cards/EB05-061.test.ts > protects Nami herself (base power 4000)"
+  },
+  {
+   "n": 19,
+   "card": "EB05-061",
+   "verdict": "tested",
+   "about": "With 0 Life cards the replacement cannot be used, so the Character is removed.",
+   "test": "engine/test/cards/EB05-061.test.ts > cannot be used with 0 Life cards"
+  },
+  {
+   "n": 20,
+   "card": "EB05-021",
+   "verdict": "tested",
+   "about": "A Character played by Alvida cannot then play another Character from its own [On Play], since Character plays are barred.",
+   "test": "engine/test/qa/qa_eb05.test.ts > Q20: a Character played with [On Play] cannot then play a further Character (ST25-003)"
+  },
+  {
+   "n": 21,
+   "card": "EB05-010",
+   "verdict": "engine-gap",
+   "about": "A Wisdom Character with printed [Blocker] that Black Hole negated and K.O.'d counts as lacking [Blocker], so the Leader fires.",
+   "test": "engine/test/qa/qa_eb05.test.ts > Q21: a Wisdom Character with printed [Blocker] (EB01-057) K.O.d after Black Hole negated it still triggers the Leader",
+   "note": "Engine reads the K.O.'d card's keywords from the trash (ops/index.ts lastKnown keeps no keywords), so printed [Blocker] reappears and the Leader does not fire. Should use last-known keywords with the negation applied."
+  },
+  {
+   "n": 22,
+   "card": "EB05-010",
+   "verdict": "tested",
+   "about": "Vegapunk with DON!! x1 gaining [Blocker] from its own effect, once negated and K.O.'d, lets the Leader fire.",
+   "test": "engine/test/qa/qa_eb05.test.ts > Q22: Vegapunk (EB04-057) with DON!! x1 and its own [Blocker] triggers the Leader once Black Hole negates it"
+  },
+  {
+   "n": 23,
+   "card": "EB05-010",
+   "verdict": "engine-gap",
+   "about": "[Blocker] gained through a [Trigger] effect cannot be negated, so after Black Hole the Character still has it and the Leader does not fire.",
+   "test": "engine/test/qa/qa_eb05.test.ts > Q23: a [Blocker] gained from an effect cannot be negated, so the Leader does not trigger",
+   "note": "The engine negates correctly while on the field (granted keywords stay) but the koed filter reads the card in the trash without its granted [Blocker], so the Leader fires wrongly. Same lastKnown gap as Q21."
+  }
+ ]
+}

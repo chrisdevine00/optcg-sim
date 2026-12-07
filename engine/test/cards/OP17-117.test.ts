@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   BLUE,
-  dec,
   endCounter,
   expectDecision,
   game,
@@ -76,13 +75,23 @@ describe('OP17-117 Maser Saber', () => {
     expect(g.zone('p2', 'characters')).toHaveLength(2);
   });
 
-  it('with fewer than 3 cards in hand the opponent cannot trash: the K.O. happens without a choice', () => {
+  it('with fewer than 3 cards in hand the opponent may trash their hand (QA-OP17), but that is not 3 cards: the K.O. still happens', () => {
     const g = trig([BLUE, BLUE]);
-    expect(dec(g)?.kind).toBe('choose');
-    expect(dec(g)?.player).toBe('p1');
+    expectDecision(g, 'choose', 'p2');
+    option(g, '1'); // trash nothing
+    expectDecision(g, 'choose', 'p1');
     pick(g, [g.find('p2', 'characters', V.c5)]);
     expect(hand(g, 'p2')).toHaveLength(2);
     expect(g.zone('p2', 'characters')).toHaveLength(2);
+    const h = trig([BLUE, BLUE]);
+    option(h, '0'); // trash the hand
+    pick(
+      h,
+      h.zone('p2', 'hand').map((c) => c.instance),
+    );
+    expect(hand(h, 'p2')).toHaveLength(0);
+    pick(h, [h.find('p2', 'characters', V.c5)]);
+    expect(h.zone('p2', 'characters')).toHaveLength(2);
   });
 
   it('[Counter] up to 1 of your [Charlotte Linlin] gains +3000 power during this battle', () => {

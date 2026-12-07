@@ -1,0 +1,135 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_eb01.pdf?20240419",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "EB01-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 2,
+   "card": "EB01-003",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 3,
+   "card": "EB01-008",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 4,
+   "card": "EB01-011",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 5,
+   "card": "EB01-012",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 6,
+   "card": "EB01-020",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 7,
+   "card": "EB01-021",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 8,
+   "card": "EB01-022",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 9,
+   "card": "EB01-024",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 10,
+   "card": "EB01-028",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 11,
+   "card": "EB01-028",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 12,
+   "card": "EB01-029",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 13,
+   "card": "EB01-038",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 14,
+   "card": "EB01-038",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 15,
+   "card": "EB01-040",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 16,
+   "card": "EB01-042",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 17,
+   "card": "EB01-045",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 18,
+   "card": "EB01-047",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 19,
+   "card": "EB01-051",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 20,
+   "card": "EB01-052",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 21,
+   "card": "EB01-052",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 22,
+   "card": "EB01-059",
+   "verdict": "tested",
+   "about": "With 1 or 0 Life, the [Main] effect does not change your number of Life cards.",
+   "test": "engine/test/cards/EB01-059.test.ts > [Main] with 1 Life (or 0) nothing is trashed"
+  },
+  {
+   "n": 23,
+   "card": "EB01-059",
+   "verdict": "tested",
+   "about": "The [Trigger]'s own card is not counted: with 2 Life each and 1 damage, only a cost of 3 or less can be K.O.'d.",
+   "test": "engine/test/qa/qa_eb01.test.ts > Q23: with 2 Life each and 1 damage taken, the [Trigger] card does not count: only a cost of 3 or less can be K.O.d, not 4"
+  },
+  {
+   "n": 24,
+   "card": "EB01-060",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 25,
+   "card": "EB01-061",
+   "verdict": "not-scripted"
+  }
+ ]
+}

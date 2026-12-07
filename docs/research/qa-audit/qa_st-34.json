@@ -1,0 +1,41 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_st-34.pdf?20260821",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "ST34-001",
+   "verdict": "tested",
+   "about": "Two Katakuri trigger together on one DON!! return, so the second cannot be used on a later return the same turn.",
+   "test": "engine/test/qa/qa_st-34.test.ts > Q1: both Katakuri trigger on the same DON!! return, so the second one cannot be used on a later return"
+  },
+  {
+   "n": 2,
+   "card": "ST34-002",
+   "verdict": "tested",
+   "about": "The DON!! is still added even if the opponent has no Character with cost 2 or less.",
+   "test": "engine/test/cards/ST34-002.test.ts > a cost of 3 is not a candidate (exact boundary at 2) and \"up to 1\" may K.O. none, the DON!! still being added"
+  },
+  {
+   "n": 3,
+   "card": "ST34-002",
+   "verdict": "tested",
+   "about": "With an empty DON!! deck the K.O. part of Charlotte Cracker still resolves.",
+   "test": "engine/test/cards/ST34-002.test.ts > \"Then\" is a sequence: with the DON!! deck empty the K.O. still happens"
+  },
+  {
+   "n": 4,
+   "card": "ST34-004",
+   "verdict": "tested",
+   "about": "When several effects set the same Character's base power, the highest value wins (0 and 6000 give 6000).",
+   "test": "engine/test/qa/qa_st-34.test.ts > Q4: of several effects setting the same Character's base power, the highest value applies (0 and 6000 give 6000)"
+  },
+  {
+   "n": 5,
+   "card": "ST34-004",
+   "verdict": "tested",
+   "about": "As the only card in hand, the cost cannot be paid, so the DON!! -4 and the rest of the effect do not happen.",
+   "test": "engine/test/cards/ST34-004.test.ts > QA: as the only card in hand, the cost cannot be paid and nothing resolves"
+  }
+ ]
+}

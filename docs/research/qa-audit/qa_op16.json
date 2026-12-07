@@ -1,0 +1,447 @@
+{
+  "source": "https://en.onepiece-cardgame.com/pdf/qa_op16.pdf?20261030",
+  "checked": "2026-12-06",
+  "rulings": [
+    {
+      "n": 1,
+      "card": "OP16-001",
+      "verdict": "tested",
+      "about": "Ace Leader cannot give [Rush] to a Whitebeard Pirates Character with 7000 power or less; the threshold is 8000 or more.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q1: a Whitebeard Pirates Character with 7000 power or less cannot be given [Rush]"
+    },
+    {
+      "n": 2,
+      "card": "OP16-002",
+      "verdict": "tested",
+      "about": "\"Character card with 8000 power\" means exactly 8000: neither 7000-or-less nor 9000-or-more cards can be revealed.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q2: \"Character card with 8000 power\" means exactly 8000, not 7000 or less nor 9000 or more"
+    },
+    {
+      "n": 3,
+      "card": "OP16-003",
+      "verdict": "tested",
+      "about": "The two Characters revealed must each have exactly 8000 power; 7000 and 9000 power cards do not qualify.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q3: \"Character cards with 8000 power\" means exactly 8000 (two 8000s are needed)"
+    },
+    {
+      "n": 4,
+      "card": "OP16-003",
+      "verdict": "tested",
+      "about": "A Leader that already has [Double Attack] keeps it and still gains +2000 power on your turn from this Character.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q4: a Leader that already has [Double Attack] keeps it and still gets +2000 power on your turn"
+    },
+    {
+      "n": 5,
+      "card": "OP16-007",
+      "verdict": "tested",
+      "about": "Revealing for this effect needs a Character card with exactly 8000 power, not lower or higher.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q5: \"Character card with 8000 power\" means exactly 8000"
+    },
+    {
+      "n": 6,
+      "card": "OP16-008",
+      "verdict": "tested",
+      "about": "The trash cost needs a Character with exactly 10000 base power; 9000 (even with a DON!!) or 12000 do not qualify.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q6: \"10000 base power\" means exactly 10000: 9000 (even with a DON!!) and 12000 do not qualify"
+    },
+    {
+      "n": 7,
+      "card": "OP16-009",
+      "verdict": "tested",
+      "about": "The hand trash cost needs a Character card with exactly 8000 power.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q7: \"Character card with 8000 power\" means exactly 8000"
+    },
+    {
+      "n": 8,
+      "card": "OP16-010",
+      "verdict": "tested",
+      "about": "Revealing for this effect needs a Character card with exactly 8000 power.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q8: \"Character card with 8000 power\" means exactly 8000"
+    },
+    {
+      "n": 9,
+      "card": "OP16-011",
+      "verdict": "tested",
+      "about": "Revealing for the draw needs a Character card with exactly 8000 power.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q9: \"Character card with 8000 power\" means exactly 8000"
+    },
+    {
+      "n": 10,
+      "card": "OP16-014",
+      "verdict": "tested",
+      "about": "Marco's [On K.O.] trash cost needs a Character card with exactly 8000 power.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q10: the [On K.O.] cost \"Character card with 8000 power\" means exactly 8000"
+    },
+    {
+      "n": 11,
+      "card": "OP16-014",
+      "verdict": "tested",
+      "about": "When Marco and another Character would be removed together, one use of the replacement leaves only Marco K.O.'d.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q11: when Marco and another Character would be removed together, one use makes it only Marco that is K.O.d",
+      "note": "Engine: one acceptance covers both removals; Marco is K.O.'d, the other Character is not removed."
+    },
+    {
+      "n": 12,
+      "card": "OP16-015",
+      "verdict": "tested",
+      "about": "The hand trash cost for the base-power change needs a Character card with exactly 8000 power.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q12: the trash cost \"Character card with 8000 power\" means exactly 8000"
+    },
+    {
+      "n": 13,
+      "card": "OP16-018",
+      "verdict": "tested",
+      "about": "With no Character card of 6000 power or more in hand, Rockstar cannot replace the K.O. and the Character is K.O.'d.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q13: with no Character card of 6000 power or more in hand, the replacement is unavailable and the Character is K.O.d"
+    },
+    {
+      "n": 14,
+      "card": "OP16-019",
+      "verdict": "tested",
+      "about": "The Event plays only Whitebeard Pirates Character cards with exactly 8000 power from hand.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q14: \"Character cards ... and 8000 power\" means exactly 8000"
+    },
+    {
+      "n": 15,
+      "card": "OP16-020",
+      "verdict": "tested",
+      "about": "Revealing for the draw needs a Character card with exactly 8000 power.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q15: \"Character card with 8000 power\" means exactly 8000"
+    },
+    {
+      "n": 16,
+      "card": "OP16-022",
+      "verdict": "tested",
+      "about": "With no Characters on your field the Leader cannot set DON!! as active.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q16: with no Characters on the field the DON!! cannot be set active"
+    },
+    {
+      "n": 17,
+      "card": "OP16-025",
+      "verdict": "fixed",
+      "about": "A Leader treated as having every card name counts as [Antlerkov], so Bunkov still plays a cost 2 or less Character.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q17: a Leader treated as every card name counts as [Antlerkov]: the Character is played without one",
+      "note": "OP16-025: the \"you have [Antlerkov]\" check read Characters only; it now reads Leader and Characters (exists from [leader, characters])."
+    },
+    {
+      "n": 18,
+      "card": "OP16-026",
+      "verdict": "tested",
+      "about": "Even when no {Impel Down} card is taken from the top 3, the follow-up play of a cost 2 or less Character still happens.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q18: taking no {Impel Down} card still allows playing a Character with a cost of 2 or less"
+    },
+    {
+      "n": 19,
+      "card": "OP16-029",
+      "verdict": "fixed",
+      "about": "A Leader treated as having every card name counts as [Bunkov], so Antlerkov still plays a cost 2 or less Character.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q19: a Leader treated as every card name counts as [Bunkov]: the Character is played without one",
+      "note": "OP16-029: the \"you have [Bunkov]\" check read Characters only; it now reads Leader and Characters (exists from [leader, characters])."
+    },
+    {
+      "n": 20,
+      "card": "OP16-033",
+      "verdict": "tested",
+      "about": "An active Morley facing a K.O. may choose to rest itself plus one other card instead.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q20: when an active Morley would be K.O.d it may rest itself and 1 other card instead"
+    },
+    {
+      "n": 21,
+      "card": "OP16-034",
+      "verdict": "tested",
+      "about": "As your only Character with 1 DON!! given, Luffy still counts itself and gets +1000.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q21: as the only Character with 1 DON!! given, it still gets +1000 (itself counts)"
+    },
+    {
+      "n": 22,
+      "card": "OP16-034",
+      "verdict": "tested",
+      "about": "With one [Rosinante & Law] beside Luffy there are 2 different card names, so +2000; the extra names do not add.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q22: with one [Rosinante & Law] the extra names do not add up: 2 different card names, +2000"
+    },
+    {
+      "n": 23,
+      "card": "OP16-034",
+      "verdict": "tested",
+      "about": "Two copies of [Rosinante & Law] share one card name, so Luffy still gets only +2000.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q23: two [Rosinante & Law] are the same card name: still +2000"
+    },
+    {
+      "n": 24,
+      "card": "OP16-034",
+      "verdict": "tested",
+      "about": "A [Trafalgar Law] plus a [Rosinante & Law] beside Luffy make 3 different card names, so +3000.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q24: with a [Trafalgar Law] and a [Rosinante & Law] there are 3 different card names: +3000"
+    },
+    {
+      "n": 25,
+      "card": "OP16-035",
+      "verdict": "tested",
+      "about": "Zoro: resting none of the opponent's cards does not stop the optional hand trash and giving up to 3 rested DON!! to the Leader.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q25: resting none of the opponent cards still allows the trash and giving the rested DON!!"
+    },
+    {
+      "n": 26,
+      "card": "OP16-040",
+      "verdict": "tested",
+      "about": "A [Mr.3(Galdino)] on the opponent's field does not count; the Event needs both named cards on your own field.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q26: [Mr.3(Galdino)] on the opponent field does not count: nothing is prevented from becoming active"
+    },
+    {
+      "n": 27,
+      "card": "OP16-041",
+      "verdict": "engine-gap",
+      "about": "Trashing an {Impel Down} Character to make room for a new Character does not let Buggy Leader play a [Prisoner of Impel Down].",
+      "test": "engine/test/qa/qa_op16.test.ts > Q27: trashing an {Impel Down} Character to make room for a new one does not let you play [Prisoner of Impel Down]",
+      "note": "Engine reads \"removed from the field\" as including the 5-Character limit trash (the script ruling notes this), so it still offers Buggy's effect. Needs an engine/DSL change to exclude that move. Test is it.fails."
+    },
+    {
+      "n": 28,
+      "card": "OP16-041",
+      "verdict": "tested",
+      "about": "An {Impel Down} Character returned to hand by your own effect still lets Buggy Leader play a [Prisoner of Impel Down].",
+      "test": "engine/test/qa/qa_op16.test.ts > Q28: an {Impel Down} Character returned to hand by your own effect does let you play [Prisoner of Impel Down]"
+    },
+    {
+      "n": 29,
+      "card": "OP16-045",
+      "verdict": "tested",
+      "about": "Crocodile may return itself to hand as the cost and then play a cost 2 or less {Impel Down} Character.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q29: Crocodile may return itself to hand as the cost, then an {Impel Down} Character with a cost of 2 or less is played"
+    },
+    {
+      "n": 30,
+      "card": "OP16-047",
+      "verdict": "tested",
+      "about": "The opponent owns the cards, so they choose them and the order in which they go to the bottom of their deck.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q30: the opponent, as owner of the cards, chooses them and orders them at the bottom of their deck",
+      "note": "Also asserted by engine/test/cards/OP16-047.test.ts (the opponent chooses their own cards)."
+    },
+    {
+      "n": 31,
+      "card": "OP16-048",
+      "verdict": "engine-gap",
+      "about": "A [Prisoner of Impel Down] that is being attacked and is given [Blocker] by Buggy can block that attack.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q31: a [Prisoner of Impel Down] that is being attacked and is given [Blocker] can block that attack",
+      "note": "Engine refuses: the attacked card cannot block itself (\"CR 10-1-4-1\") and an attacked Character is rested, so it is not offered. Needs a change in engine/src/actions.ts. Test is it.fails."
+    },
+    {
+      "n": 32,
+      "card": "OP16-050",
+      "verdict": "tested",
+      "about": "Miss Olive may return herself to hand as the cost, then draw 2 cards and trash 1.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q32: Miss Olive may return herself to hand as the cost, then draw 2 and trash 1"
+    },
+    {
+      "n": 33,
+      "card": "OP16-057",
+      "verdict": "fixed",
+      "about": "A Leader treated as having every card name counts as a [Prisoner of Impel Down], so one real Prisoner already gives +4000.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q33: a Leader treated as every card name counts as a [Prisoner of Impel Down]: 1 real one is enough",
+      "note": "OP16-057: the count of [Prisoner of Impel Down] cards read Characters only; it now reads Leader and Characters."
+    },
+    {
+      "n": 34,
+      "card": "OP16-058",
+      "verdict": "fixed",
+      "about": "A Leader treated as having every card name is a [Prisoner of Impel Down], so its base power becomes 7000 this turn.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q34: a Leader treated as every card name is a [Prisoner of Impel Down]: its base power becomes 7000",
+      "note": "OP16-058: the [Main] set base power on Characters only; it now targets Leader and Characters."
+    },
+    {
+      "n": 35,
+      "card": "OP16-060",
+      "verdict": "tested",
+      "about": "The Leader may play only 1 or 2 {Admiral} Characters; \"up to 3\" is not a minimum.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q35: only 1 or 2 {Admiral} Characters may be played (\"up to 3\")"
+    },
+    {
+      "n": 36,
+      "card": "OP16-063",
+      "verdict": "tested",
+      "about": "An opposing Character without [Blocker] can be chosen; if it gains [Blocker] later that turn it still cannot block.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q36: an opponent Character without [Blocker] can be chosen; gaining [Blocker] later that turn does not let it block"
+    },
+    {
+      "n": 37,
+      "card": "OP16-067",
+      "verdict": "tested",
+      "about": "Even when no {Navy} card is added to hand, Tsuru still trashes 1 card from hand.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q37: with no {Navy} card added, the trash of 1 card from hand still happens"
+    },
+    {
+      "n": 38,
+      "card": "OP16-073",
+      "verdict": "tested",
+      "about": "An already active Borsalino can still pay DON!! -2 at end of turn and gain [Blocker].",
+      "test": "engine/test/qa/qa_op16.test.ts > Q38: an already active Borsalino can still pay DON!! -2 and gain [Blocker]"
+    },
+    {
+      "n": 39,
+      "card": "OP16-074",
+      "verdict": "tested",
+      "about": "The owner of the DON!! (the opponent) chooses which DON!! are returned, for both [On Play] and [On K.O.].",
+      "test": "engine/test/qa/qa_op16.test.ts > Q39: the DON!! returned by [On Play] and [On K.O.] are chosen by their owner, the opponent",
+      "note": "Also asserted by engine/test/cards/OP16-074.test.ts."
+    },
+    {
+      "n": 40,
+      "card": "OP16-077",
+      "verdict": "tested",
+      "about": "Even when only 1 {Navy} card is added, or none, the Event still trashes 1 card from hand.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q40: with only 1 {Navy} card added, or none, the trash of 1 card from hand still happens"
+    },
+    {
+      "n": 41,
+      "card": "OP16-079",
+      "verdict": "tested",
+      "about": "A {Land of Wano} Character played from the trash by the Leader's effect can still attack that turn even if its effects are negated.",
+      "test": "engine/test/cards/OP16-079.test.ts > the Rush is the Leader’s: a negated Character can still attack (official OP16 Q&A)",
+      "note": "Cited existing test; the Rush belongs to the Leader."
+    },
+    {
+      "n": 42,
+      "card": "OP16-080",
+      "verdict": "tested",
+      "about": "When the Leader redirects an attack on a Character to itself, it is a Leader battle, not a battle with a Character.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q42: an attack redirected to this Leader is an attack on the Leader, so it is a Leader battle, not a battle with a Character",
+      "note": "OP12-020's own [Activate: Main] is unscripted (stats-only, backlog D7), so only the redirect-to-Leader battle is verified."
+    },
+    {
+      "n": 43,
+      "card": "OP16-081",
+      "verdict": "engine-gap",
+      "about": "Ruling says Otama can give -2000 when only the opponent has a cost 8 or more Character.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q43: with no cost 8 Character of your own but one on the opponent field, -2000 can still be given",
+      "note": "UNDECIDED: the official card text (card list, 2026-11) reads \"If you have a Character with a cost of 8 or more\" and the script follows it, so the engine does not offer the target. Conflict between Q&A and card text for the owner. Test is it.fails."
+    },
+    {
+      "n": 44,
+      "card": "OP16-084",
+      "verdict": "tested",
+      "about": "With a cost of 19 or less Momonosuke cannot be trashed with its effect, so nothing is played from the trash; 20 works.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q44: with a cost of 19 or less it cannot be trashed with its effect (and so plays nothing from the trash); 20 can"
+    },
+    {
+      "n": 45,
+      "card": "OP16-087",
+      "verdict": "tested",
+      "about": "Even without a [Kouzuki Momonosuke], Shinobu can still trash itself and draw 1 card.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q45: without a [Kouzuki Momonosuke] the Character is still trashed and 1 card is drawn"
+    },
+    {
+      "n": 46,
+      "card": "OP16-094",
+      "verdict": "tested",
+      "about": "The rested DON!! cannot be given to a Character without the {Land of Wano} type.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q46: the rested DON!! cannot be given to a Character without the {Land of Wano} type"
+    },
+    {
+      "n": 47,
+      "card": "OP16-097",
+      "verdict": "tested",
+      "about": "Even when no card is added from the trash, Yamato still plays a cost 2 or less Character from hand.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q47: adding no card from the trash still allows playing a Character with a cost of 2 or less"
+    },
+    {
+      "n": 48,
+      "card": "OP16-098",
+      "verdict": "tested",
+      "about": "Only a black [Yamato] with a cost of exactly 8 can be played from the trash, not lower or higher cost ones.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q48: only a black [Yamato] with a cost of exactly 8 can be played from the trash",
+      "note": "No black cost 9 or more [Yamato] exists; a yellow cost 9 and black cost 4 and 6 ones are shown not offered."
+    },
+    {
+      "n": 49,
+      "card": "OP16-100",
+      "verdict": "tested",
+      "about": "An opponent Character K.O.'d by their own effect during your turn still lets you set your [Yamato] Leader as active.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q49: an opponent's Character K.O.d by their own effect during your turn lets you set your [Yamato] Leader as active"
+    },
+    {
+      "n": 50,
+      "card": "OP16-101",
+      "verdict": "tested",
+      "about": "The Event itself counts toward the 10 cards in your trash: with 9 before playing, the K.O. happens.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q50: the Event itself counts toward the 10 cards in the trash: 9 before, then the K.O. happens"
+    },
+    {
+      "n": 51,
+      "card": "OP16-103",
+      "verdict": "tested",
+      "about": "Van Augur's [Trigger] on your own turn does not activate its [Opponent's Turn] [On K.O.] effect; the card is just trashed.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q51: its [Trigger] on your own turn activates the [On K.O.] effect, but that is [Opponent's Turn] only: nothing happens and the card is trashed"
+    },
+    {
+      "n": 52,
+      "card": "OP16-107",
+      "verdict": "tested",
+      "about": "With 0 cards in hand Jesus Burgess's [Trigger] cannot be used, since the trash cost cannot be paid.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q52: with 0 cards in hand the [Trigger] cannot be used to play it"
+    },
+    {
+      "n": 53,
+      "card": "OP16-111",
+      "verdict": "tested",
+      "about": "With 3 Life cards including Boa itself, her [Trigger] can still play her, since 2 remain once she is taken.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q53: with 3 Life cards including this one, the [Trigger] can still play it (2 are left)"
+    },
+    {
+      "n": 54,
+      "card": "OP16-115",
+      "verdict": "tested",
+      "about": "Black Vortex's [Main] cannot add the other card named [Black Vortex] (OP09-097) from the trash.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q54: [Black Vortex] OP09-097 in the trash cannot be added (any card named [Black Vortex] is excluded)"
+    },
+    {
+      "n": 55,
+      "card": "OP16-116",
+      "verdict": "tested",
+      "about": "Even if the opponent has 0 Life cards, with 10 DON!! you can still play [Marshall.D.Teach] from hand.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q55: with 10 DON!! on your field, [Marshall.D.Teach] is played even if the opponent has 0 Life cards"
+    },
+    {
+      "n": 56,
+      "card": "OP16-118",
+      "verdict": "tested",
+      "about": "With Ace on the field, an 8000 power Character in hand with a printed +1000 Counter counters for +2000, not +1000.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q56: with Ace on the field an 8000 power Character (printed [Counter +1000]) counters as +2000, not +1000"
+    },
+    {
+      "n": 57,
+      "card": "OP16-118",
+      "verdict": "tested",
+      "about": "With two Aces on the field the 8000 power Characters' Counter stays +2000, it does not become +4000.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q57: with two [Portgas.D.Ace] on the field it is still [Counter +2000], not +4000"
+    },
+    {
+      "n": 58,
+      "card": "OP16-119",
+      "verdict": "tested",
+      "about": "The card added to your Life by Teach's [On Play] is not revealed to the opponent.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q58: the card added to your Life by [On Play] is not revealed to the opponent"
+    },
+    {
+      "n": 59,
+      "card": "OP16-040",
+      "verdict": "tested",
+      "about": "A Leader treated as having every card name counts as [Monkey.D.Luffy] and [Mr.3(Galdino)], so the effect still works.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q59: a Leader treated as every card name counts as [Monkey.D.Luffy] and [Mr.3(Galdino)]"
+    },
+    {
+      "n": 60,
+      "card": "OP16-048",
+      "verdict": "fixed",
+      "about": "A Leader treated as having every card name is a [Prisoner of Impel Down], so it can gain [Blocker] from Buggy.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q60: a Leader treated as every card name is a [Prisoner of Impel Down] and can gain [Blocker]",
+      "note": "OP16-048: the [Blocker] grant targeted Characters only; it now targets Leader and Characters."
+    },
+    {
+      "n": 61,
+      "card": "OP16-118",
+      "verdict": "tested",
+      "about": "When several Counter effects apply to one card, only the highest value is used rather than adding them.",
+      "test": "engine/test/qa/qa_op16.test.ts > Q61: several Counter effects on the same card do not add: only the highest value applies"
+    }
+  ]
+}

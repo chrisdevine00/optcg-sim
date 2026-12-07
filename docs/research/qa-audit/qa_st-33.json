@@ -1,0 +1,41 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_st-33.pdf?20260717",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "ST33-001",
+   "verdict": "tested",
+   "about": "Played as the only card in hand, the trash cost cannot be paid, so no card is drawn.",
+   "test": "engine/test/cards/ST33-001.test.ts > with no card left in hand the cost cannot be paid and nothing is drawn"
+  },
+  {
+   "n": 2,
+   "card": "ST33-002",
+   "verdict": "tested",
+   "about": "With an empty hand the trash cost cannot be paid, so the opponent trashes nothing.",
+   "test": "engine/test/cards/ST33-002.test.ts > ST33-002 Sakazuki > [When Attacking] > with an empty hand the cost cannot be paid"
+  },
+  {
+   "n": 3,
+   "card": "ST33-002",
+   "verdict": "tested",
+   "about": "The cost can be paid even if the opponent has 5 or less cards; the opponent then trashes nothing.",
+   "test": "engine/test/cards/ST33-002.test.ts > ST33-002 Sakazuki > [When Attacking] > with 5 cards in the opponent hand the cost is paid and they trash nothing"
+  },
+  {
+   "n": 4,
+   "card": "ST33-003",
+   "verdict": "tested",
+   "about": "Played as the only card in hand, the trash cost cannot be paid, so no Characters are placed.",
+   "test": "engine/test/cards/ST33-003.test.ts > with an empty hand the cost cannot be paid"
+  },
+  {
+   "n": 5,
+   "card": "ST33-004",
+   "verdict": "tested",
+   "about": "A card in your hand trashed by the opponent's effect gives Borsalino in hand -3 cost that turn.",
+   "test": "engine/test/cards/ST33-004.test.ts > the opponent’s effect on your hand counts; your effect on the opponent’s hand does not"
+  }
+ ]
+}

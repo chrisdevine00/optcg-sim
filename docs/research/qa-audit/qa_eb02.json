@@ -1,0 +1,177 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_eb02.pdf?20250425",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "EB02-006",
+   "verdict": "tested",
+   "about": "Without a {Land of Wano} Leader or [Portgas.D.Ace], this Character does not gain [Rush] from the effect.",
+   "test": "engine/test/cards/EB02-006.test.ts > any other Leader: nothing happens (no DON!!, no [Rush]) but Once Per Turn is spent"
+  },
+  {
+   "n": 2,
+   "card": "EB02-010",
+   "verdict": "tested",
+   "about": "With no Characters, after paying DON!! -2 nothing happens: no DON!! set active and no power gain.",
+   "test": "engine/test/cards/EB02-010.test.ts > \"the only Characters\" is false with no Characters: the cost is paid and nothing happens"
+  },
+  {
+   "n": 3,
+   "card": "EB02-011",
+   "verdict": "tested",
+   "about": "A Character that cannot be rested cannot attack, since attacking requires resting it.",
+   "test": "engine/test/cards/EB02-011.test.ts > {Fish-Man} Leader: gives a rested DON!! to the Leader, then a cost 5 or less opposing Character cannot be rested until the end of their next turn"
+  },
+  {
+   "n": 4,
+   "card": "EB02-011",
+   "verdict": "tested",
+   "about": "A Character that cannot be rested cannot activate effects whose cost is resting that Character.",
+   "test": "engine/test/qa/qa_eb02.test.ts > Q4: a Character that cannot be rested cannot use an effect whose cost is resting it"
+  },
+  {
+   "n": 5,
+   "card": "EB02-011",
+   "verdict": "tested",
+   "about": "A Character that cannot be rested cannot activate [Blocker], which rests it.",
+   "test": "engine/test/qa/qa_eb02.test.ts > Q5: a Character that cannot be rested cannot activate [Blocker]"
+  },
+  {
+   "n": 6,
+   "card": "EB02-011",
+   "verdict": "tested",
+   "about": "A Character that cannot be rested is not rested by the effects of other cards either.",
+   "test": "engine/test/cards/EB02-011.test.ts > {East Blue} Leader qualifies too, and the target cannot be rested by an effect"
+  },
+  {
+   "n": 7,
+   "card": "EB02-011",
+   "verdict": "tested",
+   "about": "If the Leader has neither {Fish-Man} nor {East Blue}, the opposing Character is not locked from resting.",
+   "test": "engine/test/cards/EB02-011.test.ts > any other Leader: nothing is given and nobody is locked (the \"Then\" is inside the guard)"
+  },
+  {
+   "n": 8,
+   "card": "EB02-012",
+   "verdict": "fixed",
+   "about": "A Leader treated as having every card name counts as the [Sarfunkel], so Gaimon gains [Blocker].",
+   "test": "engine/test/qa/qa_eb02.test.ts > Q8: a Leader treated as having every card name counts as the [Sarfunkel] that gives [Blocker]",
+   "note": "Script searched only Characters for [Sarfunkel]; now searches the Leader too (from: ['leader','characters'])."
+  },
+  {
+   "n": 9,
+   "card": "EB02-013",
+   "verdict": "tested",
+   "about": "With 2 or less DON!! on the field the whole effect fails, so no [Zou] is played from hand.",
+   "test": "engine/test/cards/EB02-013.test.ts > with only 2 DON!! on the field nothing happens (no look, no play)"
+  },
+  {
+   "n": 10,
+   "card": "EB02-015",
+   "verdict": "tested",
+   "about": "If Bonney leaves the field the same turn, the DON!! is still set active at the end of that turn.",
+   "test": "engine/test/qa/qa_eb02.test.ts > Q10: the DON!! is still set active at the end of the turn when Bonney has left the field"
+  },
+  {
+   "n": 11,
+   "card": "EB02-019",
+   "verdict": "tested",
+   "about": "If the opponent falls to fewer than 2 Characters after Zoro was played, he can no longer attack that turn.",
+   "test": "engine/test/qa/qa_eb02.test.ts > Q11: if the opponent drops to 1 Character after Zoro was played, he cannot attack that turn"
+  },
+  {
+   "n": 12,
+   "card": "EB02-022",
+   "verdict": "tested",
+   "about": "The count of Characters with 5000 power or more includes Usopp himself.",
+   "test": "engine/test/cards/EB02-022.test.ts > must not fire with 3 Characters of 5000 power or more: no prompt, nothing played"
+  },
+  {
+   "n": 13,
+   "card": "EB02-022",
+   "verdict": "tested",
+   "about": "Usopp's own power reduced to 4000 by [Shanks] still counts current power, so two others at 5000 let the effect work.",
+   "test": "engine/test/qa/qa_eb02.test.ts > Q13: power lowered by [Shanks] counts at its current value when the [On Play] checks"
+  },
+  {
+   "n": 14,
+   "card": "EB02-028",
+   "verdict": "tested",
+   "about": "Without a Leader type including \"Whitebeard Pirates\", the effect cannot be used and no cost 2 Character is played rested.",
+   "test": "engine/test/cards/EB02-028.test.ts > a Leader whose type does not include \"Whitebeard Pirates\": nothing happens"
+  },
+  {
+   "n": 15,
+   "card": "EB02-030",
+   "verdict": "tested",
+   "about": "A Character played after this Counter was activated is not protected from battle K.O. by the trash-instead replacement.",
+   "test": "engine/test/cards/EB02-030.test.ts > LF-R1: a Character played after the Counter is not covered (Salome, official Q&A)"
+  },
+  {
+   "n": 16,
+   "card": "EB02-032",
+   "verdict": "tested",
+   "about": "With 2 or less DON!! on the field nothing happens, so no [Galley-La Company] is played from hand.",
+   "test": "engine/test/cards/EB02-032.test.ts > with only 2 DON!! on the field nothing happens (no look, no play)"
+  },
+  {
+   "n": 17,
+   "card": "EB02-033",
+   "verdict": "fixed",
+   "about": "A Leader treated as having every card name counts as [Merry Go], so Klabautermann gains [Blocker].",
+   "test": "engine/test/qa/qa_eb02.test.ts > Q17: a Leader treated as having every card name counts as [Merry Go] for [Blocker]",
+   "note": "Script searched only the Stage area for [Merry Go]; now searches the Leader too (from: ['leader','stage'])."
+  },
+  {
+   "n": 18,
+   "card": "EB02-035",
+   "verdict": "tested",
+   "about": "Two separate DON!! -1 effects do not trigger it; it needs 2 or more DON!! returned at the same time.",
+   "test": "engine/test/cards/EB02-035.test.ts > two separate returns of 1 do not add up to 2"
+  },
+  {
+   "n": 19,
+   "card": "EB02-035",
+   "verdict": "tested",
+   "about": "DON!! returned by the earlier DON!! -1 counts: 7 against 6 becomes 6 against 6, so the [On Play] draws.",
+   "test": "engine/test/qa/qa_eb02.test.ts > Q19: a DON!! -1 paid before the play counts: 7 against 6 becomes 6 against 6 and it draws"
+  },
+  {
+   "n": 20,
+   "card": "EB02-047",
+   "verdict": "tested",
+   "about": "The CP Character trashed from hand as the cost can itself be the one played from the trash.",
+   "test": "engine/test/cards/EB02-047.test.ts > the card trashed from the hand as the cost can be the Character played from the trash"
+  },
+  {
+   "n": 21,
+   "card": "EB02-052",
+   "verdict": "tested",
+   "about": "With 2 or more Life, the +1000 power does not happen; the cost is still paid.",
+   "test": "engine/test/cards/EB02-052.test.ts > with 2 or more Life the cost is paid, but there is neither the Life card nor the power (CR 4-10-1)"
+  },
+  {
+   "n": 22,
+   "card": "EB02-055",
+   "verdict": "tested",
+   "about": "The Life count excludes the card itself: with 2 Life left it can be played from [Trigger].",
+   "test": "engine/test/cards/EB02-055.test.ts > [Trigger] with a {Fish-Man} Leader and 2 Life left plays this card"
+  },
+  {
+   "n": 23,
+   "card": "EB02-059",
+   "verdict": "fixed",
+   "about": "Only yellow [Sanji] of cost 5 or less can be played; a [Sanji] of cost 6+ or another color cannot.",
+   "test": "engine/test/qa/qa_eb02.test.ts > Q23: [Sanji] of cost 6 or more, or of a color other than yellow, cannot be played",
+   "note": "Script allowed any-color [Sanji]; \"yellow\" now qualifies both Straw Hat Crew and [Sanji]. EB02-059 card test updated (red Sanji no longer offered)."
+  },
+  {
+   "n": 24,
+   "card": "EB02-061",
+   "verdict": "tested",
+   "about": "If the opponent's DON!! falls from 5 to 4 after Luffy was played, he loses [Rush] and cannot attack.",
+   "test": "engine/test/qa/qa_eb02.test.ts > Q24: if the opponent's DON!! drops from 5 to 4 after he was played, he cannot attack"
+  }
+ ]
+}

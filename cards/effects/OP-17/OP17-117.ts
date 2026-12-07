@@ -79,6 +79,57 @@ export const OP17_117: CardScript = {
             },
           ],
           else: [
+            // QA-OP17: with 2 cards or less the opponent may still trash whatever they have, but that
+            // is never "3 cards", so the K.O. goes ahead either way.
+            {
+              if: { cmp: [{ hand: 'opponent' }, '>=', 1] },
+              then: [
+                {
+                  chooseOne: [
+                    [
+                      // "Whatever cards they have": all of them (1 or 2), never part.
+                      {
+                        if: { cmp: [{ hand: 'opponent' }, '>=', 2] },
+                        then: [
+                          {
+                            do: {
+                              trashFromHand: {
+                                from: 'hand',
+                                owner: 'opponent',
+                                chooser: 'opponent',
+                                pick: { exactly: 2 },
+                              },
+                            },
+                          },
+                        ],
+                        else: [
+                          {
+                            do: {
+                              trashFromHand: {
+                                from: 'hand',
+                                owner: 'opponent',
+                                chooser: 'opponent',
+                                pick: { exactly: 1 },
+                              },
+                            },
+                          },
+                        ],
+                      },
+                    ],
+                    [],
+                  ],
+                  chooser: 'opponent',
+                  labels: [
+                    'Trash the cards in your hand (not 3 cards: the K.O. still happens)',
+                    'Do not trash anything',
+                  ],
+                  neutral: [
+                    "Maser Saber's opponent trashes the cards in their hand (fewer than 3).",
+                    "Maser Saber's opponent trashes nothing.",
+                  ],
+                },
+              ],
+            },
             {
               do: {
                 ko: {
@@ -95,6 +146,6 @@ export const OP17_117: CardScript = {
     },
   ],
   rulings: [
-    'audit Q11 (proposed, no ruling): with fewer than 3 cards in hand the opponent cannot trash, so the K.O. happens; otherwise the opponent chooses between trashing 3 and the K.O. before the target is picked',
+    'QA-OP17 OP17-117: with 3 or more cards in hand the opponent chooses between trashing 3 and the K.O. before the target is picked; with 2 or less they may trash what they have, which is not 3 cards, so the K.O. happens either way',
   ],
 };

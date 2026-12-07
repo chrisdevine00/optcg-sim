@@ -9,8 +9,9 @@
  *
  * Rules: the cost (rest 5 active DON!!) is paid first and only if I choose to (CR 8-3-1); the two
  * "up to 1" picks are independent and are two different cards; any Character of either player
- * qualifies (cost 6 or less for the first, 5 or less for the second); each card goes to the bottom
- * of its OWNER's deck.
+ * qualifies (official OP18 Q&A); each card goes to the bottom of its OWNER's deck. The tighter
+ * slot (cost 5 or less) is picked first, then the cost 6 or less one, so a cost 5 pick can never
+ * leave a cost 6 Character unreachable (Q&A audit, 2026-12-06).
  *
  * Scenery (vanilla): OP02-007 Thatch (cost 6), OP02-006 Kingdew (cost 5), OP01-018 Hajrudin (cost
  * 4), OP01-023 Marco (cost 3), OP10-050 Hajrudin (cost 7).
@@ -64,8 +65,8 @@ describe('OP18-051 Mr.4 & Miss.MerryChristmas: [On Play] rest 5 DON!!: bottom-de
     const g = game();
     start(g);
     const thatch = ch(g, THATCH6);
-    act(g, { type: 'pick', choice: thatch });
     act(g, { type: 'pick', choice: ch(g, KINGDEW5) });
+    act(g, { type: 'pick', choice: thatch });
     // Two cards of the same owner: the owner (p2) orders them.
     need(g, 'order', 'p2');
     act(g, { type: 'order', first: thatch });
@@ -85,8 +86,8 @@ describe('OP18-051 Mr.4 & Miss.MerryChristmas: [On Play] rest 5 DON!!: bottom-de
     ] as const) {
       const g = game();
       start(g);
-      act(g, { type: 'pick', choice: ch(g, THATCH6) });
       act(g, { type: 'pick', choice: ch(g, KINGDEW5) });
+      act(g, { type: 'pick', choice: ch(g, THATCH6) });
       need(g, 'order', 'p2');
       const opts = g.legal().filter((x) => x.type === 'order');
       const first = opts.find((x) => x.type === 'order' && g.card(x.first).card === a);
@@ -96,25 +97,24 @@ describe('OP18-051 Mr.4 & Miss.MerryChristmas: [On Play] rest 5 DON!!: bottom-de
     }
   });
 
-  it('the first pick allows cost 6 but not cost 7', () => {
+  it('the first pick (cost 5 or less) allows cost 5 but not cost 6 or 7', () => {
     const g = game();
     start(g);
     const first = choices(g);
-    expect(first).toContain(ch(g, THATCH6));
     expect(first).toContain(ch(g, KINGDEW5));
+    expect(first).not.toContain(ch(g, THATCH6));
     expect(first).not.toContain(ch(g, HAJ7));
   });
 
-  it('the second pick allows cost 5 but not cost 6 or 7, and not the card already chosen', () => {
+  it('the second pick (cost 6 or less) allows cost 6 but not cost 7, and not the card already chosen', () => {
     const g = game();
     start(g);
     act(g, { type: 'pick', choice: ch(g, KINGDEW5) });
     const second = choices(g);
-    expect(second).not.toContain(ch(g, THATCH6));
+    expect(second).toContain(ch(g, THATCH6));
     expect(second).not.toContain(ch(g, HAJ7));
     expect(second).not.toContain(ch(g, KINGDEW5));
     expect(second).toContain(ch(g, HAJ4));
-    expect(second).toContain(ch(g, MARCO3));
   });
 
   it('my own Characters qualify too, and go to the bottom of my deck (Mr.4 himself is cost 2)', () => {
@@ -140,14 +140,14 @@ describe('OP18-051 Mr.4 & Miss.MerryChristmas: [On Play] rest 5 DON!!: bottom-de
     expect(donOf(g, 'p1')).toMatchObject({ active: 1, rested: 7 });
   });
 
-  it('only 1 Character with a cost of 6 or less: it can be placed and the second pick can be empty', () => {
+  it('only 1 Character with a cost of 6 or less: the first pick can be empty and it is placed by the second', () => {
     const g = game({}, { characters: [THATCH6] });
     start(g);
-    act(g, { type: 'pick', choice: ch(g, THATCH6) });
     if (kind(g) === 'choose') {
       expect(choices(g).filter((i) => i !== g.find('p1', 'characters', MR4))).toEqual([]);
       act(g, { type: 'done' });
     }
+    act(g, { type: 'pick', choice: ch(g, THATCH6) });
     expect(cardIds(g, 'p2', 'characters')).toEqual([]);
   });
 

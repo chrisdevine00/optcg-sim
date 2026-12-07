@@ -4,6 +4,8 @@
 **Scope:** the PROMPT.md Track F list, every open question R1–R14, S3, S4 and B4 in `docs/OPEN-QUESTIONS.md`, and the rulings the 12 meta leaders in `docs/research/meta-lists.json` depend on.
 **Companion:** `docs/research/rules-digest.md` (Track A). This file does not repeat the digest; it settles what the digest left open and adds the per-card rulings.
 
+> **2026-12-06:** every per-set Q&A (48 files, to 2026-11-20) is now checked card by card in `docs/research/qa-audit/` (README there), with a test per ruling.
+
 ## How to read this file
 
 - **Answers come only from official sources:** the Comprehensive Rules (CR), the general Q&A (QA-GR), the per-set Q&A PDFs, the Rule Manual, and the tournament and floor rules. No community source is used as an answer anywhere in this file.

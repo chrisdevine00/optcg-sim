@@ -1,0 +1,499 @@
+{
+  "source": "https://en.onepiece-cardgame.com/pdf/qa_op17.pdf?20261120",
+  "checked": "2026-12-06",
+  "rulings": [
+    {
+      "n": 1,
+      "card": "OP17-001",
+      "verdict": "tested",
+      "about": "With no cards in hand the trash cost cannot be paid, so the +4000 cannot be given.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q1: with no cards in hand the trash cost cannot be paid, so no +4000"
+    },
+    {
+      "n": 2,
+      "card": "OP17-005",
+      "verdict": "tested",
+      "about": "\"Monocolored\" means a Leader with exactly one color; a Leader with two or more colors is not affected.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q2: \"monocolored Leader\" is a Leader of exactly one color; a two-color Leader is not affected"
+    },
+    {
+      "n": 3,
+      "card": "OP17-008",
+      "verdict": "tested",
+      "about": "If another effect already set the base power to 7000, Jozu still applies: 8000 until the end of the opponent's next End Phase.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q3: a Leader already set to 7000 by another effect ends up at 8000 (the higher base power applies)",
+      "note": "The highest base-power effect applies (CR 4-9-2-1), so 7000 then 8000 gives 8000."
+    },
+    {
+      "n": 4,
+      "card": "OP17-010",
+      "verdict": "fixed",
+      "about": "A Leader treated as having every card name counts as another [Fossa], so Fossa gains neither [Blocker] nor +2000.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q4: a Leader treated as every card name counts as another [Fossa]: no [Blocker], no +2000",
+      "note": "Script counted only Characters as other [Fossa]. cards/effects/OP-17/OP17-010.ts none-condition now reads ['characters','leader'] so a Leader treated as every name counts."
+    },
+    {
+      "n": 5,
+      "card": "OP17-015",
+      "verdict": "tested",
+      "about": "Marco and another Character removed together: Marco may be K.O.'d instead, and only Marco is K.O.'d; the other stays.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q5: Marco and Character A removed together: Marco's replacement K.O.s only Marco, A stays",
+      "note": "After the replacement the next decision is Marco's own [On K.O.] (he was K.O.'d), not a second replacement prompt."
+    },
+    {
+      "n": 6,
+      "card": "OP17-015",
+      "verdict": "tested",
+      "about": "Marco's replacement also applies when an opponent's effect would return a Character to hand or place it at the deck bottom.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q6: a Character placed at the bottom of the deck by the opponent's effect can be saved by K.O.ing Marco"
+    },
+    {
+      "n": 7,
+      "card": "OP17-020",
+      "verdict": "tested",
+      "about": "With an empty hand the cost can still be paid by resting a DON!!, and the rested Character is then held.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q7: with no cards in hand the cost can still be paid by resting a DON!!, and the effect applies"
+    },
+    {
+      "n": 8,
+      "card": "OP17-021",
+      "verdict": "tested",
+      "about": "Crone Oil may protect herself: rest 1 of your cards instead of her leaving the field.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q8: Crone Oil herself would be removed: she may rest 1 of your cards instead and stays"
+    },
+    {
+      "n": 9,
+      "card": "OP17-021",
+      "verdict": "tested",
+      "about": "The card rested for Crone Oil's replacement may be Crone Oil herself.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q9: the card rested instead may be Crone Oil herself"
+    },
+    {
+      "n": 10,
+      "card": "OP17-021",
+      "verdict": "tested",
+      "about": "Two Red-Haired Pirates Characters leaving together need only one rested card, and neither leaves.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q10: two {Red-Haired Pirates} Characters leaving together cost one rest, and neither leaves"
+    },
+    {
+      "n": 11,
+      "card": "OP17-023",
+      "verdict": "tested",
+      "about": "Nami may rest herself instead of being K.O.'d by her own replacement effect.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q11: Nami herself would be K.O.'d: she can be rested instead and stays on the field"
+    },
+    {
+      "n": 12,
+      "card": "OP17-023",
+      "verdict": "tested",
+      "about": "One rest of Nami saves two East Blue or Straw Hat Crew Characters that would be K.O.'d at the same time.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q12: one rest of Nami saves two {East Blue} / {Straw Hat Crew} Characters K.O.'d at the same time"
+    },
+    {
+      "n": 13,
+      "card": "OP17-034",
+      "verdict": "tested",
+      "about": "If the opponent's Leader has 5000 power or less, Rockstar's effect cannot be activated and the base power is not set.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q13: with an opponent Leader of 5000 power (below 6000) the ability cannot be activated"
+    },
+    {
+      "n": 14,
+      "card": "OP17-039",
+      "verdict": "tested",
+      "about": "A revealed Rocks Pirates card is drawn along with the next card; any other revealed card goes back face-down on top.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q14: a revealed \"Rocks Pirates\" card is drawn with the next one; any other card goes back face-down on top"
+    },
+    {
+      "n": 15,
+      "card": "OP17-040",
+      "verdict": "tested",
+      "about": "The \"when attacked\" effect resolves at the same timing as [On Your Opponent's Attack] effects, before Blocker or Counter.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q15: when a Rocks Leader is attacked, the effect is asked before the Block Step (same timing as [On Your Opponent's Attack])"
+    },
+    {
+      "n": 16,
+      "card": "OP17-043",
+      "verdict": "tested",
+      "about": "With the Leader already at 7000 base power from another effect, Ganzui's 6000 does not lower it: 7000 applies.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q16: a Leader already set to 7000 by another effect stays at 7000 (the higher base power wins over 6000)",
+      "note": "The highest base-power effect applies, so 7000 beats Ganzui's 6000."
+    },
+    {
+      "n": 17,
+      "card": "OP17-044",
+      "verdict": "tested",
+      "about": "With rested Captain John and rested Eustass\"Captain\"Kid, the opponent may attack either of those two Characters, not the Leader.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q17: with a rested [Captain John] and a rested [Eustass\"Captain\"Kid] the opponent may attack either of them"
+    },
+    {
+      "n": 18,
+      "card": "OP17-045",
+      "verdict": "tested",
+      "about": "With 0 or 1 card in hand the \"trash 2 instead\" option cannot be taken, and the Character is removed.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q18: with 0 or 1 card in hand \"trash 2 cards instead\" cannot be chosen and the Character is removed"
+    },
+    {
+      "n": 19,
+      "card": "OP17-047",
+      "verdict": "tested",
+      "about": "Shiki's opponent chooses the card from their own hand and places it at the bottom of their deck.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q19: the opponent of Shiki's player chooses the card from their own hand to put at the bottom"
+    },
+    {
+      "n": 20,
+      "card": "OP17-049",
+      "verdict": "tested",
+      "about": "If the opponent chooses \"Draw 2 cards\", the player who played Linlin draws.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q20: when the opponent picks \"Draw 2 cards\" the player who played Linlin draws them"
+    },
+    {
+      "n": 21,
+      "card": "OP17-049",
+      "verdict": "tested",
+      "about": "If the opponent chooses \"trashes 2 cards\", that opponent chooses the two cards from their own hand.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q21: when the opponent picks \"trashes 2 cards\" the opponent chooses the two from their own hand"
+    },
+    {
+      "n": 22,
+      "card": "OP17-049",
+      "verdict": "tested",
+      "about": "The opponent may pick the trash mode with 1 card in hand and trashes it; with 0 cards nothing happens.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q22: with 1 card in hand the trash mode is allowed and trashes it; with 0 nothing happens"
+    },
+    {
+      "n": 23,
+      "card": "OP17-050",
+      "verdict": "tested",
+      "about": "The two looked-at cards go together to the top or together to the bottom; they cannot be split.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q23: the two looked-at cards go together to the top or together to the bottom, never split"
+    },
+    {
+      "n": 24,
+      "card": "OP17-053",
+      "verdict": "tested",
+      "about": "Barbell's opponent chooses 2 cards from their own hand and places them at the deck bottom in any order.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q24: the opponent chooses 2 cards from their own hand and places them at the bottom of their deck in an order they pick"
+    },
+    {
+      "n": 25,
+      "card": "OP17-058",
+      "verdict": "tested",
+      "about": "Declining on one attack keeps the Leader's [On Your Opponent's Attack] available for a later attack the same turn.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q25: declining on one attack keeps [On Your Opponent's Attack] for a later attack that turn, then once per turn"
+    },
+    {
+      "n": 26,
+      "card": "OP17-063",
+      "verdict": "tested",
+      "about": "With OP16-118 on the field, hand Character cards with 8000 power and no Counter are treated as Counter +2000.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q26: with [Portgas.D.Ace] OP16-118 on the field an 8000-power Character with no Counter has Counter +2000",
+      "note": "Test uses an 8000-power card. OP16-118's script reads power eq 8000 (verified text says 8000 power); the Q&A question says '8000 power or more' (not changed here, OP16-118 is not in this file)."
+    },
+    {
+      "n": 27,
+      "card": "OP17-072",
+      "verdict": "tested",
+      "about": "Declining Black Maria's effect on one attack still allows it on a later opponent attack that turn.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q27: declining on one opponent attack keeps [On Your Opponent's Attack] available for a later attack that turn"
+    },
+    {
+      "n": 28,
+      "card": "OP17-075",
+      "verdict": "tested",
+      "about": "The player who played Drake chooses the card from the opponent's hand while it is face-down.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q28: the player who activated it picks the card from the opponent's hand while it is face-down"
+    },
+    {
+      "n": 29,
+      "card": "OP17-079",
+      "verdict": "tested",
+      "about": "A negated Leader no longer gives [Blocker] to the cost 12 or more Characters.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q29: when the Leader is negated, the cost 12+ Characters lose [Blocker]"
+    },
+    {
+      "n": 30,
+      "card": "OP17-079",
+      "verdict": "tested",
+      "about": "A negated Character keeps [Blocker] while its cost is still 12+; negating its own +12 cost drops it below 12 and it loses [Blocker].",
+      "test": "engine/test/qa/qa_op17.test.ts > Q30: a negated Character keeps [Blocker] while its cost is still 12+, and loses it when its own +12 is negated"
+    },
+    {
+      "n": 31,
+      "card": "OP17-085",
+      "verdict": "tested",
+      "about": "Dorry's +12 cost applies only on the field, not in hand, trash or deck.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q31 OP17-085 Dorry: +12 cost only while on the field"
+    },
+    {
+      "n": 32,
+      "card": "OP17-089",
+      "verdict": "tested",
+      "about": "Saul's +12 cost applies only on the field, not in hand, trash or deck.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q32 OP17-089 Jaguar.D.Saul: +12 cost only while on the field"
+    },
+    {
+      "n": 33,
+      "card": "OP17-091",
+      "verdict": "tested",
+      "about": "Brook's opponent chooses the card from their own hand and trashes it.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q33: the opponent chooses the card to trash from their own hand"
+    },
+    {
+      "n": 34,
+      "card": "OP17-092",
+      "verdict": "tested",
+      "about": "Brogy's +12 cost applies only on the field, not in hand, trash or deck.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q34 OP17-092 Brogy: +12 cost only while on the field"
+    },
+    {
+      "n": 35,
+      "card": "OP17-094",
+      "verdict": "tested",
+      "about": "Rodo's +12 cost applies only on the field, not in hand, trash or deck.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q35 OP17-094 Rodo: +12 cost only while on the field"
+    },
+    {
+      "n": 36,
+      "card": "OP17-095",
+      "verdict": "tested",
+      "about": "Zoro herself may be saved from an opponent's removal by placing 3 cards from your trash at the deck bottom.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q36: Zoro herself would leave the field by the opponent's effect: place 3 trash cards at the bottom instead"
+    },
+    {
+      "n": 37,
+      "card": "OP17-095",
+      "verdict": "tested",
+      "about": "Two Characters leaving together cost 3 trash cards once, not 6, and neither leaves.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q37: two Characters leaving together cost 3 cards once, not 6, and neither leaves"
+    },
+    {
+      "n": 38,
+      "card": "OP17-097",
+      "verdict": "tested",
+      "about": "The -1 cost applies only to opponent Characters present when the Main effect resolved, not ones played later that turn.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q38: the -1 cost is not given to opponent Characters that enter later in the same turn"
+    },
+    {
+      "n": 39,
+      "card": "OP17-099",
+      "verdict": "tested",
+      "about": "The Linlin player (not the opponent) trashes the extra card from their own hand, then adds up to 1 deck card to Life.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q39: when the opponent picks mode 1, the Linlin player trashes the extra card from their own hand, then adds the Life card"
+    },
+    {
+      "n": 40,
+      "card": "OP17-099",
+      "verdict": "tested",
+      "about": "With the hand emptied by the cost, the mode trashes nothing and still adds the top deck card to Life.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q40: with the hand empty after paying the cost, mode 1 trashes nothing and still adds the Life card"
+    },
+    {
+      "n": 41,
+      "card": "OP17-099",
+      "verdict": "tested",
+      "about": "For mode 2 the Linlin player picks a card from the opponent's hand blind, and the opponent trashes it.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q41: mode 2 trashes a card of the opponent's hand chosen by the Linlin player without seeing it"
+    },
+    {
+      "n": 42,
+      "card": "OP17-103",
+      "verdict": "tested",
+      "about": "With a Big Mom Pirates Leader and no opposing Characters, the Life card can still be added.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q42: with a {Big Mom Pirates} Leader and no opposing Characters the Life card can still be added"
+    },
+    {
+      "n": 43,
+      "card": "OP17-103",
+      "verdict": "tested",
+      "about": "Katakuri played during the opponent's turn (from Trigger) does not activate its [Your Turn] [On Play].",
+      "test": "engine/test/qa/qa_op17.test.ts > Q43: played from [Trigger] on the opponent turn, the [Your Turn] [On Play] does not activate"
+    },
+    {
+      "n": 44,
+      "card": "OP17-104",
+      "verdict": "tested",
+      "about": "Cracker played during the opponent's turn (from Trigger) does not activate its [Your Turn] [On Play].",
+      "test": "engine/test/qa/qa_op17.test.ts > Q44: played from [Trigger] on the opponent turn, the [Your Turn] [On Play] does not activate"
+    },
+    {
+      "n": 45,
+      "card": "OP17-105",
+      "verdict": "tested",
+      "about": "A Character whose text only mentions a [Trigger] has no actual [Trigger] and cannot be returned.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q45: a Character whose text only mentions \"a [Trigger]\" has no [Trigger] and cannot be returned"
+    },
+    {
+      "n": 46,
+      "card": "OP17-106",
+      "verdict": "tested",
+      "about": "Smoothie's opponent chooses the card from their own hand and trashes it.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q46: the opponent chooses the card to trash from their own hand"
+    },
+    {
+      "n": 47,
+      "card": "OP17-106",
+      "verdict": "tested",
+      "about": "Smoothie played during the opponent's turn (from Trigger) does not activate its [Your Turn] [On Play].",
+      "test": "engine/test/qa/qa_op17.test.ts > Q47: played from [Trigger] on the opponent turn, the [Your Turn] [On Play] does not activate"
+    },
+    {
+      "n": 48,
+      "card": "OP17-110",
+      "verdict": "tested",
+      "about": "Perospero himself gains [Rush], not the Character he plays.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q48: [Rush] goes to Perospero himself, not to the Character he plays"
+    },
+    {
+      "n": 49,
+      "card": "OP17-110",
+      "verdict": "tested",
+      "about": "Perospero played during the opponent's turn (from Trigger) does not activate its [Your Turn] [On Play].",
+      "test": "engine/test/qa/qa_op17.test.ts > Q49: played from [Trigger] on the opponent turn, the [Your Turn] [On Play] does not activate"
+    },
+    {
+      "n": 50,
+      "card": "OP17-112",
+      "verdict": "tested",
+      "about": "The player who played Linlin chooses which of the two modes applies.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q50: the player who plays Linlin chooses between the two modes"
+    },
+    {
+      "n": 51,
+      "card": "OP17-112",
+      "verdict": "tested",
+      "about": "A Character raised to 8000 base power by Linlin does not also count as having 4000 base power.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q51: a Character raised to 8000 base power by Linlin does not count as having 4000 base power"
+    },
+    {
+      "n": 52,
+      "card": "OP17-114",
+      "verdict": "tested",
+      "about": "Sweet 3 Generals played during the opponent's turn (from Trigger) does not activate its [Your Turn] [On Play].",
+      "test": "engine/test/qa/qa_op17.test.ts > Q52: played from [Trigger] on the opponent turn, the [Your Turn] [On Play] does not activate"
+    },
+    {
+      "n": 53,
+      "card": "OP17-117",
+      "verdict": "tested",
+      "about": "The Trigger player's opponent decides whether to trash 3 cards from their own hand; if they do not, the K.O. happens.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q53: the opponent decides whether to trash 3 cards from their own hand; if they do not, the Trigger player K.O.s"
+    },
+    {
+      "n": 54,
+      "card": "OP17-118",
+      "verdict": "tested",
+      "about": "With no Characters on your field the card does not have Counter +2000.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q54: with no Characters at all it has no Counter +2000"
+    },
+    {
+      "n": 55,
+      "card": "OP17-118",
+      "verdict": "tested",
+      "about": "Rocks.D.Xebec's [On Play] may play only 1 card.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q55: it may play just 1 card with its [On Play]"
+    },
+    {
+      "n": 56,
+      "card": "OP17-119",
+      "verdict": "tested",
+      "about": "A Character whose cost was reduced to 0 can be K.O.'d by Loki's [On Play].",
+      "test": "engine/test/qa/qa_op17.test.ts > Q56: a Character whose cost was reduced to 0 can be K.O.d with the [On Play]"
+    },
+    {
+      "n": 57,
+      "card": "OP17-119",
+      "verdict": "tested",
+      "about": "Loki can K.O. two or more opposing Characters whose total cost is 4 or less.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q57: two or more opposing Characters can be K.O.d together while their total cost stays at 4 or less"
+    },
+    {
+      "n": 58,
+      "card": "OP17-119",
+      "verdict": "tested",
+      "about": "Loki's +12 cost applies only on the field, not in hand, trash or deck.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q58: the +12 cost applies only while Loki is on the field, not in hand, trash or deck"
+    },
+    {
+      "n": 59,
+      "card": "OP16-040",
+      "verdict": "tested",
+      "about": "A Leader treated as every card name satisfies both [Monkey.D.Luffy] and [Mr.3(Galdino)] for the effect.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q59: a Leader treated as every name counts as both [Monkey.D.Luffy] and [Mr.3(Galdino)]"
+    },
+    {
+      "n": 60,
+      "card": "OP16-048",
+      "verdict": "fixed",
+      "about": "A Leader treated as every card name counts as a [Prisoner of Impel Down] and can gain [Blocker] from the effect.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q60: a Leader treated as every name can gain [Blocker] from the [Once Per Turn] effect",
+      "note": "Script had from: 'characters' only; it now reads ['leader','characters'] (change present in the tree from the qa_op16 audit of the same ruling). The test passes with it."
+    },
+    {
+      "n": 61,
+      "card": "OP17-118",
+      "verdict": "tested",
+      "about": "Character cards in Life and trash are not counted: only Characters on the field matter for the Counter condition.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q61: Character cards in the Life area or trash do not count: only Characters on the field"
+    },
+    {
+      "n": 62,
+      "card": "OP17-117",
+      "verdict": "fixed",
+      "about": "With 2 or fewer cards the opponent may trash their hand, but that is not 3 cards, so the K.O. still happens.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q62: with 2 cards or less the opponent may trash their hand instead, but the K.O. still happens",
+      "note": "Script gave no choice to an opponent with fewer than 3 cards. cards/effects/OP-17/OP17-117.ts now lets them trash their hand (up to 2) or not before the K.O., which happens either way; engine/test/cards/OP17-117.test.ts updated, it had encoded the old reading."
+    },
+    {
+      "n": 63,
+      "card": "OP17-119",
+      "verdict": "tested",
+      "about": "Loki's controller may choose no Character to K.O., a total cost of 0.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q63: the player may choose no Character to K.O. at all (a total cost of 0)"
+    },
+    {
+      "n": 64,
+      "card": "OP17-063",
+      "verdict": "tested",
+      "about": "Several Counter effects on one card do not stack: only the highest value applies.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q64: several Counter effects on one card do not add up: only the highest applies"
+    },
+    {
+      "n": 65,
+      "card": "OP17-118",
+      "verdict": "tested",
+      "about": "Xebec's own +2000 and Kaido's +1000 on the same hand card do not stack: +2000 applies.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q65: with a Counter +1000 effect from Kaido as well, only the highest value applies (+2000, not +3000)"
+    },
+    {
+      "n": 66,
+      "card": "OP17-119",
+      "verdict": "tested",
+      "about": "A Character reduced below 0 counts as cost 0, so it cannot be K.O.'d with a cost 6 Character by Loki.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q66: a Character reduced below 0 counts as cost 0, so it cannot be K.O.d together with a cost 6 Character"
+    },
+    {
+      "n": 67,
+      "card": "OP17-105",
+      "verdict": "engine-gap",
+      "about": "A Character with a Trigger whose effects are negated is no longer treated as having a [Trigger].",
+      "test": "engine/test/qa/qa_op17.test.ts > Q67: a Character whose effects are negated no longer counts as having a [Trigger]",
+      "note": "Engine gap: the hasTrigger filter (engine/src/effects/eval.ts matchesOf) reads printed data and ignores negation, so a negated Character is still offered for return. Test is it.fails."
+    },
+    {
+      "n": 68,
+      "card": "OP17-112",
+      "verdict": "engine-gap",
+      "about": "A negated Character is no longer treated as having a [Trigger], so Linlin does not raise it to 8000 base power.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q68: a Character with a [Trigger] whose effects are negated keeps its printed 4000 base power",
+      "note": "Engine gap: same hasTrigger filter; a negated Character still gets 8000 base power from Linlin (expected 4000). Test is it.fails."
+    },
+    {
+      "n": 69,
+      "card": "OP17-116",
+      "verdict": "engine-gap",
+      "about": "A negated Character is no longer treated as having a [Trigger], so it does not count toward Fulgora's two Characters.",
+      "test": "engine/test/qa/qa_op17.test.ts > Q69: a Character with a [Trigger] whose effects are negated does not count toward \"2 or more\"",
+      "note": "Engine gap: same hasTrigger filter; a negated Character is still counted, so Fulgora's +4000 is given (expected none). Test is it.fails."
+    }
+  ]
+}

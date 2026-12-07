@@ -13,6 +13,11 @@ here and released as patch versions.
 
 ### Added
 
+- Every card script is checked against Bandai's official Q&A rulings (all 48 Q&A files): 700
+  rulings confirmed with a test each, and 13 cards fixed. Mr.4 & Miss.MerryChristmas (OP18-051) can
+  now always place both Characters; Kung Fu Jugon, Fossa, Maser Saber, Color of Observation Haki
+  and several OP-16 and EB-02 cards now follow the rulings. 29 rulings that need engine changes are
+  listed in `docs/research/qa-audit/README.md`.
 - Watch the AI (`/watch`): pick two decks and a strength for each side, and the AI plays both. The
   panel shows the other side's hand and the reason the AI gave for every move. Flag a move with a
   note (the game pauses for it), then copy the notes or download the game to share. The same seed

@@ -1,0 +1,256 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_op05.pdf?20261120",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "OP05-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 2,
+   "card": "OP05-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 3,
+   "card": "OP05-002",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 4,
+   "card": "OP05-003",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 5,
+   "card": "OP05-003",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 6,
+   "card": "OP05-003",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 7,
+   "card": "OP05-005",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 8,
+   "card": "OP05-007",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 9,
+   "card": "OP05-007",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 10,
+   "card": "OP05-008",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 11,
+   "card": "OP05-019",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 12,
+   "card": "OP05-022",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 13,
+   "card": "OP05-030",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 14,
+   "card": "OP05-030",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 15,
+   "card": "OP05-030",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 16,
+   "card": "OP05-031",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 17,
+   "card": "OP05-032",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 18,
+   "card": "OP05-039",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 19,
+   "card": "OP05-040",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 20,
+   "card": "OP05-040",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 21,
+   "card": "OP05-047",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 22,
+   "card": "OP05-047",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 23,
+   "card": "OP05-058",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 24,
+   "card": "OP05-058",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 25,
+   "card": "OP05-062",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 26,
+   "card": "OP05-062",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 27,
+   "card": "OP05-075",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 28,
+   "card": "OP05-079",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 29,
+   "card": "OP05-082",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 30,
+   "card": "OP05-084",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 31,
+   "card": "OP05-086",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 32,
+   "card": "OP05-087",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 33,
+   "card": "OP05-087",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 34,
+   "card": "OP05-091",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 35,
+   "card": "OP05-092",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 36,
+   "card": "OP05-095",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 37,
+   "card": "OP05-098",
+   "verdict": "tested",
+   "about": "With 1 Life whose card has a [Trigger], you decide on the Trigger first; if used, Enel's effect resolves after it.",
+   "test": "engine/test/cards/OP05-098.test.ts > QA-OP05 OP05-098: with a [Trigger] on the last Life card the [Trigger] decision comes first, then Enel"
+  },
+  {
+   "n": 38,
+   "card": "OP05-098",
+   "verdict": "tested",
+   "about": "Enel's effect still activates when a Trigger (OP03-118) raised Life from 0 back to 1.",
+   "test": "engine/test/qa/qa_op05.test.ts > Q38: after the Life card's [Trigger] raised Life from 0 to 1 (OP03-118), Enel's effect still activates",
+   "note": "OP03-118 is not scripted; its [Trigger] text is planted."
+  },
+  {
+   "n": 39,
+   "card": "OP05-098",
+   "verdict": "engine-gap",
+   "about": "When Shura is played from Life by its [Trigger], the player chooses the order of Enel's effect and Shura's [On Play].",
+   "test": "engine/test/qa/qa_op05.test.ts > Q39: when the Life card is OP05-106 Shura played by its [Trigger], you order Enel's effect and Shura's [On Play]",
+   "note": "Engine resolves Enel's effect first and Shura's [On Play] second without an order decision. OP05-106 is not scripted; its text is planted."
+  },
+  {
+   "n": 40,
+   "card": "OP05-098",
+   "verdict": "tested",
+   "about": "Against Double Attack with 1 Life, both damage points are dealt first; Enel's effect activates only after the Damage Step.",
+   "test": "engine/test/qa/qa_op05.test.ts > Q40: against Double Attack with 1 Life both damage points are dealt first; Enel adds a Life card only after the Damage Step"
+  },
+  {
+   "n": 41,
+   "card": "OP05-100",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 42,
+   "card": "OP05-100",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 43,
+   "card": "OP05-100",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 44,
+   "card": "OP05-101",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 45,
+   "card": "OP05-107",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 46,
+   "card": "OP05-109",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 47,
+   "card": "OP05-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 48,
+   "card": "OP05-002",
+   "verdict": "not-scripted"
+  }
+ ]
+}

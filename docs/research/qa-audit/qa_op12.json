@@ -1,0 +1,429 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_op12.pdf?20260206",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "OP12-001",
+   "verdict": "tested",
+   "about": "A card with printed cost 5+ cannot be in the deck even if an effect can cut its cost to 4 or less.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q1: a card whose base cost is 5 or more cannot be in the deck even if an effect can lower its cost"
+  },
+  {
+   "n": 2,
+   "card": "OP12-003",
+   "verdict": "tested",
+   "about": "Revealing two copies of the same Event (same card number) pays the cost.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q2: two Events with the same card number can be revealed for the cost"
+  },
+  {
+   "n": 3,
+   "card": "OP12-004",
+   "verdict": "tested",
+   "about": "Revealing two copies of the same Event pays the cost.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q3: two Events with the same card number can be revealed for the cost"
+  },
+  {
+   "n": 4,
+   "card": "OP12-006",
+   "verdict": "tested",
+   "about": "The On Play search may take a [Monkey.D.Luffy] of any colour.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q4: the [On Play] can add a [Monkey.D.Luffy] of any color, not only red"
+  },
+  {
+   "n": 5,
+   "card": "OP12-009",
+   "verdict": "tested",
+   "about": "Revealing two copies of the same Event pays the cost.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q5: two Events with the same card number can be revealed for the cost"
+  },
+  {
+   "n": 6,
+   "card": "OP12-013",
+   "verdict": "tested",
+   "about": "Revealing two copies of the same Event pays the cost.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q6: two Events with the same card number can be revealed for the cost"
+  },
+  {
+   "n": 7,
+   "card": "OP12-014",
+   "verdict": "tested",
+   "about": "The On Play search may take a [Monkey.D.Luffy] of any colour.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q7: the [On Play] can add a [Monkey.D.Luffy] of any color, not only red"
+  },
+  {
+   "n": 8,
+   "card": "OP12-014",
+   "verdict": "tested",
+   "about": "DON!! given to Hancock go back rested when she is trashed as the cost, so they can be the ones given.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q8: the DON!! given to Hancock go back rested when she is trashed, so they can be the ones given"
+  },
+  {
+   "n": 9,
+   "card": "OP12-015",
+   "verdict": "tested",
+   "about": "One given DON!! on the Leader plus one on a Character make a total of 2 given DON!!.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q9: given DON!! on different cards (Leader and Character, 1 each) count as a total of 2"
+  },
+  {
+   "n": 10,
+   "card": "OP12-015",
+   "verdict": "tested",
+   "about": "Revealing two copies of the same Event pays the cost.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q10: two Events with the same card number can be revealed for the cost"
+  },
+  {
+   "n": 11,
+   "card": "OP12-016",
+   "verdict": "tested",
+   "about": "With 1 or fewer active DON!! the optional cost cannot be paid, so the Main effect cannot be used.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q11: with 1 or fewer active DON!! the [Main] cost cannot be paid, so the effect does not happen"
+  },
+  {
+   "n": 12,
+   "card": "OP12-016",
+   "verdict": "tested",
+   "about": "With no [Silvers Rayleigh] on the field the cost cannot be paid, so the Main effect cannot be used.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q12: without a [Silvers Rayleigh] on the field the [Main] cannot be paid"
+  },
+  {
+   "n": 13,
+   "card": "OP12-016",
+   "verdict": "tested",
+   "about": "The DON!! may be given to a [Silvers Rayleigh] Character.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q13: the DON!! can be given to a [Silvers Rayleigh] Character"
+  },
+  {
+   "n": 14,
+   "card": "OP12-017",
+   "verdict": "tested",
+   "about": "With no active DON!! the cost cannot be paid, so the Main effect cannot be used.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q14: with no active DON!! the [Main] cannot be paid, so the effect does not happen"
+  },
+  {
+   "n": 15,
+   "card": "OP12-017",
+   "verdict": "tested",
+   "about": "With no [Silvers Rayleigh] on the field the cost cannot be paid, so the Main effect cannot be used.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q15: without a [Silvers Rayleigh] on the field the [Main] cannot be paid"
+  },
+  {
+   "n": 16,
+   "card": "OP12-017",
+   "verdict": "tested",
+   "about": "The DON!! may be given to a [Silvers Rayleigh] Character.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q16: the DON!! can be given to a [Silvers Rayleigh] Character"
+  },
+  {
+   "n": 17,
+   "card": "OP12-017",
+   "verdict": "fixed",
+   "about": "The search takes a red Event or a red Character with cost 3+; a non-red Character is not allowed.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q17: a non-red Character with cost 3 or more is not offered (red Event or red Character only)",
+   "note": "Script took any Character with cost 3+; the ruling says 'red' covers both kinds. Added a red filter to the Character branch in cards/effects/OP-12/OP12-017.ts and fixed engine/test/cards/OP12-017.test.ts (it took a purple cost 3 Character)."
+  },
+  {
+   "n": 18,
+   "card": "OP12-018",
+   "verdict": "tested",
+   "about": "With no active DON!! the Counter still works for the +2000, but the opponent's -1000 does not happen.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q18: with no active DON!! the [Counter] still gives +2000, but the -1000 to the opponent does not happen"
+  },
+  {
+   "n": 19,
+   "card": "OP12-019",
+   "verdict": "tested",
+   "about": "With no active DON!! the cost cannot be paid, so the Main effect cannot be used.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q19: with no active DON!! the [Main] cannot be paid"
+  },
+  {
+   "n": 20,
+   "card": "OP12-019",
+   "verdict": "tested",
+   "about": "With no [Silvers Rayleigh] on the field the cost cannot be paid, so the Main effect cannot be used.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q20: without a [Silvers Rayleigh] on the field the [Main] cannot be paid"
+  },
+  {
+   "n": 21,
+   "card": "OP12-019",
+   "verdict": "tested",
+   "about": "The DON!! may be given to a [Silvers Rayleigh] Character.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q21: the DON!! can be given to a [Silvers Rayleigh] Character"
+  },
+  {
+   "n": 22,
+   "card": "OP12-020",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 23,
+   "card": "OP12-020",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 24,
+   "card": "OP12-020",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 25,
+   "card": "OP12-020",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 26,
+   "card": "OP12-024",
+   "verdict": "tested",
+   "about": "DON!! given 1 each to different cards (Leader and Characters) count toward the total of 3.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q26: DON!! given 1 each to the Leader and two Characters count as a total of 3"
+  },
+  {
+   "n": 27,
+   "card": "OP12-027",
+   "verdict": "tested",
+   "about": "Two active Koushirou K.O.d together by an opponent's effect can both rest, each saving the other.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q27: with two active Koushirou K.O.d together by an opponent effect, both can rest to save each other",
+   "note": "No engine change needed: both replacements are offered in turn and both Koushirou end rested on the field."
+  },
+  {
+   "n": 28,
+   "card": "OP12-028",
+   "verdict": "tested",
+   "about": "The Activate: Main search may take a non-green <Slash> attribute card.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q28: the [Activate: Main] can add a non-green <Slash> card"
+  },
+  {
+   "n": 29,
+   "card": "OP12-034",
+   "verdict": "tested",
+   "about": "The On Play search may take a non-green <Slash> attribute card.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q29: the [On Play] can add a non-green <Slash> card"
+  },
+  {
+   "n": 30,
+   "card": "OP12-036",
+   "verdict": "tested",
+   "about": "Effects cannot play it from hand, but paying its cost works, and an effect may play it from the trash.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q30: effects cannot play it from the hand; it can still be played by paying its cost, or by an effect from the trash"
+  },
+  {
+   "n": 31,
+   "card": "OP12-040",
+   "verdict": "tested",
+   "about": "A card trashed from hand in place of Borsalino's removal counts as a Navy effect trash, so Kuzan draws.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q31: a card trashed from hand instead of Borsalino's removal counts, so Kuzan's Leader draws"
+  },
+  {
+   "n": 32,
+   "card": "OP12-041",
+   "verdict": "tested",
+   "about": "The Event activated by Sanji's effect is trashed.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q32: the Event activated by the effect is trashed"
+  },
+  {
+   "n": 33,
+   "card": "OP12-041",
+   "verdict": "tested",
+   "about": "The Event's printed cost is not paid when activated this way.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q33: the Event costs nothing to activate this way (only the Leader DON!! -1 is paid)"
+  },
+  {
+   "n": 34,
+   "card": "OP12-041",
+   "verdict": "tested",
+   "about": "An activation cost written in the Event's text (DON!! -2) is still paid on top of the Leader's cost.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q34: an activation cost in the Event text (OP09-077 DON!! -2) is still paid"
+  },
+  {
+   "n": 35,
+   "card": "OP12-041",
+   "verdict": "tested",
+   "about": "Activating an Event this way triggers 'when you activate an Event' effects such as Page One.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q35: the \"When you activate an Event\" effect of OP04-053 Page One triggers"
+  },
+  {
+   "n": 36,
+   "card": "OP12-041",
+   "verdict": "tested",
+   "about": "Only [Main] effects can be activated this way: an Event with just a [Counter] cannot be chosen.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q36: only [Main] effects can be activated: an Event with just a [Counter] is not offered"
+  },
+  {
+   "n": 37,
+   "card": "OP12-046",
+   "verdict": "tested",
+   "about": "With 2 cards in hand including itself, the On Play trashes the single remaining card.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q37: with 2 cards in hand counting itself, the [On Play] trashes the 1 card left"
+  },
+  {
+   "n": 38,
+   "card": "OP12-048",
+   "verdict": "tested",
+   "about": "An already rested Rosinante cannot use the replacement.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q38: an already rested Rosinante cannot use the effect"
+  },
+  {
+   "n": 39,
+   "card": "OP12-048",
+   "verdict": "tested",
+   "about": "With no cards in hand the replacement cannot be used.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q39: with no cards in hand the effect cannot be used"
+  },
+  {
+   "n": 40,
+   "card": "OP12-048",
+   "verdict": "tested",
+   "about": "If Rosinante himself would be removed, he can still rest and trash 1 card to stay.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q40: if Rosinante himself would be removed, he can still rest and trash 1 card to stay"
+  },
+  {
+   "n": 41,
+   "card": "OP12-053",
+   "verdict": "tested",
+   "about": "A card trashed in place of Borsalino's removal counts for Kuzan's draw.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q41: the card trashed instead of Borsalino's removal counts for Kuzan's draw"
+  },
+  {
+   "n": 42,
+   "card": "OP12-056",
+   "verdict": "tested",
+   "about": "Kuzan's draw happens only after Garp's effect finishes, so the drawn card cannot be played by Garp.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q42: Kuzan's draw only happens after Garp's effect finishes, so the drawn card cannot be played by it",
+   "note": "The Q&A names OP12-043 Kuzan as the Leader; OP12-043 is a Character, so the test uses the Leader OP12-040 Kuzan (Q&A typo)."
+  },
+  {
+   "n": 43,
+   "card": "OP12-057",
+   "verdict": "tested",
+   "about": "The Counter can be used when it is the only card in hand.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q43: the [Counter] can be used even when it is the only card in the hand"
+  },
+  {
+   "n": 44,
+   "card": "OP12-058",
+   "verdict": "tested",
+   "about": "A revealed card that is not played goes back on top of the deck.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q44: a revealed card that is not played goes back on top of the deck"
+  },
+  {
+   "n": 45,
+   "card": "OP12-059",
+   "verdict": "tested",
+   "about": "With 3 other Events in trash the Counter counts itself as the 4th and gives +4000.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q45: with 3 other Events in the trash the [Counter] counts itself as the 4th and gives +4000"
+  },
+  {
+   "n": 46,
+   "card": "OP12-060",
+   "verdict": "tested",
+   "about": "With 7 cards in hand including itself, 'six or less: draw 2' still draws 2.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q46: with 7 cards in hand including itself, \"6 or less cards: draw 2\" still draws 2"
+  },
+  {
+   "n": 47,
+   "card": "OP12-061",
+   "verdict": "tested",
+   "about": "With no Life cards the replacement cannot be used and Law is K.O.d.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q47: with no Life cards the first effect cannot replace the K.O. of [Trafalgar Law]"
+  },
+  {
+   "n": 48,
+   "card": "OP12-061",
+   "verdict": "tested",
+   "about": "Playing a non-Law Character does not use up the next-Law discount.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q48: playing a Character that is not [Trafalgar Law] does not use up the discount"
+  },
+  {
+   "n": 49,
+   "card": "OP12-061",
+   "verdict": "tested",
+   "about": "Playing a Law with cost 3 or less does not use up the discount.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q49: playing a [Trafalgar Law] with cost 3 or less does not use up the discount"
+  },
+  {
+   "n": 50,
+   "card": "OP12-061",
+   "verdict": "tested",
+   "about": "A cost 4+ Law played free by another effect does not use up the discount.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q50: a [Trafalgar Law] with cost 4 or more played free by another effect does not use up the discount"
+  },
+  {
+   "n": 51,
+   "card": "OP12-073",
+   "verdict": "tested",
+   "about": "With more DON!! than the opponent, no Character gains the +1000 power.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q51: with more DON!! than the opponent, no Character gains +1000 power"
+  },
+  {
+   "n": 52,
+   "card": "OP12-075",
+   "verdict": "tested",
+   "about": "The opponent decides whether to add the DON!! card.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q52: the opponent decides whether they add the DON!! card"
+  },
+  {
+   "n": 53,
+   "card": "OP12-078",
+   "verdict": "tested",
+   "about": "With more DON!! than the opponent, no Character is given -3000 power.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q53: with more DON!! than the opponent, no Character can be given -3000 power"
+  },
+  {
+   "n": 54,
+   "card": "OP12-079",
+   "verdict": "tested",
+   "about": "The card added to the hand by this Main effect is not revealed.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q54: the card added to the hand is not revealed"
+  },
+  {
+   "n": 55,
+   "card": "OP12-081",
+   "verdict": "tested",
+   "about": "A Character played by its own [Trigger] does not count as played by a Character's effect.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q55: a Character played by a Character card's own [Trigger] does not activate the [Once Per Turn]"
+  },
+  {
+   "n": 56,
+   "card": "OP12-081",
+   "verdict": "tested",
+   "about": "A cost 8+ Character played by a Character effect still makes the opponent add only 1 Life card.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q56: a Character with base cost 8 or more played by a Character effect makes them add only 1 Life card"
+  },
+  {
+   "n": 57,
+   "card": "OP12-081",
+   "verdict": "tested",
+   "about": "Declining at the first play, Koala can still be used after the second Character's On Play has resolved.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q57: declining at the first play, the effect can be used after the second Character has finished its [On Play]",
+   "note": "Engine asks Koala once at Sanji's play (before Linlin's On Play) and again after Linlin's On Play has resolved; the decline keeps the Once Per Turn."
+  },
+  {
+   "n": 58,
+   "card": "OP12-099",
+   "verdict": "tested",
+   "about": "It triggers on a card removed from either player's Life cards.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q58: it triggers on a card removed from either player's Life cards"
+  },
+  {
+   "n": 59,
+   "card": "OP12-099",
+   "verdict": "tested",
+   "about": "With two Kalgara on one Life removal, only the first draws; the second draws nothing.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q59: two Kalgara on one Life removal draw only 1 card in all"
+  },
+  {
+   "n": 60,
+   "card": "OP12-102",
+   "verdict": "tested",
+   "about": "Shirahoshi herself can use the replacement and turn a Life card face-up to stay.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q60: if she herself would be removed by an opponent effect she can turn the top Life card face-up to stay"
+  },
+  {
+   "n": 61,
+   "card": "OP12-118",
+   "verdict": "tested",
+   "about": "With 7 or fewer rested cards nothing happens, so no DON!! is set active either.",
+   "test": "engine/test/qa/qa_op12.test.ts > Q61: with 7 or fewer rested cards nothing happens, so no DON!! is set as active either"
+  }
+ ]
+}

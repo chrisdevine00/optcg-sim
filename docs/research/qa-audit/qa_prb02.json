@@ -1,0 +1,76 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_prb02.pdf?20250919",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "PRB02-001",
+   "verdict": "tested",
+   "about": "Koby draws 1 when you hold 6 or less cards even if its K.O. did not happen (it is not \"if you do\").",
+   "test": "engine/test/cards/PRB02-001.test.ts > \"up to 1\": the K.O. may be skipped, and the draw still happens (it is not \"if you do\")"
+  },
+  {
+   "n": 2,
+   "card": "PRB02-002",
+   "verdict": "tested",
+   "about": "Trafalgar Law at 0 power or less, about to be removed by an opponent's effect, can still use its Once Per Turn -2000 replacement.",
+   "test": "engine/test/qa/qa_prb02.test.ts > Q2: with 0 power or less it can still be saved from removal by its own -2000 power replacement"
+  },
+  {
+   "n": 3,
+   "card": "PRB02-004",
+   "verdict": "tested",
+   "about": "DON!! set active by this Character during an attack can be rested for the cost of Leader OP07-019's effect in the same attack.",
+   "test": "engine/test/qa/qa_prb02.test.ts > Q3: DON!! set active by this Character during an attack can then be rested by the Leader OP07-019 in the same attack"
+  },
+  {
+   "n": 4,
+   "card": "PRB02-004",
+   "verdict": "tested",
+   "about": "This [On Your Opponent's Attack] always activates; if no DON!! was set active it cannot be activated again that turn.",
+   "test": "engine/test/qa/qa_prb02.test.ts > Q4: an [On Your Opponent's Attack] effect that did nothing still used its Once Per Turn: not offered again that turn"
+  },
+  {
+   "n": 5,
+   "card": "PRB02-004",
+   "verdict": "engine-gap",
+   "about": "If the attacker's [When Attacking] removes this Character from the field, its [On Your Opponent's Attack] cannot be activated.",
+   "test": "engine/test/qa/qa_prb02.test.ts > Q5: if the attacker's [When Attacking] removes this Character, its [On Your Opponent's Attack] is not activated",
+   "note": "Engine queues the defender's [On Your Opponent's Attack] triggers together with the attacker's [When Attacking] (flow.ts runBattle 'attack'), so Bonney still asks for her DON!! count after being K.O.'d."
+  },
+  {
+   "n": 6,
+   "card": "PRB02-005",
+   "verdict": "tested",
+   "about": "Opponent's DON!! count is read when played; the opponent still rests an active DON!! even with 8 or more at their Main Phase.",
+   "test": "engine/test/cards/PRB02-005.test.ts > PRB02-005 Monkey.D.Luffy > [Your Turn] [On Play] if your Leader is multicolored and your opponent has 7 or less DON!!, they rest 1 active DON!! at the start of their next Main Phase > is read when played: the opponent with 8 or more at the start of their Main Phase still rests one (official PRB02 Q&A)"
+  },
+  {
+   "n": 7,
+   "card": "PRB02-006",
+   "verdict": "tested",
+   "about": "If none of your other Characters can be rested (a Character that cannot be rested does not count), the replacement is unavailable.",
+   "test": "engine/test/qa/qa_prb02.test.ts > Q7: no other Character that can be rested: the replacement cannot be used and Zoro is rested"
+  },
+  {
+   "n": 8,
+   "card": "PRB02-010",
+   "verdict": "tested",
+   "about": "With the opponent at 5 or less DON!!, nothing else of the effect resolves, so no Character is played.",
+   "test": "engine/test/cards/PRB02-010.test.ts > boundary: 5 opponent DON!! is not enough: the DON!! is returned and nothing else happens"
+  },
+  {
+   "n": 9,
+   "card": "PRB02-014",
+   "verdict": "tested",
+   "about": "Scarlet's trash cost counts toward Sabo's 15 cards, so Sabo costs 3 and can be played by Scarlet's effect.",
+   "test": "engine/test/qa/qa_prb02.test.ts > Q9: with 14 cards in the trash, trashing EB01-042 Scarlet as a cost makes 15 and Sabo costs 3 to play with it",
+   "note": "EB01-042 Scarlet is not scripted; the test plants its text."
+  },
+  {
+   "n": 10,
+   "card": "PRB02-017",
+   "verdict": "not-scripted"
+  }
+ ]
+}

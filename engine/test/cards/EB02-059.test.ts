@@ -42,11 +42,12 @@ describe("EB02-059 Without Your Help I Can't Become the King of the Pirates!!!!"
     const g = run([PURPLE], [YSHC5, YSHC3, YSHC6, NSHC3, SANJI_RED1, SANJI_YELLOW2, V.c2]);
     pick(g, [g.leader('p1')]);
     expectDecision(g, 'choose', 'p1');
-    // Offered: yellow Straw Hat Crew of cost 5 and 3, and any [Sanji] of cost 5 or less (red or yellow).
-    for (const c of [YSHC5, YSHC3, SANJI_RED1, SANJI_YELLOW2])
+    // Offered: yellow Straw Hat Crew of cost 5 and 3, and a yellow [Sanji] of cost 5 or less.
+    for (const c of [YSHC5, YSHC3, SANJI_YELLOW2])
       expect(canPick(g, g.find('p1', 'hand', c)), c).toBe(true);
-    // Not offered: cost 6, a Straw Hat Crew that is not yellow and not [Sanji], a vanilla.
-    for (const c of [YSHC6, NSHC3, V.c2])
+    // Not offered: cost 6, a Straw Hat Crew that is not yellow and not [Sanji], a vanilla, and a
+    // red [Sanji] ("yellow" qualifies [Sanji] too: official Q&A EB02).
+    for (const c of [YSHC6, NSHC3, V.c2, SANJI_RED1])
       expect(canPick(g, g.find('p1', 'hand', c)), c).toBe(false);
     pick(g, [g.find('p1', 'hand', YSHC5)]);
     expect(ids(g, 'p1', 'characters')).toEqual([YSHC5]);

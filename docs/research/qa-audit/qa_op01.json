@@ -1,0 +1,520 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_op01.pdf?20240405",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "OP01-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 2,
+   "card": "OP01-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 3,
+   "card": "OP01-003",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 4,
+   "card": "OP01-004",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 5,
+   "card": "OP01-004",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 6,
+   "card": "OP01-004",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 7,
+   "card": "OP01-004",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 8,
+   "card": "OP01-011",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 9,
+   "card": "OP01-014",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 10,
+   "card": "OP01-014",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 11,
+   "card": "OP01-016",
+   "verdict": "tested",
+   "about": "A {Straw Hat Crew} card of any colour other than [Nami] can be added, not only red ones.",
+   "test": "engine/test/qa/qa_op01.test.ts > Q11: a {Straw Hat Crew} card of another color than red can be added (only the type matters)"
+  },
+  {
+   "n": 12,
+   "card": "OP01-016",
+   "verdict": "tested",
+   "about": "With nothing to add, all looked-at cards are placed at the bottom of the deck in any order.",
+   "test": "engine/test/qa/qa_op01.test.ts > Q12: with no card to add, all 5 looked-at cards go to the bottom of the deck in any order"
+  },
+  {
+   "n": 13,
+   "card": "OP01-016",
+   "verdict": "tested",
+   "about": "With 4 or less cards in the deck you look at all of them; an empty deck during the look is not a loss.",
+   "test": "engine/test/qa/qa_op01.test.ts > Q13: with 4 or less cards in the deck you look at all of them, and the game is not lost for an empty deck"
+  },
+  {
+   "n": 14,
+   "card": "OP01-016",
+   "verdict": "tested",
+   "about": "A card named [Nami], such as ST01-007, cannot be added.",
+   "test": "engine/test/qa/qa_op01.test.ts > Q14: a card named [Nami] such as ST01-007 cannot be added"
+  },
+  {
+   "n": 15,
+   "card": "OP01-020",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 16,
+   "card": "OP01-021",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 17,
+   "card": "OP01-022",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 18,
+   "card": "OP01-024",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 19,
+   "card": "OP01-026",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 20,
+   "card": "OP01-026",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 21,
+   "card": "OP01-030",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 22,
+   "card": "OP01-030",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 23,
+   "card": "OP01-035",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 24,
+   "card": "OP01-038",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 25,
+   "card": "OP01-039",
+   "verdict": "tested",
+   "about": "Killer counts himself toward \"3 or more Characters\".",
+   "test": "engine/test/cards/OP01-039.test.ts > [DON!! x1] [On Block]: with 3 or more Characters (himself included), draws 1 card"
+  },
+  {
+   "n": 26,
+   "card": "OP01-040",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 27,
+   "card": "OP01-041",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 28,
+   "card": "OP01-041",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 29,
+   "card": "OP01-041",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 30,
+   "card": "OP01-042",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 31,
+   "card": "OP01-046",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 32,
+   "card": "OP01-047",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 33,
+   "card": "OP01-049",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 34,
+   "card": "OP01-051",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 35,
+   "card": "OP01-051",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 36,
+   "card": "OP01-051",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 37,
+   "card": "OP01-052",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 38,
+   "card": "OP01-055",
+   "verdict": "tested",
+   "about": "Characters played this turn can be rested to pay the cost.",
+   "test": "engine/test/qa/qa_op01.test.ts > Q38: Characters played this turn can be rested for the cost"
+  },
+  {
+   "n": 39,
+   "card": "OP01-055",
+   "verdict": "tested",
+   "about": "The Event can be played without resting 2 Characters; nothing happens.",
+   "test": "engine/test/qa/qa_op01.test.ts > Q39: the Event can be played without paying the cost, but nothing happens"
+  },
+  {
+   "n": 40,
+   "card": "OP01-057",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 41,
+   "card": "OP01-057",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 42,
+   "card": "OP01-059",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 43,
+   "card": "OP01-060",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 44,
+   "card": "OP01-061",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 45,
+   "card": "OP01-062",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 46,
+   "card": "OP01-062",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 47,
+   "card": "OP01-062",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 48,
+   "card": "OP01-062",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 49,
+   "card": "OP01-063",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 50,
+   "card": "OP01-063",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 51,
+   "card": "OP01-063",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 52,
+   "card": "OP01-063",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 53,
+   "card": "OP01-064",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 54,
+   "card": "OP01-067",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 55,
+   "card": "OP01-070",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 56,
+   "card": "OP01-071",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 57,
+   "card": "OP01-072",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 58,
+   "card": "OP01-073",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 59,
+   "card": "OP01-073",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 60,
+   "card": "OP01-075",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 61,
+   "card": "OP01-077",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 62,
+   "card": "OP01-077",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 63,
+   "card": "OP01-080",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 64,
+   "card": "OP01-084",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 65,
+   "card": "OP01-084",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 66,
+   "card": "OP01-085",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 67,
+   "card": "OP01-086",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 68,
+   "card": "OP01-086",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 69,
+   "card": "OP01-087",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 70,
+   "card": "OP01-088",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 71,
+   "card": "OP01-088",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 72,
+   "card": "OP01-089",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 73,
+   "card": "OP01-089",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 74,
+   "card": "OP01-091",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 75,
+   "card": "OP01-093",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 76,
+   "card": "OP01-093",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 77,
+   "card": "OP01-094",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 78,
+   "card": "OP01-094",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 79,
+   "card": "OP01-095",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 80,
+   "card": "OP01-095",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 81,
+   "card": "OP01-096",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 82,
+   "card": "OP01-101",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 83,
+   "card": "OP01-101",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 84,
+   "card": "OP01-102",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 85,
+   "card": "OP01-105",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 86,
+   "card": "OP01-105",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 87,
+   "card": "OP01-105",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 88,
+   "card": "OP01-108",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 89,
+   "card": "OP01-109",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 90,
+   "card": "OP01-112",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 91,
+   "card": "OP01-113",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 92,
+   "card": "OP01-114",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 93,
+   "card": "OP01-114",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 94,
+   "card": "OP01-115",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 95,
+   "card": "OP01-116",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 96,
+   "card": "OP01-116",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 97,
+   "card": "OP01-118",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 98,
+   "card": "OP01-119",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 99,
+   "card": "OP01-044",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 100,
+   "card": "OP01-050",
+   "verdict": "not-scripted"
+  }
+ ]
+}

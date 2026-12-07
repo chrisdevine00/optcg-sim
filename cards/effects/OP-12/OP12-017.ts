@@ -59,6 +59,9 @@ export const OP12_017: CardScript = {
                       {
                         all: [
                           {
+                            color: 'Red',
+                          },
+                          {
                             category: ['Character'],
                           },
                           {
@@ -83,5 +86,6 @@ export const OP12_017: CardScript = {
   ],
   rulings: [
     'Read: "up to 1 red Event or up to 1 Character card ... and add it" is a single card of either kind (one take of up to 1)',
+    'Official Q&A (OP12 Q&A, OP12-017): "red" applies to both kinds, so a non-red Character with a cost of 3 or more cannot be added; only a red Event or a red Character card with a cost of 3 or more',
   ],
 };

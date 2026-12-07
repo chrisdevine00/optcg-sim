@@ -1,0 +1,70 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_st-22.pdf?20250822",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "ST22-002",
+   "verdict": "tested",
+   "about": "If the attacker's [When Attacking] K.O.s Izo, his [On Your Opponent's Attack] effect cannot be activated.",
+   "test": "engine/test/qa/qa_st-22.test.ts > Q1: if the attacker's [When Attacking] K.O.s Izo, his [On Your Opponent's Attack] cannot be activated",
+   "note": "Izo's cost (trash this Character) cannot be paid once he is gone, so the engine does not offer it."
+  },
+  {
+   "n": 2,
+   "card": "ST22-003",
+   "verdict": "tested",
+   "about": "A revealed {Whitebeard Pirates} card is part of the 2 cards drawn from the deck top.",
+   "test": "engine/test/cards/ST22-003.test.ts > [On Play]: a revealed {Whitebeard Pirates} card is drawn with the next one (draw 2)"
+  },
+  {
+   "n": 3,
+   "card": "ST22-003",
+   "verdict": "tested",
+   "about": "A revealed card that is not {Whitebeard Pirates} stays on top of the deck, face-down.",
+   "test": "engine/test/cards/ST22-003.test.ts > must not fire: another type is only revealed and stays on top; nothing is drawn"
+  },
+  {
+   "n": 4,
+   "card": "ST22-005",
+   "verdict": "tested",
+   "about": "With only 1 card in hand the 2-card trash cannot be paid, so the replacement is unavailable and Oden is removed.",
+   "test": "engine/test/cards/ST22-005.test.ts > ST22-005 Kouzuki Oden > replacement > with fewer than 2 cards in hand only declining is legal"
+  },
+  {
+   "n": 5,
+   "card": "ST22-006",
+   "verdict": "tested",
+   "about": "On a hit, you draw 2 including the revealed card, then trash 1 card from hand.",
+   "test": "engine/test/cards/ST22-006.test.ts > [On Play]: a revealed {Whitebeard Pirates} card: draw 2 cards and trash 1 card from your hand"
+  },
+  {
+   "n": 6,
+   "card": "ST22-006",
+   "verdict": "tested",
+   "about": "A revealed card that is not {Whitebeard Pirates} goes back on top of the deck, face-down.",
+   "test": "engine/test/cards/ST22-006.test.ts > must not fire: another type is only revealed; no draw, no trash"
+  },
+  {
+   "n": 7,
+   "card": "ST22-007",
+   "verdict": "tested",
+   "about": "Squard: a revealed card that does not match returns to the top of the deck.",
+   "test": "engine/test/qa/qa_st-22.test.ts > Q7: a revealed card that is not {Whitebeard Pirates} goes back on top of the deck (nothing else moves)"
+  },
+  {
+   "n": 8,
+   "card": "ST22-012",
+   "verdict": "tested",
+   "about": "Marco: a revealed card that does not match returns to the top of the deck.",
+   "test": "engine/test/qa/qa_st-22.test.ts > Q8: a revealed card that is not {Whitebeard Pirates} goes back on top of the deck"
+  },
+  {
+   "n": 9,
+   "card": "ST22-016",
+   "verdict": "tested",
+   "about": "The Counter Event: a revealed card that does not match returns to the top of the deck.",
+   "test": "engine/test/qa/qa_st-22.test.ts > Q9: a revealed card that is not {Whitebeard Pirates} goes back on top of the deck"
+  }
+ ]
+}

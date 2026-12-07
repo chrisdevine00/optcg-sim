@@ -1,0 +1,20 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_st-35.pdf?20260717",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "ST35-003",
+   "verdict": "tested",
+   "about": "The opponent of the attacking player chooses which card to trash from their own hand.",
+   "test": "engine/test/cards/ST35-003.test.ts > trash 2 from the top of your deck: with 7 cards in the opponent hand, they trash 1 (their choice)"
+  },
+  {
+   "n": 2,
+   "card": "ST35-003",
+   "verdict": "tested",
+   "about": "With the opponent at 6 or less cards you can still trash 2 from your deck; they trash nothing.",
+   "test": "engine/test/cards/ST35-003.test.ts > with 6 cards in the opponent hand the deck cards are still trashed but they trash nothing"
+  }
+ ]
+}

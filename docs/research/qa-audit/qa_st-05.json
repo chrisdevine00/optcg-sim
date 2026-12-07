@@ -1,0 +1,36 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_st-05.pdf?20230127",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "ST05-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 2,
+   "card": "ST05-005",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 3,
+   "card": "ST05-008",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 4,
+   "card": "ST05-010",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 5,
+   "card": "ST05-011",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 6,
+   "card": "ST05-017",
+   "verdict": "not-scripted"
+  }
+ ]
+}

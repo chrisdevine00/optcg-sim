@@ -1,0 +1,262 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_op03.pdf?20240405",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "OP03-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 2,
+   "card": "OP03-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 3,
+   "card": "OP03-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 4,
+   "card": "OP03-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 5,
+   "card": "OP03-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 6,
+   "card": "OP03-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 7,
+   "card": "OP03-005",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 8,
+   "card": "OP03-012",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 9,
+   "card": "OP03-012",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 10,
+   "card": "OP03-016",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 11,
+   "card": "OP03-027",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 12,
+   "card": "OP03-028",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 13,
+   "card": "OP03-028",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 14,
+   "card": "OP03-033",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 15,
+   "card": "OP03-036",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 16,
+   "card": "OP03-040",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 17,
+   "card": "OP03-041",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 18,
+   "card": "OP03-043",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 19,
+   "card": "OP03-043",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 20,
+   "card": "OP03-043",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 21,
+   "card": "OP03-043",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 22,
+   "card": "OP03-047",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 23,
+   "card": "OP03-047",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 24,
+   "card": "OP03-051",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 25,
+   "card": "OP03-054",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 26,
+   "card": "OP03-054",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 27,
+   "card": "OP03-055",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 28,
+   "card": "OP03-066",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 29,
+   "card": "OP03-070",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 30,
+   "card": "OP03-072",
+   "verdict": "tested",
+   "about": "The Counter can be played without trashing a card; then no card gains +3000 power.",
+   "test": "engine/test/cards/OP03-072.test.ts > declining the optional cost gives nothing"
+  },
+  {
+   "n": 31,
+   "card": "OP03-076",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 32,
+   "card": "OP03-076",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 33,
+   "card": "OP03-078",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 34,
+   "card": "OP03-078",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 35,
+   "card": "OP03-089",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 36,
+   "card": "OP03-090",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 37,
+   "card": "OP03-091",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 38,
+   "card": "OP03-094",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 39,
+   "card": "OP03-095",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 40,
+   "card": "OP03-097",
+   "verdict": "tested",
+   "about": "The Counter can be played without trashing a card; then no card gains +3000 power.",
+   "test": "engine/test/cards/OP03-097.test.ts > declining the optional cost gives nothing; with no other card the cost cannot be paid"
+  },
+  {
+   "n": 41,
+   "card": "OP03-099",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 42,
+   "card": "OP03-099",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 43,
+   "card": "OP03-100",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 44,
+   "card": "OP03-108",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 45,
+   "card": "OP03-112",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 46,
+   "card": "OP03-117",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 47,
+   "card": "OP03-118",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 48,
+   "card": "OP03-119",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 49,
+   "card": "OP03-122",
+   "verdict": "tested",
+   "about": "Sogeking can choose not to return a Character and still draws 2 and trashes 2.",
+   "test": "engine/test/cards/OP03-122.test.ts > \"up to 1\": returning nobody still draws 2 and trashes 2"
+  },
+  {
+   "n": 50,
+   "card": "OP03-123",
+   "verdict": "not-scripted"
+  }
+ ]
+}

@@ -1,0 +1,356 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_st-01-st-04.pdf?20261120",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "ST01-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 2,
+   "card": "ST01-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 3,
+   "card": "ST01-002",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 4,
+   "card": "ST01-004",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 5,
+   "card": "ST01-005",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 6,
+   "card": "ST01-007",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 7,
+   "card": "ST01-011",
+   "verdict": "tested",
+   "about": "You can give just 1 rested DON!! card because the effect says \"up to 2\".",
+   "test": "engine/test/qa/qa_st-01-st-04.test.ts > Q7: only 1 rested DON!! card can be given (\"up to 2\" allows fewer)"
+  },
+  {
+   "n": 8,
+   "card": "ST01-011",
+   "verdict": "tested",
+   "about": "All given DON!! go to one card; they cannot be split between Leader and Character or two Characters.",
+   "test": "engine/test/qa/qa_st-01-st-04.test.ts > Q8: the DON!! cannot be split between the Leader and a Character, or two Characters"
+  },
+  {
+   "n": 9,
+   "card": "ST01-012",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 10,
+   "card": "ST01-013",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 11,
+   "card": "ST01-015",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 12,
+   "card": "ST01-016",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 13,
+   "card": "ST01-016",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 14,
+   "card": "ST01-017",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 15,
+   "card": "ST02-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 16,
+   "card": "ST02-003",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 17,
+   "card": "ST02-003",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 18,
+   "card": "ST02-003",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 19,
+   "card": "ST02-007",
+   "verdict": "tested",
+   "about": "Non-green {Supernovas} cards can be added too; only the type matters.",
+   "test": "engine/test/cards/ST02-007.test.ts > only {Supernovas} cards of the top 5 are offered (any colour, any category)"
+  },
+  {
+   "n": 20,
+   "card": "ST02-007",
+   "verdict": "tested",
+   "about": "With no {Supernovas} card among the 5, all looked-at cards go to the bottom of the deck in any order.",
+   "test": "engine/test/qa/qa_st-01-st-04.test.ts > Q20: with no {Supernovas} card among the 5, all 5 go to the bottom of the deck in any order"
+  },
+  {
+   "n": 21,
+   "card": "ST02-007",
+   "verdict": "tested",
+   "about": "The rest-this-Character cost can be paid on the turn the Character is played.",
+   "test": "engine/test/qa/qa_st-01-st-04.test.ts > Q21: the \"rest this Character\" cost can be paid the turn it is played (an [Activate: Main] has no summoning sickness)"
+  },
+  {
+   "n": 22,
+   "card": "ST02-008",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 23,
+   "card": "ST02-008",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 24,
+   "card": "ST02-009",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 25,
+   "card": "ST02-009",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 26,
+   "card": "ST02-010",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 27,
+   "card": "ST02-010",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 28,
+   "card": "ST02-010",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 29,
+   "card": "ST02-010",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 30,
+   "card": "ST02-010",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 31,
+   "card": "ST02-013",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 32,
+   "card": "ST02-013",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 33,
+   "card": "ST02-014",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 34,
+   "card": "ST02-015",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 35,
+   "card": "ST02-015",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 36,
+   "card": "ST02-016",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 37,
+   "card": "ST02-017",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 38,
+   "card": "ST02-017",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 39,
+   "card": "ST02-017",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 40,
+   "card": "ST03-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 41,
+   "card": "ST03-003",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 42,
+   "card": "ST03-003",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 43,
+   "card": "ST03-004",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 44,
+   "card": "ST03-005",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 45,
+   "card": "ST03-007",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 46,
+   "card": "ST03-009",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 47,
+   "card": "ST03-010",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 48,
+   "card": "ST03-010",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 49,
+   "card": "ST03-014",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 50,
+   "card": "ST03-015",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 51,
+   "card": "ST03-016",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 52,
+   "card": "ST03-016",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 53,
+   "card": "ST03-016",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 54,
+   "card": "ST03-017",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 55,
+   "card": "ST04-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 56,
+   "card": "ST04-002",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 57,
+   "card": "ST04-003",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 58,
+   "card": "ST04-008",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 59,
+   "card": "ST04-008",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 60,
+   "card": "ST04-010",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 61,
+   "card": "ST04-014",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 62,
+   "card": "ST04-014",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 63,
+   "card": "ST04-015",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 64,
+   "card": "ST04-016",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 65,
+   "card": "ST04-017",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 66,
+   "card": "ST04-017",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 67,
+   "card": "ST01-016",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 68,
+   "card": "ST01-016",
+   "verdict": "not-scripted"
+  }
+ ]
+}

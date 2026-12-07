@@ -1,0 +1,48 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_st-36.pdf?20260717",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "ST36-001",
+   "verdict": "tested",
+   "about": "With no cards in hand the trash cost cannot be paid, so no Life card is added.",
+   "test": "engine/test/cards/ST36-001.test.ts > with an empty hand the cost cannot be paid"
+  },
+  {
+   "n": 2,
+   "card": "ST36-002",
+   "verdict": "tested",
+   "about": "[Your Turn] [On Play] cannot be activated on the opponent's turn (e.g. when played by a Trigger).",
+   "test": "engine/test/cards/ST36-002.test.ts > ST36-002 Killer > [Trigger] > if your opponent has 3 or less Life cards, play this card; on the opponent turn its On Play adds no Life"
+  },
+  {
+   "n": 3,
+   "card": "ST36-003",
+   "verdict": "tested",
+   "about": "The Trigger still draws 1 card with a non-{Supernovas} Leader; only the base-power part does nothing.",
+   "test": "engine/test/cards/ST36-003.test.ts > a Leader that is not {Supernovas} keeps its power, but the draw still happens"
+  },
+  {
+   "n": 4,
+   "card": "ST36-004",
+   "verdict": "tested",
+   "about": "With no {Supernovas} card in hand the cost cannot be paid, so the 2 cards are not drawn.",
+   "test": "engine/test/cards/ST36-004.test.ts > a hand without a {Supernovas} card cannot pay the cost"
+  },
+  {
+   "n": 5,
+   "card": "ST36-005",
+   "verdict": "tested",
+   "about": "With the top and bottom Life cards both face-down, the [On Your Opponent's Attack] cost cannot be paid.",
+   "test": "engine/test/cards/ST36-005.test.ts > a middle face-up Life card is not payable, nor are two face-down ends; the attack goes on"
+  },
+  {
+   "n": 6,
+   "card": "ST36-005",
+   "verdict": "tested",
+   "about": "With the top and bottom Life cards both face-up, the [Activate: Main] cost cannot be paid.",
+   "test": "engine/test/cards/ST36-005.test.ts > [Activate: Main] with both ends face-down asks for the end, is once per turn, and needs a face-down end"
+  }
+ ]
+}

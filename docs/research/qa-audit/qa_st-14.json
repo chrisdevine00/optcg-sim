@@ -1,0 +1,53 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_st-14.pdf?20240802",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "ST14-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 2,
+   "card": "ST14-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 3,
+   "card": "ST14-002",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 4,
+   "card": "ST14-003",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 5,
+   "card": "ST14-003",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 6,
+   "card": "ST14-007",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 7,
+   "card": "ST14-009",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 8,
+   "card": "ST14-012",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 9,
+   "card": "ST14-017",
+   "verdict": "tested",
+   "about": "The +1 cost applies only to your black {Straw Hat Crew} Characters on the field, not in hand or trash.",
+   "test": "engine/test/qa/qa_st-14.test.ts > Q9: the +1 cost applies to black {Straw Hat Crew} Characters on your field, not to those in hand or trash"
+  }
+ ]
+}

@@ -1,0 +1,320 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_op04.pdf?20240405",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "OP04-002",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 2,
+   "card": "OP04-003",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 3,
+   "card": "OP04-004",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 4,
+   "card": "OP04-004",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 5,
+   "card": "OP04-006",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 6,
+   "card": "OP04-008",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 7,
+   "card": "OP04-009",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 8,
+   "card": "OP04-011",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 9,
+   "card": "OP04-016",
+   "verdict": "tested",
+   "about": "The Counter can be played without trashing a card; then no card gains +3000 power.",
+   "test": "engine/test/cards/OP04-016.test.ts > [Counter]: declining the optional cost keeps both cards and gives no power"
+  },
+  {
+   "n": 10,
+   "card": "OP04-017",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 11,
+   "card": "OP04-018",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 12,
+   "card": "OP04-019",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 13,
+   "card": "OP04-020",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 14,
+   "card": "OP04-024",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 15,
+   "card": "OP04-024",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 16,
+   "card": "OP04-024",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 17,
+   "card": "OP04-024",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 18,
+   "card": "OP04-026",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 19,
+   "card": "OP04-028",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 20,
+   "card": "OP04-031",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 21,
+   "card": "OP04-031",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 22,
+   "card": "OP04-031",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 23,
+   "card": "OP04-033",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 24,
+   "card": "OP04-033",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 25,
+   "card": "OP04-034",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 26,
+   "card": "OP04-035",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 27,
+   "card": "OP04-035",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 28,
+   "card": "OP04-036",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 29,
+   "card": "OP04-038",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 30,
+   "card": "OP04-040",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 31,
+   "card": "OP04-043",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 32,
+   "card": "OP04-043",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 33,
+   "card": "OP04-046",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 34,
+   "card": "OP04-047",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 35,
+   "card": "OP04-053",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 36,
+   "card": "OP04-055",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 37,
+   "card": "OP04-055",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 38,
+   "card": "OP04-055",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 39,
+   "card": "OP04-058",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 40,
+   "card": "OP04-064",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 41,
+   "card": "OP04-064",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 42,
+   "card": "OP04-066",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 43,
+   "card": "OP04-066",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 44,
+   "card": "OP04-069",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 45,
+   "card": "OP04-079",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 46,
+   "card": "OP04-079",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 47,
+   "card": "OP04-079",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 48,
+   "card": "OP04-081",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 49,
+   "card": "OP04-082",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 50,
+   "card": "OP04-083",
+   "verdict": "tested",
+   "about": "Characters played after the [On Play] resolved are not protected from K.O. by effects.",
+   "test": "engine/test/cards/OP04-083.test.ts > a Character played after Sabo resolved is not covered"
+  },
+  {
+   "n": 51,
+   "card": "OP04-085",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 52,
+   "card": "OP04-091",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 53,
+   "card": "OP04-093",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 54,
+   "card": "OP04-094",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 55,
+   "card": "OP04-095",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 56,
+   "card": "OP04-095",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 57,
+   "card": "OP04-099",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 58,
+   "card": "OP04-111",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 59,
+   "card": "OP04-118",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 60,
+   "card": "OP04-119",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 61,
+   "card": "OP04-090",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 62,
+   "card": "OP04-119",
+   "verdict": "not-scripted"
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_st-10.pdf?20240405",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "ST10-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 2,
+   "card": "ST10-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 3,
+   "card": "ST10-002",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 4,
+   "card": "ST10-002",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 5,
+   "card": "ST10-004",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 6,
+   "card": "ST10-006",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 7,
+   "card": "ST10-006",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 8,
+   "card": "ST10-007",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 9,
+   "card": "ST10-010",
+   "verdict": "tested",
+   "about": "The player who used the [On Play] chooses the 2 cards to trash from the opponent's hand, face-down.",
+   "test": "engine/test/cards/ST10-010.test.ts > [On Play] DON!! -1: with 7 or more cards in the opponent's hand, 2 are trashed face-down by the activating player (M4b-02, QA-ST10)"
+  },
+  {
+   "n": 10,
+   "card": "ST10-011",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 11,
+   "card": "ST10-014",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 12,
+   "card": "ST10-014",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 13,
+   "card": "ST10-016",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 14,
+   "card": "ST10-001",
+   "verdict": "not-scripted"
+  }
+ ]
+}

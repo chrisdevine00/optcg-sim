@@ -24,7 +24,6 @@ import {
   fill,
   hand,
   hitLeader,
-  kind,
   LD,
   lifeCards,
   mayChooseNone,
@@ -102,21 +101,24 @@ describe('OP17-117 Maser Saber [Trigger]: the opponent may trash 3 cards; if not
     expect(g.zone('p2', 'characters')).toHaveLength(2);
   });
 
-  it('with fewer than 3 cards in hand the opponent cannot trash 3: they may not choose it and the K.O. happens', () => {
+  it('with fewer than 3 cards in hand the opponent may trash them all, which is not 3: the K.O. happens either way (official OP17 Q&A)', () => {
     const g = hit([SCN.c2, SCN.c3]);
     activateTrigger(g);
-    if (decision(g)?.player === 'p2' && kind(g) === 'choose') {
-      expect(
-        g
-          .legal()
-          .some((a) => a.type === 'pick' && JSON.stringify(a.choice) === JSON.stringify(TRASH3)),
-      ).toBe(false);
-      act(g, { type: 'pick', choice: NO_TRASH });
-    }
+    need(g, 'choose', 'p2');
+    act(g, { type: 'pick', choice: NO_TRASH });
     need(g, 'choose', 'p1');
     pickCards(g, [SCN.c5]);
     expect(trash(g, 'p2')).toEqual([SCN.c5]);
     expect(hand(g, 'p2')).toEqual([SCN.c2, SCN.c3].sort());
+
+    const h = hit([SCN.c2, SCN.c3]);
+    activateTrigger(h);
+    act(h, { type: 'pick', choice: { option: '0' } }); // trash the whole hand
+    pickCards(h, [SCN.c2, SCN.c3]);
+    expect(hand(h, 'p2')).toEqual([]);
+    need(h, 'choose', 'p1');
+    pickCards(h, [SCN.c5]);
+    expect(h.zone('p2', 'characters').map((c) => c.card)).not.toContain(SCN.c5);
   });
 
   it('with exactly 3 cards in hand (boundary) trashing is possible and empties the hand', () => {

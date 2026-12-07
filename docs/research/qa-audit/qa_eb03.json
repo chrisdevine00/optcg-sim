@@ -1,0 +1,169 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_eb03.pdf?20261120",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "EB03-003",
+   "verdict": "tested",
+   "about": "Without [Uta] as the Leader, the effect cannot play the 6000-power, no-base-effect Character from hand.",
+   "test": "engine/test/cards/EB03-003.test.ts > must not fire without [Uta] as your Leader: nothing is drawn and nothing is played (\"Then\" is inside the \"If\")"
+  },
+  {
+   "n": 2,
+   "card": "EB03-004",
+   "verdict": "tested",
+   "about": "A Character whose base power becomes 6000 through another effect counts as having 6000 base power, so Carina gets no +4000.",
+   "test": "engine/test/qa/qa_eb03.test.ts > Q2: a base power of 6000 or more gained from another effect counts, so Carina loses its +4000",
+   "note": "[Shuraiya] (OP06-009) is unscripted; the test uses a base-power modifier as its stand-in."
+  },
+  {
+   "n": 3,
+   "card": "EB03-006",
+   "verdict": "tested",
+   "about": "An active Leader already at 0 power or less can still be given -5000 to draw 1 card.",
+   "test": "engine/test/qa/qa_eb03.test.ts > Q3: a Leader that is active with 0 power or less can still be given -5000 to draw"
+  },
+  {
+   "n": 4,
+   "card": "EB03-008",
+   "verdict": "tested",
+   "about": "With [Koby] as Leader, Hibari can choose herself and so attack active Characters the turn she is played.",
+   "test": "engine/test/qa/qa_eb03.test.ts > Q4: with [Koby] as Leader, Hibari can choose herself and attack an active Character"
+  },
+  {
+   "n": 5,
+   "card": "EB03-013",
+   "verdict": "tested",
+   "about": "[Zou] is still played from hand even if no Character was K.O.'d.",
+   "test": "engine/test/cards/EB03-013.test.ts > \"Then\" is not \"If you do\": with no K.O. target [Zou] is still played"
+  },
+  {
+   "n": 6,
+   "card": "EB03-017",
+   "verdict": "tested",
+   "about": "Without a {Supernovas} Leader the whole effect fails, so the opposing Character is not protected from being rested.",
+   "test": "engine/test/cards/EB03-017.test.ts > must not fire with a Leader that is not {Supernovas}: no DON!! set, no restriction"
+  },
+  {
+   "n": 7,
+   "card": "EB03-020",
+   "verdict": "tested",
+   "about": "The +2000 and the additional +2000 go to the same card; they cannot be split across two cards.",
+   "test": "engine/test/cards/EB03-020.test.ts > [Counter] with 2 {FILM} Characters: the same card gains an additional +2000 (4000 in all)"
+  },
+  {
+   "n": 8,
+   "card": "EB03-021",
+   "verdict": "tested",
+   "about": "Base cost counts: a Character printed at cost 4+ but reduced to 3 or less cannot be placed.",
+   "test": "engine/test/qa/qa_eb03.test.ts > Q8: a Character whose printed cost is 4+ but is now 3 or less cannot be placed"
+  },
+  {
+   "n": 9,
+   "card": "EB03-025",
+   "verdict": "tested",
+   "about": "Only a Character with exactly 6000 base power can be returned; one below 6000 cannot.",
+   "test": "engine/test/cards/EB03-025.test.ts > [On Play] trashing 1 card: returns a Character with 6000 base power to its owner hand"
+  },
+  {
+   "n": 10,
+   "card": "EB03-026",
+   "verdict": "tested",
+   "about": "Hancock can place herself at the deck bottom as the cost and still give the Leader and a Character a rested DON!! each.",
+   "test": "engine/test/cards/EB03-026.test.ts > Hancock herself can be the Character placed; the DON!! then go to the Leader and another Character"
+  },
+  {
+   "n": 11,
+   "card": "EB03-027",
+   "verdict": "tested",
+   "about": "Only a Character with exactly 7000 base power can be returned; one below 7000 cannot.",
+   "test": "engine/test/cards/EB03-027.test.ts > [On Play]: returns a Character with 7000 base power to its owner's hand"
+  },
+  {
+   "n": 12,
+   "card": "EB03-031",
+   "verdict": "tested",
+   "about": "Activating an Event's [Main] with this effect is not activating the Event, so \"when you activate an Event\" watchers do not fire.",
+   "test": "engine/test/cards/EB03-031.test.ts > is not an Event activation for watchers (official EB03 Q&A)"
+  },
+  {
+   "n": 13,
+   "card": "EB03-038",
+   "verdict": "tested",
+   "about": "With 0 Characters, \"only Characters with GERMA\" is false, so no DON!! are added.",
+   "test": "engine/test/cards/EB03-038.test.ts > reading (as OP13-095): with no Characters \"you only have GERMA Characters\" is false"
+  },
+  {
+   "n": 14,
+   "card": "EB03-039",
+   "verdict": "tested",
+   "about": "Without an {Animal Kingdom Pirates} Leader the effect does nothing, so no Character is played from hand.",
+   "test": "engine/test/cards/EB03-039.test.ts > must not fire without an {Animal Kingdom Pirates} Leader: no draw, no trash, no play"
+  },
+  {
+   "n": 15,
+   "card": "EB03-051",
+   "verdict": "tested",
+   "about": "If the K.O. is declined, all your Life cards still turn face-down.",
+   "test": "engine/test/cards/EB03-051.test.ts > \"up to 1\": choosing none still turns the Life cards face-down (it is not \"if you do\")"
+  },
+  {
+   "n": 16,
+   "card": "EB03-051",
+   "verdict": "tested",
+   "about": "With a face-up Life card but no cost 2 or less opposing Character, all your Life cards still turn face-down.",
+   "test": "engine/test/qa/qa_eb03.test.ts > Q16: with a face-up Life card and no cost 2 or less opposing Character, all Life still turns face-down"
+  },
+  {
+   "n": 17,
+   "card": "EB03-055",
+   "verdict": "tested",
+   "about": "The opponent cannot use [Blocker] or [Counter] against the damage from the [On K.O.] effect.",
+   "test": "engine/test/qa/qa_eb03.test.ts > Q17: the opponent cannot answer the [On K.O.] damage with [Blocker] or [Counter]"
+  },
+  {
+   "n": 18,
+   "card": "EB03-055",
+   "verdict": "tested",
+   "about": "The [Trigger] of a Life card added to hand by this damage can be activated.",
+   "test": "engine/test/qa/qa_eb03.test.ts > Q18: a [Trigger] on the Life card added to the hand by this damage can be activated"
+  },
+  {
+   "n": 19,
+   "card": "EB03-055",
+   "verdict": "tested",
+   "about": "[Banish] does not apply to the [On K.O.] damage: the Life card goes to hand, not the trash.",
+   "test": "engine/test/qa/qa_eb03.test.ts > Q19: [Banish] does not trash the Life card taken by this damage: it goes to the hand"
+  },
+  {
+   "n": 20,
+   "card": "EB03-055",
+   "verdict": "tested",
+   "about": "[Double Attack] only matters when attacking, so the [On K.O.] effect still deals just 1 damage.",
+   "test": "engine/test/qa/qa_eb03.test.ts > Q20: [Double Attack] does not make this effect deal 2 damage"
+  },
+  {
+   "n": 21,
+   "card": "EB03-055",
+   "verdict": "tested",
+   "about": "Dealing this damage to an opponent with 0 Life wins the game.",
+   "test": "engine/test/qa/qa_eb03.test.ts > Q21: this damage wins the game when the opponent has 0 Life cards"
+  },
+  {
+   "n": 22,
+   "card": "EB03-061",
+   "verdict": "tested",
+   "about": "With no rested DON!!, nothing is set active but the rest of the effect still works.",
+   "test": "engine/test/cards/EB03-061.test.ts > with no rested DON!! nothing is set (and nothing is asked); the rest part still happens"
+  },
+  {
+   "n": 23,
+   "card": "EB03-001",
+   "verdict": "engine-gap",
+   "about": "A Character whose [When Attacking] effect is negated counts as one without it, so it can receive [Rush].",
+   "test": "engine/test/qa/qa_eb03.test.ts > Q23: a Character whose [When Attacking] effect is negated counts as having none",
+   "note": "Engine: hasTiming filter (engine/src/effects/eval.ts printsTiming) reads printed text only and ignores a negate modifier, so a negated [When Attacking] Character is still not offered. it.fails."
+  }
+ ]
+}

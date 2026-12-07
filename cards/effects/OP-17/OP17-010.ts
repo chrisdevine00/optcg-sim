@@ -30,7 +30,8 @@ export const OP17_010: CardScript = {
         },
         {
           none: {
-            from: 'characters',
+            // A Leader treated as a card with every name counts as another [Fossa] (QA-OP17).
+            from: ['characters', 'leader'],
             owner: 'you',
             filter: {
               all: [

@@ -31,7 +31,7 @@ export const OP16_058: CardScript = {
               do: {
                 setBasePower: {
                   target: {
-                    from: 'characters',
+                    from: ['leader', 'characters'],
                     owner: 'you',
                     filter: {
                       name: 'Prisoner of Impel Down',

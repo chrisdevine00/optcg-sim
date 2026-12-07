@@ -1,0 +1,136 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_st-23-28.pdf?20250530",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "ST23-001",
+   "verdict": "tested",
+   "about": "Uta's -4 cost reads current power, so a Character raised to 10000 by DON!! counts even if its base is 9000 or less.",
+   "test": "engine/test/cards/ST23-001.test.ts > power is current power: 9000 plus 1 given DON!! reaches 10000 and counts"
+  },
+  {
+   "n": 2,
+   "card": "ST23-001",
+   "verdict": "tested",
+   "about": "With a 10000-power Character Uta in hand counts as cost 2, so Law's \"cost 3 or less\" play can pick her.",
+   "test": "engine/test/qa/qa_st-23-28.test.ts > Q2: with a 10000-power Character, Uta in hand counts as cost 2 for an effect playing cost 3 or less",
+   "note": "OP01-047 Law is unscripted, so a stand-in ability with the same play filter was planted."
+  },
+  {
+   "n": 3,
+   "card": "ST23-002",
+   "verdict": "tested",
+   "about": "If an opposing Character's base power was raised to 8000 by an effect, Shanks in hand gets -3 cost.",
+   "test": "engine/test/qa/qa_st-23-28.test.ts > Q3: an opposing Character whose base power was raised to 8000 by an effect gives Shanks -3 cost in hand",
+   "note": "OP04-069 is unscripted; a base-power modifier stands in for it."
+  },
+  {
+   "n": 4,
+   "card": "ST24-002",
+   "verdict": "tested",
+   "about": "Kid & Killer can set a DON!! active and Bonney can then rest it for her own opponent-attack effect in the same attack.",
+   "test": "engine/test/qa/qa_st-23-28.test.ts > Q4: the DON!! set active by Kid & Killer can be rested for Bonney's [On Your Opponent's Attack] in the same attack",
+   "note": "OP07-019 Bonney is unscripted; a stand-in ability was planted. The player orders Kid & Killer first."
+  },
+  {
+   "n": 5,
+   "card": "ST24-002",
+   "verdict": "tested",
+   "about": "If the attacker's [When Attacking] K.O. Kid & Killer, its [On Your Opponent's Attack] can no longer be used.",
+   "test": "engine/test/qa/qa_st-23-28.test.ts > Q5: when the attacker's [When Attacking] K.O. Kid & Killer, its [On Your Opponent's Attack] is not available"
+  },
+  {
+   "n": 6,
+   "card": "ST24-004",
+   "verdict": "tested",
+   "about": "Even with no active Characters and 2 rested ones, one is locked from refreshing and the Leader gains +2000.",
+   "test": "engine/test/qa/qa_st-23-28.test.ts > Q6: with 2 rested Characters and none active, it still locks one of them and the Leader gains +2000"
+  },
+  {
+   "n": 7,
+   "card": "ST24-005",
+   "verdict": "tested",
+   "about": "The DON!! set at end of turn happens after all of your [End of Your Turn] effects have resolved.",
+   "test": "engine/test/cards/ST24-005.test.ts > with an active DON!! to spare Tashigi is asked first, then the DON!! is set"
+  },
+  {
+   "n": 8,
+   "card": "ST24-005",
+   "verdict": "tested",
+   "about": "After Smoker bars Character effects from setting DON!! active this turn, Drake's end-of-turn set does nothing.",
+   "test": "engine/test/qa/qa_st-23-28.test.ts > Q8: after Smoker (OP10-030) forbids setting DON!! active with Character effects, the end-of-turn set does nothing"
+  },
+  {
+   "n": 9,
+   "card": "ST25-003",
+   "verdict": "tested",
+   "about": "Trashing 1 card with the replacement covers both this Character and another {Cross Guild} Character K.O.'d together.",
+   "test": "engine/test/qa/qa_st-23-28.test.ts > Q9: one hand card trashed replaces the removal of it and another {Cross Guild} Character removed together"
+  },
+  {
+   "n": 10,
+   "card": "ST26-001",
+   "verdict": "tested",
+   "about": "A [Sanji] with 6000 base power does not give Soba Mask the discount; 7000 base is needed.",
+   "test": "engine/test/cards/ST26-001.test.ts > the base power threshold is inclusive at 7000 ([Sanji] 7000) and 6000 is not enough"
+  },
+  {
+   "n": 11,
+   "card": "ST26-001",
+   "verdict": "tested",
+   "about": "Having both a 7000+ [San-Gorou] and [Sanji] still gives only -5 cost, not -10.",
+   "test": "engine/test/qa/qa_st-23-28.test.ts > Q11: with both a [San-Gorou] and a [Sanji] of 7000 base power the discount is still only -5"
+  },
+  {
+   "n": 12,
+   "card": "ST26-001",
+   "verdict": "tested",
+   "about": "With a qualifying [San-Gorou] or [Sanji], Soba Mask in hand counts as cost 2 for Law's \"cost 3 or less\" play.",
+   "test": "engine/test/qa/qa_st-23-28.test.ts > Q12: with such a Character it counts as cost 2 for an effect playing cost 3 or less",
+   "note": "OP01-047 Law is unscripted; a stand-in ability with the same play filter was planted."
+  },
+  {
+   "n": 13,
+   "card": "ST26-005",
+   "verdict": "tested",
+   "about": "Using the [On Play] and [When Attacking] in one turn still leaves the Leader's base power at 7000, not stacked.",
+   "test": "engine/test/qa/qa_st-23-28.test.ts > Q13: using the [On Play] and [When Attacking] in one turn leaves the Leader's base power at 7000"
+  },
+  {
+   "n": 14,
+   "card": "ST27-002",
+   "verdict": "tested",
+   "about": "Trashing Catarina Devon with its own [Activate: Main] is not a K.O., so [On K.O.] does not draw.",
+   "test": "engine/test/cards/ST27-002.test.ts > trashing it as the cost is not a K.O.: nothing is drawn"
+  },
+  {
+   "n": 15,
+   "card": "ST27-004",
+   "verdict": "tested",
+   "about": "Sanjuan.Wolf's cost can exceed 10: with 28 cards in the trash it gains +7 and costs 11.",
+   "test": "engine/test/qa/qa_st-23-28.test.ts > Q15: its cost may exceed 10: with 28 cards in the trash it is 4 + 7 = 11"
+  },
+  {
+   "n": 16,
+   "card": "ST27-005",
+   "verdict": "tested",
+   "about": "When Teach is K.O.'d, his [On K.O.] can add himself from the trash to the hand.",
+   "test": "engine/test/qa/qa_st-23-28.test.ts > Q16: [On K.O.] may add Teach himself (black) from the trash to the hand"
+  },
+  {
+   "n": 17,
+   "card": "ST27-005",
+   "verdict": "tested",
+   "about": "Teach's [Activate: Main] may K.O. one of your own Characters of cost 3 or less.",
+   "test": "engine/test/cards/ST27-005.test.ts > either side: your own Character with a cost of 3 or less is a candidate too"
+  },
+  {
+   "n": 18,
+   "card": "ST28-004",
+   "verdict": "tested",
+   "about": "The 2 given DON!! to return may be one each from two different cards, a Character and the Leader, or two Characters.",
+   "test": "engine/test/qa/qa_st-23-28.test.ts > Q18: the 2 given DON!! may come one each from two different cards (a Character and the Leader, or two Characters)"
+  }
+ ]
+}

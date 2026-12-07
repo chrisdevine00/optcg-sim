@@ -1,0 +1,319 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_op06.pdf?20240419",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "OP06-002",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 2,
+   "card": "OP06-006",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 3,
+   "card": "OP06-009",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 4,
+   "card": "OP06-009",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 5,
+   "card": "OP06-009",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 6,
+   "card": "OP06-013",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 7,
+   "card": "OP06-014",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 8,
+   "card": "OP06-018",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 9,
+   "card": "OP06-023",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 10,
+   "card": "OP06-024",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 11,
+   "card": "OP06-024",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 12,
+   "card": "OP06-026",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 13,
+   "card": "OP06-026",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 14,
+   "card": "OP06-028",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 15,
+   "card": "OP06-035",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 16,
+   "card": "OP06-038",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 17,
+   "card": "OP06-038",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 18,
+   "card": "OP06-042",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 19,
+   "card": "OP06-043",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 20,
+   "card": "OP06-044",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 21,
+   "card": "OP06-048",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 22,
+   "card": "OP06-048",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 23,
+   "card": "OP06-051",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 24,
+   "card": "OP06-054",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 25,
+   "card": "OP06-056",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 26,
+   "card": "OP06-056",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 27,
+   "card": "OP06-058",
+   "verdict": "tested",
+   "about": "The owner of the Characters being placed at the bottom decides their order.",
+   "test": "engine/test/qa/qa_op06.test.ts > Q27: the owner of the two Characters (not the player of the Event) chooses the order they go to the bottom"
+  },
+  {
+   "n": 28,
+   "card": "OP06-058",
+   "verdict": "tested",
+   "about": "You are not entitled to know the order in which the opponent's Characters go to the bottom of their deck.",
+   "test": "engine/test/qa/qa_op06.test.ts > Q28: the player of the Event is not told the order: the cards at the bottom of the opponent deck stay hidden"
+  },
+  {
+   "n": 29,
+   "card": "OP06-061",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 30,
+   "card": "OP06-065",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 31,
+   "card": "OP06-072",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 32,
+   "card": "OP06-074",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 33,
+   "card": "OP06-074",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 34,
+   "card": "OP06-074",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 35,
+   "card": "OP06-074",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 36,
+   "card": "OP06-074",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 37,
+   "card": "OP06-074",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 38,
+   "card": "OP06-074",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 39,
+   "card": "OP06-080",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 40,
+   "card": "OP06-083",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 41,
+   "card": "OP06-083",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 42,
+   "card": "OP06-083",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 43,
+   "card": "OP06-083",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 44,
+   "card": "OP06-086",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 45,
+   "card": "OP06-092",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 46,
+   "card": "OP06-092",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 47,
+   "card": "OP06-092",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 48,
+   "card": "OP06-102",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 49,
+   "card": "OP06-103",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 50,
+   "card": "OP06-106",
+   "verdict": "tested",
+   "about": "The card added from hand to Life is placed face-down and not shown to the opponent.",
+   "test": "engine/test/qa/qa_op06.test.ts > Q50: the card added from hand to Life is placed face-down and is not shown to the opponent"
+  },
+  {
+   "n": 51,
+   "card": "OP06-107",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 52,
+   "card": "OP06-111",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 53,
+   "card": "OP06-114",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 54,
+   "card": "OP06-115",
+   "verdict": "tested",
+   "about": "With 0 Life and an empty hand, the [Trigger] can still add the top deck card to Life.",
+   "test": "engine/test/qa/qa_op06.test.ts > Q54: with 0 Life and no card in hand the [Trigger] can still add the top card of the deck to Life"
+  },
+  {
+   "n": 55,
+   "card": "OP06-118",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 56,
+   "card": "OP06-083",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 57,
+   "card": "OP06-086",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 58,
+   "card": "OP06-086",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 59,
+   "card": "OP06-091",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 60,
+   "card": "OP06-042",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 61,
+   "card": "OP06-116",
+   "verdict": "not-scripted"
+  }
+ ]
+}

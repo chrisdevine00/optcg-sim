@@ -1,0 +1,31 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_st-09.pdf?20230728",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "ST09-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 2,
+   "card": "ST09-002",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 3,
+   "card": "ST09-008",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 4,
+   "card": "ST09-009",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 5,
+   "card": "ST09-010",
+   "verdict": "not-scripted"
+  }
+ ]
+}

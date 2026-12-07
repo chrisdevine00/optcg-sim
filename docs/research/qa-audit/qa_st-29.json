@@ -1,0 +1,56 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_st-29.pdf?20260109",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "ST29-007",
+   "verdict": "tested",
+   "about": "With no Life the [On K.O.] cost (a Life card to hand) cannot be paid, so you cannot just add a card to Life.",
+   "test": "engine/test/cards/ST29-007.test.ts > declining the optional cost changes nothing; with no Life the cost cannot be paid"
+  },
+  {
+   "n": 2,
+   "card": "ST29-008",
+   "verdict": "tested",
+   "about": "If the top Life card is already face-up, no card can be turned face-up instead of the K.O.",
+   "test": "engine/test/qa/qa_st-29.test.ts > Q2: with the top Life card already face-up, no Life card can be turned face-up instead of the K.O."
+  },
+  {
+   "n": 3,
+   "card": "ST29-013",
+   "verdict": "tested",
+   "about": "The Trigger card itself is not counted among the Life cards when Rob Lucci's Trigger resolves.",
+   "test": "engine/test/cards/ST29-013.test.ts > the bound counts the Life left after the damage (the Life card that carried the Trigger is gone)"
+  },
+  {
+   "n": 4,
+   "card": "ST29-014",
+   "verdict": "tested",
+   "about": "A [Rush: Character] Character can attack only rested Characters on the turn it is played, not active ones.",
+   "test": "engine/test/qa/qa_st-29.test.ts > Q4: [Rush: Character] still cannot attack an active Character, only a rested one"
+  },
+  {
+   "n": 5,
+   "card": "ST29-014",
+   "verdict": "tested",
+   "about": "A [Rush: Character] attacker can have its attack target changed to the Leader by OP14-060's effect.",
+   "test": "engine/test/qa/qa_st-29.test.ts > Q5: a [Rush: Character] that attacks a Character can have the attack target changed to the Leader"
+  },
+  {
+   "n": 6,
+   "card": "ST29-016",
+   "verdict": "tested",
+   "about": "Changing the attack target by an effect is not blocking, so [Unblockable] attackers can still be redirected by OP14-060.",
+   "test": "engine/test/qa/qa_st-29.test.ts > Q6: an [Unblockable] Character's attack on a Character can still be redirected by Doflamingo"
+  },
+  {
+   "n": 7,
+   "card": "ST29-016",
+   "verdict": "tested",
+   "about": "EB01-038's [Counter] can change an [Unblockable] attacker's target to a [Blocker] Character; changing target is not blocking.",
+   "test": "engine/test/qa/qa_st-29.test.ts > Q7: EB01-038 Oh Come My Way's [Counter] can move an [Unblockable] attacker's attack to a [Blocker] Character (planted: the card is not scripted)",
+   "note": "EB01-038 is not scripted: its [Counter] text is planted in the test."
+  }
+ ]
+}

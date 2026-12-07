@@ -240,3 +240,12 @@ Done: React renders at once and `StoreGate` holds only the routes that read save
 - **No rewind in watch mode;** Watch it again replays the seed from the start.
 - **The other side's hand is a text list** in the panel, without the card preview.
 
+## 30. Engine gaps from the Q&A audit (2026-12-06)
+
+29 rulings the engine gets wrong, each with an `it.fails` test in `engine/test/qa/`; grouped by cause in `docs/research/qa-audit/README.md`. In order of reach: negation seen by card filters and last-known keywords (8); a card that left the field still resolving its queued trigger, and conditions read too early (5); the order of simultaneous triggers and turn-player priority (5); replacements in groups (3); "all your Life" costs with 0 Life (2); cost modifiers with Usopp (2); Shanks's "cannot play from hand" (by paying the cost only), the 5-Character trash as "removed", a Prisoner blocking its own attack, and Otama's Q&A against its errata (1 each). When one is fixed, its test drops `it.fails` and its ledger row becomes `tested`.
+
+- **A prompt for each of two picks:** OP18-051's "cost 5 or less" and "cost 6 or less" picks read the same on screen ("Choose up to 1 of Characters"); `Selector` has no prompt.
+- **The Pirate AI plays OP18-051 badly:** it takes the first candidate in each pick, so it bottom-decks its own Mr.4 and leaves the opponent's cost 6 Character.
+- **Card data to recheck:** the OP-14 Q&A describes OP13-091 Marcus Mars and OP13-084 Ju Peter differently from our data (qa_op14_eb04 Q5).
+- **653 rulings wait on unscripted cards;** the ledger check flags each when its card is scripted.
+

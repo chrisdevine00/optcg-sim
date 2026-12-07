@@ -1,0 +1,127 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_st-30.pdf?20261120",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "ST30-001",
+   "verdict": "tested",
+   "about": "With no Characters (or none of 7000 base power or more) the Leader does not get -2000.",
+   "test": "engine/test/cards/ST30-001.test.ts > QA-ST30 row 1: with no Character of 7000 base power or more there is no -2000"
+  },
+  {
+   "n": 2,
+   "card": "ST30-001",
+   "verdict": "tested",
+   "about": "The Leader \"Luffy & Ace\" itself does not gain the +3000 on the opponent's turn; it applies to Character cards.",
+   "test": "engine/test/cards/ST30-001.test.ts > QA-ST30 row 2: the Leader itself (\"Luffy & Ace\") gets no +3000 on the opponent's turn"
+  },
+  {
+   "n": 3,
+   "card": "ST30-002",
+   "verdict": "tested",
+   "about": "\"Character card with 6000 power\" means exactly 6000, not 5000 or less.",
+   "test": "engine/test/cards/ST30-002.test.ts > 5000 and 7000 power Characters are not candidates, only exactly 6000"
+  },
+  {
+   "n": 4,
+   "card": "ST30-003",
+   "verdict": "tested",
+   "about": "\"Characters with 6000 base power\" means exactly 6000 base, not 5000 or less.",
+   "test": "engine/test/cards/ST30-003.test.ts > 5000 and 7000 base power Characters, and the Leader, get nothing (exact boundary on base power)"
+  },
+  {
+   "n": 5,
+   "card": "ST30-004",
+   "verdict": "tested",
+   "about": "The reveal cost needs Character cards of exactly 6000 power, not 5000 or less.",
+   "test": "engine/test/cards/ST30-004.test.ts > only exactly-6000 Characters are candidates for the reveal"
+  },
+  {
+   "n": 6,
+   "card": "ST30-006",
+   "verdict": "tested",
+   "about": "The trash cost needs a Character card of exactly 6000 power, not 5000 or less.",
+   "test": "engine/test/cards/ST30-006.test.ts > a 5000 Character, a 7000 Character and an Event are not 6000-power Characters: the cost cannot be paid"
+  },
+  {
+   "n": 7,
+   "card": "ST30-007",
+   "verdict": "tested",
+   "about": "If paying the rest cost leaves no active DON!!, the [On Play] cost cannot be paid and Ace gains no [Rush].",
+   "test": "engine/test/cards/ST30-007.test.ts > with no active DON!! left after paying 4 the cost cannot be paid"
+  },
+  {
+   "n": 8,
+   "card": "ST30-008",
+   "verdict": "tested",
+   "about": "The trash cost needs a Character card of exactly 6000 power, not 5000 or less.",
+   "test": "engine/test/cards/ST30-008.test.ts > 5000 and 7000 Characters and Events are not 6000-power Characters: the cost cannot be paid"
+  },
+  {
+   "n": 9,
+   "card": "ST30-009",
+   "verdict": "tested",
+   "about": "Only Characters of exactly 6000 base power are protected, not those with 5000 or less.",
+   "test": "engine/test/cards/ST30-009.test.ts > a Character with 5000 or 7000 base power is not protected (exact boundary on 6000)"
+  },
+  {
+   "n": 10,
+   "card": "ST30-011",
+   "verdict": "tested",
+   "about": "Only Characters of exactly 6000 base power are protected, not those with 5000 or less.",
+   "test": "engine/test/cards/ST30-011.test.ts > 5000 and 7000 base power Characters, Buggy itself and battle K.O.s are not protected"
+  },
+  {
+   "n": 11,
+   "card": "ST30-012",
+   "verdict": "tested",
+   "about": "If no active DON!! remains after playing Luffy, the optional rest cost is unavailable and he gains no [Rush].",
+   "test": "engine/test/cards/ST30-012.test.ts > [On Play]: with no active DON!! left the optional cost is not offered"
+  },
+  {
+   "n": 12,
+   "card": "ST30-014",
+   "verdict": "tested",
+   "about": "Only Characters of exactly 6000 base power can receive the DON!!, not those with 5000 or less.",
+   "test": "engine/test/cards/ST30-014.test.ts > only 6000 base power Characters are candidates: not 5000, not 7000, not Mr.3 (3000) or the Leader"
+  },
+  {
+   "n": 13,
+   "card": "ST30-015",
+   "verdict": "tested",
+   "about": "Only exactly 6000 base power counts toward the 2 Characters; a 5000-base one with DON!! to 6000 does not.",
+   "test": "engine/test/cards/ST30-015.test.ts > counts base power: a 5000 Character with 1 DON!! (current 6000) is not a second one"
+  },
+  {
+   "n": 14,
+   "card": "ST30-016",
+   "verdict": "tested",
+   "about": "The draw needs both [Portgas.D.Ace] and [Monkey.D.Luffy] Characters of exactly 6000 base power.",
+   "test": "engine/test/cards/ST30-016.test.ts > the Luffy must have 6000 base power: a 5000 [Monkey.D.Luffy] does not count"
+  },
+  {
+   "n": 15,
+   "card": "ST30-017",
+   "verdict": "tested",
+   "about": "\"Character card with 6000 power\" means exactly 6000, not 5000 or less.",
+   "test": "engine/test/cards/ST30-017.test.ts > only exactly 6000 power Characters are candidates (5000 and 7000 are not), and \"up to 1\" may take none"
+  },
+  {
+   "n": 16,
+   "card": "ST30-012",
+   "verdict": "tested",
+   "about": "A Character whose [Blocker] is negated by an effect is no longer treated as having [Blocker].",
+   "test": "engine/test/qa/qa_st-30.test.ts > Q16: a Character whose printed [Blocker] is negated is no longer treated as having [Blocker]",
+   "note": "Asked on ST30-012 because Luffy's [When Attacking] targets [Blocker] Characters."
+  },
+  {
+   "n": 17,
+   "card": "ST30-012",
+   "verdict": "tested",
+   "about": "A [Blocker] gained from another card's effect is kept even while the Character is negated.",
+   "test": "engine/test/qa/qa_st-30.test.ts > Q17: a [Blocker] gained from another card stays while the Character is negated",
+   "note": "Asked on ST30-012 because Luffy's [When Attacking] targets [Blocker] Characters."
+  }
+ ]
+}

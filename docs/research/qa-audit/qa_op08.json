@@ -1,0 +1,159 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_op08.pdf?20240830",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "OP08-001",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 2,
+   "card": "OP08-006",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 3,
+   "card": "OP08-014",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 4,
+   "card": "OP08-019",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 5,
+   "card": "OP08-036",
+   "verdict": "tested",
+   "about": "A Character that was active when the Event resolved but gets rested later still becomes active in the next Refresh Phase.",
+   "test": "engine/test/qa/qa_op08.test.ts > Q5: a Character that was active when the Event resolved and is rested later still becomes active in the next Refresh Phase"
+  },
+  {
+   "n": 6,
+   "card": "OP08-038",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 7,
+   "card": "OP08-039",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 8,
+   "card": "OP08-040",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 9,
+   "card": "OP08-043",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 10,
+   "card": "OP08-043",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 11,
+   "card": "OP08-044",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 12,
+   "card": "OP08-045",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 13,
+   "card": "OP08-046",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 14,
+   "card": "OP08-055",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 15,
+   "card": "OP08-058",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 16,
+   "card": "OP08-060",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 17,
+   "card": "OP08-063",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 18,
+   "card": "OP08-074",
+   "verdict": "tested",
+   "about": "DON!! returned at end of turn by Black Maria can trigger another card's \"when a DON!! card is returned\" effect.",
+   "test": "engine/test/qa/qa_op08.test.ts > Q18: DON!! returned at the end of the turn by this effect can trigger \"when a DON!! card is returned\" effects (ST34-001 Katakuri)"
+  },
+  {
+   "n": 19,
+   "card": "OP08-079",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 20,
+   "card": "OP08-082",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 21,
+   "card": "OP08-084",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 22,
+   "card": "OP08-098",
+   "verdict": "tested",
+   "about": "Kalgara's [When Attacking] can still play a {Shandian Warrior} at 0 Life; the Life part does nothing.",
+   "test": "engine/test/cards/OP08-098.test.ts > RL-48: usable at 0 Life: the Character is played and the Life part does nothing"
+  },
+  {
+   "n": 23,
+   "card": "OP08-105",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 24,
+   "card": "OP08-114",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 25,
+   "card": "OP08-118",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 26,
+   "card": "OP08-105",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 27,
+   "card": "OP08-105",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 28,
+   "card": "OP08-074",
+   "verdict": "tested",
+   "about": "Even if Black Maria left the field the same turn, DON!! are still returned at the end of that turn.",
+   "test": "engine/test/cards/OP08-074.test.ts > QA: the return still happens after Black Maria has left the field"
+  },
+  {
+   "n": 29,
+   "card": "OP08-105",
+   "verdict": "not-scripted"
+  }
+ ]
+}

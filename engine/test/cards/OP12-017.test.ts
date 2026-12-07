@@ -22,8 +22,10 @@ const ID = 'OP12-017';
 /** Red Event (cost 1) and a Purple Event (cost 0). */
 const RED_EVENT = 'OP01-028';
 const PURPLE_EVENT = 'OP15-074';
-/** Looked at: cost 3 Character, cost 2 Character, red Event, purple Event; then the 5th card. */
-const deck = [V.c3, V.c2, RED_EVENT, PURPLE_EVENT, PURPLE, V.c6];
+/** A red Character with cost 4 (a cost of 3 or more). */
+const RED_C3 = 'ST01-010';
+/** Looked at: red cost 4 Character, purple cost 3 Character (not red: not offered), red Event, purple Event; then the 5th card. */
+const deck = [RED_C3, V.c3, RED_EVENT, PURPLE_EVENT, PURPLE, V.c6];
 
 describe('OP12-017 Color of Observation Haki', () => {
   const start = (p1: Record<string, unknown> = {}) =>
@@ -47,13 +49,13 @@ describe('OP12-017 Color of Observation Haki', () => {
     expect(g.card(g.leader('p1')).don).toBe(1);
     const v = project(g.state, 'p1') as unknown as { looking: { card: string }[] };
     expect(v.looking).toHaveLength(4);
-    // Boundary: the cost 3 Character and the red Event; not the cost 2 Character, not the purple Event.
+    // The red Character and the red Event; not the purple (non-red) cost 3 Character, not the purple Event.
     expect(choices(g).sort()).toEqual(
-      [g.find('p1', 'deck', V.c3), g.find('p1', 'deck', RED_EVENT)].sort(),
+      [g.find('p1', 'deck', RED_C3), g.find('p1', 'deck', RED_EVENT)].sort(),
     );
-    pick(g, [g.find('p1', 'deck', V.c3)]);
-    expect(hand(g, 'p1')).toEqual([V.c3]);
-    expect(g.eventsOfType('CardRevealed').at(-1)!.card).toBe(V.c3);
+    pick(g, [g.find('p1', 'deck', RED_C3)]);
+    expect(hand(g, 'p1')).toEqual([RED_C3]);
+    expect(g.eventsOfType('CardRevealed').at(-1)!.card).toBe(RED_C3);
     finishOrder(g);
     // 3 cards went to the bottom; the card that was not looked at is on top.
     expect(cardsOf(g, 'p1', 'deck')[0]).toBe(PURPLE);

@@ -2,6 +2,15 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-06 — Every card script checked against Bandai's official Q&A rulings
+
+- **Context:** the owner saw card effects in sealed games not play out fully ("the christmas card", OP18-051) and asked for an official source to check every card against, then chose all sets' Q&As.
+- **Sources:** the Comprehensive Rules (v1.2.1) were already the engine's basis; the per-set Q&A PDFs (48, the newest 2026-11-20) had been read only up to OP-17 for the meta Leaders (`docs/research/rulings.md`), and the OP-18 Q&A never.
+- **Decision:** a ledger per Q&A file (`docs/research/qa-audit/`, README there) with a verdict for each of the 1,404 rulings, each ruling on a scripted card checked by a test that runs the engine (`engine/test/qa/`), and a check (`engine/test/qa-ledger.test.ts`) that no ruling is left unchecked and that scripting a card brings its rulings due. Bandai's text stays out of the repository (their site forbids reproduction): the rows are our paraphrases, and the PDFs are cached in `.cache/`.
+- **Result:** 700 rulings already held; 13 card scripts were wrong and are fixed (most: a Leader treated as every card name did not count; OP18-051's two picks were in an order that could make one unreachable, which is what the owner saw); 29 rulings need engine changes and are recorded as expected failures, grouped by cause in the README; 653 rulings are on cards with no script yet.
+- **Readings we chose:** OP17-117 Maser Saber with 1 or 2 cards in hand: the opponent may trash all of them (the Q&A's "whatever cards they have"), never part. OP16-081 Otama: the Q&A and the errata'd card text disagree; the script follows the card text until Bandai settles it.
+- **Not done here:** the engine gaps (BACKLOG §30), and a prompt that says which of two picks is being made (Mr.4's "cost 5 or less" then "cost 6 or less" read the same on screen).
+
 ## 2026-12-06 — Watch mode: the AI plays both decks, with its reason for every move
 
 - **Context:** the owner: "I also want to create a mode where I can watch the AI play Franky against a deck to see what it would do so we can refine logic and the decks together."

@@ -59,16 +59,12 @@ export const EB02_059: CardScript = {
                           },
                         },
                         {
+                          color: 'Yellow',
+                        },
+                        {
                           any: [
                             {
-                              all: [
-                                {
-                                  color: 'Yellow',
-                                },
-                                {
-                                  type: 'Straw Hat Crew',
-                                },
-                              ],
+                              type: 'Straw Hat Crew',
                             },
                             {
                               name: 'Sanji',
@@ -90,7 +86,7 @@ export const EB02_059: CardScript = {
     },
   ],
   rulings: [
-    'Read: "yellow" qualifies the {Straw Hat Crew} Characters only; any Character named [Sanji] (of cost 5 or less) is allowed whatever its color',
+    'Read (official Q&A EB02, 2026-12-06): "yellow" qualifies both the {Straw Hat Crew} Characters and [Sanji]: a [Sanji] of another color cannot be played, nor one of cost 6 or more',
     'Read: "Then, if ..." is an effect condition read after the power resolves; the Life count is the count then (the Event itself is not a Life card); the play does not depend on the power being given',
   ],
 };

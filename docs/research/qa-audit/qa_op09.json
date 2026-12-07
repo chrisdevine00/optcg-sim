@@ -1,0 +1,382 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_op09.pdf?20261120",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "OP09-001",
+   "verdict": "tested",
+   "about": "Once-per-turn Shanks may be declined on the first attack and used on a later attack the same turn.",
+   "test": "engine/test/cards/OP09-001.test.ts > W57-R5: \"can be activated\" is optional: declining does not spend the Once Per Turn, the next attack asks again"
+  },
+  {
+   "n": 2,
+   "card": "OP09-001",
+   "verdict": "tested",
+   "about": "Shanks fires whether the opposing attack comes from their Leader or from a Character.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q2: the opponent's Leader attacking triggers it just as a Character does"
+  },
+  {
+   "n": 3,
+   "card": "OP09-009",
+   "verdict": "tested",
+   "about": "A Character trashed by Benn.Beckman's On Play is not K.O.'d, so its [On K.O.] does not activate.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q3: a Character trashed by the [On Play] does not get its [On K.O.]"
+  },
+  {
+   "n": 4,
+   "card": "OP09-014",
+   "verdict": "tested",
+   "about": "A Blocker targeted by Limejuice stays unable to block this turn even if its power later rises above 4000.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q4: a chosen Blocker that later has 5000 or more still cannot activate [Blocker] this turn"
+  },
+  {
+   "n": 5,
+   "card": "OP09-018",
+   "verdict": "tested",
+   "about": "Get Out of Here! can K.O. a single Character with 4000 power.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q5: K.O.s a single Character with 4000 power"
+  },
+  {
+   "n": 6,
+   "card": "OP09-018",
+   "verdict": "tested",
+   "about": "Total power is summed with negatives: a -2000 Character plus a 6000 Character total 4000, so both may be K.O.'d.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q6: a Character at -2000 power and one at 6000 total 4000: both can be K.O.d"
+  },
+  {
+   "n": 7,
+   "card": "OP09-022",
+   "verdict": "tested",
+   "about": "Characters Lim plays rested are not 'rested by your effect', so such triggers (Perona) do not fire.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q7: a Character played rested by Lim is not \"rested by your effect\" (no [Your Turn] trigger)"
+  },
+  {
+   "n": 8,
+   "card": "OP09-030",
+   "verdict": "tested",
+   "about": "Trafalgar Law may return himself, and still plays an ODYSSEY cost 3-or-less Character other than Law.",
+   "test": "engine/test/cards/OP09-030.test.ts > Law may return himself: he goes to the hand and still cannot be played back by his own effect"
+  },
+  {
+   "n": 9,
+   "card": "OP09-031",
+   "verdict": "tested",
+   "about": "With only two Doflamingos rested, each End of Turn checks separately; only one ends up set active.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q9: with only two Doflamingos, both rested, only one is set active"
+  },
+  {
+   "n": 10,
+   "card": "OP09-032",
+   "verdict": "tested",
+   "about": "Rosinante set active by his own effect can still block the same attack.",
+   "test": "engine/test/cards/OP09-032.test.ts > [On Your Opponent's Attack]: a rested Rosinante is set active and can block"
+  },
+  {
+   "n": 11,
+   "card": "OP09-032",
+   "verdict": "tested",
+   "about": "Rosinante rested by the attacker's When Attacking is still set active by his On Opponent's Attack and can block.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q11: rested by the attacker's [When Attacking], Rosinante is still set active by his own effect"
+  },
+  {
+   "n": 12,
+   "card": "OP09-037",
+   "verdict": "tested",
+   "about": "With only three Lims rested, only one is set active: the condition is rechecked for each.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q12: with only three Lims, all rested, only one is set active"
+  },
+  {
+   "n": 13,
+   "card": "OP09-041",
+   "verdict": "tested",
+   "about": "A Blocker set active by the Counter cannot block in that battle: the Block Step is already over.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q13: a Blocker set active by the [Counter] cannot block in the same battle"
+  },
+  {
+   "n": 14,
+   "card": "OP09-052",
+   "verdict": "tested",
+   "about": "Marco's hand card is trashed when he is K.O.'d by an opponent's effect during their turn, then he returns rested.",
+   "test": "engine/test/cards/OP09-052.test.ts > [Opponent's Turn] K.O.'d by your opponent's effect: you may trash 1 card, then he is played from the trash rested"
+  },
+  {
+   "n": 15,
+   "card": "OP09-052",
+   "verdict": "tested",
+   "about": "Marco's owner may decline the hand trash; then Marco is not played and stays in the trash.",
+   "test": "engine/test/cards/OP09-052.test.ts > \"you may\": declining leaves Marco in the trash and the hand untouched"
+  },
+  {
+   "n": 16,
+   "card": "OP09-058",
+   "verdict": "tested",
+   "about": "The opponent of the Muggy Ball player chooses the Character (cost 6 or less) and returns it.",
+   "test": "engine/test/cards/OP09-058.test.ts > your opponent chooses 1 of their Characters with a cost of 6 or less and returns it to their hand"
+  },
+  {
+   "n": 17,
+   "card": "OP09-061",
+   "verdict": "tested",
+   "about": "Two separate DON!! -1 effects in a turn do not trigger Luffy; it needs 2 or more returned at once.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q17: two separate DON!! -1 in one turn do not fire it: it needs 2 returned at the same time"
+  },
+  {
+   "n": 18,
+   "card": "OP09-061",
+   "verdict": "tested",
+   "about": "Black Maria returning 2 or more DON!! at end of turn still triggers Luffy's Your Turn effect.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q18: Black Maria returning 2 or more DON!! at the end of the turn still fires it"
+  },
+  {
+   "n": 19,
+   "card": "OP09-081",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 20,
+   "card": "OP09-081",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 21,
+   "card": "OP09-081",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 22,
+   "card": "OP09-081",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 23,
+   "card": "OP09-081",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 24,
+   "card": "OP09-081",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 25,
+   "card": "OP09-086",
+   "verdict": "tested",
+   "about": "Burgess attacked while rested: trashing a +1000 Counter lifts the trash from 7 to 8 and his power rises for it.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q25: attacked while rested with 7 cards in trash, a +1000 Counter trashed from hand lifts the trash to 8 and he gains +2000 in total"
+  },
+  {
+   "n": 26,
+   "card": "OP09-089",
+   "verdict": "tested",
+   "about": "After the draw from Stronger, the drawn card is already in hand when choosing the -2 cost target.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q26: the drawn card is already in hand (and visible to its owner) when the -2 cost target is chosen"
+  },
+  {
+   "n": 27,
+   "card": "OP09-093",
+   "verdict": "not-applicable",
+   "about": "Negating the deck-limit text of a card changes nothing in play.",
+   "note": "Deck-construction text (\"any number of this card in your deck\"); the simulator does not enforce copy limits, so negating it changes nothing."
+  },
+  {
+   "n": 28,
+   "card": "OP09-093",
+   "verdict": "tested",
+   "about": "Negating an opposing Nami Leader with Teach: if their deck then runs out, they lose.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q28: an opposing Nami [OP03-040] negated and then drawn out of cards still loses",
+   "note": "OP03-040 is banned and unscripted, so a stand-in text is planted on it; the engine has no deck-out replacement, so the loss follows regardless."
+  },
+  {
+   "n": 29,
+   "card": "OP09-093",
+   "verdict": "tested",
+   "about": "A Character negated by Teach and K.O.'d does not activate its [On K.O.].",
+   "test": "engine/test/qa/qa_op09.test.ts > Q29: a negated Character that is K.O.'d does not get its [On K.O.]"
+  },
+  {
+   "n": 30,
+   "card": "OP09-093",
+   "verdict": "tested",
+   "about": "Negating a Character does not remove effects it receives from other cards (cost bonus stays).",
+   "test": "engine/test/qa/qa_op09.test.ts > Q30: negating a card does not undo effects it receives from another card"
+  },
+  {
+   "n": 31,
+   "card": "OP09-093",
+   "verdict": "tested",
+   "about": "The Character chosen by Teach cannot attack through the end of the opponent's next turn, then can again.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q31: the Character that cannot attack stays unable through the opponent's next turn, then can again"
+  },
+  {
+   "n": 32,
+   "card": "OP09-097",
+   "verdict": "not-applicable",
+   "about": "Negating the deck-limit text of a card changes nothing in play.",
+   "note": "Deck-construction text (\"any number of this card in your deck\"); the simulator does not enforce copy limits, so negating it changes nothing."
+  },
+  {
+   "n": 33,
+   "card": "OP09-097",
+   "verdict": "tested",
+   "about": "Negating an opposing Nami Leader with Black Vortex: if their deck then runs out, they lose.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q33: an opposing Nami [OP03-040] negated and then drawn out of cards still loses",
+   "note": "OP03-040 is banned and unscripted, so a stand-in text is planted on it; the engine has no deck-out replacement, so the loss follows regardless."
+  },
+  {
+   "n": 34,
+   "card": "OP09-097",
+   "verdict": "tested",
+   "about": "A Character negated by Black Vortex and K.O.'d does not activate its [On K.O.].",
+   "test": "engine/test/qa/qa_op09.test.ts > Q34: a negated Character that is K.O.'d does not get its [On K.O.]"
+  },
+  {
+   "n": 35,
+   "card": "OP09-097",
+   "verdict": "tested",
+   "about": "Negating a Character with Black Vortex does not remove effects it receives from other cards.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q35: negating a card does not undo effects it receives from another card"
+  },
+  {
+   "n": 36,
+   "card": "OP09-098",
+   "verdict": "not-applicable",
+   "about": "Negating the deck-limit text of a card changes nothing in play.",
+   "note": "Deck-construction text (\"any number of this card in your deck\"); the simulator does not enforce copy limits, so negating it changes nothing."
+  },
+  {
+   "n": 37,
+   "card": "OP09-098",
+   "verdict": "tested",
+   "about": "Negating an opposing Nami Leader with Black Hole's Trigger: if their deck then runs out, they lose.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q37: used from the [Trigger] on an opposing Nami [OP03-040], the Leader is negated and an empty deck still loses",
+   "note": "OP03-040 is banned and unscripted, so a stand-in text is planted on it; the engine has no deck-out replacement, so the loss follows regardless."
+  },
+  {
+   "n": 38,
+   "card": "OP09-098",
+   "verdict": "tested",
+   "about": "A Character negated by Black Hole and K.O.'d does not activate its [On K.O.].",
+   "test": "engine/test/qa/qa_op09.test.ts > Q38: a negated Character that is K.O.'d does not get its [On K.O.]"
+  },
+  {
+   "n": 39,
+   "card": "OP09-098",
+   "verdict": "tested",
+   "about": "Negating a Character with Black Hole does not remove effects it receives from other cards.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q39: negating a card does not undo effects it receives from another card"
+  },
+  {
+   "n": 40,
+   "card": "OP09-098",
+   "verdict": "tested",
+   "about": "After Tempest Kick's -3 cost on Jack, Black Hole negates his +4 cost, leaving cost 4, so he is K.O.'d.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q40: a Jack [OP08-084] given -3 cost by another effect can be K.O.d: negation removes its own +4 cost",
+   "note": "OP08-084 Jack is unscripted; its +4 cost text is planted as a stand-in."
+  },
+  {
+   "n": 41,
+   "card": "OP09-100",
+   "verdict": "tested",
+   "about": "Karasu's Trigger Life total excludes Karasu: with 5 Life cards remaining and an Army Leader it is played.",
+   "test": "engine/test/cards/OP09-100.test.ts > with a {Revolutionary Army} Leader and a total of 5 Life cards left (boundary), it is played",
+   "note": "Next test (total 6, not played) covers the other side."
+  },
+  {
+   "n": 42,
+   "card": "OP09-101",
+   "verdict": "tested",
+   "about": "Kuzan's On Play does nothing when there is no cost 3-or-less opposing Character to place; no draw or trash.",
+   "test": "engine/test/cards/OP09-101.test.ts > W57-R1: with no Character of cost 3 or less the cost is not payable: no question, nothing happens"
+  },
+  {
+   "n": 43,
+   "card": "OP09-103",
+   "verdict": "tested",
+   "about": "Koala draws only if a Character was actually played; choosing none gives no draw.",
+   "test": "engine/test/cards/OP09-103.test.ts > \"If you do\": no Character played means no draw (the Life card is still added)"
+  },
+  {
+   "n": 44,
+   "card": "OP09-105",
+   "verdict": "tested",
+   "about": "Sanji's Trigger works with 1 card in hand: the top deck card is still added to Life.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q44: with 1 card in hand the Life card is still added from the top of the deck"
+  },
+  {
+   "n": 45,
+   "card": "OP09-104",
+   "verdict": "tested",
+   "about": "Sabo still takes a Life card to hand with 2 or more Life even if no Army Character was added.",
+   "test": "engine/test/cards/OP09-104.test.ts > \"up to 1\": adding nothing still takes a Life card when you have 2 or more"
+  },
+  {
+   "n": 46,
+   "card": "OP09-108",
+   "verdict": "tested",
+   "about": "Kuma's Trigger Life total excludes Kuma himself.",
+   "test": "engine/test/cards/OP09-108.test.ts > with a {Revolutionary Army} Leader and a total of 5 Life cards left (boundary), it is played",
+   "note": "Boundary tests: total 5 played, total 6 trashed."
+  },
+  {
+   "n": 47,
+   "card": "OP09-112",
+   "verdict": "tested",
+   "about": "Belo Betty's Trigger Life total excludes Betty herself.",
+   "test": "engine/test/cards/OP09-112.test.ts > with a Revolutionary Army Leader and a total of 5 Life cards left, it is played",
+   "note": "Boundary tests: total 5 played, total 6 not played."
+  },
+  {
+   "n": 48,
+   "card": "OP09-114",
+   "verdict": "tested",
+   "about": "Lindbergh's Trigger Life total excludes Lindbergh himself.",
+   "test": "engine/test/cards/OP09-114.test.ts > with a total of 5 Life cards left, it is played (any Leader)",
+   "note": "Boundary tests: total 5 played, total 6 not played."
+  },
+  {
+   "n": 49,
+   "card": "OP09-118",
+   "verdict": "tested",
+   "about": "Roger wins when the opponent blocks any attack, not only Roger's, while either player has 0 Life.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q49: another Character's attack blocked while the opponent has 0 Life wins the game"
+  },
+  {
+   "n": 50,
+   "card": "OP09-118",
+   "verdict": "engine-gap",
+   "about": "Roger does not win if the blocker's own On Block empties Life afterwards: only Life at Blocker activation counts.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q50: the block's own [On Block] emptying the Life afterwards does not win (checked when [Blocker] is activated)",
+   "note": "Engine resolves the non-turn player's [On Block] before Roger's turn-player trigger, so Life is already 0 and p1 wins. Order of simultaneous triggers (engine/src/actions.ts block case) needs fixing."
+  },
+  {
+   "n": 51,
+   "card": "OP09-068",
+   "verdict": "tested",
+   "about": "Negating Chopper afterwards does not remove the Blocker it already gained.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q51: the [Blocker] it gained is not removed by a later \"negate the effect\" on it"
+  },
+  {
+   "n": 52,
+   "card": "OP09-084",
+   "verdict": "tested",
+   "about": "Negating Catarina afterwards does not remove the Blocker she already gained.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q52: the [Blocker] it gained is not removed by a later \"negate the effect\" on it"
+  },
+  {
+   "n": 53,
+   "card": "OP09-058",
+   "verdict": "tested",
+   "about": "The opponent may choose a Character that cannot be removed by your effects; it simply stays on the field.",
+   "test": "engine/test/qa/qa_op09.test.ts > Q53: the opponent may choose a Character that cannot be removed by your effects; it stays on the field"
+  },
+  {
+   "n": 54,
+   "card": "OP09-115",
+   "verdict": "engine-gap",
+   "about": "A Character with a Trigger whose effect is negated no longer counts as having a Trigger (Ice Block Partisan).",
+   "test": "engine/test/qa/qa_op09.test.ts > Q54: a Character whose effect is negated no longer counts as having a [Trigger]",
+   "note": "Filter hasTrigger (engine/src/effects/eval.ts) reads the printed card and ignores negation, so negated Monet is still a legal target."
+  }
+ ]
+}

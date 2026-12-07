@@ -1,0 +1,303 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_op13.pdf?20260206",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "OP13-001",
+   "verdict": "tested",
+   "about": "Active DON!! are counted when the attack is declared, before any Counter, so spending DON!! on a Counter first does not enable it.",
+   "test": "engine/test/cards/OP13-001.test.ts > RL-46 (QA-OP13): the active DON!! are counted at the attack, before any Counter"
+  },
+  {
+   "n": 2,
+   "card": "OP13-002",
+   "verdict": "tested",
+   "about": "On taking damage, the [Trigger] is always resolved first; the Leader's draw comes after, and the player cannot choose the order.",
+   "test": "engine/test/qa/qa_op13.test.ts > Q2/Q3: a [Trigger] resolves first, then the Leader's \"when you take damage\" draw; no order is offered"
+  },
+  {
+   "n": 3,
+   "card": "OP13-002",
+   "verdict": "tested",
+   "about": "The same: the [Trigger] activates first, the damage-draw effect afterwards, with no choice of order.",
+   "test": "engine/test/qa/qa_op13.test.ts > Q2/Q3: a [Trigger] resolves first, then the Leader's \"when you take damage\" draw; no order is offered"
+  },
+  {
+   "n": 4,
+   "card": "OP13-003",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 5,
+   "card": "OP13-008",
+   "verdict": "tested",
+   "about": "Ivankov can trash himself instead of his own K.O. by an opposing effect; he is trashed, not K.O.'d, so K.O. effects do not fire.",
+   "test": "engine/test/qa/qa_op13.test.ts > Q5: trashing Ivankov instead of a K.O. is not a K.O. (no K.O. happens)"
+  },
+  {
+   "n": 6,
+   "card": "OP13-012",
+   "verdict": "tested",
+   "about": "An {Alabasta} card of cost 1 or less cannot be added; the pick needs cost 2 or more of either type.",
+   "test": "engine/test/cards/OP13-012.test.ts > boundary: only cost 2 or more is offered (a cost 1 Alabasta/Straw Hat Crew card and a cost 5 card of neither type are not)"
+  },
+  {
+   "n": 7,
+   "card": "OP13-017",
+   "verdict": "tested",
+   "about": "Dragon at 2000 power or less can still take the -2000 instead of a removal; his power just drops further.",
+   "test": "engine/test/qa/qa_op13.test.ts > Q7: at 2000 power or less Dragon can still take the -2000 instead (power goes to 0 or below)"
+  },
+  {
+   "n": 8,
+   "card": "OP13-023",
+   "verdict": "tested",
+   "about": "After its [On Play] bars base cost 5+ Characters, a later [On K.O.] the same turn cannot play a base cost 5 Character.",
+   "test": "engine/test/cards/OP13-023.test.ts > [On K.O.]: is not blocked by the base-cost-5 restriction when the K.O. comes later with a cost 4 pick; a base cost 5 pick is blocked the same turn (reading)"
+  },
+  {
+   "n": 9,
+   "card": "OP13-028",
+   "verdict": "engine-gap",
+   "about": "The ban covers only playing from hand by paying the normal cost, so another effect that plays a Character from hand still works.",
+   "test": "engine/test/qa/qa_op13.test.ts > Q9: after the [On Play], an effect that plays a Character from your hand still works",
+   "note": "Engine/DSL: the script uses restrict cannotPlay {from:'hand'}, which bars every play from hand, effects included (the effect's pick comes with max 0). A scope for 'by paying cost only' is missing in the DSL/engine. it.fails."
+  },
+  {
+   "n": 10,
+   "card": "OP13-031",
+   "verdict": "tested",
+   "about": "Law may return himself to hand as the cost and still play a cost 5 or less Character from hand rested.",
+   "test": "engine/test/cards/OP13-031.test.ts > Law may return himself (a Character of yours); then he is in hand and a cost 5 Character is played"
+  },
+  {
+   "n": 11,
+   "card": "OP13-032",
+   "verdict": "tested",
+   "about": "A Character that cannot be rested cannot attack.",
+   "test": "engine/test/cards/OP13-032.test.ts > the protected Character cannot attack on the opponent's next turn, and the lock ends after their End Phase"
+  },
+  {
+   "n": 12,
+   "card": "OP13-032",
+   "verdict": "tested",
+   "about": "A Character that cannot be rested cannot use an effect whose cost is resting that Character.",
+   "test": "engine/test/qa/qa_op13.test.ts > Q12: a Character that cannot be rested cannot use an effect whose cost is resting it"
+  },
+  {
+   "n": 13,
+   "card": "OP13-032",
+   "verdict": "tested",
+   "about": "A Character that cannot be rested cannot activate [Blocker].",
+   "test": "engine/test/qa/qa_op13.test.ts > Q13: a Character that cannot be rested cannot activate [Blocker]"
+  },
+  {
+   "n": 14,
+   "card": "OP13-032",
+   "verdict": "tested",
+   "about": "A Character that cannot be rested is not rested by any other card's effect, yours or the opponent's.",
+   "test": "engine/test/cards/OP13-032.test.ts > [On Play]: up to 1 opposing Character with a cost of 8 or less cannot be rested (boundary 8)"
+  },
+  {
+   "n": 15,
+   "card": "OP13-033",
+   "verdict": "tested",
+   "about": "\"Your opponent's card\" means a Leader, Character, DON!! or Stage on their field; all are valid targets of the rest.",
+   "test": "engine/test/qa/qa_op13.test.ts > Q15: \"your opponent's card\" includes a Stage on their field"
+  },
+  {
+   "n": 16,
+   "card": "OP13-042",
+   "verdict": "tested",
+   "about": "The DON!! can be given as 2 to the Leader and 2 to one Character.",
+   "test": "engine/test/cards/OP13-042.test.ts > then gives your Leader and 1 Character 2 rested DON!! each"
+  },
+  {
+   "n": 17,
+   "card": "OP13-042",
+   "verdict": "tested",
+   "about": "The DON!! cannot be given to two different Characters; only the Leader and one Character.",
+   "test": "engine/test/qa/qa_op13.test.ts > Q17: the DON!! can go to the Leader and one Character only, never to two Characters"
+  },
+  {
+   "n": 18,
+   "card": "OP13-047",
+   "verdict": "tested",
+   "about": "Fossa can trash herself instead of her own K.O. by an opposing effect; she is trashed, not K.O.'d, so no K.O. effects fire.",
+   "test": "engine/test/qa/qa_op13.test.ts > Q18: trashing Fossa instead of a K.O. is not a K.O. (no K.O. happens)"
+  },
+  {
+   "n": 19,
+   "card": "OP13-051",
+   "verdict": "tested",
+   "about": "With the mono-coloured [Boa Hancock] Leader, the [On K.O.] draws 2.",
+   "test": "engine/test/cards/OP13-051.test.ts > a mono-colored [Boa Hancock] Leader draws 2"
+  },
+  {
+   "n": 20,
+   "card": "OP13-053",
+   "verdict": "tested",
+   "about": "Teach can trash himself as the cost and still draw 1; his battle ends after the Attack Step.",
+   "test": "engine/test/qa/qa_op13.test.ts > Q20: Teach may trash himself as the cost and still draw; his battle then ends"
+  },
+  {
+   "n": 21,
+   "card": "OP13-054",
+   "verdict": "tested",
+   "about": "With 4 or more Life nothing happens, so no rested DON!! is given to the Leader.",
+   "test": "engine/test/cards/OP13-054.test.ts > must not draw nor give with 4 Life cards (\"Then\" is inside the \"If\")"
+  },
+  {
+   "n": 22,
+   "card": "OP13-060",
+   "verdict": "tested",
+   "about": "Toki can trash herself instead of her own K.O. by an opposing effect; she is trashed, not K.O.'d, so no K.O. effects fire.",
+   "test": "engine/test/qa/qa_op13.test.ts > Q22: trashing Toki instead of a K.O. is not a K.O. (no K.O. happens)"
+  },
+  {
+   "n": 23,
+   "card": "OP13-064",
+   "verdict": "tested",
+   "about": "Characters the opponent plays after the [On Play] resolved are not given -2000; only those on the field then.",
+   "test": "engine/test/qa/qa_op13.test.ts > Q23: Characters the opponent plays after the [On Play] resolves are not given -2000"
+  },
+  {
+   "n": 24,
+   "card": "OP13-077",
+   "verdict": "tested",
+   "about": "A Character with 5000 base power cannot be K.O.'d by the 4000/3000 picks even if its current power is 3000.",
+   "test": "engine/test/qa/qa_op13.test.ts > Q24: a Character with 5000 base power cannot be K.O.d even when its current power is 3000"
+  },
+  {
+   "n": 25,
+   "card": "OP13-079",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 26,
+   "card": "OP13-079",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 27,
+   "card": "OP13-079",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 28,
+   "card": "OP13-079",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 29,
+   "card": "OP13-082",
+   "verdict": "tested",
+   "about": "Five Elders itself is trashed along with all your other Characters.",
+   "test": "engine/test/cards/OP13-082.test.ts > [Activate: Main] with an [Imu] Leader: rest 1 DON!! and trash 1 card from your hand: trash all your Characters, then play up to 5 \"Five Elders\" Characters with 5000 power and different names from your trash"
+  },
+  {
+   "n": 30,
+   "card": "OP13-084",
+   "verdict": "not-scripted"
+  },
+  {
+   "n": 31,
+   "card": "OP13-097",
+   "verdict": "tested",
+   "about": "With 0 Characters the condition fails, so no Character can be K.O.'d.",
+   "test": "engine/test/cards/OP13-097.test.ts > empty board (M6b-Q21 reading): \"only {Celestial Dragons}\" is false with no Character, no K.O. target is even offered"
+  },
+  {
+   "n": 32,
+   "card": "OP13-098",
+   "verdict": "tested",
+   "about": "A Stage with cost 6 or less cannot be K.O.'d; only a cost 7 Stage is a target.",
+   "test": "engine/test/cards/OP13-098.test.ts > a Stage with cost 6 is not a candidate"
+  },
+  {
+   "n": 33,
+   "card": "OP13-100",
+   "verdict": "tested",
+   "about": "A Character with [Trigger] that you just played can itself be given the rested DON!!.",
+   "test": "engine/test/qa/qa_op13.test.ts > Q33: the Character with a [Trigger] that was just played can itself receive the DON!!"
+  },
+  {
+   "n": 34,
+   "card": "OP13-102",
+   "verdict": "tested",
+   "about": "With more Life than the opponent, neither the draw nor the rest happens.",
+   "test": "engine/test/cards/OP13-102.test.ts > more Life than the opponent: no draw and no rest either (a \"Then\" after a failed \"If\" does not resolve, M4b-5)"
+  },
+  {
+   "n": 35,
+   "card": "OP13-106",
+   "verdict": "tested",
+   "about": "A Character played by its own [Trigger] was not on the field when it activated, so it does not gain [Blocker].",
+   "test": "engine/test/cards/OP13-106.test.ts > the Character played by its own [Trigger] was not on the field when the [Trigger] activated"
+  },
+  {
+   "n": 36,
+   "card": "OP13-108",
+   "verdict": "tested",
+   "about": "Without an {Egghead} Leader the opponent does not add a Life card to their hand.",
+   "test": "engine/test/cards/OP13-108.test.ts > without {Egghead} there is no [Rush] and the opponent keeps their Life (\"Then\" after a failed \"If\", M4b-5)"
+  },
+  {
+   "n": 37,
+   "card": "OP13-109",
+   "verdict": "tested",
+   "about": "If the top Life card is already face-up, the replacement cannot be used.",
+   "test": "engine/test/cards/OP13-109.test.ts > when the top Life card is already face-up the cost cannot be paid: it is removed"
+  },
+  {
+   "n": 38,
+   "card": "OP13-113",
+   "verdict": "tested",
+   "about": "Lilith cannot be played by her own [Trigger]; it only activates her [On Play] and she goes to the trash.",
+   "test": "engine/test/cards/OP13-113.test.ts > [Trigger] activates the [On Play] effect"
+  },
+  {
+   "n": 39,
+   "card": "OP13-118",
+   "verdict": "tested",
+   "about": "With a mono-green Leader you can play base cost 5+ Characters, but the 4 DON!! are not set active either.",
+   "test": "engine/test/cards/OP13-118.test.ts > with a Leader that is not multicolored nothing happens, and the \"Then\" restriction is skipped with the guard (CR 4-10-1)"
+  },
+  {
+   "n": 40,
+   "card": "OP13-119",
+   "verdict": "tested",
+   "about": "After you return a Character, the opponent may choose not to play a Character from hand.",
+   "test": "engine/test/cards/OP13-119.test.ts > \"up to\" on both sides: the opponent may decline to play, and the returned Character stays in their hand"
+  },
+  {
+   "n": 41,
+   "card": "OP13-119",
+   "verdict": "tested",
+   "about": "If you returned no Character, the opponent cannot play a Character from hand.",
+   "test": "engine/test/cards/OP13-119.test.ts > \"you may\": choosing no Character returns nothing and the opponent plays nothing (and is not asked)"
+  },
+  {
+   "n": 42,
+   "card": "OP13-119",
+   "verdict": "tested",
+   "about": "The opponent still plays a Character after a return even if you gave no rested DON!! to your Leader.",
+   "test": "engine/test/cards/OP13-119.test.ts > \"Then\" after the DON!! give: declining the give (\"up to 1\") does not stop the return"
+  },
+  {
+   "n": 43,
+   "card": "OP13-119",
+   "verdict": "tested",
+   "about": "A Koala Leader owner who plays a Character via this effect does not trigger their own Leader (it watches their opponent's plays).",
+   "test": "engine/test/qa/qa_op13.test.ts > Q43: the opponent playing a Character through this effect does not trigger their own [Koala] Leader"
+  },
+  {
+   "n": 44,
+   "card": "OP13-120",
+   "verdict": "tested",
+   "about": "A cost 9 or more Character can go above 10 cost with the +2.",
+   "test": "engine/test/qa/qa_op13.test.ts > Q44: a Character of cost 9 or more goes above 10 with +2 cost"
+  }
+ ]
+}

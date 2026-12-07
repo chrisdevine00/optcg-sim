@@ -1,0 +1,276 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_op18.pdf?20261120",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "OP18-001",
+   "verdict": "tested",
+   "about": "Two Alabasta Characters K.O.d at once by an opponent effect: the once-per-turn trigger draws a single card.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q1: two {Alabasta} Characters K.O.d at once by an opponent effect still draw only 1 card"
+  },
+  {
+   "n": 2,
+   "card": "OP18-004",
+   "verdict": "tested",
+   "about": "At 7000 power Karoo has Rush, Banish and Unblockable together: each tier applies independently.",
+   "test": "engine/test/cards/OP18-004.test.ts > at 7000 power it also gains [Unblockable]"
+  },
+  {
+   "n": 3,
+   "card": "OP18-005",
+   "verdict": "tested",
+   "about": "A lone Kung Fu Jugon counts itself and gains +1000 power.",
+   "test": "engine/test/cards/OP18-005.test.ts > on your turn a lone Jugon counts itself: +1000"
+  },
+  {
+   "n": 4,
+   "card": "OP18-005",
+   "verdict": "fixed",
+   "about": "A Leader treated as having all card names counts as a [Kung Fu Jugon] for the power count.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q4: a Leader treated as having all card names counts as a [Kung Fu Jugon]",
+   "note": "Script counted only your Characters; now counts from [\"leader\",\"characters\"] (cards/effects/OP-18/OP18-005.ts)."
+  },
+  {
+   "n": 5,
+   "card": "OP18-006",
+   "verdict": "tested",
+   "about": "A Leader treated as having all card names lets Koza count [Nefeltari Vivi]: Rush and +1000.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q5: that same Leader lets Koza gain [Rush] and +1000 as if it were [Nefeltari Vivi]"
+  },
+  {
+   "n": 6,
+   "card": "OP18-015",
+   "verdict": "tested",
+   "about": "Eyelashes may give its -3000 to any opposing Leader or Character, not only the one that attacked.",
+   "test": "engine/test/cards/OP18-015.test.ts > the target can be the opponent's Leader or a Character, never your own cards"
+  },
+  {
+   "n": 7,
+   "card": "OP18-017",
+   "verdict": "tested",
+   "about": "Zoro removed by an opponent effect can use his own replacement: your Leader gets -2000 instead.",
+   "test": "engine/test/cards/OP18-017.test.ts > a Character without the {Alabasta} type is not protected; Zoro covers himself (Q4)"
+  },
+  {
+   "n": 8,
+   "card": "OP18-018",
+   "verdict": "tested",
+   "about": "Alabasta Characters played after the Main resolved do not receive its +1000 power.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q8: an {Alabasta} Character played after the [Main] resolved does not get the +1000"
+  },
+  {
+   "n": 9,
+   "card": "OP18-019",
+   "verdict": "tested",
+   "about": "With no Characters of your own, the Main still gives an opposing Character -3000.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q9: with no Characters at all the [Main] still gives an opponent Character -3000"
+  },
+  {
+   "n": 10,
+   "card": "OP18-020",
+   "verdict": "engine-gap",
+   "about": "With 0 Life cards the Counter cannot be used at all: no Life moved, no -5000.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q10: with 0 Life cards the [Counter] cannot be used: no -5000 to the opponent",
+   "note": "Engine treats \"add all Life\" costs as payable with 0 cards (eval.ts lifeToHand/trashLife n:\"all\", run.ts), so the Counter resolves and gives -5000. Same root as Q37; OP18-020 card test still asserts the old reading."
+  },
+  {
+   "n": 11,
+   "card": "OP18-021",
+   "verdict": "tested",
+   "about": "\"+3000 Counter\": a Stage in hand can be used in the Counter step like a Counter card, giving +3000.",
+   "test": "engine/test/cards/OP18-021.test.ts > a Stage is trashed as a Counter for +3000 during the battle"
+  },
+  {
+   "n": 12,
+   "card": "OP18-022",
+   "verdict": "tested",
+   "about": "Leader set active by its When Attacking effect and still active at next Refresh Phase simply stays active.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q12: a Leader set active by its [When Attacking] and still active next turn simply stays active"
+  },
+  {
+   "n": 13,
+   "card": "OP18-026",
+   "verdict": "tested",
+   "about": "Sanji removed by an opponent effect may use his own replacement and be trashed instead (not K.O.d).",
+   "test": "engine/test/qa/qa_op18.test.ts > Q13: Sanji removed by an opponent effect can be trashed by his own effect instead"
+  },
+  {
+   "n": 14,
+   "card": "OP18-029",
+   "verdict": "tested",
+   "about": "Chopper set active by its When Attacking effect and still active next Refresh simply stays active.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q14: Chopper set active by his [When Attacking] and still active next turn simply stays active"
+  },
+  {
+   "n": 15,
+   "card": "OP18-031",
+   "verdict": "tested",
+   "about": "An active Robin removed by an opponent effect can rest herself instead.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q15: an active Robin removed by an opponent effect can rest herself instead"
+  },
+  {
+   "n": 16,
+   "card": "OP18-031",
+   "verdict": "tested",
+   "about": "An already rested Robin cannot rest herself to replace another Character's removal.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q16: an already rested Robin cannot rest herself to save one of your Characters"
+  },
+  {
+   "n": 17,
+   "card": "OP18-031",
+   "verdict": "tested",
+   "about": "Robin's End of Your Turn sets only your own DON!! active, never the opponent's.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q17: the [End of Your Turn] sets only your own DON!! active, never the opponent's"
+  },
+  {
+   "n": 18,
+   "card": "OP18-034",
+   "verdict": "tested",
+   "about": "Franky's On Play can play a {Straw Hat Crew} or {Franky Family} Stage of cost 5 or less from hand.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q18: the [On Play] can play a {Straw Hat Crew} Stage with a cost of 5 or less from the hand"
+  },
+  {
+   "n": 19,
+   "card": "OP18-037",
+   "verdict": "tested",
+   "about": "Yokozuna's On K.O. rests any of the opponent's cards: Character, Stage, Leader or DON!!.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q19: the [On K.O.] can rest an opponent's Stage, Leader or DON!! card, not only a Character"
+  },
+  {
+   "n": 20,
+   "card": "OP18-041",
+   "verdict": "tested",
+   "about": "With the opponent holding no cards, the Leader effect still draws for you and just does nothing to them.",
+   "test": "engine/test/cards/OP18-041.test.ts > an opponent with no hand just lets you draw"
+  },
+  {
+   "n": 21,
+   "card": "OP18-041",
+   "verdict": "tested",
+   "about": "The Leader's draw cannot be refused: when the trigger condition is met you must draw and the opponent trashes.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q21: the draw cannot be refused: no \"you may\" is asked"
+  },
+  {
+   "n": 22,
+   "card": "OP18-041",
+   "verdict": "tested",
+   "about": "The opponent of the Leader's controller chooses which card they trash from their hand.",
+   "test": "engine/test/cards/OP18-041.test.ts > your {Baroque Works} Character with 3000 base power K.O.'d: draw 1, the opponent trashes 1 of their choice"
+  },
+  {
+   "n": 23,
+   "card": "OP18-046",
+   "verdict": "tested",
+   "about": "Mr.0 & Ms. All Sunday may give the Leader and each Character 0, 1 or 2 rested DON!!, including none.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q23: each target may be given 0, 1 or 2 rested DON!!, so giving none at all is allowed"
+  },
+  {
+   "n": 24,
+   "card": "OP18-051",
+   "verdict": "fixed",
+   "about": "Mr.4 may place one of my Characters and one of the opponent's, each to its owner's deck bottom.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q24: one of my Characters and one of the opponent's go to the bottom of their own owners' decks",
+   "note": "The ruling itself already held. Script fixed for the owner-reported partial play: the cost 5 or less slot is now picked first, so a cost 5 pick can no longer strand a cost 6 Character."
+  },
+  {
+   "n": 25,
+   "card": "OP18-054",
+   "verdict": "tested",
+   "about": "Mr.8 himself removed by an opponent effect can trash 1 card from hand instead.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q25: Mr.8 himself removed by an opponent effect can be saved by trashing 1 card from the hand"
+  },
+  {
+   "n": 26,
+   "card": "OP18-056",
+   "verdict": "tested",
+   "about": "Mr.13's cost may be a different Mr.13 already on the field; the opponent also trashes a card.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q26: a different Mr.13 already on the field can be placed at the bottom of the deck as the cost"
+  },
+  {
+   "n": 27,
+   "card": "OP18-061",
+   "verdict": "tested",
+   "about": "Iceburg may add a Stage card that is not {Water Seven}.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q27: the [On Play] can add a Stage card that is not {Water Seven}"
+  },
+  {
+   "n": 28,
+   "card": "OP18-071",
+   "verdict": "tested",
+   "about": "Trebol himself removed by an opponent effect can still use his own DON!! -1 replacement.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q28: Trebol himself removed by an opponent effect can be saved by DON!! -1"
+  },
+  {
+   "n": 29,
+   "card": "OP18-076",
+   "verdict": "tested",
+   "about": "A 6000 base Leader lowered to 5000 by another effect still qualifies for the +1000 (current power).",
+   "test": "engine/test/qa/qa_op18.test.ts > Q29: a Leader of 6000 base power lowered to 5000 by another effect can still be given +1000"
+  },
+  {
+   "n": 30,
+   "card": "OP18-078",
+   "verdict": "tested",
+   "about": "Mini-Merry gives rested DON!! to at most 4 cards in total: 5 targets is not allowed.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q30: the [Activate: Main] gives rested DON!! to at most 4 cards in total, never 5"
+  },
+  {
+   "n": 31,
+   "card": "OP18-089",
+   "verdict": "tested",
+   "about": "The opponent of the player using Dorry's On Play chooses which card they trash.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q31: the opponent chooses which card they trash from their hand"
+  },
+  {
+   "n": 32,
+   "card": "OP18-099",
+   "verdict": "tested",
+   "about": "Kaku's Trigger needs a \"CP\" Leader: otherwise no placing and, as a whole, nothing happens.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q32: without a \"CP\" Leader the [Trigger] does nothing: no draw and no Character placed"
+  },
+  {
+   "n": 33,
+   "card": "OP18-100",
+   "verdict": "tested",
+   "about": "Kalifa's Trigger needs a \"CP\" Leader: otherwise nothing is rested and nothing is drawn.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q33: without a \"CP\" Leader the [Trigger] does nothing: no draw and nothing rested"
+  },
+  {
+   "n": 34,
+   "card": "OP18-103",
+   "verdict": "tested",
+   "about": "Jabra's Trigger needs a \"CP\" Leader: otherwise no placing and nothing happens.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q34: without a \"CP\" Leader the [Trigger] does nothing: no draw and no Character placed"
+  },
+  {
+   "n": 35,
+   "card": "OP18-105",
+   "verdict": "tested",
+   "about": "The revealed card whose Trigger Spandam uses is returned to hand; Spandam is trashed.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q35: after the revealed card used its [Trigger] it is back in the hand and Spandam is trashed"
+  },
+  {
+   "n": 36,
+   "card": "OP18-113",
+   "verdict": "tested",
+   "about": "Rob Lucci's Trigger needs a \"CP\" Leader: otherwise no placing and nothing happens.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q36: without a \"CP\" Leader the [Trigger] does nothing: no draw and no Character placed"
+  },
+  {
+   "n": 37,
+   "card": "OP18-117",
+   "verdict": "engine-gap",
+   "about": "With 0 Life cards Buster Call's Main does nothing and the card is trashed.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q37: with 0 Life cards the [Main] does nothing and the card is trashed",
+   "note": "Engine pays \"trash all Life\" with 0 cards (M6b-Q97), so with a Spandam Leader it asks \"you may\" and accepting trashes every Character and plays Vice Admirals. Same root as Q10."
+  },
+  {
+   "n": 38,
+   "card": "OP18-119",
+   "verdict": "tested",
+   "about": "Shamrock K.O.d then played from trash by its On K.O. may use its Activate: Main that turn.",
+   "test": "engine/test/qa/qa_op18.test.ts > Q38: played from the trash by its own [On K.O.] it counts as played this turn for [Activate: Main]"
+  }
+ ]
+}

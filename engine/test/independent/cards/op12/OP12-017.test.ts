@@ -76,9 +76,9 @@ describe('OP12-017 Color of Observation Haki: give 1 DON!! to [Silvers Rayleigh]
     expect(offeredCardIds(g)).toEqual([E, S12.marco].sort());
   });
 
-  it('a Character of any colour with cost 3 or more qualifies; cost 2 does not', () => {
+  it('only a red Character with cost 3 or more qualifies (official OP12 Q&A: "red" covers both kinds); cost 2 does not', () => {
     const g = paid([S12.zoroChar, S12.mohji, S12.sai, S12.thatch]);
-    expect(offeredCardIds(g)).toEqual([S12.zoroChar, S12.thatch].sort());
+    expect(offeredCardIds(g)).toEqual([S12.thatch]);
   });
 
   it('adds the chosen card; the other 3 go to the bottom and the 5th card is now on top', () => {

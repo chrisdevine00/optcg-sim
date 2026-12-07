@@ -1,0 +1,328 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_op11.pdf?20250523",
+ "checked": "2026-12-06",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "OP11-001",
+   "verdict": "tested",
+   "about": "Two Navy Characters (7000 base or less) removed by one effect are both saved by Koby, paying only 3 trash cards.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q1: two {Navy} Characters removed by one effect are both saved, for one payment of 3 trash cards"
+  },
+  {
+   "n": 2,
+   "card": "OP11-001",
+   "verdict": "tested",
+   "about": "Koby's replacement cannot be used with 2 or fewer cards in the trash.",
+   "test": "engine/test/cards/OP11-001.test.ts > is Once Per Turn, and is not offered with fewer than 3 cards in the trash"
+  },
+  {
+   "n": 3,
+   "card": "OP11-001",
+   "verdict": "engine-gap",
+   "about": "Two Navy Characters K.O.'d together with 2 trash cards: you cannot trash one first and then save the other.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q3: two Characters K.O.d together with 2 cards in the trash cannot use it for one of them",
+   "note": "Engine trashes the first, making the trash 3, then offers Koby's replacement for the second. Simultaneous K.O.s need to be evaluated together (engine/src/flow.ts ko/replacement frames)."
+  },
+  {
+   "n": 4,
+   "card": "OP11-010",
+   "verdict": "not-applicable",
+   "about": "Hibari's Leader permission to attack active Characters cannot beat a rested Eustass Kid with DON!! that limits attacks to himself.",
+   "note": "Depends on OP01-051 Kid, which is unscripted, and the DSL has no 'can only attack this card' restriction to model it."
+  },
+  {
+   "n": 5,
+   "card": "OP11-012",
+   "verdict": "tested",
+   "about": "An Event's [Trigger] activated on your turn is not the opponent 'activating an Event': Franky does not fire.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q5: an Event's [Trigger] activated on your turn does not count as the opponent activating an Event"
+  },
+  {
+   "n": 6,
+   "card": "OP11-012",
+   "verdict": "tested",
+   "about": "Franky cannot be boosted in time: the Event's effect resolves before Franky's, so a K.O. from it removes him.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q6: the Event's effect resolves first, so Franky cannot be boosted in time to survive its K.O."
+  },
+  {
+   "n": 7,
+   "card": "OP11-012",
+   "verdict": "engine-gap",
+   "about": "Once an Event has K.O.'d Franky, his effect cannot be activated afterwards.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q7: once the Event has K.O.'d Franky, its effect is not activated (the others get no +2000)",
+   "note": "Franky's trigger was queued at Event activation and still resolves after he leaves the field; other Characters get +2000. Queued triggers of departed cards should be dropped (same cause as row 41)."
+  },
+  {
+   "n": 8,
+   "card": "OP11-013",
+   "verdict": "tested",
+   "about": "A Character played after Grus's effect was used is not affected and can block.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q8: a Character played after the effect was used is not affected and may block"
+  },
+  {
+   "n": 9,
+   "card": "OP11-013",
+   "verdict": "tested",
+   "about": "Grus's lock is fixed when used: a Character that then drops to 2000 or less can still block.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q9: a Character that had 3000 or more when the effect was used, then drops to 2000, can still block"
+  },
+  {
+   "n": 10,
+   "card": "OP11-013",
+   "verdict": "tested",
+   "about": "Grus's lock is fixed when used: a Character that then rises to 3000 or more still cannot block.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q10: a Character that had 2000 or less when the effect was used, then rises to 3000, still cannot block"
+  },
+  {
+   "n": 11,
+   "card": "OP11-014",
+   "verdict": "tested",
+   "about": "A Character played this turn chosen for Borsalino's 'also attack active Characters' still cannot attack.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q11: a Character played this turn picked for \"can also attack active Characters\" still cannot attack"
+  },
+  {
+   "n": 12,
+   "card": "OP11-018",
+   "verdict": "tested",
+   "about": "Honesty Impact may give -4000 to one Character and K.O. a different one.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q12: the -4000 may go to one Character and the K.O. to a different one"
+  },
+  {
+   "n": 13,
+   "card": "OP11-022",
+   "verdict": "tested",
+   "about": "Shirahoshi's Activate cannot be used when the top Life card is already face-up.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q13: not activatable when the top Life card is already face-up"
+  },
+  {
+   "n": 14,
+   "card": "OP11-023",
+   "verdict": "tested",
+   "about": "Arlong discounted by 3 in hand can be played by Aladine's effect (cost 6 or less) at its reduced cost.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q14: discounted by 3 in hand, it can be played by Aladine (cost 6 or less) as a cost 4 card"
+  },
+  {
+   "n": 15,
+   "card": "OP11-024",
+   "verdict": "tested",
+   "about": "Aladine's cost is atomic: trash a card and rest DON!!, or neither; with no active DON!! nothing is offered.",
+   "test": "engine/test/cards/OP11-024.test.ts > with an empty hand or no active DON!! nothing is offered (public gates)"
+  },
+  {
+   "n": 16,
+   "card": "OP11-034",
+   "verdict": "tested",
+   "about": "A Character that cannot be rested cannot attack.",
+   "test": "engine/test/cards/OP11-034.test.ts > it cannot attack on the opponent's next turn (attacking needs a rest), and the lock ends after that turn"
+  },
+  {
+   "n": 17,
+   "card": "OP11-034",
+   "verdict": "tested",
+   "about": "A Character that cannot be rested cannot use an [Activate: Main] whose cost rests it.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q17: a Character that cannot be rested cannot use an [Activate: Main] that rests it as a cost"
+  },
+  {
+   "n": 18,
+   "card": "OP11-034",
+   "verdict": "tested",
+   "about": "A Character that cannot be rested cannot activate [Blocker].",
+   "test": "engine/test/qa/qa_op11.test.ts > Q18: a Character that cannot be rested cannot activate [Blocker]"
+  },
+  {
+   "n": 19,
+   "card": "OP11-034",
+   "verdict": "tested",
+   "about": "A Character that cannot be rested cannot be rested by other cards' effects.",
+   "test": "engine/test/cards/OP11-034.test.ts > [Activate: Main]: rests; with a {Fish-Man} Leader, a cost 3 or less opponent Character cannot be rested"
+  },
+  {
+   "n": 20,
+   "card": "OP11-040",
+   "verdict": "tested",
+   "about": "Luffy's start-of-turn effect is activated in the Refresh Phase, before the turn's card is drawn and before DON!! are set active.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q20: the start-of-turn effect is offered before the turn draw and before the Refresh Phase"
+  },
+  {
+   "n": 21,
+   "card": "OP11-040",
+   "verdict": "tested",
+   "about": "With 7 or fewer DON!! the start-of-turn effect has no result: nothing is looked at.",
+   "test": "engine/test/cards/OP11-040.test.ts > boundary: 7 DON!! is not enough, no look happens (the Draw Phase DON!! come after the start of turn)"
+  },
+  {
+   "n": 22,
+   "card": "OP11-041",
+   "verdict": "tested",
+   "about": "Nami's Your Turn effect can be triggered by a card leaving your own Life as well as the opponent's.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q22: a card removed from your own Life on your turn can trigger it too"
+  },
+  {
+   "n": 23,
+   "card": "OP11-041",
+   "verdict": "tested",
+   "about": "Kouzuki Hiyori taking a Life card to hand and adding one back lets Nami's effect activate.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q23: Kouzuki Hiyori moving a Life card to hand and one back to Life lets it activate"
+  },
+  {
+   "n": 24,
+   "card": "OP11-041",
+   "verdict": "tested",
+   "about": "Rearranging Life without removing any card (Viola) does not trigger Nami.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q24: a Life-rearranging effect that removes no card (Viola) does not trigger it",
+   "note": "EB01-052 is unscripted; a planted stand-in that looks at your own Life and reorders it is used."
+  },
+  {
+   "n": 25,
+   "card": "OP11-043",
+   "verdict": "engine-gap",
+   "about": "After the attacker's When Attacking removes your non-GERMA Character, Ichiji's On Opponent's Attack can still be activated.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q25: after the attacker's [When Attacking] removes your non-GERMA Character, Ichiji can be used",
+   "note": "Engine tests an auto's conditions when the attack is declared (engine/src/flow.ts fire), before the attacker's When Attacking resolves, so Ichiji is never offered."
+  },
+  {
+   "n": 26,
+   "card": "OP11-044",
+   "verdict": "tested",
+   "about": "A GERMA 66 Character played after Judge's effect was used does not gain the +1000.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q26: a {GERMA 66} Character played after the effect was used gets no +1000"
+  },
+  {
+   "n": 27,
+   "card": "OP11-049",
+   "verdict": "tested",
+   "about": "If Carrot is removed by the attacker's When Attacking, his On Opponent's Attack cannot be used.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q27: removed by the attacker's [When Attacking], Carrot cannot use his [On Your Opponent's Attack]"
+  },
+  {
+   "n": 28,
+   "card": "OP11-057",
+   "verdict": "tested",
+   "about": "If Pedro loses [Blocker] in the Counter Step, the attack stays on Pedro instead of returning to the original target.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q28: if [Blocker] is lost during the Counter Step the attack stays on Pedro"
+  },
+  {
+   "n": 29,
+   "card": "OP11-058",
+   "verdict": "tested",
+   "about": "Luffy cannot attack at all with 5 or more cards in hand, so trashing 2 to attack is never reached.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q29: with 6 cards in hand it cannot attack at all, so an attack cost of trashing 2 is never reached",
+   "note": "OP08-043 Newgate's attack tax is unscripted; only Luffy's half (cannot attack at 6 cards in hand) is checked."
+  },
+  {
+   "n": 30,
+   "card": "OP11-059",
+   "verdict": "tested",
+   "about": "King Cobra counted with 5 cards in hand including itself still gives +4000: the Event is not part of the hand.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q30: with 5 cards in hand including the Event itself the Leader gains +4000"
+  },
+  {
+   "n": 31,
+   "card": "OP11-066",
+   "verdict": "tested",
+   "about": "If the revealed card has a different cost than chosen, Oven neither K.O.s nor adds DON!!.",
+   "test": "engine/test/cards/OP11-066.test.ts > a miss does nothing more: no K.O., no DON!!, no further question; the rest cost stays paid"
+  },
+  {
+   "n": 32,
+   "card": "OP11-072",
+   "verdict": "tested",
+   "about": "Mont-d'or still works against a trash of one card; they place that card and you add the Life card.",
+   "test": "engine/test/cards/OP11-072.test.ts > with fewer than 2 cards in their trash they place what they have, and the Life card is still added (\"Then\" is not \"if you do\")"
+  },
+  {
+   "n": 33,
+   "card": "OP11-082",
+   "verdict": "tested",
+   "about": "A Character played this turn chosen for Aramaki's 'also attack active Characters' still cannot attack.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q33: a Character played this turn picked for \"can also attack active Characters\" still cannot attack"
+  },
+  {
+   "n": 34,
+   "card": "OP11-083",
+   "verdict": "tested",
+   "about": "Caribou can be played with one or no card in hand; the On Play trashes whatever is there.",
+   "test": "engine/test/cards/OP11-083.test.ts > with 1 card in hand that card is trashed (as many as possible)"
+  },
+  {
+   "n": 35,
+   "card": "OP11-084",
+   "verdict": "tested",
+   "about": "A Character played this turn chosen for Kuzan's 'also attack active Characters' still cannot attack.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q35: a Character played this turn picked for \"can also attack active Characters\" still cannot attack"
+  },
+  {
+   "n": 36,
+   "card": "OP11-086",
+   "verdict": "tested",
+   "about": "Coribou can be played with an empty hand; its On Play trashes nothing.",
+   "test": "engine/test/cards/OP11-086.test.ts > [On Play] with an empty hand trashes nothing"
+  },
+  {
+   "n": 37,
+   "card": "OP11-091",
+   "verdict": "tested",
+   "about": "Berry Good makes the opponent place all their Events when they have fewer than three.",
+   "test": "engine/test/cards/OP11-091.test.ts > with fewer than 3 Events they place all they have"
+  },
+  {
+   "n": 38,
+   "card": "OP11-092",
+   "verdict": "tested",
+   "about": "Helmeppo's cost can discard a SWORD Character, which can then be the one played from the trash.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q38: a {SWORD} Character discarded as the cost can be the one played from the trash"
+  },
+  {
+   "n": 39,
+   "card": "OP11-097",
+   "verdict": "tested",
+   "about": "A black Character used as a Counter earlier in the step can be added to hand by the Event.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q39: a black Character used as a Counter earlier in the step can be added back to hand"
+  },
+  {
+   "n": 40,
+   "card": "OP11-097",
+   "verdict": "tested",
+   "about": "With 9 cards in trash, the Event itself makes 10 and still adds a black Character.",
+   "test": "engine/test/cards/OP11-097.test.ts > with 10 cards in the trash (the Event counts itself, 9 + 1): add up to 1 black Character with cost 3 or less from the trash"
+  },
+  {
+   "n": 41,
+   "card": "OP11-102",
+   "verdict": "engine-gap",
+   "about": "Once an opposing Event has K.O.'d Camie, her effect cannot be activated.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q41: once an opposing Event has K.O.'d Camie, her effect cannot be activated",
+   "note": "Camie's queued trigger still resolves after she leaves the field (engine asks 'use Camie?' and trashes Life cards). Same cause as row 7."
+  },
+  {
+   "n": 42,
+   "card": "OP11-102",
+   "verdict": "tested",
+   "about": "With 2 Life cards, a damage with [Trigger] leaves 1, so Camie may be used but nothing happens.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q42: with 2 Life cards, a damage taken with a [Trigger] leaves 1, so Camie can be used but trashes nothing"
+  },
+  {
+   "n": 43,
+   "card": "OP11-102",
+   "verdict": "tested",
+   "about": "Amaru's [Trigger] puts a card back onto Life, so Camie can then trash a Life card from each side.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q43: Amaru's [Trigger] puts a card back on their Life, so Camie can trash a Life card from each side"
+  },
+  {
+   "n": 44,
+   "card": "OP11-102",
+   "verdict": "engine-gap",
+   "about": "Against Enel and You're the One Who Should Disappear, Camie resolves first and does nothing; then Enel adds a Life card and trashes one.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q44: with Enel on the other side, Camie does nothing and Enel's own effect then adds a Life card and trashes 1",
+   "note": "Engine resolves Enel's earlier-queued trigger before the turn player's Camie, so Camie sees 2 Life and trashes cards. Turn-player priority across separately queued batches (engine/src/flow.ts) is missing."
+  },
+  {
+   "n": 45,
+   "card": "OP11-119",
+   "verdict": "tested",
+   "about": "A Character played this turn chosen for Koby's On Play 'also attack active Characters' still cannot attack.",
+   "test": "engine/test/qa/qa_op11.test.ts > Q45: a Character played this turn picked for \"can also attack active Characters\" still cannot attack"
+  }
+ ]
+}
