@@ -21,6 +21,7 @@ import {
   type Spread,
   type ZoneKey,
 } from '../board/Board.tsx';
+import { FILL_ORDER } from '../../session/slots.ts';
 import { computeLayout, placeDock, type Layout, type Rect } from '../board/layout.ts';
 import {
   DecisionPanel,
@@ -1161,6 +1162,7 @@ export function Game({
           {
             key: 'trash',
             rect: L.me.trash,
+            land: L.me.trash,
             label: 'Trash',
             sub: max === 1 ? 'drop to confirm' : `${picks.length} of ${max} chosen`,
             tone: 'play',
@@ -1243,6 +1245,24 @@ export function Game({
         const last = L.me.chars[4]!;
         const span = { x: first.x, y: first.y, w: last.x + last.w - first.x, h: first.h };
         const area = def?.category === 'Stage' ? L.me.stage : (L.me.charArea ?? span);
+        // Where the card will really go: the Stage slot, or the empty Character slot nearest the
+        // centre (board.md §3.7), at the size of a card on the field. An Event has no place.
+        const taken = ctl.session.characterSlots(me);
+        const free = FILL_ORDER.find((i) => !taken.includes(i));
+        const slot =
+          def?.category === 'Stage'
+            ? L.me.stage
+            : def?.category === 'Character' && free !== undefined
+              ? L.me.chars[free]
+              : undefined;
+        // (The Leader's rect gives the size; a rested Leader is turned, so its sides swap.)
+        const lr = rectOf(view.zones[me].leader[0]?.handle ?? '');
+        const fw = lr ? Math.min(lr.w, lr.h) : 0;
+        const fh = lr ? Math.max(lr.w, lr.h) : 0;
+        const land =
+          slot && lr
+            ? { x: slot.x + slot.w / 2 - fw / 2, y: slot.y + slot.h / 2 - fh / 2, w: fw, h: fh }
+            : undefined;
         return {
           kind: 'play',
           el: cardEl,
@@ -1250,6 +1270,8 @@ export function Game({
             {
               key: 'play',
               rect: area,
+              land,
+              into: land ? 'card' : undefined,
               label: def?.category === 'Character' ? 'Play here' : `Play ${def?.category ?? ''}`,
               sub: `rest ${Math.max(0, cost)} DON!!`,
               tone: 'play',

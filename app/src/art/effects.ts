@@ -35,7 +35,8 @@ export function getFx(): FxMode {
   return mode;
 }
 
-const reduced = (): boolean => {
+/** True when motion is reduced: the app's own `data-motion` setting, else the system's. */
+export const motionReduced = (): boolean => {
   const m = document.documentElement.dataset.motion;
   if (m === 'reduced') return true;
   if (m === 'full') return false;
@@ -53,7 +54,7 @@ export function applyFx() {
   const root = document.documentElement;
   const m = getFx();
   root.dataset.fx = m;
-  root.classList.toggle('fx', m === 'full' && !reduced());
+  root.classList.toggle('fx', m === 'full' && !motionReduced());
   if (watching) return;
   watching = true;
   window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', applyFx);

@@ -12,6 +12,8 @@
  *      decision answered, resolved;
  *   c. the review timeline: a wheel scroll across the 300-decision game and the flag-stepping key;
  *   d. the hand fan: hover and focus moving along the hand.
+ *   f. a drag (2026-12-07): a hand card carried around the board, over the play area and off it,
+ *      released off every target (it springs home), then carried again and played.
  *   e. (information) the AI's wait on the worker at 1x with real millisecond budgets, split into
  *      transfer, setup and search from the `ai:request` measures the client writes.
  *
@@ -352,6 +354,54 @@ for (const rate of RATES) {
           await page.keyboard.press(i < 8 ? 'ArrowRight' : 'ArrowLeft');
           await page.waitForTimeout(60);
         }
+      },
+    );
+  });
+}
+
+// f. ----------------------------------------------------------------------------------------------
+for (const rate of RATES) {
+  test(`f. a drag: a hand card carried around the board, refused, then played at ${rate}x`, async ({
+    page,
+  }, info) => {
+    test.setTimeout(300_000);
+    await measured(
+      page,
+      info,
+      'drag',
+      rate,
+      () => startGame(page, 'scenario=late&opp=pirate&speed=1&aibudget=iterations'),
+      async () => {
+        await nextDecision(page, 60_000);
+        await page.waitForTimeout(300);
+        const card = page.locator('[data-zone="hand"][data-glyph="play"]').first();
+        const b = (await card.boundingBox())!;
+        const board = (await page.locator('.board').boundingBox())!;
+        const from = { x: b.x + b.width / 2, y: b.y + 14 };
+        const loop = async () => {
+          for (let i = 0; i <= 40; i++) {
+            const a = (i / 40) * Math.PI * 2;
+            await page.mouse.move(
+              board.x + board.width / 2 + Math.cos(a) * board.width * 0.3,
+              board.y + board.height / 2 + Math.sin(a) * board.height * 0.3,
+            );
+            await page.waitForTimeout(16);
+          }
+        };
+        await page.mouse.move(from.x, from.y);
+        await page.mouse.down();
+        await loop();
+        await page.mouse.move(board.x + 40, board.y + 40, { steps: 6 });
+        await page.mouse.up();
+        await page.waitForTimeout(800);
+        await page.mouse.move(from.x, from.y);
+        await page.mouse.down();
+        await loop();
+        const spot = (await page.locator('.dspot.play').boundingBox())!;
+        await page.mouse.move(spot.x + spot.width / 2, spot.y + spot.height / 2, { steps: 8 });
+        await page.waitForTimeout(200);
+        await page.mouse.up();
+        await page.waitForTimeout(800);
       },
     );
   });

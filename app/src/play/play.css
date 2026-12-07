@@ -2189,6 +2189,14 @@ span.dock-move[data-off] {
 .board {
   user-select: none;
   -webkit-user-select: none;
+  /* The board never scrolls (board.md §6.2): a finger on it drags a card, never the page, and a
+     drag is not taken over by Safari's scroll, zoom or swipe back. */
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.board button {
+  /* A quick second tap on a button is two presses, not a zoom. */
+  touch-action: manipulation;
 }
 
 /* ---------- The kept preview (board.md §3.12): the preview once its card is clicked ---------- */
@@ -2240,10 +2248,11 @@ span.dock-move[data-off] {
 .drag-layer {
   position: absolute;
   inset: 0;
-  z-index: var(--z-dock);
+  z-index: var(--z-drag);
   pointer-events: none;
 }
-.drag-ghosts {
+.drag-ghosts,
+.drag-notes {
   position: absolute;
   inset: 0;
 }
@@ -2260,7 +2269,57 @@ span.dock-move[data-off] {
 .bc.drag-ghost.lifted .face {
   box-shadow:
     0 0 0 1px rgb(0 0 0 / 0.6),
-    0 18px 34px rgb(0 0 0 / 0.6);
+    var(--elev-drag);
+}
+/* By finger: a soft mark where the fingertip is, under the card that rides above it */
+.drag-finger {
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.18);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.35);
+  transition: opacity 120ms;
+}
+/* Where a dropped card will go: a faint outline of it in its place */
+.dland {
+  position: absolute;
+  border: 2px dashed var(--color-accent);
+  border-radius: 6px;
+  background: rgb(108 196 255 / 0.08);
+}
+/* A drop off every target: a short word at the pointer, then gone */
+.drag-nope {
+  position: absolute;
+  transform: translate(-50%, -150%);
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--color-plate);
+  color: var(--color-plate-text);
+  font: var(--weight-semibold) 12px/16px var(--font-ui);
+  white-space: nowrap;
+  animation: drag-nope 900ms var(--ease-standard) forwards;
+}
+@keyframes drag-nope {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -120%);
+  }
+  12%,
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -150%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -170%);
+  }
+}
+/* The card a dragged one is over lights up under it */
+.bc[data-drag='over'] .bc-face {
+  filter: brightness(1.12);
 }
 .tok.drag-ghost {
   position: absolute;
@@ -2379,12 +2438,20 @@ span.dock-move[data-off] {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dspot,
-  .bc.drag-ghost,
-  .bc.drag-ghost .face {
+  :root:not([data-motion='full']) .dspot,
+  :root:not([data-motion='full']) .bc.drag-ghost,
+  :root:not([data-motion='full']) .bc.drag-ghost .face,
+  :root:not([data-motion='full']) .drag-nope {
     transition: none;
     animation: none;
   }
+}
+:root[data-motion='reduced'] .dspot,
+:root[data-motion='reduced'] .bc.drag-ghost,
+:root[data-motion='reduced'] .bc.drag-ghost .face,
+:root[data-motion='reduced'] .drag-nope {
+  transition: none;
+  animation: none;
 }
 /* A face-up Life card is clean too: its name is in the hover preview, the detail view and its accessible name. */
 .bc.clean:has(.face[data-art='image']) > .lface-name {

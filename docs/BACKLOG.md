@@ -119,9 +119,9 @@ Done: React renders at once and `StoreGate` holds only the routes that read save
 
 ## 17. M11 Track D carries (interface revision, 2026-11-28)
 
-- **Touch drag.** Drag and drop is mouse and pen only; touch keeps tap and long-press (`board.md` §4.3). A long-press-then-move pick-up needs its own design (it must not fight the detail view's tap or the hotseat reveal).
+- ~~**Touch drag.**~~ Built 2026-12-07 (DECISIONS "The drag reworked for feel, and by finger"): tap selects, a 450 ms hold is a long press, 8 px of movement drags. The long-press preview itself is slice B of that plan.
 - **Hand reordering by drag** (`board.md` revision 2 listed it) is not built.
-- **Drag in hotseat and in the tutorial has no e2e of its own** (review R10). The drag reads the same filtered legal actions as the click path and `ctl.act` refuses anything else; a test per mode would pin that.
+- **Drag in hotseat and in the tutorial has no e2e of its own** (review R10; the shared e2e drag helper exists since 2026-12-07, `app/e2e/support/drag.ts`). The drag reads the same filtered legal actions as the click path and `ctl.act` refuses anything else; a test per mode would pin that.
 - **Face-up Life in "Art window" on the playmat:** the Life column's cards are portrait, so the name plate of a long name ellipsises there (it was sized for the landscape box). Full card shows no name plate by design.
 - **The shortcut sheet still says "Inspect the focused card"** for `I`; it opens the detail view. Wording only.
 - **1366×768 laptops with browser chrome (about 1366×650)** are below the board's supported size in both arrangements (rows: 74 px cards without the short-window profile, which starts under 650 px). This predates M11 (`computeRows`), found while probing sizes; the profile's 650 px line should probably move up.
