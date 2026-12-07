@@ -445,7 +445,7 @@ The preview shows the card bigger, with our own rendering of its text, so it is 
 |---|---|
 | Mouse hover | Opens after 250 ms. Moving to another card swaps instantly (hover intent). Closes 150 ms after the pointer leaves the card and the dock. |
 | Keyboard focus | Opens after **400 ms of dwell**, so arrowing through a row doesn't flash. A setting "Preview on focus" (default on) controls it. Esc hides it until focus moves. A key toggles it on demand (`accessibility.md`). |
-| Long-press (touch) | 450 ms. Opens **pinned** with a visible ✕. A tap outside closes it. Moving more than 8 px before 450 ms cancels it and starts a drag instead. |
+| Long-press (touch) | 450 ms (built 2026-12-07). Opens **pinned** with a visible ✕, on any face-up card, without selecting it (a tap selects and shows the action bar, and also keeps the preview). The lift after it is not a tap. A tap outside closes it. Moving more than 8 px before 450 ms cancels it and starts a drag instead. |
 | Drag in progress | Suppressed. |
 
 Raised hand cards, popovers and the dock all keep the focused element visible. The rail and decision panel are columns, not overlays, so sticky chrome never covers focus.
@@ -713,6 +713,8 @@ The board needs a viewport of at least **968 × 590 CSS px**. That figure is com
 These reading pages are responsive. (Open question OQ-1, proposed decision PD-5.) No screen in the product is a "turn your device" gate (C14, UX-V7).
 
 **Tablets in portrait** (C14). A portrait tablet (for example 820 × 1180) has the width of the 1024 layout's board column (about 760 px) and plenty of height, so a rotate gate there would be an orientation lock that WCAG 1.3.4 does not allow. Tablets in portrait get a **stacked variant**: the board at the 1024 × 690 geometry on top, and the rail (log, coach, decision panel at full width) below it. If M3 defers the stacked variant, the fallback is "Continue in portrait" with the board scaled to the width, never a gate. Phones are below the floor in both orientations because of size, not orientation, so 1.3.4 does not apply to them.
+
+**Built 2026-12-07 (checked in iPad Safari in the iOS Simulator):** every iPad in landscape gets the board, in Safari and full screen (mini 1133 × 674 to Pro 13 1376 × 962). A window taller than it is wide no longer fails by growing its cards past its width: they shrink back to fit (`computeRows`), so a 13-inch iPad in portrait (1032 wide) gets the board with the hand below it. A touch tablet in portrait narrower than the floor (an 11-inch iPad is 834, a mini 744) gets the game page laid out 1024 wide and scaled to the screen by the browser (the viewport meta, set while a game is on screen, `useTabletPortraitFit` in `Game.tsx`): the whole board, smaller, never a gate. The stacked variant above (the rail below the board) is not built; the scaled page leaves the bottom of a portrait screen empty (BACKLOG §17).
 
 ---
 

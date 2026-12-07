@@ -23,11 +23,24 @@ export default defineConfig({
     serviceWorkers: 'block',
   },
   projects: [
-    { name: '720p', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 } } },
+    {
+      name: '720p',
+      testIgnore: /ipad-smoke/,
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 } },
+    },
     {
       name: '1080p',
+      testIgnore: /ipad-smoke/,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } },
     },
+    // Safari's engine on an 11-inch iPad, both ways up (2026-12-07): IPAD=1 only (the nightly
+    // installs WebKit; per push runs Chromium alone).
+    {
+      name: 'ipad-landscape',
+      testMatch: /ipad-smoke/,
+      use: { ...devices['iPad Pro 11 landscape'] },
+    },
+    { name: 'ipad-portrait', testMatch: /ipad-smoke/, use: { ...devices['iPad Pro 11'] } },
   ],
   webServer: {
     // PINNED_META: the e2e build uses the pinned meta lists (app/vite.config.ts).

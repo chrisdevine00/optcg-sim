@@ -119,8 +119,10 @@ Done: React renders at once and `StoreGate` holds only the routes that read save
 
 ## 17. M11 Track D carries (interface revision, 2026-11-28)
 
-- ~~**Touch drag.**~~ Built 2026-12-07 (DECISIONS "The drag reworked for feel, and by finger"): tap selects, a 450 ms hold is a long press, 8 px of movement drags. The long-press preview itself is slice B of that plan.
+- ~~**Touch drag.**~~ Built 2026-12-07 (DECISIONS "The drag reworked for feel, and by finger"): tap selects, a 450 ms hold is a long press, 8 px of movement drags. The long-press preview was built the same day (slice B).
 - **Hand reordering by drag** (`board.md` revision 2 listed it) is not built.
+- **The stacked portrait board** (`board.md` §6.4: the rail below the board, full width). Built instead, 2026-12-07: portrait iPads under 968 px get the page laid out 1024 wide and scaled, which leaves the bottom of the screen empty; a 13-inch iPad in portrait gets the board with the rail beside it and empty space under the hand.
+- **iPad checks not done by hand (2026-12-07):** the app added to the Home Screen (the meta is in; not opened from the Home Screen in the Simulator); the iPad (A16) and mini Simulators (their sizes are in `layout.test.ts`, not booted); Split View widths under 968 get the gate.
 - **Drag in hotseat and in the tutorial has no e2e of its own** (review R10; the shared e2e drag helper exists since 2026-12-07, `app/e2e/support/drag.ts`). The drag reads the same filtered legal actions as the click path and `ctl.act` refuses anything else; a test per mode would pin that.
 - **Face-up Life in "Art window" on the playmat:** the Life column's cards are portrait, so the name plate of a long name ellipsises there (it was sized for the landscape box). Full card shows no name plate by design.
 - **The shortcut sheet still says "Inspect the focused card"** for `I`; it opens the detail view. Wording only.

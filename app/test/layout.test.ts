@@ -161,3 +161,33 @@ describe('board layout: the playmat arrangement (board.md §3.1, §3.2, M11)', (
     for (const W of [1366, 1440, 1536]) expect(computeLayout(W, 900).rail.w).toBe(320);
   });
 });
+
+describe('board layout on iPads (2026-12-07)', () => {
+  it('every iPad in landscape, in Safari and full screen, gets the board', () => {
+    for (const [w, h] of [
+      [1133, 674], // mini, Safari
+      [1133, 744], // mini, Home Screen
+      [1180, 750], // iPad (A16)
+      [1210, 764], // Air and Pro 11
+      [1210, 834],
+      [1376, 962], // Pro 13
+    ] as const)
+      expect(computeLayout(w, h).supported, `${w}×${h}`).toBe(true);
+  });
+
+  it('a window taller than wide shrinks the cards to fit the width instead of failing', () => {
+    // A 13-inch iPad in portrait (1032 wide) is wider than the board's floor.
+    const L = computeLayout(1032, 1300);
+    expect(L.supported).toBe(true);
+    expect(L.card.w).toBeGreaterThanOrEqual(76);
+    // The 1024-wide page a narrower iPad is laid out at in portrait (Game.tsx, the portrait fit).
+    expect(computeLayout(1024, 1400).supported).toBe(true);
+    // Under the floor it is still honest: 834 px of width is not enough.
+    expect(computeLayout(834, 1140).supported).toBe(false);
+  });
+
+  it('the tall-window shrink leaves the desktop sizes as they were', () => {
+    expect(computeLayout(1280, 720).card).toEqual({ w: 76, h: 106 });
+    expect(computeLayout(1920, 1080).supported).toBe(true);
+  });
+});

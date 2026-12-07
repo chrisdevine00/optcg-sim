@@ -1,0 +1,29 @@
+name: iPad
+# The board in Safari's engine (WebKit) on an 11-inch iPad, landscape and portrait (2026-12-07):
+# app/e2e/ipad-smoke.spec.ts. Nightly and on dispatch, not per push: per-push e2e installs Chromium
+# only, and WebKit adds its own download. Finger drags are covered per push in Chromium
+# (drag-feel.spec.ts).
+on:
+  schedule:
+    - cron: '41 4 * * *'
+  workflow_dispatch:
+jobs:
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test --project=ipad-landscape --project=ipad-portrait
+        env:
+          IPAD: '1'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ipad-results
+          path: test-results/

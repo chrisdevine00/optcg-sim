@@ -60,6 +60,34 @@ import { Dialogs, type DialogState } from './Dialogs.tsx';
 import { combosFor, combosNow, ownTurn, turnPlan } from '../../train/combos.ts';
 import { activateAbilities, cardMoves, mainMoves } from './moves.ts';
 
+/**
+ * A tablet in portrait narrower than the board (an 11-inch iPad is 834 px, a mini 744): while a
+ * game is on screen the page is laid out 1024 px wide and the browser scales it to the screen, so
+ * the whole board shows, smaller, instead of a "bigger screen" gate (board.md §6.4; WCAG 1.3.4 asks
+ * for no orientation lock; owner, 2026-12-07). Phones are below the floor either way (PD-5).
+ */
+function useTabletPortraitFit() {
+  useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
+    if (!meta) return;
+    const base = meta.content;
+    const mq = window.matchMedia('(orientation: portrait)');
+    // A touch screen (an iPad with a trackpad still has one; a phone is under 700 px).
+    const touch = navigator.maxTouchPoints > 0;
+    const apply = () => {
+      const short = Math.min(window.screen.width, window.screen.height);
+      const next = touch && mq.matches && short >= 700 && short < 968 ? 'width=1024' : base;
+      if (meta.content !== next) meta.content = next;
+    };
+    apply();
+    mq.addEventListener('change', apply);
+    return () => {
+      mq.removeEventListener('change', apply);
+      meta.content = base;
+    };
+  }, []);
+}
+
 function useViewport() {
   const read = () => ({ w: window.innerWidth, h: window.innerHeight });
   const [vp, setVp] = useState(read);
@@ -70,8 +98,13 @@ function useViewport() {
       t = setTimeout(() => setVp(read()), 100);
     };
     window.addEventListener('resize', on);
+    // Safari may change the layout width (the portrait fit above) without a resize event on the
+    // window; the visual viewport reports it, and one read after mount catches the first change.
+    window.visualViewport?.addEventListener('resize', on);
+    on();
     return () => {
       window.removeEventListener('resize', on);
+      window.visualViewport?.removeEventListener('resize', on);
       clearTimeout(t);
     };
   }, []);
@@ -142,6 +175,7 @@ export function Game({
 }) {
   useSyncExternalStore(ctl.subscribe, ctl.getVersion);
   useFocusRescue();
+  useTabletPortraitFit();
   const vp = useViewport();
   const L: Layout = useMemo(() => computeLayout(vp.w, vp.h), [vp.w, vp.h]);
   const view = ctl.view();
@@ -1338,6 +1372,75 @@ export function Game({
     `${decisionKey}|${ctl.handHidden()}`,
   );
 
+  // ---------------- Long press by finger (board.md §3.12) ----------------
+  // A finger held still on a face-up card for 450 ms opens its preview and keeps it, without
+  // selecting the card (a tap selects and shows the action bar; a move of 8 px is a drag instead).
+  const openMenuRef = useRef(openMenu);
+  useEffect(() => {
+    openMenuRef.current = openMenu;
+  });
+  useEffect(() => {
+    const board = boardEl;
+    if (!board) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let press: { x: number; y: number; id: number } | null = null;
+    let fired = false;
+    const stop = () => {
+      clearTimeout(timer);
+      press = null;
+    };
+    const down = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') return;
+      const el = (e.target as HTMLElement | null)?.closest<HTMLElement>('.bc[data-handle]');
+      const h = el?.dataset.handle;
+      if (!h || el.closest('.drag-layer')) return;
+      stop();
+      fired = false;
+      press = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      timer = setTimeout(() => {
+        press = null;
+        fired = true;
+        openMenuRef.current(h, false);
+      }, 450);
+    };
+    const move = (e: PointerEvent) => {
+      if (
+        press &&
+        e.pointerId === press.id &&
+        Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8
+      )
+        stop();
+    };
+    const up = () => {
+      stop();
+      if (!fired) return;
+      fired = false;
+      // The lift after a long press is not also a tap on the card.
+      const swallow = (e: MouseEvent) => {
+        e.stopPropagation();
+        e.preventDefault();
+      };
+      window.addEventListener('click', swallow, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 500);
+    };
+    const menu = (e: Event) => {
+      if (fired || press) e.preventDefault();
+    };
+    board.addEventListener('pointerdown', down);
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', stop);
+    board.addEventListener('contextmenu', menu);
+    return () => {
+      stop();
+      board.removeEventListener('pointerdown', down);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', stop);
+      board.removeEventListener('contextmenu', menu);
+    };
+  }, [boardEl]);
+
   // ---------------- Preview dock timing (board.md §3.12) ----------------
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const onPreview = (h: string | null, how: 'hover' | 'focus') => {
@@ -1672,7 +1775,7 @@ export function Game({
           .join(' ')}
       >
         {!L.supported ? (
-          <SmallScreen onHome={onHome} />
+          <SmallScreen onHome={onHome} w={vp.w} h={vp.h} />
         ) : (
           <>
             {/* Under the hotseat curtain nothing behind it is reachable or read (review M3-01, M3-07). */}
@@ -2539,11 +2642,13 @@ function CountDialog({
   );
 }
 
-function SmallScreen({ onHome }: { onHome: () => void }) {
+function SmallScreen({ onHome, w, h }: { onHome: () => void; w: number; h: number }) {
   return (
     <main className="small-screen">
       <h1>The board needs a bigger screen</h1>
-      <p>Games are played on a tablet or computer (at least 968 × 590).</p>
+      <p>
+        Games are played on a tablet or computer (at least 968 × 590). This window is {w} × {h}.
+      </p>
       <button type="button" className="btn primary" onClick={onHome}>
         Back to Home
       </button>

@@ -2,6 +2,12 @@
    comes from layout.ts and is set inline. */
 
 /* ---------- Root ---------- */
+/* While a game is on screen the page never rubber-bands or pulls to refresh (a finger on the
+   rail's edge on a tablet would otherwise drag the whole page). */
+html:has(.play),
+body:has(.play) {
+  overscroll-behavior: none;
+}
 .play {
   position: fixed;
   inset: 0;

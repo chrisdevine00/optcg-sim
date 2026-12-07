@@ -985,6 +985,7 @@ kbd {
     width: calc(100vw - 16px);
     max-width: none;
     max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
     border-radius: var(--radius-3);
   }
   .inspector-head,

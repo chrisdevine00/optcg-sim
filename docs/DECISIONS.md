@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-07 — The board on an iPad, both ways up (slice B of the hands-on plan)
+
+- **Context:** the owner asked what it would take for the drag work to run on an iPad. In iPad Safari in the iOS Simulator the board worked in landscape (finger drag included, after slice A), but **every iPad in portrait got "The board needs a bigger screen"**, an orientation gate board.md PD-5 and §6.4 had ruled out (WCAG 1.3.4); even a 13-inch iPad at 1032 px, above the 968 px floor, failed, because a tall window grew the cards until the row no longer fit. Cards could only be read by tapping (which selects); the long-press preview board.md specifies was not built.
+- **Decision:** (1) `computeRows` shrinks the cards back to fit the width when a tall window would push them past it (desktop sizes unchanged; the 13-inch iPad in portrait now fits). (2) A touch tablet in portrait under the floor (short side 700 to 967 px) gets the game page laid out 1024 px wide through the viewport meta while a game is on screen, and the browser scales it to the screen; every coordinate stays in CSS px, so drag and the layout need no scale factor. (3) A finger held 450 ms on a face-up card keeps its preview without selecting it, and the lift is not a tap. (4) Safari details: Home Screen meta (full screen), no page rubber-band while a game is on screen, `100dvh` for the one dialog that used `100vh`. (5) The gate screen names the window's size.
+- **Tests:** `layout.test.ts` (every iPad size; the tall-window shrink), `tablet-portrait.spec.ts` (Chromium mobile emulation of an 834 px portrait tablet), and `ipad-smoke.spec.ts` in WebKit as an iPad Pro 11 both ways up, run by a new nightly and dispatchable workflow (`ipad.yml`; per-push e2e stays Chromium-only).
+- **Alternatives rejected:** the stacked portrait variant (rail below the board) now: a layout of its own, left in BACKLOG §17; scaling the board with a CSS transform (every pointer and rect calculation would need the factor); a rotate prompt (an orientation lock).
+
 ## 2026-12-07 — The drag reworked for feel, and by finger (slice A of the hands-on plan)
 
 - **Context:** the owner: "can we implement a better drag and drop feel", then "what would it take to make this work on an iPad". The drag lagged the pointer (a 60 ms transition on every move), its lean jittered and never settled, area spots did not snap, a dropped card faded out before the real one appeared, a refused drop said nothing, the app's own reduced-motion and Effects settings were ignored, and touch was excluded (BACKLOG §17).

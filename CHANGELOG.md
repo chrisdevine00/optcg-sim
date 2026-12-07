@@ -17,6 +17,9 @@ here and released as patch versions.
   pulled into a spot as it nears it, snaps to the slot it will really take, and lands there in
   place of the real card. A drop off every spot springs home with "Not there". Cards can now be
   dragged by finger on a tablet; the card rides above the fingertip so it stays in view.
+- The board works on every iPad both ways up: in portrait it is no longer refused (a smaller
+  iPad shows the whole board scaled to the screen). Holding a finger on a card opens its preview
+  without selecting it. Added to the Home Screen, the app opens full screen.
 - Every card script is checked against Bandai's official Q&A rulings (all 48 Q&A files): 700
   rulings confirmed with a test each, and 13 cards fixed. Mr.4 & Miss.MerryChristmas (OP18-051) can
   now always place both Characters; Kung Fu Jugon, Fossa, Maser Saber, Color of Observation Haki

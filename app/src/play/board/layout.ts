@@ -206,6 +206,13 @@ export function computeRows(W: number, H: number): Layout {
       w = widthOf(h);
     }
   }
+  // A window taller than it is wide (a tablet in portrait) would grow the cards past the width:
+  // they shrink back until the row fits, no smaller than the minimum (owner, 2026-12-07, iPad).
+  if (fitFor(h, w, p.rails) === null)
+    while (widthOf(h - 1) >= MIN_CARD_W && fitFor(h, w, p.rails) === null) {
+      h -= 1;
+      w = widthOf(h);
+    }
   const dd = Math.round(0.72 * w);
   const fit: Fit | null = fitFor(h, w, p.rails);
   const supported = fit !== null && w >= MIN_CARD_W;
