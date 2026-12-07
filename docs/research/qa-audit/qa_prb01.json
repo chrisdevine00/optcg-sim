@@ -33,10 +33,10 @@
   {
    "n": 5,
    "card": "PRB01-001",
-   "verdict": "engine-gap",
+   "verdict": "fixed",
    "about": "A Character whose [On Play] is negated by \"negate the effect\" counts as having no [On Play] and can gain [Rush].",
    "test": "engine/test/qa/qa_prb01.test.ts > Q5: a Character with an [On Play] whose effect is negated by \"negate the effect\" counts as without an [On Play]",
-   "note": "The script's filter reads printed text (hasTiming) and ignores negation; the DSL has no 'is negated' filter. Needs a DSL/engine filter."
+   "note": "Engine gap fixed 2026-12-07. Was: The script's filter reads printed text (hasTiming) and ignores negation; the DSL has no 'is negated' filter. Needs a DSL/engine filter."
   },
   {
    "n": 6,

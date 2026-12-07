@@ -1,8 +1,8 @@
 {
-  "note": "Random legal game, seed 1005, passive policy. Engine 0.5.19.",
+  "note": "Random legal game, seed 1005, passive policy. Engine 0.5.20.",
   "record": {
     "versions": {
-      "engine": "0.5.19",
+      "engine": "0.5.20",
       "cards": "cards-0660aee641730e0e",
       "scripts": "scripts-13b65101cfcf3f02"
     },

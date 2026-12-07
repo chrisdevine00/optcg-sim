@@ -160,10 +160,10 @@
   {
    "n": 23,
    "card": "EB03-001",
-   "verdict": "engine-gap",
+   "verdict": "fixed",
    "about": "A Character whose [When Attacking] effect is negated counts as one without it, so it can receive [Rush].",
    "test": "engine/test/qa/qa_eb03.test.ts > Q23: a Character whose [When Attacking] effect is negated counts as having none",
-   "note": "Engine: hasTiming filter (engine/src/effects/eval.ts printsTiming) reads printed text only and ignores a negate modifier, so a negated [When Attacking] Character is still not offered. it.fails."
+   "note": "Engine gap fixed 2026-12-07. Was: Engine: hasTiming filter (engine/src/effects/eval.ts printsTiming) reads printed text only and ignores a negate modifier, so a negated [When Attacking] Character is still not offered. it.fails."
   }
  ]
 }

@@ -480,7 +480,10 @@ describe('G29 removed / leftField', () => {
       pick(g, [g.find('p1', 'characters', V.c1)]);
       return drew(g, 'p1', before) + 1;
     };
-    expect(full(gone({}))).toBe(1);
+    // Trashed by the rules to make room is not "removed from the field" (official OP16 Q&A,
+    // OP16-041 Q27); it still leaves the field.
+    expect(full(gone({}))).toBe(0);
+    expect(full(gone({}, 'leftField'))).toBe(1);
     expect(full(gone({ cause: 'effect' }))).toBe(0);
   });
 

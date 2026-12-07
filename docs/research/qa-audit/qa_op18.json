@@ -69,10 +69,10 @@
   {
    "n": 10,
    "card": "OP18-020",
-   "verdict": "engine-gap",
+   "verdict": "fixed",
    "about": "With 0 Life cards the Counter cannot be used at all: no Life moved, no -5000.",
    "test": "engine/test/qa/qa_op18.test.ts > Q10: with 0 Life cards the [Counter] cannot be used: no -5000 to the opponent",
-   "note": "Engine treats \"add all Life\" costs as payable with 0 cards (eval.ts lifeToHand/trashLife n:\"all\", run.ts), so the Counter resolves and gives -5000. Same root as Q37; OP18-020 card test still asserts the old reading."
+   "note": "Engine gap fixed 2026-12-07. Was: Engine treats \"add all Life\" costs as payable with 0 cards (eval.ts lifeToHand/trashLife n:\"all\", run.ts), so the Counter resolves and gives -5000. Same root as Q37; OP18-020 card test still asserts the old reading."
   },
   {
    "n": 11,
@@ -260,10 +260,10 @@
   {
    "n": 37,
    "card": "OP18-117",
-   "verdict": "engine-gap",
+   "verdict": "fixed",
    "about": "With 0 Life cards Buster Call's Main does nothing and the card is trashed.",
    "test": "engine/test/qa/qa_op18.test.ts > Q37: with 0 Life cards the [Main] does nothing and the card is trashed",
-   "note": "Engine pays \"trash all Life\" with 0 cards (M6b-Q97), so with a Spandam Leader it asks \"you may\" and accepting trashes every Character and plays Vice Admirals. Same root as Q10."
+   "note": "Engine gap fixed 2026-12-07. Was: Engine pays \"trash all Life\" with 0 cards (M6b-Q97), so with a Spandam Leader it asks \"you may\" and accepting trashes every Character and plays Vice Admirals. Same root as Q10."
   },
   {
    "n": 38,

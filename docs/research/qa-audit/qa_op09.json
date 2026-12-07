@@ -344,10 +344,10 @@
   {
    "n": 50,
    "card": "OP09-118",
-   "verdict": "engine-gap",
+   "verdict": "fixed",
    "about": "Roger does not win if the blocker's own On Block empties Life afterwards: only Life at Blocker activation counts.",
    "test": "engine/test/qa/qa_op09.test.ts > Q50: the block's own [On Block] emptying the Life afterwards does not win (checked when [Blocker] is activated)",
-   "note": "Engine resolves the non-turn player's [On Block] before Roger's turn-player trigger, so Life is already 0 and p1 wins. Order of simultaneous triggers (engine/src/actions.ts block case) needs fixing."
+   "note": "Engine gap fixed 2026-12-07. Was: Engine resolves the non-turn player's [On Block] before Roger's turn-player trigger, so Life is already 0 and p1 wins. Order of simultaneous triggers (engine/src/actions.ts block case) needs fixing."
   },
   {
    "n": 51,
@@ -373,10 +373,10 @@
   {
    "n": 54,
    "card": "OP09-115",
-   "verdict": "engine-gap",
+   "verdict": "fixed",
    "about": "A Character with a Trigger whose effect is negated no longer counts as having a Trigger (Ice Block Partisan).",
    "test": "engine/test/qa/qa_op09.test.ts > Q54: a Character whose effect is negated no longer counts as having a [Trigger]",
-   "note": "Filter hasTrigger (engine/src/effects/eval.ts) reads the printed card and ignores negation, so negated Monet is still a legal target."
+   "note": "Engine gap fixed 2026-12-07. Was: Filter hasTrigger (engine/src/effects/eval.ts) reads the printed card and ignores negation, so negated Monet is still a legal target."
   }
  ]
 }

@@ -240,6 +240,16 @@ export function runEffect(d: Draft, f: EffectFrame): void {
       pop(d);
       return;
     }
+    // Its conditions are read when it activates (CR 8-4-1-1): not met, nothing to ask.
+    if (
+      f.got === undefined &&
+      f.part === 'effect' &&
+      ab.kind === 'auto' &&
+      !allHold(ctxOf(d, f), ab.conditions)
+    ) {
+      pop(d);
+      return;
+    }
     askUse(d, f, ab);
     return;
   }
@@ -861,7 +871,7 @@ function payCost(d: Draft, f: EffectFrame, k: Cost, reserve: number): Out {
   if ('trashLife' in k) {
     // "Trash N cards from the top of your Life cards" (G30): not damage, so no [Trigger]; each card
     // goes face up to the trash and the Life watchers (`lifeRemoved`) fire as for any Life move.
-    // 'all' (G4): every Life card, as many as there are (none is a legal payment, M6b-Q97).
+    // 'all' (G4): every Life card, as many as there are (at least one: `payable`).
     const n = k.trashLife === 'all' ? d.ro(f.controller).life.length : k.trashLife;
     if (d.ro(f.controller).life.length < n) return anomaly(d, f, 'trashLife');
     for (let i = 0; i < n; i++)
@@ -1487,7 +1497,7 @@ function action(d: Draft, f: EffectFrame, a: EffectAction): Out {
         if (zonesOf.includes('self') && d.card(id).zone !== selfZone) return false;
         // "This card in your hand cannot be played by effects" (G63).
         if (d.card(id).zone === 'hand' && dvOf(c, id).noEffectPlay) return false;
-        return (cat === 'Character' || cat === 'Stage') && !playBlocked(d.s, player, id);
+        return (cat === 'Character' || cat === 'Stage') && !playBlocked(d.s, player, id, true);
       },
     });
     if (ids === WAIT) return WAIT;
@@ -2650,7 +2660,9 @@ function lookAtTop(
       .filter((id) => {
         if (tk.to !== 'play') return true;
         const cat = d.s.defs[d.card(id).card]!.category;
-        return (cat === 'Character' || cat === 'Stage') && !playBlocked(d.s, f.controller, id);
+        return (
+          (cat === 'Character' || cat === 'Stage') && !playBlocked(d.s, f.controller, id, true)
+        );
       })
       .sort();
     const n = 'upTo' in tk.pick ? tk.pick.upTo : 'exactly' in tk.pick ? tk.pick.exactly : 1;

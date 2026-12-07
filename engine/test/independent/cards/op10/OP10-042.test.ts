@@ -220,6 +220,10 @@ describe("OP10-042 Usopp: [Opponent's Turn] [Once Per Turn] a {Dressrosa} Charac
       { hand: [KINGDOM_COME], life: [VAN.marco, VAN.marco, VAN.marco, VAN.marco] },
     );
     opponentKingdomCome(g, at(g, 'p1', 'characters', 'OP10-090'));
+    // Usopp's effect and Franky's [On K.O.] activate together: I choose the order (official Q&A,
+    // OP10-042 Q18). Usopp's first.
+    need(g, 'order', 'p1');
+    g.act(g.legal().find((a) => a.type === 'order' && a.first.startsWith(g.leader('p1')))!);
     use(g);
     need(g, 'choose', 'p1');
     pickInst(g, [at(g, 'p1', 'trash', 'EB03-048')]);

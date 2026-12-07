@@ -79,40 +79,34 @@ describe('OP05-098 Enel', () => {
     ).toBe(true);
   });
 
-  // ENGINE GAP: after the Trigger plays Shura, the engine resolves Enel's effect first and Shura's
-  // [On Play] second without giving the player an `order` decision (the first decision is Enel's
-  // "trash 1 card from your hand"). The ruling says the player chooses the order.
-  it.fails(
-    "Q39: when the Life card is OP05-106 Shura played by its [Trigger], you order Enel's effect and Shura's [On Play]",
-    () => {
-      // OP05-106 Shura is not scripted: its text is planted ([Trigger] play this card; the [On Play]
-      // is a stand-in that draws 1).
-      const SHURA = 'OP05-106';
-      const g = hit(SHURA, [V.c1]);
-      g.state = withAbilities(g.state, SHURA, [
-        {
-          id: 'trigger',
-          kind: 'trigger',
-          effect: [{ do: { play: { what: { from: 'self', owner: 'you' } } } }],
-        } as unknown as Ability,
-        {
-          id: 'on-play',
-          kind: 'auto',
-          when: ['onPlay'],
-          effect: [{ do: { draw: 1 } }],
-        } as unknown as Ability,
-      ]);
-      expectDecision(g, 'trigger', 'p1');
-      g.act({ type: 'trigger', activate: true });
-      const d = expectDecision(g, 'order', 'p1');
-      const labels = JSON.stringify(d.options);
-      expect(labels).toContain('Enel');
-      expect(labels).toContain('Shura');
-      expect(d.options).toHaveLength(2);
-      // Either order is legal.
-      expect(g.legal().filter((a) => a.type === 'order')).toHaveLength(2);
-    },
-  );
+  it("Q39: when the Life card is OP05-106 Shura played by its [Trigger], you order Enel's effect and Shura's [On Play]", () => {
+    // OP05-106 Shura is not scripted: its text is planted ([Trigger] play this card; the [On Play]
+    // is a stand-in that draws 1).
+    const SHURA = 'OP05-106';
+    const g = hit(SHURA, [V.c1]);
+    g.state = withAbilities(g.state, SHURA, [
+      {
+        id: 'trigger',
+        kind: 'trigger',
+        effect: [{ do: { play: { what: { from: 'self', owner: 'you' } } } }],
+      } as unknown as Ability,
+      {
+        id: 'on-play',
+        kind: 'auto',
+        when: ['onPlay'],
+        effect: [{ do: { draw: 1 } }],
+      } as unknown as Ability,
+    ]);
+    expectDecision(g, 'trigger', 'p1');
+    g.act({ type: 'trigger', activate: true });
+    const d = expectDecision(g, 'order', 'p1');
+    const labels = JSON.stringify(d.options);
+    expect(labels).toContain('Enel');
+    expect(labels).toContain('Shura');
+    expect(d.options).toHaveLength(2);
+    // Either order is legal.
+    expect(g.legal().filter((a) => a.type === 'order')).toHaveLength(2);
+  });
 
   it('Q40: against Double Attack with 1 Life both damage points are dealt first; Enel adds a Life card only after the Damage Step', () => {
     // ST22-003 Edward.Newgate has a printed [Double Attack].

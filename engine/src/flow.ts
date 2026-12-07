@@ -3,7 +3,7 @@
  * the stack until some player owes a decision or the game is over. Every frame is plain data, so a
  * suspended choice is just a frame waiting for its next action.
  */
-import type { Cost, Filter, ReplaceEvent } from '@optcg/cards';
+import type { Condition, Cost, Filter, ReplaceEvent } from '@optcg/cards';
 import { isEffect } from '@optcg/cards';
 import type { InstanceId, PlayerId } from './api.ts';
 import type { Ability, AutoTiming, InternalStep } from './abilities.ts';
@@ -811,6 +811,30 @@ function offerReplacement(
   return true;
 }
 
+/**
+ * The cards one effect K.O.s or removes together leave at the same moment (official Q&A: OP10-032
+ * Tashigi, OP10-049 Sabo, OP11-001 Koby): each is offered its replacements while all of them are
+ * still on the field, and only then do they leave. This one has had its offers: it waits below the
+ * ones of its group still to be offered. False when none is left, so it leaves now.
+ */
+function holdForMates(d: Draft, f: RemovalFrame): boolean {
+  f.ready = true;
+  if (f.group === undefined) return false;
+  const st = d.stack();
+  const waiting = st.filter(
+    (x) =>
+      x !== f &&
+      (x.f === 'ko' || x.f === 'remove') &&
+      x.group === f.group &&
+      !x.ready &&
+      d.s.cards[x.card] !== undefined,
+  );
+  if (waiting.length === 0) return false;
+  st.splice(st.indexOf(f), 1);
+  st.splice(Math.min(...waiting.map((x) => st.indexOf(x))), 0, f);
+  return true;
+}
+
 function runKo(d: Draft, f: Extract<Frame, { f: 'ko' }>): void {
   const c = d.s.cards[f.card];
   // A Character, or a Stage (G18); anything else already left.
@@ -845,7 +869,8 @@ function runKo(d: Draft, f: Extract<Frame, { f: 'ko' }>): void {
     pop(d);
     return;
   }
-  if (offerReplacement(d, f, 'ko')) return;
+  if (!f.ready && offerReplacement(d, f, 'ko')) return;
+  if (!f.ready && holdForMates(d, f)) return;
   // No replacement: the K.O. happens (to its owner's trash, CR 10-2-1-2).
   const owner = c.owner;
   // `[DON!! xN] [On K.O.]` reads the DON!! the card had when it left (OP14-051): kept only when the
@@ -911,7 +936,8 @@ function runRemove(d: Draft, f: Extract<Frame, { f: 'remove' }>): void {
     pop(d);
     return;
   }
-  if (offerReplacement(d, f, 'remove')) return;
+  if (!f.ready && offerReplacement(d, f, 'remove')) return;
+  if (!f.ready && holdForMates(d, f)) return;
   const opts: { position?: 'top' | 'bottom'; above?: number; faceUp?: boolean } = f.position
     ? { position: f.position }
     : {};
@@ -1282,6 +1308,19 @@ function readsSubject(ab: Ability): boolean {
   return r;
 }
 
+const EVENT_KINDS = ['yourTurn', 'opponentsTurn', 'donGiven', 'koCause'] as const;
+const atEventMemo = new WeakMap<readonly Condition[], readonly Condition[]>();
+/** The conditions read when the event happens; the rest wait for activation. */
+function atEvent(conds: readonly Condition[] | undefined): readonly Condition[] | undefined {
+  if (!conds || conds.length === 0) return conds;
+  let r = atEventMemo.get(conds);
+  if (!r) {
+    r = conds.filter((k) => EVENT_KINDS.some((kind) => kind in k));
+    atEventMemo.set(conds, r);
+  }
+  return r;
+}
+
 /**
  * Activate every auto ability on the given cards whose timing matches: they join the pending queue
  * as one batch, players in `order` (pass the turn player first, CR 8-6-1). An ability whose
@@ -1313,7 +1352,11 @@ export function fire(
         // The card the event is about travels with the pending effect only when the ability reads it
         // (`lki: 'subject'`, D9), so the state of every other game is exactly as it was.
         const here = subject !== undefined && readsSubject(ab) ? { ...ev, subject } : ev;
-        if (!allHold({ s: d.s, you: p, self: id, live: true, ev: here }, ab.conditions)) continue;
+        // Only the conditions tied to the event are read now: [DON!! xN] and the turn (CR 8-3-2-3)
+        // and the K.O.'s cause. The rest are read when it activates (CR 8-4-1-1): an effect that
+        // resolves first can make them true (official Q&A, OP11-043 Ichiji).
+        if (!allHold({ s: d.s, you: p, self: id, live: true, ev: here }, atEvent(ab.conditions)))
+          continue;
         if (batch < 0) batch = d.s.nextMod++;
         (added ??= []).push({
           batch,
@@ -1404,6 +1447,8 @@ hooks.removed = (d, info) => {
     (q) => fieldCards(d, q),
     (w, card, p) => {
       if (typeof w !== 'object' || (w.event !== 'removed' && w.event !== 'leftField')) return false;
+      // The rules' trash to make room is not a removal (official Q&A, OP16-041 Buggy).
+      if (w.event === 'removed' && info.cause.kind === 'rule') return false;
       if ((w.owner === 'you') !== (info.owner === p)) return false;
       if (w.to && w.to !== info.to) return false;
       if (w.cause) {
@@ -1577,6 +1622,42 @@ function fireDelayedMain(d: Draft, active: PlayerId): void {
   ];
 }
 
+/**
+ * The effects waiting when the game reaches a point where effects resolve activate together
+ * (CR 8-6-2, 8.6.3): the turn player's first (CR 8-6-1), each player ordering their own (official
+ * Q&A: OP05-098 Enel with OP05-106 Shura, OP10-042, OP10-058, OP11-102, OP09-118). They become one
+ * wave; effects that activate while the wave resolves wait for the next one (CR 8-6-1, 8-6-1-1).
+ */
+function formWave(d: Draft): void {
+  const head = d.s.pending[0];
+  if (!head || head.wave || PHASE_STEP.has(head.timing)) return;
+  let n = 0;
+  while (n < d.s.pending.length && !PHASE_STEP.has(d.s.pending[n]!.timing)) n++;
+  const batch = -1; // fresh batches are numbered from 0 up, so a wave never shares one
+  const tp = d.s.active;
+  const all = d.s.pending.slice(0, n).map((e) => ({ ...e, batch, wave: true as const }));
+  d.s.pending = [
+    ...all.filter((e) => e.controller === tp),
+    ...all.filter((e) => e.controller !== tp),
+    ...d.s.pending.slice(n),
+  ];
+}
+
+/**
+ * Effects the rules schedule at a step of the game, in an order of their own (the chooser's first
+ * at the start of the game; the End Phase's "at the end of this turn" after the [End of Your
+ * Turn] ones, LF-R2): they keep the order they were queued in and are never part of a wave.
+ */
+const PHASE_STEP: ReadonlySet<string> = new Set([
+  'startOfGame',
+  'startOfYourTurn',
+  'startOfMainPhase',
+  'startOfOpponentsNextMainPhase',
+  'endOfYourTurn',
+  'endOfOpponentsTurn',
+  'endOfThisTurn',
+]);
+
 /** The pending effects a player must order now: the head batch's run for one controller. */
 export function orderGroup(s: State): State['pending'] {
   const h = s.pending[0];
@@ -1620,7 +1701,17 @@ function drainPending(d: Draft): boolean {
   if (d.s.pending.length === 0) return false;
   const f = top(d);
   if (!f || (f.f !== 'turn' && f.f !== 'battle' && f.f !== 'setup')) return false;
-  const group = orderGroup(d.s);
+  formWave(d);
+  // One ability queued twice by one action (a K.O. that is also a removal) is one choice, not two,
+  // and a [Once Per Turn] already spent does nothing, so there is nothing to order it against.
+  const group = orderGroup(d.s).filter(
+    (e, i, all) =>
+      all.findIndex((x) => pendingKey(x) === pendingKey(e)) === i &&
+      !(
+        abilityOf(d.s, e.cardId, e.ability)?.oncePerTurn &&
+        d.s.oncePerTurn.includes(`${e.card}/${e.ability}`)
+      ),
+  );
   if (group.length >= 2 && !group[0]!.chosen) {
     const p = group[0]!.controller;
     ask(d, {
@@ -1649,6 +1740,9 @@ function drainPending(d: Draft): boolean {
   // effect (`start` set) was created by an earlier resolution and does not depend on its source:
   // negating the source afterwards, or its leaving the field, does not stop it (M4a-10).
   const src = d.s.cards[next!.card];
+  // A card that left the field after its effect activated (its instance is gone, G29) cannot
+  // resolve it (official Q&A: OP11-012 Franky, OP11-102 Camie, OP10-058 Rebecca, PRB02-004).
+  if (next!.start === undefined && !src) return true;
   if (
     next!.start === undefined &&
     src &&

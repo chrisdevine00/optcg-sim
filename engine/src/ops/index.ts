@@ -49,6 +49,10 @@ export interface Lki {
   don: number;
   rested: boolean;
   cause: Cause;
+  /** Its keywords on the field, granted ones included and none while negated (official Q&A, EB05-010). */
+  keywords: readonly string[];
+  /** Its effects were negated when it left (CR 8-2): it "has" no [Trigger] or timing. */
+  negated: boolean;
 }
 
 /** What a card on the field was just before it leaves: the last-known information (CR 8-1-3). */
@@ -65,6 +69,8 @@ export function lastKnown(d: Draft, id: InstanceId, cause: Cause): Lki {
     don: c.don,
     rested: c.rested,
     cause,
+    keywords: dv.keywords,
+    negated: dv.negated,
   };
 }
 
@@ -172,7 +178,11 @@ export function moveCard(d: Draft, id: InstanceId, to: Zone, opts: MoveOptions =
     // By field: the old key for `instance`, the new one for `newInstance` (M2-03).
     keys: { instance: oldKey, newInstance: w.key },
   };
-  if (lki) e.lki = lki;
+  // The event carries the values a reader of the log uses; keywords and negation are for filters.
+  if (lki) {
+    const { keywords: _k, negated: _n, ...shown } = lki;
+    e.lki = shown;
+  }
   if (opts.cause) e.cause = opts.cause;
   if (opts.revealed) e.revealed = true;
   if (opts.extra) Object.assign(e, opts.extra);

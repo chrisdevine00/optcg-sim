@@ -60,24 +60,18 @@ describe('OP11-001 Koby', () => {
     expect(g.zone('p1', 'deck')).toHaveLength(13);
   });
 
-  // ENGINE GAP: simultaneous K.O.s are processed one at a time. Character A (no replacement possible with 2
-  // cards in the trash) goes to the trash first, which makes 3 cards, and the replacement is then offered for B.
-  // Both are removed at the same moment, so Koby's effect should not be available for either.
-  it.fails(
-    'Q3: two Characters K.O.d together with 2 cards in the trash cannot use it for one of them',
-    () => {
-      const g = mk(
-        { leader: 'OP11-001', characters: [NAVY.c5, NAVY.c2], trash: [V.c1, V.c2] },
-        {},
-        opp,
-      );
-      plantOpponentEffect(g, { ko: { from: 'characters', owner: 'opponent' } });
-      expect(dec(g)?.kind).not.toBe('optional');
-      settle(g);
-      expect(ids(g, 'p1', 'characters')).toEqual([]);
-      expect(g.zone('p1', 'trash')).toHaveLength(4);
-    },
-  );
+  it('Q3: two Characters K.O.d together with 2 cards in the trash cannot use it for one of them', () => {
+    const g = mk(
+      { leader: 'OP11-001', characters: [NAVY.c5, NAVY.c2], trash: [V.c1, V.c2] },
+      {},
+      opp,
+    );
+    plantOpponentEffect(g, { ko: { from: 'characters', owner: 'opponent' } });
+    expect(dec(g)?.kind).not.toBe('optional');
+    settle(g);
+    expect(ids(g, 'p1', 'characters')).toEqual([]);
+    expect(g.zone('p1', 'trash')).toHaveLength(4);
+  });
 });
 
 describe('OP11-012 Franky', () => {
@@ -148,16 +142,10 @@ describe('OP11-012 Franky', () => {
     expect(cardsIn(g, 'p1', 'trash')).toEqual([FRANKY]);
   });
 
-  // ENGINE GAP: Franky's [Your Turn] trigger was queued when the Event was activated and still resolves after
-  // the Event has K.O.'d him, so the other Characters get +2000. A queued trigger of a card that has left the
-  // field before it resolves should be dropped. (Same cause as Q41 on Camie.)
-  it.fails(
-    "Q7: once the Event has K.O.'d Franky, its effect is not activated (the others get no +2000)",
-    () => {
-      const g = redHawkOnFranky();
-      expect(g.power(g.find('p1', 'characters', V.c1))).toBe(3000);
-    },
-  );
+  it("Q7: once the Event has K.O.'d Franky, its effect is not activated (the others get no +2000)", () => {
+    const g = redHawkOnFranky();
+    expect(g.power(g.find('p1', 'characters', V.c1))).toBe(3000);
+  });
 });
 
 describe('OP11-013 Prince Grus', () => {
@@ -424,33 +412,26 @@ const attackedWith = (
 };
 
 describe('OP11-043 Vinsmoke Ichiji', () => {
-  // ENGINE GAP: `fire` (engine/src/flow.ts) checks an auto's `conditions` when it queues the trigger, i.e. at
-  // the attack declaration, before the attacker's [When Attacking] has removed the non-GERMA Character. "This
-  // effect can be activated when ..." should be read when the turn player's effect has finished and Ichiji's
-  // turn comes, so the engine never offers Ichiji here.
-  it.fails(
-    "Q25: after the attacker's [When Attacking] removes your non-GERMA Character, Ichiji can be used",
-    () => {
-      const g = attackedWith(
-        { leader: PLAIN_PURPLE, characters: ['OP11-043', V.c1] },
-        {
-          ko: {
-            from: 'characters',
-            owner: 'opponent',
-            filter: { cost: { lte: 1 } },
-            pick: { exactly: 1 },
-          },
+  it("Q25: after the attacker's [When Attacking] removes your non-GERMA Character, Ichiji can be used", () => {
+    const g = attackedWith(
+      { leader: PLAIN_PURPLE, characters: ['OP11-043', V.c1] },
+      {
+        ko: {
+          from: 'characters',
+          owner: 'opponent',
+          filter: { cost: { lte: 1 } },
+          pick: { exactly: 1 },
         },
-      );
-      while (dec(g)?.kind === 'choose') g.act(g.legal().find((a) => a.type === 'pick')!);
-      expect(cardsIn(g, 'p1', 'characters')).toEqual(['OP11-043']);
-      expectDecision(g, 'optional', 'p1');
-      accept(g);
-      pick(g, [g.leader('p1')]);
-      expect(g.power(g.leader('p1'))).toBe(6000);
-      expect(g.zone('p1', 'trash')).toHaveLength(3); // V.c1 and the 2 cards from the deck
-    },
-  );
+      },
+    );
+    while (dec(g)?.kind === 'choose') g.act(g.legal().find((a) => a.type === 'pick')!);
+    expect(cardsIn(g, 'p1', 'characters')).toEqual(['OP11-043']);
+    expectDecision(g, 'optional', 'p1');
+    accept(g);
+    pick(g, [g.leader('p1')]);
+    expect(g.power(g.leader('p1'))).toBe(6000);
+    expect(g.zone('p1', 'trash')).toHaveLength(3); // V.c1 and the 2 cards from the deck
+  });
 });
 
 describe('OP11-044 Vinsmoke Judge', () => {
@@ -629,10 +610,7 @@ describe('OP11-102 Camie', () => {
   const RED_HAWK = 'OP01-026'; // [Counter] +4000, then K.O. a Character with 4000 or less (unscripted: stand-in)
   const trigger = { id: 't', kind: 'trigger', effect: [{ do: { draw: 1 } }] } as Ability;
 
-  // ENGINE GAP: Camie's [Your Turn] trigger was queued when the Event was activated and still resolves after
-  // the Event has K.O.'d her: the engine asks "use Camie?" and trashes Life cards. A queued trigger of a card
-  // that has left the field before it resolves should be dropped. (Same cause as Q7 on Franky.)
-  it.fails("Q41: once an opposing Event has K.O.'d Camie, her effect cannot be activated", () => {
+  it("Q41: once an opposing Event has K.O.'d Camie, her effect cannot be activated", () => {
     const g = game(
       { leader: PLAIN_PURPLE, characters: [CAMIE, V.c1], life: [V.c2, V.c3, V.c4] },
       {
@@ -713,31 +691,24 @@ describe('OP11-102 Camie', () => {
     expect(g.zone('p1', 'life')).toHaveLength(2);
   });
 
-  // ENGINE GAP: Enel's [Opponent's Turn] trigger was queued when the damage emptied their Life, earlier than
-  // Camie's (queued when the [Trigger] was activated), and the engine resolves it first: Enel adds a Life card,
-  // so Camie then sees 2 Life cards and trashes one from each side (p1 ends with 2 Life, p2 with 1). The turn
-  // player's Camie should resolve first and see only the Trigger's card (no effect), then Enel's.
-  it.fails(
-    "Q44: with Enel on the other side, Camie does nothing and Enel's own effect then adds a Life card and trashes 1",
-    () => {
-      const g = hit({
-        leader: 'OP05-098',
-        life: ['OP06-115'],
-        hand: [V.c2, V.c3, V.c4],
-        deck: [V.c5, V.c6, V.c7, V.c1],
-      });
-      g.act({ type: 'trigger', activate: true });
-      for (let i = 0; i < 12 && dec(g)?.kind !== 'main'; i++) {
-        const d = dec(g)!;
-        g.act(
-          d.kind === 'optional'
-            ? { type: 'optional', accept: true }
-            : g.legal().find((a) => a.type === 'pick' || a.type === 'order' || a.type === 'done')!,
-        );
-      }
-      expect(g.zone('p1', 'life')).toHaveLength(3); // Camie trashed nothing of ours
-      expect(g.zone('p2', 'life')).toHaveLength(2); // the Trigger's card and Enel's card
-      expect(g.zone('p2', 'hand')).toHaveLength(1); // 3 - 1 (Trigger) - 1 (Enel)
-    },
-  );
+  it("Q44: with Enel on the other side, Camie does nothing and Enel's own effect then adds a Life card and trashes 1", () => {
+    const g = hit({
+      leader: 'OP05-098',
+      life: ['OP06-115'],
+      hand: [V.c2, V.c3, V.c4],
+      deck: [V.c5, V.c6, V.c7, V.c1],
+    });
+    g.act({ type: 'trigger', activate: true });
+    for (let i = 0; i < 12 && dec(g)?.kind !== 'main'; i++) {
+      const d = dec(g)!;
+      g.act(
+        d.kind === 'optional'
+          ? { type: 'optional', accept: true }
+          : g.legal().find((a) => a.type === 'pick' || a.type === 'order' || a.type === 'done')!,
+      );
+    }
+    expect(g.zone('p1', 'life')).toHaveLength(3); // Camie trashed nothing of ours
+    expect(g.zone('p2', 'life')).toHaveLength(2); // the Trigger's card and Enel's card
+    expect(g.zone('p2', 'hand')).toHaveLength(1); // 3 - 1 (Trigger) - 1 (Enel)
+  });
 });

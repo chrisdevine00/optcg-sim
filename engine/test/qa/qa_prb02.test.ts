@@ -125,33 +125,26 @@ describe('PRB02-004 Jewelry Bonney (Q3 to Q5)', () => {
     expect(don(g, 'p1')).toMatchObject({ active: 4, rested: 1 });
   });
 
-  // ENGINE GAP: runBattle (engine/src/flow.ts, case 'attack') collects the defender's [On Your
-  // Opponent's Attack] triggers in the same `fire` call as the attacker's [When Attacking], so they are
-  // already queued when the [When Attacking] effect removes the Character. The engine still asks
-  // Bonney for her DON!! count after she has been K.O.'d; the ruling says she cannot activate.
-  it.fails(
-    "Q5: if the attacker's [When Attacking] removes this Character, its [On Your Opponent's Attack] is not activated",
-    () => {
-      const g = mk(
-        { characters: [ID], costArea: { active: 3, rested: 2 } },
-        { characters: [V.c4] },
-        { turn: 4, activePlayer: 'p2' },
-      );
-      g.state = withAbilities(g.state, V.c4, [
-        {
-          id: 'wa',
-          kind: 'auto',
-          when: ['whenAttacking'],
-          effect: [{ do: { ko: { from: 'characters', owner: 'opponent', pick: { exactly: 1 } } } }],
-        } as unknown as Ability,
-      ]);
-      attack(g);
-      // The K.O. resolves first: Bonney is gone before her trigger would be put on the stack.
-      expect(cardsIn(g, 'p1', 'characters')).toEqual([]);
-      expect(dec(g)?.kind).toBe('block');
-      expect(don(g, 'p1')).toMatchObject({ active: 3, rested: 2 });
-    },
-  );
+  it("Q5: if the attacker's [When Attacking] removes this Character, its [On Your Opponent's Attack] is not activated", () => {
+    const g = mk(
+      { characters: [ID], costArea: { active: 3, rested: 2 } },
+      { characters: [V.c4] },
+      { turn: 4, activePlayer: 'p2' },
+    );
+    g.state = withAbilities(g.state, V.c4, [
+      {
+        id: 'wa',
+        kind: 'auto',
+        when: ['whenAttacking'],
+        effect: [{ do: { ko: { from: 'characters', owner: 'opponent', pick: { exactly: 1 } } } }],
+      } as unknown as Ability,
+    ]);
+    attack(g);
+    // The K.O. resolves first: Bonney is gone before her trigger would be put on the stack.
+    expect(cardsIn(g, 'p1', 'characters')).toEqual([]);
+    expect(dec(g)?.kind).toBe('block');
+    expect(don(g, 'p1')).toMatchObject({ active: 3, rested: 2 });
+  });
 });
 
 describe('PRB02-006 Roronoa Zoro', () => {

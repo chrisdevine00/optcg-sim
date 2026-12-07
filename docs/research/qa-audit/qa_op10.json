@@ -109,10 +109,10 @@
   {
    "n": 16,
    "card": "OP10-032",
-   "verdict": "engine-gap",
+   "verdict": "fixed",
    "about": "Tashigi K.O.d together with another green Character while active can rest instead: other green stays, she is K.O.d.",
    "test": "engine/test/qa/qa_op10.test.ts > Q16: K.O.d together with another green Character while active, she can rest instead: only she is K.O.d",
-   "note": "Engine offers no replacement at all when the replacing card is itself among the cards removed by the same effect: both are K.O.d with no prompt. Same shape as Q20 (Sabo)."
+   "note": "Engine gap fixed 2026-12-07. Was: Engine offers no replacement at all when the replacing card is itself among the cards removed by the same effect: both are K.O.d with no prompt. Same shape as Q20 (Sabo)."
   },
   {
    "n": 17,
@@ -124,10 +124,10 @@
   {
    "n": 18,
    "card": "OP10-042",
-   "verdict": "engine-gap",
+   "verdict": "fixed",
    "about": "A Dressrosa Character's On K.O. and Usopp's Opponent's Turn effect may be activated in any order the player chooses.",
    "test": "engine/test/qa/qa_op10.test.ts > Q18: a Dressrosa Character's [On K.O.] and Usopp's [Opponent's Turn] effect can resolve in either order",
-   "note": "Engine resolves Usopp's confirmation first and never asks for an order (the two effects belong to different batches, so flow.ts drainPending offers no order decision). The order changes the outcome when the On K.O. draws."
+   "note": "Engine gap fixed 2026-12-07. Was: Engine resolves Usopp's confirmation first and never asks for an order (the two effects belong to different batches, so flow.ts drainPending offers no order decision). The order changes the outcome when the On K.O. draws."
   },
   {
    "n": 19,
@@ -139,10 +139,10 @@
   {
    "n": 20,
    "card": "OP10-049",
-   "verdict": "engine-gap",
+   "verdict": "fixed",
    "about": "Sabo K.O.d together with another base-cost-7-or-less Character can return himself to hand instead, saving the other.",
    "test": "engine/test/qa/qa_op10.test.ts > Q20: Sabo K.O.d together with another base cost 7 or less Character can return himself to the hand instead",
-   "note": "Same engine behaviour as Q16: no replacement is offered when the replacing card is also being K.O.d by the same effect; both are K.O.d."
+   "note": "Engine gap fixed 2026-12-07. Was: Same engine behaviour as Q16: no replacement is offered when the replacing card is also being K.O.d by the same effect; both are K.O.d."
   },
   {
    "n": 21,
@@ -161,18 +161,18 @@
   {
    "n": 23,
    "card": "OP10-058",
-   "verdict": "engine-gap",
+   "verdict": "fixed",
    "about": "The player chooses the order of the [On Play] effects of the two Characters Rebecca played (one active, one rested).",
    "test": "engine/test/qa/qa_op10.test.ts > Q23: the player who played the two Characters chooses the order of their [On Play] effects",
-   "note": "Engine asks no order decision: the two plays are separate batches and their [On Play] effects resolve in the order played."
+   "note": "Engine gap fixed 2026-12-07. Was: Engine asks no order decision: the two plays are separate batches and their [On Play] effects resolve in the order played."
   },
   {
    "n": 24,
    "card": "OP10-058",
-   "verdict": "engine-gap",
+   "verdict": "fixed",
    "about": "A Character Rebecca played and that was then trashed to fit the field limit cannot activate its [On Play].",
    "test": "engine/test/qa/qa_op10.test.ts > Q24: a Character trashed before its [On Play] resolves cannot then activate it",
-   "note": "Engine still resolves the trashed Character's [On Play] (a planted draw happens) after it has left the field."
+   "note": "Engine gap fixed 2026-12-07. Was: Engine still resolves the trashed Character's [On Play] (a planted draw happens) after it has left the field."
   },
   {
    "n": 25,
@@ -331,10 +331,10 @@
   {
    "n": 47,
    "card": "OP10-042",
-   "verdict": "engine-gap",
+   "verdict": "fixed",
    "about": "Bartolomeo at cost 4 under Usopp, given -2 cost by an auto effect, ends at cost 2.",
    "test": "engine/test/qa/qa_op10.test.ts > Q47: Bartolomeo (base cost 3) at 4 under Usopp and given -2 cost this turn ends at cost 2",
-   "note": "Engine reads Usopp's \"cost 2 or more\" after the timed -2 (3 - 2 = 1), drops the +1 and ends at 1. Official order: permanent +1 first (4), then -2 (2)."
+   "note": "Engine gap fixed 2026-12-07. Was: Engine reads Usopp's \"cost 2 or more\" after the timed -2 (3 - 2 = 1), drops the +1 and ends at 1. Official order: permanent +1 first (4), then -2 (2)."
   },
   {
    "n": 48,
@@ -346,10 +346,10 @@
   {
    "n": 49,
    "card": "OP10-042",
-   "verdict": "engine-gap",
+   "verdict": "fixed",
    "about": "With the turn player's permanent -3 (Issho) processed first, Usopp's +1 never applies and Bartolomeo ends at cost 0.",
    "test": "engine/test/qa/qa_op10.test.ts > Q49: with the turn player's permanent -3 cost effect processed first, Usopp's +1 never applies: cost 0",
-   "note": "Engine puts a permanent -3 and Usopp's +1 in one stage that reads the printed cost 3, so both apply: 3 - 3 + 1 = 1."
+   "note": "Engine gap fixed 2026-12-07. Was: Engine puts a permanent -3 and Usopp's +1 in one stage that reads the printed cost 3, so both apply: 3 - 3 + 1 = 1."
   },
   {
    "n": 50,

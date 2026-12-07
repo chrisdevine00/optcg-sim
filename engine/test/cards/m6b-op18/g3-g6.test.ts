@@ -68,7 +68,7 @@ describe('G4: all of your Life cards as a cost', () => {
     expect(lifeCards(g)).toEqual([]);
     expect(hand(g, 'p1').sort()).toEqual([V.c1, V.c2, V.c3, V.c4].sort());
   });
-  it('to the trash; with no Life it is still payable', () => {
+  it('to the trash; with no Life it cannot be paid (official OP-18 Q&A, OP18-117 Q37)', () => {
     const g = game(
       { leader: PLAIN_PURPLE, life: [V.c1, V.c2], deck: [V.c4] },
       { leader: PLAIN_BLUE },
@@ -76,8 +76,12 @@ describe('G4: all of your Life cards as a cost', () => {
     run(g, act([{ do: { draw: 1 } }], [{ trashLife: 'all' }]));
     expect(trash(g, 'p1').sort()).toEqual([V.c1, V.c2].sort());
     const z = game({ leader: PLAIN_PURPLE, life: [], deck: [V.c4] }, { leader: PLAIN_BLUE });
-    run(z, act([{ do: { draw: 1 } }], [{ trashLife: 'all' }]));
-    expect(hand(z, 'p1')).toEqual([V.c4]);
+    z.state = withAbilities(z.state, PLAIN_PURPLE, [
+      act([{ do: { draw: 1 } }], [{ trashLife: 'all' }]),
+    ]);
+    expect(z.isLegal({ type: 'activate', card: z.leader('p1'), ability: 'p', player: 'p1' })).toBe(
+      false,
+    );
   });
   it('"all" is not accepted from the top or bottom', () => {
     expect(

@@ -13,19 +13,26 @@
 | Verdict | Rulings |
 | --- | --- |
 | tested | 700 (63 of them from the general rules Q&A) |
-| fixed | 14 |
-| engine-gap | 29 |
+| fixed | 41 (14 card scripts, 27 engine gaps fixed 2026-12-07) |
+| engine-gap | 2 (both wait on the owner: Bandai's sources disagree) |
 | not-applicable | 8 |
 | not-scripted | 653 |
 
 **Fixed card scripts (14 rows, 13 cards):** OP18-051 Mr.4 & Miss.MerryChristmas (the cost 5 slot is now picked first, so a cost 5 pick can no longer leave a cost 6 Character unreachable: the owner's report), OP18-005 Kung Fu Jugon, OP17-010 Fossa, OP17-117 Maser Saber, OP16-025, OP16-029, OP16-048, OP16-057, OP16-058, OP12-017 Color of Observation Haki, EB02-012, EB02-033, EB02-059. Most were a Leader "treated as a card with all card names" (the sealed event's Leader) not counting where the card names a card.
 
-## Engine gaps, by cause (29 rows)
+## Engine gaps, by cause (29 rows; 27 fixed 2026-12-07)
 
-1. **Negation is not seen by card filters (8).** `hasTrigger`, `hasTiming` and a K.O.'d card's keywords read the printed card: a negated Character still "has a [Trigger]" or an [On Play]/[When Attacking], and a K.O.'d card's last-known keywords ignore negation and granted keywords. qa_op09 Q54, qa_op17 Q67-69, qa_eb03 Q23, qa_prb01 Q5, qa_eb05 Q21 and Q23.
-2. **A card that has left the field still resolves its queued trigger, and conditions are read too early (5).** qa_op11 Q7, Q25, Q41; qa_op10 Q24; qa_prb02 Q5.
-3. **Simultaneous triggers: no order choice, and no turn-player priority (5).** qa_op05 Q39; qa_op10 Q18, Q23; qa_op11 Q44; qa_op09 Q50.
-4. **Replacement effects in groups (3):** a replacer that is itself among the cards removed (qa_op10 Q16, Q20); two K.O.s at once read one trash count (qa_op11 Q3).
-5. **A cost of "all your Life" is paid with 0 Life (2):** qa_op18 Q10 (OP18-020), Q37 (OP18-117 Buster Call).
-6. **Cost modifiers in the wrong order with a conditional +1 (2):** qa_op10 Q47, Q49 (OP10-042 Usopp).
-7. **One each:** qa_op13 Q9 (OP13-028 Shanks: "cannot play from hand" should mean by paying the cost only); qa_op16 Q27 (OP16-041: the trash to make room for a 6th Character is not "removed from the field"); qa_op16 Q31 (OP16-048: an attacked Prisoner given [Blocker] may block that attack); qa_op16 Q43 (OP16-081 Otama: the Q&A and the errata'd card text disagree; undecided).
+Fixed (each row's `verdict` is now `fixed`, its test a plain `it`; DECISIONS 2026-12-07):
+
+1. **Negation in card filters (8).** "Has a [Trigger]" and "has an [On Play]/[When Attacking]" are false for a negated card, and a card that left the field is read with its keywords as they were there (a negated [Blocker] gone, a granted one kept). qa_op09 Q54, qa_op17 Q67-69, qa_eb03 Q23, qa_prb01 Q5, qa_eb05 Q21 and Q23.
+2. **Left the field, and when conditions are read (5).** A card that leaves the field before its queued effect resolves does not resolve it (qa_op11 Q7, Q41; qa_op10 Q24; qa_prb02 Q5). An auto effect's conditions are read when it activates (CR 8-4-1-1); only [DON!! xN], the turn and the K.O.'s cause are read at the event (CR 8-3-2-3) (qa_op11 Q25, Ichiji).
+3. **Effects that activate together (5).** The effects waiting when the game reaches a point where effects resolve form one wave: the turn player's first (CR 8-6-1), and a player with two or more orders them. Effects that activate while the wave resolves wait for the next wave. The phase steps keep their fixed order (start of the game, of the turn and of the Main Phase; the End Phase). qa_op05 Q39; qa_op10 Q18, Q23; qa_op11 Q44; qa_op09 Q50.
+4. **Cards removed together (3).** Every card one effect K.O.s or removes is offered its replacements while all of them are still on the field, and only then do they leave. qa_op10 Q16, Q20; qa_op11 Q3.
+5. **"All your Life" as a cost (2)** needs at least one Life card. qa_op18 Q10, Q37.
+6. **Cost effects in order (2).** Permanent cost effects before timed ones, the turn player's first; a cost-filtered one is checked again with everything applied. qa_op10 Q47, Q49 (OP10-042 Usopp).
+7. **Singles (2).** qa_op13 Q9: OP13-028 Shanks's ban covers only playing from hand by paying the cost. qa_op16 Q27: the rules' trash to make room is not "removed from the field" (it still "leaves the field").
+
+Still open (the owner decides; BACKLOG §30):
+
+- **qa_op16 Q31, OP16-048 Buggy:** the Q&A lets an attacked [Prisoner of Impel Down] given [Blocker] block the attack on itself; Comprehensive Rules 10-1-4-1 says [Blocker] protects "one of your other cards", and an attacked Character is normally rested.
+- **qa_op16 Q43, OP16-081 Otama:** the Q&A allows the -2000 when only the opponent has a cost 8 or more Character; the card text in our data says "If you have". The script follows the card text.

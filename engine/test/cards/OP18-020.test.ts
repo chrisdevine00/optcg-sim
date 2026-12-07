@@ -40,10 +40,11 @@ describe('OP18-020 Stop Fighting!!!', () => {
     expect(g.power(g.find('p2', 'characters', V.c7))).toBe(9000);
   });
 
-  it('with no Life cards the cost is still paid and the effect resolves (M6b-Q97)', () => {
+  it('with no Life cards the cost cannot be paid, so nothing happens (official OP-18 Q&A; was M6b-Q97)', () => {
     const g = step(VIVI_LEADER, []);
     useCounter(g, ID);
-    accept(g);
-    expect(g.power(g.find('p2', 'characters', V.c7))).toBe(4000);
+    expect(g.isLegal({ type: 'optional', accept: true, player: 'p1' })).toBe(false);
+    g.act({ type: 'optional', accept: false });
+    expect(g.power(g.find('p2', 'characters', V.c7))).toBe(9000);
   });
 });

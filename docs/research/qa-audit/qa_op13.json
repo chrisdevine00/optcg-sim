@@ -59,10 +59,10 @@
   {
    "n": 9,
    "card": "OP13-028",
-   "verdict": "engine-gap",
+   "verdict": "fixed",
    "about": "The ban covers only playing from hand by paying the normal cost, so another effect that plays a Character from hand still works.",
    "test": "engine/test/qa/qa_op13.test.ts > Q9: after the [On Play], an effect that plays a Character from your hand still works",
-   "note": "Engine/DSL: the script uses restrict cannotPlay {from:'hand'}, which bars every play from hand, effects included (the effect's pick comes with max 0). A scope for 'by paying cost only' is missing in the DSL/engine. it.fails."
+   "note": "Engine gap fixed 2026-12-07. Was: Engine/DSL: the script uses restrict cannotPlay {from:'hand'}, which bars every play from hand, effects included (the effect's pick comes with max 0). A scope for 'by paying cost only' is missing in the DSL/engine. it.fails."
   },
   {
    "n": 10,

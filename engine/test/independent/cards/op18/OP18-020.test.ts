@@ -87,12 +87,12 @@ describe('OP18-020 Stop Fighting!!!: [Counter] add all Life to hand: -5000 to th
     expect(g.power(g.leader('p2'))).toBe(5000);
   });
 
-  it('the cost is payable with 0 Life (M6b-Q97): the effect still happens', () => {
+  it('with 0 Life the cost cannot be paid, so nothing happens (official OP-18 Q&A Q10; was M6b-Q97)', () => {
     const g = defend(LC.vivi, { life: [] });
-    yes(g, 'p1');
-    expect(g.life('p1')).toBe(0);
-    expect(g.power(g.leader('p2'))).toBe(0);
-    expect(g.power(at(g, 'p2', 'characters', VC.kingdew5))).toBe(2000);
+    expect(g.isLegal({ type: 'optional', accept: true, player: 'p1' })).toBe(false);
+    g.act({ type: 'optional', accept: false, player: 'p1' });
+    expect(g.power(g.leader('p2'))).toBe(5000);
+    expect(g.power(at(g, 'p2', 'characters', VC.kingdew5))).toBe(7000);
   });
 
   it('face-up Life cards are added to hand too', () => {

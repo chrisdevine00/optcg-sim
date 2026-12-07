@@ -489,44 +489,38 @@ describe('OP09-118 Gol.D.Roger', () => {
     expect(winnerOf(g)).toMatchObject({ winner: 'p1' });
   });
 
-  // ENGINE GAP: the blocker's [On Block] (the non-turn player's) resolves before Roger's "when your opponent
-  // activates [Blocker]" (the turn player's), so the Life is already 0 when Roger's condition is read and
-  // the engine declares p1 the winner. The turn player's effect should resolve first (Life 1 and 1: no win).
-  it.fails(
-    "Q50: the block's own [On Block] emptying the Life afterwards does not win (checked when [Blocker] is activated)",
-    () => {
-      const ID = 'OP09-118';
-      const SHINOBU = 'ST09-007'; // [Blocker]; [On Block] you may add 1 Life card to hand (stand-in below)
-      const g = game(
-        { leader: OTHER_LEADER, characters: [ID], life: [V.c1] },
-        { leader: PLAIN_BLUE, characters: [SHINOBU], life: [V.c1] },
-      );
-      g.state = withKeywords(g.state, SHINOBU, ['Blocker']);
-      g.state = withAbilities(g.state, SHINOBU, [
-        {
-          id: 'on-block',
-          kind: 'auto',
-          when: ['onBlock'],
-          optional: true,
-          cost: [{ lifeToHand: { from: 'topOrBottom', n: 1 } }],
-          effect: [
-            {
-              do: {
-                power: { target: { from: 'self', owner: 'you' }, amount: 4000, duration: 'battle' },
-              },
+  it("Q50: the block's own [On Block] emptying the Life afterwards does not win (checked when [Blocker] is activated)", () => {
+    const ID = 'OP09-118';
+    const SHINOBU = 'ST09-007'; // [Blocker]; [On Block] you may add 1 Life card to hand (stand-in below)
+    const g = game(
+      { leader: OTHER_LEADER, characters: [ID], life: [V.c1] },
+      { leader: PLAIN_BLUE, characters: [SHINOBU], life: [V.c1] },
+    );
+    g.state = withKeywords(g.state, SHINOBU, ['Blocker']);
+    g.state = withAbilities(g.state, SHINOBU, [
+      {
+        id: 'on-block',
+        kind: 'auto',
+        when: ['onBlock'],
+        optional: true,
+        cost: [{ lifeToHand: { from: 'topOrBottom', n: 1 } }],
+        effect: [
+          {
+            do: {
+              power: { target: { from: 'self', owner: 'you' }, amount: 4000, duration: 'battle' },
             },
-          ],
-        } as unknown as Ability,
-      ]);
-      g.act({ type: 'attack', attacker: g.find('p1', 'characters', ID), target: g.leader('p2') });
-      g.act({ type: 'block', blocker: g.find('p2', 'characters', SHINOBU) });
-      expectDecision(g, 'optional', 'p2');
-      accept(g);
-      if (dec(g)?.kind === 'choose') g.act(g.legal().find((a) => a.type === 'pick')!);
-      expect(g.life('p2')).toBe(0);
-      expect(winnerOf(g)).toBeNull();
-    },
-  );
+          },
+        ],
+      } as unknown as Ability,
+    ]);
+    g.act({ type: 'attack', attacker: g.find('p1', 'characters', ID), target: g.leader('p2') });
+    g.act({ type: 'block', blocker: g.find('p2', 'characters', SHINOBU) });
+    expectDecision(g, 'optional', 'p2');
+    accept(g);
+    if (dec(g)?.kind === 'choose') g.act(g.legal().find((a) => a.type === 'pick')!);
+    expect(g.life('p2')).toBe(0);
+    expect(winnerOf(g)).toBeNull();
+  });
 });
 
 describe('OP09-068 Tony Tony.Chopper', () => {
@@ -603,24 +597,19 @@ describe('OP09-058 Special Muggy Ball', () => {
 });
 
 describe('OP09-115 Ice Block Partisan', () => {
-  // ENGINE GAP: `matches` (engine/src/effects/eval.ts) reads `def.hasTrigger` from the printed card and
-  // ignores negation, so a Character with a [Trigger] whose effect is negated is still offered as a target.
-  it.fails(
-    'Q54: a Character whose effect is negated no longer counts as having a [Trigger]',
-    () => {
-      const TRIG = 'OP01-082'; // cost 2, has a [Trigger]
-      const g = mk3({ leader: BB_LEADER, hand: ['OP09-115'] }, { characters: [TRIG, V.c1] });
-      plant(g, 'p1', {
-        negate: {
-          target: { from: 'characters', owner: 'opponent', pick: { exactly: 1 } },
-          duration: 'thisTurn',
-        },
-      });
-      pick(g, [g.find('p2', 'characters', TRIG)]);
-      expect(g.card(g.find('p2', 'characters', TRIG)).negated).toBe(true);
-      play(g, 'OP09-115');
-      expect(g.legal().some((a) => a.type === 'pick')).toBe(false);
-      expect(cardsIn(g, 'p2', 'characters')).toEqual([TRIG, V.c1]);
-    },
-  );
+  it('Q54: a Character whose effect is negated no longer counts as having a [Trigger]', () => {
+    const TRIG = 'OP01-082'; // cost 2, has a [Trigger]
+    const g = mk3({ leader: BB_LEADER, hand: ['OP09-115'] }, { characters: [TRIG, V.c1] });
+    plant(g, 'p1', {
+      negate: {
+        target: { from: 'characters', owner: 'opponent', pick: { exactly: 1 } },
+        duration: 'thisTurn',
+      },
+    });
+    pick(g, [g.find('p2', 'characters', TRIG)]);
+    expect(g.card(g.find('p2', 'characters', TRIG)).negated).toBe(true);
+    play(g, 'OP09-115');
+    expect(g.legal().some((a) => a.type === 'pick')).toBe(false);
+    expect(cardsIn(g, 'p2', 'characters')).toEqual([TRIG, V.c1]);
+  });
 });

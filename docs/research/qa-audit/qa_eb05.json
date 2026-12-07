@@ -145,10 +145,10 @@
   {
    "n": 21,
    "card": "EB05-010",
-   "verdict": "engine-gap",
+   "verdict": "fixed",
    "about": "A Wisdom Character with printed [Blocker] that Black Hole negated and K.O.'d counts as lacking [Blocker], so the Leader fires.",
    "test": "engine/test/qa/qa_eb05.test.ts > Q21: a Wisdom Character with printed [Blocker] (EB01-057) K.O.d after Black Hole negated it still triggers the Leader",
-   "note": "Engine reads the K.O.'d card's keywords from the trash (ops/index.ts lastKnown keeps no keywords), so printed [Blocker] reappears and the Leader does not fire. Should use last-known keywords with the negation applied."
+   "note": "Engine gap fixed 2026-12-07. Was: Engine reads the K.O.'d card's keywords from the trash (ops/index.ts lastKnown keeps no keywords), so printed [Blocker] reappears and the Leader does not fire. Should use last-known keywords with the negation applied."
   },
   {
    "n": 22,
@@ -160,10 +160,10 @@
   {
    "n": 23,
    "card": "EB05-010",
-   "verdict": "engine-gap",
+   "verdict": "fixed",
    "about": "[Blocker] gained through a [Trigger] effect cannot be negated, so after Black Hole the Character still has it and the Leader does not fire.",
    "test": "engine/test/qa/qa_eb05.test.ts > Q23: a [Blocker] gained from an effect cannot be negated, so the Leader does not trigger",
-   "note": "The engine negates correctly while on the field (granted keywords stay) but the koed filter reads the card in the trash without its granted [Blocker], so the Leader fires wrongly. Same lastKnown gap as Q21."
+   "note": "Engine gap fixed 2026-12-07. Was: The engine negates correctly while on the field (granted keywords stay) but the koed filter reads the card in the trash without its granted [Blocker], so the Leader fires wrongly. Same lastKnown gap as Q21."
   }
  ]
 }

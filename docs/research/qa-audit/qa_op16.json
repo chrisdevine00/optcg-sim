@@ -190,10 +190,10 @@
     {
       "n": 27,
       "card": "OP16-041",
-      "verdict": "engine-gap",
+      "verdict": "fixed",
       "about": "Trashing an {Impel Down} Character to make room for a new Character does not let Buggy Leader play a [Prisoner of Impel Down].",
       "test": "engine/test/qa/qa_op16.test.ts > Q27: trashing an {Impel Down} Character to make room for a new one does not let you play [Prisoner of Impel Down]",
-      "note": "Engine reads \"removed from the field\" as including the 5-Character limit trash (the script ruling notes this), so it still offers Buggy's effect. Needs an engine/DSL change to exclude that move. Test is it.fails."
+      "note": "Engine gap fixed 2026-12-07. Was: Engine reads \"removed from the field\" as including the 5-Character limit trash (the script ruling notes this), so it still offers Buggy's effect. Needs an engine/DSL change to exclude that move. Test is it.fails."
     },
     {
       "n": 28,

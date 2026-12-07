@@ -19,10 +19,10 @@
   {
    "n": 3,
    "card": "OP11-001",
-   "verdict": "engine-gap",
+   "verdict": "fixed",
    "about": "Two Navy Characters K.O.'d together with 2 trash cards: you cannot trash one first and then save the other.",
    "test": "engine/test/qa/qa_op11.test.ts > Q3: two Characters K.O.d together with 2 cards in the trash cannot use it for one of them",
-   "note": "Engine trashes the first, making the trash 3, then offers Koby's replacement for the second. Simultaneous K.O.s need to be evaluated together (engine/src/flow.ts ko/replacement frames)."
+   "note": "Engine gap fixed 2026-12-07. Was: Engine trashes the first, making the trash 3, then offers Koby's replacement for the second. Simultaneous K.O.s need to be evaluated together (engine/src/flow.ts ko/replacement frames)."
   },
   {
    "n": 4,
@@ -48,10 +48,10 @@
   {
    "n": 7,
    "card": "OP11-012",
-   "verdict": "engine-gap",
+   "verdict": "fixed",
    "about": "Once an Event has K.O.'d Franky, his effect cannot be activated afterwards.",
    "test": "engine/test/qa/qa_op11.test.ts > Q7: once the Event has K.O.'d Franky, its effect is not activated (the others get no +2000)",
-   "note": "Franky's trigger was queued at Event activation and still resolves after he leaves the field; other Characters get +2000. Queued triggers of departed cards should be dropped (same cause as row 41)."
+   "note": "Engine gap fixed 2026-12-07. Was: Franky's trigger was queued at Event activation and still resolves after he leaves the field; other Characters get +2000. Queued triggers of departed cards should be dropped (same cause as row 41)."
   },
   {
    "n": 8,
@@ -176,10 +176,10 @@
   {
    "n": 25,
    "card": "OP11-043",
-   "verdict": "engine-gap",
+   "verdict": "fixed",
    "about": "After the attacker's When Attacking removes your non-GERMA Character, Ichiji's On Opponent's Attack can still be activated.",
    "test": "engine/test/qa/qa_op11.test.ts > Q25: after the attacker's [When Attacking] removes your non-GERMA Character, Ichiji can be used",
-   "note": "Engine tests an auto's conditions when the attack is declared (engine/src/flow.ts fire), before the attacker's When Attacking resolves, so Ichiji is never offered."
+   "note": "Engine gap fixed 2026-12-07. Was: Engine tests an auto's conditions when the attack is declared (engine/src/flow.ts fire), before the attacker's When Attacking resolves, so Ichiji is never offered."
   },
   {
    "n": 26,
@@ -290,10 +290,10 @@
   {
    "n": 41,
    "card": "OP11-102",
-   "verdict": "engine-gap",
+   "verdict": "fixed",
    "about": "Once an opposing Event has K.O.'d Camie, her effect cannot be activated.",
    "test": "engine/test/qa/qa_op11.test.ts > Q41: once an opposing Event has K.O.'d Camie, her effect cannot be activated",
-   "note": "Camie's queued trigger still resolves after she leaves the field (engine asks 'use Camie?' and trashes Life cards). Same cause as row 7."
+   "note": "Engine gap fixed 2026-12-07. Was: Camie's queued trigger still resolves after she leaves the field (engine asks 'use Camie?' and trashes Life cards). Same cause as row 7."
   },
   {
    "n": 42,
@@ -312,10 +312,10 @@
   {
    "n": 44,
    "card": "OP11-102",
-   "verdict": "engine-gap",
+   "verdict": "fixed",
    "about": "Against Enel and You're the One Who Should Disappear, Camie resolves first and does nothing; then Enel adds a Life card and trashes one.",
    "test": "engine/test/qa/qa_op11.test.ts > Q44: with Enel on the other side, Camie does nothing and Enel's own effect then adds a Life card and trashes 1",
-   "note": "Engine resolves Enel's earlier-queued trigger before the turn player's Camie, so Camie sees 2 Life and trashes cards. Turn-player priority across separately queued batches (engine/src/flow.ts) is missing."
+   "note": "Engine gap fixed 2026-12-07. Was: Engine resolves Enel's earlier-queued trigger before the turn player's Camie, so Camie sees 2 Life and trashes cards. Turn-player priority across separately queued batches (engine/src/flow.ts) is missing."
   },
   {
    "n": 45,

@@ -14,8 +14,8 @@ import type { Continuous, Filter, Restriction, Selector } from '@optcg/cards';
 import type { InstanceId } from '../api.ts';
 import { deriveAt, type LayerMemo } from '../derive.ts';
 import type { Ability } from '../abilities.ts';
-import { PLAYERS, type ModKind, type Modifier, type State } from '../state.ts';
-import { allHold, holds, num, pool, type Ctx } from './eval.ts';
+import { other, PLAYERS, type ModKind, type Modifier, type State } from '../state.ts';
+import { allHold, holds, matches, num, pool, type Ctx } from './eval.ts';
 
 type Permanent = Extract<Ability, { kind: 'permanent' }>;
 
@@ -127,6 +127,47 @@ function permsOf(def: { abilities: readonly Ability[] }): readonly PermInfo[] {
   return v;
 }
 
+const costMemo = new WeakMap<Filter, boolean>();
+/** Does a filter compare the card's cost? */
+function readsCost(f: Filter | undefined): boolean {
+  if (!f) return false;
+  let v = costMemo.get(f);
+  if (v === undefined) {
+    v = JSON.stringify(f).includes('"cost"');
+    costMemo.set(f, v);
+  }
+  return v;
+}
+
+/**
+ * The targets of a permanent cost effect whose filter reads cost (official Q&A, OP10-042 Usopp
+ * Q47-Q49). A permanent effect is processed before the effects that last a while (an [On Play]'s
+ * -2 this turn), the turn player's permanent ones first: the filter reads the printed cost with the
+ * permanent effects processed before this one. The result is then read again with everything
+ * applied, this effect included, and a card that no longer matches loses it: Bartolomeo (3) under
+ * Usopp's "cost 2 or more +1" given -2 is 3+1-2 = 2 and keeps it; given -3 it would be 1, so it
+ * loses the +1 and ends at 0.
+ */
+function costTargets(
+  c: Ctx,
+  sel: Selector,
+  amount: number,
+  done: Map<InstanceId, Modifier[]>,
+): InstanceId[] {
+  const { filter: f, ...all } = sel;
+  const filter = f!;
+  return pool(c, all).filter((id) => {
+    const printed = c.s.defs[c.s.cards[id]!.card]!.cost;
+    if (printed === null) return matches(c, id, filter);
+    const dv = deriveAt(c.s, id, 0, c.lay!.memo, c.live);
+    const before = (done.get(id) ?? []).reduce((a, m) => a + m.amount, 0);
+    const timed = (dv.cost ?? printed) - printed;
+    const at = (cost: number) =>
+      matches({ ...c, lki: { id, cost, power: dv.power, basePower: dv.basePower } }, id, filter);
+    return at(Math.max(0, printed + before)) && at(Math.max(0, printed + before + timed + amount));
+  });
+}
+
 /** The modifiers that stage `stage` of every live permanent effect produces, by target. */
 export function computePerms(
   s: State,
@@ -141,7 +182,9 @@ export function computePerms(
     if (list) list.push(mod);
     else out.set(m.target, [mod]);
   };
-  for (const p of PLAYERS) {
+  // Cost effects: the turn player's are processed first (official Q&A, OP10-042 Q49).
+  const players = stage === STAGE_OF.cost ? [s.active, other(s.active)] : PLAYERS;
+  for (const p of players) {
     const ps = s.players[p];
     for (const src of [ps.leader, ...ps.characters, ...ps.stage, ...ps.hand]) {
       const card = s.cards[src]!;
@@ -178,8 +221,11 @@ export function computePerms(
           } else if ('cost' in ap) {
             if (stage !== (zone === 'hand' ? STAGE_OF.handCost : STAGE_OF.cost)) continue;
             const amount = num(c, ap.cost.amount);
-            for (const id of pool(c, ap.cost.target))
-              add({ ...base, kind: 'cost', target: id, amount });
+            const ids =
+              zone === 'field' && readsCost(ap.cost.target.filter)
+                ? costTargets(c, ap.cost.target, amount, out)
+                : pool(c, ap.cost.target);
+            for (const id of ids) add({ ...base, kind: 'cost', target: id, amount });
           } else if ('grant' in ap) {
             if (stage !== STAGE_OF.grant) continue;
             for (const id of pool(c, ap.grant.target))

@@ -205,29 +205,26 @@ describe('EB03-055 Nico Robin', () => {
 describe('EB03-001 Nefeltari Vivi', () => {
   // The engine reads "[When Attacking] effect" from the printed text (eval.ts printsTiming), so a
   // negated Character still counts as having one (the filter ignores the negate modifier).
-  it.fails(
-    'Q23: a Character whose [When Attacking] effect is negated counts as having none',
-    () => {
-      const g = game(
-        {
-          leader: 'EB03-001',
-          characters: [WITH_WHEN_ATTACKING, V.c2],
-          costArea: { active: 3, rested: 0 },
-        },
-        { leader: PLAIN_BLUE, characters: [V.c3] },
-      );
-      g.state = applyOp(g.state, {
-        op: 'modifier',
-        mod: {
-          kind: 'negate',
-          target: g.find('p1', 'characters', WITH_WHEN_ATTACKING),
-          duration: { kind: 'thisTurn', turn: 3 },
-          controller: 'p2',
-        },
-      }).state;
-      activate(g, g.leader('p1'), 'activate');
-      none(g); // the -2000 target
-      expect(canPick(g, g.find('p1', 'characters', WITH_WHEN_ATTACKING))).toBe(true);
-    },
-  );
+  it('Q23: a Character whose [When Attacking] effect is negated counts as having none', () => {
+    const g = game(
+      {
+        leader: 'EB03-001',
+        characters: [WITH_WHEN_ATTACKING, V.c2],
+        costArea: { active: 3, rested: 0 },
+      },
+      { leader: PLAIN_BLUE, characters: [V.c3] },
+    );
+    g.state = applyOp(g.state, {
+      op: 'modifier',
+      mod: {
+        kind: 'negate',
+        target: g.find('p1', 'characters', WITH_WHEN_ATTACKING),
+        duration: { kind: 'thisTurn', turn: 3 },
+        controller: 'p2',
+      },
+    }).state;
+    activate(g, g.leader('p1'), 'activate');
+    none(g); // the -2000 target
+    expect(canPick(g, g.find('p1', 'characters', WITH_WHEN_ATTACKING))).toBe(true);
+  });
 });

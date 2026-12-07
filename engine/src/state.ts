@@ -312,6 +312,8 @@ export type Frame =
       cause: Cause;
       considered: string[];
       group?: number;
+      /** Every removal of its group has been offered its replacements; it now happens (G-rep). */
+      ready?: true;
       /**
        * The card that K.O.s: the battle's attacker, or the card whose effect or cost it is (G46).
        * Kept on the frame, not in the `cause`, which events carry and which must name no instance.
@@ -391,6 +393,8 @@ export type Frame =
        */
       rank?: number;
       placed?: number[];
+      /** Every removal of its group has been offered its replacements; it now happens (G-rep). */
+      ready?: true;
     }
   | { f: 'loop' };
 
@@ -426,6 +430,8 @@ export interface PendingEffect {
   batch: number;
   /** The controller already chose this one to resolve next (`order` decision). */
   chosen?: true;
+  /** It belongs to the wave of effects now resolving (`formWave`, CR 8-6). */
+  wave?: true;
   /** A delayed effect's body starts at this instruction. */
   start?: number;
   /** A delayed effect's bound selections, carried from the effect that created it (G39). */

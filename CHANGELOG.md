@@ -115,6 +115,13 @@ here and released as patch versions.
 
 ### Fixed
 
+- 27 rules the engine got wrong, found by checking every card against Bandai's Q&A: a negated
+  Character no longer counts as having a [Trigger] or an [On Play]; a Character that leaves the field
+  before its effect resolves no longer resolves it; effects that activate together resolve the turn
+  player's first, and you choose the order of your own; cards K.O.'d together can each be saved by
+  the other's replacement; "add all your Life" cannot be paid with no Life; Usopp's +1 cost and a
+  -2 this turn end at the cost Bandai gives; Shanks's "cannot play from hand" lets effects play from
+  hand. Games saved before this change open read-only ("older version"), as after every rules change.
 - Defending with more than one Counter card. After one card that was not enough, the bar on your
   card offered "Confirm Counter", which sent that card alone and ended the defence. It now says how
   much more is needed and that you can tap another card. You can also drag Counter cards onto the

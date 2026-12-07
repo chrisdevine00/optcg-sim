@@ -52,7 +52,15 @@ export interface Ctx {
    * power, base power and cost as they were on the field, read instead of the printed values it
    * has in the trash now (official Q&A, OP14-053 Vista with OP13-002 Ace).
    */
-  lki?: { id: InstanceId; power: number | null; basePower: number | null; cost: number | null };
+  lki?: {
+    id: InstanceId;
+    power: number | null;
+    basePower: number | null;
+    cost: number | null;
+    /** Its keywords and negation as they were on the field (absent: read the card now). */
+    keywords?: readonly string[];
+    negated?: boolean;
+  };
   /**
    * Set while a permanent effect's own conditions and targets are read (effects/layers.ts): values
    * come from the layers below `upto`, so a layer never reads itself.
@@ -213,11 +221,15 @@ function matchesOf(c: Ctx, id: InstanceId, f: Filter): boolean {
   if ('attribute' in f)
     return (c.s.mods.length === 0 ? def.attributes : dvOf(c, id).attributes).includes(f.attribute);
   if ('multicolor' in f) return def.colors.length > 1;
-  if ('hasTrigger' in f) return def.hasTrigger === f.hasTrigger;
+  // A Character whose effects are negated is not treated as having a [Trigger] or a timing
+  // (official Q&A: OP09-115, OP17-105/112/116, EB03-001, PRB01-001).
+  if ('hasTrigger' in f) return (def.hasTrigger && !negatedNow(c, id, lk)) === f.hasTrigger;
   // Printed text (G49): a card with no script yet reads the same as one with.
   if ('hasBaseEffect' in f) return (def.baseEffect ?? def.abilities.length > 0) === f.hasBaseEffect;
-  if ('hasTiming' in f) return printsTiming(def, f.hasTiming);
-  if ('keyword' in f) return dvOf(c, id).keywords.includes(f.keyword);
+  if ('hasTiming' in f) return printsTiming(def, f.hasTiming) && !negatedNow(c, id, lk);
+  // A card that left the field is read as it was there (EB05-010: a negated [Blocker] is gone, a
+  // granted one stays).
+  if ('keyword' in f) return (lk?.keywords ?? dvOf(c, id).keywords).includes(f.keyword);
   if ('state' in f) return card.rested === (f.state === 'rested');
   if ('isSelf' in f) return (id === c.self) === f.isSelf;
   if ('playedThisTurn' in f) return card.played === c.s.turn;
@@ -236,6 +248,14 @@ function matchesOf(c: Ctx, id: InstanceId, f: Filter): boolean {
   if ('any' in f) return f.any.some((g) => matches(c, id, g));
   if ('not' in f) return !matches(c, id, f.not);
   return false;
+}
+
+/** Are the card's effects negated now, or were they when it left the field (its last-known info)? */
+function negatedNow(c: Ctx, id: InstanceId, lk: Ctx['lki']): boolean {
+  if (lk?.negated !== undefined) return lk.negated;
+  const z = c.s.cards[id]!.zone;
+  if (z !== 'characters' && z !== 'leader' && z !== 'stage') return false;
+  return dvOf(c, id).negated;
 }
 
 /** Does the card print this timing? From its text; a hand-built test card reads its abilities. */
@@ -491,9 +511,10 @@ export function payable(c: Ctx, costs: readonly Cost[] | undefined, o: PayOption
     } else if ('lifeToHand' in k) {
       // "You cannot add Life cards to your hand using your own effects" covers the cost (G60).
       if (cannotLifeToHandByEffect(s, c.you)) return false;
-      // 'all' is payable with any number of Life cards, none included (G4, M6b-Q97).
-      if (k.lifeToHand.n !== 'all') lifeNeeds += k.lifeToHand.n;
-    } else if ('trashLife' in k) lifeNeeds += k.trashLife === 'all' ? 0 : k.trashLife;
+      // 'all' needs at least one Life card: with none the cost cannot be paid (official Q&A,
+      // OP18-020 and OP18-117; was payable with none, M6b-Q97).
+      lifeNeeds += k.lifeToHand.n === 'all' ? 1 : k.lifeToHand.n;
+    } else if ('trashLife' in k) lifeNeeds += k.trashLife === 'all' ? 1 : k.trashLife;
     else if ('turnLifeFaceUp' in k) {
       // The top Life card is turned: it must be there and face-down (an end, G68).
       if (!lifeFaceCost(s, c.you, k.turnLifeFaceUp, false)) return false;
@@ -712,14 +733,15 @@ export const cannotDrawByEffect = (s: State, p: PlayerId): boolean =>
 
 /**
  * Is `p` barred from playing this card (a `cannotPlay` filter matches it)? Plays by any means,
- * unless the restriction says `from: 'hand'`: then only while the card is in the hand.
+ * unless the restriction says `from: 'hand'`: then only a play from the hand by paying its cost,
+ * not one by an effect (official Q&A, OP13-028 Shanks).
  */
-export function playBlocked(s: State, p: PlayerId, card: InstanceId): boolean {
+export function playBlocked(s: State, p: PlayerId, card: InstanceId, byEffect = false): boolean {
   const leader = s.players[p].leader;
   return leaderMods(s, p, 'cannotPlay').some(
     (m) =>
       m.filter &&
-      (m.from !== 'hand' || s.cards[card]?.zone === 'hand') &&
+      (m.from !== 'hand' || (!byEffect && s.cards[card]?.zone === 'hand')) &&
       matches({ s, you: p, self: leader, live: true }, card, m.filter),
   );
 }

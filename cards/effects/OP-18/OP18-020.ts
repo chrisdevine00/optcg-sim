@@ -36,7 +36,7 @@ export const OP18_020: CardScript = {
     },
   ],
   rulings: [
-    'OP-18 wave G4: "all of your Life cards" as a cost, payable with any number of Life cards, none included (M6b-Q97); not damage, no [Trigger]',
+    'OP-18 wave G4: "all of your Life cards" as a cost, payable with one Life card or more (official OP-18 Q&A Q10, Q37; M6b-Q97 had allowed none); not damage, no [Trigger]',
     'a colon-less "If" is an effect condition: the Life cards go to the hand even when the Leader is not [Nefeltari Vivi]',
   ],
 };

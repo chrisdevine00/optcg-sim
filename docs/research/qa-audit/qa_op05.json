@@ -200,10 +200,10 @@
   {
    "n": 39,
    "card": "OP05-098",
-   "verdict": "engine-gap",
+   "verdict": "fixed",
    "about": "When Shura is played from Life by its [Trigger], the player chooses the order of Enel's effect and Shura's [On Play].",
    "test": "engine/test/qa/qa_op05.test.ts > Q39: when the Life card is OP05-106 Shura played by its [Trigger], you order Enel's effect and Shura's [On Play]",
-   "note": "Engine resolves Enel's effect first and Shura's [On Play] second without an order decision. OP05-106 is not scripted; its text is planted."
+   "note": "Engine gap fixed 2026-12-07. Was: Engine resolves Enel's effect first and Shura's [On Play] second without an order decision. OP05-106 is not scripted; its text is planted."
   },
   {
    "n": 40,

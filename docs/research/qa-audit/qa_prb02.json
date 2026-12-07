@@ -33,10 +33,10 @@
   {
    "n": 5,
    "card": "PRB02-004",
-   "verdict": "engine-gap",
+   "verdict": "fixed",
    "about": "If the attacker's [When Attacking] removes this Character from the field, its [On Your Opponent's Attack] cannot be activated.",
    "test": "engine/test/qa/qa_prb02.test.ts > Q5: if the attacker's [When Attacking] removes this Character, its [On Your Opponent's Attack] is not activated",
-   "note": "Engine queues the defender's [On Your Opponent's Attack] triggers together with the attacker's [When Attacking] (flow.ts runBattle 'attack'), so Bonney still asks for her DON!! count after being K.O.'d."
+   "note": "Engine gap fixed 2026-12-07. Was: Engine queues the defender's [On Your Opponent's Attack] triggers together with the attacker's [When Attacking] (flow.ts runBattle 'attack'), so Bonney still asks for her DON!! count after being K.O.'d."
   },
   {
    "n": 6,

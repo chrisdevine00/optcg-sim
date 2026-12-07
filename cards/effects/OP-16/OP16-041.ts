@@ -48,7 +48,8 @@ export const OP16_041: CardScript = {
     },
   ],
   rulings: [
-    'reading (M6b-Q17, Q42, Q43): "removed from the field" is any move off the field, by either player, in battle or by effect or cost or the Character limit; the Character\'s printed {Impel Down} type is read as it left',
+    'reading (M6b-Q17, Q42, Q43): "removed from the field" is any move off the field, by either player, in battle or by effect or cost; the Character\'s printed {Impel Down} type is read as it left',
+    'official OP16 Q&A Q27: trashing a Character to make room for a new one (the Character limit) is not a removal, so it does not activate this',
     'reading: [DON!! x1] is a condition of the ability (checked when it triggers and when it resolves)',
   ],
 };

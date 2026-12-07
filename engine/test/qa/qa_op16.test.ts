@@ -460,32 +460,25 @@ describe('OP16-040 Gum-Gum Hammer Rifle', () => {
 
 describe('OP16-041 Buggy (Leader)', () => {
   const five = [IMPEL_4, V.c1, V.c2, V.c3, V.c4];
-  // ENGINE GAP: the engine reads "removed from the field" as any move off the field, the Character
-  // limit included (the script's own `rulings` note, M6b-Q17/Q42/Q43). Bandai's ruling says that
-  // trashing a Character to make room for a new one does not count, so after the trash the engine
-  // still asks "use Buggy's effect?" (an `optional` decision) and would play the [Prisoner].
-  it.fails(
-    'Q27: trashing an {Impel Down} Character to make room for a new one does not let you play [Prisoner of Impel Down]',
-    () => {
-      const g = game(
-        {
-          leader: { card: 'OP16-041', don: 1 },
-          hand: [V.c5, PRISONER],
-          characters: five,
-          costArea: { active: 9, rested: 0 },
-        },
-        { leader: PLAIN_BLUE },
-      );
-      play(g, V.c5);
-      // The field is full: one of the five must be trashed to play the new Character.
-      pick(g, [g.find('p1', 'characters', IMPEL_4)]);
-      expect(trash(g, 'p1')).toEqual([IMPEL_4]);
-      expect(g.legal().some((a) => a.type === 'optional')).toBe(false);
-      expectDecision(g, 'main', 'p1');
-      expect(hand(g, 'p1')).toEqual([PRISONER]);
-      expect(ids(g, 'p1', 'characters')).not.toContain(PRISONER);
-    },
-  );
+  it('Q27: trashing an {Impel Down} Character to make room for a new one does not let you play [Prisoner of Impel Down]', () => {
+    const g = game(
+      {
+        leader: { card: 'OP16-041', don: 1 },
+        hand: [V.c5, PRISONER],
+        characters: five,
+        costArea: { active: 9, rested: 0 },
+      },
+      { leader: PLAIN_BLUE },
+    );
+    play(g, V.c5);
+    // The field is full: one of the five must be trashed to play the new Character.
+    pick(g, [g.find('p1', 'characters', IMPEL_4)]);
+    expect(trash(g, 'p1')).toEqual([IMPEL_4]);
+    expect(g.legal().some((a) => a.type === 'optional')).toBe(false);
+    expectDecision(g, 'main', 'p1');
+    expect(hand(g, 'p1')).toEqual([PRISONER]);
+    expect(ids(g, 'p1', 'characters')).not.toContain(PRISONER);
+  });
 
   it('Q28: an {Impel Down} Character returned to hand by your own effect does let you play [Prisoner of Impel Down]', () => {
     const g = game(

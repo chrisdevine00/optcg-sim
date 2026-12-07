@@ -89,32 +89,29 @@ describe('OP13-028 Shanks', () => {
   // The script bars every play from the hand (`cannotPlay ... from: 'hand'`), so an effect that
   // plays a Character from the hand is stopped too (the pick is offered with max 0). The ruling
   // bars only plays by paying the normal cost.
-  it.fails(
-    'Q9: after the [On Play], an effect that plays a Character from your hand still works',
-    () => {
-      const g = mk13({ hand: ['OP13-028', V.c1], characters: [V.c2] });
-      play(g, 'OP13-028');
-      expect(g.isLegal({ type: 'playCard', card: g.find('p1', 'hand', V.c1), player: 'p1' })).toBe(
-        false,
-      );
-      plantRun(g, 'p1', V.c2, [
-        {
-          do: {
-            play: {
-              what: {
-                from: 'hand',
-                owner: 'you',
-                filter: { category: ['Character'] },
-                pick: { upTo: 1 },
-              },
+  it('Q9: after the [On Play], an effect that plays a Character from your hand still works', () => {
+    const g = mk13({ hand: ['OP13-028', V.c1], characters: [V.c2] });
+    play(g, 'OP13-028');
+    expect(g.isLegal({ type: 'playCard', card: g.find('p1', 'hand', V.c1), player: 'p1' })).toBe(
+      false,
+    );
+    plantRun(g, 'p1', V.c2, [
+      {
+        do: {
+          play: {
+            what: {
+              from: 'hand',
+              owner: 'you',
+              filter: { category: ['Character'] },
+              pick: { upTo: 1 },
             },
           },
         },
-      ]);
-      pick(g, [g.find('p1', 'hand', V.c1)]);
-      expect(g.zone('p1', 'characters').map((c) => c.card)).toContain(V.c1);
-    },
-  );
+      },
+    ]);
+    pick(g, [g.find('p1', 'hand', V.c1)]);
+    expect(g.zone('p1', 'characters').map((c) => c.card)).toContain(V.c1);
+  });
 });
 
 describe('OP13-032 Nico Robin', () => {

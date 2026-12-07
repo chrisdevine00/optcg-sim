@@ -250,20 +250,15 @@ describe('EB05-010 Nico Robin', () => {
     pick(g, [target]);
   };
 
-  // ENGINE GAP: the K.O.'d card's last-known information (ops/index.ts lastKnown) has no keywords, so
-  // the `keyword` filter reads the card in the trash with its printed [Blocker] and the negation is lost.
-  it.fails(
-    'Q21: a Wisdom Character with printed [Blocker] (EB01-057) K.O.d after Black Hole negated it still triggers the Leader',
-    () => {
-      const { g, target } = blackHole(['EB01-057'], 'EB01-057');
-      castBlackHole(g, target);
-      expect(ids(g, 'p1', 'characters')).toEqual([]);
-      expectDecision(g, 'optional', 'p1');
-      accept(g);
-      expect(g.life('p1')).toBe(5);
-      expect(g.zone('p1', 'life')[0]!.card).toBe(V.c1);
-    },
-  );
+  it('Q21: a Wisdom Character with printed [Blocker] (EB01-057) K.O.d after Black Hole negated it still triggers the Leader', () => {
+    const { g, target } = blackHole(['EB01-057'], 'EB01-057');
+    castBlackHole(g, target);
+    expect(ids(g, 'p1', 'characters')).toEqual([]);
+    expectDecision(g, 'optional', 'p1');
+    accept(g);
+    expect(g.life('p1')).toBe(5);
+    expect(g.zone('p1', 'life')[0]!.card).toBe(V.c1);
+  });
 
   it('Q22: Vegapunk (EB04-057) with DON!! x1 and its own [Blocker] triggers the Leader once Black Hole negates it', () => {
     const { g, target } = blackHole([{ card: 'EB04-057', don: 1 }], 'EB04-057');
@@ -275,29 +270,24 @@ describe('EB05-010 Nico Robin', () => {
     expect(g.life('p1')).toBe(5);
   });
 
-  // ENGINE GAP: same cause. The [Blocker] granted by an effect is dropped with the card's modifiers when
-  // it leaves the field, so the filter sees no [Blocker] and the Leader fires when it must not.
-  it.fails(
-    'Q23: a [Blocker] gained from an effect cannot be negated, so the Leader does not trigger',
-    () => {
-      const { g, target } = blackHole(['OP03-046'], 'OP03-046');
-      // As OP07-103 Tony Tony.Chopper's [Trigger] would: [Blocker] granted during this turn.
-      g.state = applyOp(g.state, {
-        op: 'modifier',
-        mod: {
-          kind: 'grant',
-          target,
-          keyword: 'Blocker',
-          duration: { kind: 'thisTurn', turn: internals(g.state).turn },
-          controller: 'p1',
-        },
-      }).state;
-      expect(g.card(target).keywords).toContain('Blocker');
-      castBlackHole(g, target);
-      expect(ids(g, 'p1', 'characters')).toEqual([]); // it was K.O.'d (cost 2)
-      expect(g.life('p1')).toBe(4);
-      expect(g.zone('p1', 'deck')).toHaveLength(4);
-      expect(dec(g)?.kind).not.toBe('optional');
-    },
-  );
+  it('Q23: a [Blocker] gained from an effect cannot be negated, so the Leader does not trigger', () => {
+    const { g, target } = blackHole(['OP03-046'], 'OP03-046');
+    // As OP07-103 Tony Tony.Chopper's [Trigger] would: [Blocker] granted during this turn.
+    g.state = applyOp(g.state, {
+      op: 'modifier',
+      mod: {
+        kind: 'grant',
+        target,
+        keyword: 'Blocker',
+        duration: { kind: 'thisTurn', turn: internals(g.state).turn },
+        controller: 'p1',
+      },
+    }).state;
+    expect(g.card(target).keywords).toContain('Blocker');
+    castBlackHole(g, target);
+    expect(ids(g, 'p1', 'characters')).toEqual([]); // it was K.O.'d (cost 2)
+    expect(g.life('p1')).toBe(4);
+    expect(g.zone('p1', 'deck')).toHaveLength(4);
+    expect(dec(g)?.kind).not.toBe('optional');
+  });
 });

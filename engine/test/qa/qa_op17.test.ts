@@ -836,28 +836,22 @@ describe('OP17-105 Charlotte Chiffon', () => {
     ).toEqual([g.find('p2', 'characters', WITH_TRIGGER)]);
   });
 
-  // ENGINE GAP: the `hasTrigger` filter (engine/src/effects/eval.ts, matchesOf) reads the printed
-  // card (`def.hasTrigger`) and ignores negation, so a negated Character is still offered as a
-  // target. The ruling: a negated Character is no longer treated as having a [Trigger].
-  it.fails(
-    'Q67: a Character whose effects are negated no longer counts as having a [Trigger]',
-    () => {
-      const g = game(
-        {
-          leader: PLAIN_PURPLE,
-          hand: ['OP17-105', WITH_TRIGGER],
-          costArea: { active: 5, rested: 0 },
-        },
-        { leader: PLAIN_BLUE, characters: [WITH_TRIGGER] },
-      );
-      negate(g, g.find('p2', 'characters', WITH_TRIGGER), 'p1', 3);
-      play(g, 'OP17-105');
-      accept(g);
-      pick(g, [g.find('p1', 'hand', WITH_TRIGGER)]);
-      expect(g.legal().some((a) => a.type === 'pick')).toBe(false);
-      expect(ids(g, 'p2', 'characters')).toEqual([WITH_TRIGGER]);
-    },
-  );
+  it('Q67: a Character whose effects are negated no longer counts as having a [Trigger]', () => {
+    const g = game(
+      {
+        leader: PLAIN_PURPLE,
+        hand: ['OP17-105', WITH_TRIGGER],
+        costArea: { active: 5, rested: 0 },
+      },
+      { leader: PLAIN_BLUE, characters: [WITH_TRIGGER] },
+    );
+    negate(g, g.find('p2', 'characters', WITH_TRIGGER), 'p1', 3);
+    play(g, 'OP17-105');
+    accept(g);
+    pick(g, [g.find('p1', 'hand', WITH_TRIGGER)]);
+    expect(g.legal().some((a) => a.type === 'pick')).toBe(false);
+    expect(ids(g, 'p2', 'characters')).toEqual([WITH_TRIGGER]);
+  });
 });
 
 describe('OP17-106 Charlotte Smoothie', () => {
@@ -963,17 +957,12 @@ describe('OP17-112 Charlotte Linlin', () => {
     expect(g.power(g.find('p1', 'characters', TRIG))).toBe(10000);
   });
 
-  // ENGINE GAP: same `hasTrigger` filter. The negated Character still counts as "with a [Trigger]",
-  // so Linlin keeps it at 8000 base power; the ruling says it has no [Trigger] and stays at 4000.
-  it.fails(
-    'Q68: a Character with a [Trigger] whose effects are negated keeps its printed 4000 base power',
-    () => {
-      const g = game({ leader: ENEL, characters: ['OP17-112', TRIG] }, { leader: PLAIN_BLUE });
-      expect(g.power(g.find('p1', 'characters', TRIG))).toBe(8000);
-      negate(g, g.find('p1', 'characters', TRIG), 'p2', 3);
-      expect(g.power(g.find('p1', 'characters', TRIG))).toBe(4000);
-    },
-  );
+  it('Q68: a Character with a [Trigger] whose effects are negated keeps its printed 4000 base power', () => {
+    const g = game({ leader: ENEL, characters: ['OP17-112', TRIG] }, { leader: PLAIN_BLUE });
+    expect(g.power(g.find('p1', 'characters', TRIG))).toBe(8000);
+    negate(g, g.find('p1', 'characters', TRIG), 'p2', 3);
+    expect(g.power(g.find('p1', 'characters', TRIG))).toBe(4000);
+  });
 });
 
 describe('OP17-114 Sweet 3 Generals', () => {
@@ -990,25 +979,20 @@ describe('OP17-114 Sweet 3 Generals', () => {
 });
 
 describe('OP17-116 Fulgora', () => {
-  // ENGINE GAP: same `hasTrigger` filter. The negated Character is still counted, so "2 or more
-  // Characters with a [Trigger]" holds and the +4000 is given; the ruling says it is not counted.
-  it.fails(
-    'Q69: a Character with a [Trigger] whose effects are negated does not count toward "2 or more"',
-    () => {
-      const BIG1 = 'OP03-100';
-      const BIG2 = 'OP15-103';
-      const g = counterStep({
-        leader: PLAIN_PURPLE,
-        hand: ['OP17-116'],
-        characters: [BIG1, BIG2],
-        costArea: { active: 1, rested: 0 },
-      });
-      negate(g, g.find('p1', 'characters', BIG1), 'p2', 4);
-      useCounter(g, 'OP17-116');
-      if (g.legal().some((a) => a.type === 'pick')) pick(g, [g.leader('p1')]);
-      expect(g.power(g.leader('p1'))).toBe(5000);
-    },
-  );
+  it('Q69: a Character with a [Trigger] whose effects are negated does not count toward "2 or more"', () => {
+    const BIG1 = 'OP03-100';
+    const BIG2 = 'OP15-103';
+    const g = counterStep({
+      leader: PLAIN_PURPLE,
+      hand: ['OP17-116'],
+      characters: [BIG1, BIG2],
+      costArea: { active: 1, rested: 0 },
+    });
+    negate(g, g.find('p1', 'characters', BIG1), 'p2', 4);
+    useCounter(g, 'OP17-116');
+    if (g.legal().some((a) => a.type === 'pick')) pick(g, [g.leader('p1')]);
+    expect(g.power(g.leader('p1'))).toBe(5000);
+  });
 });
 
 describe('OP17-117 Maser Saber', () => {

@@ -474,26 +474,26 @@
     {
       "n": 67,
       "card": "OP17-105",
-      "verdict": "engine-gap",
+      "verdict": "fixed",
       "about": "A Character with a Trigger whose effects are negated is no longer treated as having a [Trigger].",
       "test": "engine/test/qa/qa_op17.test.ts > Q67: a Character whose effects are negated no longer counts as having a [Trigger]",
-      "note": "Engine gap: the hasTrigger filter (engine/src/effects/eval.ts matchesOf) reads printed data and ignores negation, so a negated Character is still offered for return. Test is it.fails."
+      "note": "Engine gap fixed 2026-12-07. Was: Engine gap: the hasTrigger filter (engine/src/effects/eval.ts matchesOf) reads printed data and ignores negation, so a negated Character is still offered for return. Test is it.fails."
     },
     {
       "n": 68,
       "card": "OP17-112",
-      "verdict": "engine-gap",
+      "verdict": "fixed",
       "about": "A negated Character is no longer treated as having a [Trigger], so Linlin does not raise it to 8000 base power.",
       "test": "engine/test/qa/qa_op17.test.ts > Q68: a Character with a [Trigger] whose effects are negated keeps its printed 4000 base power",
-      "note": "Engine gap: same hasTrigger filter; a negated Character still gets 8000 base power from Linlin (expected 4000). Test is it.fails."
+      "note": "Engine gap fixed 2026-12-07. Was: Engine gap: same hasTrigger filter; a negated Character still gets 8000 base power from Linlin (expected 4000). Test is it.fails."
     },
     {
       "n": 69,
       "card": "OP17-116",
-      "verdict": "engine-gap",
+      "verdict": "fixed",
       "about": "A negated Character is no longer treated as having a [Trigger], so it does not count toward Fulgora's two Characters.",
       "test": "engine/test/qa/qa_op17.test.ts > Q69: a Character with a [Trigger] whose effects are negated does not count toward \"2 or more\"",
-      "note": "Engine gap: same hasTrigger filter; a negated Character is still counted, so Fulgora's +4000 is given (expected none). Test is it.fails."
+      "note": "Engine gap fixed 2026-12-07. Was: Engine gap: same hasTrigger filter; a negated Character is still counted, so Fulgora's +4000 is given (expected none). Test is it.fails."
     }
   ]
 }

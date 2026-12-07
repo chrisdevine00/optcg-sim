@@ -246,19 +246,16 @@ describe('OP10-030 Smoker', () => {
 describe('OP10-032 Tashigi', () => {
   // The official answer: yes. The engine offers no replacement at all when Tashigi herself is also
   // among the cards K.O.d by the same effect: both are K.O.d.
-  it.fails(
-    'Q16: K.O.d together with another green Character while active, she can rest instead: only she is K.O.d',
-    () => {
-      const G3 = 'OP01-043';
-      const g = mk({ characters: ['OP10-032', G3] }, {}, OPP);
-      plantOpponentEffect(g, KO_TWO);
-      pick(g, [g.find('p1', 'characters', 'OP10-032'), g.find('p1', 'characters', G3)]);
-      expectDecision(g, 'optional', 'p1');
-      accept(g);
-      expect(ids(g, 'p1', 'characters')).toEqual([G3]);
-      expect(ids(g, 'p1', 'trash')).toEqual(['OP10-032']);
-    },
-  );
+  it('Q16: K.O.d together with another green Character while active, she can rest instead: only she is K.O.d', () => {
+    const G3 = 'OP01-043';
+    const g = mk({ characters: ['OP10-032', G3] }, {}, OPP);
+    plantOpponentEffect(g, KO_TWO);
+    pick(g, [g.find('p1', 'characters', 'OP10-032'), g.find('p1', 'characters', G3)]);
+    expectDecision(g, 'optional', 'p1');
+    accept(g);
+    expect(ids(g, 'p1', 'characters')).toEqual([G3]);
+    expect(ids(g, 'p1', 'trash')).toEqual(['OP10-032']);
+  });
 });
 
 describe('OP10-042 Usopp (Leader)', () => {
@@ -266,20 +263,17 @@ describe('OP10-042 Usopp (Leader)', () => {
 
   // The official answer: the player picks the order. The engine asks for no order between Usopp's
   // effect and the [On K.O.]: Usopp's confirmation always comes first (they are separate batches).
-  it.fails(
-    "Q18: a Dressrosa Character's [On K.O.] and Usopp's [Opponent's Turn] effect can resolve in either order",
-    () => {
-      const g = mk(
-        { leader: USOPP_LEADER, characters: [DR3], hand: [V.c1, V.c2, V.c3, V.c4, V.c5] },
-        {},
-        OPP,
-      );
-      // An [On K.O.] that draws, so the order changes the outcome (Usopp needs 5 or less cards).
-      plant(g, DR3, [{ id: 'k', kind: 'auto', when: ['onKO'], effect: [{ do: { draw: 1 } }] }]);
-      koByEffect(g, 'p1', DR3);
-      expectDecision(g, 'order', 'p1');
-    },
-  );
+  it("Q18: a Dressrosa Character's [On K.O.] and Usopp's [Opponent's Turn] effect can resolve in either order", () => {
+    const g = mk(
+      { leader: USOPP_LEADER, characters: [DR3], hand: [V.c1, V.c2, V.c3, V.c4, V.c5] },
+      {},
+      OPP,
+    );
+    // An [On K.O.] that draws, so the order changes the outcome (Usopp needs 5 or less cards).
+    plant(g, DR3, [{ id: 'k', kind: 'auto', when: ['onKO'], effect: [{ do: { draw: 1 } }] }]);
+    koByEffect(g, 'p1', DR3);
+    expectDecision(g, 'order', 'p1');
+  });
 
   it("Q46: Usopp's effect resolves before the [On Play] of a Character played by an [On K.O.]", () => {
     const g = mk(
@@ -325,12 +319,9 @@ describe('OP10-042 Usopp (Leader)', () => {
 
   // The official answer: 2. Usopp's permanent +1 is processed first (3 to 4), then the -2 (4 to 2).
   // The engine reads Usopp's "cost of 2 or more" after the timed -2, sees 1, and drops the +1: 1.
-  it.fails(
-    'Q47: Bartolomeo (base cost 3) at 4 under Usopp and given -2 cost this turn ends at cost 2',
-    () => {
-      expect(bartolomeo(2)).toBe(2);
-    },
-  );
+  it('Q47: Bartolomeo (base cost 3) at 4 under Usopp and given -2 cost this turn ends at cost 2', () => {
+    expect(bartolomeo(2)).toBe(2);
+  });
 
   it('Q48: given -3 cost, Bartolomeo falls to cost 1 or less, Usopp stops applying, and it ends at cost 0', () => {
     expect(bartolomeo(3)).toBe(0);
@@ -339,42 +330,36 @@ describe('OP10-042 Usopp (Leader)', () => {
   // The official answer: 0. The turn player's [Your Turn] -3 (Issho) is processed first, taking the
   // cost to 0, and Usopp's +1 never applies. A permanent -3 shares Usopp's stage, which reads the
   // printed cost 3, so the engine applies the +1 as well: 3 - 3 + 1 = 1.
-  it.fails(
-    "Q49: with the turn player's permanent -3 cost effect processed first, Usopp's +1 never applies: cost 0",
-    () => {
-      const g = mk(
-        { leader: USOPP_LEADER, characters: ['OP04-089'] },
-        { characters: ['OP03-078'] },
-        OPP,
-      );
-      plant(g, 'OP03-078', [
-        {
-          id: 'p',
-          kind: 'permanent',
-          conditions: [{ yourTurn: true }],
-          apply: [{ cost: { target: { from: 'characters', owner: 'opponent' }, amount: -3 } }],
-        },
-      ]);
-      expect(g.card(g.find('p1', 'characters', 'OP04-089')).cost).toBe(0);
-    },
-  );
+  it("Q49: with the turn player's permanent -3 cost effect processed first, Usopp's +1 never applies: cost 0", () => {
+    const g = mk(
+      { leader: USOPP_LEADER, characters: ['OP04-089'] },
+      { characters: ['OP03-078'] },
+      OPP,
+    );
+    plant(g, 'OP03-078', [
+      {
+        id: 'p',
+        kind: 'permanent',
+        conditions: [{ yourTurn: true }],
+        apply: [{ cost: { target: { from: 'characters', owner: 'opponent' }, amount: -3 } }],
+      },
+    ]);
+    expect(g.card(g.find('p1', 'characters', 'OP04-089')).cost).toBe(0);
+  });
 });
 
 describe('OP10-049 Sabo', () => {
   // The official answer: yes. As for Tashigi (Q16), the engine offers no replacement when Sabo is
   // himself among the cards K.O.d by the same effect: both are K.O.d.
-  it.fails(
-    'Q20: Sabo K.O.d together with another base cost 7 or less Character can return himself to the hand instead',
-    () => {
-      const g = mk({ characters: ['OP10-049', V.c7] }, {}, OPP);
-      plantOpponentEffect(g, KO_TWO);
-      pick(g, [g.find('p1', 'characters', 'OP10-049'), g.find('p1', 'characters', V.c7)]);
-      expectDecision(g, 'optional', 'p1');
-      accept(g);
-      expect(ids(g, 'p1', 'characters')).toEqual([V.c7]);
-      expect(hand(g, 'p1')).toEqual(['OP10-049']);
-    },
-  );
+  it('Q20: Sabo K.O.d together with another base cost 7 or less Character can return himself to the hand instead', () => {
+    const g = mk({ characters: ['OP10-049', V.c7] }, {}, OPP);
+    plantOpponentEffect(g, KO_TWO);
+    pick(g, [g.find('p1', 'characters', 'OP10-049'), g.find('p1', 'characters', V.c7)]);
+    expectDecision(g, 'optional', 'p1');
+    accept(g);
+    expect(ids(g, 'p1', 'characters')).toEqual([V.c7]);
+    expect(hand(g, 'p1')).toEqual(['OP10-049']);
+  });
 });
 
 describe('OP10-057 Leo', () => {
@@ -422,18 +407,15 @@ describe('OP10-058 Rebecca', () => {
   // The official answer: the player picks the order of the two [On Play] effects. The engine asks
   // nothing: the two Characters are played one after the other and their effects resolve in the
   // order they were played (each play is its own batch, so `drainPending` sees no group to order).
-  it.fails(
-    'Q23: the player who played the two Characters chooses the order of their [On Play] effects',
-    () => {
-      const g = start();
-      pick(g, [g.find('p1', 'hand', DR2)]); // played active; DR3 rested
-      expectDecision(g, 'order', 'p1');
-    },
-  );
+  it('Q23: the player who played the two Characters chooses the order of their [On Play] effects', () => {
+    const g = start();
+    pick(g, [g.find('p1', 'hand', DR2)]); // played active; DR3 rested
+    expectDecision(g, 'order', 'p1');
+  });
 
   // The official answer: no, A was trashed before its [On Play] resolved. The engine still resolves
   // A's [On Play] (planted here as a draw) although A is already in the trash.
-  it.fails('Q24: a Character trashed before its [On Play] resolves cannot then activate it', () => {
+  it('Q24: a Character trashed before its [On Play] resolves cannot then activate it', () => {
     // 3 others + Rebecca = 4; the first play makes 5, the second needs one trashed: the first one.
     const g = start([V.c1, V.c2, V.c3]);
     pick(g, [g.find('p1', 'hand', DR2)]);

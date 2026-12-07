@@ -75,7 +75,11 @@ function replayFirstStep(state: GameState, me: PlayerId, r: HintResult): GameSta
     // A run of picks is an unordered set: the engine takes it in its own candidate order.
     const window =
       pending[0]!.type === 'pick' ? pending.filter((a) => a.type === 'pick') : [pending[0]!];
-    const k = window.findIndex((a) => v.actions.some((x) => strip(x) === strip(a)));
+    // The one the engine lists first: a later candidate picked first would bar the earlier ones.
+    const at = (a: (typeof pending)[number]): number =>
+      v.actions.findIndex((x) => strip(x) === strip(a));
+    const legal = window.filter((a) => at(a) >= 0).sort((a, b) => at(a) - at(b));
+    const k = legal.length ? window.findIndex((a) => a === legal[0]) : -1;
     expect(
       k,
       `none of ${JSON.stringify(window)} is legal in ${JSON.stringify(v.actions)}`,

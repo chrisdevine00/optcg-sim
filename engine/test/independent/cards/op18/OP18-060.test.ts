@@ -65,6 +65,12 @@ function playFromTrash(g: TestGame, card = KILLINGHAM, nth = 0) {
   act(g, { type: 'activate', card: gunko, ability: ability! });
   need(g, 'choose', 'p1');
   act(g, { type: 'pick', choice: g.find('p1', 'trash', card, nth) });
+  // The played Character's [On Play] activates with the Leader's effect: resolve the Leader's first.
+  if (kind(g) === 'order')
+    act(
+      g,
+      g.legal().find((a) => a.type === 'order' && a.first.startsWith(g.leader('p1')))!,
+    );
 }
 
 /** Settle the Leader's draw 2 / trash 1 after a play from the trash: trash `fodder`. */

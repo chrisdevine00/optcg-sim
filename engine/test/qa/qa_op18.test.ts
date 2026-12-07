@@ -79,11 +79,18 @@ describe('OP18-019 Quack!!!', () => {
   });
 });
 
+/** "You may [pay all your Life]": with no Life the payment is refused, so the player declines. */
+const refuseUnpayable = (g: Parameters<typeof dec>[0]) => {
+  const player = dec(g)!.player;
+  expect(g.isLegal({ type: 'optional', accept: true, player })).toBe(false);
+  g.act({ type: 'optional', accept: false, player });
+};
+
 describe('OP18-020 Stop Fighting!!!', () => {
   // The official answer: with 0 Life cards the effect cannot be used at all. The engine's
   // `lifeToHand { n: 'all' }` cost is payable with none (M6b-Q97, engine/src/effects/eval.ts), so
   // the Counter resolves and gives -5000. The card's own test still asserts that reading.
-  it.fails('Q10: with 0 Life cards the [Counter] cannot be used: no -5000 to the opponent', () => {
+  it('Q10: with 0 Life cards the [Counter] cannot be used: no -5000 to the opponent', () => {
     const g = counterStep(
       { leader: VIVI_LEADER, hand: ['OP18-020'], life: [], costArea: { active: 1, rested: 0 } },
       { characters: [V.c3] },
@@ -92,7 +99,7 @@ describe('OP18-020 Stop Fighting!!!', () => {
     const offered = g.legal().some((a) => a.type === 'activate' && a.ability === 'counter');
     if (offered) {
       useCounter(g, 'OP18-020');
-      if (dec(g)?.kind === 'optional') accept(g);
+      if (dec(g)?.kind === 'optional') refuseUnpayable(g);
     }
     expect(g.power(attacker)).toBe(9000);
     expect(g.power(g.leader('p2'))).toBe(5000);
@@ -544,7 +551,7 @@ describe('OP18-117 Buster Call', () => {
   // The official answer: with 0 Life cards nothing happens and the Event is trashed. The engine's
   // `trashLife { n: 'all' }` cost is payable with none (M6b-Q97, eval.ts and run.ts), so with a
   // [Spandam] Leader it asks "you may", and accepting trashes every Character and plays Vice Admirals.
-  it.fails('Q37: with 0 Life cards the [Main] does nothing and the card is trashed', () => {
+  it('Q37: with 0 Life cards the [Main] does nothing and the card is trashed', () => {
     const g = game(
       {
         leader: 'OP18-079',
@@ -556,7 +563,7 @@ describe('OP18-117 Buster Call', () => {
       { leader: PLAIN_BLUE, characters: [V.c4] },
     );
     g.act({ type: 'playCard', card: g.find('p1', 'hand', 'OP18-117') });
-    if (dec(g)?.kind === 'optional') accept(g);
+    if (dec(g)?.kind === 'optional') refuseUnpayable(g);
     expect(ids(g, 'p1', 'characters')).toEqual(['OP18-100']);
     expect(ids(g, 'p2', 'characters')).toEqual([V.c4]);
     expect(ids(g, 'p1', 'trash')).toEqual(['OP18-117']);

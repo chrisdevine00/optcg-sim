@@ -68,27 +68,20 @@ describe('PRB01-001 Sanji', () => {
     expect(offered(g, TRIGGER_ONLY)).toBe(true);
   });
 
-  // ENGINE GAP: the script filters on `{ not: { hasTiming: 'onPlay' } }`, which reads the printed text
-  // (engine/src/effects/eval.ts printsTiming) and never the Character's negated state. The DSL has no
-  // filter for "is negated", and the ruling needs one: a Character whose effect is negated by a
-  // "negate the effect" effect is treated as having no [On Play] effect, so it can be given [Rush].
-  it.fails(
-    'Q5: a Character with an [On Play] whose effect is negated by "negate the effect" counts as without an [On Play]',
-    () => {
-      const g = mk([WITH_ON_PLAY, COST8]);
-      g.state = applyOp(g.state, {
-        op: 'modifier',
-        mod: {
-          kind: 'negate',
-          target: g.find('p1', 'characters', WITH_ON_PLAY),
-          duration: { kind: 'thisTurn', turn: 3 },
-          controller: 'p2',
-        },
-      }).state;
-      use(g);
-      expect(offered(g, WITH_ON_PLAY)).toBe(true);
-    },
-  );
+  it('Q5: a Character with an [On Play] whose effect is negated by "negate the effect" counts as without an [On Play]', () => {
+    const g = mk([WITH_ON_PLAY, COST8]);
+    g.state = applyOp(g.state, {
+      op: 'modifier',
+      mod: {
+        kind: 'negate',
+        target: g.find('p1', 'characters', WITH_ON_PLAY),
+        duration: { kind: 'thisTurn', turn: 3 },
+        controller: 'p2',
+      },
+    }).state;
+    use(g);
+    expect(offered(g, WITH_ON_PLAY)).toBe(true);
+  });
 
   it('Q6: "[On Play] effects are negated" (OP09-081) does not make a Character with an [On Play] count as without one', () => {
     // OP09-081 is not scripted, so its negation cannot be set up; the filter reads printed text only,
