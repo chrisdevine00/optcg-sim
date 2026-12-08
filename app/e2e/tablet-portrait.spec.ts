@@ -1,7 +1,7 @@
 /**
  * A tablet in portrait narrower than the board (an 11-inch iPad, 834 px; 2026-12-07): the game
  * page is laid out 1024 px wide and scaled to the screen, so the board shows whole instead of the
- * "bigger screen" gate (board.md §6.4; WCAG 1.3.4). Chromium's mobile emulation honours the
+ * "bigger screen" gate (board.md §6.4; WCAG 1.3.4), with the rail stacked below it (2026-12-08). Chromium's mobile emulation honours the
  * viewport meta as Safari does; Safari itself is checked by `ipad-smoke.spec.ts` (IPAD=1).
  */
 import { expect, test } from '@playwright/test';
@@ -23,6 +23,25 @@ test('an 834 px portrait tablet gets the whole board, laid out 1024 wide', async
   await expect(page.locator('.small-screen')).toHaveCount(0);
   await expect(page.locator('.board')).toBeVisible();
   expect(await page.evaluate(() => window.innerWidth)).toBe(1024);
+  // Stacked (2026-12-08): the board across the whole width, the rail below it, the decision panel
+  // on its right beside the log, and nothing below the window.
+  const board = (await page.locator('.board').boundingBox())!;
+  const rail = (await page.locator('.rail').boundingBox())!;
+  const decision = (await page.locator('#decision').boundingBox())!;
+  const log = (await page.locator('.log').boundingBox())!;
+  const vh = await page.evaluate(() => window.innerHeight);
+  expect(board.width).toBe(1024);
+  expect(rail.y).toBeCloseTo(board.y + board.height, 0);
+  expect(rail.y + rail.height).toBeLessThanOrEqual(vh + 1);
+  expect(decision.x).toBeGreaterThanOrEqual(log.x + log.width - 1);
+  expect(decision.y + decision.height).toBeLessThanOrEqual(vh + 1);
   await page.locator('[data-zone="my-row"].bc-leader').tap();
   await expect(page.getByRole('menuitem', { name: /^Attack/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  // A hand card is tapped where it peeks above the rail.
+  await page
+    .locator('[data-zone="hand"][data-glyph="play"]')
+    .first()
+    .tap({ position: { x: 20, y: 12 } });
+  await expect(page.getByRole('menuitem', { name: /^Play/ })).toBeVisible();
 });

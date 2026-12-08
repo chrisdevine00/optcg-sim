@@ -17,8 +17,16 @@ test('the board loads, fits, and a card is played and an attack declared by taps
   const board = (await page.locator('.board').boundingBox())!;
   const vw = await page.evaluate(() => window.innerWidth);
   expect(board.x + board.width).toBeLessThanOrEqual(vw + 1);
+  // Portrait (taller than wide): the rail is below the board, not beside it.
+  const vh = await page.evaluate(() => window.innerHeight);
+  if (vh > vw)
+    expect((await page.locator('.rail').boundingBox())!.y).toBeCloseTo(board.y + board.height, 0);
   const before = await page.locator('[data-zone="my-chars"].bc').count();
-  await page.locator('[data-zone="hand"][data-glyph="play"]').first().tap();
+  // Tapped where it peeks: in portrait the rail is stacked below the board, over its middle.
+  await page
+    .locator('[data-zone="hand"][data-glyph="play"]')
+    .first()
+    .tap({ position: { x: 20, y: 12 } });
   await page.getByRole('menuitem', { name: /^Play/ }).tap();
   await expect(page.locator('[data-zone="my-chars"].bc')).toHaveCount(before + 1);
   await page.locator('[data-zone="my-row"].bc-leader').tap();

@@ -161,7 +161,8 @@ function TrashViewer({ g, player, onClose }: { g: G; player: PlayerId; onClose: 
   const rail = g.L.rail;
   // The tutorial's step card lives in the tall decision panel: the viewer and its scrim stop above
   // it, so Next and the done words are never covered (M7-R4).
-  const floor = g.ctl.config.tutorial ? rail.tall.top : rail.decision.top;
+  // Stacked (board.md §6.4) the decision panel is beside the log: the viewer has the log's column.
+  const floor = rail.stacked ? rail.h : g.ctl.config.tutorial ? rail.tall.top : rail.decision.top;
   const whose = g.names.hotseat
     ? `${g.names.player[player]}’s`
     : player === g.me
@@ -177,9 +178,9 @@ function TrashViewer({ g, player, onClose }: { g: G; player: PlayerId; onClose: 
         // The rail notice (the disclaimer) stays clear of the scrim (board.md §3.1, M3-21).
         style={{
           left: rail.x,
-          width: rail.w,
-          top: rail.head + rail.notice,
-          ...(g.ctl.config.tutorial ? { bottom: g.L.H - floor } : {}),
+          width: rail.logW,
+          top: rail.y + rail.head + rail.notice,
+          ...(g.ctl.config.tutorial && !rail.stacked ? { bottom: g.L.H - floor } : {}),
         }}
         aria-hidden="true"
         onClick={onClose}
@@ -191,8 +192,8 @@ function TrashViewer({ g, player, onClose }: { g: G; player: PlayerId; onClose: 
         aria-labelledby="trash-title"
         style={{
           left: rail.x + 8,
-          width: rail.w - 16,
-          top: rail.head + rail.notice + 4,
+          width: rail.logW - 16,
+          top: rail.y + rail.head + rail.notice + 4,
           height: floor - rail.head - rail.notice - 8,
         }}
         onKeyDown={(e) => {
@@ -411,7 +412,12 @@ function GameMenu({
         className="popmenu game-menu"
         role="menu"
         aria-label="Game menu"
-        style={{ left: g.L.rail.x + g.L.rail.w - 252, top: g.L.rail.head }}
+        style={
+          g.L.rail.stacked
+            ? // Below the board the menu opens upward from the rail header, over the board.
+              { left: g.L.rail.x + g.L.rail.w - 252, bottom: g.L.pageH - g.L.rail.y }
+            : { left: g.L.rail.x + g.L.rail.w - 252, top: g.L.rail.head }
+        }
         onKeyDown={(e) => {
           const els = [...(ref.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
           const i = els.indexOf(document.activeElement as HTMLElement);
@@ -495,7 +501,7 @@ function WhyPanel({
     <>
       <div
         className="rail-scrim"
-        style={{ left: rail.x, width: rail.w, top: rail.head + rail.notice }}
+        style={{ left: rail.x, width: rail.logW, top: rail.y + rail.head + rail.notice }}
         aria-hidden="true"
         onClick={onClose}
       />
@@ -507,9 +513,9 @@ function WhyPanel({
         aria-describedby={e ? 'why-claim' : undefined}
         style={{
           left: rail.x + 8,
-          width: rail.w - 16,
-          top: rail.head + rail.notice + 4,
-          height: rail.decision.top - rail.head - rail.notice - 8,
+          width: rail.logW - 16,
+          top: rail.y + rail.head + rail.notice + 4,
+          height: (rail.stacked ? rail.h : rail.decision.top) - rail.head - rail.notice - 8,
         }}
       >
         <div className="modal-head">

@@ -37,7 +37,16 @@ export interface SideRects {
 
 export interface RailRects {
   x: number;
+  /** Top of the rail: 0 beside the board; the board's height when stacked below it (§6.4). */
+  y: number;
   w: number;
+  h: number;
+  /** A tablet in portrait: the rail sits below the board, its log and decision side by side. */
+  stacked: boolean;
+  /** Width of the log and coach column: the rail's width, or its left part when stacked. */
+  logW: number;
+  /** Width of the decision panel: the rail's width, or its right part when stacked. */
+  decW: number;
   head: number;
   notice: number;
   /** Decision panel: top and header / body / footer heights, normal and tall (§3.9). */
@@ -49,7 +58,10 @@ export interface RailRects {
 
 export interface Layout {
   W: number;
+  /** The board's height: the window's, or less when the rail is stacked below the board. */
   H: number;
+  /** The window's height. */
+  pageH: number;
   supported: boolean;
   arrangement: 'playmat' | 'rows';
   /** Playmat: the width beside each slot kept for a card's tags. */
@@ -157,8 +169,9 @@ const r = (x: number, y: number, w: number, h: number): Rect => ({
 });
 
 /** Revision 2's single Leader row (board.md §6.3): the arrangement for short and narrow windows. */
-export function computeRows(W: number, H: number): Layout {
-  const p = profile(W, H);
+export function computeRows(W: number, H: number, rails?: number[]): Layout {
+  const p0 = profile(W, H);
+  const p = rails ? { ...p0, rails } : p0;
   const handFactor = p.peek ? 0.6 : 1;
   const fixed = p.strip + 5 * p.g + p.gH + p.mid + p.bottom;
   let h = Math.floor((H - fixed) / (4 + handFactor));
@@ -302,6 +315,7 @@ export function computeRows(W: number, H: number): Layout {
   return {
     W,
     H,
+    pageH: H,
     supported,
     arrangement: 'rows',
     tagGutter: 0,
@@ -327,7 +341,12 @@ export function computeRows(W: number, H: number): Layout {
     mulligan: { card: { w: mulW, h: mulH }, y: Math.round(mulY) },
     rail: {
       x: boardW,
+      y: 0,
       w: f.rail,
+      h: H,
+      stacked: false,
+      logW: f.rail,
+      decW: f.rail,
       head: railHead,
       notice,
       decision: { top: H - decH, parts },
@@ -457,7 +476,60 @@ function computePlaymat(base: Layout): Layout | null {
   };
 }
 
+/** The least height the stacked rail gets: header, notice and a decision panel whose defence fits. */
+export const STACKED_RAIL_MIN = 500;
+
+/**
+ * A tablet in portrait (board.md §6.4, C14): the board across the whole width on top, at the size
+ * its cards can take, and the rail below it with the log and coach on the left and the decision
+ * panel on the right. Null when the board cannot keep the playmat at `MIN_CARD_W` there.
+ */
+export function computeStacked(W: number, H: number): Layout | null {
+  const at = (bh: number) => {
+    const base = computeRows(W, bh, [0]);
+    return base.supported ? computePlaymat(base) : null;
+  };
+  const most = H - STACKED_RAIL_MIN;
+  const first = at(most);
+  if (!first) return null;
+  // The width usually limits the cards: the board then takes only the height they need, and the
+  // rail below it takes the rest.
+  let bh = Math.min(most, first.hand.y + first.hand.h + 3);
+  let L = at(bh);
+  while ((!L || L.card.w < first.card.w) && bh < most) L = at(++bh);
+  if (!L) return null;
+  const R = H - bh;
+  const decW = Math.max(320, Math.min(440, Math.round(W * 0.42)));
+  const head = 44;
+  const notice = 32;
+  const top = head + notice;
+  const parts: [number, number, number] = [36, R - top - 36 - 64, 64];
+  return {
+    ...L,
+    pageH: H,
+    rail: {
+      x: 0,
+      y: bh,
+      w: W,
+      h: R,
+      stacked: true,
+      logW: W - decW,
+      decW,
+      head,
+      notice,
+      decision: { top, parts },
+      tall: { top, parts },
+      ticker: 0,
+    },
+    dock: r(8, bh + top + 4, Math.min(400, W - decW - 16), Math.min(384, R - top - 8)),
+  };
+}
+
 export function computeLayout(W: number, H: number): Layout {
+  if (H > W && W < 1600) {
+    const stacked = computeStacked(W, H);
+    if (stacked) return stacked;
+  }
   const base = computeRows(W, H);
   if (!base.supported) return base;
   return computePlaymat(base) ?? base;
@@ -480,7 +552,8 @@ export function placeDock(
   /** What the preview must never cover, even when nothing on the board is clear (see below). */
   must?: Rect[],
 ): Rect | null {
-  if (!tall && !avoid.some((a) => hits(a, L.dock))) return L.dock;
+  // Stacked, the decision panel is beside the log, never over it: the dock keeps its place.
+  if ((!tall || L.rail.stacked) && !avoid.some((a) => hits(a, L.dock))) return L.dock;
   // Never smaller than 80%, so the 63:88 art and the text keep their size (review M3-29).
   const sizes = [1, 0.9, 0.8].map((k) => ({
     w: Math.round(L.dock.w * k),

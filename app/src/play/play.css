@@ -812,6 +812,31 @@ body:has(.play) {
   background: var(--color-bg);
   border-left: 1px solid var(--color-line);
 }
+/* With the rail below it, the board clips the peeking hand at its own bottom edge (the window's
+   edge does that when the rail is beside it). clip, not hidden: focus must never scroll it. */
+.board.stacked {
+  overflow: clip;
+}
+/* Stacked below the board (board.md §6.4): log and coach on the left, the decision panel on the
+   right, the whole height. */
+.rail.stacked {
+  border-left: 0;
+  border-top: 1px solid var(--color-line);
+}
+.rail.stacked .log,
+.rail.stacked .coach,
+.rail.stacked .toast {
+  right: var(--dec-w);
+}
+.rail.stacked .toast {
+  margin-right: 8px;
+}
+.rail.stacked .decision {
+  left: auto;
+  width: var(--dec-w);
+  border-top: 0;
+  border-left: 1px solid var(--color-line);
+}
 .rail-top {
   position: absolute;
   left: 0;

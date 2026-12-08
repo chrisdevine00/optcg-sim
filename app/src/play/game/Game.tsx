@@ -114,6 +114,9 @@ function useViewport() {
   return vp;
 }
 
+/** Stacked rail: the log rows kept above the coach when it is open or tall (board.md §6.4). */
+const STACKED_TICKER = 76;
+
 /** The battle whose attack line was last announced (flows F6.1), so it is said once. */
 const lastBattleAnnounced: { key: string | null } = { key: null };
 function markAnnounced(key: string) {
@@ -1731,7 +1734,7 @@ export function Game({
   // narrow or short (tablet, hand peek) there is no coach and the L key speaks its answer only.
   const coach = ctl.coach;
   const coachRoom =
-    L.supported && rail.w >= 320 && !L.short && !ctl.hotseat && !ctl.readOnly && !tutorialOn;
+    L.supported && rail.logW >= 320 && !L.short && !ctl.hotseat && !ctl.readOnly && !tutorialOn;
   const idleMain =
     mine && kind === 'main' && ui.kind === 'idle' && !view.battle && !view.result && !tall;
   const cmode: CoachMode =
@@ -1746,7 +1749,20 @@ export function Game({
   let coachTop = 0;
   let coachH = 0;
   let logH: number;
-  if (!coachRoom) {
+  if (rail.stacked) {
+    // Stacked below the board (board.md §6.4): the decision panel has its own column, the whole
+    // height, in every state; the log and the coach share the column beside it.
+    const colH = rail.h - logTop;
+    coachH = !coachRoom
+      ? 0
+      : cmode === 'tall'
+        ? colH - STACKED_TICKER
+        : cmode === 'open'
+          ? Math.min(244, colH - STACKED_TICKER)
+          : STRIP_H;
+    coachTop = rail.h - coachH;
+    logH = coachTop - logTop;
+  } else if (!coachRoom) {
     logH = geomTall ? (rail.ticker > 0 ? rail.ticker : 0) : decTop0 - logTop;
   } else if (cmode === 'tall') {
     parts = [parts0[0], 0, parts0[2]];
@@ -1763,7 +1779,7 @@ export function Game({
     coachTop = decTop0 - STRIP_H;
     logH = tall ? tickerH : coachTop - logTop;
   }
-  const logTicker = geomTall || cmode === 'tall';
+  const logTicker = rail.stacked ? cmode === 'tall' : geomTall || cmode === 'tall';
 
   // The dock avoids the focused element, the battle's cards and every lit card (UX-V11).
   // ---------------- The spread ----------------
@@ -1879,7 +1895,7 @@ export function Game({
       return {
         ...r,
         x: Math.max(0, Math.min(dockPos.x, L.W - r.w)),
-        y: Math.max(0, Math.min(dockPos.y, L.H - r.h)),
+        y: Math.max(0, Math.min(dockPos.y, L.pageH - r.h)),
       };
     return r;
   })();
@@ -1964,7 +1980,7 @@ export function Game({
   return (
     <ArtChoiceContext.Provider value={ctl.config.art ?? null}>
       <main
-        className={`play ${L.density} ${L.rail.w < 320 ? 'narrow-rail' : ''}`}
+        className={`play ${L.density} ${L.rail.decW < 320 ? 'narrow-rail' : ''}`}
         style={style}
         data-me={me}
         // Measured AI turns (flows F21), for the pacing check: "turn:ms@speed/moves/thinkMs", then (M10
@@ -2104,13 +2120,22 @@ export function Game({
                 rootRef={setBoardEl}
                 overlay={drag.overlay}
               />
-              <div className="rail" style={{ left: rail.x, width: rail.w, height: L.H }}>
+              <div
+                className={rail.stacked ? 'rail stacked' : 'rail'}
+                style={{
+                  left: rail.x,
+                  top: rail.y,
+                  width: rail.w,
+                  height: rail.h,
+                  ['--dec-w' as string]: `${rail.decW}px`,
+                }}
+              >
                 {studyRail ? (
                   <div
                     className="study-rail"
                     id="study-rail"
                     tabIndex={-1}
-                    style={{ top: logTop, height: L.H - logTop }}
+                    style={{ top: logTop, height: rail.h - logTop }}
                   >
                     {studyRail}
                   </div>
@@ -2133,7 +2158,7 @@ export function Game({
                         top={decTop}
                         parts={parts}
                         focusSignal={focusSignal}
-                        bodyHidden={cmode === 'tall'}
+                        bodyHidden={cmode === 'tall' && !rail.stacked}
                         {...(!tutorialOn && !ctl.hotseat && !ctl.readOnly
                           ? {
                               ...(blunderCommitLabel(g) !== undefined
@@ -2165,7 +2190,11 @@ export function Game({
                       />
                     )}
                     {ctl.toast && (
-                      <p className="toast" style={{ top: decTop - 34 }} role="status">
+                      <p
+                        className="toast"
+                        style={{ top: (rail.stacked ? (coachH ? coachTop : rail.h) : decTop) - 34 }}
+                        role="status"
+                      >
                         {ctl.toast}
                         {ctl.session.canForward && (
                           <button type="button" className="linkbtn" onClick={() => ctl.forward()}>

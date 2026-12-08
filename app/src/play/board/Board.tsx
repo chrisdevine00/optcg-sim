@@ -718,7 +718,7 @@ export function Board({ rootRef, ...b }: BoardProps) {
   return (
     <div
       ref={rootRef}
-      className={`board ${roomy ? 'roomy' : 'compact'} ${pm ? 'playmat' : 'rows'}`}
+      className={`board ${roomy ? 'roomy' : 'compact'} ${pm ? 'playmat' : 'rows'}${L.rail.stacked ? ' stacked' : ''}`}
       role="application"
       aria-roledescription="game board"
       aria-label={b.label}

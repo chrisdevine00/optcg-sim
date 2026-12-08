@@ -131,6 +131,9 @@ test('forced colours keep the legal ring and the focus ring distinct (accessibil
   expect(outline).not.toBe('none');
 });
 
+/** A peeking hand card is clicked where it shows: stacked, its middle is under the rail. */
+const PEEK = { position: { x: 20, y: 12 } };
+
 /** One 20 px line plus a little: the margin every tall body keeps at the adapted sizes. */
 const SLACK = 24;
 
@@ -139,6 +142,10 @@ test.describe('adapted sizes', () => {
     [1280, 600],
     [1024, 690],
     [1180, 740],
+    // Tablets in portrait, the rail stacked below the board (§6.4): a 13-inch iPad in Safari, and
+    // an 11-inch one laid out 1024 wide.
+    [1032, 1290],
+    [1024, 1375],
   ] as const) {
     test(`${w}×${h}: tall bodies never scroll; footer labels fit`, async ({ page }, info) => {
       test.skip(info.project.name !== '720p', 'one pass is enough');
@@ -191,9 +198,9 @@ test.describe('adapted sizes', () => {
       await page.keyboard.down('r');
       await ok('defend-plan');
       for (let i = 0; i < 2; i++)
-        await page.locator('[data-zone="hand"][data-glyph="play"]').first().click();
+        await page.locator('[data-zone="hand"][data-glyph="play"]').first().click(PEEK);
       await ok('defend-tie');
-      await page.locator('[data-zone="hand"][data-glyph="play"]').first().click();
+      await page.locator('[data-zone="hand"][data-glyph="play"]').first().click(PEEK);
       await ok('defend-stop');
       await page.locator('#decision .lanehd button').click();
       await page.locator('[data-zone="my-chars"][data-glyph="block"]').first().click();

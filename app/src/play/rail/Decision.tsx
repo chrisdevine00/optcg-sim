@@ -1432,7 +1432,7 @@ function defenceContent(g: G): Content {
               ? `${num(base)} · ${s.counters.length} staged (hidden)`
               : staged
                 ? // On tablet rails the staged names stay in the Counter lane only (one line fewer each).
-                  `${num(base)} + ${num(total)} staged${g.L.rail.w < 320 ? '' : ` (${s.counters.map((c) => g.nameOf(c.card)).join(', ')})`}`
+                  `${num(base)} + ${num(total)} staged${g.L.rail.decW < 320 ? '' : ` (${s.counters.map((c) => g.nameOf(c.card)).join(', ')})`}`
                 : s.blocker
                   ? `${num(base)} · blocking for your Leader`
                   : undefined

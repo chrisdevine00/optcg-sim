@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { computeLayout, computeRows, type Rect } from '../src/play/board/layout.ts';
+import {
+  computeLayout,
+  computeRows,
+  placeDock,
+  STACKED_RAIL_MIN,
+  type Rect,
+} from '../src/play/board/layout.ts';
 
 const xywh = (r: Rect) => [r.x, r.y, r.w, r.h];
 
@@ -189,5 +195,70 @@ describe('board layout on iPads (2026-12-07)', () => {
   it('the tall-window shrink leaves the desktop sizes as they were', () => {
     expect(computeLayout(1280, 720).card).toEqual({ w: 76, h: 106 });
     expect(computeLayout(1920, 1080).supported).toBe(true);
+  });
+  describe('the stacked portrait board (§6.4, 2026-12-08)', () => {
+    // Pro 13 and Air 13 in Safari, and the 1024-wide page the 11-inch iPads, the A16 and the mini
+    // are laid out at in portrait (the portrait fit scales it to the screen).
+    const sizes = [
+      [1032, 1290],
+      [1024, 1290],
+      [1032, 1376],
+      [1024, 1375],
+      [1024, 1459],
+    ] as const;
+
+    it('puts the playmat across the whole width and the rail below it', () => {
+      for (const [w, h] of sizes) {
+        const L = computeLayout(w, h);
+        const at = `${w}×${h}`;
+        expect(L.supported, at).toBe(true);
+        expect(L.arrangement, at).toBe('playmat');
+        expect(L.rail.stacked, at).toBe(true);
+        expect(L.boardW, at).toBe(w);
+        expect(L.pageH, at).toBe(h);
+        expect(L.rail.y, at).toBe(L.H);
+        expect(L.rail.y + L.rail.h, at).toBe(h);
+        expect(L.rail.h, at).toBeGreaterThanOrEqual(STACKED_RAIL_MIN);
+        // Bigger cards than the 11-inch iPad gets in landscape (86).
+        expect(L.card.w, at).toBeGreaterThanOrEqual(84);
+        // The log and the decision panel side by side, each wide enough for the rail's content.
+        expect(L.rail.logW + L.rail.decW, at).toBe(w);
+        expect(L.rail.decW, at).toBeGreaterThanOrEqual(320);
+        expect(L.rail.logW, at).toBeGreaterThanOrEqual(320);
+      }
+    });
+
+    it('keeps every zone on the board and the preview in the log column', () => {
+      for (const [w, h] of sizes) {
+        const L = computeLayout(w, h);
+        const inside = (r: Rect) =>
+          r.x >= 0 && r.x + r.w <= L.boardW && r.y >= 0 && r.y + r.h <= L.H;
+        for (const side of [L.me, L.opp])
+          for (const z of [side.leader, side.deck, side.cost, side.life, ...side.chars])
+            expect(inside(z), `${w}×${h}`).toBe(true);
+        // The hand peeks at the board's bottom edge, above the rail.
+        expect(L.hand.y + L.hand.h).toBeLessThanOrEqual(L.H);
+        expect(L.dock.y).toBeGreaterThan(L.rail.y);
+        expect(L.dock.x + L.dock.w).toBeLessThanOrEqual(L.rail.logW);
+        expect(L.dock.y + L.dock.h).toBeLessThanOrEqual(h);
+        // A tall decision is beside the log, so the preview keeps its place there.
+        expect(placeDock(L, [], true)).toEqual(L.dock);
+      }
+    });
+
+    it('leaves landscape windows and short portrait ones side by side', () => {
+      for (const [w, h] of [
+        [1280, 720],
+        [1920, 1080],
+        [1024, 690],
+        [1180, 740],
+      ] as const)
+        expect(computeLayout(w, h).rail.stacked, `${w}×${h}`).toBe(false);
+      // Too short to stack at legible card size: the side-by-side board, as before.
+      const L = computeLayout(1024, 1100);
+      expect(L.rail.stacked).toBe(false);
+      expect(L.supported).toBe(true);
+      expect(L.pageH).toBe(L.H);
+    });
   });
 });
