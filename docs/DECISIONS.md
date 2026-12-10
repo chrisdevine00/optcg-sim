@@ -2,6 +2,19 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-10 — Decisions D2 to D10 of the design revisions (owner)
+
+- **Context:** Step 2 of the plan of 2026-12-09: nine decisions asked in one batch, each with a recommendation and the cost of its options. The owner took all nine recommendations.
+- **D2, right rail:** card actions and prompts move onto the board; the rail keeps the event log and End turn / Pass, and shows card details and the single-card preview in place of the action panel. Rejected: details beside the card on the board (it is what covers the board today), and a pinned detail beside the card on request.
+- **D3, mirror player 2:** yes, positions only. The opponent's Life is on the right and their deck on the left; their cards stay upright. Rejected: a true 180° turn (their card text would be upside down).
+- **D4, "Free Stage" badge:** the automatic ★ chip is removed. The numbered chips stay, shown only when a combo is opened in the coach's Combos tab. Rejected: putting it under the hints setting (one switch would tie the badge to the hint outlines).
+- **D5, Hands-on middle mode:** a three-way choice, Done for you / Guided / By hand. Guided is a preset of the five existing switches: paying costs and attacking and blocking by hand, the other three automatic. The five switches stay behind "Customize". Storage and rules are untouched. Rejected: presentation only (no one-click middle); a new behavior mode (new by-hand rules and wording).
+- **D6, phase colors:** yes, one color per phase on the turn bar and the hint outlines; the colors are chosen in Step 5; the phase name stays in words.
+- **D7, Home's primary action:** Play leads. The main deck card's one filled button is "Play"; "Train this deck" is the quieter second action on the same card.
+- **D8, motion:** CSS and the browser's own animation API, no library. Rejected: Motion's small build (about 3 to 5 KB gz), GSAP (about 25 to 30 KB gz, does not fit the Play page), three.js (150 KB gz or more). Those sizes were from memory, not measured.
+- **D9, playstyle tags:** worked out from the list by one tested rules function, with a hand-written override per deck; at most two shown. Tags: Aggressive, Midrange, Control, Removal focused, Wide board, Big bodies.
+- **D10, "Step" in Watch the AI:** "Next move".
+
 ## 2026-12-10 — Slice 1 (the bug sweep): what was fixed, what was left, and three small choices
 
 - **Context:** slice 1 of the owner's plan of 2026-12-09, with the key and layout items added on 2026-12-10, each to be verified first.

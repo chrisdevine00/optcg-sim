@@ -5,13 +5,13 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
-## Design revisions (2026-12-09): slice 1 done, waiting on the owner
+## Design revisions (2026-12-09): slice 1 accepted, D2 to D10 decided, Step 3 next
 
 The owner reviewed release 1.1.0 on desktop and wrote a plan of 17 slices and 10 decisions (`claude-code-prompt-design-revisions-2026-12-09.md`). It runs in steps, one slice at a time, each waiting for the owner.
 
 - **Step 0, design capability setup: done.** The Impeccable design skill 4.13.2 (engine 0.1.36, the Claude Code build) is in `.claude/skills/impeccable/` with its five subagents in `.claude/agents/`, no edit hook and telemetry off. The design context is `PRODUCT.md` (the owner's answers of 2026-12-09). The baseline critique of Home and the board is `docs/design/baseline-audit.md`. Nothing in the app changed.
 - **2026-12-10:** the owner decided the ten findings the plan did not cover (DECISIONS 2026-12-10; the table at the end of `docs/design/baseline-audit.md`): additions to slices 1, 2, 3, 4, 8 and 13, a new slice 6b (colors into tokens), and a second option for D2.
-- **Step 1, slice 1 (the bug sweep): done 2026-12-10, waiting for the owner's review.** (DECISIONS 2026-12-10 "Slice 1".)
+- **Step 1, slice 1 (the bug sweep): done and accepted 2026-12-10.** (DECISIONS 2026-12-10 "Slice 1".)
   - Only a Stage reads "Free Stage" on its combo chip; the searcher and the Leader read "Combo" (`comboChip`, `app/src/train/combos.ts`).
   - The deck preview has one close control, the × in its header.
   - American spelling in every string the app shows, in the coach's explanations (`ai/src`), the content files (`docs/content`), the playbooks and the generated third-party notice. Identifiers, storage keys, test ids and file names keep their spelling (`'defence'`, `'practised'`, `about-licences`, `scripts/licences.ts`). `README.md` and `CHANGELOG.md` are not shown in the app and were not changed.
@@ -19,7 +19,8 @@ The owner reviewed release 1.1.0 on desktop and wrote a plan of 17 slices and 10
   - Keys: Enter on a card already chosen confirms a complete choice; the Trigger prompt's focus starts on "Add to hand" when Activate is unavailable; a letter on the selected card's bar (P, A, I) works wherever the focus is. E stays End turn off the bar.
   - Layout: the two coach badge sizes under the 12 px floor (10 and 11 px) are 12 px. The opponent's top row at the top edge is the playmat arrangement (owner, 2026-12-02) and was left. The turn bar covered by the Attack chip did not reproduce and was left.
   - Play page: 214.4 of 215 KB gz (was 214.3). Before and after screenshots: `.cache/slices/slice-1/` (not committed).
-- **Next:** the owner sees slice 1; then decisions D2 to D10 in one batch (D2 with its second option); then bundle headroom before any board slice.
+- **Step 2, decisions D2 to D10: decided 2026-12-10** (DECISIONS, same date). The owner accepted slice 1 and took all nine recommendations.
+- **Next:** Step 3, bundle headroom on the Play page (214.4 of 215 KB gz), before any board slice; then slices 2 to 6, 6b, and 7.
 
 ## Slice 0 (2026-12-04): the Perf workflow's `/cards` failure, found and fixed
 
