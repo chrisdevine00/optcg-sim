@@ -5,7 +5,7 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
-## Design revisions (2026-12-09): slice 1 accepted, D2 to D10 decided, Step 3 next
+## Design revisions (2026-12-09): Step 3 (bundle headroom) done, waiting on the owner
 
 The owner reviewed release 1.1.0 on desktop and wrote a plan of 17 slices and 10 decisions (`claude-code-prompt-design-revisions-2026-12-09.md`). It runs in steps, one slice at a time, each waiting for the owner.
 
@@ -20,7 +20,8 @@ The owner reviewed release 1.1.0 on desktop and wrote a plan of 17 slices and 10
   - Layout: the two coach badge sizes under the 12 px floor (10 and 11 px) are 12 px. The opponent's top row at the top edge is the playmat arrangement (owner, 2026-12-02) and was left. The turn bar covered by the Attack chip did not reproduce and was left.
   - Play page: 214.4 of 215 KB gz (was 214.3). Before and after screenshots: `.cache/slices/slice-1/` (not committed).
 - **Step 2, decisions D2 to D10: decided 2026-12-10** (DECISIONS, same date). The owner accepted slice 1 and took all nine recommendations.
-- **Next:** Step 3, bundle headroom on the Play page (214.4 of 215 KB gz), before any board slice; then slices 2 to 6, 6b, and 7.
+- **Step 3, bundle headroom: done 2026-12-10.** The dialogs and the coach's on-request sections are their own chunks (DECISIONS, same date). Play is at 207.0 of 215 KB gz, 8.0 KB of room; the cap is unchanged. A larger saving (the main thread's copy of the AI data, about 43 KB gz) is described there and not done.
+- **Next:** the owner sees Step 3; then slice 2 (card details stop covering the board), then slices 3 to 6, 6b, and 7.
 
 ## Slice 0 (2026-12-04): the Perf workflow's `/cards` failure, found and fixed
 

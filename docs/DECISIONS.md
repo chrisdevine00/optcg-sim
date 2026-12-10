@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-10 — Bundle headroom on the Play page: two parts of the board load on request
+
+- **Context:** Step 3 of the design revisions. The Play page was at 214.4 of its 215 KB gz cap, and slices 2 to 6 and 13 add code to the board.
+- **Decision:** the cap stays at 215 KB. Two parts of the board that show only when the player asks for them are now their own chunks: the dialogs (trash viewer, rewind list, shortcuts, game menu, "Why?"; `Dialogs.tsx`, fetched two seconds after the board mounts or on first use) and the coach's sections other than the hint (Why, Math, Tempo, Combos, Lethal and the guided count; `CoachSections.tsx`, fetched as the board loads). Both are in the service worker's precache. The coach's move of focus to a result waits for the sections' chunk. Play is at 207.0 KB gz: 8.0 KB of room.
+- **Known and not done:** the main thread carries its own copy of the AI's lethal search, the 14 playbooks and the play-frequency table (the `app` and `knowledge` chunks, about 43 KB gz), because the controller, the coach's blunder score and the review read them directly. Moving those reads into the worker would free far more, and is a refactor of its own. `play-frequency.json` also ships fields nothing reads (`share`, `leaders`, `window`), worth about 1 to 2 KB.
+- **Alternatives rejected:** raising the cap (the owner asked for room, not a higher limit); loading the setup page separately from the board (it lowers the number the cap reads without making the board lighter); loading the Hands-on chores on request (the board calls them synchronously on every click).
+
 ## 2026-12-10 — Decisions D2 to D10 of the design revisions (owner)
 
 - **Context:** Step 2 of the plan of 2026-12-09: nine decisions asked in one batch, each with a recommendation and the cost of its options. The owner took all nine recommendations.

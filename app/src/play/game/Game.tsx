@@ -3,6 +3,8 @@
  * and the keyboard model (board.md, flows.md, accessibility.md).
  */
 import {
+  lazy,
+  Suspense,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -56,7 +58,7 @@ import { CardDock, type DockState } from './Dock.tsx';
 import { BoardFx } from './Fx.tsx';
 import { useBoardDrag, type DragSource, type DropSpot } from './drag.tsx';
 import { ArtChoiceContext } from '../../art/index.ts';
-import { Dialogs, type DialogState } from './Dialogs.tsx';
+import type { DialogState } from './Dialogs.tsx';
 import { comboChip, combosFor, combosNow, ownTurn, turnPlan } from '../../train/combos.ts';
 import { activateAbilities, cardMoves, mainMoves } from './moves.ts';
 import { choreZones, clickDoes, describeRun, type Chore } from './chores.ts';
@@ -69,6 +71,24 @@ import { motionReduced } from '../../art/effects.ts';
  * the whole board shows, smaller, instead of a "bigger screen" gate (board.md §6.4; WCAG 1.3.4 asks
  * for no orientation lock; owner, 2026-12-07). Phones are below the floor either way (PD-5).
  */
+// The dialogs (trash viewer, rewind list, shortcuts, game menu, "Why?") open on request, so their
+// code loads on the first request and is fetched ahead once the board is idle (bundle headroom,
+// 2026-12-10). Nothing is loaded or rendered while no dialog is open.
+const loadDialogs = () => import('./Dialogs.tsx');
+const DialogsImpl = lazy(() => loadDialogs().then((m) => ({ default: m.Dialogs })));
+function LazyDialogs(props: Parameters<typeof DialogsImpl>[0]) {
+  useEffect(() => {
+    const t = window.setTimeout(() => void loadDialogs().catch(() => undefined), 2000);
+    return () => window.clearTimeout(t);
+  }, []);
+  if (!props.dialog) return null;
+  return (
+    <Suspense fallback={null}>
+      <DialogsImpl {...props} />
+    </Suspense>
+  );
+}
+
 function useTabletPortraitFit() {
   useEffect(() => {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
@@ -2410,7 +2430,7 @@ export function Game({
                   opponent
                 </div>
               )}
-              <Dialogs
+              <LazyDialogs
                 g={g}
                 dialog={dialog}
                 lines={lines}

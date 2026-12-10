@@ -10,7 +10,7 @@ import type { PlayerView, SearchView } from '@optcg/engine';
 import { GameController, type AiPort } from '../src/play/game/controller.ts';
 import type { CoachPort } from '../src/play/game/ai-client.ts';
 import { counterExtras, theyCouldHave } from '../src/play/coach/BattleExtras.tsx';
-import { unknownBound } from '../src/play/coach/Coach.tsx';
+import { unknownBound } from '../src/play/coach/CoachSections.tsx';
 import { prefixOf, reviewInline } from '../src/play/review/analyse.ts';
 import { SCENARIOS } from '../src/play/setup/scenarios.ts';
 import { cardMap, coachStubs } from './support.ts';
