@@ -209,7 +209,7 @@ export function ReviewScreen(props: ReviewScreenProps) {
     heard.current.turn = p.turn;
     const prefix = heard.current.first ? 'Review. ' : '';
     heard.current.first = false;
-    say(`${prefix}Analysing turn ${p.turn} of ${p.turns || total}.`);
+    say(`${prefix}Analyzing turn ${p.turn} of ${p.turns || total}.`);
   }, [run.progress, run.status, total, say]);
   useEffect(() => {
     const was = heard.current.status;
@@ -512,10 +512,10 @@ function statusLine(
   if (status === 'failed') return `The analysis stopped: ${message ?? 'something went wrong'}.`;
   if (status === 'loading') return 'Opening the review…';
   if (status === 'running' || status === 'paused')
-    return `Analysing turn ${Math.max(1, p?.turn ?? 1)} of ${p?.turns || turnCount}…${data.flags.length ? ` ${summaryText(data.flags, data.markers)} so far.` : ''}`;
+    return `Analyzing turn ${Math.max(1, p?.turn ?? 1)} of ${p?.turns || turnCount}…${data.flags.length ? ` ${summaryText(data.flags, data.markers)} so far.` : ''}`;
   const base =
     data.flags.length === 0 && data.markers.length === 0
-      ? 'Analysed: no flags found.'
+      ? 'Analyzed: no flags found.'
       : summaryText(data.flags, data.markers);
   return live.live ? base : `${base} · ${readOnlyWord(live)}`;
 }
@@ -689,7 +689,7 @@ function Overview(p: {
             <FlagShape shape="diamond" size={12} hindsight /> Hindsight (dashed)
           </li>
           <li>
-            <span className="hatch-swatch" aria-hidden="true" /> Not analysed yet
+            <span className="hatch-swatch" aria-hidden="true" /> Not analyzed yet
           </li>
         </ul>
       </section>
@@ -761,9 +761,9 @@ function Overview(p: {
             )}
             {analysing && (
               <p>
-                {run.busyTurns.has(detailTurn) ? 'Analysing this turn…' : 'Not analysed yet.'}{' '}
+                {run.busyTurns.has(detailTurn) ? 'Analyzing this turn…' : 'Not analyzed yet.'}{' '}
                 <button type="button" className="btn small" onClick={() => run.analyse(detailTurn)}>
-                  Analyse now
+                  Analyze now
                 </button>
               </p>
             )}
@@ -833,7 +833,7 @@ function MarkerNote({
           className="btn small"
           onClick={copy.button === 'deeper' ? onDeeper : onNow}
         >
-          {copy.button === 'deeper' ? DEEPER_LABEL : 'Analyse now'}
+          {copy.button === 'deeper' ? DEEPER_LABEL : 'Analyze now'}
         </button>
       )}
     </div>

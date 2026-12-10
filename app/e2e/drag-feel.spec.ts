@@ -164,7 +164,7 @@ test.describe('by finger', () => {
     await expect(page.locator('.dspot-label')).toContainText(/Counter \+1000/);
     await d.up();
     await expect(
-      page.getByRole('menu', { name: /^Defence for / }).locator('.ab-note'),
+      page.getByRole('menu', { name: /^Defense for / }).locator('.ab-note'),
     ).toContainText('6000 vs 7000');
   });
 });

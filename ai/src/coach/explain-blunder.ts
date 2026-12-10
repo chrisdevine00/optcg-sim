@@ -83,14 +83,14 @@ export function explainGap(g: GapInput): Explanation {
       const w = (n: number): string => W[n] ?? String(n);
       return {
         conceptId: 'don-efficiency',
-        claim: `Setting ${nHere} DON!! active switches your ${owner}'s defence off.`,
+        claim: `Setting ${nHere} DON!! active switches your ${owner}'s defense off.`,
         evidence: [
           {
-            text: `Your ${owner}'s defence needs ${eff.limit} or fewer active DON!! when they attack. It is checked before any Counter, so you can't spend down to ${eff.limit} on their turn.`,
+            text: `Your ${owner}'s defense needs ${eff.limit} or fewer active DON!! when they attack. It is checked before any Counter, so you can't spend down to ${eff.limit} on their turn.`,
             figures: { limit: eff.limit ?? 0 },
           },
           {
-            text: `You have ${now.active} active and ${now.paid} rested. Setting ${nHere} makes ${g.ledger.active} active: no defence. Setting ${nThere} makes ${g.bestLedger.active}: up to +${defence ?? 0}.`,
+            text: `You have ${now.active} active and ${now.paid} rested. Setting ${nHere} makes ${g.ledger.active} active: no defense. Setting ${nThere} makes ${g.bestLedger.active}: up to +${defence ?? 0}.`,
             figures: {
               activeNow: now.active,
               restedNow: now.paid,
@@ -107,7 +107,7 @@ export function explainGap(g: GapInput): Explanation {
             count: nThere,
           },
         ],
-        outcome: `Up to +${defence ?? 0} of defence on their turn, instead of none from your ${owner}.`,
+        outcome: `Up to +${defence ?? 0} of defense on their turn, instead of none from your ${owner}.`,
         certainty: 'any-hand',
         nextTime: `With this ${owner}, more active DON!! is not better past ${eff.limit}. Stop at ${eff.limit}.`,
         lessonId: 'L27-opponent-turn-timing',
@@ -123,17 +123,17 @@ export function explainGap(g: GapInput): Explanation {
     ];
     return {
       conceptId: 'don-efficiency',
-      claim: `Choosing ${quote(here)} switches your ${owner}'s defence off.`,
+      claim: `Choosing ${quote(here)} switches your ${owner}'s defense off.`,
       evidence: [
         {
           text:
             eff.limit !== null
-              ? `Your ${owner}'s defence needs ${eff.limit} or fewer active DON!! when they attack. It is checked before any Counter, so you can't spend down to ${eff.limit} on their turn.`
-              : `Your ${owner}'s defence needs active DON!! when they attack.`,
+              ? `Your ${owner}'s defense needs ${eff.limit} or fewer active DON!! when they attack. It is checked before any Counter, so you can't spend down to ${eff.limit} on their turn.`
+              : `Your ${owner}'s defense needs active DON!! when they attack.`,
           figures: eff.limit !== null ? { limit: eff.limit } : {},
         },
         {
-          text: `Choosing ${quote(here)} leaves ${g.ledger.active} active: no defence. Choosing ${quote(there)} leaves ${g.bestLedger.active}${defence !== null ? `: up to +${defence}` : ''}.`,
+          text: `Choosing ${quote(here)} leaves ${g.ledger.active} active: no defense. Choosing ${quote(there)} leaves ${g.bestLedger.active}${defence !== null ? `: up to +${defence}` : ''}.`,
           figures: {
             activeIfThis: g.ledger.active,
             activeIfBetter: g.bestLedger.active,
@@ -144,8 +144,8 @@ export function explainGap(g: GapInput): Explanation {
       line,
       outcome:
         defence !== null
-          ? `Up to +${defence} of defence on their turn, instead of none from your ${owner}.`
-          : `Your ${owner}'s defence stays on for their turn.`,
+          ? `Up to +${defence} of defense on their turn, instead of none from your ${owner}.`
+          : `Your ${owner}'s defense stays on for their turn.`,
       certainty: 'any-hand',
       nextTime: `With this ${owner}, more active DON!! is not better${eff.limit !== null ? ` past ${eff.limit}. Stop at ${eff.limit}` : ''}.`,
       lessonId: 'L27-opponent-turn-timing',

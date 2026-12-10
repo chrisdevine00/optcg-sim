@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-10 — Slice 1 (the bug sweep): what was fixed, what was left, and three small choices
+
+- **Context:** slice 1 of the owner's plan of 2026-12-09, with the key and layout items added on 2026-12-10, each to be verified first.
+- **Decision:** (1) A combo's chip reads its name only on the cards named in `shortOn`; its other cards read "Combo". "Free Stage" is on Stages only. (2) American spelling applies to text a person reads; identifiers, storage keys, test ids, routes and file names keep theirs, because renaming them would change saved data and links for no visible gain. (3) In a board lesson, End turn is shown unavailable with "not in this step" while the step does not allow it. It used to be lit from the first moment and answered a click with "Not yet". The tutorial keeps the old behavior: its steps and tests rely on the stray click. (4) Enter on a card already chosen confirms the choice when it is complete; Space still takes the card back. (5) The Trigger prompt puts focus on "Add to hand" when "Activate Trigger" is unavailable; C9 (focus starts on Activate) holds when it is available. (6) A letter shown on the selected card's bar works from anywhere, except E, which is End turn outside the bar. (7) Coach badge text is 12 px, the floor in `visual-system.md`.
+- **Left as they are:** the opponent's hand, DON!! deck and cost row at the top edge (the playmat arrangement: backs peek, DON!! cards tuck under the edge; owner, 2026-12-02); the turn bar under the Attack chip (not reproduced in a lesson with an attack on the Leader or in a game).
+- **Alternatives rejected:** renaming the spelled identifiers and keys; hiding End turn in lessons (the rail's foot would change shape between steps); making Enter on any focused card confirm (it would stop Enter choosing a card by keyboard).
+
 ## 2026-12-10 — Ten baseline findings the owner's plan did not cover: where each goes
 
 - **Context:** the baseline critique (`docs/design/baseline-audit.md`) found ten things the plan of 2026-12-09 does not name. The plan's rule is that nothing is added without the owner.

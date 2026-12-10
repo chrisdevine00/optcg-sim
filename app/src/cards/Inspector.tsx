@@ -37,7 +37,7 @@ const FIELD_LABEL: Record<string, string> = {
   power: 'power',
   counter: 'counter',
   life: 'life',
-  colors: 'colour',
+  colors: 'color',
   category: 'category',
 };
 /** Field values in words: `["Special"]` reads "Special", `[]` reads "none". */

@@ -62,7 +62,7 @@ test('hotseat never exposes a seat’s hidden cards while it is not revealed', a
   await page.locator('#confirm-attack').click();
   expect(await nextDecision(page)).toBe('block');
   await expect(page.locator('.hand-veil')).toBeVisible();
-  await expectHidden(page, [...P1_PRIVATE, ...P2_PRIVATE], 'veiled defence');
+  await expectHidden(page, [...P1_PRIVATE, ...P2_PRIVATE], 'veiled defense');
   // The menu and rewind are closed to whoever is looking (M3-04, M3-24).
   await page.getByRole('button', { name: 'Game menu' }).click();
   await expect(page.getByRole('menuitem', { name: 'Rewind list…' })).toHaveAttribute(
@@ -89,7 +89,7 @@ test('hotseat never exposes a seat’s hidden cards while it is not revealed', a
   await page.locator('#trigger-hand').click();
   // 7. Back to the attacker, hand veiled until they show it; the gained Life card stays private.
   expect(await nextDecision(page)).toBe('main');
-  await expectHidden(page, [...P1_PRIVATE, ...P2_PRIVATE], 'after the defence');
+  await expectHidden(page, [...P1_PRIVATE, ...P2_PRIVATE], 'after the defense');
   await page.locator('.hand-veil').click();
   await expect(page.getByRole('group', { name: /Player 2’s hand/ })).toContainText('Babanuki');
   await expectHidden(page, P1_PRIVATE, 'attacker shows their hand');

@@ -318,7 +318,7 @@ function extrasRow(r: LethalResult, tense: 'coach' | 'review'): Evidence | null 
   if (x.draws) bits.push('draw a card');
   if (f.modelGaps.length > 0)
     return {
-      text: `Some of their Counter effects are not modelled, so this does not hold against every hand.`,
+      text: `Some of their Counter effects are not modeled, so this does not hold against every hand.`,
       figures: { unmodelled: f.modelGaps.length },
     };
   if (bits.length === 0) return null;
@@ -384,7 +384,7 @@ function triggerRow(r: LethalResult, tense: 'coach' | 'review'): Evidence | null
 const NEXT_PROOF_COACH =
   'Each hit hands them a card. Size each attack against the cards they will have by then, and send the biggest last.';
 const NEXT_PROOF_REVIEW =
-  'Count Life + 1 hits, then their best possible defence. Put your DON!! where it beats that defence, and send your hardest-to-stop attack last: every hit hands them another card.';
+  'Count Life + 1 hits, then their best possible defense. Put your DON!! where it beats that defense, and send your hardest-to-stop attack last: every hit hands them another card.';
 
 /**
  * The tier-3 `Explanation` of a result. `context` picks the tense and the chip table: `coach` for the
@@ -406,7 +406,7 @@ export function explainLethal(
       evidence: [
         hitsRow(r, tense),
         {
-          text: `The analysis checked ${r.nodes} lines before it stopped. It found no forced win and no defence that always holds.`,
+          text: `The analysis checked ${r.nodes} lines before it stopped. It found no forced win and no defense that always holds.`,
           figures: { linesChecked: r.nodes },
         },
       ],
@@ -414,7 +414,7 @@ export function explainLethal(
       outcome: 'Unknown: no win proven, none ruled out.',
       certainty: 'search-incomplete',
       nextTime:
-        'When their defence has many parts, count it in order: Blockers, then effects that trigger on your attack, then cards in hand. If the count is close, attack in the order that makes them spend first.',
+        'When their defense has many parts, count it in order: Blockers, then effects that trigger on your attack, then cards in hand. If the count is close, attack in the order that makes them spend first.',
       lessonId: 'L16-reading-counters',
       sources: ['CR 7-1-2-1', 'CR 7-1-3-1'],
     };
@@ -465,7 +465,7 @@ export function explainLethal(
       outcome: 'No win this turn: they can stop it.',
       certainty: r.certainty,
       nextTime:
-        'Count Life + 1 hits against their best possible defence before you commit your attackers.',
+        'Count Life + 1 hits against their best possible defense before you commit your attackers.',
       lessonId: 'L15-lethal-math',
       sources: SOURCES_PROOF,
     };
@@ -498,7 +498,7 @@ export function explainLethal(
       outcome: 'No win this turn: they can stop it.',
       certainty: r.certainty,
       nextTime:
-        'Count Life + 1 hits against their best possible defence before you commit your attackers.',
+        'Count Life + 1 hits against their best possible defense before you commit your attackers.',
       lessonId: 'L15-lethal-math',
       sources: SOURCES_PROOF,
     };

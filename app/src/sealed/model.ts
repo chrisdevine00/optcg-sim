@@ -19,7 +19,7 @@ export const ROUNDS = 3;
 export const sealedSpec = (set: string = SEALED_SET): PackSpec => PACKS[set] ?? PACKS[SEALED_SET]!;
 
 /** The opponents of the three rounds: names only, no characters of the series. */
-export const OPPONENT_NAMES = ['The harbour regular', 'The deck tinkerer', 'The league veteran'];
+export const OPPONENT_NAMES = ['The harbor regular', 'The deck tinkerer', 'The league veteran'];
 
 /** Six packs from one seed, by the engine's seeded generator: the same seed, the same packs. */
 export function packsFor(seed: number, set: string = SEALED_SET): string[][] {

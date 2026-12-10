@@ -61,7 +61,7 @@ export function AboutView({
         <p>
           OPTCG Sim is a practice simulator for the One Piece Card Game and a strategy teacher. Play
           full games against an AI that runs real tournament decks, learn from a coach and a
-          post-game review, practise with drills, and build decks. It runs in your browser.
+          post-game review, practice with drills, and build decks. It runs in your browser.
         </p>
         <p className="subtle">{LICENCE_LINE}.</p>
       </section>
@@ -147,9 +147,9 @@ export function AboutView({
       </section>
 
       <section aria-labelledby="about-licences">
-        <h2 id="about-licences">Third-party licences</h2>
+        <h2 id="about-licences">Third-party licenses</h2>
         <p>
-          The software this app ships is open source. Every package’s licence is listed in{' '}
+          The software this app ships is open source. Every package’s license is listed in{' '}
           <a href={`${base}third-party.txt`} target="_blank" rel="noopener noreferrer">
             third-party.txt<span className="sr-only"> (plain text, opens in a new tab)</span>
           </a>

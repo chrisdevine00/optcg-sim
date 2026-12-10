@@ -106,7 +106,7 @@ const incomplete = (turn: number): ReviewMarker => ({
   explanation: {
     conceptId: 'counter-or-take',
     claim: 'Their winning turn was not fully checked.',
-    evidence: [{ text: 'The search for a defence stopped before it found one or ruled it out.' }],
+    evidence: [{ text: 'The search for a defense stopped before it found one or ruled it out.' }],
     line: null,
     outcome: 'Unknown: no flag, and none ruled out.',
     certainty: 'search-incomplete',
@@ -398,7 +398,7 @@ export function explainShouldCounter(
         ? 'Taking that hit lost the game.'
         : what === 'counter'
           ? 'Spending those counters there lost the game.'
-          : 'That defence lost the game.',
+          : 'That defense lost the game.',
     evidence,
     line,
     outcome:

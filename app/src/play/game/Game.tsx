@@ -57,7 +57,7 @@ import { BoardFx } from './Fx.tsx';
 import { useBoardDrag, type DragSource, type DropSpot } from './drag.tsx';
 import { ArtChoiceContext } from '../../art/index.ts';
 import { Dialogs, type DialogState } from './Dialogs.tsx';
-import { combosFor, combosNow, ownTurn, turnPlan } from '../../train/combos.ts';
+import { comboChip, combosFor, combosNow, ownTurn, turnPlan } from '../../train/combos.ts';
 import { activateAbilities, cardMoves, mainMoves } from './moves.ts';
 import { choreZones, clickDoes, describeRun, type Chore } from './chores.ts';
 import { useHandsOn } from '../handsOn.ts';
@@ -512,11 +512,15 @@ export function Game({
       const at = comboPicked.state.pieces.indexOf(h);
       if (at >= 0) {
         out.selected = true;
-        out.chips!.push({ text: `${at + 1} · ${comboPicked.combo.short}`, tone: 'you' });
+        out.chips!.push({
+          text: `${at + 1} · ${comboChip(comboPicked.combo, c.view.card)}`,
+          tone: 'you',
+        });
       }
     } else if (comboMarks && comboNow.length > 0) {
       const first = comboNow.find((c) => c.state.ready && c.state.pieces.includes(h));
-      if (first) out.chips!.push({ text: `★ ${first.combo.short}`, tone: 'combo' });
+      if (first)
+        out.chips!.push({ text: `★ ${comboChip(first.combo, c.view.card)}`, tone: 'combo' });
     }
     if (battle && (battle.attacker === h || battle.target === h || staging.blocker === h))
       out.battle = true;
@@ -987,6 +991,16 @@ export function Game({
       return;
     }
 
+    // Enter on a card you have already chosen confirms a complete choice, as "Done Enter" says:
+    // after a click the focus is on that card, and Enter used to take it back. Space still does.
+    if (key === 'Enter' && inBoard && focusedHandle && mine && kind === 'choose') {
+      const done = picks.includes(focusedHandle) ? document.getElementById('choose-done') : null;
+      if (done && done.getAttribute('aria-disabled') !== 'true') {
+        e.preventDefault();
+        done.click();
+        return;
+      }
+    }
     if ((key === 'Enter' || key === ' ') && inBoard && focusedHandle) {
       e.preventDefault();
       activate(focusedHandle, true);
@@ -1002,6 +1016,20 @@ export function Game({
       return;
     }
     if (key === 'Enter' && inBoard && !focusedHandle) return;
+
+    // A letter shown on the selected card's bar ("Play P") works wherever the focus is: the bar's
+    // own handler only hears keys while focus is inside it, and P then went to the panel instead.
+    // Not E: off the bar it is End turn, and the bar's "Activate E" must not take that over.
+    if (/^[a-df-z]$/i.test(key)) {
+      const item = document.querySelector<HTMLElement>(
+        `.actionbar [role="menuitem"][aria-keyshortcuts="${key.toUpperCase()}"]:not([aria-disabled="true"])`,
+      );
+      if (item && !item.contains(t)) {
+        e.preventDefault();
+        item.click();
+        return;
+      }
+    }
 
     switch (key) {
       case 'p':
@@ -1185,7 +1213,7 @@ export function Game({
         : ` You have ${opts.size} Counter ${opts.size === 1 ? 'card' : 'cards'} worth ${worth}.`
       : '';
     ctl.alert(
-      `${nameOf(b.attacker)} attacks ${target}. ${nameOf(b.attacker)} ${n.ap}, ${target} ${n.tp}. ${n.hits ? `You need ${n.need} to stop it.` : 'It fails as things stand.'}${hand} Plan your defence.`,
+      `${nameOf(b.attacker)} attacks ${target}. ${nameOf(b.attacker)} ${n.ap}, ${target} ${n.tp}. ${n.hits ? `You need ${n.need} to stop it.` : 'It fails as things stand.'}${hand} Plan your defense.`,
     );
   });
 
@@ -1956,7 +1984,7 @@ export function Game({
             ? (() => {
                 const h = staging.blocker ?? view.battle.target;
                 return index.has(h)
-                  ? { mode: 'defence' as const, handle: h, label: `Defence for ${nameOf(h)}` }
+                  ? { mode: 'defence' as const, handle: h, label: `Defense for ${nameOf(h)}` }
                   : null;
               })()
             : kind === 'choose' &&

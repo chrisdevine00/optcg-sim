@@ -14,7 +14,7 @@
     "Linlin's cardValue is only 0.3 here, because her ongoing effect is worth nothing on an empty field (the planted test showed search ranking her 2.6 above the next play on an empty board, so the seed 2 penalty is 3.0).",
     "Seed 2 is the one bias that gates a play on the board: Linlin only with two or more 4000-base Trigger Characters in play ([SH-YEN] step 5). The Characters counted are the guide's Trigger bodies at 4000 base power in the lists (Pudding, Oven, Daifuku, Smoothie, Sweet 3 Generals, Perospero, Mont-d'or).",
     "Seed 3: Sweet 3 Generals' and Smoothie's 'rest 2 DON!!' is a 'you may' cost on their On Play, so paying it is an optional-effect choice.",
-    "The guide notes (RL-42) that the leader's refill needs no card in hand, so no bias keeps a card back for it; the mulligan keeps defence (counter cards) because the trash costs a counter [guide, inference].",
+    "The guide notes (RL-42) that the leader's refill needs no card in hand, so no bias keeps a card back for it; the mulligan keeps defense (counter cards) because the trash costs a counter [guide, inference].",
     "Citations ('cite', 'citeSource') are what 'Why?' shows when a move follows the line; every condition here is public."
   ],
   "goFirst": false,

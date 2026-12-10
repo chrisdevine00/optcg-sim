@@ -147,7 +147,7 @@ export function deckIssues(
       sealed ? 'Sealed rules' : `${deck.leader} (Leader rule)`,
       [deck.leader],
       sealed
-        ? `${label(leader, deck.leader)} is not an event Leader: a sealed deck here is led by the six-colour Monkey.D.Luffy.`
+        ? `${label(leader, deck.leader)} is not an event Leader: a sealed deck here is led by the six-color Monkey.D.Luffy.`
         : `${label(leader, deck.leader)} can only be used in designated events (a sealed event).`,
     );
   const have = new Map<CardId, number>();
@@ -175,7 +175,7 @@ export function deckIssues(
         'color',
         'CR 5-1-2-2',
         [id],
-        `${label(c, id)} is ${off.join(' and ')}, a colour the Leader does not have.`,
+        `${label(c, id)} is ${off.join(' and ')}, a color the Leader does not have.`,
       );
     const anyNumber = rulesOf(id).some((r) => 'anyNumberInDeck' in r);
     if (pool && n > (have.get(id) ?? 0))

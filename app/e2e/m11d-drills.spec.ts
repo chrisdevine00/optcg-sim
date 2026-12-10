@@ -16,13 +16,13 @@ test('Franky guide to the filtered drills hub, start screens and runs, by keyboa
   page,
 }, info) => {
   await page.goto('meta/OP18-021');
-  const practise = page.getByRole('link', { name: 'Practise with Franky' });
+  const practise = page.getByRole('link', { name: 'Practice with Franky' });
   await expect(practise).toHaveAttribute('href', /\/drills\?leader=OP18-021$/);
   await practise.focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/drills\?leader=OP18-021$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Drills' })).toBeFocused();
-  await expect(page.getByTestId('drills-leader')).toContainText('Practising with');
+  await expect(page.getByTestId('drills-leader')).toContainText('Practicing with');
   await axe(page, info, 'm11d-hub');
   for (const name of [
     'Mulligan trainer',

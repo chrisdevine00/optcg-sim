@@ -40,9 +40,9 @@ test('the tiles: header, sort, arrows, Enter opens a guide, M opens the grid', a
   await page.keyboard.press('Home');
   await expect(rocks).toBeFocused();
 
-  await page.getByLabel('Colour', { exact: true }).selectOption('Blue');
+  await page.getByLabel('Color', { exact: true }).selectOption('Blue');
   await expect(tiles).toHaveCount(2);
-  await page.getByLabel('Colour', { exact: true }).selectOption('');
+  await page.getByLabel('Color', { exact: true }).selectOption('');
   await page.getByLabel('Sort by', { exact: true }).selectOption('name');
   await expect(tiles.first()).toContainText('Boa Hancock');
 

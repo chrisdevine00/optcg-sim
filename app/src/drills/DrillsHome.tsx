@@ -37,7 +37,7 @@ export default function DrillsHome({ path }: { path: string }) {
       </p>
       {mine && (
         <p className="subtle" data-testid="drills-leader">
-          Practising with {displayName(mine.leaderId)}: each drill starts on items where it is your
+          Practicing with {displayName(mine.leaderId)}: each drill starts on items where it is your
           Leader. <Link to="/drills">Show every deck</Link>
         </p>
       )}

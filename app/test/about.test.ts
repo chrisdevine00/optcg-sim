@@ -70,7 +70,7 @@ describe('About page', () => {
       'Unofficial notice',
       'Version',
       'Credits',
-      'Third-party licences',
+      'Third-party licenses',
       'Accessibility',
       'Your data',
       'Report a problem',

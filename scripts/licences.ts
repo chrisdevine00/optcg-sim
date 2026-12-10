@@ -104,17 +104,17 @@ export function renderThirdParty(deps: readonly Dep[], release: string): string 
   }
   const rule = '='.repeat(72);
   const out = [
-    `Third-party licences shipped in OPTCG Sim ${release}`,
+    `Third-party licenses shipped in OPTCG Sim ${release}`,
     '',
     'Generated at build time by scripts/licences.ts from the production dependency tree.',
-    `${deps.length} packages, ${byText.size} distinct licence texts.`,
+    `${deps.length} packages, ${byText.size} distinct license texts.`,
     '',
   ];
   for (const [text, group] of byText) {
     const ids = [...new Set(group.map((d) => d.license))].join(', ');
     out.push(
       rule,
-      `Licence: ${ids}`,
+      `License: ${ids}`,
       'Used by:',
       ...group.map((d) => `  ${d.name}@${d.version}`),
       '',

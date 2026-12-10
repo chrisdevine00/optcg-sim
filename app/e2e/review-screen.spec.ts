@@ -247,11 +247,11 @@ test.describe('a stored review that is not whole', () => {
     // The unreached turn is hatched and says so; its detail has Analyse now.
     const cell = page.locator('[data-cell="9-you"]');
     await expect(cell).toHaveClass(/hatched/);
-    await expect(cell).toHaveAccessibleName('Turn 9, your turn: not analysed.');
+    await expect(cell).toHaveAccessibleName('Turn 9, your turn: not analyzed.');
     await cell.click();
-    await expect(page.getByTestId('marker-note')).toContainText('Not analysed.');
+    await expect(page.getByTestId('marker-note')).toContainText('Not analyzed.');
     await axe(page, info, 'not-analysed');
-    await page.getByRole('button', { name: 'Analyse now' }).click();
+    await page.getByRole('button', { name: 'Analyze now' }).click();
     await expect(status(page)).toHaveText('1 flag · 1 severe', { timeout: 30_000 });
     await expect(page.locator('[data-cell="9-you"]')).not.toHaveClass(/hatched/);
     // What it found is saved: the marker is gone from the store.
@@ -355,7 +355,7 @@ test.describe('turn notes', () => {
       practised: {},
     });
     await page.goto(`./reviews/${id}`);
-    await expect(status(page)).toHaveText('Analysed: no flags found.', { timeout: 15_000 });
+    await expect(status(page)).toHaveText('Analyzed: no flags found.', { timeout: 15_000 });
     // No flag and no marker on the timeline or in the list.
     await expect(page.locator('[data-cell="9-you"] .flag-shape')).toHaveCount(0);
     await expect(page.getByRole('listbox', { name: /^Flags/ })).toHaveCount(0);

@@ -151,7 +151,7 @@ test.describe('card browser', () => {
     expect(names).toHaveLength(expected.length);
     for (const n of names) expect(n).toMatch(/Blue.*Leader/);
     const chips = page.getByRole('group', { name: 'Active filters' });
-    await expect(chips.getByRole('button', { name: 'Remove filter Colour: Blue' })).toBeVisible();
+    await expect(chips.getByRole('button', { name: 'Remove filter Color: Blue' })).toBeVisible();
     await expect(page).toHaveURL(/color=Blue&category=Leader/);
     await chips.getByRole('button', { name: 'Clear all' }).click();
     await expect(status(page)).toHaveText(`${op17.length} cards in OP-17`);

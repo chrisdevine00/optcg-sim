@@ -34,7 +34,7 @@ test.describe('slice 2: actions on the card', () => {
     page,
   }) => {
     await attacked(page);
-    const bar = page.getByRole('menu', { name: /^Defence for / });
+    const bar = page.getByRole('menu', { name: /^Defense for / });
     // A hidden hand shows no bar (nothing private is drawn until the defender looks).
     await expect(bar).toHaveCount(0);
     await page.keyboard.down('r');
@@ -168,7 +168,7 @@ test.describe('2026-12-05: more than one Counter, and a card can be read while d
   }) => {
     await attacked(page);
     await page.keyboard.down('r');
-    const bar = page.getByRole('menu', { name: /^Defence for / });
+    const bar = page.getByRole('menu', { name: /^Defense for / });
     await expect(bar).toBeVisible();
     const leader = page.locator('[data-zone="my-row"].bc-leader');
     const lit = page.locator('[data-zone="hand"][data-glyph="play"]');
@@ -208,7 +208,7 @@ test.describe('2026-12-05: more than one Counter, and a card can be read while d
   }) => {
     await attacked(page);
     await page.keyboard.down('r');
-    await expect(page.getByRole('menu', { name: /^Defence for / })).toBeVisible();
+    await expect(page.getByRole('menu', { name: /^Defense for / })).toBeVisible();
     const card = page.locator('[data-zone="hand"][data-glyph="play"]').first();
     await card.hover();
     const dock = page.locator('.dock');

@@ -93,7 +93,7 @@ test('a finished game is saved, exported, imported with the conflict question, a
   await axe(page, info, 'import-conflict');
   await page.keyboard.press('Escape');
   await expect(ask).toHaveCount(0);
-  await expect(status(page)).toHaveText('Import cancelled. Nothing was changed.');
+  await expect(status(page)).toHaveText('Import canceled. Nothing was changed.');
   await expect(page.getByLabel('Import a file')).toBeFocused();
   await expect(count(page)).toHaveText('1 saved game in this browser.');
 

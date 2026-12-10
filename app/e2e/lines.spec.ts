@@ -66,6 +66,9 @@ test('a free Stage every turn: the order is taught, the wrong order is refused',
   await mine(page, 'main');
   await expect(card(page)).toContainText('Lesson 1 of 6: A free Stage every turn');
   await expect(card(page)).toHaveAttribute('data-stage', '0');
+  // End turn is not this step's action: it is shown unavailable, with why (owner, 2026-12-09).
+  await expect(page.locator('#endturn-btn')).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('#endturn-btn')).toContainText('not in this step');
 
   // The Leader before Nami: refused, with the reason.
   await page.locator(leader).click();
@@ -310,7 +313,9 @@ test('in a game: the Combos tab says what to look for and the board marks it', a
 
   // Turn 1 with a Stage in hand: the free Stage is ready, and its cards say so on the board.
   await expect(page.getByTestId('combos-badge')).toContainText('1');
-  await expect(page.locator('.board .tg.combo').first()).toHaveText('★ Free Stage');
+  // Only the Stage says "Free Stage"; the searcher and the Leader say "Combo".
+  await expect(page.locator('.board .tg.combo', { hasText: '★ Free Stage' })).toHaveCount(1);
+  await expect(page.locator('.board .tg.combo', { hasText: '★ Combo' }).first()).toBeVisible();
   await page.locator('#coach-combos').click();
   const tab = page.getByTestId('coach-combos');
   await expect(tab).toContainText('Your turn 1. A searcher, then a free Stage from the Leader.');
@@ -319,8 +324,9 @@ test('in a game: the Combos tab says what to look for and the board marks it', a
   // Picking it numbers its cards in order and shows the steps.
   await free.getByRole('button').click();
   await expect(free.locator('.combo-steps li')).toHaveCount(3);
-  await expect(page.locator('.board .tg.you').filter({ hasText: 'Free Stage' })).toHaveCount(2);
-  await expect(page.locator(leader)).toContainText('1 · Free Stage');
+  // Only the Stage carries the combo's name; the Leader's step reads "Combo" (owner, 2026-12-09).
+  await expect(page.locator('.board .tg.you').filter({ hasText: 'Free Stage' })).toHaveCount(1);
+  await expect(page.locator(leader)).toContainText('1 · Combo');
   if (info.project.name === '720p') await axe(page, info, 'combos-tab');
   await free.getByRole('button').click();
 

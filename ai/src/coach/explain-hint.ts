@@ -323,7 +323,7 @@ function conceptOf(f: LineFacts): string {
 const NEXT: Record<string, string> = {
   'lethal-math':
     'Before each attack, count their Life, their Blockers and the most they can add in counters.',
-  'don-efficiency': 'Plan each turn backwards from the DON!! you want active at the end.',
+  'don-efficiency': 'Plan each turn backward from the DON!! you want active at the end.',
   'board-vs-face':
     'Say what each attack is for before you declare it: a K.O., or a hit on their Leader.',
   tempo: 'Spend your DON!! on cards that change the board, and keep what you cannot use well.',
@@ -421,7 +421,7 @@ export function explainMainLine(f: LineFacts, line: Move[]): Explanation {
       ? `, and keeps ${f.activeAtEnd} DON!! active for their turn`
       : '';
   const outcome = f.proven
-    ? 'Wins this turn unless they hold more defence than their deck can have.'
+    ? 'Wins this turn unless they hold more defense than their deck can have.'
     : `${first}${tail}.`;
   return {
     conceptId: concept,

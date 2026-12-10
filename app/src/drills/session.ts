@@ -196,7 +196,7 @@ export function summarise(
     ? `The lesson's exit is ${exit.needed} of ${exit.of}${n === exit.of ? '' : ` (${need} of ${n} for ${n} items)`}${
         exit.perArchetype ? `, for each of ${exit.perArchetype} archetypes` : ''
       }. Shown answers and skipped items do not count.`
-    : `The lesson's exit is ${exit.needed} of ${exit.of}; a set of ${n} is practice. Try ${exit.of} items to work towards it.`;
+    : `The lesson's exit is ${exit.needed} of ${exit.of}; a set of ${n} is practice. Try ${exit.of} items to work toward it.`;
   let timed: Summary['timed'] = null;
   if (factor !== null) {
     const limit = limitSeconds(drill, factor)!;

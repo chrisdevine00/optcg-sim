@@ -701,7 +701,16 @@ function mainContent(g: G, rewind: NonNullable<Foot['secondary']>): Content {
   const sub = `${canAttack.length} can attack · ${active} DON!! unused`;
   // M9 WP4: a drill's board says "Submit turn" (learning-ui §7.1); the key and the action are End turn's.
   const endLabel = g.ctl.puzzle?.submitLabel ?? 'End turn';
-  const endBtn = { label: endLabel, key: 'E', sub, onClick: endTurn, id: 'endturn-btn' };
+  const held = legal.endTurn ? undefined : g.ctl.config.tutorial?.endTurnHeld;
+  const endBtn = {
+    label: endLabel,
+    key: 'E',
+    sub,
+    onClick: endTurn,
+    id: 'endturn-btn',
+    disabled: !!held,
+    reason: held,
+  };
 
   if (ui.kind === 'confirm') return confirmContent(g, ui.attacker, ui.target);
 
@@ -1291,7 +1300,7 @@ function defenceContent(g: G): Content {
     foot = {
       secondary: { ...takeBtn },
       primary: {
-        label: s.blocker ? `Block with ${g.nameOf(s.blocker)}` : 'Commit defence',
+        label: s.blocker ? `Block with ${g.nameOf(s.blocker)}` : 'Commit defense',
         sub: `${s.counters.length} staged · hidden`,
         onClick: commit,
         id: 'commit-hidden',
@@ -1689,14 +1698,16 @@ function triggerContent(g: G): Content {
         reason: hidden ? 'reveal first' : 'not available',
         onClick: () => activate && g.act(activate),
         id: 'trigger-activate',
-        // C9: focus starts on Activate, even when it explains why it is unavailable.
-        autoFocus: true,
+        // C9: focus starts on Activate. When it is unavailable, focus starts on the one button
+        // that does something, so Enter is what its label says (owner's review, 2026-12-09).
+        autoFocus: !!activate,
       },
       primary: {
         label: 'Add to hand',
         key: 'Enter',
         onClick: () => toHand && g.act(toHand),
         id: 'trigger-hand',
+        autoFocus: !activate,
       },
     },
   };

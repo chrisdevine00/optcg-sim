@@ -526,7 +526,7 @@ function whyWorse(best: Leaf | null, alt: Leaf | null, move: Move): string | nul
       default:
         if (alt.activeDon < best.activeDon)
           return `${head}: it ends with ${alt.activeDon} DON!! active, not ${best.activeDon}.`;
-        return `${head}: it holds less defence in your hand.`;
+        return `${head}: it holds less defense in your hand.`;
     }
   }
   return null;

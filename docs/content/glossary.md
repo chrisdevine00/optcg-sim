@@ -18,7 +18,7 @@ Plain-language definitions of every term a new player meets. **Rule** gives the 
 
 | Term | Plain meaning | Rule |
 |---|---|---|
-| Leader | The card that starts face-up in play and stays there all game. It sets your deck's colours, your Life, and usually your deck's plan. It can attack but is never "played", so it can attack on your first turn that allows battle. | CR 2-2-2, 2-2-3-1, 3-6-3, 5-2-1-3; item 80 |
+| Leader | The card that starts face-up in play and stays there all game. It sets your deck's colors, your Life, and usually your deck's plan. It can attack but is never "played", so it can attack on your first turn that allows battle. | CR 2-2-2, 2-2-3-1, 3-6-3, 5-2-1-3; item 80 |
 | Character | A card you play to your Character area. It can attack, block (if it has [Blocker]) and be K.O.'d. In hand it can be used as a counter if it has a Counter value. | CR 2-2-2, 2-2-4-1, 2-2-4-2 |
 | Event | A one-shot card. You pay its cost, trash it, and do what it says. [Main] Events are used on your turn; [Counter] Events during the opponent's attack. | CR 2-2-2, 2-7-3, 8-4-2 |
 | Stage | A card that stays in your Stage area and gives an ongoing or activated effect. You can have one; a new one replaces the old. | CR 2-2-2, 3-8-5, 3-8-5-1 |
@@ -27,7 +27,7 @@ Plain-language definitions of every term a new player meets. **Rule** gives the 
 | Power | A Leader's or Character's strength in battle. It can go below zero. | CR 2-6-2, 1-3-6-1 |
 | Life (value) | The number on a Leader that says how many Life cards you start with. | CR 2-9-1, 2-9-3, 5-2-1-7 |
 | Counter value | The +1000 or +2000 printed on the left edge of many Characters. Trash the card from your hand during the opponent's attack to add that much power to a defender for that battle. | CR 2-10-2, 2-10-4, 7-1-3-1-1 |
-| Colour | Red, green, blue, purple, black or yellow. Your deck may only use colours your Leader has. | CR 2-3-3, 2-3-5, 5-1-2-2 |
+| Color | Red, green, blue, purple, black or yellow. Your deck may only use colors your Leader has. | CR 2-3-3, 2-3-5, 5-1-2-2 |
 | Type | The trait line on a card, such as {Straw Hat Crew} or {Rocks Pirates}. Effects often say "a {Type} card" (exact) or a type "including" some text (partial match). | CR 2-4-2, 2-4-3, 2-4-3-1 |
 | Attribute | Slash, Strike, Ranged, Special, Wisdom or "?". Some effects care about it. | CR 2-5-2 |
 | Card number | The ID such as OP17-039. Alternate arts share a number, and the four-copy limit counts by number. | CR 2-14-2, 5-1-2-3; item 39 |
@@ -151,7 +151,7 @@ Plain-language definitions of every term a new player meets. **Rule** gives the 
 
 | Term | Plain meaning | Rule |
 |---|---|---|
-| Deck rules | 1 Leader, 50 cards of the Leader's colours, at most 4 per card number, and 10 DON!!. | CR 5-1-2, 5-1-2-1 to 5-1-2-3 |
+| Deck rules | 1 Leader, 50 cards of the Leader's colors, at most 4 per card number, and 10 DON!!. | CR 5-1-2, 5-1-2-1 to 5-1-2-3 |
 | Standard Regulation | The main English tournament format since 2026-04-01. Until 2027-03-31 it allows block numbers 2 to 5, plus listed exceptions. | topics/013.php; item 42 |
 | Extra Regulation | A format that allows all blocks. | topics/013.php; item 42 |
 | Banned card | Not allowed in a deck at all. Current list (effective 2026-10-12) includes OP14-020 Dracule Mihawk. | news/restriction.html; item 41 |

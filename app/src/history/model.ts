@@ -46,18 +46,18 @@ export function practisedText(r: Row): string {
   const solved = p.filter((x) => x === 'solved').length;
   const not = p.length - solved;
   if (p.length === 0) return '';
-  return `Practised: ${[solved ? `${solved} solved` : '', not ? `${not} not yet` : ''].filter(Boolean).join(', ')}`;
+  return `Practiced: ${[solved ? `${solved} solved` : '', not ? `${not} not yet` : ''].filter(Boolean).join(', ')}`;
 }
 
 export const flagsText = (r: Row): string =>
-  incomplete(r) && !r.review ? 'Not analysed' : severityCounts(flagsOf(r));
+  incomplete(r) && !r.review ? 'Not analyzed' : severityCounts(flagsOf(r));
 
 /** "Lost to Kaido, Pirate, 28 October 2026, 13 turns, 1 severe flag. Review." */
 export function rowLabel(r: Row, timeZone?: string): string {
   const flags = flagsOf(r);
   const severe = flags.filter((f) => f.severity === 'severe').length;
   const tail = !r.review
-    ? 'not analysed'
+    ? 'not analyzed'
     : severe > 0
       ? `${severe} severe ${severe === 1 ? 'flag' : 'flags'}`
       : flags.length > 0

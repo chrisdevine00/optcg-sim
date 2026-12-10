@@ -132,7 +132,7 @@ export const SORT_LABELS: Record<SortKey, string> = {
   share: 'Share of lists',
   postban: 'Share since the ban',
   tier: 'Tier',
-  color: 'Colour',
+  color: 'Color',
   name: 'Name',
 };
 

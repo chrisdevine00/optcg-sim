@@ -52,7 +52,7 @@ test.describe('the planted games', () => {
       const g = planted()[p.name]!;
       await load(page, [g], `./reviews/${g.id}`);
       await expect(status(page)).toContainText(/\d flags?/, { timeout: 45_000 });
-      await expect(status(page)).not.toContainText('Analysing');
+      await expect(status(page)).not.toContainText('Analyzing');
       const option = page
         .getByRole('listbox', { name: /^Flags/ })
         .getByRole('option', { name: p.kind });

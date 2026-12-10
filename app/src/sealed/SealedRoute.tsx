@@ -1,6 +1,6 @@
 /**
  * `/sealed` (owner, 2026-12-04): an OP-18 sealed event against the AI. Open six packs, build a
- * 40-card deck from them on the six-colour Monkey.D.Luffy, and play three best-of-one rounds
+ * 40-card deck from them on the six-color Monkey.D.Luffy, and play three best-of-one rounds
  * against opponents who each built from their own six packs; the deck can be changed between
  * rounds. The rules of a sealed deck are the engine's: this page asks `deckIssues` what is wrong.
  */
@@ -172,12 +172,12 @@ export default function SealedRoute({ path }: { path: string }) {
               from them, with a 10-card DON!! deck.
             </li>
             <li>
-              Your Leader is the six-colour <b>Monkey.D.Luffy</b> (“Rainbow Luffy”): 5 Life, 5000
+              Your Leader is the six-color <b>Monkey.D.Luffy</b> (“Rainbow Luffy”): 5 Life, 5000
               power. It counts as every card name, type and attribute, so “If your Leader is…” and
               “has the {'{'}…{'}'} type” always hold.
             </li>
             <li>
-              Any colours go together, and there is <b>no 4-copy limit</b>: you may play every copy
+              Any colors go together, and there is <b>no 4-copy limit</b>: you may play every copy
               you opened. Nothing is banned.
             </li>
             <li>
@@ -536,7 +536,7 @@ function Builder({
       <h2 id="sealed-build">{between ? 'Change your deck' : 'Build your deck'}</h2>
       <p>
         Press a card of your pool to add it; press − in your deck to take it out. Your Leader is the
-        six-colour Monkey.D.Luffy.
+        six-color Monkey.D.Luffy.
       </p>
       <div className="sealed-bar">
         <p className="sealed-size" data-testid="sealed-size">
@@ -603,7 +603,7 @@ function Builder({
               aria-pressed={color === ''}
               onClick={() => setColor('')}
             >
-              All colours
+              All colors
             </button>
             {COLORS.map((c) => (
               <button

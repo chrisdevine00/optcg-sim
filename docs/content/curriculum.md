@@ -140,7 +140,7 @@ Goal: stop the habits that lose most games. Shonen TCG's priority order for new 
 
 ### L18-hand-management
 - **Concept slugs:** `hand-management`, `card-advantage`
-- **Concept:** Emptying your hand of counters is "the number one mistake": keep 1–3 counter cards in hand in the midgame [SH-MIS]. About two-thirds of a typical tournament list can counter (median 33 counter cards per 50) [SH-DB], so most hand cards are also shields *(inference)*. Keep a threat or two in reserve against removal colours, and do not give the opponent a two-for-one [SH-MIS].
+- **Concept:** Emptying your hand of counters is "the number one mistake": keep 1–3 counter cards in hand in the midgame [SH-MIS]. About two-thirds of a typical tournament list can counter (median 33 counter cards per 50) [SH-DB], so most hand cards are also shields *(inference)*. Keep a threat or two in reserve against removal colors, and do not give the opponent a two-for-one [SH-MIS].
 - **Drill:** none separate; measured in play.
 - **Exit (untimed):** over 3 consecutive games against Pirate, end at least 80% of your turns from your turn 3 onward with 1 or more counter cards in hand, and lose no game to an attack that the counters you played the turn before would have stopped (review flag).
 - **Exit (optional, timed):** none.
@@ -161,7 +161,7 @@ Goal: stop the habits that lose most games. Shonen TCG's priority order for new 
 
 ### L11-life-as-resource
 - **Concept slugs:** `life-as-resource`
-- **Concept:** Life is a card draw with a countdown: each hit gives a card, and the danger rises sharply as Life approaches 0 [BANDAI-EXP][SH-MIS]. A 4-Life two-colour Leader has one less cushion than a 5-Life single-colour one; in OP14–OP17 single-colour Leaders print 5 Life and two-colour Leaders 4 [SH-DB]. Against Banish, Life gives no card (CR 10-1-3-1) [BOUNTY].
+- **Concept:** Life is a card draw with a countdown: each hit gives a card, and the danger rises sharply as Life approaches 0 [BANDAI-EXP][SH-MIS]. A 4-Life two-color Leader has one less cushion than a 5-Life single-color one; in OP14–OP17 single-color Leaders print 5 Life and two-color Leaders 4 [SH-DB]. Against Banish, Life gives no card (CR 10-1-3-1) [BOUNTY].
 - **Drill:** 10 positions: "you are at N Life facing these attackers; which hits do you take this turn?" scored by the analysis on Life after the opponent's next turn.
 - **Exit (untimed):** 8 of 10 agree with the analysis.
 - **Exit (optional, timed):** 8 of 10, each within 45 seconds.
@@ -176,7 +176,7 @@ Goal: stop the habits that lose most games. Shonen TCG's priority order for new 
 ### L13-turn-order
 - **Concept slugs:** `turn-order`, `tempo`
 - **Concept:** The second player stays one card and one DON!! ahead on equivalent turns; the first player gets the first attack [BOUNTY][SH-DON]. "The general default in One Piece is to go second" [BOUNTY]; that default rests on this one source; no other source in `sources.md` states it. Go first with decks that curve out and attack early, or to race a faster deck, and against Banish decks [BOUNTY]. Beginners should go second [BOUNTY][SH-DON]. The archetype guides do not give a per-matchup seat choice. What they give are seat facts: DON!! per turn (CR 6-4-1) and a few sourced seat notes, such as Luffy & Ace's T3 Sanji turn (88% going first, 94% going second [SH-LA]) and Robin reaching 10 DON!! on T4 going second [SH-ROB].
-- **Drill:** 12 prompts built from those facts: "this deck's key play needs N DON!!; on which of your turns can you make it going first, and going second?", and "which seat does the guide's sourced note favour for this deck, and why?".
+- **Drill:** 12 prompts built from those facts: "this deck's key play needs N DON!!; on which of your turns can you make it going first, and going second?", and "which seat does the guide's sourced note favor for this deck, and why?".
 - **Exit (untimed):** 10 of 12 correct. Every answer is either DON!! arithmetic or a sourced seat note in the guide. A per-matchup "first or second?" drill waits for seat win rates from self-play (M5) *(inference)*.
 - **Exit (optional, timed):** 10 of 12, each within 15 seconds.
 
@@ -193,12 +193,12 @@ Goal: stop the habits that lose most games. Shonen TCG's priority order for new 
 - **Concept slugs:** `lethal-math`, `hand-reading`
 - **Concept:** You need opponent Life + 1 successful Leader hits; Double Attack counts 2 toward Life but cannot win against 1 Life (CR 7-1-4-1-1-1, 10-1-2-1; rules-digest item 95). To stop an attack the defender needs (attacker − defender) + 1000 of counter, because ties go to the attacker (CR 7-1-4-1) [SH-CTR][HAKI]. At low Life, slow down and count their attackers, possible DON!! boosts, your Blockers and your counter value [SH-MIS]. Each hand card is at most one counter; a Life card taken is one more card they can counter with, so later swings must be bigger [SH-DON].
 - **Drill:** "Lethal puzzles" (PROMPT.md Drills): 10 board states; find the lethal sequence or declare "no lethal".
-- **Exit (untimed):** 8 of 10 correct (sequence that wins against every legal defence, or a correct "no lethal").
+- **Exit (untimed):** 8 of 10 correct (sequence that wins against every legal defense, or a correct "no lethal").
 - **Exit (optional, timed):** 8 of 10, each within 60 seconds (PROMPT.md's example criterion).
 
 ### L16-reading-counters
 - **Concept slugs:** `hand-reading`, `lethal-math`, `board-vs-face`
-- **Concept:** The trash is public and the number of cards in hand is public (CR 3-1-4, 3-5-2), so you can bound the counters left in their hand. Count the opponent's active DON!! and hand before every important attack: their resources tell you how much they can boost on defence [SH-MIS][SH-DON]. "There is no universal 'smallest attacker first' rule": work out what each attack asks the defender to spend [HAKI].
+- **Concept:** The trash is public and the number of cards in hand is public (CR 3-1-4, 3-5-2), so you can bound the counters left in their hand. Count the opponent's active DON!! and hand before every important attack: their resources tell you how much they can boost on defense [SH-MIS][SH-DON]. "There is no universal 'smallest attacker first' rule": work out what each attack asks the defender to spend [HAKI].
 - **Drill:** 10 positions with the opponent's trash, hand size and active DON!! shown: "what is the most counter power they can have?" then "which attack goes first?"
 - **Exit (untimed):** 8 of 10 bounds correct to within 1000, and attack orders within the analysis's top two.
 - **Exit (optional, timed):** 8 of 10, each within 60 seconds.

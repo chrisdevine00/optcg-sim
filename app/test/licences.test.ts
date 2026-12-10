@@ -171,8 +171,8 @@ describe('renderThirdParty', () => {
       '1.0.0',
     );
     expect(out.split(mit)).toHaveLength(2); // once
-    expect(out).toContain('3 packages, 2 distinct licence texts.');
-    expect(out).toMatch(/Licence: MIT\nUsed by:\n {2}a@1\.0\.0\n {2}b@1\.0\.0/);
+    expect(out).toContain('3 packages, 2 distinct license texts.');
+    expect(out).toMatch(/License: MIT\nUsed by:\n {2}a@1\.0\.0\n {2}b@1\.0\.0/);
     expect(out).toContain('shipped in OPTCG Sim 1.0.0');
   });
 });

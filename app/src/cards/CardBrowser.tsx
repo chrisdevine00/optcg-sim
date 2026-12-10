@@ -243,7 +243,7 @@ export default function CardBrowser() {
     list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
   const chips: { label: string; clear: () => void }[] = [
     ...filters.colors.map((c) => ({
-      label: `Colour: ${c}`,
+      label: `Color: ${c}`,
       clear: () => patch({ colors: filters.colors.filter((x) => x !== c) }),
     })),
     ...filters.categories.map((c) => ({
@@ -486,7 +486,7 @@ export default function CardBrowser() {
           <p className="hint">Search covers all sets unless you pick one here.</p>
         </div>
         <fieldset className="field">
-          <legend>Colour</legend>
+          <legend>Color</legend>
           <div className="toggles">
             {COLORS.map((c) => (
               <button

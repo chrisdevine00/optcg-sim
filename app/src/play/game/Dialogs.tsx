@@ -335,7 +335,7 @@ function Shortcuts({ onClose }: { onClose: () => void }) {
   return (
     <Modal title="Keyboard shortcuts" onClose={onClose} wide>
       <p className="subtle">
-        Single-key shortcuts work while focus is on the board or the decision panel. In a defence,
+        Single-key shortcuts work while focus is on the board or the decision panel. In a defense,
         Enter commits only a Counter that stops the attack or a block; “Take the hit” needs focus,
         then Enter. With NVDA, the buttons at the foot of the decision panel are in focus mode, so
         these keys work there; in the panel’s text, press NVDA+Space first.

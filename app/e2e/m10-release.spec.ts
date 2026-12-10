@@ -114,7 +114,7 @@ test.describe('About', () => {
       'Unofficial notice',
       'Version',
       'Credits',
-      'Third-party licences',
+      'Third-party licenses',
       'Accessibility',
       'Your data',
       'Report a problem',
@@ -133,7 +133,7 @@ test.describe('About', () => {
     await expect(facts).toContainText(live.engine);
     // The release is the app's package.json version (CHANGELOG), whatever it is at this commit.
     expect(live.release).toBe(pkg.version);
-    await expect(page.getByText('Licence: to be chosen by the owner.')).toBeVisible();
+    await expect(page.getByText('License: to be chosen by the owner.')).toBeVisible();
     await expect(page.getByTestId('about-notice')).toContainText(
       'unofficial, non-commercial fan tool',
     );

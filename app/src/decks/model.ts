@@ -75,7 +75,7 @@ const ROWS: {
     codes: ['size', 'unknownCard', 'leaderInDeck', 'notLeader', 'unknownLeader'],
   },
   { label: () => `Max ${MAX_COPIES} per card number`, rule: 'CR 5-1-2-3', codes: ['copies'] },
-  { label: () => 'Colours match Leader', rule: 'CR 5-1-2-2', codes: ['color'] },
+  { label: () => 'Colors match Leader', rule: 'CR 5-1-2-2', codes: ['color'] },
   {
     label: () => "Leader's deck-building rule",
     rule: 'card rules text',

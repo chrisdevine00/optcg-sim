@@ -4,7 +4,7 @@
 
 OPTCG Sim is an unofficial, non-commercial fan tool, not affiliated with or endorsed by Bandai, Shueisha, or Toei Animation. One Piece and all card names, text, and art belong to their respective owners.
 
-Licence: to be chosen by the owner.
+License: to be chosen by the owner.
 
 ## optcgapi.com
 
@@ -28,7 +28,7 @@ https://onepiece.limitlesstcg.com
 
 Tournament decklists and play rates from the Limitless Play public API, and card text from its card pages: the data of OP-18 until optcgapi.com has the set, and a cross-check for the rest. The OP-18 card images are the scans its card pages show, which your browser loads from its image server while you play; each carries the SAMPLE watermark.
 
-Terms: Its developer documentation asks for no key for public reads and sets no attribution rule; it is credited here anyway, and it is read slowly and cached. Its site grants no licence for its images: they are shown from its servers, never copied into this project, and only until optcgapi.com has the set.
+Terms: Its developer documentation asks for no key for public reads and sets no attribution rule; it is credited here anyway, and it is read slowly and cached. Its site grants no license for its images: they are shown from its servers, never copied into this project, and only until optcgapi.com has the set.
 
 ## opmetagame
 
@@ -58,7 +58,7 @@ Terms: Its robots.txt allows reading, including by AI agents; no article text is
 
 https://hakitcg.com
 
-A battle-maths example and the tournament write-ups cited in the meta notes, named where they are used.
+A battle-math example and the tournament write-ups cited in the meta notes, named where they are used.
 
 Terms: Haki TCG allows reading. TCGplayer was not fetched by this project; its articles are cited by link and never reproduced.
 
@@ -76,7 +76,7 @@ https://en.onepiece-cardgame.com/rules/
 
 The deck card back and the DON!! card back, shown on face-down cards, and the DON!! card front, shown on DON!! cards in the cost area, taken from the official rule manual. They are Bandai’s, and they are the only card art shipped with the app; every card face loads from the art hosts above.
 
-Terms: Used without a licence, in an unofficial, non-commercial fan tool, by the owner’s decision (docs/DECISIONS.md, 2026-11-30). They will be removed on request.
+Terms: Used without a license, in an unofficial, non-commercial fan tool, by the owner’s decision (docs/DECISIONS.md, 2026-11-30). They will be removed on request.
 
 ## Inter
 
@@ -84,7 +84,7 @@ https://github.com/rsms/inter
 
 The text typeface, bundled with the app.
 
-Terms: Copyright 2016 The Inter Project Authors. SIL Open Font License 1.1; the full text is in the third-party licences file.
+Terms: Copyright 2016 The Inter Project Authors. SIL Open Font License 1.1; the full text is in the third-party licenses file.
 
 ## Fraunces
 
@@ -92,8 +92,8 @@ https://github.com/undercasetype/Fraunces
 
 The heading typeface, bundled with the app.
 
-Terms: Copyright 2020 The Fraunces Project Authors. SIL Open Font License 1.1; the full text is in the third-party licences file.
+Terms: Copyright 2020 The Fraunces Project Authors. SIL Open Font License 1.1; the full text is in the third-party licenses file.
 
 ## Third-party software
 
-The licence of every package shipped in the app is in `third-party.txt`, generated at build by `scripts/licences.ts`.
+The license of every package shipped in the app is in `third-party.txt`, generated at build by `scripts/licences.ts`.

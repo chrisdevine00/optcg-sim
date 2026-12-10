@@ -15,6 +15,7 @@ import { TRAINING_DECKS } from '../src/decks/training.ts';
 import { F, FRANKY_LESSONS, O, idOf } from '../src/lines/franky.ts';
 import {
   FRANKY_COMBOS,
+  comboChip,
   combosByTurn,
   combosFor,
   combosNow,
@@ -98,6 +99,17 @@ describe('what is ready, from the lessons’ positions', () => {
     expect(ids(v, c.state.pieces)).toEqual([F.NAMI, F.LEADER, F.SHARK]);
     // Later combos are not looked for on turn 1.
     expect(now(v).map((x) => x.combo.id)).toEqual(['free-stage']);
+  });
+
+  it('only a Stage reads "Free Stage" on its chip; the searcher and the Leader read "Combo"', () => {
+    const free = get(viewOf(start('free-stage')), 'free-stage')!.combo;
+    expect(comboChip(free, F.SHARK)).toBe('Free Stage');
+    expect(comboChip(free, F.NAMI)).toBe('Combo');
+    expect(comboChip(free, F.LEADER)).toBe('Combo');
+    expect(comboChip(free, null)).toBe('Combo');
+    // A combo that names no card type keeps its words on every card.
+    const swap = FRANKY_COMBOS.find((c) => c.id === 'zambai-swap')!;
+    expect(comboChip(swap, F.SHARK)).toBe(swap.short);
   });
 
   it('once the Leader has been used this turn, the free Stage says so', () => {

@@ -447,7 +447,7 @@ test.describe('the missed-lethal review (learning-ui §4.2–4.5)', () => {
     await expect(page.getByTestId('puzzle-chip')).toHaveText('Practice · solved');
     // Back in the review the flag says it was practised, and Practice offers to go again (M8 WP6).
     await page.getByRole('button', { name: 'Leave the game (Home)' }).click();
-    await expect(page.getByTestId('practised')).toHaveText('Practised: solved');
+    await expect(page.getByTestId('practised')).toHaveText('Practiced: solved');
     await expect(page.locator('#practice-btn')).toHaveText('Practice again');
     await expect(page.getByRole('listbox', { name: /^Flags/ })).toBeFocused();
   });

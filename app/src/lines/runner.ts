@@ -130,6 +130,7 @@ export class LineRunner {
           allow: (a: Action, v: ProjectedView) => !!this.current?.allowed(a, v),
           onBlocked: () => this.blocked(),
           onStray: () => this.blocked(),
+          endTurnHeld: 'not in this step',
         },
       },
     );

@@ -303,9 +303,6 @@ export function DeckPreview({
             {chooseLabel}
           </button>
         )}
-        <button type="button" className="btn" onClick={() => ref.current!.close()}>
-          Close
-        </button>
       </div>
 
       {shown && open && (

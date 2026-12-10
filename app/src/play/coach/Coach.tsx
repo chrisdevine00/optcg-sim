@@ -284,7 +284,7 @@ function CombosSection({ g }: { g: G }) {
     <div className="coach-combos" data-testid="coach-combos">
       <p className="combo-turn">
         <b>{c.mine ? `Your turn ${c.turn}.` : 'Their turn.'}</b>{' '}
-        {c.mine ? c.plan : 'Your defences show when you are attacked.'}
+        {c.mine ? c.plan : 'Your defenses show when you are attacked.'}
       </p>
       {c.now.length === 0 ? (
         <p className="subtle">
@@ -747,7 +747,7 @@ function GuidedCount({ g, guided }: { g: G; guided: GuidedState }) {
                 {d.defence.effects
                   .map((e) =>
                     e.kind === 'boost'
-                      ? `+${e.amount} on a defence${e.oncePerTurn ? ', once a turn' : ''}`
+                      ? `+${e.amount} on a defense${e.oncePerTurn ? ', once a turn' : ''}`
                       : `−${e.amount} on one of your attackers${e.oncePerTurn ? ', once a turn' : ''}`,
                   )
                   .join('; ')}

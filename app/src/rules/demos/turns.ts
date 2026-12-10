@@ -129,9 +129,9 @@ export const TURN_DEMOS: RuleDemo[] = [
     ],
     say: [
       'Your Leader has a DON!! card under it, which makes it 6000 on your own turn. On their turn that +1000 does not count, so it is 5000 against their 5000, and a tie goes to the attacker.',
-      'Spend your DON!! knowing it helps you on your turn, not as a defence.',
+      'Spend your DON!! knowing it helps you on your turn, not as a defense.',
     ],
-    goal: 'Let the attack through and read your Leader’s power afterwards.',
+    goal: 'Let the attack through and read your Leader’s power afterward.',
   },
   {
     id: 'summoning-sickness',

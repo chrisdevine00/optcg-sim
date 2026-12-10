@@ -127,7 +127,7 @@ export function puzzleFromFlag(
   const lookup = (id: string) => cards.get(id);
   const fail = (reason: string) => ({ item: null, reason });
   const drill = DRILL_OF[flag.kind];
-  if (!drill) return fail('A mulligan is practised in the mulligan trainer.');
+  if (!drill) return fail('A mulligan is practiced in the mulligan trainer.');
   try {
     const at = flag.restoreIndex;
     const lo = Math.max(0, at - (opts.lookBack ?? 80));

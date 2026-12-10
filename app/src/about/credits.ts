@@ -16,7 +16,7 @@ export const REPORT_URL = 'https://github.com/chrisdevine00/optcg-sim/issues';
 export const SITE_URL = 'https://chrisdevine00.github.io/optcg-sim/';
 
 /** Until the owner chooses (the lead's note: no LICENSE file, no licence field). */
-export const LICENCE_LINE = 'Licence: to be chosen by the owner';
+export const LICENCE_LINE = 'License: to be chosen by the owner';
 
 export interface Credit {
   id: string;
@@ -57,7 +57,7 @@ export const CREDITS: readonly Credit[] = [
     url: 'https://onepiece.limitlesstcg.com',
     role: 'Tournament decklists and play rates from the Limitless Play public API, and card text from its card pages: the data of OP-18 until optcgapi.com has the set, and a cross-check for the rest. The OP-18 card images are the scans its card pages show, which your browser loads from its image server while you play; each carries the SAMPLE watermark.',
     terms:
-      'Its developer documentation asks for no key for public reads and sets no attribution rule; it is credited here anyway, and it is read slowly and cached. Its site grants no licence for its images: they are shown from its servers, never copied into this project, and only until optcgapi.com has the set.',
+      'Its developer documentation asks for no key for public reads and sets no attribution rule; it is credited here anyway, and it is read slowly and cached. Its site grants no license for its images: they are shown from its servers, never copied into this project, and only until optcgapi.com has the set.',
     hosts: [
       'onepiece.limitlesstcg.com',
       'play.limitlesstcg.com',
@@ -93,7 +93,7 @@ export const CREDITS: readonly Credit[] = [
     id: 'others',
     name: 'Haki TCG and TCGplayer',
     url: 'https://hakitcg.com',
-    role: 'A battle-maths example and the tournament write-ups cited in the meta notes, named where they are used.',
+    role: 'A battle-math example and the tournament write-ups cited in the meta notes, named where they are used.',
     terms:
       'Haki TCG allows reading. TCGplayer was not fetched by this project; its articles are cited by link and never reproduced.',
     hosts: ['hakitcg.com', 'www.tcgplayer.com', 'tcgplayer.com'],
@@ -113,7 +113,7 @@ export const CREDITS: readonly Credit[] = [
     url: 'https://en.onepiece-cardgame.com/rules/',
     role: 'The deck card back and the DON!! card back, shown on face-down cards, and the DON!! card front, shown on DON!! cards in the cost area, taken from the official rule manual. They are Bandai’s, and they are the only card art shipped with the app; every card face loads from the art hosts above.',
     terms:
-      'Used without a licence, in an unofficial, non-commercial fan tool, by the owner’s decision (docs/DECISIONS.md, 2026-11-30). They will be removed on request.',
+      'Used without a license, in an unofficial, non-commercial fan tool, by the owner’s decision (docs/DECISIONS.md, 2026-11-30). They will be removed on request.',
     hosts: [],
   },
   {
@@ -122,7 +122,7 @@ export const CREDITS: readonly Credit[] = [
     url: 'https://github.com/rsms/inter',
     role: 'The text typeface, bundled with the app.',
     terms:
-      'Copyright 2016 The Inter Project Authors. SIL Open Font License 1.1; the full text is in the third-party licences file.',
+      'Copyright 2016 The Inter Project Authors. SIL Open Font License 1.1; the full text is in the third-party licenses file.',
     hosts: [],
   },
   {
@@ -131,7 +131,7 @@ export const CREDITS: readonly Credit[] = [
     url: 'https://github.com/undercasetype/Fraunces',
     role: 'The heading typeface, bundled with the app.',
     terms:
-      'Copyright 2020 The Fraunces Project Authors. SIL Open Font License 1.1; the full text is in the third-party licences file.',
+      'Copyright 2020 The Fraunces Project Authors. SIL Open Font License 1.1; the full text is in the third-party licenses file.',
     hosts: [],
   },
 ];
@@ -180,7 +180,7 @@ export function creditsMarkdown(): string {
   lines.push(
     '## Third-party software',
     '',
-    'The licence of every package shipped in the app is in `third-party.txt`, generated at build by `scripts/licences.ts`.',
+    'The license of every package shipped in the app is in `third-party.txt`, generated at build by `scripts/licences.ts`.',
     '',
   );
   return lines.join('\n');

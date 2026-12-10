@@ -417,7 +417,7 @@ export default function SettingsRoute() {
       <section aria-labelledby="set-about">
         <h2 id="set-about">About</h2>
         <p>
-          <Link to="/about">About OPTCG Sim: version, credits, licences and privacy</Link>
+          <Link to="/about">About OPTCG Sim: version, credits, licenses and privacy</Link>
         </p>
       </section>
 

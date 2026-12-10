@@ -71,7 +71,7 @@ The chip's words depend on where the explanation appears, not only on its `certa
 | Review flag, mulligan (E10, E11) | "From the <Leader> guide (sourced)" (the Leader's guide name, as in the row above) | not used | not used |
 | Drill answer from a search (lethal puzzle, counter or take, DON!! allocation) | "Works against any hand" | "Their real hand: one way to see it" | "Best found, not fully checked" |
 
-- **Estimates are labelled as estimates.** An outcome that depends on a choice the opponent has not made yet states the condition ("unless they spend 6000 of counters") or carries an "Estimate" chip. "Likely" is never used beside "Works against any hand".
+- **Estimates are labeled as estimates.** An outcome that depends on a choice the opponent has not made yet states the condition ("unless they spend 6000 of counters") or carries an "Estimate" chip. "Likely" is never used beside "Works against any hand".
 - **Snapshot rule.** The snapshot tests render each example in every context it is listed for (the Index's "Where it appears" column) and assert that the chip text equals this table's cell. A new context needs a new row before it ships.
 
 ### Turn vocabulary
@@ -97,7 +97,7 @@ For each example, M5a/M7/M8 build the position as a `ScenarioSpec`, run the prod
 1. `claim`, `outcome`, `nextTime`, `conceptId`, `lessonId`, `certainty` equal the strings here;
 2. every `figures` value equals the value computed from the scenario with `derive`, `preview` and the search;
 3. every evidence `text` matches the snapshot after the figures are substituted;
-4. the `line`, replayed with `reduce`, reaches the stated `outcome` against the defence the search used.
+4. the `line`, replayed with `reduce`, reaches the stated `outcome` against the defense the search used.
 
 Producer-specific values that the scenario can't fix (search line counts, timings) are injected by a test double and say so in the example's notes.
 
@@ -165,7 +165,7 @@ Rocks (OP17-039) and Kaido (OP17-058) dominate because they are the slice decks 
   ],
   outcome: 'Wins the game this turn.',
   certainty: 'any-hand',
-  nextTime: 'Count Life + 1 hits, then their best possible defence. Put your DON!! where it beats that defence, and send your hardest-to-stop attack last: every hit hands them another card.',
+  nextTime: 'Count Life + 1 hits, then their best possible defense. Put your DON!! where it beats that defense, and send your hardest-to-stop attack last: every hit hands them another card.',
   lessonId: 'L15-lethal-math',
   sources: ['CR 7-1-4-1', 'CR 7-1-4-1-1-1', 'CR 7-1-4-1-1-2', 'CR 6-5-5-2', 'SH-CTR', 'SH-DON'],
 }
@@ -232,13 +232,13 @@ Rocks (OP17-039) and Kaido (OP17-058) dominate because they are the slice decks 
       figures: { activeDon: 4, perDon: 2000 } },
     { text: 'Nami could block one attack, and they held 5 cards.',
       figures: { blockers: 1, handSize: 5 } },
-    { text: 'The analysis checked 26,000 lines in its 4-second limit for this turn. It found no forced win and no defence that always holds.',
+    { text: 'The analysis checked 26,000 lines in its 4-second limit for this turn. It found no forced win and no defense that always holds.',
       figures: { linesChecked: 26000, limitSeconds: 4 } },
   ],
   line: null,
   outcome: 'Unknown: no win proven, none ruled out.',
   certainty: 'search-incomplete',
-  nextTime: 'When their defence has many parts, count it in order: Blockers, then effects that trigger on your attack, then cards in hand. If the count is close, attack in the order that makes them spend first.',
+  nextTime: 'When their defense has many parts, count it in order: Blockers, then effects that trigger on your attack, then cards in hand. If the count is close, attack in the order that makes them spend first.',
   lessonId: 'L16-reading-counters',
   sources: ['CR 7-1-2-1', 'CR 7-1-3-1', 'RL-46'],
 }
@@ -401,7 +401,7 @@ Rocks (OP17-039) and Kaido (OP17-058) dominate because they are the slice decks 
   conceptId: 'don-efficiency',
   claim: 'Keeping 5 DON!! active was right.',
   evidence: [
-    { text: 'Your Leader keeps its 1 given DON!! through their turn, so its [DON!! x1] defence is on.',
+    { text: 'Your Leader keeps its 1 given DON!! through their turn, so its [DON!! x1] defense is on.',
       figures: { givenToLeader: 1 } },
     { text: 'You end with 5 active DON!!, the most it can use. With 6 or more active, the effect can\'t be used at all.',
       figures: { activeDon: 5, limit: 5 } },
@@ -411,9 +411,9 @@ Rocks (OP17-039) and Kaido (OP17-058) dominate because they are the slice decks 
       figures: {} },
   ],
   line: null,
-  outcome: 'Up to +10000 of defence on their turn, instead of +5000 on your attacks.',
+  outcome: 'Up to +10000 of defense on their turn, instead of +5000 on your attacks.',
   certainty: 'any-hand',
-  nextTime: 'With this Leader, end your turn with 1 DON!! on the Leader and up to 5 active. Count those DON!! as defence, like counters in hand.',
+  nextTime: 'With this Leader, end your turn with 1 DON!! on the Leader and up to 5 active. Count those DON!! as defense, like counters in hand.',
   lessonId: 'L09-don-efficiency',
   sources: ['RL-46', 'RL-13', 'CR 6-5-5-2', 'CR 8-3-2-3', 'SH-RGL'],
 }
@@ -509,7 +509,7 @@ Rocks (OP17-039) and Kaido (OP17-058) dominate because they are the slice decks 
   evidence: [
     { text: 'You can act early: Nami costs 1 and searches 5 cards for a Straw Hat Crew Character. Going first you have 1 DON!! on turn 1.',
       figures: { namiCost: 1, donTurn1: 1 } },
-    { text: 'It holds your plan: Usopp sets 2 DON!! active at the end of your turn, which keeps your Leader\'s defence loaded.',
+    { text: 'It holds your plan: Usopp sets 2 DON!! active at the end of your turn, which keeps your Leader\'s defense loaded.',
       figures: { usoppRestand: 2 } },
     { text: 'It can defend: Laboon and Sanji (+2000 each), Usopp and Nami (+1000 each) make 6000 of counter.',
       figures: { counterTotal: 6000 } },
@@ -674,7 +674,7 @@ Rocks (OP17-039) and Kaido (OP17-058) dominate because they are the slice decks 
   ],
   outcome: 'You had to stop 8000, then 4000 to 7000, then 4000, with 3 DON!! and 4 cards.',
   certainty: 'needed-hidden-info',
-  nextTime: 'When your defence is your Leader\'s DON!!, expect the biggest attacker first. Decide before the first attack which hit you will take.',
+  nextTime: 'When your defense is your Leader\'s DON!!, expect the biggest attacker first. Decide before the first attack which hit you will take.',
   lessonId: 'L21-removal-and-denial',
   sources: ['CR 10-1-4-1', 'RL-46', 'SH-XEB', 'SH-MIS'],
 }
@@ -701,8 +701,8 @@ Rocks (OP17-039) and Kaido (OP17-058) dominate because they are the slice decks 
       figures: { leaderPower: 6000, stopOnYamato: 6000, bonneyPower: 2000, stopOnQueen: 2000 } },
     { text: 'Kaido\'s −2000 can shrink Bonney to 0, for 1 DON!!, but it can\'t touch your Leader.',
       figures: { bonneyAfterMinus: 0 } },
-    { text: 'At the end of your turn Nami sets up to 5 DON!! active. With 1 on your Leader, that is up to +10000 of defence on their turn.',
-      figures: { activeAtEnd: 5, defence: 10000 } },
+    { text: 'At the end of your turn Nami sets up to 5 DON!! active. With 1 on your Leader, that is up to +10000 of defense on their turn.',
+      figures: { activeAtEnd: 5, defense: 10000 } },
     { text: 'Sanji instead ends your turn with 3 active DON!!: +6000.',
       figures: { sanjiActiveAtEnd: 3, sanjiDefence: 6000 } },
   ],
@@ -713,9 +713,9 @@ Rocks (OP17-039) and Kaido (OP17-058) dominate because they are the slice decks 
     { kind: 'attack', text: 'Attack Queen with Bonney.', card: 'EB04-002', target: 'EB04-032' },
     { kind: 'endTurn', text: 'End your turn: Nami sets your 5 DON!! active.' },
   ],
-  outcome: 'K.O.s their Blocker unless they spend 6000 of counters, and keeps +10000 of defence for their turn.',
+  outcome: 'K.O.s their Blocker unless they spend 6000 of counters, and keeps +10000 of defense for their turn.',
   certainty: 'any-hand',
-  nextTime: 'With this Leader, plan each turn backwards from the DON!! you want active at the end.',
+  nextTime: 'With this Leader, plan each turn backward from the DON!! you want active at the end.',
   lessonId: 'L09-don-efficiency',
   sources: ['CR 7-1-1-2', 'CR 10-1-4-1', 'RL-45', 'RL-46', 'SH-RGL'],
 }
@@ -771,17 +771,17 @@ Rocks (OP17-039) and Kaido (OP17-058) dominate because they are the slice decks 
 ```ts
 {
   conceptId: 'don-efficiency',
-  claim: 'Setting 4 DON!! active switches your Leader\'s defence off.',
+  claim: 'Setting 4 DON!! active switches your Leader\'s defense off.',
   evidence: [
-    { text: 'Your Leader\'s defence needs 5 or fewer active DON!! when they attack. It is checked before any Counter, so you can\'t spend down to 5 on their turn.',
+    { text: 'Your Leader\'s defense needs 5 or fewer active DON!! when they attack. It is checked before any Counter, so you can\'t spend down to 5 on their turn.',
       figures: { limit: 5 } },
-    { text: 'You have 3 active and 4 rested. Setting 4 makes 7 active: no defence. Setting 2 makes 5: up to +10000.',
+    { text: 'You have 3 active and 4 rested. Setting 4 makes 7 active: no defense. Setting 2 makes 5: up to +10000.',
       figures: { activeNow: 3, restedNow: 4, activeIfFour: 7, activeIfTwo: 5, defenceIfTwo: 10000 } },
   ],
   line: [
     { kind: 'choose', text: 'Set 2 DON!! active (5 active in total).', count: 2 },
   ],
-  outcome: 'Up to +10000 of defence on their turn, instead of none from your Leader.',
+  outcome: 'Up to +10000 of defense on their turn, instead of none from your Leader.',
   certainty: 'any-hand',
   nextTime: 'With this Leader, more active DON!! is not better past 5. Stop at 5.',
   lessonId: 'L27-opponent-turn-timing',
@@ -831,7 +831,7 @@ Rocks (OP17-039) and Kaido (OP17-058) dominate because they are the slice decks 
 
 ## E19. A counter that only tied
 
-**Where:** Game Review flag "Counter wasted", moderate. The first evidence line is also the defence planner's inline warning when the same counter is staged (flows F6 step 3).
+**Where:** Game Review flag "Counter wasted", moderate. The first evidence line is also the defense planner's inline warning when the same counter is staged (flows F6 step 3).
 
 **Position.** Their turn. You: Rocks.D.Xebec Leader 5000, 3 Life; hand: Rocks Pirates (OP17-056, +2000), Buckin (OP08-051, +1000), Kyo, Shiki. Them: Kaido (OP17-058) Leader with 2 DON!! (7000) attacks your Leader.
 
@@ -865,7 +865,7 @@ Rocks (OP17-039) and Kaido (OP17-058) dominate because they are the slice decks 
 
 ## E20. Live lethal, three tiers
 
-**Where:** Lethal detector (learning-ui §3.1). Tier 1: "Lethal is on the board. Works against any hand." Tier 2: "You need 3 hits. You have 3 attackers that can hit their Leader." Tier 3: the object below. The guided count for this position: hits 3; attackers Ulti, Leader, Kaido; their defence 1 card now (+3000 at most, through Newgate), one more card per hit; DON!! split 2 / 5 / 0, smallest first.
+**Where:** Lethal detector (learning-ui §3.1). Tier 1: "Lethal is on the board. Works against any hand." Tier 2: "You need 3 hits. You have 3 attackers that can hit their Leader." Tier 3: the object below. The guided count for this position: hits 3; attackers Ulti, Leader, Kaido; their defense 1 card now (+3000 at most, through Newgate), one more card per hit; DON!! split 2 / 5 / 0, smallest first.
 
 **Position.** Game turn 11 (your 6th), going first: **10 DON!!, all active, none given**. You: Kaido (OP17-058) Leader 5000; Ulti & Page One (OP17-060) 6000 and Kaido (OP17-062) 12000, both active, played on earlier turns. Them: Rocks.D.Xebec Leader 5000, **2 Life, 1 card in hand**; their only Character is Edward.Newgate (OP17-040), rested ("[Once Per Turn] When your Leader … is attacked, you may trash 1 card from your hand: your Leader gains +3000 power during this battle"). No Blockers. No [Trigger] cards in Rocks's lists; biggest counter +2000.
 

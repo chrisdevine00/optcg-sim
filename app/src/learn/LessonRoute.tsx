@@ -90,12 +90,12 @@ function Practise({
   const r = info.rule;
   return (
     <section aria-labelledby="lesson-drill">
-      <h2 id="lesson-drill">Practise</h2>
+      <h2 id="lesson-drill">Practice</h2>
       {r.kind === 'drill' && (
         <>
           <p>
             <Link className="btn primary" to={`/drills/${r.drill}`}>
-              Practise: {DRILL_NAMES[r.drill]}
+              Practice: {DRILL_NAMES[r.drill]}
             </Link>
           </p>
           <p>{lesson.drill}</p>

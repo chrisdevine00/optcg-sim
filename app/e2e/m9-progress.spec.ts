@@ -55,7 +55,7 @@ test('the hub: heading, 27 lessons in 4 stages, rows are links, a lesson opens',
     page.getByRole('heading', { level: 1, name: 'L10 · Counter or take' }),
   ).toBeFocused();
   await expect(page.getByRole('heading', { name: 'Worked examples' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Practise: Counter or take it' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Practice: Counter or take it' })).toBeVisible();
   await expect(page.getByText('In numbers: 8 of 10.')).toBeVisible();
   await axe(page, info, 'lesson-drill');
 });

@@ -340,7 +340,7 @@ export default function DrillRun({ path, clock = () => new Date() }: DrillRunPro
           {phase.k === 'loading'
             ? `Getting ${DRILL_NAMES[drill]} ready`
             : phase.k === 'empty'
-              ? 'Nothing to practise here'
+              ? 'Nothing to practice here'
               : 'The drill could not start'}
         </h1>
         {phase.k !== 'loading' && <p role="alert">{phase.message}</p>}

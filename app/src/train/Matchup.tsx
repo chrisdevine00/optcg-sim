@@ -233,7 +233,7 @@ export function Matchup({
       </section>
 
       <section aria-labelledby="mu-practice">
-        <h2 id="mu-practice">Practise this matchup</h2>
+        <h2 id="mu-practice">Practice this matchup</h2>
         <ul className="train-links">
           {DRILLS.map((d) => (
             <li key={d.slug}>

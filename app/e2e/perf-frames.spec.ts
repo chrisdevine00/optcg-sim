@@ -291,7 +291,7 @@ for (const rate of RATES) {
     // (the scroll is the timeline's, not the analysis worker pool's).
     await load(page, [game], `./reviews/${game.id}`);
     await expect(status(page)).toContainText(/flags?|no flags found/, { timeout: 150_000 });
-    await expect(status(page)).not.toContainText('Analysing', { timeout: 150_000 });
+    await expect(status(page)).not.toContainText('Analyzing', { timeout: 150_000 });
     const tl = page.locator('.rv-tl');
     await expect(tl).toBeVisible();
     const s = await trace(page, 'review-scroll', async () => {

@@ -476,7 +476,7 @@ export function counterWastedOf(
     },
     certainty === 'needed-hidden-info'
       ? {
-          text: `Looking at their hand afterwards, nothing in it could have attacked your Leader again this turn${bound.boardAttackers > 0 ? ` beyond the ${bound.boardAttackers} on their board` : ''}.`,
+          text: `Looking at their hand afterward, nothing in it could have attacked your Leader again this turn${bound.boardAttackers > 0 ? ` beyond the ${bound.boardAttackers} on their board` : ''}.`,
           figures: { remainingAttackers: bound.boardAttackers + bound.handAttackers },
         }
       : bound.damage === 0

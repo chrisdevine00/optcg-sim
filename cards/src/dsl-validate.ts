@@ -650,7 +650,7 @@ function condition(c: Ctx, path: string, v: unknown): void {
     case 'did':
       str(c, p, o.did);
       if (typeof o.did === 'string' && !c.labels.has(o.did))
-        err(c, p, `no earlier "may" step is labelled "${o.did}"`);
+        err(c, p, `no earlier "may" step is labeled "${o.did}"`);
       return;
     case 'all':
     case 'any':
@@ -992,7 +992,7 @@ function step(c: Ctx, path: string, v: unknown): void {
     case 'ifDid':
       str(c, `${path}.ifDid`, o.ifDid);
       if (typeof o.ifDid === 'string' && !c.labels.has(o.ifDid))
-        err(c, `${path}.ifDid`, `no earlier "may" step is labelled "${o.ifDid}"`);
+        err(c, `${path}.ifDid`, `no earlier "may" step is labeled "${o.ifDid}"`);
       return steps(c, `${path}.then`, o.then);
     case 'chooseOne': {
       const modes = o.chooseOne;

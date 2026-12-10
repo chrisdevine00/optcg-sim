@@ -53,7 +53,7 @@ test('the defender’s veiled effect decisions name them, offer the reveal, and 
   await page.locator('#choose-done').click();
   // The defence itself, still veiled.
   expect(await nextDecision(page)).toBe('counter');
-  await expectHidden(page, [...P1_PRIVATE, ...P2_PRIVATE], 'veiled defence after the effect');
+  await expectHidden(page, [...P1_PRIVATE, ...P2_PRIVATE], 'veiled defense after the effect');
   // M3-36: concede while the hand is shown; the game-over board shows no private card.
   // (Marco is now 3000 against Kaido's 5000: the attack will fail, so concede from here.)
   await page.keyboard.down('r');

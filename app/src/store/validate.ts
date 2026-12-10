@@ -258,7 +258,7 @@ export function sanitizeReview(v: unknown): StoredReview {
   const practised: Record<string, PracticedState> = {};
   for (const [k, s] of Object.entries(obj(o.practised ?? {}, 'practised'))) {
     if (BAD_KEYS.has(k)) continue;
-    practised[str(k, 'a practised key', 120)] = oneOf(s, 'a practised state', [
+    practised[str(k, 'a practiced key', 120)] = oneOf(s, 'a practiced state', [
       'solved',
       'not-yet',
     ] as const);

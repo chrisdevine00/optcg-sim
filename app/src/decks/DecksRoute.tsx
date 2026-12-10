@@ -341,7 +341,7 @@ export function Editor({ deck, cards }: { deck: SavedDeck; cards: Map<string, Ca
   };
   const chooseLeader = (c: Card) => {
     update({ ...deck, leader: c.id });
-    setSaid(`Leader: ${c.name}. The browser now shows cards in its colours.`);
+    setSaid(`Leader: ${c.name}. The browser now shows cards in its colors.`);
     focusSoon(() => search.current);
   };
   const closeDialog = () => {
@@ -512,7 +512,7 @@ export function Editor({ deck, cards }: { deck: SavedDeck; cards: Map<string, Ca
                 ))}
               </select>
               <Toggle on={f.fitOnly} onChange={(v) => patch({ fitOnly: v })}>
-                Leader’s colours
+                Leader’s colors
               </Toggle>
             </>
           )}

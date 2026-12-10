@@ -288,8 +288,8 @@ export function notableMoves(
 // ---------------------------------------------------------------------------------------------
 
 /** A stored review made before the detector set `expect` on a target flag: it cannot be judged. */
-export const REANALYSE_COPY = 'Analyse again to practise this.';
-export const NO_PRACTICE_COPY = 'This flag has no puzzle to practise.';
+export const REANALYSE_COPY = 'Analyze again to practice this.';
+export const NO_PRACTICE_COPY = 'This flag has no puzzle to practice.';
 
 export type PracticeAvailability =
   | {
@@ -332,7 +332,7 @@ export const PRACTICE_INTRO: Record<PracticeJudge, (turn: number) => string> = {
   'win-this-turn': (t) =>
     `Practice: turn ${t} as it stood. Nothing is timed. Find the win you missed.`,
   'survive-turn': (t) =>
-    `Practice: survive turn ${t}. Nothing is timed. Find the defence that keeps you in the game.`,
+    `Practice: survive turn ${t}. Nothing is timed. Find the defense that keeps you in the game.`,
   'no-counter-on-attack': () =>
     'Practice: this attack. Nothing is timed. Take the hit, or find out why you should not.',
   'don-ledger': (t) =>
@@ -352,10 +352,10 @@ export const PRACTICE_LABEL: Record<PracticeJudge, string> = {
 };
 
 export const practisedWord = (s: 'solved' | 'not-yet' | undefined): string | null =>
-  s === 'solved' ? 'Practised: solved' : s === 'not-yet' ? 'Practised: not yet' : null;
+  s === 'solved' ? 'Practiced: solved' : s === 'not-yet' ? 'Practiced: not yet' : null;
 
 /** The cost is in the label: a deeper search of one turn takes about half a minute (M8-2). */
-export const DEEPER_LABEL = 'Analyse deeper (about half a minute)';
+export const DEEPER_LABEL = 'Analyze deeper (about half a minute)';
 
 export interface MarkerCopy {
   lead: string;
@@ -376,7 +376,7 @@ export function markerCopy(
   tried: boolean,
 ): MarkerCopy {
   if (reason !== 'search-incomplete')
-    return { lead: 'Not analysed.', body: 'We stopped before checking this turn.', button: 'now' };
+    return { lead: 'Not analyzed.', body: 'We stopped before checking this turn.', button: 'now' };
   const base = 'We couldn’t settle this turn: too many possible hands to check.';
   return tried
     ? {

@@ -335,7 +335,7 @@ export function threat(
     },
     {
       text: defence.length
-        ? `Your defence: ${defence.join(' and ')}.`
+        ? `Your defense: ${defence.join(' and ')}.`
         : 'You have no Blocker and no Counter to stop an attack with.',
       figures: { blockers: facts.blockers.length, counters: facts.counters },
     },

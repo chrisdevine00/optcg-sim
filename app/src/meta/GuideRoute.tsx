@@ -290,7 +290,7 @@ export default function GuideRoute({ path }: { path: string }) {
           Play against this deck
         </Link>
         <Link className="btn" to={`/drills?leader=${guide.leaderId}`}>
-          Practise with {shortName(guide.leaderId)}
+          Practice with {shortName(guide.leaderId)}
         </Link>
       </div>
       <nav aria-label="On this page" className="meta-toc">

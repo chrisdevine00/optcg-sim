@@ -164,7 +164,7 @@ export function DataSection({
 
   const cancelImport = () => {
     setPending(null);
-    say('Import cancelled. Nothing was changed.');
+    say('Import canceled. Nothing was changed.');
     fileRef.current?.focus();
   };
 
@@ -246,7 +246,7 @@ export function DataSection({
       </div>
       <p className="subtle" id="set-import-hint">
         An OPTCG Sim export, up to 50 MB. It is checked first, and anything in it that is not
-        recognised is left out.
+        recognized is left out.
       </p>
 
       {pending && (

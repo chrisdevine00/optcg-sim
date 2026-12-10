@@ -144,7 +144,7 @@ export const BATTLE_DEMOS: RuleDemo[] = [
     ],
     say: [
       'The Block Step comes before the Counter Step. Sentomaru blocks, which makes him the target, and only then do Counters count: his 2000 plus 2000, 1000 and 1000 is 6000 against their 5000.',
-      'You cannot Counter first and block afterwards, because the Block Step does not come back.',
+      'You cannot Counter first and block afterward, because the Block Step does not come back.',
     ],
     goal: 'Block with Sentomaru, then Counter him until he survives.',
   },

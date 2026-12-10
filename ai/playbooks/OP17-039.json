@@ -7,7 +7,7 @@
   "notes": [
     "Written from the guide's 'Game plan by turn' and 'Playbook seeds'.",
     "goFirst: strategy-concepts §10 [S17] 'the general default is to go second'; go second with counter-heavy and late-game decks. The guide gives no Rocks-specific seat advice.",
-    "cardValue: ongoing effects named in the guide's Defining cards (Newgate's +3000, Shiki's −3000, Stussy's [Activate: Main], Captain John's attack lock, Linlin's +1000 on defence).",
+    "cardValue: ongoing effects named in the guide's Defining cards (Newgate's +3000, Shiki's −3000, Stussy's [Activate: Main], Captain John's attack lock, Linlin's +1000 on defense).",
     "Every number here is an inference (review M5a-09): the guide gives the direction, not the value. weights, faceBias, counterAggression and cardValue were set by reasoning and have not been tuned on their own.",
     "Bias sizes were chosen so the planted game-plan tests pass; ai/test/game-plan.test.ts runs every seed with the biases off too, and lists the seeds that pass only because a bias encodes the guide's line (docs/benchmarks.md).",
     "Citations ('cite', 'citeSource') are what 'Why?' shows when a move follows the line; only biases whose condition is public carry one (avoidPlay does not: its condition is a card in hand).",

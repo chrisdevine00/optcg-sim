@@ -27,6 +27,11 @@ export interface Combo {
   name: string;
   /** A word or two for the chip on a card. */
   short: string;
+  /**
+   * The cards whose chip reads `short`. The combo's other cards read "Combo": a chip that names a
+   * card type ("Free Stage") must not sit on a card of another type (owner, 2026-12-09).
+   */
+  shortOn?: readonly string[];
   /** The first turn of yours it can come up. */
   fromTurn: number;
   /** Looked for on the opponent's turn (a defence) rather than yours. */
@@ -64,6 +69,10 @@ const state = (pieces: string[], missing: string[]): ComboState => ({
   pieces,
   missing,
 });
+
+/** The words for a combo's chip on one card (`cardId` null: a card whose face is not known). */
+export const comboChip = (combo: Combo, cardId: string | null | undefined): string =>
+  !combo.shortOn || (!!cardId && combo.shortOn.includes(cardId)) ? combo.short : 'Combo';
 
 /** Your own turn number: turn 1 is your first, whoever went first. */
 export const ownTurn = (v: ProjectedView): number => Math.ceil(v.turn.number / 2);
@@ -112,6 +121,7 @@ export const FRANKY_COMBOS: readonly Combo[] = [
     id: 'free-stage',
     name: 'A free Stage from the Leader',
     short: 'Free Stage',
+    shortOn: STAGES,
     fromTurn: 1,
     steps: [
       'Spend DON!! first: a searcher is ideal.',
@@ -362,7 +372,7 @@ export const FRANKY_COMBOS: readonly Combo[] = [
       'Each Stage in your hand is a +3000 Counter.',
       'Beat the attack by 1000, no more: a tie goes to the attacker.',
     ],
-    why: 'The cards your engine draws are also your defence.',
+    why: 'The cards your engine draws are also your defense.',
     cards: [STAGES],
     lesson: 'stage-counter',
     find(v) {

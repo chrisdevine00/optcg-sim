@@ -127,7 +127,7 @@ describe('proven: their board threatens lethal', () => {
       'You lose this turn unless you stop 1 of their 3 attacks; your hand and Blockers can.',
     );
     expect(withBlocker.explanation.evidence.map((e) => e.text)).toContain(
-      'Your defence: 1 active Blocker (Kaido).',
+      'Your defense: 1 active Blocker (Kaido).',
     );
   });
 
@@ -137,7 +137,7 @@ describe('proven: their board threatens lethal', () => {
     expect(r.status).toBe('proven');
     expect(r.holds).toBe(true);
     expect(r.explanation.evidence.map((e) => e.text)).toContain(
-      'Your defence: 2000 of Counters in your hand.',
+      'Your defense: 2000 of Counters in your hand.',
     );
   });
 

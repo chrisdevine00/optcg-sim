@@ -44,7 +44,7 @@ test('game over is announced and takes focus after a defence was announced (M3-2
   await page.locator('[data-zone="opp-row"].bc-leader').click();
   await page.locator('#confirm-attack').click();
   expect(await nextDecision(page)).toBe('counter');
-  await expect(page.locator('#announce-assertive')).toContainText('Plan your defence');
+  await expect(page.locator('#announce-assertive')).toContainText('Plan your defense');
   await page.locator('#take-hit').click();
   expect(await nextDecision(page)).toBe('trigger');
   await page.locator('#trigger-hand').click();

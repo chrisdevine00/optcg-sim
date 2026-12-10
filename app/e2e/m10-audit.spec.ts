@@ -126,7 +126,7 @@ test.describe('WCAG 2.2 AA audit (M10 WP4)', () => {
       rec['targets'] = t;
       for (const f of t.failing)
         problems.push(
-          `${e.name}: target "${f.name}" ${f.w}x${f.h} at (${f.x},${f.y}) under 24 px with a neighbour (2.5.8)`,
+          `${e.name}: target "${f.name}" ${f.w}x${f.h} at (${f.x},${f.y}) under 24 px with a neighbor (2.5.8)`,
         );
 
       if (deep) {
@@ -151,8 +151,7 @@ test.describe('WCAG 2.2 AA audit (M10 WP4)', () => {
         // Forced colours (1.4.11, 2.4.7).
         const fc = await forced(page);
         rec['forced'] = fc;
-        for (const n of fc.noRing)
-          problems.push(`${e.name}: forced colours, no focus ring on ${n}`);
+        for (const n of fc.noRing) problems.push(`${e.name}: forced colors, no focus ring on ${n}`);
 
         // Reduced motion (2.3.3, the project's own rule).
         const rm = await reduced(page);

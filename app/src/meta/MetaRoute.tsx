@@ -134,7 +134,7 @@ export default function MetaRoute({ path }: { path: string }) {
           </select>
         </div>
         <div>
-          <label htmlFor="meta-color">Colour</label>
+          <label htmlFor="meta-color">Color</label>
           <select
             id="meta-color"
             className="input"
@@ -144,7 +144,7 @@ export default function MetaRoute({ path }: { path: string }) {
               setCur(0);
             }}
           >
-            <option value="">All colours</option>
+            <option value="">All colors</option>
             {colors.map((c) => (
               <option key={c} value={c}>
                 {c}

@@ -314,7 +314,7 @@ export default function TrainRoute({ path }: { path: string }) {
                               <li key={c.id}>
                                 <b>{c.name}.</b> {c.why}
                                 {c.defence && ' (On their turn.)'}{' '}
-                                {to && <Link to={to}>Practise on the board</Link>}
+                                {to && <Link to={to}>Practice on the board</Link>}
                               </li>
                             );
                           })}

@@ -178,7 +178,7 @@ export const cellName = (
   if (flags.length > 0) {
     const shown = [
       flags.length > 1 ? `${flags.length} flags` : '',
-      pending && !marker ? 'Not analysed yet' : '',
+      pending && !marker ? 'Not analyzed yet' : '',
     ].filter(Boolean);
     return `${shown.length ? `${shown.join(', ')}: ` : ''}${flags.map((f) => flagName(f, a)).join(' ')}`;
   }
@@ -187,8 +187,8 @@ export const cellName = (
       ? 'Mulligan'
       : `Turn ${turn}, ${a.playerOf(turn) === a.me ? 'your turn' : `${a.oppName}’s turn`}`;
   if (marker)
-    return `${head}: ${marker.reason === 'search-incomplete' ? 'not fully checked' : 'not analysed'}.`;
-  if (pending) return `${head}: not analysed yet.`;
+    return `${head}: ${marker.reason === 'search-incomplete' ? 'not fully checked' : 'not analyzed'}.`;
+  if (pending) return `${head}: not analyzed yet.`;
   return `${head}: no flag${hasNote ? ', with a note' : ''}.`;
 };
 
@@ -310,12 +310,12 @@ export function Timeline(p: TimelineProps) {
                 )}
                 {marker && !top && (
                   <span className="rv-tl-word sev-marker" aria-hidden="true">
-                    {marker.reason === 'search-incomplete' ? 'Not fully checked' : 'Not analysed'}
+                    {marker.reason === 'search-incomplete' ? 'Not fully checked' : 'Not analyzed'}
                   </span>
                 )}
                 {pending && !marker && (
                   <span className="rv-tl-word sev-pending" aria-hidden="true">
-                    Not analysed yet
+                    Not analyzed yet
                   </span>
                 )}
                 {fs.length > 1 && (

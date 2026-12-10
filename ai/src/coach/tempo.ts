@@ -291,7 +291,7 @@ export function explainHeld(
   const events = ledger.held.reasons.filter((r) => r.kind === 'counter-event');
   let outcome = 'Those DON!! stay ready for their turn.';
   let nextTime =
-    'Count the DON!! your hand and your board can spend on their turn as defence, like counters in hand.';
+    'Count the DON!! your hand and your board can spend on their turn as defense, like counters in hand.';
   let sources = ['CR 6-5-5-2', 'CR 10-2-9'];
   if (effect) {
     const holder = view.zones[me].leader
@@ -304,7 +304,7 @@ export function explainHeld(
     const given = holder?.don ?? 0;
     const per = effect.perDon;
     evidence.push({
-      text: `Your ${owner} keeps its ${given} given DON!! through their turn, so its [DON!! x${given}] defence is on.`,
+      text: `Your ${owner} keeps its ${given} given DON!! through their turn, so its [DON!! x${given}] defense is on.`,
       figures: { givenToLeader: given },
     });
     evidence.push({
@@ -324,13 +324,13 @@ export function explainHeld(
         text: `On their turn each DON!! you rest gives +${per} in a battle: up to +${theirs} across their attacks. Given on your turn, the same ${ledger.held.n} were worth +1000 each: +${yours}.`,
         figures: { theirTurnValue: theirs, yourTurnValue: yours },
       });
-      outcome = `Up to +${theirs} of defence on their turn, instead of +${yours} on your attacks.`;
+      outcome = `Up to +${theirs} of defense on their turn, instead of +${yours} on your attacks.`;
     }
     evidence.push({
       text: 'DON!! you rest stay rested until your next turn, so choose which of their attacks gets them.',
       figures: {},
     });
-    nextTime = `With this ${owner}, end your turn with ${given} DON!! on the ${owner} and up to ${effect.limit ?? ledger.active} active. Count those DON!! as defence, like counters in hand.`;
+    nextTime = `With this ${owner}, end your turn with ${given} DON!! on the ${owner} and up to ${effect.limit ?? ledger.active} active. Count those DON!! as defense, like counters in hand.`;
     sources = ['RL-46', 'RL-13', 'CR 6-5-5-2', 'CR 8-3-2-3', 'SH-RGL'];
   }
   if (events.length > 0) {

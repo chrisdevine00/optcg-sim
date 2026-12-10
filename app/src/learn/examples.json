@@ -172,7 +172,7 @@
         "claim": "Keeping 5 DON!! active was right.",
         "evidence": [
           {
-            "text": "Your Leader keeps its 1 given DON!! through their turn, so its [DON!! x1] defence is on.",
+            "text": "Your Leader keeps its 1 given DON!! through their turn, so its [DON!! x1] defense is on.",
             "figures": {
               "givenToLeader": 1
             }
@@ -197,9 +197,9 @@
           }
         ],
         "line": null,
-        "outcome": "Up to +10000 of defence on their turn, instead of +5000 on your attacks.",
+        "outcome": "Up to +10000 of defense on their turn, instead of +5000 on your attacks.",
         "certainty": "any-hand",
-        "nextTime": "With this Leader, end your turn with 1 DON!! on the Leader and up to 5 active. Count those DON!! as defence, like counters in hand.",
+        "nextTime": "With this Leader, end your turn with 1 DON!! on the Leader and up to 5 active. Count those DON!! as defense, like counters in hand.",
         "lessonId": "L09-don-efficiency",
         "sources": ["RL-46", "RL-13", "CR 6-5-5-2", "CR 8-3-2-3", "SH-RGL"]
       }
@@ -332,7 +332,7 @@
             }
           },
           {
-            "text": "It holds your plan: Usopp sets 2 DON!! active at the end of your turn, which keeps your Leader's defence loaded.",
+            "text": "It holds your plan: Usopp sets 2 DON!! active at the end of your turn, which keeps your Leader's defense loaded.",
             "figures": {
               "usoppRestand": 2
             }
@@ -586,7 +586,7 @@
         ],
         "outcome": "Wins the game this turn.",
         "certainty": "any-hand",
-        "nextTime": "Count Life + 1 hits, then their best possible defence. Put your DON!! where it beats that defence, and send your hardest-to-stop attack last: every hit hands them another card.",
+        "nextTime": "Count Life + 1 hits, then their best possible defense. Put your DON!! where it beats that defense, and send your hardest-to-stop attack last: every hit hands them another card.",
         "lessonId": "L15-lethal-math",
         "sources": [
           "CR 7-1-4-1",

@@ -36,7 +36,7 @@ The words the tutorial shows, one block per step. The player is Starter Deck ST-
 - keys: Or press G then L to reach your Leader row, then use the arrow keys: Left and Right along a row, Up and Down between rows.
 - done: That is the whole board. Your Life is how many hits you can take, and the player who is hit at 0 Life loses.
 - rule: CR 3-1-1
-- zone.leader: Leader: starts the game face up and stays there. It sets your colours and your Life, and it can attack.
+- zone.leader: Leader: starts the game face up and stays there. It sets your colors and your Life, and it can attack.
 - zone.characters: Characters: the cards you play. They can attack and block, up to five at a time.
 - zone.stage: Stage: one lasting card with an ongoing effect. None is in play here.
 - zone.life: Life: your face-down cards. Each hit that lands takes the top one into your hand.

@@ -32,7 +32,7 @@ const WHERE: { to: string; title: string; text: string }[] = [
   },
   {
     to: '/drills',
-    title: 'Practise one skill',
+    title: 'Practice one skill',
     text: 'Mulligans, lethal, Counter or take it, and where the DON!! goes: short, scored rounds.',
   },
   {

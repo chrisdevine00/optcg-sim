@@ -23,7 +23,7 @@ async function reachDefence(page: Page): Promise<void> {
     else if (k === 'choose') await page.locator('#decision .opts button').first().click();
     await page.waitForTimeout(50);
   }
-  throw new Error('no defence reached');
+  throw new Error('no defense reached');
 }
 
 test.describe('coach tabs during a tall decision (M7-R2)', () => {

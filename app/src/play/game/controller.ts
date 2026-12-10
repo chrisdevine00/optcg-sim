@@ -180,6 +180,11 @@ export interface TutorialFilter {
    * (a card that is not lit, End turn when it is not allowed): `handle` is the card, or null.
    */
   onStray?(handle: string | null): void;
+  /**
+   * A board lesson: End turn is shown unavailable, with this reason, while the step does not
+   * allow it, so the lit button is always the action to take (owner's review, 2026-12-09).
+   */
+  endTurnHeld?: string;
 }
 
 /** A commit gate's answer: carry on, or hold the action (the blunder warning shows, M7 WP5). */

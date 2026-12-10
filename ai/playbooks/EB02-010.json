@@ -5,7 +5,7 @@
   "asOf": "2026-11-28",
   "guide": "docs/content/archetypes/EB02-010.md",
   "notes": [
-    "Written from the guide's 'Game plan by turn' and 'Playbook seeds'. No written deck guide exists for this Leader (no top-8 result yet): every claim is our reasoning from card text [CARD-18], so the guide is confidence low and the mulligan rule is labelled our reasoning, not sourced.",
+    "Written from the guide's 'Game plan by turn' and 'Playbook seeds'. No written deck guide exists for this Leader (no top-8 result yet): every claim is our reasoning from card text [CARD-18], so the guide is confidence low and the mulligan rule is labeled our reasoning, not sourced.",
     "Every number here is an inference: the guide gives the direction, not the value. weights, faceBias, counterAggression, cardValue and bias sizes were set by reasoning and have not been tuned on their own.",
     "Bias sizes were chosen so the planted game-plan tests pass; ai/test/game-plan-g4.test.ts runs every seed with the biases off too, and lists the seeds that pass only because a bias encodes the guide's line.",
     "Citations ('cite', 'citeSource') are what 'Why?' shows when a move follows the line; only biases whose condition is public carry one.",

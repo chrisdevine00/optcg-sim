@@ -430,7 +430,7 @@ Summary of the expiry points, in game order. CR numbers are the exact sub-steps;
 - **Question:** Does activating a Character's or Event's [Trigger] require paying its printed cost? Where is the card while its [Trigger] resolves?
 - **Answer:**
   - The printed cost is not paid. Only an activation cost written in the [Trigger] itself is paid. QA-OP04, card OP04-064 Ms. All Sunday ("[Trigger] DON!! −2: Play this card"): P1 returns 2 DON!!, going from 6 to 4, and the 5-cost Character is played with no further payment. Declining the DON!! −2 means the card is not played: you cannot pay the cost and skip the play (QA-OP04 OP04-064 and OP04-069). A [Trigger] that says "activate this card's [Main]" still needs the [Main]'s own activation cost (QA-GR, OP03-074 Top Knot).
-  - While the [Trigger] resolves, the card is in no area, and it is trashed afterwards unless the effect says otherwise (CR 10-1-5-3). So it is not in the trash and cannot play itself from the trash (QA-OP14, several OP14 cards, first OP14-089: "Cards are not considered to be in the trash while their [Trigger] effects are being resolved"). It is not in Life either: QA-EB01, card EB01-059 Kingdom Come, counts total Life without the Trigger card.
+  - While the [Trigger] resolves, the card is in no area, and it is trashed afterward unless the effect says otherwise (CR 10-1-5-3). So it is not in the trash and cannot play itself from the trash (QA-OP14, several OP14 cards, first OP14-089: "Cards are not considered to be in the trash while their [Trigger] effects are being resolved"). It is not in Life either: QA-EB01, card EB01-059 Kingdom Come, counts total Life without the Trigger card.
   - Activating an Event's [Trigger] is not "activating an Event" (QA-GR; QA-OP15, card OP15-002 Lucy).
 - **Confidence:** official by inference (printed cost: no Q&A says it outright, but OP04-064's ruling only works if it is not paid); official explicit for the rest.
 - **Sources:** CR 10-1-5-1..10-1-5-3, 2-11-1, 8-5-4; QA-OP04 OP04-064, OP04-069; QA-GR; QA-OP14 OP14-089; QA-EB01 EB01-059; QA-OP15 OP15-002.
@@ -445,7 +445,7 @@ Summary of the expiry points, in game order. CR numbers are the exact sub-steps;
 
 - **Question:** When exactly does a player lose to an empty deck? Do looking, "draw 2" with 1 card, or self-milling count?
 - **Answer:**
-  - A player loses as soon as their deck has 0 cards. It is a defeat condition checked by rule processing the moment it happens, even in the middle of an effect (CR 1-2-1-1-2, 9-1-2, 9-2-1-2). Failing to draw is not what triggers it. The Rule Manual (p.7) adds that all ongoing effects are cancelled.
+  - A player loses as soon as their deck has 0 cards. It is a defeat condition checked by rule processing the moment it happens, even in the middle of an effect (CR 1-2-1-1-2, 9-1-2, 9-2-1-2). Failing to draw is not what triggers it. The Rule Manual (p.7) adds that all ongoing effects are canceled.
   - "Draw 2" with 1 card left: you draw 1, the deck is at 0, and you lose (CR 1-3-2, 9-1-2). QA-ST01–04, card ST03-005 Dracule Mihawk: its mandatory draw 2 can empty the deck, and that player loses.
   - Looking at the deck does not empty it: the cards stay in the deck while looked at (CR 11-3-2; QA-OP01, card OP01-016 Nami).
   - A cost that adds to the deck counts before the draw: QA-PROMO, card P-033 Monkey.D.Luffy, placing itself at the bottom of a 1-card deck as the cost and then drawing 1 does not lose.
@@ -610,7 +610,7 @@ Summary of the expiry points, in game order. CR numbers are the exact sub-steps;
   - the newest block printed on any of its printings is within the allowed set, or
   - (for printings with a blank block) its product's block is within the allowed set.
 
-  Banned cards and banned pairs are applied afterwards. The lists hold 37 + 15 + 3 = 55 entries, which are 53 distinct card numbers because OP01-016 and OP04-016 appear twice. That matches Track B's count of 53.
+  Banned cards and banned pairs are applied afterward. The lists hold 37 + 15 + 3 = 55 entries, which are 53 distinct card numbers because OP01-016 and OP04-016 appear twice. That matches Track B's count of 53.
 - **Engine test:** This is a deck-validator test, not an engine test. With a fixture of `standard.json`:
   - OP01-016 in any printing → legal (list 1 and list 3);
   - OP03-008 → legal (list 2);

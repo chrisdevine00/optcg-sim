@@ -96,7 +96,7 @@ test('History, Enter, N, Enter for Study, Esc, Practice, solved, Practised', asy
   // Back to the review, still by keyboard: the flag says it was practised.
   await tabTo(page, (a) => /Leave the game/.test(a.text));
   await page.keyboard.press('Enter');
-  await expect(page.getByTestId('practised')).toHaveText('Practised: solved');
+  await expect(page.getByTestId('practised')).toHaveText('Practiced: solved');
   await expect(page.locator('#practice-btn')).toHaveText('Practice again');
   await expect(page.getByRole('listbox', { name: /^Flags/ })).toBeFocused();
 });

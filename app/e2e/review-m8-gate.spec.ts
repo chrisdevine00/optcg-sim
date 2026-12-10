@@ -2,7 +2,7 @@
  * M8 WP7: the 60 s gate and the live-board rule, on the production build.
  *
  * - The 300-decision game (scripts/review-fixture.ts, built in globalSetup) is analysed in the real
- *   worker pool, with "Analysing turn n of N" on screen while it runs and a finished summary after.
+ *   worker pool, with "Analyzing turn n of N" on screen while it runs and a finished summary after.
  *   The time is written to `.cache/m8wp7/gate-<project>.txt`. The 60 s of PLAN row 19 is asserted in
  *   the nightly only (E2E_FULL=1), at 90 s (1.5 times) because a shared runner is slower than the
  *   player's machine and the scheduler's own deadline (55 s) is what protects the product; per push
@@ -14,7 +14,7 @@ import { expect, test } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
 import { fixture, load, planted, status } from './review-m8-support.ts';
 
-const REVIEW_WORDS = /Analysing turn|Review ready|Review\. \d/;
+const REVIEW_WORDS = /Analyzing turn|Review ready|Review\. \d/;
 
 test('the 300-decision review finishes inside 60 s, with progress on screen', async ({
   page,
@@ -34,17 +34,17 @@ test('the 300-decision review finishes inside 60 s, with progress on screen', as
   });
   const t0 = Date.now();
   await page.goto(`./reviews/${game.id}`);
-  await expect(status(page)).toContainText(/Analysing turn \d+ of \d+/, { timeout: 20_000 });
-  await expect(status(page)).not.toContainText('Analysing', { timeout: 150_000 });
+  await expect(status(page)).toContainText(/Analyzing turn \d+ of \d+/, { timeout: 20_000 });
+  await expect(status(page)).not.toContainText('Analyzing', { timeout: 150_000 });
   const ms = Date.now() - t0;
   const seen = await page.evaluate(() => [
     ...(window as unknown as { __seen: Set<string> }).__seen,
   ]);
-  const progress = seen.filter((t) => /^Analysing turn \d+ of \d+/.test(t));
+  const progress = seen.filter((t) => /^Analyzing turn \d+ of \d+/.test(t));
   const text = await status(page).innerText();
   writeFileSync(
     `.cache/m8wp7/gate-${info.project.name}.txt`,
-    `${decisions} decisions, analysed in ${(ms / 1000).toFixed(1)} s, ${progress.length} progress lines; final: ${text}\n`,
+    `${decisions} decisions, analyzed in ${(ms / 1000).toFixed(1)} s, ${progress.length} progress lines; final: ${text}\n`,
   );
   if (process.env.E2E_FULL)
     expect(
@@ -60,7 +60,7 @@ test('no review announcement while a board is live (Play from here)', async ({ p
   test.setTimeout(150_000);
   const { game } = fixture();
   await load(page, [game], `./reviews/${game.id}`);
-  await expect(status(page)).toContainText(/Analysing turn \d+ of \d+/, { timeout: 20_000 });
+  await expect(status(page)).toContainText(/Analyzing turn \d+ of \d+/, { timeout: 20_000 });
   // Choose one of your turns while the analysis is still running, and play from there.
   const cell = page.locator('[data-cell$="-you"]:not([data-cell^="0-"])').first();
   await cell.click();

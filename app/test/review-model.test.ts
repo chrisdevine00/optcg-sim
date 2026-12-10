@@ -308,7 +308,7 @@ describe('Practice availability', () => {
     });
     const noTarget = flag('target', 2, 'minor', { practice: { judge: 'target-best', turn: 2 } });
     expect(practiceOf(noTarget, true, STALE_COPY)).toEqual({ ok: false, reason: REANALYSE_COPY });
-    expect(REANALYSE_COPY).toBe('Analyse again to practise this.');
+    expect(REANALYSE_COPY).toBe('Analyze again to practice this.');
   });
   it('is off for a stale game and for no flag', () => {
     expect(practiceOf(win, false, STALE_COPY)).toEqual({ ok: false, reason: STALE_COPY });
@@ -364,7 +364,7 @@ describe('History rows', () => {
         practised: { a: 'solved', b: 'not-yet', c: 'solved' },
       }),
     );
-    expect(practisedText(practised)).toBe('Practised: 2 solved, 1 not yet');
+    expect(practisedText(practised)).toBe('Practiced: 2 solved, 1 not yet');
     expect(practisedText(r)).toBe('');
     expect(rowLabel(row('g5', meta({ result: 'won' }), review([])), 'UTC')).toContain(
       'Won against Kaido, Pirate, 28 October 2026, 13 turns, no flags.',
@@ -455,7 +455,7 @@ describe('timeline cell names hold their visible words (WCAG 2.5.3)', () => {
   const a = actorsOf(turns, 'p1', 'Rocks');
   it('a flagged turn still being analysed says "Not analysed yet"', () => {
     const name = cellName(2, a, [flag('target', 2, 'moderate')], undefined, true, false);
-    expect(name.startsWith('Not analysed yet: ')).toBe(true);
+    expect(name.startsWith('Not analyzed yet: ')).toBe(true);
   });
   it('two flags say "2 flags"', () => {
     const fs = [flag('target', 2, 'moderate'), flag('don-unused', 2, 'minor')];
@@ -463,7 +463,7 @@ describe('timeline cell names hold their visible words (WCAG 2.5.3)', () => {
   });
   it('one finished flag has no prefix', () => {
     expect(cellName(2, a, [flag('target', 2, 'moderate')], undefined, false, false)).not.toMatch(
-      /^(2 flags|Not analysed)/,
+      /^(2 flags|Not analyzed)/,
     );
   });
 });
