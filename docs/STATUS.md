@@ -5,6 +5,15 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
+## Design revisions (2026-12-09): Step 0 done, waiting on the owner
+
+The owner reviewed release 1.1.0 on desktop and wrote a plan of 17 slices and 10 decisions (`claude-code-prompt-design-revisions-2026-12-09.md`). It runs in steps, one slice at a time, each waiting for the owner.
+
+- **Step 0, design capability setup: done.** The Impeccable design skill 4.13.2 (engine 0.1.36, the Claude Code build) is in `.claude/skills/impeccable/` with its five subagents in `.claude/agents/`, no edit hook and telemetry off. The design context is `PRODUCT.md` (the owner's answers of 2026-12-09). The baseline critique of Home and the board is `docs/design/baseline-audit.md`. Nothing in the app changed.
+- **2026-12-10:** the owner decided the ten findings the plan did not cover (DECISIONS 2026-12-10; the table at the end of `docs/design/baseline-audit.md`): additions to slices 1, 2, 3, 4, 8 and 13, a new slice 6b (colors into tokens), and a second option for D2.
+- **Next:** the owner accepts Step 0; then Step 1, the bug sweep (slice 1); then decisions D2 to D10 in one batch; then bundle headroom (Play is at 214.3 of 215 KB gz) before any board slice.
+- **Open:** `PRODUCT.md`, the baseline and this entry are not committed.
+
 ## Slice 0 (2026-12-04): the Perf workflow's `/cards` failure, found and fixed
 
 On the branch `claude/zen-sammet-e790cc`, **not merged**: `main` still fails the nightly Perf run until it is.
