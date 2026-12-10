@@ -24,7 +24,7 @@ import {
   type ZoneKey,
 } from '../board/Board.tsx';
 import { FILL_ORDER } from '../../session/slots.ts';
-import { computeLayout, placeDock, type Layout, type Rect } from '../board/layout.ts';
+import { computeLayout, type Layout, type Rect } from '../board/layout.ts';
 import {
   DecisionPanel,
   commitDefence,
@@ -144,7 +144,6 @@ function markAnnounced(key: string) {
 }
 
 /** Where focus returns when a dialog, menu or the inspector closes (accessibility §4.3). */
-const DOCK_POS_KEY = 'optcg.dockPos';
 const focusMemory: { el: HTMLElement | null } = { el: null };
 const veilFocus = { pending: false };
 function markVeilFocus() {
@@ -251,26 +250,6 @@ export function Game({
   // the passing hover or focus preview, which shows over it and gives way to it again.
   const [kept0, setKept0] = useState<{ handle: string; sel: boolean } | null>(null);
   const [keptFocus, setKeptFocus] = useState(false);
-  // Where the player dragged the card preview, if anywhere (kept between games on this device).
-  const [dockPos, setDockPos0] = useState<{ x: number; y: number } | null>(() => {
-    try {
-      const p = JSON.parse(window.localStorage.getItem(DOCK_POS_KEY) ?? 'null') as unknown;
-      const q = p as { x?: unknown; y?: unknown } | null;
-      return q && typeof q.x === 'number' && typeof q.y === 'number' ? { x: q.x, y: q.y } : null;
-    } catch {
-      return null;
-    }
-  });
-  const setDockPos = (p: { x: number; y: number } | null, keep: boolean) => {
-    setDockPos0(p);
-    if (!keep) return;
-    try {
-      if (p) window.localStorage.setItem(DOCK_POS_KEY, JSON.stringify(p));
-      else window.localStorage.removeItem(DOCK_POS_KEY);
-    } catch {
-      // Private mode or blocked storage: the place holds for this game only.
-    }
-  };
   const [dialog, setDialog] = useState<DialogState>(null);
   const [why, setWhy] = useState<{ text: string; at: Rect | null } | null>(null);
   const [goto, setGotoState] = useState(false);
@@ -408,7 +387,18 @@ export function Game({
         : null;
   const keptLive = !!kept0 && faceUp(kept0.handle) && (!kept0.sel || barHandle === kept0.handle);
   const kept = keptLive ? kept0.handle : null;
-  if (kept0 && !keptLive) {
+  // The preview always follows the selection (owner, 2026-12-10): however a card comes to be
+  // selected, the preview that stays becomes that card's, whatever was asked for before it, and
+  // a passing preview of another card ends (one left by keyboard focus used to stay over it).
+  // Closing it holds until the selection changes or Details is asked for.
+  const selShown = barHandle !== null && faceUp(barHandle) ? barHandle : null;
+  const [selWas, setSelWas] = useState<string | null>(selShown);
+  const follow = selWas !== selShown && selShown !== null;
+  if (selWas !== selShown) setSelWas(selShown);
+  if (follow && dock.handle !== null && dock.handle !== selShown)
+    setDock({ handle: null, pinned: false, how: 'hover' });
+  if (follow && kept0?.handle !== selShown) setKept0({ handle: selShown, sel: true });
+  else if (kept0 && !keptLive) {
     if (!kept0.sel && document.activeElement?.closest('.dock')) markVeilFocus();
     setKept0(null);
   }
@@ -1906,47 +1896,8 @@ export function Game({
           }
         : null;
 
-  const dockRect = (() => {
-    if (!shown) return null;
-    const avoid: Rect[] = [];
-    const add = (el: Element | null | undefined) => {
-      const r = el?.getBoundingClientRect();
-      if (r && r.width) avoid.push({ x: r.x - 6, y: r.y - 6, w: r.width + 12, h: r.height + 12 });
-    };
-    add(
-      document.activeElement && document.activeElement !== document.body
-        ? document.activeElement
-        : null,
-    );
-    add(document.querySelector(`[data-handle="${shown}"]`));
-    if (view.battle) {
-      add(document.querySelector(`[data-handle="${view.battle.attacker}"]`));
-      add(document.querySelector(`[data-handle="${view.battle.target}"]`));
-    }
-    // A card's own bar (its moves, the running defence) is never under the preview.
-    document.querySelectorAll('.actionbar').forEach((el) => add(el));
-    // What the preview may never cover; everything added below it may be covered when a tall
-    // decision leaves no clear place (layout.ts `placeDock`).
-    const must = avoid.slice();
-    // Every card, count and cost area stays visible, and the midline (review M3-15).
-    document
-      .querySelectorAll(
-        '.board .bc, .board .plate, .board .costarea, .board .dondeck, .board .dplate',
-      )
-      .forEach((el) => add(el));
-    avoid.push(L.mid);
-    // Over a spread the preview takes its home over the log: the cards fill the board, and reading
-    // each one is the point (board.md §3.16).
-    const r = spread ? L.dock : placeDock(L, avoid, tall, keptShown, must);
-    // The player's own place for the preview (dragged there; remembered) wins over ours.
-    if (r && dockPos)
-      return {
-        ...r,
-        x: Math.max(0, Math.min(dockPos.x, L.W - r.w)),
-        y: Math.max(0, Math.min(dockPos.y, L.pageH - r.h)),
-      };
-    return r;
-  })();
+  // The preview's one place is in the rail, never over the board (layout.ts `dock`).
+  const dockRect = shown ? L.dock : null;
 
   // WCAG 1.4.13 hoverable (M10 W5-1): a hover preview stays open while the pointer is inside its box, so
   // the pointer can travel from the card onto it. The dock itself takes no pointer events (it sits over
@@ -2343,9 +2294,6 @@ export function Game({
                   wantFocus={keptFocus}
                   onFocused={() => setKeptFocus(false)}
                   rect={dockRect}
-                  moved={!!dockPos}
-                  onMove={(x, y, done) => setDockPos({ x: Math.round(x), y: Math.round(y) }, done)}
-                  onReset={() => setDockPos(null, true)}
                   onClose={() => {
                     // Focus goes back to where it was only if it was inside the preview.
                     const inside = !!document.activeElement?.closest('.dock');

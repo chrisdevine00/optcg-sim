@@ -5,7 +5,7 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
-## Design revisions (2026-12-09): Step 3 (bundle headroom) done, waiting on the owner
+## Design revisions (2026-12-09): slice 2 done, waiting on the owner
 
 The owner reviewed release 1.1.0 on desktop and wrote a plan of 17 slices and 10 decisions (`claude-code-prompt-design-revisions-2026-12-09.md`). It runs in steps, one slice at a time, each waiting for the owner.
 
@@ -21,7 +21,8 @@ The owner reviewed release 1.1.0 on desktop and wrote a plan of 17 slices and 10
   - Play page: 214.4 of 215 KB gz (was 214.3). Before and after screenshots: `.cache/slices/slice-1/` (not committed).
 - **Step 2, decisions D2 to D10: decided 2026-12-10** (DECISIONS, same date). The owner accepted slice 1 and took all nine recommendations.
 - **Step 3, bundle headroom: done 2026-12-10.** The dialogs and the coach's on-request sections are their own chunks (DECISIONS, same date). Play is at 207.0 of 215 KB gz, 8.0 KB of room; the cap is unchanged. A larger saving (the main thread's copy of the AI data, about 43 KB gz) is described there and not done.
-- **Next:** the owner sees Step 3; then slice 2 (card details stop covering the board), then slices 3 to 6, 6b, and 7.
+- **Step 4, slice 2 (card details stop covering the board): done 2026-12-10, waiting for the owner's review.** The card preview has one place, inside the rail, at every moment; it follows the selection; drag-to-move is gone (DECISIONS, same date; board.md §3.12). Until slice 3, a preview shown during a tall decision covers the top of that panel, never its buttons. Play is at 206.2 of 215 KB gz. Screenshots: `.cache/slices/slice-2/` (not committed).
+- **Next:** the owner sees slice 2; then slice 3 (actions and prompts on the board), then slices 4 to 6, 6b, and 7.
 
 ## Slice 0 (2026-12-04): the Perf workflow's `/cards` failure, found and fixed
 

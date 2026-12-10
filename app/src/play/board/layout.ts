@@ -91,7 +91,6 @@ export interface Layout {
   mulligan: { card: { w: number; h: number }; y: number };
   rail: RailRects;
   dock: Rect;
-  dockAlt: Rect;
 }
 
 const RATIO = 88 / 63;
@@ -305,8 +304,12 @@ export function computeRows(W: number, H: number, rails?: number[]): Layout {
     parts[2],
   ];
 
-  const dockW = p.roomy ? 480 : f.rail < 320 ? 360 : 400;
-  const dockH = p.roomy ? 644 : Math.min(384, H - decH - railHead - notice - 8);
+  // The card preview has one place, in the rail and never over the board (owner, 2026-12-09; D2):
+  // under the rail notice, over the log. A tall decision panel rises under it, so the preview then
+  // covers the panel's top; the panel's buttons, at the foot of the rail, are always clear of it.
+  const dockW = f.rail - 12;
+  // It stops above the coach's strip (48 px), so Hint and Lethal stay in reach under it.
+  const dockH = Math.min(p.roomy ? 644 : 384, H - decH - railHead - notice - 8 - 52);
   const mulW = Math.round(w * 1.15);
   const mulH = Math.round(h * 1.15);
   let mulY = yMyC + (h - mulH) / 2;
@@ -353,8 +356,7 @@ export function computeRows(W: number, H: number, rails?: number[]): Layout {
       tall: { top: tallTop, parts: tallParts },
       ticker: narrowOrShort ? 0 : tallTop - railHead - notice,
     },
-    dock: r(W - dockW - 8, railHead + notice + 4, dockW, dockH),
-    dockAlt: r(p.margin, p.strip + p.g, dockW, dockH),
+    dock: r(boardW + 6, railHead + notice + 4, dockW, dockH),
   };
 }
 
@@ -472,7 +474,6 @@ function computePlaymat(base: Layout): Layout | null {
     midCentre: r(axis - turnW / 2, yMid, turnW, P.mid),
     hand: r(inner0, yHand, inner1 - inner0, handH),
     mulligan: { card: { w: mulW, h: mulH }, y: Math.round(mulY) },
-    dockAlt: r(P.margin, P.strip + g, base.dockAlt.w, base.dockAlt.h),
   };
 }
 
@@ -533,57 +534,4 @@ export function computeLayout(W: number, H: number): Layout {
   const base = computeRows(W, H);
   if (!base.supported) return base;
   return computePlaymat(base) ?? base;
-}
-
-const hits = (a: Rect, b: Rect) =>
-  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-
-/**
- * Where the preview dock (and the pinned inspector) opens (board.md §3.12, UX-V11). The default is
- * over the log, below the rail notice; while the decision panel is tall, or when that would cover
- * the focused element, it moves onto the board. On the board it avoids the attacker, the defender,
- * every lit card and the focused element, shrinking if no position is clear.
- */
-export function placeDock(
-  L: Layout,
-  avoid: Rect[],
-  tall: boolean,
-  pinned = false,
-  /** What the preview must never cover, even when nothing on the board is clear (see below). */
-  must?: Rect[],
-): Rect | null {
-  // Stacked, the decision panel is beside the log, never over it: the dock keeps its place.
-  if ((!tall || L.rail.stacked) && !avoid.some((a) => hits(a, L.dock))) return L.dock;
-  // Never smaller than 80%, so the 63:88 art and the text keep their size (review M3-29).
-  const sizes = [1, 0.9, 0.8].map((k) => ({
-    w: Math.round(L.dock.w * k),
-    h: Math.round(L.dock.h * k),
-  }));
-  for (const s of sizes) {
-    for (let y = L.dockAlt.y; y + s.h <= L.H - 8; y += 8) {
-      for (let x = L.dockAlt.x; x + s.w <= L.boardW - 8; x += 8) {
-        const r = { x, y, w: s.w, h: s.h };
-        if (!avoid.some((a) => hits(a, r))) return r;
-      }
-    }
-  }
-  // Nothing on the board is clear. Outside a tall decision the dock goes over the log, its
-  // default home.
-  if (!tall) return L.dock;
-  // During a tall decision (a defence, a long choice, a lesson) the log is under the decision, so
-  // the preview goes over the board and may cover cards the decision is not about: it never covers
-  // the card it shows, the two cards of a battle, the card's own bar or what has focus (`must`).
-  // Until 2026-12-05 a hover preview stayed closed here; the owner could not read a card while
-  // defending without acting on it (DECISIONS 2026-12-05).
-  if (must) {
-    for (const s of sizes) {
-      for (let y = L.dockAlt.y; y + s.h <= L.H - 8; y += 8) {
-        for (let x = L.dockAlt.x; x + s.w <= L.boardW - 8; x += 8) {
-          const r = { x, y, w: s.w, h: s.h };
-          if (!must.some((a) => hits(a, r))) return r;
-        }
-      }
-    }
-  }
-  return pinned || must ? L.dockAlt : null;
 }

@@ -11,12 +11,7 @@
  * only, board.md PD-9): the same list the bar shows (`moves.ts`). In a passing preview they are
  * words, since it takes no pointer; in one that stays they are buttons.
  */
-import {
-  useEffect,
-  useRef,
-  type KeyboardEvent as ReactKeyboardEvent,
-  type PointerEvent as ReactPointerEvent,
-} from 'react';
+import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { automation } from '@optcg/cards';
 import { CardFace } from '../../art/index.ts';
 import { SCRIPTED } from '../../cards/scripts.ts';
@@ -53,9 +48,6 @@ export function CardDock({
   pinned,
   rect,
   onClose,
-  moved,
-  onMove,
-  onReset,
   wantFocus = false,
   onFocused,
   moves = [],
@@ -66,40 +58,15 @@ export function CardDock({
   handle: string;
   /** The preview stays (the card was clicked): it can be read, focused and closed. */
   pinned: boolean;
-  /** Where the preview docks. */
+  /** Where the preview docks: its place in the rail (layout.ts `dock`). */
   rect: Rect;
   onClose: () => void;
-  /** The preview was dragged to a place of the player's own (owner, 2026-11-30). */
-  moved?: boolean;
-  /** Drag of the preview's bar: its new top-left; `done` on release (then it is remembered). */
-  onMove?: (x: number, y: number, done: boolean) => void;
-  /** Put the preview back in its default place. */
-  onReset?: () => void;
   /** The keyboard asked for the preview (I, Enter on a card): focus moves into it, once. */
   wantFocus?: boolean;
   onFocused?: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const c = g.cardOf(handle);
-  /** Pointer drag of a bar: `to` gets the pointer's movement since the press. */
-  const dragBar =
-    (to: (dx: number, dy: number, done: boolean) => void) =>
-    (e: ReactPointerEvent<HTMLElement>) => {
-      if (e.button !== 0 || (e.target as HTMLElement).closest('button, .dock-btn')) return;
-      e.preventDefault();
-      const x0 = e.clientX;
-      const y0 = e.clientY;
-      const move = (m: PointerEvent) => to(m.clientX - x0, m.clientY - y0, false);
-      const up = (m: PointerEvent) => {
-        window.removeEventListener('pointermove', move);
-        window.removeEventListener('pointerup', up);
-        window.removeEventListener('pointercancel', up);
-        to(m.clientX - x0, m.clientY - y0, true);
-      };
-      window.addEventListener('pointermove', move);
-      window.addEventListener('pointerup', up);
-      window.addEventListener('pointercancel', up);
-    };
   // A keyboard request moves focus to the close button, so the dialog's name and the card text
   // are read; a click never moves focus (the action bar or the card keeps it).
   useEffect(() => {
@@ -230,13 +197,14 @@ export function CardDock({
             : `${c.owner === g.me ? 'On your field' : 'On the opponent’s field'}${vc ? ` · ${vc.rested ? 'rested' : 'active'}` : ''}`;
 
   // The art keeps 63:88 at every dock size (board.md §3.12, review M3-29).
-  // Half the dock's width: 240 px in the 480 px dock at 1920 (board.md §3.12), 200 at 1280.
-  const artW = Math.max(140, Math.min(240, Math.round(rect.w / 2)));
+  // Two fifths of the preview's width, which is the rail's: the facts beside it keep the rest.
+  const artW = Math.max(110, Math.min(240, Math.round(rect.w * 0.4)));
   return (
     <div
       ref={ref}
       className={`dock ${pinned ? 'pinned' : ''}`}
-      style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }}
+      // As tall as the card's text needs, up to its place's height: a short card covers less.
+      style={{ left: rect.x, top: rect.y, width: rect.w, maxHeight: rect.h }}
       // Chrome makes a scrolling box with nothing focusable inside a Tab stop of its own. When the
       // card text overflows (wider fonts on Linux), the hover preview became one: an aria-hidden Tab
       // stop the audit found "fully hidden" (2026-11-28, drill-don on CI). -1 keeps it out of the order.
@@ -259,51 +227,23 @@ export function CardDock({
           }
         : { 'aria-hidden': true })}
     >
-      {/* Drag the bar to move the preview (a pointer convenience: it also has a default place),
-          ↺ puts it back, ✕ closes it. */}
-      {onMove && (
+      {/* A preview that stays has a close button; a passing one holds nothing to press (M3-30). */}
+      {pinned && (
         <div
           className="dock-bar"
           // A press here never moves keyboard focus: focus returning to the card would reopen the
           // preview that ✕ just closed, and the action bar keeps its focus.
           onMouseDown={(e) => e.preventDefault()}
-          title="Drag to move"
-          onPointerDown={dragBar((dx, dy, done) => onMove(rect.x + dx, rect.y + dy, done))}
         >
-          <span className="dock-grip">⠿ Drag to move</span>
-          {/* Passing: spans, not buttons (the hover preview holds nothing focusable, M3-30). */}
-          {moved &&
-            onReset &&
-            (pinned ? (
-              <button
-                type="button"
-                className="dock-btn"
-                aria-label="Put the preview back"
-                title="Put back"
-                onClick={onReset}
-              >
-                ↺
-              </button>
-            ) : (
-              <span className="dock-btn" title="Put back" onClick={onReset}>
-                ↺
-              </span>
-            ))}
-          {pinned ? (
-            <button
-              type="button"
-              className="dock-btn dock-x dock-close"
-              aria-label="Close (Escape)"
-              title="Close"
-              onClick={onClose}
-            >
-              ✕
-            </button>
-          ) : (
-            <span className="dock-btn dock-x" title="Close" onClick={onClose}>
-              ✕
-            </span>
-          )}
+          <button
+            type="button"
+            className="dock-btn dock-x dock-close"
+            aria-label="Close (Escape)"
+            title="Close"
+            onClick={onClose}
+          >
+            ✕
+          </button>
         </div>
       )}
       <div className="dock-body">

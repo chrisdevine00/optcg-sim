@@ -238,8 +238,7 @@ All values are CSS px from the viewport's top-left. "Opp" means opponent. The ax
 | *Coach tall:* log ticker | 960 | 76 | 320 | 76 | |
 | *Coach tall:* coach | 960 | 152 | 320 | 468 | 32 px header, a section tab row, then the content (§3.13) |
 | *Coach tall:* decision panel | 960 | 620 | 320 | 100 | Header and footer only; the End turn sub-label carries the summary |
-| Preview dock (default) | 872 | 80 | 400 | 384 | Over the log and coach only: below the rail notice, above the decision panel (§3.12) |
-| Preview dock (decision tall) | 16 | 40 | 400 | 384 | The board's top-left; never over the tall panel (§3.12) |
+| Preview dock | 966 | 80 | 308 | up to 336 | In the rail at every moment, never over the board (revision of 2026-12-10, §3.12): below the rail notice, over the log, above the coach strip. A tall decision panel rises under it; the panel's buttons stay clear. |
 
 The vertical budget: strip 28, seven 6 px gaps, a 6 px hand gap, a 36 px midline, four rows of 112, two cost rows of 45, a 67 px peeking hand and a 3 px bottom margin, for 720 in total. The rail rows are unchanged from revision 2, except that the preview dock's alternate position follows the new strip (16, 34 at 1280; 24, 50 at 1920).
 
@@ -278,7 +277,7 @@ The axis is x = 760. Gaps are 10, the hand gap 10, margins 24, strip 40, midline
 | *Decision tall:* decision panel (44, **748**, 72) | 1520 | 216 | 400 | 864 |
 | *Coach tall:* log ticker / coach | 1520 | 88 / 168 | 400 | 80 / 796 |
 | *Coach tall:* decision panel (header and footer) | 1520 | 964 | 400 | 116 |
-| Preview dock (default / decision tall) | 1432 / 24 | 92 / 60 | 480 | 644 |
+| Preview dock | 1526 | 92 | 388 | up to 596 |
 
 At 1920 the extra width becomes space beside the Character rows and between the Life column and the Leader. It is not used to grow the cards, because height already binds. We leave that space empty on purpose. It is where attack arrows and their labels travel, and the board stays calm.
 
@@ -427,6 +426,8 @@ Counter        [Rocks Pirates +2000 ✓] [Buckin +1000] [No Authority +2000 · 1
 - **Never fully hidden.** When the coach or the decision panel is tall, the log keeps a ticker of its last 3 rows (76 px at 1280, 80 at 1920). A wrapped line shows whole; older rows drop off the top.
 
 ### 3.12 Hover, long-press and focus preview
+
+**Revision of 2026-12-10 (owner's review of 2026-12-09, D2).** The preview has one place, inside the rail, and never covers the board: the placement search over the board, the smaller sizes it fell back to and the drag bar are gone. It is as tall as the card's text needs, up to its place's height. A passing preview's text fades at the bottom edge when it is longer than the box; a click keeps the preview, and its text then scrolls. The preview that stays follows the selection: selecting a card by any means shows that card and ends a passing preview of another. Where the text below says otherwise, this paragraph wins.
 
 The preview shows the card bigger, with our own rendering of its text, so it is legible whatever the image source. It has five parts:
 - **The art.** The full scan, SAMPLE watermark included (`card-face-study.md`), or the text card if the image fails.

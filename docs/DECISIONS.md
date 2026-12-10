@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-10 — Slice 2: the card preview has one place, in the rail
+
+- **Context:** slice 2 of the design revisions ("card details stop covering the board"), with D2 and the owner's addition that the preview always follows the selection. The preview was 400 px wide in a 320 px rail, so it hung about 90 px over the board; during a tall decision it moved onto the board's top-left; and it could be dragged anywhere and stay there.
+- **Decision:** the preview is the rail's width and sits in one place: under the rail notice, over the log, stopping above the coach strip. It is never over the board, in any state. Drag-to-move and its remembered place (`optcg.dockPos`) are removed: a remembered place over the board would undo the slice. The preview is as tall as its text needs. A passing preview's long text fades out at the bottom; clicking the card keeps the preview with text that scrolls. Selecting a card, by any means, makes the kept preview that card's and ends a passing preview of another card; closing it holds until the selection changes or Details is asked for.
+- **Known cost until slice 3:** while a decision panel is tall (a defense, a choice, a lesson), the preview covers the top of that panel while it shows. The panel's buttons are always clear. Slice 3 moves prompts onto the board, which ends this.
+- **Alternatives rejected:** keeping the board placement for tall decisions (it is the complaint); shrinking the tall panel while a preview shows (the rail would jump on every hover); a fixed card slot in the rail at all times (it halves a defense panel at 1280×720).
+
 ## 2026-12-10 — Bundle headroom on the Play page: two parts of the board load on request
 
 - **Context:** Step 3 of the design revisions. The Play page was at 214.4 of its 215 KB gz cap, and slices 2 to 6 and 13 add code to the board.

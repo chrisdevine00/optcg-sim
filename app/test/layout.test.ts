@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   computeLayout,
   computeRows,
-  placeDock,
   STACKED_RAIL_MIN,
   type Rect,
 } from '../src/play/board/layout.ts';
@@ -51,8 +50,7 @@ describe('board layout: the playmat arrangement (board.md §3.1, §3.2, M11)', (
     expect(L.rail).toMatchObject({ x: 960, w: 320, head: 44, notice: 32 });
     expect(L.rail.decision).toEqual({ top: 472, parts: [36, 148, 64] });
     expect(L.rail.tall).toEqual({ top: 200, parts: [36, 420, 64] });
-    expect(xywh(L.dock)).toEqual([872, 80, 400, 384]);
-    expect(xywh(L.dockAlt)).toEqual([16, 34, 400, 384]);
+    expect(xywh(L.dock)).toEqual([966, 80, 308, 336]);
     expect(L.mulligan.card).toEqual({ w: 87, h: 122 });
     expect(L.mulligan.y + L.mulligan.card.h).toBeLessThanOrEqual(460 - 4);
   });
@@ -82,8 +80,7 @@ describe('board layout: the playmat arrangement (board.md §3.1, §3.2, M11)', (
     expect(xywh(L.hand)).toEqual([154, 1014, 1212, 47]);
     expect(L.rail.decision).toEqual({ top: 744, parts: [44, 220, 72] });
     expect(L.rail.tall).toEqual({ top: 216, parts: [44, 748, 72] });
-    expect(xywh(L.dock)).toEqual([1432, 92, 480, 644]);
-    expect(xywh(L.dockAlt)).toEqual([24, 50, 480, 644]);
+    expect(xywh(L.dock)).toEqual([1526, 92, 388, 596]);
   });
 
   it('every zone stays on the board and no two zones of a side overlap', () => {
@@ -241,8 +238,6 @@ describe('board layout on iPads (2026-12-07)', () => {
         expect(L.dock.y).toBeGreaterThan(L.rail.y);
         expect(L.dock.x + L.dock.w).toBeLessThanOrEqual(L.rail.logW);
         expect(L.dock.y + L.dock.h).toBeLessThanOrEqual(h);
-        // A tall decision is beside the log, so the preview keeps its place there.
-        expect(placeDock(L, [], true)).toEqual(L.dock);
       }
     });
 

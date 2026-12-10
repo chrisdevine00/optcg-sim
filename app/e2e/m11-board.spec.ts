@@ -342,33 +342,43 @@ test.describe('M11 board', () => {
     );
   });
 
-  test('the card preview can be dragged by its bar, put back, and closed; its place is remembered', async ({
+  test('the card preview has one place, in the rail, never over the board; it follows the selection and closes', async ({
     page,
   }) => {
     await startGame(page, LATE);
-    await page.locator('[data-zone="my-row"].bc-leader').click();
     const preview = page.locator('.dock');
     const bar = preview.locator('.dock-bar');
-    await expect(bar).toBeVisible();
-    const home = (await preview.boundingBox())!;
-    const grip = (await bar.boundingBox())!;
-    // Drag it 200 px left and 60 px down by the bar.
-    await page.mouse.move(grip.x + 40, grip.y + grip.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(grip.x - 160, grip.y + grip.height / 2 + 60, { steps: 8 });
-    await page.mouse.up();
-    const moved = (await preview.boundingBox())!;
-    expect(Math.round(moved.x)).toBe(Math.round(home.x) - 200);
-    expect(Math.round(moved.y)).toBe(Math.round(home.y) + 60);
-    expect(await page.evaluate(() => window.localStorage.getItem('optcg.dockPos'))).toBeTruthy();
-    // The card stays selected, with its action bar.
+    /** The preview is right of the board: it covers no card and no zone (owner, 2026-12-09). */
+    const inRail = async () => {
+      const box = (await preview.boundingBox())!;
+      const board = (await page.locator('.zone.midline').boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(board.x + board.width);
+      for (const el of await page.locator('.board .bc, .board .costarea, .board .dondeck').all()) {
+        const b = await el.boundingBox();
+        if (b) expect(b.x + b.width).toBeLessThanOrEqual(box.x);
+      }
+      return box;
+    };
+    // A passing preview, by hover.
+    await page.locator('[data-zone="opp-row"].bc-leader').hover();
+    await expect(preview).toBeVisible();
+    const home = await inRail();
+    // A preview that stays, by selecting a card: the same place, and no bar to drag it by.
+    const leader = page.locator('[data-zone="my-row"].bc-leader');
+    await leader.click();
+    await expect(page.locator('.dock.pinned')).toBeVisible();
+    const kept = await inRail();
+    expect(Math.round(kept.x)).toBe(Math.round(home.x));
+    expect(Math.round(kept.y)).toBe(Math.round(home.y));
+    await expect(bar.locator('.dock-grip')).toHaveCount(0);
+    // It follows the selection: selecting another card shows that card, not the first.
+    const name = (await preview.locator('.dock-name').textContent())!;
+    const other = page.locator('[data-zone="hand"][data-item]').first();
+    await other.click();
     await expect(page.getByRole('menu', { name: /^Actions for / })).toBeVisible();
-    // Put back.
-    await bar.getByTitle('Put back').click();
-    await expect
-      .poll(async () => Math.round((await preview.boundingBox())!.x))
-      .toBe(Math.round(home.x));
-    expect(await page.evaluate(() => window.localStorage.getItem('optcg.dockPos'))).toBeNull();
+    await page.mouse.move(5, 300);
+    await expect(page.locator('.dock.pinned .dock-name')).not.toHaveText(name);
+    await inRail();
     // Close: it goes, and does not come back on its own.
     await bar.getByTitle('Close').click();
     await expect(preview).toHaveCount(0);

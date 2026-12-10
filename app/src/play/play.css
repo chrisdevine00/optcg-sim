@@ -2564,31 +2564,36 @@ span.dock-move[data-off] {
   color: var(--color-text-muted);
 }
 
-/* The card preview's bar (owner, 2026-11-30): drag it to move the preview, ↺ puts it back, ✕
-   closes it. Only the bar takes the pointer; the rest of the preview still lets clicks through. */
+/* The bar of a card preview that stays: its close button. The preview has one place, in the rail
+   (owner, 2026-12-09), so it is no longer dragged. */
 .dock-bar {
   position: sticky;
   top: 0;
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: 4px;
+  justify-content: flex-end;
   min-height: 28px;
-  padding: 2px 4px 2px 10px;
+  padding: 2px 4px;
   background: var(--color-surface-3);
   border-bottom: 1px solid var(--color-line);
-  font-size: var(--text-xs, 12px);
-  color: var(--color-text-muted);
-  cursor: grab;
-  pointer-events: auto;
-  user-select: none;
-  touch-action: none;
 }
-.dock-bar:active {
-  cursor: grabbing;
+/* A passing preview takes no pointer, so it cannot scroll: text past its box fades out instead of
+   stopping mid-line. Click the card and the preview stays, with text that scrolls. */
+.dock:not(.pinned) {
+  overflow: hidden;
 }
-.dock-bar .dock-grip {
-  flex: 1;
+.dock:not(.pinned)::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 28px;
+  border-radius: 0 0 var(--radius-4) var(--radius-4);
+  background: linear-gradient(transparent, var(--color-surface-2));
+  pointer-events: none;
+}
+.dock:not(.pinned) .dock-text {
+  padding-bottom: 28px;
 }
 .dock-bar .dock-btn {
   display: inline-grid;
