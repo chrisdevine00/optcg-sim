@@ -125,6 +125,7 @@ export class TutorialRunner {
       allow: (a: Action, v: ProjectedView) => this.phase === 'playing' && step.allowed(a, v),
       onBlocked: () => this.blockedAttempt(),
       onStray: () => this.blockedAttempt(),
+      refusal: () => this.notice,
     };
   }
 

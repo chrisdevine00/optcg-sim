@@ -5,7 +5,7 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
-## Design revisions (2026-12-09): slice 2 done, waiting on the owner
+## Design revisions (2026-12-09): slice 3 done, waiting on the owner
 
 The owner reviewed release 1.1.0 on desktop and wrote a plan of 17 slices and 10 decisions (`claude-code-prompt-design-revisions-2026-12-09.md`). It runs in steps, one slice at a time, each waiting for the owner.
 
@@ -20,9 +20,10 @@ The owner reviewed release 1.1.0 on desktop and wrote a plan of 17 slices and 10
   - Layout: the two coach badge sizes under the 12 px floor (10 and 11 px) are 12 px. The opponent's top row at the top edge is the playmat arrangement (owner, 2026-12-02) and was left. The turn bar covered by the Attack chip did not reproduce and was left.
   - Play page: 214.4 of 215 KB gz (was 214.3). Before and after screenshots: `.cache/slices/slice-1/` (not committed).
 - **Step 2, decisions D2 to D10: decided 2026-12-10** (DECISIONS, same date). The owner accepted slice 1 and took all nine recommendations.
-- **Step 3, bundle headroom: done 2026-12-10.** The dialogs and the coach's on-request sections are their own chunks (DECISIONS, same date). Play is at 207.0 of 215 KB gz, 8.0 KB of room; the cap is unchanged. A larger saving (the main thread's copy of the AI data, about 43 KB gz) is described there and not done.
-- **Step 4, slice 2 (card details stop covering the board): done 2026-12-10, waiting for the owner's review.** The card preview has one place, inside the rail, at every moment; it follows the selection; drag-to-move is gone (DECISIONS, same date; board.md §3.12). Until slice 3, a preview shown during a tall decision covers the top of that panel, never its buttons. Play is at 206.2 of 215 KB gz. Screenshots: `.cache/slices/slice-2/` (not committed).
-- **Next:** the owner sees slice 2; then slice 3 (actions and prompts on the board), then slices 4 to 6, 6b, and 7.
+- **Step 3, bundle headroom: done 2026-12-10.** The dialogs and the coach's on-request sections are their own chunks (DECISIONS, same date). Play is at 207.0 of 215 KB gz, 8.0 KB of room; the cap is unchanged (208.0 after slice 3). A larger saving (the main thread's copy of the AI data, about 43 KB gz) is described there and not done.
+- **Step 4, slice 2 (card details stop covering the board): done and accepted 2026-12-10.** The card preview has one place, inside the rail, at every moment; it follows the selection; drag-to-move is gone (DECISIONS, same date; board.md §3.12). Until slice 3, a preview shown during a tall decision covers the top of that panel, never its buttons. Play is at 206.2 of 215 KB gz. Screenshots: `.cache/slices/slice-2/` (not committed).
+- **Slice 3 (actions and prompts on the board): done 2026-12-10, waiting for the owner's review.** Every decision but the idle Main phase is answered in a prompt on the board beside the card or zone it concerns; the Hands-on step prompt sits beside its pile or card; the rail keeps the log at full height, End turn and the card preview. Bars and prompts hold their side once shown (`beside.ts`). A refused lesson step says what comes first at the card pressed. "Why?" and Rewind show on the log line in use. (DECISIONS, same date; board.md §3.9.) The card bars stay, and the prompt sits clear of them. The lesson step card, the result, the coach and Rewind stay in the rail.
+- **Next:** the owner sees slice 3; then slices 4 to 6, 6b, and 7.
 
 ## Slice 0 (2026-12-04): the Perf workflow's `/cards` failure, found and fixed
 

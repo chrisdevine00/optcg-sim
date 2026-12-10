@@ -57,6 +57,11 @@ export interface G {
     zone: string;
   } | null;
   nameOf: (handle: string) => string;
+  /**
+   * The decision's prompt is on the board, beside the card or zone it concerns, and the rail
+   * keeps the log and End turn (owner, 2026-12-09; D2). Its body is then the compact one.
+   */
+  floating?: boolean;
   whyText: (text: string | null) => void;
   openInspector: (handle: string) => void;
   onNewGame: () => void;

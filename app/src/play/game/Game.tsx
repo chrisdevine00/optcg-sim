@@ -36,6 +36,7 @@ import {
   giveOne,
   isTall,
   pickState,
+  type FloatAt,
   resetDonIntent,
   stagedActions,
   toggleCounter,
@@ -57,6 +58,7 @@ import { confirmWaste } from './unpayable.ts';
 import { CardDock, type DockState } from './Dock.tsx';
 import { BoardFx } from './Fx.tsx';
 import { useBoardDrag, type DragSource, type DropSpot } from './drag.tsx';
+import { useBeside } from './beside.ts';
 import { ArtChoiceContext } from '../../art/index.ts';
 import type { DialogState } from './Dialogs.tsx';
 import { comboChip, combosFor, combosNow, ownTurn, turnPlan } from '../../train/combos.ts';
@@ -142,6 +144,18 @@ const lastBattleAnnounced: { key: string | null } = { key: null };
 function markAnnounced(key: string) {
   lastBattleAnnounced.key = key;
 }
+
+/** The decisions whose prompt sits on the board (the Main phase's panel is End turn, in the rail). */
+const FLOAT_KINDS = new Set([
+  'mulligan',
+  'chooseFirst',
+  'block',
+  'counter',
+  'trigger',
+  'choose',
+  'order',
+  'optional',
+]);
 
 /** Where focus returns when a dialog, menu or the inspector closes (accessibility §4.3). */
 const focusMemory: { el: HTMLElement | null } = { el: null };
@@ -371,7 +385,20 @@ export function Game({
     requestRewind: (run) => requestRewind(run),
   };
 
-  const tall = isTall(g);
+  // Prompts are on the board, beside the card or zone they concern; the rail keeps the log and
+  // End turn (owner, 2026-12-09; D2). A tablet in portrait keeps its panel beside the log.
+  const floatDec =
+    !L.rail.stacked &&
+    !studyRail &&
+    g.mine &&
+    !view.result &&
+    !choring &&
+    (g.ui.kind === 'confirm' || FLOAT_KINDS.has(g.legal.kind ?? ''));
+  g.floating = floatDec;
+  // Only the stacked rail still has a tall panel.
+  const tall = L.rail.stacked && isTall(g);
+  // A decision is owed: the coach waits for it, as it did under the tall panel (board.md §3.13).
+  const owed = isTall(g);
 
   // A pinned inspector whose card left the rendered view (a reveal ended) closes, and focus
   // returns to the hand veil, so the keyboard never dead-ends (review M3-27).
@@ -648,6 +675,24 @@ export function Game({
     ctl.announce(text);
   };
 
+  /** A lesson's refusal, at the card it was about: what was wrong and what comes first. */
+  const showRefusal = (h: string | null) => {
+    const text = ctl.config.tutorial?.refusal?.();
+    if (!text) return;
+    const el =
+      (h ? document.querySelector<HTMLElement>(`[data-handle="${h}"]`) : null) ??
+      document.getElementById('decision');
+    const r = el?.getBoundingClientRect();
+    setWhy({ text, at: r ? { x: r.x, y: r.y, w: r.width, h: r.height } : null });
+  };
+  const refusedN = ctl.refused?.n ?? 0;
+  useEffect(() => {
+    if (refusedN === 0) return;
+    const t = setTimeout(() => showRefusal(ctl.refused?.handle ?? null), 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refusedN]);
+
   const activate = (h: string, viaKey: boolean) => {
     setWhy(null);
     const c = index.get(h);
@@ -658,6 +703,7 @@ export function Game({
       const d = deco(h);
       if (!d.legal && !d.selected) {
         ctl.config.tutorial.onStray?.(h);
+        showRefusal(h);
         return;
       }
     }
@@ -821,7 +867,7 @@ export function Game({
       return;
     }
     const inBoard = !!t?.closest('.board');
-    const inDecision = !!t?.closest('#decision');
+    const inDecision = !!t?.closest('#decision, .rail-rest');
     const scoped = inBoard || inDecision || t === document.body || !t;
     const zoneEl = t?.closest<HTMLElement>('[data-zone]');
     const zone = (t?.dataset.zone ?? zoneEl?.dataset.zone) as ZoneKey | undefined;
@@ -955,8 +1001,8 @@ export function Game({
     ) {
       e.preventDefault();
       if (key === 'h' || key === 'H') ctl.coach.askHint();
-      else if (key === 'l' || key === 'L') ctl.coach.press(tall);
-      else if (tall && ctl.coach.supported)
+      else if (key === 'l' || key === 'L') ctl.coach.press(owed);
+      else if (owed && ctl.coach.supported)
         // L-SR2: say why nothing opened (the tall decision panel owns the rail).
         ctl.announce(
           'The coach opens when this decision is done. Finish or cancel it, then press C.',
@@ -1240,7 +1286,8 @@ export function Game({
   // Why-not popovers fade after 4 s (flows G4).
   useEffect(() => {
     if (!why) return;
-    const t = setTimeout(() => setWhy(null), 4000);
+    // A lesson's refusal says what comes first: longer to read, so it stays longer.
+    const t = setTimeout(() => setWhy(null), Math.max(4000, why.text.length * 70));
     return () => clearTimeout(t);
   }, [why]);
   useEffect(() => {
@@ -1774,9 +1821,9 @@ export function Game({
   const coachRoom =
     L.supported && rail.logW >= 320 && !L.short && !ctl.hotseat && !ctl.readOnly && !tutorialOn;
   const idleMain =
-    mine && kind === 'main' && ui.kind === 'idle' && !view.battle && !view.result && !tall;
+    mine && kind === 'main' && ui.kind === 'idle' && !view.battle && !view.result && !owed;
   const cmode: CoachMode =
-    coachRoom && !tall && coach.profile.expanded
+    coachRoom && !owed && coach.profile.expanded
       ? coach.wantTall && idleMain
         ? 'tall'
         : 'open'
@@ -1854,7 +1901,7 @@ export function Game({
           prompt: view.decision?.prompt,
           count: lookPick
             ? `${lookPick.chosen.length} of ${lookPick.min === lookPick.max ? lookPick.max : `up to ${lookPick.max}`} chosen · point at a card to read it, click to choose`
-            : 'Point at a card to read it. Answer in the panel on the right.',
+            : 'Point at a card to read it. Answer in the prompt beside the cards.',
           cards: lookCards,
           off: new Set(
             lookPick
@@ -1975,6 +2022,85 @@ export function Game({
                     label: 'Your Life card',
                   }
                 : null;
+
+  // A by-hand step's prompt is beside the pile or the card it concerns (owner, 2026-12-09).
+  const choreFloat = choring && !L.rail.stacked && !studyRail;
+  const choreAnchor = (() => {
+    const c = choreRun[0];
+    if (!choreFloat || !c) return '';
+    const h =
+      c.kind === 'stand' || c.kind === 'turn'
+        ? c.handle
+        : c.kind === 'donBack'
+          ? c.from
+          : c.kind === 'move' && c.was
+            ? c.was.handle
+            : null;
+    const zid = choreZoneKey.split(' ')[0];
+    return h ? `[data-handle="${h}"]` : zid ? `[data-zid="${zid}"]` : '.zone.midline';
+  })();
+  const choreBar = (float: { board: HTMLElement | null; anchor: string } | undefined) => (
+    <ChoreBar
+      float={float}
+      bounds={{ w: L.boardW, h: L.H }}
+      run={choreRun}
+      left={ctl.pendingChores().length}
+      name={nameOf}
+      top={decTop}
+      height={parts[0] + parts[1] + parts[2]}
+      nudge={choreNudge}
+      onOne={() => ctl.doChore()}
+      onAll={() => ctl.doAllChores()}
+    />
+  );
+  // Where the prompt sits on the board: beside the card or zone it concerns.
+  const onBoardSel = (h: string | undefined | null): string | null =>
+    h && index.has(h) && ['leader', 'characters', 'stage'].includes(index.get(h)!.zone)
+      ? `[data-handle="${h}"]`
+      : null;
+  const floatAnchor = !floatDec
+    ? ''
+    : ui.kind === 'confirm'
+      ? (onBoardSel(ui.target) ?? '.zone.midline')
+      : (kind === 'block' || kind === 'counter') && view.battle
+        ? (onBoardSel(staging.blocker ?? view.battle.target) ?? '.zone.midline')
+        : kind === 'trigger'
+          ? '[data-zid="life"]'
+          : (onBoardSel(view.decision?.source?.handle) ?? '.zone.midline');
+  const decisionPanel = (float: FloatAt | undefined, rest?: { title?: string }) => (
+    <DecisionPanel
+      float={float}
+      rest={rest}
+      g={g}
+      top={decTop}
+      parts={parts}
+      focusSignal={focusSignal}
+      bodyHidden={cmode === 'tall' && !rail.stacked}
+      {...(!tutorialOn && !ctl.hotseat && !ctl.readOnly
+        ? {
+            ...(blunderCommitLabel(g) !== undefined ? { commitLabel: blunderCommitLabel(g)! } : {}),
+            ...(ctl.blunder.note ? { commitDescribedBy: BLUNDER_NOTE_ID } : {}),
+            onCommitIntent: () => ctl.blunder.prime(),
+            noteSlot: (
+              <>
+                <BlunderNote g={g} />
+                <StagedNote g={g} />
+                {/* The decision panel owns the rail (a defence, a choice): the hint shows here. */}
+                {coachRoom && cmode === 'strip' && owed && coach.hint.status !== 'idle' && (
+                  <div className="hint-in-decision">
+                    <HintBody g={g} />
+                  </div>
+                )}
+              </>
+            ),
+          }
+        : {})}
+      {...(tutorialOn ? { tutorial: true } : {})}
+      {...(!float && (tutorialSlot || drillSlot)
+        ? { tutorialSlot: tutorialSlot ?? drillSlot }
+        : {})}
+    />
+  );
 
   return (
     <ArtChoiceContext.Provider value={ctl.config.art ?? null}>
@@ -2140,54 +2266,13 @@ export function Game({
                   </div>
                 ) : (
                   <>
-                    {choring ? (
-                      <ChoreBar
-                        run={choreRun}
-                        left={ctl.pendingChores().length}
-                        name={nameOf}
-                        top={decTop}
-                        height={parts[0] + parts[1] + parts[2]}
-                        nudge={choreNudge}
-                        onOne={() => ctl.doChore()}
-                        onAll={() => ctl.doAllChores()}
-                      />
-                    ) : (
-                      <DecisionPanel
-                        g={g}
-                        top={decTop}
-                        parts={parts}
-                        focusSignal={focusSignal}
-                        bodyHidden={cmode === 'tall' && !rail.stacked}
-                        {...(!tutorialOn && !ctl.hotseat && !ctl.readOnly
-                          ? {
-                              ...(blunderCommitLabel(g) !== undefined
-                                ? { commitLabel: blunderCommitLabel(g)! }
-                                : {}),
-                              ...(ctl.blunder.note ? { commitDescribedBy: BLUNDER_NOTE_ID } : {}),
-                              onCommitIntent: () => ctl.blunder.prime(),
-                              noteSlot: (
-                                <>
-                                  <BlunderNote g={g} />
-                                  <StagedNote g={g} />
-                                  {/* The decision panel owns the rail (a defence, a choice): the hint shows here. */}
-                                  {coachRoom &&
-                                    cmode === 'strip' &&
-                                    tall &&
-                                    coach.hint.status !== 'idle' && (
-                                      <div className="hint-in-decision">
-                                        <HintBody g={g} />
-                                      </div>
-                                    )}
-                                </>
-                              ),
-                            }
-                          : {})}
-                        {...(tutorialOn ? { tutorial: true } : {})}
-                        {...(tutorialSlot || drillSlot
-                          ? { tutorialSlot: tutorialSlot ?? drillSlot }
-                          : {})}
-                      />
-                    )}
+                    {choring
+                      ? choreFloat
+                        ? decisionPanel(undefined, { title: 'By hand' })
+                        : choreBar(undefined)
+                      : floatDec
+                        ? decisionPanel(undefined, {})
+                        : decisionPanel(undefined)}
                     {ctl.toast && (
                       <p
                         className="toast"
@@ -2232,7 +2317,7 @@ export function Game({
                           top={coachTop}
                           height={coachH}
                           mode={cmode}
-                          decisionTall={tall}
+                          decisionTall={owed}
                           onWhy={() => {
                             const i = ctl.lastWhy();
                             if (i !== null) {
@@ -2338,6 +2423,20 @@ export function Game({
                   (names.hotseat || view.result.winner === me)
                 }
               />
+              {choreFloat && choreBar({ board: boardEl, anchor: choreAnchor })}
+              {floatDec &&
+                decisionPanel({
+                  board: boardEl,
+                  anchor: floatAnchor,
+                  // A battle's prompt covers neither of its two cards.
+                  ...(view.battle
+                    ? {
+                        avoid: `[data-handle="${view.battle.attacker}"], [data-handle="${view.battle.target}"]`,
+                      }
+                    : ui.kind === 'confirm'
+                      ? { avoid: `[data-handle="${ui.attacker}"]` }
+                      : {}),
+                })}
               {bar && (
                 <ActionBar
                   g={g}
@@ -2357,10 +2456,16 @@ export function Game({
                   role="status"
                   style={
                     why.at
-                      ? {
-                          left: Math.min(why.at.x, L.boardW - 300),
-                          top: Math.max(4, why.at.y - 40),
-                        }
+                      ? why.at.y > 110
+                        ? {
+                            left: Math.min(why.at.x, L.boardW - 300),
+                            // Above the card, growing upward, so the card stays readable.
+                            bottom: Math.max(4, L.H - why.at.y + 6),
+                          }
+                        : {
+                            left: Math.min(why.at.x, L.boardW - 300),
+                            top: why.at.y + why.at.h + 6,
+                          }
                       : { left: L.axis - 150, top: L.mid.y - 44 }
                   }
                 >
@@ -2500,7 +2605,6 @@ function ActionBar({
   onDetails: (h: string) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
   const ui = g.ui;
   const c = g.cardOf(handle);
   const items: {
@@ -2620,66 +2724,17 @@ function ActionBar({
     items.push(...mainMoves(g, handle, { onTarget, onCount, onPick: () => undefined }));
     items.push({ label: 'Details', key: 'I', run: () => onDetails(handle) });
   }
-  // Sits just above the card (below it when there is no room), inside the board.
-  const stateKey = `${mode}|${handle}|${ui.kind}|${items.length}|${note ?? ''}|${g.L.boardW}|${g.L.H}`;
-  useLayoutEffect(() => {
-    const place = () => {
-      const el = ref.current;
-      const card = board?.querySelector<HTMLElement>(anchor ?? `[data-handle="${handle}"]`);
-      if (!el || !card || !board) return;
-      const o = board.getBoundingClientRect();
-      const r = card.getBoundingClientRect();
-      const w = el.offsetWidth;
-      const h = el.offsetHeight;
-      const cx = r.x - o.x + r.width / 2;
-      const cy = r.y - o.y + r.height / 2;
-      const clampX = (x: number) => Math.max(4, Math.min(x, g.L.boardW - w - 4));
-      const clampY = (y: number) => Math.max(4, Math.min(y, g.L.H - h - 4));
-      // Above the card, else below, else beside it: the first place that covers no card the
-      // player may need to press (a lit Blocker in front of the attacked Leader, for one).
-      const spots = [
-        { left: clampX(cx - w / 2), top: r.y - o.y - h - 6 },
-        { left: clampX(cx - w / 2), top: r.y - o.y + r.height + 6 },
-        { left: r.x - o.x + r.width + 8, top: clampY(cy - h / 2) },
-        { left: r.x - o.x - w - 8, top: clampY(cy - h / 2) },
-      ].filter(
-        (p) => p.top >= 4 && p.top + h <= g.L.H - 4 && p.left >= 4 && p.left + w <= g.L.boardW - 4,
-      );
-      const busy = [...board.querySelectorAll<HTMLElement>('.bc.legal, .bc.selected')]
-        .filter((b) => b !== card)
-        .map((b) => b.getBoundingClientRect());
-      const clear = (p: { left: number; top: number }) =>
-        !busy.some(
-          (b) =>
-            p.left < b.x - o.x + b.width &&
-            p.left + w > b.x - o.x &&
-            p.top < b.y - o.y + b.height &&
-            p.top + h > b.y - o.y,
-        );
-      const pick = spots.find(clear) ??
-        spots[0] ?? { left: clampX(cx - w / 2), top: clampY(r.y - o.y + r.height + 6) };
-      const next = { left: Math.round(pick.left), top: Math.round(pick.top) };
-      setPos((p) => (p && p.left === next.left && p.top === next.top ? p : next));
-    };
-    place();
-    // The card may still be moving (the hand slides up when a card in it is selected): follow it
-    // until it has settled.
-    const t0 = performance.now();
-    let raf = requestAnimationFrame(function tick() {
-      place();
-      if (performance.now() - t0 < 600) raf = requestAnimationFrame(tick);
-    });
-    // A slide that ends later than that (a slow machine, or the hand settling after the pointer
-    // leaves it) still ends with the bar beside the card: every finished move on the board re-places it.
-    board?.addEventListener('transitionend', place);
-    board?.addEventListener('animationend', place);
-    return () => {
-      cancelAnimationFrame(raf);
-      board?.removeEventListener('transitionend', place);
-      board?.removeEventListener('animationend', place);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stateKey, board]);
+  // Sits just above the card (below it when there is no room), inside the board, and holds still
+  // once shown (beside.ts).
+  const stateKey = `${mode}|${handle}|${ui.kind}|${items.length}|${note ?? ''}`;
+  const pos = useBeside(
+    ref,
+    board,
+    anchor ?? `[data-handle="${handle}"]`,
+    `${mode}|${handle}`,
+    stateKey,
+    { w: g.L.boardW, h: g.L.H },
+  );
   // The first action takes focus when the bar opens or changes state, as the action menu did.
   useEffect(() => {
     if (ui.kind === 'target') return; // focus is on the first lit target
@@ -2897,7 +2952,12 @@ function ChoreBar({
   nudge,
   onOne,
   onAll,
+  float,
+  bounds,
 }: {
+  /** On the board, beside the pile or card the step concerns; absent, in the rail. */
+  float?: { board: HTMLElement | null; anchor: string } | undefined;
+  bounds: { w: number; h: number };
   run: Chore[];
   left: number;
   name: (h: string) => string;
@@ -2910,6 +2970,16 @@ function ChoreBar({
   const { what, how } = describeRun(run, name);
   const ref = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLElement>(null);
+  const spot = useBeside(
+    box,
+    float?.board ?? null,
+    float?.anchor ?? '',
+    float?.anchor ?? '',
+    `${what}|${left}`,
+    bounds,
+    '.actionbar',
+    true,
+  );
   // A press on the wrong pile shakes the bar once (none with reduced motion).
   useEffect(() => {
     if (nudge === 0 || motionReduced()) return;
@@ -2941,8 +3011,14 @@ function ChoreBar({
     <section
       id="chores"
       ref={box}
-      className="decision chores"
-      style={{ top, height }}
+      className={`decision chores${float ? ' floating' : ''}`}
+      style={
+        float
+          ? spot
+            ? { left: spot.left, top: spot.top, ...(spot.maxH ? { maxHeight: spot.maxH } : {}) }
+            : { left: 0, top: 0, opacity: 0 }
+          : { top, height }
+      }
       aria-labelledby="chores-title"
       data-kind={run[0]?.kind ?? 'none'}
     >

@@ -65,19 +65,27 @@ export function RailHeader({
           type="button"
           className="iconbtn"
           aria-label="Game menu"
+          title="Game menu"
           aria-haspopup="menu"
           aria-expanded={menuOpen}
           onClick={onMenu}
         >
           ≡
         </button>
-        <button type="button" className="iconbtn" aria-label="Fullscreen" onClick={onFullscreen}>
+        <button
+          type="button"
+          className="iconbtn"
+          aria-label="Fullscreen"
+          title="Fullscreen"
+          onClick={onFullscreen}
+        >
           ⤢
         </button>
         <button
           type="button"
           className="iconbtn"
           aria-label="Leave the game (Home)"
+          title="Leave the game (Home)"
           onClick={onHome}
         >
           ⌂
@@ -186,6 +194,7 @@ export function GameLog({
                   <button
                     type="button"
                     className="log-rw"
+                    title="Rewind to before this move"
                     aria-label={`Rewind to before: ${spokenArrows(l.text)}`}
                     onClick={() => onRewindTo(l.index)}
                   >

@@ -5,6 +5,7 @@
  * It goes tall for Block, Counter, Trigger, the attack confirm, a battle in progress and picks.
  */
 import { useEffect, useRef, type ReactNode } from 'react';
+import { useBeside } from '../game/beside.ts';
 import type { Action, PlayerId } from '@optcg/engine';
 import { CardFace } from '../../art/index.ts';
 import { Arrows } from '../arrows.tsx';
@@ -65,6 +66,21 @@ interface Foot {
   equal?: boolean;
 }
 
+/** The short body, where the height is too little for the long one. */
+const compact = (g: G): boolean => g.L.rail.tall.parts[1] < 400;
+
+/** Where a prompt on the board sits (beside.ts). */
+export interface FloatAt {
+  board: HTMLElement | null;
+  /** CSS selector of the card or zone the prompt concerns. */
+  anchor: string;
+  /** CSS selector of what it must not cover, besides the lit cards. */
+  avoid?: string;
+}
+
+/** The current decision's title, for the rail while its prompt is on the board. */
+export const decisionTitle = (g: G): string => contentFor(g).title;
+
 export function DecisionPanel({
   g,
   top,
@@ -77,7 +93,18 @@ export function DecisionPanel({
   onCommitIntent,
   tutorial = false,
   tutorialSlot,
+  float,
+  rest,
 }: {
+  /**
+   * The rail's foot while the prompt is on the board (owner, 2026-12-09; D2): what is being asked,
+   * in a line, and End turn, which waits for the answer. The lesson's step card stays here, and
+   * keeps its state: this is the same component in the same place as the rail's own panel.
+   * `title` replaces the decision's (a by-hand step).
+   */
+  rest?: { title?: string } | undefined;
+  /** The prompt is on the board, beside what it concerns; absent, the panel is in the rail. */
+  float?: FloatAt | undefined;
   g: G;
   top: number;
   parts: [number, number, number];
@@ -134,7 +161,7 @@ export function DecisionPanel({
         }
       : base;
   useEffect(() => {
-    if (focusSignal === 0) return;
+    if (focusSignal === 0 || rest) return;
     // Focus the first choice when there is one (accessibility §3.2), else the heading.
     const t = setTimeout(() => {
       const root = headRef.current?.closest('section');
@@ -142,13 +169,66 @@ export function DecisionPanel({
       (first ?? headRef.current)?.focus();
     }, 30);
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusSignal]);
   const [hh, bh, fh] = parts;
+  const boxRef = useRef<HTMLElement>(null);
+  const kindKey = `${g.view.decision?.kind ?? ''}|${g.ui.kind}`;
+  const spot = useBeside(
+    boxRef,
+    float?.board ?? null,
+    float?.anchor ?? '',
+    `${kindKey}|${float?.anchor ?? ''}`,
+    `${content.title}|${g.staging.blocker ?? ''}|${g.staging.counters.length}|${g.picks.length}`,
+    { w: g.L.boardW, h: g.L.H },
+    // Never over a card's own bar.
+    float?.avoid ? `.actionbar, ${float.avoid}` : '.actionbar',
+    true,
+  );
+  if (rest)
+    return (
+      <section
+        className="decision rail-rest"
+        style={{ top, height: hh + bh + fh }}
+        aria-label="Turn"
+        data-testid="rail-rest"
+      >
+        <div className="dec-head" style={{ minHeight: hh }}>
+          <h2 className="rest-title">
+            <Arrows text={rest.title ?? content.title} />
+          </h2>
+        </div>
+        <div className="dec-body" style={{ height: bh }}>
+          {null}
+          {null}
+          {tutorialSlot}
+          <p className="subtle">
+            {rest.title
+              ? 'Do it on the board, at the pile or card it is about.'
+              : 'Answer on the board, beside the card it is about.'}
+          </p>
+        </div>
+        <div className="dec-foot" style={{ height: fh }}>
+          <span className="grow" />
+          <button type="button" className="btn big primary" aria-disabled="true">
+            <span className="lbl2">End turn</span>
+            <span className="sub">{rest.title ? 'after these steps' : 'after this choice'}</span>
+          </button>
+        </div>
+      </section>
+    );
   return (
     <section
       id="decision"
-      className={`decision ${content.tall ? 'tall' : ''}`}
-      style={{ top, height: hh + bh + fh }}
+      ref={boxRef}
+      className={`decision ${float ? 'floating' : content.tall ? 'tall' : ''}`}
+      style={
+        float
+          ? spot
+            ? { left: spot.left, top: spot.top, ...(spot.maxH ? { maxHeight: spot.maxH } : {}) }
+            : { left: 0, top: 0, opacity: 0 }
+          : { top, height: hh + bh + fh }
+      }
       aria-labelledby="decision-title"
       data-kind={g.mine ? (g.view.decision?.kind ?? 'none') : g.view.result ? 'over' : 'waiting'}
       data-mode={g.ui.kind}
@@ -180,7 +260,12 @@ export function DecisionPanel({
           <Arrows text={content.title} />
         </h2>
       </div>
-      <div className="dec-body" style={{ height: bh }} ref={firstRef} hidden={bodyHidden}>
+      <div
+        className="dec-body"
+        style={float ? undefined : { height: bh }}
+        ref={firstRef}
+        hidden={bodyHidden}
+      >
         {g.ctl.error && (
           <p className="dec-error" role="alert">
             {g.ctl.error}
@@ -203,7 +288,7 @@ export function DecisionPanel({
       </div>
       <div
         className={`dec-foot ${content.foot.equal ? 'equal' : ''}`}
-        style={{ height: fh }}
+        style={float ? undefined : { height: fh }}
         onPointerEnter={onCommitIntent}
         onFocusCapture={onCommitIntent}
         // Buttons only: focus mode here lets NVDA pass single-key shortcuts (`.`, `E`, `S`) to the
@@ -1112,7 +1197,7 @@ function confirmContent(g: G, attacker: string, target: string): Content {
   // The coach's additions (learning-ui §2.7) are for games against the AI, and only where the
   // tall body has room: a short window keeps one line, so a tall body never scrolls (board.md §3.9).
   const coachOn = !g.ctl.hotseat;
-  const short = g.L.rail.tall.parts[1] < 400;
+  const short = compact(g);
   return {
     title: `Attack · ${g.nameOf(attacker)} → ${t?.zone === 'leader' ? 'their Leader' : g.nameOf(target)}`,
     tall: true,
@@ -1457,7 +1542,7 @@ function defenceContent(g: G): Content {
             {s.blocker ? 'K.O.s the Blocker' : 'hits'}. Add {num(need)} more, or keep your cards.
           </p>
         )}
-        {!hidden && !g.ctl.hotseat && g.L.rail.tall.parts[1] >= 400 && (
+        {!hidden && !g.ctl.hotseat && !compact(g) && (
           <WhatYouHave
             counters={counterCards.length}
             worth={counterCards.reduce((t, c) => t + (g.cardOf(c.handle)?.counter ?? 0), 0)}
@@ -1466,12 +1551,8 @@ function defenceContent(g: G): Content {
             staged={s.counters.length}
           />
         )}
-        {!g.ctl.hotseat && ap === tp && (
-          <RuleNote kind="ties" compact={g.L.rail.tall.parts[1] < 400} />
-        )}
-        {!g.ctl.hotseat && staged && !hidden && (
-          <RuleNote kind="battle" compact={g.L.rail.tall.parts[1] < 400} />
-        )}
+        {!g.ctl.hotseat && ap === tp && <RuleNote kind="ties" compact={compact(g)} />}
+        {!g.ctl.hotseat && staged && !hidden && <RuleNote kind="battle" compact={compact(g)} />}
         {g.ctl.hotseat && !hidden && (
           // F13b.3: the attacker looks away while the defender's hand shows. A table convention,
           // not security: the line is the same for any hand.

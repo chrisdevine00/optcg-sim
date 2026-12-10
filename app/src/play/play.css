@@ -961,6 +961,20 @@ body:has(.play) {
   background: var(--color-opponent);
   color: var(--color-on-opponent);
 }
+/* "Why?" and Rewind show on the line the pointer or the keyboard is on (owner, 2026-12-10);
+   they keep their place in the line, so nothing shifts. A touch screen has no hover: shown. */
+@media (hover: hover) {
+  .log-row .log-why,
+  .log-row .log-rw {
+    opacity: 0;
+  }
+  .log-row:hover .log-why,
+  .log-row:hover .log-rw,
+  .log-row:focus-within .log-why,
+  .log-row:focus-within .log-rw {
+    opacity: 1;
+  }
+}
 .log-why {
   min-height: 24px;
   margin-left: 4px;
@@ -1064,6 +1078,45 @@ body:has(.play) {
   flex-direction: column;
   z-index: 3;
   border-top: 1px solid var(--color-line);
+}
+/* A prompt on the board, beside the card or zone it concerns (owner, 2026-12-09; D2). */
+.decision.floating {
+  right: auto;
+  width: 340px;
+  max-height: min(78vh, 620px);
+  /* Above the spread of cards an effect shows, which it answers. */
+  z-index: calc(var(--z-dock) - 1);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-3);
+  box-shadow: var(--elev-3);
+  overflow: hidden;
+}
+.decision.floating .dec-head {
+  min-height: 32px;
+}
+.decision.floating .dec-foot {
+  min-height: 56px;
+  padding-block: 6px;
+}
+/* The opening hand is on the board beside this prompt: its list is for a screen reader. */
+.decision.floating .hand-list {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.decision.chores.floating {
+  width: 300px;
+}
+/* The rail's foot while the prompt is on the board. */
+.rail-rest .rest-title {
+  margin: 0;
+  flex: 1;
+  padding: 4px 0;
+  font: var(--weight-semibold) var(--text-md) / 18px var(--font-ui);
+  color: var(--color-text-muted);
 }
 .dec-head {
   flex: none;

@@ -34,7 +34,7 @@ export function spotOf(el: Element): Spot | null {
     const items = [...document.querySelectorAll(`[data-zone="${zone}"][data-item]`)];
     return { zone, index: Math.max(0, items.indexOf(item)), decision: false };
   }
-  if (el.closest('#decision')) return { zone: null, index: 0, decision: true };
+  if (el.closest('#decision, .rail-rest')) return { zone: null, index: 0, decision: true };
   return null;
 }
 

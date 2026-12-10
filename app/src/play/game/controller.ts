@@ -171,6 +171,26 @@ export interface GameConfig {
   };
 }
 
+/** The card a refused action was about, where the refusal is shown. */
+function refusedAt(a: Action): string | null {
+  switch (a.type) {
+    case 'playCard':
+    case 'activate':
+    case 'counter':
+      return a.card;
+    case 'giveDon':
+      return a.target;
+    case 'attack':
+      return a.attacker;
+    case 'block':
+      return a.blocker;
+    case 'pick':
+      return typeof a.choice === 'string' ? a.choice : null;
+    default:
+      return null;
+  }
+}
+
 /** The tutorial's narrowing of the engine's own legal actions (see `GameConfig.tutorial`). */
 export interface TutorialFilter {
   allow(action: Action, view: ProjectedView): boolean;
@@ -180,6 +200,11 @@ export interface TutorialFilter {
    * (a card that is not lit, End turn when it is not allowed): `handle` is the card, or null.
    */
   onStray?(handle: string | null): void;
+  /**
+   * What the last refusal said: what was wrong and what comes first. The board shows it at the
+   * card that was pressed (owner, 2026-12-09). Absent or null: nothing is shown there.
+   */
+  refusal?(): string | null;
   /**
    * A board lesson: End turn is shown unavailable, with this reason, while the step does not
    * allow it, so the lit button is always the action to take (owner's review, 2026-12-09).
@@ -1658,11 +1683,15 @@ export class GameController {
     return true;
   }
 
+  /** The last action a lesson refused, and the card it was about (null: no card). */
+  refused: { handle: string | null; n: number } | null = null;
+
   /** Apply one view action for the screen's player. */
   act(action: Action, intentId?: string, opts?: { skipGate?: boolean }): boolean {
     if (!this.myDecision()) return false;
     const t = this.config.tutorial;
     if (t && !t.allow(action, this.view())) {
+      this.refused = { handle: refusedAt(action), n: (this.refused?.n ?? 0) + 1 };
       t.onBlocked(action);
       return false;
     }
@@ -1716,6 +1745,7 @@ export class GameController {
       if (v.decision?.player !== me) break;
       const t = this.config.tutorial;
       if (t && !t.allow(a, this.view())) {
+        this.refused = { handle: refusedAt(a), n: (this.refused?.n ?? 0) + 1 };
         t.onBlocked(a);
         break;
       }
