@@ -135,9 +135,9 @@ body:has(.play) {
   width: 100%;
   height: 100%;
   background:
-    linear-gradient(45deg, transparent 46%, rgb(108 196 255 / 0.18) 46% 54%, transparent 54%) 0 0 /
-      12px 12px,
-    #1d2633;
+    linear-gradient(45deg, transparent 46%, var(--c-sky-18) 46% 54%, transparent 54%) 0 0 / 12px
+      12px,
+    var(--c-1d2633);
 }
 /* Live-value plates: opaque, upright, re-anchored to the rotated box (board.md §2.3) */
 .bp {
@@ -153,7 +153,7 @@ body:has(.play) {
   justify-content: center;
   border-radius: var(--radius-1);
   white-space: nowrap;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
+  box-shadow: 0 0 0 1px var(--c-white-08);
 }
 .bp.cost {
   left: var(--badge-inset);
@@ -249,7 +249,7 @@ body:has(.play) {
   box-shadow: 0 0 0 1.5px var(--color-mat);
 }
 .has-back-don-front .don-under i {
-  background: #e9e7e4 var(--back-don-front) center / 107% 107% no-repeat;
+  background: var(--c-e9e7e4) var(--back-don-front) center / 107% 107% no-repeat;
 }
 /* Chip slots (board.md §2.3): the art window's middle band, or below a rested card */
 .cchip {
@@ -425,20 +425,20 @@ body:has(.play) {
 .back {
   position: absolute;
   border-radius: 4px;
-  border: 1px solid #66778c;
+  border: 1px solid var(--c-66778c);
   background:
-    linear-gradient(45deg, transparent 46%, rgb(108 196 255 / 0.18) 46% 54%, transparent 54%) 0 0 /
-      12px 12px,
-    linear-gradient(-45deg, transparent 46%, rgb(108 196 255 / 0.18) 46% 54%, transparent 54%) 0 0 /
-      12px 12px,
-    #1d2633;
+    linear-gradient(45deg, transparent 46%, var(--c-sky-18) 46% 54%, transparent 54%) 0 0 / 12px
+      12px,
+    linear-gradient(-45deg, transparent 46%, var(--c-sky-18) 46% 54%, transparent 54%) 0 0 / 12px
+      12px,
+    var(--c-1d2633);
   box-shadow: var(--elev-1);
 }
 .back::after {
   content: '';
   position: absolute;
   inset: 22% 30%;
-  border: 2px solid rgb(174 183 195 / 0.5);
+  border: 2px solid var(--c-slate-50);
   transform: rotate(45deg);
   border-radius: 3px;
 }
@@ -549,7 +549,7 @@ body:has(.play) {
   place-items: center;
   color: var(--color-on-don);
   font: 700 12px/1 var(--font-ui);
-  box-shadow: 0 0 0 1px rgb(6 8 11 / 0.6);
+  box-shadow: 0 0 0 1px var(--c-ink-60);
 }
 .tok.faded {
   opacity: 0.55;
@@ -1858,7 +1858,7 @@ span.dock-move[data-off] {
   z-index: 90;
   display: grid;
   place-items: center;
-  background: rgb(6 8 11 / 0.96);
+  background: var(--c-ink-96);
   backdrop-filter: blur(8px);
 }
 .curtain-card {
@@ -2136,9 +2136,9 @@ span.dock-move[data-off] {
     linear-gradient(var(--color-surface-2) 30%, transparent) center top / 100% 32px no-repeat local,
     linear-gradient(transparent, var(--color-surface-2) 70%) center bottom / 100% 32px no-repeat
       local,
-    radial-gradient(farthest-side at 50% 0, rgb(0 0 0 / 0.55), transparent) center top / 100% 12px
+    radial-gradient(farthest-side at 50% 0, var(--c-black-55), transparent) center top / 100% 12px
       no-repeat scroll,
-    radial-gradient(farthest-side at 50% 100%, rgb(0 0 0 / 0.55), transparent) center bottom / 100%
+    radial-gradient(farthest-side at 50% 100%, var(--c-black-55), transparent) center bottom / 100%
       12px no-repeat scroll;
 }
 .dock-body {
@@ -2291,7 +2291,7 @@ span.dock-move[data-off] {
   font: 700 12px/1 var(--font-num);
   font-feature-settings: var(--font-num-features);
   white-space: nowrap;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+  box-shadow: 0 0 0 1px var(--c-white-10);
 }
 .roomy .tg {
   height: 20px;
@@ -2449,7 +2449,7 @@ span.dock-move[data-off] {
 }
 .bc.drag-ghost.lifted .face {
   box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.6),
+    0 0 0 1px var(--c-black-60),
     var(--elev-drag);
 }
 /* By finger: a soft mark where the fingertip is, under the card that rides above it */
@@ -2460,8 +2460,8 @@ span.dock-move[data-off] {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.18);
-  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.35);
+  background: var(--c-white-18);
+  box-shadow: 0 0 0 2px var(--c-white-35);
   transition: opacity 120ms;
 }
 /* Where a dropped card will go: a faint outline of it in its place */
@@ -2469,7 +2469,7 @@ span.dock-move[data-off] {
   position: absolute;
   border: 2px dashed var(--color-accent);
   border-radius: 6px;
-  background: rgb(108 196 255 / 0.08);
+  background: var(--c-sky-08);
 }
 /* A drop off every target: a short word at the pointer, then gone */
 .drag-nope {
@@ -2520,8 +2520,8 @@ span.dock-move[data-off] {
 .tok.drag-ghost {
   position: absolute;
   box-shadow:
-    0 0 0 1px rgb(6 8 11 / 0.6),
-    0 10px 20px rgb(0 0 0 / 0.55);
+    0 0 0 1px var(--c-ink-60),
+    0 10px 20px var(--c-black-55);
 }
 .drag-aim {
   position: absolute;
@@ -2569,7 +2569,7 @@ span.dock-move[data-off] {
   place-items: center;
   border: 2px solid var(--color-accent);
   border-radius: 10px;
-  background: rgb(108 196 255 / 0.1);
+  background: var(--c-sky-10);
   box-shadow: 0 0 14px var(--color-legal-glow);
   transition:
     transform 90ms var(--ease-standard),
@@ -2583,26 +2583,26 @@ span.dock-move[data-off] {
 }
 .dspot.attack {
   border-color: var(--color-attack);
-  box-shadow: 0 0 14px rgb(255 107 122 / 0.3);
+  box-shadow: 0 0 14px var(--c-rose-30);
 }
 .dspot.don {
   border-color: var(--color-don);
-  box-shadow: 0 0 14px rgb(183 163 255 / 0.3);
+  box-shadow: 0 0 14px var(--c-violet-30);
 }
 .dspot.over {
   border-width: 3px;
-  background: rgb(108 196 255 / 0.2);
-  box-shadow: 0 0 22px rgb(108 196 255 / 0.5);
+  background: var(--c-sky-20);
+  box-shadow: 0 0 22px var(--c-sky-50);
 }
 .dspot.on-card.over {
   background: transparent;
   transform: scale(1.04);
 }
 .dspot.attack.over {
-  box-shadow: 0 0 22px rgb(255 107 122 / 0.55);
+  box-shadow: 0 0 22px var(--c-rose-55);
 }
 .dspot.don.over {
-  box-shadow: 0 0 22px rgb(183 163 255 / 0.55);
+  box-shadow: 0 0 22px var(--c-violet-55);
 }
 .dspot-label {
   display: flex;
@@ -2779,8 +2779,8 @@ span.dock-move[data-off] {
    colour under it shows while it loads. */
 .has-back-card .back,
 .has-back-card .back-face {
-  background: #14213d var(--back-card) center / 107% 107% no-repeat;
-  border-color: rgb(0 0 0 / 0.4);
+  background: var(--c-14213d) var(--back-card) center / 107% 107% no-repeat;
+  border-color: var(--c-black-40);
 }
 /* The printed image has its own rounded corners on a white ground. The image is drawn 7% larger
    than the box, which pushes those white corners outside it, and the box is rounded in proportion
@@ -2791,7 +2791,7 @@ span.dock-move[data-off] {
   border-radius: 5% / 3.6%;
   border-width: 0;
   box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.45),
+    0 0 0 1px var(--c-black-45),
     var(--elev-1);
 }
 .has-back-card .back.land {
@@ -2816,15 +2816,15 @@ span.dock-move[data-off] {
   transform: translate(-50%, -50%) rotate(90deg);
 }
 .has-back-don .dondeck .tok {
-  background: #f4f4f2 var(--back-don) center / 107% 107% no-repeat;
-  border-color: rgb(0 0 0 / 0.4);
+  background: var(--c-f4f4f2) var(--back-don) center / 107% 107% no-repeat;
+  border-color: var(--c-black-40);
 }
 /* A DON!! card face up (the cost area, and the one being dragged): the official front. The ◆ is
    the plain token's mark, so it goes. A rested DON!! is the same card turned on its side, a
    little dimmer; its count beside it says "rested" in words. */
 .has-back-don-front .costarea .tok,
 .has-back-don-front .tok.drag-ghost {
-  background: #e9e7e4 var(--back-don-front) center / 107% 107% no-repeat;
+  background: var(--c-e9e7e4) var(--back-don-front) center / 107% 107% no-repeat;
   border-radius: 5% / 3.6%;
   color: transparent;
   font-size: 0;
@@ -2842,7 +2842,7 @@ span.dock-move[data-off] {
   top: 50%;
   width: calc(100% * 63 / 88);
   height: calc(100% * 88 / 63);
-  background: #e9e7e4 var(--back-don-front) center / 107% 107% no-repeat;
+  background: var(--c-e9e7e4) var(--back-don-front) center / 107% 107% no-repeat;
   transform: translate(-50%, -50%) rotate(90deg);
 }
 
@@ -2858,8 +2858,8 @@ span.dock-move[data-off] {
 }
 .board.playmat .costarea .tok {
   box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.5),
-    -2px 0 5px rgb(0 0 0 / 0.35);
+    0 0 0 1px var(--c-black-50),
+    -2px 0 5px var(--c-black-35);
 }
 
 /* ---------- The spread (board.md §3.16): cards laid out large across the middle ---------- */
@@ -2868,7 +2868,7 @@ span.dock-move[data-off] {
   left: 0;
   top: 0;
   z-index: calc(var(--z-dock) - 4);
-  background: rgb(6 8 11 / 0.82);
+  background: var(--c-ink-82);
 }
 .spread-head,
 .spread-foot {
@@ -2927,7 +2927,7 @@ span.dock-move[data-off] {
   text-align: center;
   font: var(--weight-semibold) 12px/18px var(--font-ui);
   color: var(--color-text);
-  background: rgb(6 8 11 / 0.88);
+  background: var(--c-ink-88);
   border-radius: var(--radius-1);
   pointer-events: none;
 }

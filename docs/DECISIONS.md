@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-10 — Slice 6b: every written-out color is a token, with no visible change
+
+- **Context:** the baseline critique found colors written out in the stylesheets (59 counted then); the owner asked for a slice of its own just before the design direction that moves them into tokens with nothing changing on screen.
+- **Decision:** all 62 distinct values (about 100 uses in `play.css`, `app.css`, both `fx.css`, `meta.css`, `tutorial.css` and the confetti's list) are now `--c-…` tokens in one block at the end of `app/src/styles/tokens.css`. No stylesheet outside the token file writes a color. The tokens are the same in both themes, because the written-out values were. The names say the value (`--c-black-55`, `--c-sky-18`, `--c-1d2633`): giving them roles is a design decision, and slice 7 makes it or retires them.
+- **How "no visible change" was checked:** each changed file, with every `var(--c-…)` put back to its value, is identical to the committed file (a script compared them). The contrast check, the unit tests and the end-to-end suite pass. The visual baselines were not run for this; the source comparison is exact, which a screenshot comparison is not.
+- **Rejected:** mapping the values onto existing semantic tokens now (most are the dark theme's values used in both themes, so the light theme would change); renaming by role (a guess before D1).
+
 ## 2026-12-10 — Slice 6: any card can be picked up; the opponent's side is mirrored
 
 - **Context:** slice 6 of the design revisions ("any card can be picked up and dragged anywhere; it lands or springs back; player 2's side mirrored, per D3; zone layout drawn closer to the real playmat, the visual finish with slice 7"), with D3 as decided: positions only, their cards upright.

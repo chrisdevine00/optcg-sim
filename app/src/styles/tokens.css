@@ -337,3 +337,71 @@
 :root {
   --color-surface: var(--color-surface-1);
 }
+
+/* Fixed colors (design revisions, slice 6b, 2026-12-10): every color that was written out in a
+   stylesheet, moved here unchanged. They are the same in both themes, as they were. The names say
+   the value; the design direction (slice 7) gives them roles or retires them. */
+:root {
+  --c-06080b: #06080b;
+  --c-14213d: #14213d;
+  --c-1d2530: #1d2530;
+  --c-1d2633: #1d2633;
+  --c-4f8fd6: #4f8fd6;
+  --c-4fb886: #4fb886;
+  --c-66778c: #66778c;
+  --c-6cc4ff: #6cc4ff;
+  --c-7be0a3: #7be0a3;
+  --c-8c96a3: #8c96a3;
+  --c-9b7be0: #9b7be0;
+  --c-amber-60: rgb(255 205 90 / 0.6);
+  --c-black-35: rgb(0 0 0 / 0.35);
+  --c-black-40: rgb(0 0 0 / 0.4);
+  --c-black-45: rgb(0 0 0 / 0.45);
+  --c-black-50: rgb(0 0 0 / 0.5);
+  --c-black-55: rgb(0 0 0 / 0.55);
+  --c-black-60: rgb(0 0 0 / 0.6);
+  --c-c79bff: #c79bff;
+  --c-cream-50: rgb(255 244 200 / 0.5);
+  --c-cream-60: rgb(255 244 200 / 0.6);
+  --c-cyan-50: rgb(110 220 255 / 0.5);
+  --c-e06a5e: #e06a5e;
+  --c-e5c454: #e5c454;
+  --c-e9e7e4: #e9e7e4;
+  --c-f4f4f2: #f4f4f2;
+  --c-ff6b7a: #ff6b7a;
+  --c-ff9aa6: #ff9aa6;
+  --c-ffd166: #ffd166;
+  --c-ffffff: #fff;
+  --c-gold-55: rgb(255 209 102 / 0.55);
+  --c-ink-60: rgb(6 8 11 / 0.6);
+  --c-ink-82: rgb(6 8 11 / 0.82);
+  --c-ink-88: rgb(6 8 11 / 0.88);
+  --c-ink-90: rgb(6 8 11 / 0.9);
+  --c-ink-96: rgb(6 8 11 / 0.96);
+  --c-lemon-50: rgb(255 228 120 / 0.5);
+  --c-lilac-08: rgb(199 155 255 / 0.08);
+  --c-orange-50: rgb(255 170 60 / 0.5);
+  --c-pink-45: rgb(255 130 235 / 0.45);
+  --c-rose-30: rgb(255 107 122 / 0.3);
+  --c-rose-55: rgb(255 107 122 / 0.55);
+  --c-sky-08: rgb(108 196 255 / 0.08);
+  --c-sky-10: rgb(108 196 255 / 0.1);
+  --c-sky-18: rgb(108 196 255 / 0.18);
+  --c-sky-20: rgb(108 196 255 / 0.2);
+  --c-sky-40: rgb(108 196 255 / 0.4);
+  --c-sky-45: rgb(108 196 255 / 0.45);
+  --c-sky-50: rgb(108 196 255 / 0.5);
+  --c-slate-50: rgb(174 183 195 / 0.5);
+  --c-violet-30: rgb(183 163 255 / 0.3);
+  --c-violet-55: rgb(183 163 255 / 0.55);
+  --c-white-00: rgb(255 255 255 / 0);
+  --c-white-04: rgb(255 255 255 / 0.04);
+  --c-white-08: rgb(255 255 255 / 0.08);
+  --c-white-10: rgb(255 255 255 / 0.1);
+  --c-white-18: rgb(255 255 255 / 0.18);
+  --c-white-20: rgb(255 255 255 / 0.2);
+  --c-white-35: rgb(255 255 255 / 0.35);
+  --c-white-55: rgb(255 255 255 / 0.55);
+  --c-white-70: rgb(255 255 255 / 0.7);
+  --c-white-85: rgb(255 255 255 / 0.85);
+}

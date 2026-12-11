@@ -2,12 +2,12 @@
 
 /* Card colours are game attributes, not UI meaning (visual-system §2.5): words and initials always accompany them. */
 :root {
-  --band-red: #e06a5e;
-  --band-green: #4fb886;
-  --band-blue: #4f8fd6;
-  --band-purple: #9b7be0;
-  --band-black: #8c96a3;
-  --band-yellow: #e5c454;
+  --band-red: var(--c-e06a5e);
+  --band-green: var(--c-4fb886);
+  --band-blue: var(--c-4f8fd6);
+  --band-purple: var(--c-9b7be0);
+  --band-black: var(--c-8c96a3);
+  --band-yellow: var(--c-e5c454);
 }
 
 .num {
@@ -256,7 +256,8 @@ kbd {
   inset: 0 0 42% 0;
   overflow: hidden;
   background:
-    repeating-linear-gradient(135deg, rgb(255 255 255 / 0.04) 0 6px, transparent 6px 12px), #1d2530;
+    repeating-linear-gradient(135deg, var(--c-white-04) 0 6px, transparent 6px 12px),
+    var(--c-1d2530);
 }
 /* The scan's clean band (rows 6-40%) fills the window; the printed power box above and the SAMPLE band
    (40-60%) below stay out of view (M1-18). */
@@ -321,7 +322,7 @@ kbd {
   font: var(--weight-bold) var(--badge-num-size) / 1 var(--font-num);
   font-feature-settings: var(--font-num-features);
   border-radius: var(--radius-1);
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
+  box-shadow: 0 0 0 1px var(--c-white-08);
 }
 .plate-cost {
   left: var(--badge-inset);
@@ -399,7 +400,7 @@ kbd {
   white-space: nowrap;
   background: var(--color-plate);
   color: var(--color-plate-text);
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2);
+  box-shadow: 0 0 0 1px var(--c-white-20);
 }
 /* Compact tiles show the chip's icon only, so it never reaches the Counter plate (M1-37); the word stays in
    the tile's accessible name and the chip's title. Roomy tiles have room for the word. */
@@ -423,7 +424,7 @@ kbd {
 .face-band-ini {
   display: block;
   font: var(--weight-bold) 12px/14px var(--font-ui);
-  color: #06080b;
+  color: var(--c-06080b);
   padding-left: 4px;
 }
 
@@ -1100,8 +1101,8 @@ kbd {
 .home {
   position: relative;
   background:
-    radial-gradient(60rem 26rem at 0% 0%, rgb(108 196 255 / 0.1), transparent 70%),
-    radial-gradient(40rem 22rem at 85% 10%, rgb(199 155 255 / 0.08), transparent 70%);
+    radial-gradient(60rem 26rem at 0% 0%, var(--c-sky-10), transparent 70%),
+    radial-gradient(40rem 22rem at 85% 10%, var(--c-lilac-08), transparent 70%);
 }
 .home > h1 {
   font-size: clamp(34px, 5vw, 56px);
@@ -1115,7 +1116,7 @@ kbd {
   height: 4px;
   margin-top: var(--space-3);
   border-radius: 2px;
-  background: linear-gradient(90deg, #6cc4ff, #c79bff);
+  background: linear-gradient(90deg, var(--c-6cc4ff), var(--c-c79bff));
 }
 .home .home-actions .btn {
   padding: 10px 18px;
@@ -1136,10 +1137,10 @@ kbd {
   width: 126px;
   height: 176px;
   border-radius: 5% / 3.6%;
-  background: #14213d var(--back-card, none) center / 107% 107% no-repeat;
+  background: var(--c-14213d) var(--back-card, none) center / 107% 107% no-repeat;
   box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.5),
-    0 14px 30px rgb(0 0 0 / 0.5);
+    0 0 0 1px var(--c-black-50),
+    0 14px 30px var(--c-black-50);
   transform-origin: 50% 120%;
 }
 .home-art span:nth-child(1) {

@@ -5,7 +5,14 @@
  */
 import { useState } from 'react';
 
-const COLORS = ['#ff6b7a', '#ffd166', '#6cc4ff', '#7be0a3', '#c79bff', '#ffffff'];
+const COLORS = [
+  'var(--c-ff6b7a)',
+  'var(--c-ffd166)',
+  'var(--c-6cc4ff)',
+  'var(--c-7be0a3)',
+  'var(--c-c79bff)',
+  'var(--c-ffffff)',
+];
 
 export function Confetti({ pieces = 70 }: { pieces?: number }) {
   const [bits] = useState(() =>

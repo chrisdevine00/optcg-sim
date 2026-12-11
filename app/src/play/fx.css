@@ -57,11 +57,11 @@
 @keyframes fx-flash {
   0% {
     filter: brightness(2.2);
-    box-shadow: 0 0 0 3px rgb(255 255 255 / 0.7);
+    box-shadow: 0 0 0 3px var(--c-white-70);
   }
   100% {
     filter: none;
-    box-shadow: 0 0 0 0 rgb(255 255 255 / 0);
+    box-shadow: 0 0 0 0 var(--c-white-00);
   }
 }
 /* A DON!! card lands in the cost area. */
@@ -124,7 +124,7 @@
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  box-shadow: 0 0 0 5px rgb(108 196 255 / 0.4);
+  box-shadow: 0 0 0 5px var(--c-sky-40);
   opacity: 0;
   animation: fx-glow 1.8s var(--ease-soft) 400ms infinite;
 }
@@ -154,7 +154,7 @@
 .fx-burst.fx-ko i {
   background: radial-gradient(
     circle,
-    rgb(255 255 255 / 0.85) 0 18%,
+    var(--c-white-85) 0 18%,
     var(--color-attack) 30%,
     transparent 62%
   );
@@ -181,15 +181,15 @@
   transform: translate(-50%, -50%);
   padding: 2px 10px;
   border-radius: 999px;
-  background: rgb(6 8 11 / 0.82);
-  color: var(--color-danger-text, #ff9aa6);
+  background: var(--c-ink-82);
+  color: var(--color-danger-text, var(--c-ff9aa6));
   font: 800 20px/1.2 var(--font-display, var(--font-ui));
   letter-spacing: 0.02em;
   animation: fx-float 1100ms var(--ease-enter) both;
 }
 .fx-burst.fx-ko span {
   font-size: 26px;
-  color: #fff;
+  color: var(--c-ffffff);
   background: var(--color-attack);
 }
 @keyframes fx-float {
@@ -263,7 +263,7 @@
 }
 .fx-banner span {
   padding: 8px 44px;
-  background: linear-gradient(90deg, transparent, rgb(6 8 11 / 0.9) 18% 82%, transparent);
+  background: linear-gradient(90deg, transparent, var(--c-ink-90) 18% 82%, transparent);
   color: var(--color-text);
   font: 800 30px/1.2 var(--font-display, var(--font-ui));
   letter-spacing: 0.03em;
@@ -295,8 +295,8 @@
   animation: fx-result 4000ms var(--ease-pop) both;
 }
 .fx-banner.fx-win span {
-  color: #ffd166;
-  text-shadow: 0 0 24px rgb(255 209 102 / 0.55);
+  color: var(--c-ffd166);
+  text-shadow: 0 0 24px var(--c-gold-55);
 }
 .fx-banner.fx-loss span {
   color: var(--color-text-muted);
