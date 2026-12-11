@@ -11,7 +11,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 const titleOf = async (page: Page) =>
-  (await page.getByRole('heading', { level: 1 }).innerText()).replace(/^[✓✗◌]\s*/, '').trim();
+  ((await page.getByRole('heading', { level: 1 }).textContent()) ?? '')
+    .replace(/^[✓✗◌]\s*/, '')
+    .trim();
 
 test('the drill list and each start screen', async ({ page }, info) => {
   await page.goto('drills');

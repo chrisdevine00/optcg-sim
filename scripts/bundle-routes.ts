@@ -34,7 +34,6 @@ export const ROUTE_LABELS: Record<string, string> = {
   'src/meta/MatchupGrid.tsx': 'Matchups',
   'src/meta/GuideRoute.tsx': 'Guide',
   'src/drills/DrillsHome.tsx': 'Drills home',
-  'src/looks/LookHome.tsx': 'Home under a look (slice 7 preview)',
   'src/drills/DrillStart.tsx': 'Drill start',
   'src/drills/DrillRun.tsx': 'Drill run',
   'src/rules/RulesRoute.tsx': 'Rules',

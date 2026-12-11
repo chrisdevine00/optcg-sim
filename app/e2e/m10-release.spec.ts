@@ -108,7 +108,7 @@ test.describe('About', () => {
     await page.goto('./about');
     await expect(page.getByRole('heading', { level: 1, name: 'About' })).toBeFocused();
     await expect(page).toHaveTitle('About · OPTCG Sim');
-    const h2s = await page.getByRole('heading', { level: 2 }).allInnerTexts();
+    const h2s = await page.getByRole('heading', { level: 2 }).allTextContents();
     expect(h2s).toEqual([
       'About',
       'Unofficial notice',

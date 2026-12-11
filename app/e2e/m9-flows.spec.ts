@@ -24,7 +24,7 @@ async function tabTo(page: Page, name: RegExp, max = 40) {
   for (let i = 0; i < max; i++) {
     const f = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement | null;
-      return (el?.getAttribute('aria-label') ?? el?.innerText ?? '').trim();
+      return (el?.getAttribute('aria-label') ?? el?.textContent ?? '').trim();
     });
     if (name.test(f)) return;
     await page.keyboard.press('Tab');
@@ -424,7 +424,7 @@ test('progress after two sessions names a lesson; exported and imported into a f
   await expect(page.getByRole('heading', { level: 1, name: 'Progress' })).toBeFocused();
   const work = page.getByRole('heading', { level: 2, name: /^Work on: / });
   await expect(work).toBeVisible();
-  const said = await work.innerText();
+  const said = (await work.textContent()) ?? '';
   await expect(page.getByRole('link', { name: /^Start lesson L\d+/ })).toBeVisible();
   await page.getByText('Mulligan trainer sessions as a table').click();
   const rows = page.getByRole('table', { name: /Mulligan trainer/ }).getByRole('row');

@@ -54,22 +54,24 @@ body:has(.play) {
   cursor: pointer;
 }
 .zlabel {
-  font: var(--weight-medium) var(--text-xs) / var(--leading-xs) var(--font-ui);
-  color: var(--color-text-muted);
+  font: italic var(--weight-display) var(--text-xs) / var(--leading-xs) var(--font-ui);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text);
   text-align: center;
   padding: 0 6px;
 }
 .slot {
-  border-radius: 6px;
+  border-radius: 8px;
 }
 .slot.outline {
-  border: 1px dashed var(--color-mat-line);
+  border: 1.5px solid var(--color-mat-line);
   display: grid;
   place-items: center;
 }
 .slot.empty,
 .z.slot.empty {
-  border: 1px dashed var(--color-mat-line);
+  border: 1.5px solid var(--color-mat-line);
   background: var(--color-mat-zone);
   display: grid;
   place-items: center;
@@ -1049,13 +1051,20 @@ body:has(.play) {
   vertical-align: 1px;
   text-indent: 0;
 }
+/* Who did it is a word in the player's color, not a filled plate: only buttons are filled
+   (DESIGN.md, "Only controls look pressable"). */
+.log-row .chip.actor {
+  background: none;
+  padding: 0;
+  font-style: italic;
+  font-weight: var(--weight-display);
+  text-transform: uppercase;
+}
 .chip.actor.you {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  color: var(--color-accent-text);
 }
 .chip.actor.opp {
-  background: var(--color-opponent);
-  color: var(--color-on-opponent);
+  color: var(--color-opponent-text);
 }
 /* "Why?" and Rewind show on the line the pointer or the keyboard is on (owner, 2026-12-10);
    they keep their place in the line, so nothing shifts. A touch screen has no hover: shown. */
@@ -1910,19 +1919,22 @@ span.dock-move[data-off] {
   align-items: start;
 }
 .setup-col {
-  border: 1px solid var(--color-line);
+  /* A printed zone of the mat, named on its line: a place, not a control. */
+  border: 1.5px solid var(--color-mat-rule);
   border-radius: var(--radius-3);
   padding: 12px 16px 16px;
   margin: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: var(--color-surface-1);
+  background: none;
   min-width: 0;
 }
 .setup-col legend {
-  font: var(--weight-semibold) var(--text-lg) / var(--leading-lg) var(--font-ui);
-  padding: 0 4px;
+  font: italic var(--weight-display) var(--text-sm) / var(--leading-lg) var(--font-ui);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0 6px;
 }
 .deck-picker.compact {
   border: 0;

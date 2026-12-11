@@ -10,7 +10,7 @@ body,
   margin: 0;
 }
 body {
-  background: var(--color-bg);
+  background: var(--color-mat);
   color: var(--color-text);
   font-family: var(--font-ui);
   font-size: var(--text-md);
@@ -23,6 +23,13 @@ h2,
 h3 {
   font-family: var(--font-display);
   font-weight: var(--weight-display);
+}
+/* The display voice (DESIGN.md): set like the power on a card. */
+h1,
+h2 {
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
 }
 h1 {
   font-size: var(--text-3xl);

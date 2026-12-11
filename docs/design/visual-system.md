@@ -1,5 +1,7 @@
 # Visual system
 
+> **Superseded for look and feel on 2026-12-11.** The owner chose the "Playmat" direction (DECISIONS, that date); `DESIGN.md` at the repo root is now the rulebook for color, type, surfaces and buttons, and `app/src/styles/tokens.css` holds the values. The colors and the Fraunces display face described below are the look that was replaced. The rules on contrast, numerals, badges and "color never carries meaning alone" still hold.
+
 **As of:** 2026-11-28 (M11: §1 revised for the full card face and the playmat arrangement, on the owner's decision). Revision 2 (2026-10-28) is in git history.
 **Tokens:** `docs/design/tokens.css`. That file is the source of truth for every value below. M0 copies it to `app/src/styles/tokens.css`.
 **Contrast check:** `.cache/design/contrast.mjs` parses `tokens.css` and checks every declared pair. M0 moves it into the build, where any failing pair fails CI (PLAN, M0 done criteria).

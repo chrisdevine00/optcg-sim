@@ -3,7 +3,6 @@ import { Header } from './Header.tsx';
 import { Footer } from './Footer.tsx';
 import { usePath } from './router.tsx';
 import { Home } from './routes/Home.tsx';
-import { currentLook } from './looks/look.ts';
 import { m9Route, type M9Page } from './routes/m9.ts';
 import { ErrorBoundary } from './shell/ErrorBoundary.tsx';
 import { NotFound } from './shell/NotFound.tsx';
@@ -51,8 +50,6 @@ const GATED_M9: ReadonlySet<M9Page> = new Set([
   'train-line',
 ]);
 
-// Slice 7: Home under one of the three looks being compared (looks/look.ts).
-const LookHome = lazy(() => import('./looks/LookHome.tsx'));
 const Fallback = () => <main className="page" id="main" aria-busy="true" />;
 
 export function App() {
@@ -198,13 +195,7 @@ function Routes({ path }: { path: string }) {
         </Guard>
       ) : path === '/' ? (
         <Guard name="home" path={path}>
-          {currentLook() ? (
-            <Guard name="home" path={path}>
-              <LookHome />
-            </Guard>
-          ) : (
-            <Home />
-          )}
+          <Home />
         </Guard>
       ) : (
         <>

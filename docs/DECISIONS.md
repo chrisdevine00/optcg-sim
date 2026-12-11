@@ -2,6 +2,15 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-11 — Slice 7: the design direction is "Playmat" (owner, D1)
+
+- **Context:** the owner compared three working looks on Home and the board (entry below) and chose Playmat.
+- **Decision:** the whole app is the playmat: royal navy, pale printed line work, zone names printed on the mat, headings and buttons set like the power on a card. `DESIGN.md` at the repo root is the rulebook later slices follow; `PRODUCT.md` stays the product record.
+- **What changed in code:** the dark theme's tokens took Playmat's values; new tokens `--color-primary` (straw yellow, the one call to action), its hover and text, and `--color-mat-rule` (printed line work), all in the contrast check (76 pairs). Buttons are pills; the primary button is yellow, no longer the legal-move color. `h1`, `h2`, the wordmark, buttons and zone labels use the display voice. Zones are solid printed lines. The preview looks (`app/src/looks/`, `?look=`) are deleted.
+- **Only controls look pressable:** the "You" and "Opp" tags in the event log are words in the player's color, not filled plates; the setup columns are printed zones, not raised panels.
+- **Open, for the owner:** (1) the display face is Inter 800 italic as a stand-in; a dedicated face needs a font package, which needs his OK. (2) Fraunces is no longer loaded but is still a dependency and still in the About credits; it leaves with the font decision. (3) The light theme was not redesigned. (4) No logo; the name is still a working name. (5) Home keeps its old content until slice 8; the composition he approved (Leader in its printed zone, Play leading) is recorded in DESIGN.md.
+- **Rejected:** "Shop table" and "Ink" (the owner's choice).
+
 ## 2026-12-10 — Slice 7, round 1: three looks to compare, behind `?look=`; nothing chosen yet
 
 - **Context:** Step 5 of the owner's plan asks for two or three directions shown as working variants on Home and the board, for the owner to choose from (decision D1). The choice is the owner's; this entry records only how the variants are offered.

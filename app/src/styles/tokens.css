@@ -14,21 +14,21 @@
 :root {
   color-scheme: dark;
 
-  /* Neutrals: cool, low-chroma slate so the card art carries the colour */
-  --color-bg: #0b0e12; /* app background behind everything */
-  --color-mat: #11161d; /* playmat */
-  --color-mat-zone: #18202a; /* empty zone slot fill */
-  --color-mat-line: #2a3441; /* zone slot outline, decorative only */
-  --color-surface-1: #141920; /* rail panels: log, coach */
-  --color-surface-2: #1b212a; /* raised: decision panel, popovers, preview dock */
-  --color-surface-3: #242b36; /* hover rows, selected list items, pressed */
-  --color-line: #2a323d; /* dividers, decorative */
-  --color-line-strong: #6e7a8a; /* control boundaries (inputs, secondary buttons): >= 3:1 */
+  /* Playmat (DESIGN.md): royal navy, the mat a step brighter than the page around it */
+  --color-bg: #06102a; /* app background behind everything */
+  --color-mat: #0c2a66; /* playmat */
+  --color-mat-zone: #103376; /* empty zone slot fill */
+  --color-mat-line: #7d9fe0; /* zone slot outline, decorative only */
+  --color-surface-1: #0a1a40; /* rail panels: log, coach */
+  --color-surface-2: #0f224f; /* raised: decision panel, popovers, preview dock */
+  --color-surface-3: #17306a; /* hover rows, selected list items, pressed */
+  --color-line: #24407f; /* dividers, decorative */
+  --color-line-strong: #86a2dc; /* control boundaries (inputs, secondary buttons): >= 3:1 */
 
   /* Text */
-  --color-text: #e8ecf1;
-  --color-text-muted: #aeb7c3;
-  --color-text-subtle: #96a0ad; /* smallest permitted contrast step; never below 4.5:1 on any surface */
+  --color-text: #f2f5ff;
+  --color-text-muted: #bccaea;
+  --color-text-subtle: #a6b6df; /* smallest permitted contrast step; never below 4.5:1 on any surface */
 
   /* Card badge plates: theme-invariant, opaque, sit on card art */
   --color-plate: #06080b;
@@ -38,14 +38,19 @@
   --color-plate-debuff: #ff9ca6; /* lowered below base: always paired with a down-arrow glyph */
 
   /* Interaction and identity. Blue = you and your options; orange = the opponent and their actions. */
-  --color-accent: #6cc4ff; /* legal-move ring, primary button fill, your identity */
-  --color-accent-hover: #93d4ff;
-  --color-on-accent: #04121d;
-  --color-accent-text: #8acfff; /* links and "You" labels on surfaces */
+  --color-accent: #8fe3ff; /* legal-move ring, your identity */
+  --color-accent-hover: #b6edff;
+  --color-on-accent: #021a26;
+  --color-accent-text: #9ee7ff; /* links and "You" labels on surfaces */
   --color-opponent: #f5a35c; /* opponent highlights during their turn, opponent identity */
   --color-on-opponent: #1f1000;
   --color-opponent-text: #f7b277;
 
+  /* The one call to action on a screen: straw yellow. Never the legal-move color. */
+  --color-primary: #ffd84a;
+  --color-primary-hover: #ffe58a;
+  --color-on-primary: #1a1300;
+  --color-mat-rule: #a9bcec; /* printed line work on the mat and on pages */
   /* Focus: two-tone ring (light outline + dark gap) so it reads on any art or surface */
   --color-focus: #f4f7fb;
   --color-focus-gap: #06080b;
@@ -69,7 +74,7 @@
   /* Translucent layers */
   --color-scrim: rgb(6 8 11 / 0.72); /* behind dialogs (trash viewer, game menu) */
   --color-dim: rgb(6 8 11 / 0.5); /* over non-candidate cards during a targeting mode */
-  --color-legal-glow: rgb(108 196 255 / 0.35);
+  --color-legal-glow: rgb(143 227 255 / 0.35);
   --color-opponent-glow: rgb(245 163 92 / 0.35);
 }
 
@@ -106,6 +111,10 @@
   --color-on-opponent: #ffffff;
   --color-opponent-text: #9a4507;
 
+  --color-primary: #0a69ae;
+  --color-primary-hover: #08578f;
+  --color-on-primary: #ffffff;
+  --color-mat-rule: #6b7684;
   --color-focus: #0b0e12;
   --color-focus-gap: #ffffff;
 
@@ -132,7 +141,7 @@
 /* ---------- Type ---------- */
 :root {
   /* Self-hosted via @fontsource (OFL-1.1). Fallback stacks are metric-adjusted in base.css at M0. */
-  --font-display: 'Fraunces Variable', 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  --font-display: var(--font-ui); /* set heavy, italic and uppercase: see DESIGN.md */
   --font-ui: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-num: var(--font-ui);
   /* Numerals: tabular everywhere; open 6/9 (ss01) on badges and battle numbers */
@@ -143,7 +152,7 @@
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
-  --weight-display: 600;
+  --weight-display: 800;
 
   /* UI scale (compact). Line heights on a 4px grid. 12px is the floor for any text. */
   --text-xs: 12px;
@@ -156,7 +165,7 @@
   --leading-lg: 24px; /* coach and explanation prose */
   --text-xl: 20px;
   --leading-xl: 28px; /* panel titles */
-  /* Display scale (Fraunces): page titles, lesson titles, archetype names, game result */
+  /* Display scale: page titles, lesson titles, archetype names, game result */
   --text-2xl: 24px;
   --leading-2xl: 32px;
   --text-3xl: 32px;
@@ -197,7 +206,7 @@
   --space-16: 64px;
 
   --radius-1: 4px; /* badges, chips */
-  --radius-2: 6px; /* buttons, inputs */
+  --radius-2: 6px; /* inputs */
   --radius-3: 8px; /* panels, popovers */
   --radius-4: 12px; /* dialogs, preview dock */
   --radius-pill: 999px;

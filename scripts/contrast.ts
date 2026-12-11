@@ -57,6 +57,8 @@ const TEXT_ON_SURFACES = [
 const FILLS: [string, string, string][] = [
   ['color-on-accent', 'color-accent', 'primary button, "You" tag, legal badge'],
   ['color-on-accent', 'color-accent-hover', 'primary button hover'],
+  ['color-on-primary', 'color-primary', 'the call to action'],
+  ['color-on-primary', 'color-primary-hover', 'the call to action, hover'],
   ['color-on-opponent', 'color-opponent', '"Opponent" tag'],
   ['color-on-attack', 'color-attack', '"Attacking" chip, lethal banner'],
   ['color-on-success', 'color-success', '"Survives" chip'],
@@ -81,6 +83,8 @@ const NON_TEXT: [string, string, string][] = [
   ['color-line-strong', 'color-surface-1', 'secondary button / input boundary'],
   ['color-line-strong', 'color-surface-2', 'secondary button / input boundary'],
   ['color-line-strong', 'color-mat', 'control boundary on the mat'],
+  ['color-mat-rule', 'color-mat', 'printed line work on the mat'],
+  ['color-mat-rule', 'color-bg', 'printed line work on a page'],
   ['color-don', 'color-mat', 'DON!! token on the mat'],
   ['color-don-rested', 'color-mat', 'rested DON!! token on the mat'],
   ['color-don', 'color-mat-zone', 'DON!! token in the cost-area zone'],

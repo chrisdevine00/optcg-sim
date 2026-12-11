@@ -5,7 +5,7 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
-## Design revisions (2026-12-09): slices 3 to 6b done; the owner asked (2026-12-10) for the slices to run without a stop between them
+## Design revisions (2026-12-09): slices 3 to 7 done; the owner asked (2026-12-10) for the slices to run without a stop between them
 
 The owner reviewed release 1.1.0 on desktop and wrote a plan of 17 slices and 10 decisions (`claude-code-prompt-design-revisions-2026-12-09.md`). It runs in steps, one slice at a time, each waiting for the owner.
 
@@ -27,8 +27,8 @@ The owner reviewed release 1.1.0 on desktop and wrote a plan of 17 slices and 10
 - **Slice 5 (DON!! handling): done 2026-12-10.** Given DON!! are cards tucked under the card's left edge, countable; pressing a DON!! in the cost area's fan carries it and all on top of it (one gesture, one log line); in the Hands-on table one drag or one sweep does a DON!! step whole; Hands-on is Done for you / Guided / By hand with "Customize" in Settings and the game menu (D5). (DECISIONS, same date.) Play is at 209.1 of 215 KB gz. Screenshots: `.cache/slices/slice-5/`.
 - **Slice 6 (drag anything; board matches the table): done 2026-12-10.** Any face-up card lifts; with nowhere to go it springs back and says why at the card. The opponent's side is mirrored in the playmat arrangement (Life right, deck and Trash left; D3). (DECISIONS, same date.) Screenshots: `.cache/slices/slice-6/`.
 - **Slice 6b (colors into tokens): done 2026-12-10.** 62 written-out colors are `--c-…` tokens at the end of `tokens.css`; no stylesheet outside it writes a color; value for value the same (DECISIONS, same date).
-- **Slice 7 (design direction), round 1 offered 2026-12-10, waiting for the owner.** Three looks behind `?look=table|mat|ink` on Home and the board; the shipped look is unchanged without the parameter (DECISIONS, same date).
-- **Next:** the owner picks a look or asks for another round (D1). Slices 8 to 12 wait for that.
+- **Slice 7 (design direction): done 2026-12-11.** The owner chose "Playmat" (D1). It is the shipped dark theme; `DESIGN.md` is the rulebook; the preview looks are removed (DECISIONS, same date). Open with the owner: the display font, the light theme, the logo and name.
+- **Next:** slice 8 (Home), on the owner's word.
 
 ## Slice 0 (2026-12-04): the Perf workflow's `/cards` failure, found and fixed
 

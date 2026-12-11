@@ -44,11 +44,11 @@ describe('index.html head', () => {
     expect(html).toContain('<div id="root"></div>');
     expect(html).not.toContain('Loading OPTCG Sim');
   });
-  it('paints the first frame from the tokens: inline background and text equal --color-bg and --color-text', () => {
+  it('paints the first frame from the tokens: inline background and text equal --color-mat (the page) and --color-text', () => {
     const style = /<style>([\s\S]*?)<\/style>/.exec(html)?.[1] ?? '';
     const bg = /background:\s*(#[0-9a-fA-F]+)/.exec(style)?.[1]?.toLowerCase();
     const fg = /(?:^|[\s;{])color:\s*(#[0-9a-fA-F]+)/.exec(style)?.[1]?.toLowerCase();
-    expect(bg).toBe(token(':root', '--color-bg'));
+    expect(bg).toBe(token(':root', '--color-mat'));
     expect(fg).toBe(token(':root', '--color-text'));
   });
   it('gives the browser chrome the same colours as the page in both schemes', () => {
