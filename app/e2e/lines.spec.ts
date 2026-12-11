@@ -313,9 +313,8 @@ test('in a game: the Combos tab says what to look for and the board marks it', a
 
   // Turn 1 with a Stage in hand: the free Stage is ready, and its cards say so on the board.
   await expect(page.getByTestId('combos-badge')).toContainText('1');
-  // Only the Stage says "Free Stage"; the searcher and the Leader say "Combo".
-  await expect(page.locator('.board .tg.combo', { hasText: '★ Free Stage' })).toHaveCount(1);
-  await expect(page.locator('.board .tg.combo', { hasText: '★ Combo' }).first()).toBeVisible();
+  // Nothing is marked on the board until a combo is opened in the tab (D4).
+  await expect(page.locator('.board', { hasText: 'Free Stage' })).toHaveCount(0);
   await page.locator('#coach-combos').click();
   const tab = page.getByTestId('coach-combos');
   await expect(tab).toContainText('Your turn 1. A searcher, then a free Stage from the Leader.');
@@ -330,14 +329,8 @@ test('in a game: the Combos tab says what to look for and the board marks it', a
   if (info.project.name === '720p') await axe(page, info, 'combos-tab');
   await free.getByRole('button').click();
 
-  // The marks can be turned off, and the choice is kept.
-  await tab.getByRole('checkbox', { name: 'Mark ready combos on the board' }).uncheck();
-  await expect(page.locator('.board .tg.combo')).toHaveCount(0);
-  await page.reload();
-  await expect(page.locator('#decision')).toBeVisible({ timeout: 20_000 });
-  await toMain(page);
-  await expect(page.getByTestId('combos-badge')).toContainText('1');
-  await expect(page.locator('.board .tg.combo')).toHaveCount(0);
+  // Closed again, the board carries no combo mark.
+  await expect(page.locator('.board', { hasText: 'Free Stage' })).toHaveCount(0);
 });
 
 test('a deck with no combos written has no Combos tab', async ({ page }) => {

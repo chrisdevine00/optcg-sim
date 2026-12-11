@@ -301,15 +301,43 @@ body:has(.play) {
   pointer-events: none;
 }
 /* States (board.md §2.5): ring plus glyph, never colour alone */
-.bc.legal {
-  outline: var(--legal-ring) solid var(--color-accent);
+/* What you can act on gets a quiet ring (slice 4): thin, no glow, no pulse. Its color is one
+   variable, so a phase can set its own (D6; the colors are chosen with the design direction). */
+.board {
+  --color-hint: var(--color-accent);
+}
+.bc.legal,
+.bc.subject {
+  outline: 2px solid var(--color-hint);
   outline-offset: 3px;
-  box-shadow: 0 0 14px 4px var(--color-legal-glow);
 }
 .compact .bc-hand.legal {
-  outline-width: 2px;
   outline-offset: 1px;
-  box-shadow: 0 0 8px 1px var(--color-legal-glow);
+}
+/* The coach's pick, only after a hint was asked for: the one loud mark on the board. */
+.bc.pick {
+  outline: 3px solid var(--color-warning);
+  outline-offset: 4px;
+  box-shadow:
+    0 0 0 8px color-mix(in srgb, var(--color-warning) 22%, transparent),
+    0 0 34px 14px color-mix(in srgb, var(--color-warning) 38%, transparent);
+  z-index: var(--z-card-raised);
+}
+.cchip.pick,
+.tg.pick {
+  background: var(--color-warning);
+  color: var(--color-on-warning);
+}
+/* "Hint outlines: Off" (Settings): no ring and no action mark on what is legal. The selection, the
+   battle marks, the keyboard focus ring and the coach's pick stay. */
+.no-hints .bc.legal:not(.selected, .pick, :focus-visible),
+.no-hints .bc.subject:not(.pick, :focus-visible),
+.no-hints .costarea .rowbtn.legal:not(.selected, :focus-visible) {
+  outline: none;
+}
+.no-hints .bc.legal:not(.selected) > .glyph,
+.no-hints .costarea .rowbtn.legal:not(.selected) > .glyph {
+  display: none;
 }
 .bc.acting {
   outline: var(--legal-ring) solid var(--color-opponent);
@@ -532,7 +560,7 @@ body:has(.play) {
   border-radius: 4px;
 }
 .costarea .rowbtn.legal {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-hint);
   outline-offset: 1px;
 }
 .costarea .rowbtn.selected {
@@ -688,13 +716,62 @@ body:has(.play) {
 .mid-turn {
   display: flex !important;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   font-size: var(--text-md);
   height: 100%;
 }
 .turn-words {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-weight: var(--weight-semibold);
   white-space: nowrap;
+}
+/* Whose turn, readable at a glance (slice 4): a filled plate in the side's color, in words. */
+.turn-plate {
+  padding: 2px 6px;
+  border-radius: var(--radius-1);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: var(--weight-bold);
+}
+.turn-words.you .turn-plate {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.turn-words.opp .turn-plate {
+  background: var(--color-opponent);
+  color: var(--color-on-opponent);
+}
+.turn-no {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+/* What the game waits on, right of the phases: mirrors the opponent's line on the left. */
+.mid-right {
+  position: absolute;
+  right: 8px;
+  top: 0;
+  bottom: 0;
+  max-width: max(96px, calc(50% - 296px));
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: right;
+  font-size: var(--text-sm);
+  line-height: 1.15;
+  /* Not clipped: with wider text spacing (WCAG 1.4.12) the words wrap and stay whole. */
+  pointer-events: none;
+}
+.mid-right.you {
+  color: var(--color-accent-text);
+  font-weight: var(--weight-semibold);
+}
+.mid-right.opp {
+  color: var(--color-opponent-text);
+}
+.mid-right .vis {
+  display: block;
 }
 .stepper {
   display: flex;
@@ -738,18 +815,25 @@ body:has(.play) {
   border-radius: 50%;
   background: var(--color-opponent);
 }
+/* The active player's half: a bar on its edge and a faint wash of the side's color beside it. */
 .turnbar {
   position: absolute;
   left: 0;
-  width: 4px;
+  width: 56px;
   z-index: 1;
-  border-radius: 0 2px 2px 0;
+  pointer-events: none;
+  border-left: 6px solid var(--turn-color);
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--turn-color) 20%, transparent),
+    transparent
+  );
 }
 .turnbar.me {
-  background: var(--color-accent);
+  --turn-color: var(--color-accent);
 }
 .turnbar.opp {
-  background: var(--color-opponent);
+  --turn-color: var(--color-opponent);
 }
 .hand-veil {
   position: absolute;
@@ -1919,7 +2003,8 @@ span.dock-move[data-off] {
     border: 1px solid CanvasText;
   }
   .turnbar {
-    background: CanvasText;
+    background: none;
+    border-left-color: CanvasText;
   }
 }
 
@@ -2234,12 +2319,6 @@ span.dock-move[data-off] {
 .tg.warn {
   background: var(--color-warning);
   color: var(--color-on-warning);
-}
-/* A card of a combo your deck can make now (the coach's Combos tab; train/combos.ts). */
-.tg.combo {
-  background: var(--color-surface-1);
-  color: var(--color-warning-text);
-  box-shadow: inset 0 0 0 1px var(--color-warning);
 }
 .tg.don:not(.off) {
   color: var(--color-plate-text);

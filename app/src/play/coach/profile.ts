@@ -27,11 +27,6 @@ export interface CoachProfile {
   muted: string[];
   /** The opponent's-turn threat alert (M7 WP3/WP4). Default off. */
   alerts: boolean;
-  /**
-   * Combo marks on the board (owner, 2026-12-05): the cards of a combo your deck can make now carry
-   * a chip, for decks that have combos written (train/combos.ts). Default on.
-   */
-  combos: boolean;
   /** The first-game preset has been offered (true) or declined (false); absent: never asked (WP6). */
   firstGame?: boolean;
 }
@@ -45,7 +40,6 @@ export const DEFAULT_PROFILE: CoachProfile = {
   blunder: false,
   muted: [],
   alerts: false,
-  combos: true,
 };
 
 const KEY = 'optcg.coach.v1';
@@ -66,7 +60,6 @@ export function loadProfile(): CoachProfile {
         ? p.muted.filter((k): k is string => typeof k === 'string')
         : [],
       alerts: p.alerts === true,
-      combos: p.combos !== false,
       ...(typeof p.firstGame === 'boolean' ? { firstGame: p.firstGame } : {}),
     };
   } catch {

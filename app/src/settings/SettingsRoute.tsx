@@ -39,6 +39,7 @@ import {
   useFaceMode,
   useFx,
 } from '../art/index.ts';
+import { setHintOutlines, useHintOutlines } from '../art/hintOutlines.ts';
 import { MainDeckSetting } from '../decks/MainDeckControls.tsx';
 import { OfflineLine } from '../shell/OfflineLine.tsx';
 import { DataSection } from './DataSection.tsx';
@@ -73,6 +74,7 @@ export default function SettingsRoute() {
   const faces = useFaceMode();
   const backs = useCardBacks();
   const fx = useFx();
+  const hints = useHintOutlines();
 
   const change = (patch: Partial<CoachProfile>, words: string) => {
     const next = { ...loadProfile(), ...patch };
@@ -160,6 +162,29 @@ export default function SettingsRoute() {
                   }}
                 />
                 {o.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset className="set-faces" aria-describedby="set-hints-hint">
+          <legend>Hint outlines</legend>
+          <p id="set-hints-hint" className="subtle">
+            A thin ring and a small mark on every card or pile you can act on. Off removes both. The
+            card you selected, a battle and a hint you ask the coach for are still marked.
+          </p>
+          <div className="set-seg">
+            {[true, false].map((v) => (
+              <label key={String(v)}>
+                <input
+                  type="radio"
+                  name="set-hints"
+                  checked={hints === v}
+                  onChange={() => {
+                    setHintOutlines(v);
+                    setSaid(`Hint outlines: ${v ? 'On' : 'Off'}.`);
+                  }}
+                />
+                {v ? 'On' : 'Off'}
               </label>
             ))}
           </div>

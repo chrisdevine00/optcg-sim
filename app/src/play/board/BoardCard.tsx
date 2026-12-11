@@ -38,7 +38,7 @@ const KW: Record<string, [string, string]> = {
 
 export interface Chip {
   text: string;
-  tone?: 'you' | 'opp' | 'attack' | 'warn' | 'don' | 'combo';
+  tone?: 'you' | 'opp' | 'attack' | 'warn' | 'don' | 'pick';
 }
 
 export interface BoardCardProps {
@@ -58,6 +58,10 @@ export interface BoardCardProps {
   donLive?: boolean;
   glyph?: Glyph | null;
   legal?: boolean;
+  /** The card a prompt on the board is about: the quiet outline, no action mark. */
+  subject?: boolean;
+  /** The coach's pick, after a hint was asked: the spotlight. */
+  pick?: boolean;
   selected?: boolean;
   dim?: boolean;
   /** The opponent's acting card (orange ring plus a word chip). */
@@ -150,6 +154,8 @@ export function BoardCard(p: BoardCardProps) {
     p.turned ? 'turned' : '',
     p.className ?? '',
     p.legal ? 'legal' : '',
+    p.subject && !p.legal ? 'subject' : '',
+    p.pick ? 'pick' : '',
     p.selected ? 'selected' : '',
     p.dim ? 'dim' : '',
     p.acting ? 'acting' : '',

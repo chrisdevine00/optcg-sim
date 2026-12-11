@@ -19,6 +19,9 @@ export interface Spot {
 /** Cards the box must not cover: lit, selected, or laid out to be read and chosen from. */
 const BUSY =
   '.bc.legal, .bc.selected, .bc.mull, .spread .bc, .bc[data-zone="hand"], .hand-veil, .spread-foot';
+/** Kept clear when a full-height place allows it (the turn and phase words), never at the cost of
+ *  a shorter box or a covered card. */
+const SOFT = '.mid-turn';
 
 /** Sent on the board when a placed box takes or changes its place. */
 const MOVED = 'beside-moved';
@@ -103,7 +106,9 @@ export function useBeside(
         pick = spots[i]!;
       else {
         const busy = [...rects(BUSY), ...hard];
-        i = spots.findIndex((p) => fits(p) && over(busy, p) === 0);
+        const soft = [...busy, ...rects(SOFT)];
+        i = spots.findIndex((p) => fits(p) && over(soft, p) === 0);
+        if (i < 0) i = spots.findIndex((p) => fits(p) && over(busy, p) === 0);
         if (i >= 0) pick = spots[i]!;
         else if (shrinks) {
           // Nowhere clear at full height: the tallest clear band at the top or the bottom edge.

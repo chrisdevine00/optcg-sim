@@ -5,7 +5,7 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
-## Design revisions (2026-12-09): slice 3 done, waiting on the owner
+## Design revisions (2026-12-09): slices 3 and 4 done; the owner asked (2026-12-10) for the slices to run without a stop between them
 
 The owner reviewed release 1.1.0 on desktop and wrote a plan of 17 slices and 10 decisions (`claude-code-prompt-design-revisions-2026-12-09.md`). It runs in steps, one slice at a time, each waiting for the owner.
 
@@ -23,7 +23,8 @@ The owner reviewed release 1.1.0 on desktop and wrote a plan of 17 slices and 10
 - **Step 3, bundle headroom: done 2026-12-10.** The dialogs and the coach's on-request sections are their own chunks (DECISIONS, same date). Play is at 207.0 of 215 KB gz, 8.0 KB of room; the cap is unchanged (208.0 after slice 3). A larger saving (the main thread's copy of the AI data, about 43 KB gz) is described there and not done.
 - **Step 4, slice 2 (card details stop covering the board): done and accepted 2026-12-10.** The card preview has one place, inside the rail, at every moment; it follows the selection; drag-to-move is gone (DECISIONS, same date; board.md §3.12). Until slice 3, a preview shown during a tall decision covers the top of that panel, never its buttons. Play is at 206.2 of 215 KB gz. Screenshots: `.cache/slices/slice-2/` (not committed).
 - **Slice 3 (actions and prompts on the board): done 2026-12-10, waiting for the owner's review.** Every decision but the idle Main phase is answered in a prompt on the board beside the card or zone it concerns; the Hands-on step prompt sits beside its pile or card; the rail keeps the log at full height, End turn and the card preview. Bars and prompts hold their side once shown (`beside.ts`). A refused lesson step says what comes first at the card pressed. "Why?" and Rewind show on the log line in use. (DECISIONS, same date; board.md §3.9.) The card bars stay, and the prompt sits clear of them. The lesson step card, the result, the coach and Rewind stay in the rail.
-- **Next:** the owner sees slice 3; then slices 4 to 6, 6b, and 7.
+- **Slice 4 (whose turn, which phase, what next): done 2026-12-10.** The midline has a filled turn plate, the phase, and what the game waits on; a prompt never covers them. Legal cards get a quiet 2 px ring in every waiting phase (the opening hand and a prompt's card included); the coach's pick is the spotlight, only after a hint is asked. "Hint outlines" On / Off in Settings (`optcg.hints.v1`). The automatic ★ combo chip and its switch are gone (D4). Phase colors wait for Step 5 (`--color-hint`, `data-phase`). (DECISIONS, same date.) Play is at 208.6 of 215 KB gz. Screenshots: `.cache/slices/slice-4/`.
+- **Next:** slices 5, 6, 6b; slice 7 needs the owner's choice (D1).
 
 ## Slice 0 (2026-12-04): the Perf workflow's `/cards` failure, found and fixed
 

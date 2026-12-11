@@ -98,14 +98,6 @@ function CombosSection({ g }: { g: G }) {
           })}
         </ul>
       )}
-      <label className="combo-toggle">
-        <input
-          type="checkbox"
-          checked={coach.profile.combos}
-          onChange={(e) => coach.setProfile({ combos: e.target.checked })}
-        />{' '}
-        Mark ready combos on the board
-      </label>
       <p className="subtle combo-source">
         Our reasoning from card text, not sourced results. “Ready” means the engine offers the first
         move now.

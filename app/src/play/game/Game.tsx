@@ -45,6 +45,8 @@ import { GameLog, RailHeader } from '../rail/Rail.tsx';
 import { CoachPanel, STRIP_H, type CoachMode } from '../coach/Coach.tsx';
 import { BLUNDER_NOTE_ID, BlunderNote, blunderCommitLabel } from '../coach/BlunderNote.tsx';
 import { HintBody, StagedNote } from '../coach/HintSection.tsx';
+import { stepRefs } from '../coach/hint.ts';
+import { useHintOutlines } from '../../art/hintOutlines.ts';
 import type { GameController } from './controller.ts';
 import { useFocusRescue } from './focus.ts';
 import { Arrows, spokenArrows } from '../arrows.tsx';
@@ -221,6 +223,7 @@ export function Game({
   const me = ctl.me;
   const opp = other(me);
   const mine = ctl.myDecision();
+  const hintsOn = useHintOutlines();
   // Legal moves come from the seat's own actions, limited while veiled (ctl.actions).
   const legal = legalOf({ ...view, actions: ctl.actions() }, mine);
   const names = ctl.names();
@@ -484,7 +487,20 @@ export function Game({
   const comboList = ctl.coach.supported ? combosFor(myLeaderId, ctl.config.myDeck) : [];
   const comboNow = comboList.length > 0 && ctl.revealed() ? combosNow(view, comboList) : [];
   const comboPicked = comboNow.find((c) => c.combo.id === ctl.coach.combo) ?? null;
-  const comboMarks = ctl.coach.profile.combos;
+  // The coach's pick (owner, 2026-12-10): the cards of the hint's next step, and only once a hint
+  // was asked for. Every other legal card keeps the quiet outline.
+  const pickRefs = ((): string[] => {
+    const hint = ctl.coach.hint;
+    if (hint.status !== 'ready' || !hint.result || !mine) return [];
+    const prog = ctl.coach.hintProgress();
+    const step = hint.result.line[prog.done];
+    return prog.stale || !step ? [] : stepRefs(step, view);
+  })();
+  // The card a prompt on the board asks about (an optional effect, a Trigger, an order, a choice).
+  const subjectH =
+    mine && !view.result && ['optional', 'trigger', 'order', 'choose'].includes(kind ?? '')
+      ? (view.decision?.source?.handle ?? null)
+      : null;
   if (comboList.length > 0)
     g.combos = {
       now: comboNow,
@@ -541,10 +557,15 @@ export function Game({
     // A coach "Show" lights the cards of one step of the line (learning-ui §2.3).
     const lit = ctl.coach.shown;
     if (lit?.refs.includes(h)) {
-      out.selected = true;
-      out.chips!.push({ text: `Step ${lit.step + 1}`, tone: 'you' });
+      out.pick = true;
+      out.chips!.push({ text: `Step ${lit.step + 1}`, tone: 'pick' });
+    } else if (pickRefs.includes(h)) {
+      out.pick = true;
+      out.chips!.push({ text: pickRefs[0] === h ? 'Coach’s pick' : 'Target', tone: 'pick' });
     }
-    // A combo picked in the coach numbers its cards; otherwise a card of a ready combo says which.
+    if (subjectH === h) out.subject = true;
+    if (kind === 'mulligan' && owner === me && c.zone === 'hand') out.legal = true;
+    // A combo opened in the coach's Combos tab numbers its cards (D4: nothing is marked unasked).
     if (comboPicked) {
       const at = comboPicked.state.pieces.indexOf(h);
       if (at >= 0) {
@@ -554,10 +575,6 @@ export function Game({
           tone: 'you',
         });
       }
-    } else if (comboMarks && comboNow.length > 0) {
-      const first = comboNow.find((c) => c.state.ready && c.state.pieces.includes(h));
-      if (first)
-        out.chips!.push({ text: `★ ${comboChip(first.combo, c.view.card)}`, tone: 'combo' });
     }
     if (battle && (battle.attacker === h || battle.target === h || staging.blocker === h))
       out.battle = true;
@@ -1774,7 +1791,16 @@ export function Game({
         className={`turn-words ${view.turn.activePlayer === me ? 'you' : 'opp'}`}
         aria-hidden="true"
       >
-        {turnWords}
+        <span className="turn-plate">
+          {view.turn.phase === 'setup'
+            ? 'Setup'
+            : names.hotseat
+              ? `${names.player[view.turn.activePlayer]}’s turn`
+              : view.turn.activePlayer === me
+                ? 'Your turn'
+                : 'Opponent’s turn'}
+        </span>
+        {view.turn.phase !== 'setup' && <span className="turn-no">Turn {view.turn.number}</span>}
       </span>
       {view.turn.phase !== 'setup' && (
         <span className="vis-inline" aria-hidden="true">
@@ -1783,6 +1809,29 @@ export function Game({
       )}
     </button>
   );
+
+  // What the game waits on, in a few words (slice 4: "what next"), right of the phases.
+  const NEXT: Record<string, string> = {
+    mulligan: 'keep or redraw',
+    chooseFirst: 'first or second',
+    main: 'play, attack or end turn',
+    block: 'block or take the hit',
+    counter: 'counter or take the hit',
+    trigger: 'use the Trigger or not',
+    optional: 'use the effect or skip',
+    order: 'order the effects',
+    choose: 'choose for the effect',
+  };
+  const nextWords =
+    view.result || ctl.readOnly
+      ? ''
+      : choring
+        ? 'Your move: the step by hand'
+        : mine
+          ? `Your move: ${NEXT[kind ?? ''] ?? 'decide'}`
+          : names.hotseat
+            ? ''
+            : 'Waiting for the opponent';
 
   // ---------------- Arrow ----------------
   let arrow: { from: string; to: string; dashed: boolean; label?: string } | null = null;
@@ -2105,7 +2154,7 @@ export function Game({
   return (
     <ArtChoiceContext.Provider value={ctl.config.art ?? null}>
       <main
-        className={`play ${L.density} ${L.rail.decW < 320 ? 'narrow-rail' : ''}`}
+        className={`play ${L.density} ${L.rail.decW < 320 ? 'narrow-rail' : ''}${hintsOn ? '' : ' no-hints'}`}
         style={style}
         data-me={me}
         // Measured AI turns (flows F21), for the pacing check: "turn:ms@speed/moves/thinkMs", then (M10
@@ -2230,6 +2279,8 @@ export function Game({
                   view.zones[me].life.length === 0
                 }
                 midline={midline}
+                next={nextWords}
+                nextMine={mine || choring}
                 oppActivity={
                   view.turn.activePlayer !== me
                     ? ctl.thinking

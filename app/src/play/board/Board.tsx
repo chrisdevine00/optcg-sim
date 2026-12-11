@@ -51,6 +51,8 @@ export const ZONE_ORDER: ZoneKey[] = [
 export interface CardDeco {
   glyph?: Glyph | null;
   legal?: boolean;
+  subject?: boolean;
+  pick?: boolean;
   selected?: boolean;
   dim?: boolean;
   acting?: string | null;
@@ -88,6 +90,9 @@ export interface BoardProps {
   onRevealSticky: () => void;
 
   mulligan: boolean;
+  /** What the game waits on, in a few words, and whether it waits on this player. */
+  next?: string;
+  nextMine?: boolean;
   midline: ReactNode;
   oppActivity: string;
   oppThinking: boolean;
@@ -170,6 +175,8 @@ export function Board({ rootRef, ...b }: BoardProps) {
         donLive={ownersTurn(owner)}
         glyph={d.glyph ?? null}
         legal={d.legal ?? false}
+        subject={d.subject ?? false}
+        pick={d.pick ?? false}
         selected={d.selected ?? false}
         dim={d.dim ?? false}
         acting={d.acting ?? null}
@@ -484,6 +491,8 @@ export function Board({ rootRef, ...b }: BoardProps) {
           donLive={ownersTurn(p)}
           glyph={d.glyph ?? null}
           legal={d.legal ?? false}
+          subject={d.subject ?? false}
+          pick={d.pick ?? false}
           selected={d.selected ?? false}
           dim={d.dim ?? false}
           tabIndex={tab(zk, idx)}
@@ -722,6 +731,7 @@ export function Board({ rootRef, ...b }: BoardProps) {
       role="application"
       aria-roledescription="game board"
       aria-label={b.label}
+      data-phase={view.battle ? 'battle' : view.turn.phase}
       style={{ width: L.boardW, height: L.H }}
     >
       {!view.result && (
@@ -809,7 +819,9 @@ export function Board({ rootRef, ...b }: BoardProps) {
         <div className="mid-centre" style={{ left: L.midCentre.x - L.mid.x, width: L.midCentre.w }}>
           {b.midline}
         </div>
-        <span className="mid-right" />
+        <span className={`mid-right ${b.nextMine ? 'you' : 'opp'}`} data-testid="mid-next">
+          <span className="vis">{b.next}</span>
+        </span>
       </div>
       {/* 5–6. You */}
       {b.mulligan ? (

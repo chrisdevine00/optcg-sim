@@ -30,15 +30,16 @@
     transform: scale(1);
   }
 }
-/* Cards you can act with breathe: a ring that swells and fades, never the card itself. */
-.fx .bc.legal:not(.selected, .dim)::after {
+/* The coach's pick breathes: a ring that swells and fades, never the card itself. What is merely
+   legal holds still (slice 4). */
+.fx .bc.pick:not(.dim)::after {
   content: '';
   position: absolute;
   inset: -2px;
   border-radius: 6px;
   pointer-events: none;
   /* The glow is painted once; only its opacity animates (cheap, and it moves nothing). */
-  box-shadow: 0 0 10px 2px rgb(108 196 255 / 0.55);
+  box-shadow: 0 0 16px 6px color-mix(in srgb, var(--color-warning) 60%, transparent);
   opacity: 0;
   animation: fx-glow 2.2s var(--ease-soft) infinite;
 }

@@ -155,6 +155,8 @@ Motion: the rotation takes `--dur-base` (200 ms) with `--ease-standard`. Under r
 
 ### 2.5 Card states (visual)
 
+**Revision (2026-12-10, design revisions slice 4).** The legal ring is quiet: 2 px in `--color-hint` (the accent until the phase colors of D6 are chosen), no glow and no pulse, with its glyph. The card a prompt asks about carries the ring alone. The coach's pick, shown only after a hint is asked, is the one loud mark: a 3 px `--color-warning` ring with a wide glow and a "Coach’s pick" chip. "Hint outlines: Off" in Settings removes the legal ring and glyph. The midline shows a filled turn plate, the phase, and on its right what the game waits on (DECISIONS 2026-12-10).
+
 | State | Treatment (never colour alone) |
 |---|---|
 | Legal (has an action in this decision) | 3 px `--color-accent` ring at 3 px offset plus a soft glow, **and** a corner glyph naming the action: ▶ play, ⚔ can attack, ◆ can receive DON!!, ⌖ can be targeted, ⚡ ability ready |
