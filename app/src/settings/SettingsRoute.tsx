@@ -24,7 +24,14 @@ import {
 } from '../tutorial/timing.ts';
 import type { TutorialTimingLog } from '../tutorial/types.ts';
 import { Link } from '../router.tsx';
-import { CHORE_GROUPS, setHandsOn, useHandsOn } from '../play/handsOn.ts';
+import {
+  CHORE_GROUPS,
+  TABLE_MODES,
+  setHandsOn,
+  tableModeOf,
+  useHandsOn,
+  withTableMode,
+} from '../play/handsOn.ts';
 import {
   BACK_KINDS,
   DEFAULT_BACKS,
@@ -459,20 +466,49 @@ export default function SettingsRoute() {
  */
 function HandsOnSection({ say }: { say: (t: string) => void }) {
   const h = useHandsOn();
+  const mode = tableModeOf(h);
+  const [custom, setCustom] = useState(mode === 'custom');
   return (
     <section aria-labelledby="set-handson">
       <h2 id="set-handson">Play</h2>
-      <Check
-        id="set-handson-on"
-        checked={h.on}
-        label="Hands-on table"
-        hint="Do the table’s bookkeeping yourself, as with real cards: the game leaves it for you to drag or click (in games against the AI). Off, the game does it for you."
-        onChange={(on) => {
-          setHandsOn({ ...h, on });
-          say(`Hands-on table ${on ? 'on' : 'off'}.`);
-        }}
-      />
-      {h.on && (
+      <fieldset className="set-faces" aria-describedby="set-table-hint">
+        <legend>Hands-on table</legend>
+        <p id="set-table-hint" className="subtle">
+          Who does the table’s bookkeeping in games against the AI: drawing, placing and resting
+          DON!!, turning cards, clean-up.{' '}
+          {mode === 'custom'
+            ? 'Now: your own mix, below.'
+            : TABLE_MODES.find((m) => m.v === mode)!.hint}
+        </p>
+        <div className="set-seg">
+          {TABLE_MODES.map((m) => (
+            <label key={m.v}>
+              <input
+                type="radio"
+                name="set-table"
+                value={m.v}
+                checked={mode === m.v}
+                onChange={() => {
+                  setHandsOn(withTableMode(h, m.v));
+                  say(`Hands-on table: ${m.label}.`);
+                }}
+              />
+              {m.label}
+            </label>
+          ))}
+        </div>
+        {h.on && (
+          <button
+            type="button"
+            className="btn small set-customize"
+            aria-expanded={custom}
+            onClick={() => setCustom((c) => !c)}
+          >
+            Customize
+          </button>
+        )}
+      </fieldset>
+      {h.on && custom && (
         <fieldset className="set-handson-groups">
           <legend>What you do by hand</legend>
           {CHORE_GROUPS.map((g) => (

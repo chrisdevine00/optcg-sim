@@ -329,6 +329,11 @@ export function Board({ rootRef, ...b }: BoardProps) {
           className={`rowbtn ${mine && b.costLegal ? 'legal' : ''} ${mine && b.donMode ? 'selected' : ''}`}
           style={ca.btn}
           aria-pressed={mine ? b.donMode : undefined}
+          title={
+            mine && b.costLegal
+              ? 'Drag a DON!! onto a card. Press one further left to carry every DON!! on top of it.'
+              : undefined
+          }
           onClick={mine ? b.onCostArea : undefined}
           {...item(zk, i++)}
         >

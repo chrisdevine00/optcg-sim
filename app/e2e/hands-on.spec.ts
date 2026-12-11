@@ -141,7 +141,7 @@ test('switched off from the game menu: every step left is done at once', async (
   await playOne(page);
   await expect(bar(page)).toBeVisible();
   await page.getByRole('button', { name: 'Game menu' }).click();
-  await page.getByRole('menuitem', { name: 'Hands-on table: on' }).click();
+  await page.getByRole('menuitem', { name: 'Table: Done for you' }).click();
   await expect(bar(page)).toHaveCount(0);
   await expect(page.locator('#decision')).toHaveAttribute('data-kind', 'main');
   // And it stays off: the next play is paid for at once.

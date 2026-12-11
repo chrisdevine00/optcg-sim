@@ -59,6 +59,8 @@ export interface DropSpot {
 
 export interface DragSource {
   kind: 'play' | 'attack' | 'don';
+  /** How many DON!! are carried, when more than one (the ghost says so). */
+  count?: number;
   /** The element that is picked up (a card) or aimed from (an attacker); null for a DON!! token. */
   el: HTMLElement | null;
   spots: DropSpot[];
@@ -129,7 +131,7 @@ export function useBoardDrag(
   /** The board element (held in state, so a remounted board is bound again). */
   board: HTMLElement | null,
   /** What a press on `target` may drag, from the current legal actions; null for nothing. */
-  sourceOf: (target: HTMLElement) => DragSource | null,
+  sourceOf: (target: HTMLElement, at: { x: number; y: number }) => DragSource | null,
   enabled: boolean,
   /**
    * Changes whenever what a drag was started against may no longer hold (a new decision, the hand
@@ -408,6 +410,7 @@ export function useBoardDrag(
         const tok = document.createElement('span');
         tok.className = 'tok drag-ghost';
         tok.textContent = '◆';
+        if ((d.src.count ?? 1) > 1) tok.dataset.n = `×${d.src.count}`;
         // The size of a DON!! card in the cost area (card-sized on the playmat), else a token.
         const like = board
           .querySelector('[data-zid="costArea"] .tok:not(.r)')
@@ -584,7 +587,7 @@ export function useBoardDrag(
       if (e.button !== 0) return;
       const t = e.target as HTMLElement | null;
       if (!t || !board.contains(t)) return;
-      const src = sourceRef.current(t);
+      const src = sourceRef.current(t, { x: e.clientX, y: e.clientY });
       if (!src || src.spots.length === 0) return;
       const o = board.getBoundingClientRect();
       const p = local(e, o);

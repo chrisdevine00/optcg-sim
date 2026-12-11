@@ -2,6 +2,15 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-10 — Slice 5: DON!! tucked under the card, several in one gesture, a three-way Hands-on choice
+
+- **Context:** slice 5 of the design revisions ("DON!! given to a card are tucked under it with a slight overlap, so the count is visible; several DON!! can be moved in one action; the middle mode, per D5"), with D5 as decided: Done for you / Guided / By hand, the five switches behind "Customize", storage and rules untouched.
+- **Given DON!!** are drawn as DON!! cards under the card's left edge, one strip each (up to 12 px a strip; narrower past three so ten still fit), with a dark edge between them. They sit in the card's own box, so they turn with it when it rests and then show above it. The "◆ 3" tag stays as the number. This replaces the three small bars under the card, which were hidden with the default card face. Rejected: below the card (the rested chip is there and the rows have no slack), right of it (the tags are there).
+- **Several at once, ordinary game:** the active DON!! in the cost area are a fan. Pressing one picks it up with every DON!! lying on top of it: the top one is one DON!!, the bottom one is all of them. The carried stack shows "×3", the target shows "+3000" and the power it will have, and the gift is one log line and one rewind (`actSequence`, as the count dialog does). The cost area's tooltip says so. The count dialog and the keyboard path are unchanged.
+- **Several at once, Hands-on table:** a drag from the DON!! deck places every DON!! the step asks for; a drag off a card takes all of its DON!! back; one sweep over the cost area rests (pays), stands up or returns every DON!! of the step, however short the sweep. A click still does one. `doChore(id, all)`. The four DON!! instructions say so ("… to rest them all, or click your cost area once for each"); no other by-hand wording changed. Before, a sweep did one DON!! per 20 px of travel.
+- **D5:** Settings shows "Hands-on table" as three choices, and "Customize" opens the five switches. Guided is paying costs and attacking and blocking by hand. A mix that is none of the three leaves all three unchecked and says "your own mix". The game menu has the three choices in place of on / off (`tableModeOf`, `withTableMode` in `handsOn.ts`). The stored value has the same shape as before.
+- **Not done:** the opponent's given DON!! are drawn the same way on their side, not mirrored (D3 is slice 6). Touch was not tried on a device.
+
 ## 2026-12-10 — Slice 4: whose turn, which phase, what next; quiet outlines and the coach's spotlight
 
 - **Context:** slice 4 of the design revisions ("whose turn can be read at a glance; hint outlines guide every phase; a setting turns hint outlines off; the Free Stage badge per D4"), with D4, D6 and the owner's addition of 2026-12-09: legal cards get a quiet outline, the card the coach recommends gets the spotlight, and only when a hint is asked for. The owner also said (2026-12-10, evening) to run through the slices without stopping for a review of each; every slice is still its own commit.

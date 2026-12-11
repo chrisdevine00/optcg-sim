@@ -494,7 +494,7 @@ export function describeRun(
     case 'standDon':
       return {
         what: `Stand up your ${dons(units)}`,
-        how: 'Sweep across your rested DON!! with the button or finger down, or click your cost area once for each.',
+        how: 'Sweep across your rested DON!! with the button or finger down to stand them all up, or click your cost area once for each.',
       };
     case 'draw':
       return run.length > 1
@@ -514,12 +514,12 @@ export function describeRun(
     case 'placeDon':
       return {
         what: `Place ${dons(units)} from your DON!! deck in your cost area${c.rested ? ', rested' : ''}`,
-        how: 'Drag a DON!! from your DON!! deck to your cost area, or click your DON!! deck, once for each.',
+        how: 'Drag from your DON!! deck to your cost area to place them all, or click your DON!! deck once for each.',
       };
     case 'restDon':
       return {
         what: `Pay: rest ${dons(units)}`,
-        how: 'Sweep across your active DON!! with the button or finger down, or click your cost area once for each.',
+        how: 'Sweep across your active DON!! with the button or finger down to rest them all, or click your cost area once for each.',
       };
     case 'turn':
       return run.length > 1
@@ -528,7 +528,7 @@ export function describeRun(
     case 'returnDon':
       return {
         what: `Return ${dons(units)} to your DON!! deck`,
-        how: 'Click your cost area once for each.',
+        how: 'Sweep across your cost area to return them all, or click it once for each.',
       };
     case 'move': {
       const who = c.was ? name(c.was.handle) : 'the card';

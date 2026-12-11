@@ -1351,7 +1351,11 @@ export function Game({
         ...(zones.to === 'trash' ? { land: rect } : {}),
         label: label[zones.to] ?? 'Here',
         tone: zones.to === 'costArea' ? 'don' : 'play',
-        drop: () => void ctl.doChore(id),
+        // A drag carries every DON!! the step has left; a card is one card.
+        drop: () => {
+          const k = choreRun.find((x) => x.id === id)?.kind;
+          ctl.doChore(id, k === 'placeDon' || k === 'donBack');
+        },
       };
     };
     // A card of the run (to stand up, to move, or the card whose DON!! comes back).
@@ -1380,7 +1384,7 @@ export function Game({
     }
     return null;
   };
-  const dragSourceOf = (t: HTMLElement): DragSource | null => {
+  const dragSourceOf = (t: HTMLElement, at: { x: number; y: number }): DragSource | null => {
     if (choring) return dialog ? null : choreDrag(t);
     if (!mine || dialog) return null;
     // Two more drags move your own card on your own side (PD-9, slice 2). A card an effect has
@@ -1558,6 +1562,15 @@ export function Game({
     // An active DON!! from your cost area onto a card.
     const inCost = t.closest('[data-zid="costArea"]');
     if (inCost && legal.give.size > 0 && t.closest('.rowbtn, .tok:not(.r), .dl.act')) {
+      // Several at once (slice 5): the DON!! pressed comes with every one lying on top of it, as
+      // when a fanned pile is picked up; the top one alone is one DON!!.
+      const toks = [...inCost.querySelectorAll<HTMLElement>('.tok:not(.r)')];
+      let under = -1;
+      toks.forEach((el, k) => {
+        const r = el.getBoundingClientRect();
+        if (at.x >= r.left && at.x <= r.right && at.y >= r.top && at.y <= r.bottom) under = k;
+      });
+      const n = under < 0 ? 1 : Math.max(1, toks.length - under);
       const spots: DropSpot[] = [];
       for (const h of legal.give.keys()) {
         const r = rectOf(h);
@@ -1567,13 +1580,21 @@ export function Game({
           key: h,
           rect: r,
           handle: h,
-          label: '+1000',
-          sub: v && v.power !== null ? `${num(v.power)} → ${num(v.power + 1000)}` : undefined,
+          label: `+${n}000`,
+          sub: v && v.power !== null ? `${num(v.power)} → ${num(v.power + n * 1000)}` : undefined,
           tone: 'don',
-          drop: () => giveOne(g, h),
+          drop: () => {
+            const a = legal.give.get(h);
+            if (n === 1 || !a) return giveOne(g, h);
+            ctl.actSequence(
+              Array.from({ length: n }, () => a),
+              donIntent(h),
+            );
+            resetDonIntent();
+          },
         });
       }
-      return spots.length ? { kind: 'don', el: null, spots } : null;
+      return spots.length ? { kind: 'don', el: null, count: n, spots } : null;
     }
     return null;
   };
@@ -1613,7 +1634,9 @@ export function Game({
       if (d < STRETCH) return;
       sweep.x = e.clientX;
       sweep.y = e.clientY;
-      if (!sweeping() || !ctl.doChore()) sweep = null;
+      // One sweep does the step whole (slice 5: paying four is one gesture).
+      if (sweep.did > 0) return;
+      if (!sweeping() || !ctl.doChore(undefined, true)) sweep = null;
       else sweep.did++;
     };
     let swallowNext = false;

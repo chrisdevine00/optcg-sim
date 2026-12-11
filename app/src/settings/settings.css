@@ -142,3 +142,8 @@
 .set-back input[type='file'] {
   width: 100%;
 }
+
+/* Hands-on table: "Customize" opens the five switches behind the three-way choice (D5). */
+.set-customize {
+  margin-left: var(--space-3);
+}

@@ -188,9 +188,11 @@ export function BoardCard(p: BoardCardProps) {
     >
       <span className="sr-only">{p.label}</span>
       {c.don > 0 && (
-        <span className="don-peek" aria-hidden="true">
-          {Array.from({ length: Math.min(3, c.don) }, (_, i) => (
-            <i key={i} />
+        // Given DON!! are tucked under the card's left edge, each showing a strip, so they can be
+        // counted by eye as at a table; they turn with the card when it rests (slice 5).
+        <span className="don-under" data-n={c.don} aria-hidden="true">
+          {Array.from({ length: c.don }, (_, i) => (
+            <i key={i} style={{ left: -(i + 1) * Math.max(3, Math.min(12, 34 / c.don)) }} />
           ))}
         </span>
       )}

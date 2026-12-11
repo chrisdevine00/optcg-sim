@@ -44,6 +44,41 @@ const ALL: Record<ChoreGroup, boolean> = {
 };
 export const DEFAULT_HANDS_ON: HandsOn = { on: false, groups: { ...ALL } };
 
+/**
+ * The three-way choice over the same stored value (D5, 2026-12-10): Done for you is the mode off,
+ * By hand every group, Guided a preset of the groups (you pay costs and turn your attackers and
+ * Blockers; the game does the rest). Any other mix of the five switches is "custom".
+ */
+export type TableMode = 'auto' | 'guided' | 'hand';
+export const TABLE_MODES: { v: TableMode; label: string; hint: string }[] = [
+  { v: 'auto', label: 'Done for you', hint: 'The game does the table’s bookkeeping at once.' },
+  {
+    v: 'guided',
+    label: 'Guided',
+    hint: 'You rest the DON!! you pay and turn your attackers and Blockers; the game does the rest.',
+  },
+  { v: 'hand', label: 'By hand', hint: 'You do all of it yourself, as with real cards.' },
+];
+const GUIDED: Record<ChoreGroup, boolean> = {
+  turnStart: false,
+  pay: true,
+  battle: true,
+  cleanup: false,
+  effects: false,
+};
+const same = (a: Record<ChoreGroup, boolean>, b: Record<ChoreGroup, boolean>) =>
+  (Object.keys(ALL) as ChoreGroup[]).every((k) => a[k] === b[k]);
+
+export function tableModeOf(h: HandsOn): TableMode | 'custom' {
+  if (!h.on) return 'auto';
+  return same(h.groups, ALL) ? 'hand' : same(h.groups, GUIDED) ? 'guided' : 'custom';
+}
+
+export function withTableMode(h: HandsOn, m: TableMode): HandsOn {
+  if (m === 'auto') return { ...h, on: false };
+  return { on: true, groups: { ...(m === 'hand' ? ALL : GUIDED) } };
+}
+
 /** Reads a stored value, keeping only what is valid (an unknown or broken value is the default). */
 export function parseHandsOn(raw: unknown): HandsOn {
   if (!raw || typeof raw !== 'object') return { on: false, groups: { ...ALL } };

@@ -562,13 +562,14 @@ export class GameController {
 
   /**
    * Do one unit of a step (one DON!!, one card): the first pending step, or `id` when it is in the
-   * current run. False when there is nothing to do or `id` is not doable yet.
+   * current run. False when there is nothing to do or `id` is not doable yet. `all` does every unit
+   * the step has left (a stack of DON!! moved in one gesture, slice 5).
    */
-  doChore(id?: number): boolean {
+  doChore(id?: number, all = false): boolean {
     const run = currentRun(this.chores);
     const c = id === undefined ? run[0] : run.find((x) => x.id === id);
     if (!c) return false;
-    c.done += 1;
+    c.done = all ? c.n : c.done + 1;
     if (c.done >= c.n) this.chores.splice(this.chores.indexOf(c), 1);
     this.choreVersion++;
     this.bump();

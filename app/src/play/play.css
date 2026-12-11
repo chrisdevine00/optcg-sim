@@ -224,20 +224,32 @@ body:has(.play) {
   transform-origin: top right;
   z-index: var(--z-plate);
 }
-.don-peek {
+/* Given DON!! (slice 5): cards tucked under the left edge, one strip each. The box is the card's
+   own, so it turns with the card. */
+.don-under {
   position: absolute;
-  left: 50%;
-  bottom: -4px;
-  height: 6px;
-  display: flex;
-  gap: 3px;
-  transform: translateX(-50%);
+  left: var(--face-x);
+  top: var(--face-y);
+  width: var(--card-w);
+  height: var(--card-h);
+  pointer-events: none;
+  transition: transform var(--dur-base) var(--ease-standard);
 }
-.don-peek i {
-  width: 14px;
-  height: 6px;
+.bc.rested .don-under {
+  transform: rotate(90deg);
+}
+.don-under i {
+  position: absolute;
+  top: 5%;
+  height: 90%;
+  width: 62%;
+  border-radius: 4px;
   background: var(--color-don);
-  border-radius: 0 0 2px 2px;
+  /* A dark edge on each, so the strips read as separate cards. */
+  box-shadow: 0 0 0 1.5px var(--color-mat);
+}
+.has-back-don-front .don-under i {
+  background: #e9e7e4 var(--back-don-front) center / 107% 107% no-repeat;
 }
 /* Chip slots (board.md §2.3): the art window's middle band, or below a rested card */
 .cchip {
@@ -2241,7 +2253,7 @@ span.dock-move[data-off] {
 .bc.clean:has(.face[data-art='image']) > .tags {
   display: flex;
 }
-.bc.clean:has(.face[data-art='image']) > :is(.bp, .cchip, .glyph, .don-peek) {
+.bc.clean:has(.face[data-art='image']) > :is(.bp, .cchip, .glyph) {
   display: none;
 }
 .tags.side {
@@ -2483,6 +2495,21 @@ span.dock-move[data-off] {
 /* The card a dragged one is over lights up under it */
 .bc[data-drag='over'] .bc-face {
   filter: brightness(1.12);
+}
+/* A stack of DON!! in hand: the count rides on its corner. */
+.tok.drag-ghost[data-n]::after {
+  content: attr(data-n);
+  position: absolute;
+  right: -10px;
+  top: -10px;
+  min-width: 26px;
+  padding: 2px 5px;
+  border-radius: var(--radius-pill);
+  background: var(--color-don);
+  color: var(--color-on-don);
+  font: 700 13px/18px var(--font-ui);
+  text-align: center;
+  box-shadow: var(--elev-1);
 }
 .tok.drag-ghost {
   position: absolute;
