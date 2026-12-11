@@ -2,6 +2,14 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-10 — Slice 7, round 1: three looks to compare, behind `?look=`; nothing chosen yet
+
+- **Context:** Step 5 of the owner's plan asks for two or three directions shown as working variants on Home and the board, for the owner to choose from (decision D1). The choice is the owner's; this entry records only how the variants are offered.
+- **Decision:** `?look=table`, `?look=mat` or `?look=ink` turns a look on for the browser tab (session storage), and a small bar at the top center switches between them or turns them off. With no look, the app is exactly as shipped: the looks' stylesheet and the Home they use load only when a look is on (`app/src/looks/`). Each look is a set of token values plus a few rules; Home under a look is one new page with Play leading and the main deck's Leader as the art (a preview of D7, not slice 8).
+- **The three:** "Shop table" (dark laminate, a teal mat, label buttons), "Playmat" (royal navy, white line work, printed zone names, yellow Play), "Ink" (grey newsprint, black line, screentone, one blue; the only light one). Impeccable's direction roll ran without its catalog (telemetry is off), so all three come from our own list; it assigned "Shop table".
+- **Limits, stated to the owner:** the display type is a stand-in from the two fonts already shipped (adding a font package was blocked while the owner was away); only Home and the board were dressed, other pages take the colors and little else; contrast of the looks' pairs is not in the contrast check; no logo yet; DESIGN.md is written after the choice.
+- **When the owner chooses:** the chosen look's values move into `tokens.css`, `app/src/looks/` is deleted, and DESIGN.md is written.
+
 ## 2026-12-10 — Slice 6b: every written-out color is a token, with no visible change
 
 - **Context:** the baseline critique found colors written out in the stylesheets (59 counted then); the owner asked for a slice of its own just before the design direction that moves them into tokens with nothing changing on screen.

@@ -1,0 +1,453 @@
+/*
+ * Slice 7: three design directions, compared on Home and the board (looks/look.ts). Each look is a
+ * set of token values plus the few rules a token cannot carry. Loaded only while a look is on.
+ * The display faces are stand-ins from the two fonts the app already ships.
+ */
+
+/* ---------- The preview bar ---------- */
+.lookbar {
+  position: fixed;
+  left: 50%;
+  top: 2px;
+  translate: -50% 0;
+  z-index: 1000;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--color-plate);
+  opacity: 0.6;
+}
+.lookbar:hover,
+.lookbar:focus-within {
+  opacity: 1;
+}
+.lookbar button {
+  border: 0;
+  border-radius: 5px;
+  padding: 3px 8px;
+  background: none;
+  color: var(--color-plate-text);
+  font: 500 11px/1.2 var(--font-ui);
+  cursor: pointer;
+}
+/* Folded to the current look's name until it is pointed at, so it covers nothing on the board. */
+.lookbar:not(:hover):not(:focus-within) button:not([aria-pressed='true']) {
+  display: none;
+}
+.lookbar:hover button[aria-pressed='true'],
+.lookbar:focus-within button[aria-pressed='true'] {
+  background: var(--color-plate-text);
+  color: var(--color-plate);
+}
+
+/* ---------- Home under a look: shared structure ---------- */
+.lh {
+  flex: 1;
+  max-width: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-rows: 1fr auto;
+  min-height: calc(100vh - 56px - 40px);
+  overflow: hidden;
+  position: relative;
+}
+.lh-art {
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.lh-card {
+  width: min(300px, 26vw);
+  aspect-ratio: 63 / 88;
+  border-radius: 4.5% / 3.2%;
+  overflow: hidden;
+  position: relative;
+}
+.lh-card > * {
+  width: 100%;
+  height: 100%;
+}
+.lh-copy {
+  grid-row: 1;
+  align-self: center;
+  padding: var(--space-8) var(--space-10);
+}
+.lh h1 {
+  margin: 0;
+  font-size: clamp(3rem, 7.5vw, 6rem);
+  line-height: 0.92;
+  text-wrap: balance;
+}
+.lh-deck {
+  margin: var(--space-5) 0 0;
+  font: 600 var(--text-xl) / 1.2 var(--font-ui);
+}
+.lh-rec {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  min-height: 1.5em;
+}
+.lh-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  margin: var(--space-6) 0 0;
+}
+.lh .lh-play {
+  font-size: var(--text-xl);
+  padding: 14px 34px;
+  min-height: 56px;
+}
+.lh-more {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+}
+.lh-more a {
+  flex: 1;
+  padding: var(--space-4) var(--space-5);
+  color: var(--color-text);
+  text-decoration: none;
+  font-weight: 600;
+  min-height: var(--target-min);
+}
+.lh-more a:hover {
+  color: var(--color-accent-text);
+}
+
+/* ============================================================
+   1. Shop table: evening at the play table in the shop. Dark laminate, a teal mat, a deck box
+      standing on it, shop-label buttons.
+   ============================================================ */
+:root[data-look='table'] {
+  --color-bg: #14100c;
+  --color-mat: #123033;
+  --color-mat-zone: #17393c;
+  --color-mat-line: #4a7c7c;
+  --color-surface-1: #1d1712;
+  --color-surface-2: #261e17;
+  --color-surface-3: #33281e;
+  --color-line: #3a2e22;
+  --color-line-strong: #8c7a66;
+  --color-text: #f3ece2;
+  --color-text-muted: #c4b6a4;
+  --color-text-subtle: #ab9d8b;
+  --color-accent: #7be8c4;
+  --color-accent-hover: #a2f1d7;
+  --color-on-accent: #04231a;
+  --color-accent-text: #8cecce;
+  --color-legal-glow: rgb(123 232 196 / 0.35);
+  --look-label: #f3ece2;
+  --look-label-ink: #1a1410;
+  --look-sticker: #ff5a3c;
+  --look-grain: rgb(255 240 220 / 0.035);
+  --font-display: var(--font-ui);
+  --weight-display: 900;
+}
+[data-look='table'] body {
+  background:
+    repeating-linear-gradient(92deg, var(--look-grain) 0 2px, transparent 2px 7px), var(--color-bg);
+}
+[data-look='table'] h1,
+[data-look='table'] h2,
+[data-look='table'] .wordmark {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+[data-look='table'] .app-header {
+  background: var(--color-surface-1);
+}
+[data-look='table'] .wordmark-mark {
+  border-radius: 2px;
+  transform: none;
+  width: 13px;
+  background: var(--color-accent);
+}
+[data-look='table'] .btn {
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+}
+[data-look='table'] .btn.primary {
+  background: var(--look-label);
+  color: var(--look-label-ink);
+  border-color: var(--look-label);
+}
+/* The mat lies on the table: a stitched edge, zones printed a shade lighter. */
+[data-look='table'] .board {
+  box-shadow:
+    inset 0 0 0 6px var(--color-mat),
+    inset 0 0 0 7px var(--color-mat-line);
+  background: radial-gradient(120% 90% at 50% 50%, var(--color-mat-zone), var(--color-mat));
+}
+[data-look='table'] .zlabel {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+/* Home: the deck box stands on the table; the record is the shop's sticker on it. */
+[data-look='table'] .lh-art {
+  background: radial-gradient(60% 50% at 50% 62%, var(--color-mat-zone), transparent 70%);
+}
+[data-look='table'] .lh-card {
+  transform: perspective(900px) rotateY(14deg) rotateZ(-2deg);
+  box-shadow:
+    -26px 30px 40px rgb(0 0 0 / 0.55),
+    -8px 0 0 var(--color-surface-3);
+}
+[data-look='table'] .lh-rec {
+  display: inline-block;
+  margin-top: var(--space-3);
+  padding: 4px 10px;
+  background: var(--look-sticker);
+  color: var(--look-label-ink);
+  font-weight: 700;
+  border-radius: 2px;
+  transform: rotate(-1.5deg);
+}
+[data-look='table'] .lh-more {
+  border-top: 1px solid var(--color-line);
+  background: var(--color-surface-1);
+}
+[data-look='table'] .lh-more a {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: var(--text-sm);
+}
+[data-look='table'] .lh-more a + a {
+  border-left: 1px solid var(--color-line);
+}
+
+/* ============================================================
+   2. Playmat: the whole app is the mat. Royal navy, white line work, printed zone names, numbers
+      set like a card's power.
+   ============================================================ */
+:root[data-look='mat'] {
+  --color-bg: #06102a;
+  --color-mat: #0c2a66;
+  --color-mat-zone: #103376;
+  --color-mat-line: #7d9fe0;
+  --color-surface-1: #0a1a40;
+  --color-surface-2: #0f224f;
+  --color-surface-3: #17306a;
+  --color-line: #24407f;
+  --color-line-strong: #86a2dc;
+  --color-text: #f2f5ff;
+  --color-text-muted: #bccaea;
+  --color-text-subtle: #a6b6df;
+  --color-accent: #8fe3ff;
+  --color-accent-hover: #b6edff;
+  --color-on-accent: #021a26;
+  --color-accent-text: #9ee7ff;
+  --color-legal-glow: rgb(143 227 255 / 0.35);
+  --look-straw: #ffd84a;
+  --look-straw-ink: #1a1300;
+  --look-rule: rgb(242 245 255 / 0.5);
+  --font-display: var(--font-ui);
+  --weight-display: 800;
+}
+[data-look='mat'] body {
+  background: var(--color-mat);
+}
+[data-look='mat'] h1,
+[data-look='mat'] h2,
+[data-look='mat'] .wordmark,
+[data-look='mat'] .btn {
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+[data-look='mat'] .app-header {
+  background: var(--color-bg);
+  border-bottom: 2px solid var(--look-rule);
+}
+[data-look='mat'] .wordmark-mark {
+  border-color: var(--look-straw);
+  border-radius: 50%;
+  transform: none;
+}
+[data-look='mat'] .btn {
+  border-radius: 999px;
+  font-weight: 800;
+}
+[data-look='mat'] .btn.primary {
+  background: var(--look-straw);
+  color: var(--look-straw-ink);
+  border-color: var(--look-straw);
+}
+[data-look='mat'] .slot.outline,
+[data-look='mat'] .slot.empty,
+[data-look='mat'] .z.slot.empty {
+  border: 1.5px solid var(--color-mat-line);
+  border-radius: 8px;
+}
+[data-look='mat'] .zlabel {
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text);
+}
+/* Home: the Leader sits in its printed zone; the rest of the mat's zones are where you go next. */
+[data-look='mat'] .lh {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+[data-look='mat'] .lh-copy {
+  grid-column: 1;
+}
+[data-look='mat'] .lh-art {
+  grid-column: 2;
+}
+[data-look='mat'] .lh-art::before {
+  content: 'LEADER';
+  position: absolute;
+  top: calc(50% - min(300px, 26vw) * 0.7 - 44px);
+  font: italic 800 var(--text-sm) / 1 var(--font-ui);
+  letter-spacing: 0.16em;
+}
+[data-look='mat'] .lh-card {
+  outline: 2px solid var(--look-rule);
+  outline-offset: 12px;
+  box-shadow: 0 14px 30px rgb(0 0 0 / 0.45);
+}
+[data-look='mat'] .lh h1 {
+  letter-spacing: -0.035em;
+}
+[data-look='mat'] .lh-more {
+  gap: var(--space-3);
+  padding: 0 var(--space-10) var(--space-8);
+}
+[data-look='mat'] .lh-more a {
+  border: 1.5px solid var(--look-rule);
+  border-radius: 8px;
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+[data-look='mat'] .lh-more a:hover {
+  border-color: var(--color-accent);
+}
+
+/* ============================================================
+   3. Ink: a page of the weekly magazine. Grey newsprint, black line, screentone, one process blue.
+      The only light direction.
+   ============================================================ */
+:root[data-look='ink'] {
+  color-scheme: light;
+  --color-bg: #e2e4df;
+  --color-mat: #f7f8f4;
+  --color-mat-zone: #e9ebe5;
+  --color-mat-line: #16181a;
+  --color-surface-1: #ffffff;
+  --color-surface-2: #ffffff;
+  --color-surface-3: #dfe2dc;
+  --color-line: #b4b8b1;
+  --color-line-strong: #16181a;
+  --color-text: #101214;
+  --color-text-muted: #3b3f40;
+  --color-text-subtle: #51565a;
+  --color-accent: #0047c7;
+  --color-accent-hover: #00379c;
+  --color-on-accent: #ffffff;
+  --color-accent-text: #003fb0;
+  --color-legal-glow: rgb(0 71 199 / 0.28);
+  --look-ink: #101214;
+  --look-paper: #f7f8f4;
+  --look-tone: rgb(16 18 20 / 0.2);
+  --weight-display: 900;
+}
+[data-look='ink'] body {
+  background:
+    radial-gradient(var(--look-tone) 1px, transparent 1.4px) 0 0 / 7px 7px,
+    var(--color-bg);
+}
+[data-look='ink'] .app-header {
+  background: var(--look-paper);
+  border-bottom: 3px solid var(--look-ink);
+}
+[data-look='ink'] .wordmark-mark {
+  border-color: var(--look-ink);
+  background: var(--look-ink);
+  border-radius: 0;
+}
+[data-look='ink'] .btn {
+  border-radius: 0;
+  border: 2px solid var(--look-ink);
+  font-weight: 700;
+}
+[data-look='ink'] .btn.primary {
+  background: var(--look-ink);
+  color: var(--look-paper);
+}
+[data-look='ink'] .board {
+  box-shadow: inset 0 0 0 3px var(--look-ink);
+}
+[data-look='ink'] .slot.outline,
+[data-look='ink'] .slot.empty,
+[data-look='ink'] .z.slot.empty {
+  border: 2px solid var(--look-ink);
+  border-radius: 0;
+}
+[data-look='ink'] .slot.empty,
+[data-look='ink'] .z.slot.empty {
+  background: radial-gradient(var(--look-tone) 1px, transparent 1.4px) 0 0 / 6px 6px;
+}
+[data-look='ink'] .zlabel {
+  color: var(--look-ink);
+  font-weight: 800;
+}
+/* Home: one page, two panels. The Leader's panel breaks its frame. */
+[data-look='ink'] .lh {
+  margin: var(--space-5);
+  min-height: calc(100vh - 56px - 40px - 2 * var(--space-5));
+  background: var(--look-paper);
+  border: 3px solid var(--look-ink);
+  overflow: visible;
+}
+[data-look='ink'] .lh-art {
+  border-right: 3px solid var(--look-ink);
+  background: radial-gradient(var(--look-tone) 1.6px, transparent 2px) 0 0 / 9px 9px;
+}
+[data-look='ink'] .lh-card {
+  transform: rotate(-4deg) translateY(-12px);
+  border: 3px solid var(--look-ink);
+  border-radius: 0;
+  box-shadow: 14px 18px 24px rgb(16 18 20 / 0.3);
+}
+[data-look='ink'] .lh h1 {
+  font-size: clamp(3.5rem, 9vw, 6rem);
+  letter-spacing: -0.03em;
+}
+[data-look='ink'] .lh-more {
+  border-top: 3px solid var(--look-ink);
+}
+[data-look='ink'] .lh-more a + a {
+  border-left: 3px solid var(--look-ink);
+}
+[data-look='ink'] .lh-more a:hover {
+  background: var(--look-ink);
+  color: var(--look-paper);
+}
+
+@media (max-width: 860px) {
+  .lh {
+    grid-template-columns: 1fr;
+  }
+  .lh-art,
+  [data-look='mat'] .lh-art,
+  [data-look='mat'] .lh-copy {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .lh-card {
+    width: 44vw;
+    margin: var(--space-6) 0;
+  }
+}
