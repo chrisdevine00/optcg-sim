@@ -529,7 +529,8 @@ test.describe('M11 board', () => {
   test('drag an active DON!! onto a card: it is given', async ({ page }) => {
     await startGame(page, LATE);
     const leader = page.locator('[data-zone="my-row"].bc-leader');
-    const tok = await box(page, '[data-zid="costArea"] .tok:not(.r)');
+    // The top DON!! of the fan is one DON!! (slice 5: one further down carries those on top too).
+    const tok = (await page.locator('[data-zid="costArea"] .tok:not(.r)').last().boundingBox())!;
     const to = (await leader.boundingBox())!;
     await page.mouse.move(tok.x + tok.width / 2, tok.y + tok.height / 2);
     await page.mouse.down();
