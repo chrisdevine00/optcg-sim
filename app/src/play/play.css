@@ -2236,8 +2236,14 @@ span.dock-move[data-off] {
   bottom: 6px;
 }
 .board.playmat [data-zone='opp-row'].z.trash .plate.count.tl {
-  top: 2px;
-  bottom: auto;
+  /* Their Trash is on the left edge (D3), with their name beside it: the count sits on the pile's
+     foot, as their DON!! deck's does. */
+  top: auto;
+  bottom: 2px;
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
 }
 
 /* Clean cards ("Card faces: Full card"): nothing is drawn on the card. The plates, chips and the corner

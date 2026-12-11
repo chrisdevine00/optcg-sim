@@ -21,15 +21,16 @@ describe('board layout: the playmat arrangement (board.md §3.1, §3.2, M11)', (
     expect(xywh(L.oppHand)).toEqual([366, 0, 418, 28]);
     // The opponent's DON!! deck and Trash are smaller piles beside their strip.
     expect(L.opp.pile).toEqual({ w: 54, h: 76 });
-    expect(xywh(L.opp.donDeck)).toEqual([31, 0, 54, 76]);
-    expect(xywh(L.opp.trash)).toEqual([875, 0, 54, 76]);
+    expect(xywh(L.opp.donDeck)).toEqual([875, 0, 54, 76]);
+    expect(xywh(L.opp.trash)).toEqual([31, 0, 54, 76]);
     // Their cost row is short: their DON!! cards hang from under its top edge.
     expect(xywh(L.opp.cost)).toEqual([106, 34, 748, 42]);
-    expect(xywh(L.opp.life)).toEqual([16, 82, 84, 218]);
+    // Mirrored (D3, 2026-12-10): their Life on the right, their deck and Trash on the left.
+    expect(xywh(L.opp.life)).toEqual([860, 82, 84, 218]);
     expect(xywh(L.opp.leader)).toEqual([427, 82, 106, 106]);
-    expect(xywh(L.opp.stage)).toEqual([569, 82, 106, 106]);
-    expect(xywh(L.opp.deck)).toEqual([864, 82, 76, 106]);
-    expect(L.opp.chars.map((c) => c.x)).toEqual([143, 285, 427, 569, 711]);
+    expect(xywh(L.opp.stage)).toEqual([285, 82, 106, 106]);
+    expect(xywh(L.opp.deck)).toEqual([20, 82, 76, 106]);
+    expect(L.opp.chars.map((c) => c.x)).toEqual([711, 569, 427, 285, 143]);
     expect(L.opp.chars[0]!.y).toBe(194);
     expect(xywh(L.opp.charArea!)).toEqual([140, 190, 710, 114]);
     expect(xywh(L.mid)).toEqual([16, 306, 928, 36]);
@@ -64,14 +65,14 @@ describe('board layout: the playmat arrangement (board.md §3.1, §3.2, M11)', (
     expect(L.axis).toBe(760);
     expect(xywh(L.oppId)).toEqual([154, 0, 428, 40]);
     expect(xywh(L.oppHand)).toEqual([592, 0, 704, 40]);
-    expect(xywh(L.opp.donDeck)).toEqual([44, 0, 80, 112]);
+    expect(xywh(L.opp.donDeck)).toEqual([1396, 0, 80, 112]);
     expect(xywh(L.opp.cost)).toEqual([154, 50, 1212, 62]);
-    expect(xywh(L.opp.life)).toEqual([24, 122, 120, 322]);
+    expect(xywh(L.opp.life)).toEqual([1376, 122, 120, 322]);
     expect(xywh(L.opp.leader)).toEqual([682, 122, 156, 156]);
-    expect(xywh(L.opp.stage)).toEqual([892, 122, 156, 156]);
-    expect(xywh(L.opp.deck)).toEqual([1380, 122, 112, 156]);
-    expect(xywh(L.opp.trash)).toEqual([1396, 0, 80, 112]);
-    expect(L.opp.chars.map((c) => c.x)).toEqual([262, 472, 682, 892, 1102]);
+    expect(xywh(L.opp.stage)).toEqual([472, 122, 156, 156]);
+    expect(xywh(L.opp.deck)).toEqual([28, 122, 112, 156]);
+    expect(xywh(L.opp.trash)).toEqual([44, 0, 80, 112]);
+    expect(L.opp.chars.map((c) => c.x)).toEqual([1102, 892, 682, 472, 262]);
     expect(xywh(L.mid)).toEqual([24, 454, 1472, 52]);
     expect(L.me.chars[0]!.y).toBe(516);
     expect(xywh(L.me.leader)).toEqual([682, 682, 156, 156]);

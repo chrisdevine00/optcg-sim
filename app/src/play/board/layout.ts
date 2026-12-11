@@ -436,15 +436,21 @@ function computePlaymat(base: Layout): Layout | null {
     const yE = mine ? yMyE : yOppE;
     const pile = mine ? { w, h } : oppPile;
     const pileY = mine ? yE : 0;
+    // The opponent's side is yours seen from across the table (D3, 2026-12-10): their Life is on
+    // the right, their deck and Trash on the left, their Stage left of their Leader, and their
+    // Characters run right to left. Positions only: their cards stay upright.
+    const nearX = mine ? leftX : rightX;
+    const farX = mine ? rightX : leftX;
+    const dir = mine ? 1 : -1;
     return {
-      donDeck: r(leftX + (colW - pile.w) / 2, pileY, pile.w, pile.h),
+      donDeck: r(nearX + (colW - pile.w) / 2, pileY, pile.w, pile.h),
       cost: r(inner0, yE, inner1 - inner0, mine ? h : e),
-      life: r(leftX, mine ? yC : yL, colW, 2 * h + g),
+      life: r(nearX, mine ? yC : yL, colW, 2 * h + g),
       leader: r(lx, yL, h, h),
-      stage: r(lx + pitch, yL, h, h),
-      deck: r(rightX + (colW - w) / 2, yL, w, h),
-      trash: r(rightX + (colW - pile.w) / 2, pileY, pile.w, pile.h),
-      chars: [-2, -1, 0, 1, 2].map((k) => r(axis + k * pitch - h / 2, yC, h, h)),
+      stage: r(lx + dir * pitch, yL, h, h),
+      deck: r(farX + (colW - w) / 2, yL, w, h),
+      trash: r(farX + (colW - pile.w) / 2, pileY, pile.w, pile.h),
+      chars: [-2, -1, 0, 1, 2].map((k) => r(axis + dir * k * pitch - h / 2, yC, h, h)),
       charArea: r(axis - 2 * pitch - h / 2 - 3, yC - 4, 4 * pitch + h + tg + 6, h + 8),
       pile,
     };

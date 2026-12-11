@@ -2,6 +2,14 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-10 — Slice 6: any card can be picked up; the opponent's side is mirrored
+
+- **Context:** slice 6 of the design revisions ("any card can be picked up and dragged anywhere; it lands or springs back; player 2's side mirrored, per D3; zone layout drawn closer to the real playmat, the visual finish with slice 7"), with D3 as decided: positions only, their cards upright.
+- **Pick up anything:** a press-and-move on any face-up card on the board or in the hand lifts it, whether or not it has a move. With nowhere to go it follows the pointer, lights nothing, and on release springs home and says why at the card, from the engine's own `whyNot` where there is one ("Can’t play Shark Submerge 3: You need 5 active DON!! …", "… can’t attack: …"), else in a plain line (the opponent's card, a Stage, not your move, a by-hand step waiting). `DragSource.onRefused` in `drag.tsx`; `whyCant` and `liftOnly` in `Game.tsx`. A card that has places to go and is dropped off all of them still says "Not there", as before.
+- **Not lifted:** face-down cards and piles (deck, Life, the opponent's hand), cards laid out in a spread, a veiled hand in hotseat, the board in Watch (it is read-only), and cards in the tutorial and the board lessons, where a card that is not the step's keeps its lesson message on a click.
+- **Mirror (D3):** in the playmat arrangement the opponent's Life column and DON!! deck are on the right, their deck and Trash on the left, their Stage is left of their Leader, and their Characters fill from right to left. Their cost area's inside is unchanged. Their Trash count sits on the pile's foot (beside the pile it would cover their name). The rows arrangement (tablet portrait and small windows) is not mirrored: it is not symmetric about the axis, and desktop comes first.
+- **Playmat likeness:** nothing else moved. Your side already follows the official mat (Characters over Leader and Stage, Life left, deck right, DON!! deck, cost area and Trash along the bottom); with the mirror the opponent's does too. Labels, textures and proportions are slice 7's.
+
 ## 2026-12-10 — Slice 5: DON!! tucked under the card, several in one gesture, a three-way Hands-on choice
 
 - **Context:** slice 5 of the design revisions ("DON!! given to a card are tucked under it with a slight overlap, so the count is visible; several DON!! can be moved in one action; the middle mode, per D5"), with D5 as decided: Done for you / Guided / By hand, the five switches behind "Customize", storage and rules untouched.

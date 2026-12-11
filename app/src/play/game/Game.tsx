@@ -1384,7 +1384,40 @@ export function Game({
     }
     return null;
   };
-  const dragSourceOf = (t: HTMLElement, at: { x: number; y: number }): DragSource | null => {
+  /** Why this card has nowhere to go now, in a line (slice 6: a refused drag says why). */
+  const whyCant = (h: string): string => {
+    const c = index.get(h);
+    if (!c) return 'Not there';
+    const name = c.zone === 'leader' && c.owner === me ? 'Your Leader' : nameOf(h);
+    if (c.owner !== me) return 'That is the opponent’s card: it stays on their side.';
+    if (choring) return 'Finish the step by hand first.';
+    if (!mine) return 'Not your move yet: the opponent is deciding.';
+    if (kind === 'main') {
+      if (c.zone === 'hand') {
+        const r = ctl.session.whyNot(me, { type: 'playCard', card: h });
+        if (r) return `Can’t play ${name}: ${r.text}`;
+      }
+      if (c.zone === 'characters' || c.zone === 'leader') {
+        const target = view.zones[opp].leader[0]?.handle;
+        const r = target ? ctl.session.whyNot(me, { type: 'attack', attacker: h, target }) : null;
+        if (r) return `${name} can’t attack: ${r.text}`;
+      }
+      if (c.zone === 'stage') return `${name} is a Stage: it stays in its place.`;
+    }
+    return `${name} has nowhere to go now.`;
+  };
+  /** Any face-up card can be picked up; with nowhere to go it springs back and says why. */
+  const liftOnly = (t: HTMLElement): DragSource | null => {
+    if (dialog || ctl.config.tutorial) return null;
+    const el = t.closest<HTMLElement>('.bc[data-handle]');
+    const h = el?.dataset.handle;
+    if (!el || !h || !index.get(h)?.view.card) return null;
+    if (el.closest('.spread') || el.classList.contains('veiled')) return null;
+    return { kind: 'play', el, spots: [], onRefused: () => flashWhy(h, whyCant(h)) };
+  };
+  const dragSourceOf = (t: HTMLElement, at: { x: number; y: number }): DragSource | null =>
+    legalDragOf(t, at) ?? liftOnly(t);
+  const legalDragOf = (t: HTMLElement, at: { x: number; y: number }): DragSource | null => {
     if (choring) return dialog ? null : choreDrag(t);
     if (!mine || dialog) return null;
     // Two more drags move your own card on your own side (PD-9, slice 2). A card an effect has

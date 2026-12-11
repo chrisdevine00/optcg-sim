@@ -61,6 +61,11 @@ export interface DragSource {
   kind: 'play' | 'attack' | 'don';
   /** How many DON!! are carried, when more than one (the ghost says so). */
   count?: number;
+  /**
+   * Called when the card springs home off every target, to say why (slice 6). A card with nowhere
+   * to go (no spots) can still be picked up when this is given; without it "Not there" is shown.
+   */
+  onRefused?: () => void;
   /** The element that is picked up (a card) or aimed from (an attacker); null for a DON!! token. */
   el: HTMLElement | null;
   spots: DropSpot[];
@@ -488,7 +493,8 @@ export function useBoardDrag(
       } else {
         d.phase = 'home';
         d.refused = !cancel;
-        if (d.refused && d.ghost) notThere(d.p);
+        if (d.refused && d.src.onRefused) d.src.onRefused();
+        else if (d.refused && d.ghost) notThere(d.p);
         d.over = -1;
         d.pos.aim(0, 0, true);
         if (!d.ghost) return end(d);
@@ -588,7 +594,7 @@ export function useBoardDrag(
       const t = e.target as HTMLElement | null;
       if (!t || !board.contains(t)) return;
       const src = sourceRef.current(t, { x: e.clientX, y: e.clientY });
-      if (!src || src.spots.length === 0) return;
+      if (!src || (src.spots.length === 0 && !(src.el && src.onRefused))) return;
       const o = board.getBoundingClientRect();
       const p = local(e, o);
       live.current = {
