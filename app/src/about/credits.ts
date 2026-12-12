@@ -126,12 +126,12 @@ export const CREDITS: readonly Credit[] = [
     hosts: [],
   },
   {
-    id: 'fraunces',
-    name: 'Fraunces',
-    url: 'https://github.com/undercasetype/Fraunces',
+    id: 'barlow',
+    name: 'Barlow Condensed',
+    url: 'https://github.com/jpt/barlow',
     role: 'The heading typeface, bundled with the app.',
     terms:
-      'Copyright 2020 The Fraunces Project Authors. SIL Open Font License 1.1; the full text is in the third-party licenses file.',
+      'Copyright 2017 The Barlow Project Authors. SIL Open Font License 1.1; the full text is in the third-party licenses file.',
     hosts: [],
   },
 ];

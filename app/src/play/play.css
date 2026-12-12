@@ -54,7 +54,7 @@ body:has(.play) {
   cursor: pointer;
 }
 .zlabel {
-  font: italic var(--weight-display) var(--text-xs) / var(--leading-xs) var(--font-ui);
+  font: italic var(--weight-display) var(--text-sm) / var(--leading-xs) var(--font-display);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--color-text);
@@ -1056,8 +1056,8 @@ body:has(.play) {
 .log-row .chip.actor {
   background: none;
   padding: 0;
-  font-style: italic;
-  font-weight: var(--weight-display);
+  font: italic var(--weight-display) 14px/16px var(--font-display);
+  letter-spacing: 0.03em;
   text-transform: uppercase;
 }
 .chip.actor.you {
@@ -1931,7 +1931,7 @@ span.dock-move[data-off] {
   min-width: 0;
 }
 .setup-col legend {
-  font: italic var(--weight-display) var(--text-sm) / var(--leading-lg) var(--font-ui);
+  font: italic var(--weight-display) var(--text-lg) / var(--leading-lg) var(--font-display);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   padding: 0 6px;

@@ -36,17 +36,17 @@ colors:
   focus-gap: "#06080b"
 typography:
   display:
-    fontFamily: "'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontFamily: "'Barlow Condensed', 'Arial Narrow', 'Inter Variable', sans-serif"
     fontSize: "32px"
     fontWeight: 800
     lineHeight: "40px"
-    letterSpacing: "-0.01em"
+    letterSpacing: "0.005em"
   headline:
-    fontFamily: "'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontFamily: "'Barlow Condensed', 'Arial Narrow', 'Inter Variable', sans-serif"
     fontSize: "20px"
     fontWeight: 800
     lineHeight: "28px"
-    letterSpacing: "-0.01em"
+    letterSpacing: "0.005em"
   body-lg:
     fontFamily: "'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
     fontSize: "16px"
@@ -64,14 +64,14 @@ typography:
     fontWeight: 400
     lineHeight: "18px"
   button:
-    fontFamily: "'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "14px"
+    fontFamily: "'Barlow Condensed', 'Arial Narrow', 'Inter Variable', sans-serif"
+    fontSize: "16px"
     fontWeight: 800
     lineHeight: 1
-    letterSpacing: "-0.01em"
+    letterSpacing: "0.02em"
   label:
-    fontFamily: "'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "12px"
+    fontFamily: "'Barlow Condensed', 'Arial Narrow', 'Inter Variable', sans-serif"
+    fontSize: "13px"
     fontWeight: 800
     lineHeight: "16px"
     letterSpacing: "0.06em"
@@ -188,7 +188,7 @@ It should feel like a game you want to play, at a table, handling cards. It refu
 - Desktop first (1280x720 and 1920x1080), then iPad. WCAG 2.2 AA. American English.
 
 **Open items (not decisions):**
-- **Display face.** Inter 800 italic uppercase is a stand-in. A dedicated heavy italic condensed face (for example Barlow Condensed 800 italic) is wanted and not yet approved for install. `--font-display` aliases `--font-ui` until then.
+- **Light theme.** Not redesigned; it still has the earlier look.
 - **Name and logo.** "OPTCG Sim" is a working name. No logo exists.
 - **Home.** Rebuilt in the next slice; its current tiles, deck box and card-back fan are not part of this system.
 - **Light theme.** Not redesigned.
@@ -231,20 +231,20 @@ Navy throughout; three signal colors with fixed jobs, and none of them carries m
 
 ## Typography
 
-**Display Font:** Inter Variable, 800 italic uppercase (stand-in; see Open items)
+**Display Font:** Barlow Condensed, 800 italic uppercase (owner approved, 2026-12-12; `--font-display`)
 **Body Font:** Inter Variable (with Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif)
 **Numerals:** Inter, tabular everywhere; open 6 and 9 (`ss01`) on badges and battle numbers
 
-One family, upright and italic, self-hosted. Fraunces is no longer used.
+Two families, self-hosted from `@fontsource` (OFL 1.1). Only the 800 and 800 italic Latin files of Barlow Condensed ship. Fraunces is gone.
 
-**Character:** Two voices from one face. The display voice shouts a name or a move the way a card prints its power. The plain voice says a sentence and gets out of the way.
+**Character:** Two voices. The display voice shouts a name or a move the way a card prints its power. The plain voice says a sentence and gets out of the way.
 
 ### Hierarchy
-- **Display** (800 italic uppercase, 32px/40px, -0.01em): page titles (`h1`).
-- **Headline** (800 italic uppercase, 20px/28px, -0.01em): section and panel titles (`h2`).
-- **Wordmark** (800 italic uppercase, 20px/1, -0.01em).
-- **Button** (800 italic uppercase, 14px/1, -0.01em; 13px on small buttons).
-- **Label** (800 italic uppercase, 12px/16px, +0.06em): zone names printed on the mat. Setup column names are the same voice at 13px, +0.08em.
+- **Display** (800 italic uppercase, 32px/40px, +0.005em): page titles (`h1`).
+- **Headline** (800 italic uppercase, 20px/28px, +0.005em): section and panel titles (`h2`).
+- **Wordmark** (800 italic uppercase, 26px/1, +0.01em).
+- **Button** (800 italic uppercase, 16px/1, +0.02em; 14px on small buttons).
+- **Label** (800 italic uppercase, 13px/16px, +0.06em): zone names printed on the mat. Setup column names are the same voice at 16px, +0.08em.
 - **Body large** (400, 16px/24px): coach and explanation prose, ledes. Max 68ch.
 - **Body** (400, 14px/20px): default UI text.
 - **Body small** (400, 13px/18px): log lines, secondary labels.

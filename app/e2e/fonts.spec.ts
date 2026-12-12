@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// visual-system.md §4: Inter is self-hosted, upright and italic (DESIGN.md: the display voice is Inter, heavy and italic), and every numeral is tabular.
+// visual-system.md §4: Inter and Barlow Condensed are self-hosted (DESIGN.md: the display voice is Barlow Condensed 800 italic), and every numeral is tabular.
 test('self-hosted fonts load and numerals are tabular', async ({ page }) => {
   await page.goto('./');
   // The app renders after the store opens (M8 boot, up to 3 s): fonts load only once text uses them.
@@ -19,7 +19,7 @@ test('self-hosted fonts load and numerals are tabular', async ({ page }) => {
     const ui = getComputedStyle(document.documentElement).getPropertyValue('--font-ui');
     return {
       inter: document.fonts.check('16px "Inter Variable"'),
-      italic: document.fonts.check('italic 800 32px "Inter Variable"'),
+      italic: document.fonts.check('italic 800 32px "Barlow Condensed"'),
       ones: probe('1111111111', ui),
       eights: probe('8888888888', ui),
     };

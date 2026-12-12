@@ -86,13 +86,13 @@ The text typeface, bundled with the app.
 
 Terms: Copyright 2016 The Inter Project Authors. SIL Open Font License 1.1; the full text is in the third-party licenses file.
 
-## Fraunces
+## Barlow Condensed
 
-https://github.com/undercasetype/Fraunces
+https://github.com/jpt/barlow
 
 The heading typeface, bundled with the app.
 
-Terms: Copyright 2020 The Fraunces Project Authors. SIL Open Font License 1.1; the full text is in the third-party licenses file.
+Terms: Copyright 2017 The Barlow Project Authors. SIL Open Font License 1.1; the full text is in the third-party licenses file.
 
 ## Third-party software
 

@@ -112,7 +112,7 @@
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Page titles. Italic, uppercase. Inter is a stand-in for a display face not yet approved."
+        "purpose": "Page titles. Barlow Condensed 800, italic, uppercase."
       },
       "headline": {
         "displayName": "Headline",

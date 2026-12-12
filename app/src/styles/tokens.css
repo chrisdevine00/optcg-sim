@@ -141,7 +141,8 @@
 /* ---------- Type ---------- */
 :root {
   /* Self-hosted via @fontsource (OFL-1.1). Fallback stacks are metric-adjusted in base.css at M0. */
-  --font-display: var(--font-ui); /* set heavy, italic and uppercase: see DESIGN.md */
+  --font-display:
+    'Barlow Condensed', 'Arial Narrow', var(--font-ui); /* 800, italic, uppercase: DESIGN.md */
   --font-ui: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-num: var(--font-ui);
   /* Numerals: tabular everywhere; open 6/9 (ss01) on badges and battle numbers */

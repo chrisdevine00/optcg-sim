@@ -27,7 +27,7 @@ export const ALLOWED: readonly string[] = [
   'BSD-2-Clause',
   'BSD-3-Clause',
   'Apache-2.0',
-  'OFL-1.1', // the Inter and Fraunces fonts
+  'OFL-1.1', // the Inter and Barlow Condensed fonts
   '0BSD',
   'CC0-1.0',
   'BlueOak-1.0.0',

@@ -2,13 +2,19 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-12 — The display face is Barlow Condensed 800 italic (owner)
+
+- **Context:** Playmat's headings were set in Inter 800 italic as a stand-in, because adding a font needed the owner's word. He gave it ("Yes, install it").
+- **Decision:** `@fontsource/barlow-condensed` (OFL 1.1) is the display face: headings, the wordmark, buttons, zone names, the event log's "You" and "Opp". Only the Latin 800 and 800 italic files are loaded. Because the face is narrow, those texts are a step larger (buttons 16 px, zone names 13 px, wordmark 26 px). Inter stays for sentences and numbers.
+- **Fraunces is removed:** the package, its credit on About and its line in the third-party licenses file. Barlow Condensed takes its place in the credits.
+
 ## 2026-12-11 — Slice 7: the design direction is "Playmat" (owner, D1)
 
 - **Context:** the owner compared three working looks on Home and the board (entry below) and chose Playmat.
 - **Decision:** the whole app is the playmat: royal navy, pale printed line work, zone names printed on the mat, headings and buttons set like the power on a card. `DESIGN.md` at the repo root is the rulebook later slices follow; `PRODUCT.md` stays the product record.
 - **What changed in code:** the dark theme's tokens took Playmat's values; new tokens `--color-primary` (straw yellow, the one call to action), its hover and text, and `--color-mat-rule` (printed line work), all in the contrast check (76 pairs). Buttons are pills; the primary button is yellow, no longer the legal-move color. `h1`, `h2`, the wordmark, buttons and zone labels use the display voice. Zones are solid printed lines. The preview looks (`app/src/looks/`, `?look=`) are deleted.
 - **Only controls look pressable:** the "You" and "Opp" tags in the event log are words in the player's color, not filled plates; the setup columns are printed zones, not raised panels.
-- **Open, for the owner:** (1) the display face is Inter 800 italic as a stand-in; a dedicated face needs a font package, which needs his OK. (2) Fraunces is no longer loaded but is still a dependency and still in the About credits; it leaves with the font decision. (3) The light theme was not redesigned. (4) No logo; the name is still a working name. (5) Home keeps its old content until slice 8; the composition he approved (Leader in its printed zone, Play leading) is recorded in DESIGN.md.
+- **Open, for the owner:** (1) and (2), the display face and Fraunces, were settled on 2026-12-12 (entry above). (3) The light theme was not redesigned. (4) No logo; the name is still a working name. (5) Home keeps its old content until slice 8; the composition he approved (Leader in its printed zone, Play leading) is recorded in DESIGN.md.
 - **Rejected:** "Shop table" and "Ink" (the owner's choice).
 
 ## 2026-12-10 — Slice 7, round 1: three looks to compare, behind `?look=`; nothing chosen yet

@@ -138,7 +138,7 @@ describe('credits', () => {
       'Bounty TCG',
       'Comprehensive Rules',
       'Inter',
-      'Fraunces',
+      'Barlow Condensed',
     ]) {
       expect(names, n).toContain(n);
     }
@@ -152,7 +152,7 @@ describe('credits', () => {
     const rules = CREDITS.find((c) => c.id === 'rules')!;
     expect(rules.role).toContain('version 1.2.1');
     expect(rules.role).toContain('paraphrase');
-    for (const id of ['inter', 'fraunces']) {
+    for (const id of ['inter', 'barlow']) {
       const c = CREDITS.find((x) => x.id === id)!;
       expect(c.terms).toContain('SIL Open Font License 1.1');
       expect(c.terms).toMatch(/Copyright \d{4} The \w+ Project Authors/);
