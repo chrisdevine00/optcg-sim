@@ -337,6 +337,10 @@ Only controls look pressable; a button is the only filled pill on a screen.
 - The repo ships three official images only: the deck card back, the DON!! card back and the DON!! card front. No other Bandai art, and no Bandai logos, ever.
 - On Home the main deck's Leader card is the art, standing in its printed LEADER zone (2px `mat-rule` outline, 12px off the card).
 
+### Words
+- A page intro is one line. Detail goes behind a details control (`shell/More.tsx`): a text link as the summary, muted body text, 68ch at most.
+- A tile says its name and its state; what explains it opens on request.
+
 ### Home
 - The main deck leads: its name is the page's largest type (display voice, `clamp(2.75rem, 6.2vw, 5.25rem)`, the one place type exceeds the 32px display step), with the record under it.
 - One straw button, "Play against <next matchup>" (56px tall, 24px type). "Train this deck" is an outline pill beside it.

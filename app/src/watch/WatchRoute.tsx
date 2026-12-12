@@ -4,6 +4,7 @@
  * panel) with the other side's hand in the panel. Nothing is saved: a watched game is not one of
  * the player's games, and stays out of every record.
  */
+import { More } from '../shell/More.tsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AiTier } from '@optcg/ai';
 import { priorCardIds } from '@optcg/ai';
@@ -306,11 +307,14 @@ function WatchSetup({
   return (
     <main className="page setup" id="main">
       <h1>Watch the AI</h1>
-      <p className="lede">
-        The AI plays both decks. Each side sees only its own cards, as in a real game; you see both
-        hands, and the reason it gives for every move. Flag the moves that look wrong, add a note,
-        and copy the notes to share: the seed and the move number find the exact position again.
-      </p>
+      <p className="lede">The AI plays both decks; you see both hands and its reasons.</p>
+      <More label="How watching works">
+        <p>
+          Each side sees only its own cards, as in a real game. Flag the moves that look wrong, add
+          a note, and copy the notes to share: the seed and the move number find the exact position
+          again.
+        </p>
+      </More>
       <form
         className="setup-grid"
         onSubmit={(e) => {

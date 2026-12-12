@@ -7,6 +7,7 @@
  * Everything is derived (`model.ts`): the opponents from the meta file, the plans from the deck's
  * archetype guide, the records from the games saved in this browser.
  */
+import { More } from '../shell/More.tsx';
 import type { Card } from '@optcg/cards';
 import { useEffect, useMemo, useState } from 'react';
 import { createDeck } from '../decks/store.ts';
@@ -133,10 +134,7 @@ export default function TrainRoute({ path }: { path: string }) {
         <h1 id="page-title" tabIndex={-1}>
           Train a deck
         </h1>
-        <p className="lede">
-          The decks you plan to play, each lined up against the decks it has to face in today’s
-          meta. Pick one.
-        </p>
+        <p className="lede">Your decks against today’s meta. Pick one.</p>
         <ul className="train-decks">
           {listed.map((d) => (
             <li key={d.id}>
@@ -252,11 +250,13 @@ export default function TrainRoute({ path }: { path: string }) {
       {lessons.length > 0 && (
         <section aria-labelledby="train-lines" data-testid="train-lines">
           <h2 id="train-lines">Board lessons: the lines of this deck</h2>
-          <p className="subtle">
-            Set positions with this deck’s cards, on the real rules. Each walks one line in order,
-            says why, and stops you when the order is wrong. They are our reasoning from card text,
-            not sourced play.
-          </p>
+          <p className="subtle">Set positions with this deck’s cards. Walk each line in order.</p>
+          <More label="About these lessons">
+            <p>
+              They run on the real rules. Each walks one line in order, says why, and stops you when
+              the order is wrong. They are our reasoning from card text, not sourced play.
+            </p>
+          </More>
           <ol className="train-lines">
             {lessons.map((l) => {
               const missing = notInList(l, mainIds);
@@ -281,11 +281,14 @@ export default function TrainRoute({ path }: { path: string }) {
       {byTurn.some((t) => t.combos.length > 0) && (
         <section aria-labelledby="train-combos" data-testid="train-combos">
           <h2 id="train-combos">Combos to look for, by turn</h2>
-          <p className="subtle">
-            Turns are your own: turn 1 is your first. In a game, open the coach’s <b>Combos</b> tab:
-            it shows the line for the turn you are on, says which combos are ready and what the
-            others are missing, and marks the cards of a ready one on the board with a ★.
-          </p>
+          <p className="subtle">Turns are your own: turn 1 is your first.</p>
+          <More label="Using these in a game">
+            <p>
+              In a game, open the coach’s <b>Combos</b> tab: it shows the line for the turn you are
+              on, says which combos are ready and what the others are missing. Open a combo there to
+              number its cards on the board.
+            </p>
+          </More>
           <div className="meta-scroll" role="region" aria-label="Combos by turn" tabIndex={0}>
             <table className="meta-table train-combos">
               <thead>
@@ -332,16 +335,22 @@ export default function TrainRoute({ path }: { path: string }) {
       <section aria-labelledby="train-gauntlet">
         <h2 id="train-gauntlet">The decks to beat</h2>
         <p className="subtle">
-          {opps.some((o) => o.hard) && (
-            <>
-              <b>Hard matchups first</b>: the ones to learn before the rest, from your own research
-              (no result in the app backs the choice yet; your record here will).{' '}
-            </>
-          )}
-          Then every deck in the meta counted to {metaAsOf()}, biggest share of top-8 finishes
-          first. The plans come from this deck’s archetype guide. Your record counts finished games
-          with this deck against the AI, in this browser; rewound games are left out.
+          {opps.some((o) => o.hard) ? 'Hard matchups first, then' : 'Every deck in the meta,'} by
+          share of top-8 finishes.
         </p>
+        <More label="How this list is made">
+          <p>
+            {opps.some((o) => o.hard) && (
+              <>
+                <b>Hard matchups first</b>: the ones to learn before the rest, from your own
+                research (no result in the app backs the choice yet; your record here will).{' '}
+              </>
+            )}
+            Then every deck in the meta counted to {metaAsOf()}, biggest share of top-8 finishes
+            first. The plans come from this deck’s archetype guide. Your record counts finished
+            games with this deck against the AI, in this browser; rewound games are left out.
+          </p>
+        </More>
         <div className="train-bar">
           <label className="field">
             <span>Opponent AI</span>
@@ -402,29 +411,33 @@ export default function TrainRoute({ path }: { path: string }) {
                   {o.mirror && <span className="chip">Mirror</span>}
                   {o.pending && <span className="chip warning">No guide yet</span>}
                 </div>
-                <p className="train-plan">
-                  {plan ? (
-                    <Spans spans={plan} />
-                  ) : (
-                    <span className="subtle">
-                      No plan written yet
-                      {o.pending
-                        ? ': this deck has no guide, and some of its cards may not be automated.'
-                        : '.'}
-                    </span>
+                <More label="The plan">
+                  <p className="train-plan">
+                    {plan ? (
+                      <Spans spans={plan} />
+                    ) : (
+                      <span className="subtle">
+                        No plan written yet
+                        {o.pending
+                          ? ': this deck has no guide, and some of its cards may not be automated.'
+                          : '.'}
+                      </span>
+                    )}
+                  </p>
+                  {note && (
+                    <p className="train-note">
+                      <b>With this list:</b> {note}{' '}
+                      <span className="meta-infer">our reasoning</span>
+                    </p>
                   )}
-                </p>
-                {note && (
-                  <p className="train-note">
-                    <b>With this list:</b> {note} <span className="meta-infer">our reasoning</span>
-                  </p>
-                )}
-                {missing.length > 0 && (
-                  <p className="train-missing">
-                    This list does not run {missing.map((id) => `${nameOf(id)} (${id})`).join(', ')}
-                    , which the plan names: it was written for the tournament lists.
-                  </p>
-                )}
+                  {missing.length > 0 && (
+                    <p className="train-missing">
+                      This list does not run{' '}
+                      {missing.map((id) => `${nameOf(id)} (${id})`).join(', ')}, which the plan
+                      names: it was written for the tournament lists.
+                    </p>
+                  )}
+                </More>
                 <div className="train-opp-foot">
                   <span className="train-rec" data-testid="train-record">
                     {recordWords(rec)}

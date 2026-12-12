@@ -149,10 +149,12 @@ export default function SealedRoute({ path }: { path: string }) {
       <h1 id="page-title" tabIndex={-1}>
         Sealed event
       </h1>
-      <p className="lede">
-        {spec.name} [{spec.set}]: open six packs, build a deck from what you open, and play three
-        rounds against opponents who did the same.
-      </p>
+      {/* Once the packs are in hand the page is the packs or the builder: no intro above them. */}
+      {(!e || finished) && (
+        <p className="lede">
+          {spec.name} [{spec.set}]: six packs, a 40-card deck, three rounds.
+        </p>
+      )}
       <p className="sr-only" role="status" aria-live="polite">
         {said}
       </p>
@@ -165,41 +167,6 @@ export default function SealedRoute({ path }: { path: string }) {
               for six new packs.
             </p>
           )}
-          <h2 id="sealed-how">How a sealed event is played</h2>
-          <ul>
-            <li>
-              You open <b>6 packs</b> of {spec.cardsPerPack} cards and build a <b>40-card deck</b>{' '}
-              from them, with a 10-card DON!! deck.
-            </li>
-            <li>
-              Your Leader is the six-color <b>Monkey.D.Luffy</b> (“Rainbow Luffy”): 5 Life, 5000
-              power. It counts as every card name, type and attribute, so “If your Leader is…” and
-              “has the {'{'}…{'}'} type” always hold.
-            </li>
-            <li>
-              Any colors go together, and there is <b>no 4-copy limit</b>: you may play every copy
-              you opened. Nothing is banned.
-            </li>
-            <li>
-              <b>3 rounds, best of one</b>, against three opponents with their own six packs. The
-              cards you leave out are your sideboard: you may change your deck between rounds.
-            </li>
-            <li>Everything else is a normal game.</li>
-          </ul>
-          <p className="subtle small">
-            From Bandai’s{' '}
-            <a href={RULES_SHEET} target="_blank" rel="noreferrer">
-              sealed rules sheet
-            </a>{' '}
-            (linked from the{' '}
-            <a href={EVENT_PAGE} target="_blank" rel="noreferrer">
-              OP-18 release event
-            </a>
-            ). Stores choose the Leader rule; this event uses Rainbow Luffy, as most do. Bandai does
-            not publish what is in a pack: the odds here are estimates from counted box openings (7
-            Commons, 3 Uncommons and 2 Rare-or-better cards a pack). Alternate-art cards are not
-            included.
-          </p>
           <div className="sealed-start">
             <label className="field">
               <span>Opponents</span>
@@ -225,6 +192,48 @@ export default function SealedRoute({ path }: { path: string }) {
               {busy ? 'Opening the box…' : finished ? 'Start a new event' : 'Get your six packs'}
             </button>
           </div>
+          <details className="more">
+            <summary>
+              <h2 id="sealed-how">How a sealed event is played</h2>
+            </summary>
+            <div className="more-body">
+              <ul>
+                <li>
+                  You open <b>6 packs</b> of {spec.cardsPerPack} cards and build a{' '}
+                  <b>40-card deck</b> from them, with a 10-card DON!! deck.
+                </li>
+                <li>
+                  Your Leader is the six-color <b>Monkey.D.Luffy</b> (“Rainbow Luffy”): 5 Life, 5000
+                  power. It counts as every card name, type and attribute, so “If your Leader is…”
+                  and “has the {'{'}…{'}'} type” always hold.
+                </li>
+                <li>
+                  Any colors go together, and there is <b>no 4-copy limit</b>: you may play every
+                  copy you opened. Nothing is banned.
+                </li>
+                <li>
+                  <b>3 rounds, best of one</b>, against three opponents with their own six packs.
+                  The cards you leave out are your sideboard: you may change your deck between
+                  rounds.
+                </li>
+                <li>Everything else is a normal game.</li>
+              </ul>
+              <p className="subtle small">
+                From Bandai’s{' '}
+                <a href={RULES_SHEET} target="_blank" rel="noreferrer">
+                  sealed rules sheet
+                </a>{' '}
+                (linked from the{' '}
+                <a href={EVENT_PAGE} target="_blank" rel="noreferrer">
+                  OP-18 release event
+                </a>
+                ). Stores choose the Leader rule; this event uses Rainbow Luffy, as most do. Bandai
+                does not publish what is in a pack: the odds here are estimates from counted box
+                openings (7 Commons, 3 Uncommons and 2 Rare-or-better cards a pack). Alternate-art
+                cards are not included.
+              </p>
+            </div>
+          </details>
         </section>
       )}
 
@@ -534,10 +543,7 @@ function Builder({
   return (
     <section aria-labelledby="sealed-build" className="sealed-build">
       <h2 id="sealed-build">{between ? 'Change your deck' : 'Build your deck'}</h2>
-      <p>
-        Press a card of your pool to add it; press − in your deck to take it out. Your Leader is the
-        six-color Monkey.D.Luffy.
-      </p>
+      <p className="subtle">Press a card to add it; press − in your deck to take it out.</p>
       <div className="sealed-bar">
         <p className="sealed-size" data-testid="sealed-size">
           <b>

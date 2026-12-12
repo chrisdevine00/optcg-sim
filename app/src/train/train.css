@@ -187,3 +187,26 @@
   display: grid;
   gap: var(--space-1);
 }
+
+/* Slice 9: a matchup tile is one line (name, share, record, Play); its plan opens under it. */
+@media (min-width: 900px) {
+  .train-opp {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: var(--space-4);
+  }
+  .train-opp-foot {
+    grid-column: 2;
+    grid-row: 1;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  .train-opp > .more {
+    grid-column: 1 / -1;
+  }
+}
+.train-opp > .more {
+  margin: 0;
+  max-width: none;
+}

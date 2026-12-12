@@ -540,6 +540,8 @@ test.describe('card browser', () => {
   // M4b: the Setup copy counts a card with no effect text as playing fully, not as scripted.
   test('Setup counts vanilla cards as fully playing, in plain words', async ({ page }) => {
     await page.goto('./play?p1=OP08-098&p2=OP08-098');
+    // The lines sit behind a details control (slice 9).
+    await page.getByText('What plays automatically').click();
     const line = page.getByTestId('automation').getByRole('listitem').first();
     await expect(line).toContainText('different cards play fully');
     await expect(line).toContainText('with no effect to script');

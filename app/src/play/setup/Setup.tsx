@@ -4,6 +4,7 @@
  * URL parameters prefill it for tests and shared links: `?p1=OP17-039&p2=OP17-058&opp=hotseat
  * &first=me&seed=42&speed=4&skip=1&scenario=defend&start=1`.
  */
+import { More } from '../../shell/More.tsx';
 import { useEffect, useState } from 'react';
 import type { Card } from '@optcg/cards';
 import type { Speed } from '../game/controller.ts';
@@ -222,25 +223,24 @@ export function Setup({
           Settings later.
         </p>
       )}
-      <p className="lede">
-        Pick two decks (the meta decks, the training decks, or your own from Decks), an opponent and
-        who goes first.
-      </p>
+      <p className="lede">Pick two decks, an opponent and who goes first.</p>
       <p className="subtle">
-        Or open packs instead: <Link to="/sealed">play a sealed event</Link>. Or{' '}
-        <Link to="/watch">watch the AI play two decks</Link>, with its reason for every move.
+        Or <Link to="/sealed">play a sealed event</Link>, or{' '}
+        <Link to="/watch">watch the AI play two decks</Link>.
       </p>
-      <ul className="lede automation" data-testid="automation">
-        {[myDeck, theirDeck].map((id, i) => {
-          const d = deckById(id);
-          const seat = hot ? `${names[i]}’s deck` : i === 0 ? 'Your deck' : 'The AI’s deck';
-          // Beside an invalid deck the line would read as approval: the deck's own problems stand alone (review N-4).
-          const clean = checks[i]!.problems.length === 0 && checks[i]!.unavailable.length === 0;
-          return clean && d && [d.spec.leader, ...d.spec.main].every((c) => deckCards.has(c)) ? (
-            <li key={i}>{automationLine(d, seat, deckCards)}</li>
-          ) : null;
-        })}
-      </ul>
+      <More label="What plays automatically">
+        <ul className="automation" data-testid="automation">
+          {[myDeck, theirDeck].map((id, i) => {
+            const d = deckById(id);
+            const seat = hot ? `${names[i]}’s deck` : i === 0 ? 'Your deck' : 'The AI’s deck';
+            // Beside an invalid deck the line would read as approval: the deck's own problems stand alone (review N-4).
+            const clean = checks[i]!.problems.length === 0 && checks[i]!.unavailable.length === 0;
+            return clean && d && [d.spec.leader, ...d.spec.main].every((c) => deckCards.has(c)) ? (
+              <li key={i}>{automationLine(d, seat, deckCards)}</li>
+            ) : null;
+          })}
+        </ul>
+      </More>
       <form
         className="setup-grid"
         onSubmit={(e) => {

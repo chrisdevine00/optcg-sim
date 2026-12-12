@@ -1286,6 +1286,35 @@ kbd {
   }
 }
 
+/* Detail behind a control (shell/More.tsx, slice 9): one line on the page, the rest on request. */
+.more {
+  margin: var(--space-2) 0 var(--space-4);
+  max-width: 68ch;
+}
+.more > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  color: var(--color-accent-text);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.more > summary h2 {
+  display: inline;
+  margin: 0;
+  font: inherit;
+  font-style: normal;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.more-body {
+  color: var(--color-text-muted);
+  padding: var(--space-1) 0 var(--space-2);
+}
+.more-body > :first-child {
+  margin-top: 0;
+}
+
 /* "✓ Your main deck" where a deck's button would be (decks/MainDeckControls.tsx). */
 .main-deck-is {
   display: inline-flex;

@@ -2,6 +2,15 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-12 — Slice 9: one line on the page, the rest behind a details control
+
+- **Context:** the owner's slice 9: tiles, mode pages, Train and the text above the sealed builder are description-heavy; the sealed builder should be usable without scrolling past intro text.
+- **Decision:** a page intro is one line. What it used to say beyond that sits in a native disclosure (`shell/More.tsx`, a text-link summary), so nothing was deleted, only folded. Done on Play setup (the automation lines), Watch, Sealed (the rules of the event, under "How a sealed event is played", now below the start button), the Train list, and a training deck's page (lessons, combos, how the matchup list is made). Each matchup tile on a training deck's page is one line (name, share, record, Play, its links) with its plan behind "The plan"; that page went from 5,044 to 3,513 px at 1440 wide. Play setup keeps one line of links to Sealed and Watch.
+- **Sealed builder:** once the packs are in hand the page has no intro, and the builder's instruction is one line, so cards of the pool are on screen on load at 1280×720 (tested).
+- **Half width:** measured before the change, no reviewed page more than doubled (the longest ratio was Watch, 1.86); a test now holds Home, Play, Train, a training deck, Sealed, Watch, Decks and Settings to 2×.
+- **Left for slice 10, by the plan:** the sentences beside each AI strength on Play and Watch (setup is rebuilt there). **Not touched:** Settings' explanations (not named in the slice; say if they should fold too), and the wording of the by-hand chores (Keep list).
+- **Corrected in passing:** the combos note on a training deck's page still said ready combos are marked with a ★; slice 4 removed that. It now says to open a combo to number its cards.
+
 ## 2026-12-12 — Slice 8: Home is the main deck, with one Play button
 
 - **Context:** the owner's slice 8 and decision D7 (Play leads), in the Playmat composition he approved on 2026-12-11; plus his addition of 2026-12-09, "first run: only the question until it is answered".
