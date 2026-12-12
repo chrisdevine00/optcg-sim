@@ -141,8 +141,11 @@ test('DON!! cards are the size of the other cards', async ({ page }) => {
 
 test('a page heading takes focus without a ring', async ({ page }) => {
   await serveArt(page);
+  await page.addInitScript(() =>
+    localStorage.setItem('optcg.welcome.v1', JSON.stringify('know-rules')),
+  );
   await page.goto('./');
-  await page.locator('.home-tiles a').first().click();
+  await page.locator('.home-more a').first().click();
   const h1 = page.locator('h1').first();
   await expect(h1).toBeFocused();
   expect(await h1.evaluate((e) => getComputedStyle(e).outlineStyle)).toBe('none');

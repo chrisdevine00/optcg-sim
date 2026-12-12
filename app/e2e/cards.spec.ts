@@ -96,6 +96,9 @@ test.describe('card browser', () => {
     page,
   }) => {
     await serveArt(page);
+    await page.addInitScript(() =>
+      localStorage.setItem('optcg.welcome.v1', JSON.stringify('know-rules')),
+    );
     await page.goto('./');
     await page.getByRole('link', { name: /Browse .* cards/ }).click();
     await expect(page).toHaveURL(/\/optcg-sim\/cards$/);

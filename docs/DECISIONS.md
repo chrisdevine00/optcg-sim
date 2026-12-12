@@ -2,6 +2,15 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-12 — Slice 8: Home is the main deck, with one Play button
+
+- **Context:** the owner's slice 8 and decision D7 (Play leads), in the Playmat composition he approved on 2026-12-11; plus his addition of 2026-12-09, "first run: only the question until it is answered".
+- **Decision:** Home is the main deck: its name in the page's largest type, the record, and its Leader's card in a printed LEADER zone. One filled button, "Play against <next matchup>"; "Train this deck" is the outline button beside it. Under them, four links that say what they do: "See the list" (the deck preview, on this page), "Edit a copy" (a copy opens in the deck builder; a saved deck opens itself as "Edit this deck"), "Choose another opponent" (the setup page), "Change main deck" (Settings). A "Variation" picker lists the training lists on the same Leader; picking one makes it the main deck. The six mode tiles with their sentences are a row of printed zones with a name each, plus "Browse 2,979 cards".
+- **First run:** with no answer and no tutorial in progress, Home shows only the question. "Just look around" now answers it (the stored value `look-around` already existed) and shows Home, where before it opened Cards and the question came back.
+- **Removed from Home:** the product sentence under the title, the second "Play a game" button, the card-back fan, the mode tiles' sentences, and "next up" from the record line (the Play button names it). The page's `h1` is still "OPTCG Sim", for screen readers only; the header carries the wordmark.
+- **Not done here, by the plan:** starting a game from Home without leaving it is slice 10. Cutting words elsewhere is slice 9.
+- **Rejected:** an "Edit" that changes the shipped training list in place (those lists are the owner's fixed lists; a copy keeps them); naming the picker "List" (the plan's word is variation).
+
 ## 2026-12-12 — The display face is Barlow Condensed 800 italic (owner)
 
 - **Context:** Playmat's headings were set in Inter 800 italic as a stand-in, because adding a font needed the owner's word. He gave it ("Yes, install it").

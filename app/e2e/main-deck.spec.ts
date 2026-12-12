@@ -9,6 +9,10 @@ import { axe } from './m9-support.ts';
 
 test('the main deck: Home, Setup, Settings and the button on a deck', async ({ page }) => {
   await serveArt(page);
+  // Home shows the deck once the first-run question is answered (slice 8).
+  await page.addInitScript(() =>
+    localStorage.setItem('optcg.welcome.v1', JSON.stringify('know-rules')),
+  );
   await page.goto('./');
   const card = page.getByTestId('home-main');
   await expect(card).toContainText('Franky · Standard');

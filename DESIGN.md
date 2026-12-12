@@ -190,7 +190,6 @@ It should feel like a game you want to play, at a table, handling cards. It refu
 **Open items (not decisions):**
 - **Light theme.** Not redesigned; it still has the earlier look.
 - **Name and logo.** "OPTCG Sim" is a working name. No logo exists.
-- **Home.** Rebuilt in the next slice; its current tiles, deck box and card-back fan are not part of this system.
 - **Light theme.** Not redesigned.
 
 ## Colors
@@ -336,7 +335,14 @@ Only controls look pressable; a button is the only filled pill on a screen.
 ### Card art
 - Card and Leader art loads at runtime and leads every screen it appears on. Numbers on art sit on opaque dark plates.
 - The repo ships three official images only: the deck card back, the DON!! card back and the DON!! card front. No other Bandai art, and no Bandai logos, ever.
-- On Home the main deck's Leader card is the art, standing in its printed LEADER zone (approved composition; built in the next slice).
+- On Home the main deck's Leader card is the art, standing in its printed LEADER zone (2px `mat-rule` outline, 12px off the card).
+
+### Home
+- The main deck leads: its name is the page's largest type (display voice, `clamp(2.75rem, 6.2vw, 5.25rem)`, the one place type exceeds the 32px display step), with the record under it.
+- One straw button, "Play against <next matchup>" (56px tall, 24px type). "Train this deck" is an outline pill beside it.
+- What acts on the deck without leaving the page, or leaves for a named place, is a text link under the buttons: See the list, Edit a copy, Choose another opponent, Change main deck.
+- The rest of the app is a row of printed zones along the bottom, a name each and no sentence.
+- First run shows only the welcome question, centered, until it is answered.
 
 ## Do's and Don'ts
 
