@@ -341,6 +341,11 @@ Only controls look pressable; a button is the only filled pill on a screen.
 - A page intro is one line. Detail goes behind a details control (`shell/More.tsx`): a text link as the summary, muted body text, 68ch at most.
 - A tile says its name and its state; what explains it opens on request.
 
+### Deck rows
+- A deck in a list is one row: the Leader's card as a 40px thumbnail, the Leader's name, "Built for" in an outlined label (1.5px `mat-line`), one action and a round details control. Never more than two controls on a row.
+- Lists that can pass a dozen entries get a "Find" box that filters as you type, never a system dropdown.
+- In the builder a card row is a 30px thumbnail, "×n", then the name over its number.
+
 ### Setup
 - One flow for Play and Watch (`play/setup/SetupFlow.tsx`): the summary first (a printed zone, one line per choice with a "Change" text link, the straw start button), then numbered steps, then the summary again.
 - One column, 640px at most, centered. In a step the straw button is "Next"; the start button exists only on the summary.

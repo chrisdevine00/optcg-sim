@@ -67,10 +67,12 @@ test('Setup: a meta list is named for what it is built for, and previews as a li
 test('the Decks page and a Meta guide offer the preview', async ({ page }) => {
   await serveArt(page);
   await page.goto('decks');
+  // The preview is in a row's details (slice 11).
+  await page.getByRole('button', { name: 'Details: Franky · Standard', exact: true }).click();
   await expect(page.getByRole('button', { name: /^Preview: Franky · Standard$/ })).toBeVisible();
-  await page.getByLabel('Start from a meta list').selectOption({ index: 1 });
-  const fromMeta = page.locator('.deck-from-row').getByRole('button', { name: /^Preview: / });
-  await fromMeta.click();
+  const meta = page.locator('.deck-row2[data-deck="OP17-039-rocks#1"]');
+  await meta.getByRole('button', { name: /^Details: / }).click();
+  await meta.getByRole('button', { name: /^Preview: / }).click();
   const preview = page.getByRole('dialog');
   await expect(preview.getByTestId('pv-facts')).toContainText('50 cards');
   // A meta list says how it differs from the Leader's other lists.

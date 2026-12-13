@@ -69,5 +69,7 @@ test('the main deck leads: one filled button, the Leader, and controls that say 
   // "Edit a copy" opens the deck builder on a copy; the shipped list is untouched.
   await page.goto('./');
   await page.getByTestId('home-main').getByRole('button', { name: 'Edit a copy' }).click();
-  await expect(page).toHaveURL(/\/decks\/[^/]+$/);
+  await expect(page).toHaveURL(/\/decks\/[^/:]+$/);
+  // The copy is open in the builder (it once opened "Deck not found").
+  await expect(page.locator('input[value="Franky · Sanji Blocker tech (copy)"]')).toBeVisible();
 });

@@ -2,6 +2,15 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-13 — Slice 11: decks are one filterable list; builder rows show the card
+
+- **Context:** the owner's slice 11: replace the system dropdown deck picker with something that scales; "built for" stands out; the card rundown behind a details icon and the preview buttons off the end of each row; builder right rail with small thumbnails and clearer hierarchy.
+- **Decision (Decks page):** every deck is a row in one list (your decks, the training decks, the meta lists, 59 today) under a "Find a deck" box that filters as you type on Leader, build, card number or event. The "Start from a meta list" dropdown is gone. A row is the Leader's card as a thumbnail, the Leader's name, "Built for" in an outlined label (a saved deck shows its state there instead), one action (Edit, Train or Copy to edit) and a details control. The details hold the card rundown or the source, the card count and the Preview button.
+- **Decision (builder):** each deck row has the card's thumbnail in the art the deck uses, the count as "×4", and the name over its number; a cost group's heading is in the display voice with its card count.
+- **Reading of "the system dropdown deck picker":** taken as the Decks page's "Start from a meta list" dropdown, since the slice is "Decks and the deck builder". Setup's deck step still uses two system dropdowns (archetype, then list): the owner to say whether it should use this list too.
+- **Fixed in passing:** Home's "Edit a copy" (slice 8) opened "Deck not found": its link kept the `saved:` prefix. The slice 8 test now checks the builder opens.
+- **Trade-off:** builder rows are taller (about 51 px, from 41), so the rail shows fewer rows at once.
+
 ## 2026-12-13 — Slice 10: one setup for Play and Watch, and a game from Home in two clicks
 
 - **Context:** the owner's slice 10: "one shared setup for Play and Watch the AI: a quick start, an optional step-by-step details wizard, then a summary. A game can be started from Home without leaving it."

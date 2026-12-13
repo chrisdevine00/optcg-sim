@@ -80,7 +80,7 @@ export default function MainDeckCard() {
       leader: deck.spec.leader,
       main: deck.spec.main,
     });
-    navigate(`/decks/${copy.id}`);
+    navigate(`/decks/${copy.id.replace(/^saved:/, '')}`);
   };
   return (
     <section className="home-main" aria-labelledby="home-main-h" data-testid="home-main">
