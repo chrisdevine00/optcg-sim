@@ -4,7 +4,8 @@
  * can be seen, a variation picked and a copy edited from here. Fetched after Home paints (it reads
  * the deck lists, the saved games and the Leader's card, which the first screen must not carry).
  */
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { Card } from '@optcg/cards';
 import { CardFace } from '../art/index.ts';
 import { deckById, loadCards } from '../play/setup/decks.ts';
@@ -13,17 +14,12 @@ import { getStore } from '../store/index.ts';
 import { settleStore } from '../store/open.ts';
 import { useStoreReady } from '../store/ready.ts';
 import type { GameMeta } from '../store/types.ts';
-import {
-  nextUp,
-  opponents,
-  played,
-  playHref,
-  records,
-  recordWords,
-  total,
-} from '../train/model.ts';
+import { nextUp, opponents, played, records, recordWords, total } from '../train/model.ts';
 import { DEFAULT_MAIN, setMainDeck, useMainDeck } from './mainDeck.ts';
 import { deckTitle } from './names.ts';
+
+// Setup opens in a dialog on the first press, so Home does not carry it.
+const QuickPlay = lazy(() => import('../play/setup/QuickPlay.tsx'));
 import { PreviewButton } from './PreviewButton.tsx';
 import { createDeck } from './store.ts';
 import { TRAINING_DECKS, trainingDeck } from './training.ts';
@@ -35,6 +31,8 @@ export default function MainDeckCard() {
   const training = deck ? trainingDeck(deck.id) : undefined;
   const [games, setGames] = useState<{ meta: GameMeta }[] | null>(null);
   const [leader, setLeader] = useState<Card>();
+  const [playing, setPlaying] = useState(false);
+  const playBtn = useRef<HTMLButtonElement>(null);
   const storeReady = useStoreReady();
   const leaderId = deck?.leader;
   useEffect(() => {
@@ -111,18 +109,15 @@ export default function MainDeckCard() {
           </label>
         )}
         <p className="home-main-actions">
-          {training && next ? (
-            <Link
-              className="btn primary home-play"
-              to={playHref(training, next, 'pirate', played(recs.get(next.archetypeId)))}
-            >
-              Play against {next.name}
-            </Link>
-          ) : (
-            <Link className="btn primary home-play" to={`/play?p1=${encodeURIComponent(deck.id)}`}>
-              Play this deck
-            </Link>
-          )}
+          <button
+            ref={playBtn}
+            type="button"
+            className="btn primary home-play"
+            aria-haspopup="dialog"
+            onClick={() => setPlaying(true)}
+          >
+            {training && next ? `Play against ${next.name}` : 'Play this deck'}
+          </button>
           {training && (
             <Link className="btn" to={`/train/${slug}`}>
               Train this deck
@@ -144,6 +139,28 @@ export default function MainDeckCard() {
           {leader && <CardFace card={leader} plates={false} />}
         </div>
       </div>
+      {playing &&
+        createPortal(
+          <Suspense fallback={null}>
+            <QuickPlay
+              preset={{
+                myDeck: deck.id,
+                // The next matchup, through its lists in turn, against the Pirate AI: as the Train page plays it.
+                ...(training && next
+                  ? {
+                      theirDeck: `${next.archetypeId}#${(played(recs.get(next.archetypeId)) % Math.max(1, next.lists)) + 1}`,
+                      opponent: 'pirate' as const,
+                    }
+                  : {}),
+              }}
+              onClose={() => {
+                setPlaying(false);
+                playBtn.current?.focus();
+              }}
+            />
+          </Suspense>,
+          document.body,
+        )}
     </section>
   );
 }

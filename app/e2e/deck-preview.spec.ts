@@ -12,6 +12,7 @@ test('Setup: a meta list is named for what it is built for, and previews as a li
 }, info) => {
   await serveArt(page);
   await page.goto('./play?p1=OP17-039-rocks%231');
+  await page.getByRole('button', { name: 'Change: Your deck' }).click();
   // The list picker names builds, not only events.
   const options = page.locator('select[name="mine-list"] option');
   await expect(options).toHaveCount(3);

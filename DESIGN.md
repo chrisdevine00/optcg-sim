@@ -341,6 +341,11 @@ Only controls look pressable; a button is the only filled pill on a screen.
 - A page intro is one line. Detail goes behind a details control (`shell/More.tsx`): a text link as the summary, muted body text, 68ch at most.
 - A tile says its name and its state; what explains it opens on request.
 
+### Setup
+- One flow for Play and Watch (`play/setup/SetupFlow.tsx`): the summary first (a printed zone, one line per choice with a "Change" text link, the straw start button), then numbered steps, then the summary again.
+- One column, 640px at most, centered. In a step the straw button is "Next"; the start button exists only on the summary.
+- On Home the same flow opens in a dialog over the page.
+
 ### Home
 - The main deck leads: its name is the page's largest type (display voice, `clamp(2.75rem, 6.2vw, 5.25rem)`, the one place type exceeds the 32px display step), with the record under it.
 - One straw button, "Play against <next matchup>" (56px tall, 24px type). "Train this deck" is an outline pill beside it.

@@ -14,6 +14,9 @@ test.beforeEach(async ({ page }) => {
 test('the tiles: header, sort, arrows, Enter opens a guide, M opens the grid', async ({
   page,
 }, info) => {
+  // The planted lists are from October: a fixed day keeps them inside the 60 days the tile calls
+  // current (the test began failing on 2026-12-13, when the real date passed that).
+  await page.clock.setFixedTime(new Date('2026-11-30T12:00:00Z'));
   await page.goto('meta');
   await expect(page.getByRole('heading', { level: 1, name: 'Meta Explorer' })).toBeFocused();
   await expect(

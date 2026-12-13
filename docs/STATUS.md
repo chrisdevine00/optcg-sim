@@ -5,7 +5,7 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
-## Design revisions (2026-12-09): slices 3 to 9 done; the owner asked (2026-12-10) for the slices to run without a stop between them
+## Design revisions (2026-12-09): slices 3 to 10 done; the owner asked (2026-12-10) for the slices to run without a stop between them
 
 The owner reviewed release 1.1.0 on desktop and wrote a plan of 17 slices and 10 decisions (`claude-code-prompt-design-revisions-2026-12-09.md`). It runs in steps, one slice at a time, each waiting for the owner.
 
@@ -30,7 +30,8 @@ The owner reviewed release 1.1.0 on desktop and wrote a plan of 17 slices and 10
 - **Slice 7 (design direction): done 2026-12-11.** The owner chose "Playmat" (D1). It is the shipped dark theme; `DESIGN.md` is the rulebook; the preview looks are removed (DECISIONS, same date). The display face is Barlow Condensed (2026-12-12). Open with the owner: the light theme, the logo and name.
 - **Slice 8 (Home): done 2026-12-12.** The main deck leads with its Leader; one Play button; list, variation and copy from the card; first run shows only the question (DECISIONS, same date).
 - **Slice 9 (cut the words): done 2026-12-12.** Page intros are one line with the detail behind a details control; matchup plans fold; the sealed builder is in view on load (DECISIONS, same date).
-- **Next:** slice 10 (game setup), on the owner's word.
+- **Slice 10 (game setup): done 2026-12-13.** Play and Watch share one setup (summary first, steps behind it); Home's Play button opens it in a dialog, and a game starts in two clicks (DECISIONS, same date).
+- **Next:** slice 11 (decks and the deck builder), on the owner's word.
 
 ## Slice 0 (2026-12-04): the Perf workflow's `/cards` failure, found and fixed
 

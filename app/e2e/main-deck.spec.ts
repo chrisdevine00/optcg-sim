@@ -24,16 +24,25 @@ test('the main deck: Home, Setup, Settings and the button on a deck', async ({ p
 
   // A new game opens with it.
   await page.goto('./play');
-  await expect(page.locator('select[name="mine-list"]')).toHaveValue('training:franky-base');
+  await expect(page.getByTestId('setup-row-mine')).toHaveAttribute(
+    'data-value',
+    'training:franky-base',
+  );
 
   // Settings changes it, and the choice is announced.
   await page.goto('./settings');
   await page.locator('select[name="main-deck"]').selectOption('OP17-039-rocks#1');
   await page.goto('./play');
-  await expect(page.locator('select[name="mine-list"]')).toHaveValue('OP17-039-rocks#1');
+  await expect(page.getByTestId('setup-row-mine')).toHaveAttribute(
+    'data-value',
+    'OP17-039-rocks#1',
+  );
   // A deck named in the address still wins.
   await page.goto('./play?p1=training%3Aluffy-gp');
-  await expect(page.locator('select[name="mine-list"]')).toHaveValue('training:luffy-gp');
+  await expect(page.getByTestId('setup-row-mine')).toHaveAttribute(
+    'data-value',
+    'training:luffy-gp',
+  );
 
   // "Make this my main deck" on a training deck's page; Train then lists it first.
   await page.goto('train/franky-gp-pudding');

@@ -41,7 +41,9 @@ test('Meta: both tiles, the guides, and the play links', async ({ page }, info) 
   // Play this deck: Setup has Franky as the player's deck, and the game starts.
   await page.getByRole('link', { name: 'Play this deck', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/play\\?p1=${FRANKY}%231$`));
+  await page.getByRole('button', { name: 'Change: Your deck' }).click();
   await expect(page.getByText(/^50 cards · Franky · .+ · source decklist$/)).toBeVisible();
+  await page.getByRole('button', { name: 'Skip to the summary' }).click();
   await page.getByRole('button', { name: 'Start game' }).click();
   await expect(page.locator('#decision')).toBeVisible({ timeout: 20_000 });
 
@@ -54,6 +56,7 @@ test('Meta: both tiles, the guides, and the play links', async ({ page }, info) 
   ).toBeFocused();
   await page.getByRole('link', { name: 'Play against this deck' }).click();
   await expect(page).toHaveURL(new RegExp(`/play\\?p2=${LUFFY}%231$`));
+  await page.getByRole('button', { name: 'Change: Opponent’s deck' }).click();
   await expect(
     page.getByText(/^50 cards · Luffy \(Green\/Purple\) · .+ · source decklist$/).first(),
   ).toBeVisible();
@@ -62,6 +65,7 @@ test('Meta: both tiles, the guides, and the play links', async ({ page }, info) 
 test('Setup can pick both decks, and the game starts', async ({ page }) => {
   await serveArt(page);
   await page.goto('play');
+  await page.getByRole('button', { name: 'Change: Your deck' }).click();
   const p1 = page.locator('select[name="mine-archetype"], select[name="p1-archetype"]').first();
   await expect(p1.locator('option', { hasText: 'Franky (OP18-021)' })).toHaveCount(1);
   await expect(p1.locator('option', { hasText: 'Monkey.D.Luffy (EB02-010)' })).toHaveCount(1);

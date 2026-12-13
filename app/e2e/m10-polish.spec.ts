@@ -84,30 +84,36 @@ test.describe('M5a-16: the midline text and the turn label never intersect', () 
   });
 });
 
-async function columns(page: Page) {
-  return page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>('.setup-grid > .setup-col')].map(
-      (c) => Math.round(c.getBoundingClientRect().width * 10) / 10,
-    ),
+/** The setup's panel (the summary, or the step on screen). */
+async function panelWidth(page: Page) {
+  return page.evaluate(
+    () =>
+      Math.round(
+        document.querySelector<HTMLElement>('.setup-flow .setup-col')!.getBoundingClientRect()
+          .width * 10,
+      ) / 10,
   );
 }
 
 test.describe('Setup layout', () => {
   test.beforeEach(async ({ page }) => serveArt(page));
 
-  test('no column changes width between the Pirate and the Warlord', async ({ page }) => {
+  test('the panel keeps its width whichever opponent is chosen', async ({ page }) => {
     await page.goto('./play');
     await expect(page.getByRole('button', { name: /Start game|Loading cards/ })).toBeVisible();
+    const summary = await panelWidth(page);
+    await page.getByRole('button', { name: 'Change: Opponent', exact: true }).click();
+    await page.getByText('About the opponents').click();
     await page.getByLabel(/Pirate AI/).check();
-    const pirate = await columns(page);
+    const pirate = await panelWidth(page);
     await page.getByLabel(/Warlord AI/).check();
-    const warlord = await columns(page);
+    const warlord = await panelWidth(page);
     await page.getByLabel(/Emperor AI/).check();
-    const emperor = await columns(page);
-    expect(pirate).toHaveLength(3);
-    expect(warlord).toEqual(pirate);
-    expect(emperor).toEqual(pirate);
-    // And the long line wraps inside its column: nothing pushes the page sideways.
+    const emperor = await panelWidth(page);
+    expect(pirate).toBe(summary);
+    expect(warlord).toBe(pirate);
+    expect(emperor).toBe(pirate);
+    // And the long line wraps inside the panel: nothing pushes the page sideways.
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
@@ -118,7 +124,7 @@ test.describe('Setup layout', () => {
     page,
   }, info) => {
     await page.goto('./play');
-    await expect(page.locator('.setup-grid')).toBeVisible();
+    await expect(page.locator('.setup-flow')).toBeVisible();
     const g = await page.evaluate(() => {
       const r = document.querySelector<HTMLElement>('.setup')!.getBoundingClientRect();
       return { l: r.left, r: r.right, w: window.innerWidth };

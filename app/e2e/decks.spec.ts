@@ -110,8 +110,11 @@ test.describe('M6: deck builder', () => {
     test.setTimeout(90_000);
     await importDeck(page, ROCKS);
     await page.getByRole('link', { name: 'Play with this deck' }).click();
+    await page.getByRole('button', { name: 'Change: Your deck' }).click();
     await expect(page.locator('select[name="mine-archetype"]')).toHaveValue('saved');
+    await page.getByRole('button', { name: 'Opponent', exact: true }).click();
     await page.getByLabel('Rookie AI').check();
+    await page.getByRole('button', { name: 'Skip to the summary' }).click();
     await page.getByRole('button', { name: 'Start game' }).click();
     await expect(page.locator('#decision')).toBeVisible({ timeout: 20_000 });
   });

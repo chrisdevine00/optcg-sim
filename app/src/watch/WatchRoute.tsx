@@ -16,6 +16,7 @@ import { getMainDeck } from '../decks/mainDeck.ts';
 import { deckTitle } from '../decks/names.ts';
 import { GameController, type GameConfig } from '../play/game/controller.ts';
 import { Game } from '../play/game/Game.tsx';
+import { SetupFlow } from '../play/setup/SetupFlow.tsx';
 import {
   DeckPicker,
   TURN_TIME_PIRATE,
@@ -292,33 +293,46 @@ function WatchSetup({
   const [seed, setSeed] = useState(initial.seed !== undefined ? String(initial.seed) : '');
   const [repeatable, setRepeatable] = useState(initial.repeatable);
   const tierPicker = (label: string, name: string, v: AiTier, set: (t: AiTier) => void) => (
-    <div className="radio-list" role="radiogroup" aria-label={label}>
-      <p className="field-label">{label}</p>
-      {WATCH_TIERS.map((t) => (
-        <label key={t} className="check">
-          <input type="radio" name={name} checked={v === t} onChange={() => set(t)} />
-          <span>
-            <b>{tierWord(t)}</b> <span className="subtle">· {TIER_ABOUT[t]}</span>
-          </span>
-        </label>
-      ))}
-    </div>
+    <>
+      <div className="radio-list" role="radiogroup" aria-label={label}>
+        <p className="field-label">{label}</p>
+        {WATCH_TIERS.map((t) => (
+          <label key={t} className="check">
+            <input type="radio" name={name} checked={v === t} onChange={() => set(t)} />
+            <span>
+              <b>{tierWord(t)}</b>
+            </span>
+          </label>
+        ))}
+      </div>
+      <More label="About the AI strengths">
+        <ul>
+          {WATCH_TIERS.map((t) => (
+            <li key={t}>
+              <b>{tierWord(t)}</b>: {TIER_ABOUT[t]}
+            </li>
+          ))}
+        </ul>
+      </More>
+    </>
   );
+  const A = deckById(a);
+  const B = deckById(b);
+  const firstWords = {
+    roll: 'Roll for who chooses first',
+    a: 'Side A chooses first or second',
+    b: 'Side B chooses first or second',
+  }[first];
   return (
     <main className="page setup" id="main">
       <h1>Watch the AI</h1>
       <p className="lede">The AI plays both decks; you see both hands and its reasons.</p>
-      <More label="How watching works">
-        <p>
-          Each side sees only its own cards, as in a real game. Flag the moves that look wrong, add
-          a note, and copy the notes to share: the seed and the move number find the exact position
-          again.
-        </p>
-      </More>
-      <form
-        className="setup-grid"
-        onSubmit={(e) => {
-          e.preventDefault();
+      <SetupFlow
+        title="This game"
+        startLabel="Start watching"
+        busy={loading}
+        canStart={!loading}
+        onStart={() =>
           onStart({
             a,
             b,
@@ -327,84 +341,147 @@ function WatchSetup({
             first,
             ...(/^\d+$/.test(seed) ? { seed: Number(seed) } : {}),
             repeatable,
-          });
-        }}
-      >
-        <fieldset className="setup-col">
-          <legend>Side A (shown at the bottom)</legend>
-          <DeckPicker legend="Deck" name="a" value={a} onChange={setA} problems={[]} compact />
-          {tierPicker('Side A’s AI', 'ta', tierA, setTierA)}
-        </fieldset>
-        <fieldset className="setup-col">
-          <legend>Side B</legend>
-          <DeckPicker legend="Deck" name="b" value={b} onChange={setB} problems={[]} compact />
-          {tierPicker('Side B’s AI', 'tb', tierB, setTierB)}
-        </fieldset>
-        <fieldset className="setup-col">
-          <legend>Game</legend>
-          <div className="radio-list" role="radiogroup" aria-label="Who chooses first or second">
-            <p className="field-label">Who chooses first or second</p>
-            {(
-              [
-                ['roll', 'Roll for it', 'the seeded roll decides who chooses'],
-                ['a', 'Side A chooses', ''],
-                ['b', 'Side B chooses', ''],
-              ] as const
-            ).map(([v, label, sub]) => (
-              <label key={v} className="check">
-                <input
-                  type="radio"
-                  name="first"
-                  checked={first === v}
-                  onChange={() => setFirst(v)}
+          })
+        }
+        rows={[
+          {
+            step: 'a',
+            label: 'Side A (at the bottom)',
+            data: a,
+            value: `${A ? deckTitle(A) : 'Not found'} · ${tierWord(tierA)}`,
+          },
+          {
+            step: 'b',
+            label: 'Side B',
+            data: b,
+            value: `${B ? deckTitle(B) : 'Not found'} · ${tierWord(tierB)}`,
+          },
+          {
+            step: 'game',
+            label: 'Game options',
+            data: first,
+            value: [
+              firstWords,
+              repeatable ? 'repeatable' : 'timed search',
+              seed ? `seed ${seed}` : 'a new seed',
+            ].join(' · '),
+          },
+        ]}
+        steps={[
+          {
+            id: 'a',
+            title: 'Side A',
+            body: (
+              <>
+                <DeckPicker
+                  legend="Side A’s deck"
+                  name="a"
+                  value={a}
+                  onChange={setA}
+                  problems={[]}
+                  compact
                 />
-                <span>
-                  {label} {sub && <span className="subtle">· {sub}</span>}
-                </span>
-              </label>
-            ))}
-          </div>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={repeatable}
-              onChange={(e) => setRepeatable(e.target.checked)}
-            />
-            <span>
-              Repeatable{' '}
-              <span className="subtle">
-                · the AI searches a fixed amount, so the same seed plays the same game (and it is
-                the AI our batch tests run). Off: it searches for a fixed time, as in a game.
-              </span>
-            </span>
-          </label>
-          <label className="field">
-            <span>Seed (optional)</span>
-            <input
-              className="input"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              value={seed}
-              onChange={(e) => setSeed(e.target.value.replace(/\D/g, ''))}
-              name="seed"
-              placeholder="a new one each game"
-            />
-          </label>
-          {error && (
+                {tierPicker('Side A’s AI', 'ta', tierA, setTierA)}
+              </>
+            ),
+          },
+          {
+            id: 'b',
+            title: 'Side B',
+            body: (
+              <>
+                <DeckPicker
+                  legend="Side B’s deck"
+                  name="b"
+                  value={b}
+                  onChange={setB}
+                  problems={[]}
+                  compact
+                />
+                {tierPicker('Side B’s AI', 'tb', tierB, setTierB)}
+              </>
+            ),
+          },
+          {
+            id: 'game',
+            title: 'Game options',
+            body: (
+              <>
+                <div
+                  className="radio-list"
+                  role="radiogroup"
+                  aria-label="Who chooses first or second"
+                >
+                  <p className="field-label">Who chooses first or second</p>
+                  {(
+                    [
+                      ['roll', 'Roll for it', 'the seeded roll decides who chooses'],
+                      ['a', 'Side A chooses', ''],
+                      ['b', 'Side B chooses', ''],
+                    ] as const
+                  ).map(([v, label, sub]) => (
+                    <label key={v} className="check">
+                      <input
+                        type="radio"
+                        name="first"
+                        checked={first === v}
+                        onChange={() => setFirst(v)}
+                      />
+                      <span>
+                        {label} {sub && <span className="subtle">· {sub}</span>}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={repeatable}
+                    onChange={(e) => setRepeatable(e.target.checked)}
+                  />
+                  <span>
+                    Repeatable <span className="subtle">· the same seed plays the same game</span>
+                  </span>
+                </label>
+                <More label="About Repeatable">
+                  <p>
+                    On: the AI searches a fixed amount, so the same seed plays the same game (and it
+                    is the AI our batch tests run). Off: it searches for a fixed time, as in a game.
+                  </p>
+                </More>
+                <label className="field">
+                  <span>Seed (optional)</span>
+                  <input
+                    className="input"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    value={seed}
+                    onChange={(e) => setSeed(e.target.value.replace(/\D/g, ''))}
+                    name="seed"
+                    placeholder="a new one each game"
+                  />
+                </label>
+              </>
+            ),
+          },
+        ]}
+        notices={
+          error && (
             <p className="notice warning-notice" role="alert">
               Couldn’t start: {error}
             </p>
-          )}
-          <button
-            type="submit"
-            className="btn primary big start"
-            aria-busy={loading}
-            disabled={loading}
-          >
-            {loading ? 'Loading cards…' : 'Start watching'}
-          </button>
-        </fieldset>
-      </form>
+          )
+        }
+        below={
+          <More label="How watching works">
+            <p>
+              Each side sees only its own cards, as in a real game. Flag the moves that look wrong,
+              add a note, and copy the notes to share: the seed and the move number find the exact
+              position again.
+            </p>
+          </More>
+        }
+      />
     </main>
   );
 }

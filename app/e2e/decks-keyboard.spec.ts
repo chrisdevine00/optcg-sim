@@ -242,7 +242,7 @@ test.describe('the builder by keyboard', () => {
     await axe(page, info, 'wp7-import-skipped');
     await page.keyboard.press('Escape');
     await page.goto('./play');
-    await expect(page.locator('.setup-grid')).toBeVisible();
+    await expect(page.locator('.setup-flow')).toBeVisible();
     await axe(page, info, 'wp7-setup', true);
   });
 });

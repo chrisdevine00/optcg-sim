@@ -148,7 +148,7 @@ test.describe('home and the first question', () => {
     await check(page, info, 'home-question');
     await q.getByRole('button', { name: /I know the rules/ }).click();
     await expect(page).toHaveURL(/\/play\?opp=pirate/);
-    await expect(page.getByRole('radio', { name: /Pirate AI/ })).toBeChecked();
+    await expect(page.getByTestId('setup-row-opponent')).toHaveAttribute('data-value', 'pirate');
     await page.goto('./');
     await expect(page.getByTestId('welcome')).toHaveCount(0);
     // Not answered yet on a clean profile: "I'm new" goes to step 1.

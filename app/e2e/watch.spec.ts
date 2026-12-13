@@ -15,8 +15,12 @@ test('setup names both sides, and Start begins a game the AI plays alone', async
   await serveArt(page);
   await page.goto('./watch');
   await expect(page.getByRole('heading', { level: 1, name: 'Watch the AI' })).toBeVisible();
+  await expect(page.getByTestId('setup-row-a')).toBeVisible();
+  await page.getByRole('button', { name: 'Change: Side A (at the bottom)' }).click();
   await expect(page.getByRole('radiogroup', { name: 'Side A’s AI' })).toBeVisible();
+  await page.getByRole('button', { name: 'Next: Side B' }).click();
   await expect(page.getByRole('radiogroup', { name: 'Side B’s AI' })).toBeVisible();
+  await page.getByRole('button', { name: 'Skip to the summary' }).click();
   await page.getByRole('button', { name: 'Start watching' }).click();
   await expect(page.getByTestId('watch-panel')).toBeVisible({ timeout: 30_000 });
   // The address now names this game, seed included, so a reload sets it up again.

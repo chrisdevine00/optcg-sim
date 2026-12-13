@@ -136,9 +136,12 @@ test.describe('a full pointer run', () => {
     // The first-game preset.
     await page.getByRole('button', { name: 'Play your first full game' }).click();
     await expect(page.getByTestId('first-game-note')).toContainText('Set for your first game');
-    await expect(page.locator('select[name="mine-list"]')).toHaveValue('tutorial:st21');
-    await expect(page.locator('select[name="theirs-list"]')).toHaveValue('tutorial:st22');
-    await expect(page.getByRole('radio', { name: /Rookie AI/ })).toBeChecked();
+    await expect(page.getByTestId('setup-row-mine')).toHaveAttribute('data-value', 'tutorial:st21');
+    await expect(page.getByTestId('setup-row-theirs')).toHaveAttribute(
+      'data-value',
+      'tutorial:st22',
+    );
+    await expect(page.getByTestId('setup-row-opponent')).toHaveAttribute('data-value', 'rookie');
     expect(await timingRuns(page)).toHaveLength(1);
   });
 });

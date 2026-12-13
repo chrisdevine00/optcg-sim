@@ -2,6 +2,16 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-13 — Slice 10: one setup for Play and Watch, and a game from Home in two clicks
+
+- **Context:** the owner's slice 10: "one shared setup for Play and Watch the AI: a quick start, an optional step-by-step details wizard, then a summary. A game can be started from Home without leaving it."
+- **Decision:** `play/setup/SetupFlow.tsx` is the one setup. Its first view is the summary, already filled in: one line per choice, each with "Change", and the start button; that is the quick start. "Go through the details" walks the steps in order (numbered, and any step can be opened directly), and the last step returns to the summary. Play has four steps (your deck, opponent, opponent's deck, game options) and Watch three (side A, side B, game options). Each page keeps its own choices and hands the flow its lines and steps.
+- **Home:** the Play button opens the same setup in a dialog on Home, set to the main deck against the next matchup and the Pirate AI (what the button did before in one click). "Start game" is the second click. The game then opens at its own address (`/play?…&start=1`), so a reload and the Back button behave as for any game; setup itself never leaves Home.
+- **Every option kept:** both deck pickers with their preview, source and problem lines; the four AIs and a second player with names; who chooses first; "Skip empty windows"; "Always skip to my decisions"; the seed; on Watch, each side's strength, Repeatable and the seed. The address parameters work as before, and `n1`/`n2` now carry the two names.
+- **Words:** each opponent has a few words beside it; the full sentences and turn times are under "About the opponents" (Watch: "About the AI strengths", "About Repeatable"), as slice 9 left for this slice.
+- **Layout:** the setup page is one centered column 640 px wide, not three columns. Setup's styles moved from `play.css` to `play/setup/setup.css` so Home's dialog does not load the board's styles.
+- **Rejected:** a wizard that must be walked before every game (the plan asks for a quick start); running the game inside Home's page (a reload would lose it, and the game needs the whole screen).
+
 ## 2026-12-12 — Slice 9: one line on the page, the rest behind a details control
 
 - **Context:** the owner's slice 9: tiles, mode pages, Train and the text above the sealed builder are description-heavy; the sealed builder should be usable without scrolling past intro text.

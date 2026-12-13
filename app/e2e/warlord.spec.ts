@@ -39,6 +39,8 @@ test.describe('M5b: the Warlord and Emperor AIs', () => {
   }) => {
     once();
     await page.goto('./play');
+    await page.getByRole('button', { name: 'Change: Opponent', exact: true }).click();
+    await page.getByText('About the opponents').click();
     const radio = (name: RegExp) => page.getByRole('radio', { name });
     await expect(radio(/Warlord AI/)).toBeChecked();
     await expect(radio(/Emperor AI/)).not.toBeChecked();

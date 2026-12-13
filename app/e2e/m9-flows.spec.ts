@@ -308,8 +308,11 @@ test('Play this matchup opens the setup with both decks and starts the game', as
   await page.getByRole('link', { name: 'Play this matchup' }).click();
   await expect(page).toHaveURL(/\/play\?p1=OP17-039-rocks%231&p2=OP09-062-nico-robin%231$/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.getByText(/^50 cards · Nico Robin · .+ · source decklist$/)).toBeVisible();
   await axe(page, info, 'matchup-setup');
+  await page.getByRole('button', { name: 'Change: Opponent’s deck' }).click();
+  await expect(page.getByText(/^50 cards · Nico Robin · .+ · source decklist$/)).toBeVisible();
+  await axe(page, info, 'matchup-setup-deck');
+  await page.getByRole('button', { name: 'Skip to the summary' }).click();
   await page.getByRole('button', { name: 'Start game' }).click();
   await expect(page.locator('#decision')).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole('main')).toBeVisible();

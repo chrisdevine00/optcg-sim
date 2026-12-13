@@ -36,8 +36,7 @@ test('the main deck leads: one filled button, the Leader, and controls that say 
   await expect(card.getByRole('heading', { level: 2, name: 'Franky · Standard' })).toBeVisible();
   // One call to action on the page, and it names the deck it plays against.
   await expect(page.locator('main .btn.primary')).toHaveCount(1);
-  const play = card.getByRole('link', { name: /^Play against / });
-  await expect(play).toHaveAttribute('href', /\/play\?/);
+  await expect(card.getByRole('button', { name: /^Play against / })).toBeVisible();
   await expect(card.getByRole('link', { name: 'Train this deck' })).toBeVisible();
   await expect(card.getByRole('link', { name: 'Choose another opponent' })).toHaveAttribute(
     'href',
@@ -62,7 +61,10 @@ test('the main deck leads: one filled button, the Leader, and controls that say 
   await card.getByLabel('Variation').selectOption('training:franky-gp');
   await expect(card.getByRole('heading', { level: 2 })).toHaveText('Franky · Sanji Blocker tech');
   await page.goto('./play');
-  await expect(page.locator('select[name="mine-list"]')).toHaveValue('training:franky-gp');
+  await expect(page.getByTestId('setup-row-mine')).toHaveAttribute(
+    'data-value',
+    'training:franky-gp',
+  );
 
   // "Edit a copy" opens the deck builder on a copy; the shipped list is untouched.
   await page.goto('./');

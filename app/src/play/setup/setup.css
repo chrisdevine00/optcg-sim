@@ -1,0 +1,232 @@
+/* ---------- Setup (flows F3a) ---------- */
+/* Centred with a maximum width: at 1920 the empty strip sits on both sides, not on the right (M10 WP7). */
+.setup {
+  width: 100%;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+/* A long line (the Warlord's) wraps inside its column: no column changes width with the choice. */
+.setup .check > span,
+.setup .subtle {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.setup h1 {
+  margin: 0 0 8px;
+}
+.setup-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+.setup-col {
+  /* A printed zone of the mat, named on its line: a place, not a control. */
+  border: 1.5px solid var(--color-mat-rule);
+  border-radius: var(--radius-3);
+  padding: 12px 16px 16px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: none;
+  min-width: 0;
+}
+.setup-col legend {
+  font: italic var(--weight-display) var(--text-lg) / var(--leading-lg) var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0 6px;
+}
+.deck-picker.compact {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.deck-picker.compact legend {
+  font-size: var(--text-md);
+}
+.setup .field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.setup .field > span,
+.field-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
+  margin: 0;
+}
+.radio-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.setup .check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  cursor: pointer;
+  min-height: 24px;
+}
+.setup .check input {
+  margin-top: 4px;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.setup .start {
+  min-height: var(--control-h-primary);
+  width: 100%;
+}
+.names {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+@media (max-width: 1100px) {
+  .setup-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- The shared flow (SetupFlow.tsx, slice 10): summary, steps, summary ---------- */
+.setup-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 640px;
+}
+.setup-flow h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+.setup-flow h2:focus-visible {
+  outline-offset: 4px;
+}
+.setup-rows {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.setup-row {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 4px 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--color-mat-rule);
+}
+.setup-row:first-child {
+  border-top: 0;
+}
+.setup-row dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  padding-top: 2px;
+}
+.setup-row dd {
+  margin: 0;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-width: 0;
+}
+.setup-row-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: var(--weight-medium);
+}
+.setup-row .linklike {
+  flex: none;
+  min-height: 24px;
+}
+.setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.setup-summary .setup-actions .start {
+  flex: 1 1 14rem;
+  width: auto;
+}
+.setup-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.setup-step-tab {
+  min-height: var(--target-min);
+  padding: 0 10px 0 4px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.setup-step-tab > span {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold, 700);
+}
+.setup-step-tab[aria-current='step'] {
+  color: var(--color-text);
+  border-bottom-color: var(--color-accent);
+}
+.setup-step .deck-picker > legend {
+  /* The step's heading names the deck; the legend is kept for assistive technology. */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.setup-dialog {
+  width: min(680px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 20px;
+  border: 1.5px solid var(--color-mat-rule);
+  border-radius: var(--radius-3);
+  background: var(--color-mat);
+  color: var(--color-text);
+  overflow: auto;
+}
+.setup-dialog::backdrop {
+  background: var(--color-scrim, rgb(0 0 0 / 0.6));
+}
+.setup-dialog-head {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: -28px;
+  position: relative;
+  z-index: 1;
+}
+.setup-dialog-head h2 {
+  margin: 0;
+}
+.setup-dialog .setup-col {
+  border: 0;
+  padding: 0;
+}
+@media (max-width: 560px) {
+  .setup-row {
+    grid-template-columns: 1fr;
+  }
+}
+/* One column of lines, centered: the page is as wide as the flow, not the three columns it had. */
+main.setup {
+  max-width: calc(640px + 2 * var(--space-10));
+}

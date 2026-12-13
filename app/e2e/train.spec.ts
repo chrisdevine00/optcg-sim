@@ -71,12 +71,13 @@ test('the six training decks, and one deck against the meta', async ({ page }, i
 test('Setup offers the training decks', async ({ page }) => {
   await serveArt(page);
   await page.goto('./play?p1=training%3Aluffy-gp');
+  // Every card of the list is automated, the newly scripted OP05-076 included.
+  await expect(page.getByTestId('automation')).not.toContainText('not automated');
+  await page.getByRole('button', { name: 'Change: Your deck' }).click();
   const mine = page.locator('select[name="mine-archetype"]');
   await expect(mine).toHaveValue('training');
   await expect(page.locator('select[name="mine-list"]')).toHaveValue('training:luffy-gp');
   await expect(page.locator('select[name="mine-list"] option')).toHaveCount(6);
-  // Every card of the list is automated, the newly scripted OP05-076 included.
-  await expect(page.getByTestId('automation')).not.toContainText('not automated');
   await expect(
     page.getByRole('link', { name: 'train this deck against the meta' }),
   ).toHaveAttribute('href', /\/train\/luffy-gp$/);

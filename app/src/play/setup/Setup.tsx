@@ -6,6 +6,7 @@
  */
 import { More } from '../../shell/More.tsx';
 import { useEffect, useState } from 'react';
+import { SetupFlow, type SetupRow, type SetupStep } from './SetupFlow.tsx';
 import type { Card } from '@optcg/cards';
 import type { Speed } from '../game/controller.ts';
 import { Link } from '../../router.tsx';
@@ -97,6 +98,9 @@ function fromUrl(): Partial<SetupChoice> & { start?: boolean } {
   const sc = q.get('scenario');
   // A named scenario, or `json:<base64url>` with a described position (tests, shared positions).
   if (sc && (SCENARIOS[sc] || sc.startsWith('json:'))) out.scenario = sc;
+  const n1 = q.get('n1');
+  const n2 = q.get('n2');
+  if (n1 && n2) out.names = [n1.slice(0, 20), n2.slice(0, 20)];
   if (q.get('start') === '1') out.start = true;
   // The first-game preset (flows F2 step 6): the tutorial decks against Rookie, named on screen.
   if (q.get('preset') === 'first') {
@@ -110,16 +114,93 @@ function fromUrl(): Partial<SetupChoice> & { start?: boolean } {
 
 const COLOR_WORD: Record<string, string> = {};
 
-export function Setup({
-  onStart,
-  loading,
-  error,
-}: {
+/** The address that sets this game up again (and starts it, with `&start=1`). */
+export function queryOfChoice(c: SetupChoice): string {
+  const q = new URLSearchParams({ p1: c.myDeck, p2: c.theirDeck, opp: c.opponent });
+  if (c.first !== 'roll') q.set('first', c.first);
+  if (c.seed !== undefined) q.set('seed', String(c.seed));
+  if (c.alwaysSkip) q.set('skip', '1');
+  if (!c.autoSkip) q.set('ask', '1');
+  if (c.opponent === 'hotseat') {
+    q.set('n1', c.names[0]);
+    q.set('n2', c.names[1]);
+  }
+  return `?${q.toString()}`;
+}
+
+/** One line per opponent on the page; the whole of it is under "About the opponents". */
+const OPPONENTS: { v: Opponent; name: string; short: string; about: string }[] = [
+  {
+    v: 'warlord',
+    name: 'Warlord AI',
+    short: 'plans each turn',
+    about: `plans each turn by trying thousands of lines against hands it guesses from your deck’s usual lists (it never sees your hidden cards), and explains each move · ${TURN_TIME_WARLORD}`,
+  },
+  {
+    v: 'emperor',
+    name: 'Emperor AI',
+    short: 'the Warlord with more time to think',
+    about: `the Warlord’s search with more than twice the thinking time; not measured to play stronger · ${TURN_TIME_EMPEROR}`,
+  },
+  {
+    v: 'pirate',
+    name: 'Pirate AI',
+    short: 'plays its deck’s game plan',
+    about: `plays its deck’s game plan one turn at a time, and explains each move · ${TURN_TIME_PIRATE}`,
+  },
+  {
+    v: 'rookie',
+    name: 'Rookie AI',
+    short: 'random legal moves',
+    about: `plays random legal moves, but always defends a lethal attack and never attacks when it cannot win · ${TURN_TIME_ROOKIE}`,
+  },
+  {
+    v: 'hotseat',
+    name: 'Second player at this device',
+    short: 'take turns',
+    about: 'hotseat, with a handoff screen between turns',
+  },
+];
+
+/** The Play page: the heading, then the shared setup. */
+export function Setup(props: {
   onStart: (c: SetupChoice) => void;
   loading: boolean;
   error: string | null;
 }) {
-  const [url] = useState(fromUrl);
+  const firstGame = new URLSearchParams(window.location.search).get('preset') === 'first';
+  return (
+    <main className="page setup" id="main">
+      <h1>New game</h1>
+      {firstGame && (
+        <p className="notice" role="note" data-testid="first-game-note">
+          <b>Your first full game.</b> Set for your first game: the tutorial decks, the Rookie AI,
+          the coach explaining in full (Learner) and the lethal detector always on. Change in
+          Settings later.
+        </p>
+      )}
+      <p className="lede">Start with these, or change any line.</p>
+      <PlaySetup {...props} />
+    </main>
+  );
+}
+
+/**
+ * The setup itself, on the Play page and in Home's dialog (`preset` is what Home asks for;
+ * without it the address is read).
+ */
+export function PlaySetup({
+  onStart,
+  loading,
+  error,
+  preset,
+}: {
+  onStart: (c: SetupChoice) => void;
+  loading: boolean;
+  error: string | null;
+  preset?: Partial<SetupChoice>;
+}) {
+  const [url] = useState<Partial<SetupChoice> & { start?: boolean }>(() => preset ?? fromUrl());
   // No deck in the address: the player's main deck (decks/mainDeck.ts), else the first meta list.
   const [myDeck, setMyDeck] = useState(
     () => url.myDeck ?? deckById(getMainDeck())?.id ?? DECKS[0]!.id,
@@ -129,7 +210,7 @@ export function Setup({
   );
   const [opponent, setOpponent] = useState<Opponent>(url.opponent ?? 'warlord');
   const [first, setFirst] = useState<'roll' | 'me' | 'opp'>(url.first ?? 'roll');
-  const [names, setNames] = useState<[string, string]>(['Player 1', 'Player 2']);
+  const [names, setNames] = useState<[string, string]>(url.names ?? ['Player 1', 'Player 2']);
   const [autoSkip, setAutoSkip] = useState(url.autoSkip ?? true);
   const [alwaysSkip, setAlwaysSkip] = useState(url.alwaysSkip ?? false);
   const [seed, setSeed] = useState(url.seed !== undefined ? String(url.seed) : '');
@@ -213,41 +294,71 @@ export function Setup({
   }, []);
 
   const hot = opponent === 'hotseat';
-  return (
-    <main className="page setup" id="main">
-      <h1>New game</h1>
-      {firstGame && (
-        <p className="notice" role="note" data-testid="first-game-note">
-          <b>Your first full game.</b> Set for your first game: the tutorial decks, the Rookie AI,
-          the coach explaining in full (Learner) and the lethal detector always on. Change in
-          Settings later.
-        </p>
-      )}
-      <p className="lede">Pick two decks, an opponent and who goes first.</p>
-      <p className="subtle">
-        Or <Link to="/sealed">play a sealed event</Link>, or{' '}
-        <Link to="/watch">watch the AI play two decks</Link>.
-      </p>
-      <More label="What plays automatically">
-        <ul className="automation" data-testid="automation">
-          {[myDeck, theirDeck].map((id, i) => {
-            const d = deckById(id);
-            const seat = hot ? `${names[i]}’s deck` : i === 0 ? 'Your deck' : 'The AI’s deck';
-            // Beside an invalid deck the line would read as approval: the deck's own problems stand alone (review N-4).
-            const clean = checks[i]!.problems.length === 0 && checks[i]!.unavailable.length === 0;
-            return clean && d && [d.spec.leader, ...d.spec.main].every((c) => deckCards.has(c)) ? (
-              <li key={i}>{automationLine(d, seat, deckCards)}</li>
-            ) : null;
-          })}
-        </ul>
-      </More>
-      <form
-        className="setup-grid"
-        onSubmit={(e) => {
-          e.preventDefault();
-          onStart(choice());
-        }}
-      >
+  const mine = deckById(myDeck);
+  const theirs = deckById(theirDeck);
+  const retry = () => setAttempt((n) => n + 1);
+  const issues = (seat: 'mine' | 'theirs') => (
+    <DeckIssues
+      name={seat}
+      problems={problems.filter((p) => p.seat === seat).map((p) => p.text)}
+      unavailable={checks[seat === 'mine' ? 0 : 1]!.unavailable}
+      onRetry={retry}
+    />
+  );
+  const firstWords = {
+    roll: 'Roll for who chooses first',
+    me: hot ? `${names[0]} chooses first or second` : 'You choose first or second',
+    opp: hot ? `${names[1]} chooses first or second` : 'The AI chooses first or second',
+  }[first];
+  const who = OPPONENTS.find((o) => o.v === opponent)!;
+
+  const rows: SetupRow[] = [
+    {
+      step: 'mine',
+      label: hot ? `${names[0]}’s deck` : 'Your deck',
+      data: myDeck,
+      value: (
+        <>
+          {mine ? deckTitle(mine) : 'Not found'}
+          {issues('mine')}
+        </>
+      ),
+    },
+    {
+      step: 'opponent',
+      label: 'Opponent',
+      data: opponent,
+      value: hot ? `${who.name}: ${names[0]} and ${names[1]}` : who.name,
+    },
+    {
+      step: 'theirs',
+      label: hot ? `${names[1]}’s deck` : 'Opponent’s deck',
+      data: theirDeck,
+      value: (
+        <>
+          {theirs ? deckTitle(theirs) : 'Not found'}
+          {issues('theirs')}
+        </>
+      ),
+    },
+    {
+      step: 'game',
+      label: 'Game options',
+      data: first,
+      value: [
+        firstWords,
+        autoSkip ? 'skips empty windows' : 'asks at every window',
+        ...(alwaysSkip && !hot ? ['skips to your decisions'] : []),
+        ...(seed ? [`seed ${seed}`] : []),
+      ].join(' · '),
+    },
+  ];
+
+  const steps: SetupStep[] = [
+    {
+      id: 'mine',
+      title: hot ? `${names[0]}’s deck` : 'Your deck',
+      body: (
         <DeckPicker
           legend={hot ? `${names[0]}’s deck` : 'Your deck'}
           name="mine"
@@ -255,84 +366,30 @@ export function Setup({
           onChange={setMyDeck}
           problems={problems.filter((p) => p.seat === 'mine').map((p) => p.text)}
           unavailable={checks[0]!.unavailable}
-          onRetry={() => setAttempt((n) => n + 1)}
+          onRetry={retry}
+          compact
         />
-        <fieldset className="setup-col">
-          <legend>Opponent</legend>
-          <div className="radio-list">
-            <label className="check">
-              <input
-                type="radio"
-                name="opp"
-                checked={opponent === 'warlord'}
-                onChange={() => setOpponent('warlord')}
-              />
-              <span>
-                <b>Warlord AI</b>{' '}
-                <span className="subtle">
-                  · plans each turn by trying thousands of lines against hands it guesses from your
-                  deck’s usual lists (it never sees your hidden cards), and explains each move ·{' '}
-                  {TURN_TIME_WARLORD}
+      ),
+    },
+    {
+      id: 'opponent',
+      title: 'Opponent',
+      body: (
+        <>
+          <div className="radio-list" role="radiogroup" aria-label="Opponent">
+            {OPPONENTS.map((o) => (
+              <label key={o.v} className="check">
+                <input
+                  type="radio"
+                  name="opp"
+                  checked={opponent === o.v}
+                  onChange={() => setOpponent(o.v)}
+                />
+                <span>
+                  <b>{o.name}</b> <span className="subtle">· {o.short}</span>
                 </span>
-              </span>
-            </label>
-            <label className="check">
-              <input
-                type="radio"
-                name="opp"
-                checked={opponent === 'emperor'}
-                onChange={() => setOpponent('emperor')}
-              />
-              <span>
-                <b>Emperor AI</b>{' '}
-                <span className="subtle">
-                  · the Warlord’s search with more than twice the thinking time; not measured to
-                  play stronger · {TURN_TIME_EMPEROR}
-                </span>
-              </span>
-            </label>
-            <label className="check">
-              <input
-                type="radio"
-                name="opp"
-                checked={opponent === 'pirate'}
-                onChange={() => setOpponent('pirate')}
-              />
-              <span>
-                <b>Pirate AI</b>{' '}
-                <span className="subtle">
-                  · plays its deck’s game plan one turn at a time, and explains each move ·{' '}
-                  {TURN_TIME_PIRATE}
-                </span>
-              </span>
-            </label>
-            <label className="check">
-              <input
-                type="radio"
-                name="opp"
-                checked={opponent === 'rookie'}
-                onChange={() => setOpponent('rookie')}
-              />
-              <span>
-                <b>Rookie AI</b>{' '}
-                <span className="subtle">
-                  · plays random legal moves, but always defends a lethal attack and never attacks
-                  when it cannot win · {TURN_TIME_ROOKIE}
-                </span>
-              </span>
-            </label>
-            <label className="check">
-              <input
-                type="radio"
-                name="opp"
-                checked={opponent === 'hotseat'}
-                onChange={() => setOpponent('hotseat')}
-              />
-              <span>
-                <b>Second player at this device</b>{' '}
-                <span className="subtle">· hotseat, with a handoff screen between turns</span>
-              </span>
-            </label>
+              </label>
+            ))}
           </div>
           {hot && (
             <div className="names">
@@ -356,19 +413,39 @@ export function Setup({
               </label>
             </div>
           )}
-          <DeckPicker
-            legend={hot ? `${names[1]}’s deck` : 'Opponent’s deck'}
-            name="theirs"
-            value={theirDeck}
-            onChange={setTheirDeck}
-            problems={problems.filter((p) => p.seat === 'theirs').map((p) => p.text)}
-            unavailable={checks[1]!.unavailable}
-            onRetry={() => setAttempt((n) => n + 1)}
-            compact
-          />
-        </fieldset>
-        <fieldset className="setup-col">
-          <legend>Game</legend>
+          <More label="About the opponents">
+            <ul>
+              {OPPONENTS.map((o) => (
+                <li key={o.v}>
+                  <b>{o.name}</b>: {o.about}
+                </li>
+              ))}
+            </ul>
+          </More>
+        </>
+      ),
+    },
+    {
+      id: 'theirs',
+      title: hot ? `${names[1]}’s deck` : 'Opponent’s deck',
+      body: (
+        <DeckPicker
+          legend={hot ? `${names[1]}’s deck` : 'Opponent’s deck'}
+          name="theirs"
+          value={theirDeck}
+          onChange={setTheirDeck}
+          problems={problems.filter((p) => p.seat === 'theirs').map((p) => p.text)}
+          unavailable={checks[1]!.unavailable}
+          onRetry={retry}
+          compact
+        />
+      ),
+    },
+    {
+      id: 'game',
+      title: 'Game options',
+      body: (
+        <>
           <div className="radio-list" role="radiogroup" aria-label="Who chooses first or second">
             <p className="field-label">Who chooses first or second</p>
             {(
@@ -423,36 +500,116 @@ export function Setup({
               onChange={(e) => setSeed(e.target.value.replace(/\D/g, ''))}
             />
           </label>
-          {problems.length > 0 && (
-            <p className="notice warning-notice" role="alert" data-testid="deck-problems">
-              Start is off until{' '}
-              {problems.some((p) => p.seat === 'mine') && problems.some((p) => p.seat === 'theirs')
-                ? 'both decks are fixed'
-                : 'the deck is fixed'}
-              : {problems.length} problem{problems.length === 1 ? '' : 's'}, listed under the deck.
+        </>
+      ),
+    },
+  ];
+
+  const notices = (
+    <>
+      {problems.length > 0 && (
+        <p className="notice warning-notice" role="alert" data-testid="deck-problems">
+          Start is off until{' '}
+          {problems.some((p) => p.seat === 'mine') && problems.some((p) => p.seat === 'theirs')
+            ? 'both decks are fixed'
+            : 'the deck is fixed'}
+          : {problems.length} problem{problems.length === 1 ? '' : 's'}, listed under the deck.
+        </p>
+      )}
+      {cantLoad && problems.length === 0 && (
+        <p className="notice warning-notice" role="alert" data-testid="cards-unavailable">
+          Start is off until the card data loads: use Retry under the deck.
+        </p>
+      )}
+      {error && (
+        <p className="notice warning-notice" role="alert">
+          Couldn’t start the game: {error}
+        </p>
+      )}
+    </>
+  );
+
+  const automationLines = [myDeck, theirDeck].map((id, i) => {
+    const d = deckById(id);
+    const seat = hot ? `${names[i]}’s deck` : i === 0 ? 'Your deck' : 'The AI’s deck';
+    // Beside an invalid deck the line would read as approval: the deck's own problems stand alone (review N-4).
+    const clean = checks[i]!.problems.length === 0 && checks[i]!.unavailable.length === 0;
+    return clean && d && [d.spec.leader, ...d.spec.main].every((c) => deckCards.has(c)) ? (
+      <li key={i}>{automationLine(d, seat, deckCards)}</li>
+    ) : null;
+  });
+
+  return (
+    <SetupFlow
+      title="This game"
+      rows={rows}
+      steps={steps}
+      startLabel="Start game"
+      busy={loading || !cardsReady}
+      canStart={!(loading || !cardsReady || problems.length > 0 || cantLoad)}
+      onStart={() => onStart(choice())}
+      notices={notices}
+      below={
+        <>
+          <More label="What plays automatically">
+            <ul className="automation" data-testid="automation">
+              {automationLines}
+            </ul>
+          </More>
+          {!preset && (
+            <p className="subtle">
+              Or <Link to="/sealed">play a sealed event</Link>, or{' '}
+              <Link to="/watch">watch the AI play two decks</Link>.
             </p>
           )}
-          {cantLoad && problems.length === 0 && (
-            <p className="notice warning-notice" role="alert" data-testid="cards-unavailable">
-              Start is off until the card data loads: use Retry under the deck.
-            </p>
-          )}
-          {error && (
-            <p className="notice warning-notice" role="alert">
-              Couldn’t start the game: {error}
-            </p>
-          )}
-          <button
-            type="submit"
-            className="btn primary big start"
-            aria-busy={loading}
-            disabled={loading || !cardsReady || problems.length > 0 || cantLoad}
-          >
-            {loading || !cardsReady ? 'Loading cards…' : 'Start game'}
+        </>
+      }
+    />
+  );
+}
+
+/** A deck's check failures and cards that did not load, under its line or its picker. */
+function DeckIssues({
+  name,
+  problems,
+  unavailable,
+  onRetry,
+}: {
+  name: string;
+  problems: string[];
+  unavailable: string[];
+  onRetry?: (() => void) | undefined;
+}) {
+  return (
+    <>
+      {unavailable.length > 0 && (
+        <div className="deck-problems" data-testid={`deck-unavailable-${name}`}>
+          <p>The card data for this deck did not load.</p>
+          <ul>
+            {unavailableText(unavailable).map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+          <button type="button" className="btn small" onClick={onRetry}>
+            Retry
           </button>
-        </fieldset>
-      </form>
-    </main>
+        </div>
+      )}
+      {problems.length > 0 && (
+        <div className="deck-problems" data-testid={`deck-problems-${name}`}>
+          <p>
+            {problems.length} problem{problems.length === 1 ? '' : 's'}: fix{' '}
+            {problems.length === 1 ? 'it' : 'them'} in the deck builder.
+          </p>
+          <ul>
+            {problems.slice(0, 5).map((p, i) => (
+              <li key={i}>{p}</li>
+            ))}
+            {problems.length > 5 && <li>and {problems.length - 5} more</li>}
+          </ul>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -562,33 +719,7 @@ export function DeckPicker({
       <p className="deck-preview-row">
         <PreviewButton deck={current} label="Preview this deck" where={legend} />
       </p>
-      {unavailable.length > 0 && (
-        <div className="deck-problems" data-testid={`deck-unavailable-${name}`}>
-          <p>The card data for this deck did not load.</p>
-          <ul>
-            {unavailableText(unavailable).map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-          <button type="button" className="btn small" onClick={onRetry}>
-            Retry
-          </button>
-        </div>
-      )}
-      {problems.length > 0 && (
-        <div className="deck-problems" data-testid={`deck-problems-${name}`}>
-          <p>
-            {problems.length} problem{problems.length === 1 ? '' : 's'}: fix{' '}
-            {problems.length === 1 ? 'it' : 'them'} in the deck builder.
-          </p>
-          <ul>
-            {problems.slice(0, 5).map((p, i) => (
-              <li key={i}>{p}</li>
-            ))}
-            {problems.length > 5 && <li>and {problems.length - 5} more</li>}
-          </ul>
-        </div>
-      )}
+      <DeckIssues name={name} problems={problems} unavailable={unavailable} onRetry={onRetry} />
     </fieldset>
   );
 }
