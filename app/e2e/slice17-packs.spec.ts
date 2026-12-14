@@ -7,7 +7,13 @@ import { serveArt } from './game-support.ts';
 import { axe } from './m9-support.ts';
 
 const moving = (page: Page) =>
-  page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
+  page.evaluate(
+    () =>
+      // Animations only: a button's color fading after a press is a transition, not movement.
+      document
+        .getAnimations()
+        .filter((a) => a.playState === 'running' && a.constructor.name === 'CSSAnimation').length,
+  );
 
 async function packs(page: Page) {
   await serveArt(page);

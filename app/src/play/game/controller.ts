@@ -328,6 +328,11 @@ export class GameController {
   // Pacing and AI state (board.md §5).
   speed: Speed;
   paused = false;
+  /**
+   * The human redrew their opening hand against the AI: the game holds on the new hand until they
+   * press Play (`playNewHand`), so they see what they ended up with (owner, 2026-12-14).
+   */
+  newHand = false;
   skipping = false;
   thinking = false;
   /** The AI is taking its uniform "considering" beat before a defensive decision (flows G5). */
@@ -575,6 +580,14 @@ export class GameController {
     this.bump();
     if (this.chores.length === 0) void this.pump();
     return true;
+  }
+
+  /** Start the game from the new hand shown after a redraw. */
+  playNewHand(): void {
+    if (!this.newHand) return;
+    this.newHand = false;
+    this.bump();
+    void this.pump();
   }
 
   /** Do every step left ("Do the rest", or the mode switched off). */
@@ -996,6 +1009,13 @@ export class GameController {
         if (!d) {
           this.chores = [];
           this.finish();
+          return;
+        }
+        // The new hand after a redraw: nothing moves on until Play.
+        if (this.newHand) {
+          this.stopSkipping('decision');
+          this.settled = true;
+          this.bump();
           return;
         }
         // Hands-on table: nothing moves on (no decision for the human, no move by the AI) until
@@ -1723,6 +1743,14 @@ export class GameController {
     this.error = null;
     this.recap = null;
     if (this.hotseat && this.handVeil === 'click') this.handVeil = 'none';
+    if (
+      action.type === 'mulligan' &&
+      action.redraw &&
+      this.config.mode === 'ai' &&
+      !this.config.tutorial &&
+      !this.puzzle
+    )
+      this.newHand = true;
     this.afterApply(before, this.me, false);
     void this.pump();
     return true;
@@ -1838,6 +1866,7 @@ export class GameController {
   private restart(): void {
     // A rewind starts from a settled board: no step by hand is left over.
     this.chores = [];
+    this.newHand = false;
     this.choreVersion++;
     this.snapshot();
     // A rewound puzzle is a new attempt: its result is announced again (review L-06).

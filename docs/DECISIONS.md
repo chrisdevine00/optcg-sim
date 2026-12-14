@@ -2,6 +2,25 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-14 — Follow-up slice A: the hand after a mulligan
+
+- **Context:** the owner, answering the mulligan drill's question: after a mulligan they want to see the cards they ended up with in the same format, then press a Play button to start the game. Asked where, they chose a real game, not the drill.
+- **What it is:** after **Redraw** in a game against the AI, the game holds (`GameController.newHand`, checked first in the loop, like Hands-on table's chores). The board keeps the large opening-hand layout with the new five cards; a prompt titled "Your new hand" floats where Keep and Redraw were, with **Play** (focused; Enter presses it). The midline reads "Your move: press Play to start". Cards can be pressed to read. `playNewHand()` lets the game go on; a rewind clears the hold.
+- **Where it applies:** games against the AI only. Not hotseat (the second player's hand is veiled), not the tutorial, not a puzzle or a review's practice, not Watch.
+- **Keep is unchanged:** it starts the game at once (assumed and told to the owner).
+- **The decision panel's `data-kind` is `newHand`** while it holds, so tests can wait for it.
+
+## 2026-12-14 — The owner's answers to the open questions
+
+- **Slice 13:** keep the glow and the outlines on playable cards. Calm removes only movement; the glow and the hint spotlight stay. The pick-up, turn banner and bursts should be **stronger** (follow-up slice C).
+- **Slice 12:** the mulligan drill's extra Tab stop stays. After a mulligan in a real game, show the new hand and wait for Play (slice A). "Its icons" in the plan meant the **icons on the board in Hands-on table** (action bar and chores), to be larger and darker (slice D).
+- **Slice 14:** the small caption on the midline stays. **Watch opens stopped**, one move per press of Next move (slice B). 0.5× is slow enough; Play keeps Step in its speed list.
+- **Slice 15:** misread tags: review every shipped deck against known One Piece deck resources and color norms, propose corrections for the owner to approve (slice F). Tags get a mark each and show in the deck pickers too.
+- **Slice 16:** the versus intro stays as it is (where it shows, 3.2 seconds).
+- **Slice 17:** cards face down then turned over; one name for skipping; a real 3D pack and stack (slice G). The pack is a hybrid: Blender renders the tear, the browser does the rest. OP packs have a notch near the top on the right and tear down the right side. **The official OP-18 pack art is allowed as a shipped exception**, like the card backs, shown to the owner before it is committed. **GSAP is approved** (Sealed page only). The motion to match is the owner's Laws of UX deck.
+- **Slice 7:** setup's deck step uses the same filterable list as Decks (slice E).
+- **Deferred:** the light theme (left hidden) and the logo and name.
+
 ## 2026-12-14 — Slice 17: pack opening
 
 - **Context:** the owner's slice 17: the pack is seen being ripped open, then the cards can be flipped through one by one. Done when each of the six sealed packs opens with the rip, cards can be flipped forward and back, and there is a way to skip to the full pool.

@@ -121,6 +121,12 @@ async function playOut(ctl: GameController, max = 2500, onHold?: () => void): Pr
   let moves = 0;
   for (let i = 0; i < 9000 && moves < max; i++) {
     if (ctl.view().result) break;
+    // After a redraw the game waits for Play (follow-up slice A).
+    if (ctl.newHand) {
+      ctl.playNewHand();
+      await sleep(0);
+      continue;
+    }
     if (ctl.myDecision()) {
       const v = ctl.session.view('p1');
       const a = rookie(v, { seed: moves, counterOf }).action as Action;

@@ -399,10 +399,10 @@ export function Game({
   const floatDec =
     !L.rail.stacked &&
     !studyRail &&
-    g.mine &&
     !view.result &&
     !choring &&
-    (g.ui.kind === 'confirm' || FLOAT_KINDS.has(g.legal.kind ?? ''));
+    // The new hand after a redraw floats where Keep and Redraw did (owner, 2026-12-14).
+    (ctl.newHand || (g.mine && (g.ui.kind === 'confirm' || FLOAT_KINDS.has(g.legal.kind ?? ''))));
   g.floating = floatDec;
   // Only the stacked rail still has a tall panel.
   const tall = L.rail.stacked && isTall(g);
@@ -1891,11 +1891,13 @@ export function Game({
       ? ''
       : choring
         ? 'Your move: the step by hand'
-        : mine
-          ? `Your move: ${NEXT[kind ?? ''] ?? 'decide'}`
-          : names.hotseat
-            ? ''
-            : 'Waiting for the opponent';
+        : ctl.newHand
+          ? 'Your move: press Play to start'
+          : mine
+            ? `Your move: ${NEXT[kind ?? ''] ?? 'decide'}`
+            : names.hotseat
+              ? ''
+              : 'Waiting for the opponent';
 
   // ---------------- Arrow ----------------
   let arrow: { from: string; to: string; dashed: boolean; label?: string } | null = null;
@@ -2339,9 +2341,11 @@ export function Game({
                   window.addEventListener('pointercancel', end);
                 }}
                 mulligan={
-                  view.turn.phase === 'setup' &&
-                  view.zones[me].hand.length > 0 &&
-                  view.zones[me].life.length === 0
+                  ctl.newHand
+                    ? 'new'
+                    : view.turn.phase === 'setup' &&
+                      view.zones[me].hand.length > 0 &&
+                      view.zones[me].life.length === 0
                 }
                 midline={midline}
                 next={cap ? cap.why : nextWords}
@@ -2651,6 +2655,7 @@ export function Game({
 
 /** Which footer button Enter may press: only a safe commit (accessibility §3.10, C8). */
 function primaryEnterId(g: G): string | null {
+  if (g.ctl.newHand) return 'play-hand-btn';
   if (!g.mine) return g.view.result ? 'rematch-btn' : null;
   const k = g.view.decision?.kind;
   if (k === 'block' || k === 'counter')

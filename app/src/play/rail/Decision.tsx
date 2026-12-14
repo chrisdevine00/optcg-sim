@@ -230,7 +230,15 @@ export function DecisionPanel({
           : { top, height: hh + bh + fh }
       }
       aria-labelledby="decision-title"
-      data-kind={g.mine ? (g.view.decision?.kind ?? 'none') : g.view.result ? 'over' : 'waiting'}
+      data-kind={
+        g.ctl.newHand
+          ? 'newHand'
+          : g.mine
+            ? (g.view.decision?.kind ?? 'none')
+            : g.view.result
+              ? 'over'
+              : 'waiting'
+      }
       data-mode={g.ui.kind}
     >
       <div className="dec-head" style={{ minHeight: hh }}>
@@ -417,6 +425,42 @@ function contentInner(g: G): Content {
       foot: {
         secondary: { label: 'New game', onClick: g.onNewGame, id: 'newgame-btn' },
         primary: { label: 'Rematch', key: 'Enter', onClick: g.onRematch, id: 'rematch-btn' },
+      },
+    };
+  }
+
+  // The new hand after a redraw: shown until Play starts the game (owner, 2026-12-14).
+  if (ctl.newHand) {
+    const hand = view.zones[g.me].hand;
+    return {
+      title: 'Your new hand',
+      tall: false,
+      body: (
+        <div>
+          <p className="dec-lead">These are the five cards you start with.</p>
+          <ol className="dec-list hand-list" aria-label="New hand">
+            {hand.map((c) => (
+              <li key={c.handle}>
+                {g.nameOf(c.handle)}
+                {c.cost !== null && `, cost ${c.cost}`}
+                {(c.counter ?? (c.card ? g.cards.get(c.card)?.counter : null))
+                  ? `, Counter +${c.counter ?? g.cards.get(c.card!)!.counter}`
+                  : ''}
+              </li>
+            ))}
+          </ol>
+          <p className="subtle">Press a card to read it. The game starts when you press Play.</p>
+        </div>
+      ),
+      foot: {
+        primary: {
+          label: 'Play',
+          key: 'Enter',
+          onClick: () => ctl.playNewHand(),
+          id: 'play-hand-btn',
+          tone: 'primary',
+          autoFocus: true,
+        },
       },
     };
   }

@@ -89,7 +89,8 @@ export interface BoardProps {
   /** Touch, pen or keyboard on the veil: a reveal that stays until hidden. */
   onRevealSticky: () => void;
 
-  mulligan: boolean;
+  /** The opening hand is laid out large: to decide on it, or `new` after a redraw. */
+  mulligan: boolean | 'new';
   /** What the game waits on, in a few words, and whether it waits on this player. */
   next?: string;
   nextMine?: boolean;
@@ -885,7 +886,9 @@ export function Board({ rootRef, ...b }: BoardProps) {
           </button>
         ) : b.mulligan ? (
           <button type="button" className="hand-veil plain" style={rect(H)} {...item('hand', 0)}>
-            Your opening hand is shown above.
+            {b.mulligan === 'new'
+              ? 'Your new hand is shown above.'
+              : 'Your opening hand is shown above.'}
           </button>
         ) : handOut ? (
           <button type="button" className="hand-veil plain" style={rect(H)} {...item('hand', 0)}>
