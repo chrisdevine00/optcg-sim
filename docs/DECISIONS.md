@@ -2,6 +2,23 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-13 — Slice 15: deck insight (cost curve and playstyle tags)
+
+- **Context:** the owner's slice 15: a cost curve graphic in the deck preview; playstyle tags on decks. D9 (owner, 2026-12-10): tags worked out from the list by one tested rules function, with a hand-written override per deck; at most two shown; the tags are Aggressive, Midrange, Control, Removal focused, Wide board, Big bodies.
+- **One module:** `app/src/decks/insight.ts` (`costCurve`, `curveWords`, `deckFigures`, `playstyleTags`, `TAG_OVERRIDES`), tested in `app/test/deck-insight.test.ts` against every shipped list.
+- **The curve:** nine bars, cost 0 to 7 and 8+, each with its count above and its cost below, in the accent color; a line in words beside the title ("Average cost 4.1; the most cards (22) cost 5."). It sits in the preview under the Leader, in the list view and the grid view.
+- **The tags:** the first is the deck's pace, the second the one trait furthest past its mark, if any.
+  - Aggressive: average cost 2.9 or less, or 60% of the cards cost 2 or less.
+  - Control: average cost 4.1 or more with at least 14% of the cards at 7 or more, or 24% at 7 or more. A high average with nothing at the top (Franky's 22 five-cost cards) is Midrange.
+  - Midrange: everything else.
+  - Removal focused: 30% of the cards K.O., bounce, rest or shrink an opponent's Character (read from the card text).
+  - Wide board: 44% of the cards are Characters costing 3 or less.
+  - Big bodies: 30% of the cards are Characters with 7000 power or more.
+- **Where tags show:** every row of the Decks page (your decks, training decks, meta lists) and the head of every deck preview, each with what it means on hover.
+- **Overrides:** `TAG_OVERRIDES` is empty: no shipped list needed one. The marks were set by reading the figures of all 43 meta lists and the training decks; they are named constants.
+- **Known limit:** the rules read costs, power and text, not how a deck is played, so a deck that ramps DON!! or wins through a Leader ability can read differently from how players describe it (Enel (Purple) reads Aggressive + Removal focused). The override is for those, once the owner names them.
+- **Alternatives rejected:** tags written by hand for every list (58 decks, and every meta refresh would need them again); a charting library (nine bars are nine boxes).
+
 ## 2026-12-13 — Slice 14: Watch the AI at half speed, with the reason on the board
 
 - **Context:** the owner's slice 14: a slower default pace; the board and the AI's reasons watched at the same time; "Step" renamed (D10: "Next move") and styled as a control; the export findable ("Download game" does not read as it).

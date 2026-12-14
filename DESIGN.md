@@ -353,6 +353,10 @@ Only controls look pressable; a button is the only filled pill on a screen.
 - A page reached from another section carries a breadcrumb above its title (Home › Train › deck), small and muted, the current page in the text color.
 - Radio and checkbox marks in Settings are drawn, not the browser's: 20px, a 2px ring in the text color, a cyan center when chosen.
 
+### Deck insight
+- A playstyle tag is a small outlined pill (1.5px mat line, 12px semibold), two at most per deck: the pace first, then one trait. It carries its meaning as a tooltip.
+- The cost curve is nine bars in the accent color in a printed zone: the count above each bar, the cost below on a mat line, an empty cost as a 2px stub. One line in words sits beside its title.
+
 ### Setup
 - One flow for Play and Watch (`play/setup/SetupFlow.tsx`): the summary first (a printed zone, one line per choice with a "Change" text link, the straw start button), then numbered steps, then the summary again.
 - One column, 640px at most, centered. In a step the straw button is "Next"; the start button exists only on the summary.

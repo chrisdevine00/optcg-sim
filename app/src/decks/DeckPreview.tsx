@@ -14,6 +14,8 @@ import {
   loadCardsReport,
   type DeckOption,
 } from '../play/setup/decks.ts';
+import { DeckTags } from './DeckTags.tsx';
+import { costCurve, curveWords } from './insight.ts';
 import { groupByCost } from './model.ts';
 import { MainDeckButton } from './MainDeckControls.tsx';
 import { deckTitle } from './names.ts';
@@ -90,6 +92,11 @@ export function DeckPreview({
   // One entry per different card, cheapest first: the grid's order and the inspector's.
   const rows = useMemo(() => groups.flatMap((g) => g.rows), [groups]);
   const leader = cards?.get(deck.spec.leader);
+  const curve = useMemo(
+    () => (cards ? costCurve(deck.spec.main, (id) => cards.get(id)) : []),
+    [cards, deck],
+  );
+  const tallest = Math.max(1, ...curve.map((b) => b.count));
 
   const about = useMemo(() => {
     if (deck.about) return deck.about;
@@ -136,6 +143,9 @@ export function DeckPreview({
       <div className="pv-head">
         <div className="pv-heading">
           <h2 id="pv-title">{title}</h2>
+          {cards && (
+            <DeckTags main={deck.spec.main} lookup={(id) => cards.get(id)} deckId={deck.id} />
+          )}
           {about && <p className="pv-about">{about}</p>}
           <p className="pv-source subtle small">
             {deck.url ? (
@@ -223,6 +233,35 @@ export function DeckPreview({
               </span>
             </p>
           </section>
+        )}
+
+        {cards && (
+          <figure className="pv-curve" data-testid="pv-curve">
+            <figcaption>
+              <span className="pv-curve-h">Cost curve</span>
+              <span className="subtle small">{curveWords(curve)}</span>
+            </figcaption>
+            <ol aria-label="Cards by cost">
+              {curve.map((b) => (
+                <li key={b.label} data-count={b.count}>
+                  <span className="sr-only">
+                    Cost {b.label}: {plural(b.count, 'card')}
+                  </span>
+                  <span className="pv-curve-n" aria-hidden="true">
+                    {b.count || ''}
+                  </span>
+                  <span
+                    className="pv-curve-bar"
+                    aria-hidden="true"
+                    style={{ height: `${(b.count / tallest) * 100}%` }}
+                  />
+                  <span className="pv-curve-c" aria-hidden="true">
+                    {b.label}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </figure>
         )}
 
         {cards && view === 'list' && (

@@ -24,6 +24,7 @@ import { PreviewButton } from './PreviewButton.tsx';
 import { TRAINING_DECKS } from './training.ts';
 import { Link, navigate, usePath } from '../router.tsx';
 import { useAllCards } from './allCards.ts';
+import { DeckTags } from './DeckTags.tsx';
 import { ExportDialog } from './ExportDialog.tsx';
 import { ImportDialog } from './ImportDialog.tsx';
 import { cycleArt, isGridKey, moveFocus } from './keys.ts';
@@ -95,6 +96,8 @@ interface FinderRow {
   /** Under the name: the Leader of a saved deck, the card number otherwise. */
   sub: string;
   leader: string | null;
+  /** The list, for the playstyle tags. */
+  main: readonly string[];
   builtFor?: string;
   status?: { text: string; ok: boolean };
   /** What the filter reads. */
@@ -136,6 +139,7 @@ function DeckList() {
           name: d.name,
           sub: leader ? `${leader.name} ${leader.id}` : 'No Leader yet',
           leader: d.leader,
+          main: d.main,
           ...(cards
             ? {
                 status: !d.leader
@@ -169,6 +173,7 @@ function DeckList() {
         name: leaderName!,
         sub: d.leader,
         leader: d.leader,
+        main: deckById(d.id)?.spec.main ?? [],
         builtFor: build.join(' · ') || 'Standard',
         text: `${d.name} ${d.leader} ${d.note}`,
         action: (
@@ -194,6 +199,7 @@ function DeckList() {
       name: d.name,
       sub: d.leader,
       leader: d.leader,
+      main: d.spec.main,
       builtFor: d.build ?? 'Standard',
       text: `${deckTitle(d)} ${d.leader} ${d.source}`,
       action: (
@@ -290,6 +296,9 @@ function DeckList() {
                       <span className="deck-row2-name">
                         <b>{r.name}</b>
                         <span className="subtle small num">{r.sub}</span>
+                        {cards && r.main.length > 0 && (
+                          <DeckTags main={r.main} lookup={(id) => cards.get(id)} deckId={r.id} />
+                        )}
                       </span>
                       {r.builtFor && (
                         <span className="deck-built">
