@@ -21,6 +21,17 @@ export default defineConfig({
     trace: 'retain-on-failure',
     // Image requests must reach page.route; the image service worker is unit-tested separately.
     serviceWorkers: 'block',
+    // Games go straight to the board (the versus intro, slice 16, is three seconds a game);
+    // slice16-versus.spec.ts clears this and tests the intro itself.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: `http://localhost:${PORT}`,
+          localStorage: [{ name: 'optcg.intro.v1', value: 'off' }],
+        },
+      ],
+    },
   },
   projects: [
     {

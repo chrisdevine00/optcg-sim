@@ -1,0 +1,186 @@
+/* The versus intro (VersusIntro.tsx). Still by default; every movement is under `.fx`. */
+.vs {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal, 50);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  background: var(--color-bg);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.vs-side {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 3vw, 48px);
+  padding: clamp(16px, 5vw, 80px);
+  min-width: 0;
+}
+/* Each side is a slab of the mat, cut on a slant where they meet. */
+.vs-side.a {
+  background: linear-gradient(120deg, var(--color-mat-zone), var(--color-mat));
+  clip-path: polygon(0 0, 100% 0, calc(100% - 8vw) 100%, 0 100%);
+  margin-right: -4vw;
+  padding-right: calc(clamp(16px, 5vw, 80px) + 6vw);
+  border-bottom: 6px solid var(--color-accent);
+}
+.vs-side.b {
+  flex-direction: row-reverse;
+  text-align: right;
+  background: linear-gradient(300deg, var(--color-surface-2), var(--color-bg));
+  clip-path: polygon(8vw 0, 100% 0, 100% 100%, 0 100%);
+  margin-left: -4vw;
+  padding-left: calc(clamp(16px, 5vw, 80px) + 6vw);
+  border-top: 6px solid var(--color-opponent);
+}
+.vs-card {
+  position: relative;
+  flex: none;
+  width: clamp(120px, 17vw, 260px);
+  aspect-ratio: 63 / 88;
+  border-radius: 10px;
+  box-shadow: 0 24px 48px var(--c-black-60);
+}
+.vs-card .face {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 63 / 88;
+}
+.vs-words {
+  flex: 1;
+  min-width: 0;
+}
+.vs-words p {
+  margin: 0;
+}
+.vs-who {
+  font: var(--weight-semibold) var(--text-md) / 1.2 var(--font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent-text);
+}
+.vs-side.b .vs-who {
+  color: var(--color-opponent-text);
+}
+.vs-name {
+  font: italic var(--weight-display) clamp(30px, 4.2vw, 72px) / 0.95 var(--font-display);
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+  margin: 6px 0 10px !important;
+}
+.vs-deck {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+.vs-facts {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.vs-side.b .vs-facts {
+  justify-content: flex-end;
+}
+.vs-facts li {
+  padding: 3px 12px;
+  border: 1.5px solid var(--color-mat-line);
+  border-radius: 999px;
+  font: var(--weight-semibold) var(--text-sm) / 1.3 var(--font-ui);
+  white-space: nowrap;
+}
+.vs-mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-6deg);
+  padding: 4px 22px 8px;
+  border-radius: 12px;
+  background: var(--color-primary);
+  color: var(--color-on-primary, var(--color-bg));
+  font: italic var(--weight-display) clamp(48px, 7vw, 112px) / 1 var(--font-display);
+  box-shadow: 0 12px 32px var(--c-black-60);
+}
+.vs-skip {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  background: var(--color-bg);
+}
+.vs-skip kbd {
+  margin-left: 6px;
+}
+/* The time left, as a line that empties (drawn only when things move). */
+.vs-timer {
+  display: none;
+}
+
+.fx .vs-side.a {
+  animation: vs-in-a 520ms var(--ease-pop) both;
+}
+.fx .vs-side.b {
+  animation: vs-in-b 520ms var(--ease-pop) 120ms both;
+}
+@keyframes vs-in-a {
+  from {
+    transform: translateX(-60%);
+  }
+}
+@keyframes vs-in-b {
+  from {
+    transform: translateX(60%);
+  }
+}
+.fx .vs-card {
+  animation: vs-card 700ms var(--ease-pop) 260ms both;
+}
+@keyframes vs-card {
+  from {
+    transform: perspective(900px) rotateY(70deg) scale(0.7);
+  }
+}
+.fx .vs-mark {
+  animation: vs-slam 520ms var(--ease-pop) 520ms both;
+}
+@keyframes vs-slam {
+  0% {
+    transform: translate(-50%, -50%) rotate(-6deg) scale(3.2);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(-6deg) scale(1);
+  }
+}
+.fx .vs-timer {
+  display: block;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: 100%;
+  z-index: 2;
+  background: var(--color-primary);
+  transform-origin: left;
+  animation: vs-time 3200ms linear both;
+}
+@keyframes vs-time {
+  to {
+    transform: scaleX(0);
+  }
+}
+@media (max-width: 700px) {
+  .vs-side {
+    flex-direction: column !important;
+    justify-content: center;
+    text-align: center !important;
+  }
+  .vs-facts {
+    justify-content: center !important;
+  }
+}

@@ -2,6 +2,9 @@
  * `/play`: game setup (flows F3a), then the board. Lazy-loaded so the engine, the AI client and the
  * board stay out of the initial bundle.
  */
+import { introWanted, leaderFacts, VersusIntro, type VersusSide } from './intro/VersusIntro.tsx';
+import { playstyleTags } from '../decks/insight.ts';
+import { deckTitle } from '../decks/names.ts';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { PlayerId } from '@optcg/engine';
 import type { SessionRecord } from '../session/index.ts';
@@ -200,6 +203,12 @@ export default function PlayRoute() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const last = useRef<SetupChoice | null>(null);
+  /** The game whose versus intro is on screen; it has not started yet. */
+  const [intro, setIntro] = useState<{
+    ctl: GameController;
+    mine: string;
+    theirs: string;
+  } | null>(null);
   // The finished game is being reviewed (learning-ui §4): a copy of its record, taken once, is read
   // (M8 WP6), so the screen does not depend on the controller that played it.
   const [reviewing, setReviewing] = useState<{
@@ -233,7 +242,11 @@ export default function PlayRoute() {
           return c;
         });
         setReviewing(null);
-        c.start();
+        // A game from its start opens with the versus intro and starts when that ends (slice
+        // 16). A set position (a scenario) and a link with intro=0 go straight to the board.
+        if (!choice.scenario && introWanted())
+          setIntro({ ctl: c, mine: choice.myDeck, theirs: choice.theirDeck });
+        else c.start();
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
       .finally(() => setLoading(false));
@@ -279,6 +292,36 @@ export default function PlayRoute() {
           onHome={goHome}
         />
       </Suspense>
+    );
+  }
+  if (ctl && intro?.ctl === ctl) {
+    const mine = deckById(intro.mine);
+    const theirs = deckById(intro.theirs);
+    const side = (d: typeof mine, who: string): VersusSide => {
+      const leader = d ? ctl.cards.get(d.spec.leader) : undefined;
+      return {
+        who,
+        leader,
+        deck: d ? deckTitle(d) : '',
+        facts: [
+          ...(d ? playstyleTags(d.spec.main, (id) => ctl.cards.get(id), d.id) : []),
+          ...leaderFacts(leader).slice(1),
+        ],
+      };
+    };
+    const hot = ctl.config.mode === 'hotseat';
+    const tier = ctl.config.tier;
+    return (
+      <VersusIntro
+        sides={[
+          side(mine, hot ? ctl.config.names.p1 : 'You'),
+          side(theirs, hot ? ctl.config.names.p2 : `${tier[0]!.toUpperCase()}${tier.slice(1)} AI`),
+        ]}
+        onDone={() => {
+          setIntro(null);
+          ctl.start();
+        }}
+      />
     );
   }
   if (ctl) {

@@ -5,7 +5,7 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
-## Design revisions (2026-12-09): slices 3 to 15 done; the owner asked (2026-12-10) for the slices to run without a stop between them
+## Design revisions (2026-12-09): slices 3 to 16 done; the owner asked (2026-12-10) for the slices to run without a stop between them
 
 The owner reviewed release 1.1.0 on desktop and wrote a plan of 17 slices and 10 decisions (`claude-code-prompt-design-revisions-2026-12-09.md`). It runs in steps, one slice at a time, each waiting for the owner.
 
@@ -36,7 +36,8 @@ The owner reviewed release 1.1.0 on desktop and wrote a plan of 17 slices and 10
 - **Slice 13 (effects with presence): done 2026-12-13.** A carried or selected card tips back in 3D; hints have a pool of light and the coach's pick a spotlight; hits, K.O.s and the turn banner are large (DECISIONS, same date). The owner confirms the feel.
 - **Slice 14 (Watch the AI): done 2026-12-13.** Half speed by default; the move and its reason on the board's midline; "Next move" a control of its own; an Export group (DECISIONS, same date).
 - **Slice 15 (deck insight): done 2026-12-13.** Every deck preview shows a cost curve; every deck on the Decks page and in a preview shows one or two playstyle tags worked out from its list (DECISIONS, same date).
-- **Next:** slice 16 (versus intro), on the owner's word.
+- **Slice 16 (versus intro): done 2026-12-14.** Every game from its start (Play and Watch) opens with the two Leaders facing each other for 3.2 seconds or until skipped; still under Calm and reduced motion (DECISIONS, same date).
+- **Next:** slice 17 (pack opening), on the owner's word.
 
 ## Slice 0 (2026-12-04): the Perf workflow's `/cards` failure, found and fixed
 

@@ -2,6 +2,18 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-14 — Slice 16: the versus intro
+
+- **Context:** the owner's slice 16: a boss-battle style screen before every game ("FRANKY VS LUFFY"), with a few short details, an animation and a skip button. Done when every game starts with it, skip works at once, and Calm and reduced motion give a still version.
+- **What it is** (`app/src/play/intro/VersusIntro.tsx`): the whole screen, split on a slant. Each side has its Leader card, who plays it ("You", "Pirate AI", a hotseat name), the Leader's name in the display voice, the deck's name, and up to four facts (the slice 15 playstyle tags, Life, power). A yellow "VS" sits where they meet.
+- **Motion:** the sides slide in, the cards turn to face, the "VS" slams down, and a yellow line along the bottom empties over the 3.2 seconds the intro lasts. All of it is under `.fx`: with Calm or reduced motion the same screen is there from the first frame, still, for the same time.
+- **Skip:** the Skip button has the focus, so Enter or Space skips; so does any other key, and a click anywhere. The game starts in the same moment.
+- **The game waits:** the controller is created but `start()` is called when the intro ends, so nothing is dealt or played behind it.
+- **Which games:** every game begun from its start on Play (against the AI, hotseat, a sealed round, a Train matchup, a rematch) and every Watch game.
+- **Which screens do not get it:** a set position (`scenario=` in the address, the "late game" practice positions), the tutorial, drills, board lessons, "show me" demos and reviews. They are not games from the start. A link can also carry `intro=0`.
+- **Tests:** the browser tests run with the intro switched off by a stored value (`optcg.intro.v1` = `off`, set for every test in `playwright.config.ts`), or the suite would wait three seconds a game; `slice16-versus.spec.ts` clears it and tests the intro. The value has no control in the app.
+- **Alternatives rejected:** drawing the intro over a running game (the AI would play behind it in Watch, and focus would have to be handed back); a longer intro (it is before every game); a setting to turn it off (not in the plan; Skip is one key).
+
 ## 2026-12-13 — Slice 15: deck insight (cost curve and playstyle tags)
 
 - **Context:** the owner's slice 15: a cost curve graphic in the deck preview; playstyle tags on decks. D9 (owner, 2026-12-10): tags worked out from the list by one tested rules function, with a hand-written override per deck; at most two shown; the tags are Aggressive, Midrange, Control, Removal focused, Wide board, Big bodies.

@@ -4,6 +4,13 @@
  * panel) with the other side's hand in the panel. Nothing is saved: a watched game is not one of
  * the player's games, and stays out of every record.
  */
+import {
+  introWanted,
+  leaderFacts,
+  VersusIntro,
+  type VersusSide,
+} from '../play/intro/VersusIntro.tsx';
+import { playstyleTags } from '../decks/insight.ts';
 import { More } from '../shell/More.tsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AiTier } from '@optcg/ai';
@@ -127,6 +134,8 @@ export default function WatchRoute() {
   const [error, setError] = useState<string | null>(null);
   const [flags, setFlags] = useState<Map<number, Flag>>(new Map());
   const [copied, setCopied] = useState(false);
+  /** The game whose versus intro is on screen; it has not started yet. */
+  const [intro, setIntro] = useState<GameController | null>(null);
 
   const begin = (c: WatchChoice, s: number) => {
     setChoice(c);
@@ -142,8 +151,11 @@ export default function WatchRoute() {
         setSide('p1');
         setFlags(new Map());
         // The address names this game, so a reload or a shared link sets it up again.
+        // The intro is decided before the address is rewritten (it may carry intro=0).
+        const withIntro = introWanted();
         window.history.replaceState(null, '', `${window.location.pathname}${queryOf(c, s)}`);
-        next.start();
+        if (withIntro) setIntro(next);
+        else next.start();
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
       .finally(() => setLoading(false));
@@ -193,6 +205,30 @@ export default function WatchRoute() {
     };
   }, [ctl, seed, choice]);
 
+  if (ctl && intro === ctl) {
+    const side = (id: string, seat: PlayerId, tier: WatchChoice['tierA']): VersusSide => {
+      const d = deckById(id);
+      const leader = d ? ctl.cards.get(d.spec.leader) : undefined;
+      return {
+        who: `${ctl.config.names[seat]} · ${tierWord(tier)} AI`,
+        leader,
+        deck: d ? deckTitle(d) : '',
+        facts: [
+          ...(d ? playstyleTags(d.spec.main, (c) => ctl.cards.get(c), d.id) : []),
+          ...leaderFacts(leader).slice(1),
+        ],
+      };
+    };
+    return (
+      <VersusIntro
+        sides={[side(choice.a, 'p1', choice.tierA), side(choice.b, 'p2', choice.tierB)]}
+        onDone={() => {
+          setIntro(null);
+          ctl.start();
+        }}
+      />
+    );
+  }
   if (ctl && header) {
     const setFlag = (index: number, note: string | null) =>
       setFlags((old) => {
