@@ -159,3 +159,74 @@
   gap: 6px;
   flex-wrap: wrap;
 }
+
+/* Slice 14: the controls read as controls, the reason leads the rail, the export has a name. */
+.watch-ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.watch-ico {
+  flex: none;
+}
+.watch-next {
+  border-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+.watch-pace {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.watch-pace .speed {
+  margin: 0;
+}
+.watch-detail {
+  font-size: 14px;
+  max-height: 46%;
+}
+.watch-claim {
+  font-size: 15px;
+  line-height: 1.35;
+}
+.watch-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-top: 1.5px solid var(--color-mat-rule);
+  padding-top: 8px;
+}
+.watch-foot-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+/* The move and its reason on the board's midline: two lines at most, the whole text in the rail. */
+.board:has(~ .rail .watch) .mid-left,
+.board:has(~ .rail .watch) .mid-right {
+  max-width: max(96px, calc(50% - 250px));
+}
+.board:has(~ .rail .watch) .mid-left {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+.board:has(~ .rail .watch) .mid-right .vis {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+/* The move is held to two lines (the whole of it is in the list below and on hover), so the
+   reason under it is on screen without scrolling, at 720p too. */
+.watch-move {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  flex: none;
+}
+.watch-claim {
+  flex: none;
+}

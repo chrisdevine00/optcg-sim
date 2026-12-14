@@ -36,7 +36,7 @@ import {
   type WatchChoice,
   type WatchHeader,
 } from './model.ts';
-import { decisionRows, WatchPanel } from './WatchPanel.tsx';
+import { actionWords, decisionRows, WatchPanel } from './WatchPanel.tsx';
 import '../play/play.css';
 import '../play/review/review.css';
 import './watch.css';
@@ -83,7 +83,8 @@ async function startWatch(c: WatchChoice, seed: number): Promise<GameController>
     tier: c.tierA,
     autoSkip: true,
     alwaysSkip: false,
-    speed: 1,
+    // Slice 14: half speed by default, so a move and its reason can be read as they happen.
+    speed: 0.5,
     aiBudgets: c.repeatable ? 'iterations' : 'ms',
     watch: {
       decks: { p1: A.spec.main, p2: B.spec.main },
@@ -214,6 +215,15 @@ export default function WatchRoute() {
           setCtl(null);
         }}
         onRematch={() => begin(choice, seedNow())}
+        midCaption={() => {
+          const r = decisionRows(ctl).at(-1);
+          if (!r) return null;
+          return {
+            move: `${ctl.config.names[r.seat]}: ${r.text || actionWords(r)}`,
+            why: r.explanation?.claim ?? '',
+            mine: r.seat === ctl.me,
+          };
+        }}
         studyRail={
           <WatchPanel
             ctl={ctl}

@@ -189,6 +189,7 @@ export function Game({
   onReview,
   reviewLabel,
   studyRail,
+  midCaption,
   tutorialSlot,
   drillSlot,
 }: {
@@ -203,6 +204,11 @@ export function Game({
    * log, the coach and the decision panel, beside a read-only restored board.
    */
   studyRail?: React.ReactNode;
+  /**
+   * Watch the AI (slice 14): the latest move and its reason, shown on the board's midline in
+   * place of the opponent's activity and the next-step words. Read on every render.
+   */
+  midCaption?: () => { move: string; why: string; mine: boolean } | null;
   /**
    * The guided tutorial (M7 WP6): the step card, shown above the decision in the decision panel.
    * The tutorial hides the coach, gives the panel the tall geometry and has no rewind.
@@ -1192,7 +1198,9 @@ export function Game({
         return;
       case '.':
         e.preventDefault();
-        ctl.nextMove();
+        // Watch the AI: the key works at any pace, like its button (it stops the game at each move).
+        if (ctl.config.mode === 'watch' && ctl.speed !== 'step') ctl.setSpeed('step');
+        else ctl.nextMove();
         return;
       case '[':
       case ']': {
@@ -1906,6 +1914,7 @@ export function Game({
       ? `${result.winner === me && !names.hotseat ? 'You win' : `${names.player[result.winner]} wins`} · Turn ${view.turn.number}`
       : `Draw · Turn ${view.turn.number}`
     : null;
+  const cap = midCaption?.() ?? null;
   const boardLabel = `Game board, turn ${view.turn.number}, ${view.turn.activePlayer === me ? 'your' : 'opponent’s'} ${view.turn.phase === 'main' && view.battle ? 'battle' : view.turn.phase} phase${ctl.readOnly ? ', read-only' : ''}`;
 
   const slots = { p1: ctl.characterSlots('p1'), p2: ctl.characterSlots('p2') };
@@ -2335,14 +2344,16 @@ export function Game({
                   view.zones[me].life.length === 0
                 }
                 midline={midline}
-                next={nextWords}
-                nextMine={mine || choring}
+                next={cap ? cap.why : nextWords}
+                nextMine={cap ? cap.mine : mine || choring}
                 oppActivity={
-                  view.turn.activePlayer !== me
-                    ? ctl.thinking
-                      ? `${names.player[opp]} is thinking…${ctl.tierOf(opp) === 'emperor' ? ' The Emperor thinks longer.' : ''}`
-                      : ctl.activity
-                    : ''
+                  cap
+                    ? cap.move
+                    : view.turn.activePlayer !== me
+                      ? ctl.thinking
+                        ? `${names.player[opp]} is thinking…${ctl.tierOf(opp) === 'emperor' ? ' The Emperor thinks longer.' : ''}`
+                        : ctl.activity
+                      : ''
                 }
                 oppThinking={ctl.thinking}
                 oppTier={ctl.tierOf(opp)[0]!.toUpperCase() + ctl.tierOf(opp).slice(1)}

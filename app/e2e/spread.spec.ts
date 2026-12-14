@@ -120,9 +120,21 @@ test('the whole hand comes out into the middle and goes back', async ({ page }) 
 test('DON!! cards are the size of the other cards', async ({ page }) => {
   await startGame(page, QUERY);
   expect(await nextDecision(page)).toBe('main');
+  // Sizes are read once the cards have landed (their arrival grows them for a moment).
+  const landed = () =>
+    page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((x) => x.effect?.getTiming().iterations !== Infinity)
+          .map((x) => x.finished.catch(() => null)),
+      ).then(() => null),
+    );
+  await landed();
   const leader = (await page.locator('[data-zone="my-row"].bc').first().boundingBox())!;
   const mine = page.locator('[data-zid="costArea"] .tok:not(.r)');
   await expect(mine).toHaveCount(6);
+  await landed();
   const don = (await mine.first().boundingBox())!;
   expect(Math.abs(don.width - leader.width)).toBeLessThanOrEqual(1);
   expect(Math.abs(don.height - leader.height)).toBeLessThanOrEqual(1);

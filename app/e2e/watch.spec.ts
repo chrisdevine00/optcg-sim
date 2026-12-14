@@ -64,3 +64,67 @@ test('decisions arrive with their reasons; a flag pauses and keeps a note; Skip 
   // The flag outlives the end of the game.
   await expect(page.getByTestId('watch-copy')).toContainText('1 flagged');
 });
+
+test('slice 14: half speed by default; the move and its reason are on the board; Next move and Export are named controls', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await serveArt(page);
+  await page.goto(GAME);
+  const panel = page.getByTestId('watch-panel');
+  await expect(panel).toBeVisible({ timeout: 30_000 });
+  // The slower pace is the default, and "Step" is no longer a speed.
+  const pace = panel.getByRole('radiogroup', { name: 'Pace' });
+  await expect(pace.getByRole('radio')).toHaveText(['0.5×', '1×', '2×', '4×']);
+  await expect(pace.getByRole('radio', { name: '0.5×' })).toBeChecked();
+  await expect(panel.getByText('Step', { exact: true })).toHaveCount(0);
+
+  // Next move is a control of its own: it stops the game before each move.
+  const next = page.getByTestId('watch-next');
+  await expect(next).toContainText('Next move');
+  await expect(page.getByTestId('watch-list').locator('li')).not.toHaveCount(0, {
+    timeout: 30_000,
+  });
+  await next.click();
+  await expect(page.getByTestId('watch-status')).toHaveText('Stopped before the next move.', {
+    timeout: 30_000,
+  });
+  const count = await page.getByTestId('watch-list').locator('li').count();
+  await next.click();
+  await expect
+    .poll(() => page.getByTestId('watch-list').locator('li').count(), { timeout: 30_000 })
+    .toBeGreaterThan(count);
+  await expect(page.getByTestId('watch-status')).toHaveText('Stopped before the next move.', {
+    timeout: 30_000,
+  });
+
+  // The latest move and its reason are on the board's midline, in view with the board, and the
+  // same reason leads the rail without scrolling.
+  const claim = (await panel.locator('.watch-claim').textContent()) ?? '';
+  expect(claim.length).toBeGreaterThan(0);
+  const mid = page.locator('.midline');
+  await expect(mid.locator('.mid-right')).toHaveText(claim);
+  await expect(mid.locator('.mid-left .vis')).not.toBeEmpty();
+  await expect(mid).toBeInViewport({ ratio: 1 });
+  // (A long reason can run past its box at 720p; its start is always on screen.)
+  await expect(panel.locator('.watch-claim')).toBeInViewport({ ratio: 0.5 });
+  // The reason comes before the other side's hand in the rail.
+  const order = await panel.evaluate((el) => {
+    const d = el.querySelector('.watch-detail')!;
+    const h = el.querySelector('.watch-hand')!;
+    return !!(d.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  expect(order).toBe(true);
+
+  // Play goes back to the pace that was chosen.
+  await panel.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(pace.getByRole('radio', { name: '0.5×' })).toBeChecked();
+
+  // Export has its own heading and says what it is.
+  const foot = panel.getByRole('contentinfo').or(panel.locator('.watch-foot'));
+  await expect(foot.getByRole('heading', { name: 'Export' })).toBeVisible();
+  const dl = page.waitForEvent('download');
+  await page.getByTestId('watch-export').click();
+  expect((await dl).suggestedFilename()).toMatch(/^watch-\d+\.json$/);
+  await expect(panel.getByText('Download game')).toHaveCount(0);
+});

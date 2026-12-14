@@ -2,6 +2,16 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-13 — Slice 14: Watch the AI at half speed, with the reason on the board
+
+- **Context:** the owner's slice 14: a slower default pace; the board and the AI's reasons watched at the same time; "Step" renamed (D10: "Next move") and styled as a control; the export findable ("Download game" does not read as it).
+- **Pace:** a watched game starts at 0.5× (was 1×). The pace group is 0.5×, 1×, 2×, 4×.
+- **Next move:** "Step" is no longer a speed. "Next move" is a button of its own beside Pause, with a step-forward mark and the `.` key: pressed at any pace it stops the game before each main-phase move; pressed again it plays one. "Play" returns to the pace last chosen. In Watch the `.` key now does the same as the button at any pace (in a played game it is unchanged).
+- **The reason on the board:** the latest move (who and what) is on the left of the board's midline and its reason on the right, two lines each at most, where a played game shows the opponent's activity and the next step. In the rail the latest decision now comes first, above the other side's hand, in larger type, and its move line is held to two lines so the reason is on screen without scrolling.
+- **Export:** the rail's foot has the heading "Export" with "Export this game (.json)" (a download mark, and a tooltip saying what the file holds) and "Copy notes". "Download game" is gone.
+- **Limits:** the midline holds about 80 characters a side at 1440 wide, so a long reason is cut there with "…" and is whole in the rail; at 1280×720 a reason of four lines or more runs past its box in the rail and scrolls.
+- **Alternatives rejected:** a caption over the hand or the cost area (it would hide cards or DON!!); a taller midline (the board's layout is computed, and every size would move); renaming "Step" in a played game's pace control (D10 names Watch the AI only).
+
 ## 2026-12-13 — Slice 13: effects with presence
 
 - **Context:** the owner's slice 13: a slight 3D tilt and lift when a card is picked up or dragged; hint outlines with more impact, "such as a spotlight on the card"; board moments visible enough to register ("too subtle even with everything on"). Calm and reduced motion still remove them. D8: CSS and the browser's own animation, no library.

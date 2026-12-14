@@ -6,7 +6,7 @@
  */
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { PlayerId } from '@optcg/engine';
-import { SPEEDS, speedLabel, type GameController } from '../play/game/controller.ts';
+import { SPEEDS, speedLabel, type GameController, type Speed } from '../play/game/controller.ts';
 import { other } from '../play/game/text.ts';
 import { tierWord, type DecisionRow, type Flag } from './model.ts';
 
@@ -35,7 +35,7 @@ export function decisionRows(ctl: GameController): DecisionRow[] {
 }
 
 /** What the AI chose in words when its move left no line of its own (a pass, a skipped window). */
-function actionWords(r: DecisionRow): string {
+export function actionWords(r: DecisionRow): string {
   const a = r.action;
   switch (a.type) {
     case 'endTurn':
@@ -91,6 +91,11 @@ export function WatchPanel({
   const shown = (picked !== null ? rows.find((r) => r.index === picked) : null) ?? latest;
   const following = picked === null;
   const listRef = useRef<HTMLOListElement>(null);
+  // Move by move (D10: "Next move"): the game stops before each main-phase move. The pace it
+  // goes back to on Play is the last one chosen.
+  const stepping = ctl.speed === 'step';
+  const [pace, setPace] = useState<Exclude<Speed, 'step'>>(ctl.speed === 'step' ? 0.5 : ctl.speed);
+  if (!stepping && ctl.speed !== pace) setPace(ctl.speed as Exclude<Speed, 'step'>);
   useEffect(() => {
     // Follow the newest decision unless one was picked to read.
     if (following) listRef.current?.lastElementChild?.scrollIntoView({ block: 'nearest' });
@@ -109,7 +114,7 @@ export function WatchPanel({
         : ctl.paused
           ? 'Paused.'
           : ctl.speed === 'step' && ctl.stepWaiting
-            ? 'Waiting for Next move.'
+            ? 'Stopped before the next move.'
             : ctl.skipping
               ? 'Skipping to the end…'
               : `Turn ${turn.number}: ${names[active]}’s turn.`;
@@ -127,51 +132,72 @@ export function WatchPanel({
           {status}
         </p>
         {!result && (
-          <div className="watch-controls">
-            {ctl.speed === 'step' ? (
-              <button
-                type="button"
-                className="btn small primary"
-                onClick={() => ctl.nextMove()}
-                disabled={!ctl.stepWaiting}
-                aria-keyshortcuts="."
-              >
-                Next move <kbd>.</kbd>
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="btn small"
-                onClick={() => ctl.togglePause()}
-                aria-keyshortcuts="K"
-              >
-                {ctl.paused ? 'Resume' : 'Pause'} <kbd>K</kbd>
-              </button>
-            )}
-            <button
-              type="button"
-              className="btn small"
-              onClick={() => ctl.skip()}
-              disabled={ctl.skipping}
-              aria-keyshortcuts="S"
-            >
-              Skip to the end <kbd>S</kbd>
-            </button>
-            <div className="speed" role="radiogroup" aria-label="Speed">
-              {SPEEDS.map((s) => (
+          <>
+            <div className="watch-controls" role="group" aria-label="Playback">
+              {stepping ? (
                 <button
-                  key={String(s)}
                   type="button"
-                  role="radio"
-                  aria-checked={ctl.speed === s}
-                  className="seg"
-                  onClick={() => ctl.setSpeed(s)}
+                  className="btn small watch-ctl"
+                  onClick={() => ctl.setSpeed(pace)}
                 >
-                  {speedLabel(s)}
+                  <Icon d="M4 2.5v11l9-5.5z" /> Play
                 </button>
-              ))}
+              ) : (
+                <button
+                  type="button"
+                  className="btn small watch-ctl"
+                  onClick={() => ctl.togglePause()}
+                  aria-keyshortcuts="K"
+                >
+                  <Icon d={ctl.paused ? 'M4 2.5v11l9-5.5z' : 'M4 3h3v10H4zM9 3h3v10H9z'} />{' '}
+                  {ctl.paused ? 'Resume' : 'Pause'} <kbd>K</kbd>
+                </button>
+              )}
+              <button
+                type="button"
+                className="btn small watch-ctl watch-next"
+                onClick={() => {
+                  if (stepping) return ctl.nextMove();
+                  if (ctl.paused) ctl.togglePause();
+                  ctl.setSpeed('step');
+                }}
+                disabled={stepping && !ctl.stepWaiting}
+                aria-keyshortcuts="."
+                data-testid="watch-next"
+              >
+                <Icon d="M3 2.5v11l8-5.5zM11.5 3H14v10h-2.5z" /> Next move <kbd>.</kbd>
+              </button>
+              <button
+                type="button"
+                className="btn small watch-ctl"
+                onClick={() => ctl.skip()}
+                disabled={ctl.skipping}
+                aria-keyshortcuts="S"
+              >
+                Skip to the end <kbd>S</kbd>
+              </button>
             </div>
-          </div>
+            <div className="watch-pace">
+              <span className="watch-h2" id="watch-pace-l">
+                Pace
+              </span>
+              <div className="speed" role="radiogroup" aria-labelledby="watch-pace-l">
+                {SPEEDS.filter((s) => s !== 'step').map((s) => (
+                  <button
+                    key={String(s)}
+                    type="button"
+                    role="radio"
+                    aria-checked={!stepping && ctl.speed === s}
+                    className="seg"
+                    onClick={() => ctl.setSpeed(s)}
+                  >
+                    {speedLabel(s)}
+                  </button>
+                ))}
+              </div>
+              {stepping && <span className="subtle">One move at a time</span>}
+            </div>
+          </>
         )}
         {result && (
           <div className="watch-controls">
@@ -187,40 +213,6 @@ export function WatchPanel({
           </div>
         )}
       </header>
-
-      <div className="watch-hand">
-        <div className="watch-hand-head">
-          <h3 className="watch-h2">
-            {names[them]}’s hand ({theirHand.length})
-          </h3>
-          <button
-            type="button"
-            className="linkbtn"
-            onClick={() => ctl.watchFrom(them)}
-            data-testid="watch-flip"
-          >
-            Watch from {names[them]}’s side
-          </button>
-        </div>
-        <ul className="watch-cards" aria-label={`${names[them]}’s hand`}>
-          {theirHand.map((c) => {
-            const card = c.card ? ctl.cards.get(c.card) : undefined;
-            return (
-              <li key={c.handle} title={card?.effectText ?? ''}>
-                {card ? (
-                  <>
-                    <span className="watch-cost">{card.cost ?? '–'}</span> {card.name}
-                    {card.counter ? <span className="subtle"> · +{card.counter}</span> : null}
-                  </>
-                ) : (
-                  'Unknown card'
-                )}
-              </li>
-            );
-          })}
-          {theirHand.length === 0 && <li className="subtle">Empty</li>}
-        </ul>
-      </div>
 
       <div className="watch-detail" data-testid="watch-detail" aria-live="off">
         <div className="watch-hand-head">
@@ -253,7 +245,7 @@ export function WatchPanel({
           <p className="subtle">No decision yet.</p>
         ) : (
           <>
-            <p className="watch-move">
+            <p className="watch-move" title={shown.text || actionWords(shown)}>
               <span className={`chip ${shown.seat === me ? 'outline' : ''}`}>
                 {names[shown.seat]}
               </span>{' '}
@@ -302,6 +294,40 @@ export function WatchPanel({
         )}
       </div>
 
+      <div className="watch-hand">
+        <div className="watch-hand-head">
+          <h3 className="watch-h2">
+            {names[them]}’s hand ({theirHand.length})
+          </h3>
+          <button
+            type="button"
+            className="linkbtn"
+            onClick={() => ctl.watchFrom(them)}
+            data-testid="watch-flip"
+          >
+            Watch from {names[them]}’s side
+          </button>
+        </div>
+        <ul className="watch-cards" aria-label={`${names[them]}’s hand`}>
+          {theirHand.map((c) => {
+            const card = c.card ? ctl.cards.get(c.card) : undefined;
+            return (
+              <li key={c.handle} title={card?.effectText ?? ''}>
+                {card ? (
+                  <>
+                    <span className="watch-cost">{card.cost ?? '–'}</span> {card.name}
+                    {card.counter ? <span className="subtle"> · +{card.counter}</span> : null}
+                  </>
+                ) : (
+                  'Unknown card'
+                )}
+              </li>
+            );
+          })}
+          {theirHand.length === 0 && <li className="subtle">Empty</li>}
+        </ul>
+      </div>
+
       <div className="watch-list-wrap">
         <div className="watch-hand-head">
           <h3 className="watch-h2">Decisions ({rows.length})</h3>
@@ -334,15 +360,46 @@ export function WatchPanel({
         </ol>
       </div>
 
-      <footer className="watch-foot">
-        <button type="button" className="btn small" onClick={onCopy} data-testid="watch-copy">
-          {copied ? 'Copied' : `Copy notes (${flags.size} flagged)`}
-        </button>
-        <button type="button" className="btn small" onClick={onDownload}>
-          Download game
-        </button>
+      <footer className="watch-foot" aria-labelledby="watch-export-h">
+        <h3 className="watch-h2" id="watch-export-h">
+          Export
+        </h3>
+        <div className="watch-foot-btns">
+          <button
+            type="button"
+            className="btn small"
+            onClick={onDownload}
+            data-testid="watch-export"
+            title="A file with every decision, its reason, your flags and the game record"
+          >
+            <Icon d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M3 13h10" stroke /> Export this game (.json)
+          </button>
+          <button type="button" className="btn small" onClick={onCopy} data-testid="watch-copy">
+            {copied ? 'Copied' : `Copy notes (${flags.size} flagged)`}
+          </button>
+        </div>
       </footer>
     </section>
+  );
+}
+
+/** A 16px control mark, drawn in the text color. */
+function Icon({ d, stroke }: { d: string; stroke?: boolean }) {
+  return (
+    <svg
+      className="watch-ico"
+      viewBox="0 0 16 16"
+      width="14"
+      height="14"
+      aria-hidden="true"
+      fill={stroke ? 'none' : 'currentColor'}
+      stroke={stroke ? 'currentColor' : 'none'}
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={d} />
+    </svg>
   );
 }
 
