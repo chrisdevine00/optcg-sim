@@ -28,8 +28,9 @@ interface Snap {
   over: boolean;
 }
 
-const LIFE_MS = 1500;
-const TURN_MS = 1700;
+// Follow-up slice C (owner, 2026-12-14): moments stay longer (were 1500 and 1700 ms).
+const LIFE_MS = 1900;
+const TURN_MS = 2300;
 let seq = 0;
 
 export function BoardFx({

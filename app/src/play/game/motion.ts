@@ -159,8 +159,10 @@ export class Follow {
  * is pitched back a little, as a card is in a hand; moving, its leading edge dips into the motion.
  * Degrees: `rx` about the horizontal axis, `ry` about the vertical one.
  */
-export const PITCH = 9;
+// Follow-up slice C (owner, 2026-12-14): stronger. Pitched back 14 degrees (was 9); the lean into
+// the motion reaches 16 degrees forward and back and 22 sideways (was 10 and 14), sooner.
+export const PITCH = 14;
 export const leanFor = (vx: number, vy: number): { rx: number; ry: number } => ({
-  rx: PITCH - clamp(vy * 0.008, -10, 10),
-  ry: clamp(vx * 0.01, -14, 14),
+  rx: PITCH - clamp(vy * 0.012, -16, 16),
+  ry: clamp(vx * 0.016, -22, 22),
 });

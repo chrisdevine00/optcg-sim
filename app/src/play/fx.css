@@ -513,3 +513,91 @@
     transform: translateX(30%) skewX(12deg);
   }
 }
+
+/* ================= Follow-up slice C (owner, 2026-12-14): stronger ================= */
+/* A selected card is picked up higher, tipped further, with a deeper shadow. */
+.fx .bc.selected:not(.bc-hand, .bc-spread, .drag-ghost) {
+  transform: perspective(700px) translateY(-14px) rotateX(14deg) scale(1.06);
+  box-shadow:
+    0 34px 34px -10px var(--c-black-60),
+    var(--elev-3);
+}
+.fx .bc.drag-ghost.lifted .face {
+  box-shadow:
+    0 0 0 1px var(--c-black-60),
+    0 56px 56px -12px var(--c-black-60),
+    var(--elev-drag);
+}
+/* Cards land from higher, and the card that acts swells further. */
+@keyframes fx-card-in {
+  from {
+    transform: translateY(-40px) scale(1.32);
+  }
+}
+@keyframes fx-act {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.24);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+/* Bursts: larger rings that last longer, and larger words. */
+.fx-burst i,
+.fx-burst::after {
+  left: -115px;
+  top: -115px;
+  width: 230px;
+  height: 230px;
+  animation-duration: 1100ms;
+}
+.fx-burst i {
+  border-width: 7px;
+}
+.fx-burst::after {
+  border-width: 4px;
+}
+.fx-burst span {
+  padding: 6px 24px;
+  font-size: 54px;
+  animation-duration: 1900ms;
+}
+.fx-burst.fx-ko span {
+  font-size: 74px;
+}
+.fx-burst.fx-ko i {
+  left: -145px;
+  top: -145px;
+  width: 290px;
+  height: 290px;
+}
+.fx-side {
+  animation-duration: 1300ms;
+}
+.fx-side.theirs {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-attack) 62%, transparent),
+    transparent
+  );
+}
+.fx-side.mine {
+  background: linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--color-attack) 62%, transparent),
+    transparent
+  );
+}
+.fx .board.fx-shake {
+  animation-duration: 640ms;
+}
+/* The turn band: taller, larger words, thicker rules, and it stays longer. */
+.fx-banner.fx-turn span {
+  padding: 22px 0;
+  font-size: 84px;
+  border-block-width: 5px;
+  animation-duration: 2300ms;
+}

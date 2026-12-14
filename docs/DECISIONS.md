@@ -2,6 +2,12 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-14 — Follow-up slice C: stronger effects
+
+- **Context:** the owner chose "stronger" for all three of slice 13's moments.
+- **Numbers (were → now):** a carried card grows 1.10 → 1.18; held still it is pitched back 9° → 14°; its lean into the motion reaches 10°/14° → 16°/22° and builds faster. A selected board card lifts 8 → 14 px, tips 9° → 14°, scales 1.03 → 1.06, with a deeper shadow. Cards land from 26 → 40 px at 1.22 → 1.32. The acting card swells 1.16 → 1.24. Bursts: rings 160 → 230 px (K.O. 200 → 290), 820 → 1100 ms, words 38 → 54 px (K.O. 52 → 74), stay 1500 → 1900 ms; the side wash 46% → 62% for 900 → 1300 ms; the shake 520 → 640 ms. The turn band: words 56 → 84 px, rules 3 → 5 px, stays 1700 → 2300 ms.
+- **Unchanged:** Calm and reduced motion (all of it is under `.fx`), the glow and the hint spotlight.
+
 ## 2026-12-14 — Follow-up slice B: Watch starts stopped
 
 - **Context:** the owner: Watch should launch waiting for a button press, because too much happens too quickly to take in; one move per press.

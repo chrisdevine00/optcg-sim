@@ -87,7 +87,8 @@ const MAGNET = 36;
 /** A card's lift while dragged, and while held over a card it will land on. */
 /** How much a carried card grows: more with Effects Full, where it also leans in 3D. */
 const LIFT = 1.06;
-const LIFT_FULL = 1.1;
+/** How much a carried card grows with Effects Full (follow-up slice C: 1.18, was 1.1). */
+const LIFT_FULL = 1.18;
 const ON_CARD = 1.02;
 /** How long the card waits for the real one to appear where it landed. */
 const HANDOFF_MS = 300;

@@ -153,9 +153,10 @@ describe('the 3D lean of a carried card (slice 13)', () => {
     expect(leanFor(0, 0)).toEqual({ rx: PITCH, ry: 0 });
   });
   it('leans into the motion, within limits', () => {
-    expect(leanFor(500, 0).ry).toBeCloseTo(5);
-    expect(leanFor(-50_000, 0).ry).toBe(-14);
-    expect(leanFor(0, 50_000).rx).toBe(PITCH - 10);
-    expect(leanFor(0, -50_000).rx).toBe(PITCH + 10);
+    // Follow-up slice C: stronger (16 and 22 degrees at most, was 10 and 14).
+    expect(leanFor(500, 0).ry).toBeCloseTo(8);
+    expect(leanFor(-50_000, 0).ry).toBe(-22);
+    expect(leanFor(0, 50_000).rx).toBe(PITCH - 16);
+    expect(leanFor(0, -50_000).rx).toBe(PITCH + 16);
   });
 });
