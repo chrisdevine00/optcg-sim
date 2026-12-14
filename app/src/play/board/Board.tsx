@@ -358,7 +358,12 @@ export function Board({ rootRef, ...b }: BoardProps) {
           <span className="ca-sep" style={{ left: xR - (roomy ? 12 : 9) }} aria-hidden="true" />
         )}
         <span className="dl rest" style={ca.rest} aria-hidden="true">
-          <b>⟳ {d.rested}</b>
+          <b>
+            <span className="dl-ic" aria-hidden="true">
+              ⟳
+            </span>{' '}
+            {d.rested}
+          </b>
           <span>rested</span>
         </span>
         <span className={`ca-toks ${mine ? '' : 'clip'}`} aria-hidden="true">

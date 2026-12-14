@@ -2994,7 +2994,11 @@ function ActionBar({
               title={m && m[1] === 'Activate' ? gl.text : undefined}
               onClick={() => run(i)}
             >
-              {gl.glyph && <span aria-hidden="true">{gl.glyph}</span>}
+              {gl.glyph && (
+                <span className="mi-g" aria-hidden="true">
+                  {gl.glyph}
+                </span>
+              )}
               <span className="mi-t">
                 {m ? m[1] : gl.text}
                 {m && <span className="sr-only">{m[2]}</span>}

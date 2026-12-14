@@ -2,6 +2,12 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-14 — Follow-up slice D: icons on the board, larger and darker
+
+- **Context:** the owner meant the icons on the board in Hands-on table. The owner asked to see the list first, then asked for all slices to run with one review at the end; the list is in the review.
+- **The icons (were → now):** the marks on cards (▶ play, ⚔ attack, ◆ DON!!, ⌖ target, ⚡ ability, ✓ chosen) 22 → 30 px, glyph 14 → 19 px at weight 800, with a dark 3 px rim and a drop shadow; the card tags ("Selected", +1000, DON!! given) 16 → 20 px tall, 12 → 14 px type (roomy 20 → 24, 13 → 15); the mark at the start of an action bar button 18 px bold; the rested DON!! mark (⟳) in the cost area 18 px bold. The action bar is 480 px wide at most (was 420) so a card's actions stay on one row.
+- **Everywhere, not only in Hands-on table:** these icons are the same in every mode, so they grow in every mode.
+
 ## 2026-12-14 — Follow-up slice C: stronger effects
 
 - **Context:** the owner chose "stronger" for all three of slice 13's moments.

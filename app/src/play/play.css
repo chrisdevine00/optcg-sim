@@ -2947,3 +2947,53 @@ span.dock-move[data-off] {
     box-shadow: 0 0 22px var(--color-legal-glow);
   }
 }
+
+/* ================= Follow-up slice D (owner, 2026-12-14): icons large and dark enough ========= */
+/* The marks on cards (play, attack, DON!!, target, ability, chosen): larger, heavier, and set off
+   from the card by a dark rim. */
+.glyph {
+  top: -16px;
+  right: -16px;
+  width: 30px;
+  height: 30px;
+  font: 800 19px/1 var(--font-ui);
+  box-shadow:
+    0 0 0 3px var(--c-06080b),
+    0 2px 6px var(--c-black-50);
+}
+.costarea .rowbtn .glyph {
+  top: -14px;
+  right: -14px;
+}
+/* The card tags ("Selected", +1000, DON!! given): a size up. */
+.tg {
+  height: 20px;
+  padding: 0 6px;
+  font-size: 14px;
+}
+.roomy .tg {
+  height: 24px;
+  font-size: 15px;
+  padding: 0 7px;
+}
+.tg.act {
+  width: 20px;
+}
+.roomy .tg.act {
+  width: 24px;
+}
+/* The mark at the start of an action (◆ Give DON!!, ✦ Activate, ▶ Play, ⚔ Attack). */
+.actionbar .mi-g {
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 800;
+}
+/* The rested DON!! mark in the cost area. */
+.costarea .dl-ic {
+  font-size: 18px;
+  font-weight: 800;
+}
+/* The larger marks need a little more width, so a card's actions stay on one row. */
+.actionbar {
+  max-width: 480px;
+}
