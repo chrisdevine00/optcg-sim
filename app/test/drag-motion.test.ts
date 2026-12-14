@@ -11,6 +11,8 @@ import {
   smoothRate,
   step,
   tiltFor,
+  leanFor,
+  PITCH,
   type Spring,
 } from '../src/play/game/motion.ts';
 
@@ -143,5 +145,17 @@ describe('Follow: exact following, smoothed jumps', () => {
     f.aim(100, 0, true);
     f.snap();
     expect(f.x).toBe(100);
+  });
+});
+
+describe('the 3D lean of a carried card (slice 13)', () => {
+  it('held still, the card is pitched back and not turned', () => {
+    expect(leanFor(0, 0)).toEqual({ rx: PITCH, ry: 0 });
+  });
+  it('leans into the motion, within limits', () => {
+    expect(leanFor(500, 0).ry).toBeCloseTo(5);
+    expect(leanFor(-50_000, 0).ry).toBe(-14);
+    expect(leanFor(0, 50_000).rx).toBe(PITCH - 10);
+    expect(leanFor(0, -50_000).rx).toBe(PITCH + 10);
   });
 });

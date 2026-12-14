@@ -5,7 +5,7 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
-## Design revisions (2026-12-09): slices 3 to 12 done; the owner asked (2026-12-10) for the slices to run without a stop between them
+## Design revisions (2026-12-09): slices 3 to 13 done; the owner asked (2026-12-10) for the slices to run without a stop between them
 
 The owner reviewed release 1.1.0 on desktop and wrote a plan of 17 slices and 10 decisions (`claude-code-prompt-design-revisions-2026-12-09.md`). It runs in steps, one slice at a time, each waiting for the owner.
 
@@ -33,7 +33,8 @@ The owner reviewed release 1.1.0 on desktop and wrote a plan of 17 slices and 10
 - **Slice 10 (game setup): done 2026-12-13.** Play and Watch share one setup (summary first, steps behind it); Home's Play button opens it in a dialog, and a game starts in two clicks (DECISIONS, same date).
 - **Slice 11 (decks and the builder): done 2026-12-13.** Decks is one filterable list of rows (Leader, built for, one action, details); builder rows show a thumbnail (DECISIONS, same date).
 - **Slice 12 (Train and Settings): done 2026-12-13.** Train is numbered steps with the hard matchups one click away; a breadcrumb and the nav say where you are; mulligan cards can be read; Settings leads with Hands-on table (DECISIONS, same date).
-- **Next:** slice 13 (effects with presence), on the owner's word.
+- **Slice 13 (effects with presence): done 2026-12-13.** A carried or selected card tips back in 3D; hints have a pool of light and the coach's pick a spotlight; hits, K.O.s and the turn banner are large (DECISIONS, same date). The owner confirms the feel.
+- **Next:** slice 14 (Watch the AI), on the owner's word.
 
 ## Slice 0 (2026-12-04): the Perf workflow's `/cards` failure, found and fixed
 

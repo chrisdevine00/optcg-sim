@@ -1,6 +1,6 @@
 /**
  * The board's moments (owner, 2026-11-30: "more exciting when things happen"): a hit on a Leader
- * flashes that Life and floats "−1 Life"; a Character that leaves the field for the trash bursts
+ * flashes that Life, lights that half of the board and floats "−1 Life"; a Character that leaves the field for the trash bursts
  * with "K.O."; a new turn sweeps a banner across the midline; a win rains confetti.
  *
  * It only watches the projected view and draws over the board: no rules, no state the game reads.
@@ -14,7 +14,7 @@ import { Confetti } from '../../shell/Confetti.tsx';
 
 interface Burst {
   id: number;
-  kind: 'life' | 'ko' | 'turn' | 'win' | 'loss';
+  kind: 'life' | 'ko' | 'turn' | 'win' | 'loss' | 'side';
   x: number;
   y: number;
   text: string;
@@ -28,7 +28,8 @@ interface Snap {
   over: boolean;
 }
 
-const LIFE_MS = 1100;
+const LIFE_MS = 1500;
+const TURN_MS = 1700;
 let seq = 0;
 
 export function BoardFx({
@@ -96,6 +97,8 @@ export function BoardFx({
           board.querySelector(`[data-zone="${p === me ? 'my-row' : 'opp-row'}"].z.life`),
         );
         if (at) add.push({ id: ++seq, kind: 'life', ...at, text: `−${lost} Life`, mine: p === me });
+        // The half of the board that was hit lights up, so the hit is seen from anywhere.
+        add.push({ id: ++seq, kind: 'side', x: o.width, y: 0, text: '', mine: p === me });
         const cls = p === me ? 'fx-shake' : 'fx-thud';
         board.classList.remove(cls);
         void board.offsetWidth; // restart the animation if it is still on from the last hit
@@ -112,14 +115,23 @@ export function BoardFx({
     if (now.over && !was.over && resultWords)
       add.push({ id: ++seq, kind: won ? 'win' : 'loss', x: 0, y: 0, text: resultWords });
     else if (now.turn !== was.turn && !now.over)
-      add.push({ id: ++seq, kind: 'turn', x: 0, y: 0, text: turnWords });
+      add.push({
+        id: ++seq,
+        kind: 'turn',
+        x: 0,
+        y: 0,
+        text: turnWords,
+        mine: view.turn.activePlayer === me,
+      });
     if (!add.length) return;
     // After this paint: the burst is drawn over where things were a moment ago.
     const raf = requestAnimationFrame(() => setBursts((b) => [...b, ...add]));
     const ids = new Set(add.map((a) => a.id));
     const t = setTimeout(
       () => setBursts((b) => b.filter((x) => !ids.has(x.id))),
-      add.some((a) => a.kind === 'win' || a.kind === 'loss') ? 4200 : LIFE_MS + 300,
+      add.some((a) => a.kind === 'win' || a.kind === 'loss')
+        ? 4200
+        : Math.max(LIFE_MS, add.some((a) => a.kind === 'turn') ? TURN_MS : 0) + 300,
     );
     timers.current.add(t);
     void raf;
@@ -130,8 +142,18 @@ export function BoardFx({
   return (
     <div className="fx-layer" aria-hidden="true">
       {bursts.map((b) =>
-        b.kind === 'turn' || b.kind === 'win' || b.kind === 'loss' ? (
-          <div key={b.id} className={`fx-banner fx-${b.kind}`}>
+        b.kind === 'side' ? (
+          <div
+            key={b.id}
+            className={`fx-side ${b.mine ? 'mine' : 'theirs'}`}
+            // Only the board: the log and the coach beside it stay as they are.
+            style={{ width: b.x }}
+          />
+        ) : b.kind === 'turn' || b.kind === 'win' || b.kind === 'loss' ? (
+          <div
+            key={b.id}
+            className={`fx-banner fx-${b.kind}${b.kind === 'turn' ? (b.mine ? ' mine' : ' theirs') : ''}`}
+          >
             {/* The words are drawn by the stylesheet (fx.css): decoration, not page text. */}
             <span data-t={b.text} />
           </div>

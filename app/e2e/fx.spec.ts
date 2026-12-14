@@ -46,6 +46,21 @@ test('effects are on by default; a hit on their Leader bursts on their Life, out
   test.skip((await life()) === before, 'no hit landed in this position');
   const burst = page.locator('.fx-burst.fx-life');
   await expect(burst.first().locator('span')).toHaveAttribute('data-t', /Life/);
+  // Slice 13: the moment registers. Their half of the board lights up (the board only, not the
+  // log beside it), and the words are large.
+  const side = page.locator('.fx-side.theirs');
+  await expect(side).toHaveCount(1);
+  const [wash, board] = await Promise.all([
+    side.evaluate((e) => e.getBoundingClientRect().width),
+    page.locator('.board').evaluate((e) => e.getBoundingClientRect().width),
+  ]);
+  expect(Math.abs(wash - board)).toBeLessThan(2);
+  expect(
+    await burst
+      .first()
+      .locator('span')
+      .evaluate((e) => parseFloat(getComputedStyle(e).fontSize)),
+  ).toBeGreaterThanOrEqual(36);
   // Decoration: hidden from assistive technology, and it takes no pointer events.
   await expect(page.locator('.fx-layer')).toHaveAttribute('aria-hidden', 'true');
   expect(await page.locator('.fx-layer').evaluate((e) => getComputedStyle(e).pointerEvents)).toBe(
@@ -61,6 +76,13 @@ test('reduced motion: no effects class, so nothing moves and no burst is drawn',
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await startGame(page, LATE);
   expect(await hasFx(page)).toBe(false);
+  // A selected card on the board is not tipped back (slice 13's pick-up is an effect).
+  expect(await nextDecision(page)).toBe('main');
+  const mine = page.locator('[data-zone="my-row"].bc-leader');
+  await mine.click();
+  await expect(mine).toHaveClass(/selected/);
+  expect(await mine.evaluate((e) => getComputedStyle(e).transform)).not.toContain('matrix3d');
+  await page.keyboard.press('Escape');
   // The still sheen stays (it does not move).
   expect(await page.evaluate(() => document.documentElement.dataset.fx)).toBe('full');
 });
@@ -100,4 +122,45 @@ test('the tutorial: a progress bar, and a completed step says so, big', async ({
   await expect(page.locator('.tut-burst')).toHaveAttribute('aria-hidden', 'true');
   await page.getByTestId('tutorial-next').click();
   await expect(card).toHaveAttribute('data-step', 't2-first-turn');
+});
+
+test('a card you pick up tips back in 3D; Calm keeps it flat', async ({ page }) => {
+  await startGame(page, LATE);
+  expect(await nextDecision(page)).toBe('main');
+  const mine = page.locator('[data-zone="my-row"].bc-leader');
+  await mine.click();
+  await expect(mine).toHaveClass(/selected/);
+  await expect
+    .poll(() => mine.evaluate((e) => getComputedStyle(e).transform))
+    .toContain('matrix3d');
+  await page.keyboard.press('Escape');
+  // With Calm the same card, selected, is flat.
+  await page.addInitScript(() => window.localStorage.setItem('optcg.fx.v1', 'calm'));
+  await startGame(page, LATE);
+  expect(await hasFx(page)).toBe(false);
+  expect(await nextDecision(page)).toBe('main');
+  await mine.click();
+  await expect(mine).toHaveClass(/selected/);
+  expect(await mine.evaluate((e) => getComputedStyle(e).transform)).not.toContain('matrix3d');
+});
+
+test('the coach’s pick is in a spotlight: the other cards step back', async ({ page }) => {
+  await startGame(page, LATE);
+  expect(await nextDecision(page)).toBe('main');
+  const other = page.locator('[data-zone="opp-row"].bc-leader > .bc-face');
+  expect(await other.evaluate((e) => getComputedStyle(e).filter)).toBe('none');
+  await page.keyboard.press('h');
+  await expect(page.locator('.coach-hint')).toHaveAttribute('data-hint', 'ready', {
+    timeout: 30_000,
+  });
+  await expect(page.locator('.bc.pick').first()).toBeVisible();
+  await expect
+    .poll(() => other.evaluate((e) => getComputedStyle(e).filter))
+    .toContain('brightness(0.5)');
+  expect(
+    await page
+      .locator('.bc.pick > .bc-face')
+      .first()
+      .evaluate((e) => getComputedStyle(e).filter),
+  ).toBe('none');
 });

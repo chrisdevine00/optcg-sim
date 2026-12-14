@@ -31,6 +31,7 @@ import {
   shake,
   smoothRate,
   step,
+  leanFor,
   tiltFor,
   type Spring,
 } from './motion.ts';
@@ -84,7 +85,9 @@ const CATCH_TOUCH = 24;
 /** The pull of a target starts this far from its edge. */
 const MAGNET = 36;
 /** A card's lift while dragged, and while held over a card it will land on. */
+/** How much a carried card grows: more with Effects Full, where it also leans in 3D. */
 const LIFT = 1.06;
+const LIFT_FULL = 1.1;
 const ON_CARD = 1.02;
 /** How long the card waits for the real one to appear where it landed. */
 const HANDOFF_MS = 300;
@@ -125,6 +128,11 @@ interface Live {
   pos: Follow;
   scale: Spring;
   tilt: Spring;
+  /** The 3D lean (Effects Full only): degrees about the horizontal and the vertical axis. */
+  rx: Spring;
+  ry: Spring;
+  vy: number;
+  lastPy: number;
   vx: number;
   lastPx: number;
   lastT: number;
@@ -228,7 +236,7 @@ export function useBoardDrag(
       if (s?.land && d.home.w > 0)
         return Math.max(0.5, Math.min(1.6, s.land.w / d.home.w)) * (phase === 'land' ? 1 : 1.02);
       if (s?.handle) return phase === 'land' ? 0.6 : ON_CARD;
-      return d.mode === 'reduced' ? 1 : LIFT;
+      return d.mode === 'reduced' ? 1 : d.mode === 'full' ? LIFT_FULL : LIFT;
     };
     const hit = (d: Live, p: Pt) => {
       const m = d.touch ? CATCH_TOUCH : CATCH;
@@ -291,7 +299,12 @@ export function useBoardDrag(
       if (!d.ghost) return;
       const wobble =
         d.phase === 'home' && d.refused && d.mode !== 'reduced' ? shake(now - d.phaseAt) : 0;
-      d.ghost.style.transform = `translate(${d.pos.x + wobble}px, ${d.pos.y}px) scale(${d.scale.x}) rotate(${d.tilt.x}deg)`;
+      // The 3D lean is written only while there is one: with Calm or reduced motion the card
+      // stays flat, and a flat card needs no perspective.
+      const deep = Math.abs(d.rx.x) > 0.05 || Math.abs(d.ry.x) > 0.05;
+      d.ghost.style.transform =
+        `translate(${d.pos.x + wobble}px, ${d.pos.y}px) ${deep ? 'perspective(900px) ' : ''}scale(${d.scale.x}) rotate(${d.tilt.x}deg)` +
+        (deep ? ` rotateX(${d.rx.x}deg) rotateY(${d.ry.x}deg)` : '');
     };
 
     const syncArt = (d: Live) => {
@@ -313,6 +326,8 @@ export function useBoardDrag(
         d.pos.snap();
         d.scale = { x: target, v: 0 };
         d.tilt = { x: 0, v: 0 };
+        d.rx = { x: 0, v: 0 };
+        d.ry = { x: 0, v: 0 };
       } else if (d.phase === 'drag') {
         // A card picked up while its scan was still loading shows the scan once it has.
         syncArt(d);
@@ -322,11 +337,19 @@ export function useBoardDrag(
         d.pos.tick(dt, critical(900));
         d.scale = step(d.scale, target, dt, full ? bouncy(520, 0.55) : critical(520));
         d.tilt = step(d.tilt, lean, dt, critical(260));
+        d.vy = smoothRate(d.vy, d.p.y - d.lastPy, dt);
+        d.lastPy = d.p.y;
+        // Over a spot it will land on, the card lies flat: it is about to be put down.
+        const deep = full && !snapOf(d) ? leanFor(d.vx, d.vy) : { rx: 0, ry: 0 };
+        d.rx = step(d.rx, deep.rx, dt, critical(220));
+        d.ry = step(d.ry, deep.ry, dt, critical(220));
       } else {
         const p = d.phase === 'home' ? (full ? bouncy(420, 0.5) : critical(420)) : critical(700);
         d.pos.tick(dt, p);
         d.scale = step(d.scale, target, dt, critical(600));
         d.tilt = step(d.tilt, 0, dt, critical(400));
+        d.rx = step(d.rx, 0, dt, critical(400));
+        d.ry = step(d.ry, 0, dt, critical(400));
       }
       drawAim(d);
       paint(d, now);
@@ -621,6 +644,10 @@ export function useBoardDrag(
         pos: new Follow(),
         scale: { x: 1, v: 0 },
         tilt: { x: 0, v: 0 },
+        rx: { x: 0, v: 0 },
+        ry: { x: 0, v: 0 },
+        vy: 0,
+        lastPy: p.y,
         vx: 0,
         lastPx: p.x,
         lastT: 0,

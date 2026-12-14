@@ -321,3 +321,195 @@
     transform: scale(1);
   }
 }
+
+/* ================= Slice 13: effects with presence ================= */
+/* A selected card on the board is picked up: it tips back a little and its shadow drops away.
+   (The hand's cards already slide up whole, and keep that.) */
+.fx .bc.selected:not(.bc-hand, .bc-spread, .drag-ghost) {
+  transform: perspective(700px) translateY(-8px) rotateX(9deg) scale(1.03);
+  box-shadow:
+    0 22px 26px -8px var(--c-black-60),
+    var(--elev-2);
+  transition:
+    transform 160ms var(--ease-pop),
+    box-shadow 160ms var(--ease-standard);
+}
+/* The carried card: a long, soft shadow far below it says how high it is held. */
+.fx .bc.drag-ghost.lifted .face {
+  box-shadow:
+    0 0 0 1px var(--c-black-60),
+    0 38px 44px -10px var(--c-black-60),
+    var(--elev-drag);
+}
+
+/* A card lands harder, and what it lands on answers with a ring. */
+.fx .bc {
+  animation: fx-card-in 320ms var(--ease-pop) backwards;
+}
+@keyframes fx-card-in {
+  from {
+    transform: translateY(-26px) scale(1.22);
+  }
+}
+.fx .bc.acting .bc-face {
+  animation: fx-act 520ms var(--ease-pop) 1;
+}
+@keyframes fx-act {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Moments, louder. */
+.fx-burst i {
+  left: -80px;
+  top: -80px;
+  width: 160px;
+  height: 160px;
+  border-width: 5px;
+  animation-duration: 820ms;
+}
+/* A second ring follows the first. */
+.fx-burst::after {
+  content: '';
+  position: absolute;
+  left: -80px;
+  top: -80px;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  border: 3px solid var(--color-attack);
+  opacity: 0;
+  animation: fx-ring 820ms var(--ease-enter) 160ms both;
+}
+.fx-burst span {
+  padding: 4px 18px;
+  font: italic 800 38px/1.1 var(--font-display, var(--font-ui));
+  text-transform: uppercase;
+  background: var(--color-attack);
+  color: var(--c-ffffff);
+  box-shadow: 0 6px 18px var(--c-black-60);
+  animation-duration: 1500ms;
+}
+.fx-burst.fx-ko span {
+  font-size: 52px;
+}
+.fx-burst.fx-ko i {
+  left: -100px;
+  top: -100px;
+  width: 200px;
+  height: 200px;
+}
+/* The half of the board that took the hit: a wash of the attack color that fades. */
+.fx-side {
+  position: absolute;
+  left: 0;
+  height: 50%;
+  opacity: 0;
+  animation: fx-side 900ms var(--ease-exit) both;
+}
+.fx-side.theirs {
+  top: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-attack) 46%, transparent),
+    transparent
+  );
+}
+.fx-side.mine {
+  bottom: 0;
+  background: linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--color-attack) 46%, transparent),
+    transparent
+  );
+}
+@keyframes fx-side {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.fx .board.fx-shake {
+  animation-duration: 520ms;
+}
+@keyframes fx-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: translate(-12px, 4px);
+  }
+  26% {
+    transform: translate(11px, -3px);
+  }
+  42% {
+    transform: translate(-8px, 2px);
+  }
+  58% {
+    transform: translate(5px, -1px);
+  }
+  78% {
+    transform: translate(-2px, 0);
+  }
+}
+@keyframes fx-thud {
+  0%,
+  100% {
+    transform: none;
+  }
+  35% {
+    transform: scale(1.012) translateY(-7px);
+  }
+}
+/* The turn: a band across the whole board, in the display voice. Yours is the straw yellow. */
+.fx-banner.fx-turn {
+  left: 0;
+  right: 0;
+}
+.fx-banner.fx-turn span {
+  width: 100%;
+  text-align: center;
+  padding: 14px 0;
+  font: italic 800 56px/1 var(--font-display, var(--font-ui));
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  background: linear-gradient(90deg, transparent, var(--c-ink-90) 12% 88%, transparent);
+  border-block: 3px solid var(--color-opponent);
+  color: var(--color-opponent-text);
+  animation: fx-sweep 1700ms var(--ease-move) both;
+}
+.fx-banner.fx-turn.mine span {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+@keyframes fx-sweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-30%) skewX(-12deg) scaleY(0.4);
+  }
+  16% {
+    opacity: 1;
+    transform: translateX(0) skewX(0) scaleY(1);
+  }
+  78% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(30%) skewX(12deg);
+  }
+}

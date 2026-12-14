@@ -57,7 +57,8 @@ test('legal cards get a quiet outline; the coach’s pick is the spotlight, only
   const quiet = await ring(page, '.bc.legal');
   expect(quiet.style).toBe('solid');
   expect(quiet.width).toBe('2px');
-  expect(quiet.shadow).toBe('none');
+  // Slice 13: a pool of light around the card (still: it does not pulse).
+  expect(quiet.shadow).toContain('26px');
   expect(quiet.pulse).toBe('none');
   // Nothing is marked for you until you ask (D4: no automatic combo mark either).
   await expect(page.locator('.bc.pick')).toHaveCount(0);

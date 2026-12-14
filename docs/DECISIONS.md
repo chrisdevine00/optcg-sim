@@ -2,6 +2,16 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-13 — Slice 13: effects with presence
+
+- **Context:** the owner's slice 13: a slight 3D tilt and lift when a card is picked up or dragged; hint outlines with more impact, "such as a spotlight on the card"; board moments visible enough to register ("too subtle even with everything on"). Calm and reduced motion still remove them. D8: CSS and the browser's own animation, no library.
+- **Pick-up:** a carried card is drawn with perspective. Held still it is pitched back 9°; moving, its leading edge dips into the motion (up to 14° sideways, 10° forward and back; `leanFor` in `motion.ts`, unit-tested). It grows to 1.1 (was 1.06) over a longer shadow, and lies flat again over the spot it will land on. A card selected on the board tips back the same way and lifts 8px. The hand's cards keep their slide up.
+- **Hints:** what you can act on keeps its still ring (slice 4) and gains a pool of light in the hint color around the card. The coach's pick is a spotlight: its glow is larger and every other card on the board dims to half brightness until the hint is gone. Both are still images, so they stay with Calm and reduced motion; "Hint outlines: Off" removes the ring and the light.
+- **Moments:** a hit on a Leader washes that half of the board (the board only, not the log) in the attack color, the rings are 160px with a second ring behind, the words are 38px in the display voice on a solid plate, and the shake and thud are about twice as large. K.O. is 52px. The turn banner is a band across the board, 56px, straw yellow for your turn and the opponent's orange for theirs, held a little longer (1.7 s). A card lands from higher (26px, 1.22) and the acting card swells to 1.16.
+- **Calm and reduced motion:** every moving part is under `.fx` or the drag's mode, as before: with either, the carried card is flat (no perspective), the selected card is flat, and no burst, wash or banner is drawn. Tests cover each.
+- **Alternatives rejected:** a pulsing ring on legal cards (slice 4 made them still on purpose); a real 3D scene or tilting the whole board (the plan: "not a 3D scene"); a library (D8).
+- **For the owner to judge:** whether the pick-up feels physical and the moments are noticed without looking is a matter of feel; the numbers above are the ones to turn.
+
 ## 2026-12-13 — Slice 12: Train is numbered steps; Settings leads with Hands-on table
 
 - **Context:** the owner's slice 12: Train reads as a plan with steps; the hard matchup pages can be found; the app shows where you are when Train opens from Home; card details in the mulligan drill; Settings with better order, a reason for each setting, Hands-on table easy to find and "its icons large and dark enough to read".

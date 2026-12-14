@@ -277,7 +277,9 @@ The mat is flat. Zones, panels and setup columns are printed, not raised, and ca
 - **Card in the hand of the pointer** (`0 18px 40px rgb(0 0 0 / 0.65)`).
 
 ### Motion
-- Effects have presence without being intense. A picked-up card lifts slightly on the z-axis (the drag shadow above); a selected card rises 6px.
+- Effects have presence without being intense. A carried card is drawn with perspective: pitched back 9° at rest, leaning into its motion, 1.1 in size over a long shadow, flat again over the spot it will land on. A card selected on the board tips back the same way and rises 8px.
+- What you can act on has a still ring and a pool of light in the hint color. The coach's pick is a spotlight: the other cards dim to half brightness.
+- Moments are large and brief: a hit washes that half of the board in the attack color and floats its words at 38px; K.O. at 52px; the turn is a 56px band across the board, straw yellow for yours.
 - Durations: 120ms feedback, 200ms panels and turning a card, 240ms card travel, 320ms large panels.
 - Easing: things arrive on an ease-out (`cubic-bezier(0.2, 0, 0, 1)` standard, `cubic-bezier(0, 0, 0.2, 1)` enter), leave on `cubic-bezier(0.4, 0, 1, 1)`, travel on `cubic-bezier(0.3, 0, 0.2, 1)`. Arrivals on the board (a card landing, a DON!! landing, a lock-on) use a small overshoot, `cubic-bezier(0.34, 1.56, 0.64, 1)`. Nothing is linear.
 - Only transform, opacity and box-shadow animate. A loop never moves a control; it only glows.

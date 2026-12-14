@@ -153,3 +153,14 @@ export class Follow {
     this.ey = { x: 0, v: 0 };
   }
 }
+
+/**
+ * The card's 3D lean while it is carried (owner's slice 13: "a sense of a z-axis"). Held still it
+ * is pitched back a little, as a card is in a hand; moving, its leading edge dips into the motion.
+ * Degrees: `rx` about the horizontal axis, `ry` about the vertical one.
+ */
+export const PITCH = 9;
+export const leanFor = (vx: number, vy: number): { rx: number; ry: number } => ({
+  rx: PITCH - clamp(vy * 0.008, -10, 10),
+  ry: clamp(vx * 0.01, -14, 14),
+});

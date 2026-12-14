@@ -324,6 +324,11 @@ body:has(.play) {
 .bc.subject {
   outline: 2px solid var(--color-hint);
   outline-offset: 3px;
+  /* Slice 13: a pool of light around the card, so the ring is seen from across the board. It
+     holds still (slice 4): no pulse. */
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--color-hint) 16%, transparent),
+    0 0 26px 8px color-mix(in srgb, var(--color-hint) 34%, transparent);
 }
 .compact .bc-hand.legal {
   outline-offset: 1px;
@@ -333,9 +338,19 @@ body:has(.play) {
   outline: 3px solid var(--color-warning);
   outline-offset: 4px;
   box-shadow:
-    0 0 0 8px color-mix(in srgb, var(--color-warning) 22%, transparent),
-    0 0 34px 14px color-mix(in srgb, var(--color-warning) 38%, transparent);
+    0 0 0 8px color-mix(in srgb, var(--color-warning) 26%, transparent),
+    0 0 60px 26px color-mix(in srgb, var(--color-warning) 46%, transparent);
   z-index: var(--z-card-raised);
+}
+/* The spotlight (slice 13): while the coach points at a card, the rest of the board's cards step
+   back into the dark. The pick, the selection and the keyboard focus stay lit. */
+.board:has(.bc.pick) .bc:not(.pick, .selected, :focus-visible, .drag-ghost) > .bc-face {
+  filter: brightness(0.5) saturate(0.7);
+  transition: filter 200ms var(--ease-standard);
+}
+.board:has(.bc.pick) .bc.legal:not(.pick, .selected, :focus-visible),
+.board:has(.bc.pick) .bc.subject:not(.pick, :focus-visible) {
+  box-shadow: none;
 }
 .cchip.pick,
 .tg.pick {
@@ -348,6 +363,7 @@ body:has(.play) {
 .no-hints .bc.subject:not(.pick, :focus-visible),
 .no-hints .costarea .rowbtn.legal:not(.selected, :focus-visible) {
   outline: none;
+  box-shadow: none;
 }
 .no-hints .bc.legal:not(.selected) > .glyph,
 .no-hints .costarea .rowbtn.legal:not(.selected) > .glyph {

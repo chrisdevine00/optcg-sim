@@ -74,6 +74,8 @@ test.describe('by mouse', () => {
     const t = await page.locator('.drag-ghost').evaluate((e) => e.style.transform);
     expect(t).toContain('scale(1)');
     expect(t).toContain('rotate(0deg)');
+    // No 3D lean either (slice 13).
+    expect(t).not.toContain('perspective');
     await d.up();
     await expect(page.locator('.drag-ghosts > *')).toHaveCount(0);
   });
@@ -89,6 +91,10 @@ test.describe('by mouse', () => {
         .locator('.drag-ghost')
         .evaluate((e) => Number(/rotate\((-?[\d.]+)deg\)/.exec(e.style.transform)?.[1] ?? 0));
     expect(Math.abs(await lean())).toBeGreaterThan(0.5);
+    // Slice 13: it also leans in 3D.
+    expect(await page.locator('.drag-ghost').evaluate((e) => e.style.transform)).toContain(
+      'perspective(',
+    );
     await expect.poll(async () => Math.abs(await lean())).toBeLessThan(0.2);
     await page.keyboard.press('Escape');
     await d.up();
