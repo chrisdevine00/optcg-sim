@@ -485,6 +485,8 @@ export class GameController {
     }
     if (config.alwaysSkip && config.mode !== 'watch') this.skipping = true;
     if (config.startPaused) this.paused = true;
+    // Watch opens stopped at Step pace: nothing moves until Next move or Play (owner, 2026-12-14).
+    if (config.mode === 'watch' && config.speed === 'step') this.stepWaiting = true;
     // Hands-on table: a new game's deal and Life cards are the first steps by hand.
     if (this.handsOnLive() && !config.restore && this.session.actionCount === 0) {
       const now = this.session.view(this.me);

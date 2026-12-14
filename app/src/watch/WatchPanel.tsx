@@ -107,17 +107,19 @@ export function WatchPanel({
     ? 'winner' in result
       ? `${names[result.winner]} won on turn ${turn.number}.`
       : `A draw on turn ${turn.number}.`
-    : turn.phase === 'setup'
-      ? 'Setting up.'
-      : ctl.thinking
-        ? `${names[active]} is thinking…`
-        : ctl.paused
-          ? 'Paused.'
-          : ctl.speed === 'step' && ctl.stepWaiting
-            ? 'Stopped before the next move.'
-            : ctl.skipping
-              ? 'Skipping to the end…'
-              : `Turn ${turn.number}: ${names[active]}’s turn.`;
+    : turn.phase === 'setup' && ctl.speed === 'step' && ctl.stepWaiting
+      ? 'Stopped before the first move. Press Next move to see one move, or Play.'
+      : turn.phase === 'setup'
+        ? 'Setting up.'
+        : ctl.thinking
+          ? `${names[active]} is thinking…`
+          : ctl.paused
+            ? 'Paused.'
+            : ctl.speed === 'step' && ctl.stepWaiting
+              ? 'Stopped before the next move.'
+              : ctl.skipping
+                ? 'Skipping to the end…'
+                : `Turn ${turn.number}: ${names[active]}’s turn.`;
   const listed = onlyFlagged ? rows.filter((r) => flags.has(r.index)) : rows;
   const flag = shown ? flags.get(shown.index) : undefined;
 
@@ -187,9 +189,11 @@ export function WatchPanel({
                     key={String(s)}
                     type="button"
                     role="radio"
-                    aria-checked={!stepping && ctl.speed === s}
+                    // While stopped, the pace is the one Play will run at; choosing one does not
+                    // start the game (follow-up slice B).
+                    aria-checked={stepping ? pace === s : ctl.speed === s}
                     className="seg"
-                    onClick={() => ctl.setSpeed(s)}
+                    onClick={() => (stepping ? setPace(s) : ctl.setSpeed(s))}
                   >
                     {speedLabel(s)}
                   </button>

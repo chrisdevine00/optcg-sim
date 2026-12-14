@@ -90,8 +90,9 @@ async function startWatch(c: WatchChoice, seed: number): Promise<GameController>
     tier: c.tierA,
     autoSkip: true,
     alwaysSkip: false,
-    // Slice 14: half speed by default, so a move and its reason can be read as they happen.
-    speed: 0.5,
+    // Follow-up slice B (owner, 2026-12-14): Watch opens stopped. Next move plays one move and
+    // waits; Play runs at half speed (slice 14), so a move and its reason can be read.
+    speed: 'step',
     aiBudgets: c.repeatable ? 'iterations' : 'ms',
     watch: {
       decks: { p1: A.spec.main, p2: B.spec.main },

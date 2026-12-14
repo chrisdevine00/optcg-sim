@@ -45,7 +45,7 @@ The owner reviewed release 1.1.0 on desktop and wrote a plan of 17 slices and 10
 The owner answered the open questions from the slices' hand-offs one by one (DECISIONS 2026-12-14 "The owner's answers"). The plan made from them:
 
 - **A. The hand after a mulligan: done 2026-12-14, revised the same day, waiting for the owner.** The opening hand and, after Redraw against the AI, the new hand are a spread over the dimmed board like a searcher's cards; the new hand waits for **Play** (DECISIONS, same date).
-- **B. Watch starts stopped.** Watch opens stopped; Next move plays one move with its reason and waits; Play runs it.
+- **B. Watch starts stopped: done 2026-12-14.** Watch opens stopped; Next move plays one move with its reason and waits; Play runs it.
 - **C. Stronger effects.** More lift and lean on pick-up, a bigger and longer turn banner, bigger and longer bursts. Calm still removes only movement.
 - **D. Hands-on table icons.** The action bar and chore icons on the board larger and darker; the icon list shown to the owner first.
 - **E. Setup's deck picker.** The same filterable list as on Decks, with tags and a preview button.

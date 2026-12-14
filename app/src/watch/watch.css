@@ -181,6 +181,17 @@
 .watch-pace .speed {
   margin: 0;
 }
+/* "One move at a time" on its own line, so it never squeezes the pace buttons. */
+.watch-pace {
+  flex-wrap: wrap;
+}
+.watch-pace .subtle {
+  flex-basis: 100%;
+  margin: 0;
+}
+.watch-pace .speed {
+  flex: none;
+}
 .watch-detail {
   font-size: 14px;
   max-height: 46%;

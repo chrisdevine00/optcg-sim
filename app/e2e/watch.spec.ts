@@ -38,6 +38,8 @@ test('decisions arrive with their reasons; a flag pauses and keeps a note; Skip 
   // A mirror: both sides are named by their Leader with A and B, never "You".
   await expect(panel.getByRole('heading', { level: 2 })).toContainText('Franky (A)');
   await expect(panel.getByRole('heading', { level: 2 })).toContainText('Franky (B)');
+  // Watch opens stopped (follow-up slice B): Play runs it.
+  await panel.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.getByTestId('watch-list').locator('li')).not.toHaveCount(0, {
     timeout: 30_000,
   });
@@ -79,13 +81,19 @@ test('slice 14: half speed by default; the move and its reason are on the board;
   await expect(pace.getByRole('radio', { name: '0.5×' })).toBeChecked();
   await expect(panel.getByText('Step', { exact: true })).toHaveCount(0);
 
-  // Next move is a control of its own: it stops the game before each move.
+  // Watch opens stopped (follow-up slice B): no move is made until Next move or Play.
   const next = page.getByTestId('watch-next');
   await expect(next).toContainText('Next move');
+  await expect(page.getByTestId('watch-status')).toHaveText(
+    'Stopped before the first move. Press Next move to see one move, or Play.',
+  );
+  await page.waitForTimeout(1500);
+  await expect(page.getByTestId('watch-list').locator('li')).toHaveCount(0);
+  // One press: the game sets up and makes its first move, then stops again.
+  await next.click();
   await expect(page.getByTestId('watch-list').locator('li')).not.toHaveCount(0, {
     timeout: 30_000,
   });
-  await next.click();
   await expect(page.getByTestId('watch-status')).toHaveText('Stopped before the next move.', {
     timeout: 30_000,
   });

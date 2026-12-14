@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-14 — Follow-up slice B: Watch starts stopped
+
+- **Context:** the owner: Watch should launch waiting for a button press, because too much happens too quickly to take in; one move per press.
+- **What it is:** Watch games start at Step pace with the game held before its first move (`GameController`: a watch game configured at `'step'` starts with `stepWaiting`). The status reads "Stopped before the first move. Press Next move to see one move, or Play." The first press of Next move plays the setup (first player, both mulligans, which are not Main-phase moves) and the first move, then stops; each later press plays one move. **Play** runs the game at the chosen pace (0.5× unless changed).
+- **Pace while stopped:** the Pace buttons show the pace Play will use; choosing one no longer starts the game. "One move at a time" sits on its own line.
+- **Play (against the AI) is unchanged.**
+
 ## 2026-12-14 — Follow-up slice A: the hand after a mulligan
 
 - **Context:** the owner, answering the mulligan drill's question: after a mulligan they want to see the cards they ended up with in the same format, then press a Play button to start the game. Asked where, they chose a real game, not the drill.
