@@ -16,7 +16,7 @@ const NAV = [
 const ALSO: Record<string, string[]> = {
   '/learn': ['/drills', '/rules'],
   // A sealed event and training are ways to play: their pages keep Play current.
-  '/play': ['/sealed', '/watch'],
+  '/play': ['/sealed', '/watch', '/train'],
 };
 
 export const navItems = NAV;

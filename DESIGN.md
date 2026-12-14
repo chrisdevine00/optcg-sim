@@ -346,6 +346,11 @@ Only controls look pressable; a button is the only filled pill on a screen.
 - Lists that can pass a dozen entries get a "Find" box that filters as you type, never a system dropdown.
 - In the builder a card row is a 30px thumbnail, "×n", then the name over its number.
 
+### Steps, crumbs and choice marks
+- A plan is numbered steps: a printed zone per step, the number in a 36px ring in the display voice, the title, a few words, and the step's action at the right.
+- A page reached from another section carries a breadcrumb above its title (Home › Train › deck), small and muted, the current page in the text color.
+- Radio and checkbox marks in Settings are drawn, not the browser's: 20px, a 2px ring in the text color, a cyan center when chosen.
+
 ### Setup
 - One flow for Play and Watch (`play/setup/SetupFlow.tsx`): the summary first (a printed zone, one line per choice with a "Change" text link, the straw start button), then numbered steps, then the summary again.
 - One column, 640px at most, centered. In a step the straw button is "Next"; the start button exists only on the summary.

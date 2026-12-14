@@ -131,6 +131,10 @@ export default function TrainRoute({ path }: { path: string }) {
   if (!deck)
     return (
       <main className="page train" id="main" aria-labelledby="page-title" data-path={path}>
+        <nav aria-label="Breadcrumb" className="crumbs">
+          <Link to="/">Home</Link> <span aria-hidden="true">›</span>{' '}
+          <span aria-current="page">Train</span>
+        </nav>
         <h1 id="page-title" tabIndex={-1}>
           Train a deck
         </h1>
@@ -170,9 +174,10 @@ export default function TrainRoute({ path }: { path: string }) {
       data-path={path}
       aria-busy={games === null || undefined}
     >
-      <p className="subtle">
-        <Link to="/train">All training decks</Link>
-      </p>
+      <nav aria-label="Breadcrumb" className="crumbs">
+        <Link to="/">Home</Link> <span aria-hidden="true">›</span> <Link to="/train">Train</Link>{' '}
+        <span aria-hidden="true">›</span> <span aria-current="page">{deck.name}</span>
+      </nav>
       <h1 id="page-title" tabIndex={-1}>
         {deck.name}
       </h1>
@@ -210,39 +215,62 @@ export default function TrainRoute({ path }: { path: string }) {
         <h2 id="train-practice">The training path</h2>
         <ol className="train-path">
           <li>
-            <b>Learn the deck.</b> <Link to={`/meta/${deck.leader}`}>Read the archetype guide</Link>
-            : the game plan by turn and the mulligan rule.
+            <b>Learn the deck</b>
+            <span className="train-step-d">The game plan by turn and the mulligan rule.</span>
+            <span className="train-step-a">
+              <Link to={`/meta/${deck.leader}`}>Read the archetype guide</Link>
+            </span>
           </li>
           <li>
-            <b>Opening hands.</b>{' '}
-            <Link to={`/drills/mulligan?archetype=${arch}&deck=${encodeURIComponent(deck.id)}`}>
-              Mulligan trainer
-            </Link>
-            : keep or redraw, with hands dealt from this exact list.
+            <b>Opening hands</b>
+            <span className="train-step-d">Keep or redraw, with hands from this exact list.</span>
+            <span className="train-step-a">
+              <Link to={`/drills/mulligan?archetype=${arch}&deck=${encodeURIComponent(deck.id)}`}>
+                Mulligan trainer
+              </Link>
+            </span>
           </li>
           <li>
-            <b>The decisions that decide games.</b>{' '}
-            {DRILLS.filter((d) => d.slug !== 'mulligan').map((d, i) => (
-              <span key={d.slug}>
-                {i > 0 && ', '}
-                <Link to={`/drills/${d.slug}?archetype=${arch}`}>{d.label}</Link>
-              </span>
-            ))}
-            .
+            <b>The decisions that decide games</b>
+            <span className="train-step-d">Three short drills.</span>
+            <span className="train-step-a">
+              {DRILLS.filter((d) => d.slug !== 'mulligan').map((d) => (
+                <Link key={d.slug} to={`/drills/${d.slug}?archetype=${arch}`}>
+                  {d.label}
+                </Link>
+              ))}
+            </span>
           </li>
           {lessons.length > 0 && (
             <li data-testid="train-path-lines">
-              <b>The deck’s own lines, on the board.</b>{' '}
-              <Link to={`/train/${slug}/lines/${lessons[0]!.id}`}>
-                {lessonsDone === 0 ? 'Start the board lessons' : 'Board lessons'}
-              </Link>
-              : {lessonsDone} of {lessons.length} done. Then look for them in games with the coach’s
-              Combos tab.
+              <b>The deck’s own lines, on the board</b>
+              <span className="train-step-d">
+                {lessonsDone} of {lessons.length} done.
+              </span>
+              <span className="train-step-a">
+                <Link to={`/train/${slug}/lines/${lessons[0]!.id}`}>
+                  {lessonsDone === 0 ? 'Start the board lessons' : 'Board lessons'}
+                </Link>
+              </span>
             </li>
           )}
           <li data-testid="train-path-matchups">
-            <b>The matchups.</b> {opps.filter((o) => played(recs.get(o.archetypeId)) > 0).length} of{' '}
-            {opps.length} played. Each deck below has a plan, a matchup page and a record.
+            <b>The matchups</b>
+            <span className="train-step-d">
+              {opps.filter((o) => played(recs.get(o.archetypeId)) > 0).length} of {opps.length}{' '}
+              played.{opps.some((o) => o.hard) ? ' Start with the hard ones:' : ''}
+            </span>
+            <span className="train-step-a" data-testid="train-hard">
+              {opps
+                .filter((o) => o.hard)
+                .map((o) => (
+                  <Link key={o.archetypeId} to={`/train/${slug}/${o.leaderId}`}>
+                    {o.name}
+                    <span className="sr-only"> matchup page</span>
+                  </Link>
+                ))}
+              <a href="#train-gauntlet">All {opps.length} decks</a>
+            </span>
           </li>
         </ol>
       </section>

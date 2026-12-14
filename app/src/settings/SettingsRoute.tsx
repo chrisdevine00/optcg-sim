@@ -3,6 +3,7 @@
  * question. Every change applies at once and is spoken politely. Native controls only, so the page
  * is keyboard-complete; nothing here is sent anywhere.
  */
+import { More } from '../shell/More.tsx';
 import { useState } from 'react';
 import {
   DEFAULT_PROFILE,
@@ -115,22 +116,33 @@ export default function SettingsRoute() {
       </p>
       <OfflineLine />
 
-      <section aria-labelledby="set-main">
-        <h2 id="set-main">Decks</h2>
-        <MainDeckSetting onSaid={setSaid} />
-      </section>
+      <nav aria-label="Settings sections" className="set-jump">
+        <a href="#set-handson">Playing</a>
+        <a href="#set-cards">Look</a>
+        <a href="#set-coach">Coach</a>
+        <a href="#set-main">Main deck</a>
+        <a href="#set-data">Your data</a>
+        <a href="#set-about">About</a>
+      </nav>
+
+      <HandsOnSection say={setSaid} />
 
       <section aria-labelledby="set-cards">
-        <h2 id="set-cards">Cards</h2>
+        <h2 id="set-cards">Look</h2>
         <fieldset className="set-faces" aria-describedby="set-faces-hint">
           <legend>Card faces</legend>
           <p id="set-faces-hint" className="subtle">
-            Everywhere cards are shown: the board, your hand, previews, the card browser, decks,
-            Meta and guides. Full card shows the whole scan (every available scan carries a SAMPLE
-            watermark). Art window shows the clean top of the art with the name below. Text first
-            leads with the name and type. With Full card nothing is drawn over the card: live cost,
-            power and state sit beside it. The other two show them on plates.
+            How much of each card you see at a glance, everywhere cards are shown.
           </p>
+          <More label="What each choice shows">
+            <p>
+              On the board, your hand, previews, the card browser, decks, Meta and guides. Full card
+              shows the whole scan (every available scan carries a SAMPLE watermark). Art window
+              shows the clean top of the art with the name below. Text first leads with the name and
+              type. With Full card nothing is drawn over the card: live cost, power and state sit
+              beside it. The other two show them on plates.
+            </p>
+          </More>
           <div className="set-seg">
             {FACE_MODES.map((o) => (
               <label key={o.v}>
@@ -152,9 +164,15 @@ export default function SettingsRoute() {
         <fieldset className="set-faces" aria-describedby="set-fx-hint">
           <legend>Effects</legend>
           <p id="set-fx-hint" className="subtle">
-            Foil on rare cards, bursts for hits and K.O.s, the turn banner, the win celebration and
-            the tutorial’s pulses. They never play when your device asks for reduced motion.
+            Movement that makes hits, K.O.s and the change of turn easier to notice. Calm turns it
+            all off.
           </p>
+          <More label="What counts as an effect">
+            <p>
+              Foil on rare cards, bursts for hits and K.O.s, the turn banner, the win celebration
+              and the tutorial’s pulses. They never play when your device asks for reduced motion.
+            </p>
+          </More>
           <div className="set-seg">
             {FX_MODES.map((o) => (
               <label key={o.v}>
@@ -176,9 +194,14 @@ export default function SettingsRoute() {
         <fieldset className="set-faces" aria-describedby="set-hints-hint">
           <legend>Hint outlines</legend>
           <p id="set-hints-hint" className="subtle">
-            A thin ring and a small mark on every card or pile you can act on. Off removes both. The
-            card you selected, a battle and a hint you ask the coach for are still marked.
+            Shows what you can act on, so you never hunt for a legal move.
           </p>
+          <More label="What is outlined">
+            <p>
+              A thin ring and a small mark on every card or pile you can act on. Off removes both.
+              The card you selected, a battle and a hint you ask the coach for are still marked.
+            </p>
+          </More>
           <div className="set-seg">
             {[true, false].map((v) => (
               <label key={String(v)}>
@@ -199,10 +222,15 @@ export default function SettingsRoute() {
         <fieldset className="set-faces set-backs" aria-describedby="set-backs-hint">
           <legend>Card backs</legend>
           <p id="set-backs-hint" className="subtle">
-            Face-down cards show the official card backs, and DON!! cards the official DON!! front.
-            To use an image of your own instead, pick a file from this device; it is stored in this
-            browser only and is never uploaded.
+            Make the table yours: your own image on face-down cards and DON!!.
           </p>
+          <More label="About your own images">
+            <p>
+              Face-down cards show the official card backs, and DON!! cards the official DON!!
+              front. To use an image of your own instead, pick a file from this device; it is stored
+              in this browser only and is never uploaded.
+            </p>
+          </More>
           {BACK_KINDS.map((k) => (
             <div key={k.v} className="set-back">
               <img
@@ -257,8 +285,6 @@ export default function SettingsRoute() {
           ))}
         </fieldset>
       </section>
-
-      <HandsOnSection say={setSaid} />
 
       <section aria-labelledby="set-coach">
         <h2 id="set-coach">Coach</h2>
@@ -361,6 +387,11 @@ export default function SettingsRoute() {
             Reset the coach to its defaults
           </button>
         </p>
+      </section>
+
+      <section aria-labelledby="set-main">
+        <h2 id="set-main">Main deck</h2>
+        <MainDeckSetting onSaid={setSaid} />
       </section>
 
       <section aria-labelledby="set-timing">
@@ -470,12 +501,12 @@ function HandsOnSection({ say }: { say: (t: string) => void }) {
   const [custom, setCustom] = useState(mode === 'custom');
   return (
     <section aria-labelledby="set-handson">
-      <h2 id="set-handson">Play</h2>
+      <h2 id="set-handson">Playing</h2>
       <fieldset className="set-faces" aria-describedby="set-table-hint">
         <legend>Hands-on table</legend>
         <p id="set-table-hint" className="subtle">
-          Who does the table’s bookkeeping in games against the AI: drawing, placing and resting
-          DON!!, turning cards, clean-up.{' '}
+          Do the table’s chores yourself (drawing, DON!!, turning cards, clean-up) to build the
+          habits a real table needs. Games against the AI only.{' '}
           {mode === 'custom'
             ? 'Now: your own mix, below.'
             : TABLE_MODES.find((m) => m.v === mode)!.hint}

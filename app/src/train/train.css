@@ -210,3 +210,73 @@
   margin: 0;
   max-width: none;
 }
+
+/* Slice 12: where you are, and the training path as numbered steps. */
+.crumbs {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-2);
+}
+.crumbs [aria-current] {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+.train-path {
+  list-style: none;
+  counter-reset: step;
+  padding: 0;
+  margin: var(--space-3) 0 var(--space-6);
+  display: grid;
+  gap: var(--space-2);
+  max-width: 920px;
+}
+.train-path li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 0 var(--space-3);
+  align-items: center;
+  margin: 0;
+  padding: 10px var(--space-3);
+  border: 1.5px solid var(--color-mat-rule);
+  border-radius: var(--radius-3);
+  line-height: var(--leading-md);
+}
+.train-path li::before {
+  content: counter(step);
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--color-mat-line);
+  border-radius: 50%;
+  font: italic var(--weight-display) var(--text-xl) / 1 var(--font-display);
+}
+.train-path li > b {
+  grid-column: 2;
+  font-size: var(--text-lg);
+}
+.train-step-d {
+  grid-column: 2;
+  color: var(--color-text-muted);
+}
+.train-step-a {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px var(--space-4);
+  max-width: 28rem;
+}
+@media (max-width: 700px) {
+  .train-path li {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+  .train-step-a {
+    grid-column: 2;
+    grid-row: auto;
+    justify-content: flex-start;
+  }
+}

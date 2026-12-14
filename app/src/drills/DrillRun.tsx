@@ -292,7 +292,9 @@ export default function DrillRun({ path, clock = () => new Date() }: DrillRunPro
       phase.k === 'item' && phase.mode === 'board' && entry?.item.drill !== 'mulligan';
     if (leaving || onboard || phase.k === 'loading') return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !e.defaultPrevented) setLeaving(true);
+      // Esc inside an open dialog (a card being read) closes that dialog, and nothing more.
+      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open]'))
+        setLeaving(true);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

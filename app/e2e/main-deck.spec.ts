@@ -61,7 +61,7 @@ test('a matchup page: the plan, this list’s note, the cards, their lists and t
   await serveArt(page);
   await page.goto('train/franky-base');
   await expect(page.getByTestId('train-path-matchups')).toContainText(
-    /^The matchups\. 0 of \d+ played/,
+    /^The matchups0 of \d+ played/,
   );
   const sabo = page.locator('.train-opp[data-archetype="OP13-004-sabo"]');
   // The list has no Shanks: the row says what this list does about it.

@@ -2,6 +2,16 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-13 — Slice 12: Train is numbered steps; Settings leads with Hands-on table
+
+- **Context:** the owner's slice 12: Train reads as a plan with steps; the hard matchup pages can be found; the app shows where you are when Train opens from Home; card details in the mulligan drill; Settings with better order, a reason for each setting, Hands-on table easy to find and "its icons large and dark enough to read".
+- **Train:** a training deck's path is five numbered steps, each a line with its action on the right. Step 5 names the hard matchups as links straight to their matchup pages (one click), then "All 18 decks". The sentences each step carried are cut to a few words.
+- **Where you are:** Train pages keep "Play" current in the nav (the comment already said training is a way to play; the path was missing from the list), and carry a breadcrumb: Home › Train › the deck.
+- **Mulligan drill:** each card of the hand is a button that opens the card inspector, with Previous and Next through the hand; closing returns the focus to the card. Keep and Redraw, their keys, the timer and the feedback are unchanged (Keep list). The inspector is fetched on the first press.
+- **Settings:** a row of section links at the top (Playing, Look, Coach, Main deck, Your data, About). "Playing" with Hands-on table is first, so it is on screen at load; "Cards" is "Look"; Main deck moved below Coach. Each setting's first line says why it matters; what it does in detail is behind a details link (slice 9's pattern).
+- **Reading of "its icons":** taken as the round and square marks of the choices (the browser's dark-on-navy radio buttons and checkboxes). In Settings they are now 20 px, ringed in the text color, filled cyan when chosen, and the chosen segment has a cyan frame. If the owner meant other icons (the by-hand marks on the board), that is still to do.
+- **Not changed:** the wording of the by-hand chores (Keep list); the game menu's copy of the Hands-on choice.
+
 ## 2026-12-13 — Slice 11: decks are one filterable list; builder rows show the card
 
 - **Context:** the owner's slice 11: replace the system dropdown deck picker with something that scales; "built for" stands out; the card rundown behind a details icon and the preview buttons off the end of each row; builder right rail with small thumbnails and clearer hierarchy.

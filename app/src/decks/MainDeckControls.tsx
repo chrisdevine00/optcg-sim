@@ -36,8 +36,8 @@ export function MainDeckSetting({ onSaid }: { onSaid: (words: string) => void })
     <fieldset className="set-main" aria-describedby="set-main-hint">
       <legend>Main deck</legend>
       <p id="set-main-hint" className="subtle">
-        The deck a new game opens with, the one Home points at and the first on the Train page. You
-        can also press “Make this my main deck” on a deck’s preview or its Train page.
+        Home, a new game and Train all start from this deck. You can also press “Make this my main
+        deck” on a deck’s preview or its Train page.
       </p>
       <label className="field">
         <span>Deck</span>

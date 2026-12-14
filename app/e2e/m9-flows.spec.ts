@@ -48,7 +48,12 @@ test('mulligan with the keyboard only: Tab to Keep then Redraw, nothing chosen f
   await expect(live).not.toContainText(/Correct|Not this time|guide says/i);
   await expect(page.getByText(/The guide says/)).toHaveCount(0);
 
-  // Tab: Keep first, then Redraw. Neither is checked, pressed or pre-focused.
+  // Tab: the hand (one stop, its cards can be read), then Keep, then Redraw. Neither answer is
+  // checked, pressed or pre-focused.
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.drill-card-btn').first()).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.drill-card-btn').nth(1)).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: /^Keep/ })).toBeFocused();
   await expect(page.getByRole('button', { name: /^Keep/ })).not.toHaveAttribute(
@@ -71,9 +76,10 @@ test('mulligan with the keyboard only: Tab to Keep then Redraw, nothing chosen f
   await tabTo(page, /^(Next|See summary)/);
   await page.keyboard.press('Enter');
 
-  // Item 2: Tab, Tab, Space on Redraw.
+  // Item 2: Tab (the hand), Tab, Tab, Space on Redraw.
   await expect(page.getByRole('heading', { level: 1, name: /Keep or redraw/ })).toBeFocused();
   await expect(page.getByTestId('drill-progress')).toContainText('Item 2 of 5');
+  await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: /^Redraw/ })).toBeFocused();
@@ -88,6 +94,7 @@ test('mulligan with the keyboard only: Tab to Keep then Redraw, nothing chosen f
   await expect(page.getByRole('heading', { level: 1 })).toHaveAttribute('tabindex', '-1');
   await expect(page.getByRole('heading', { level: 1, name: /Keep or redraw/ })).toBeFocused();
   await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
   await page.keyboard.press('k');
   await expect(verdict(page)).toBeFocused();
   await tabTo(page, /^Next/);
@@ -101,6 +108,7 @@ test('mulligan with the keyboard only: Tab to Keep then Redraw, nothing chosen f
   await tabTo(page, /^Next/);
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('drill-progress')).toContainText('Item 5 of 5');
+  await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await expect(verdict(page)).toBeFocused();
