@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-14 — Follow-up slice E: setup's deck step has the Decks page's list
+
+- **Context:** the owner chose for setup's deck step to use the same filterable list as Decks.
+- **Decision:** the list moved out of the Decks page into `decks/DeckFinder.tsx` (rows, filter, groups, tags, Built for, details with the preview) and its styles into `deck-finder.css`. Decks shows it as before, with Edit, Train and Copy to edit. Each setup deck picker (Play, Watch) gains **Find a deck**, which opens the same list in a dialog with the tutorial decks added, the chosen deck marked, and **Use this deck** on each row. The dialog starts in its filter; choosing or closing gives focus back to the button.
+- **The Archetype and List selects stay** beside it: they are the quick way for someone who knows the list, and they keep every existing path working.
+- **Size:** the dialog is fetched on the first press, so the Play page carries only the button (Play 214.2 KB of 215).
+
 ## 2026-12-14 — Follow-up slice D: icons on the board, larger and darker
 
 - **Context:** the owner meant the icons on the board in Hands-on table. The owner asked to see the list first, then asked for all slices to run with one review at the end; the list is in the review.

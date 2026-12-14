@@ -18,13 +18,10 @@ import { manifest } from '@optcg/cards/browser';
 import { CardFace } from '../art/index.ts';
 import { META_IDS } from '../cards/meta.ts';
 import { emptyFilters, filterCards, type CostFilter } from '../cards/filters.ts';
-import { DECKS, deckById, savedOptions } from '../play/setup/decks.ts';
 import { deckTitle } from './names.ts';
-import { PreviewButton } from './PreviewButton.tsx';
-import { TRAINING_DECKS } from './training.ts';
 import { Link, navigate, usePath } from '../router.tsx';
 import { useAllCards } from './allCards.ts';
-import { DeckTags } from './DeckTags.tsx';
+import { DeckFinder, finderRows, type FinderRow } from './DeckFinder.tsx';
 import { ExportDialog } from './ExportDialog.tsx';
 import { ImportDialog } from './ImportDialog.tsx';
 import { cycleArt, isGridKey, moveFocus } from './keys.ts';
@@ -88,255 +85,57 @@ export default function DecksRoute() {
 // The list of saved decks
 // ------------------------------------------------------------------------------------------------
 
-interface FinderRow {
-  id: string;
-  group: 'yours' | 'training' | 'meta';
-  /** The row's name: a saved deck's own name, else its Leader. */
-  name: string;
-  /** Under the name: the Leader of a saved deck, the card number otherwise. */
-  sub: string;
-  leader: string | null;
-  /** The list, for the playstyle tags. */
-  main: readonly string[];
-  builtFor?: string;
-  status?: { text: string; ok: boolean };
-  /** What the filter reads. */
-  text: string;
-  action: ReactNode;
-  details: ReactNode;
-}
-
-const GROUPS: { id: FinderRow['group']; title: string }[] = [
-  { id: 'yours', title: 'Your decks' },
-  { id: 'training', title: 'Training decks' },
-  { id: 'meta', title: 'Meta lists' },
-];
-
-/**
- * Every deck the app holds, in one list with a filter (owner's slice 11): a row is the Leader,
- * what the list is built for, one action and a details control. The card rundown, the source and
- * the preview are in the details.
- */
+/** Every deck the app holds, in one filterable list (DeckFinder.tsx); the page adds New deck. */
 function DeckList() {
   const decks = useDecks();
-  const saved = savedOptions();
   const { cards } = useAllCards();
-  const [find, setFind] = useState('');
-  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const newDeck = (init?: Partial<SavedDeck>) => navigate(deckPath(createDeck(init).id));
-
-  const rows: FinderRow[] = [
-    ...[...decks]
-      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-      .map((d): FinderRow => {
-        const lookup = (id: string) => cards?.get(id);
-        const errs = cards ? blocking(issuesOf(d, lookup)) : [];
-        const leader = d.leader ? cards?.get(d.leader) : undefined;
-        const format = d.format === 'standard' ? 'Standard' : 'Extra Regulation';
-        return {
-          id: d.id,
-          group: 'yours',
-          name: d.name,
-          sub: leader ? `${leader.name} ${leader.id}` : 'No Leader yet',
-          leader: d.leader,
-          main: d.main,
-          ...(cards
-            ? {
-                status: !d.leader
-                  ? { text: 'Choose a Leader', ok: false }
-                  : errs.length
-                    ? { text: `${errs.length} problem${errs.length === 1 ? '' : 's'}`, ok: false }
-                    : { text: '✓ Ready to play', ok: true },
-              }
-            : {}),
-          text: `${d.name} ${leader?.name ?? ''} ${d.leader ?? ''}`,
-          action: (
-            <Link to={deckPath(d.id)} className="btn small" aria-label={`Edit: ${d.name}`}>
-              Edit
-            </Link>
-          ),
-          details: (
-            <>
-              <p>
-                {d.main.length} cards · {format}
-              </p>
-              <PreviewButton deck={saved.find((o) => o.id === d.id)} />
-            </>
-          ),
-        };
-      }),
-    ...TRAINING_DECKS.map((d): FinderRow => {
-      const [leaderName, ...build] = d.name.split(' · ');
-      return {
-        id: d.id,
-        group: 'training',
-        name: leaderName!,
-        sub: d.leader,
-        leader: d.leader,
-        main: deckById(d.id)?.spec.main ?? [],
-        builtFor: build.join(' · ') || 'Standard',
-        text: `${d.name} ${d.leader} ${d.note}`,
-        action: (
-          <Link
-            to={`/train/${d.id.replace(/^training:/, '')}`}
-            className="btn small"
-            aria-label={`Train: ${d.name}`}
-          >
-            Train
-          </Link>
-        ),
-        details: (
-          <>
-            <p>{d.note}</p>
-            <PreviewButton deck={deckById(d.id)} />
-          </>
-        ),
-      };
-    }),
-    ...DECKS.map((d): FinderRow => ({
-      id: d.id,
-      group: 'meta',
-      name: d.name,
-      sub: d.leader,
-      leader: d.leader,
-      main: d.spec.main,
-      builtFor: d.build ?? 'Standard',
-      text: `${deckTitle(d)} ${d.leader} ${d.source}`,
-      action: (
-        <button
-          type="button"
+  const action = (r: FinderRow): ReactNode => {
+    if (r.group === 'yours')
+      return (
+        <Link to={deckPath(r.id)} className="btn small" aria-label={`Edit: ${r.name}`}>
+          Edit
+        </Link>
+      );
+    if (r.group === 'training')
+      return (
+        <Link
+          to={`/train/${r.id.replace(/^training:/, '')}`}
           className="btn small"
-          aria-label={`Copy to edit: ${deckTitle(d)}`}
-          onClick={() =>
-            newDeck({
-              name: `${deckTitle(d)} (copy)`,
-              leader: d.spec.leader,
-              main: d.spec.main,
-            })
-          }
+          aria-label={`Train: ${r.option ? r.option.name : r.name}`}
         >
-          Copy to edit
-        </button>
-      ),
-      details: (
-        <>
-          <p>
-            {d.spec.main.length} cards ·{' '}
-            <a href={d.url} target="_blank" rel="noreferrer">
-              {d.source}
-            </a>
-          </p>
-          <PreviewButton deck={d} />
-        </>
-      ),
-    })),
-  ];
-  const words = find.toLowerCase().split(/\s+/).filter(Boolean);
-  const shown = rows.filter((r) => {
-    const t = r.text.toLowerCase();
-    return words.every((w) => t.includes(w));
-  });
-  const toggle = (id: string) =>
-    setOpen((old) => {
-      const next = new Set(old);
-      if (!next.delete(id)) next.add(id);
-      return next;
-    });
+          Train
+        </Link>
+      );
+    const d = r.option!;
+    return (
+      <button
+        type="button"
+        className="btn small"
+        aria-label={`Copy to edit: ${deckTitle(d)}`}
+        onClick={() =>
+          newDeck({ name: `${deckTitle(d)} (copy)`, leader: d.spec.leader, main: d.spec.main })
+        }
+      >
+        Copy to edit
+      </button>
+    );
+  };
 
   return (
     <main className="page decks-page" id="main">
       <h1 className="browser-title">Decks</h1>
       <p className="lede">Your decks, the training decks and the meta lists.</p>
-      <div className="deck-start">
-        <label className="field deck-find">
-          <span>Find a deck</span>
-          <input
-            type="search"
-            className="input"
-            name="deck-find"
-            value={find}
-            placeholder="Leader, build or event"
-            onChange={(e) => setFind(e.target.value)}
-          />
-        </label>
-        <button type="button" className="btn primary" onClick={() => newDeck()}>
-          New deck
-        </button>
-        <p className="subtle deck-count" role="status" data-testid="deck-count">
-          {shown.length === rows.length
-            ? `${rows.length} decks`
-            : `${shown.length} of ${rows.length} decks`}
-        </p>
-      </div>
-      {GROUPS.map((g) => {
-        const list = shown.filter((r) => r.group === g.id);
-        // An empty group is left out while filtering; "Your decks" always says when it is empty.
-        if (list.length === 0 && (find || g.id !== 'yours')) return null;
-        return (
-          <section key={g.id} aria-labelledby={`decks-${g.id}`} className="deck-finder">
-            <h2 className="deck-h2" id={`decks-${g.id}`}>
-              {g.title} <span className="subtle num">{list.length}</span>
-            </h2>
-            {g.id === 'yours' && list.length === 0 ? (
-              <p className="muted">No saved decks yet.</p>
-            ) : (
-              <ul className="deck-rows">
-                {list.map((r) => {
-                  const leader = r.leader ? cards?.get(r.leader) : undefined;
-                  const isOpen = open.has(r.id);
-                  return (
-                    <li
-                      key={r.id}
-                      className={`deck-row2${g.id === 'yours' ? ' deck-card' : ''}`}
-                      data-deck={r.id}
-                    >
-                      <span className="deck-thumb" aria-hidden="true">
-                        {leader && <CardFace card={leader} plates={false} />}
-                      </span>
-                      <span className="deck-row2-name">
-                        <b>{r.name}</b>
-                        <span className="subtle small num">{r.sub}</span>
-                        {cards && r.main.length > 0 && (
-                          <DeckTags main={r.main} lookup={(id) => cards.get(id)} deckId={r.id} />
-                        )}
-                      </span>
-                      {r.builtFor && (
-                        <span className="deck-built">
-                          <span className="deck-built-k">Built for</span> {r.builtFor}
-                        </span>
-                      )}
-                      {r.status && (
-                        <span className={`deck-status small ${r.status.ok ? 'ok-text' : 'danger'}`}>
-                          {r.status.text}
-                        </span>
-                      )}
-                      <span className="deck-row2-ctl">
-                        {r.action}
-                        <button
-                          type="button"
-                          className="iconbtn deck-more"
-                          aria-expanded={isOpen}
-                          aria-controls={`deck-d-${r.id}`}
-                          aria-label={`Details: ${r.builtFor ? `${r.name} · ${r.builtFor}` : r.name}`}
-                          onClick={() => toggle(r.id)}
-                        >
-                          <span aria-hidden="true">i</span>
-                        </button>
-                      </span>
-                      {isOpen && (
-                        <div className="deck-row2-more" id={`deck-d-${r.id}`}>
-                          {r.details}
-                        </div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
-        );
-      })}
-      {shown.length === 0 && <p className="muted">No deck matches “{find}”.</p>}
+      <DeckFinder
+        rows={finderRows(decks, cards ?? null)}
+        cards={cards ?? null}
+        action={action}
+        head={
+          <button type="button" className="btn primary" onClick={() => newDeck()}>
+            New deck
+          </button>
+        }
+      />
     </main>
   );
 }

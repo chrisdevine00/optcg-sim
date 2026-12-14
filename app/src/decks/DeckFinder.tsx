@@ -1,0 +1,287 @@
+/**
+ * Every deck the app holds, in one list with a filter (owner's slice 11). Decks shows it as its
+ * page; setup opens it in "Find a deck" (follow-up slice E, owner 2026-12-14: "the same filterable
+ * list"). A row is the Leader, its playstyle tags, what the list is built for, one action and a
+ * details control; the card rundown, the source and the preview are in the details. What the
+ * action is belongs to the page: Edit, Train and Copy to edit on Decks, "Use this deck" in setup.
+ */
+import { useState, type ReactNode } from 'react';
+import type { Card } from '@optcg/cards';
+import { CardFace } from '../art/index.ts';
+import {
+  DECKS,
+  deckById,
+  savedOptions,
+  TUTORIAL_DECKS,
+  type DeckOption,
+} from '../play/setup/decks.ts';
+import { DeckTags } from './DeckTags.tsx';
+import { blocking, issuesOf } from './model.ts';
+import { deckTitle } from './names.ts';
+import { PreviewButton } from './PreviewButton.tsx';
+import type { SavedDeck } from './store.ts';
+import { TRAINING_DECKS } from './training.ts';
+import './deck-finder.css';
+
+export type FinderGroup = 'yours' | 'training' | 'tutorial' | 'meta';
+
+export interface FinderRow {
+  id: string;
+  group: FinderGroup;
+  /** The row's name: a saved deck's own name, else its Leader. */
+  name: string;
+  /** Under the name: the Leader of a saved deck, the card number otherwise. */
+  sub: string;
+  leader: string | null;
+  /** The list, for the playstyle tags. */
+  main: readonly string[];
+  builtFor?: string;
+  status?: { text: string; ok: boolean };
+  /** What the filter reads. */
+  text: string;
+  /** The deck as setup and the preview know it (absent for a saved deck with no Leader yet). */
+  option?: DeckOption | undefined;
+  /** Facts for the details: the card count and the source. */
+  facts: ReactNode;
+}
+
+const TITLES: Record<FinderGroup, string> = {
+  yours: 'Your decks',
+  training: 'Training decks',
+  tutorial: 'Tutorial decks',
+  meta: 'Meta lists',
+};
+
+/** The rows, from the saved decks and the shipped lists. Setup adds the tutorial decks. */
+export function finderRows(
+  decks: readonly SavedDeck[],
+  cards: ReadonlyMap<string, Card> | null,
+  opts: { tutorial?: boolean } = {},
+): FinderRow[] {
+  const saved = savedOptions();
+  return [
+    ...[...decks]
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+      .map((d): FinderRow => {
+        const errs = cards ? blocking(issuesOf(d, (id) => cards.get(id))) : [];
+        const leader = d.leader ? cards?.get(d.leader) : undefined;
+        const format = d.format === 'standard' ? 'Standard' : 'Extra Regulation';
+        return {
+          id: d.id,
+          group: 'yours',
+          name: d.name,
+          sub: leader ? `${leader.name} ${leader.id}` : 'No Leader yet',
+          leader: d.leader,
+          main: d.main,
+          ...(cards
+            ? {
+                status: !d.leader
+                  ? { text: 'Choose a Leader', ok: false }
+                  : errs.length
+                    ? { text: `${errs.length} problem${errs.length === 1 ? '' : 's'}`, ok: false }
+                    : { text: '✓ Ready to play', ok: true },
+              }
+            : {}),
+          text: `${d.name} ${leader?.name ?? ''} ${d.leader ?? ''}`,
+          option: saved.find((o) => o.id === d.id),
+          facts: (
+            <p>
+              {d.main.length} cards · {format}
+            </p>
+          ),
+        };
+      }),
+    ...TRAINING_DECKS.map((d): FinderRow => {
+      const [leaderName, ...build] = d.name.split(' · ');
+      return {
+        id: d.id,
+        group: 'training',
+        name: leaderName!,
+        sub: d.leader,
+        leader: d.leader,
+        main: deckById(d.id)?.spec.main ?? [],
+        builtFor: build.join(' · ') || 'Standard',
+        text: `${d.name} ${d.leader} ${d.note}`,
+        option: deckById(d.id),
+        facts: <p>{d.note}</p>,
+      };
+    }),
+    ...(opts.tutorial
+      ? TUTORIAL_DECKS.map((d): FinderRow => ({
+          id: d.id,
+          group: 'tutorial',
+          name: d.name,
+          sub: d.leader,
+          leader: d.leader,
+          main: d.spec.main,
+          builtFor: 'Starter Deck',
+          text: `${d.name} ${d.leader} tutorial starter`,
+          option: d,
+          facts: (
+            <p>
+              {d.spec.main.length} cards · the counts are approximate: the product list is not
+              checked yet
+            </p>
+          ),
+        }))
+      : []),
+    ...DECKS.map((d): FinderRow => ({
+      id: d.id,
+      group: 'meta',
+      name: d.name,
+      sub: d.leader,
+      leader: d.leader,
+      main: d.spec.main,
+      builtFor: d.build ?? 'Standard',
+      text: `${deckTitle(d)} ${d.leader} ${d.source}`,
+      option: d,
+      facts: (
+        <p>
+          {d.spec.main.length} cards ·{' '}
+          <a href={d.url} target="_blank" rel="noreferrer">
+            {d.source}
+          </a>
+        </p>
+      ),
+    })),
+  ];
+}
+
+export function DeckFinder({
+  rows,
+  cards,
+  action,
+  head,
+  current,
+  idPrefix = 'decks',
+  emptyYours = true,
+}: {
+  rows: FinderRow[];
+  cards: ReadonlyMap<string, Card> | null;
+  /** The row's one action. */
+  action: (row: FinderRow) => ReactNode;
+  /** More controls beside the filter (Decks: "New deck"). */
+  head?: ReactNode;
+  /** The deck chosen now, marked in the list. */
+  current?: string;
+  /** Keeps ids apart when two finders could be on one page. */
+  idPrefix?: string;
+  /** "Your decks" says when it is empty (Decks), or is left out (setup). */
+  emptyYours?: boolean;
+}) {
+  const [find, setFind] = useState('');
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const words = find.toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = rows.filter((r) => {
+    const t = r.text.toLowerCase();
+    return words.every((w) => t.includes(w));
+  });
+  const toggle = (id: string) =>
+    setOpen((old) => {
+      const next = new Set(old);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  const groups = (Object.keys(TITLES) as FinderGroup[]).filter((g) =>
+    rows.some((r) => r.group === g),
+  );
+
+  return (
+    <>
+      <div className="deck-start">
+        <label className="field deck-find">
+          <span>Find a deck</span>
+          <input
+            type="search"
+            className="input"
+            name={`${idPrefix}-find`}
+            value={find}
+            placeholder="Leader, build or event"
+            onChange={(e) => setFind(e.target.value)}
+          />
+        </label>
+        {head}
+        <p className="subtle deck-count" role="status" data-testid="deck-count">
+          {shown.length === rows.length
+            ? `${rows.length} decks`
+            : `${shown.length} of ${rows.length} decks`}
+        </p>
+      </div>
+      {(emptyYours ? (['yours', ...groups.filter((g) => g !== 'yours')] as FinderGroup[]) : groups)
+        .filter((g, i, all) => all.indexOf(g) === i)
+        .map((g) => {
+          const list = shown.filter((r) => r.group === g);
+          // An empty group is left out while filtering; "Your decks" always says when it is empty.
+          if (list.length === 0 && (find || g !== 'yours' || !emptyYours)) return null;
+          return (
+            <section key={g} aria-labelledby={`${idPrefix}-${g}`} className="deck-finder">
+              <h2 className="deck-h2" id={`${idPrefix}-${g}`}>
+                {TITLES[g]} <span className="subtle num">{list.length}</span>
+              </h2>
+              {g === 'yours' && list.length === 0 ? (
+                <p className="muted">No saved decks yet.</p>
+              ) : (
+                <ul className="deck-rows">
+                  {list.map((r) => {
+                    const leader = r.leader ? cards?.get(r.leader) : undefined;
+                    const isOpen = open.has(r.id);
+                    return (
+                      <li
+                        key={r.id}
+                        className={`deck-row2${g === 'yours' ? ' deck-card' : ''}`}
+                        data-deck={r.id}
+                        aria-current={current === r.id ? 'true' : undefined}
+                      >
+                        <span className="deck-thumb" aria-hidden="true">
+                          {leader && <CardFace card={leader} plates={false} />}
+                        </span>
+                        <span className="deck-row2-name">
+                          <b>{r.name}</b>
+                          <span className="subtle small num">{r.sub}</span>
+                          {cards && r.main.length > 0 && (
+                            <DeckTags main={r.main} lookup={(id) => cards.get(id)} deckId={r.id} />
+                          )}
+                        </span>
+                        {r.builtFor && (
+                          <span className="deck-built">
+                            <span className="deck-built-k">Built for</span> {r.builtFor}
+                          </span>
+                        )}
+                        {r.status && (
+                          <span
+                            className={`deck-status small ${r.status.ok ? 'ok-text' : 'danger'}`}
+                          >
+                            {r.status.text}
+                          </span>
+                        )}
+                        <span className="deck-row2-ctl">
+                          {action(r)}
+                          <button
+                            type="button"
+                            className="iconbtn deck-more"
+                            aria-expanded={isOpen}
+                            aria-controls={`${idPrefix}-d-${r.id}`}
+                            aria-label={`Details: ${r.builtFor ? `${r.name} · ${r.builtFor}` : r.name}`}
+                            onClick={() => toggle(r.id)}
+                          >
+                            <span aria-hidden="true">i</span>
+                          </button>
+                        </span>
+                        {isOpen && (
+                          <div className="deck-row2-more" id={`${idPrefix}-d-${r.id}`}>
+                            {r.facts}
+                            <PreviewButton deck={r.option} />
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          );
+        })}
+      {shown.length === 0 && <p className="muted">No deck matches “{find}”.</p>}
+    </>
+  );
+}

@@ -5,7 +5,8 @@
  * &first=me&seed=42&speed=4&skip=1&scenario=defend&start=1`.
  */
 import { More } from '../../shell/More.tsx';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { SetupFlow, type SetupRow, type SetupStep } from './SetupFlow.tsx';
 import type { Card } from '@optcg/cards';
 import type { Speed } from '../game/controller.ts';
@@ -33,6 +34,8 @@ import { checkSetupDeck, unavailableText } from './check.ts';
 import { getMainDeck } from '../../decks/mainDeck.ts';
 import { deckTitle } from '../../decks/names.ts';
 import { PreviewButton } from '../../decks/PreviewButton.tsx';
+
+const FindDeck = lazy(() => import('./FindDeck.tsx'));
 
 /**
  * Turn-time copy (review M5a-21). It must match docs/benchmarks.md "Pacing"; `app/test/setup-copy.test.ts`
@@ -636,6 +639,14 @@ export function DeckPicker({
 }) {
   const saved = savedOptions();
   const current = deckById(value) ?? DECKS[0]!;
+  // "Find a deck" (follow-up slice E): the Decks page's filterable list, in a dialog.
+  const [finding, setFinding] = useState(false);
+  const findBtn = useRef<HTMLButtonElement>(null);
+  const closeFind = () => {
+    setFinding(false);
+    // After the dialog has gone: the dialog's own close would put focus back on <body>.
+    requestAnimationFrame(() => findBtn.current?.focus());
+  };
   const inGroup =
     current.archetype === SAVED
       ? saved
@@ -716,9 +727,36 @@ export function DeckPicker({
           </a>
         )}
       </p>
-      <p className="deck-preview-row">
+      <p className="deck-preview-row deck-find-row">
+        <button
+          ref={findBtn}
+          type="button"
+          className="btn small"
+          aria-haspopup="dialog"
+          aria-label={`Find a deck (${legend})`}
+          data-testid="find-deck-open"
+          onClick={() => setFinding(true)}
+        >
+          Find a deck
+        </button>
         <PreviewButton deck={current} label="Preview this deck" where={legend} />
       </p>
+      {finding &&
+        createPortal(
+          <Suspense fallback={null}>
+            <FindDeck
+              title={`Find a deck: ${legend}`}
+              name={name}
+              current={value}
+              onChoose={(id) => {
+                onChange(id);
+                closeFind();
+              }}
+              onClose={closeFind}
+            />
+          </Suspense>,
+          document.body,
+        )}
       <DeckIssues name={name} problems={problems} unavailable={unavailable} onRetry={onRetry} />
     </fieldset>
   );
