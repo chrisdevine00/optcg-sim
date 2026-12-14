@@ -4,15 +4,11 @@
  * panel) with the other side's hand in the panel. Nothing is saved: a watched game is not one of
  * the player's games, and stays out of every record.
  */
-import {
-  introWanted,
-  leaderFacts,
-  VersusIntro,
-  type VersusSide,
-} from '../play/intro/VersusIntro.tsx';
+import { introWanted, leaderFacts, type VersusSide } from '../play/intro/wanted.ts';
+const VersusIntro = lazy(() => import('../play/intro/VersusIntro.tsx'));
 import { playstyleTags } from '../decks/insight.ts';
 import { More } from '../shell/More.tsx';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { AiTier } from '@optcg/ai';
 import { priorCardIds } from '@optcg/ai';
 import type { PlayerId } from '@optcg/engine';
@@ -221,13 +217,15 @@ export default function WatchRoute() {
       };
     };
     return (
-      <VersusIntro
-        sides={[side(choice.a, 'p1', choice.tierA), side(choice.b, 'p2', choice.tierB)]}
-        onDone={() => {
-          setIntro(null);
-          ctl.start();
-        }}
-      />
+      <Suspense fallback={<main className="vs" id="main" aria-busy="true" />}>
+        <VersusIntro
+          sides={[side(choice.a, 'p1', choice.tierA), side(choice.b, 'p2', choice.tierB)]}
+          onDone={() => {
+            setIntro(null);
+            ctl.start();
+          }}
+        />
+      </Suspense>
     );
   }
   if (ctl && header) {

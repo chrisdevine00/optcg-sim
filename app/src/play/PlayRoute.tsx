@@ -2,7 +2,9 @@
  * `/play`: game setup (flows F3a), then the board. Lazy-loaded so the engine, the AI client and the
  * board stay out of the initial bundle.
  */
-import { introWanted, leaderFacts, VersusIntro, type VersusSide } from './intro/VersusIntro.tsx';
+import { introWanted, leaderFacts, type VersusSide } from './intro/wanted.ts';
+// The intro's screen loads when a game starts (follow-up plan: room on the Play page).
+const VersusIntro = lazy(() => import('./intro/VersusIntro.tsx'));
 import { playstyleTags } from '../decks/insight.ts';
 import { deckTitle } from '../decks/names.ts';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
@@ -312,16 +314,21 @@ export default function PlayRoute() {
     const hot = ctl.config.mode === 'hotseat';
     const tier = ctl.config.tier;
     return (
-      <VersusIntro
-        sides={[
-          side(mine, hot ? ctl.config.names.p1 : 'You'),
-          side(theirs, hot ? ctl.config.names.p2 : `${tier[0]!.toUpperCase()}${tier.slice(1)} AI`),
-        ]}
-        onDone={() => {
-          setIntro(null);
-          ctl.start();
-        }}
-      />
+      <Suspense fallback={<main className="vs" id="main" aria-busy="true" />}>
+        <VersusIntro
+          sides={[
+            side(mine, hot ? ctl.config.names.p1 : 'You'),
+            side(
+              theirs,
+              hot ? ctl.config.names.p2 : `${tier[0]!.toUpperCase()}${tier.slice(1)} AI`,
+            ),
+          ]}
+          onDone={() => {
+            setIntro(null);
+            ctl.start();
+          }}
+        />
+      </Suspense>
     );
   }
   if (ctl) {

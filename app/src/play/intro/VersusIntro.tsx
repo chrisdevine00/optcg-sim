@@ -5,43 +5,13 @@
  * still: nothing slides or pulses (its animations are all under `.fx`).
  */
 import { useEffect, useRef } from 'react';
-import type { Card } from '@optcg/cards';
 import { CardFace } from '../../art/index.ts';
 import './versus.css';
 
-export interface VersusSide {
-  /** Who plays it: "You", a player's name, "Pirate AI". */
-  who: string;
-  leader: Card | undefined;
-  /** The deck's name ("Franky · Standard"). */
-  deck: string;
-  /** Short facts, two or three ("Control", "50 cards"). */
-  facts: readonly string[];
-}
+import type { VersusSide } from './wanted.ts';
+import { INTRO_MS } from './wanted.ts';
 
-/** How long the intro stays before the game starts on its own. */
-export const INTRO_MS = 3200;
-
-/**
- * The switch the browser tests use (playwright.config.ts sets it for every test but the intro's
- * own): with `off` stored here a game goes straight to the board. It has no control in the app.
- */
-export const INTRO_KEY = 'optcg.intro.v1';
-
-/** `intro=0` in the address also starts the game without the intro (a link straight to the board). */
-export function introWanted(search: string = window.location.search): boolean {
-  if (new URLSearchParams(search).get('intro') === '0') return false;
-  try {
-    return window.localStorage.getItem(INTRO_KEY) !== 'off';
-  } catch {
-    return true;
-  }
-}
-
-export function leaderFacts(leader: Card | undefined): string[] {
-  if (!leader) return [];
-  return [leader.colors.join(' / '), `${leader.life} Life`, `${leader.power} power`];
-}
+export type { VersusSide };
 
 export function VersusIntro({
   sides,
@@ -130,3 +100,5 @@ export function VersusIntro({
     </main>
   );
 }
+
+export default VersusIntro;
