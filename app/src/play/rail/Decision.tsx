@@ -165,8 +165,12 @@ export function DecisionPanel({
     // Focus the first choice when there is one (accessibility §3.2), else the heading.
     const t = setTimeout(() => {
       const root = headRef.current?.closest('section');
+      // The opening hand's spread carries its answers: its main button takes the focus.
+      const spread = g.openingSpread
+        ? document.querySelector<HTMLElement>('#keep-btn, #play-hand-btn')
+        : null;
       const first = root?.querySelector<HTMLElement>('[data-autofocus]');
-      (first ?? headRef.current)?.focus();
+      (spread ?? first ?? headRef.current)?.focus();
     }, 30);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -430,6 +434,20 @@ function contentInner(g: G): Content {
   }
 
   // The new hand after a redraw: shown until Play starts the game (owner, 2026-12-14).
+  if (g.openingSpread) {
+    return {
+      title: ctl.newHand ? 'Your new hand' : 'Your opening hand',
+      tall: false,
+      body: (
+        <p className="dec-lead">
+          {ctl.newHand
+            ? 'Your new hand is shown on the board. Press Play under the cards to start.'
+            : 'Your opening hand is shown on the board. Keep it or redraw, under the cards.'}
+        </p>
+      ),
+      foot: {},
+    };
+  }
   if (ctl.newHand) {
     const hand = view.zones[g.me].hand;
     return {

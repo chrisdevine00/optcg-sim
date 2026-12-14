@@ -9,6 +9,8 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 - **Where it applies:** games against the AI only. Not hotseat (the second player's hand is veiled), not the tutorial, not a puzzle or a review's practice, not Watch.
 - **Keep is unchanged:** it starts the game at once (assumed and told to the owner).
 - **The decision panel's `data-kind` is `newHand`** while it holds, so tests can wait for it.
+- **Revised the same day (owner): both hands are a spread over the dimmed board,** the way a searcher's cards are shown (`Spread` kind `opening`). The opening hand has See the board, Redraw (R) and Keep (K) under the cards; the new hand has See the board and Play (Enter). Keep or Play takes the focus. "See the board" puts the spread away and the prompt floats on the board as before; "Show my hand" brings it back. The rail's panel stays (title and one line, no buttons), so the decision is still announced and tests still read its kind.
+- **Held for later, by the owner:** changing how cards are reordered during a search (the owner will describe it when that slice comes).
 
 ## 2026-12-14 — The owner's answers to the open questions
 

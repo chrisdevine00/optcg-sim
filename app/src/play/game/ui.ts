@@ -62,6 +62,8 @@ export interface G {
    * keeps the log and End turn (owner, 2026-12-09; D2). Its body is then the compact one.
    */
   floating?: boolean;
+  /** The opening hand (or the new hand) is a spread on the board with its answers under it. */
+  openingSpread?: boolean;
   whyText: (text: string | null) => void;
   openInspector: (handle: string) => void;
   onNewGame: () => void;

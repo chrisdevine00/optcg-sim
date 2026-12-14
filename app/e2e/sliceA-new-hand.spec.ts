@@ -7,8 +7,8 @@ import { nextDecision, serveArt, startGame } from './game-support.ts';
 import { axe } from './m9-support.ts';
 
 const GAME = 'p1=training%3Afranky-base&p2=OP17-039-rocks%231&seed=7';
-const laidOut = (page: Page) =>
-  page.getByRole('group', { name: 'Your opening hand' }).locator('[data-handle]');
+/** The hand as a spread over the dimmed board (the opening hand, or the new hand). */
+const laidOut = (page: Page) => page.locator('.zone.spread.opening [data-handle]');
 const handles = (page: Page) =>
   laidOut(page).evaluateAll((els) => els.map((e) => e.getAttribute('data-handle')));
 
@@ -34,7 +34,7 @@ test('after Redraw the new hand is laid out large and the game waits for Play', 
 
   // The new hand, in the same layout, with Play.
   expect(await nextDecision(page)).toBe('newHand');
-  await expect(page.locator('#decision-title')).toHaveText('Your new hand');
+  await expect(page.locator('.zone.spread.opening .spread-title')).toHaveText('Your new hand');
   await expect(laidOut(page)).toHaveCount(5);
   expect(await handles(page)).not.toEqual(before);
   await expect(page.getByTestId('mid-next')).toContainText('press Play to start');
@@ -58,16 +58,29 @@ test('after Redraw the new hand is laid out large and the game waits for Play', 
   // Play starts the game.
   await play.click();
   await expect(page.locator('#decision')).not.toHaveAttribute('data-kind', 'newHand');
-  await expect(page.getByRole('group', { name: 'Your opening hand' })).toHaveCount(0);
+  await expect(page.locator('.zone.spread')).toHaveCount(0);
   const k = await nextDecision(page);
   expect(['main', 'block', 'counter', 'trigger']).toContain(k);
+});
+
+test('See the board puts the hand away and Show my hand brings it back', async ({ page }) => {
+  await toMulligan(page);
+  // The board behind is dimmed while the hand is the focus.
+  await expect(page.locator('.spread-scrim')).toBeVisible();
+  await expect(page.locator('#keep-btn')).toBeFocused();
+  await page.getByRole('button', { name: 'See the board' }).click();
+  await expect(page.locator('.zone.spread')).toHaveCount(0);
+  // Keep and Redraw are still there, in the prompt on the board.
+  await expect(page.locator('#keep-btn')).toBeVisible();
+  await page.getByRole('button', { name: 'Show my hand' }).click();
+  await expect(laidOut(page)).toHaveCount(5);
 });
 
 test('Enter presses Play; Keep starts the game at once with no hold', async ({ page }) => {
   await toMulligan(page);
   await page.keyboard.press('r');
   expect(await nextDecision(page)).toBe('newHand');
-  await page.locator('#decision-title').focus();
+  await expect(page.locator('#play-hand-btn')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('#decision')).not.toHaveAttribute('data-kind', 'newHand');
 

@@ -44,7 +44,7 @@ The owner reviewed release 1.1.0 on desktop and wrote a plan of 17 slices and 10
 
 The owner answered the open questions from the slices' hand-offs one by one (DECISIONS 2026-12-14 "The owner's answers"). The plan made from them:
 
-- **A. The hand after a mulligan: done 2026-12-14, waiting for the owner.** After Redraw against the AI, the new hand is laid out large with "Your new hand" and **Play**; nothing moves on until Play (DECISIONS, same date).
+- **A. The hand after a mulligan: done 2026-12-14, revised the same day, waiting for the owner.** The opening hand and, after Redraw against the AI, the new hand are a spread over the dimmed board like a searcher's cards; the new hand waits for **Play** (DECISIONS, same date).
 - **B. Watch starts stopped.** Watch opens stopped; Next move plays one move with its reason and waits; Play runs it.
 - **C. Stronger effects.** More lift and lean on pick-up, a bigger and longer turn banner, bigger and longer bursts. Calm still removes only movement.
 - **D. Hands-on table icons.** The action bar and chore icons on the board larger and darker; the icon list shown to the owner first.
@@ -52,6 +52,7 @@ The owner answered the open questions from the slices' hand-offs one by one (DEC
 - **F. Playstyle tags.** Every shipped deck checked against known One Piece deck resources and color norms; proposed tags approved by the owner before any change; a mark (icon and color) per tag; tags in setup, Train and the Sealed opponents.
 - **G. Pack opening in 3D (two slices).** G1: the official OP-18 pack art as a shipped exception (shown to the owner before it is committed); the pack modeled in Blender (installed) with the notch near the top on the right, torn down the right side, rendered as a short transparent video; the sealed pack live and leaning. G2: GSAP (approved, Sealed page only); the 12 cards a face-down pile that turns over and throws like the owner's Laws of UX deck (`~/Developer/imovepixels/src/lib/laws-deck.ts`); all 12 images loaded during the tear; one name for skipping, "Skip to the full pool".
 - **H. The finger-drag Counter test** (`drag-feel.spec.ts:152`): passes alone, fails when run in parallel, with or without recent changes; find why and fix.
+- **Held for later by the owner:** how cards are reordered during a search; the owner describes it when ready.
 - **Deferred by the owner:** the light theme (hidden, unused) and the logo and name.
 
 ## Slice 0 (2026-12-04): the Perf workflow's `/cards` failure, found and fixed

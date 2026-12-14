@@ -20,7 +20,8 @@ export type ZoneKey =
  * another effect is showing this player, or their whole hand pulled out to read.
  */
 export interface Spread {
-  kind: 'look' | 'hand';
+  /** `opening`: the opening hand, or the new hand after a redraw (owner, 2026-12-14). */
+  kind: 'look' | 'hand' | 'opening';
   title: string;
   prompt?: string;
   count?: string;
@@ -34,6 +35,8 @@ export interface Spread {
     primary?: boolean;
     id?: string;
     keys?: string;
+    /** Takes the focus when the spread opens. */
+    focus?: boolean;
   }[];
   /** A click on the dimmed board behind the cards (the hand: put it back). */
   onScrim?: () => void;
@@ -725,7 +728,7 @@ export function Board({ rootRef, ...b }: BoardProps) {
     });
     return { size: { w, h }, boxes, top, headH, footTop: top + headH + blockH + 14 };
   })();
-  const handOut = sp?.kind === 'hand';
+  const handOut = sp?.kind === 'hand' || sp?.kind === 'opening';
 
   const oppBack = Math.min(L.card.w * 0.55, 46);
   const showN = Math.min(oppHand.length, 10);
@@ -892,7 +895,9 @@ export function Board({ rootRef, ...b }: BoardProps) {
           </button>
         ) : handOut ? (
           <button type="button" className="hand-veil plain" style={rect(H)} {...item('hand', 0)}>
-            Your hand is spread out above.
+            {sp?.kind === 'opening'
+              ? 'Your opening hand is shown above.'
+              : 'Your hand is spread out above.'}
           </button>
         ) : handZ.length === 0 ? (
           <button type="button" className="z empty-zone" style={rect(H)} {...item('hand', 0)}>
@@ -991,6 +996,7 @@ export function Board({ rootRef, ...b }: BoardProps) {
                 className={`btn ${x.primary ? 'primary' : ''}`}
                 aria-disabled={x.disabled || undefined}
                 aria-keyshortcuts={x.keys}
+                autoFocus={x.focus}
                 onClick={() => {
                   if (!x.disabled) x.onClick();
                 }}

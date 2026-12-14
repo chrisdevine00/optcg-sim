@@ -62,7 +62,7 @@ test('a refused lesson step says what comes first, at the card that was pressed'
   expect(Math.abs(w.x - at.x)).toBeLessThan(320);
 });
 
-test('a by-hand step is asked beside its pile; the mulligan beside the opening hand', async ({
+test('a by-hand step is asked beside its pile; the mulligan under the opening hand', async ({
   page,
 }) => {
   await page.addInitScript(() =>
@@ -83,10 +83,11 @@ test('a by-hand step is asked beside its pile; the mulligan beside the opening h
   await expect(page.getByTestId('rail-rest')).toContainText('By hand');
   await page.locator('#chore-all').click();
   await expect(page.locator('#keep-btn')).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator('#decision')).toHaveClass(/floating/);
+  // The opening hand is a spread over the dimmed board, its answers under it (follow-up slice A).
+  await expect(page.locator('.zone.spread.opening #keep-btn')).toBeVisible();
   // Clear of every card of the opening hand.
-  const p = await box(page, '#decision');
-  for (const m of await page.locator('.bc.mull').all()) {
+  const p = await box(page, '.zone.spread.opening .spread-foot');
+  for (const m of await page.locator('.zone.spread.opening .bc').all()) {
     const r = (await m.boundingBox())!;
     const apart =
       p.x + p.width <= r.x ||

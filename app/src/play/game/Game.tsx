@@ -2009,6 +2009,21 @@ export function Game({
   const handOut =
     handOut0 && !lookOn && !ctl.handHidden() && !view.result && view.zones[me].hand.length > 0;
   const lookPick = lookOn && kind === 'choose' ? pickState(g) : null;
+  // The opening hand, and the new hand after a redraw, as a spread over the dimmed board, like a
+  // searcher's cards (owner, 2026-12-14). "See the board" puts it away; the prompt then floats.
+  const openingOn =
+    !lookOn &&
+    !view.result &&
+    !ctl.readOnly &&
+    !ctl.handHidden() &&
+    (ctl.newHand || (mine && kind === 'mulligan')) &&
+    view.zones[me].hand.length > 0;
+  const openKey = `${ctl.newHand ? 'new' : 'open'}|${decisionKey}`;
+  const openingShown = openingOn && lookAway !== openKey;
+  const mullBy = (redraw: boolean) => {
+    const a = legal.mulligan.find((x) => x.type === 'mulligan' && x.redraw === redraw);
+    if (a) g.act(a);
+  };
   const spread: Spread | null =
     lookOn && lookAway !== decisionKey
       ? {
@@ -2047,17 +2062,60 @@ export function Game({
               : []),
           ],
         }
-      : handOut
+      : openingShown
         ? {
-            kind: 'hand',
-            title: `${names.hotseat ? `${names.player[me]}’s` : 'Your'} hand`,
-            count: 'Point at a card to read it. Click one to pick it up.',
+            kind: 'opening',
+            title: ctl.newHand ? 'Your new hand' : 'Your opening hand',
+            prompt: ctl.newHand
+              ? 'These are the five cards you start with. The game starts when you press Play.'
+              : 'Keep this hand, or redraw all five? Redrawing shuffles these back; Life is placed after both players decide.',
+            count: 'Point at a card to read it.',
             cards: view.zones[me].hand,
             off: new Set(),
-            buttons: [{ label: 'Put the hand back', onClick: () => setHandOut(false), keys: 'V' }],
-            onScrim: () => setHandOut(false),
+            buttons: [
+              { label: 'See the board', onClick: () => setLookAway(openKey) },
+              ...(ctl.newHand
+                ? [
+                    {
+                      label: 'Play',
+                      onClick: () => ctl.playNewHand(),
+                      primary: true,
+                      id: 'play-hand-btn',
+                      keys: 'Enter',
+                      focus: true,
+                    },
+                  ]
+                : [
+                    {
+                      label: 'Redraw',
+                      onClick: () => mullBy(true),
+                      id: 'redraw-btn',
+                      keys: 'R',
+                    },
+                    {
+                      label: 'Keep',
+                      onClick: () => mullBy(false),
+                      primary: true,
+                      id: 'keep-btn',
+                      keys: 'K',
+                      focus: true,
+                    },
+                  ]),
+            ],
           }
-        : null;
+        : handOut
+          ? {
+              kind: 'hand',
+              title: `${names.hotseat ? `${names.player[me]}’s` : 'Your'} hand`,
+              count: 'Point at a card to read it. Click one to pick it up.',
+              cards: view.zones[me].hand,
+              off: new Set(),
+              buttons: [
+                { label: 'Put the hand back', onClick: () => setHandOut(false), keys: 'V' },
+              ],
+              onScrim: () => setHandOut(false),
+            }
+          : null;
 
   // The preview's one place is in the rail, never over the board (layout.ts `dock`).
   const dockRect = shown ? L.dock : null;
@@ -2187,7 +2245,7 @@ export function Game({
     <DecisionPanel
       float={float}
       rest={rest}
-      g={g}
+      g={openingShown ? { ...g, openingSpread: true } : g}
       top={decTop}
       parts={parts}
       focusSignal={focusSignal}
@@ -2297,7 +2355,9 @@ export function Game({
                         label: `Show the ${lookCards.length === 1 ? 'card' : `${lookCards.length} cards`}`,
                         onClick: () => setLookAway(null),
                       }
-                    : null
+                    : openingOn && !openingShown
+                      ? { label: 'Show my hand', onClick: () => setLookAway(null) }
+                      : null
                 }
                 onHandOut={ctl.readOnly ? undefined : () => setHandOut(true)}
                 onCardKey={(_h, _e: RKeyboardEvent<HTMLElement>) => undefined}
@@ -2341,11 +2401,13 @@ export function Game({
                   window.addEventListener('pointercancel', end);
                 }}
                 mulligan={
-                  ctl.newHand
-                    ? 'new'
-                    : view.turn.phase === 'setup' &&
-                      view.zones[me].hand.length > 0 &&
-                      view.zones[me].life.length === 0
+                  openingShown
+                    ? false
+                    : ctl.newHand
+                      ? 'new'
+                      : view.turn.phase === 'setup' &&
+                        view.zones[me].hand.length > 0 &&
+                        view.zones[me].life.length === 0
                 }
                 midline={midline}
                 next={cap ? cap.why : nextWords}
@@ -2392,7 +2454,7 @@ export function Game({
                       ? choreFloat
                         ? decisionPanel(undefined, { title: 'By hand' })
                         : choreBar(undefined)
-                      : floatDec
+                      : floatDec && !openingShown
                         ? decisionPanel(undefined, {})
                         : decisionPanel(undefined)}
                     {ctl.toast && (
@@ -2547,6 +2609,7 @@ export function Game({
               />
               {choreFloat && choreBar({ board: boardEl, anchor: choreAnchor })}
               {floatDec &&
+                !openingShown &&
                 decisionPanel({
                   board: boardEl,
                   anchor: floatAnchor,
