@@ -2,6 +2,14 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-14 — Follow-up slice F: tag marks, tags in more places, and proposed corrections
+
+- **Context:** the owner asked for each tag to have a mark, for tags in the deck pickers, and for the shipped decks' tags to be checked against known One Piece deck resources, as proposals.
+- **Marks:** each tag has an icon and a color: Aggressive two chevrons (attack red), Midrange a cost curve peaked in the middle (green), Control a shield (DON!! violet), Removal focused crosshairs (orange), Wide board three cards (cyan), Big bodies an arrow up (yellow). The color is on the icon, the rim and a faint wash; the word stays in the text color, and is always shown.
+- **More places:** under each setup deck picker (Play and Watch), on each opponent on Train (its first list's tags) and on each Sealed round's opponent. The Decks list and Find a deck already had them.
+- **Proposals, not changes:** a research pass over the 18 Leaders (official deck pages, onepiece.gg guides and others, sources per Leader) is in `docs/research/tag-proposals-2026-12-14.md`. It proposes, among others: Nico Robin to Midrange, Kalgara to Aggressive, Black Luffy, Sabo, Rosinante and Boa Hancock to Midrange on every list, dropping Removal focused from Enel OP15-058 and Big bodies from OP13-001 Luffy and Spandam, one pace per Leader rather than per list, and tighter rule marks. `TAG_OVERRIDES` stays empty until the owner approves.
+- **Size:** the tag rules no longer load with the Play page: the intro works out its tags itself, and setup's tags load beside the deck's cards (Play 213.2 KB).
+
 ## 2026-12-14 — Follow-up slice E: setup's deck step has the Decks page's list
 
 - **Context:** the owner chose for setup's deck step to use the same filterable list as Decks.

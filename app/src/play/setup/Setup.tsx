@@ -20,6 +20,7 @@ import {
   sealedPoolOf,
   DECKS,
   deckByLeader,
+  loadCards,
   loadCardsReport,
   SAVED,
   savedOptions,
@@ -36,6 +37,10 @@ import { deckTitle } from '../../decks/names.ts';
 import { PreviewButton } from '../../decks/PreviewButton.tsx';
 
 const FindDeck = lazy(() => import('./FindDeck.tsx'));
+// The playstyle tags and their rules load beside the deck's cards, not with the Play page.
+const DeckTags = lazy(() =>
+  import('../../decks/DeckTags.tsx').then((m) => ({ default: m.DeckTags })),
+);
 
 /**
  * Turn-time copy (review M5a-21). It must match docs/benchmarks.md "Pacing"; `app/test/setup-copy.test.ts`
@@ -642,6 +647,20 @@ export function DeckPicker({
   // "Find a deck" (follow-up slice E): the Decks page's filterable list, in a dialog.
   const [finding, setFinding] = useState(false);
   const findBtn = useRef<HTMLButtonElement>(null);
+  // The chosen deck's playstyle tags (follow-up slice F): its cards, from the cached sets.
+  const [deckCards, setDeckCards] = useState<{ id: string; cards: ReadonlyMap<string, Card> }>();
+  // Keyed on the list, not the object: a saved deck's option is made anew on every render.
+  const listKey = `${current.id}|${current.spec.leader}|${current.spec.main.join(',')}`;
+  useEffect(() => {
+    let alive = true;
+    const [id, leader, main] = listKey.split('|') as [string, string, string];
+    void loadCards([leader, ...main.split(',').filter(Boolean)])
+      .then((m) => alive && setDeckCards({ id, cards: m }))
+      .catch(() => undefined); // no tags, then
+    return () => {
+      alive = false;
+    };
+  }, [listKey]);
   const closeFind = () => {
     setFinding(false);
     // After the dialog has gone: the dialog's own close would put focus back on <body>.
@@ -727,6 +746,15 @@ export function DeckPicker({
           </a>
         )}
       </p>
+      {deckCards?.id === current.id && (
+        <Suspense fallback={null}>
+          <DeckTags
+            main={current.spec.main}
+            lookup={(id) => deckCards.cards.get(id)}
+            deckId={current.id}
+          />
+        </Suspense>
+      )}
       <p className="deck-preview-row deck-find-row">
         <button
           ref={findBtn}

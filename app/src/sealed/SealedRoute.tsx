@@ -12,6 +12,7 @@ import { CardFace, cardLabel } from '../art/index.ts';
 import { Inspector } from '../cards/Inspector.tsx';
 import { PreviewButton } from '../decks/PreviewButton.tsx';
 import { deckById, loadCards } from '../play/setup/decks.ts';
+import { DeckTags } from '../decks/DeckTags.tsx';
 import { Link } from '../router.tsx';
 import { getStore } from '../store/index.ts';
 import { settleStore } from '../store/open.ts';
@@ -280,6 +281,12 @@ export default function SealedRoute({ path }: { path: string }) {
               <li key={r.round} data-round={r.round}>
                 <span className="sealed-round-name">
                   <b>Round {r.round}</b> against {r.opponent}
+                  {cards.size > 0 && (
+                    <DeckTags
+                      main={deckById(sealedDeckId(e.id, r.round, 'opp'))?.spec.main ?? []}
+                      lookup={(id) => cards.get(id)}
+                    />
+                  )}
                 </span>
                 <span className="sealed-round-result" data-testid="sealed-result">
                   {r.result ? RESULT[r.result] : r.round === next ? 'Next' : 'Not played yet'}

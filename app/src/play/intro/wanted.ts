@@ -10,8 +10,13 @@ export interface VersusSide {
   leader: Card | undefined;
   /** The deck's name ("Franky · Standard"). */
   deck: string;
-  /** Short facts, two or three ("Control", "50 cards"). */
+  /** Short facts about the Leader ("Life 4", "Strike"). */
   facts: readonly string[];
+  /**
+   * The deck, for its playstyle tags, which come first. The intro works them out itself, so the
+   * tag rules load with the intro's screen and not on the Play page.
+   */
+  list?: { main: readonly string[]; id: string; lookup: (id: string) => Card | undefined };
 }
 
 /** How long the intro stays before the game starts on its own. */

@@ -5,7 +5,6 @@
 import { introWanted, leaderFacts, type VersusSide } from './intro/wanted.ts';
 // The intro's screen loads when a game starts (follow-up plan: room on the Play page).
 const VersusIntro = lazy(() => import('./intro/VersusIntro.tsx'));
-import { playstyleTags } from '../decks/insight.ts';
 import { deckTitle } from '../decks/names.ts';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { PlayerId } from '@optcg/engine';
@@ -305,10 +304,8 @@ export default function PlayRoute() {
         who,
         leader,
         deck: d ? deckTitle(d) : '',
-        facts: [
-          ...(d ? playstyleTags(d.spec.main, (id) => ctl.cards.get(id), d.id) : []),
-          ...leaderFacts(leader).slice(1),
-        ],
+        facts: leaderFacts(leader).slice(1),
+        ...(d ? { list: { main: d.spec.main, id: d.id, lookup: (id) => ctl.cards.get(id) } } : {}),
       };
     };
     const hot = ctl.config.mode === 'hotseat';

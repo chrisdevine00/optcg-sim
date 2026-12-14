@@ -6,7 +6,6 @@
  */
 import { introWanted, leaderFacts, type VersusSide } from '../play/intro/wanted.ts';
 const VersusIntro = lazy(() => import('../play/intro/VersusIntro.tsx'));
-import { playstyleTags } from '../decks/insight.ts';
 import { More } from '../shell/More.tsx';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { AiTier } from '@optcg/ai';
@@ -210,10 +209,8 @@ export default function WatchRoute() {
         who: `${ctl.config.names[seat]} · ${tierWord(tier)} AI`,
         leader,
         deck: d ? deckTitle(d) : '',
-        facts: [
-          ...(d ? playstyleTags(d.spec.main, (c) => ctl.cards.get(c), d.id) : []),
-          ...leaderFacts(leader).slice(1),
-        ],
+        facts: leaderFacts(leader).slice(1),
+        ...(d ? { list: { main: d.spec.main, id: d.id, lookup: (c) => ctl.cards.get(c) } } : {}),
       };
     };
     return (

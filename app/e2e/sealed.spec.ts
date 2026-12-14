@@ -71,7 +71,7 @@ test('open packs, build a deck, and play the first round', async ({ page }, info
 
   // The rounds: three, the first one next.
   await expect(page.getByTestId('sealed-record')).toContainText('Record: 0-0');
-  await expect(page.locator('.sealed-rounds li')).toHaveCount(3);
+  await expect(page.locator('.sealed-rounds > li')).toHaveCount(3);
   await axe(page, info, 'sealed-rounds');
 
   // The event survives a reload (it is saved in this browser).

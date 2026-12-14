@@ -9,6 +9,7 @@ import { CardFace } from '../../art/index.ts';
 import './versus.css';
 
 import type { VersusSide } from './wanted.ts';
+import { playstyleTags } from '../../decks/insight.ts';
 import { INTRO_MS } from './wanted.ts';
 
 export type { VersusSide };
@@ -75,7 +76,10 @@ export function VersusIntro({
             </p>
             <p className="vs-deck">{s.deck}</p>
             <ul className="vs-facts">
-              {s.facts.map((f) => (
+              {[
+                ...(s.list ? playstyleTags(s.list.main, s.list.lookup, s.list.id) : []),
+                ...s.facts,
+              ].map((f) => (
                 <li key={f}>{f}</li>
               ))}
             </ul>

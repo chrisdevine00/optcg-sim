@@ -19,6 +19,7 @@ import { MainDeckButton } from '../decks/MainDeckControls.tsx';
 import { useMainDeck } from '../decks/mainDeck.ts';
 import { PreviewButton } from '../decks/PreviewButton.tsx';
 import { deckById, loadCards } from '../play/setup/decks.ts';
+import { DeckTags } from '../decks/DeckTags.tsx';
 import { Link, navigate } from '../router.tsx';
 import { getStore } from '../store/index.ts';
 import { settleStore } from '../store/open.ts';
@@ -110,7 +111,9 @@ export default function TrainRoute({ path }: { path: string }) {
     if (!deck) return;
     let alive = true;
     const spec = trainingSpec(deck);
-    void loadCards([spec.leader, ...spec.main, ...archetypeCardIds(deck)])
+    // The opponents' first lists too, for their playstyle tags (follow-up slice F).
+    const theirs = opponents(deck).flatMap((o) => deckById(`${o.archetypeId}#1`)?.spec.main ?? []);
+    void loadCards([spec.leader, ...spec.main, ...archetypeCardIds(deck), ...new Set(theirs)])
       .then((m) => alive && setCards(m))
       .catch(() => undefined); // the list then shows card numbers only
     return () => {
@@ -432,6 +435,13 @@ export default function TrainRoute({ path }: { path: string }) {
                   <h3>
                     {o.name} <span className="subtle">{o.leaderId}</span>
                   </h3>
+                  {cards.size > 0 && (
+                    <DeckTags
+                      main={deckById(`${o.archetypeId}#1`)?.spec.main ?? []}
+                      lookup={(id) => cards.get(id)}
+                      deckId={`${o.archetypeId}#1`}
+                    />
+                  )}
                   {o.hard && <span className="chip warning">Hard matchup</span>}
                   <span className="chip">
                     {o.extra ? 'No top-8 results counted' : `${o.share}% of the meta`}
