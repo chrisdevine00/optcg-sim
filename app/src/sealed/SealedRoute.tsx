@@ -39,6 +39,7 @@ import {
   subscribeSealed,
   type SealedEvent,
 } from './store.ts';
+import { PackOpening, PackWrap } from './PackOpening.tsx';
 import './sealed.css';
 
 const TIERS: { v: AiTier; label: string }[] = [
@@ -70,6 +71,9 @@ export default function SealedRoute({ path }: { path: string }) {
   const [editing, setEditing] = useState(false);
   const [said, setSaid] = useState('');
   const [open, setOpen] = useState<string | null>(null);
+  // The pack being opened card by card (slice 17): which event, and which pack from 1.
+  const [flip, setFlip] = useState<{ id: string; n: number } | null>(null);
+  const flipping = e && flip?.id === e.id ? flip.n : null;
   const opener = useRef<HTMLElement | null>(null);
   const storeReady = useStoreReady();
 
@@ -237,11 +241,19 @@ export default function SealedRoute({ path }: { path: string }) {
         </section>
       )}
 
-      {e && e.opened < e.packs.length && (
-        <Packs e={e} cards={cards} onInspect={inspect} onSaid={say} />
+      {e && (e.opened < e.packs.length || flipping !== null) && (
+        <Packs
+          e={e}
+          cards={cards}
+          set={spec.set}
+          view={flipping}
+          onView={(n) => setFlip(n === null ? null : { id: e.id, n })}
+          onInspect={inspect}
+          onSaid={say}
+        />
       )}
 
-      {e && e.opened >= e.packs.length && (!e.started || editing) && (
+      {e && e.opened >= e.packs.length && flipping === null && (!e.started || editing) && (
         <Builder
           e={e}
           cards={cards}
@@ -411,15 +423,22 @@ function Tile({
   );
 }
 
-/** Opening the packs, one at a time. */
+/** Opening the packs, one at a time: each is ripped open and its cards turned over one by one. */
 function Packs({
   e,
   cards,
+  set,
+  view,
+  onView,
   onInspect,
   onSaid,
 }: {
   e: SealedEvent;
   cards: ReadonlyMap<string, Card>;
+  set: string;
+  /** The pack being opened card by card, from 1; null when the packs are laid out. */
+  view: number | null;
+  onView: (n: number | null) => void;
   onInspect: InspectFn;
   onSaid: (t: string) => void;
 }) {
@@ -435,22 +454,53 @@ function Packs({
       `Pack ${n} of ${total} opened. ${best.length ? `Rare or better: ${best.join(', ')}.` : ''}`,
     );
   };
+  const rip = (n: number) => {
+    openTo(n);
+    onView(n);
+  };
   return (
     <section aria-labelledby="sealed-packs">
       <h2 id="sealed-packs">Your packs</h2>
       <p data-testid="sealed-opened">
         {e.opened} of {total} opened.
       </p>
-      <p className="sealed-actions">
-        <button type="button" className="btn primary" onClick={() => openTo(e.opened + 1)}>
-          Open pack {e.opened + 1}
-        </button>{' '}
-        <button type="button" className="btn" onClick={() => openTo(total)}>
-          Open them all
-        </button>
-      </p>
+      <ol className="pk-row" aria-hidden="true">
+        {e.packs.map((_, i) => (
+          <li key={i} className={i + 1 === (view ?? e.opened + 1) ? 'now' : undefined}>
+            <PackWrap set={set} n={i + 1} torn={i < e.opened} />
+          </li>
+        ))}
+      </ol>
+      {view !== null ? (
+        <PackOpening
+          key={view}
+          n={view}
+          total={total}
+          set={set}
+          pack={e.packs[view - 1] ?? []}
+          cards={cards}
+          onInspect={onInspect}
+          onNextPack={() => (view < total ? rip(view + 1) : onView(null))}
+          onShowPack={() => onView(null)}
+          onSkip={() => {
+            onView(null);
+            openTo(total);
+          }}
+        />
+      ) : (
+        e.opened < total && (
+          <p className="sealed-actions">
+            <button type="button" className="btn primary" onClick={() => rip(e.opened + 1)}>
+              Open pack {e.opened + 1}
+            </button>{' '}
+            <button type="button" className="btn" onClick={() => openTo(total)}>
+              Open them all
+            </button>
+          </p>
+        )
+      )}
       {e.packs
-        .slice(0, e.opened)
+        .slice(0, view !== null ? view - 1 : e.opened)
         .map((pack, i) => (
           <div key={i} className="sealed-pack">
             <h3>Pack {i + 1}</h3>

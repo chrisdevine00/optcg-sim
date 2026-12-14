@@ -2,6 +2,16 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-14 — Slice 17: pack opening
+
+- **Context:** the owner's slice 17: the pack is seen being ripped open, then the cards can be flipped through one by one. Done when each of the six sealed packs opens with the rip, cards can be flipped forward and back, and there is a way to skip to the full pool.
+- **What it is** (`app/src/sealed/PackOpening.tsx`): "Open pack N" shows the wrapper shaking, its top strip tearing away, and after 1.1 seconds (or a press) the first card comes out. The card in hand is large, with "Card 3 of 12", its name and its rarity in words; Rare or better is ringed in straw yellow. **Previous card** and **Next card** turn the cards, as do the left and right arrow keys. Pressing the card opens it to read. After the last card the same button reads "Open pack N+1", or "Build your deck" after the sixth.
+- **The wrapper is our own drawing** (CSS: a crimped strip, a navy body, a straw band with the set code). No pack art is shipped or loaded. Six small ones sit above as a row, torn once opened.
+- **Leaving:** "See the whole pack" lays the pack out as the grid it was before; "Skip to the full pool" opens every pack that is left and goes to the builder. "Open them all" is still beside "Open pack N".
+- **Calm and reduced motion:** no rip is played; the torn wrapper and the first card are there at once, and cards change with no movement.
+- **State:** a pack counts as opened when its rip starts (as before, `opened` is saved), so leaving the page mid-pack shows that pack laid out on return. Which pack is being flipped through is page state, not saved.
+- **Alternatives rejected:** cards face down to be turned up one at a time (twelve extra presses a pack, six packs); a full-screen takeover like the versus intro (the packs already opened and the count would be hidden); dragging to tear (a second gesture to teach for a one-second moment).
+
 ## 2026-12-14 — Slice 16: the versus intro
 
 - **Context:** the owner's slice 16: a boss-battle style screen before every game ("FRANKY VS LUFFY"), with a few short details, an animation and a skip button. Done when every game starts with it, skip works at once, and Calm and reduced motion give a still version.

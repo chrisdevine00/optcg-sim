@@ -5,7 +5,7 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
-## Design revisions (2026-12-09): slices 3 to 16 done; the owner asked (2026-12-10) for the slices to run without a stop between them
+## Design revisions (2026-12-09): slices 3 to 17 done; the owner asked (2026-12-10) for the slices to run without a stop between them
 
 The owner reviewed release 1.1.0 on desktop and wrote a plan of 17 slices and 10 decisions (`claude-code-prompt-design-revisions-2026-12-09.md`). It runs in steps, one slice at a time, each waiting for the owner.
 
@@ -37,7 +37,8 @@ The owner reviewed release 1.1.0 on desktop and wrote a plan of 17 slices and 10
 - **Slice 14 (Watch the AI): done 2026-12-13.** Half speed by default; the move and its reason on the board's midline; "Next move" a control of its own; an Export group (DECISIONS, same date).
 - **Slice 15 (deck insight): done 2026-12-13.** Every deck preview shows a cost curve; every deck on the Decks page and in a preview shows one or two playstyle tags worked out from its list (DECISIONS, same date).
 - **Slice 16 (versus intro): done 2026-12-14.** Every game from its start (Play and Watch) opens with the two Leaders facing each other for 3.2 seconds or until skipped; still under Calm and reduced motion (DECISIONS, same date).
-- **Next:** slice 17 (pack opening), on the owner's word.
+- **Slice 17 (pack opening): done 2026-12-14.** Each sealed pack is ripped open and its cards turned one by one, forward and back, with "Skip to the full pool"; still under Calm and reduced motion (DECISIONS, same date).
+- **Next:** the 17 slices of the owner's design revisions are done. What is left is the owner's open questions from the slices' hand-offs.
 
 ## Slice 0 (2026-12-04): the Perf workflow's `/cards` failure, found and fixed
 

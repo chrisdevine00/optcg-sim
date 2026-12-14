@@ -25,6 +25,10 @@ test('open packs, build a deck, and play the first round', async ({ page }, info
   await expect(page.getByTestId('sealed-opened')).toHaveText('0 of 6 opened.');
   await page.getByRole('button', { name: 'Open pack 1' }).click();
   await expect(page.getByTestId('sealed-opened')).toHaveText('1 of 6 opened.');
+  // The pack is ripped open and its cards turned one by one (slice 17; slice17-packs.spec.ts);
+  // here it is laid out whole.
+  await page.getByRole('button', { name: 'Show the cards' }).click();
+  await page.getByRole('button', { name: 'See the whole pack' }).click();
   await expect(page.locator('.sealed-pack').first().locator('.sealed-tile')).toHaveCount(12);
   // A card of the pack opens the inspector.
   await page.locator('.sealed-pack .sealed-face').first().click();

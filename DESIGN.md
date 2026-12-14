@@ -357,6 +357,10 @@ Only controls look pressable; a button is the only filled pill on a screen.
 - A playstyle tag is a small outlined pill (1.5px mat line, 12px semibold), two at most per deck: the pace first, then one trait. It carries its meaning as a tooltip.
 - The cost curve is nine bars in the accent color in a printed zone: the count above each bar, the cost below on a mat line, an empty cost as a 2px stub. One line in words sits beside its title.
 
+### Pack opening
+- A sealed pack is a drawn wrapper: crimped straw strip, navy body, a straw band with the set code in the display voice. Opened, the strip is gone and the top edge is ragged.
+- The rip is 1.1 seconds (shake, the strip tears away). Then one card in hand at 240px, its name in the display voice, rarity in words, Rare or better ringed in straw yellow. Cards turn in 260 ms. Under Calm and reduced motion nothing moves.
+
 ### Versus intro
 - Before a game: the screen split on a slant, your side on the mat color with an accent rule below, theirs on the dark with the opponent's orange above. Leader card, who plays it, the Leader's name in the display voice, the deck's name, up to four fact pills. "VS" on a straw yellow plate, turned 6°.
 - 3.2 seconds, or until Skip, any key or a click. Under Calm and reduced motion it is the same screen, still.
