@@ -16,6 +16,7 @@
     "@optcg/ai": "0.0.0",
     "@optcg/cards": "0.0.0",
     "@optcg/engine": "0.0.0",
+    "gsap": "^3.15.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }

@@ -32,7 +32,21 @@ export const ALLOWED: readonly string[] = [
   'CC0-1.0',
   'BlueOak-1.0.0',
   'Python-2.0', // argparse
+  // GSAP, for the sealed pack opening (owner approved the install, 2026-12-14). Free for all use,
+  // commercial included, under its own Standard licence; not open source, so named here exactly.
+  "Standard 'no charge' license: https://gsap.com/standard-license.",
 ];
+
+/**
+ * The licence text of a package that ships none in its folder, written out here with where it is
+ * published. Extend only for a package whose licence is on the allowlist above.
+ */
+const KNOWN_TEXT: Readonly<Record<string, string>> = {
+  gsap:
+    'GSAP (GreenSock Animation Platform) is used under the GreenSock Standard "no charge" ' +
+    'license, which allows its use free of charge, including in commercial projects. ' +
+    'The full text is published at https://gsap.com/standard-license.',
+};
 
 const COPYLEFT = /^(?:A|L)?GPL/i;
 
@@ -165,7 +179,7 @@ export function collect(rootDir: string, firstParty: RegExp = /^@optcg\//): Dep[
         name: String(pkg.name),
         version: String(pkg.version ?? '0.0.0'),
         license: declaredLicence(pkg),
-        text: licenceText(dir),
+        text: licenceText(dir) || (KNOWN_TEXT[String(pkg.name)] ?? ''),
       });
     }
     const wanted = {

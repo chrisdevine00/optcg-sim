@@ -2,6 +2,14 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-14 — Follow-up slices G1 and G2: a 3D pack, torn down its side, and cards that turn and throw
+
+- **Context:** the owner asked for packs that look and behave like real packs and a stack of cards, the motion of the Laws of UX deck, a One Piece pack's notch at the top right with the strip pulled down the right side, every card image loaded during the tear, and one name for skipping. Hybrid build, Blender for the tear, the browser for the rest; GSAP approved.
+- **The pack (G1):** `tools/pack/render-pack.py` models the pack in Blender (a soft pillow, crimped seals, the notch under the top seal at the right) and renders the strip coming away from the notch, bowing out and dropping out of the picture, in 19 frames side by side. The browser plays them with CSS `steps(18)` in 760 ms, shows the closed or the opened frame elsewhere (the row of six packs), and leans the pack toward the pointer with a light that follows. Two skins: `plain`, our own drawing with the set and pack number written on its band (shipped, 148 KB), and `op18`, the official OP-18 pack art from Bandai's product page (355 KB, not committed: `.gitignore` keeps it out until the owner approves; `?pack=op18` shows it in the dev server). The source photo has the pack about 200 px wide, so the art is a little soft at the size shown.
+- **The cards (G2):** the pack's cards slide out of its opened side as a face-down pile; the top card turns over (back.out(1.3), 0.75 s, lifting 6%). Next card or a drag throws it aside the way the Laws deck does (thrown past 650 px/s and 24 px, or 42% of its width; travel by pace; 22° of spin; a spring back with elastic.out(1, 0.6) when not thrown), and the next one turns over. Previous card brings the last one back in from the left at −14°. While the strip comes away, every card image of the pack is fetched. Skipping is "Skip to the full pool" everywhere.
+- **Calm and reduced motion:** no tear, no lean, no drag, no turn: the pack is shown opened and each card face up, as before.
+- **GSAP's licence:** the Standard "no charge" licence (free, commercial use included, not open source) is added to the licence allowlist by its exact name, with a note pointing to its text because the package ships none. GSAP loads only with the Sealed page (Sealed 107 KB; Play unchanged).
+
 ## 2026-12-14 — Follow-up slice F: tag marks, tags in more places, and proposed corrections
 
 - **Context:** the owner asked for each tag to have a mark, for tags in the deck pickers, and for the shipped decks' tags to be checked against known One Piece deck resources, as proposals.

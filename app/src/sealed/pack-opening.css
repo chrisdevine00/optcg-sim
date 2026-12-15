@@ -10,10 +10,8 @@
   list-style: none;
 }
 .pk-row .pk-wrap {
-  width: 56px;
-}
-.pk-row .pk-set {
-  font-size: 15px;
+  --pk-w: 56px;
+  filter: drop-shadow(0 4px 4px var(--c-black-50));
 }
 .pk-row .pk-n {
   display: none;
@@ -26,63 +24,60 @@
   outline-offset: 3px;
 }
 
-/* The wrapper: our own drawing. A crimped strip on top, the body below. */
+/* The pack (follow-up slice G1): one frame of the Blender sheet (pack-skin.ts), cropped to the
+   pack. The sprite is the whole frame, scaled so the pack fills the box and the margin around it
+   (where the torn strip flies) spills outside. */
 .pk-wrap {
+  --pk-w: 200px;
+  --pk-rx: 0;
+  --pk-ry: 0;
   position: relative;
   display: block;
   flex: none;
-  width: 200px;
-  aspect-ratio: 5 / 8;
+  width: var(--pk-w);
+  aspect-ratio: 304 / 506;
+  transform: perspective(900px) rotateX(calc(var(--pk-rx) * 1deg))
+    rotateY(calc(var(--pk-ry) * 1deg));
+  filter: drop-shadow(0 18px 18px var(--c-black-50));
 }
-.pk-top,
+.pk-sprite {
+  position: absolute;
+  left: calc(var(--pk-fx) * -100%);
+  top: calc(var(--pk-fy) * -100%);
+  width: calc(var(--pk-fw) * 100%);
+  height: calc(var(--pk-fh) * 100%);
+  background: var(--pk-sheet) 0 0 / calc(var(--pk-frames) * 100%) 100% no-repeat;
+  pointer-events: none;
+}
+.pk-wrap.torn .pk-sprite {
+  background-position-x: 100%;
+}
+/* The light on the pack, which follows its lean. */
+.pk-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  background: radial-gradient(
+    circle at calc(30% + var(--pk-ry) * 3%) calc(25% - var(--pk-rx) * 3%),
+    var(--c-white-18),
+    transparent 55%
+  );
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+/* Our own pack carries no print: the set and the pack's number, written on its band. */
 .pk-body {
   position: absolute;
-  left: 0;
-  right: 0;
-}
-.pk-top {
-  top: 0;
-  height: 9%;
-  border-radius: 4px 4px 0 0;
-  background:
-    repeating-linear-gradient(90deg, var(--c-black-35) 0 2px, transparent 2px 6px),
-    linear-gradient(var(--color-primary-hover), var(--color-primary));
-}
-.pk-body {
-  top: 9%;
-  bottom: 0;
+  inset: 26% 6% auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 4%;
-  overflow: hidden;
-  border-radius: 0 0 6px 6px;
-  background:
-    linear-gradient(115deg, transparent 0 38%, var(--c-white-18) 44%, transparent 52%),
-    linear-gradient(
-      160deg,
-      var(--color-accent) -20%,
-      var(--color-mat-zone) 38%,
-      var(--color-mat) 100%
-    );
-  box-shadow:
-    inset 0 -14px 0 -8px var(--c-black-35),
-    var(--elev-2);
-  color: var(--color-text);
-}
-/* A straw band across the body, as the title plate of a pack. */
-.pk-body::before {
-  content: '';
-  position: absolute;
-  inset: 34% -10% auto;
-  height: 30%;
-  background: var(--color-primary);
-  transform: rotate(-8deg);
+  gap: 2px;
+  transform: rotate(-17deg);
+  pointer-events: none;
 }
 .pk-set,
 .pk-n {
-  position: relative;
   font-family: var(--font-display);
   font-style: italic;
   font-weight: var(--weight-display);
@@ -91,35 +86,14 @@
 }
 .pk-set {
   color: var(--color-on-primary);
-  font-size: 44px;
-  transform: rotate(-8deg);
+  font-size: calc(var(--pk-w) * 0.2);
+  margin-top: 48%;
 }
 .pk-n {
-  margin-top: 26%;
-  font-size: 18px;
+  color: var(--color-text);
+  font-size: calc(var(--pk-w) * 0.08);
   letter-spacing: 0.04em;
-}
-/* Torn: the strip is gone and the top edge is ragged. */
-.pk-wrap.torn .pk-top {
-  display: none;
-}
-.pk-wrap.torn .pk-body {
-  border-radius: 0 0 6px 6px;
-  clip-path: polygon(
-    0 3%,
-    9% 0,
-    17% 4%,
-    26% 1%,
-    36% 5%,
-    47% 1%,
-    58% 4%,
-    69% 0,
-    80% 4%,
-    90% 1%,
-    100% 5%,
-    100% 100%,
-    0 100%
-  );
+  margin-top: 4%;
 }
 
 .pk {
@@ -141,50 +115,82 @@
   cursor: pointer;
 }
 .pk[data-phase='cards'] .pk-wrap {
-  width: 120px;
-}
-.pk[data-phase='cards'] .pk-set {
-  font-size: 28px;
-}
-.pk[data-phase='cards'] .pk-n {
-  font-size: 13px;
+  --pk-w: 120px;
 }
 
-/* The card in hand: pressing it opens it to read. */
-.pk-card {
+/* The cards (follow-up slice G2): a face-down pile, the card in hand on top, face up. */
+.pk-pile {
   position: relative;
   flex: none;
   width: min(240px, 60vw);
   aspect-ratio: 63 / 88;
-  padding: 0;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  cursor: pointer;
 }
+.pk-under,
+.pk-gone,
+.pk-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+}
+/* Down the pile, each a little lower and smaller, as the Laws of UX deck lays them. */
+.pk-under {
+  transform: translateY(calc(var(--d) * 4.5px)) scale(calc(1 - var(--d) * 0.012));
+  box-shadow: 0 2px 4px var(--c-black-35);
+  overflow: hidden;
+}
+.pk-under img,
+.pk-back img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.pk-gone {
+  z-index: 2;
+  pointer-events: none;
+}
+.pk-gone .face,
 .pk-card .face,
-.pk-card .sealed-unknown {
+.pk-card .sealed-unknown,
+.pk-gone .sealed-unknown {
   display: block;
   width: 100%;
   height: 100%;
   border-radius: 10px;
 }
-/* The cards still in the pack show as edges behind the one in hand. */
-.pk-card[data-left='1'] {
-  box-shadow: 4px 4px 0 -1px var(--color-surface-3);
+/* The card in hand: pressing it opens it to read; dragging it throws it aside. */
+.pk-card {
+  z-index: 3;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  perspective: 1000px;
+  touch-action: none;
 }
-.pk-card[data-left='2'] {
-  box-shadow:
-    4px 4px 0 -1px var(--color-surface-3),
-    8px 8px 0 -2px var(--color-surface-2);
+.pk-card.held {
+  cursor: grabbing;
 }
-.pk-card[data-left='3'] {
-  box-shadow:
-    4px 4px 0 -1px var(--color-surface-3),
-    8px 8px 0 -2px var(--color-surface-2),
-    12px 12px 0 -3px var(--color-surface-1);
+.pk-flip {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  /* Face up unless the movement turns it: Calm and reduced motion see the face. */
+  transform: rotateY(180deg);
 }
-.pk-card[data-hit] {
+.pk-front,
+.pk-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  backface-visibility: hidden;
+  box-shadow: 0 10px 22px var(--c-black-50);
+}
+.pk-front {
+  transform: rotateY(180deg);
+}
+.pk-card[data-hit] .pk-front {
   outline: 2px solid var(--color-primary);
   outline-offset: 3px;
 }
@@ -243,83 +249,19 @@
   gap: var(--space-2) var(--space-5);
 }
 
-/* Movement: the rip, the first card out of the pack, and each turn. */
-.fx .pk[data-phase='rip'] .pk-wrap {
-  animation: pk-shake 520ms var(--ease-standard) both;
-}
-.fx .pk[data-phase='rip'] .pk-top {
-  transform-origin: 0 100%;
-  animation: pk-tear 560ms 480ms cubic-bezier(0.5, 0, 0.9, 0.4) both;
-}
-.fx .pk[data-phase='rip'] .pk-body {
-  animation: pk-open 300ms 760ms var(--ease-standard) both;
-}
-.fx .pk-card {
-  animation: pk-turn-fwd 260ms var(--ease-enter) both;
-}
-.fx .pk-card[data-dir='back'] {
-  animation-name: pk-turn-back;
-}
-.fx .pk-card[data-first] {
-  animation: pk-rise 380ms var(--ease-enter) both;
+/* Movement: the tear plays once (the sprite, in steps); the cards move by GSAP (PackOpening.tsx). */
+.fx .pk-wrap.tearing .pk-sprite {
+  animation: pk-tear 760ms steps(18) 120ms both;
 }
 .fx .pk-card[data-hit] .face {
-  animation: pk-hit 700ms 160ms var(--ease-standard) both;
-}
-@keyframes pk-shake {
-  0%,
-  100% {
-    transform: none;
-  }
-  20% {
-    transform: translateX(-4px) rotate(-1.5deg);
-  }
-  45% {
-    transform: translateX(4px) rotate(1.5deg);
-  }
-  70% {
-    transform: translateX(-3px) rotate(-1deg);
-  }
+  animation: pk-hit 700ms 600ms var(--ease-standard) both;
 }
 @keyframes pk-tear {
-  0% {
-    transform: none;
-    opacity: 1;
-  }
-  35% {
-    transform: translate(4%, -40%) rotate(-9deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(70%, -260%) rotate(34deg);
-    opacity: 0;
-  }
-}
-@keyframes pk-open {
   from {
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    background-position-x: 0;
   }
   to {
-    clip-path: polygon(0 3%, 26% 1%, 47% 4%, 69% 0, 100% 5%, 100% 100%, 0 100%);
-    transform: translateY(10px);
-  }
-}
-@keyframes pk-rise {
-  from {
-    transform: translate(-60px, 30px) scale(0.6) rotate(-8deg);
-    opacity: 0;
-  }
-}
-@keyframes pk-turn-fwd {
-  from {
-    transform: perspective(900px) translateX(36px) rotateY(-62deg);
-    opacity: 0.2;
-  }
-}
-@keyframes pk-turn-back {
-  from {
-    transform: perspective(900px) translateX(-36px) rotateY(62deg);
-    opacity: 0.2;
+    background-position-x: 100%;
   }
 }
 @keyframes pk-hit {
