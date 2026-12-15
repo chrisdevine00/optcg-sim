@@ -7,7 +7,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { nextDecision, startGame } from './game-support.ts';
-import { drag, mid } from './support/drag.ts';
+import { drag, mid, settledBox } from './support/drag.ts';
 
 const LATE = 'scenario=late&seed=7&speed=step';
 const playable = (page: Page) => page.locator('[data-zone="hand"][data-glyph="play"]').first();
@@ -158,8 +158,8 @@ test.describe('by finger', () => {
     await page.locator('#confirm-attack').tap();
     expect(await nextDecision(page)).toBe('block');
     await page.locator('.hand-veil').tap();
-    const card = page.locator('[data-zone="hand"][data-glyph="play"]').first();
-    const b = (await card.boundingBox())!;
+    // The hand slides up once shown: take the grip once the card is still.
+    const b = await settledBox(page.locator('[data-zone="hand"][data-glyph="play"]').first());
     const leader = mid((await page.locator('[data-zone="my-row"].bc-leader').boundingBox())!);
     const d = await drag(
       page,

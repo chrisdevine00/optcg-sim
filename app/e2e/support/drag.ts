@@ -4,7 +4,7 @@
  * through Chromium's DevTools protocol (`Input.dispatchTouchEvent`); the page then sees pointer
  * events with `pointerType: 'touch'`, as on a tablet. The context needs `hasTouch: true`.
  */
-import type { CDPSession, Page } from '@playwright/test';
+import { expect, type CDPSession, type Locator, type Page } from '@playwright/test';
 
 export interface Pt {
   x: number;
@@ -15,6 +15,29 @@ export const mid = (b: { x: number; y: number; width: number; height: number }):
   x: b.x + b.width / 2,
   y: b.y + b.height / 2,
 });
+
+/**
+ * The element's box once it has stopped moving (two reads 80 ms apart agree). Cards slide into
+ * place after the hand is shown or a card lands; a point read mid-slide can miss the card and press
+ * whatever is under it instead (follow-up slice H: the cause of the Counter-drag flake).
+ */
+export async function settledBox(el: Locator) {
+  let last = '';
+  let box: { x: number; y: number; width: number; height: number } | null = null;
+  await expect
+    .poll(
+      async () => {
+        box = await el.boundingBox();
+        const now = box ? [box.x, box.y, box.width, box.height].map(Math.round).join() : '';
+        const still = now !== '' && now === last;
+        last = now;
+        return still;
+      },
+      { intervals: [80], timeout: 10_000 },
+    )
+    .toBe(true);
+  return box!;
+}
 
 export interface Drag {
   /** Move the pointer (or finger) to `p` in `steps` frames. */

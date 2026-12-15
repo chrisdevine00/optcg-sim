@@ -2,6 +2,12 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-14 — Follow-up slice H: the Counter-drag flake was the test, not the drag
+
+- **Context:** `drag-feel.spec.ts:152` (by finger) and `m11-slice2.spec.ts:166` (by mouse) failed now and then under parallel load: the drag never began.
+- **Cause:** after the hand is shown, its cards slide into place (about half a second). Both tests read the card's box at once and pressed 20 px in from its corner; under load the box was read mid-slide (the same card at y 619, 638, then 706), so the press landed on the cost area beside the hand.
+- **Decision:** the tests wait until the card's box has stopped moving (`settledBox` in the shared drag helper) before they press. The board is unchanged: a person sees the hand arrive before reaching for it. 50 of 50 runs pass under eight workers; 4 of 50 failed before.
+
 ## 2026-12-14 — Follow-up slices G1 and G2: a 3D pack, torn down its side, and cards that turn and throw
 
 - **Context:** the owner asked for packs that look and behave like real packs and a stack of cards, the motion of the Laws of UX deck, a One Piece pack's notch at the top right with the strip pulled down the right side, every card image loaded during the tear, and one name for skipping. Hybrid build, Blender for the tear, the browser for the rest; GSAP approved.

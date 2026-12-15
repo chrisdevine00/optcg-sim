@@ -7,6 +7,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { chooseAttack, nextDecision, startGame } from './game-support.ts';
+import { settledBox } from './support/drag.ts';
 
 /** `defend` (hotseat): Player 2 attacks Player 1's Leader, 7000 vs 5000; R shows the defender's hand. */
 async function attacked(page: Page) {
@@ -176,7 +177,8 @@ test.describe('2026-12-05: more than one Counter, and a card can be read while d
     // Hand cards overlap (each covers the right edge of the one before it): grab a card by its
     // left edge, the part that always shows.
     const grip = async () => {
-      const b = (await lit.first().boundingBox())!;
+      // Once the hand has stopped sliding into place (follow-up slice H).
+      const b = await settledBox(lit.first());
       // (and near its top: the hand peeks from the bottom edge, so a card's middle can be off-screen)
       return { x: b.x + 20, y: b.y + 14 };
     };
