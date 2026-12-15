@@ -1,6 +1,8 @@
 /**
- * Slice 17 (owner's design revisions, 2026-12-09): each of the six sealed packs opens with the
- * rip, its cards can be flipped forward and back, and there is a way to skip to the full pool.
+ * The sealed packs (slice 17; the owner's review of 2026-12-15): the next pack is in frame, sealed,
+ * until Open pack is pressed; it is torn open and its cards turned one at a time, the top one always
+ * the one that is thrown; after the last card Next pack brings the next one in, sealed; a card above
+ * Rare gathers light and bursts; and there is a way to skip to the full pool.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { serveArt } from './game-support.ts';
@@ -24,71 +26,132 @@ async function packs(page: Page) {
 const opening = (page: Page) => page.getByTestId('pack-opening');
 const count = (page: Page) => page.getByTestId('pack-count');
 
-test('each of the six packs is ripped open, then its cards turn forward and back', async ({
+const openPack = (page: Page) => page.getByRole('button', { name: 'Open pack' });
+/** To the last card. A press while a card gathers light turns it instead, so the count leads. */
+async function toLast(page: Page) {
+  await expect(async () => {
+    if (!(await count(page).textContent())?.includes('Card 12 of 12')) {
+      await page.keyboard.press('ArrowRight');
+      throw new Error('not yet');
+    }
+  }).toPass({ intervals: [20], timeout: 30_000 });
+  // The last card is face up (its name is said) before the button moves on.
+  await expect(page.getByTestId('pack-card').locator('.pk-rarity')).toBeVisible();
+}
+
+test('each of the six packs is opened by its button, then its cards turn forward and back', async ({
   page,
 }, info) => {
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   await packs(page);
   await expect(page.locator('.pk-row li')).toHaveCount(6);
-  await page.getByRole('button', { name: 'Open pack 1' }).click();
   for (let n = 1; n <= 6; n++) {
-    // The rip: the sealed wrapper, moving, with the cards not yet shown.
-    await expect(opening(page)).toHaveAttribute('data-phase', 'rip');
-    await expect(opening(page).locator('.pk-wrap:not(.torn)')).toBeVisible();
-    await expect(page.getByTestId('sealed-opened')).toHaveText(`${n} of 6 opened.`);
+    // In frame and sealed: nothing is opened until the button is pressed.
+    await expect(opening(page)).toHaveAttribute('data-phase', 'sealed');
+    await expect(page.getByRole('heading', { name: `Pack ${n} of 6` })).toBeVisible();
+    await expect(page.getByTestId('sealed-opened')).toHaveText(`${n - 1} of 6 opened.`);
     await expect(count(page)).toHaveCount(0);
+    await expect(openPack(page)).toBeFocused();
+    await openPack(page).click();
+    await expect(page.getByTestId('sealed-opened')).toHaveText(`${n} of 6 opened.`);
     if (n === 1) {
-      expect(await moving(page)).toBeGreaterThan(0);
-      // Left alone, the rip ends by itself and the first card is in hand.
-      await expect(opening(page)).toHaveAttribute('data-phase', 'cards', { timeout: 4000 });
+      // Left alone, the tear ends by itself and the first card is in hand.
+      await expect(opening(page)).toHaveAttribute('data-phase', 'cards', { timeout: 15_000 });
     } else {
       await page.getByRole('button', { name: 'Show the cards' }).click();
     }
-    await expect(opening(page).locator('.pk-wrap.torn')).toBeVisible();
     await expect(count(page)).toHaveText('Card 1 of 12');
     const next = page.getByRole('button', { name: 'Next card' });
     const prev = page.getByRole('button', { name: 'Previous card' });
     await expect(next).toBeFocused();
     await expect(prev).toBeDisabled();
     if (n === 1) {
-      const first = await page.getByTestId('pack-card').innerText();
+      const name = page.getByTestId('pack-card').locator('b');
+      await expect(name).not.toHaveText('Something shiny…');
+      const first = (await name.textContent())!;
       // Forward and back, by button and by arrow key.
       await next.click();
       await expect(count(page)).toHaveText('Card 2 of 12');
       await prev.click();
       await expect(count(page)).toHaveText('Card 1 of 12');
-      expect(await page.getByTestId('pack-card').innerText()).toBe(first);
+      await expect(name).toHaveText(first);
       await next.focus();
       await page.keyboard.press('ArrowRight');
+      await expect(count(page)).toHaveText('Card 2 of 12');
       await page.keyboard.press('ArrowRight');
       await expect(count(page)).toHaveText('Card 3 of 12');
       await page.keyboard.press('ArrowLeft');
       await expect(count(page)).toHaveText('Card 2 of 12');
       // The card in hand can be read.
+      await page.waitForTimeout(700);
       await opening(page).locator('.pk-card').click();
       await expect(page.locator('dialog.inspector')).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(page.locator('dialog.inspector')).toBeHidden();
       if (info.project.name === '720p') await axe(page, info, 'pack-opening');
-      await next.focus();
-      for (let i = 2; i < 12; i++) await page.keyboard.press('ArrowRight');
-    } else {
-      for (let i = 1; i < 12; i++) await page.keyboard.press('ArrowRight');
+      // From the card itself too: the keys go on working once it has been thrown aside.
+      await opening(page).locator('.pk-card').focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(next).toBeFocused();
     }
-    await expect(count(page)).toHaveText('Card 12 of 12');
-    // After the last card the same button opens the next pack, or goes on to the builder.
-    await page
-      .getByRole('button', { name: n < 6 ? `Open pack ${n + 1}` : 'Build your deck' })
-      .click();
+    await toLast(page);
+    // After the last card the same button brings in the next pack, or goes on to the builder.
+    await page.getByRole('button', { name: n < 6 ? 'Next pack' : 'Build your deck' }).click();
   }
   await expect(page.getByRole('heading', { level: 2, name: 'Build your deck' })).toBeVisible();
   await expect(opening(page)).toHaveCount(0);
 });
 
-test('skip to the full pool, from the rip and from the cards', async ({ page }) => {
+test('the card that is thrown aside is the one that was on top', async ({ page }) => {
   await packs(page);
-  await page.getByRole('button', { name: 'Open pack 1' }).click();
-  await expect(opening(page)).toHaveAttribute('data-phase', 'rip');
+  await openPack(page).click();
+  await page.getByRole('button', { name: 'Show the cards' }).click();
+  const slots = opening(page).locator('.pk-slot');
+  await expect(slots.first()).toHaveAttribute('data-state', 'top');
+  await page.waitForTimeout(900);
+  await page.getByRole('button', { name: 'Next card' }).click();
+  // Mid-throw: the first card is over every other one and on its way; the second has not left.
+  const where = () =>
+    slots.evaluateAll((els) =>
+      els.slice(0, 2).map((el) => ({
+        z: Number(getComputedStyle(el).zIndex),
+        x: new DOMMatrix(getComputedStyle(el).transform).m41,
+      })),
+    );
+  await expect.poll(async () => (await where())[0]!.x).toBeGreaterThan(100);
+  const [thrown, second] = await where();
+  expect(thrown!.z).toBeGreaterThan(second!.z);
+  expect(Math.abs(second!.x)).toBeLessThan(10);
+});
+
+test('a card above Rare gathers light, then lands with its rarity', async ({ page }) => {
+  await packs(page);
+  // The second card of the first pack, made a Secret Rare.
+  await page.evaluate(() => {
+    const key = 'optcg.sealed.v1';
+    const saved = JSON.parse(localStorage.getItem(key)!);
+    (Array.isArray(saved) ? saved : saved.events)[0].packs[0][1] = 'OP18-118';
+    localStorage.setItem(key, JSON.stringify(saved));
+  });
+  await page.reload();
+  await openPack(page).click();
+  await page.getByRole('button', { name: 'Show the cards' }).click();
+  await page.waitForTimeout(900);
+  await page.getByRole('button', { name: 'Next card' }).click();
+  // Not named until it is turned.
+  await expect(page.getByTestId('pack-card')).toContainText('Something shiny…');
+  // Asking again while it gathers turns it now, and does not skip it.
+  await expect(opening(page).locator('.pk-card[data-charging]')).toBeVisible();
+  // (Nor does holding the key down keep it from turning.)
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.pk-word')).toBeVisible();
+  await expect(page.locator('.pk-word')).toHaveText('Secret Rare');
+  await expect(count(page)).toHaveText('Card 2 of 12');
+  await expect(page.getByTestId('pack-card')).toContainText('Secret Rare');
+});
+
+test('skip to the full pool, from the sealed pack and from the cards', async ({ page }) => {
+  await packs(page);
   await page.getByRole('button', { name: 'Skip to the full pool' }).click();
   await expect(page.getByRole('heading', { level: 2, name: 'Build your deck' })).toBeVisible();
   await expect(page.getByTestId('sealed-pool').locator('.sealed-face').first()).toBeVisible();
@@ -97,35 +160,35 @@ test('skip to the full pool, from the rip and from the cards', async ({ page }) 
   page.once('dialog', (d) => void d.accept());
   await page.getByRole('button', { name: 'Leave this event' }).click();
   await page.getByRole('button', { name: 'Get your six packs' }).click();
-  await page.getByRole('button', { name: 'Open pack 1' }).click();
+  await openPack(page).click();
   await page.getByRole('button', { name: 'Show the cards' }).click();
   await page.getByRole('button', { name: 'See the whole pack' }).click();
-  await expect(opening(page)).toHaveCount(0);
+  // The next pack waits, sealed, over the one that was opened.
+  await expect(opening(page)).toHaveAttribute('data-phase', 'sealed');
   await expect(page.locator('.sealed-pack').first().locator('.sealed-tile')).toHaveCount(12);
-  await page.getByRole('button', { name: 'Open pack 2' }).click();
+  await openPack(page).click();
   await page.getByRole('button', { name: 'Show the cards' }).click();
   await page.getByRole('button', { name: 'Skip to the full pool' }).click();
   await expect(page.getByRole('heading', { level: 2, name: 'Build your deck' })).toBeVisible();
 });
 
 for (const how of ['reduced motion', 'Calm'] as const)
-  test(`${how}: the pack is shown torn and the cards turn with nothing moving`, async ({
-    page,
-  }) => {
+  test(`${how}: the pack is a still and the cards turn with nothing moving`, async ({ page }) => {
     if (how === 'reduced motion') await page.emulateMedia({ reducedMotion: 'reduce' });
     else await page.addInitScript(() => window.localStorage.setItem('optcg.fx.v1', 'calm'));
     await packs(page);
-    await page.getByRole('button', { name: 'Open pack 1' }).click();
+    await expect(opening(page)).toHaveAttribute('data-gl', 'off');
+    await expect(opening(page).locator('.pk-still')).toBeVisible();
+    await openPack(page).click();
     await expect(opening(page)).toHaveAttribute('data-phase', 'cards');
-    await expect(opening(page).locator('.pk-wrap.torn')).toBeVisible();
     await expect(count(page)).toHaveText('Card 1 of 12');
     expect(await moving(page)).toBe(0);
     await page.getByRole('button', { name: 'Next card' }).click();
     await expect(count(page)).toHaveText('Card 2 of 12');
     expect(await moving(page)).toBe(0);
-    expect(
-      await opening(page)
-        .locator('.pk-card')
-        .evaluate((el) => getComputedStyle(el).animationName),
-    ).toBe('none');
+    // Each card is simply there, face up, where it lies.
+    const card = opening(page).locator('.pk-card');
+    expect(await card.evaluate((el) => getComputedStyle(el).transform)).toBe('none');
+    await expect(card.locator('.pk-front')).toBeVisible();
+    await page.screenshot({ path: test.info().outputPath('still.png') });
   });

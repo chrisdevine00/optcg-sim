@@ -2,6 +2,18 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-15 — The pack opening rebuilt: a live 3D pack, a button for each step, and a show for cards above Rare
+
+- **Context:** the owner's review of G1 and G2: the pack should be in frame from the start, tilt and bend under the pointer, and open only by its button; the light was dull and the tear not dynamic; after the last card the button should be Next pack, with the next one arriving sealed; the cards seemed to cycle in the wrong order; cards above Rare should come with an effect. Any library allowed.
+- **The pack is drawn live with Three.js** (MIT, `app/src/sealed/pack-stage.ts`), not played from rendered frames, because a picture cannot be bent. It is a foil pillow whose points are placed again each frame: hover tilts, flexes and dents it, a drag bends it hard, and springs bring it back. Foil material (metal, clear coat, a thin-film rainbow, creases) lit by a dark studio of strip lights. Replaces G1's Blender sheets and script.
+- **The notch is on the top edge**, at 84% across, read off the official product photo; G1 had put it on the side. The tear starts there and runs down.
+- **The art is now a flat front**, `op18-art.webp` (153 KB), cut from the same approved photo by `tools/pack/make-art.mjs`. The photo holds the pack at 343 px wide (G1's note said about 200), so it is clearly sharper than the old sheet (355 KB), which is gone. If it cannot load, the pack wears our own drawing.
+- **The steps:** sealed pack in frame, Open pack, the tear, the cards, Next pack, the next pack sealed. "Skip to the full pool" replaces "Open them all". The pack, the tear and the pile share one spot, so nothing around them moves.
+- **The order was right but drawn wrong:** the thrown card flew off *under* the next one, so the second card seemed to leave. Each card is now one element for the whole pack, and the thrown one is over the pile.
+- **Above Rare** (`hit-fx.ts`; Leader, Super Rare, Special, alternate art, Secret Rare, each bigger than the last): the room dims, light gathers, the card shakes, then spins up and lands with sparks and its rarity. It is not named before it turns, and pressing Next while it gathers turns it rather than skipping it. Leaders count as above Rare (one in about six packs).
+- **Calm, reduced motion, no WebGL:** a still of the pack and cards face up, as before.
+- **Size:** Three.js is its own file (148 KB gz), fetched only when a pack is in frame with effects on. Play is unchanged.
+
 ## 2026-12-15 — The OP-18 pack art ships (owner approval at the slices A to H review)
 
 - **Decision:** the owner approved shipping the official OP-18 pack art. The Sealed pack now uses the `op18` skin: Bandai's product photo of the pack, mapped onto our Blender pack and its tear, in one file, `app/public/pack/op18-sheet.webp` (355 KB). CLAUDE.md lists it as the second shipped exception, after the three card backs.

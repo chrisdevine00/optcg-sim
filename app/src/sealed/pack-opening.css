@@ -1,207 +1,278 @@
-/* Opening a sealed pack (PackOpening.tsx). Still by default; every movement is under `.fx`. */
-
-/* The six packs in a row: sealed, or torn once opened. */
-.pk-row {
+/* Opening the sealed packs (PackOpening.tsx). Still by default: what moves is under `.moving`
+   (Effects on Full, motion not reduced) and is moved by GSAP and the 3D pack (pack-stage.ts). */
+.sealed-packs-head {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
-  margin: var(--space-3) 0;
-  padding: 0;
-  list-style: none;
+  align-items: baseline;
+  gap: 0 var(--space-4);
 }
-.pk-row .pk-wrap {
-  --pk-w: 56px;
-  filter: drop-shadow(0 4px 4px var(--c-black-50));
-}
-.pk-row .pk-n {
-  display: none;
-}
-.pk-row .torn {
-  opacity: 0.45;
-}
-.pk-row .now .pk-wrap {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 3px;
+.sealed-packs-head p {
+  margin: 0;
+  color: var(--color-text-muted);
 }
 
-/* The pack (follow-up slice G1): one frame of the Blender sheet (pack-skin.ts), cropped to the
-   pack. The sprite is the whole frame, scaled so the pack fills the box and the margin around it
-   (where the torn strip flies) spills outside. */
-.pk-wrap {
-  --pk-w: 200px;
-  --pk-rx: 0;
-  --pk-ry: 0;
-  position: relative;
-  display: block;
-  flex: none;
-  width: var(--pk-w);
-  aspect-ratio: 304 / 506;
-  transform: perspective(900px) rotateX(calc(var(--pk-rx) * 1deg))
-    rotateY(calc(var(--pk-ry) * 1deg));
-  filter: drop-shadow(0 18px 18px var(--c-black-50));
-}
-.pk-sprite {
-  position: absolute;
-  left: calc(var(--pk-fx) * -100%);
-  top: calc(var(--pk-fy) * -100%);
-  width: calc(var(--pk-fw) * 100%);
-  height: calc(var(--pk-fh) * 100%);
-  background: var(--pk-sheet) 0 0 / calc(var(--pk-frames) * 100%) 100% no-repeat;
-  pointer-events: none;
-}
-.pk-wrap.torn .pk-sprite {
-  background-position-x: 100%;
-}
-/* The light on the pack, which follows its lean. */
-.pk-glare {
-  position: absolute;
-  inset: 0;
-  border-radius: 4px;
-  background: radial-gradient(
-    circle at calc(30% + var(--pk-ry) * 3%) calc(25% - var(--pk-rx) * 3%),
-    var(--c-white-18),
-    transparent 55%
-  );
-  mix-blend-mode: screen;
-  pointer-events: none;
-}
-/* Our own pack carries no print: the set and the pack's number, written on its band. */
-.pk-body {
-  position: absolute;
-  inset: 26% 6% auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  transform: rotate(-17deg);
-  pointer-events: none;
-}
-.pk-set,
-.pk-n {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: var(--weight-display);
-  text-transform: uppercase;
-  line-height: 1;
-}
-.pk-set {
-  color: var(--color-on-primary);
-  font-size: calc(var(--pk-w) * 0.2);
-  margin-top: 48%;
-}
-.pk-n {
-  color: var(--color-text);
-  font-size: calc(var(--pk-w) * 0.08);
-  letter-spacing: 0.04em;
-  margin-top: 4%;
+/* A thrown card leaves the page without widening it. */
+.page.sealed {
+  overflow-x: clip;
 }
 
+/* One frame for the whole opening: the pack, the tear and the cards share the same spot, so
+   nothing around them shifts from one to the next. */
 .pk {
-  margin: var(--space-4) 0 var(--space-6);
-  padding: var(--space-5);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  align-items: center;
+  gap: var(--space-5);
+  min-height: 490px;
+  margin: var(--space-3) 0 var(--space-6);
+  padding: var(--space-4) var(--space-6);
   border: 1.5px solid var(--color-mat-rule);
   border-radius: var(--radius-3);
-  background: var(--color-mat);
+  background: radial-gradient(
+    ellipse 46% 70% at 36% 46%,
+    var(--color-mat-zone),
+    var(--color-mat) 78%
+  );
+}
+/* The 3D pack's canvas runs past the frame above and below, for what flies out of it. */
+.pk-gl {
+  position: absolute;
+  inset: -110px 0;
+  z-index: 3;
+  width: 100%;
+  height: calc(100% + 220px);
+  pointer-events: none;
+  /* What flies past the canvas fades out instead of being cut. */
+  mask-image:
+    linear-gradient(transparent, black 70px, black calc(100% - 70px), transparent),
+    linear-gradient(90deg, transparent, black 50px, black calc(100% - 50px), transparent);
+  mask-composite: intersect;
+}
+.pk[data-gl='off'] .pk-gl,
+.pk[data-phase='cards'] .pk-gl {
+  visibility: hidden;
 }
 .pk-stage {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-6);
-  min-height: 340px;
-}
-.pk[data-phase='rip'] .pk-stage {
-  cursor: pointer;
-}
-.pk[data-phase='cards'] .pk-wrap {
-  --pk-w: 120px;
-}
-
-/* The cards (follow-up slice G2): a face-down pile, the card in hand on top, face up. */
-.pk-pile {
   position: relative;
-  flex: none;
-  width: min(240px, 60vw);
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+}
+.pk[data-phase='sealed'][data-gl='on'] .pk-stage {
+  cursor: grab;
+  /* A sideways drag bends the pack; up and down still scrolls the page. */
+  touch-action: pan-y;
+}
+.pk[data-phase='sealed'][data-gl='on'] .pk-stage:active {
+  cursor: grabbing;
+}
+.pk-spot {
+  position: relative;
+  z-index: 1;
+  width: min(224px, 54vw);
   aspect-ratio: 63 / 88;
 }
-.pk-under,
-.pk-gone,
-.pk-card {
+.pk-still {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 112%;
+  height: auto;
+  translate: -50% -50%;
+  filter: drop-shadow(0 18px 18px var(--c-black-50));
+}
+/* While the 3D pack is fetched the still waits a moment, so it does not blink in and out. */
+.pk[data-gl='loading'] .pk-still {
+  animation: pk-wait 300ms 900ms both;
+}
+@keyframes pk-wait {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The cards: one pile, the card in hand on top. */
+.pk.moving .pk-spot:not([data-live]) .pk-slot {
+  opacity: 0;
+}
+.pk-slot {
   position: absolute;
   inset: 0;
-  border-radius: 10px;
-}
-/* Down the pile, each a little lower and smaller, as the Laws of UX deck lays them. */
-.pk-under {
-  transform: translateY(calc(var(--d) * 4.5px)) scale(calc(1 - var(--d) * 0.012));
-  box-shadow: 0 2px 4px var(--c-black-35);
-  overflow: hidden;
-}
-.pk-under img,
-.pk-back img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 10px;
-}
-.pk-gone {
-  z-index: 2;
-  pointer-events: none;
-}
-.pk-gone .face,
-.pk-card .face,
-.pk-card .sealed-unknown,
-.pk-gone .sealed-unknown {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 10px;
-}
-/* The card in hand: pressing it opens it to read; dragging it throws it aside. */
-.pk-card {
-  z-index: 3;
   padding: 0;
   border: 0;
+  border-radius: 10px;
   background: none;
-  cursor: pointer;
-  perspective: 1000px;
+  perspective: 1100px;
   touch-action: none;
+}
+.pk-card {
+  cursor: pointer;
 }
 .pk-card.held {
   cursor: grabbing;
+}
+.pk:not(.moving) .pk-slot[data-state='gone'] {
+  visibility: hidden;
+}
+.pk:not(.moving) .pk-slot[data-state='under'] {
+  transform: translateY(9px) scale(0.975);
+}
+.pk:not(.moving) .pk-slot[data-state='under'] :is(.pk-front, .pk-back) {
+  box-shadow: none;
+}
+.pk:not(.moving) .pk-card {
+  z-index: 1;
 }
 .pk-flip {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  /* Face up unless the movement turns it: Calm and reduced motion see the face. */
+}
+/* Where nothing moves, the card in hand is simply face up. */
+.pk:not(.moving) .pk-card .pk-flip {
   transform: rotateY(180deg);
 }
 .pk-front,
 .pk-back {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   border-radius: 10px;
   backface-visibility: hidden;
-  box-shadow: 0 10px 22px var(--c-black-50);
+  box-shadow: 0 8px 16px var(--c-black-40);
 }
 .pk-front {
   transform: rotateY(180deg);
 }
-.pk-card[data-hit] .pk-front {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 3px;
+.pk-back img,
+.pk-front .face,
+.pk-front .sealed-unknown {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  object-fit: cover;
 }
-.pk-card:focus-visible {
+.pk-slot:focus-visible {
   outline: var(--focus-width) solid var(--color-focus);
   outline-offset: var(--focus-gap);
 }
 
+/* Above Rare: foil that runs with the pointer, and the light around the card (hit-fx.ts). */
+.pk-holo {
+  --x: calc(var(--hx, 0.35) * 100%);
+  --y: calc(var(--hy, 0.3) * 100%);
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at var(--x) var(--y), var(--c-white-55), transparent 46%),
+    repeating-linear-gradient(
+      115deg,
+      var(--c-pink-45) 0%,
+      var(--c-lemon-50) 9%,
+      var(--c-cyan-50) 18%,
+      var(--c-pink-45) 27%
+    );
+  background-position:
+    0 0,
+    var(--x) var(--y);
+  background-size:
+    100% 100%,
+    260% 260%;
+  mix-blend-mode: color-dodge;
+  opacity: 0.34;
+  pointer-events: none;
+}
+.pk-slot[data-tier='secret'] .pk-holo {
+  background-image:
+    radial-gradient(circle at var(--x) var(--y), var(--c-white-70), transparent 46%),
+    repeating-linear-gradient(
+      115deg,
+      var(--c-amber-60) 0%,
+      var(--c-cream-60) 9%,
+      var(--c-pink-45) 18%,
+      var(--c-amber-60) 27%
+    );
+  opacity: 0.4;
+}
+.pk-fx {
+  position: absolute;
+  inset: -110px -60px;
+  z-index: 0;
+  width: calc(100% + 120px);
+  height: calc(100% + 220px);
+  pointer-events: none;
+  mask-image: radial-gradient(closest-side, black 60%, transparent);
+}
+.pk-fx.over {
+  z-index: 4;
+  mask-image: radial-gradient(closest-side, black 86%, transparent);
+}
+/* The room goes dark while a card gathers light. */
+.pk::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: var(--c-06080b);
+  opacity: var(--pk-dim, 0);
+  pointer-events: none;
+}
+/* Its rarity, landing across it. */
+.pk-word {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 5;
+  translate: -50% 108px;
+  padding: 0 0.3em;
+  border-radius: 4px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: italic var(--weight-display) clamp(34px, 5vw, 58px) / 1.1 var(--font-display);
+  text-transform: uppercase;
+  white-space: nowrap;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .pk-side {
-  flex: 0 1 300px;
+  position: relative;
+  z-index: 6;
   min-width: 0;
+}
+.pk-title {
+  margin: 0;
+  font: italic var(--weight-display) 34px / 1 var(--font-display);
+  text-transform: uppercase;
+}
+.pk-hint {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+}
+/* The six packs, small: opened ones faded, the one in hand outlined. */
+.pk-row {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+.pk-row img {
+  display: block;
+  border-radius: 2px;
+}
+.pk-row .done {
+  opacity: 0.3;
+}
+.pk-row .now {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 .pk-count {
   margin: 0;
@@ -249,29 +320,17 @@
   gap: var(--space-2) var(--space-5);
 }
 
-/* Movement: the tear plays once (the sprite, in steps); the cards move by GSAP (PackOpening.tsx). */
-.fx .pk-wrap.tearing .pk-sprite {
-  animation: pk-tear 760ms steps(18) 120ms both;
-}
-.fx .pk-card[data-hit] .face {
-  animation: pk-hit 700ms 600ms var(--ease-standard) both;
-}
-@keyframes pk-tear {
-  from {
-    background-position-x: 0;
+@media (max-width: 760px) {
+  .pk {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-4);
   }
-  to {
-    background-position-x: 100%;
+  .pk-stage {
+    min-height: 430px;
   }
-}
-@keyframes pk-hit {
-  0% {
-    box-shadow: 0 0 0 0 var(--color-primary);
-  }
-  40% {
-    box-shadow: 0 0 36px 6px var(--color-primary);
-  }
-  100% {
-    box-shadow: 0 0 14px 0 var(--color-primary);
+  /* The same height through the opening, so the pile stays under the 3D cards. */
+  .pk-side {
+    min-height: 264px;
   }
 }

@@ -23,9 +23,9 @@ test('open packs, build a deck, and play the first round', async ({ page }, info
 
   // The packs open one at a time: twelve cards each.
   await expect(page.getByTestId('sealed-opened')).toHaveText('0 of 6 opened.');
-  await page.getByRole('button', { name: 'Open pack 1' }).click();
+  await page.getByRole('button', { name: 'Open pack' }).click();
   await expect(page.getByTestId('sealed-opened')).toHaveText('1 of 6 opened.');
-  // The pack is ripped open and its cards turned one by one (slice 17; slice17-packs.spec.ts);
+  // The pack is torn open and its cards turned one by one (slice 17; slice17-packs.spec.ts);
   // here it is laid out whole.
   await page.getByRole('button', { name: 'Show the cards' }).click();
   await page.getByRole('button', { name: 'See the whole pack' }).click();
@@ -35,7 +35,7 @@ test('open packs, build a deck, and play the first round', async ({ page }, info
   await expect(page.locator('dialog.inspector')).toBeVisible();
   await page.keyboard.press('Escape');
   await axe(page, info, 'sealed-packs');
-  await page.getByRole('button', { name: 'Open them all' }).click();
+  await page.getByRole('button', { name: 'Skip to the full pool' }).click();
 
   // Building: an empty deck is 40 short, in the engine's words, and the rounds cannot start.
   await expect(page.getByRole('heading', { level: 2, name: 'Build your deck' })).toBeVisible();
