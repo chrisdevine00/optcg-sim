@@ -22,5 +22,3 @@ app/a11y/results/
 local/
 /rule_manual.pdf
 
-# The official OP-18 pack art (follow-up slice G1) is shipped only once the owner approves it.
-app/public/pack/op18-*

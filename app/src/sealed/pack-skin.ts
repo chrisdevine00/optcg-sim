@@ -3,15 +3,14 @@
  * tear (`tools/pack/render-pack.py`) into one sprite sheet per skin: frame 0 is the closed pack,
  * the last frame the opened one, side by side.
  *
- * - `plain` is our own drawing and ships.
- * - `op18` is the official OP-18 pack art. It ships only once the owner approves it (CLAUDE.md
- *   lists the shipped exceptions); until then its files stay out of git (.gitignore) and it can be
- *   seen in the dev server with `?pack=op18`. On approval: commit `app/public/pack/op18-*`, drop
- *   the ignore line, set SHIPPED to 'op18' and add the exception to CLAUDE.md.
+ * - `op18` is the official OP-18 pack art from Bandai's product page, shipped as an exception the
+ *   owner approved on 2026-12-15 (CLAUDE.md lists the exceptions). This is the shipped skin.
+ * - `plain` is our own drawing, with the set and pack number written on it; it stays for a set
+ *   without official pack art. In the dev server `?pack=plain` shows it.
  */
 export type PackSkin = 'plain' | 'op18';
 
-const SHIPPED: PackSkin = 'plain';
+const SHIPPED: PackSkin = 'op18';
 
 export function packSkin(): PackSkin {
   if (import.meta.env.DEV && typeof location !== 'undefined') {

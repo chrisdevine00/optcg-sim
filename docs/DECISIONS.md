@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-15 — The OP-18 pack art ships (owner approval at the slices A to H review)
+
+- **Decision:** the owner approved shipping the official OP-18 pack art. The Sealed pack now uses the `op18` skin: Bandai's product photo of the pack, mapped onto our Blender pack and its tear, in one file, `app/public/pack/op18-sheet.webp` (355 KB). CLAUDE.md lists it as the second shipped exception, after the three card backs.
+- **Only what is used:** the separate closed-pack images (`*-closed.webp`) were never loaded by the app (the sheet's first frame is the closed pack), so neither is shipped; `plain-closed.webp` is removed.
+- **The plain pack stays** for a set with no official pack art; `?pack=plain` shows it in the dev server.
+- **Known limit:** the source photo has the pack about 200 px wide, so the art is a little soft at the size shown. A sharper official image can replace it by re-running `tools/pack/render-pack.py op18 <out> <art.webp>`.
+
 ## 2026-12-14 — Watch at 720p: the "One move at a time" hint removed (found by the final full run)
 
 - **Context:** the full e2e run after slices A to H failed one test: at 1280 x 720 the latest decision's reason in the Watch rail was cut to one line (39% shown). Slice B had put a "One move at a time" hint on its own line under the pace buttons, and the rail's header grew by a line.
