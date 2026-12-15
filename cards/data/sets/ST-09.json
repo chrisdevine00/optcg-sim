@@ -607,6 +607,16 @@
      "source": "optcgapi",
      "product": "ST-09",
      "rarity": "C"
+    },
+    {
+     "artworkId": "ST09-012_p1",
+     "imageUrls": {
+      "full": "ST09/ST09-012_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Gift Collection 2023"
     }
    ],
    "legality": {

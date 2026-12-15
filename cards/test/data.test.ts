@@ -72,20 +72,24 @@ describe('OP-18 from Limitless card pages (ADR 0015)', () => {
     ]);
   });
 
-  it('records the source per card, and every card has its Limitless scan (owner, 2026-11-29)', () => {
+  it('records the source per card; every card has a scan (optcgapi has had the set since 2026-12-15)', () => {
     for (const c of op18.cards) {
+      // The text stays the one read from Limitless and verified; the scans are optcgapi's.
       expect(c.dataSource, c.id).toBe('limitless');
       expect(c.sourceUrl).toBe(`https://onepiece.limitlesstcg.com/cards/${c.id}`);
-      for (const a of c.artworks)
-        expect(a).toMatchObject({
-          source: 'limitless',
-          imageUrls: { full: `OP18/${a.artworkId}_EN.webp` },
-        });
+      for (const a of c.artworks) {
+        expect(a.source, a.artworkId).toBe('optcgapi');
+        expect(a.imageUrls.full, a.artworkId).toMatch(new RegExp(`^${c.id}`));
+      }
     }
-    // Every other card still comes from optcgapi.
-    const others = [...cards.values()].filter((c) => c.set !== 'OP-18');
-    expect(others.filter((c) => c.dataSource !== undefined)).toEqual([]);
-    expect(manifest.source).toMatch(/OP-18 from Limitless card pages/);
+  });
+
+  it('takes ST-37, ST-38 and the promos optcgapi lacks from Limitless, and nothing else', () => {
+    const from = new Map<string, number>();
+    for (const c of cards.values())
+      if (c.dataSource === 'limitless') from.set(c.set, (from.get(c.set) ?? 0) + 1);
+    expect(Object.fromEntries(from)).toEqual({ 'OP-18': 119, 'ST-37': 17, 'ST-38': 17, P: 11 });
+    expect(manifest.source).toMatch(/ST-37, ST-38, P from Limitless card pages/);
   });
 
   it('keeps the printed minus and splits types on the slash (OP18-021 Franky)', () => {

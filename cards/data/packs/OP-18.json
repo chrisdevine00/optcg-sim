@@ -4,7 +4,12 @@
   "cardsPerPack": 12,
   "packsPerPlayer": 6,
   "estimate": true,
-  "source": "Bandai does not publish what is in a pack. Cards per pack: retailer listings of the English OP-18 booster (12 cards). Slots and odds: community counts of opened English boxes (foilkraken.com/guides/one-piece-pull-rates, read 2026-12-04): 7 Commons, 3 Uncommons and 2 Rare-or-better per pack; about 4 Leaders, 7 Super Rares and 0.6 Secret Rares in a 24-pack box. Alternate-art and DON!! cards are not modelled.",
+  "source": "Bandai does not publish what is in a pack. Cards per pack: retailer listings of the English OP-18 booster (12 cards). Slots and odds: community counts of opened English boxes (foilkraken.com/guides/one-piece-pull-rates, read 2026-12-04): 7 Commons, 3 Uncommons and 2 Rare-or-better per pack; about 4 Leaders, 7 Super Rares and 0.6 Secret Rares in a 24-pack box. Alternate arts (same page, read 2026-12-15), per box: 1.3 alternate arts of a Rare, Super Rare or Secret Rare, 1 Leader alternate art in 3 boxes, 1 Special in 6, 1 Treasure Rare in 12, 1 manga or super alternate art in 40; each kind's printings are taken as equally likely. Specials that reprint other sets' cards, and DON!! cards, are not modelled.",
+  "alternates": {
+    "packsPerBox": 24,
+    "perBox": { "alt": 1.3, "leader": 0.333, "special": 0.167, "treasure": 0.083, "super": 0.025 },
+    "printings": { "alt": 19, "leader": 6, "special": 6, "treasure": 1, "super": 5 }
+  },
   "slots": [
     {
       "count": 7,

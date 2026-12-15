@@ -15,7 +15,7 @@ import {
 } from 'react';
 import { CATEGORIES, type Card, type CardCategory } from '@optcg/cards';
 import { manifest } from '@optcg/cards/browser';
-import { CardFace } from '../art/index.ts';
+import { ArtChoiceContext, artworkIn, printingsOf, CardFace } from '../art/index.ts';
 import { META_IDS } from '../cards/meta.ts';
 import { emptyFilters, filterCards, type CostFilter } from '../cards/filters.ts';
 import { deckTitle } from './names.ts';
@@ -24,6 +24,7 @@ import { useAllCards } from './allCards.ts';
 import { DeckFinder, finderRows, type FinderRow } from './DeckFinder.tsx';
 import { ExportDialog } from './ExportDialog.tsx';
 import { ImportDialog } from './ImportDialog.tsx';
+import { Inspector } from '../cards/Inspector.tsx';
 import { cycleArt, isGridKey, moveFocus } from './keys.ts';
 import {
   addCopy,
@@ -190,6 +191,13 @@ export function Editor({ deck, cards }: { deck: SavedDeck; cards: Map<string, Ca
   });
   const [shown, setShown] = useState(PAGE);
   const [dialog, setDialog] = useState<'import' | 'export' | null>(null);
+  /** The card whose printings are open, and the button that opened them. */
+  const [artOf, setArtOf] = useState<Card | null>(null);
+  const artOpener = useRef<HTMLElement | null>(null);
+  const openArt = (c: Card, from: HTMLElement) => {
+    artOpener.current = from;
+    setArtOf(c);
+  };
   const [said, setSaid] = useState('');
   const search = useRef<HTMLInputElement>(null);
   const listTitle = useRef<HTMLHeadingElement>(null);
@@ -394,524 +402,552 @@ export function Editor({ deck, cards }: { deck: SavedDeck; cards: Map<string, Ca
       : null;
 
   return (
-    <main className="builder" id="main">
-      <h1 className="sr-only">Deck builder</h1>
-      <section className="builder-browse" aria-label="Card browser">
-        <div className="builder-search">
-          <label className="sr-only" htmlFor="deck-search">
-            Search cards
-          </label>
-          <input
-            id="deck-search"
-            ref={search}
-            className="input"
-            type="search"
-            placeholder="Search name, ID, type or text   /"
-            value={f.query}
-            onChange={(e) => patch({ query: e.target.value })}
-            onKeyDown={(e) => {
-              // Down goes from the search box straight to the results, past the filters.
-              if (e.key === 'ArrowDown' && shownCards.length > 0) {
-                e.preventDefault();
-                focusTile(activeTile);
-              }
-            }}
-          />
-          <span className="muted small" role="status">
-            {results.length} result{results.length === 1 ? '' : 's'}
-            {leader
-              ? f.fitOnly
-                ? ` · ${leader.colors.join('/')} (your Leader)`
-                : ''
-              : ' · choose a Leader'}
-          </span>
-        </div>
-        <div className="builder-filters">
-          {leader && (
-            <>
-              <label className="sr-only" htmlFor="deck-cost">
-                Cost
-              </label>
-              <select
-                id="deck-cost"
-                className="input fselect"
-                value={f.cost}
-                onChange={(e) => patch({ cost: e.target.value as CostFilter })}
-              >
-                <option value="">Any cost</option>
-                {COSTS.map((c) => (
-                  <option key={c} value={c}>
-                    Cost {c}
-                  </option>
-                ))}
-              </select>
-              <label className="sr-only" htmlFor="deck-cat">
-                Category
-              </label>
-              <select
-                id="deck-cat"
-                className="input fselect"
-                value={f.category}
-                onChange={(e) => patch({ category: e.target.value as BrowserFilters['category'] })}
-              >
-                <option value="">Any category</option>
-                {CATEGORIES.filter((c) => c !== 'Leader').map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-              <Toggle on={f.fitOnly} onChange={(v) => patch({ fitOnly: v })}>
-                Leader’s colors
-              </Toggle>
-            </>
-          )}
-          <Toggle on={f.legalOnly} onChange={(v) => patch({ legalOnly: v })}>
-            {deck.format === 'standard' ? 'Standard-legal' : 'Not banned'}
-          </Toggle>
-          <Toggle on={f.metaOnly} onChange={(v) => patch({ metaOnly: v })}>
-            In meta lists
-          </Toggle>
-          <Toggle on={f.automatedOnly} onChange={(v) => patch({ automatedOnly: v })}>
-            Automated only
-          </Toggle>
-        </div>
-        <div className="builder-scroll">
-          <a
-            className="skip-link"
-            href="#deck-name"
-            onClick={(e) => {
-              // Past the card grid to the deck (review M6-2, M6-3, N-2).
-              e.preventDefault();
-              document.getElementById('deck-name')?.focus();
-            }}
-          >
-            Skip to the deck
-          </a>
-          <p id="grid-keys" className="sr-only">
-            Arrow keys move between cards. Enter or plus adds a copy, Backspace or minus removes
-            one, A changes the art, Escape returns to search.
-          </p>
-          <ul
-            ref={gridRef}
-            className="builder-grid"
-            aria-label={leader ? 'Cards' : 'Leaders'}
-            aria-describedby="grid-keys"
-          >
-            {shownCards.map((c, i) => {
-              const n = countOf(deck.main, c.id);
-              const over = n > MAX_COPIES;
-              return (
-                <li
-                  key={c.id}
-                  className={`btile${n ? ' in-deck' : ''}${flagged.has(c.id) ? ' bad' : ''}`}
-                  // One tab stop: the active tile is in the order, the rest are reached by arrows.
-                  tabIndex={i === activeTile ? 0 : -1}
-                  aria-label={
-                    leader
-                      ? `${c.name} ${c.id}, ${n} of ${MAX_COPIES} in the deck`
-                      : `${c.name} ${c.id}, Leader`
-                  }
-                  data-tile={i}
-                  onFocus={() => setGridIdx(i)}
-                  onKeyDown={(e) => tileKeys(e, c, i)}
-                >
-                  <span className="btile-face" title={`${c.name} ${c.id}`}>
-                    <CardFace card={c} artwork={artworkFor(c, deck)} tile />
-                  </span>
-                  <span className="btile-name subtle num">{c.id}</span>
-                  {leader ? (
-                    <span className="btile-ctl">
-                      <button
-                        type="button"
-                        className="iconbtn"
-                        aria-label={`Remove one ${c.name} ${c.id}`}
-                        // The keys on the tile do this; the buttons are for the pointer, out of the
-                        // tab order (review M6-3, N-2). Not `disabled`: it would drop focus (M6-2).
-                        tabIndex={-1}
-                        aria-disabled={n === 0 ? true : undefined}
-                        onClick={() => remove(c.id)}
-                      >
-                        −
-                      </button>
-                      <span className={`num ${over ? 'danger' : ''}`}>
-                        {over ? '✕ ' : ''}
-                        {n}/{MAX_COPIES}
-                      </span>
-                      <button
-                        type="button"
-                        className="iconbtn"
-                        aria-label={`Add one ${c.name} ${c.id}`}
-                        tabIndex={-1}
-                        onClick={() => add(c)}
-                      >
-                        +
-                      </button>
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      className="btn small"
-                      tabIndex={-1}
-                      aria-label={`Choose ${c.name} ${c.id} as Leader`}
-                      onClick={() => chooseLeader(c)}
-                    >
-                      Choose
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-          {results.length > shown && (
-            <button
-              type="button"
-              className="btn show-more"
-              onClick={() => setShown((s) => s + PAGE)}
-            >
-              Show {Math.min(PAGE, results.length - shown)} more ({shown} of {results.length} shown)
-            </button>
-          )}
-        </div>
-      </section>
-
-      <section className="builder-deck" aria-label="Deck">
-        <a
-          className="skip-link"
-          href="#grid"
-          onClick={(e) => {
-            // And back: from the deck to the card grid (review N-2).
-            e.preventDefault();
-            (gridTiles()[activeTile] ?? search.current)?.focus();
-          }}
-        >
-          Skip to the card grid
-        </a>
-        <div className="builder-deck-head">
-          <label className="sr-only" htmlFor="deck-name">
-            Deck name
-          </label>
-          <input
-            id="deck-name"
-            className="input deck-name"
-            value={deck.name}
-            onChange={(e) => update({ ...deck, name: e.target.value })}
-          />
-          <div className="builder-deck-meta">
-            {leader ? (
-              <span className="chip outline">
-                Leader {leader.id} {leader.name}
-              </span>
-            ) : (
-              <span className="chip warning">No Leader</span>
-            )}
+    <ArtChoiceContext.Provider value={deck.art}>
+      <main className="builder" id="main">
+        <h1 className="sr-only">Deck builder</h1>
+        <section className="builder-browse" aria-label="Card browser">
+          <div className="builder-search">
+            <label className="sr-only" htmlFor="deck-search">
+              Search cards
+            </label>
+            <input
+              id="deck-search"
+              ref={search}
+              className="input"
+              type="search"
+              placeholder="Search name, ID, type or text   /"
+              value={f.query}
+              onChange={(e) => patch({ query: e.target.value })}
+              onKeyDown={(e) => {
+                // Down goes from the search box straight to the results, past the filters.
+                if (e.key === 'ArrowDown' && shownCards.length > 0) {
+                  e.preventDefault();
+                  focusTile(activeTile);
+                }
+              }}
+            />
+            <span className="muted small" role="status">
+              {results.length} result{results.length === 1 ? '' : 's'}
+              {leader
+                ? f.fitOnly
+                  ? ` · ${leader.colors.join('/')} (your Leader)`
+                  : ''
+                : ' · choose a Leader'}
+            </span>
+          </div>
+          <div className="builder-filters">
             {leader && (
+              <>
+                <label className="sr-only" htmlFor="deck-cost">
+                  Cost
+                </label>
+                <select
+                  id="deck-cost"
+                  className="input fselect"
+                  value={f.cost}
+                  onChange={(e) => patch({ cost: e.target.value as CostFilter })}
+                >
+                  <option value="">Any cost</option>
+                  {COSTS.map((c) => (
+                    <option key={c} value={c}>
+                      Cost {c}
+                    </option>
+                  ))}
+                </select>
+                <label className="sr-only" htmlFor="deck-cat">
+                  Category
+                </label>
+                <select
+                  id="deck-cat"
+                  className="input fselect"
+                  value={f.category}
+                  onChange={(e) =>
+                    patch({ category: e.target.value as BrowserFilters['category'] })
+                  }
+                >
+                  <option value="">Any category</option>
+                  {CATEGORIES.filter((c) => c !== 'Leader').map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+                <Toggle on={f.fitOnly} onChange={(v) => patch({ fitOnly: v })}>
+                  Leader’s colors
+                </Toggle>
+              </>
+            )}
+            <Toggle on={f.legalOnly} onChange={(v) => patch({ legalOnly: v })}>
+              {deck.format === 'standard' ? 'Standard-legal' : 'Not banned'}
+            </Toggle>
+            <Toggle on={f.metaOnly} onChange={(v) => patch({ metaOnly: v })}>
+              In meta lists
+            </Toggle>
+            <Toggle on={f.automatedOnly} onChange={(v) => patch({ automatedOnly: v })}>
+              Automated only
+            </Toggle>
+          </div>
+          <div className="builder-scroll">
+            <a
+              className="skip-link"
+              href="#deck-name"
+              onClick={(e) => {
+                // Past the card grid to the deck (review M6-2, M6-3, N-2).
+                e.preventDefault();
+                document.getElementById('deck-name')?.focus();
+              }}
+            >
+              Skip to the deck
+            </a>
+            <p id="grid-keys" className="sr-only">
+              Arrow keys move between cards. Enter or plus adds a copy, Backspace or minus removes
+              one, A changes the art, Escape returns to search.
+            </p>
+            <ul
+              ref={gridRef}
+              className="builder-grid"
+              aria-label={leader ? 'Cards' : 'Leaders'}
+              aria-describedby="grid-keys"
+            >
+              {shownCards.map((c, i) => {
+                const n = countOf(deck.main, c.id);
+                const over = n > MAX_COPIES;
+                return (
+                  <li
+                    key={c.id}
+                    className={`btile${n ? ' in-deck' : ''}${flagged.has(c.id) ? ' bad' : ''}`}
+                    // One tab stop: the active tile is in the order, the rest are reached by arrows.
+                    tabIndex={i === activeTile ? 0 : -1}
+                    aria-label={
+                      leader
+                        ? `${c.name} ${c.id}, ${n} of ${MAX_COPIES} in the deck`
+                        : `${c.name} ${c.id}, Leader`
+                    }
+                    data-tile={i}
+                    onFocus={() => setGridIdx(i)}
+                    onKeyDown={(e) => tileKeys(e, c, i)}
+                  >
+                    <span className="btile-face" title={`${c.name} ${c.id}`}>
+                      <CardFace card={c} artwork={artworkIn(c, deck.art)} tile />
+                    </span>
+                    <span className="btile-name subtle num">{c.id}</span>
+                    {leader ? (
+                      <span className="btile-ctl">
+                        <button
+                          type="button"
+                          className="iconbtn"
+                          aria-label={`Remove one ${c.name} ${c.id}`}
+                          // The keys on the tile do this; the buttons are for the pointer, out of the
+                          // tab order (review M6-3, N-2). Not `disabled`: it would drop focus (M6-2).
+                          tabIndex={-1}
+                          aria-disabled={n === 0 ? true : undefined}
+                          onClick={() => remove(c.id)}
+                        >
+                          −
+                        </button>
+                        <span className={`num ${over ? 'danger' : ''}`}>
+                          {over ? '✕ ' : ''}
+                          {n}/{MAX_COPIES}
+                        </span>
+                        <button
+                          type="button"
+                          className="iconbtn"
+                          aria-label={`Add one ${c.name} ${c.id}`}
+                          tabIndex={-1}
+                          onClick={() => add(c)}
+                        >
+                          +
+                        </button>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn small"
+                        tabIndex={-1}
+                        aria-label={`Choose ${c.name} ${c.id} as Leader`}
+                        onClick={() => chooseLeader(c)}
+                      >
+                        Choose
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            {results.length > shown && (
               <button
                 type="button"
-                className="linkbtn small"
-                onClick={() => {
-                  update({ ...deck, leader: null });
-                  setSaid('Choose a new Leader: the browser shows Leaders.');
-                  focusSoon(() => search.current);
-                }}
+                className="btn show-more"
+                onClick={() => setShown((s) => s + PAGE)}
               >
-                Change Leader
+                Show {Math.min(PAGE, results.length - shown)} more ({shown} of {results.length}{' '}
+                shown)
               </button>
             )}
-            <label className="sr-only" htmlFor="deck-format">
-              Format
-            </label>
-            <select
-              id="deck-format"
-              className="input fselect"
-              value={deck.format}
-              onChange={(e) => update({ ...deck, format: e.target.value as SavedDeck['format'] })}
-            >
-              <option value="standard">Standard</option>
-              <option value="extra">Extra Regulation</option>
-            </select>
           </div>
-          <div className="builder-deck-actions">
-            <button
-              ref={importBtn}
-              type="button"
-              className="btn small"
-              onClick={() => setDialog('import')}
-            >
-              Import
-            </button>
-            <button
-              ref={exportBtn}
-              type="button"
-              className="btn small"
-              disabled={!deck.leader}
-              onClick={() => setDialog('export')}
-            >
-              Export
-            </button>
-            {confirmDelete ? (
-              <span
-                className="delete-confirm"
-                role="group"
-                aria-label="Delete this deck?"
-                onKeyDown={(e) => {
-                  if (e.key !== 'Escape') return;
-                  setConfirmDelete(false);
-                  focusSoon(() => deleteBtn.current);
-                }}
-              >
-                <span className="small">Delete “{deck.name}”? This cannot be undone.</span>
+        </section>
+
+        <section className="builder-deck" aria-label="Deck">
+          <a
+            className="skip-link"
+            href="#grid"
+            onClick={(e) => {
+              // And back: from the deck to the card grid (review N-2).
+              e.preventDefault();
+              (gridTiles()[activeTile] ?? search.current)?.focus();
+            }}
+          >
+            Skip to the card grid
+          </a>
+          <div className="builder-deck-head">
+            <label className="sr-only" htmlFor="deck-name">
+              Deck name
+            </label>
+            <input
+              id="deck-name"
+              className="input deck-name"
+              value={deck.name}
+              onChange={(e) => update({ ...deck, name: e.target.value })}
+            />
+            <div className="builder-deck-meta">
+              {leader ? (
+                <span className="chip outline">
+                  Leader {leader.id} {leader.name}
+                </span>
+              ) : (
+                <span className="chip warning">No Leader</span>
+              )}
+              {leader && (
                 <button
                   type="button"
-                  className="btn small danger-btn"
+                  className="linkbtn small"
                   onClick={() => {
-                    deleteDeck(deck.id);
-                    navigate('/decks');
+                    update({ ...deck, leader: null });
+                    setSaid('Choose a new Leader: the browser shows Leaders.');
+                    focusSoon(() => search.current);
                   }}
                 >
-                  Delete deck
+                  Change Leader
                 </button>
-                <button
-                  ref={confirmBtn}
-                  type="button"
-                  className="btn small"
-                  onClick={() => {
+              )}
+              {leader && (
+                <ArtSwitch
+                  card={leader}
+                  deck={deck}
+                  onOpen={(from) => openArt(leader, from)}
+                  stop
+                />
+              )}
+              <label className="sr-only" htmlFor="deck-format">
+                Format
+              </label>
+              <select
+                id="deck-format"
+                className="input fselect"
+                value={deck.format}
+                onChange={(e) => update({ ...deck, format: e.target.value as SavedDeck['format'] })}
+              >
+                <option value="standard">Standard</option>
+                <option value="extra">Extra Regulation</option>
+              </select>
+            </div>
+            <div className="builder-deck-actions">
+              <button
+                ref={importBtn}
+                type="button"
+                className="btn small"
+                onClick={() => setDialog('import')}
+              >
+                Import
+              </button>
+              <button
+                ref={exportBtn}
+                type="button"
+                className="btn small"
+                disabled={!deck.leader}
+                onClick={() => setDialog('export')}
+              >
+                Export
+              </button>
+              {confirmDelete ? (
+                <span
+                  className="delete-confirm"
+                  role="group"
+                  aria-label="Delete this deck?"
+                  onKeyDown={(e) => {
+                    if (e.key !== 'Escape') return;
                     setConfirmDelete(false);
                     focusSoon(() => deleteBtn.current);
                   }}
                 >
-                  Keep it
+                  <span className="small">Delete “{deck.name}”? This cannot be undone.</span>
+                  <button
+                    type="button"
+                    className="btn small danger-btn"
+                    onClick={() => {
+                      deleteDeck(deck.id);
+                      navigate('/decks');
+                    }}
+                  >
+                    Delete deck
+                  </button>
+                  <button
+                    ref={confirmBtn}
+                    type="button"
+                    className="btn small"
+                    onClick={() => {
+                      setConfirmDelete(false);
+                      focusSoon(() => deleteBtn.current);
+                    }}
+                  >
+                    Keep it
+                  </button>
+                </span>
+              ) : (
+                <button
+                  ref={deleteBtn}
+                  type="button"
+                  className="btn small"
+                  onClick={() => setConfirmDelete(true)}
+                >
+                  Delete
                 </button>
-              </span>
-            ) : (
-              <button
-                ref={deleteBtn}
-                type="button"
-                className="btn small"
-                onClick={() => setConfirmDelete(true)}
-              >
-                Delete
-              </button>
-            )}
-          </div>
-        </div>
-
-        {error && (
-          <p className="notice warning-notice deck-save-error" role="alert">
-            {error}
-          </p>
-        )}
-        <div className="builder-deck-scroll" ref={deckRef}>
-          {leader && (
-            <ul className="checks" aria-label="Deck checks">
-              {rows.map((r) => (
-                <li key={r.label} className={r.ok ? 'ok' : 'fail'}>
-                  <span aria-hidden="true">{r.ok ? '✓' : '✕'}</span>{' '}
-                  <span className="sr-only">{r.ok ? 'Passes:' : 'Fails:'}</span>
-                  {r.label} <span className="subtle small">({r.rule})</span>
-                  {r.detail.map((d) => (
-                    <span key={d} className={`check-detail ${r.ok ? 'warn' : ''}`}>
-                      {d}
-                    </span>
-                  ))}
-                </li>
-              ))}
-            </ul>
-          )}
-          <div className="deck-cov">
-            <strong>{coverageLine(cov)}</strong>
-            <div
-              className="deck-cov-bar"
-              role="img"
-              aria-label={`${cov.copies ? Math.round((cov.copiesFull / cov.copies) * 100) : 0}% of cards automated`}
-            >
-              <span style={{ width: `${cov.copies ? (cov.copiesFull / cov.copies) * 100 : 0}%` }} />
+              )}
             </div>
-            {cov.statsOnly.length > 0 && (
-              <details>
-                <summary className="small">
-                  {cov.statsOnly.reduce((n, s) => n + s.count, 0)} cards play for stats only:{' '}
-                  {cov.statsOnly.map((s) => s.name).join(', ')}
-                </summary>
-                <p className="small muted">
-                  Plays for its power and Counter; its effect won’t happen. Keywords like Blocker
-                  still work where listed.
-                </p>
-              </details>
-            )}
           </div>
-          <h2 className="deck-list-title" ref={listTitle} tabIndex={-1}>
-            Deck list · {deck.main.length} cards
-          </h2>
-          <p id="deck-keys" className="sr-only">
-            Arrow keys move between rows. Enter or plus adds a copy, Backspace or minus removes one,
-            A changes the art.
-          </p>
-          {groups.map((g) => (
-            <section key={g.label} className="deck-group" aria-label={g.label}>
-              <h3>
-                {g.label}{' '}
-                <span className="subtle num">{g.rows.reduce((n, r) => n + r.count, 0)}</span>
-              </h3>
-              <ul aria-describedby="deck-keys">
-                {g.rows.map((r) => {
-                  const i = flatRows.indexOf(r);
-                  return (
-                    <li
-                      key={r.id}
-                      className={flagged.has(r.id) ? 'bad' : ''}
-                      data-deckrow={i}
-                      tabIndex={i === activeRow ? 0 : -1}
-                      aria-label={`${r.card?.name ?? r.id} ${r.id}, ${r.count} ${r.count === 1 ? 'copy' : 'copies'}`}
-                      onFocus={() => setDeckIdx(i)}
-                      onKeyDown={(e) => rowKeys(e, r, i)}
-                    >
-                      <span className="deck-thumb small" aria-hidden="true">
-                        {r.card && (
-                          <CardFace
-                            card={r.card}
-                            artwork={artworkFor(r.card, deck)}
-                            plates={false}
-                          />
-                        )}
-                      </span>
-                      <span className="num deck-n">×{r.count}</span>
-                      <span className="deck-row-name">
-                        <b>{r.card?.name ?? r.id}</b>
-                        <span className="subtle num small">
-                          {r.id}
-                          {r.count > MAX_COPIES && <strong className="danger"> · max 4</strong>}
-                        </span>
-                      </span>
-                      <ArtSwitch card={r.card} deck={deck} onChange={update} />
-                      <button
-                        type="button"
-                        className="iconbtn"
-                        tabIndex={-1}
-                        aria-label={`Remove one ${r.card?.name ?? r.id}`}
-                        onClick={() => remove(r.id, true)}
-                      >
-                        −
-                      </button>
-                      <button
-                        type="button"
-                        className="iconbtn"
-                        tabIndex={-1}
-                        aria-label={`Add one ${r.card?.name ?? r.id}`}
-                        disabled={!r.card}
-                        onClick={() => r.card && add(r.card)}
-                      >
-                        +
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ))}
-        </div>
 
-        <div className="builder-deck-foot">
-          <Link
-            to={`/play?p1=${encodeURIComponent(deck.id)}`}
-            className={`btn primary${playBlocker ? ' disabled' : ''}`}
-            aria-disabled={playBlocker ? true : undefined}
-            onClick={(e) => playBlocker && e.preventDefault()}
-          >
-            Play with this deck
-          </Link>
-          <Link
-            to={`/play?p2=${encodeURIComponent(deck.id)}`}
-            className={`btn${playBlocker ? ' disabled' : ''}`}
-            aria-disabled={playBlocker ? true : undefined}
-            onClick={(e) => playBlocker && e.preventDefault()}
-          >
-            Play against this deck
-          </Link>
-          {playBlocker && <p className="danger small foot-why">{playBlocker}</p>}
-          {/* The builder's shortcut sheet: last in the order, so it adds no stop before the deck. */}
-          <details className="builder-keys">
-            <summary className="small">Keyboard shortcuts</summary>
-            <table className="tbl keys-table">
-              <tbody>
-                {BUILDER_KEYS.map(([k, d]) => (
-                  <tr key={k}>
-                    <th scope="row">
-                      <kbd>{k}</kbd>
-                    </th>
-                    <td>{d}</td>
-                  </tr>
+          {error && (
+            <p className="notice warning-notice deck-save-error" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="builder-deck-scroll" ref={deckRef}>
+            {leader && (
+              <ul className="checks" aria-label="Deck checks">
+                {rows.map((r) => (
+                  <li key={r.label} className={r.ok ? 'ok' : 'fail'}>
+                    <span aria-hidden="true">{r.ok ? '✓' : '✕'}</span>{' '}
+                    <span className="sr-only">{r.ok ? 'Passes:' : 'Fails:'}</span>
+                    {r.label} <span className="subtle small">({r.rule})</span>
+                    {r.detail.map((d) => (
+                      <span key={d} className={`check-detail ${r.ok ? 'warn' : ''}`}>
+                        {d}
+                      </span>
+                    ))}
+                  </li>
                 ))}
-              </tbody>
-            </table>
-          </details>
-        </div>
-      </section>
+              </ul>
+            )}
+            <div className="deck-cov">
+              <strong>{coverageLine(cov)}</strong>
+              <div
+                className="deck-cov-bar"
+                role="img"
+                aria-label={`${cov.copies ? Math.round((cov.copiesFull / cov.copies) * 100) : 0}% of cards automated`}
+              >
+                <span
+                  style={{ width: `${cov.copies ? (cov.copiesFull / cov.copies) * 100 : 0}%` }}
+                />
+              </div>
+              {cov.statsOnly.length > 0 && (
+                <details>
+                  <summary className="small">
+                    {cov.statsOnly.reduce((n, s) => n + s.count, 0)} cards play for stats only:{' '}
+                    {cov.statsOnly.map((s) => s.name).join(', ')}
+                  </summary>
+                  <p className="small muted">
+                    Plays for its power and Counter; its effect won’t happen. Keywords like Blocker
+                    still work where listed.
+                  </p>
+                </details>
+              )}
+            </div>
+            <h2 className="deck-list-title" ref={listTitle} tabIndex={-1}>
+              Deck list · {deck.main.length} cards
+            </h2>
+            <p id="deck-keys" className="sr-only">
+              Arrow keys move between rows. Enter or plus adds a copy, Backspace or minus removes
+              one, A changes the art.
+            </p>
+            {groups.map((g) => (
+              <section key={g.label} className="deck-group" aria-label={g.label}>
+                <h3>
+                  {g.label}{' '}
+                  <span className="subtle num">{g.rows.reduce((n, r) => n + r.count, 0)}</span>
+                </h3>
+                <ul aria-describedby="deck-keys">
+                  {g.rows.map((r) => {
+                    const i = flatRows.indexOf(r);
+                    return (
+                      <li
+                        key={r.id}
+                        className={flagged.has(r.id) ? 'bad' : ''}
+                        data-deckrow={i}
+                        tabIndex={i === activeRow ? 0 : -1}
+                        aria-label={`${r.card?.name ?? r.id} ${r.id}, ${r.count} ${r.count === 1 ? 'copy' : 'copies'}`}
+                        onFocus={() => setDeckIdx(i)}
+                        onKeyDown={(e) => rowKeys(e, r, i)}
+                      >
+                        <span className="deck-thumb small" aria-hidden="true">
+                          {r.card && (
+                            <CardFace
+                              card={r.card}
+                              artwork={artworkIn(r.card, deck.art)}
+                              plates={false}
+                            />
+                          )}
+                        </span>
+                        <span className="num deck-n">×{r.count}</span>
+                        <span className="deck-row-name">
+                          <b>{r.card?.name ?? r.id}</b>
+                          <span className="subtle num small">
+                            {r.id}
+                            {r.count > MAX_COPIES && <strong className="danger"> · max 4</strong>}
+                          </span>
+                        </span>
+                        <ArtSwitch
+                          card={r.card}
+                          deck={deck}
+                          onOpen={(from) => r.card && openArt(r.card, from)}
+                        />
+                        <button
+                          type="button"
+                          className="iconbtn"
+                          tabIndex={-1}
+                          aria-label={`Remove one ${r.card?.name ?? r.id}`}
+                          onClick={() => remove(r.id, true)}
+                        >
+                          −
+                        </button>
+                        <button
+                          type="button"
+                          className="iconbtn"
+                          tabIndex={-1}
+                          aria-label={`Add one ${r.card?.name ?? r.id}`}
+                          disabled={!r.card}
+                          onClick={() => r.card && add(r.card)}
+                        >
+                          +
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
 
-      <p className="sr-only" role="status" aria-live="polite">
-        {said}
-      </p>
-      {dialog === 'import' && (
-        <ImportDialog
-          cards={cards}
-          leader={deck.leader}
-          format={deck.format}
-          draft={draft}
-          onDraft={setDraft}
-          onClose={closeDialog}
-          onImport={(d) => {
-            update({ ...deck, leader: d.leader, main: d.main });
-            closeDialog();
-            setDraft('');
-            setSaid(`Imported ${d.main.length} cards.`);
-          }}
-        />
-      )}
-      {dialog === 'export' && deck.leader && (
-        <ExportDialog
-          name={deck.name}
-          deck={{ leader: deck.leader, main: deck.main }}
-          cards={cards}
-          onClose={closeDialog}
-        />
-      )}
-    </main>
+          <div className="builder-deck-foot">
+            <Link
+              to={`/play?p1=${encodeURIComponent(deck.id)}`}
+              className={`btn primary${playBlocker ? ' disabled' : ''}`}
+              aria-disabled={playBlocker ? true : undefined}
+              onClick={(e) => playBlocker && e.preventDefault()}
+            >
+              Play with this deck
+            </Link>
+            <Link
+              to={`/play?p2=${encodeURIComponent(deck.id)}`}
+              className={`btn${playBlocker ? ' disabled' : ''}`}
+              aria-disabled={playBlocker ? true : undefined}
+              onClick={(e) => playBlocker && e.preventDefault()}
+            >
+              Play against this deck
+            </Link>
+            {playBlocker && <p className="danger small foot-why">{playBlocker}</p>}
+            {/* The builder's shortcut sheet: last in the order, so it adds no stop before the deck. */}
+            <details className="builder-keys">
+              <summary className="small">Keyboard shortcuts</summary>
+              <table className="tbl keys-table">
+                <tbody>
+                  {BUILDER_KEYS.map(([k, d]) => (
+                    <tr key={k}>
+                      <th scope="row">
+                        <kbd>{k}</kbd>
+                      </th>
+                      <td>{d}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+          </div>
+        </section>
+
+        <p className="sr-only" role="status" aria-live="polite">
+          {said}
+        </p>
+        {artOf && (
+          <Inspector
+            card={artOf}
+            deckArt={{
+              chosen: deck.art[artOf.id],
+              onChoose: (id) => {
+                update({ ...deck, art: { ...deck.art, [artOf.id]: id } });
+                setSaid(`${artOf.name}: this deck uses that art now.`);
+              },
+            }}
+            onClose={() => {
+              setArtOf(null);
+              focusSoon(() => artOpener.current);
+            }}
+          />
+        )}
+        {dialog === 'import' && (
+          <ImportDialog
+            cards={cards}
+            leader={deck.leader}
+            format={deck.format}
+            draft={draft}
+            onDraft={setDraft}
+            onClose={closeDialog}
+            onImport={(d) => {
+              update({ ...deck, leader: d.leader, main: d.main });
+              closeDialog();
+              setDraft('');
+              setSaid(`Imported ${d.main.length} cards.`);
+            }}
+          />
+        )}
+        {dialog === 'export' && deck.leader && (
+          <ExportDialog
+            name={deck.name}
+            deck={{ leader: deck.leader, main: deck.main }}
+            cards={cards}
+            onClose={closeDialog}
+          />
+        )}
+      </main>
+    </ArtChoiceContext.Provider>
   );
 }
 
-function artworkFor(c: Card, deck: SavedDeck) {
-  const want = deck.art[c.id];
-  return (want && c.artworks.find((a) => a.artworkId === want)) || c.artworks[0];
-}
-
-/** Alt art per card (F17 step 6): cosmetic, saved with the deck. */
+/** How many printings the card has and which is used; opens them all (F17 step 6). */
 function ArtSwitch({
   card,
   deck,
-  onChange,
+  onOpen,
+  stop = false,
 }: {
   card: Card | undefined;
   deck: SavedDeck;
-  onChange: (d: SavedDeck) => void;
+  onOpen: (from: HTMLElement) => void;
+  /** A Tab stop of its own (a row's is reached by the row's keys). */
+  stop?: boolean;
 }) {
-  if (!card || card.artworks.length < 2) return <span className="art-switch" />;
-  const cur = Math.max(
-    0,
-    card.artworks.findIndex((a) => a.artworkId === deck.art[card.id]),
-  );
-  const next = (cur + 1) % card.artworks.length;
+  const list = card ? printingsOf(card) : [];
+  if (!card || list.length < 2) return <span className="art-switch" />;
+  const at = Math.max(0, list.indexOf(artworkIn(card, deck.art)!));
   return (
     <button
       type="button"
       className="btn small art-switch"
-      tabIndex={-1}
+      tabIndex={stop ? 0 : -1}
       // The name starts with the visible text (WCAG 2.5.3, label in name).
-      aria-label={`Art ${cur + 1}/${card.artworks.length}: show the next art of ${card.name}`}
-      onClick={() =>
-        onChange({ ...deck, art: { ...deck.art, [card.id]: card.artworks[next]!.artworkId } })
-      }
+      aria-label={`Art ${at + 1}/${list.length}: choose the art of ${card.name}`}
+      onClick={(e) => onOpen(e.currentTarget)}
     >
-      Art {cur + 1}/{card.artworks.length}
+      Art {at + 1}/{list.length}
     </button>
   );
 }

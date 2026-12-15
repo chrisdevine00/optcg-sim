@@ -355,6 +355,16 @@
      "product": "EB-02",
      "rarity": "SR",
      "label": "Alternate Art"
+    },
+    {
+     "artworkId": "EB02-006_p3",
+     "imageUrls": {
+      "full": "EB02/EB02-006_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Prize Cards"
     }
    ],
    "legality": {
@@ -589,6 +599,26 @@
      "product": "EB-02",
      "rarity": "L",
      "label": "Alternate Art"
+    },
+    {
+     "artworkId": "EB02-010_p2",
+     "imageUrls": {
+      "full": "EB02/EB02-010_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Misc. Promos"
+    },
+    {
+     "artworkId": "EB02-010_p3",
+     "imageUrls": {
+      "full": "EB02/EB02-010_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Misc. Promos"
     }
    ],
    "legality": {
@@ -1121,6 +1151,26 @@
      "source": "optcgapi",
      "product": "EB-02",
      "rarity": "R"
+    },
+    {
+     "artworkId": "EB02-019_p1",
+     "imageUrls": {
+      "full": "EB02/EB02-019_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Tournament Pack 2025 Vol.3"
+    },
+    {
+     "artworkId": "EB02-019_p2",
+     "imageUrls": {
+      "full": "EB02/EB02-019_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Tournament Pack 2025 Vol.3"
     }
    ],
    "legality": {
@@ -2398,6 +2448,16 @@
      "source": "optcgapi",
      "product": "EB-02",
      "rarity": "R"
+    },
+    {
+     "artworkId": "EB02-041_p1",
+     "imageUrls": {
+      "full": "EB02/EB02-041_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Premium Card Collection -Best Selection Vol.5-"
     }
    ],
    "legality": {
@@ -3192,6 +3252,16 @@
      "product": "EB-02",
      "rarity": "R",
      "label": "Alternate Art"
+    },
+    {
+     "artworkId": "EB02-054_p2",
+     "imageUrls": {
+      "full": "EB02/EB02-054_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "CS 26–27 Top Player Pack Vol.1"
     }
    ],
    "legality": {
@@ -3248,6 +3318,26 @@
      "source": "optcgapi",
      "product": "EB-02",
      "rarity": "R"
+    },
+    {
+     "artworkId": "EB02-055_p1",
+     "imageUrls": {
+      "full": "EB02/EB02-055_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Tournament Pack 2025 Vol.3"
+    },
+    {
+     "artworkId": "EB02-055_p2",
+     "imageUrls": {
+      "full": "EB02/EB02-055_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Tournament Pack 2025 Vol.3"
     }
    ],
    "legality": {

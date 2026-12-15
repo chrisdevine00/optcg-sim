@@ -20,6 +20,7 @@ import { deckTitle } from './names.ts';
 
 // Setup opens in a dialog on the first press, so Home does not carry it.
 const QuickPlay = lazy(() => import('../play/setup/QuickPlay.tsx'));
+import { DeckArt } from './DeckArt.tsx';
 import { PreviewButton } from './PreviewButton.tsx';
 import { createDeck } from './store.ts';
 import { TRAINING_DECKS, trainingDeck } from './training.ts';
@@ -136,7 +137,11 @@ export default function MainDeckCard() {
       <div className="home-leader" aria-hidden="true">
         <span className="home-leader-label">Leader</span>
         <div className="home-leader-card">
-          {leader && <CardFace card={leader} plates={false} />}
+          {leader && (
+            <DeckArt id={deck.id}>
+              <CardFace card={leader} plates={false} />
+            </DeckArt>
+          )}
         </div>
       </div>
       {playing &&

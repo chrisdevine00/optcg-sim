@@ -60,6 +60,26 @@
      "product": "ST-13",
      "rarity": "L",
      "label": "Parallel"
+    },
+    {
+     "artworkId": "ST13-001_p3",
+     "imageUrls": {
+      "full": "ST13/ST13-001_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Premium Card Collection -Leader Collection-"
+    },
+    {
+     "artworkId": "ST13-001_p2",
+     "imageUrls": {
+      "full": "ST13/ST13-001_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Prize Cards"
     }
    ],
    "legality": {
@@ -126,6 +146,26 @@
      "product": "ST-13",
      "rarity": "L",
      "label": "Parallel"
+    },
+    {
+     "artworkId": "ST13-002_p3",
+     "imageUrls": {
+      "full": "ST13/ST13-002_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Premium Card Collection -Leader Collection-"
+    },
+    {
+     "artworkId": "ST13-002_p2",
+     "imageUrls": {
+      "full": "ST13/ST13-002_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Prize Cards"
     }
    ],
    "legality": {
@@ -186,6 +226,36 @@
      "product": "ST-13",
      "rarity": "L",
      "label": "Parallel"
+    },
+    {
+     "artworkId": "ST13-003_p4",
+     "imageUrls": {
+      "full": "ST13/ST13-003_p4_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Premium Card Collection -Leader Collection-"
+    },
+    {
+     "artworkId": "ST13-003_p2",
+     "imageUrls": {
+      "full": "ST13/ST13-003_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Prize Cards"
+    },
+    {
+     "artworkId": "ST13-003_p3",
+     "imageUrls": {
+      "full": "ST13/ST13-003_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Misc. Promos"
     }
    ],
    "legality": {
@@ -848,6 +918,16 @@
      "product": "ST-13",
      "rarity": "C",
      "label": "Parallel"
+    },
+    {
+     "artworkId": "ST13-012_p2",
+     "imageUrls": {
+      "full": "ST13/ST13-012_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Premium Card Collection -Best Selection Vol.3-"
     }
    ],
    "legality": {
@@ -1064,6 +1144,16 @@
      "product": "ST-13",
      "rarity": "SR",
      "label": "Parallel"
+    },
+    {
+     "artworkId": "ST13-015_p2",
+     "imageUrls": {
+      "full": "ST13/ST13-015_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Japanese 2nd Anniversary Set"
     }
    ],
    "legality": {

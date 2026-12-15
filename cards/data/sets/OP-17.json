@@ -1,7 +1,7 @@
 {
  "set": {
   "code": "OP-17",
-  "name": "The World's Strongest Warriors",
+  "name": "The Worlds Strongest Warriors",
   "kind": "booster",
   "cardCount": 119,
   "block": 5
@@ -2373,6 +2373,16 @@
      "product": "OP-17",
      "rarity": "TR",
      "label": "TR"
+    },
+    {
+     "artworkId": "OP17-040#3",
+     "imageUrls": {
+      "full": "OP17-040_Y2DnoH6.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "R",
+     "label": "SP"
     }
    ],
    "legality": {
@@ -7200,6 +7210,26 @@
      "product": "OP-17",
      "rarity": "SEC",
      "label": "Alternate Art"
+    },
+    {
+     "artworkId": "OP17-119_p1#2",
+     "imageUrls": {
+      "full": "OP17-119_p1_8sqsTQb.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "SEC",
+     "label": "Alternate Art"
+    },
+    {
+     "artworkId": "OP17-119_p1#3",
+     "imageUrls": {
+      "full": "OP17-119_p1_9svAWyf.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "SEC",
+     "label": "Alternate Art · Gold"
     }
    ],
    "legality": {

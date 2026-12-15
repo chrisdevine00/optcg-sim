@@ -243,6 +243,9 @@ test.describe('the builder by keyboard', () => {
     await page.keyboard.press('Escape');
     await page.goto('./play');
     await expect(page.locator('.setup-flow')).toBeVisible();
+    // Start is enabled once the cards load, and its colors fade in: scan it settled.
+    await expect(page.locator('.setup-flow .start')).toBeEnabled();
+    await page.evaluate(() => Promise.allSettled(document.getAnimations().map((x) => x.finished)));
     await axe(page, info, 'wp7-setup', true);
   });
 });

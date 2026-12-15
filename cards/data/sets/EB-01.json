@@ -205,6 +205,16 @@
      "product": "OP-14",
      "rarity": "R",
      "label": "SP"
+    },
+    {
+     "artworkId": "EB01-003_p2",
+     "imageUrls": {
+      "full": "EB01/EB01-003_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Regional Participation Pack 2025 Vol.2"
     }
    ],
    "legality": {
@@ -393,6 +403,16 @@
      "product": "EB-01",
      "rarity": "SR",
      "label": "Alternate Art · Manga"
+    },
+    {
+     "artworkId": "EB01-006_p2#2",
+     "imageUrls": {
+      "full": "EB01/EB01-006_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "PRB-01",
+     "rarity": "SR",
+     "label": "Alternate Art"
     }
    ],
    "legality": {
@@ -448,6 +468,16 @@
      "source": "optcgapi",
      "product": "EB-01",
      "rarity": "C"
+    },
+    {
+     "artworkId": "EB01-007_p1",
+     "imageUrls": {
+      "full": "EB01/EB01-007_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Premium Card Collection -Best Selection Vol.4-"
     }
    ],
    "legality": {
@@ -883,6 +913,36 @@
      "source": "optcgapi",
      "product": "EB-01",
      "rarity": "R"
+    },
+    {
+     "artworkId": "EB01-014_p3",
+     "imageUrls": {
+      "full": "EB01/EB01-014_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "CS 25–26 Celebration Pack"
+    },
+    {
+     "artworkId": "EB01-014_p1",
+     "imageUrls": {
+      "full": "EB01/EB01-014_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Tournament Pack 2025 Vol.1"
+    },
+    {
+     "artworkId": "EB01-014_p2",
+     "imageUrls": {
+      "full": "EB01/EB01-014_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Tournament Pack 2025 Vol.1"
     }
    ],
    "legality": {
@@ -969,6 +1029,16 @@
      "product": "PRB-02",
      "rarity": "R",
      "label": "Reprint"
+    },
+    {
+     "artworkId": "EB01-015_p3#2",
+     "imageUrls": {
+      "full": "EB01/EB01-015_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "CS 25–26 Celebration Pack"
     }
    ],
    "legality": {
@@ -1473,6 +1543,16 @@
      "product": "OP-14",
      "rarity": "R",
      "label": "SP"
+    },
+    {
+     "artworkId": "EB01-023_p2",
+     "imageUrls": {
+      "full": "EB01/EB01-023_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Seven Warlords of the Sea Binder Set"
     }
    ],
    "legality": {
@@ -2628,6 +2708,16 @@
      "source": "optcgapi",
      "product": "EB-01",
      "rarity": "R"
+    },
+    {
+     "artworkId": "EB01-043_p1",
+     "imageUrls": {
+      "full": "EB01/EB01-043_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Regional Participation Pack 2025 Vol.1"
     }
    ],
    "legality": {

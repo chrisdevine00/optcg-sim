@@ -19,6 +19,8 @@ import { Setup, type SetupChoice } from './setup/Setup.tsx';
 import { trainingDeck } from '../decks/training.ts';
 import { ARCHETYPES, SEALED, TRAINING, deckById, deckByLeader, loadCards } from './setup/decks.ts';
 import { savedDeck } from '../decks/store.ts';
+import { parseSealedDeckId, poolArt } from '../sealed/model.ts';
+import { sealedEvent } from '../sealed/store.ts';
 import { priorCardIds } from '@optcg/ai';
 import { SCENARIOS, scenarioCardIds } from './setup/scenarios.ts';
 import { applyFirstGame } from '../tutorial/preset.ts';
@@ -173,7 +175,14 @@ async function startGame(choice: SetupChoice): Promise<GameController> {
   config.aiCardIds = [theirDeck.spec.leader, ...theirDeck.spec.main];
   config.aiDeck = theirDeck.spec.main;
   config.myDeck = mineDeck.spec.main;
-  config.art = { ...savedDeck(choice.theirDeck)?.art, ...savedDeck(choice.myDeck)?.art };
+  const opened = parseSealedDeckId(choice.myDeck);
+  const event = opened ? sealedEvent(opened.eventId) : undefined;
+  config.art = {
+    ...savedDeck(choice.theirDeck)?.art,
+    // A sealed event's round: the printings you opened.
+    ...(event ? poolArt(event, cards) : {}),
+    ...savedDeck(choice.myDeck)?.art,
+  };
   const chooser: PlayerId | undefined =
     choice.first === 'me' ? 'p1' : choice.first === 'opp' ? 'p2' : undefined;
   const ctl = new GameController(

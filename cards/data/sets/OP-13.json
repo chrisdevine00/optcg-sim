@@ -139,6 +139,16 @@
      "product": "OP-13",
      "rarity": "L",
      "label": "Alternate Art"
+    },
+    {
+     "artworkId": "OP13-002_p2",
+     "imageUrls": {
+      "full": "OP13/OP13-002_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Prize Cards"
     }
    ],
    "legality": {
@@ -303,6 +313,16 @@
      "source": "optcgapi",
      "product": "ST-35",
      "rarity": "L"
+    },
+    {
+     "artworkId": "OP13-004_p3",
+     "imageUrls": {
+      "full": "OP13/OP13-004_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Prize Cards"
     }
    ],
    "legality": {
@@ -779,6 +799,26 @@
      "source": "optcgapi",
      "product": "OP-13",
      "rarity": "R"
+    },
+    {
+     "artworkId": "OP13-012#2",
+     "imageUrls": {
+      "full": "OP13-012_mImn01c.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "R",
+     "label": "SP"
+    },
+    {
+     "artworkId": "OP13-012_p1",
+     "imageUrls": {
+      "full": "OP13/OP13-012_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Misc. Promos"
     }
    ],
    "legality": {
@@ -1705,6 +1745,16 @@
      "product": "OP-13",
      "rarity": "R",
      "label": "Alternate Art"
+    },
+    {
+     "artworkId": "OP13-027_p2",
+     "imageUrls": {
+      "full": "OP13/OP13-027_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Premium Card Collection -6 assort vol.2-"
     }
    ],
    "legality": {
@@ -2310,6 +2360,16 @@
      "source": "optcgapi",
      "product": "OP-15",
      "rarity": "TR"
+    },
+    {
+     "artworkId": "OP13-037_p2",
+     "imageUrls": {
+      "full": "OP13/OP13-037_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Premium Card Collection -Best Selection Vol.6-"
     }
    ],
    "legality": {
@@ -2483,6 +2543,26 @@
      "product": "P",
      "rarity": "R",
      "label": "3rd Anniversary Treasure Campaign Pack"
+    },
+    {
+     "artworkId": "OP13-040_p2",
+     "imageUrls": {
+      "full": "OP13/OP13-040_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Tournament Pack 2026 Vol.4"
+    },
+    {
+     "artworkId": "OP13-040_p3",
+     "imageUrls": {
+      "full": "OP13/OP13-040_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Tournament Pack 2026 Vol.4"
     }
    ],
    "legality": {
@@ -2682,6 +2762,16 @@
      "product": "P",
      "rarity": "R",
      "label": "Welcome Pack 2026 Vol.1"
+    },
+    {
+     "artworkId": "OP13-043_p2",
+     "imageUrls": {
+      "full": "OP13/OP13-043_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Premium Card Collection -Best Selection Vol.6-"
     }
    ],
    "legality": {
@@ -2849,6 +2939,16 @@
      "source": "optcgapi",
      "product": "OP-13",
      "rarity": "R"
+    },
+    {
+     "artworkId": "OP13-046_p1",
+     "imageUrls": {
+      "full": "OP13/OP13-046_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "CS 26–27 Top Player Pack Vol.1"
     }
    ],
    "legality": {
@@ -3476,6 +3576,16 @@
      "source": "optcgapi",
      "product": "OP-13",
      "rarity": "R"
+    },
+    {
+     "artworkId": "OP13-057_p1",
+     "imageUrls": {
+      "full": "OP13/OP13-057_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "3rd Anniversary! Treasure Campaign Pack"
     }
    ],
    "legality": {
@@ -4086,6 +4196,16 @@
      "source": "optcgapi",
      "product": "OP-13",
      "rarity": "R"
+    },
+    {
+     "artworkId": "OP13-067_p1",
+     "imageUrls": {
+      "full": "OP13/OP13-067_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "CS 26–27 Top Player Pack Vol.1"
     }
    ],
    "legality": {
@@ -4365,6 +4485,16 @@
      "source": "optcgapi",
      "product": "OP-13",
      "rarity": "R"
+    },
+    {
+     "artworkId": "OP13-072_p1",
+     "imageUrls": {
+      "full": "OP13/OP13-072_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Premium Card Collection -Best Selection Vol.6-"
     }
    ],
    "legality": {
@@ -5309,6 +5439,16 @@
      "source": "optcgapi",
      "product": "OP-13",
      "rarity": "UC"
+    },
+    {
+     "artworkId": "OP13-087_p1",
+     "imageUrls": {
+      "full": "OP13/OP13-087_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "UC",
+     "label": "CS 26–27 Top Player Pack Vol.1"
     }
    ],
    "legality": {
@@ -5628,6 +5768,16 @@
      "source": "optcgapi",
      "product": "OP-13",
      "rarity": "C"
+    },
+    {
+     "artworkId": "OP13-092_p1",
+     "imageUrls": {
+      "full": "OP13/OP13-092_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Premium Card Collection -Best Selection Vol.6-"
     }
    ],
    "legality": {
@@ -6545,6 +6695,16 @@
      "product": "OP-13",
      "rarity": "SR",
      "label": "Alternate Art"
+    },
+    {
+     "artworkId": "OP13-108_p2",
+     "imageUrls": {
+      "full": "OP13/OP13-108_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Prize Cards"
     }
    ],
    "legality": {
@@ -6847,6 +7007,16 @@
      "product": "OP-13",
      "rarity": "R",
      "label": "Alternate Art"
+    },
+    {
+     "artworkId": "OP13-113#2",
+     "imageUrls": {
+      "full": "OP13-113_EpYDi3Q.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "R",
+     "label": "SP"
     }
    ],
    "legality": {
@@ -7191,6 +7361,16 @@
      "product": "OP-13",
      "rarity": "SEC",
      "label": "Wanted Poster"
+    },
+    {
+     "artworkId": "OP13-118_p5",
+     "imageUrls": {
+      "full": "OP13/OP13-118_p5_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SEC",
+     "label": "Prize Cards"
     }
    ],
    "legality": {

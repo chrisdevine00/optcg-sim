@@ -109,10 +109,13 @@ export {
 } from './builds.ts';
 export {
   openPack,
+  alternateKind,
   openPacks,
   PACKS,
   perPack,
+  pullArts,
   slotOdds,
+  type AlternateKind,
   type Draw,
   type PackSlot,
   type PackSpec,

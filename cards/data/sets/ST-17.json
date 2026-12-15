@@ -201,6 +201,16 @@
      "product": "PRB-02",
      "rarity": "C",
      "label": "Reprint"
+    },
+    {
+     "artworkId": "ST17-003_p3#2",
+     "imageUrls": {
+      "full": "ST17/ST17-003_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Seven Warlords of the Sea Binder Set"
     }
    ],
    "legality": {
@@ -269,6 +279,16 @@
      "product": "EB-05",
      "rarity": "SR",
      "label": "SP"
+    },
+    {
+     "artworkId": "ST17-004_p1#2",
+     "imageUrls": {
+      "full": "ST17/ST17-004_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Misc. Promos"
     }
    ],
    "legality": {

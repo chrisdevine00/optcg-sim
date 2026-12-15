@@ -3,7 +3,7 @@
   "code": "P",
   "name": "Promotion cards",
   "kind": "promo",
-  "cardCount": 120,
+  "cardCount": 131,
   "block": null
  },
  "cards": [
@@ -27,7 +27,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[DON!! x2]This Character gains [Rush].\n(This card can attack on the turn in which it is played.)",
    "triggerText": null,
    "keywords": [],
@@ -164,8 +164,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -191,7 +191,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[Main] Return all cards in your hand to your deck and shuffle your deck. Then, draw cards equal to the number you returned to your deck.",
    "triggerText": "Activate this card's [Main] effect.",
    "keywords": [],
@@ -212,8 +212,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -242,7 +242,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[DON!! x2]This Character gains [Double Attack].\n(This card deals 2 damage.)",
    "triggerText": null,
    "keywords": [],
@@ -331,8 +331,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -361,7 +361,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[DON!! x1] This Character gains [Blocker]\n(After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
    "triggerText": null,
    "keywords": [],
@@ -371,8 +371,10 @@
    "artworks": [
     {
      "artworkId": "P-004",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "P/P-004_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "PR",
      "label": "Promotion Pack 2022"
@@ -380,8 +382,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -410,7 +412,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[Activate:Main] DON!! −2 (You may return the specified number of DON!! cards from your field to your DON!! deck.):\nThis Character gains [Banish] during this turn.\n(When this card deals damage, the target card is trashed without activating its Trigger.)",
    "triggerText": null,
    "keywords": [],
@@ -431,8 +433,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -461,7 +463,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[DON!! x2][Your Turn] This Character gains +2000 power.",
    "triggerText": null,
    "keywords": [],
@@ -471,8 +473,10 @@
    "artworks": [
     {
      "artworkId": "P-006",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "P/P-006_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "PR",
      "label": "CS 2023 Celebration Pack"
@@ -510,8 +514,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -540,7 +544,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[DON!! x1] This Character cannot be K.O.'d in battle by \"Strike\" attribute Leaders or Characters.",
    "triggerText": null,
    "keywords": [],
@@ -581,8 +585,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -610,7 +614,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[Activate:Main] You may rest this Character: Rest 1 of your opponent's Characters with a cost of 2 or less.",
    "triggerText": null,
    "keywords": [],
@@ -651,8 +655,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -681,7 +685,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[On Play] If your opponent has 6 or more cards in their hand, your opponent adds 1 card from their Life area to their hand.",
    "triggerText": null,
    "keywords": [],
@@ -722,8 +726,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -752,7 +756,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[End of Your Turn] Add 1 DON!! card from your DON!! deck and set it as active.",
    "triggerText": null,
    "keywords": [],
@@ -779,12 +783,22 @@
      "product": "P",
      "rarity": "PR",
      "label": "Winner Pack Vol. 1"
+    },
+    {
+     "artworkId": "P-010_p2",
+     "imageUrls": {
+      "full": "P/P-010_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "PR",
+     "label": "Championship 2023 Celebration Pack"
     }
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -810,7 +824,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[Activate:Main] [Once Per Turn] (1) (You may rest the specified number of DON!! cards in your cost area): Up to 1 of your Characters with no base effect gains +2000 power during this turn.",
    "triggerText": null,
    "keywords": [],
@@ -839,8 +853,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -869,7 +883,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "",
    "triggerText": null,
    "keywords": [],
@@ -890,8 +904,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -919,7 +933,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[Activate:Main] You may place this Character at the bottom of the owner's deck: Give up to 1 of your opponent's Characters −3000 power during this turn.",
    "triggerText": null,
    "keywords": [],
@@ -940,8 +954,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -970,7 +984,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
    "triggerText": "Play this card.",
    "keywords": [],
@@ -1019,8 +1033,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -1049,7 +1063,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "",
    "triggerText": null,
    "keywords": [],
@@ -1070,8 +1084,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -1101,7 +1115,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "",
    "triggerText": null,
    "keywords": [],
@@ -1132,8 +1146,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -1163,7 +1177,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[On Play] Give up to 1 of your opponent's Characters −2000 power during this turn.",
    "triggerText": null,
    "keywords": [],
@@ -1173,8 +1187,10 @@
    "artworks": [
     {
      "artworkId": "P-017",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "P/P-017_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "PR",
      "label": "One Piece Film Red"
@@ -1212,8 +1228,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -1243,7 +1259,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
    "triggerText": null,
    "keywords": [],
@@ -1272,8 +1288,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -1303,7 +1319,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[DON!! x1] [When Attacking] K.O. up to 1 of your opponent's Characters with 3000 power or less.",
    "triggerText": null,
    "keywords": [],
@@ -1354,8 +1370,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -1384,7 +1400,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[On Play] Up to 1 of your Leader or Character cards gains +1000 power during this turn.",
    "triggerText": null,
    "keywords": [],
@@ -1405,8 +1421,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -1435,7 +1451,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "",
    "triggerText": null,
    "keywords": [],
@@ -1456,8 +1472,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -1487,7 +1503,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "",
    "triggerText": null,
    "keywords": [],
@@ -1518,8 +1534,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -1548,7 +1564,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "",
    "triggerText": null,
    "keywords": [],
@@ -1569,8 +1585,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -1597,7 +1613,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[Main] Your Leader gains +1000 power for each of your Characters during this turn.",
    "triggerText": "Up to 1 of your Leader or Character cards gains +1000 power during this turn.",
    "keywords": [],
@@ -1617,8 +1633,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -1646,7 +1662,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[DON!! x1] This Character cannot be K.O.'d in battle by Characters without the \"Special\" attribute.",
    "triggerText": null,
    "keywords": [],
@@ -1677,8 +1693,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -1706,7 +1722,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[When Attacking] Give up to 1 of your opponent's Characters −3 cost during this turn.",
    "triggerText": null,
    "keywords": [],
@@ -1727,8 +1743,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -1756,7 +1772,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "Also treat this card's name as [Franky] according to the rules.\n[Opponent's Turn] All of your Characters with 3000 base power or less gain +1000 power.",
    "triggerText": null,
    "keywords": [],
@@ -1795,8 +1811,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -1824,7 +1840,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[Double Attack] (This card deals 2 damage.)",
    "triggerText": null,
    "keywords": [],
@@ -1875,8 +1891,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -1906,7 +1922,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[End of Your Turn] You may rest this Character: Set up to 1 of your [FILM] type Characters other than [Bartolomeo] as active.",
    "triggerText": null,
    "keywords": [],
@@ -1984,8 +2000,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -2015,7 +2031,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[On K.O.] Place up to 1 Character with a cost of 4 or less at the bottom of the owner's deck.",
    "triggerText": null,
    "keywords": [],
@@ -2044,8 +2060,10 @@
     },
     {
      "artworkId": "P-030_pr1",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "P/P-030_p3_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "PR",
      "label": "Seven Warlords of the Sea Binder Set"
@@ -2081,8 +2099,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -2110,7 +2128,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[On Play] Add up to 1 DON!! card from your DON!! deck and rest it.",
    "triggerText": null,
    "keywords": [],
@@ -2149,8 +2167,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -2178,7 +2196,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[DON!! x1][Your Turn] Give all of your opponent's Characters −2 cost.",
    "triggerText": null,
    "keywords": [],
@@ -2219,8 +2237,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -2248,7 +2266,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[Activate:Main] You may place this Character at the bottom of the owner's deck: Draw 1 card.",
    "triggerText": null,
    "keywords": [],
@@ -2287,8 +2305,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -2316,7 +2334,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[DON!! x1][Your Turn] If you have 2 or less Life cards, this Character gains +2000 power.",
    "triggerText": null,
    "keywords": [],
@@ -2357,8 +2375,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -2386,7 +2404,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[DON!! x1] [When Attacking] You may trash 1 card from your hand: K.O. up to 1 of your opponent's Characters with a cost of 0.",
    "triggerText": null,
    "keywords": [],
@@ -2396,8 +2414,10 @@
    "artworks": [
     {
      "artworkId": "P-035",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "P/P-035_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "PR",
      "label": "Pirates Party Vol. 3"
@@ -2405,8 +2425,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -2435,7 +2455,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[When Attacking] You may add 1 card from the top or bottom of your Life cards to your hand: This Character and up to 1 of your Leader gain +1000 power during this turn.",
    "triggerText": null,
    "keywords": [],
@@ -2464,8 +2484,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -2493,7 +2513,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[When Attacking] If you have 2 or more rested Characters, this Character gains +1000 power during this turn.",
    "triggerText": null,
    "keywords": [],
@@ -2534,8 +2554,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -2564,7 +2584,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[On Play]You may rest your 1 Leader: K.O. up to 1 of your opponent's Characters with a cost of 1 or less.",
    "triggerText": null,
    "keywords": [],
@@ -2594,8 +2614,10 @@
     },
     {
      "artworkId": "P-038_pr2",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "P/P-038_p1_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "PR",
      "label": "CS 2024 Event Pack"
@@ -2603,8 +2625,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -2632,7 +2654,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 1,
    "effectText": "[Banish] (When this card deals damage, the target card is trashed without activating its Trigger.)\n[DON!! x2] If you have 0 Life cards, this Character gains +2000 power.",
    "triggerText": null,
    "keywords": [],
@@ -2653,8 +2675,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "rotated",
+     "reason": "block 1"
     },
     "extra": {
      "status": "legal"
@@ -2662,6 +2684,57 @@
    },
    "sourceUrl": "https://optcgapi.com/api/promos/card/P-039/",
    "fetchedAt": "2026-11-28T01:53:05.689Z"
+  },
+  {
+   "id": "P-040",
+   "name": "Kaido",
+   "category": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 8,
+   "power": 10000,
+   "counter": null,
+   "life": null,
+   "attributes": [
+    "Strike"
+   ],
+   "types": [
+    "The Four Emperors",
+    "Animal Kingdom Pirates"
+   ],
+   "rarity": "PR",
+   "set": "P",
+   "block": 2,
+   "effectText": "If your opponent has 10 DON!! cards on their field, this Character cannot be K.O.'d.",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "P-040",
+     "imageUrls": {
+      "full": "P/P-040_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": ""
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 2"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/P-040",
+   "fetchedAt": "2026-12-15T14:56:31.374Z",
+   "dataSource": "limitless"
   },
   {
    "id": "P-041",
@@ -2683,7 +2756,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "",
    "triggerText": null,
    "keywords": [],
@@ -2800,8 +2873,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -2830,7 +2903,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "",
    "triggerText": "K.O. up to 1 of your opponent's Characters with a cost of 4 or less.",
    "keywords": [],
@@ -2850,8 +2923,10 @@
     },
     {
      "artworkId": "P-042_pr1",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "P/P-042_p1_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "PR",
      "label": "CS 2024 Event Pack"
@@ -2869,8 +2944,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -2898,7 +2973,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[On Play] Return up to 1 Character with a cost of 3 or less to the owner's hand.",
    "triggerText": null,
    "keywords": [],
@@ -2929,8 +3004,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -2958,7 +3033,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[DON!! x1] If you have 4 or less cards in your hand, this Character gains +2000 power.",
    "triggerText": null,
    "keywords": [],
@@ -3019,8 +3094,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -3048,7 +3123,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[Banish] (When this card deals damage, the target card is trashed without activating its Trigger.)",
    "triggerText": null,
    "keywords": [],
@@ -3099,8 +3174,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -3128,7 +3203,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[On Play] You may place all cards in your hand at the bottom of your deck in any order. If you do, draw cards equal to the number you placed at the bottom of your deck.",
    "triggerText": null,
    "keywords": [],
@@ -3158,8 +3233,10 @@
     },
     {
      "artworkId": "P-046_pr2",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "P/P-046_p1_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "PR",
      "label": "CS 2024 Event Pack"
@@ -3167,8 +3244,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -3196,7 +3273,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[DON!! x1] [When Attacking] Draw 1 card if you have 3 or less cards in your hand.",
    "triggerText": null,
    "keywords": [],
@@ -3227,8 +3304,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -3257,7 +3334,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[DON!! x1] [When Attacking] If you have 4 or more Life cards, your opponent places 1 card from their hand at the bottom of their deck.",
    "triggerText": null,
    "keywords": [],
@@ -3288,8 +3365,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -3317,7 +3394,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[On Play] Look at 5 cards from the top of your deck and place them at the top or bottom of the deck in any order.",
    "triggerText": null,
    "keywords": [],
@@ -3327,8 +3404,10 @@
    "artworks": [
     {
      "artworkId": "P-049",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "P/P-049_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "PR",
      "label": "Sealed Battle Kit Vol. 1"
@@ -3346,8 +3425,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -3375,7 +3454,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[DON!! x1] [Your Turn] If you have 3 or less cards in your hand, this Character gains +4000 power.",
    "triggerText": null,
    "keywords": [],
@@ -3406,8 +3485,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -3435,7 +3514,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[When Attacking] You may trash any number of cards from your hand. This Character gains +1000 power during this battle for every card trashed.",
    "triggerText": null,
    "keywords": [],
@@ -3445,8 +3524,10 @@
    "artworks": [
     {
      "artworkId": "P-051",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "P/P-051_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "PR",
      "label": "Sealed Battle Kit Vol. 1"
@@ -3464,8 +3545,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -3493,7 +3574,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[DON!! x1] This Character cannot be K.O.'d in battle by \"Slash\" attribute cards.",
    "triggerText": null,
    "keywords": [],
@@ -3503,16 +3584,20 @@
    "artworks": [
     {
      "artworkId": "P-052",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "P/P-052_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "PR",
      "label": "Sealed Battle Kit Vol. 1"
     },
     {
      "artworkId": "P-052_pr1",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "P/P-052_p1_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "PR",
      "label": "Premium Card Collection -Live Action Edition-"
@@ -3520,8 +3605,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -3549,7 +3634,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[On Play] If you have 3 or less cards in your hand, return up to 1 of your opponent's Characters with a cost of 3 or less to the owner's hand.",
    "triggerText": null,
    "keywords": [],
@@ -3610,8 +3695,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -3639,7 +3724,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[DON!! x1] This Character cannot be K.O.'d in battle by \"Strike\" attribute cards.",
    "triggerText": null,
    "keywords": [],
@@ -3660,8 +3745,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -3689,7 +3774,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[On Play] You may trash 2 cards from your hand: Your opponent places 1 of their Characters at the bottom of the owner's deck.",
    "triggerText": null,
    "keywords": [],
@@ -3760,8 +3845,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -3789,7 +3874,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[On Play] (2) (You may rest the specified number of DON!! cards in your cost area.): Return up to 1 Character with a cost of 5 or less to the owner's hand.",
    "triggerText": null,
    "keywords": [],
@@ -3820,8 +3905,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -3848,7 +3933,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[Main] If your Leader is [Uta], up to 2 of your opponent's rested Characters with a cost of 4 or less will not become active in your opponent's next Refresh Phase.",
    "triggerText": "Activate this card's [Main] effect.",
    "keywords": [],
@@ -3878,8 +3963,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -3906,7 +3991,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[Main] If your leader is [Uta], set all of your [FILM] type Characters as active at the end of this turn.",
    "triggerText": "Set all of your [FILM] type Characters as active.",
    "keywords": [],
@@ -3936,8 +4021,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -3964,7 +4049,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[Counter] If your Leader is [Uta], you may return any number of Characters on your field to the owner's hand. Up to 1 of your Leader or Character cards gains +2000 power during this battle for every returned Character.",
    "triggerText": null,
    "keywords": [],
@@ -3994,8 +4079,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -4022,7 +4107,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[Main] You may rest 1 of your [Uta] cards: Rest up to 2 of your opponent's DON!! cards.",
    "triggerText": null,
    "keywords": [],
@@ -4052,8 +4137,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -4082,7 +4167,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "",
    "triggerText": null,
    "keywords": [],
@@ -4122,8 +4207,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -4154,7 +4239,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[Activate:Main] [Once Per Turn] Rest up to 1 of your opponent's Characters with a cost of 4 or less and this Character gains +1000 power during this turn. Then, add 1 card from the top of your Life cards to your hand.",
    "triggerText": null,
    "keywords": [],
@@ -4175,8 +4260,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -4204,7 +4289,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[On Play] Rest up to 1 of your opponent's Characters with a cost of 1 or less.",
    "triggerText": null,
    "keywords": [],
@@ -4275,8 +4360,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -4305,7 +4390,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "",
    "triggerText": null,
    "keywords": [],
@@ -4346,8 +4431,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -4376,7 +4461,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[When Attacking] If your opponent has a Character with a cost of 0, this Character gains +2000 power until the start of your next turn.",
    "triggerText": null,
    "keywords": [],
@@ -4404,8 +4489,10 @@
     },
     {
      "artworkId": "P-065_pr2",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "P/P-065_p1_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "PR",
      "label": "CS 25-26 Event Pack"
@@ -4413,8 +4500,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -4443,7 +4530,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[Your Turn] If you have 5 or less cards in your hand, all of your [Kuja Pirates] type Characters gain +1000 power.",
    "triggerText": null,
    "keywords": [],
@@ -4464,8 +4551,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -4494,7 +4581,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "If this Character is rested, your opponent cannot attack any card other than the Character [Eustass\"Captain\"Kid].",
    "triggerText": null,
    "keywords": [],
@@ -4504,8 +4591,10 @@
    "artworks": [
     {
      "artworkId": "P-067",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "P/P-067_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "PR",
      "label": "OP-07 Pre-Release Tournament · Winner"
@@ -4523,8 +4612,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -4553,7 +4642,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[Activate:Main] You may trash this Character: Look at 5 cards from the top of your deck and place them at the top or bottom of the deck in any order.",
    "triggerText": null,
    "keywords": [],
@@ -4594,8 +4683,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -4623,7 +4712,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[Activate:Main] [Once Per Turn] Give up to 1 rested DON!! card to your Leader or 1 of your Characters.",
    "triggerText": null,
    "keywords": [],
@@ -4702,8 +4791,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -4731,7 +4820,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
    "triggerText": null,
    "keywords": [],
@@ -4792,8 +4881,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -4821,7 +4910,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 3,
    "effectText": "[On K.O.] You may add this Character card to your hand.",
    "triggerText": null,
    "keywords": [],
@@ -4850,8 +4939,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 3"
     },
     "extra": {
      "status": "legal"
@@ -4879,7 +4968,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 3,
    "effectText": "[On Play]/[On K.O.] Rest up to 1 of your opponent's Characters with a cost of 4 or less.",
    "triggerText": null,
    "keywords": [],
@@ -4908,8 +4997,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 3"
     },
     "extra": {
      "status": "legal"
@@ -4938,7 +5027,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[Activate:Main][Once Per Turn] You may add 1 card from the top or bottom of your Life cards to your hand: This character gains +1000 power during this turn.",
    "triggerText": null,
    "keywords": [],
@@ -4989,8 +5078,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -5018,7 +5107,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[Activate:Main] You may return this Character to the owner's hand: Look at 5 cards from the top of your deck and place them as the top or bottom of the deck in any order.",
    "triggerText": null,
    "keywords": [],
@@ -5069,8 +5158,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -5099,7 +5188,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[On Play] Give up to 1 rested DON!! card to your Leader or 1 of your Characters.\n[When Attacking] If you have a Character with a cost of 8 or more on your field, draw 1 card and trash 1 card from your hand.",
    "triggerText": null,
    "keywords": [],
@@ -5150,8 +5239,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -5181,7 +5270,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 2,
    "effectText": "[Activate:Main][Once Per Turn] You may trash 1 [Navy] type card from your hand: Give up to 1 of your opponent's Characters −1 cost during this turn.",
    "triggerText": null,
    "keywords": [],
@@ -5202,8 +5291,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 2"
     },
     "extra": {
      "status": "legal"
@@ -5231,7 +5320,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 3,
    "effectText": "[Once Per Turn] When 2 or more DON!! cards on your field are returned to your DON!! deck, add up to 1 DON!! card from your DON!! deck and rest it. Then, set up to 1 of your purple Stages as active.",
    "triggerText": null,
    "keywords": [],
@@ -5272,8 +5361,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 3"
     },
     "extra": {
      "status": "legal"
@@ -5301,7 +5390,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 3,
    "effectText": "If you have 2 or more rested \"ODYSSEY\" type Characters, this Character gains +1000 power.",
    "triggerText": null,
    "keywords": [],
@@ -5405,8 +5494,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 3"
     },
     "extra": {
      "status": "legal"
@@ -5434,7 +5523,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 3,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[End of Your Turn] If you have 2 or more rested \"ODYSSEY\" type Characters, set this Character as active.",
    "triggerText": null,
    "keywords": [],
@@ -5494,8 +5583,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 3"
     },
     "extra": {
      "status": "legal"
@@ -5525,7 +5614,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 3,
    "effectText": "",
    "triggerText": null,
    "keywords": [],
@@ -5535,8 +5624,10 @@
    "artworks": [
     {
      "artworkId": "P-080",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "P/P-080_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "PR",
      "label": "Bandai Card Games Fest 24-25"
@@ -5544,8 +5635,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 3"
     },
     "extra": {
      "status": "legal"
@@ -5573,7 +5664,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 3,
    "effectText": "[Activate:Main] You may return this Character to the owner's hand: If you have 3 or more blue \"Cross Guild\" type Characters, play up to 1 \"Cross Guild\" type Character card with a cost of 5 from your hand.",
    "triggerText": null,
    "keywords": [],
@@ -5610,12 +5701,22 @@
      "product": "PRB-02",
      "rarity": "PR",
      "label": "Reprint"
+    },
+    {
+     "artworkId": "P-081_p1",
+     "imageUrls": {
+      "full": "P/P-081_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "PR",
+     "label": "Prize Cards"
     }
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 3"
     },
     "extra": {
      "status": "legal"
@@ -5644,7 +5745,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 3,
    "effectText": "[Your Turn] [On Play] If your Leader has the {Cross Guild} type or a type including \"Baroque Works\", place up to 1 of your opponent's Characters with 2000 power or less at the bottom of the owner's deck.",
    "triggerText": null,
    "keywords": [],
@@ -5693,8 +5794,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 3"
     },
     "extra": {
      "status": "legal"
@@ -5723,7 +5824,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 3,
    "effectText": "[DON!!x1] [When Attacking] You may trash 1 Character card from your hand: Give up to 1 of your opponent's Characters −1000 power during this turn. Then, draw 1 card.",
    "triggerText": null,
    "keywords": [],
@@ -5763,8 +5864,10 @@
     },
     {
      "artworkId": "P-083_pr1",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "P/P-083_p1_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "PR",
      "label": "CS 25-26 Event Pack"
@@ -5780,8 +5883,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 3"
     },
     "extra": {
      "status": "legal"
@@ -5810,7 +5913,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 3,
    "effectText": "This Character cannot attack.\nIf your Leader is [Buggy], all Characters with a cost of 3 or 4 cannot attack.\n[On Play] Play up to 1 \"Cross Guild\" type Character card with a cost of 6 or less from your hand.",
    "triggerText": null,
    "keywords": [],
@@ -5835,12 +5938,21 @@
      "product": "OP-17",
      "rarity": "PR",
      "label": "SP"
+    },
+    {
+     "artworkId": "P-084#2",
+     "imageUrls": {
+      "full": "P/P-084_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-25",
+     "rarity": "PR"
     }
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 3"
     },
     "extra": {
      "status": "legal"
@@ -5869,7 +5981,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 3,
    "effectText": "[On Play] If your Leader has the \"Supernovas\" type and the number of your Life cards is equal to or less than the number of your opponent's Life cards, add up to 1 of your opponent's Characters with a cost of 4 or less to the top or bottom of the owner's Life cards face-up.",
    "triggerText": null,
    "keywords": [],
@@ -5977,8 +6089,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 3"
     },
     "extra": {
      "status": "legal"
@@ -6007,7 +6119,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 3,
    "effectText": "[Activate:Main] [Once Per Turn] DON!!-3, You may place 1 Character with 3000 power or more at the bottom of your deck: Play up to 1 \"Heart Pirates\" type Character card with a cost of 4 or less from your hand.",
    "triggerText": null,
    "keywords": [],
@@ -6028,8 +6140,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 3"
     },
     "extra": {
      "status": "legal"
@@ -6149,7 +6261,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 3,
    "effectText": "",
    "triggerText": null,
    "keywords": [],
@@ -6230,8 +6342,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 3"
     },
     "extra": {
      "status": "legal"
@@ -6259,7 +6371,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 3,
    "effectText": "[Opponent's Turn] [On K.O.] DON!! −1: Play up to 1 \"Big Mom Pirates\" type Character card with a cost equal to or less than the number of DON!! cards on your opponent's field other than [Charlotte Smoothie] from your hand.",
    "triggerText": null,
    "keywords": [],
@@ -6269,8 +6381,10 @@
    "artworks": [
     {
      "artworkId": "P-090",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "P/P-090_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "PR",
      "label": "Event Pack Vol. 7"
@@ -6287,8 +6401,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 3"
     },
     "extra": {
      "status": "legal"
@@ -6317,7 +6431,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 3,
    "effectText": "[On Play] Play-up to 1 \"Neptunian\" or \"Fish-Man Island\" type Character card with a cost of 5 or less from your hand.\n[Activate: Main] You may rest this Character: Up to 1 of your \"Neptunian\" type Characters can attack Characters on the turn in which it is played.",
    "triggerText": null,
    "keywords": [],
@@ -6334,12 +6448,22 @@
      "product": "P",
      "rarity": "PR",
      "label": "Event Pack Vol. 7"
+    },
+    {
+     "artworkId": "P-091_p1",
+     "imageUrls": {
+      "full": "P/P-091_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "PR",
+     "label": "CS 26–27 Event Pack"
     }
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 3"
     },
     "extra": {
      "status": "legal"
@@ -6368,7 +6492,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 3,
    "effectText": "[Opponent's Turn] Give this Character −3000 power.\n[When Attacking] If your Leader has the \"Navy\" type, your Leader's base power becomes 7000 until the end of your opponent's next turn.",
    "triggerText": null,
    "keywords": [],
@@ -6393,12 +6517,32 @@
      "product": "P",
      "rarity": "PR",
      "label": "OP12 Release Event"
+    },
+    {
+     "artworkId": "P-092_p2",
+     "imageUrls": {
+      "full": "P/P-092_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "PR",
+     "label": "Prize Cards"
+    },
+    {
+     "artworkId": "P-092_p1",
+     "imageUrls": {
+      "full": "P/P-092_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "PR",
+     "label": "Misc. Promos"
     }
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 3"
     },
     "extra": {
      "status": "legal"
@@ -6489,7 +6633,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 3,
    "effectText": "[On Play] Draw 1 card and trash 1 card from your hand.\n[Activate:Main] [Once Per Turn] Give up to 1 rested DON!! card to 1 of your [Nami] cards",
    "triggerText": null,
    "keywords": [],
@@ -6520,8 +6664,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 3"
     },
     "extra": {
      "status": "legal"
@@ -6550,7 +6694,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 3,
    "effectText": "[On Play]/[When Attacking] Your opponent cannot activate [Blocker] during this turn.",
    "triggerText": null,
    "keywords": [],
@@ -6567,12 +6711,22 @@
      "product": "P",
      "rarity": "PR",
      "label": "Event Pack Vol. 8"
+    },
+    {
+     "artworkId": "P-097_p1",
+     "imageUrls": {
+      "full": "P/P-097_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "PR",
+     "label": "CS 26–27 Event Pack"
     }
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 3"
     },
     "extra": {
      "status": "legal"
@@ -6601,7 +6755,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 3,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] If you do not have 5 Characters with a cost of 5 or more, place this Character at the bottom of the owner's deck.",
    "triggerText": null,
    "keywords": [],
@@ -6618,12 +6772,22 @@
      "product": "P",
      "rarity": "PR",
      "label": "Event Pack Vol. 8"
+    },
+    {
+     "artworkId": "P-098_p1",
+     "imageUrls": {
+      "full": "P/P-098_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "PR",
+     "label": "CS 26–27 Event Pack"
     }
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 3"
     },
     "extra": {
      "status": "legal"
@@ -6652,7 +6816,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 3,
    "effectText": "[When Attacking] DON!! −10 (You may return the specified number of DON!! cards from your field to your DON!! deck.): Set this character as active.",
    "triggerText": null,
    "keywords": [],
@@ -6669,12 +6833,32 @@
      "product": "P",
      "rarity": "PR",
      "label": "Event Pack Vol. 8"
+    },
+    {
+     "artworkId": "P-099_p2",
+     "imageUrls": {
+      "full": "P/P-099_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "PR",
+     "label": "4th Anniversary! Treasure Campaign Pack"
+    },
+    {
+     "artworkId": "P-099_p1",
+     "imageUrls": {
+      "full": "P/P-099_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "PR",
+     "label": "CS 26–27 Event Pack"
     }
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 3"
     },
     "extra": {
      "status": "legal"
@@ -6703,7 +6887,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 3,
    "effectText": "[When Attacking] Negate the effects of your opponent's Leader and all of their Characters during this turn.",
    "triggerText": null,
    "keywords": [],
@@ -6720,12 +6904,32 @@
      "product": "P",
      "rarity": "PR",
      "label": "Event Pack Vol. 8"
+    },
+    {
+     "artworkId": "P-100_p2",
+     "imageUrls": {
+      "full": "P/P-100_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "PR",
+     "label": "4th Anniversary! Treasure Campaign Pack"
+    },
+    {
+     "artworkId": "P-100_p1",
+     "imageUrls": {
+      "full": "P/P-100_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "PR",
+     "label": "CS 26–27 Event Pack"
     }
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 3"
     },
     "extra": {
      "status": "legal"
@@ -6754,7 +6958,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 4,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] Give up to 1 rested DON!! card to your Leader.",
    "triggerText": null,
    "keywords": [],
@@ -6764,8 +6968,10 @@
    "artworks": [
     {
      "artworkId": "P-101",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "P/P-101_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "PR",
      "label": "Winner Pack 2026 Vol. 2"
@@ -6802,8 +7008,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 4"
     },
     "extra": {
      "status": "legal"
@@ -6832,7 +7038,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 4,
    "effectText": "[On Play] If your Leader has the {Straw Hat Crew} type, set up to 2 of your DON!! cards as active.",
    "triggerText": null,
    "keywords": [],
@@ -6869,12 +7075,22 @@
      "product": "P",
      "rarity": "PR",
      "label": "Store Tournament 2025 Vol. 4"
+    },
+    {
+     "artworkId": "P-102_p3",
+     "imageUrls": {
+      "full": "P/P-102_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "PR",
+     "label": "CS 26–27 Celebration Pack"
     }
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 4"
     },
     "extra": {
      "status": "legal"
@@ -6902,7 +7118,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 4,
    "effectText": "[On Play] Draw 2 cards and place 2 cards from your hand at the top or bottom of your deck in any order. Then, give up to 1 rested DON!! card to your Leader.",
    "triggerText": null,
    "keywords": [],
@@ -6939,12 +7155,22 @@
      "product": "P",
      "rarity": "PR",
      "label": "Store Tournament 2025 Vol. 4"
+    },
+    {
+     "artworkId": "P-103_p3",
+     "imageUrls": {
+      "full": "P/P-103_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "PR",
+     "label": "CS 26–27 Celebration Pack"
     }
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 4"
     },
     "extra": {
      "status": "legal"
@@ -6974,7 +7200,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 4,
    "effectText": "If either you or your opponent has 10 DON!! cards on the field, this Character cannot be removed from the field by your opponent's effects.",
    "triggerText": null,
    "keywords": [],
@@ -7009,12 +7235,22 @@
      "product": "P",
      "rarity": "PR",
      "label": "Store Tournament 2025 Vol. 4"
+    },
+    {
+     "artworkId": "P-104_p3",
+     "imageUrls": {
+      "full": "P/P-104_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "PR",
+     "label": "CS 26–27 Celebration Pack"
     }
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 4"
     },
     "extra": {
      "status": "legal"
@@ -7042,7 +7278,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 4,
    "effectText": "If your Leader has the {Revolutionary Army} type, this Character gains [Blocker] and +4 cost.\n[On Play] You may add 1 card from the top or bottom of your Life cards to your hand: Give up to 1 rested DON!! card to your Leader or 1 of your Characters.",
    "triggerText": null,
    "keywords": [],
@@ -7102,8 +7338,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 4"
     },
     "extra": {
      "status": "legal"
@@ -7133,7 +7369,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 4,
    "effectText": "[End of Your Turn] You may turn 1 card from the top of your Life cards face-up: Set up to 1 of your {Egghead} type Characters as active.",
    "triggerText": "Draw 1 card and K.O. up to 1 of your opponent's Characters with a cost of 2 or less.",
    "keywords": [],
@@ -7170,12 +7406,22 @@
      "product": "P",
      "rarity": "PR",
      "label": "Store Tournament 2025 Vol. 4"
+    },
+    {
+     "artworkId": "P-106_p3",
+     "imageUrls": {
+      "full": "P/P-106_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "PR",
+     "label": "CS 26–27 Celebration Pack"
     }
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 4"
     },
     "extra": {
      "status": "legal"
@@ -7204,7 +7450,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 4,
    "effectText": "[On Play] If either you or your opponent has 10 DON!! cards on the field, your Leader gains +2000 power until the end of your opponent's next End Phase.",
    "triggerText": null,
    "keywords": [],
@@ -7235,8 +7481,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 4"
     },
     "extra": {
      "status": "legal"
@@ -7244,6 +7490,119 @@
    },
    "sourceUrl": "https://optcgapi.com/api/promos/card/P-107/",
    "fetchedAt": "2026-11-28T01:53:05.689Z"
+  },
+  {
+   "id": "P-108",
+   "name": "Monkey.D.Luffy",
+   "category": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 3,
+   "power": 2000,
+   "counter": 1000,
+   "life": null,
+   "attributes": [
+    "Strike"
+   ],
+   "types": [
+    "Supernovas",
+    "Straw Hat Crew"
+   ],
+   "rarity": "PR",
+   "set": "P",
+   "block": 4,
+   "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On K.O.] Set up to 2 of your DON!! cards as active.",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "P-108",
+     "imageUrls": {
+      "full": "P/P-108_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": ""
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 4"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/P-108",
+   "fetchedAt": "2026-12-15T14:56:33.016Z",
+   "dataSource": "limitless"
+  },
+  {
+   "id": "P-110",
+   "name": "Monkey.D.Luffy",
+   "category": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 7,
+   "power": 9000,
+   "counter": 1000,
+   "life": null,
+   "attributes": [
+    "Strike"
+   ],
+   "types": [
+    "Elbaph",
+    "The Four Emperors",
+    "Straw Hat Crew"
+   ],
+   "rarity": "PR",
+   "set": "P",
+   "block": 4,
+   "effectText": "",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "P-110",
+     "imageUrls": {
+      "full": "P/P-110_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": ""
+    },
+    {
+     "artworkId": "P-110_p1",
+     "imageUrls": {
+      "full": "P/P-110_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "PR",
+     "label": "Prize Cards"
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 4"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/P-110",
+   "fetchedAt": "2026-12-15T14:56:34.693Z",
+   "dataSource": "limitless"
   },
   {
    "id": "P-111",
@@ -7264,7 +7623,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 4,
    "effectText": "[Once Per Turn] If your {Straw Hat Crew} type Character would be removed from the field by your opponent's effect, you may rest 1 of your DON!! cards instead.",
    "triggerText": null,
    "keywords": [],
@@ -7295,8 +7654,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 4"
     },
     "extra": {
      "status": "legal"
@@ -7324,7 +7683,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 4,
    "effectText": "[On Play] If your Leader is [Nami], give up to 1 rested DON!! card to your Leader. Then, play up to 1 Character card with a cost of 2 or less from your hand.",
    "triggerText": null,
    "keywords": [],
@@ -7355,8 +7714,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 4"
     },
     "extra": {
      "status": "legal"
@@ -7384,7 +7743,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 4,
    "effectText": "[DON!!x2] [Opponent's Turn] This Character gains [Blocker] and +2000 power.",
    "triggerText": "K.O up to 1 of your opponent's Characters with a cost of 3 or less.",
    "keywords": [],
@@ -7415,8 +7774,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 4"
     },
     "extra": {
      "status": "legal"
@@ -7445,7 +7804,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 4,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[End of Your Turn] If you have any active DON!! cards, set this Character as active.",
    "triggerText": null,
    "keywords": [],
@@ -7455,16 +7814,18 @@
    "artworks": [
     {
      "artworkId": "P-114",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "P/P-114_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "PR"
     }
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 4"
     },
     "extra": {
      "status": "legal"
@@ -7493,7 +7854,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 4,
    "effectText": "[On Play] Give up to 1-rested DON!! card to your Leader or 1 of your Characters.",
    "triggerText": "Play up to 1 yellow Character card with 5000 power or less and a [Trigger] from your hand.",
    "keywords": [],
@@ -7503,8 +7864,10 @@
    "artworks": [
     {
      "artworkId": "P-115",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "P/P-115_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "PR",
      "label": "OP15 Release Event Winner"
@@ -7522,8 +7885,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 4"
     },
     "extra": {
      "status": "legal"
@@ -7531,6 +7894,57 @@
    },
    "sourceUrl": "https://optcgapi.com/api/promos/card/P-115/",
    "fetchedAt": "2026-11-28T01:53:05.689Z"
+  },
+  {
+   "id": "P-116",
+   "name": "Nico Robin",
+   "category": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 2,
+   "power": 1000,
+   "counter": 1000,
+   "life": null,
+   "attributes": [
+    "Strike"
+   ],
+   "types": [
+    "Straw Hat Crew",
+    "Former Baroque Works"
+   ],
+   "rarity": "PR",
+   "set": "P",
+   "block": 4,
+   "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On K.O.] If you have 7 or more cards in your trash, draw 1 card and trash 1 card from your hand.",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "P-116",
+     "imageUrls": {
+      "full": "P/P-116_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": ""
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 4"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/P-116",
+   "fetchedAt": "2026-12-15T14:56:36.347Z",
+   "dataSource": "limitless"
   },
   {
    "id": "P-117",
@@ -7551,7 +7965,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 4,
    "effectText": "Under the rules of this game, you can only include \"East Blue\" type cards in your deck and when your deck is reduced to 0, you win the game instead of losing.\n[DON!! x1] When this Leader's attack deals damage to your opponent's Life, you may trash 1 card from the top of your deck.",
    "triggerText": null,
    "keywords": [],
@@ -7571,8 +7985,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 4"
     },
     "extra": {
      "status": "legal"
@@ -7580,6 +7994,57 @@
    },
    "sourceUrl": "https://optcgapi.com/api/promos/card/P-117/",
    "fetchedAt": "2026-11-28T01:53:05.689Z"
+  },
+  {
+   "id": "P-118",
+   "name": "Lilith",
+   "category": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 6,
+   "power": 6000,
+   "counter": 1000,
+   "life": null,
+   "attributes": [
+    "Wisdom"
+   ],
+   "types": [
+    "Egghead",
+    "Scientist"
+   ],
+   "rarity": "PR",
+   "set": "P",
+   "block": 4,
+   "effectText": "[On Play] If your Leader has the {Egghead} type, play up to 1 {Egghead} type Character card or Character card with a [Trigger], with a cost of 5 or less from your hand.",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "P-118",
+     "imageUrls": {
+      "full": "P/P-118_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": ""
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 4"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/P-118",
+   "fetchedAt": "2026-12-15T14:56:38.006Z",
+   "dataSource": "limitless"
   },
   {
    "id": "P-119",
@@ -7600,7 +8065,7 @@
    ],
    "rarity": "PR",
    "set": "P",
-   "block": null,
+   "block": 4,
    "effectText": "",
    "triggerText": null,
    "keywords": [],
@@ -7621,8 +8086,8 @@
    ],
    "legality": {
     "standard": {
-     "status": "unknown",
-     "reason": "block not known"
+     "status": "legal",
+     "reason": "block 4"
     },
     "extra": {
      "status": "legal"
@@ -7630,6 +8095,66 @@
    },
    "sourceUrl": "https://optcgapi.com/api/promos/card/P-119/",
    "fetchedAt": "2026-11-28T01:53:05.689Z"
+  },
+  {
+   "id": "P-135",
+   "name": "Monkey.D.Luffy",
+   "category": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 5,
+   "power": 5000,
+   "counter": 1000,
+   "life": null,
+   "attributes": [
+    "Strike"
+   ],
+   "types": [
+    "Straw Hat Crew"
+   ],
+   "rarity": "PR",
+   "set": "P",
+   "block": 5,
+   "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] Rest up to 1 of your opponent's Characters with a cost of 5 or less.",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "P-135",
+     "imageUrls": {
+      "full": "P/P-135_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": ""
+    },
+    {
+     "artworkId": "P-135_p1",
+     "imageUrls": {
+      "full": "P/P-135_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "PR",
+     "label": "Prize Cards"
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 5"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/P-135",
+   "fetchedAt": "2026-12-15T14:56:39.681Z",
+   "dataSource": "limitless"
   },
   {
    "id": "P-136",
@@ -7975,6 +8500,260 @@
    },
    "sourceUrl": "https://optcgapi.com/api/promos/card/P-148/",
    "fetchedAt": "2026-11-28T01:53:05.689Z"
+  },
+  {
+   "id": "P-152",
+   "name": "Edward.Newgate",
+   "category": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 10,
+   "power": 12000,
+   "counter": null,
+   "life": null,
+   "attributes": [
+    "Special"
+   ],
+   "types": [
+    "The Four Emperors",
+    "Whitebeard Pirates"
+   ],
+   "rarity": "PR",
+   "set": "P",
+   "block": 5,
+   "effectText": "[On Play] Your Leader and all of your Characters gain +2000 power during this turn. Then, K.O. up to 1 of your opponent's Characters with 3000 power or less.",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "P-152",
+     "imageUrls": {
+      "full": "P/P-152_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": ""
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 5"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/P-152",
+   "fetchedAt": "2026-12-15T14:56:41.338Z",
+   "dataSource": "limitless"
+  },
+  {
+   "id": "P-153",
+   "name": "Portgas.D.Ace",
+   "category": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 6,
+   "power": 8000,
+   "counter": null,
+   "life": null,
+   "attributes": [
+    "Special"
+   ],
+   "types": [
+    "Whitebeard Pirates"
+   ],
+   "rarity": "PR",
+   "set": "P",
+   "block": 5,
+   "effectText": "[On Play] Give up to 2 of your opponent's Characters −3000 power during this turn.",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "P-153",
+     "imageUrls": {
+      "full": "P/P-153_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": ""
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 5"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/P-153",
+   "fetchedAt": "2026-12-15T14:56:42.996Z",
+   "dataSource": "limitless"
+  },
+  {
+   "id": "P-154",
+   "name": "Monkey.D.Luffy",
+   "category": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 6,
+   "power": 8000,
+   "counter": null,
+   "life": null,
+   "attributes": [
+    "Strike"
+   ],
+   "types": [
+    "Straw Hat Crew"
+   ],
+   "rarity": "PR",
+   "set": "P",
+   "block": 5,
+   "effectText": "[On Play] You may rest 3 of your DON!! cards: If your Leader is [Portgas.D.Ace], play up to 1 [Portgas.D.Ace] with 8000 power or less from your hand.",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "P-154",
+     "imageUrls": {
+      "full": "P/P-154_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": ""
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 5"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/P-154",
+   "fetchedAt": "2026-12-15T14:56:44.668Z",
+   "dataSource": "limitless"
+  },
+  {
+   "id": "P-155",
+   "name": "Trafalgar Law",
+   "category": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 4,
+   "power": 5000,
+   "counter": 1000,
+   "life": null,
+   "attributes": [
+    "Slash"
+   ],
+   "types": [
+    "Supernovas",
+    "Heart Pirates"
+   ],
+   "rarity": "PR",
+   "set": "P",
+   "block": 5,
+   "effectText": "[When Attacking] You may trash 1 card with a [Trigger] from your hand: Give up to 1 of your opponent's Characters −2000 power during this turn.",
+   "triggerText": "If your opponent has 3 or less Life cards, play this card.",
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "P-155",
+     "imageUrls": {
+      "full": "P/P-155_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": ""
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 5"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/P-155",
+   "fetchedAt": "2026-12-15T14:56:46.327Z",
+   "dataSource": "limitless"
+  },
+  {
+   "id": "P-157",
+   "name": "Monkey.D.Luffy",
+   "category": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 7,
+   "power": 6000,
+   "counter": 1000,
+   "life": null,
+   "attributes": [
+    "Strike"
+   ],
+   "types": [
+    "Elbaph",
+    "The Four Emperors",
+    "Straw Hat Crew"
+   ],
+   "rarity": "PR",
+   "set": "P",
+   "block": 5,
+   "effectText": "[On Play] You may trash 1 card from your hand: Play up to 1 {Elbaph} type Character card with a cost of 4 or less from your trash.",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "P-157",
+     "imageUrls": {
+      "full": "P/P-157_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": ""
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 5"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/P-157",
+   "fetchedAt": "2026-12-15T14:56:47.994Z",
+   "dataSource": "limitless"
   },
   {
    "id": "P-700",

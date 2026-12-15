@@ -6,7 +6,14 @@
  */
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { limitlessRow, limitlessSetIds, parseLimitless, type LimitlessCard } from './limitless.ts';
+import {
+  RARITY_CODES,
+  limitlessRow,
+  limitlessSetIds,
+  parseLimitless,
+  type LimitlessCard,
+} from './limitless.ts';
+import { limitlessProductSlugs, parsePrints, type LimitlessPrint } from './limitless-prints.ts';
 import type { RawRow } from './normalize.ts';
 
 export const USER_AGENT = 'optcg-sim cards:update (+https://github.com/chrisdevine00/optcg-sim)';
@@ -128,6 +135,9 @@ const LIMITLESS_DELAY_MS = 1500;
  */
 export const LIMITLESS_PRODUCTS: readonly { code: string; prefix: string; slug: string }[] = [
   { code: 'OP-18', prefix: 'OP18', slug: 'op18-the-dominance-of-god' },
+  // Released 2026-12-18; not in optcgapi on 2026-12-15.
+  { code: 'ST-37', prefix: 'ST37', slug: 'st37-the-desert-princess-and-the-pirates' },
+  { code: 'ST-38', prefix: 'ST38', slug: 'st38-baroque-works' },
 ];
 
 export interface LimitlessSource {
@@ -137,13 +147,11 @@ export interface LimitlessSource {
   cards: { id: string; url: string; fetchedAt: string; page: LimitlessCard; row: RawRow }[];
 }
 
-/** Loads each Limitless product's set page and card pages from the cache, fetching what is missing. */
-export async function loadLimitless(opts: {
-  cacheDir: string;
-  refresh: boolean;
-  log: (s: string) => void;
-  products?: typeof LIMITLESS_PRODUCTS;
-}): Promise<LimitlessSource[]> {
+/** Reads Limitless pages through the cache, one request every 1.5 s. */
+function limitlessReader(opts: { cacheDir: string; refresh: boolean; log: (s: string) => void }): {
+  get: (name: string, url: string) => Promise<string>;
+  fetchedAt: Record<string, string>;
+} {
   const dir = join(opts.cacheDir, 'limitless');
   mkdirSync(dir, { recursive: true });
   const metaFile = join(dir, 'fetched.json');
@@ -165,6 +173,63 @@ export async function loadLimitless(opts: {
     writeFileSync(metaFile, `${JSON.stringify(fetchedAt, null, 2)}\n`);
     return text;
   };
+  return { get, fetchedAt };
+}
+
+/** Every printing Limitless lists in English, by card number (ADR 0015, amended 2026-12-15). */
+export async function loadPrints(opts: {
+  cacheDir: string;
+  refresh: boolean;
+  log: (s: string) => void;
+}): Promise<Map<string, LimitlessPrint[]>> {
+  const { get } = limitlessReader(opts);
+  const slugs = new Set<string>();
+  for (const [name, path] of [
+    ['index-sets', '/cards'],
+    ['index-promos', '/cards/promos'],
+  ] as const)
+    for (const s of limitlessProductSlugs(await get(name, LIMITLESS_BASE + path))) slugs.add(s);
+  const out = new Map<string, LimitlessPrint[]>();
+  const seen = new Set<string>();
+  for (const slug of slugs) {
+    const url = `${LIMITLESS_BASE}/cards/${slug}?unique=prints`;
+    for (const p of parsePrints(await get(`prints-${slug}`, url), slug)) {
+      if (seen.has(p.image)) continue;
+      seen.add(p.image);
+      out.set(p.id, [...(out.get(p.id) ?? []), p]);
+    }
+  }
+  if (out.size === 0) throw new Error(`${LIMITLESS_BASE}/cards: no printings listed`);
+  return out;
+}
+
+/** Card pages read one by one: promo cards no product of `LIMITLESS_PRODUCTS` covers. */
+export async function loadLimitlessCards(
+  opts: { cacheDir: string; refresh: boolean; log: (s: string) => void },
+  ids: readonly string[],
+): Promise<LimitlessSource> {
+  const { get, fetchedAt } = limitlessReader(opts);
+  const cards: LimitlessSource['cards'] = [];
+  for (const id of ids) {
+    const url = limitlessCardUrl(id);
+    const page = parseLimitless(await get(id, url));
+    if (page.id !== id) throw new Error(`${url}: page is for ${page.id}`);
+    // On a promo's page that slot can hold the printing's kind ("Alternate Art"): no rarity then.
+    const rarity = page.rarity !== null && page.rarity in RARITY_CODES ? page.rarity : null;
+    const row = limitlessRow({ ...page, rarity }, 'P');
+    cards.push({ id, url, fetchedAt: fetchedAt[id]!, page, row });
+  }
+  return { code: 'P', setUrl: `${LIMITLESS_BASE}/cards/promos`, cards };
+}
+
+/** Loads each Limitless product's set page and card pages from the cache, fetching what is missing. */
+export async function loadLimitless(opts: {
+  cacheDir: string;
+  refresh: boolean;
+  log: (s: string) => void;
+  products?: typeof LIMITLESS_PRODUCTS;
+}): Promise<LimitlessSource[]> {
+  const { get, fetchedAt } = limitlessReader(opts);
   const out: LimitlessSource[] = [];
   for (const p of opts.products ?? LIMITLESS_PRODUCTS) {
     const setUrl = `${LIMITLESS_BASE}/cards/${p.slug}`;

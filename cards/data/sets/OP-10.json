@@ -1394,6 +1394,16 @@
      "product": "OP-10",
      "rarity": "L",
      "label": "Parallel"
+    },
+    {
+     "artworkId": "OP10-022_p2",
+     "imageUrls": {
+      "full": "OP10/OP10-022_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Prize Cards"
     }
    ],
    "legality": {
@@ -2628,6 +2638,26 @@
      "product": "OP-10",
      "rarity": "L",
      "label": "Parallel"
+    },
+    {
+     "artworkId": "OP10-042_p3",
+     "imageUrls": {
+      "full": "OP10/OP10-042_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Prize Cards"
+    },
+    {
+     "artworkId": "OP10-042_p2",
+     "imageUrls": {
+      "full": "OP10/OP10-042_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Misc. Promos"
     }
    ],
    "legality": {

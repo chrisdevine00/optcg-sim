@@ -8,7 +8,7 @@
  * Pure: the page passes the cards and the saved games in. The rules themselves are the engine's
  * (`deckIssues(..., 'sealed', pool)`); nothing here decides what is legal.
  */
-import { openPacks, PACKS, type Card, type PackSpec } from '@optcg/cards';
+import { alternateKind, openPacks, PACKS, pullArts, type Card, type PackSpec } from '@optcg/cards';
 import type { AiTier } from '@optcg/ai';
 import { nextInt, seedRng, SEALED_LEADER } from '@optcg/engine';
 import type { GameMeta } from '../store/types.ts';
@@ -23,13 +23,52 @@ export const OPPONENT_NAMES = ['The harbor regular', 'The deck tinkerer', 'The l
 
 /** Six packs from one seed, by the engine's seeded generator: the same seed, the same packs. */
 export function packsFor(seed: number, set: string = SEALED_SET): string[][] {
+  return openPacks(sealedSpec(set), drawer(seed));
+}
+
+/** A run of numbers from one seed, by the engine's seeded generator. */
+function drawer(seed: number) {
   let rng = seedRng(seed);
-  const draw = (n: number) => {
+  return (n: number) => {
     let v: number;
     [v, rng] = nextInt(rng, n);
     return v;
   };
-  return openPacks(sealedSpec(set), draw);
+}
+
+/**
+ * The printing each opened card came as, pack by pack (null: the card's first). Read from the
+ * event's seed with a generator of its own, so it is the same each time and changes no pack.
+ */
+export function artsOf(e: SealedEvent, cards: ReadonlyMap<string, Card>): (string | null)[][] {
+  if (!e.alternates) return e.packs.map((p) => p.map(() => null));
+  return pullArts(sealedSpec(e.set), e.packs, cards, drawer((e.seed ^ 0x5bd1e995) >>> 0));
+}
+
+/**
+ * The printing to draw of each card of the pool, the deck and the board: the best one opened, from
+ * the packs opened so far.
+ */
+export function poolArt(
+  e: SealedEvent,
+  cards: ReadonlyMap<string, Card>,
+): Readonly<Record<string, string>> {
+  const out: Record<string, string> = {};
+  artsOf(e, cards)
+    .slice(0, e.opened)
+    .forEach((p, i) =>
+      p.forEach((art, k) => {
+        const id = e.packs[i]![k]!;
+        const c = cards.get(id);
+        if (!art || !c) return;
+        const rare = alternateKind(
+          c,
+          c.artworks.find((a) => a.artworkId === art),
+        );
+        if (rare || !out[id]) out[id] = art;
+      }),
+    );
+  return out;
 }
 
 /** A new event: the player's packs, and each opponent's deck from its own packs. */
@@ -53,6 +92,7 @@ export function newEvent(o: {
     createdAt: o.createdAt,
     tier: o.tier,
     packs: packsFor(o.seed),
+    alternates: true,
     opened: 0,
     deck: [],
     opponents,

@@ -1,0 +1,1042 @@
+{
+ "set": {
+  "code": "ST-37",
+  "name": "The Desert Princess and the Pirates",
+  "kind": "starter",
+  "cardCount": 17,
+  "block": 5
+ },
+ "cards": [
+  {
+   "id": "ST37-001",
+   "name": "Monkey.D.Luffy",
+   "category": "Leader",
+   "colors": [
+    "Red",
+    "Blue"
+   ],
+   "cost": null,
+   "power": 5000,
+   "counter": null,
+   "life": 3,
+   "attributes": [
+    "Strike"
+   ],
+   "types": [
+    "Alabasta",
+    "Straw Hat Crew"
+   ],
+   "rarity": "L",
+   "set": "ST-37",
+   "block": 5,
+   "effectText": "Under the rules of this game, you can only include {Alabasta} type cards in your deck.\n[When Attacking] Draw 2 cards. Then, at the end of this turn, trash cards from your hand until you have 7 cards in your hand.",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "ST37-001",
+     "imageUrls": {
+      "full": "ST37/ST37-001_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "L"
+    },
+    {
+     "artworkId": "ST37-001_p1",
+     "imageUrls": {
+      "full": "ST37/ST37-001_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "L",
+     "label": "Alternate Art"
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 5"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/ST37-001",
+   "fetchedAt": "2026-12-15T14:55:34.696Z",
+   "dataSource": "limitless"
+  },
+  {
+   "id": "ST37-002",
+   "name": "Usopp",
+   "category": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "power": 1000,
+   "counter": null,
+   "life": null,
+   "attributes": [
+    "Ranged"
+   ],
+   "types": [
+    "Alabasta",
+    "Straw Hat Crew"
+   ],
+   "rarity": "C",
+   "set": "ST-37",
+   "block": 5,
+   "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On K.O.] K.O. up to 1 of your opponent's Characters with 2000 power or less.",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "ST37-002",
+     "imageUrls": {
+      "full": "ST37/ST37-002_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C"
+    },
+    {
+     "artworkId": "ST37-002_p1",
+     "imageUrls": {
+      "full": "ST37/ST37-002_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C",
+     "label": "Alternate Art"
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 5"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/ST37-002",
+   "fetchedAt": "2026-12-15T14:55:36.358Z",
+   "dataSource": "limitless"
+  },
+  {
+   "id": "ST37-003",
+   "name": "Sanji",
+   "category": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "power": 3000,
+   "counter": 2000,
+   "life": null,
+   "attributes": [
+    "Strike"
+   ],
+   "types": [
+    "Alabasta",
+    "Straw Hat Crew"
+   ],
+   "rarity": "C",
+   "set": "ST-37",
+   "block": 5,
+   "effectText": "[On Play] If your Leader has the {Alabasta} type, K.O. up to 1 of your opponent's Characters with 4000 base power or less.",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "ST37-003",
+     "imageUrls": {
+      "full": "ST37/ST37-003_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C"
+    },
+    {
+     "artworkId": "ST37-003_p1",
+     "imageUrls": {
+      "full": "ST37/ST37-003_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C",
+     "label": "Alternate Art"
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 5"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/ST37-003",
+   "fetchedAt": "2026-12-15T14:55:38.028Z",
+   "dataSource": "limitless"
+  },
+  {
+   "id": "ST37-004",
+   "name": "Tony Tony.Chopper",
+   "category": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 4,
+   "power": 6000,
+   "counter": 1000,
+   "life": null,
+   "attributes": [
+    "Strike"
+   ],
+   "types": [
+    "Animal",
+    "Alabasta",
+    "Straw Hat Crew"
+   ],
+   "rarity": "C",
+   "set": "ST-37",
+   "block": 5,
+   "effectText": "",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "ST37-004",
+     "imageUrls": {
+      "full": "ST37/ST37-004_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C"
+    },
+    {
+     "artworkId": "ST37-004_p1",
+     "imageUrls": {
+      "full": "ST37/ST37-004_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C",
+     "label": "Alternate Art"
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 5"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/ST37-004",
+   "fetchedAt": "2026-12-15T14:55:39.685Z",
+   "dataSource": "limitless"
+  },
+  {
+   "id": "ST37-005",
+   "name": "Nami",
+   "category": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "power": 1000,
+   "counter": 2000,
+   "life": null,
+   "attributes": [
+    "Wisdom"
+   ],
+   "types": [
+    "Alabasta",
+    "Straw Hat Crew"
+   ],
+   "rarity": "C",
+   "set": "ST-37",
+   "block": 5,
+   "effectText": "[Activate: Main] You may trash this Character: If your Leader has the {Alabasta} type, give up to 1 of your opponent's Characters −2000 power during this turn.",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "ST37-005",
+     "imageUrls": {
+      "full": "ST37/ST37-005_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C"
+    },
+    {
+     "artworkId": "ST37-005_p1",
+     "imageUrls": {
+      "full": "ST37/ST37-005_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C",
+     "label": "Alternate Art"
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 5"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/ST37-005",
+   "fetchedAt": "2026-12-15T14:55:41.386Z",
+   "dataSource": "limitless"
+  },
+  {
+   "id": "ST37-006",
+   "name": "Portgas.D.Ace",
+   "category": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 8,
+   "power": 8000,
+   "counter": null,
+   "life": null,
+   "attributes": [
+    "Special"
+   ],
+   "types": [
+    "Alabasta",
+    "Whitebeard Pirates"
+   ],
+   "rarity": "C",
+   "set": "ST-37",
+   "block": 5,
+   "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] Give up to 1 of your opponent's Characters −3000 power during this turn.",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "ST37-006",
+     "imageUrls": {
+      "full": "ST37/ST37-006_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C"
+    },
+    {
+     "artworkId": "ST37-006_p1",
+     "imageUrls": {
+      "full": "ST37/ST37-006_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C",
+     "label": "Alternate Art"
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 5"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/ST37-006",
+   "fetchedAt": "2026-12-15T14:55:43.041Z",
+   "dataSource": "limitless"
+  },
+  {
+   "id": "ST37-007",
+   "name": "Monkey.D.Luffy",
+   "category": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 7,
+   "power": 9000,
+   "counter": null,
+   "life": null,
+   "attributes": [
+    "Strike"
+   ],
+   "types": [
+    "Alabasta",
+    "Straw Hat Crew"
+   ],
+   "rarity": "SR",
+   "set": "ST-37",
+   "block": 5,
+   "effectText": "[Rush] (This card can attack on the turn in which it is played.)\n[Activate: Main] [Once Per Turn] You may trash 1 card from your hand: Negate the effect of up to 1 of your opponent's Characters with 10000 power or less during this turn.",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "ST37-007",
+     "imageUrls": {
+      "full": "ST37/ST37-007_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "SR"
+    },
+    {
+     "artworkId": "ST37-007_p1",
+     "imageUrls": {
+      "full": "ST37/ST37-007_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "SR",
+     "label": "Alternate Art"
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 5"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/ST37-007",
+   "fetchedAt": "2026-12-15T14:55:44.736Z",
+   "dataSource": "limitless"
+  },
+  {
+   "id": "ST37-008",
+   "name": "Roronoa Zoro",
+   "category": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "power": 4000,
+   "counter": null,
+   "life": null,
+   "attributes": [
+    "Slash"
+   ],
+   "types": [
+    "Alabasta",
+    "Straw Hat Crew"
+   ],
+   "rarity": "C",
+   "set": "ST-37",
+   "block": 5,
+   "effectText": "[DON!! x1] This Character gains +1000 power.",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "ST37-008",
+     "imageUrls": {
+      "full": "ST37/ST37-008_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C"
+    },
+    {
+     "artworkId": "ST37-008_p1",
+     "imageUrls": {
+      "full": "ST37/ST37-008_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C",
+     "label": "Alternate Art"
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 5"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/ST37-008",
+   "fetchedAt": "2026-12-15T14:55:46.383Z",
+   "dataSource": "limitless"
+  },
+  {
+   "id": "ST37-009",
+   "name": "Igaram",
+   "category": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 1,
+   "power": 2000,
+   "counter": 2000,
+   "life": null,
+   "attributes": [
+    "Ranged"
+   ],
+   "types": [
+    "Alabasta"
+   ],
+   "rarity": "C",
+   "set": "ST-37",
+   "block": 5,
+   "effectText": "If your {Alabasta} type Character would be removed from the field by your opponent's effect, you may place this Character at the bottom of the owner's deck instead.",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "ST37-009",
+     "imageUrls": {
+      "full": "ST37/ST37-009_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C"
+    },
+    {
+     "artworkId": "ST37-009_p1",
+     "imageUrls": {
+      "full": "ST37/ST37-009_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C",
+     "label": "Alternate Art"
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 5"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/ST37-009",
+   "fetchedAt": "2026-12-15T14:55:48.047Z",
+   "dataSource": "limitless"
+  },
+  {
+   "id": "ST37-010",
+   "name": "Koza",
+   "category": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "power": 3000,
+   "counter": 1000,
+   "life": null,
+   "attributes": [
+    "Slash"
+   ],
+   "types": [
+    "Alabasta"
+   ],
+   "rarity": "C",
+   "set": "ST-37",
+   "block": 5,
+   "effectText": "[On Play] Draw 1 card and trash 1 card from your hand.\n[On K.O.] Your opponent trashes 1 card from their hand.",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "ST37-010",
+     "imageUrls": {
+      "full": "ST37/ST37-010_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C"
+    },
+    {
+     "artworkId": "ST37-010_p1",
+     "imageUrls": {
+      "full": "ST37/ST37-010_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C",
+     "label": "Alternate Art"
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 5"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/ST37-010",
+   "fetchedAt": "2026-12-15T14:55:49.704Z",
+   "dataSource": "limitless"
+  },
+  {
+   "id": "ST37-011",
+   "name": "Smoker",
+   "category": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 6,
+   "power": 8000,
+   "counter": 1000,
+   "life": null,
+   "attributes": [
+    "Special"
+   ],
+   "types": [
+    "Alabasta",
+    "Navy"
+   ],
+   "rarity": "C",
+   "set": "ST-37",
+   "block": 5,
+   "effectText": "",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "ST37-011",
+     "imageUrls": {
+      "full": "ST37/ST37-011_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C"
+    },
+    {
+     "artworkId": "ST37-011_p1",
+     "imageUrls": {
+      "full": "ST37/ST37-011_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C",
+     "label": "Alternate Art"
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 5"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/ST37-011",
+   "fetchedAt": "2026-12-15T14:55:51.362Z",
+   "dataSource": "limitless"
+  },
+  {
+   "id": "ST37-012",
+   "name": "Chaka & Pell",
+   "category": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 5,
+   "power": 6000,
+   "counter": null,
+   "life": null,
+   "attributes": [
+    "Slash"
+   ],
+   "types": [
+    "Alabasta"
+   ],
+   "rarity": "C",
+   "set": "ST-37",
+   "block": 5,
+   "effectText": "[Rush] (This card can attack on the turn in which it is played.)\n[On Your Opponent's Attack] [Once Per Turn] You may trash 1 card from your hand: If your Leader has the {Alabasta} type, make this Character the new target of the attack.",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "ST37-012",
+     "imageUrls": {
+      "full": "ST37/ST37-012_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C"
+    },
+    {
+     "artworkId": "ST37-012_p1",
+     "imageUrls": {
+      "full": "ST37/ST37-012_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C",
+     "label": "Alternate Art"
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 5"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/ST37-012",
+   "fetchedAt": "2026-12-15T14:55:53.026Z",
+   "dataSource": "limitless"
+  },
+  {
+   "id": "ST37-013",
+   "name": "Nefeltari Vivi & Karoo",
+   "category": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 3,
+   "power": 0,
+   "counter": 1000,
+   "life": null,
+   "attributes": [
+    "Slash",
+    "Strike"
+   ],
+   "types": [
+    "Animal",
+    "Alabasta"
+   ],
+   "rarity": "SR",
+   "set": "ST-37",
+   "block": 5,
+   "effectText": "[On K.O.] Play up to 1 Character card with a cost of 5 or less from your hand.\n[Activate: Main] [Once Per Turn] You may trash 1 card from your hand: Give up to 1 rested DON!! card to your Leader or 1 of your Characters. Then, if your opponent has 5 or more cards in their hand, your opponent trashes 1 card from their hand.",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "ST37-013",
+     "imageUrls": {
+      "full": "ST37/ST37-013_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "SR"
+    },
+    {
+     "artworkId": "ST37-013_p1",
+     "imageUrls": {
+      "full": "ST37/ST37-013_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "SR",
+     "label": "Alternate Art"
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 5"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/ST37-013",
+   "fetchedAt": "2026-12-15T14:55:54.681Z",
+   "dataSource": "limitless"
+  },
+  {
+   "id": "ST37-014",
+   "name": "Eyelashes",
+   "category": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 1,
+   "power": 1000,
+   "counter": 1000,
+   "life": null,
+   "attributes": [
+    "Strike"
+   ],
+   "types": [
+    "Animal",
+    "Alabasta"
+   ],
+   "rarity": "C",
+   "set": "ST-37",
+   "block": 5,
+   "effectText": "If you only have {Alabasta} type Characters, this Character gains [Blocker].\n(After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "ST37-014",
+     "imageUrls": {
+      "full": "ST37/ST37-014_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C"
+    },
+    {
+     "artworkId": "ST37-014_p1",
+     "imageUrls": {
+      "full": "ST37/ST37-014_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C",
+     "label": "Alternate Art"
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 5"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/ST37-014",
+   "fetchedAt": "2026-12-15T14:55:56.353Z",
+   "dataSource": "limitless"
+  },
+  {
+   "id": "ST37-015",
+   "name": "You're the One Who's a Minnow!!!",
+   "category": "Event",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "power": null,
+   "counter": null,
+   "life": null,
+   "attributes": [],
+   "types": [
+    "Alabasta",
+    "Straw Hat Crew"
+   ],
+   "rarity": "C",
+   "set": "ST-37",
+   "block": 5,
+   "effectText": "[Counter] If you only have {Alabasta} type Characters, up to 1 of your Leader or Character cards gains +4000 power during this battle.",
+   "triggerText": "Trash up to 1 of your opponent's Characters with 5000 power or less.",
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "ST37-015",
+     "imageUrls": {
+      "full": "ST37/ST37-015_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C"
+    },
+    {
+     "artworkId": "ST37-015_p1",
+     "imageUrls": {
+      "full": "ST37/ST37-015_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C",
+     "label": "Alternate Art"
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 5"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/ST37-015",
+   "fetchedAt": "2026-12-15T14:55:58.014Z",
+   "dataSource": "limitless"
+  },
+  {
+   "id": "ST37-016",
+   "name": "You Still Don't Get It!!",
+   "category": "Event",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "power": null,
+   "counter": null,
+   "life": null,
+   "attributes": [],
+   "types": [
+    "Alabasta",
+    "Straw Hat Crew"
+   ],
+   "rarity": "C",
+   "set": "ST-37",
+   "block": 5,
+   "effectText": "[Main] If your Leader has the {Alabasta} type, K.O. up to 1 of your opponent's Characters with 3000 base power or less.\n[Counter] Your Leader gains +3000 power during this battle.",
+   "triggerText": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "ST37-016",
+     "imageUrls": {
+      "full": "ST37/ST37-016_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C"
+    },
+    {
+     "artworkId": "ST37-016_p1",
+     "imageUrls": {
+      "full": "ST37/ST37-016_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C",
+     "label": "Alternate Art"
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 5"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/ST37-016",
+   "fetchedAt": "2026-12-15T14:55:59.677Z",
+   "dataSource": "limitless"
+  },
+  {
+   "id": "ST37-017",
+   "name": "I'm Gonna Defeat You!!!",
+   "category": "Event",
+   "colors": [
+    "Red"
+   ],
+   "cost": 6,
+   "power": null,
+   "counter": null,
+   "life": null,
+   "attributes": [],
+   "types": [
+    "Alabasta",
+    "Straw Hat Crew"
+   ],
+   "rarity": "C",
+   "set": "ST-37",
+   "block": 5,
+   "effectText": "[Main] If you only have {Alabasta} type Characters, trash up to 1 of your opponent's Characters with 10000 base power or less.",
+   "triggerText": "Give up to 1 of your opponent's Leader or Character cards −3000 power during this turn.",
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "ST37-017",
+     "imageUrls": {
+      "full": "ST37/ST37-017_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C"
+    },
+    {
+     "artworkId": "ST37-017_p1",
+     "imageUrls": {
+      "full": "ST37/ST37-017_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "ST-37",
+     "rarity": "C",
+     "label": "Alternate Art"
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "legal",
+     "reason": "block 5"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiece.limitlesstcg.com/cards/ST37-017",
+   "fetchedAt": "2026-12-15T14:56:01.339Z",
+   "dataSource": "limitless"
+  }
+ ]
+}

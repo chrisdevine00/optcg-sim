@@ -221,6 +221,16 @@
      "source": "optcgapi",
      "product": "ST-34",
      "rarity": "SR"
+    },
+    {
+     "artworkId": "ST34-004#2",
+     "imageUrls": {
+      "full": "ST34-004_sXl8U5u.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "SR",
+     "label": "SP"
     }
    ],
    "legality": {

@@ -22,6 +22,8 @@ export interface SealedEvent {
   tier: AiTier;
   /** The player's six packs, pack by pack. */
   packs: string[][];
+  /** The packs can hold alternate arts (events from 2026-12-15 on; model.ts `artsOf`). */
+  alternates?: boolean;
   /** How many packs the player has turned over. */
   opened: number;
   /** The player's deck, one card number per copy. */
@@ -70,6 +72,7 @@ function clean(x: unknown): SealedEvent | null {
         : [],
     ),
     started: e.started === true,
+    ...(e.alternates === true ? { alternates: true } : {}),
   };
 }
 

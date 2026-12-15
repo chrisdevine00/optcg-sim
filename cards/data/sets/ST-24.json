@@ -222,6 +222,16 @@
      "source": "optcgapi",
      "product": "ST-24",
      "rarity": "SR"
+    },
+    {
+     "artworkId": "ST24-004#2",
+     "imageUrls": {
+      "full": "ST24-004_Fn5HTVR.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "SR",
+     "label": "SP"
     }
    ],
    "legality": {

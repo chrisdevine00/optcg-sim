@@ -91,6 +91,16 @@
      "source": "optcgapi",
      "product": "ST-08",
      "rarity": "SR"
+    },
+    {
+     "artworkId": "ST08-002_p1",
+     "imageUrls": {
+      "full": "ST08/ST08-002_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Premium Card Collection -Uta-"
     }
    ],
    "legality": {

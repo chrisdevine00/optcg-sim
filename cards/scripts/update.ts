@@ -1,5 +1,5 @@
 /**
- * `npm run cards:update [-- --refresh] [-- --dry-run] [-- --allow-script-changes]`
+ * `npm run cards:update [-- --refresh] [-- --dry-run] [-- --allow-script-changes] [-- --printings]`
  *
  * Fetches optcgapi.com bulk endpoints (cached in .cache/cards/), and the Limitless card pages of a
  * product optcgapi lacks (ADR 0015; a card optcgapi has always comes from optcgapi, and its Limitless
@@ -8,15 +8,20 @@
  * writes cards/data/, and prints a diff against the previous snapshot. Fails on: an ambiguous or
  * unmatched type split, a card with no usable row, a stale override, an invalid record, or changed text
  * on a card that has an effect script.
+ *
+ * `--printings` takes new cards and new printings only: a card we have keeps its text, stats and
+ * legality as they are. For a day when upstream's printings are wanted and its texts are not (December
+ * 2026: 296 texts had lost their line breaks).
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Card, Manifest, SetFile, SetSummary } from '../src/schema.ts';
+import type { Block, Card, Manifest, SetFile, SetSummary } from '../src/schema.ts';
 import { blockOf, extraLegality, standardLegality, type StandardFormat } from '../src/format.ts';
 import { validateCard } from '../src/validate.ts';
 import { assemble, cardIdOf, type Issue, type SourcedRow } from './build.ts';
 import { compareWithLimitless } from './limitless.ts';
+import { addPrints, mergeArtworks, type LimitlessPrint } from './limitless-prints.ts';
 import { rowProblems } from './normalize.ts';
 import { diffSnapshots, formatDiff, loadScriptIndex } from './diff.ts';
 import { applyOverride, loadOverrides } from './overrides.ts';
@@ -24,6 +29,8 @@ import {
   API_BASE,
   LIMITLESS_BASE,
   loadLimitless,
+  loadLimitlessCards,
+  loadPrints,
   loadSources,
   type LimitlessSource,
 } from './sources.ts';
@@ -72,6 +79,8 @@ export interface PipelineResult {
   issues: Issue[];
   /** Per Limitless product: cards read from Limitless, and cards optcgapi now has (with differences). */
   limitless: LimitlessReport[];
+  /** Every English printing Limitless lists, by card number. */
+  prints: Map<string, LimitlessPrint[]>;
 }
 
 export interface LimitlessReport {
@@ -99,6 +108,13 @@ export function mergeLimitless(
   return { inOptcgapi, added };
 }
 
+/** A block as a Limitless page prints it ("5", "X"); null when it prints none we know. */
+export function blockValue(s: string | null): Block | null {
+  if (s === 'X') return 'X';
+  const n = Number(s);
+  return s && Number.isInteger(n) && n >= 1 && n <= 9 ? (n as Block) : null;
+}
+
 /** Everything except writing: fetch or read the cache, normalize, override, format, validate. */
 export async function pipeline(opts: {
   refresh: boolean;
@@ -117,11 +133,22 @@ export async function pipeline(opts: {
   );
   log(`${rows.length} upstream rows from ${sources.map((s) => s.url).join(', ')}`);
 
-  const limitless = await loadLimitless({
-    cacheDir: join(ROOT, '.cache/cards'),
-    refresh: opts.refresh,
-    log,
-  });
+  const cache = { cacheDir: join(ROOT, '.cache/cards'), refresh: opts.refresh, log };
+  const limitless = await loadLimitless(cache);
+  const prints = await loadPrints(cache);
+  // Promo cards no optcgapi file has at all: their own Limitless pages.
+  const known = new Set([
+    ...rows.map(cardIdOf),
+    ...limitless.flatMap((p) => p.cards.map((c) => c.id)),
+  ]);
+  const promos = [...prints.keys()].filter((id) => id.startsWith('P-') && !known.has(id)).sort();
+  if (promos.length) limitless.push(await loadLimitlessCards(cache, promos));
+  // A promo has no product to give it a block; the card's own page prints it.
+  const promoPages = await loadLimitlessCards(
+    cache,
+    [...prints.keys()].filter((id) => id.startsWith('P-')).sort(),
+  );
+  const promoBlocks = new Map(promoPages.cards.map((c) => [c.id, blockValue(c.page.block)]));
   const { inOptcgapi, added } = mergeLimitless(rows, limitless);
   rows.push(...added);
   for (const p of limitless) {
@@ -180,7 +207,7 @@ export async function pipeline(opts: {
 
   // Block and legality from the hand-kept format file.
   for (const card of asm.cards.values()) {
-    card.block = blockOf(card.id, fmt, card.block);
+    card.block = blockOf(card.id, fmt, card.block) ?? promoBlocks.get(card.id) ?? null;
     card.legality = {
       standard: standardLegality(card.id, card.block, fmt),
       extra: extraLegality(card.id, fmt),
@@ -206,7 +233,37 @@ export async function pipeline(opts: {
     vocab,
     issues: asm.issues,
     limitless: limitlessReport,
+    prints,
   };
+}
+
+/**
+ * The run's cards with every printing: those we had keep their id and place, upstream's new ones
+ * follow, then the ones only Limitless lists. With `printingsOnly`, a card we had keeps everything
+ * else as it was too.
+ */
+export function withPrintings(
+  prev: ReadonlyMap<string, Card> | null,
+  run: Pick<PipelineResult, 'cards' | 'prints'>,
+  printingsOnly: boolean,
+): { cards: Map<string, Card>; fromLimitless: number; imaged: number } {
+  const cards = new Map<string, Card>();
+  let fromLimitless = 0;
+  let imaged = 0;
+  for (const [id, now] of run.cards) {
+    const had = prev?.get(id);
+    const card: Card = {
+      ...(printingsOnly && had ? had : now),
+      // A block nobody had cited is new information, not a change.
+      ...(had?.block === null ? { block: now.block, legality: now.legality } : {}),
+      artworks: mergeArtworks(had?.artworks ?? [], now.artworks),
+    };
+    const r = addPrints(card, run.prints.get(id) ?? []);
+    fromLimitless += r.added.length;
+    imaged += r.imaged.length;
+    cards.set(id, card);
+  }
+  return { cards, fromLimitless, imaged };
 }
 
 /** The Limitless section of the run log: what came from Limitless, and what optcgapi now has. */
@@ -232,7 +289,15 @@ async function main() {
   const args = new Set(process.argv.slice(2));
   const log = (s: string) => console.log(s);
   const run = await pipeline({ refresh: args.has('--refresh'), log });
-  const { fatals, warnings, summary } = run;
+  const { warnings, summary } = run;
+  const prev = readSnapshot(DATA);
+  const printingsOnly = args.has('--printings');
+  const full = withPrintings(prev, run, printingsOnly);
+  const { cards } = full;
+  // Printings only: a problem in the fresh text of a card that keeps its own is not this run's.
+  const fatals = printingsOnly
+    ? run.fatals.filter((f) => !prev?.has(/^(?:invalid: )?([A-Z0-9]+-\d{3})/.exec(f)?.[1] ?? ''))
+    : run.fatals;
 
   const byKind = new Map<Issue['kind'], number>();
   for (const i of run.issues) byKind.set(i.kind, (byKind.get(i.kind) ?? 0) + 1);
@@ -241,13 +306,24 @@ async function main() {
   log(`\nWarnings: ${warnings.length} (full list in .cache/cards/report.json)`);
   for (const [k, n] of byKind) log(`  ${k}: ${n}`);
 
-  const prev = readSnapshot(DATA);
   const scripted = loadScriptIndex(join(CARDS, 'effects'));
-  const diff = diffSnapshots(prev, run.cards, scripted);
+  const diff = diffSnapshots(prev, cards, scripted);
   log(
     `\nDiff against the previous snapshot (${prev ? `${prev.size} cards` : 'none'}; ${scripted.size} scripted cards):`,
   );
   log(formatDiff(diff));
+  const count = (m: Iterable<Card>) => [...m].reduce((n, c) => n + c.artworks.length, 0);
+  const printingCount = count(cards.values());
+  const listed = [...run.prints].filter(
+    ([id, p]) => p.length > (cards.get(id)?.artworks.length ?? 0),
+  );
+  log(
+    `\nPrintings: ${printingCount} (before: ${prev ? count(prev.values()) : 0}); ${full.fromLimitless} only Limitless lists, ${full.imaged} given its scan; ` +
+      `${[...cards.values()].flatMap((c) => c.artworks).filter((a) => !a.imageUrls.full).length} without a scan.`,
+  );
+  log(
+    `Cards with fewer printings than Limitless lists: ${listed.map(([id]) => id).join(', ') || 'none'}`,
+  );
   if (run.limitless.length) log(`\nLimitless products:\n${formatLimitless(run.limitless)}`);
   // The scheduled update PR (update.yml) writes anyway and lists them: the PR's CI then fails on
   // the scripts' text hashes until each card is re-verified (ARCHITECTURE §3 "Update pipeline").
@@ -281,7 +357,7 @@ async function main() {
     log('\nDry run: nothing written.');
     return;
   }
-  write(run.cards, run.setNames, run.fmt, run.fetched, run.printingCount, summary, run.limitless);
+  write(cards, run.setNames, run.fmt, run.fetched, printingCount, summary, run.limitless);
 }
 
 function write(

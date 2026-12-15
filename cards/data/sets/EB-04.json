@@ -60,6 +60,15 @@
      "product": "EB-04",
      "rarity": "L",
      "label": "Alternate Art"
+    },
+    {
+     "artworkId": "EB04-001#2",
+     "imageUrls": {
+      "full": "EB04/EB04-001_EN.webp"
+     },
+     "source": "limitless",
+     "product": "OP-15",
+     "rarity": "L"
     }
    ],
    "legality": {
@@ -1388,6 +1397,25 @@
      "source": "optcgapi",
      "product": "EB-04",
      "rarity": "R"
+    },
+    {
+     "artworkId": "EB04-023#2",
+     "imageUrls": {
+      "full": "EB04/EB04-023_EN.webp"
+     },
+     "source": "limitless",
+     "product": "OP-14",
+     "rarity": "R"
+    },
+    {
+     "artworkId": "EB04-023_p1",
+     "imageUrls": {
+      "full": "EB04/EB04-023_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Tournament Pack 2026 Vol.3"
     }
    ],
    "legality": {
@@ -1817,6 +1845,15 @@
      "source": "optcgapi",
      "product": "EB-04",
      "rarity": "R"
+    },
+    {
+     "artworkId": "EB04-030#2",
+     "imageUrls": {
+      "full": "EB04/EB04-030_EN.webp"
+     },
+     "source": "limitless",
+     "product": "OP-14",
+     "rarity": "R"
     }
    ],
    "legality": {
@@ -1937,6 +1974,15 @@
      },
      "source": "optcgapi",
      "product": "EB-04",
+     "rarity": "R"
+    },
+    {
+     "artworkId": "EB04-032#2",
+     "imageUrls": {
+      "full": "EB04/EB04-032_EN.webp"
+     },
+     "source": "limitless",
+     "product": "OP-14",
      "rarity": "R"
     }
    ],
@@ -3732,6 +3778,15 @@
      "product": "OP-17",
      "rarity": "SEC",
      "label": "SP"
+    },
+    {
+     "artworkId": "EB04-061#2",
+     "imageUrls": {
+      "full": "EB04/EB04-061_EN.webp"
+     },
+     "source": "limitless",
+     "product": "OP-15",
+     "rarity": "SEC"
     }
    ],
    "legality": {

@@ -1,10 +1,10 @@
 {
-  "source": "optcgapi.com (normalized; see cards/README.md); OP-18 from Limitless card pages (https://onepiece.limitlesstcg.com, ADR 0015)",
+  "source": "optcgapi.com (normalized; see cards/README.md); ST-37, ST-38, P from Limitless card pages (https://onepiece.limitlesstcg.com, ADR 0015)",
   "sourceUrl": "https://optcgapi.com",
-  "fetchedAt": "2026-11-28T01:53:05.689Z",
-  "generatedAt": "2026-12-05T19:37:17.922Z",
-  "cardCount": 2979,
-  "printingCount": 5294,
+  "fetchedAt": "2026-12-15T14:43:51.467Z",
+  "generatedAt": "2026-12-15T15:12:53.397Z",
+  "cardCount": 3024,
+  "printingCount": 5679,
   "newestSet": "OP-18",
   "verifiedCount": 2185,
   "sets": [
@@ -101,14 +101,14 @@
     },
     {
       "code": "OP-14",
-      "name": "The Azure Sea's Seven",
+      "name": "The Azure Seas Seven",
       "kind": "booster",
       "cardCount": 120,
       "block": 4
     },
     {
       "code": "OP-15",
-      "name": "Adventure on Kami's Island",
+      "name": "Adventure on Kamis Island",
       "kind": "booster",
       "cardCount": 119,
       "block": 4
@@ -122,7 +122,7 @@
     },
     {
       "code": "OP-17",
-      "name": "The World's Strongest Warriors",
+      "name": "The Worlds Strongest Warriors",
       "kind": "booster",
       "cardCount": 119,
       "block": 5
@@ -436,28 +436,41 @@
       "block": 5
     },
     {
+      "code": "ST-37",
+      "name": "The Desert Princess and the Pirates",
+      "kind": "starter",
+      "cardCount": 17,
+      "block": 5
+    },
+    {
+      "code": "ST-38",
+      "name": "Baroque Works",
+      "kind": "starter",
+      "cardCount": 17,
+      "block": 5
+    },
+    {
       "code": "P",
       "name": "Promotion cards",
       "kind": "promo",
-      "cardCount": 120,
+      "cardCount": 131,
       "block": null
     }
   ],
   "repairs": {
-    "types split": 1413,
-    "trigger: split from effect": 515,
-    "name suffix stripped": 612,
+    "trigger: split from effect": 507,
+    "name suffix stripped": 634,
     "printings disagreeing": 140,
-    "self-directed sign flagged (E-Q8)": 11,
-    "sign: DON!! cost": 70,
-    "sign: opponent's power/cost": 81,
+    "self-directed sign flagged (E-Q8)": 12,
+    "sign: DON!! cost": 74,
+    "sign: opponent's power/cost": 83,
     "cleanup: errata'd note": 63,
     "cleanup: NULL text": 120,
-    "attribute junk dropped": 23,
-    "shifted-columns rejected": 31,
-    "types deduplicated": 5,
+    "types split": 142,
+    "attribute junk dropped": 18,
+    "shifted-columns rejected": 32,
     "trigger: marker restored": 1,
-    "source: Limitless card page (ADR 0015)": 119,
+    "source: Limitless card page (ADR 0015)": 45,
     "cleanup: reprint disclaimer": 1,
     "override: printed keywords": 2185,
     "override: verified": 2185,

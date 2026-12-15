@@ -562,6 +562,24 @@
         "checked": "2026-11-24",
         "note": "Block 5 shown on the Limitless card page for ST36-001 (read 2026-11-24; M6b runbook step a). No official page for this product was read."
       }
+    },
+    "ST-37": {
+      "block": 5,
+      "basis": "printed",
+      "source": {
+        "url": "https://onepiece.limitlesstcg.com/cards/ST37-001",
+        "checked": "2026-12-15",
+        "note": "Block 5 shown on the Limitless card page for ST37-001 (read 2026-12-15). English release 2026-12-18. No official page for this product was read."
+      }
+    },
+    "ST-38": {
+      "block": 5,
+      "basis": "printed",
+      "source": {
+        "url": "https://onepiece.limitlesstcg.com/cards/ST38-001",
+        "checked": "2026-12-15",
+        "note": "Block 5 shown on the Limitless card page for ST38-001 (read 2026-12-15). English release 2026-12-18. No official page for this product was read."
+      }
     }
   },
   "exceptions": {
@@ -1042,7 +1060,7 @@
   "gaps": [
     "topics/013.php says booster packs 1 to 4 are block 1, 5 to 8 block 2, \"and so on\", but the printed icons do not follow that past OP-12: OP-13 to OP-15 are block 4 and OP-16 and OP-17 are block 5 (official series pages; Limitless agrees for every meta card). This file uses the printed icons for every booster. rulings.md RL-37 applies the formula to OP15-096; that still gives 4, which matches.",
     "Starter decks ST-08, ST-22 to ST-25, ST-28, ST-33, ST-35 and ST-36 and EB-05 were cited from Limitless card pages on 2026-11-24 (one card per product; every printing of a product is assumed to carry the product block, as for the others).",
-    "Promotion cards (P-xxx) have no product block: each promo carries its own printed block. Only promos with a verified override (P-088, P-093, block 3 on Limitless) have one; the rest are \"unknown\".",
+    "Promotion cards (P-xxx) have no product block: each promo carries its own printed block. P-088 and P-093 carry theirs in a verified override; since 2026-12-15 the others take the block their own Limitless card page prints (read by cards:update). The event Leaders P-700, P-800 and P-900 print none and stay \"unknown\".",
     "ST-13: one printing in the promotion series (569901) shows block 1 while 12 others show 2; the product block is taken as 2.",
     "OP15-096 has no block on the official site; the booster formula gives 4 (rulings.md RL-37).",
     "The OP07-115 + EB04-058 banned pair has no effective date on the pages read.",

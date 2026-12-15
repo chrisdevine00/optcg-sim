@@ -975,6 +975,16 @@
      "source": "optcgapi",
      "product": "ST-22",
      "rarity": "C"
+    },
+    {
+     "artworkId": "ST22-015_p1",
+     "imageUrls": {
+      "full": "ST22/ST22-015_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Premium Card Collection -6 assort vol.2-"
     }
    ],
    "legality": {

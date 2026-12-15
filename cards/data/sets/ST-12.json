@@ -161,6 +161,26 @@
      "source": "optcgapi",
      "product": "ST-12",
      "rarity": "SR"
+    },
+    {
+     "artworkId": "ST12-003_p2",
+     "imageUrls": {
+      "full": "ST12/ST12-003_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Regional Participation Pack 2026 Vol.1"
+    },
+    {
+     "artworkId": "ST12-003_p1",
+     "imageUrls": {
+      "full": "ST12/ST12-003_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Misc. Promos"
     }
    ],
    "legality": {
@@ -472,6 +492,16 @@
      "source": "optcgapi",
      "product": "ST-12",
      "rarity": "C"
+    },
+    {
+     "artworkId": "ST12-008_p1",
+     "imageUrls": {
+      "full": "ST12/ST12-008_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Prize Cards"
     }
    ],
    "legality": {

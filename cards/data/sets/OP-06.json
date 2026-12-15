@@ -3346,6 +3346,16 @@
      "product": "P",
      "rarity": "R",
      "label": "Winner Pack 2025 Vol. 4"
+    },
+    {
+     "artworkId": "OP06-051_p3",
+     "imageUrls": {
+      "full": "OP06/OP06-051_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "CS 26–27 Celebration Pack"
     }
    ],
    "legality": {
@@ -5154,8 +5164,10 @@
     },
     {
      "artworkId": "OP06-076_pr1",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "OP06/OP06-076_p1_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "UC",
      "label": "Tournament Pack 2025 Vol. 1"

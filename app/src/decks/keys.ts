@@ -3,6 +3,7 @@
  * grid is one roving tab stop, `A` cycles a card's art, and a JSON import never drops an entry
  * without a line saying so. No rules here.
  */
+import { artworkIn, printingsOf } from '../art/artChoice.tsx';
 import type { Card } from '@optcg/cards';
 import type { SavedDeck } from './store.ts';
 
@@ -46,15 +47,13 @@ export function moveFocus(index: number, key: string, cols: number, count: numbe
 
 /** The next art of a card for the deck, or null when the card has no alternates ("A" on a tile). */
 export function cycleArt(d: SavedDeck, card: Card): { deck: SavedDeck; line: string } | null {
-  const n = card.artworks.length;
+  const list = printingsOf(card);
+  const n = list.length;
   if (n < 2) return null;
-  const cur = Math.max(
-    0,
-    card.artworks.findIndex((a) => a.artworkId === d.art[card.id]),
-  );
+  const cur = Math.max(0, list.indexOf(artworkIn(card, d.art)!));
   const next = (cur + 1) % n;
   return {
-    deck: { ...d, art: { ...d.art, [card.id]: card.artworks[next]!.artworkId } },
+    deck: { ...d, art: { ...d.art, [card.id]: list[next]!.artworkId } },
     line: `${card.name}: art ${next + 1} of ${n}.`,
   };
 }

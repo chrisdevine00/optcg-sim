@@ -438,6 +438,16 @@
      "source": "optcgapi",
      "product": "ST-07",
      "rarity": "C"
+    },
+    {
+     "artworkId": "ST07-008_p1",
+     "imageUrls": {
+      "full": "ST07/ST07-008_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Regional Participation Pack Vol.1"
     }
    ],
    "legality": {
@@ -537,6 +547,16 @@
      "source": "optcgapi",
      "product": "ST-07",
      "rarity": "SR"
+    },
+    {
+     "artworkId": "ST07-010_p1",
+     "imageUrls": {
+      "full": "ST07/ST07-010_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Prize Cards"
     }
    ],
    "legality": {

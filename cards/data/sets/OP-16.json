@@ -58,6 +58,26 @@
      "product": "OP-16",
      "rarity": "L",
      "label": "Alternate Art"
+    },
+    {
+     "artworkId": "OP16-001_p2",
+     "imageUrls": {
+      "full": "OP16/OP16-001_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Misc. Promos"
+    },
+    {
+     "artworkId": "OP16-001_p3",
+     "imageUrls": {
+      "full": "OP16/OP16-001_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Misc. Promos"
     }
    ],
    "legality": {
@@ -1892,6 +1912,16 @@
      "product": "OP-16",
      "rarity": "SR",
      "label": "Alternate Art"
+    },
+    {
+     "artworkId": "OP16-032_p2",
+     "imageUrls": {
+      "full": "OP16/OP16-032_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Prize Cards"
     }
    ],
    "legality": {
@@ -5643,6 +5673,16 @@
      "source": "optcgapi",
      "product": "OP-16",
      "rarity": "R"
+    },
+    {
+     "artworkId": "OP16-095_p1",
+     "imageUrls": {
+      "full": "OP16/OP16-095_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Premium Card Collection -6 assort vol.2-"
     }
    ],
    "legality": {

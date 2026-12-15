@@ -43,6 +43,16 @@
      "source": "optcgapi",
      "product": "ST-01",
      "rarity": "L"
+    },
+    {
+     "artworkId": "ST01-001_p1",
+     "imageUrls": {
+      "full": "ST01/ST01-001_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Prize Cards"
     }
    ],
    "legality": {
@@ -92,6 +102,26 @@
      "source": "optcgapi",
      "product": "ST-01",
      "rarity": "C"
+    },
+    {
+     "artworkId": "ST01-002_p2",
+     "imageUrls": {
+      "full": "ST01/ST01-002_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Premium Card Collection -FILM RED Edition-"
+    },
+    {
+     "artworkId": "ST01-002_p1",
+     "imageUrls": {
+      "full": "ST01/ST01-002_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Premium Card Collection -25th Edition-"
     }
    ],
    "legality": {
@@ -198,6 +228,26 @@
      "source": "optcgapi",
      "product": "ST-01",
      "rarity": "C"
+    },
+    {
+     "artworkId": "ST01-004_p2",
+     "imageUrls": {
+      "full": "ST01/ST01-004_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Premium Card Collection -FILM RED Edition-"
+    },
+    {
+     "artworkId": "ST01-004_p1",
+     "imageUrls": {
+      "full": "ST01/ST01-004_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Regional Participation Pack Vol.1"
     }
    ],
    "legality": {
@@ -248,6 +298,26 @@
      "source": "optcgapi",
      "product": "ST-01",
      "rarity": "C"
+    },
+    {
+     "artworkId": "ST01-005_p2",
+     "imageUrls": {
+      "full": "ST01/ST01-005_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Gift Collection 2023"
+    },
+    {
+     "artworkId": "ST01-005_p1",
+     "imageUrls": {
+      "full": "ST01/ST01-005_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Premium Card Collection -25th Edition-"
     }
    ],
    "legality": {
@@ -337,6 +407,46 @@
      "source": "optcgapi",
      "product": "PRB-01",
      "rarity": "C"
+    },
+    {
+     "artworkId": "ST01-006_p5",
+     "imageUrls": {
+      "full": "ST01/ST01-006_p5_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "English Version 1st Anniversary Set"
+    },
+    {
+     "artworkId": "ST01-006_p3",
+     "imageUrls": {
+      "full": "ST01/ST01-006_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Premium Card Collection -FILM RED Edition-"
+    },
+    {
+     "artworkId": "ST01-006_p4",
+     "imageUrls": {
+      "full": "ST01/ST01-006_p4_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Gift Collection 2023"
+    },
+    {
+     "artworkId": "ST01-006_p2",
+     "imageUrls": {
+      "full": "ST01/ST01-006_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Premium Card Collection -25th Edition-"
     }
    ],
    "legality": {
@@ -396,6 +506,66 @@
      "product": "OP-06",
      "rarity": "TR",
      "label": "TR"
+    },
+    {
+     "artworkId": "ST01-007_p4",
+     "imageUrls": {
+      "full": "ST01/ST01-007_p4_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Championship 2023 Celebration Pack"
+    },
+    {
+     "artworkId": "ST01-007_p3#2",
+     "imageUrls": {
+      "full": "ST01/ST01-007_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Premium Card Collection -FILM RED Edition-"
+    },
+    {
+     "artworkId": "ST01-007_p1",
+     "imageUrls": {
+      "full": "ST01/ST01-007_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Tournament Pack Vol.3"
+    },
+    {
+     "artworkId": "ST01-007_p2",
+     "imageUrls": {
+      "full": "ST01/ST01-007_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Tournament Pack Vol.3"
+    },
+    {
+     "artworkId": "ST01-007_p7",
+     "imageUrls": {
+      "full": "ST01/ST01-007_p7_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Prize Cards"
+    },
+    {
+     "artworkId": "ST01-007_p6",
+     "imageUrls": {
+      "full": "ST01/ST01-007_p6_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Misc. Promos"
     }
    ],
    "legality": {
@@ -452,6 +622,26 @@
      "source": "optcgapi",
      "product": "ST-01",
      "rarity": "C"
+    },
+    {
+     "artworkId": "ST01-008_p2",
+     "imageUrls": {
+      "full": "ST01/ST01-008_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Gift Collection 2023"
+    },
+    {
+     "artworkId": "ST01-008_p1",
+     "imageUrls": {
+      "full": "ST01/ST01-008_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Premium Card Collection -25th Edition-"
     }
    ],
    "legality": {
@@ -508,6 +698,26 @@
      "source": "optcgapi",
      "product": "ST-01",
      "rarity": "C"
+    },
+    {
+     "artworkId": "ST01-009_p2",
+     "imageUrls": {
+      "full": "ST01/ST01-009_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Prize Cards"
+    },
+    {
+     "artworkId": "ST01-009_p1",
+     "imageUrls": {
+      "full": "ST01/ST01-009_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Misc. Promos"
     }
    ],
    "legality": {
@@ -564,6 +774,26 @@
      "source": "optcgapi",
      "product": "ST-01",
      "rarity": "C"
+    },
+    {
+     "artworkId": "ST01-010_p2",
+     "imageUrls": {
+      "full": "ST01/ST01-010_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "English Version 1st Anniversary Set"
+    },
+    {
+     "artworkId": "ST01-010_p1",
+     "imageUrls": {
+      "full": "ST01/ST01-010_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Premium Card Collection -25th Edition-"
     }
    ],
    "legality": {
@@ -639,6 +869,56 @@
      "product": "PRB-02",
      "rarity": "C",
      "label": "Reprint"
+    },
+    {
+     "artworkId": "ST01-011_p6",
+     "imageUrls": {
+      "full": "ST01/ST01-011_p6_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Premium Card Collection -Bandai Card Games Fest. 23-24 Edition-"
+    },
+    {
+     "artworkId": "ST01-011_p5",
+     "imageUrls": {
+      "full": "ST01/ST01-011_p5_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "English Version 1st Anniversary Set"
+    },
+    {
+     "artworkId": "ST01-011_p4#2",
+     "imageUrls": {
+      "full": "ST01/ST01-011_p4_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Championship 2023 Celebration Pack"
+    },
+    {
+     "artworkId": "ST01-011_p3",
+     "imageUrls": {
+      "full": "ST01/ST01-011_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Premium Card Collection -FILM RED Edition-"
+    },
+    {
+     "artworkId": "ST01-011_p1",
+     "imageUrls": {
+      "full": "ST01/ST01-011_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Tournament Pack Vol.4"
     }
    ],
    "legality": {
@@ -719,6 +999,56 @@
      "product": "OP-05",
      "rarity": "SR",
      "label": "Alternate Art · Gold-Stamped Signature"
+    },
+    {
+     "artworkId": "ST01-012_p6",
+     "imageUrls": {
+      "full": "ST01/ST01-012_p6_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Championship 2024 Celebration Pack"
+    },
+    {
+     "artworkId": "ST01-012_p4",
+     "imageUrls": {
+      "full": "ST01/ST01-012_p4_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Tournament Pack Vol.5"
+    },
+    {
+     "artworkId": "ST01-012_p5",
+     "imageUrls": {
+      "full": "ST01/ST01-012_p5_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Tournament Pack Vol.5"
+    },
+    {
+     "artworkId": "ST01-012_p8",
+     "imageUrls": {
+      "full": "ST01/ST01-012_p8_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Prize Cards"
+    },
+    {
+     "artworkId": "ST01-012_p7",
+     "imageUrls": {
+      "full": "ST01/ST01-012_p7_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Misc. Promos"
     }
    ],
    "legality": {
@@ -769,6 +1099,36 @@
      "source": "optcgapi",
      "product": "ST-01",
      "rarity": "SR"
+    },
+    {
+     "artworkId": "ST01-013_p2",
+     "imageUrls": {
+      "full": "ST01/ST01-013_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Premium Card Collection -FILM RED Edition-"
+    },
+    {
+     "artworkId": "ST01-013_p3",
+     "imageUrls": {
+      "full": "ST01/ST01-013_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Gift Collection 2023"
+    },
+    {
+     "artworkId": "ST01-013_p1",
+     "imageUrls": {
+      "full": "ST01/ST01-013_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Prize Cards"
     }
    ],
    "legality": {
@@ -894,6 +1254,16 @@
      "source": "optcgapi",
      "product": "ST-01",
      "rarity": "C"
+    },
+    {
+     "artworkId": "ST01-015_p1",
+     "imageUrls": {
+      "full": "ST01/ST01-015_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Regional Participation Pack 2024 Vol.1"
     }
    ],
    "legality": {

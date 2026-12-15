@@ -1490,7 +1490,7 @@
         "Blue"
       ],
       "category": "Character",
-      "standard": "unknown"
+      "standard": "legal"
     },
     {
       "id": "OP05-119",
@@ -1820,7 +1820,7 @@
         "Purple"
       ],
       "category": "Character",
-      "standard": "unknown"
+      "standard": "legal"
     },
     {
       "id": "ST23-001",
@@ -6297,7 +6297,7 @@
         "Green"
       ],
       "category": "Character",
-      "standard": "unknown"
+      "standard": "legal"
     },
     {
       "id": "ST15-004",
@@ -6363,7 +6363,7 @@
         "Purple"
       ],
       "category": "Character",
-      "standard": "unknown"
+      "standard": "legal"
     },
     {
       "id": "EB01-012",
@@ -9080,7 +9080,7 @@
         "Blue"
       ],
       "category": "Character",
-      "standard": "unknown"
+      "standard": "legal"
     },
     {
       "id": "P-096",
@@ -9091,7 +9091,7 @@
         "Blue"
       ],
       "category": "Character",
-      "standard": "unknown"
+      "standard": "legal"
     },
     {
       "id": "P-103",
@@ -9102,7 +9102,7 @@
         "Blue"
       ],
       "category": "Character",
-      "standard": "unknown"
+      "standard": "legal"
     },
     {
       "id": "PRB02-014",
@@ -9465,7 +9465,7 @@
         "Red"
       ],
       "category": "Character",
-      "standard": "unknown"
+      "standard": "legal"
     },
     {
       "id": "ST10-015",
@@ -10213,7 +10213,7 @@
         "Black"
       ],
       "category": "Character",
-      "standard": "unknown"
+      "standard": "legal"
     },
     {
       "id": "P-105",
@@ -10224,7 +10224,7 @@
         "Black"
       ],
       "category": "Character",
-      "standard": "unknown"
+      "standard": "legal"
     },
     {
       "id": "PRB02-011",
@@ -10389,7 +10389,7 @@
         "Black"
       ],
       "category": "Character",
-      "standard": "unknown"
+      "standard": "legal"
     },
     {
       "id": "PRB02-009",
@@ -11188,6 +11188,20 @@
       "Black",
       "Yellow"
     ],
+    "P-047": [
+      "Blue"
+    ],
+    "P-076": [
+      "Blue",
+      "Black"
+    ],
+    "P-086": [
+      "Purple",
+      "Red"
+    ],
+    "P-117": [
+      "Blue"
+    ],
     "PRB01-001": [
       "Red"
     ],
@@ -11232,6 +11246,14 @@
     "ST30-001": [
       "Green",
       "Red"
+    ],
+    "ST37-001": [
+      "Red",
+      "Blue"
+    ],
+    "ST38-001": [
+      "Blue",
+      "Black"
     ]
   }
 }

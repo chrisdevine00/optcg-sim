@@ -103,7 +103,10 @@ Done: React renders at once and `StoreGate` holds only the routes that read save
 - ~~OP18-R9~~ done 2026-11-28 (`CardView/ViewCard.playCost`, the Play labels). Was (severity 2): the view and the Play labels show the card's cost, not the engine's play cost, so OP18-097's discount is invisible (the button says "rest 5 DON!!" and rests 4). Add `ViewCard.playCost` from `playCostOf` for the viewer's own hand cards and read it in `app/src/play/game/Game.tsx` and `rail/Decision.tsx` Play labels and the hand plate; optionally in `ai/src/search/pirate.ts` heuristics. Legality is right.
 
 - Upstream optcgapi regression seen 2026-11-29 (not taken): a `--refresh` returned the starter-deck texts with their line breaks dropped (19 scripted cards: ST15-002, ST20-005, ST21-014, ST22-003, ST22-005, ST23-002, ST24-001, ST24-002, ST27-003 to 005, ST28-002, ST28-004, ST29-014, ST29-016, ST30-001, ST30-010 to 012) and ST02-010's type as "Hawkins \ Pirates Supernovas". The next refresh: if it persists, repair it in the normalizer (a missing break before a bracketed keyword, the backslash type separator) rather than accept the run-on text; never pass `--allow-script-changes` for it. Until then the build uses the 2026-11-28 cache.
-- OP-18 images come from the Limitless CDN (ADR 0015 amendment, 2026-11-29). When optcgapi has OP-18, its rows and images replace them; then check that no artwork still has `source: "limitless"` before removing OP-18 from `LIMITLESS_PRODUCTS`.
+- **Seen again and wider on 2026-12-15 (not taken):** 296 texts with lost line breaks, and broken stats, types and triggers on OP-18. The weekly `update.yml` cards job will stop on it; `cards:update -- --printings` is the way to take new cards and printings meanwhile.
+- **Effects not scripted:** ST-37 and ST-38 (34 cards) and 11 promos added 2026-12-15 play for their stats and keywords only.
+- 44 printings have no scan at either source, and 10 promos have no known block (P-136, 138, 139, 140, 142, 147, 148, 700, 800, 900).
+- OP-18 images come from optcgapi since 2026-12-15; its OP-18 text is still Limitless's. Was: the Limitless CDN (ADR 0015 amendment, 2026-11-29). When optcgapi has OP-18, its rows and images replace them; then check that no artwork still has `source: "limitless"` before removing OP-18 from `LIMITLESS_PRODUCTS`.
 
 ## 16. M11 Track C carries (2026-11-28)
 
@@ -190,7 +193,7 @@ Done: React renders at once and `StoreGate` holds only the routes that read save
 - **The events are not in the data export** (`optcg.sealed.v1` is localStorage, like saved decks). Export and import them with the rest, or move them to the progress store.
 - **Round clock and time-out tiebreakers** (Floor Rules: 35 minutes, then 3 turns, then Life, deck, Characters).
 - **Other sets.** A set needs its pack file (`cards/data/packs/<SET>.json`); the route, the AI prior (`SEALED_SET`) and the copy assume OP-18.
-- **Alternate-art pulls** need alternate printings in the data.
+- ~~**Alternate-art pulls** need alternate printings in the data.~~ Done 2026-12-15. Not modelled: Specials that reprint other sets' cards, and DON!! cards.
 - **The opponent's Leader reads "Monkey.D.Luffy" on the board**, as the player's does; the panel uses the opponent's event name.
 - **P-800** shows 4 Life (as first printed; the errata makes it 5). It is not used; an override would need a citable source.
 - ~~**OP18-117 Buster Call** is a dead card in a sealed deck~~ built 2026-12-05; with the six-colour Leader it resolves (that Leader counts as [Spandam]). Was: until engine wave G7.

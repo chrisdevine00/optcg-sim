@@ -7105,16 +7105,20 @@
     },
     {
      "artworkId": "OP03-112_pr2",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "OP03/OP03-112_p6_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "R",
      "label": "CS 25-26 Celebration Pack"
     },
     {
      "artworkId": "OP03-112_pr3",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "OP03/OP03-112_p4_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "R",
      "label": "Tournament Pack 2024 Oct.-Dec."

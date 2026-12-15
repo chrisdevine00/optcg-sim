@@ -67,7 +67,7 @@ test('the sealed builder is in view on load', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('sealed');
   await page.getByRole('button', { name: 'Get your six packs' }).click();
-  await page.getByRole('button', { name: 'Open them all' }).click();
+  await page.getByRole('button', { name: 'Skip to the full pool' }).click();
   await expect(page.getByRole('heading', { level: 2, name: 'Build your deck' })).toBeVisible();
   // Coming back to the event: the builder, with cards of the pool, is on screen without scrolling.
   await page.reload();

@@ -897,6 +897,16 @@
      "product": "OP-12",
      "rarity": "SR",
      "label": "Alternate Art"
+    },
+    {
+     "artworkId": "OP12-015_p2",
+     "imageUrls": {
+      "full": "OP12/OP12-015_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Prize Cards"
     }
    ],
    "legality": {
@@ -1280,6 +1290,36 @@
      "source": "optcgapi",
      "product": "ST-32",
      "rarity": "L"
+    },
+    {
+     "artworkId": "OP12-020_p2",
+     "imageUrls": {
+      "full": "OP12/OP12-020_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Prize Cards"
+    },
+    {
+     "artworkId": "OP12-020_p3",
+     "imageUrls": {
+      "full": "OP12/OP12-020_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Misc. Promos"
+    },
+    {
+     "artworkId": "OP12-020_p4",
+     "imageUrls": {
+      "full": "OP12/OP12-020_p4_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Misc. Promos"
     }
    ],
    "legality": {
@@ -1816,8 +1856,10 @@
     },
     {
      "artworkId": "OP12-028_pr1",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "OP12/OP12-028_p2_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "R",
      "label": "Winner Pack 2026 Vol. 1"
@@ -3185,6 +3227,16 @@
      "source": "optcgapi",
      "product": "OP-12",
      "rarity": "UC"
+    },
+    {
+     "artworkId": "OP12-049_p1",
+     "imageUrls": {
+      "full": "OP12/OP12-049_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "UC",
+     "label": "4th Anniversary! Treasure Campaign Pack"
     }
    ],
    "legality": {
@@ -3986,6 +4038,36 @@
      "source": "optcgapi",
      "product": "OP-12",
      "rarity": "R"
+    },
+    {
+     "artworkId": "OP12-062_p3",
+     "imageUrls": {
+      "full": "OP12/OP12-062_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "CS 26–27 Celebration Pack"
+    },
+    {
+     "artworkId": "OP12-062_p1",
+     "imageUrls": {
+      "full": "OP12/OP12-062_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Tournament Pack 2026 Vol.1"
+    },
+    {
+     "artworkId": "OP12-062_p2",
+     "imageUrls": {
+      "full": "OP12/OP12-062_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Tournament Pack 2026 Vol.1"
     }
    ],
    "legality": {
@@ -5886,8 +5968,10 @@
     },
     {
      "artworkId": "OP12-093_pr1",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "OP12/OP12-093_p2_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "UC",
      "label": "Winner Pack 2026 Vol. 1"
@@ -7048,19 +7132,33 @@
     },
     {
      "artworkId": "OP12-112_pr1",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "OP12/OP12-112_p2_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "R",
      "label": "Winner Pack 2026 Vol. 1"
     },
     {
      "artworkId": "OP12-112_pr2",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "OP12/OP12-112_p1_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "R",
      "label": "Tournament Pack 2026 Vol. 1"
+    },
+    {
+     "artworkId": "OP12-112_p4",
+     "imageUrls": {
+      "full": "OP12/OP12-112_p4_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "CS 26–27 Celebration Pack"
     }
    ],
    "legality": {

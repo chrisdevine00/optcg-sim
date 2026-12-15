@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import type { AiTier } from '@optcg/ai';
 import { COLORS, type Card } from '@optcg/cards';
 import { deckIssues, deckSizeFor } from '@optcg/engine';
-import { CardFace, cardLabel } from '../art/index.ts';
+import { ArtChoiceContext, CardFace, cardLabel } from '../art/index.ts';
 import { Inspector } from '../cards/Inspector.tsx';
 import { PreviewButton } from '../decks/PreviewButton.tsx';
 import { deckById, loadCards } from '../play/setup/decks.ts';
@@ -19,10 +19,12 @@ import { settleStore } from '../store/open.ts';
 import { useStoreReady } from '../store/ready.ts';
 import type { GameSummary } from '../store/types.ts';
 import {
+  artsOf,
   byCost,
   countCards,
   newEvent,
   nextRound,
+  poolArt,
   poolOf,
   recordOf,
   roundHref,
@@ -141,239 +143,243 @@ export default function SealedRoute({ path }: { path: string }) {
 
   const results = useMemo(() => (e ? roundResults(e, games ?? []) : []), [e, games]);
   const next = nextRound(results);
+  const art = useMemo(() => (e && cards.size > 0 ? poolArt(e, cards) : null), [e, cards]);
   const finished = !!e && e.started && games !== null && next === null;
   const shown = open ? cards.get(open) : undefined;
 
   return (
-    <main
-      className="page sealed"
-      id="main"
-      aria-labelledby="page-title"
-      data-path={path}
-      aria-busy={busy || undefined}
-    >
-      <h1 id="page-title" tabIndex={-1}>
-        Sealed event
-      </h1>
-      {/* Once the packs are in hand the page is the packs or the builder: no intro above them. */}
-      {(!e || finished) && (
-        <p className="lede">
-          {spec.name} [{spec.set}]: six packs, a 40-card deck, three rounds.
-        </p>
-      )}
-      <p className="sr-only" role="status" aria-live="polite">
-        {said}
-      </p>
-
-      {(!e || finished) && (
-        <section aria-labelledby="sealed-how" className="sealed-how">
-          {finished && e && (
-            <p className="sealed-final" data-testid="sealed-final">
-              <b>Event finished: {recordOf(results)}.</b> The rounds are below. Start another event
-              for six new packs.
-            </p>
-          )}
-          <div className="sealed-start">
-            <label className="field">
-              <span>Opponents</span>
-              <select
-                className="input"
-                name="sealed-tier"
-                value={tier}
-                onChange={(ev) => setTier(ev.target.value as AiTier)}
-              >
-                {TIERS.map((t) => (
-                  <option key={t.v} value={t.v}>
-                    {t.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button
-              type="button"
-              className="btn primary"
-              disabled={busy}
-              onClick={() => void start()}
-            >
-              {busy ? 'Opening the box…' : finished ? 'Start a new event' : 'Get your six packs'}
-            </button>
-          </div>
-          <details className="more">
-            <summary>
-              <h2 id="sealed-how">How a sealed event is played</h2>
-            </summary>
-            <div className="more-body">
-              <ul>
-                <li>
-                  You open <b>6 packs</b> of {spec.cardsPerPack} cards and build a{' '}
-                  <b>40-card deck</b> from them, with a 10-card DON!! deck.
-                </li>
-                <li>
-                  Your Leader is the six-color <b>Monkey.D.Luffy</b> (“Rainbow Luffy”): 5 Life, 5000
-                  power. It counts as every card name, type and attribute, so “If your Leader is…”
-                  and “has the {'{'}…{'}'} type” always hold.
-                </li>
-                <li>
-                  Any colors go together, and there is <b>no 4-copy limit</b>: you may play every
-                  copy you opened. Nothing is banned.
-                </li>
-                <li>
-                  <b>3 rounds, best of one</b>, against three opponents with their own six packs.
-                  The cards you leave out are your sideboard: you may change your deck between
-                  rounds.
-                </li>
-                <li>Everything else is a normal game.</li>
-              </ul>
-              <p className="subtle small">
-                From Bandai’s{' '}
-                <a href={RULES_SHEET} target="_blank" rel="noreferrer">
-                  sealed rules sheet
-                </a>{' '}
-                (linked from the{' '}
-                <a href={EVENT_PAGE} target="_blank" rel="noreferrer">
-                  OP-18 release event
-                </a>
-                ). Stores choose the Leader rule; this event uses Rainbow Luffy, as most do. Bandai
-                does not publish what is in a pack: the odds here are estimates from counted box
-                openings (7 Commons, 3 Uncommons and 2 Rare-or-better cards a pack). Alternate-art
-                cards are not included.
-              </p>
-            </div>
-          </details>
-        </section>
-      )}
-
-      {e && (e.opened < e.packs.length || flipping !== null) && (
-        <Packs
-          e={e}
-          cards={cards}
-          set={spec.set}
-          view={flipping}
-          onView={(n) => setFlip(n === null ? null : { id: e.id, n })}
-          onInspect={inspect}
-          onSaid={say}
-        />
-      )}
-
-      {e && e.opened >= e.packs.length && flipping === null && (!e.started || editing) && (
-        <Builder
-          e={e}
-          cards={cards}
-          onInspect={inspect}
-          onSaid={say}
-          between={e.started}
-          onDone={() => {
-            if (!e.started) saveSealedEvent({ ...e, started: true });
-            setEditing(false);
-            say('Your deck is set.');
-          }}
-        />
-      )}
-
-      {e && e.started && !editing && (
-        <section aria-labelledby="sealed-rounds">
-          <h2 id="sealed-rounds">The rounds</h2>
-          <p data-testid="sealed-record">
-            <b>Record: {recordOf(results)}</b>
-            {games === null ? ' · reading your games…' : ''}
+    <ArtChoiceContext.Provider value={art}>
+      <main
+        className="page sealed"
+        id="main"
+        aria-labelledby="page-title"
+        data-path={path}
+        aria-busy={busy || undefined}
+      >
+        <h1 id="page-title" tabIndex={-1}>
+          Sealed event
+        </h1>
+        {/* Once the packs are in hand the page is the packs or the builder: no intro above them. */}
+        {(!e || finished) && (
+          <p className="lede">
+            {spec.name} [{spec.set}]: six packs, a 40-card deck, three rounds.
           </p>
-          <ol className="sealed-rounds">
-            {results.map((r) => (
-              <li key={r.round} data-round={r.round}>
-                <span className="sealed-round-name">
-                  <b>Round {r.round}</b> against {r.opponent}
-                  {cards.size > 0 && (
-                    <DeckTags
-                      main={deckById(sealedDeckId(e.id, r.round, 'opp'))?.spec.main ?? []}
-                      lookup={(id) => cards.get(id)}
+        )}
+        <p className="sr-only" role="status" aria-live="polite">
+          {said}
+        </p>
+
+        {(!e || finished) && (
+          <section aria-labelledby="sealed-how" className="sealed-how">
+            {finished && e && (
+              <p className="sealed-final" data-testid="sealed-final">
+                <b>Event finished: {recordOf(results)}.</b> The rounds are below. Start another
+                event for six new packs.
+              </p>
+            )}
+            <div className="sealed-start">
+              <label className="field">
+                <span>Opponents</span>
+                <select
+                  className="input"
+                  name="sealed-tier"
+                  value={tier}
+                  onChange={(ev) => setTier(ev.target.value as AiTier)}
+                >
+                  {TIERS.map((t) => (
+                    <option key={t.v} value={t.v}>
+                      {t.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="button"
+                className="btn primary"
+                disabled={busy}
+                onClick={() => void start()}
+              >
+                {busy ? 'Opening the box…' : finished ? 'Start a new event' : 'Get your six packs'}
+              </button>
+            </div>
+            <details className="more">
+              <summary>
+                <h2 id="sealed-how">How a sealed event is played</h2>
+              </summary>
+              <div className="more-body">
+                <ul>
+                  <li>
+                    You open <b>6 packs</b> of {spec.cardsPerPack} cards and build a{' '}
+                    <b>40-card deck</b> from them, with a 10-card DON!! deck.
+                  </li>
+                  <li>
+                    Your Leader is the six-color <b>Monkey.D.Luffy</b> (“Rainbow Luffy”): 5 Life,
+                    5000 power. It counts as every card name, type and attribute, so “If your Leader
+                    is…” and “has the {'{'}…{'}'} type” always hold.
+                  </li>
+                  <li>
+                    Any colors go together, and there is <b>no 4-copy limit</b>: you may play every
+                    copy you opened. Nothing is banned.
+                  </li>
+                  <li>
+                    <b>3 rounds, best of one</b>, against three opponents with their own six packs.
+                    The cards you leave out are your sideboard: you may change your deck between
+                    rounds.
+                  </li>
+                  <li>Everything else is a normal game.</li>
+                </ul>
+                <p className="subtle small">
+                  From Bandai’s{' '}
+                  <a href={RULES_SHEET} target="_blank" rel="noreferrer">
+                    sealed rules sheet
+                  </a>{' '}
+                  (linked from the{' '}
+                  <a href={EVENT_PAGE} target="_blank" rel="noreferrer">
+                    OP-18 release event
+                  </a>
+                  ). Stores choose the Leader rule; this event uses Rainbow Luffy, as most do.
+                  Bandai does not publish what is in a pack: the odds here are estimates from
+                  counted box openings (7 Commons, 3 Uncommons and 2 Rare-or-better cards a pack).
+                  An alternate art turns up about once in fifteen packs, from the same counts;
+                  Specials of other sets’ cards are not included.
+                </p>
+              </div>
+            </details>
+          </section>
+        )}
+
+        {e && (e.opened < e.packs.length || flipping !== null) && (
+          <Packs
+            e={e}
+            cards={cards}
+            set={spec.set}
+            view={flipping}
+            onView={(n) => setFlip(n === null ? null : { id: e.id, n })}
+            onInspect={inspect}
+            onSaid={say}
+          />
+        )}
+
+        {e && e.opened >= e.packs.length && flipping === null && (!e.started || editing) && (
+          <Builder
+            e={e}
+            cards={cards}
+            onInspect={inspect}
+            onSaid={say}
+            between={e.started}
+            onDone={() => {
+              if (!e.started) saveSealedEvent({ ...e, started: true });
+              setEditing(false);
+              say('Your deck is set.');
+            }}
+          />
+        )}
+
+        {e && e.started && !editing && (
+          <section aria-labelledby="sealed-rounds">
+            <h2 id="sealed-rounds">The rounds</h2>
+            <p data-testid="sealed-record">
+              <b>Record: {recordOf(results)}</b>
+              {games === null ? ' · reading your games…' : ''}
+            </p>
+            <ol className="sealed-rounds">
+              {results.map((r) => (
+                <li key={r.round} data-round={r.round}>
+                  <span className="sealed-round-name">
+                    <b>Round {r.round}</b> against {r.opponent}
+                    {cards.size > 0 && (
+                      <DeckTags
+                        main={deckById(sealedDeckId(e.id, r.round, 'opp'))?.spec.main ?? []}
+                        lookup={(id) => cards.get(id)}
+                      />
+                    )}
+                  </span>
+                  <span className="sealed-round-result" data-testid="sealed-result">
+                    {r.result ? RESULT[r.result] : r.round === next ? 'Next' : 'Not played yet'}
+                  </span>
+                  {r.result && r.gameId && (
+                    <Link to={`/reviews/${encodeURIComponent(r.gameId)}`}>
+                      Review
+                      <span className="sr-only"> of round {r.round}</span>
+                    </Link>
+                  )}
+                  {r.result && (
+                    <PreviewButton
+                      deck={deckById(sealedDeckId(e.id, r.round, 'opp'))}
+                      label="Their deck"
                     />
                   )}
-                </span>
-                <span className="sealed-round-result" data-testid="sealed-result">
-                  {r.result ? RESULT[r.result] : r.round === next ? 'Next' : 'Not played yet'}
-                </span>
-                {r.result && r.gameId && (
-                  <Link to={`/reviews/${encodeURIComponent(r.gameId)}`}>
-                    Review
-                    <span className="sr-only"> of round {r.round}</span>
-                  </Link>
-                )}
-                {r.result && (
-                  <PreviewButton
-                    deck={deckById(sealedDeckId(e.id, r.round, 'opp'))}
-                    label="Their deck"
-                  />
-                )}
-                {r.round === next && (
-                  <Link className="btn primary" to={roundHref(e, r.round)}>
-                    Play round {r.round}
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ol>
-          <p className="sealed-actions">
-            {!finished && (
-              <button type="button" className="btn" onClick={() => setEditing(true)}>
-                Change your deck
-              </button>
-            )}{' '}
-            <PreviewButton
-              deck={deckById(sealedDeckId(e.id, next ?? ROUNDS, 'me'))}
-              label="Preview your deck"
-              className="btn"
-            />
-          </p>
-          {!finished && (
-            <p className="subtle small">
-              A round counts once its game is finished. A game you rewound does not count: play the
-              round again.
+                  {r.round === next && (
+                    <Link className="btn primary" to={roundHref(e, r.round)}>
+                      Play round {r.round}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ol>
+            <p className="sealed-actions">
+              {!finished && (
+                <button type="button" className="btn" onClick={() => setEditing(true)}>
+                  Change your deck
+                </button>
+              )}{' '}
+              <PreviewButton
+                deck={deckById(sealedDeckId(e.id, next ?? ROUNDS, 'me'))}
+                label="Preview your deck"
+                className="btn"
+              />
             </p>
-          )}
-        </section>
-      )}
+            {!finished && (
+              <p className="subtle small">
+                A round counts once its game is finished. A game you rewound does not count: play
+                the round again.
+              </p>
+            )}
+          </section>
+        )}
 
-      {e && !finished && (
-        <p className="sealed-abandon">
-          <button
-            type="button"
-            className="linkbtn"
-            onClick={() => {
-              if (!window.confirm('Leave this event? Its packs and deck are deleted.')) return;
-              deleteSealedEvent(e.id);
-              setEditing(false);
-              say('The event was deleted.');
+        {e && !finished && (
+          <p className="sealed-abandon">
+            <button
+              type="button"
+              className="linkbtn"
+              onClick={() => {
+                if (!window.confirm('Leave this event? Its packs and deck are deleted.')) return;
+                deleteSealedEvent(e.id);
+                setEditing(false);
+                say('The event was deleted.');
+              }}
+            >
+              Leave this event
+            </button>
+          </p>
+        )}
+
+        {events.length > 1 && (
+          <section aria-labelledby="sealed-past">
+            <h2 id="sealed-past">Earlier events</h2>
+            <ul className="sealed-past">
+              {events.slice(1).map((p) => (
+                <li key={p.id}>
+                  {p.createdAt.slice(0, 10)} · {p.set} ·{' '}
+                  {p.started ? recordOf(roundResults(p, games ?? [])) : 'not played'}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {shown && (
+          <Inspector
+            card={shown}
+            onClose={() => {
+              setOpen(null);
+              opener.current?.focus();
             }}
-          >
-            Leave this event
-          </button>
-        </p>
-      )}
-
-      {events.length > 1 && (
-        <section aria-labelledby="sealed-past">
-          <h2 id="sealed-past">Earlier events</h2>
-          <ul className="sealed-past">
-            {events.slice(1).map((p) => (
-              <li key={p.id}>
-                {p.createdAt.slice(0, 10)} · {p.set} ·{' '}
-                {p.started ? recordOf(roundResults(p, games ?? [])) : 'not played'}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {shown && (
-        <Inspector
-          card={shown}
-          onClose={() => {
-            setOpen(null);
-            opener.current?.focus();
-          }}
-        />
-      )}
-    </main>
+          />
+        )}
+      </main>
+    </ArtChoiceContext.Provider>
   );
 }
 
@@ -384,6 +390,7 @@ function Tile({
   id,
   count,
   cards,
+  art,
   onPress,
   pressLabel,
   onInspect,
@@ -391,12 +398,18 @@ function Tile({
   id: string;
   count: number;
   cards: ReadonlyMap<string, Card>;
+  /** The printing this copy came as; left out, the best one opened. */
+  art?: string | null | undefined;
   /** Present where pressing the card does something (adds it to the deck). */
   onPress?: (() => void) | undefined;
   pressLabel?: string;
   onInspect: InspectFn;
 }) {
   const card = cards.get(id);
+  const artwork =
+    art === undefined || !card
+      ? undefined
+      : (card.artworks.find((a) => a.artworkId === art) ?? card.artworks[0]);
   const name = card ? cardLabel(card, count > 1 ? [plural(count, 'copy', 'copies')] : []) : id;
   return (
     <li className="sealed-tile" data-card={id}>
@@ -406,7 +419,11 @@ function Tile({
         disabled={!card}
         onClick={(ev) => (onPress ? onPress() : onInspect(id, ev.currentTarget))}
       >
-        {card ? <CardFace card={card} tile /> : <span className="sealed-unknown" />}
+        {card ? (
+          <CardFace card={card} artwork={artwork} tile />
+        ) : (
+          <span className="sealed-unknown" />
+        )}
         <span className="sr-only">
           {onPress ? `${pressLabel}: ` : ''}
           {name}
@@ -452,6 +469,7 @@ function Packs({
 }) {
   const total = e.packs.length;
   const n = view ?? e.opened + 1;
+  const arts = useMemo(() => artsOf(e, cards), [e, cards]);
   const openTo = (k: number) => {
     saveSealedEvent({ ...e, opened: k });
     onSaid(`${k} of ${total} packs opened.`);
@@ -470,6 +488,7 @@ function Packs({
         opened={e.opened}
         set={set}
         pack={e.packs[n - 1] ?? []}
+        arts={arts[n - 1] ?? []}
         cards={cards}
         onInspect={onInspect}
         onOpen={() => {
@@ -490,7 +509,14 @@ function Packs({
             <h3>Pack {i + 1}</h3>
             <ul className="sealed-grid">
               {pack.map((id, k) => (
-                <Tile key={`${id}-${k}`} id={id} count={1} cards={cards} onInspect={onInspect} />
+                <Tile
+                  key={`${id}-${k}`}
+                  id={id}
+                  count={1}
+                  cards={cards}
+                  art={arts[i]?.[k] ?? null}
+                  onInspect={onInspect}
+                />
               ))}
             </ul>
           </div>

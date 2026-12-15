@@ -1,7 +1,7 @@
 {
  "set": {
   "code": "OP-14",
-  "name": "The Azure Sea's Seven",
+  "name": "The Azure Seas Seven",
   "kind": "booster",
   "cardCount": 120,
   "block": 4
@@ -285,6 +285,16 @@
      "source": "optcgapi",
      "product": "OP-14",
      "rarity": "C"
+    },
+    {
+     "artworkId": "OP14-005_p1",
+     "imageUrls": {
+      "full": "OP14/OP14-005_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Misc. Promos"
     }
    ],
    "legality": {
@@ -821,6 +831,36 @@
      "source": "optcgapi",
      "product": "OP-14",
      "rarity": "R"
+    },
+    {
+     "artworkId": "OP14-014_p3",
+     "imageUrls": {
+      "full": "OP14/OP14-014_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Premium Card Collection -Best Selection Vol.6-"
+    },
+    {
+     "artworkId": "OP14-014_p1",
+     "imageUrls": {
+      "full": "OP14/OP14-014_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "The Azure Sea's Seven Dash Pack"
+    },
+    {
+     "artworkId": "OP14-014_p2",
+     "imageUrls": {
+      "full": "OP14/OP14-014_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Misc. Promos"
     }
    ],
    "legality": {
@@ -1362,6 +1402,26 @@
      "source": "optcgapi",
      "product": "OP-14",
      "rarity": "R"
+    },
+    {
+     "artworkId": "OP14-023_p1",
+     "imageUrls": {
+      "full": "OP14/OP14-023_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Tournament Pack 2026 Vol.3"
+    },
+    {
+     "artworkId": "OP14-023_p2",
+     "imageUrls": {
+      "full": "OP14/OP14-023_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Tournament Pack 2026 Vol.3"
     }
    ],
    "legality": {
@@ -1530,6 +1590,16 @@
      "source": "optcgapi",
      "product": "OP-14",
      "rarity": "UC"
+    },
+    {
+     "artworkId": "OP14-026_p1",
+     "imageUrls": {
+      "full": "OP14/OP14-026_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "UC",
+     "label": "Regional Participation Pack 2026 Vol.2"
     }
    ],
    "legality": {
@@ -1604,6 +1674,16 @@
      "product": "OP-14",
      "rarity": "R",
      "label": "Alternate Art"
+    },
+    {
+     "artworkId": "OP14-027_p2",
+     "imageUrls": {
+      "full": "OP14/OP14-027_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "4th Anniversary! Treasure Campaign Pack"
     }
    ],
    "legality": {
@@ -1724,6 +1804,16 @@
      "product": "OP-16",
      "rarity": "R",
      "label": "SP"
+    },
+    {
+     "artworkId": "OP14-029_p1#2",
+     "imageUrls": {
+      "full": "OP14/OP14-029_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "The Azure Sea's Seven Dash Pack"
     }
    ],
    "legality": {
@@ -1847,6 +1937,16 @@
      "product": "OP-14",
      "rarity": "SR",
      "label": "Alternate Art"
+    },
+    {
+     "artworkId": "OP14-031_p2",
+     "imageUrls": {
+      "full": "OP14/OP14-031_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Prize Cards"
     }
    ],
    "legality": {
@@ -1989,6 +2089,16 @@
      "product": "EB-05",
      "rarity": "SR",
      "label": "SP"
+    },
+    {
+     "artworkId": "OP14-033_p2",
+     "imageUrls": {
+      "full": "OP14/OP14-033_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Prize Cards"
     }
    ],
    "legality": {
@@ -2210,6 +2320,16 @@
      "source": "optcgapi",
      "product": "OP-14",
      "rarity": "R"
+    },
+    {
+     "artworkId": "OP14-037_p1",
+     "imageUrls": {
+      "full": "OP14/OP14-037_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Premium Card Collection -Best Selection Vol.6-"
     }
    ],
    "legality": {
@@ -2583,6 +2703,16 @@
      "source": "optcgapi",
      "product": "OP-14",
      "rarity": "R"
+    },
+    {
+     "artworkId": "OP14-043_p1",
+     "imageUrls": {
+      "full": "OP14/OP14-043_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "The Azure Sea's Seven Dash Pack"
     }
    ],
    "legality": {
@@ -3557,6 +3687,16 @@
      "product": "OP-14",
      "rarity": "L",
      "label": "Alternate Art"
+    },
+    {
+     "artworkId": "OP14-060_p2",
+     "imageUrls": {
+      "full": "OP14/OP14-060_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Prize Cards"
     }
    ],
    "legality": {
@@ -4095,6 +4235,16 @@
      "product": "OP-14",
      "rarity": "SR",
      "label": "Alternate Art"
+    },
+    {
+     "artworkId": "OP14-069_p2",
+     "imageUrls": {
+      "full": "OP14/OP14-069_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Prize Cards"
     }
    ],
    "legality": {
@@ -5174,6 +5324,36 @@
      "product": "OP-14",
      "rarity": "R",
      "label": "Dash Pack"
+    },
+    {
+     "artworkId": "OP14-087_p2",
+     "imageUrls": {
+      "full": "OP14/OP14-087_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Tournament Pack 2026 Vol.3"
+    },
+    {
+     "artworkId": "OP14-087_p3",
+     "imageUrls": {
+      "full": "OP14/OP14-087_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Tournament Pack 2026 Vol.3"
+    },
+    {
+     "artworkId": "OP14-087_p1",
+     "imageUrls": {
+      "full": "OP14/OP14-087_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "The Azure Sea's Seven Dash Pack"
     }
    ],
    "legality": {
@@ -5866,6 +6046,16 @@
      "source": "optcgapi",
      "product": "OP-14",
      "rarity": "UC"
+    },
+    {
+     "artworkId": "OP14-099_p1",
+     "imageUrls": {
+      "full": "OP14/OP14-099_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "UC",
+     "label": "Premium Card Collection -Best Selection Vol.6-"
     }
    ],
    "legality": {
@@ -6205,6 +6395,26 @@
      "source": "optcgapi",
      "product": "OP-14",
      "rarity": "UC"
+    },
+    {
+     "artworkId": "OP14-105_p1",
+     "imageUrls": {
+      "full": "OP14/OP14-105_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "UC",
+     "label": "Tournament Pack 2026 Vol.3"
+    },
+    {
+     "artworkId": "OP14-105_p2",
+     "imageUrls": {
+      "full": "OP14/OP14-105_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "UC",
+     "label": "Tournament Pack 2026 Vol.3"
     }
    ],
    "legality": {
@@ -6318,6 +6528,26 @@
      "source": "optcgapi",
      "product": "OP-14",
      "rarity": "UC"
+    },
+    {
+     "artworkId": "OP14-107_p2",
+     "imageUrls": {
+      "full": "OP14/OP14-107_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "UC",
+     "label": "Regional Participation Pack 2026 Vol.2"
+    },
+    {
+     "artworkId": "OP14-107_p1",
+     "imageUrls": {
+      "full": "OP14/OP14-107_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "UC",
+     "label": "Misc. Promos"
     }
    ],
    "legality": {
@@ -6383,6 +6613,26 @@
      "product": "OP-17",
      "rarity": "R",
      "label": "SP"
+    },
+    {
+     "artworkId": "OP14-108_p1",
+     "imageUrls": {
+      "full": "OP14/OP14-108_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "The Azure Sea's Seven Dash Pack"
+    },
+    {
+     "artworkId": "OP14-108_p2",
+     "imageUrls": {
+      "full": "OP14/OP14-108_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Misc. Promos"
     }
    ],
    "legality": {

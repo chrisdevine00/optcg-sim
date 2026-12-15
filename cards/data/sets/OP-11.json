@@ -2484,6 +2484,16 @@
      "product": "OP-11",
      "rarity": "L",
      "label": "Alternate Art"
+    },
+    {
+     "artworkId": "OP11-040_p2",
+     "imageUrls": {
+      "full": "OP11/OP11-040_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Prize Cards"
     }
    ],
    "legality": {
@@ -2578,6 +2588,16 @@
      "product": "EB-05",
      "rarity": "L",
      "label": "Heroine Leader"
+    },
+    {
+     "artworkId": "OP11-041_p2",
+     "imageUrls": {
+      "full": "OP11/OP11-041_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Misc. Promos"
     }
    ],
    "legality": {

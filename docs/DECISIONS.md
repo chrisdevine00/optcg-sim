@@ -2,6 +2,16 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-15 — Every English printing, and ways to use them in decks and packs
+
+- **Context:** the owner asked for alternate arts, promos and every other card of the English game in the data, and for ways to use them in decks. An audit against Limitless's product pages found 40 set printings, starter decks ST-37 and ST-38 (34 cards), 11 promo cards and about 217 promo printings missing.
+- **Data:** `cards:update -- --printings` adds new cards and printings only. 3,024 cards (was 2,979) and 5,679 printings (was 5,294). optcgapi leads; Limitless's product pages fill in what it lacks (`limitless-prints.ts`, ADR 0015 amendment). A card gets no more printings than Limitless lists above what it has, because product names differ between the two and matching by name alone would have added about 400 duplicates.
+- **Printings only, because upstream got worse:** optcgapi now serves 296 texts with lost line breaks, and broken stats and triggers for OP-18. No text or stat of a card we had was taken.
+- **Ids and order never change.** Saved decks name a printing by id, so an existing printing keeps its id and place when upstream renumbers (ST34-004), and new ones go to the end.
+- **Choosing:** the card details show every printing as a picture. In the deck builder the "Art 1/11" button opens them ("Use in this deck"; A still steps through); everywhere, "Use everywhere" makes one the default for that card, kept in this browser (`optcg.art.v1`). The order is the deck's choice, the default, the first printing with a scan. Deck lists, previews, games and the Leader follow it. Cosmetic only: the engine never sees it.
+- **Packs can hold alternate arts,** at the rates of the page the pack file already cites, per box: 1.3 alternates, a third of a Leader alternate, a sixth of a Special, a twelfth of a Treasure Rare, a fortieth of a manga or super alternate. The printing is drawn from a generator of its own, so a seed opens the same cards as before, and events already started have none. Specials that reprint other sets' cards and DON!! cards are not modelled.
+- **Rejected:** separate card entries per printing (the four-copy rule counts card numbers, so a printing is a picture, not a card); guessing a Standard block for promos no source gives one (10 remain "unknown", a warning in the builder).
+
 ## 2026-12-15 — The pack opening rebuilt: a live 3D pack, a button for each step, and a show for cards above Rare
 
 - **Context:** the owner's review of G1 and G2: the pack should be in frame from the start, tilt and bend under the pointer, and open only by its button; the light was dull and the tear not dynamic; after the last card the button should be Next pack, with the next one arriving sealed; the cards seemed to cycle in the wrong order; cards above Rare should come with an effect. Any library allowed.

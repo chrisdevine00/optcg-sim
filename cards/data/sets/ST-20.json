@@ -291,6 +291,16 @@
      "source": "optcgapi",
      "product": "ST-20",
      "rarity": "SR"
+    },
+    {
+     "artworkId": "ST20-005_p1",
+     "imageUrls": {
+      "full": "ST20/ST20-005_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "4th Anniversary! Treasure Campaign Pack"
     }
    ],
    "legality": {

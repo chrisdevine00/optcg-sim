@@ -2438,6 +2438,16 @@
      "source": "optcgapi",
      "product": "OP-08",
      "rarity": "UC"
+    },
+    {
+     "artworkId": "OP08-040_p1",
+     "imageUrls": {
+      "full": "OP08/OP08-040_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "UC",
+     "label": "Premium Card Collection -Best Selection Vol.3-"
     }
    ],
    "legality": {
@@ -2822,6 +2832,16 @@
      "source": "optcgapi",
      "product": "OP-08",
      "rarity": "R"
+    },
+    {
+     "artworkId": "OP08-047_p1",
+     "imageUrls": {
+      "full": "OP08/OP08-047_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Regional Participation Pack 2026 Vol.2"
     }
    ],
    "legality": {
@@ -4189,6 +4209,16 @@
      "product": "OP-08",
      "rarity": "SR",
      "label": "Parallel"
+    },
+    {
+     "artworkId": "OP08-069_p2",
+     "imageUrls": {
+      "full": "OP08/OP08-069_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Japanese 2nd Anniversary Set"
     }
    ],
    "legality": {
@@ -6510,6 +6540,16 @@
      "product": "OP-09",
      "rarity": "SR",
      "label": "SP"
+    },
+    {
+     "artworkId": "OP08-106_p3",
+     "imageUrls": {
+      "full": "OP08/OP08-106_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "CS 26–27 Celebration Pack"
     }
    ],
    "legality": {

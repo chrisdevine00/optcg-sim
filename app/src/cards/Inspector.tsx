@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { automation, type Card, type TextFix } from '@optcg/cards';
 import { manifest } from '@optcg/cards/browser';
-import { IMAGE_SOURCES, retryArt, useArt } from '../art/index.ts';
+import { IMAGE_SOURCES, retryArt, useArt, useChosenArtwork } from '../art/index.ts';
+import { printingLabel, Printings, type DeckArt } from './Printings.tsx';
 import { SCRIPTED, SCRIPTED_ANY } from './scripts.ts';
 
 const MINUS = '−';
 const num = (n: number | null) => (n === null ? '—' : String(n).replace('-', MINUS));
-const setNames = new Map(manifest.sets.map((s) => [s.code, s.name]));
+
+const setNames = new Map(manifest.sets.map((x) => [x.code, x.name]));
 
 /** Bold the bracketed timing and keyword words ("[On Play]") so abilities scan quickly. */
 function richText(text: string): ReactNode[] {
@@ -104,6 +106,8 @@ interface Props {
   position?: { index: number; total: number };
   onPrev?: (() => void) | undefined;
   onNext?: (() => void) | undefined;
+  /** In the deck builder: the printing this deck draws, and how to change it. */
+  deckArt?: DeckArt | undefined;
   onClose: () => void;
 }
 
@@ -112,10 +116,13 @@ interface Props {
  * in words, the full text, the repairs made to upstream text, and verification and automation status.
  * PageUp/PageDown or the buttons move through the current results; the arrow keys are left for artwork.
  */
-export function Inspector({ card, position, onPrev, onNext, onClose }: Props) {
+export function Inspector({ card, position, onPrev, onNext, deckArt, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [art, setArt] = useState({ id: card.id, index: 0 });
-  const artIndex = art.id === card.id ? art.index : 0;
+  // It opens on the printing drawn everywhere else on the page.
+  const drawn = useChosenArtwork(card);
+  const [art, setArt] = useState<{ id: string; index: number } | null>(null);
+  const artIndex =
+    art?.id === card.id ? art.index : Math.max(0, drawn ? card.artworks.indexOf(drawn) : 0);
   const setArtIndex = (index: number) => setArt({ id: card.id, index });
   const auto = automation(card, SCRIPTED);
 
@@ -173,40 +180,14 @@ export function Inspector({ card, position, onPrev, onNext, onClose }: Props) {
       <div className="inspector-body">
         <div className="inspector-art">
           <FullScan card={card} artIndex={artIndex} />
-          {card.artworks.length > 1 && (
-            <div className="art-switch" role="group" aria-label="Artwork">
-              <button
-                type="button"
-                className="btn small"
-                aria-label="Previous artwork"
-                disabled={artIndex === 0}
-                onClick={() => setArtIndex(artIndex - 1)}
-              >
-                ◂
-              </button>
-              <span aria-live="polite">
-                Art {artIndex + 1} of {card.artworks.length}
-              </span>
-              <button
-                type="button"
-                className="btn small"
-                aria-label="Next artwork"
-                disabled={artIndex === card.artworks.length - 1}
-                onClick={() => setArtIndex(artIndex + 1)}
-              >
-                ▸
-              </button>
-            </div>
-          )}
+          {artwork && <p className="subtle small">{printingLabel(card, artwork)}</p>}
           {artwork && (
-            <p className="subtle small">
-              {artwork.label ??
-                (artwork.artworkId === card.id ? 'Base printing' : 'Alternate printing')}{' '}
-              ·{' '}
-              {artwork.product === 'P'
-                ? 'Promotion'
-                : (setNames.get(artwork.product) ?? artwork.product)}
-            </p>
+            <Printings
+              card={card}
+              shown={artwork}
+              onShow={(a) => setArtIndex(card.artworks.indexOf(a))}
+              deck={deckArt}
+            />
           )}
         </div>
         <div className="inspector-info">

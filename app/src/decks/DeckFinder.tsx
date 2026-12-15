@@ -15,6 +15,7 @@ import {
   TUTORIAL_DECKS,
   type DeckOption,
 } from '../play/setup/decks.ts';
+import { DeckArt } from './DeckArt.tsx';
 import { DeckTags } from './DeckTags.tsx';
 import { blocking, issuesOf } from './model.ts';
 import { deckTitle } from './names.ts';
@@ -233,7 +234,11 @@ export function DeckFinder({
                         aria-current={current === r.id ? 'true' : undefined}
                       >
                         <span className="deck-thumb" aria-hidden="true">
-                          {leader && <CardFace card={leader} plates={false} />}
+                          {leader && (
+                            <DeckArt id={r.id}>
+                              <CardFace card={leader} plates={false} />
+                            </DeckArt>
+                          )}
                         </span>
                         <span className="deck-row2-name">
                           <b>{r.name}</b>

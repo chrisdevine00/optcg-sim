@@ -7379,6 +7379,16 @@
      "product": "OP-05",
      "rarity": "SEC",
      "label": "SP"
+    },
+    {
+     "artworkId": "OP02-120_p3",
+     "imageUrls": {
+      "full": "OP02/OP02-120_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SEC",
+     "label": "Premium Card Collection -Uta-"
     }
    ],
    "legality": {

@@ -177,6 +177,16 @@
      "source": "optcgapi",
      "product": "ST-16",
      "rarity": "C"
+    },
+    {
+     "artworkId": "ST11-003_p1",
+     "imageUrls": {
+      "full": "ST11/ST11-003_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Uta Deck Battle Participation Pack"
     }
    ],
    "legality": {
@@ -240,6 +250,16 @@
      "source": "optcgapi",
      "product": "ST-16",
      "rarity": "SR"
+    },
+    {
+     "artworkId": "ST11-004_p1",
+     "imageUrls": {
+      "full": "ST11/ST11-004_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Uta Deck Battle Participation Pack"
     }
    ],
    "legality": {
@@ -303,6 +323,16 @@
      "source": "optcgapi",
      "product": "ST-16",
      "rarity": "C"
+    },
+    {
+     "artworkId": "ST11-005_p1",
+     "imageUrls": {
+      "full": "ST11/ST11-005_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Uta Deck Battle Participation Pack"
     }
    ],
    "legality": {

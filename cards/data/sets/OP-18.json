@@ -45,11 +45,21 @@
     {
      "artworkId": "OP18-001",
      "imageUrls": {
-      "full": "OP18/OP18-001_EN.webp"
+      "full": "OP18-001_taPDnHb.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "L"
+    },
+    {
+     "artworkId": "OP18-001_p1",
+     "imageUrls": {
+      "full": "OP18-001_p1_xJCTz1R.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "L",
+     "label": "Alternate Art"
     }
    ],
    "legality": {
@@ -101,9 +111,9 @@
     {
      "artworkId": "OP18-002",
      "imageUrls": {
-      "full": "OP18/OP18-002_EN.webp"
+      "full": "OP18-002_K0LJZnu.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -152,9 +162,9 @@
     {
      "artworkId": "OP18-003",
      "imageUrls": {
-      "full": "OP18/OP18-003_EN.webp"
+      "full": "OP18-003_Gv4b7dE.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -209,11 +219,21 @@
     {
      "artworkId": "OP18-004",
      "imageUrls": {
-      "full": "OP18/OP18-004_EN.webp"
+      "full": "OP18-004_RSulIHQ.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
+    },
+    {
+     "artworkId": "OP18-004_p1",
+     "imageUrls": {
+      "full": "OP18-004_p1_URjiBUL.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "R",
+     "label": "Alternate Art"
     }
    ],
    "legality": {
@@ -266,9 +286,9 @@
     {
      "artworkId": "OP18-005",
      "imageUrls": {
-      "full": "OP18/OP18-005_EN.webp"
+      "full": "OP18-005_4n15KQy.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -322,9 +342,9 @@
     {
      "artworkId": "OP18-006",
      "imageUrls": {
-      "full": "OP18/OP18-006_EN.webp"
+      "full": "OP18-006_eEjEygm.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -379,9 +399,9 @@
     {
      "artworkId": "OP18-007",
      "imageUrls": {
-      "full": "OP18/OP18-007_EN.webp"
+      "full": "OP18-007_Rd1izTK.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -435,9 +455,9 @@
     {
      "artworkId": "OP18-008",
      "imageUrls": {
-      "full": "OP18/OP18-008_EN.webp"
+      "full": "OP18-008_gehmQCx.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -494,9 +514,9 @@
     {
      "artworkId": "OP18-009",
      "imageUrls": {
-      "full": "OP18/OP18-009_EN.webp"
+      "full": "OP18-009_moPiAlY.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -552,9 +572,9 @@
     {
      "artworkId": "OP18-010",
      "imageUrls": {
-      "full": "OP18/OP18-010_EN.webp"
+      "full": "OP18-010_AIzAfw1.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -608,11 +628,21 @@
     {
      "artworkId": "OP18-011",
      "imageUrls": {
-      "full": "OP18/OP18-011_EN.webp"
+      "full": "OP18-011_B0JFku4.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "SR"
+    },
+    {
+     "artworkId": "OP18-011_p1",
+     "imageUrls": {
+      "full": "OP18-011_p1_OuTkHtC.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "SR",
+     "label": "Alternate Art"
     }
    ],
    "legality": {
@@ -665,9 +695,9 @@
     {
      "artworkId": "OP18-012",
      "imageUrls": {
-      "full": "OP18/OP18-012_EN.webp"
+      "full": "OP18-012_vzPvj07.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -721,9 +751,9 @@
     {
      "artworkId": "OP18-013",
      "imageUrls": {
-      "full": "OP18/OP18-013_EN.webp"
+      "full": "OP18-013_XBAyEHa.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -778,9 +808,9 @@
     {
      "artworkId": "OP18-014",
      "imageUrls": {
-      "full": "OP18/OP18-014_EN.webp"
+      "full": "OP18-014_CWPYrmk.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -835,9 +865,9 @@
     {
      "artworkId": "OP18-015",
      "imageUrls": {
-      "full": "OP18/OP18-015_EN.webp"
+      "full": "OP18-015_QyCoDtS.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -894,9 +924,9 @@
     {
      "artworkId": "OP18-016",
      "imageUrls": {
-      "full": "OP18/OP18-016_EN.webp"
+      "full": "OP18-016_k1gxVYp.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -951,9 +981,9 @@
     {
      "artworkId": "OP18-017",
      "imageUrls": {
-      "full": "OP18/OP18-017_EN.webp"
+      "full": "OP18-017_EGU48qh.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -1005,9 +1035,9 @@
     {
      "artworkId": "OP18-018",
      "imageUrls": {
-      "full": "OP18/OP18-018_EN.webp"
+      "full": "OP18-018_xncSR3z.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -1060,9 +1090,9 @@
     {
      "artworkId": "OP18-019",
      "imageUrls": {
-      "full": "OP18/OP18-019_EN.webp"
+      "full": "OP18-019_ky5zgHc.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -1114,9 +1144,9 @@
     {
      "artworkId": "OP18-020",
      "imageUrls": {
-      "full": "OP18/OP18-020_EN.webp"
+      "full": "OP18-020_rvTJrA7.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -1178,11 +1208,21 @@
     {
      "artworkId": "OP18-021",
      "imageUrls": {
-      "full": "OP18/OP18-021_EN.webp"
+      "full": "OP18-021.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "L"
+    },
+    {
+     "artworkId": "OP18-021_p1",
+     "imageUrls": {
+      "full": "OP18-021_p1.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "L",
+     "label": "Alternate Art"
     }
    ],
    "legality": {
@@ -1235,11 +1275,21 @@
     {
      "artworkId": "OP18-022",
      "imageUrls": {
-      "full": "OP18/OP18-022_EN.webp"
+      "full": "OP18-022_Xlfdzo3.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "L"
+    },
+    {
+     "artworkId": "OP18-022_p1",
+     "imageUrls": {
+      "full": "OP18-022_p1_aJL5Uzl.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "L",
+     "label": "Alternate Art"
     }
    ],
    "legality": {
@@ -1291,9 +1341,9 @@
     {
      "artworkId": "OP18-023",
      "imageUrls": {
-      "full": "OP18/OP18-023_EN.webp"
+      "full": "OP18-023_YhF2Nwh.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -1350,9 +1400,9 @@
     {
      "artworkId": "OP18-024",
      "imageUrls": {
-      "full": "OP18/OP18-024_EN.webp"
+      "full": "OP18-024_4Ip3T8M.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -1407,9 +1457,9 @@
     {
      "artworkId": "OP18-025",
      "imageUrls": {
-      "full": "OP18/OP18-025_EN.webp"
+      "full": "OP18-025_fZA3qgo.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -1469,9 +1519,9 @@
     {
      "artworkId": "OP18-026",
      "imageUrls": {
-      "full": "OP18/OP18-026_EN.webp"
+      "full": "OP18-026_sISGU2F.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -1533,9 +1583,9 @@
     {
      "artworkId": "OP18-027",
      "imageUrls": {
-      "full": "OP18/OP18-027_EN.webp"
+      "full": "OP18-027_LS3Xzdo.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -1589,9 +1639,9 @@
     {
      "artworkId": "OP18-028",
      "imageUrls": {
-      "full": "OP18/OP18-028_EN.webp"
+      "full": "OP18-028_VUfdGYZ.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -1649,11 +1699,21 @@
     {
      "artworkId": "OP18-029",
      "imageUrls": {
-      "full": "OP18/OP18-029_EN.webp"
+      "full": "OP18-029_4PKdQAd.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
+    },
+    {
+     "artworkId": "OP18-029_p1",
+     "imageUrls": {
+      "full": "OP18-029_p1_mNqWbVg.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "R",
+     "label": "Alternate Art"
     }
    ],
    "legality": {
@@ -1706,9 +1766,9 @@
     {
      "artworkId": "OP18-030",
      "imageUrls": {
-      "full": "OP18/OP18-030_EN.webp"
+      "full": "OP18-030_wJZroI0.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -1768,11 +1828,31 @@
     {
      "artworkId": "OP18-031",
      "imageUrls": {
-      "full": "OP18/OP18-031_EN.webp"
+      "full": "OP18-031_mFVAJgi.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "SR"
+    },
+    {
+     "artworkId": "OP18-031#2",
+     "imageUrls": {
+      "full": "OP18-031_1hK2aIF.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "SR",
+     "label": "Manga"
+    },
+    {
+     "artworkId": "OP18-031_p1",
+     "imageUrls": {
+      "full": "OP18-031_p1_xuIxMYV.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "SR",
+     "label": "Alternate Art"
     }
    ],
    "legality": {
@@ -1825,9 +1905,9 @@
     {
      "artworkId": "OP18-032",
      "imageUrls": {
-      "full": "OP18/OP18-032_EN.webp"
+      "full": "OP18-032_DAOH6W4.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -1883,9 +1963,9 @@
     {
      "artworkId": "OP18-033",
      "imageUrls": {
-      "full": "OP18/OP18-033_EN.webp"
+      "full": "OP18-033_QTVhH4s.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -1946,11 +2026,21 @@
     {
      "artworkId": "OP18-034",
      "imageUrls": {
-      "full": "OP18/OP18-034_EN.webp"
+      "full": "OP18-034_7BWXf4N.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "SR"
+    },
+    {
+     "artworkId": "OP18-034_p1",
+     "imageUrls": {
+      "full": "OP18-034_p1_D3WNGdu.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "SR",
+     "label": "Alternate Art"
     }
    ],
    "legality": {
@@ -1996,9 +2086,9 @@
     {
      "artworkId": "OP18-035",
      "imageUrls": {
-      "full": "OP18/OP18-035_EN.webp"
+      "full": "OP18-035_9NwvBew.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -2053,9 +2143,9 @@
     {
      "artworkId": "OP18-036",
      "imageUrls": {
-      "full": "OP18/OP18-036_EN.webp"
+      "full": "OP18-036_3qwXUvN.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -2112,9 +2202,9 @@
     {
      "artworkId": "OP18-037",
      "imageUrls": {
-      "full": "OP18/OP18-037_EN.webp"
+      "full": "OP18-037_B6IQZAY.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -2172,9 +2262,9 @@
     {
      "artworkId": "OP18-038",
      "imageUrls": {
-      "full": "OP18/OP18-038_EN.webp"
+      "full": "OP18-038_8Y8PF1m.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -2227,9 +2317,9 @@
     {
      "artworkId": "OP18-039",
      "imageUrls": {
-      "full": "OP18/OP18-039_EN.webp"
+      "full": "OP18-039_oBfvjcR.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -2282,9 +2372,9 @@
     {
      "artworkId": "OP18-040",
      "imageUrls": {
-      "full": "OP18/OP18-040_EN.webp"
+      "full": "OP18-040_Xro6q26.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -2338,11 +2428,21 @@
     {
      "artworkId": "OP18-041",
      "imageUrls": {
-      "full": "OP18/OP18-041_EN.webp"
+      "full": "OP18-041_ONrzoDM.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "L"
+    },
+    {
+     "artworkId": "OP18-041_p1",
+     "imageUrls": {
+      "full": "OP18-041_p1_VGcStd9.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "L",
+     "label": "Alternate Art"
     }
    ],
    "legality": {
@@ -2396,9 +2496,9 @@
     {
      "artworkId": "OP18-042",
      "imageUrls": {
-      "full": "OP18/OP18-042_EN.webp"
+      "full": "OP18-042_rR0SAUO.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -2448,9 +2548,9 @@
     {
      "artworkId": "OP18-043",
      "imageUrls": {
-      "full": "OP18/OP18-043_EN.webp"
+      "full": "OP18-043_sZXvF1e.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -2504,9 +2604,9 @@
     {
      "artworkId": "OP18-044",
      "imageUrls": {
-      "full": "OP18/OP18-044_EN.webp"
+      "full": "OP18-044_by2n60r.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -2561,9 +2661,9 @@
     {
      "artworkId": "OP18-045",
      "imageUrls": {
-      "full": "OP18/OP18-045_EN.webp"
+      "full": "OP18-045_75NFJWF.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -2619,11 +2719,21 @@
     {
      "artworkId": "OP18-046",
      "imageUrls": {
-      "full": "OP18/OP18-046_EN.webp"
+      "full": "OP18-046_YxPVwzV.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "SR"
+    },
+    {
+     "artworkId": "OP18-046_p1",
+     "imageUrls": {
+      "full": "OP18-046_p1_4IdMopo.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "SR",
+     "label": "Alternate Art"
     }
    ],
    "legality": {
@@ -2676,9 +2786,9 @@
     {
      "artworkId": "OP18-047",
      "imageUrls": {
-      "full": "OP18/OP18-047_EN.webp"
+      "full": "OP18-047_UsCpuqp.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -2734,11 +2844,21 @@
     {
      "artworkId": "OP18-048",
      "imageUrls": {
-      "full": "OP18/OP18-048_EN.webp"
+      "full": "OP18-048_VnNn7pB.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "SR"
+    },
+    {
+     "artworkId": "OP18-048_p1",
+     "imageUrls": {
+      "full": "OP18-048_p1_IT5sEaf.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "SR",
+     "label": "Alternate Art"
     }
    ],
    "legality": {
@@ -2790,11 +2910,21 @@
     {
      "artworkId": "OP18-049",
      "imageUrls": {
-      "full": "OP18/OP18-049_EN.webp"
+      "full": "OP18-049_t2xUoFL.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
+    },
+    {
+     "artworkId": "OP18-049#2",
+     "imageUrls": {
+      "full": "OP18-049_f0JBTOE.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "R",
+     "label": "TR"
     }
    ],
    "legality": {
@@ -2849,9 +2979,9 @@
     {
      "artworkId": "OP18-050",
      "imageUrls": {
-      "full": "OP18/OP18-050_EN.webp"
+      "full": "OP18-050_QlCiNJQ.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -2906,11 +3036,21 @@
     {
      "artworkId": "OP18-051",
      "imageUrls": {
-      "full": "OP18/OP18-051_EN.webp"
+      "full": "OP18-051_HqeuNlz.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
+    },
+    {
+     "artworkId": "OP18-051_p1",
+     "imageUrls": {
+      "full": "OP18-051_p1_oc8z3Yw.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "R",
+     "label": "Alternate Art"
     }
    ],
    "legality": {
@@ -2963,9 +3103,9 @@
     {
      "artworkId": "OP18-052",
      "imageUrls": {
-      "full": "OP18/OP18-052_EN.webp"
+      "full": "OP18-052_QGVDwrD.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -3019,9 +3159,9 @@
     {
      "artworkId": "OP18-053",
      "imageUrls": {
-      "full": "OP18/OP18-053_EN.webp"
+      "full": "OP18-053_XS3Jmh4.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -3076,9 +3216,9 @@
     {
      "artworkId": "OP18-054",
      "imageUrls": {
-      "full": "OP18/OP18-054_EN.webp"
+      "full": "OP18-054_eznLTlj.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -3133,9 +3273,9 @@
     {
      "artworkId": "OP18-055",
      "imageUrls": {
-      "full": "OP18/OP18-055_EN.webp"
+      "full": "OP18-055_bxkjqBk.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -3190,9 +3330,9 @@
     {
      "artworkId": "OP18-056",
      "imageUrls": {
-      "full": "OP18/OP18-056_EN.webp"
+      "full": "OP18-056_1ksTJz4.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -3244,9 +3384,9 @@
     {
      "artworkId": "OP18-057",
      "imageUrls": {
-      "full": "OP18/OP18-057_EN.webp"
+      "full": "OP18-057_hx9wU6B.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -3299,9 +3439,9 @@
     {
      "artworkId": "OP18-058",
      "imageUrls": {
-      "full": "OP18/OP18-058_EN.webp"
+      "full": "OP18-058_RSOCisX.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -3354,9 +3494,9 @@
     {
      "artworkId": "OP18-059",
      "imageUrls": {
-      "full": "OP18/OP18-059_EN.webp"
+      "full": "OP18-059_zw0FqzY.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -3412,11 +3552,31 @@
     {
      "artworkId": "OP18-060",
      "imageUrls": {
-      "full": "OP18/OP18-060_EN.webp"
+      "full": "OP18-060.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "L"
+    },
+    {
+     "artworkId": "OP18-060_p1",
+     "imageUrls": {
+      "full": "OP18-060_p1.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "L",
+     "label": "Alternate Art"
+    },
+    {
+     "artworkId": "OP18-060_p2",
+     "imageUrls": {
+      "full": "OP18-060_p2.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "L",
+     "label": "Super Leader Alternate Art"
     }
    ],
    "legality": {
@@ -3474,11 +3634,21 @@
     {
      "artworkId": "OP18-061",
      "imageUrls": {
-      "full": "OP18/OP18-061_EN.webp"
+      "full": "OP18-061_pjcKTl9.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "SR"
+    },
+    {
+     "artworkId": "OP18-061_p1",
+     "imageUrls": {
+      "full": "OP18-061_p1_Lox2rJd.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "SR",
+     "label": "Alternate Art"
     }
    ],
    "legality": {
@@ -3525,9 +3695,9 @@
     {
      "artworkId": "OP18-062",
      "imageUrls": {
-      "full": "OP18/OP18-062_EN.webp"
+      "full": "OP18-062_7BQasF4.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -3582,9 +3752,9 @@
     {
      "artworkId": "OP18-063",
      "imageUrls": {
-      "full": "OP18/OP18-063_EN.webp"
+      "full": "OP18-063_WTSUDE0.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -3639,9 +3809,9 @@
     {
      "artworkId": "OP18-064",
      "imageUrls": {
-      "full": "OP18/OP18-064_EN.webp"
+      "full": "OP18-064_cgYnk10.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -3696,11 +3866,31 @@
     {
      "artworkId": "OP18-065",
      "imageUrls": {
-      "full": "OP18/OP18-065_EN.webp"
+      "full": "OP18-065_Eg6rMPl.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "SR"
+    },
+    {
+     "artworkId": "OP18-065#2",
+     "imageUrls": {
+      "full": "OP18-065_RdaA7Mq.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "SR",
+     "label": "Holy Knights of God Super-Alt Art"
+    },
+    {
+     "artworkId": "OP18-065_p1",
+     "imageUrls": {
+      "full": "OP18-065_p1_j45CKXw.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "SR",
+     "label": "Alternate Art"
     }
    ],
    "legality": {
@@ -3758,9 +3948,9 @@
     {
      "artworkId": "OP18-066",
      "imageUrls": {
-      "full": "OP18/OP18-066_EN.webp"
+      "full": "OP18-066_em0nfBf.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -3814,9 +4004,9 @@
     {
      "artworkId": "OP18-067",
      "imageUrls": {
-      "full": "OP18/OP18-067_EN.webp"
+      "full": "OP18-067_LW2oCXL.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -3870,9 +4060,9 @@
     {
      "artworkId": "OP18-068",
      "imageUrls": {
-      "full": "OP18/OP18-068_EN.webp"
+      "full": "OP18-068_vdYPK9i.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -3928,9 +4118,9 @@
     {
      "artworkId": "OP18-069",
      "imageUrls": {
-      "full": "OP18/OP18-069_EN.webp"
+      "full": "OP18-069_dFbP7YH.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -3990,9 +4180,9 @@
     {
      "artworkId": "OP18-070",
      "imageUrls": {
-      "full": "OP18/OP18-070_EN.webp"
+      "full": "OP18-070_UWR0PPm.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -4046,9 +4236,9 @@
     {
      "artworkId": "OP18-071",
      "imageUrls": {
-      "full": "OP18/OP18-071_EN.webp"
+      "full": "OP18-071_QlRNloU.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -4110,9 +4300,9 @@
     {
      "artworkId": "OP18-072",
      "imageUrls": {
-      "full": "OP18/OP18-072_EN.webp"
+      "full": "OP18-072_XRyzZDv.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -4161,9 +4351,9 @@
     {
      "artworkId": "OP18-073",
      "imageUrls": {
-      "full": "OP18/OP18-073_EN.webp"
+      "full": "OP18-073_gm5N1sN.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -4221,9 +4411,9 @@
     {
      "artworkId": "OP18-074",
      "imageUrls": {
-      "full": "OP18/OP18-074_EN.webp"
+      "full": "OP18-074_u1LSya3.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -4280,9 +4470,9 @@
     {
      "artworkId": "OP18-075",
      "imageUrls": {
-      "full": "OP18/OP18-075_EN.webp"
+      "full": "OP18-075_jiwcEY3.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -4339,9 +4529,9 @@
     {
      "artworkId": "OP18-076",
      "imageUrls": {
-      "full": "OP18/OP18-076_EN.webp"
+      "full": "OP18-076_PwuGxhr.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -4398,9 +4588,9 @@
     {
      "artworkId": "OP18-077",
      "imageUrls": {
-      "full": "OP18/OP18-077_EN.webp"
+      "full": "OP18-077_ltoWChu.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -4457,9 +4647,9 @@
     {
      "artworkId": "OP18-078",
      "imageUrls": {
-      "full": "OP18/OP18-078_EN.webp"
+      "full": "OP18-078_XnsWySm.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -4514,11 +4704,21 @@
     {
      "artworkId": "OP18-079",
      "imageUrls": {
-      "full": "OP18/OP18-079_EN.webp"
+      "full": "OP18-079.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "L"
+    },
+    {
+     "artworkId": "OP18-079_p1",
+     "imageUrls": {
+      "full": "OP18-079_p1.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "L",
+     "label": "Alternate Art"
     }
    ],
    "legality": {
@@ -4571,9 +4771,9 @@
     {
      "artworkId": "OP18-080",
      "imageUrls": {
-      "full": "OP18/OP18-080_EN.webp"
+      "full": "OP18-080_wWhJ4Yv.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -4628,9 +4828,9 @@
     {
      "artworkId": "OP18-081",
      "imageUrls": {
-      "full": "OP18/OP18-081_EN.webp"
+      "full": "OP18-081_4LqKMkr.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -4685,9 +4885,9 @@
     {
      "artworkId": "OP18-082",
      "imageUrls": {
-      "full": "OP18/OP18-082_EN.webp"
+      "full": "OP18-082_2snxot4.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -4742,11 +4942,21 @@
     {
      "artworkId": "OP18-083",
      "imageUrls": {
-      "full": "OP18/OP18-083_EN.webp"
+      "full": "OP18-083_9TWXBY6.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
+    },
+    {
+     "artworkId": "OP18-083_p1",
+     "imageUrls": {
+      "full": "OP18-083_p1_K35dDV6.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "R",
+     "label": "Alternate Art"
     }
    ],
    "legality": {
@@ -4799,11 +5009,31 @@
     {
      "artworkId": "OP18-084",
      "imageUrls": {
-      "full": "OP18/OP18-084_EN.webp"
+      "full": "OP18-084_TalsUMc.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "SR"
+    },
+    {
+     "artworkId": "OP18-084#2",
+     "imageUrls": {
+      "full": "OP18-084_z8MndM9.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "SR",
+     "label": "SP"
+    },
+    {
+     "artworkId": "OP18-084_p1",
+     "imageUrls": {
+      "full": "OP18-084_p1_GDwdt9G.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "SR",
+     "label": "Alternate Art"
     }
    ],
    "legality": {
@@ -4855,9 +5085,9 @@
     {
      "artworkId": "OP18-085",
      "imageUrls": {
-      "full": "OP18/OP18-085_EN.webp"
+      "full": "OP18-085_BsgMy1Q.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -4913,9 +5143,9 @@
     {
      "artworkId": "OP18-086",
      "imageUrls": {
-      "full": "OP18/OP18-086_EN.webp"
+      "full": "OP18-086_QL98Qop.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -4971,9 +5201,9 @@
     {
      "artworkId": "OP18-087",
      "imageUrls": {
-      "full": "OP18/OP18-087_EN.webp"
+      "full": "OP18-087_orMJ4Lv.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -5028,11 +5258,21 @@
     {
      "artworkId": "OP18-088",
      "imageUrls": {
-      "full": "OP18/OP18-088_EN.webp"
+      "full": "OP18-088_WBSCdr5.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
+    },
+    {
+     "artworkId": "OP18-088_p1",
+     "imageUrls": {
+      "full": "OP18-088_p1_CxzRhYk.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "R",
+     "label": "Alternate Art"
     }
    ],
    "legality": {
@@ -5086,9 +5326,9 @@
     {
      "artworkId": "OP18-089",
      "imageUrls": {
-      "full": "OP18/OP18-089_EN.webp"
+      "full": "OP18-089_Oiq2uQG.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -5136,9 +5376,9 @@
     {
      "artworkId": "OP18-090",
      "imageUrls": {
-      "full": "OP18/OP18-090_EN.webp"
+      "full": "OP18-090_sOs476u.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -5194,9 +5434,9 @@
     {
      "artworkId": "OP18-091",
      "imageUrls": {
-      "full": "OP18/OP18-091_EN.webp"
+      "full": "OP18-091_jL4jqcM.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -5251,9 +5491,9 @@
     {
      "artworkId": "OP18-092",
      "imageUrls": {
-      "full": "OP18/OP18-092_EN.webp"
+      "full": "OP18-092_g3UDdcT.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -5309,11 +5549,30 @@
     {
      "artworkId": "OP18-093",
      "imageUrls": {
-      "full": "OP18/OP18-093_EN.webp"
+      "full": "OP18-093_6el5T4H.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
+    },
+    {
+     "artworkId": "OP18-093#2",
+     "imageUrls": {
+      "full": "OP18-093_fEg3upA.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "R"
+    },
+    {
+     "artworkId": "OP18-093#3",
+     "imageUrls": {
+      "full": "OP18-093_0VZdojx.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "R",
+     "label": "These Things Are a Vision of the World..."
     }
    ],
    "legality": {
@@ -5365,9 +5624,9 @@
     {
      "artworkId": "OP18-094",
      "imageUrls": {
-      "full": "OP18/OP18-094_EN.webp"
+      "full": "OP18-094_2YoaLS4.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -5420,9 +5679,9 @@
     {
      "artworkId": "OP18-095",
      "imageUrls": {
-      "full": "OP18/OP18-095_EN.webp"
+      "full": "OP18-095_Ng8rpwq.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -5475,11 +5734,21 @@
     {
      "artworkId": "OP18-096",
      "imageUrls": {
-      "full": "OP18/OP18-096_EN.webp"
+      "full": "OP18-096_dVr9Cxo.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
+    },
+    {
+     "artworkId": "OP18-096_p1",
+     "imageUrls": {
+      "full": "OP18-096_p1_UgMvIxo.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "R",
+     "label": "Alternate Art"
     }
    ],
    "legality": {
@@ -5531,9 +5800,9 @@
     {
      "artworkId": "OP18-097",
      "imageUrls": {
-      "full": "OP18/OP18-097_EN.webp"
+      "full": "OP18-097_ikmw6h1.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -5590,9 +5859,9 @@
     {
      "artworkId": "OP18-098",
      "imageUrls": {
-      "full": "OP18/OP18-098_EN.webp"
+      "full": "OP18-098_ge5u9J4.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -5646,11 +5915,21 @@
     {
      "artworkId": "OP18-099",
      "imageUrls": {
-      "full": "OP18/OP18-099_EN.webp"
+      "full": "OP18-099_hEzZ3F0.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
+    },
+    {
+     "artworkId": "OP18-099_p1",
+     "imageUrls": {
+      "full": "OP18-099_p1_TkXmpin.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "R",
+     "label": "Alternate Art"
     }
    ],
    "legality": {
@@ -5702,11 +5981,21 @@
     {
      "artworkId": "OP18-100",
      "imageUrls": {
-      "full": "OP18/OP18-100_EN.webp"
+      "full": "OP18-100_oQ5Ubi4.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "SR"
+    },
+    {
+     "artworkId": "OP18-100_p1",
+     "imageUrls": {
+      "full": "OP18-100_p1_JtG76s0.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "SR",
+     "label": "Alternate Art"
     }
    ],
    "legality": {
@@ -5758,9 +6047,9 @@
     {
      "artworkId": "OP18-101",
      "imageUrls": {
-      "full": "OP18/OP18-101_EN.webp"
+      "full": "OP18-101_iqDnoTQ.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -5808,9 +6097,9 @@
     {
      "artworkId": "OP18-102",
      "imageUrls": {
-      "full": "OP18/OP18-102_EN.webp"
+      "full": "OP18-102_4qH8wuE.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -5864,9 +6153,9 @@
     {
      "artworkId": "OP18-103",
      "imageUrls": {
-      "full": "OP18/OP18-103_EN.webp"
+      "full": "OP18-103_mDRnyIo.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -5923,9 +6212,9 @@
     {
      "artworkId": "OP18-104",
      "imageUrls": {
-      "full": "OP18/OP18-104_EN.webp"
+      "full": "OP18-104_CY7eYgQ.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -5979,9 +6268,9 @@
     {
      "artworkId": "OP18-105",
      "imageUrls": {
-      "full": "OP18/OP18-105_EN.webp"
+      "full": "OP18-105_rQvS09h.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -6038,9 +6327,9 @@
     {
      "artworkId": "OP18-106",
      "imageUrls": {
-      "full": "OP18/OP18-106_EN.webp"
+      "full": "OP18-106_Mmkmzwe.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -6096,9 +6385,9 @@
     {
      "artworkId": "OP18-107",
      "imageUrls": {
-      "full": "OP18/OP18-107_EN.webp"
+      "full": "OP18-107_tFv2z0I.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -6152,9 +6441,9 @@
     {
      "artworkId": "OP18-108",
      "imageUrls": {
-      "full": "OP18/OP18-108_EN.webp"
+      "full": "OP18-108_vGC3bSL.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -6210,9 +6499,9 @@
     {
      "artworkId": "OP18-109",
      "imageUrls": {
-      "full": "OP18/OP18-109_EN.webp"
+      "full": "OP18-109_XFcLm8S.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -6266,9 +6555,9 @@
     {
      "artworkId": "OP18-110",
      "imageUrls": {
-      "full": "OP18/OP18-110_EN.webp"
+      "full": "OP18-110_clPM8Pj.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -6325,9 +6614,9 @@
     {
      "artworkId": "OP18-111",
      "imageUrls": {
-      "full": "OP18/OP18-111_EN.webp"
+      "full": "OP18-111_m5DGggF.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -6384,9 +6673,9 @@
     {
      "artworkId": "OP18-112",
      "imageUrls": {
-      "full": "OP18/OP18-112_EN.webp"
+      "full": "OP18-112_CmfA3gT.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -6440,11 +6729,21 @@
     {
      "artworkId": "OP18-113",
      "imageUrls": {
-      "full": "OP18/OP18-113_EN.webp"
+      "full": "OP18-113_HQYBjbm.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "SR"
+    },
+    {
+     "artworkId": "OP18-113_p1",
+     "imageUrls": {
+      "full": "OP18-113_p1_8xN3Oy2.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "SR",
+     "label": "Alternate Art"
     }
    ],
    "legality": {
@@ -6496,9 +6795,9 @@
     {
      "artworkId": "OP18-114",
      "imageUrls": {
-      "full": "OP18/OP18-114_EN.webp"
+      "full": "OP18-114_2cJIdfU.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -6550,9 +6849,9 @@
     {
      "artworkId": "OP18-115",
      "imageUrls": {
-      "full": "OP18/OP18-115_EN.webp"
+      "full": "OP18-115_1SFwKGa.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "UC"
     }
@@ -6604,9 +6903,9 @@
     {
      "artworkId": "OP18-116",
      "imageUrls": {
-      "full": "OP18/OP18-116_EN.webp"
+      "full": "OP18-116_CqSNWyN.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "C"
     }
@@ -6659,9 +6958,9 @@
     {
      "artworkId": "OP18-117",
      "imageUrls": {
-      "full": "OP18/OP18-117_EN.webp"
+      "full": "OP18-117_6TdLSgx.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "R"
     }
@@ -6721,11 +7020,21 @@
     {
      "artworkId": "OP18-118",
      "imageUrls": {
-      "full": "OP18/OP18-118_EN.webp"
+      "full": "OP18-118_irlgDCC.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "SEC"
+    },
+    {
+     "artworkId": "OP18-118_p1",
+     "imageUrls": {
+      "full": "OP18-118_p1_Gnkyr8n.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "SEC",
+     "label": "Alternate Art"
     }
    ],
    "legality": {
@@ -6778,11 +7087,31 @@
     {
      "artworkId": "OP18-119",
      "imageUrls": {
-      "full": "OP18/OP18-119_EN.webp"
+      "full": "OP18-119_lJ4ddyV.jpg"
      },
-     "source": "limitless",
+     "source": "optcgapi",
      "product": "OP-18",
      "rarity": "SEC"
+    },
+    {
+     "artworkId": "OP18-119_p1",
+     "imageUrls": {
+      "full": "OP18-119_p1_C4cxibg.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "SEC",
+     "label": "Alternate Art"
+    },
+    {
+     "artworkId": "OP18-119_p1#2",
+     "imageUrls": {
+      "full": "OP18-119_p1_CvdPTZ4.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-18",
+     "rarity": "SEC",
+     "label": "Alternate Art · Gold"
     }
    ],
    "legality": {

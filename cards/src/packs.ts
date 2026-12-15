@@ -1,4 +1,5 @@
 import op18 from '../data/packs/OP-18.json';
+import type { Artwork, Card } from './schema.ts';
 
 /**
  * Booster packs for sealed play (owner, 2026-12-04). A pack is a list of slots; each slot draws a
@@ -23,6 +24,14 @@ export interface PackSpec {
   estimate: boolean;
   source: string;
   slots: PackSlot[];
+  /** How often a card comes as one of its alternate printings; absent, every card is a base one. */
+  alternates?: {
+    packsPerBox: number;
+    /** Cards per box, by kind. */
+    perBox: Record<AlternateKind, number>;
+    /** How many printings of a kind the product has, cards of other sets included. */
+    printings: Record<AlternateKind, number>;
+  };
   /** Card numbers by rarity (the set's base printings). */
   cards: Record<string, string[]>;
 }
@@ -72,3 +81,60 @@ export function slotOdds(slot: PackSlot, rarity: string): number {
 /** How many cards of a rarity a pack holds on average. */
 export const perPack = (spec: PackSpec, rarity: string): number =>
   spec.slots.reduce((s, slot) => s + slot.count * slotOdds(slot, rarity), 0);
+
+/** The kinds of printing that are rarer than the card itself. */
+export type AlternateKind = 'alt' | 'leader' | 'special' | 'treasure' | 'super';
+
+/**
+ * Which kind of rarer printing an artwork is, or null for an ordinary one (the base printing, a
+ * reprint, or another picture at the same rarity, as OP18-093 Sleeptids has). Upstream says so in the
+ * rarity (`SP`, `TR`) or in the label ("SP", "Manga", "Alternate Art").
+ */
+export function alternateKind(card: Card, art: Artwork | undefined): AlternateKind | null {
+  if (!art || art === card.artworks[0]) return null;
+  const label = art.label ?? '';
+  if (/\bSPR?\b/.test(`${art.rarity} ${label}`)) return 'special';
+  if (/\bTR\b|treasure rare/i.test(`${art.rarity} ${label}`)) return 'treasure';
+  if (/manga|super|gold/i.test(label)) return 'super';
+  if (/alternate|parallel|full art/i.test(label) || (!label && /_p\d/.test(art.artworkId)))
+    return card.category === 'Leader' ? 'leader' : 'alt';
+  return null;
+}
+
+/**
+ * The artwork each opened card came as: an artwork id, or null for the card's first one. `draw` is
+ * used twice for every card, known or not, so the answer for one card does not depend on which others
+ * are loaded; `openPacks` has its own, so the same seed still opens the same cards.
+ * A printing's chance is its share of the kind's rate per box over how often the card is pulled.
+ */
+export function pullArts(
+  spec: PackSpec,
+  packs: readonly (readonly string[])[],
+  cards: ReadonlyMap<string, Card>,
+  draw: Draw,
+): (string | null)[][] {
+  const a = spec.alternates;
+  if (!a) return packs.map((p) => p.map(() => null));
+  const own = (c: Card) => c.artworks.filter((x) => x.product === spec.set && x.imageUrls.full);
+  const rarityOf = new Map(Object.entries(spec.cards).flatMap(([r, l]) => l.map((id) => [id, r])));
+  const STEPS = 1_000_000;
+  const artOf = (id: string): string | null => {
+    const roll = draw(STEPS) / STEPS;
+    const pick = draw(STEPS);
+    const c = cards.get(id);
+    const rarity = rarityOf.get(id);
+    if (!c || !rarity) return null;
+    const perBox = (perPack(spec, rarity) * a.packsPerBox) / spec.cards[rarity]!.length;
+    let at = 0;
+    for (const x of own(c)) {
+      const k = alternateKind(c, x);
+      if (!k) continue;
+      at += a.perBox[k] / a.printings[k] / perBox;
+      if (roll < at) return x.artworkId;
+    }
+    // Pictures at the card's own rarity are equally likely.
+    const plain = own(c).filter((x) => alternateKind(c, x) === null);
+    return plain.length > 1 ? plain[pick % plain.length]!.artworkId : null;
+  };
+  return packs.map((p) => p.map(artOf));
+}

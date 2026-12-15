@@ -2454,8 +2454,10 @@
     },
     {
      "artworkId": "OP05-036_pr1",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "OP05/OP05-036_p1_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "UC",
      "label": "Event Pack Vol. 3"
@@ -2545,8 +2547,10 @@
     },
     {
      "artworkId": "OP05-037_pr1",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "OP05/OP05-037_p1_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "R",
      "label": "Tournament Pack 2025 Vol. 4"
@@ -7313,8 +7317,10 @@
     },
     {
      "artworkId": "OP05-106_pr2",
-     "imageUrls": {},
-     "source": "optcgapi",
+     "imageUrls": {
+      "full": "OP05/OP05-106_p1_EN.webp"
+     },
+     "source": "limitless",
      "product": "P",
      "rarity": "R",
      "label": "Tournament Pack Vol. 7"

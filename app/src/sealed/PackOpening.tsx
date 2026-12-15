@@ -29,7 +29,7 @@ import type { Card } from '@optcg/cards';
 import { CardFace, imageCandidates } from '../art/index.ts';
 import { useCardBacks, DEFAULT_BACKS } from '../art/cardBacks.ts';
 import { fxOn } from '../art/effects.ts';
-import { HitFx, TIERS, tierOf } from './hit-fx.ts';
+import { HitFx, hitWord, TIERS, tierOf } from './hit-fx.ts';
 import type { PackStage } from './pack-stage.ts';
 import './pack-opening.css';
 
@@ -72,6 +72,7 @@ export function PackOpening({
   opened,
   set,
   pack,
+  arts,
   cards,
   onInspect,
   onOpen,
@@ -86,6 +87,8 @@ export function PackOpening({
   opened: number;
   set: string;
   pack: readonly string[];
+  /** The printing each card came as; null for its first. */
+  arts: readonly (string | null)[];
   cards: ReadonlyMap<string, Card>;
   onInspect: (id: string, from: HTMLElement) => void;
   /** This pack is opened. */
@@ -275,6 +278,7 @@ export function PackOpening({
           total={total}
           opened={opened}
           pack={pack}
+          arts={arts}
           cards={cards}
           back={back}
           main={main}
@@ -288,6 +292,10 @@ export function PackOpening({
     </div>
   );
 }
+
+/** The printing a card of the pack came as. */
+const printing = (c: Card | undefined, art: string | null | undefined) =>
+  c?.artworks.find((a) => a.artworkId === art) ?? c?.artworks[0];
 
 /** Where a card lies in the pile, `d` cards down: a little lower, smaller and askew. */
 const slot = (i: number, d: number) => {
@@ -309,6 +317,7 @@ function Cards({
   total,
   opened,
   pack,
+  arts,
   cards,
   back,
   main,
@@ -325,6 +334,8 @@ function Cards({
   total: number;
   opened: number;
   pack: readonly string[];
+  /** The printing each card came as; null for its first. */
+  arts: readonly (string | null)[];
   cards: ReadonlyMap<string, Card>;
   back: string;
   main: RefObject<HTMLButtonElement | null>;
@@ -361,8 +372,8 @@ function Cards({
   // Every image of the pack, fetched during the tear.
   useEffect(() => {
     const kept: HTMLImageElement[] = [];
-    for (const id of pack) {
-      const url = imageCandidates(cards.get(id)?.artworks[0])[0];
+    for (const [i, id] of pack.entries()) {
+      const url = imageCandidates(printing(cards.get(id), arts[i]))[0];
       if (!url) continue;
       const img = new Image();
       img.src = url;
@@ -371,7 +382,7 @@ function Cards({
     return () => {
       kept.length = 0;
     };
-  }, [pack, cards]);
+  }, [pack, arts, cards]);
 
   // The pile at rest, before it is first seen.
   useLayoutEffect(() => {
@@ -392,7 +403,7 @@ function Cards({
       const el = els.current[i];
       const flip = el?.querySelector<HTMLElement>('.pk-flip');
       if (!el || !flip || i < turned.current || i !== here.current || begun.current === i) return;
-      const tier = tierOf(cards.get(pack[i] ?? ''));
+      const tier = tierOf(cards.get(pack[i] ?? ''), arts[i] ?? undefined);
       if (!tier) {
         reveal(i);
         busy.current = performance.now() + 640;
@@ -481,7 +492,7 @@ function Cards({
         .to(light, { beams: big ? 0.45 : 0, glow: 0.4, duration: 0.8 }, 'go+=1.5');
       f?.start();
     },
-    [cards, pack, reveal],
+    [cards, pack, arts, reveal],
   );
 
   /** The light goes out as a card above Rare leaves the top. */
@@ -698,7 +709,8 @@ function Cards({
   const id = pack[at] ?? '';
   const card = cards.get(id);
   const shown = at < seen;
-  const tier = tierOf(card);
+  const tier = tierOf(card, arts[at] ?? undefined);
+  const landed = hitWord(card, arts[at] ?? undefined);
 
   return (
     <>
@@ -708,7 +720,7 @@ function Cards({
           {pack.map((cid, i) => {
             const c = cards.get(cid);
             const top = i === at;
-            const t = tierOf(c);
+            const t = tierOf(c, arts[i] ?? undefined);
             return (
               <button
                 key={i}
@@ -742,7 +754,11 @@ function Cards({
               >
                 <span className="pk-flip">
                   <span className="pk-front">
-                    {c ? <CardFace card={c} /> : <span className="sealed-unknown" />}
+                    {c ? (
+                      <CardFace card={c} artwork={printing(c, arts[i])} />
+                    ) : (
+                      <span className="sealed-unknown" />
+                    )}
                     {t && <span className="pk-holo" aria-hidden="true" />}
                   </span>
                   <span className="pk-back" aria-hidden="true">
@@ -756,7 +772,7 @@ function Cards({
         </div>
         <canvas ref={over} className="pk-fx over" aria-hidden="true" />
         <span className="pk-word" ref={word} data-tier={tier ?? undefined} aria-hidden="true">
-          {tier ? TIERS[tier].word : ''}
+          {landed}
         </span>
       </div>
       {/* The arrow keys turn the cards from any of these buttons; every action is also a button. */}
@@ -774,6 +790,7 @@ function Cards({
                   {card && (
                     <span className={`pk-rarity${tier ? ' hit' : ''}`}>
                       {rarityWord(card.rarity)}
+                      {landed && landed !== rarityWord(card.rarity) && ` · ${landed}`}
                     </span>
                   )}
                 </>

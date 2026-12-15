@@ -2,10 +2,10 @@
  * The light and sparks around a card above Rare as it is turned (owner, 2026-12-15): which cards
  * get it, and the two canvases it is drawn on, one behind the card pile and one over it.
  */
-import type { Card } from '@optcg/cards';
+import { alternateKind, type Card } from '@optcg/cards';
 
 /** How much of a moment a card is. Each tier gathers longer and bursts bigger than the last. */
-export type Tier = 'leader' | 'super' | 'special' | 'alt' | 'secret';
+export type Tier = 'leader' | 'super' | 'alt' | 'special' | 'secret';
 
 export interface TierLook {
   /** The word that lands with the card. */
@@ -32,10 +32,10 @@ export const TIERS: Readonly<Record<Tier, TierLook>> = {
     colors: ['#8fe3ff', '#5aa8ff', '#c7b3ff', '#ffffff'],
   },
   special: {
-    word: 'Special',
-    charge: 1.1,
-    sparks: 220,
-    beams: 11,
+    word: 'Super alternate art',
+    charge: 1.4,
+    sparks: 300,
+    beams: 14,
     colors: ['#ff9de1', '#b79bff', '#8fe3ff', '#ffffff'],
   },
   alt: {
@@ -57,14 +57,36 @@ export const TIERS: Readonly<Record<Tier, TierLook>> = {
 /** The tier of a card above Rare, or null: a Common, Uncommon or Rare simply turns over. */
 export function tierOf(card: Card | undefined, artworkId?: string): Tier | null {
   if (!card) return null;
-  const art = card.artworks.find((a) => a.artworkId === artworkId);
-  const rarity = (art?.rarity ?? card.rarity).toUpperCase();
-  if (rarity.startsWith('SP') || rarity === 'TR') return 'special';
-  if (artworkId && artworkId !== card.artworks[0]?.artworkId) return 'alt';
+  const kind = alternateKind(
+    card,
+    card.artworks.find((a) => a.artworkId === artworkId),
+  );
+  if (kind === 'alt' || kind === 'leader') return card.rarity === 'SEC' ? 'secret' : 'alt';
+  if (kind) return 'special';
   if (card.rarity === 'SEC') return 'secret';
   if (card.rarity === 'SR') return 'super';
   if (card.rarity === 'L') return 'leader';
   return null;
+}
+
+/** The words that land with it: its rarity, or what makes this printing rare. */
+export function hitWord(card: Card | undefined, artworkId?: string): string {
+  const tier = tierOf(card, artworkId);
+  if (!card || !tier) return '';
+  const art = card.artworks.find((a) => a.artworkId === artworkId);
+  switch (alternateKind(card, art)) {
+    case 'alt':
+    case 'leader':
+      return TIERS.alt.word;
+    case 'special':
+      return 'Special';
+    case 'treasure':
+      return 'Treasure Rare';
+    case 'super':
+      return /manga/i.test(art?.label ?? '') ? 'Manga art' : TIERS.special.word;
+    default:
+      return TIERS[tier].word;
+  }
 }
 
 interface Bit {

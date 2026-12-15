@@ -43,6 +43,16 @@
      "source": "optcgapi",
      "product": "ST-02",
      "rarity": "L"
+    },
+    {
+     "artworkId": "ST02-001_p1",
+     "imageUrls": {
+      "full": "ST02/ST02-001_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Premium Card Collection -Leader Collection-"
     }
    ],
    "legality": {
@@ -445,6 +455,26 @@
      "product": "PRB-02",
      "rarity": "C",
      "label": "Reprint"
+    },
+    {
+     "artworkId": "ST02-007_p3#2",
+     "imageUrls": {
+      "full": "ST02/ST02-007_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Championship 2023 Celebration Pack"
+    },
+    {
+     "artworkId": "ST02-007_p1",
+     "imageUrls": {
+      "full": "ST02/ST02-007_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Tournament Pack Vol.3"
     }
    ],
    "legality": {
@@ -495,6 +525,16 @@
      "source": "optcgapi",
      "product": "ST-02",
      "rarity": "C"
+    },
+    {
+     "artworkId": "ST02-008_p2",
+     "imageUrls": {
+      "full": "ST02/ST02-008_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Regional Participation Pack 2024 Vol.1"
     }
    ],
    "legality": {
@@ -595,6 +635,16 @@
      "source": "optcgapi",
      "product": "ST-02",
      "rarity": "C"
+    },
+    {
+     "artworkId": "ST02-010_p1",
+     "imageUrls": {
+      "full": "ST02/ST02-010_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Championship 2023 Top Players Pack"
     }
    ],
    "legality": {
@@ -765,6 +815,36 @@
      "source": "optcgapi",
      "product": "ST-02",
      "rarity": "SR"
+    },
+    {
+     "artworkId": "ST02-013_p3",
+     "imageUrls": {
+      "full": "ST02/ST02-013_p3_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Championship 2024 Celebration Pack"
+    },
+    {
+     "artworkId": "ST02-013_p1",
+     "imageUrls": {
+      "full": "ST02/ST02-013_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Tournament Pack Vol.5"
+    },
+    {
+     "artworkId": "ST02-013_p2",
+     "imageUrls": {
+      "full": "ST02/ST02-013_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Tournament Pack Vol.5"
     }
    ],
    "legality": {

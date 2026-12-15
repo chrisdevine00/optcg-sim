@@ -3184,6 +3184,16 @@
      "source": "optcgapi",
      "product": "EB-03",
      "rarity": "R"
+    },
+    {
+     "artworkId": "EB03-052_p1",
+     "imageUrls": {
+      "full": "EB03/EB03-052_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "R",
+     "label": "Premium Card Collection -6 assort vol.2-"
     }
    ],
    "legality": {

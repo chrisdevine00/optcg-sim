@@ -68,6 +68,16 @@
      "source": "optcgapi",
      "product": "ST-31",
      "rarity": "L"
+    },
+    {
+     "artworkId": "ST21-001_p2",
+     "imageUrls": {
+      "full": "ST21/ST21-001_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "L",
+     "label": "Misc. Promos"
     }
    ],
    "legality": {
@@ -218,6 +228,16 @@
      "product": "PRB-02",
      "rarity": "C",
      "label": "Reprint"
+    },
+    {
+     "artworkId": "ST21-003_p4",
+     "imageUrls": {
+      "full": "ST21/ST21-003_p4_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Premium Card Collection -Best Selection Vol.6-"
     }
    ],
    "legality": {
@@ -943,6 +963,16 @@
      "product": "ST-21",
      "rarity": "SR",
      "label": "Parallel"
+    },
+    {
+     "artworkId": "ST21-014_p2",
+     "imageUrls": {
+      "full": "ST21/ST21-014_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "3rd Anniversary! Treasure Campaign Pack"
     }
    ],
    "legality": {
@@ -1008,6 +1038,16 @@
      "product": "ST-21",
      "rarity": "SR",
      "label": "Parallel"
+    },
+    {
+     "artworkId": "ST21-015_p2",
+     "imageUrls": {
+      "full": "ST21/ST21-015_p2_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "SR",
+     "label": "Prize Cards"
     }
    ],
    "legality": {
@@ -1123,6 +1163,16 @@
      "source": "optcgapi",
      "product": "ST-21",
      "rarity": "C"
+    },
+    {
+     "artworkId": "ST21-017_p1",
+     "imageUrls": {
+      "full": "ST21/ST21-017_p1_EN.webp"
+     },
+     "source": "limitless",
+     "product": "P",
+     "rarity": "C",
+     "label": "Premium Card Collection -Best Selection Vol.5-"
     }
    ],
    "legality": {
