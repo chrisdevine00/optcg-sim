@@ -181,14 +181,8 @@
 .watch-pace .speed {
   margin: 0;
 }
-/* "One move at a time" on its own line, so it never squeezes the pace buttons. */
-.watch-pace {
-  flex-wrap: wrap;
-}
-.watch-pace .subtle {
-  flex-basis: 100%;
-  margin: 0;
-}
+/* The pace buttons keep their size; while stopped, the status line above says so (no hint here,
+   which cost the latest decision a line at 720p: follow-up slice B's review). */
 .watch-pace .speed {
   flex: none;
 }

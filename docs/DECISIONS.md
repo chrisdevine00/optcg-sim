@@ -2,6 +2,11 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-14 — Watch at 720p: the "One move at a time" hint removed (found by the final full run)
+
+- **Context:** the full e2e run after slices A to H failed one test: at 1280 x 720 the latest decision's reason in the Watch rail was cut to one line (39% shown). Slice B had put a "One move at a time" hint on its own line under the pace buttons, and the rail's header grew by a line.
+- **Decision:** the hint is removed. While stopped, the status line just above already says "Stopped before the next move." The header is 28 px shorter again and the reason shows three lines at 720p (75% of it, above the test's floor of half).
+
 ## 2026-12-14 — Follow-up slice H: the Counter-drag flake was the test, not the drag
 
 - **Context:** `drag-feel.spec.ts:152` (by finger) and `m11-slice2.spec.ts:166` (by mouse) failed now and then under parallel load: the drag never began.

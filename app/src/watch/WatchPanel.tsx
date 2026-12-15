@@ -199,7 +199,6 @@ export function WatchPanel({
                   </button>
                 ))}
               </div>
-              {stepping && <span className="subtle">One move at a time</span>}
             </div>
           </>
         )}
