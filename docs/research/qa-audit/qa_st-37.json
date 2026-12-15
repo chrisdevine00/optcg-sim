@@ -1,0 +1,69 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_st-37.pdf?20261211",
+ "checked": "2026-12-15",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "ST37-001",
+   "verdict": "tested",
+   "about": "A card with {Alabasta} and another type may be in the deck.",
+   "test": "engine/test/cards/ST37-001.test.ts > QA: the deck takes any card with {Alabasta} among its types, and no other"
+  },
+  {
+   "n": 2,
+   "card": "ST37-001",
+   "verdict": "tested",
+   "about": "A hand that went above 7 and is back to 7 or fewer by the end of the turn loses no cards.",
+   "test": "engine/test/cards/ST37-001.test.ts > QA: a hand of 8 or more reduced to 7 before the end of the turn loses nothing more"
+  },
+  {
+   "n": 3,
+   "card": "ST37-009",
+   "verdict": "tested",
+   "about": "Igaram can place himself at the bottom of the deck in place of his own removal.",
+   "test": "engine/test/cards/ST37-009.test.ts > QA: it replaces its own removal"
+  },
+  {
+   "n": 4,
+   "card": "ST37-009",
+   "verdict": "tested",
+   "about": "Removed together with another {Alabasta} Character, Igaram alone can go to the bottom.",
+   "test": "engine/test/cards/ST37-009.test.ts > QA: Igaram and another {Alabasta} Character removed together: Igaram alone goes to the bottom, the other stays"
+  },
+  {
+   "n": 5,
+   "card": "ST37-010",
+   "verdict": "tested",
+   "about": "The opponent picks the card they trash for the [On K.O.].",
+   "test": "engine/test/cards/ST37-010.test.ts > QA: [On K.O.] the opponent chooses and trashes 1 card from their hand"
+  },
+  {
+   "n": 6,
+   "card": "ST37-013",
+   "verdict": "tested",
+   "about": "The opponent picks the card they trash for the [Activate: Main].",
+   "test": "engine/test/cards/ST37-013.test.ts > trash 1 card: gives a rested DON!!, and an opponent with 5 cards in hand trashes 1 of their choice"
+  },
+  {
+   "n": 7,
+   "card": "ST37-014",
+   "verdict": "tested",
+   "about": "As the only Character on the field it still gains [Blocker].",
+   "test": "engine/test/cards/ST37-014.test.ts > QA: alone on the field it has [Blocker] (it counts itself)"
+  },
+  {
+   "n": 8,
+   "card": "ST37-015",
+   "verdict": "tested",
+   "about": "With no Characters the [Counter] gives nothing.",
+   "test": "engine/test/cards/ST37-015.test.ts > QA: with no Characters it does nothing"
+  },
+  {
+   "n": 9,
+   "card": "ST37-017",
+   "verdict": "tested",
+   "about": "With no Characters the [Main] trashes nothing.",
+   "test": "engine/test/cards/ST37-017.test.ts > QA: with no Characters it does nothing; nor with another type"
+  }
+ ]
+}

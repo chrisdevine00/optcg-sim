@@ -32,8 +32,14 @@
    "effectText": "Under the rules of this game, you can only include {Alabasta} type cards in your deck.\n[When Attacking] Draw 2 cards. Then, at the end of this turn, trash cards from your hand until you have 7 cards in your hand.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569037",
+     "date": "2026-12-15",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -78,7 +84,7 @@
    ],
    "cost": 2,
    "power": 1000,
-   "counter": null,
+   "counter": 1000,
    "life": null,
    "attributes": [
     "Ranged"
@@ -92,10 +98,26 @@
    "block": 5,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On K.O.] K.O. up to 1 of your opponent's Characters with 2000 power or less.",
    "triggerText": null,
-   "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "keywords": [
+    "Blocker"
+   ],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569037",
+     "date": "2026-12-15",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "counter",
+     "kind": "override",
+     "from": "null",
+     "to": "1000",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569037"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "ST37-002",
@@ -154,8 +176,14 @@
    "effectText": "[On Play] If your Leader has the {Alabasta} type, K.O. up to 1 of your opponent's Characters with 4000 base power or less.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569037",
+     "date": "2026-12-15",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -216,8 +244,14 @@
    "effectText": "",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569037",
+     "date": "2026-12-15",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -277,8 +311,14 @@
    "effectText": "[Activate: Main] You may trash this Character: If your Leader has the {Alabasta} type, give up to 1 of your opponent's Characters −2000 power during this turn.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569037",
+     "date": "2026-12-15",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -337,9 +377,17 @@
    "block": 5,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] Give up to 1 of your opponent's Characters −3000 power during this turn.",
    "triggerText": null,
-   "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "keywords": [
+    "Blocker"
+   ],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569037",
+     "date": "2026-12-15",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -398,9 +446,17 @@
    "block": 5,
    "effectText": "[Rush] (This card can attack on the turn in which it is played.)\n[Activate: Main] [Once Per Turn] You may trash 1 card from your hand: Negate the effect of up to 1 of your opponent's Characters with 10000 power or less during this turn.",
    "triggerText": null,
-   "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "keywords": [
+    "Rush"
+   ],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569037",
+     "date": "2026-12-15",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -460,8 +516,14 @@
    "effectText": "[DON!! x1] This Character gains +1000 power.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569037",
+     "date": "2026-12-15",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -520,8 +582,14 @@
    "effectText": "If your {Alabasta} type Character would be removed from the field by your opponent's effect, you may place this Character at the bottom of the owner's deck instead.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569037",
+     "date": "2026-12-15",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -580,8 +648,14 @@
    "effectText": "[On Play] Draw 1 card and trash 1 card from your hand.\n[On K.O.] Your opponent trashes 1 card from their hand.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569037",
+     "date": "2026-12-15",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -641,8 +715,14 @@
    "effectText": "",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569037",
+     "date": "2026-12-15",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -700,9 +780,17 @@
    "block": 5,
    "effectText": "[Rush] (This card can attack on the turn in which it is played.)\n[On Your Opponent's Attack] [Once Per Turn] You may trash 1 card from your hand: If your Leader has the {Alabasta} type, make this Character the new target of the attack.",
    "triggerText": null,
-   "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "keywords": [
+    "Rush"
+   ],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569037",
+     "date": "2026-12-15",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -763,8 +851,14 @@
    "effectText": "[On K.O.] Play up to 1 Character card with a cost of 5 or less from your hand.\n[Activate: Main] [Once Per Turn] You may trash 1 card from your hand: Give up to 1 rested DON!! card to your Leader or 1 of your Characters. Then, if your opponent has 5 or more cards in their hand, your opponent trashes 1 card from their hand.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569037",
+     "date": "2026-12-15",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -824,8 +918,14 @@
    "effectText": "If you only have {Alabasta} type Characters, this Character gains [Blocker].\n(After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569037",
+     "date": "2026-12-15",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -883,8 +983,14 @@
    "effectText": "[Counter] If you only have {Alabasta} type Characters, up to 1 of your Leader or Character cards gains +4000 power during this battle.",
    "triggerText": "Trash up to 1 of your opponent's Characters with 5000 power or less.",
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569037",
+     "date": "2026-12-15",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -942,8 +1048,14 @@
    "effectText": "[Main] If your Leader has the {Alabasta} type, K.O. up to 1 of your opponent's Characters with 3000 base power or less.\n[Counter] Your Leader gains +3000 power during this battle.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569037",
+     "date": "2026-12-15",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -1001,8 +1113,14 @@
    "effectText": "[Main] If you only have {Alabasta} type Characters, trash up to 1 of your opponent's Characters with 10000 base power or less.",
    "triggerText": "Give up to 1 of your opponent's Leader or Character cards −3000 power during this turn.",
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569037",
+     "date": "2026-12-15",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {

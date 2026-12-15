@@ -1,6 +1,6 @@
 # The Q&A audit: our cards against Bandai's official rulings
 
-**Done:** 2026-12-06. **Sources:** every Q&A PDF linked from https://en.onepiece-cardgame.com/rules/faq/ (48 files, the newest dated 2026-11-20), one ledger per file here. Each ledger's `source` is the exact PDF address with its date.
+**Done:** 2026-12-06; ST-37 and ST-38 (PDFs dated 2026-12-11) added 2026-12-15. **Sources:** every Q&A PDF linked from https://en.onepiece-cardgame.com/rules/faq/ (50 files), one ledger per file here. Each ledger's `source` is the exact PDF address with its date.
 
 **How it works.** `scripts/qa/parse.py` splits the PDFs' text (`pdftotext -layout`, kept in `.cache/qa-audit/`, not committed: Bandai's text may not be reproduced) into one row per ruling, numbered in file order. Every row on a card we script was checked by running the engine: a test in `engine/test/qa/<file>.test.ts` (named `Q<n>: ...`) or an existing card test that already asserts it. Each row holds our own paraphrase (`about`), never Bandai's wording.
 
@@ -12,11 +12,11 @@
 
 | Verdict | Rulings |
 | --- | --- |
-| tested | 700 (63 of them from the general rules Q&A) |
+| tested | 720 (63 of them from the general rules Q&A) |
 | fixed | 43 (14 card scripts; the 29 engine gaps, fixed 2026-12-07) |
 | engine-gap | 0 |
 | not-applicable | 8 |
-| not-scripted | 653 |
+| not-scripted | 651 |
 
 **Fixed card scripts (14 rows, 13 cards):** OP18-051 Mr.4 & Miss.MerryChristmas (the cost 5 slot is now picked first, so a cost 5 pick can no longer leave a cost 6 Character unreachable: the owner's report), OP18-005 Kung Fu Jugon, OP17-010 Fossa, OP17-117 Maser Saber, OP16-025, OP16-029, OP16-048, OP16-057, OP16-058, OP12-017 Color of Observation Haki, EB02-012, EB02-033, EB02-059. Most were a Leader "treated as a card with all card names" (the sealed event's Leader) not counting where the card names a card.
 

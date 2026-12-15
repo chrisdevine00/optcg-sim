@@ -1,0 +1,69 @@
+{
+ "source": "https://en.onepiece-cardgame.com/pdf/qa_st-38.pdf?20261211",
+ "checked": "2026-12-15",
+ "rulings": [
+  {
+   "n": 1,
+   "card": "ST38-001",
+   "verdict": "tested",
+   "about": "With an empty hand the [When Attacking] cost cannot be paid, so no card is drawn.",
+   "test": "engine/test/cards/ST38-001.test.ts > QA: with no cards in hand nothing is drawn"
+  },
+  {
+   "n": 2,
+   "card": "ST38-001",
+   "verdict": "tested",
+   "about": "The Leader's draw comes before the [On K.O.] of the Character K.O.'d for the cost.",
+   "test": "engine/test/cards/ST38-001.test.ts > QA: the K.O.'d Character's [On K.O.] activates after the Leader's draw"
+  },
+  {
+   "n": 3,
+   "card": "ST38-003",
+   "verdict": "tested",
+   "about": "The -2000 power can be given when no Character was played.",
+   "test": "engine/test/cards/ST38-003.test.ts > QA: the -2000 may be given without playing a Character"
+  },
+  {
+   "n": 4,
+   "card": "ST38-005",
+   "verdict": "tested",
+   "about": "The 3 cards all go to the top or all to the bottom; they are not split.",
+   "test": "engine/test/cards/ST38-005.test.ts > [On Play] looks at 3, puts them all at the bottom, then draws 1 and trashes 1"
+  },
+  {
+   "n": 5,
+   "card": "ST38-007",
+   "verdict": "tested",
+   "about": "K.O.'d by the ST38-001 Leader with 4 cards in hand, the Leader's draw makes it 5, so this card draws nothing.",
+   "test": "engine/test/cards/ST38-007.test.ts > QA: K.O.'d by the ST38-001 Leader with 4 cards in hand, only the Leader draws"
+  },
+  {
+   "n": 6,
+   "card": "ST38-013",
+   "verdict": "tested",
+   "about": "The opponent picks the 2 cards they trash.",
+   "test": "engine/test/cards/ST38-013.test.ts > QA: [On K.O.] an opponent with 6 cards in hand chooses and trashes 2; with 5, none"
+  },
+  {
+   "n": 7,
+   "card": "ST38-016",
+   "verdict": "tested",
+   "about": "With 9 cards in the trash before it is used, the Event itself makes 10 and the [Counter] works.",
+   "test": "engine/test/cards/ST38-016.test.ts > QA: [Counter] with 9 other cards in the trash gives +4000 (it counts itself); with 8 it does not"
+  },
+  {
+   "n": 8,
+   "card": "ST38-017",
+   "verdict": "tested",
+   "about": "Your own Character can be K.O.'d without one of the opponent's.",
+   "test": "engine/test/cards/ST38-017.test.ts > QA: your own may be K.O.'d without one of the opponent's"
+  },
+  {
+   "n": 9,
+   "card": "ST38-017",
+   "verdict": "tested",
+   "about": "One of the opponent's can be K.O.'d without one of your own.",
+   "test": "engine/test/cards/ST38-017.test.ts > QA: the opponent's may be K.O.'d without one of your own"
+  }
+ ]
+}

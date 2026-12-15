@@ -794,7 +794,11 @@ function offerReplacement(
   f.considered = [...f.considered, `${r.card}/${r.ability}`];
   const ab = abilityOf(d.s, d.card(r.card).card, r.ability);
   if (ab?.kind === 'replacement' && ab.optional) {
-    const target = d.s.defs[d.card(f.card).card]!.name;
+    // The answer holds for every card of the event it covers (groupMates), so the prompt names them all.
+    const mates = f.f === 'rest' ? [] : groupMates(d.stack(), d.s, f, r);
+    const names = [f, ...mates].map((x) => d.s.defs[d.card(x.card).card]!.name);
+    const target =
+      names.length === 1 ? names[0]! : `${names.slice(0, -1).join(', ')} and ${names.at(-1)!}`;
     ask(d, {
       kind: 'optional',
       player: r.controller,

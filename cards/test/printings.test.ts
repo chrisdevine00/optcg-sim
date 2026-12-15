@@ -135,6 +135,20 @@ describe('bringing printings up to date', () => {
       null,
     ]);
   });
+
+  it('printings only: a card an override has verified since the snapshot takes the verified data', () => {
+    const had = { ...card([art('ST01-012', 'ST-01')]), verified: false, counter: null };
+    const now = { ...had, verified: true, counter: 1000 as const };
+    const merged = (a: Card, b: Card) =>
+      withPrintings(
+        new Map([[a.id, a]]),
+        { cards: new Map([[b.id, b]]), prints: new Map() },
+        true,
+      ).cards.get(a.id);
+    expect(merged(had, now)).toMatchObject({ verified: true, counter: 1000 });
+    // One that was verified already is left as it is.
+    expect(merged({ ...had, verified: true }, now)?.counter).toBeNull();
+  });
 });
 
 describe('alternate arts in packs', () => {

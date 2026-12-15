@@ -2,6 +2,15 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-15 — ST-37, ST-38 and the 11 new promos play fully
+
+- **Context:** the owner asked for the effects of the 45 cards added the same day. They played for their stats only: their printed [Blocker] and [Rush] did nothing either, because the engine reads keywords from a verified override, never from text.
+- **Verified first:** all 34 starter cards and 7 promos against the official card list; P-040, P-108, P-116 and P-118 are not on it and were read from the scan of the printed card. One stat was wrong: ST37-002 Usopp has a +1000 Counter. Readings and sources: `docs/research/ST37-ST38-promos-scripting.md`.
+- **Scripted:** 40 cards with existing DSL shapes; 5 have no effect text. The official Q&A for both decks (2026-12-11, 18 rulings) and the 2 rulings on P-040 are in the ledger, each with a test.
+- **`cards:update -- --printings` now takes a card's data when its override has verified it since the last snapshot.** That mode kept every card we had exactly as it was, so a new override could not reach the data without a full update, which would also bring in upstream's damaged texts.
+- **One prompt reworded for every card like it:** when one effect removes several Characters and a replacement covers them all, the question names them all ("instead of the K.O. of Igaram and Tony Tony.Chopper?"). It named only the first, though one answer has always counted for the whole group. ENGINE_VERSION is not bumped: no game plays out differently, and the goldens are unchanged.
+- **Rejected:** reading keywords from the text of unverified cards (ADR 0006: text is never parsed into behavior).
+
 ## 2026-12-15 — Every English printing, and ways to use them in decks and packs
 
 - **Context:** the owner asked for alternate arts, promos and every other card of the English game in the data, and for ways to use them in decks. An audit against Limitless's product pages found 40 set printings, starter decks ST-37 and ST-38 (34 cards), 11 promo cards and about 217 promo printings missing.

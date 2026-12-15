@@ -104,7 +104,6 @@ Done: React renders at once and `StoreGate` holds only the routes that read save
 
 - Upstream optcgapi regression seen 2026-11-29 (not taken): a `--refresh` returned the starter-deck texts with their line breaks dropped (19 scripted cards: ST15-002, ST20-005, ST21-014, ST22-003, ST22-005, ST23-002, ST24-001, ST24-002, ST27-003 to 005, ST28-002, ST28-004, ST29-014, ST29-016, ST30-001, ST30-010 to 012) and ST02-010's type as "Hawkins \ Pirates Supernovas". The next refresh: if it persists, repair it in the normalizer (a missing break before a bracketed keyword, the backslash type separator) rather than accept the run-on text; never pass `--allow-script-changes` for it. Until then the build uses the 2026-11-28 cache.
 - **Seen again and wider on 2026-12-15 (not taken):** 296 texts with lost line breaks, and broken stats, types and triggers on OP-18. The weekly `update.yml` cards job will stop on it; `cards:update -- --printings` is the way to take new cards and printings meanwhile.
-- **Effects not scripted:** ST-37 and ST-38 (34 cards) and 11 promos added 2026-12-15 play for their stats and keywords only.
 - 44 printings have no scan at either source, and 10 promos have no known block (P-136, 138, 139, 140, 142, 147, 148, 700, 800, 900).
 - OP-18 images come from optcgapi since 2026-12-15; its OP-18 text is still Limitless's. Was: the Limitless CDN (ADR 0015 amendment, 2026-11-29). When optcgapi has OP-18, its rows and images replace them; then check that no artwork still has `source: "limitless"` before removing OP-18 from `LIMITLESS_PRODUCTS`.
 
@@ -253,5 +252,5 @@ All 29 were fixed on 2026-12-07 (DECISIONS 2026-12-07); for the two where Bandai
 - **A prompt for each of two picks:** OP18-051's "cost 5 or less" and "cost 6 or less" picks read the same on screen ("Choose up to 1 of Characters"); `Selector` has no prompt.
 - **The Pirate AI plays OP18-051 badly:** it takes the first candidate in each pick, so it bottom-decks its own Mr.4 and leaves the opponent's cost 6 Character.
 - **Card data to recheck:** the OP-14 Q&A describes OP13-091 Marcus Mars and OP13-084 Ju Peter differently from our data (qa_op14_eb04 Q5).
-- **653 rulings wait on unscripted cards;** the ledger check flags each when its card is scripted.
+- **651 rulings wait on unscripted cards;** the ledger check flags each when its card is scripted.
 

@@ -10,8 +10,8 @@
  * on a card that has an effect script.
  *
  * `--printings` takes new cards and new printings only: a card we have keeps its text, stats and
- * legality as they are. For a day when upstream's printings are wanted and its texts are not (December
- * 2026: 296 texts had lost their line breaks).
+ * legality as they are, unless an override has verified it since the snapshot. For a day when upstream's
+ * printings are wanted and its texts are not (December 2026: 296 texts had lost their line breaks).
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -240,7 +240,7 @@ export async function pipeline(opts: {
 /**
  * The run's cards with every printing: those we had keep their id and place, upstream's new ones
  * follow, then the ones only Limitless lists. With `printingsOnly`, a card we had keeps everything
- * else as it was too.
+ * else as it was too, unless its override has verified it since: its data is then the checked one.
  */
 export function withPrintings(
   prev: ReadonlyMap<string, Card> | null,
@@ -253,7 +253,7 @@ export function withPrintings(
   for (const [id, now] of run.cards) {
     const had = prev?.get(id);
     const card: Card = {
-      ...(printingsOnly && had ? had : now),
+      ...(printingsOnly && had && !newlyVerified(had, now) ? had : now),
       // A block nobody had cited is new information, not a change.
       ...(had?.block === null ? { block: now.block, legality: now.legality } : {}),
       artworks: mergeArtworks(had?.artworks ?? [], now.artworks),
@@ -265,6 +265,9 @@ export function withPrintings(
   }
   return { cards, fromLimitless, imaged };
 }
+
+/** An override has verified the card since the snapshot was written. */
+export const newlyVerified = (had: Card, now: Card): boolean => !had.verified && now.verified;
 
 /** The Limitless section of the run log: what came from Limitless, and what optcgapi now has. */
 export function formatLimitless(report: LimitlessReport[]): string {
@@ -296,7 +299,12 @@ async function main() {
   const { cards } = full;
   // Printings only: a problem in the fresh text of a card that keeps its own is not this run's.
   const fatals = printingsOnly
-    ? run.fatals.filter((f) => !prev?.has(/^(?:invalid: )?([A-Z0-9]+-\d{3})/.exec(f)?.[1] ?? ''))
+    ? run.fatals.filter((f) => {
+        const id = /^(?:invalid: )?([A-Z0-9]+-\d{3})/.exec(f)?.[1] ?? '';
+        const had = prev?.get(id);
+        const now = run.cards.get(id);
+        return !had || (!!now && newlyVerified(had, now));
+      })
     : run.fatals;
 
   const byKind = new Map<Issue['kind'], number>();

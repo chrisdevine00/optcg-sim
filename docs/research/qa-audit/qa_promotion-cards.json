@@ -110,12 +110,16 @@
   {
    "n": 22,
    "card": "P-040",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Cannot be K.O.'d means neither by effects nor in battle.",
+   "test": "engine/test/cards/P-040.test.ts > QA: nor in battle"
   },
   {
    "n": 23,
    "card": "P-040",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "An opponent with 10 DON!! who returns some as the cost of a K.O. effect can K.O. it, since they no longer have 10.",
+   "test": "engine/test/cards/P-040.test.ts > QA: an opponent who returns DON!! for the K.O. effect no longer has 10, so it is K.O.'d"
   },
   {
    "n": 24,
