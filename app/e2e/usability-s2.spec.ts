@@ -35,7 +35,8 @@ test.describe('S2 task cards', () => {
     });
     await expect(page.locator('.coach-hint')).toContainText('Yamato');
     await expect(page.getByRole('button', { name: /^Do step 1/ })).toBeVisible();
-    await expect(page.locator('.coach-hint')).toContainText(/2000 of counters/);
+    // The search has a time budget, so a slow machine may keep a DON!! and ask for 1000, not 2000.
+    await expect(page.locator('.coach-hint')).toContainText(/[12]000 of counters/);
     expect(await page.locator('.log-list').innerText()).toBe(log);
   });
 

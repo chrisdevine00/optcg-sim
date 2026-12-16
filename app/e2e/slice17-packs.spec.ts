@@ -5,7 +5,7 @@
  * Rare gathers light and bursts; and there is a way to skip to the full pool.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { serveArt } from './game-support.ts';
+import { serveArt, showCards } from './game-support.ts';
 import { axe } from './m9-support.ts';
 
 const moving = (page: Page) =>
@@ -58,7 +58,7 @@ test('each of the six packs is opened by its button, then its cards turn forward
       // Left alone, the tear ends by itself and the first card is in hand.
       await expect(opening(page)).toHaveAttribute('data-phase', 'cards', { timeout: 15_000 });
     } else {
-      await page.getByRole('button', { name: 'Show the cards' }).click();
+      await showCards(page);
     }
     await expect(count(page)).toHaveText('Card 1 of 12');
     const next = page.getByRole('button', { name: 'Next card' });
@@ -126,7 +126,7 @@ test('a press on "Show the cards" as the tear ends by itself does not skip the f
 test('the card that is thrown aside is the one that was on top', async ({ page }) => {
   await packs(page);
   await openPack(page).click();
-  await page.getByRole('button', { name: 'Show the cards' }).click();
+  await showCards(page);
   const slots = opening(page).locator('.pk-slot');
   await expect(slots.first()).toHaveAttribute('data-state', 'top');
   await page.waitForTimeout(900);
@@ -159,7 +159,7 @@ test('a card above Rare gathers light, then lands with its rarity', async ({ pag
   });
   await page.reload();
   await openPack(page).click();
-  await page.getByRole('button', { name: 'Show the cards' }).click();
+  await showCards(page);
   await page.waitForTimeout(900);
   await page.getByRole('button', { name: 'Next card' }).click();
   // Not named until it is turned.
@@ -185,13 +185,13 @@ test('skip to the full pool, from the sealed pack and from the cards', async ({ 
   await page.getByRole('button', { name: 'Leave this event' }).click();
   await page.getByRole('button', { name: 'Get your six packs' }).click();
   await openPack(page).click();
-  await page.getByRole('button', { name: 'Show the cards' }).click();
+  await showCards(page);
   await page.getByRole('button', { name: 'See the whole pack' }).click();
   // The next pack waits, sealed, over the one that was opened.
   await expect(opening(page)).toHaveAttribute('data-phase', 'sealed');
   await expect(page.locator('.sealed-pack').first().locator('.sealed-tile')).toHaveCount(12);
   await openPack(page).click();
-  await page.getByRole('button', { name: 'Show the cards' }).click();
+  await showCards(page);
   await page.getByRole('button', { name: 'Skip to the full pool' }).click();
   await expect(page.getByRole('heading', { level: 2, name: 'Build your deck' })).toBeVisible();
 });

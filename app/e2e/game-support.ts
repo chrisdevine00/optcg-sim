@@ -195,3 +195,17 @@ export async function playToEnd(page: Page, maxDecisions = 2000): Promise<GameSt
   }
   throw new Error('The game did not end');
 }
+
+/**
+ * Pack opening: presses "Show the cards" unless the tear has already ended by itself. Looked at and
+ * pressed in one step in the page: the same button then becomes "Next card", and a Playwright click
+ * that began on the first name waits the button's short hold out and lands on the second.
+ */
+export async function showCards(page: Page) {
+  const pack = page.getByTestId('pack-opening');
+  await pack.evaluate((el) => {
+    if (el.getAttribute('data-phase') === 'tear')
+      el.querySelector<HTMLButtonElement>('.pk-controls .btn.primary')!.click();
+  });
+  await expect(pack).toHaveAttribute('data-phase', 'cards');
+}

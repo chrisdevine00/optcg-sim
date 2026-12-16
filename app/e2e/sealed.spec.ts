@@ -4,7 +4,7 @@
  * six-colour Leader, and a finished round's result back on the event page.
  */
 import { expect, test } from '@playwright/test';
-import { playToEnd, serveArt } from './game-support.ts';
+import { playToEnd, serveArt, showCards } from './game-support.ts';
 import { axe } from './m9-support.ts';
 
 test('open packs, build a deck, and play the first round', async ({ page }, info) => {
@@ -27,7 +27,7 @@ test('open packs, build a deck, and play the first round', async ({ page }, info
   await expect(page.getByTestId('sealed-opened')).toHaveText('1 of 6 opened.');
   // The pack is torn open and its cards turned one by one (slice 17; slice17-packs.spec.ts);
   // here it is laid out whole.
-  await page.getByRole('button', { name: 'Show the cards' }).click();
+  await showCards(page);
   await page.getByRole('button', { name: 'See the whole pack' }).click();
   await expect(page.locator('.sealed-pack').first().locator('.sealed-tile')).toHaveCount(12);
   // A card of the pack opens the inspector.
