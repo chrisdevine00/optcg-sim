@@ -5,7 +5,7 @@
  * shows, and History says so too. axe on Study on the way (WCAG 2.2 AA).
  */
 import { expect, test, type Page } from '@playwright/test';
-import { nextDecision } from './game-support.ts';
+import { nextDecision, skipByKeyboard } from './game-support.ts';
 import { active, axe, load, planted, status, tabTo } from './review-m8-support.ts';
 
 async function focusLeader(page: Page) {
@@ -42,8 +42,7 @@ async function keyboardAttack(page: Page, from: 'leader' | 'characters') {
   for (let i = 0; i < 40; i++) {
     const kind = await nextDecision(page);
     if (kind === 'optional') {
-      await tabTo(page, (a) => a.id === 'skip-btn');
-      await page.keyboard.press('Enter');
+      await skipByKeyboard(page);
     } else if (kind === 'main' || kind === 'over') break;
     else await page.waitForTimeout(100);
   }

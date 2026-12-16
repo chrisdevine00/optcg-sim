@@ -4,10 +4,10 @@ on:
     - cron: '17 3 * * *'
   workflow_dispatch:
 jobs:
-  # Review M5b-4: this job now also runs the Pirate game-plan tallies (groups 1 to 3, with and
-  # without the biases) and four nightly Playwright specs on top of the property run that took 15
-  # to 30 minutes before M5b. Estimate: property 30, Pirate series and tallies about 25, Playwright
-  # about 25, bench 5: about 85 minutes, so a 150-minute cap. Calibrate it from the first dispatch.
+  # One job until 2026-12-15. It had grown to about 130 minutes before its browser games began, so on
+  # a slow runner the 150-minute cap cut them off. Three jobs now, each with its times on the slowest
+  # runner seen (2026-12-14) and a cap of about twice that.
+  # Property games 13 minutes, the unit suite 57.
   property:
     runs-on: ubuntu-latest
     timeout-minutes: 150
@@ -24,6 +24,22 @@ jobs:
       # The full unit suite, including every card's tests (per push only changed cards run; M6b-0).
       - run: npm test
         if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nightly-property
+          path: test-results/
+  # The Pirate series 38 minutes, the group 1 tallies 18.
+  strength-pirate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       # M5a strength (ADR 0008; review M5a-10): Pirate vs Rookie over 200 iteration-budgeted games
       # (at least 95%), vs a shallow Pirate over 100 (at least 60%), a non-prior-list row, the
       # shallow control and A/B runs, and the game-plan assertions over 40 Pirate-vs-Pirate games
@@ -35,6 +51,22 @@ jobs:
       # Report: test-results/game-plan-g1-64.json.
       - run: npm run test:plan-g1
         if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nightly-strength-pirate
+          path: test-results/
+  # Wall-clock bounds 3 minutes, the browser games 23, the benchmark 2.
+  full-games:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       # The wall-clock product requirements, measured here and nowhere per push (DECISIONS 2026-11-27,
       # docs/runbooks/testing.md "Time and statistics"): decision time against the tier budgets
       # (PROMPT: Rookie 10 ms, Pirate 100, Warlord 1,500, Emperor 5,000; the app's ms budgets) at
@@ -58,7 +90,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nightly-results
+          name: nightly-full-games
           path: test-results/
   # M10 WP8: pixel comparison of 15 screens at 1280x720 and 1920x1080 against the committed Linux
   # baselines (app/e2e/__visual__). Nightly and on dispatch, not per push: renderer noise on a pixel

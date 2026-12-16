@@ -37,6 +37,8 @@ import './pack-opening.css';
 export const packArt = (): string => `${import.meta.env.BASE_URL}pack/op18-art.webp`;
 /** The tear ends by itself; this is for a page whose frames have stopped (a tab in the back). */
 const TEAR_LIMIT_MS = 5000;
+/** How long the main button ignores a press once the tear has ended by itself. */
+const HOLD_MS = 400;
 
 const RARITY: Record<string, string> = {
   C: 'Common',
@@ -178,26 +180,38 @@ export function PackOpening({
   }, [phase]);
 
   const toCards = useCallback(() => setStep({ n, phase: 'cards' }), [n]);
+  // The tear ended by itself, and "Show the cards" became "Next card" under the pointer: a press
+  // meant for the first must not throw the first card away, so the button waits a moment.
+  const [held, setHeld] = useState(false);
+  const torn = useCallback(() => {
+    setHeld(true);
+    toCards();
+  }, [toCards]);
+  useEffect(() => {
+    if (!held) return;
+    const t = window.setTimeout(() => setHeld(false), HOLD_MS);
+    return () => window.clearTimeout(t);
+  }, [held]);
   const open = () => {
     onOpen();
     if (!motion) return toCards();
     setStep({ n, phase: 'tear' });
     if (gl === 'on' && stage.current) {
-      stage.current.open(toCards);
+      stage.current.open(torn);
       return;
     }
     const still = root.current?.querySelector('.pk-still');
     if (!still) return toCards();
     gsap
-      .timeline({ onComplete: toCards })
+      .timeline({ onComplete: torn })
       .to(still, { rotation: -3, scale: 1.06, duration: 0.2, ease: 'power2.out' })
       .to(still, { y: 60, rotation: 8, autoAlpha: 0, duration: 0.3, ease: 'power2.in' });
   };
   useEffect(() => {
     if (phase !== 'tear') return;
-    const t = window.setTimeout(toCards, TEAR_LIMIT_MS);
+    const t = window.setTimeout(torn, TEAR_LIMIT_MS);
     return () => window.clearTimeout(t);
-  }, [phase, toCards]);
+  }, [phase, torn]);
 
   // The main button keeps the focus from the pack, through the tear, and into the cards.
   useEffect(() => {
@@ -273,6 +287,7 @@ export function PackOpening({
         <Cards
           key={n}
           live={phase === 'cards'}
+          held={held}
           motion={motion}
           n={n}
           total={total}
@@ -312,6 +327,7 @@ const slot = (i: number, d: number) => {
 /** The twelve cards of an opened pack, and the words and buttons beside them. */
 function Cards({
   live,
+  held,
   motion,
   n,
   total,
@@ -329,6 +345,8 @@ function Cards({
 }: {
   /** False while the pack is still being torn: the cards load, unseen. */
   live: boolean;
+  /** The cards have just come up by themselves: the main button waits. */
+  held: boolean;
   motion: boolean;
   n: number;
   total: number;
@@ -814,7 +832,8 @@ function Cards({
             ref={main}
             type="button"
             className="btn primary"
-            onClick={!live ? onLive : last && shown ? onNextPack : () => go(1)}
+            aria-disabled={held || undefined}
+            onClick={held ? undefined : !live ? onLive : last && shown ? onNextPack : () => go(1)}
           >
             {!live ? (
               'Show the cards'

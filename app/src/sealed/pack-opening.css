@@ -334,3 +334,10 @@
     min-height: 264px;
   }
 }
+
+/* The moment the main button waits as the tear ends is too short to show as unavailable. */
+.pk-controls .btn.primary[aria-disabled='true'] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}

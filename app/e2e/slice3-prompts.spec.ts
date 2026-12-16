@@ -85,16 +85,29 @@ test('a by-hand step is asked beside its pile; the mulligan under the opening ha
   await expect(page.locator('#keep-btn')).toBeVisible({ timeout: 20_000 });
   // The opening hand is a spread over the dimmed board, its answers under it (follow-up slice A).
   await expect(page.locator('.zone.spread.opening #keep-btn')).toBeVisible();
-  // Clear of every card of the opening hand.
-  const p = await box(page, '.zone.spread.opening .spread-foot');
-  for (const m of await page.locator('.zone.spread.opening .bc').all()) {
-    const r = (await m.boundingBox())!;
-    const apart =
-      p.x + p.width <= r.x ||
-      r.x + r.width <= p.x ||
-      p.y + p.height <= r.y ||
-      r.y + r.height <= p.y;
-    expect(apart).toBe(true);
+  // Once the cards have flown into place, its answers are clear of every one of them. (The strip
+  // they sit on is as wide as the board; the tilted outer cards reach into its empty ends.)
+  const cards = page.locator('.zone.spread.opening .bc');
+  const places = async () =>
+    JSON.stringify(await cards.evaluateAll((els) => els.map((e) => e.getBoundingClientRect())));
+  await expect(async () => {
+    const was = await places();
+    await page.waitForTimeout(250);
+    expect(await places()).toBe(was);
+  }).toPass({ timeout: 15_000 });
+  const answers = await page.locator('.zone.spread.opening .spread-foot > *').all();
+  expect(answers.length).toBeGreaterThan(0);
+  for (const a of answers) {
+    const p = (await a.boundingBox())!;
+    for (const m of await cards.all()) {
+      const r = (await m.boundingBox())!;
+      const apart =
+        p.x + p.width <= r.x ||
+        r.x + r.width <= p.x ||
+        p.y + p.height <= r.y ||
+        r.y + r.height <= p.y;
+      expect(apart).toBe(true);
+    }
   }
 });
 

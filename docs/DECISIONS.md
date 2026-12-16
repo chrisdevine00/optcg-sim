@@ -2,6 +2,16 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-15 — The nightly's failures, and three browser tests that only failed on a slow runner
+
+- **The full Rookie game** (every nightly since 2026-12-09): the test helper pressed Play once on an Event whose cost could not be paid. The app asks for a second press then ("plays for no effect"), so the card's bar stayed open over the DON!! row and the next click never landed. The helper now leaves such a card in hand. The app was right and is unchanged.
+- **The `property` job ran out of time:** 130 of its 150 minutes were gone before its browser games began. It is three jobs now (`property`, `strength-pirate`, `full-games`). Nothing is dropped. **Rejected:** one longer cap, which would have hidden the next thing added to it.
+- **The full-budget Warlord control** timed out at 250 minutes on a slow runner (2.6 to over 4.2 hours from night to night). Its limit is 340; its threshold and its 200 games are the same.
+- **Pixel baselines** were from 2026-12-05, before the redesign; made again on Linux and read one by one.
+- **A fault in the app, found by the push's CI:** a press on "Show the cards" just as the tear ended by itself landed on "Next card", in the same place, and skipped the first card of the pack. The button now ignores a press for 0.4 s after the tear ends by itself (`held`, `PackOpening.tsx`).
+- **The keyboard-only games** would have failed next: the redesign put the effect prompt at the end of the page, so Tab went through the whole log to reach Skip (up to 113 presses). Focus starts on Use, with Skip one Shift+Tab before it; the tests now go that way and require it (`skipByKeyboard`). **Not yet seen to pass:** the Mac slept through the local runs, so the first nightly on this commit is the proof.
+- **Two tests corrected:** the opening hand's answers were measured while the cards were still flying in, and against the full-width strip rather than the buttons; and the planted Secret Rare sometimes came out as an alternate art.
+
 ## 2026-12-15 — ST-37, ST-38 and the 11 new promos play fully
 
 - **Context:** the owner asked for the effects of the 45 cards added the same day. They played for their stats only: their printed [Blocker] and [Rush] did nothing either, because the engine reads keywords from a verified override, never from text.

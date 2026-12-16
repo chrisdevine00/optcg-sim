@@ -54,6 +54,8 @@ import { metaDecks } from './support.ts';
  * (run 44074243109, 200 games each: Warlord vs Rookie about 126 min, Warlord vs Pirate about 123,
  * the two controls about 142 together; the laptop-based estimates of the fix round were 2x too
  * small and every series timed out after printing its result). Pirate vs Rookie took 5 minutes.
+ * The full-budget control has since taken 2.6 to over 4.2 hours from night to night (the runner's speed),
+ * so it gets 340 minutes, like the other long series just inside the job's 360 (2026-12-15).
  * Emperor: 16 games, about 54 s a game on a laptop (measured 2026-11-27: 16 games in 862 s), no CI
  * measurement yet: a 100-minute hang guard, inside
  * its job's 120 (M10-R4). Per push (14 games) the default is ample. Each nightly series is its own CI
@@ -64,7 +66,7 @@ const TIMEOUT = {
   pirateVsRookie: FULL_TIMEOUT(30),
   warlordVsRookie: FULL_TIMEOUT(315),
   warlordVsPirate: FULL_TIMEOUT(310),
-  controlFull: FULL_TIMEOUT(250),
+  controlFull: FULL_TIMEOUT(340),
   controlTiny: FULL_TIMEOUT(100),
   emperor: FULL_TIMEOUT(100),
 };

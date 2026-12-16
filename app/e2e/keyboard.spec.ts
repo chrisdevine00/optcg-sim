@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { decisionKind, nextDecision, startGame } from './game-support.ts';
+import { decisionKind, nextDecision, startGame, skipByKeyboard } from './game-support.ts';
 
 /** Keyboard only: no pointer events from here on (accessibility.md §11.1). */
 const active = (page: Page) =>
@@ -85,8 +85,7 @@ async function keyboardGame(page: Page, query: string) {
       await page.keyboard.press('Enter');
     } else if (k === 'optional') {
       // Card effects (M4a): decline, by keyboard.
-      await tabTo(page, (a) => a.id === 'skip-btn');
-      await page.keyboard.press('Enter');
+      await skipByKeyboard(page);
     } else if (k === 'order' || k === 'choose') {
       await tabTo(page, (a) => a.cls.split(' ').includes('opt'));
       await page.keyboard.press('Enter');

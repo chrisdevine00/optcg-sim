@@ -17,7 +17,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { countKeys } from './support/audit.ts';
-import { serveArt } from './game-support.ts';
+import { serveArt, skipByKeyboard } from './game-support.ts';
 
 /** The page's state read without touching it: decision kind. */
 const kind = (page: Page) => page.locator('#decision').getAttribute('data-kind');
@@ -146,8 +146,7 @@ test('a whole game against the Warlord, keyboard only (nightly)', async ({ page 
       await tabTo(page, (a) => a.id === 'take-hit');
       await page.keyboard.press('Enter');
     } else if (k === 'optional') {
-      await tabTo(page, (a) => a.id === 'skip-btn');
-      await page.keyboard.press('Enter');
+      await skipByKeyboard(page);
     } else if (k === 'order' || k === 'choose') {
       await tabTo(page, (a) => a.cls.split(' ').includes('opt'));
       await page.keyboard.press('Enter');

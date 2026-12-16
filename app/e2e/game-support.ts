@@ -38,6 +38,19 @@ export async function chooseAttack(page: Page) {
   await page.getByRole('menuitem', { name: /^Attack/ }).click();
 }
 
+/**
+ * Declines an optional effect with the keyboard. The prompt takes the focus, on Use (or on Skip when
+ * Use is unavailable), and Skip is one Shift+Tab before it. Tab alone gets there too, but only after
+ * the whole page and every line of the log.
+ */
+export async function skipByKeyboard(page: Page) {
+  const id = () => page.evaluate(() => document.activeElement?.id ?? '');
+  await expect.poll(id).toMatch(/^(use|skip)-btn$/);
+  if ((await id()) === 'use-btn') await page.keyboard.press('Shift+Tab');
+  expect(await id()).toBe('skip-btn');
+  await page.keyboard.press('Enter');
+}
+
 export const decisionKind = (page: Page) => page.locator('#decision').getAttribute('data-kind');
 
 /** Waits until the screen's player owes a decision (or the game is over); returns its kind. */
@@ -61,7 +74,9 @@ export async function playMainPhase(page: Page) {
     if (!(await card.count())) break;
     await card.click();
     const play = page.getByRole('menuitem', { name: /^Play/ });
-    if (!(await play.count())) {
+    // A card whose effect has a cost that cannot be paid now asks for a second press ("plays for no
+    // effect"); it is left in hand. One press would leave its bar open over the DON!! row.
+    if (!(await play.count()) || /plays for no effect/.test((await play.textContent()) ?? '')) {
       await page.keyboard.press('Escape');
       break;
     }

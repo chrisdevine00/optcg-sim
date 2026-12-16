@@ -102,6 +102,27 @@ test('each of the six packs is opened by its button, then its cards turn forward
   await expect(opening(page)).toHaveCount(0);
 });
 
+test('a press on "Show the cards" as the tear ends by itself does not skip the first card', async ({
+  page,
+}) => {
+  await packs(page);
+  // Press the button in the very moment it turns from "Show the cards" into "Next card".
+  await opening(page).evaluate((el) => {
+    new MutationObserver((_, o) => {
+      if (el.getAttribute('data-phase') !== 'cards') return;
+      o.disconnect();
+      el.querySelector<HTMLButtonElement>('.pk-controls .btn.primary')!.click();
+      el.setAttribute('data-pressed', 'yes');
+    }).observe(el, { attributes: true, attributeFilter: ['data-phase'] });
+  });
+  await openPack(page).click();
+  await expect(opening(page)).toHaveAttribute('data-pressed', 'yes', { timeout: 15_000 });
+  await expect(count(page)).toHaveText('Card 1 of 12');
+  // A moment later it is Next card like any other.
+  await page.getByRole('button', { name: 'Next card' }).click();
+  await expect(count(page)).toHaveText('Card 2 of 12');
+});
+
 test('the card that is thrown aside is the one that was on top', async ({ page }) => {
   await packs(page);
   await openPack(page).click();
@@ -130,7 +151,10 @@ test('a card above Rare gathers light, then lands with its rarity', async ({ pag
   await page.evaluate(() => {
     const key = 'optcg.sealed.v1';
     const saved = JSON.parse(localStorage.getItem(key)!);
-    (Array.isArray(saved) ? saved : saved.events)[0].packs[0][1] = 'OP18-118';
+    const event = (Array.isArray(saved) ? saved : saved.events)[0];
+    event.packs[0][1] = 'OP18-118';
+    // In its own printing: an event that can hold alternate arts may name it as one.
+    event.alternates = false;
     localStorage.setItem(key, JSON.stringify(saved));
   });
   await page.reload();
