@@ -2,6 +2,16 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-17 — The sealed packs after the owner's second review
+
+- **Context:** the owner opened packs on the live site: the pack leaned, bent and shone too much; the strip was too wide; a grabbed card could stick to the mouse; cards should not be turned over one by one; the pile's offset was too big; and the last two cards of a pack are its foils.
+- **A card that stuck** was a bug: the pointer was captured only after 6 px of movement over the card, so a quick pull from its edge let go where nobody was listening, and every later card followed the mouse. It is captured from the press on, a move with no button down ends the drag, and so does anything else that moves the pile. A pull that pauses before it is let go is no longer a throw, and a throw needs a longer, faster pull.
+- **Face up:** the pile comes out of the pack in one turn and lies face up, so the next card shows as soon as the top one moves. This replaces "face down, then turned over" (2026-12-14). A card above Rare is therefore seen before its moment: it keeps the gathering light (about half as long) and the burst, without the spin or "Something shiny…".
+- **The pile** lies within 6 px, whatever is left in it.
+- **The pack** tilts as far as a card does (9 and 11 degrees), hardly bends, and has about half the shine. The strip is a quarter narrower.
+- **Foils** (`finishOf` in `hit-fx.ts`): Rare a soft band, Leader and Super Rare rainbow, Secret Rare gold with a gold edge and texture, alternate arts and Specials textured rainbow, manga silver. Commons and Uncommons have none. The pack data already had the two Rare-or-better cards last; the old foil was drawn under the card's picture and never showed.
+- **Left as it is, by the owner:** where the stage sits, the six small packs, the buttons and the text.
+
 ## 2026-12-15 — The nightly's failures, and three browser tests that only failed on a slow runner
 
 - **The full Rookie game** (every nightly since 2026-12-09): the test helper pressed Play once on an Event whose cost could not be paid. The app asks for a second press then ("plays for no effect"), so the card's bar stayed open over the DON!! row and the next click never landed. The helper now leaves such a card in hand. The app was right and is unchanged.

@@ -4,10 +4,11 @@
  * reduced, and only where WebGL works; without it the page shows a still of the pack.
  *
  * The pack is a soft foil pillow whose every point is placed again each frame: at rest it puffs
- * over its twelve cards; the pointer tilts it, flexes it and dents it; a press and drag bends it
- * hard, and it springs back. It opens the way a One Piece pack does, from the notch in its top edge
- * near the right, the strip pulled down that side. The cards then slide out of the torn side and
- * come to rest exactly over the page's own card pile, which takes over.
+ * over its twelve cards; the pointer tilts it, as far as it tilts a card of the pile and no further,
+ * and a press moves it a little with the hand. The foil gives; the cards in it never look bent
+ * (owner, 2026-12-17). It opens the way a One Piece pack does, from the notch in its top edge near the
+ * right, the strip pulled down that side. The cards then slide out of the torn side and come to rest
+ * edge on over the page's own card pile, which takes over and comes round face up.
  *
  * One world unit is the pack's width. The origin is the middle of the page's card pile, whatever
  * the canvas around it, so the hand-over lines up.
@@ -58,7 +59,10 @@ const smooth = (a: number, b: number, v: number) => {
 /** Pack height over width, the crimped seals, and where the notch is: read off the product photo. */
 const H = 1274 / 768;
 const SEAL = 0.052;
-const TEAR = 0.84;
+const TEAR = 0.88;
+/** The furthest the pointer tilts it: what it tilts a card (PackOpening.tsx), 9 and 11 degrees. */
+const TILT_X = (9 * Math.PI) / 180;
+const TILT_Y = (11 * Math.PI) / 180;
 /** A card in the pack, in pack widths. */
 const CARD_W = 0.8;
 const CARD_H = (CARD_W * 88) / 63;
@@ -290,11 +294,13 @@ export class PackStage {
   private box: StageBox = { w: 1, h: 1, cx: 0.5, cy: 0.5, card: 240 };
   private px = 1;
   private springs = {
-    rx: new Spring(120, 13),
-    ry: new Spring(120, 13),
-    bx: new Spring(170, 9),
-    by: new Spring(170, 9),
-    tw: new Spring(150, 9),
+    rx: new Spring(120, 19),
+    ry: new Spring(120, 19),
+    mx: new Spring(120, 19),
+    my: new Spring(120, 19),
+    bx: new Spring(170, 18),
+    by: new Spring(170, 18),
+    tw: new Spring(150, 18),
     dent: new Spring(220, 14),
   };
   private dentAt = { u: 0.5, v: 0.5 };
@@ -330,17 +336,17 @@ export class PackStage {
     const creases = creaseMap();
     creases.wrapS = creases.wrapT = RepeatWrapping;
     const foil = {
-      metalness: 0.62,
-      roughness: 0.27,
-      clearcoat: 1,
-      clearcoatRoughness: 0.07,
-      iridescence: 0.75,
+      metalness: 0.4,
+      roughness: 0.42,
+      clearcoat: 0.4,
+      clearcoatRoughness: 0.3,
+      iridescence: 0.25,
       iridescenceIOR: 1.6,
       iridescenceThicknessMinimum: 180,
       iridescenceThicknessMaximum: 520,
       normalMap: creases,
-      normalScale: new Vector2(1.25, 1.25),
-      envMapIntensity: 1.2,
+      normalScale: new Vector2(0.9, 0.9),
+      envMapIntensity: 0.6,
     };
     const front = new MeshPhysicalMaterial({ ...foil, side: FrontSide });
     const back = new MeshPhysicalMaterial({
@@ -538,39 +544,37 @@ export class PackStage {
   point(at: { x: number; y: number } | null) {
     const s = this.springs;
     if (this.held && at) {
-      // Held: the pull bends it, hard.
+      // Held: it comes along a little way, the foil giving under the thumb.
       const dx = at.x - this.held.x;
       const dy = at.y - this.held.y;
-      s.bx.to = clamp(dx * 1.5, -1.9, 1.9);
-      s.by.to = clamp(dy * 1.1, -1.1, 1.1);
-      s.tw.to = clamp(dx * this.held.y * 0.9 - dy * this.held.x * 0.5, -0.7, 0.7);
-      s.ry.to = clamp(at.x * 0.55, -0.6, 0.6);
-      s.rx.to = clamp(at.y * 0.4, -0.5, 0.5);
+      s.mx.to = clamp(dx * 0.12, -0.1, 0.1);
+      s.my.to = clamp(-dy * 0.12, -0.1, 0.1);
+      s.bx.to = clamp(dx * 0.08, -0.08, 0.08);
+      s.by.to = clamp(dy * 0.05, -0.05, 0.05);
+      s.tw.to = 0;
+      s.ry.to = clamp(at.x, -1, 1) * TILT_Y;
+      s.rx.to = clamp(at.y, -1, 1) * TILT_X;
       return;
     }
     if (!at) {
-      for (const k of ['rx', 'ry', 'bx', 'by', 'tw', 'dent'] as const) s[k].to = 0;
+      for (const k of ['rx', 'ry', 'mx', 'my', 'bx', 'by', 'tw', 'dent'] as const) s[k].to = 0;
       return;
     }
-    const x = clamp(at.x, -1.2, 1.2);
-    const y = clamp(at.y, -1.2, 1.2);
-    s.ry.to = x * 0.5;
-    s.rx.to = y * 0.34;
-    // A light flex toward the corner under the pointer.
-    s.bx.to = -Math.abs(x) * 0.42;
-    s.by.to = -Math.abs(y) * 0.22;
-    s.tw.to = x * y * 0.26;
-    s.dent.to = Math.abs(x) < 1 && Math.abs(y) < 1 ? 0.016 : 0;
+    const x = clamp(at.x, -1, 1);
+    const y = clamp(at.y, -1, 1);
+    s.ry.to = x * TILT_Y;
+    s.rx.to = y * TILT_X;
+    s.dent.to = Math.abs(x) < 1 && Math.abs(y) < 1 ? 0.01 : 0;
     this.dentAt = { u: clamp(0.5 + x / 2, 0.1, 0.9), v: clamp(0.5 - y / 2, 0.1, 0.9) };
   }
   grab(at: { x: number; y: number }) {
     this.held = at;
-    this.springs.dent.to = 0.05;
+    this.springs.dent.to = 0.03;
   }
   release() {
     if (!this.held) return;
     this.held = null;
-    for (const k of ['bx', 'by', 'tw', 'dent'] as const) this.springs[k].to = 0;
+    for (const k of ['mx', 'my', 'bx', 'by', 'tw', 'dent'] as const) this.springs[k].to = 0;
   }
 
   /** A sealed pack comes into view, from the right. */
@@ -602,7 +606,7 @@ export class PackStage {
       )
       .fromTo(
         this.act,
-        { bendY: -0.7 },
+        { bendY: -0.1 },
         { bendY: 0, duration: 1.1, ease: 'elastic.out(1, 0.45)' },
         0.35,
       );
@@ -641,8 +645,8 @@ export class PackStage {
     const tl = gsap.timeline({ onComplete: done });
     this.tl = tl;
     tl.to(b.position, { x: 0, y: -0.05, z: -0.35, duration: 0.3, ease: 'power2.inOut' }, 0)
-      .to(b.rotation, { x: 0.12, y: 0.32, z: 0.07, duration: 0.3, ease: 'power2.inOut' }, 0)
-      .to(this.act, { bendY: 0.35, puff: 1.35, duration: 0.3, ease: 'power2.inOut' }, 0)
+      .to(b.rotation, { x: 0.08, y: 0.19, z: 0.05, duration: 0.3, ease: 'power2.inOut' }, 0)
+      .to(this.act, { bendY: 0.08, puff: 1.35, duration: 0.3, ease: 'power2.inOut' }, 0)
       // The pull: fast, the pack leaning against it.
       .to(b.position, { z: 0.75, y: 0.04, duration: 0.22, ease: 'power3.out' }, 0.3)
       .to(
@@ -661,8 +665,8 @@ export class PackStage {
         },
         0.3,
       )
-      .to(b.rotation, { x: -0.1, y: -0.3, z: -0.16, duration: 0.6, ease: 'power2.in' }, 0.32)
-      .to(this.act, { bendY: -0.3, twist: 0.24, duration: 0.5, ease: 'power1.in' }, 0.36)
+      .to(b.rotation, { x: -0.08, y: -0.19, z: -0.12, duration: 0.6, ease: 'power2.in' }, 0.32)
+      .to(this.act, { bendY: -0.08, twist: 0.06, duration: 0.5, ease: 'power1.in' }, 0.36)
       .to(this.act, { shake: 1, duration: 0.5, ease: 'power2.in' }, 0.35)
       // The strip comes away and flies past the camera; light pours out of the side.
       .add(() => this.spray(-0.2, 46, 2.3), 0.92)
@@ -679,7 +683,7 @@ export class PackStage {
       .set(this.stripGroup, { visible: false }, 1.68)
       .to(
         this.act,
-        { shake: 0, bendY: 0.12, twist: 0, duration: 0.5, ease: 'elastic.out(1.2, 0.4)' },
+        { shake: 0, bendY: 0.04, twist: 0, duration: 0.5, ease: 'elastic.out(1.2, 0.4)' },
         0.93,
       )
       .to(this.act, { mouth: 1, duration: 0.4, ease: 'back.out(2.2)' }, 0.93)
@@ -688,7 +692,8 @@ export class PackStage {
       .to(b.rotation, { x: 0.02, y: 0.42, z: 0.3, duration: 0.45, ease: 'back.out(1.8)' }, 0.95)
       .to(b.position, { x: -0.35, y: 0.1, z: 0.1, duration: 0.45, ease: 'power3.out' }, 0.95);
 
-    // The cards: out of the side, up and over in a turn, and down flat on the pile.
+    // The cards: out of the side, up and over, and down on the pile edge on: the page's own pile
+    // takes over there and comes round face up.
     tl.add(() => {
       st.visible = true;
       st.scale.setScalar(1);
@@ -704,14 +709,9 @@ export class PackStage {
       .to(b.position, { x: -2.6, y: -2.6, z: -1.2, duration: 0.75, ease: 'power2.in' }, 1.4)
       .to(b.rotation, { x: 1.2, y: -1.1, z: 2.1, duration: 0.75, ease: 'power1.in' }, 1.4)
       .to(st.position, { x: 0.1, y: 0.12, z: 1, duration: 0.34, ease: 'sine.inOut' }, 1.56)
-      .to(st.rotation, { x: 0, y: Math.PI * 2, z: 0, duration: 0.72, ease: 'power2.inOut' }, 1.5)
-      .to(st.scale, { x: land, y: land, z: land, duration: 0.5, ease: 'power1.inOut' }, 1.6)
-      .to(
-        st.position,
-        { x: 0, y: 0, z: (-CARD_D / 2) * land, duration: 0.34, ease: 'power3.in' },
-        1.9,
-      )
-      .add(() => this.spray(-0.6, 14, 1.1), 2.22);
+      .to(st.rotation, { x: 0, y: Math.PI * 1.5, z: 0, duration: 0.6, ease: 'power1.in' }, 1.5)
+      .to(st.scale, { x: land, y: land, z: land, duration: 0.45, ease: 'power1.inOut' }, 1.6)
+      .to(st.position, { x: 0, y: 0, z: 0, duration: 0.22, ease: 'power2.in' }, 1.9);
     this.start();
   }
 
@@ -749,18 +749,18 @@ export class PackStage {
     const shake = this.act.shake * 0.018;
     // Breathing in the hand while it waits.
     this.hand.rotation.set(
-      s.rx.v + Math.sin(t * 0.9) * 0.035 * calm,
-      s.ry.v + Math.sin(t * 0.65) * 0.1 * calm,
+      s.rx.v + Math.sin(t * 0.9) * 0.015 * calm,
+      s.ry.v + Math.sin(t * 0.65) * 0.035 * calm,
       Math.sin(t * 0.5) * 0.012 * calm,
     );
     this.hand.position.set(
-      Math.sin(t * 91) * shake,
-      Math.sin(t * 1.1) * 0.016 * calm + Math.cos(t * 77) * shake,
+      s.mx.v + Math.sin(t * 91) * shake,
+      s.my.v + Math.sin(t * 1.1) * 0.016 * calm + Math.cos(t * 77) * shake,
       0,
     );
     // The studio turns against the tilt, so the light runs across the foil; now and then it sweeps
     // over by itself.
-    const sweep = Math.sin(t * 0.55) * 0.5;
+    const sweep = Math.sin(t * 0.55) * 0.25;
     this.scene.environmentRotation.set(s.rx.v * 0.9, -s.ry.v * 1.3 + sweep * calm, 0);
     this.key.position.set(-1.5 + s.ry.v * 5 + sweep * 2, 2 - s.rx.v * 4, 4);
     if (this.body.visible) this.bend();

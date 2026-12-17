@@ -1,11 +1,11 @@
 /**
  * Opening the sealed packs (slice 17; a live 3D pack since 2026-12-15, the owner's review).
  *
- * The next pack is in frame, sealed: it tilts and bends under the pointer (pack-stage.ts) until
- * Open pack is pressed. The strip is torn down its side and the cards swing out onto the pile,
- * face down. The top card turns over; Next card (or a drag) throws it aside and the one under it
- * turns. A card above Rare gathers light first and bursts (hit-fx.ts). After the last card, Next
- * pack brings the next one in, sealed.
+ * The next pack is in frame, sealed: it tilts under the pointer (pack-stage.ts) until Open pack is
+ * pressed. The strip is torn down its side and the cards swing out onto the pile, face up. Next card
+ * (or a drag) throws the top card aside; the one under it is already there to be seen. A card above
+ * Rare gathers light and bursts when it comes to the top (hit-fx.ts). After the last card, Next pack
+ * brings the next one in, sealed.
  *
  * Every card of the pack is one element for as long as the pack is in hand, so the card that is
  * thrown is always the one that was on top, and its image is loaded before it is turned.
@@ -29,7 +29,7 @@ import type { Card } from '@optcg/cards';
 import { CardFace, imageCandidates } from '../art/index.ts';
 import { useCardBacks, DEFAULT_BACKS } from '../art/cardBacks.ts';
 import { fxOn } from '../art/effects.ts';
-import { HitFx, hitWord, TIERS, tierOf } from './hit-fx.ts';
+import { finishOf, HitFx, hitWord, TIERS, tierOf } from './hit-fx.ts';
 import type { PackStage } from './pack-stage.ts';
 import './pack-opening.css';
 
@@ -51,6 +51,9 @@ const RARITY: Record<string, string> = {
 export const rarityWord = (code: string): string => RARITY[code] ?? code;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/** The time `ms` from now, on the clock of a pointer event. */
+const fromNow = (ms: number): number => performance.now() + ms;
 
 /** The six packs as small pictures: opened ones faded, the one in hand outlined. */
 function PackRow({ n, total, opened }: { n: number; total: number; opened: number }) {
@@ -268,7 +271,7 @@ export function PackOpening({
               Pack {n} of {total}
             </h3>
             <p className="pk-hint">
-              {gl === 'on' ? 'Tilt it, or drag to bend it. ' : ''}
+              {gl === 'on' ? 'Move over it to tilt it. ' : ''}
               {pack.length} cards inside.
             </p>
             <p className="pk-controls">
@@ -295,7 +298,6 @@ export function PackOpening({
           pack={pack}
           arts={arts}
           cards={cards}
-          back={back}
           main={main}
           onLive={toCards}
           onInspect={onInspect}
@@ -312,16 +314,10 @@ export function PackOpening({
 const printing = (c: Card | undefined, art: string | null | undefined) =>
   c?.artworks.find((a) => a.artworkId === art) ?? c?.artworks[0];
 
-/** Where a card lies in the pile, `d` cards down: a little lower, smaller and askew. */
+/** Where a card lies in the pile, `d` cards down: a hair lower and askew, enough to read as a stack. */
 const slot = (i: number, d: number) => {
   const jit = Math.sin(i * 12.9898) * 0.5;
-  const v = Math.min(d, 6);
-  return {
-    x: d ? jit * 7 : 0,
-    y: v * 4.5,
-    rotation: d ? jit * 4 : 0,
-    scale: 1 - v * 0.012,
-  };
+  return { x: d ? jit * 2 : 0, y: Math.min(d, 4) * 1.5, rotation: d ? jit * 0.7 : 0, scale: 1 };
 };
 
 /** The twelve cards of an opened pack, and the words and buttons beside them. */
@@ -335,7 +331,6 @@ function Cards({
   pack,
   arts,
   cards,
-  back,
   main,
   onLive,
   onInspect,
@@ -355,7 +350,6 @@ function Cards({
   /** The printing each card came as; null for its first. */
   arts: readonly (string | null)[];
   cards: ReadonlyMap<string, Card>;
-  back: string;
   main: RefObject<HTMLButtonElement | null>;
   onLive: () => void;
   onInspect: (id: string, from: HTMLElement) => void;
@@ -364,8 +358,6 @@ function Cards({
   onSkip: () => void;
 }) {
   const [at, setAt] = useState(0);
-  /** How many cards have been turned over: they are turned in order, and stay face up. */
-  const [seen, setSeen] = useState(motion ? 0 : pack.length);
   const els = useRef<(HTMLButtonElement | null)[]>([]);
   const pile = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -373,16 +365,32 @@ function Cards({
   const under = useRef<HTMLCanvasElement>(null);
   const over = useRef<HTMLCanvasElement>(null);
   const fx = useRef<HitFx | null>(null);
-  /** The card gathering light now: pressing Next turns it at once. */
+  /** The card gathering light now: pressing Next lets it go at once. */
   const charge = useRef<gsap.core.Timeline | null>(null);
   /** The whole show of a card above Rare, stopped when it leaves the top. */
   const show = useRef<gsap.core.Timeline | null>(null);
-  /** The card on top now, for what was asked for a moment ago; and the one whose show has begun. */
+  /** The card on top now, for what was asked for a moment ago; and those whose show has begun. */
   const here = useRef(0);
-  const begun = useRef(-1);
-  /** Until when the top card is still turning over: the pointer does not touch it. */
+  const cheered = useRef(new Set<number>());
+  /** Until when the pile is settling: the pointer does not tilt the top card. */
   const busy = useRef(0);
-  const turned = useRef(motion ? 0 : pack.length);
+  /**
+   * The drag of the card in hand. The pointer is captured from the press on, so its release is always
+   * seen, wherever it happens; and whatever moves the pile another way ends it (`letGo`).
+   */
+  const drag = useRef<{
+    id: number;
+    sx: number;
+    sy: number;
+    w: number;
+    swing: number;
+    moved: boolean;
+    trail: { t: number; x: number; y: number }[];
+  } | null>(null);
+  const letGo = () => {
+    drag.current = null;
+    for (const el of els.current) el?.classList.remove('held');
+  };
   /** The whole frame, which goes dark while a card gathers light. */
   const room = () => stage.current?.closest<HTMLElement>('.pk') ?? null;
   const flipOf = (i: number) => els.current[i]?.querySelector<HTMLElement>('.pk-flip') ?? null;
@@ -410,28 +418,29 @@ function Cards({
     });
   }, [motion]);
 
-  const reveal = useCallback((i: number) => {
-    turned.current = i + 1;
-    setSeen(i + 1);
-  }, []);
+  /** The pile comes round face up, where the 3D stack left it edge on. */
+  useLayoutEffect(() => {
+    if (!live || !motion || !pile.current) return;
+    busy.current = fromNow(400);
+    const t = gsap.fromTo(
+      pile.current,
+      { rotationY: -90, transformPerspective: 1100 },
+      { rotationY: 0, duration: 0.34, ease: 'power2.out', clearProps: 'transform' },
+    );
+    return () => {
+      t.kill();
+    };
+  }, [live, motion]);
 
-  /** The top card turns over, the way its rarity asks. */
-  const turn = useCallback(
+  /** A card above Rare comes to the top: it gathers light, then bursts. Once each. */
+  const cheer = useCallback(
     (i: number) => {
       const el = els.current[i];
-      const flip = el?.querySelector<HTMLElement>('.pk-flip');
-      if (!el || !flip || i < turned.current || i !== here.current || begun.current === i) return;
+      const flip = flipOf(i);
       const tier = tierOf(cards.get(pack[i] ?? ''), arts[i] ?? undefined);
-      if (!tier) {
-        reveal(i);
-        busy.current = performance.now() + 640;
-        gsap
-          .timeline()
-          .to(flip, { rotationY: 180, duration: 0.62, ease: 'back.out(1.4)' }, 0)
-          .to(el, { scale: 1.07, duration: 0.2, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 0);
-        return;
-      }
-      begun.current = i;
+      if (!el || !flip || !tier || i !== here.current || cheered.current.has(i)) return;
+      if (drag.current) return;
+      cheered.current.add(i);
       const look = TIERS[tier];
       if (!fx.current && under.current && over.current)
         fx.current = new HitFx(under.current, over.current);
@@ -448,8 +457,10 @@ function Cards({
       const tl = gsap.timeline();
       charge.current = tl;
       show.current = tl;
+      busy.current = fromNow(look.charge * 1000 + 1100);
       el.dataset.charging = '';
       tl.to(room(), { '--pk-dim': big ? 0.72 : 0.5, duration: 0.3 }, 0)
+        .to(flip, { rotationX: 0, rotationY: 0, duration: 0.2 }, 0)
         .to(el, { y: -14, scale: 1.06, duration: look.charge, ease: 'power2.in' }, 0)
         .to(light, { glow: 1, duration: look.charge, ease: 'power2.in' }, 0)
         .to(
@@ -461,8 +472,8 @@ function Cards({
             onUpdate: () => {
               const k = tremble.k;
               gsap.set(flip, {
-                x: (Math.random() - 0.5) * 9 * k,
-                rotation: (Math.random() - 0.5) * 4 * k,
+                x: (Math.random() - 0.5) * 7 * k,
+                rotation: (Math.random() - 0.5) * 3 * k,
               });
               if (tl.time() > next) {
                 next = tl.time() + 0.05;
@@ -472,36 +483,28 @@ function Cards({
           },
           0,
         )
-        // Let go: it leaps, spins, and lands; the burst goes off as its face comes round.
+        // Let go: it leaps toward you and lands, and the burst goes off.
         .addLabel('go', look.charge)
         .set(flip, { x: 0, rotation: 0 }, 'go')
-        .to(el, { y: -34, scale: big ? 1.36 : 1.26, duration: 0.3, ease: 'power3.out' }, 'go')
-        .to(
-          flip,
-          { rotationY: big ? 900 : 540, duration: big ? 0.95 : 0.75, ease: 'power3.out' },
-          'go',
-        )
+        .to(el, { y: -30, scale: big ? 1.3 : 1.2, duration: 0.3, ease: 'power3.out' }, 'go')
         .add(() => {
           charge.current = null;
           delete el.dataset.charging;
-          reveal(i);
-          busy.current = performance.now() + 1100;
           f?.burst(look.sparks);
-        }, 'go+=0.14')
-        .set(flip, { rotationY: 180 }, 'go+=0.96')
-        .to(light, { beams: 1, duration: 0.25 }, 'go+=0.14')
+        }, 'go+=0.1')
+        .to(light, { beams: 1, duration: 0.25 }, 'go+=0.1')
         .fromTo(
           word.current,
           { autoAlpha: 0, scale: 2.2, rotation: -9 },
           { autoAlpha: 1, scale: 1, rotation: -5, duration: 0.34, ease: 'back.out(1.7)' },
-          'go+=0.22',
+          'go+=0.16',
         )
-        .to(el, { y: 0, scale: 1, duration: 0.42, ease: 'bounce.out' }, 'go+=0.62')
-        .add(() => f?.ring(), 'go+=0.78')
+        .to(el, { y: 0, scale: 1, duration: 0.42, ease: 'bounce.out' }, 'go+=0.5')
+        .add(() => f?.ring(), 'go+=0.66')
         .to(
           stage.current,
           { keyframes: { x: [0, -8, 7, -5, 3, 0], y: [0, 5, -4, 3, -1, 0] }, duration: 0.36 },
-          'go+=0.76',
+          'go+=0.64',
         )
         .to(word.current, { autoAlpha: 0, y: -24, duration: 0.4, ease: 'power2.in' }, 'go+=1.7')
         .set(word.current, { y: 0 })
@@ -510,7 +513,7 @@ function Cards({
         .to(light, { beams: big ? 0.45 : 0, glow: 0.4, duration: 0.8 }, 'go+=1.5');
       f?.start();
     },
-    [cards, pack, arts, reveal],
+    [cards, pack, arts],
   );
 
   /** The light goes out as a card above Rare leaves the top. */
@@ -518,14 +521,12 @@ function Cards({
     show.current?.kill();
     show.current = null;
     charge.current = null;
-    begun.current = -1;
     const el = els.current[at];
     const flip = flipOf(at);
-    if (el && flip && at >= turned.current) {
-      // Left before it was turned: face down again, to be turned when it is next on top.
-      delete el.dataset.charging;
+    if (el) delete el.dataset.charging;
+    if (flip) {
       gsap.killTweensOf(flip);
-      gsap.set(flip, { rotationY: 0, x: 0, rotation: 0 });
+      gsap.set(flip, { x: 0, rotation: 0 });
     }
     const f = fx.current;
     if (f) gsap.to(f.light, { beams: 0, glow: 0, duration: 0.25, overwrite: true });
@@ -534,14 +535,14 @@ function Cards({
     if (word.current) gsap.to(word.current, { autoAlpha: 0, duration: 0.15, overwrite: true });
   };
 
-  // The first card turns once the pile has landed.
+  // The first card has its moment once the pile has landed.
   useEffect(() => {
     if (!live || !motion) return;
-    const t = gsap.delayedCall(0.18, () => turn(0));
+    const t = gsap.delayedCall(0.45, () => cheer(0));
     return () => {
       t.kill();
     };
-  }, [live, motion, turn]);
+  }, [live, motion, cheer]);
   useEffect(
     () => () => {
       show.current?.kill();
@@ -554,14 +555,15 @@ function Cards({
   /** To the next or the previous card. A throw says where the card in hand goes. */
   const go = (d: 1 | -1, thrown?: { dx: number; dy: number; pace: number }) => {
     if (!live) return;
-    if (d === 1 && motion && at >= turned.current) {
-      // Asked for before the card in hand has turned: a plain one is turned and thrown in one go;
-      // one above Rare turns now, if it was gathering light, and stays.
+    if (d === 1 && motion && !thrown) {
+      // Pressed on before a card above Rare has had its moment: it has it now, and stays.
+      cheer(at);
       const gathering = charge.current;
       charge.current = null;
-      if (gathering) gathering.seek('go', false);
-      else turn(at);
-      if (at >= turned.current) return;
+      if (gathering) {
+        gathering.seek('go', false);
+        return;
+      }
     }
     const next = at + d;
     if (next < 0 || next >= pack.length) return;
@@ -569,7 +571,9 @@ function Cards({
     if (pile.current?.contains(document.activeElement))
       main.current?.focus({ preventScroll: true });
     setAt(next);
+    letGo();
     if (!motion) return;
+    busy.current = fromNow(350);
     dim();
     here.current = next;
     const w = pile.current?.offsetWidth ?? 240;
@@ -585,7 +589,7 @@ function Cards({
         const flip = flipOf(at);
         if (flip) {
           gsap.killTweensOf(flip);
-          gsap.set(flip, { rotationX: 0, rotationY: 180, x: 0, rotation: 0 });
+          gsap.set(flip, { rotationX: 0, rotationY: 0, x: 0, rotation: 0 });
         }
         gsap.set(el, { zIndex: 100 + at });
         gsap.to(el, {
@@ -610,7 +614,7 @@ function Cards({
         gsap.set(el, { zIndex: 50 - next, delay: 0.55 });
       }
     }
-    // The pile closes up (or makes room), and the card now on top turns over.
+    // The pile closes up, or makes room.
     for (let i = d === 1 ? next : next + 1; i < pack.length; i++) {
       const el = els.current[i];
       if (!el) continue;
@@ -618,7 +622,7 @@ function Cards({
       gsap.set(el, { zIndex: 50 - i, autoAlpha: 1 });
       gsap.to(el, { ...slot(i, i - next), duration: 0.35, ease: 'power3.out' });
     }
-    if (d === 1 && next >= turned.current) gsap.delayedCall(0.16, () => turn(next));
+    if (d === 1) gsap.delayedCall(0.2, () => cheer(next));
   };
 
   const onKey = (ev: KeyboardEvent) => {
@@ -631,14 +635,6 @@ function Cards({
 
   // Dragging the card in hand: it follows the pointer and leans into the pull; let go fast or far
   // and it is thrown, otherwise it springs back onto the pile.
-  const drag = useRef<{
-    sx: number;
-    sy: number;
-    w: number;
-    swing: number;
-    moved: boolean;
-    trail: { t: number; x: number; y: number }[];
-  } | null>(null);
   const swallow = useRef(false);
   const speed = (trail: { t: number; x: number; y: number }[]) => {
     const b = trail[trail.length - 1];
@@ -649,10 +645,11 @@ function Cards({
     return { x: (b.x - a.x) / dt, y: (b.y - a.y) / dt };
   };
   const onDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
-    if (!motion || e.button !== 0 || at >= turned.current) return;
-    if (e.timeStamp < busy.current) return;
+    if (!motion || e.button !== 0 || drag.current) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
     const r = e.currentTarget.getBoundingClientRect();
     drag.current = {
+      id: e.pointerId,
       sx: e.clientX,
       sy: e.clientY,
       w: r.width,
@@ -666,67 +663,77 @@ function Cards({
     if (flip)
       gsap.to(flip, {
         rotationX: rx,
-        rotationY: 180 + ry,
+        rotationY: ry,
         duration: 0.35,
         ease: 'power2.out',
         overwrite: 'auto',
       });
   };
+  /** The foil's light runs with the pointer; where it is over the card, 0 to 1 each way. */
+  const light = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const x = clamp((e.clientX - r.left) / r.width, 0, 1);
+    const y = clamp((e.clientY - r.top) / r.height, 0, 1);
+    el.style.setProperty('--hx', String(x));
+    el.style.setProperty('--hy', String(y));
+    return { x, y };
+  };
   const onMove = (e: ReactPointerEvent<HTMLButtonElement>) => {
     const el = e.currentTarget;
     const d = drag.current;
-    if (!motion || at >= turned.current) return;
+    if (!motion) return;
+    // No button is down: the release was missed, so the card goes back to the pile.
+    if (d && e.pointerType === 'mouse' && (e.buttons & 1) === 0) return onUp(e, true);
+    if (d && d.id !== e.pointerId) return;
     if (!d) {
       // Over the card: it tilts to the pointer, and the foil's light runs with it.
       if (e.pointerType !== 'mouse' || e.timeStamp < busy.current) return;
-      const r = el.getBoundingClientRect();
-      const x = clamp((e.clientX - r.left) / r.width, 0, 1);
-      const y = clamp((e.clientY - r.top) / r.height, 0, 1);
-      el.style.setProperty('--hx', String(x));
-      el.style.setProperty('--hy', String(y));
+      const { x, y } = light(e);
       lean(flipOf(at), (0.5 - y) * 18, (x - 0.5) * 22);
       return;
     }
     const dx = e.clientX - d.sx;
     const dy = e.clientY - d.sy;
     if (!d.moved) {
-      if (Math.hypot(dx, dy) < 6) return;
+      if (Math.hypot(dx, dy) < 8) return;
       d.moved = true;
+      if (show.current) dim();
       gsap.killTweensOf(el);
-      el.setPointerCapture(e.pointerId);
       el.classList.add('held');
     }
     d.trail.push({ t: e.timeStamp, x: e.clientX, y: e.clientY });
     if (d.trail.length > 12) d.trail.shift();
     const v = speed(d.trail);
-    gsap.set(el, { x: dx, y: dy, rotation: (dx / d.w) * 16 * d.swing, scale: 1.03 });
-    lean(flipOf(at), clamp(v.y / 70, -14, 14), clamp(v.x / 70, -14, 14));
+    gsap.set(el, { x: dx, y: dy, rotation: (dx / d.w) * 9 * d.swing, scale: 1.03 });
+    lean(flipOf(at), clamp(v.y / 110, -9, 9), clamp(v.x / 110, -9, 9));
   };
   const onUp = (e: ReactPointerEvent<HTMLButtonElement>, cancelled = false) => {
     const d = drag.current;
     const el = e.currentTarget;
-    drag.current = null;
+    if (d && d.id !== e.pointerId) return;
+    letGo();
     if (!d?.moved) return;
-    el.classList.remove('held');
     swallow.current = true;
     window.setTimeout(() => (swallow.current = false), 0);
     const dx = e.clientX - d.sx;
     const dy = e.clientY - d.sy;
+    // Where it is let go counts too: after a pause there, the pull before it was not a throw.
+    d.trail.push({ t: e.timeStamp, x: e.clientX, y: e.clientY });
     const v = speed(d.trail);
-    const fast = Math.hypot(v.x, v.y) > 650 && Math.hypot(dx, dy) > 24;
-    const far = Math.hypot(dx, dy) > d.w * 0.42;
+    const fast = Math.hypot(v.x, v.y) > 800 && Math.hypot(dx, dy) > d.w * 0.2;
+    const far = Math.hypot(dx, dy) > d.w * 0.45;
     if (!cancelled && !last && (fast || far)) {
       const to = fast ? v : { x: dx, y: dy };
       go(1, { dx: to.x, dy: to.y, pace: Math.hypot(v.x, v.y) });
       return;
     }
     lean(flipOf(at), 0, 0);
-    gsap.to(el, { x: 0, y: 0, rotation: 0, scale: 1, duration: 0.8, ease: 'elastic.out(1, 0.6)' });
+    gsap.to(el, { x: 0, y: 0, rotation: 0, scale: 1, duration: 0.45, ease: 'back.out(1.3)' });
   };
 
   const id = pack[at] ?? '';
   const card = cards.get(id);
-  const shown = at < seen;
   const tier = tierOf(card, arts[at] ?? undefined);
   const landed = hitWord(card, arts[at] ?? undefined);
 
@@ -738,7 +745,8 @@ function Cards({
           {pack.map((cid, i) => {
             const c = cards.get(cid);
             const top = i === at;
-            const t = tierOf(c, arts[i] ?? undefined);
+            // Only the card in hand and the one under it can be seen: the rest wear no foil layer.
+            const foil = i >= at - 1 && i <= at + 1 ? finishOf(c, arts[i] ?? undefined) : null;
             return (
               <button
                 key={i}
@@ -749,7 +757,7 @@ function Cards({
                 className={`pk-slot${top ? ' pk-card' : ''}`}
                 data-state={top ? 'top' : i < at ? 'gone' : 'under'}
                 data-card={top ? cid : undefined}
-                data-tier={(i < seen && t) || undefined}
+                style={{ zIndex: 50 - i }}
                 inert={!top || !live}
                 disabled={!c}
                 {...(top
@@ -758,6 +766,8 @@ function Cards({
                       onPointerMove: onMove,
                       onPointerUp: (e: ReactPointerEvent<HTMLButtonElement>) => onUp(e),
                       onPointerCancel: (e: ReactPointerEvent<HTMLButtonElement>) => onUp(e, true),
+                      onLostPointerCapture: (e: ReactPointerEvent<HTMLButtonElement>) =>
+                        onUp(e, true),
                       onPointerLeave: (e: ReactPointerEvent<HTMLButtonElement>) => {
                         if (motion && !drag.current && e.timeStamp > busy.current)
                           lean(flipOf(at), 0, 0);
@@ -767,7 +777,7 @@ function Cards({
                 onClick={(ev) => {
                   if (swallow.current) return;
                   if (charge.current) go(1);
-                  else if (i < turned.current) onInspect(cid, ev.currentTarget);
+                  else onInspect(cid, ev.currentTarget);
                 }}
               >
                 <span className="pk-flip">
@@ -777,13 +787,10 @@ function Cards({
                     ) : (
                       <span className="sealed-unknown" />
                     )}
-                    {t && <span className="pk-holo" aria-hidden="true" />}
-                  </span>
-                  <span className="pk-back" aria-hidden="true">
-                    <img src={back} alt="" />
+                    {foil && <span className="pk-holo" data-foil={foil} aria-hidden="true" />}
                   </span>
                 </span>
-                <span className="sr-only">{i < seen ? `Read ${c?.name ?? cid}` : 'Turn over'}</span>
+                <span className="sr-only">{`Read ${c?.name ?? cid}`}</span>
               </button>
             );
           })}
@@ -802,18 +809,12 @@ function Cards({
               Card {at + 1} of {pack.length}
             </p>
             <p className="pk-name" aria-live="polite" data-testid="pack-card">
-              {shown ? (
-                <>
-                  <b>{card?.name ?? id}</b>
-                  {card && (
-                    <span className={`pk-rarity${tier ? ' hit' : ''}`}>
-                      {rarityWord(card.rarity)}
-                      {landed && landed !== rarityWord(card.rarity) && ` · ${landed}`}
-                    </span>
-                  )}
-                </>
-              ) : (
-                tier && <b>Something shiny…</b>
+              <b>{card?.name ?? id}</b>
+              {card && (
+                <span className={`pk-rarity${tier ? ' hit' : ''}`}>
+                  {rarityWord(card.rarity)}
+                  {landed && landed !== rarityWord(card.rarity) && ` · ${landed}`}
+                </span>
               )}
             </p>
           </>
@@ -833,7 +834,7 @@ function Cards({
             type="button"
             className="btn primary"
             aria-disabled={held || undefined}
-            onClick={held ? undefined : !live ? onLive : last && shown ? onNextPack : () => go(1)}
+            onClick={held ? undefined : !live ? onLive : last ? onNextPack : () => go(1)}
           >
             {!live ? (
               'Show the cards'

@@ -1,5 +1,5 @@
 /**
- * The light and sparks around a card above Rare as it is turned (owner, 2026-12-15): which cards
+ * The light and sparks around a card above Rare as it comes to the top of the pile (owner, 2026-12-15): which cards
  * get it, and the two canvases it is drawn on, one behind the card pile and one over it.
  */
 import { alternateKind, type Card } from '@optcg/cards';
@@ -10,7 +10,7 @@ export type Tier = 'leader' | 'super' | 'alt' | 'special' | 'secret';
 export interface TierLook {
   /** The word that lands with the card. */
   word: string;
-  /** Seconds of gathering before it turns. */
+  /** Seconds of gathering before the burst. */
   charge: number;
   sparks: number;
   beams: number;
@@ -19,42 +19,42 @@ export interface TierLook {
 export const TIERS: Readonly<Record<Tier, TierLook>> = {
   leader: {
     word: 'Leader',
-    charge: 0.6,
+    charge: 0.35,
     sparks: 90,
     beams: 0,
     colors: ['#ffb27a', '#ff7a5c', '#ffffff'],
   },
   super: {
     word: 'Super Rare',
-    charge: 0.85,
+    charge: 0.45,
     sparks: 150,
     beams: 7,
     colors: ['#8fe3ff', '#5aa8ff', '#c7b3ff', '#ffffff'],
   },
   special: {
     word: 'Super alternate art',
-    charge: 1.4,
+    charge: 0.7,
     sparks: 300,
     beams: 14,
     colors: ['#ff9de1', '#b79bff', '#8fe3ff', '#ffffff'],
   },
   alt: {
     word: 'Alternate art',
-    charge: 1.1,
+    charge: 0.6,
     sparks: 220,
     beams: 11,
     colors: ['#8fe3ff', '#ff9de1', '#ffe45c', '#8dffb8', '#ffffff'],
   },
   secret: {
     word: 'Secret Rare',
-    charge: 1.5,
+    charge: 0.75,
     sparks: 320,
     beams: 14,
     colors: ['#ffd84a', '#ffb02e', '#fff3c4', '#ffffff'],
   },
 };
 
-/** The tier of a card above Rare, or null: a Common, Uncommon or Rare simply turns over. */
+/** The tier of a card above Rare, or null: a Common, Uncommon or Rare is simply there. */
 export function tierOf(card: Card | undefined, artworkId?: string): Tier | null {
   if (!card) return null;
   const kind = alternateKind(
@@ -67,6 +67,25 @@ export function tierOf(card: Card | undefined, artworkId?: string): Tier | null 
   if (card.rarity === 'SR') return 'super';
   if (card.rarity === 'L') return 'leader';
   return null;
+}
+
+/**
+ * The foil a card is printed with (owner, 2026-12-17), by its rarity and printing; null for a Common
+ * or an Uncommon, which have none. The last two cards of an OP-18 pack are the Rare-or-better ones,
+ * so those are its two foils.
+ */
+export type Finish = 'rare' | 'leader' | 'super' | 'secret' | 'alt' | 'special' | 'manga';
+export function finishOf(card: Card | undefined, artworkId?: string): Finish | null {
+  if (!card) return null;
+  const art = card.artworks.find((a) => a.artworkId === artworkId);
+  const kind = alternateKind(card, art);
+  if (kind === 'super') return /manga/i.test(art?.label ?? '') ? 'manga' : 'special';
+  if (kind === 'special' || kind === 'treasure') return 'special';
+  if (card.rarity === 'SEC') return 'secret';
+  if (kind) return 'alt';
+  if (card.rarity === 'SR') return 'super';
+  if (card.rarity === 'L') return 'leader';
+  return card.rarity === 'R' ? 'rare' : null;
 }
 
 /** The words that land with it: its rarity, or what makes this printing rare. */

@@ -67,7 +67,6 @@ test('each of the six packs is opened by its button, then its cards turn forward
     await expect(prev).toBeDisabled();
     if (n === 1) {
       const name = page.getByTestId('pack-card').locator('b');
-      await expect(name).not.toHaveText('Something shiny…');
       const first = (await name.textContent())!;
       // Forward and back, by button and by arrow key.
       await next.click();
@@ -145,6 +144,94 @@ test('the card that is thrown aside is the one that was on top', async ({ page }
   expect(Math.abs(second!.x)).toBeLessThan(10);
 });
 
+test('every card is face up: the next one shows as soon as the top one is moved', async ({
+  page,
+}) => {
+  await packs(page);
+  await openPack(page).click();
+  await showCards(page);
+  await page.waitForTimeout(700);
+  const slots = opening(page).locator('.pk-slot');
+  await expect(opening(page).locator('.pk-back')).toHaveCount(0);
+  const r = (await slots.first().boundingBox())!;
+  await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(r.x + r.width / 2 + 60, r.y + r.height / 2, { steps: 5 });
+  // Where the top card has left the pile, the second card's face is what is there.
+  const under = await page.evaluate(
+    ([x, y]) =>
+      [...document.querySelectorAll('.pk-slot')]
+        .map((el, i) => ({
+          i,
+          z: Number(getComputedStyle(el).zIndex),
+          b: el.getBoundingClientRect(),
+        }))
+        .filter(({ b }) => b.left <= x! && b.right >= x! && b.top <= y! && b.bottom >= y!)
+        .sort((a, b) => b.z - a.z)[0]?.i,
+    [r.x + 12, r.y + r.height / 2],
+  );
+  expect(under).toBe(1);
+  await expect(slots.nth(1).locator('.pk-front')).toBeVisible();
+  // A small pull, quick but held still before it is let go, springs back onto the pile.
+  await page.waitForTimeout(200);
+  await page.mouse.up();
+  await expect(count(page)).toHaveText('Card 1 of 12');
+  // The pile is a short stack: its last card lies within a few pixels of its first.
+  await page.waitForTimeout(700);
+  const last = (await slots.last().boundingBox())!;
+  const first = (await slots.first().boundingBox())!;
+  expect(Math.abs(last.y - first.y)).toBeLessThan(10);
+  expect(Math.abs(last.x - first.x)).toBeLessThan(6);
+});
+
+test('a card let go of outside the pile is let go of: it does not follow the mouse after', async ({
+  page,
+}) => {
+  await packs(page);
+  await openPack(page).click();
+  await showCards(page);
+  await page.waitForTimeout(700);
+  const card = opening(page).locator('.pk-card');
+  const r = (await card.boundingBox())!;
+  const left = () => card.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+  // Pressed near its edge, pulled off it in one quick move, and let go there.
+  await page.mouse.move(r.x + r.width - 4, r.y + 150);
+  await page.mouse.down();
+  await page.mouse.move(r.x + r.width + 30, r.y + 150);
+  await page.mouse.up();
+  await page.mouse.move(r.x + 40, r.y + 150, { steps: 6 });
+  await expect(card).not.toHaveClass(/held/);
+  await expect.poll(async () => Math.abs(await left())).toBeLessThan(1);
+  // And one that leaves by the keyboard in the middle of a drag leaves nothing behind either.
+  await page.mouse.down();
+  await page.mouse.move(r.x + 80, r.y + 150, { steps: 4 });
+  await page.getByRole('button', { name: 'Next card' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(count(page)).toHaveText('Card 2 of 12');
+  await page.mouse.move(r.x + 160, r.y + 150, { steps: 4 });
+  await page.mouse.up();
+  await expect(card).not.toHaveClass(/held/);
+  await expect.poll(async () => Math.abs(await left())).toBeLessThan(1);
+});
+
+test('the last two cards are the foils, each in its own finish; the first ten have none', async ({
+  page,
+}) => {
+  await packs(page);
+  await openPack(page).click();
+  await showCards(page);
+  const foil = opening(page).locator('.pk-card .pk-holo');
+  for (let i = 1; i <= 12; i++) {
+    await expect(count(page)).toHaveText(`Card ${i} of 12`);
+    await expect(foil).toHaveCount(i > 10 ? 1 : 0);
+    if (i === 12) break;
+    await expect(async () => {
+      await page.keyboard.press('ArrowRight');
+      await expect(count(page)).toHaveText(`Card ${i + 1} of 12`, { timeout: 300 });
+    }).toPass();
+  }
+});
+
 test('a card above Rare gathers light, then lands with its rarity', async ({ page }) => {
   await packs(page);
   // The second card of the first pack, made a Secret Rare.
@@ -162,12 +249,9 @@ test('a card above Rare gathers light, then lands with its rarity', async ({ pag
   await showCards(page);
   await page.waitForTimeout(900);
   await page.getByRole('button', { name: 'Next card' }).click();
-  // Not named until it is turned.
-  await expect(page.getByTestId('pack-card')).toContainText('Something shiny…');
-  // Asking again while it gathers turns it now, and does not skip it.
+  // Asking again while it gathers lets it go now, and does not skip it.
   await expect(opening(page).locator('.pk-card[data-charging]')).toBeVisible();
-  // (Nor does holding the key down keep it from turning.)
-  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
   await expect(page.locator('.pk-word')).toBeVisible();
   await expect(page.locator('.pk-word')).toHaveText('Secret Rare');
   await expect(count(page)).toHaveText('Card 2 of 12');

@@ -62,7 +62,7 @@
 }
 .pk[data-phase='sealed'][data-gl='on'] .pk-stage {
   cursor: grab;
-  /* A sideways drag bends the pack; up and down still scrolls the page. */
+  /* A sideways drag tilts the pack; up and down still scrolls the page. */
   touch-action: pan-y;
 }
 .pk[data-phase='sealed'][data-gl='on'] .pk-stage:active {
@@ -117,78 +117,93 @@
   visibility: hidden;
 }
 .pk:not(.moving) .pk-slot[data-state='under'] {
-  transform: translateY(9px) scale(0.975);
-}
-.pk:not(.moving) .pk-slot[data-state='under'] :is(.pk-front, .pk-back) {
-  box-shadow: none;
-}
-.pk:not(.moving) .pk-card {
-  z-index: 1;
+  transform: translateY(3px);
 }
 .pk-flip {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
 }
-/* Where nothing moves, the card in hand is simply face up. */
-.pk:not(.moving) .pk-card .pk-flip {
-  transform: rotateY(180deg);
-}
-.pk-front,
-.pk-back {
+.pk-front {
   position: absolute;
   inset: 0;
+  isolation: isolate;
   overflow: hidden;
   border-radius: 10px;
-  backface-visibility: hidden;
+  /* A hairline between one card and the next; the pile's own shadow is under its last card. */
+  box-shadow: 0 1px 2px var(--c-black-50);
+}
+.pk-slot:last-child .pk-front,
+.pk-slot[data-state='gone'] .pk-front,
+.pk-card.held .pk-front {
   box-shadow: 0 8px 16px var(--c-black-40);
 }
-.pk-front {
-  transform: rotateY(180deg);
-}
-.pk-back img,
 .pk-front .face,
 .pk-front .sealed-unknown {
   display: block;
   width: 100%;
   height: 100%;
   border-radius: 10px;
-  object-fit: cover;
 }
 .pk-slot:focus-visible {
   outline: var(--focus-width) solid var(--color-focus);
   outline-offset: var(--focus-gap);
 }
 
-/* Above Rare: foil that runs with the pointer, and the light around the card (hit-fx.ts). */
+/* The foil each rarity is printed with (hit-fx.ts `finishOf`); its light runs with the pointer. The
+   app's own sheen (styles/fx.css) is not drawn under it. */
+.fx .pk .pk-slot.pk-slot .face[data-foil][data-art='image']::after {
+  content: none;
+}
 .pk-holo {
   --x: calc(var(--hx, 0.35) * 100%);
   --y: calc(var(--hy, 0.3) * 100%);
+  --glare: radial-gradient(circle at var(--x) var(--y), var(--c-white-35), transparent 50%);
+  --rainbow: repeating-linear-gradient(
+    115deg,
+    var(--c-pink-45) 0%,
+    var(--c-lemon-50) 9%,
+    var(--c-cyan-50) 18%,
+    var(--c-pink-45) 27%
+  );
   position: absolute;
   inset: 0;
+  /* Over the scan, which has a level of its own inside the face. */
+  z-index: 5;
+  overflow: hidden;
   border-radius: 10px;
-  background:
-    radial-gradient(circle at var(--x) var(--y), var(--c-white-55), transparent 46%),
-    repeating-linear-gradient(
-      115deg,
-      var(--c-pink-45) 0%,
-      var(--c-lemon-50) 9%,
-      var(--c-cyan-50) 18%,
-      var(--c-pink-45) 27%
-    );
+  background-image: var(--glare), var(--rainbow);
   background-position:
     0 0,
     var(--x) var(--y);
   background-size:
     100% 100%,
-    260% 260%;
+    190% 190%;
   mix-blend-mode: color-dodge;
-  opacity: 0.34;
+  opacity: 0.5;
   pointer-events: none;
 }
-.pk-slot[data-tier='secret'] .pk-holo {
+/* Rare: plain foil, one soft band of light. */
+.pk-holo[data-foil='rare'] {
   background-image:
-    radial-gradient(circle at var(--x) var(--y), var(--c-white-70), transparent 46%),
+    var(--glare),
+    linear-gradient(
+      115deg,
+      transparent 34%,
+      var(--c-cyan-50) 45%,
+      var(--c-white-55) 50%,
+      var(--c-violet-55) 55%,
+      transparent 66%
+    );
+  opacity: 0.45;
+}
+.pk-holo[data-foil='leader'] {
+  opacity: 0.45;
+}
+/* Secret Rare: gold in the rainbow, a gold edge, and the textured surface. */
+.pk-holo[data-foil='secret'] {
+  background-image:
+    var(--glare),
     repeating-linear-gradient(
       115deg,
       var(--c-amber-60) 0%,
@@ -196,7 +211,39 @@
       var(--c-pink-45) 18%,
       var(--c-amber-60) 27%
     );
-  opacity: 0.4;
+  box-shadow: inset 0 0 0 5px var(--c-amber-60);
+  opacity: 0.55;
+}
+.pk-holo[data-foil='special'] {
+  opacity: 0.62;
+}
+/* Manga art: silver over the black and white panels, so they stay readable. */
+.pk-holo[data-foil='manga'] {
+  background-image:
+    var(--glare),
+    repeating-linear-gradient(
+      115deg,
+      var(--c-white-20) 0%,
+      var(--c-violet-30) 9%,
+      var(--c-cyan-50) 18%,
+      var(--c-white-20) 27%
+    );
+  opacity: 0.55;
+}
+/* The embossed lines of a textured card. */
+.pk-holo:is(
+    [data-foil='secret'],
+    [data-foil='alt'],
+    [data-foil='special'],
+    [data-foil='manga']
+  )::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(62deg, var(--c-white-35) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-28deg, var(--c-black-40) 0 1px, transparent 1px 5px);
+  mask-image: radial-gradient(circle at var(--x) var(--y), black, transparent 75%);
 }
 .pk-fx {
   position: absolute;
