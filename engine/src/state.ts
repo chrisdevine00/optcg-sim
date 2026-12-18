@@ -167,7 +167,12 @@ export type ModKind =
    * On the controller's Leader: a replacement an effect created for a while (D6, `ab`). It is offered
    * for K.O.s and removals like a printed one, as the ability `mod-<id>`.
    */
-  | 'replacement';
+  | 'replacement'
+  /**
+   * Each attack by this card costs its controller `ab.cost`, paid as the attack is declared (OP-08
+   * wave G1, OP08-043); `amount` is the number of hand cards trashed, for the log.
+   */
+  | 'attackCost';
 
 export interface Modifier {
   id: number;
@@ -181,7 +186,10 @@ export interface Modifier {
   attribute?: string;
   /** For `cannotPlay`, `playCost` and `cannotAttackTarget`: which cards. */
   filter?: Filter;
-  /** For `replacement`: the replacement ability, whose id is `mod-<id>` (D6). */
+  /**
+   * For `replacement`: the replacement ability, whose id is `mod-<id>` (D6). For `attackCost`: an
+   * `activate` ability whose `cost` is the attack's price and whose effect is empty (G1).
+   */
   ab?: Ability;
   /**
    * For `replacement`: the cards the replacement covers, fixed when the effect resolved (LF-R1,
@@ -290,6 +298,11 @@ export type Frame =
       batch?: number;
     }
   | { f: 'battle' }
+  /**
+   * An attack whose costs are being paid (OP-08 wave G1): the effect frames above it pay each
+   * `attackCost` modifier's cost; then the attack is declared.
+   */
+  | { f: 'attack'; attacker: InstanceId; target: InstanceId; player: PlayerId }
   | {
       f: 'damage';
       player: PlayerId;

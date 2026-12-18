@@ -122,6 +122,8 @@ export function modifierWords(e: GameEvent): string {
       return `${String(e.amount)} rested DON!! stay rested next Refresh Phase`;
     case 'replacement':
       return 'has a replacement effect this turn';
+    case 'attackCost':
+      return `can attack only by trashing ${String(e.amount)} cards from hand`;
     default:
       return `gets an effect (${String(e.kind)})`;
   }

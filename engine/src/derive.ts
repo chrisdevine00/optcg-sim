@@ -16,7 +16,7 @@
  * derived power (OP15-013, OP15-102), and nothing reads a stage above its own, so no cycle.
  * A game whose cards have no such permanent skips all of it.
  */
-import type { Continuous, Filter } from '@optcg/cards';
+import type { Continuous, Cost, Filter } from '@optcg/cards';
 import type { InstanceId } from './api.ts';
 import { computePerms } from './effects/layers.ts';
 import { allHold, holds, pool, type Ctx } from './effects/eval.ts';
@@ -63,6 +63,11 @@ export interface Derived {
   attributes: readonly string[];
   /** "This card in your hand cannot be played by effects" (G63). */
   noEffectPlay: boolean;
+  /**
+   * The `attackCost` modifiers on it (OP-08 wave G1), by id: each attack costs their abilities'
+   * costs. Empty for nearly every card.
+   */
+  attackCosts: readonly number[];
 }
 
 /** `Derived.koShield` bits. */
@@ -186,6 +191,21 @@ export function derive(s: State, id: InstanceId): Derived {
     cache.set(s, memo);
   }
   return deriveAt(s, id, LAST_STAGE, memo);
+}
+
+/**
+ * What an attack by this card costs its controller (OP-08 wave G1): the costs of every
+ * `attackCost` modifier on it, in the order they were made. Empty for nearly every card.
+ */
+export function attackCostOf(s: State, id: InstanceId): Cost[] {
+  const ids = derive(s, id).attackCosts;
+  if (ids.length === 0) return [];
+  const out: Cost[] = [];
+  for (const mid of ids) {
+    const ab = s.mods.find((m) => m.id === mid)?.ab;
+    if (ab && ab.kind === 'activate') out.push(...(ab.cost ?? []));
+  }
+  return out;
 }
 
 /** Uncached: for a state that is still being written inside `reduce`. */
@@ -316,6 +336,7 @@ export function isNegated(s: State, id: InstanceId): boolean {
 
 const NO_KO_BY: readonly KoGuard[] = [];
 const NO_FILTERS: readonly Filter[] = [];
+const NO_IDS: readonly number[] = [];
 
 function compute(s: State, id: InstanceId, mods: Modifier[] | undefined): Derived {
   const c = s.cards[id];
@@ -340,6 +361,7 @@ function compute(s: State, id: InstanceId, mods: Modifier[] | undefined): Derive
   let noTarget: Filter[] | null = null;
   let attributes: readonly string[] = def.attributes;
   let noEffectPlay = false;
+  let attackCosts: number[] | null = null;
   if (mods && mods.length > 0) {
     let extra = 0;
     let costDelta = 0;
@@ -390,6 +412,9 @@ function compute(s: State, id: InstanceId, mods: Modifier[] | undefined): Derive
         case 'cannotAttack':
           cannotAttack = true;
           break;
+        case 'attackCost':
+          (attackCosts ??= []).push(m.id);
+          break;
         case 'negate':
           negated = true;
           break;
@@ -437,6 +462,7 @@ function compute(s: State, id: InstanceId, mods: Modifier[] | undefined): Derive
     cannotAttackTarget: noTarget ?? NO_FILTERS,
     attributes,
     noEffectPlay,
+    attackCosts: attackCosts ?? NO_IDS,
   };
 }
 

@@ -155,6 +155,8 @@ export const IMPLEMENTED = {
     // M6b wave 7 (G60, G63).
     'cannotAddLifeToHandByOwnEffects',
     'cannotBePlayedByEffects',
+    // OP-08 wave G1: an attack that costs its controller cards from hand (OP08-043).
+    'attackCost',
   ],
   nums: [
     'count',
@@ -1467,7 +1469,11 @@ function action(c: Ctx, path: string, v: unknown): void {
           err(c, `${p}.what`, 'cannotBePlayedByEffects is a permanent of a card in your hand');
       }
       restriction(c, `${p}.what`, x.what);
-      if (isObj(x.what) && 'cannotAttackTarget' in x.what && typeof x.target !== 'string')
+      if (
+        isObj(x.what) &&
+        ('cannotAttackTarget' in x.what || 'attackCost' in x.what) &&
+        typeof x.target !== 'string'
+      )
         zonesIn(
           c,
           `${p}.target`,
@@ -1797,10 +1803,49 @@ function restriction(c: Ctx, path: string, v: unknown): void {
     c,
     path,
     v,
-    ['cannotPlay', 'cannotBeKOd', 'cannotBeRested', 'cannotSetDonActive', 'cannotAttackTarget'],
+    [
+      'cannotPlay',
+      'cannotBeKOd',
+      'cannotBeRested',
+      'cannotSetDonActive',
+      'cannotAttackTarget',
+      'attackCost',
+    ],
     { cannotPlay: ['from'] },
   );
   if (!k || !isObj(v)) return;
+  if (k === 'attackCost') {
+    // OP-08 wave G1: each attack costs the restricted card's controller these costs. Only hand
+    // trashes with an exact count are implemented ("trashes 2 cards from their hand").
+    if (!has(IMPLEMENTED.restrictions, 'attackCost'))
+      err(c, path, 'restriction attackCost is not implemented in the runtime yet');
+    const list = v.attackCost;
+    if (!Array.isArray(list) || list.length === 0) {
+      err(c, `${path}.attackCost`, 'a non-empty list of costs');
+      return;
+    }
+    list.forEach((k2, i) => {
+      const q = `${path}.attackCost[${i}]`;
+      cost(c, q, k2);
+      const t = isObj(k2) && isObj(k2.trash) ? k2.trash : null;
+      const pick = t && isObj(t.pick) ? t.pick : null;
+      if (
+        !t ||
+        Object.keys(k2 as Obj).length !== 1 ||
+        t.from !== 'hand' ||
+        t.owner !== 'you' ||
+        !pick ||
+        typeof pick.exactly !== 'number' ||
+        'chooser' in t
+      )
+        err(
+          c,
+          q,
+          "attackCost is implemented for { trash: { from: 'hand', owner: 'you', pick: { exactly: N } } } only",
+        );
+    });
+    return;
+  }
   if (k === 'cannotPlay') {
     filter(c, `${path}.cannotPlay`, v.cannotPlay);
     if ('from' in v) enumOf(c, `${path}.from`, v.from, ['hand']);
@@ -1983,6 +2028,8 @@ function continuous(c: Ctx, path: string, v: unknown): void {
         err(c, `${p}.what`, 'a permanent cannot restrict setting DON!! active');
       else if (x.what === 'cannotDrawByOwnEffects')
         err(c, `${p}.what`, 'a permanent cannot restrict drawing');
+      else if (isObj(x.what) && 'attackCost' in x.what)
+        err(c, `${p}.what`, 'attackCost is implemented as a timed restrict action only');
       else if (isObj(x.what) && 'cannotAttackTarget' in x.what) {
         restriction(c, `${p}.what`, x.what);
         zonesIn(

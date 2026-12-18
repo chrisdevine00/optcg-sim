@@ -1889,6 +1889,32 @@ function action(d: Draft, f: EffectFrame, a: EffectAction): Out {
       } else if ('negate' in a) addModifier(d, { ...base, kind: 'negate', amount: 0 });
       else {
         const what = (a as { restrict: { what: Restriction } }).restrict.what;
+        if (typeof what === 'object' && 'attackCost' in what) {
+          // "Cannot attack unless ... trashes 2 cards from their hand whenever they attack" (OP-08
+          // wave G1): the price is an ability kept in the modifier (`mod-<id>`), paid by the
+          // attacker's controller at each attack (`beginAttack`).
+          const mid = d.s.nextMod;
+          addModifier(d, {
+            ...base,
+            kind: 'attackCost',
+            amount: what.attackCost.reduce(
+              (n, k) =>
+                n +
+                ('trash' in k && k.trash.pick && 'exactly' in k.trash.pick
+                  ? k.trash.pick.exactly
+                  : 0),
+              0,
+            ),
+            ab: {
+              id: `mod-${mid}`,
+              kind: 'activate',
+              when: 'activateMain',
+              cost: what.attackCost,
+              effect: [],
+            } as Ability,
+          });
+          continue;
+        }
         const spec = restrictionMod(what);
         if (!spec) return unsupported(d, f, `restriction ${JSON.stringify(what)}`);
         addModifier(d, {
