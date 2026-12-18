@@ -2,10 +2,11 @@
 import { describe, expect, it } from 'vitest';
 import { accept, BLUE, dec, decline, don, option, play } from './helpers.ts';
 import { addMost } from './helpers.ts';
+import type { PlayerSpec } from '@optcg/engine';
 import { mk } from './helpers-op08g3.ts';
 
 const ID = 'OP08-063';
-const start = (life: Parameters<typeof mk>[0]['life']) =>
+const start = (life: PlayerSpec['life']) =>
   mk({ hand: [ID], costArea: { active: 7, rested: 0 }, donDeck: 3, life });
 const faceUp = (g: ReturnType<typeof start>) => g.zone('p1', 'life').map((c) => c.faceUp);
 
