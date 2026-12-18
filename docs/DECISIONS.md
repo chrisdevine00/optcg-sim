@@ -2,6 +2,11 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-18 — The foil gets a texture, and the starburst is smaller
+
+- **The foil has a grain** (owner). Washed-out cards came from the foil's `color-dodge` layer, which brightens light colors most; the owner kept that foil and asked for the texture of stamped foil, after the Laws of UX cards. That project shades each pixel in a WebGL shader; ours cannot, because the main card image host sends no CORS header, so WebGL may not read the scans. Instead the foil layer is masked by two generated noise tiles (SVG `feTurbulence`, no art): a soft brushed grain and a fine grain over it, lightened at the owner's request. The foil is at 0.8 for every finish, as reviewed; each finish still differs by its colors, its edge and its embossed lines. Rejected, from a lab comparing all finishes on cards of every color: an overlay and a soft-light blend (gentler, but the owner preferred the current foil), and a fine sand grain alone.
+- **The starburst at the bottom of the tear is smaller and slimmer, and gone in about 0.4 s** (owner).
+
 ## 2026-12-17 — The tear's rays, and the strip falls
 
 - **The strip falls away** at the bottom of the tear instead of curling up and flying past (owner): it stands a hair off the pack as it is torn, then drops with a small tilt.
