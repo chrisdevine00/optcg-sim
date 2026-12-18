@@ -1,0 +1,20 @@
+{
+  "id": "OP07-018",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/OP07-018",
+      "date": "2026-12-18",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "fields": {
+    "name": {
+      "value": "KEEP OUT",
+      "upstream": "Keep Out",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP07-018"
+    }
+  },
+  "note": "Every-card OP-07 audit (2026-12-18): the printed name; upstream changed the case."
+}
