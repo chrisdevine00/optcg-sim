@@ -27,7 +27,7 @@ Goal: every English card released by 2026-12-18 plays fully, in Standard and Ext
 - [ ] Task 16: the 16 held cards
 - [ ] Task 17: Done, and the readings with the owner
 
-**Next: Task 5 (OP-08), step f (review running since about 19:25).** On the local branch `cards/OP-08` (worktree `.claude/worktrees/batch-OP-08`, head 1113e1f5): all 100 OP-08 cards scripted (OP-08 at 100%), engine wave G1 (attack cost, no ENGINE_VERSION bump, Play 215.5 of 216 KB), about 480 author tests, about 885 blind independent tests with 1 disagreement (OP08-050), 23 readings in OPEN-QUESTIONS. The OP-07 audit is being written in parallel. A fresh session: if `docs/reviews/m6b-OP-08.md` exists on a `worktree-agent-*` branch, merge it into `cards/OP-08` and do step g.
+**Next: Task 5 (OP-08), step g (fix round running since about 20:00).** The review `docs/reviews/m6b-OP-08.md` FAILED on R1 (sev 4, OP08-043's attack cost crashes once Newgate has left), R2 (sev 3, a Life-cost [Trigger] offered at the last Life card) and R3 (sev 3, no order choice for OP08-050 and OP11-054); all engine-side, none in the scripts. Everything is on the local branch `cards/OP-08` (worktree `.claude/worktrees/batch-OP-08`). In parallel: OP-07 scripting (103 cards, four Sonnet groups from main); OP-07's engine wave (4 small gaps) waits for OP-08 to merge. A fresh session: merge the fix branch (`worktree-agent-*` with a "Fix round" in the review) into `cards/OP-08`, re-review the fixes only, then step h.
 
 ## Design revisions (2026-12-09): slices 3 to 17 done; the owner asked (2026-12-10) for the slices to run without a stop between them
 
