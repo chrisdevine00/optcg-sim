@@ -9,6 +9,8 @@ Cards scripted on a reading with no official ruling (owner, 2026-12-18: nothing 
 
 | Set | Card | Text (the clause) | Reading taken | Alternative | Test file |
 | --- | --- | --- | --- | --- | --- |
+| OP-08 | OP08-043 Edward.Newgate | "None of these Characters can attack unless your opponent trashes 2 cards from their hand whenever they attack" | The 2 cards are a cost paid as each attack is declared, before [When Attacking]; with fewer than 2 in hand the Character cannot attack | The attack is declared, then the trash happens like a [When Attacking] effect | engine/test/cards/OP08-043.test.ts |
+| OP-08 | OP08-043 Edward.Newgate | the same clause, two copies on the field | Each copy adds its own cost: an attack costs 4 cards | The cost is paid once | engine/test/cards/OP08-043.test.ts |
 | OP-08 | OP08-069 Charlotte Linlin | "DON!! -1, You may trash 1 card from your hand:" and "to the top or bottom of your opponent's Life cards face-up" | One optional cost list (DON!! -1 and the trash) paid in full; you choose the end of the opponent's Life | The DON!! -1 alone pays for the effect; the owner of the Life chooses the end | engine/test/cards/OP08-069.test.ts |
 | OP-08 | OP08-118 Silvers Rayleigh | "Select up to 2 ... give 1 Character -3000 power and the other -2000 power" | Two separate "up to 1" picks (the -3000 target first, then a different card for -2000); with one Character selected you choose which amount it gets | A single selected Character always gets -3000 | engine/test/cards/OP08-118.test.ts |
 | OP-08 | OP08-062 Charlotte Katakuri | "equal to or less than the number of DON!! cards on your opponent's field" | Every DON!! on their field (cost area and given) | The cost area only | engine/test/cards/OP08-062.test.ts |
