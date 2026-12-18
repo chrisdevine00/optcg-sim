@@ -2,6 +2,11 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-17 — The tear's rays, and the strip falls
+
+- **The strip falls away** at the bottom of the tear instead of curling up and flying past (owner): it stands a hair off the pack as it is torn, then drops with a small tilt.
+- **The tear's light is rays** (owner, chosen from five tried side by side: a burst, a glowing edge, rays, a lens streak, and a glint of the studio light; the edge and the glint could not be seen on the white pack). A faint white line runs down the tear; as the strip comes away, short white rays fan out of the opening, turning a little as they fade (owner: shorter, and turning). The others were removed.
+
 ## 2026-12-17 — Leaders in packs, and the tear's light
 
 - **A plain Leader is never one of the last two cards and has no foil** (owner). It comes in place of the 7th Common, in about one pack in seven (C 112 : L 20), which with the 12th card's keeps about 4 Leaders a box. A Leader as the 12th card (7 in 480) is always one of its alternate arts, foiled and with its burst: about 1 in 3 boxes, as before. The plain Leader's foil and its own burst are gone.
