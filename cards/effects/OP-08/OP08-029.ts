@@ -44,9 +44,6 @@ export const OP08_029: CardScript = {
                   },
                 ],
               },
-              pick: {
-                upTo: 1,
-              },
             },
             what: {
               cannotBeKOd: {

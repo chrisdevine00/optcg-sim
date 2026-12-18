@@ -27,9 +27,6 @@ export const OP08_020: CardScript = {
               filter: {
                 type: 'Drum Kingdom',
               },
-              pick: {
-                upTo: 1,
-              },
             },
             amount: 1000,
           },

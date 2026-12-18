@@ -37,9 +37,6 @@ export const OP08_016: CardScript = {
                     filter: {
                       name: 'Tony Tony.Chopper',
                     },
-                    pick: {
-                      upTo: 1,
-                    },
                   },
                   amount: 2000,
                   duration: 'thisTurn',

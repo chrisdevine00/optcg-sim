@@ -34,9 +34,6 @@ export const OP08_038: CardScript = {
               target: {
                 from: 'characters',
                 owner: 'you',
-                pick: {
-                  upTo: 1,
-                },
               },
               what: {
                 cannotBeKOd: {
