@@ -1,0 +1,20 @@
+{
+  "id": "OP08-075",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/OP08-075",
+      "date": "2026-12-18",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "fields": {
+    "triggerText": {
+      "value": "Add up to 1 DON!! card from your DON!! deck and set it as active.",
+      "upstream": null,
+      "source": "https://onepiece.limitlesstcg.com/cards/OP08-075"
+    }
+  },
+  "note": "optcgapi has no [Trigger] text; Limitless shows the printed [Trigger]. Settled on Limitless; a clear upstream defect, not a reading."
+}
