@@ -4,19 +4,67 @@ import { OP08_036 } from './OP08-036.ts';
 import { OP08_051 } from './OP08-051.ts';
 import { OP08_067 } from './OP08-067.ts';
 import { OP08_074 } from './OP08-074.ts';
+import { OP08_086 } from './OP08-086.ts';
+import { OP08_087 } from './OP08-087.ts';
+import { OP08_088 } from './OP08-088.ts';
+import { OP08_090 } from './OP08-090.ts';
+import { OP08_091 } from './OP08-091.ts';
+import { OP08_092 } from './OP08-092.ts';
+import { OP08_093 } from './OP08-093.ts';
+import { OP08_094 } from './OP08-094.ts';
+import { OP08_095 } from './OP08-095.ts';
+import { OP08_096 } from './OP08-096.ts';
+import { OP08_097 } from './OP08-097.ts';
 import { OP08_098 } from './OP08-098.ts';
+import { OP08_100 } from './OP08-100.ts';
+import { OP08_101 } from './OP08-101.ts';
+import { OP08_102 } from './OP08-102.ts';
+import { OP08_103 } from './OP08-103.ts';
+import { OP08_104 } from './OP08-104.ts';
+import { OP08_106 } from './OP08-106.ts';
+import { OP08_107 } from './OP08-107.ts';
 import { OP08_109 } from './OP08-109.ts';
 import { OP08_110 } from './OP08-110.ts';
+import { OP08_111 } from './OP08-111.ts';
+import { OP08_112 } from './OP08-112.ts';
+import { OP08_113 } from './OP08-113.ts';
+import { OP08_114 } from './OP08-114.ts';
 import { OP08_115 } from './OP08-115.ts';
+import { OP08_116 } from './OP08-116.ts';
+import { OP08_117 } from './OP08-117.ts';
 
 const SET: readonly CardScript[] = [
   OP08_036,
   OP08_051,
   OP08_067,
   OP08_074,
+  OP08_086,
+  OP08_087,
+  OP08_088,
+  OP08_090,
+  OP08_091,
+  OP08_092,
+  OP08_093,
+  OP08_094,
+  OP08_095,
+  OP08_096,
+  OP08_097,
   OP08_098,
+  OP08_100,
+  OP08_101,
+  OP08_102,
+  OP08_103,
+  OP08_104,
+  OP08_106,
+  OP08_107,
   OP08_109,
   OP08_110,
+  OP08_111,
+  OP08_112,
+  OP08_113,
+  OP08_114,
   OP08_115,
+  OP08_116,
+  OP08_117,
 ];
 export default SET;
