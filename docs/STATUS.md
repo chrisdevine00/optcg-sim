@@ -12,7 +12,7 @@ Goal: every English card released by 2026-12-18 plays fully, in Standard and Ext
 - [x] Task 1: the coverage report counts every English card
 - [x] Task 2: random Extra Regulation games in the property run
 - [x] Task 3: PLAN A2, ADR 0014, DECISIONS, STATUS, OPEN-QUESTIONS (pushed with Tasks 1 and 2)
-- [ ] Task 4: refresh the card data to 2026-12-18, check ST-37, ST-38 and the 11 promos
+- [x] Task 4: refresh the card data to 2026-12-18, check ST-37, ST-38 and the 11 promos. **The optcgapi refresh was not taken** (it drops line breaks in 268 texts and its new OP-18 rows have shifted columns and lost Triggers); the data is rebuilt from the 2026-11-28 cache (kept in `.cache/cards/`; never run `--refresh` without reading the diff). No English card is new since 2026-12-15. ST-37, ST-38 and the promos match the official list (`docs/research/ST-37-38-release-check.md`; P-040, P-108, P-116, P-118 are not on the official list yet and were checked on Limitless).
 - [ ] Task 5: OP-08 (100). Measure the pace: it sets the estimate in PLAN A2
 - [ ] Task 6: OP-07 (108)
 - [ ] Task 7: OP-06 (106)
@@ -27,7 +27,7 @@ Goal: every English card released by 2026-12-18 plays fully, in Standard and Ext
 - [ ] Task 16: the 16 held cards
 - [ ] Task 17: Done, and the readings with the owner
 
-**Next: Task 4, step 1 (refresh the card data). The OP-08 audit (Task 5 step b) is being written in parallel.**
+**Next: Task 5 (OP-08), step d: four scripting groups (Sonnet, in worktrees) and the G1 engine wave (Opus) started 2026-12-18 about 18:10. Done: audit `docs/research/m6b-audit/OP-08.md` (1 gap, 17 readings) and the OP-08 text fixes (b73b98b5). A fresh session: check `git worktree list` for `worktree-agent-*` branches with OP-08 work, merge them, then step e.**
 
 ## Design revisions (2026-12-09): slices 3 to 17 done; the owner asked (2026-12-10) for the slices to run without a stop between them
 
