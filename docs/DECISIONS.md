@@ -2,6 +2,15 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-18 — Every English card plays fully
+
+- **Request (owner):** the next project is playing friends online. Friends bring the decks they own, so a card whose effect silently does nothing makes a game wrong. All English cards, all sets, all variants, up to 2026-12-18. This comes before friend play.
+- **Decision:** script every English card released by 2026-12-18, about 1,130 cards (block 2 about 560, block 1 about 510, the 16 held cards, 10 unknown-legality promos), through the existing runbook (`docs/runbooks/new-set.md`, steps a to h) one set at a time, newest first: OP-08, OP-07, OP-06, OP-05, EB-01, ST-10 to ST-14, then OP-04 to OP-01, ST-01 to ST-09, then promos, then the held cards. Both formats are in scope (the rotation hold of PLAN risk 9 is lifted: rotated cards stay playable in Extra Regulation) and Done is gated on both. PLAN Amendment A2; design `docs/superpowers/specs/2026-12-18-every-card-design.md`; plan `docs/superpowers/plans/2026-12-18-every-card.md`.
+- **Cutoff:** 2026-12-18. Later releases follow the normal new-set runbook and are not part of this project's Done.
+- **Standing approval (owner):** each set is pushed and deployed once it has passed review and the local gate, without asking.
+- **Rulings are collected to the end (owner):** nothing stops for the owner. A card with no official ruling is scripted with the best-supported reading and logged in OPEN-QUESTIONS "Readings taken (every-card project)"; the owner goes through the list set by set at the end, and a different answer becomes a fix with a test.
+- **Rejected:** scripting by mechanic across sets (nothing playable until whole sets fill in, and reviews lose the per-set unit); scripting fast and reviewing later (ships wrong cards to friend games).
+
 ## 2026-12-18 — The Play route's cap goes to 216 KB
 
 Play rebuilds a sealed deck's printings (`poolArt` → `artsOf` → `pullArts` in `cards/src/packs.ts`), so it gained the rule that only a pack's last card can be above Rare or an alternate art, and the event's `hitSlot` flag (2026-12-17). That took the route from just under its 215 KB gzip cap to 215.1 KB. The cap is raised to 216 KB. Rejected: splitting the sealed art code into its own lazy chunk for 0.1 KB, which would add a request and a loading state to starting a sealed game.

@@ -3,6 +3,13 @@
 Unresolved ambiguities with the current best answer. Remove an entry when it is settled and the decision is logged in DECISIONS.md.
 
 
+## Readings taken (every-card project)
+
+Cards scripted on a reading with no official ruling (owner, 2026-12-18: nothing stops for the owner; the owner goes through this list at the end, set by set, one question at a time). A different answer becomes a script change with a test that fails on the old reading, and the row is marked "owner: <answer>".
+
+| Set | Card | Text (the clause) | Reading taken | Alternative | Test file |
+| --- | --- | --- | --- | --- | --- |
+
 ## PROMPT.md amendments
 
 - A1. **Approved and applied 2026-11-17.** Full Standard card pool and live updates (new milestone M6b). PROMPT.md changes: the "Done when" bullet on scripting (every Standard-legal card fully scripted; rotated cards browsable and play for their stats; new sets through a reviewed update PR), the Meta Explorer bullet (refreshed by a scheduled job that opens a PR for review), M6b added after M6 in the Phase 5 table, `meta:update` moved from M9 to M6b, and step 6 added to the `cards:update` pipeline. The owner approved the wording. Recorded in DECISIONS.md, 2026-11-17 "Full Standard card pool and live updates (M6b)"; reasoning in ADR 0014. Open check carried by ADR 0014: the Limitless API terms and both sites' robots.txt, before the update job is built.

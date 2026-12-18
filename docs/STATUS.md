@@ -1,9 +1,33 @@
 # Status
 
 **Phase:** 5 Build, slice pass (ADR 0012), starting at M0. Phases 1–4 gated 2026-10-28.
-**Milestone:** **M11 New ban list, OP-18, Franky and Luffy, playmat board: closed 2026-11-29 as release 1.1.0** (checkpoint 12, below; tag waits on the owner with `v1.0.0`). **M6b Card pool and live updates: in progress** (PLAN §2a, row 17b). Done: M6b-0, M6b-1, M6b-5, M6b-6, M6b-7; M6b-2 engine waves 1 to 4; blocks 5 and 4 scripted, reviewed and on `main` (Standard coverage 48.1%). Blocks 3 to 5 done except 16 cards waiting on the owner or kept stats-only; engine waves 1 to 8 and G68 to G71 done; Standard coverage 74.3%. **M10 Polish and release: built 2026-11-27** (review FAIL, fix round, green; release 1.0.0 deployed, not tagged: waits on the owner's S3 session, screen-reader passes and licence). **M9 Meta, drills, rules, progress: built 2026-11-26** (review FAIL, fix round, green). **M7 Tutorial and coach: built 2026-11-25**; owner's session 2 and screen-reader runs open. **M8 Review breadth: built 2026-11-26** (review FAIL, fix round, green). **M6 Deck builder: done 2026-11-23** (review FAIL, fix round, re-review 1 PASS). **M5b AI breadth: done 2026-11-23 under the time-box, with the Warlord-vs-Pirate target (65%) NOT met:** 123/200 (61.5%) every nightly, no tested change beat noise on fresh seeds (DECISIONS 2026-11-23; carried to docs/BACKLOG.md #1); the nightly asserts a 55% floor. **M4b Effects breadth: done 2026-11-16.** All 182 meta-list cards play fully. L Learning slice done 2026-11-09. M5a done 2026-11-05. M4a done 2026-10-29. M3 done 2026-11-05. M0, M1 and M2 done 2026-10-28.
+**Milestone:** **Every-card project in progress (2026-12-18): see its section below.** **M11 New ban list, OP-18, Franky and Luffy, playmat board: closed 2026-11-29 as release 1.1.0** (checkpoint 12, below; tag waits on the owner with `v1.0.0`). **M6b Card pool and live updates: in progress** (PLAN §2a, row 17b). Done: M6b-0, M6b-1, M6b-5, M6b-6, M6b-7; M6b-2 engine waves 1 to 4; blocks 5 and 4 scripted, reviewed and on `main` (Standard coverage 48.1%). Blocks 3 to 5 done except 16 cards waiting on the owner or kept stats-only; engine waves 1 to 8 and G68 to G71 done; Standard coverage 74.3%. **M10 Polish and release: built 2026-11-27** (review FAIL, fix round, green; release 1.0.0 deployed, not tagged: waits on the owner's S3 session, screen-reader passes and licence). **M9 Meta, drills, rules, progress: built 2026-11-26** (review FAIL, fix round, green). **M7 Tutorial and coach: built 2026-11-25**; owner's session 2 and screen-reader runs open. **M8 Review breadth: built 2026-11-26** (review FAIL, fix round, green). **M6 Deck builder: done 2026-11-23** (review FAIL, fix round, re-review 1 PASS). **M5b AI breadth: done 2026-11-23 under the time-box, with the Warlord-vs-Pirate target (65%) NOT met:** 123/200 (61.5%) every nightly, no tested change beat noise on fresh seeds (DECISIONS 2026-11-23; carried to docs/BACKLOG.md #1); the nightly asserts a 55% floor. **M4b Effects breadth: done 2026-11-16.** All 182 meta-list cards play fully. L Learning slice done 2026-11-09. M5a done 2026-11-05. M4a done 2026-10-29. M3 done 2026-11-05. M0, M1 and M2 done 2026-10-28.
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
+
+## Every-card project (started 2026-12-18)
+
+Goal: every English card released by 2026-12-18 plays fully, in Standard and Extra Regulation (PLAN Amendment A2; plan `docs/superpowers/plans/2026-12-18-every-card.md`; design `docs/superpowers/specs/2026-12-18-every-card-design.md`). Standing approval: each set is pushed once reviewed and through the local gate. Readings with no ruling go to OPEN-QUESTIONS "Readings taken (every-card project)" and wait for the owner until Task 17. `cards:report` "All English cards": 3,024 cards, 1,171 unscripted at the start (counts below are unscripted cards on the 2026-12-15 data; Task 4 may change them).
+
+- [x] Task 1: the coverage report counts every English card
+- [x] Task 2: random Extra Regulation games in the property run
+- [x] Task 3: PLAN A2, ADR 0014, DECISIONS, STATUS, OPEN-QUESTIONS (pushed with Tasks 1 and 2)
+- [ ] Task 4: refresh the card data to 2026-12-18, check ST-37, ST-38 and the 11 promos
+- [ ] Task 5: OP-08 (100). Measure the pace: it sets the estimate in PLAN A2
+- [ ] Task 6: OP-07 (108)
+- [ ] Task 7: OP-06 (106)
+- [ ] Task 8: OP-05 (101)
+- [ ] Task 9: EB-01 (52)
+- [ ] Task 10: ST-10 to ST-14 together (66)
+- [ ] Task 11: block 2 promos
+- [ ] Task 12: OP-04 (107), then OP-03 (102)
+- [ ] Task 13: OP-02 (98), then OP-01 (101)
+- [ ] Task 14: ST-01 to ST-09 together (110), plus the block 1 promos
+- [ ] Task 15: the remaining promos (about 100 `P` cards in all), the 10 unknown-legality promos, the stragglers in blocks 3 to 5, and anything Task 4 finds
+- [ ] Task 16: the 16 held cards
+- [ ] Task 17: Done, and the readings with the owner
+
+**Next: Task 4, step 1 (refresh the card data). The OP-08 audit (Task 5 step b) is being written in parallel.**
 
 ## Design revisions (2026-12-09): slices 3 to 17 done; the owner asked (2026-12-10) for the slices to run without a stop between them
 

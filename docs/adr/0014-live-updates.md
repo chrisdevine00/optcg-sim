@@ -11,6 +11,7 @@ Only 180 of the 2,799 cards have scripted effects (the 182 meta-list cards), the
 - **Scripting is agent-run, locally.** New cards are scripted by agents following `docs/runbooks/new-set.md`, with tests and an adversarial review per batch, then a "Scripts: <SET>" PR. There is no `script-set.yml` for now. Running it in CI with an API key is a later decision.
 - **Order.** M5b, then M6, then M6b, then M7 to M10. Within M6b, scripting goes block 5, then 4, then 3, and within each set leaders first, then cards by Limitless play frequency (from `meta:update` data). That is why `meta:update` moves from M9 to M6b-0.
 - **Block 2 is held** until the rotation after 2027-03-31 is announced, since it may rotate out. M6b's "100% of Standard" excludes it while it is held, and the cards are listed in `standard.json` `gaps` and in STATUS.
+- **Amendment, 2026-12-18 (owner):** the block 2 hold above is lifted and block 1 is added: every English card released by 2026-12-18 is scripted, for Standard and Extra Regulation (PLAN Amendment A2; DECISIONS 2026-12-18).
 - **Supporting changes.** Per-card script hashes so unrelated scripting does not invalidate records; lazy per-set script chunks; a service-worker app shell with an update prompt; a default playbook so any leader can be played against.
 
 ## Alternatives rejected
