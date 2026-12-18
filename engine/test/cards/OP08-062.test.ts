@@ -8,10 +8,7 @@ const AB = 'activate';
 const C3 = 'ST16-003'; // [Charlotte Katakuri], cost 3
 const C5 = 'ST34-001'; // [Charlotte Katakuri], cost 5
 const start = (leader: string, opp: number) =>
-  mk(
-    { leader, characters: [ID], hand: [C3, C5] },
-    { costArea: { active: opp, rested: 0 } },
-  );
+  mk({ leader, characters: [ID], hand: [C3, C5] }, { costArea: { active: opp, rested: 0 } });
 
 describe('OP08-062 Charlotte Katakuri', () => {
   it('[Activate: Main]: trashes itself, then plays a [Charlotte Katakuri] with cost 3 or more and at most the opponent DON!! count', () => {

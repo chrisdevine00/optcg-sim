@@ -7,7 +7,12 @@ const ID = 'OP08-002';
 const AB = 'activate';
 const start = (don = 1) =>
   mk(
-    { leader: { card: ID, don }, costArea: { active: 9, rested: 0 }, hand: [V.c1], deck: [V.c2, V.c3, V.c4] },
+    {
+      leader: { card: ID, don },
+      costArea: { active: 9, rested: 0 },
+      hand: [V.c1],
+      deck: [V.c2, V.c3, V.c4],
+    },
     { characters: [V.c5, V.c6] },
   );
 

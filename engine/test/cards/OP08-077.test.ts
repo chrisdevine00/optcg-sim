@@ -4,8 +4,7 @@ import { canPick, ids, L, mk } from './helpers-op08g1.ts';
 import { accept, don, expectDecision, none, payDon, pick, V } from './helpers.ts';
 
 const ID = 'OP08-077';
-const start = (leader: string) =>
-  mk({ leader, hand: [ID] }, { characters: [V.c4, V.c6, V.c7] });
+const start = (leader: string) => mk({ leader, hand: [ID] }, { characters: [V.c4, V.c6, V.c7] });
 const cast = (g: ReturnType<typeof start>) => {
   g.act({ type: 'playCard', card: g.find('p1', 'hand', ID) });
   accept(g);

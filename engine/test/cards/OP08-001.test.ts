@@ -9,7 +9,11 @@ const rested3 = { active: 4, rested: 3 };
 
 describe('OP08-001 Tony Tony.Chopper', () => {
   it('[Activate: Main]: gives up to 3 {Animal} or {Drum Kingdom} Characters 1 rested DON!! each', () => {
-    const g = mk({ leader: ID, costArea: rested3, characters: [ANIMAL.c3, DRUM3, ANIMAL.c4, V.c3] });
+    const g = mk({
+      leader: ID,
+      costArea: rested3,
+      characters: [ANIMAL.c3, DRUM3, ANIMAL.c4, V.c3],
+    });
     activate(g, g.leader('p1'), AB);
     expectDecision(g, 'choose', 'p1');
     expect(canPick(g, g.find('p1', 'characters', V.c3))).toBe(false);
@@ -17,7 +21,8 @@ describe('OP08-001 Tony Tony.Chopper', () => {
     g.act({ type: 'pick', choice: g.find('p1', 'characters', DRUM3) });
     g.act({ type: 'pick', choice: g.find('p1', 'characters', ANIMAL.c4) });
     giveMostEach(g);
-    for (const c of [ANIMAL.c3, DRUM3, ANIMAL.c4]) expect(g.card(g.find('p1', 'characters', c)).don).toBe(1);
+    for (const c of [ANIMAL.c3, DRUM3, ANIMAL.c4])
+      expect(g.card(g.find('p1', 'characters', c)).don).toBe(1);
     expect(g.card(g.find('p1', 'characters', V.c3)).don).toBe(0);
   });
 

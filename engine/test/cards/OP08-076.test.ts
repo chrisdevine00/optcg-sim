@@ -5,11 +5,9 @@ import { mk } from './helpers-op08g1.ts';
 
 const ID = 'OP08-076';
 const start = (opp: string[]) =>
-  mk(
-    { hand: [ID], costArea: { active: 3, rested: 0 } },
-    { characters: opp },
-  );
-const cast = (g: ReturnType<typeof start>) => g.act({ type: 'playCard', card: g.find('p1', 'hand', ID) });
+  mk({ hand: [ID], costArea: { active: 3, rested: 0 } }, { characters: opp });
+const cast = (g: ReturnType<typeof start>) =>
+  g.act({ type: 'playCard', card: g.find('p1', 'hand', ID) });
 
 describe("OP08-076 It's to Die For", () => {
   it('[Main]: adds up to 1 DON!! as active; with an opposing Character of 6000 power or more, 1 more', () => {
