@@ -61,6 +61,16 @@ describe('opening packs', () => {
     }
   });
 
+  it('the 11th card is a Rare; only the 12th can be above Rare (owner, 2026-12-17)', () => {
+    const last = new Set<string>();
+    for (let seed = 1; seed <= 400; seed++) {
+      const pack = openPack(spec, seeded(seed));
+      expect(rarityOf.get(pack[10]!), `pack ${seed}`).toBe('R');
+      last.add(rarityOf.get(pack[11]!)!);
+    }
+    expect([...last].sort()).toEqual(['L', 'R', 'SEC', 'SR']);
+  });
+
   it('the same numbers open the same six packs; other numbers open others', () => {
     const a = openPacks(spec, seeded(42));
     expect(a).toHaveLength(6);

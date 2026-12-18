@@ -2,7 +2,8 @@
  * Opening the sealed packs (slice 17; a live 3D pack since 2026-12-15, the owner's review).
  *
  * The next pack is in frame, sealed: it tilts under the pointer (pack-stage.ts) until Open pack is
- * pressed. The strip is torn down its side and the cards swing out onto the pile, face up. Next card
+ * pressed. The strip is torn down its side and the cards swing out onto the pile, which spins and lands
+ * face up (the top card's face shows as it turns, owner 2026-12-17). Next card
  * (or a drag) throws the top card aside; the one under it is already there to be seen. A card above
  * Rare gathers light and bursts when it comes to the top (hit-fx.ts). After the last card, Next pack
  * brings the next one in, sealed.
@@ -51,6 +52,13 @@ const RARITY: Record<string, string> = {
 export const rarityWord = (code: string): string => RARITY[code] ?? code;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/** The pile's spin as it lands: from edge on, where the 3D cards leave it, round and face up. */
+const SPIN = { from: 90, to: 720, seconds: 0.95 };
+
+/** A tap on a card: moved less than this many pixels, and let go within this many milliseconds. */
+const TAP_SLOP = 8;
+const TAP_MS = 500;
 
 /** The time `ms` from now, on the clock of a pointer event. */
 const fromNow = (ms: number): number => performance.now() + ms;
@@ -127,8 +135,15 @@ export function PackOpening({
     if (!motion || !c) return;
     let alive = true;
     let made: PackStage | null = null;
+    // A lost context shows the still pack; once the browser gives it back, the 3D pack returns.
     const lost = () => setGl('off');
+    const regained = () => {
+      if (!alive || !made) return;
+      stage.current = made;
+      setGl('on');
+    };
     c.addEventListener('webglcontextlost', lost);
+    c.addEventListener('webglcontextrestored', regained);
     void import('./pack-stage.ts')
       .then(async ({ PackStage }) => {
         if (!alive) return;
@@ -142,6 +157,7 @@ export function PackOpening({
     return () => {
       alive = false;
       c.removeEventListener('webglcontextlost', lost);
+      c.removeEventListener('webglcontextrestored', regained);
       stage.current = null;
       made?.dispose();
     };
@@ -298,6 +314,7 @@ export function PackOpening({
           pack={pack}
           arts={arts}
           cards={cards}
+          back={back}
           main={main}
           onLive={toCards}
           onInspect={onInspect}
@@ -331,6 +348,7 @@ function Cards({
   pack,
   arts,
   cards,
+  back,
   main,
   onLive,
   onInspect,
@@ -350,6 +368,8 @@ function Cards({
   /** The printing each card came as; null for its first. */
   arts: readonly (string | null)[];
   cards: ReadonlyMap<string, Card>;
+  /** The card back, seen as the pile spins. */
+  back: string;
   main: RefObject<HTMLButtonElement | null>;
   onLive: () => void;
   onInspect: (id: string, from: HTMLElement) => void;
@@ -418,19 +438,47 @@ function Cards({
     });
   }, [motion]);
 
-  /** The pile comes round face up, where the 3D stack left it edge on. */
+  /**
+   * The pile spins on from where the 3D stack left it edge on, and lands face up. While it turns only
+   * the top card and a card back are drawn, so its face and its back show in turn.
+   */
+  const spin = useRef<gsap.core.Tween | null>(null);
   useLayoutEffect(() => {
-    if (!live || !motion || !pile.current) return;
-    busy.current = fromNow(400);
+    const p = pile.current;
+    if (!live || !motion || !p) return;
+    busy.current = fromNow(SPIN.seconds * 1000 + 50);
+    p.dataset.spin = '';
     const t = gsap.fromTo(
-      pile.current,
-      { rotationY: -90, transformPerspective: 1100 },
-      { rotationY: 0, duration: 0.34, ease: 'power2.out', clearProps: 'transform' },
+      p,
+      { rotationY: SPIN.from, transformPerspective: 1100 },
+      {
+        rotationY: SPIN.to,
+        duration: SPIN.seconds,
+        ease: 'power2.out',
+        clearProps: 'transform',
+        onComplete: () => delete p.dataset.spin,
+      },
     );
+    spin.current = t;
     return () => {
       t.kill();
+      spin.current = null;
+      delete p.dataset.spin;
     };
   }, [live, motion]);
+
+  /** A band of light runs across a foil card once as it comes to the top (owner, 2026-12-17). */
+  const shine = useCallback(
+    (i: number) => {
+      const el = els.current[i];
+      if (!el || !finishOf(cards.get(pack[i] ?? ''), arts[i] ?? undefined)) return;
+      // Off and on again, so the sweep runs once more if the card comes back to the top.
+      delete el.dataset.shine;
+      void el.offsetWidth;
+      el.dataset.shine = '';
+    },
+    [cards, pack, arts],
+  );
 
   /** A card above Rare comes to the top: it gathers light, then bursts. Once each. */
   const cheer = useCallback(
@@ -491,6 +539,7 @@ function Cards({
           charge.current = null;
           delete el.dataset.charging;
           f?.burst(look.sparks);
+          shine(i);
         }, 'go+=0.1')
         .to(light, { beams: 1, duration: 0.25 }, 'go+=0.1')
         .fromTo(
@@ -513,7 +562,7 @@ function Cards({
         .to(light, { beams: big ? 0.45 : 0, glow: 0.4, duration: 0.8 }, 'go+=1.5');
       f?.start();
     },
-    [cards, pack, arts],
+    [cards, pack, arts, shine],
   );
 
   /** The light goes out as a card above Rare leaves the top. */
@@ -538,7 +587,7 @@ function Cards({
   // The first card has its moment once the pile has landed.
   useEffect(() => {
     if (!live || !motion) return;
-    const t = gsap.delayedCall(0.45, () => cheer(0));
+    const t = gsap.delayedCall(SPIN.seconds + 0.1, () => cheer(0));
     return () => {
       t.kill();
     };
@@ -555,6 +604,8 @@ function Cards({
   /** To the next or the previous card. A throw says where the card in hand goes. */
   const go = (d: 1 | -1, thrown?: { dx: number; dy: number; pace: number }) => {
     if (!live) return;
+    // Pressed on while the pile is still spinning: it lands at once.
+    if (spin.current?.isActive()) spin.current.progress(1);
     if (d === 1 && motion && !thrown) {
       // Pressed on before a card above Rare has had its moment: it has it now, and stays.
       cheer(at);
@@ -623,6 +674,8 @@ function Cards({
       gsap.to(el, { ...slot(i, i - next), duration: 0.35, ease: 'power3.out' });
     }
     if (d === 1) gsap.delayedCall(0.2, () => cheer(next));
+    // A foil that is not a hit shines as it comes up; a hit shines as it bursts.
+    if (!tierOf(cards.get(pack[next] ?? ''), arts[next] ?? undefined)) shine(next);
   };
 
   const onKey = (ev: KeyboardEvent) => {
@@ -635,7 +688,11 @@ function Cards({
 
   // Dragging the card in hand: it follows the pointer and leans into the pull; let go fast or far
   // and it is thrown, otherwise it springs back onto the pile.
-  const swallow = useRef(false);
+  /**
+   * The press on the card in hand. Only a tap opens the card (owner, 2026-12-17): a press that has not
+   * moved and is let go within `TAP_MS`. A drag, a throw or a long hold never does.
+   */
+  const press = useRef<{ x: number; y: number; t: number; moved: boolean } | null>(null);
   const speed = (trail: { t: number; x: number; y: number }[]) => {
     const b = trail[trail.length - 1];
     // The last tenth of a second of the drag, so a pause before letting go is not a throw.
@@ -645,7 +702,9 @@ function Cards({
     return { x: (b.x - a.x) / dt, y: (b.y - a.y) / dt };
   };
   const onDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
-    if (!motion || e.button !== 0 || drag.current) return;
+    if (e.button !== 0) return;
+    press.current = { x: e.clientX, y: e.clientY, t: e.timeStamp, moved: false };
+    if (!motion || drag.current) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const r = e.currentTarget.getBoundingClientRect();
     drag.current = {
@@ -682,6 +741,8 @@ function Cards({
   const onMove = (e: ReactPointerEvent<HTMLButtonElement>) => {
     const el = e.currentTarget;
     const d = drag.current;
+    const p = press.current;
+    if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) >= TAP_SLOP) p.moved = true;
     if (!motion) return;
     // No button is down: the release was missed, so the card goes back to the pile.
     if (d && e.pointerType === 'mouse' && (e.buttons & 1) === 0) return onUp(e, true);
@@ -696,7 +757,7 @@ function Cards({
     const dx = e.clientX - d.sx;
     const dy = e.clientY - d.sy;
     if (!d.moved) {
-      if (Math.hypot(dx, dy) < 8) return;
+      if (Math.hypot(dx, dy) < TAP_SLOP) return;
       d.moved = true;
       if (show.current) dim();
       gsap.killTweensOf(el);
@@ -714,8 +775,6 @@ function Cards({
     if (d && d.id !== e.pointerId) return;
     letGo();
     if (!d?.moved) return;
-    swallow.current = true;
-    window.setTimeout(() => (swallow.current = false), 0);
     const dx = e.clientX - d.sx;
     const dy = e.clientY - d.sy;
     // Where it is let go counts too: after a pause there, the pull before it was not a throw.
@@ -742,6 +801,9 @@ function Cards({
       <div className="pk-stage" ref={stage} onKeyDown={onKey}>
         <canvas ref={under} className="pk-fx" aria-hidden="true" />
         <div className="pk-spot" ref={pile} data-live={live || undefined}>
+          <span className="pk-back" aria-hidden="true">
+            <img src={back} alt="" />
+          </span>
           {pack.map((cid, i) => {
             const c = cards.get(cid);
             const top = i === at;
@@ -775,7 +837,11 @@ function Cards({
                     }
                   : {})}
                 onClick={(ev) => {
-                  if (swallow.current) return;
+                  const p = press.current;
+                  press.current = null;
+                  // A click from the keyboard (Enter, Space) has no press and is always a tap.
+                  const tap = ev.detail === 0 || (p && !p.moved && ev.timeStamp - p.t <= TAP_MS);
+                  if (!tap) return;
                   if (charge.current) go(1);
                   else onInspect(cid, ev.currentTarget);
                 }}
@@ -814,6 +880,7 @@ function Cards({
                 <span className={`pk-rarity${tier ? ' hit' : ''}`}>
                   {rarityWord(card.rarity)}
                   {landed && landed !== rarityWord(card.rarity) && ` · ${landed}`}
+                  {finishOf(card, arts[at] ?? undefined) && ' · Foil'}
                 </span>
               )}
             </p>

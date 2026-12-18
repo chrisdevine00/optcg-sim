@@ -152,7 +152,9 @@ test('every card is face up: the next one shows as soon as the top one is moved'
   await showCards(page);
   await page.waitForTimeout(700);
   const slots = opening(page).locator('.pk-slot');
-  await expect(opening(page).locator('.pk-back')).toHaveCount(0);
+  // The card back is seen only while the pile spins as it lands; then every card is face up.
+  await expect(opening(page).locator('.pk-spot[data-spin]')).toHaveCount(0);
+  await expect(opening(page).locator('.pk-back')).toBeHidden();
   const r = (await slots.first().boundingBox())!;
   await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
   await page.mouse.down();
@@ -300,3 +302,32 @@ for (const how of ['reduced motion', 'Calm'] as const)
     await expect(card.locator('.pk-front')).toBeVisible();
     await page.screenshot({ path: test.info().outputPath('still.png') });
   });
+
+test('a drag or a throw never opens the card; a tap does (owner, 2026-12-17)', async ({ page }) => {
+  await packs(page);
+  await openPack(page).click();
+  await showCards(page);
+  await expect(opening(page).locator('.pk-spot[data-spin]')).toHaveCount(0);
+  const card = opening(page).locator('.pk-card');
+  const dialog = page.locator('dialog[open]');
+  // A short pull that springs back.
+  let r = (await card.boundingBox())!;
+  await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(r.x + r.width / 2 + 40, r.y + r.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await page.waitForTimeout(400);
+  await expect(dialog).toHaveCount(0);
+  // A throw.
+  r = (await card.boundingBox())!;
+  await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(r.x + r.width / 2 + 300, r.y + r.height / 2 - 30, { steps: 4 });
+  await page.mouse.up();
+  await expect(count(page)).toHaveText('Card 2 of 12');
+  await page.waitForTimeout(400);
+  await expect(dialog).toHaveCount(0);
+  // A tap.
+  await card.click();
+  await expect(dialog).toHaveCount(1);
+});

@@ -2,6 +2,16 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-17 — The sealed packs after the owner's third review
+
+- **Context:** the owner opened packs locally and asked for: light instead of confetti in the tear; the spin to show the top card's face; a tap on a card, not a drag or a throw, to open it; no Esc tag in the card details; foils that are easier to see; only the 12th card above Rare. They also saw later packs as plain white in Safari.
+- **Only the 12th card can be above Rare** (owner): Super Rare, Leader, Secret Rare, or any alternate printing, an alternate art of a Rare included. The 11th is always a plain Rare. So a pack has at most one burst and six packs at most six. The 12th card's odds are the old two slots' put into one (R 248, SR 140, L 80, SEC 12 in 480), so the rates per box are unchanged, and so are the alternate arts' (`pullArts(..., hitOnly)`, slot `hit` in the pack file). Events saved before today keep the printings they were opened with (`hitSlot` on the event).
+- **The tear** throws no foil confetti: a line of light runs down the tear and flares as the strip comes away.
+- **The spin:** the card images come from optcgapi.com, which does not let a page draw them in 3D, so the 3D stack cannot wear the top card's face. The 3D cards now turn only to edge on, and the page's own pile spins on from there, with the top card's face one way round and the card back the other, and lands face up. **Rejected:** dropping the spin, which the owner liked.
+- **A tap opens a card; nothing else does:** a press that moved less than 8 px and was let go within half a second. A drag, a throw or a long hold never opens it; Enter and Space still do. Before this, the click that followed a drag was swallowed only when it came at once, and on touch it comes later.
+- **Foils:** stronger, a band of light sweeps across a foil as it comes to the top, and the rarity line says "Foil".
+- **The white pack in Safari is not reproduced:** in Playwright's WebKit and in real Safari driven by safaridriver, every pack showed its art, with and without the change. Two safeguards: the pack's picture is sent to the graphics card again with each pack, and the 3D pack comes back after the browser restores a lost context. The owner is to check in Safari.
+
 ## 2026-12-17 — The sealed packs after the owner's second review
 
 - **Context:** the owner opened packs on the live site: the pack leaned, bent and shone too much; the strip was too wide; a grabbed card could stick to the mouse; cards should not be turned over one by one; the pile's offset was too big; and the last two cards of a pack are its foils.

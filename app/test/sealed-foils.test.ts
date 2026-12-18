@@ -2,8 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { PACKS, pullArts, openPacks, type Card } from '@optcg/cards';
-import { finishOf } from '../src/sealed/hit-fx.ts';
+import { alternateKind, PACKS, pullArts, openPacks, type Card } from '@optcg/cards';
+import { finishOf, tierOf } from '../src/sealed/hit-fx.ts';
 
 const file = fileURLToPath(new URL('../../cards/data/sets/OP-18.json', import.meta.url));
 const cards = new Map(
@@ -31,6 +31,32 @@ describe('the foil of a card', () => {
     expect(finishOf(card('OP18-049'), art('OP18-049', /^TR$/))).toBe('special');
     expect(finishOf(card('OP18-031'), art('OP18-031', /manga/i))).toBe('manga');
     expect(finishOf(card('OP18-118'), art('OP18-118', /alternate/i))).toBe('secret');
+  });
+  it('bursts on the 12th card only, at most once a pack, at the same rates per box', () => {
+    const spec = PACKS['OP-18']!;
+    let s = 11;
+    const draw = (n: number) => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) % n;
+    const n = 6000;
+    const packs = openPacks(spec, draw, n);
+    const arts = pullArts(spec, packs, cards, draw, true);
+    let alternates = 0;
+    packs.forEach((p, i) =>
+      p.forEach((id, k) => {
+        const a = arts[i]![k] ?? undefined;
+        if (k < 11) expect(tierOf(card(id), a), `${id} at ${k + 1}`).toBeNull();
+        const c = card(id)!;
+        if (
+          alternateKind(
+            c,
+            c.artworks.find((x) => x.artworkId === a),
+          )
+        )
+          alternates++;
+      }),
+    );
+    // About 1.9 rarer printings in a 24-pack box, as before.
+    expect((alternates / n) * 24).toBeGreaterThan(1.5);
+    expect((alternates / n) * 24).toBeLessThan(2.3);
   });
   it('is on the last two cards of a pack, and on no other', () => {
     const spec = PACKS['OP-18']!;

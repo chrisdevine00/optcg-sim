@@ -173,9 +173,6 @@ export function Inspector({ card, position, onPrev, onNext, deckArt, onClose }: 
         >
           ✕
         </button>
-        <kbd className="esc-hint" aria-hidden="true">
-          Esc
-        </kbd>
       </header>
       <div className="inspector-body">
         <div className="inspector-art">

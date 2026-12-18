@@ -26,15 +26,12 @@ import {
   ExtrudeGeometry,
   FrontSide,
   Group,
-  InstancedMesh,
   type Material,
-  Matrix4,
   Mesh,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
   NeutralToneMapping,
-  Object3D,
   PerspectiveCamera,
   PlaneGeometry,
   PMREMGenerator,
@@ -68,7 +65,6 @@ const CARD_W = 0.8;
 const CARD_H = (CARD_W * 88) / 63;
 const CARD_D = 0.045;
 const ROWS = 72;
-const SHREDS = 90;
 
 /** A cheap repeatable random, so the pack's creases are the same each time. */
 function rng(seed: number) {
@@ -285,10 +281,9 @@ export class PackStage {
   private stripGroup = new Group();
   private sheets: Sheet[] = [];
   private stack = new Group();
-  private shreds: InstancedMesh;
-  private shred: { p: number[]; v: number[]; r: number[]; w: number[]; life: number; s: number }[] =
-    [];
   private glow: Mesh;
+  /** The light along the tear as it runs down (owner, 2026-12-17: light, not confetti). */
+  private seam: Mesh;
   private inner = new PointLight(0xffe2a0, 0, 4);
   private key = new DirectionalLight(0xffffff, 1.7);
   private box: StageBox = { w: 1, h: 1, cx: 0.5, cy: 0.5, card: 240 };
@@ -313,6 +308,8 @@ export class PackStage {
   private tl: gsap.core.Timeline | null = null;
   private held: { x: number; y: number } | null = null;
   private trash: { dispose(): void }[] = [];
+  /** The pack's printed front, sent to the graphics card again with each pack. */
+  private art: Texture | null = null;
   /** Resolves once the pack can be drawn with its art on it. */
   ready: Promise<void>;
 
@@ -391,16 +388,6 @@ export class PackStage {
     this.scene.add(this.stack);
     this.trash.push(cardBack, edge, face, deck);
 
-    const bit = new PlaneGeometry(0.03, 0.014);
-    const bits = new MeshStandardMaterial({ metalness: 1, roughness: 0.2, side: DoubleSide });
-    this.shreds = new InstancedMesh(bit, bits, SHREDS);
-    this.shreds.frustumCulled = false;
-    this.shreds.visible = false;
-    const tints = [0xffffff, 0xffd84a, 0xc9d6ee, 0xd94a5c];
-    for (let i = 0; i < SHREDS; i++) this.shreds.setColorAt(i, new Color(tints[i % tints.length]));
-    this.scene.add(this.shreds);
-    this.trash.push(bit, bits, this.shreds);
-
     const gm = glowMap();
     const gmat = new MeshBasicMaterial({
       map: gm,
@@ -415,6 +402,19 @@ export class PackStage {
     this.glow.position.set(TEAR - 0.5, 0, 0.03);
     this.glow.scale.set(0.9, 2.1, 1);
     this.hand.add(this.glow);
+    const smat = new MeshBasicMaterial({
+      map: gm,
+      color: 0xfff1c8,
+      transparent: true,
+      blending: AdditiveBlending,
+      depthWrite: false,
+      opacity: 0,
+    });
+    this.seam = new Mesh(ggeo, smat);
+    this.seam.position.set(TEAR - 0.5, H / 2, 0.09);
+    this.seam.scale.set(0.14, 0.001, 1);
+    this.hand.add(this.seam);
+    this.trash.push(smat);
     this.inner.position.set(TEAR - 0.42, 0, 0.1);
     this.hand.add(this.inner);
     this.trash.push(gm, gmat, ggeo);
@@ -430,6 +430,7 @@ export class PackStage {
         art.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
         front.map = art;
         front.needsUpdate = true;
+        this.art = art;
         this.trash.push(art);
       });
   }
@@ -580,9 +581,14 @@ export class PackStage {
   /** A sealed pack comes into view, from the right. */
   deal(first: boolean) {
     this.tl?.kill();
+    // Safari (owner, 2026-12-17) showed later packs without their art. Uploading the picture again
+    // with each pack costs one frame's upload and keeps a texture the browser dropped from showing
+    // as a blank pack.
+    if (this.art) this.art.needsUpdate = true;
     Object.assign(this.act, { tear: 0, mouth: 0, puff: 1, bendY: 0, twist: 0, shake: 0, spin: 0 });
     this.stack.visible = false;
-    this.shreds.visible = false;
+    (this.seam.material as MeshBasicMaterial).opacity = 0;
+    this.seam.scale.x = 0.14;
     this.body.visible = this.stripGroup.visible = true;
     this.stripGroup.position.set(0, 0, 0);
     this.stripGroup.rotation.set(0, 0, 0);
@@ -613,24 +619,6 @@ export class PackStage {
     this.start();
   }
 
-  /** Foil flies off the tear, from height `y` on it. */
-  private spray(y: number, n: number, force: number) {
-    this.shreds.visible = true;
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const f = force * (0.35 + Math.random());
-      this.shred.push({
-        p: [TEAR - 0.5 + this.body.position.x, y + this.body.position.y, 0.08],
-        v: [Math.cos(a) * f * 0.8 + 0.5, Math.sin(a) * f + 0.9, Math.random() * f],
-        r: [Math.random() * 6, Math.random() * 6, 0],
-        w: [(Math.random() - 0.5) * 24, (Math.random() - 0.5) * 24, 0],
-        life: 1.5 + Math.random() * 0.7,
-        s: 0.6 + Math.random() * 1.6,
-      });
-    }
-    if (this.shred.length > SHREDS) this.shred.splice(0, this.shred.length - SHREDS);
-  }
-
   /** Opens the pack: the strip torn down its side, the cards out of it, and onto the page's pile. */
   open(done: () => void) {
     this.tl?.kill();
@@ -641,7 +629,7 @@ export class PackStage {
     const glow = this.glow.material as MeshBasicMaterial;
     // The stack's size when its front face covers the page's card exactly.
     const land = this.box.card / (CARD_W * this.px);
-    let sprayed = 0;
+    const seam = this.seam.material as MeshBasicMaterial;
     const tl = gsap.timeline({ onComplete: done });
     this.tl = tl;
     tl.to(b.position, { x: 0, y: -0.05, z: -0.35, duration: 0.3, ease: 'power2.inOut' }, 0)
@@ -649,27 +637,16 @@ export class PackStage {
       .to(this.act, { bendY: 0.08, puff: 1.35, duration: 0.3, ease: 'power2.inOut' }, 0)
       // The pull: fast, the pack leaning against it.
       .to(b.position, { z: 0.75, y: 0.04, duration: 0.22, ease: 'power3.out' }, 0.3)
-      .to(
-        this.act,
-        {
-          tear: 1,
-          duration: 0.62,
-          ease: 'power2.in',
-          onUpdate: () => {
-            const step = Math.floor(this.act.tear * 16);
-            if (step > sprayed) {
-              this.spray(H / 2 - this.act.tear * H, 2, 1);
-              sprayed = step;
-            }
-          },
-        },
-        0.3,
-      )
+      .to(this.act, { tear: 1, duration: 0.62, ease: 'power2.in' }, 0.3)
+      // Light shows along the tear as it runs down, then flares as the strip comes away.
+      .to(seam, { opacity: 1, duration: 0.12 }, 0.3)
       .to(b.rotation, { x: -0.08, y: -0.19, z: -0.12, duration: 0.6, ease: 'power2.in' }, 0.32)
       .to(this.act, { bendY: -0.08, twist: 0.06, duration: 0.5, ease: 'power1.in' }, 0.36)
       .to(this.act, { shake: 1, duration: 0.5, ease: 'power2.in' }, 0.35)
       // The strip comes away and flies past the camera; light pours out of the side.
-      .add(() => this.spray(-0.2, 46, 2.3), 0.92)
+      .to(seam, { opacity: 1, duration: 0.06 }, 0.9)
+      .to(this.seam.scale, { x: 0.42, duration: 0.14, ease: 'power2.out' }, 0.9)
+      .to(seam, { opacity: 0, duration: 0.4, ease: 'power1.in' }, 1.02)
       .to(
         this.stripGroup.position,
         { x: 1.9, y: -0.3, z: 2.6, duration: 0.75, ease: 'power2.out' },
@@ -693,7 +670,7 @@ export class PackStage {
       .to(b.position, { x: -0.35, y: 0.1, z: 0.1, duration: 0.45, ease: 'power3.out' }, 0.95);
 
     // The cards: out of the side, up and over, and down on the pile edge on: the page's own pile
-    // takes over there and comes round face up.
+    // takes over there and spins on, face up at the end (PackOpening.tsx).
     tl.add(() => {
       st.visible = true;
       st.scale.setScalar(1);
@@ -709,7 +686,8 @@ export class PackStage {
       .to(b.position, { x: -2.6, y: -2.6, z: -1.2, duration: 0.75, ease: 'power2.in' }, 1.4)
       .to(b.rotation, { x: 1.2, y: -1.1, z: 2.1, duration: 0.75, ease: 'power1.in' }, 1.4)
       .to(st.position, { x: 0.1, y: 0.12, z: 1, duration: 0.34, ease: 'sine.inOut' }, 1.56)
-      .to(st.rotation, { x: 0, y: Math.PI * 1.5, z: 0, duration: 0.6, ease: 'power1.in' }, 1.5)
+      // A quarter turn to edge on: the page's pile spins on from there, the top card's face showing.
+      .to(st.rotation, { x: 0, y: Math.PI / 2, z: 0, duration: 0.6, ease: 'power1.in' }, 1.5)
       .to(st.scale, { x: land, y: land, z: land, duration: 0.45, ease: 'power1.inOut' }, 1.6)
       .to(st.position, { x: 0, y: 0, z: 0, duration: 0.22, ease: 'power2.in' }, 1.9);
     this.start();
@@ -721,7 +699,6 @@ export class PackStage {
     this.tl = null;
     cancelAnimationFrame(this.raf);
     this.raf = 0;
-    this.shred = [];
     this.renderer.clear();
   }
 
@@ -765,28 +742,10 @@ export class PackStage {
     this.key.position.set(-1.5 + s.ry.v * 5 + sweep * 2, 2 - s.rx.v * 4, 4);
     if (this.body.visible) this.bend();
 
-    const o = new Object3D();
-    const none = new Matrix4().makeScale(0, 0, 0);
-    for (let i = 0; i < SHREDS; i++) {
-      const b = this.shred[i];
-      if (!b || b.life <= 0) {
-        this.shreds.setMatrixAt(i, none);
-        continue;
-      }
-      b.life -= dt;
-      b.v[1]! -= 3.4 * dt;
-      for (let a = 0; a < 3; a++) {
-        b.v[a]! *= 1 - 1.1 * dt;
-        b.p[a]! += b.v[a]! * dt;
-        b.r[a]! += b.w[a]! * dt;
-      }
-      o.position.set(b.p[0]!, b.p[1]!, b.p[2]!);
-      o.rotation.set(b.r[0]!, b.r[1]!, 0);
-      o.scale.setScalar(b.s * Math.min(1, b.life * 2.5));
-      o.updateMatrix();
-      this.shreds.setMatrixAt(i, o.matrix);
-    }
-    this.shreds.instanceMatrix.needsUpdate = true;
+    // The light along the tear reaches as far down as the tear has run.
+    const torn = this.act.tear * H;
+    this.seam.scale.y = Math.max(torn, 0.001);
+    this.seam.position.y = H / 2 - torn / 2;
     this.renderer.render(this.scene, this.camera);
   }
 

@@ -42,7 +42,13 @@ function drawer(seed: number) {
  */
 export function artsOf(e: SealedEvent, cards: ReadonlyMap<string, Card>): (string | null)[][] {
   if (!e.alternates) return e.packs.map((p) => p.map(() => null));
-  return pullArts(sealedSpec(e.set), e.packs, cards, drawer((e.seed ^ 0x5bd1e995) >>> 0));
+  return pullArts(
+    sealedSpec(e.set),
+    e.packs,
+    cards,
+    drawer((e.seed ^ 0x5bd1e995) >>> 0),
+    e.hitSlot === true,
+  );
 }
 
 /**
@@ -93,6 +99,7 @@ export function newEvent(o: {
     tier: o.tier,
     packs: packsFor(o.seed),
     alternates: true,
+    hitSlot: true,
     opened: 0,
     deck: [],
     opponents,

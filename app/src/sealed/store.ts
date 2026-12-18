@@ -24,6 +24,11 @@ export interface SealedEvent {
   packs: string[][];
   /** The packs can hold alternate arts (events from 2026-12-15 on; model.ts `artsOf`). */
   alternates?: boolean;
+  /**
+   * Only the last card of a pack can be above Rare or an alternate art (events from 2026-12-17 on,
+   * the owner's call; model.ts `artsOf`). Earlier events keep the printings they were opened with.
+   */
+  hitSlot?: boolean;
   /** How many packs the player has turned over. */
   opened: number;
   /** The player's deck, one card number per copy. */
@@ -73,6 +78,7 @@ function clean(x: unknown): SealedEvent | null {
     ),
     started: e.started === true,
     ...(e.alternates === true ? { alternates: true } : {}),
+    ...(e.hitSlot === true ? { hitSlot: true } : {}),
   };
 }
 

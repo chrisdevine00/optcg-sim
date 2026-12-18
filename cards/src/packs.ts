@@ -13,6 +13,11 @@ export interface PackSlot {
   count: number;
   /** Rarity → relative weight. */
   odds: Record<string, number>;
+  /**
+   * The pack's hit: the only slot whose cards can come as an alternate printing (`pullArts` with
+   * `hitOnly`). OP-18's is its 12th card (owner, 2026-12-17).
+   */
+  hit?: boolean;
 }
 export interface PackSpec {
   set: string;
@@ -106,31 +111,45 @@ export function alternateKind(card: Card, art: Artwork | undefined): AlternateKi
  * used twice for every card, known or not, so the answer for one card does not depend on which others
  * are loaded; `openPacks` has its own, so the same seed still opens the same cards.
  * A printing's chance is its share of the kind's rate per box over how often the card is pulled.
+ *
+ * With `hitOnly` (events from 2026-12-17 on), only a card of the pack's hit slot can come as a rarer
+ * printing, so a pack holds at most one; the rates per box stay the same. Without it, any card can,
+ * as events saved before then were opened.
  */
 export function pullArts(
   spec: PackSpec,
   packs: readonly (readonly string[])[],
   cards: ReadonlyMap<string, Card>,
   draw: Draw,
+  hitOnly = false,
 ): (string | null)[][] {
   const a = spec.alternates;
   if (!a) return packs.map((p) => p.map(() => null));
   const own = (c: Card) => c.artworks.filter((x) => x.product === spec.set && x.imageUrls.full);
   const rarityOf = new Map(Object.entries(spec.cards).flatMap(([r, l]) => l.map((id) => [id, r])));
+  // Which place in a pack each slot fills.
+  const slotAt: PackSlot[] = spec.slots.flatMap((s) => Array<PackSlot>(s.count).fill(s));
+  const hits = spec.slots.filter((s) => s.hit);
   const STEPS = 1_000_000;
-  const artOf = (id: string): string | null => {
+  const artOf = (id: string, place: number): string | null => {
     const roll = draw(STEPS) / STEPS;
     const pick = draw(STEPS);
     const c = cards.get(id);
     const rarity = rarityOf.get(id);
     if (!c || !rarity) return null;
-    const perBox = (perPack(spec, rarity) * a.packsPerBox) / spec.cards[rarity]!.length;
-    let at = 0;
-    for (const x of own(c)) {
-      const k = alternateKind(c, x);
-      if (!k) continue;
-      at += a.perBox[k] / a.printings[k] / perBox;
-      if (roll < at) return x.artworkId;
+    // How often this card is pulled in a box, from the places that can give a rarer printing.
+    const pulls = hitOnly
+      ? hits.reduce((s, h) => s + h.count * slotOdds(h, rarity), 0)
+      : perPack(spec, rarity);
+    const perBox = (pulls * a.packsPerBox) / spec.cards[rarity]!.length;
+    if (!hitOnly || slotAt[place]?.hit) {
+      let at = 0;
+      for (const x of own(c)) {
+        const k = alternateKind(c, x);
+        if (!k) continue;
+        at += a.perBox[k] / a.printings[k] / perBox;
+        if (roll < at) return x.artworkId;
+      }
     }
     // Pictures at the card's own rarity are equally likely.
     const plain = own(c).filter((x) => alternateKind(c, x) === null);

@@ -110,6 +110,34 @@
 .pk-card {
   cursor: pointer;
 }
+/* The pile spinning as it lands: the top card's face one way round, a card back the other. The
+   cards under the top one are left out while it turns, as a flat pile cannot be ordered in 3D. */
+.pk-back {
+  display: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+}
+.pk-back img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pk-spot[data-spin] {
+  transform-style: preserve-3d;
+}
+.pk-spot[data-spin] .pk-back {
+  display: block;
+}
+.pk-spot[data-spin] .pk-slot {
+  backface-visibility: hidden;
+}
+.pk-spot[data-spin] .pk-slot:not(.pk-card) {
+  visibility: hidden;
+}
 .pk-card.held {
   cursor: grabbing;
 }
@@ -158,7 +186,7 @@
 .pk-holo {
   --x: calc(var(--hx, 0.35) * 100%);
   --y: calc(var(--hy, 0.3) * 100%);
-  --glare: radial-gradient(circle at var(--x) var(--y), var(--c-white-35), transparent 50%);
+  --glare: radial-gradient(circle at var(--x) var(--y), var(--c-white-55), transparent 55%);
   --rainbow: repeating-linear-gradient(
     115deg,
     var(--c-pink-45) 0%,
@@ -180,7 +208,7 @@
     100% 100%,
     190% 190%;
   mix-blend-mode: color-dodge;
-  opacity: 0.5;
+  opacity: 0.62;
   pointer-events: none;
 }
 /* Rare: plain foil, one soft band of light. */
@@ -195,10 +223,10 @@
       var(--c-violet-55) 55%,
       transparent 66%
     );
-  opacity: 0.45;
+  opacity: 0.6;
 }
 .pk-holo[data-foil='leader'] {
-  opacity: 0.45;
+  opacity: 0.58;
 }
 /* Secret Rare: gold in the rainbow, a gold edge, and the textured surface. */
 .pk-holo[data-foil='secret'] {
@@ -212,10 +240,10 @@
       var(--c-amber-60) 27%
     );
   box-shadow: inset 0 0 0 5px var(--c-amber-60);
-  opacity: 0.55;
+  opacity: 0.68;
 }
 .pk-holo[data-foil='special'] {
-  opacity: 0.62;
+  opacity: 0.74;
 }
 /* Manga art: silver over the black and white panels, so they stay readable. */
 .pk-holo[data-foil='manga'] {
@@ -228,7 +256,41 @@
       var(--c-cyan-50) 18%,
       var(--c-white-20) 27%
     );
-  opacity: 0.55;
+  opacity: 0.68;
+}
+/* A foil coming to the top: one band of light runs across it, and the foil flares a moment. */
+.pk.moving .pk-slot[data-shine] .pk-holo {
+  animation: pk-flare 1100ms ease-out;
+}
+.pk.moving .pk-slot[data-shine] .pk-front::after {
+  content: '';
+  position: absolute;
+  inset: -10% -70%;
+  z-index: 6;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    var(--c-white-35) 45%,
+    var(--c-white-85) 50%,
+    var(--c-white-35) 55%,
+    transparent 60%
+  );
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: pk-sweep 850ms 60ms cubic-bezier(0.3, 0.1, 0.3, 1) both;
+}
+@keyframes pk-sweep {
+  from {
+    translate: -70% 0;
+  }
+  to {
+    translate: 70% 0;
+  }
+}
+@keyframes pk-flare {
+  30% {
+    opacity: 1;
+  }
 }
 /* The embossed lines of a textured card. */
 .pk-holo:is(
