@@ -427,7 +427,7 @@ export class PackStage {
       opacity: 0,
     });
 
-    // Six wide, soft rays, evenly round, with a soft glow at their middle.
+    // Six slim, soft rays, evenly round, with a soft glow at their middle.
     const rm = rayMap();
     const rgeo = new PlaneGeometry(1, 1);
     rgeo.translate(0, 0.5, 0);
@@ -441,7 +441,7 @@ export class PackStage {
       });
       const ray = new Mesh(rgeo, m);
       ray.rotation.z = (Math.PI * 2 * i) / 6;
-      ray.scale.set(0.26, 0.001, 1);
+      ray.scale.set(0.15, 0.001, 1);
       this.rays.add(ray);
       this.trash.push(m);
     }
@@ -686,34 +686,34 @@ export class PackStage {
       tl.fromTo(
         r.scale,
         { y: 0.05 },
-        { y: 0.95, duration: 0.32, ease: 'power3.out', ...later },
+        { y: 0.6, duration: 0.22, ease: 'power3.out', ...later },
         end,
       ).fromTo(
         r.material as MeshBasicMaterial,
         { opacity: 0.95 },
-        { opacity: 0, duration: 0.7, ease: 'power2.in', ...later },
+        { opacity: 0, duration: 0.4, ease: 'power2.in', ...later },
         end,
       );
     });
     tl.fromTo(
       core!.scale,
       { x: 0.1, y: 0.1 },
-      { x: 0.75, y: 0.75, duration: 0.25, ease: 'power2.out', ...later },
+      { x: 0.45, y: 0.45, duration: 0.18, ease: 'power2.out', ...later },
       end,
     )
       .fromTo(
         core!.material as MeshBasicMaterial,
         { opacity: 1 },
-        { opacity: 0, duration: 0.5, ease: 'power2.in', ...later },
+        { opacity: 0, duration: 0.3, ease: 'power2.in', ...later },
         end,
       )
       .fromTo(
         this.rays.rotation,
         { z: 0 },
-        { z: -0.6, duration: 0.8, ease: 'power1.out', ...later },
+        { z: -0.45, duration: 0.45, ease: 'power1.out', ...later },
         end,
       )
-      .fromTo(this.inner, { intensity: 6 }, { intensity: 0, duration: 0.6, ...later }, end);
+      .fromTo(this.inner, { intensity: 6 }, { intensity: 0, duration: 0.35, ...later }, end);
   }
 
   /** Opens the pack: the strip torn down its side, the cards out of it, and onto the page's pile. */
