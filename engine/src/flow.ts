@@ -516,7 +516,10 @@ export function beginAttack(d: Draft, p: PlayerId, attacker: InstanceId, target:
   for (const id of [...ids].reverse()) {
     const m = d.s.mods.find((x) => x.id === id);
     if (!m?.ab) continue;
-    const card = m.source ?? attacker;
+    // The price outlives its source (OP08-043 lasts through the opponent's next turn, review
+    // m6b-OP-08 R1): once the source has left the field its instance is gone, so the attacker
+    // stands in as the frame's card. The ability lives in the modifier (`mod-<id>`), not the card.
+    const card = m.source && d.s.cards[m.source] ? m.source : attacker;
     pushEffect(d, card, d.card(card).card, m.ab, p, 'effect');
   }
 }
