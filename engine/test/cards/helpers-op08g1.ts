@@ -19,3 +19,5 @@ export const DRUM3 = 'OP08-009'; // {Drum Kingdom}, cost 3 / 5000
 export const ANIMAL = { c3: 'ST12-004', c4: 'OP15-107' } as const; // {Animal}, cost 3 / 5000, cost 4 / 6000
 export const BIGMOM = { c4: 'OP03-106', c5: 'OP13-070' } as const; // {Big Mom Pirates} cost 4 / 6000, 5 / 7000
 export const WB = { c3: 'OP03-007', c4: 'OP03-006', c5: 'OP02-006' } as const; // {Whitebeard Pirates}
+/** {Animal} vanillas with 4000 power or less: cost 1 / 3000 and cost 2 / 4000. */
+export const ANIMAL_SMALL = { a3: 'OP02-084', a4: 'OP03-035' } as const;
