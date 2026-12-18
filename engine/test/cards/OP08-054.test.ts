@@ -5,13 +5,12 @@ import { counterGame } from './helpers-op14g4.ts';
 import { deckOf, idsOf, optionIds, PLAIN_PURPLE, V, WB3, WB4, WB_EVENT } from './helpers-op08g3.ts';
 
 const ID = 'OP08-054';
-const start = (top: string) =>
-  counterGame(ID, { leader: PLAIN_PURPLE, deck: deckOf([top, V.c2]) });
+const start = (top: string) => counterGame(ID, { leader: PLAIN_PURPLE, deck: deckOf([top, V.c2]) });
 const buff = (g: ReturnType<typeof start>) => {
   pick(g, [g.leader('p1')]);
 };
 
-describe('OP08-054 You Can\'t Take Our King This Early in the Game.', () => {
+describe("OP08-054 You Can't Take Our King This Early in the Game.", () => {
   it('[Counter] +3000 to your Leader for the battle, then plays a revealed Whitebeard Pirates Character of cost 3 or less', () => {
     const g = start(WB3);
     buff(g);

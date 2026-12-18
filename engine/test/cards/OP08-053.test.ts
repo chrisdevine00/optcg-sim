@@ -8,8 +8,7 @@ import { deckOf, idsOf, mk, PLAIN_PURPLE, V, WB3, WB4, WB_LEADER } from './helpe
 
 const ID = 'OP08-053';
 const LUFFY = 'ST13-014'; // [Monkey.D.Luffy], not a Whitebeard Pirates card
-const start = (top: string[], leader = WB_LEADER) =>
-  mk({ leader, hand: [ID], deck: deckOf(top) });
+const start = (top: string[], leader = WB_LEADER) => mk({ leader, hand: [ID], deck: deckOf(top) });
 
 describe('OP08-053 Thank You...for Loving Me!!', () => {
   it('[Main] looks at 3, adds a Whitebeard Pirates card to your hand, the rest go to the bottom in any order', () => {
