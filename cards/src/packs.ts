@@ -36,6 +36,11 @@ export interface PackSpec {
     perBox: Record<AlternateKind, number>;
     /** How many printings of a kind the product has, cards of other sets included. */
     printings: Record<AlternateKind, number>;
+    /**
+     * Cards of each rarity a pack held before 2026-12-17, when the slots changed: events saved before
+     * then (`pullArts` without `hitOnly`) keep the printings they were opened with.
+     */
+    perPackBefore?: Record<string, number>;
   };
   /** Card numbers by rarity (the set's base printings). */
   cards: Record<string, string[]>;
@@ -140,8 +145,19 @@ export function pullArts(
     // How often this card is pulled in a box, from the places that can give a rarer printing.
     const pulls = hitOnly
       ? hits.reduce((s, h) => s + h.count * slotOdds(h, rarity), 0)
-      : perPack(spec, rarity);
+      : (a.perPackBefore?.[rarity] ?? perPack(spec, rarity));
     const perBox = (pulls * a.packsPerBox) / spec.cards[rarity]!.length;
+    // A Leader in the hit slot is there as one of its rarer printings (owner, 2026-12-17): its
+    // plain printing comes in place of a Common, never last.
+    if (hitOnly && slotAt[place]?.hit && c.category === 'Leader') {
+      const rare = own(c).flatMap((x) => {
+        const k = alternateKind(c, x);
+        return k ? [{ x, w: a.perBox[k] / a.printings[k] }] : [];
+      });
+      const total = rare.reduce((s, r) => s + r.w, 0);
+      let at = roll * total;
+      for (const r of rare) if ((at -= r.w) < 0) return r.x.artworkId;
+    }
     if (!hitOnly || slotAt[place]?.hit) {
       let at = 0;
       for (const x of own(c)) {

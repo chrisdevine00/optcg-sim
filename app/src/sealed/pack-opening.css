@@ -225,9 +225,6 @@
     );
   opacity: 0.6;
 }
-.pk-holo[data-foil='leader'] {
-  opacity: 0.58;
-}
 /* Secret Rare: gold in the rainbow, a gold edge, and the textured surface. */
 .pk-holo[data-foil='secret'] {
   background-image:

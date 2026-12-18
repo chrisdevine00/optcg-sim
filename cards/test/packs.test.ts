@@ -39,8 +39,8 @@ describe('the OP-18 pack file', () => {
     expect(spec.source).toMatch(/does not publish/);
   });
 
-  it('averages 7 Commons and 3 Uncommons a pack, and about 4 Leaders a box', () => {
-    expect(perPack(spec, 'C')).toBe(7);
+  it('averages 7 Commons or Leaders and 3 Uncommons a pack, and about 4 Leaders a box', () => {
+    expect(perPack(spec, 'C') + perPack(spec, 'L')).toBeCloseTo(7, 1);
     expect(perPack(spec, 'UC')).toBe(3);
     expect(perPack(spec, 'L') * 24).toBeCloseTo(4, 1);
     expect(perPack(spec, 'SR') * 24).toBeCloseTo(7, 1);
@@ -49,26 +49,30 @@ describe('the OP-18 pack file', () => {
 });
 
 describe('opening packs', () => {
-  it('a pack is 12 different cards of the set: 7 Commons, 3 Uncommons, 2 Rare or better', () => {
+  it('a pack is 12 different cards: 7 Commons (one may be a Leader), 3 Uncommons, 2 Rares or better', () => {
     for (let seed = 1; seed <= 200; seed++) {
       const pack = openPack(spec, seeded(seed));
       expect(pack).toHaveLength(12);
       expect(new Set(pack).size).toBe(12);
       const r = pack.map((id) => rarityOf.get(id));
-      expect(r.filter((x) => x === 'C')).toHaveLength(7);
-      expect(r.filter((x) => x === 'UC')).toHaveLength(3);
-      expect(r.filter((x) => x !== 'C' && x !== 'UC')).toHaveLength(2);
+      expect(r.slice(0, 7).every((x) => x === 'C' || x === 'L')).toBe(true);
+      expect(r.slice(7, 10)).toEqual(['UC', 'UC', 'UC']);
+      expect(r.slice(10).every((x) => x !== 'C' && x !== 'UC')).toBe(true);
     }
   });
 
   it('the 11th card is a Rare; only the 12th can be above Rare (owner, 2026-12-17)', () => {
     const last = new Set<string>();
-    for (let seed = 1; seed <= 400; seed++) {
+    const leaderAt = new Set<number>();
+    for (let seed = 1; seed <= 1500; seed++) {
       const pack = openPack(spec, seeded(seed));
       expect(rarityOf.get(pack[10]!), `pack ${seed}`).toBe('R');
       last.add(rarityOf.get(pack[11]!)!);
+      pack.forEach((id, i) => rarityOf.get(id) === 'L' && leaderAt.add(i));
     }
     expect([...last].sort()).toEqual(['L', 'R', 'SEC', 'SR']);
+    // A Leader comes in place of the 7th Common, or as the 12th card (where it is an alternate art).
+    expect([...leaderAt].sort((a, b) => a - b)).toEqual([6, 11]);
   });
 
   it('the same numbers open the same six packs; other numbers open others', () => {

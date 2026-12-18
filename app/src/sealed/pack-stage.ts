@@ -199,13 +199,13 @@ function studio(): Scene {
   return s;
 }
 
-/** A soft round light, for the glow inside the torn pack. */
+/** A soft round white light, for the tear's flare and its burst (owner, 2026-12-17: white, not gold). */
 function glowMap(): Texture {
   const [c, g] = canvas2d(128, 128);
   const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
   r.addColorStop(0, 'rgb(255 255 255 / 1)');
-  r.addColorStop(0.3, 'rgb(255 238 190 / 0.6)');
-  r.addColorStop(1, 'rgb(255 216 74 / 0)');
+  r.addColorStop(0.25, 'rgb(255 255 255 / 0.55)');
+  r.addColorStop(1, 'rgb(255 255 255 / 0)');
   g.fillStyle = r;
   g.fillRect(0, 0, 128, 128);
   return new CanvasTexture(c);
@@ -282,9 +282,14 @@ export class PackStage {
   private sheets: Sheet[] = [];
   private stack = new Group();
   private glow: Mesh;
-  /** The light along the tear as it runs down (owner, 2026-12-17: light, not confetti). */
+  /**
+   * The light of the tear (owner, 2026-12-17: light, not confetti, and not a glow that stays): a
+   * flare at the point being torn, with a short trail, that runs down the tear; the strip coming
+   * away lets out one burst that fades.
+   */
   private seam: Mesh;
-  private inner = new PointLight(0xffe2a0, 0, 4);
+  private spark: Mesh;
+  private inner = new PointLight(0xffffff, 0, 4);
   private key = new DirectionalLight(0xffffff, 1.7);
   private box: StageBox = { w: 1, h: 1, cx: 0.5, cy: 0.5, card: 240 };
   private px = 1;
@@ -328,7 +333,9 @@ export class PackStage {
     this.trash.push(env, pmrem, this.renderer);
 
     const r = rng(7);
-    for (let j = 0; j <= ROWS; j++) this.jag.push((r() - 0.5) * 0.016 + Math.sin(j * 0.5) * 0.004);
+    // Plastic tears almost as cleanly as a scissor cut (owner, 2026-12-17): a slow, slight wander.
+    for (let j = 0; j <= ROWS; j++)
+      this.jag.push((r() - 0.5) * 0.0015 + Math.sin(j * 0.11) * 0.002);
 
     const creases = creaseMap();
     creases.wrapS = creases.wrapT = RepeatWrapping;
@@ -391,7 +398,7 @@ export class PackStage {
     const gm = glowMap();
     const gmat = new MeshBasicMaterial({
       map: gm,
-      color: 0xffd98a,
+      color: 0xffffff,
       transparent: true,
       blending: AdditiveBlending,
       depthWrite: false,
@@ -399,12 +406,12 @@ export class PackStage {
     });
     const ggeo = new PlaneGeometry(1, 1);
     this.glow = new Mesh(ggeo, gmat);
-    this.glow.position.set(TEAR - 0.5, 0, 0.03);
+    this.glow.position.set(TEAR - 0.5, 0, 0.12);
     this.glow.scale.set(0.9, 2.1, 1);
     this.hand.add(this.glow);
     const smat = new MeshBasicMaterial({
       map: gm,
-      color: 0xfff1c8,
+      color: 0xffffff,
       transparent: true,
       blending: AdditiveBlending,
       depthWrite: false,
@@ -412,9 +419,14 @@ export class PackStage {
     });
     this.seam = new Mesh(ggeo, smat);
     this.seam.position.set(TEAR - 0.5, H / 2, 0.09);
-    this.seam.scale.set(0.14, 0.001, 1);
+    this.seam.scale.set(0.06, 0.001, 1);
     this.hand.add(this.seam);
-    this.trash.push(smat);
+    const fmat = smat.clone();
+    this.spark = new Mesh(ggeo, fmat);
+    this.spark.position.set(TEAR - 0.5, H / 2, 0.1);
+    this.spark.scale.set(0.26, 0.26, 1);
+    this.hand.add(this.spark);
+    this.trash.push(smat, fmat);
     this.inner.position.set(TEAR - 0.42, 0, 0.1);
     this.hand.add(this.inner);
     this.trash.push(gm, gmat, ggeo);
@@ -588,7 +600,7 @@ export class PackStage {
     Object.assign(this.act, { tear: 0, mouth: 0, puff: 1, bendY: 0, twist: 0, shake: 0, spin: 0 });
     this.stack.visible = false;
     (this.seam.material as MeshBasicMaterial).opacity = 0;
-    this.seam.scale.x = 0.14;
+    (this.spark.material as MeshBasicMaterial).opacity = 0;
     this.body.visible = this.stripGroup.visible = true;
     this.stripGroup.position.set(0, 0, 0);
     this.stripGroup.rotation.set(0, 0, 0);
@@ -630,6 +642,7 @@ export class PackStage {
     // The stack's size when its front face covers the page's card exactly.
     const land = this.box.card / (CARD_W * this.px);
     const seam = this.seam.material as MeshBasicMaterial;
+    const spark = this.spark.material as MeshBasicMaterial;
     const tl = gsap.timeline({ onComplete: done });
     this.tl = tl;
     tl.to(b.position, { x: 0, y: -0.05, z: -0.35, duration: 0.3, ease: 'power2.inOut' }, 0)
@@ -639,14 +652,12 @@ export class PackStage {
       .to(b.position, { z: 0.75, y: 0.04, duration: 0.22, ease: 'power3.out' }, 0.3)
       .to(this.act, { tear: 1, duration: 0.62, ease: 'power2.in' }, 0.3)
       // Light shows along the tear as it runs down, then flares as the strip comes away.
-      .to(seam, { opacity: 1, duration: 0.12 }, 0.3)
+      .to([seam, spark], { opacity: 1, duration: 0.1 }, 0.3)
       .to(b.rotation, { x: -0.08, y: -0.19, z: -0.12, duration: 0.6, ease: 'power2.in' }, 0.32)
       .to(this.act, { bendY: -0.08, twist: 0.06, duration: 0.5, ease: 'power1.in' }, 0.36)
       .to(this.act, { shake: 1, duration: 0.5, ease: 'power2.in' }, 0.35)
       // The strip comes away and flies past the camera; light pours out of the side.
-      .to(seam, { opacity: 1, duration: 0.06 }, 0.9)
-      .to(this.seam.scale, { x: 0.42, duration: 0.14, ease: 'power2.out' }, 0.9)
-      .to(seam, { opacity: 0, duration: 0.4, ease: 'power1.in' }, 1.02)
+      .to([seam, spark], { opacity: 0, duration: 0.12 }, 0.9)
       .to(
         this.stripGroup.position,
         { x: 1.9, y: -0.3, z: 2.6, duration: 0.75, ease: 'power2.out' },
@@ -664,8 +675,20 @@ export class PackStage {
         0.93,
       )
       .to(this.act, { mouth: 1, duration: 0.4, ease: 'back.out(2.2)' }, 0.93)
-      .to(glow, { opacity: 0.95, duration: 0.1 }, 0.92)
-      .to(this.inner, { intensity: 7, duration: 0.1 }, 0.92)
+      // The burst: white, out from the tear, and gone.
+      .fromTo(
+        this.glow.scale,
+        { x: 0.3, y: 0.6 },
+        { x: 2.4, y: 2.8, duration: 0.3, ease: 'power2.out' },
+        0.92,
+      )
+      .fromTo(glow, { opacity: 1 }, { opacity: 0, duration: 0.38, ease: 'power2.in' }, 0.92)
+      .fromTo(
+        this.inner,
+        { intensity: 9 },
+        { intensity: 0, duration: 0.38, ease: 'power2.in' },
+        0.92,
+      )
       .to(b.rotation, { x: 0.02, y: 0.42, z: 0.3, duration: 0.45, ease: 'back.out(1.8)' }, 0.95)
       .to(b.position, { x: -0.35, y: 0.1, z: 0.1, duration: 0.45, ease: 'power3.out' }, 0.95);
 
@@ -679,8 +702,6 @@ export class PackStage {
       st.rotation.copy(b.rotation);
     }, 1.22)
       .to(st.position, { x: 0.85, y: 0.16, z: 0.3, duration: 0.36, ease: 'power3.out' }, 1.22)
-      .to(glow, { opacity: 0, duration: 0.4 }, 1.4)
-      .to(this.inner, { intensity: 0, duration: 0.4 }, 1.4)
       .to(this.act, { mouth: 0.35, puff: 0.35, duration: 0.4, ease: 'power2.out' }, 1.3)
       // The empty pack is thrown down behind.
       .to(b.position, { x: -2.6, y: -2.6, z: -1.2, duration: 0.75, ease: 'power2.in' }, 1.4)
@@ -742,10 +763,12 @@ export class PackStage {
     this.key.position.set(-1.5 + s.ry.v * 5 + sweep * 2, 2 - s.rx.v * 4, 4);
     if (this.body.visible) this.bend();
 
-    // The light along the tear reaches as far down as the tear has run.
+    // The flare rides the point being torn, a short trail of light above it.
     const torn = this.act.tear * H;
-    this.seam.scale.y = Math.max(torn, 0.001);
-    this.seam.position.y = H / 2 - torn / 2;
+    const trail = Math.min(torn, 0.32);
+    this.spark.position.y = H / 2 - torn;
+    this.seam.scale.y = Math.max(trail, 0.001);
+    this.seam.position.y = H / 2 - torn + trail / 2;
     this.renderer.render(this.scene, this.camera);
   }
 

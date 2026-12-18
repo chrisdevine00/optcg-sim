@@ -2,6 +2,14 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-17 — Leaders in packs, and the tear's light
+
+- **A plain Leader is never one of the last two cards and has no foil** (owner). It comes in place of the 7th Common, in about one pack in seven (C 112 : L 20), which with the 12th card's keeps about 4 Leaders a box. A Leader as the 12th card (7 in 480) is always one of its alternate arts, foiled and with its burst: about 1 in 3 boxes, as before. The plain Leader's foil and its own burst are gone.
+- **Saved events keep their printings:** the alternate-art odds of events opened before today use the old per-pack counts (`alternates.perPackBefore` in the pack file), not the new slots.
+- **The tear's light** is white: a flare at the point being torn with a short trail runs down the tear, and the strip coming away lets out one white burst that fades in under half a second. The gold glow that stayed in the pack's mouth is gone.
+- **The cut** wanders by a fraction of what it did, so it reads as plastic torn almost as cleanly as a scissor cut.
+- **A test fix:** a plain LCG in a test never landed on the 12th card's narrow Leader range (its low bits repeat); the rate test uses the engine's generator, as the app does.
+
 ## 2026-12-17 — The sealed packs after the owner's third review
 
 - **Context:** the owner opened packs locally and asked for: light instead of confetti in the tear; the spin to show the top card's face; a tap on a card, not a drag or a throw, to open it; no Esc tag in the card details; foils that are easier to see; only the 12th card above Rare. They also saw later packs as plain white in Safari.

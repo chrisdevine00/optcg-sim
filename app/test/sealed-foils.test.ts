@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { alternateKind, PACKS, pullArts, openPacks, type Card } from '@optcg/cards';
 import { finishOf, tierOf } from '../src/sealed/hit-fx.ts';
+import { nextInt, seedRng } from '@optcg/engine';
 
 const file = fileURLToPath(new URL('../../cards/data/sets/OP-18.json', import.meta.url));
 const cards = new Map(
@@ -20,7 +21,7 @@ describe('the foil of a card', () => {
       null,
       null,
       'rare',
-      'leader',
+      null,
       'super',
       'secret',
     ]);
@@ -34,12 +35,19 @@ describe('the foil of a card', () => {
   });
   it('bursts on the 12th card only, at most once a pack, at the same rates per box', () => {
     const spec = PACKS['OP-18']!;
-    let s = 11;
-    const draw = (n: number) => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) % n;
+    // The engine's generator, as the app opens packs: a plain LCG's low bits never reach the
+    // 12th card's narrow Leader range.
+    let rng = seedRng(11);
+    const draw = (n: number) => {
+      let v: number;
+      [v, rng] = nextInt(rng, n);
+      return v;
+    };
     const n = 6000;
     const packs = openPacks(spec, draw, n);
     const arts = pullArts(spec, packs, cards, draw, true);
     let alternates = 0;
+    let leaders = 0;
     packs.forEach((p, i) =>
       p.forEach((id, k) => {
         const a = arts[i]![k] ?? undefined;
@@ -54,16 +62,29 @@ describe('the foil of a card', () => {
           alternates++;
       }),
     );
-    // About 1.9 rarer printings in a 24-pack box, as before.
+    // A plain Leader is never last and has no foil; a Leader last is always an alternate art.
+    packs.forEach((p, i) => {
+      const c = card(p[11]!)!;
+      if (c.category === 'Leader') {
+        leaders++;
+        expect(finishOf(c, arts[i]![11] ?? undefined)).not.toBeNull();
+      }
+      p.slice(0, 7).forEach((id, k) => {
+        if (card(id)!.category === 'Leader')
+          expect(finishOf(card(id), arts[i]![k] ?? undefined)).toBeNull();
+      });
+    });
+    // About 1.8 rarer printings in a 24-pack box, the Leaders' alternate arts included.
     expect((alternates / n) * 24).toBeGreaterThan(1.5);
-    expect((alternates / n) * 24).toBeLessThan(2.3);
+    expect((alternates / n) * 24).toBeLessThan(2.2);
+    expect(leaders).toBeGreaterThan(0);
   });
   it('is on the last two cards of a pack, and on no other', () => {
     const spec = PACKS['OP-18']!;
     let s = 5;
     const draw = (n: number) => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) % n;
     const packs = openPacks(spec, draw, 300);
-    const arts = pullArts(spec, packs, cards, draw);
+    const arts = pullArts(spec, packs, cards, draw, true);
     packs.forEach((p, i) =>
       p.forEach((id, k) =>
         expect(finishOf(card(id), arts[i]![k] ?? undefined) !== null, `${id} at ${k + 1}`).toBe(

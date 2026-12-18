@@ -5,7 +5,7 @@
 import { alternateKind, type Card } from '@optcg/cards';
 
 /** How much of a moment a card is. Each tier gathers longer and bursts bigger than the last. */
-export type Tier = 'leader' | 'super' | 'alt' | 'special' | 'secret';
+export type Tier = 'super' | 'alt' | 'special' | 'secret';
 
 export interface TierLook {
   /** The word that lands with the card. */
@@ -17,13 +17,6 @@ export interface TierLook {
   colors: readonly string[];
 }
 export const TIERS: Readonly<Record<Tier, TierLook>> = {
-  leader: {
-    word: 'Leader',
-    charge: 0.35,
-    sparks: 90,
-    beams: 0,
-    colors: ['#ffb27a', '#ff7a5c', '#ffffff'],
-  },
   super: {
     word: 'Super Rare',
     charge: 0.45,
@@ -65,7 +58,6 @@ export function tierOf(card: Card | undefined, artworkId?: string): Tier | null 
   if (kind) return 'special';
   if (card.rarity === 'SEC') return 'secret';
   if (card.rarity === 'SR') return 'super';
-  if (card.rarity === 'L') return 'leader';
   return null;
 }
 
@@ -74,7 +66,7 @@ export function tierOf(card: Card | undefined, artworkId?: string): Tier | null 
  * or an Uncommon, which have none. The last two cards of an OP-18 pack are the Rare-or-better ones,
  * so those are its two foils.
  */
-export type Finish = 'rare' | 'leader' | 'super' | 'secret' | 'alt' | 'special' | 'manga';
+export type Finish = 'rare' | 'super' | 'secret' | 'alt' | 'special' | 'manga';
 export function finishOf(card: Card | undefined, artworkId?: string): Finish | null {
   if (!card) return null;
   const art = card.artworks.find((a) => a.artworkId === artworkId);
@@ -84,7 +76,6 @@ export function finishOf(card: Card | undefined, artworkId?: string): Finish | n
   if (card.rarity === 'SEC') return 'secret';
   if (kind) return 'alt';
   if (card.rarity === 'SR') return 'super';
-  if (card.rarity === 'L') return 'leader';
   return card.rarity === 'R' ? 'rare' : null;
 }
 
