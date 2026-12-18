@@ -27,7 +27,7 @@ Goal: every English card released by 2026-12-18 plays fully, in Standard and Ext
 - [ ] Task 16: the 16 held cards
 - [ ] Task 17: Done, and the readings with the owner
 
-**Next: Task 5 (OP-08), step d: four scripting groups (Sonnet, in worktrees) and the G1 engine wave (Opus) started 2026-12-18 about 18:10. Done: audit `docs/research/m6b-audit/OP-08.md` (1 gap, 17 readings) and the OP-08 text fixes (b73b98b5). A fresh session: check `git worktree list` for `worktree-agent-*` branches with OP-08 work, merge them, then step e.**
+**Next: Task 5 (OP-08), step e then f.** Step d done on the local branch `cards/OP-08` (worktree `.claude/worktrees/batch-OP-08`): 98 of 99 cards scripted by four Sonnet groups in about 17 minutes each (about 480 author tests, 21 readings in OPEN-QUESTIONS on that branch); OP08-043 waits on the G1 engine wave (branch `worktree-agent-a060aa714f50b3cd3`). Independent tests (step e) started about 18:45. A fresh session: merge any finished `worktree-agent-*` branches into `cards/OP-08`, then run the review (step f).
 
 ## Design revisions (2026-12-09): slices 3 to 17 done; the owner asked (2026-12-10) for the slices to run without a stop between them
 
