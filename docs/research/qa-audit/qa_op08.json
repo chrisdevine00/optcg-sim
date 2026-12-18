@@ -47,12 +47,16 @@
   {
    "n": 9,
    "card": "OP08-043",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character with [Rush] played after the [On Play] attacks without trashing 2 cards: the selected set is fixed at resolution.",
+   "test": "engine/test/cards/OP08-043.test.ts > a Character played afterwards attacks without trashing (QA-OP08 Q9)"
   },
   {
    "n": 10,
    "card": "OP08-043",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 3 or more Life when the [On Play] resolved, Life falling to 2 or less later does not make the restriction apply.",
+   "test": "engine/test/cards/OP08-043.test.ts > does nothing with 3 Life, even if the Life drops to 2 later (QA-OP08 Q10)"
   },
   {
    "n": 11,

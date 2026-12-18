@@ -12,7 +12,8 @@ import type {
   Queries,
   ZoneName,
 } from './api.ts';
-import { derive } from './derive.ts';
+import { attackCostOf, derive } from './derive.ts';
+import { costText } from './effects/run.ts';
 import { counterOf, playCostOf } from './effects/eval.ts';
 import type { State } from './state.ts';
 
@@ -82,9 +83,21 @@ export function cardView(s: State, id: InstanceId): CardView {
 export function extras(
   s: State,
   id: InstanceId,
-): { counter: number | null; playCost?: number; cannotAttack?: true; negated?: true } {
+): {
+  counter: number | null;
+  playCost?: number;
+  cannotAttack?: true;
+  attackCost?: { text: string; hand: number };
+  negated?: true;
+} {
   const dv = derive(s, id);
-  const out: { counter: number | null; playCost?: number; cannotAttack?: true; negated?: true } = {
+  const out: {
+    counter: number | null;
+    playCost?: number;
+    cannotAttack?: true;
+    attackCost?: { text: string; hand: number };
+    negated?: true;
+  } = {
     counter: counterOf(s, id),
   };
   const c = s.cards[id];
@@ -93,6 +106,15 @@ export function extras(
     if (play !== dv.cost) out.playCost = play;
   }
   if (dv.cannotAttack) out.cannotAttack = true;
+  // What each attack by it costs (OP-08 wave G1): "trash 2 cards from your hand".
+  if (dv.attackCosts.length > 0) {
+    const costs = attackCostOf(s, id);
+    let hand = 0;
+    for (const k of costs)
+      if ('trash' in k && k.trash.from === 'hand' && k.trash.pick && 'exactly' in k.trash.pick)
+        hand += k.trash.pick.exactly;
+    out.attackCost = { text: costText(costs), hand };
+  }
   if (dv.negated) out.negated = true;
   return out;
 }
