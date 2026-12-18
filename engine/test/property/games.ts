@@ -19,7 +19,7 @@ import {
 } from '../../src/index.ts';
 import { internals } from '../../src/testing.ts';
 import { cards } from '../fixtures/index.ts';
-import { metaDecks, standardDecksFor } from '../support/decks.ts';
+import { extraDecksFor, metaDecks, standardDecksFor } from '../support/decks.ts';
 import { playRandomGame } from '../support/random-game.ts';
 import { BASE_SEED, propertySeed } from '../support/seed.ts';
 
@@ -88,6 +88,8 @@ function candidates(s: GameState, rnd: () => number): Action[] {
 export interface RunOptions {
   /** Both seats play random Standard-legal decks (`standardDecksFor`) instead of the meta lists. */
   standard?: boolean;
+  /** Both seats play random Extra Regulation decks (`extraDecksFor`), block 1 included. */
+  extra?: boolean;
   /** Games to play (default: this part's share of TOTAL_GAMES). */
   runs?: number;
 }
@@ -104,10 +106,10 @@ export function runGames(part: number, tally: Tally, options: RunOptions = {}): 
         try {
           playOne(seed, a, b);
         } catch (e) {
-          if (options.standard) {
-            const [da, db] = standardDecksFor(seed);
+          if (options.standard || options.extra) {
+            const [da, db] = (options.extra ? extraDecksFor : standardDecksFor)(seed);
             console.error(
-              `[standard-games] FAILED seed=${seed} (PROPERTY_SEED=${BASE_SEED}, part ${part})\n` +
+              `[${options.extra ? 'extra' : 'standard'}-games] FAILED seed=${seed} (PROPERTY_SEED=${BASE_SEED}, part ${part})\n` +
                 `p1 ${da.leader}: ${da.main.join(',')}\np2 ${db.leader}: ${db.main.join(',')}`,
             );
           }
@@ -129,6 +131,7 @@ export function runGames(part: number, tally: Tally, options: RunOptions = {}): 
       seed,
       decks: [a, b],
       standard: options.standard,
+      extra: options.extra,
       // One game in five plays passively, so deck-out is exercised too.
       policy: seed % 5 === 0 ? 'passive' : 'random',
       onStep: (before, _action, _after, legal) => {

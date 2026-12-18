@@ -41,16 +41,19 @@ export function metaDecks(): NamedDeck[] {
 
 // ---- Random Standard decks ------------------------------------------------------------------
 
+export type RandomFormat = 'standard' | 'extra';
+
 interface StandardPool {
   leaders: Card[];
   others: Card[];
 }
-let pool: StandardPool | undefined;
+const pools = new Map<RandomFormat, StandardPool>();
 
-const playable = (c: Card): boolean =>
-  c.legality.standard.status === 'legal' || c.legality.standard.status === 'restricted';
+const playable = (c: Card, format: RandomFormat): boolean =>
+  c.legality[format].status === 'legal' || c.legality[format].status === 'restricted';
 
-function standardPool(): StandardPool {
+function standardPool(format: RandomFormat): StandardPool {
+  let pool = pools.get(format);
   if (!pool) {
     const dir = new URL('../../../cards/data/sets/', import.meta.url);
     const leaders: Card[] = [];
@@ -58,11 +61,12 @@ function standardPool(): StandardPool {
     for (const file of readdirSync(dir).sort()) {
       const set = JSON.parse(readFileSync(new URL(file, dir), 'utf8')) as { cards: Card[] };
       for (const c of set.cards) {
-        if (!playable(c)) continue;
+        if (!playable(c, format)) continue;
         (c.category === 'Leader' ? leaders : others).push(c);
       }
     }
     pool = { leaders, others };
+    pools.set(format, pool);
   }
   return pool;
 }
@@ -78,7 +82,12 @@ const SCRIPTED_WEIGHT = 6;
  * clean. `rng` is an engine RNG state, as from `seedRng`.
  */
 export function randomStandardDeck(rng: number): { deck: NamedDeck; rng: number } {
-  const { leaders, others } = standardPool();
+  return randomDeck(rng, 'standard');
+}
+
+/** As `randomStandardDeck`, for either format: `extra` draws from every set, block 1 included. */
+export function randomDeck(rng: number, format: RandomFormat): { deck: NamedDeck; rng: number } {
+  const { leaders, others } = standardPool(format);
   const lookup = cards();
   for (let attempt = 0; attempt < 200; attempt++) {
     let li: number;
@@ -89,8 +98,8 @@ export function randomStandardDeck(rng: number): { deck: NamedDeck; rng: number 
       (c) =>
         c.colors.every((x) => leader.colors.includes(x)) &&
         !rules.some((r) => 'deckRestriction' in r && cardMatchesDeckFilter(c, r.deckRestriction)) &&
-        !(c.legality.standard.bannedWith ?? []).includes(leader.id) &&
-        !(leader.legality.standard.bannedWith ?? []).includes(c.id),
+        !(c.legality[format].bannedWith ?? []).includes(leader.id) &&
+        !(leader.legality[format].bannedWith ?? []).includes(c.id),
     );
     if (cands.length < 13) continue;
     const weight = (c: Card): number => (SCRIPTED_IDS.has(c.id) ? SCRIPTED_WEIGHT : 1);
@@ -109,7 +118,7 @@ export function randomStandardDeck(rng: number): { deck: NamedDeck; rng: number 
           break;
         }
       }
-      const std = c.legality.standard;
+      const std = c.legality[format];
       const unlimited = deckRulesOf(c.id).some((r) => 'anyNumberInDeck' in r);
       const limit = unlimited ? 50 : std.status === 'restricted' ? Math.min(4, std.limit ?? 1) : 4;
       const have = counts.get(c.id) ?? 0;
@@ -117,7 +126,7 @@ export function randomStandardDeck(rng: number): { deck: NamedDeck; rng: number 
       if (have === 0) {
         const conflicts = (std.bannedWith ?? []).some((o) => counts.has(o));
         const reverse = [...counts.keys()].some((o) =>
-          (lookup(o)?.legality.standard.bannedWith ?? []).includes(c.id),
+          (lookup(o)?.legality[format].bannedWith ?? []).includes(c.id),
         );
         if (conflicts || reverse) continue;
       }
@@ -130,15 +139,22 @@ export function randomStandardDeck(rng: number): { deck: NamedDeck; rng: number 
     }
     if (main.length !== 50) continue;
     const deck = { leader: leader.id, main };
-    if (deckIssues(deck, lookup, 'standard').some((i) => i.severity === 'error')) continue;
-    return { deck: { ...deck, name: `standard ${leader.id}` }, rng };
+    if (deckIssues(deck, lookup, format).some((i) => i.severity === 'error')) continue;
+    return { deck: { ...deck, name: `${format} ${leader.id}` }, rng };
   }
-  throw new Error('randomStandardDeck: no legal deck found');
+  throw new Error(`randomDeck: no legal ${format} deck found`);
 }
 
 /** Both seats' decks for a seed, from the seed alone (stable across runs). */
 export function standardDecksFor(seed: number): [NamedDeck, NamedDeck] {
   const a = randomStandardDeck(seedRng(seed ^ 0x51d3c0de));
   const b = randomStandardDeck(a.rng);
+  return [a.deck, b.deck];
+}
+
+/** Both seats' Extra Regulation decks for a seed, from the seed alone. */
+export function extraDecksFor(seed: number): [NamedDeck, NamedDeck] {
+  const a = randomDeck(seedRng(seed ^ 0x3e7a0c0d), 'extra');
+  const b = randomDeck(a.rng, 'extra');
   return [a.deck, b.deck];
 }

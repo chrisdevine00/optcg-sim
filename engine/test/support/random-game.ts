@@ -21,7 +21,7 @@ import {
   scriptsVersionOf,
 } from '../../src/index.ts';
 import { cards } from '../fixtures/index.ts';
-import { metaDecks, standardDecksFor } from './decks.ts';
+import { extraDecksFor, metaDecks, standardDecksFor } from './decks.ts';
 
 export const ACTION_CAP = 2000;
 
@@ -38,6 +38,8 @@ export interface RandomGameOptions {
   decks?: [number, number];
   /** Both seats play random Standard-legal decks drawn from the seed (`standardDecksFor`); `decks` is ignored. */
   standard?: boolean;
+  /** Both seats play random Extra Regulation decks (`extraDecksFor`); `decks` is ignored. */
+  extra?: boolean;
   /** Check invariants after every action (default true). */
   invariants?: boolean;
   policy?: Policy;
@@ -82,8 +84,8 @@ export function pickAction(
 export function playRandomGame(opts: RandomGameOptions): RandomGame {
   let rng = seedRng(opts.seed ^ 0x2545f491);
   let decks: Record<PlayerId, { leader: string; main: string[] }>;
-  if (opts.standard) {
-    const [da, db] = standardDecksFor(opts.seed);
+  if (opts.standard || opts.extra) {
+    const [da, db] = (opts.extra ? extraDecksFor : standardDecksFor)(opts.seed);
     decks = { p1: { leader: da.leader, main: da.main }, p2: { leader: db.leader, main: db.main } };
   } else {
     const all = metaDecks();
