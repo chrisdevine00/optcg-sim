@@ -1,8 +1,8 @@
 {
-  "source": "optcgapi.com (normalized; see cards/README.md); ST-37, ST-38, P from Limitless card pages (https://onepiece.limitlesstcg.com, ADR 0015)",
+  "source": "optcgapi.com (normalized; see cards/README.md); OP-18, ST-37, ST-38, P from Limitless card pages (https://onepiece.limitlesstcg.com, ADR 0015)",
   "sourceUrl": "https://optcgapi.com",
-  "fetchedAt": "2026-12-15T14:43:51.467Z",
-  "generatedAt": "2026-12-15T19:27:15.044Z",
+  "fetchedAt": "2026-11-28T01:53:05.689Z",
+  "generatedAt": "2026-12-18T22:54:17.540Z",
   "cardCount": 3024,
   "printingCount": 5679,
   "newestSet": "OP-18",
@@ -101,14 +101,14 @@
     },
     {
       "code": "OP-14",
-      "name": "The Azure Seas Seven",
+      "name": "The Azure Sea's Seven",
       "kind": "booster",
       "cardCount": 120,
       "block": 4
     },
     {
       "code": "OP-15",
-      "name": "Adventure on Kamis Island",
+      "name": "Adventure on Kami's Island",
       "kind": "booster",
       "cardCount": 119,
       "block": 4
@@ -122,7 +122,7 @@
     },
     {
       "code": "OP-17",
-      "name": "The Worlds Strongest Warriors",
+      "name": "The World's Strongest Warriors",
       "kind": "booster",
       "cardCount": 119,
       "block": 5
@@ -458,19 +458,20 @@
     }
   ],
   "repairs": {
-    "trigger: split from effect": 507,
-    "name suffix stripped": 634,
+    "types split": 1413,
+    "trigger: split from effect": 519,
+    "name suffix stripped": 612,
     "printings disagreeing": 140,
-    "self-directed sign flagged (E-Q8)": 12,
-    "sign: DON!! cost": 74,
-    "sign: opponent's power/cost": 83,
+    "self-directed sign flagged (E-Q8)": 11,
+    "sign: DON!! cost": 70,
+    "sign: opponent's power/cost": 81,
     "cleanup: errata'd note": 63,
     "cleanup: NULL text": 120,
-    "types split": 142,
-    "attribute junk dropped": 18,
-    "shifted-columns rejected": 32,
+    "attribute junk dropped": 23,
+    "shifted-columns rejected": 31,
+    "types deduplicated": 5,
     "trigger: marker restored": 1,
-    "source: Limitless card page (ADR 0015)": 45,
+    "source: Limitless card page (ADR 0015)": 164,
     "cleanup: reprint disclaimer": 1,
     "override: printed keywords": 2230,
     "override: verified": 2230,
