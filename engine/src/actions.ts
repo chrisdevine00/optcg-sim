@@ -388,9 +388,22 @@ function checkAttack(
   return null;
 }
 
+/**
+ * Can the pending [Trigger]'s own cost be paid? The revealed card still sits in the Life zone while
+ * the decision is open, but it is no longer one of your Life cards (CR 4-6-3): by the time the cost
+ * is paid it has left for the resolving area. So a Life cost (`lifeToHand`, `trashLife`,
+ * `turnLifeFace*`) is checked against the Life cards without it (review m6b-OP-08 R2, OP08-117).
+ */
 function triggerPayable(s: State, p: PlayerId, card: InstanceId): boolean {
   const ab = s.defs[s.cards[card]!.card]!.abilities.find((x) => x.kind === 'trigger');
-  return !!ab && ab.kind === 'trigger' && payable(ctx(s, p, card), ab.cost);
+  if (!ab || ab.kind !== 'trigger') return false;
+  if (!ab.cost || ab.cost.length === 0) return true;
+  const ps = s.players[p];
+  const without: State = {
+    ...s,
+    players: { ...s.players, [p]: { ...ps, life: ps.life.filter((id) => id !== card) } },
+  };
+  return payable(ctx(without, p, card), ab.cost);
 }
 
 function choiceKey(x: Choice): string {

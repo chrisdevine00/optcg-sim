@@ -4,9 +4,11 @@
  * revealed card is no longer one of your Life cards (CR 4-6-3), so the cost cannot be paid and
  * nothing follows. The engine keeps the revealed card in the Life zone while the [Trigger] is
  * offered, so these tests pin that it is not used to pay the cost, and that the Life count read by
- * a [Trigger] (OP08-111 "2 or less Life cards") excludes it.
+ * a [Trigger] (OP08-111 "2 or less Life cards") excludes it. Fixed in the review's fix round:
+ * `triggerPayable` (engine/src/actions.ts) checks the cost against the Life cards without it.
  */
 import { describe, expect, it } from 'vitest';
+import { whyNot } from '@optcg/engine';
 import { hand } from './helpers.ts';
 import { triggerGame, V } from './helpers-op08g4.ts';
 
@@ -14,27 +16,19 @@ const ID = 'OP08-117';
 const life = (g: ReturnType<typeof triggerGame>) => g.zone('p1', 'life').map((c) => c.card);
 
 describe('review m6b-OP-08: a [Trigger] does not count its own revealed card as Life', () => {
-  it.fails(
-    'OP08-117 as the only Life card: the [Trigger] cannot be activated (its cost is unpayable)',
-    () => {
-      const g = triggerGame(ID, { hand: [V.c3], life: [ID] });
-      expect(g.legal().some((a) => a.type === 'trigger' && a.activate)).toBe(false);
-    },
-  );
-
-  it.fails('OP08-117 as the only Life card: activating it raises no Anomaly', () => {
+  it('OP08-117 as the only Life card: the [Trigger] cannot be activated (its cost is unpayable)', () => {
     const g = triggerGame(ID, { hand: [V.c3], life: [ID] });
-    g.act({ type: 'trigger', activate: true });
-    expect(g.eventsOfType('Anomaly')).toEqual([]);
+    expect(g.legal().some((a) => a.type === 'trigger' && a.activate)).toBe(false);
+    expect(g.legal().some((a) => a.type === 'trigger' && !a.activate)).toBe(true);
+    expect(whyNot(g.state, 'p1', { type: 'trigger', activate: true })).not.toBeNull();
   });
 
-  it('OP08-117 as the only Life card: activating pays nothing and moves nothing to Life', () => {
+  it('OP08-117 as the only Life card: declining adds it to the hand, with no Anomaly', () => {
     const g = triggerGame(ID, { hand: [V.c3], life: [ID] });
-    g.act({ type: 'trigger', activate: true });
-    expect(g.legal().some((a) => a.type === 'pick')).toBe(false);
+    g.act({ type: 'trigger', activate: false });
+    expect(g.eventsOfType('Anomaly')).toEqual([]);
     expect(life(g)).toEqual([]);
-    expect(hand(g, 'p1')).toEqual([V.c3]);
-    expect(g.zone('p1', 'trash').map((c) => c.card)).toEqual([ID]);
+    expect(hand(g, 'p1')).toEqual([V.c3, ID]);
   });
 
   it('OP08-117 with one other Life card: the cost takes that card, not Burn Blade', () => {
