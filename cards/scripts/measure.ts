@@ -741,8 +741,6 @@ export interface BacklogEntry {
   /** Clauses with no action tag. */
   untagged: number;
   weight: number;
-  /** Block 2: held until the rotation is announced (ADR 0014). */
-  held?: true;
 }
 
 export interface GapEntry {
@@ -772,11 +770,18 @@ export interface CoverageReport {
     /** Cards whose Standard legality is unknown (no block): listed, not counted above. */
     unknown: { count: number; ids: string[] };
   };
+  /** Every card in the data, whatever its legality (the every-card project, 2026-12-18). */
+  english: {
+    overall: Tally;
+    byBlock: Record<string, Tally>;
+    bySet: Record<string, Tally>;
+  };
+  /** Every unscripted card, not only Standard ones. */
   backlog: BacklogEntry[];
   gaps: GapEntry[];
 }
 
-/** Rank of a block in the backlog: 5, then 4, then 3, then 2 last (ADR 0014). */
+/** Rank of a block in the backlog: 5, 4, 3, X, then 2, then 1, then no block. */
 function blockRank(b: number | string | null): number {
   switch (b) {
     case 5:
@@ -789,8 +794,10 @@ function blockRank(b: number | string | null): number {
       return 3;
     case 2:
       return 4;
-    default:
+    case 1:
       return 5;
+    default:
+      return 6;
   }
 }
 
@@ -818,6 +825,9 @@ export function compareBacklog(a: BacklogEntry, b: BacklogEntry): number {
 
 export function measure(input: MeasureInput): CoverageReport {
   const overall = emptyTally();
+  const enOverall = emptyTally();
+  const enByBlock = new Map<string, Tally>();
+  const enBySet = new Map<string, Tally>();
   const byBlock = new Map<string, Tally>();
   const bySet = new Map<string, Tally>();
   const unknownIds: string[] = [];
@@ -836,14 +846,20 @@ export function measure(input: MeasureInput): CoverageReport {
     untagged += f.untaggedClauses;
 
     if (card.legality.standard.status === 'unknown') unknownIds.push(card.id);
-    if (!isStandard(card)) continue;
     const status = statusOf(card, input.scripted);
-    add(overall, status);
     const blockKey = String(card.block);
-    if (!byBlock.has(blockKey)) byBlock.set(blockKey, emptyTally());
-    add(byBlock.get(blockKey)!, status);
-    if (!bySet.has(card.set)) bySet.set(card.set, emptyTally());
-    add(bySet.get(card.set)!, status);
+    add(enOverall, status);
+    if (!enByBlock.has(blockKey)) enByBlock.set(blockKey, emptyTally());
+    add(enByBlock.get(blockKey)!, status);
+    if (!enBySet.has(card.set)) enBySet.set(card.set, emptyTally());
+    add(enBySet.get(card.set)!, status);
+    if (isStandard(card)) {
+      add(overall, status);
+      if (!byBlock.has(blockKey)) byBlock.set(blockKey, emptyTally());
+      add(byBlock.get(blockKey)!, status);
+      if (!bySet.has(card.set)) bySet.set(card.set, emptyTally());
+      add(bySet.get(card.set)!, status);
+    }
     if (status !== 'unscripted') continue;
 
     const tags = cardTags(f);
@@ -859,7 +875,6 @@ export function measure(input: MeasureInput): CoverageReport {
       untagged: f.untaggedClauses,
       weight,
     };
-    if (card.block === 2) entry.held = true;
     backlog.push(entry);
     for (const t of tags) {
       const g = gapAcc.get(t) ?? { cards: 0, weight: 0 };
@@ -900,6 +915,14 @@ export function measure(input: MeasureInput): CoverageReport {
       byBlock: sortedObj(byBlock, (a, b) => blockRank(Number(a) || a) - blockRank(Number(b) || b)),
       bySet: sortedObj(bySet, (a, b) => setKey(a) - setKey(b) || cmpStr(a, b)),
       unknown: { count: unknownIds.length, ids: unknownIds.sort() },
+    },
+    english: {
+      overall: enOverall,
+      byBlock: sortedObj(
+        enByBlock,
+        (a, b) => blockRank(Number(a) || a) - blockRank(Number(b) || b),
+      ),
+      bySet: sortedObj(enBySet, (a, b) => setKey(a) - setKey(b) || cmpStr(a, b)),
     },
     backlog,
     gaps,

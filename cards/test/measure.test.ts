@@ -256,16 +256,33 @@ describe('coverage arithmetic', () => {
     expect(Object.keys(report.standard.bySet)).toEqual(['OP-03', 'OP-13', 'OP-17']);
   });
 
-  it('orders the backlog: block 5, 4, 3 and block 2 last and held; leaders first; then weight', () => {
+  it('counts every English card, whatever its legality', () => {
+    expect(report.english.overall).toMatchObject({
+      total: 13,
+      scripted: 1,
+      vanilla: 2,
+      keywords: 1,
+      unscripted: 9,
+      playingFully: 4,
+    });
+    expect(report.english.overall.pct).toBe(30.77);
+    expect(Object.keys(report.english.byBlock)).toEqual(['1', '2', '4', '5', 'null']);
+    expect(report.english.bySet['OP-01']).toMatchObject({ total: 1, unscripted: 1 });
+  });
+
+  it('orders the backlog: block 5, 4, 3, then 2, then 1, then no block; leaders first; then weight', () => {
     expect(report.backlog.map((e) => e.id)).toEqual([
       'OP17-001', // block 5, newest set, leader first
       'OP17-006', // weight 5
       'OP17-004', // weight 3
       'OP13-002', // block 4, weight 7
       'OP13-001',
-      'OP03-001', // block 2 last despite weight 100
+      'OP03-001', // block 2, weight 100
+      'OP03-002', // block 2, banned
+      'OP01-001', // block 1
+      'P-001', // no block
     ]);
-    expect(report.backlog.filter((e) => e.held).map((e) => e.id)).toEqual(['OP03-001']);
+    expect(report.backlog.some((e) => 'held' in e)).toBe(false);
     expect(report.backlog.every((e) => e.status === 'unscripted')).toBe(true);
   });
 

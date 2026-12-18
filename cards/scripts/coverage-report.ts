@@ -12,6 +12,11 @@ export function formatTable(r: CoverageReport): string {
   const row = (label: string, t: Tally) =>
     `${label.padEnd(10)}${String(t.total).padStart(6)}${String(t.scripted).padStart(9)}${String(t.vanilla + t.keywords).padStart(9)}${String(t.unscripted).padStart(11)}${t.pct.toFixed(1).padStart(8)}%`;
   const lines = [
+    `All English cards as of ${r.asOf} (every card in the data, whatever its legality)`,
+    `${''.padEnd(10)}${'cards'.padStart(6)}${'scripted'.padStart(9)}${'vanilla'.padStart(9)}${'unscripted'.padStart(11)}${'playing'.padStart(9)}`,
+    row('overall', r.english.overall),
+    ...Object.entries(r.english.byBlock).map(([b, t]) => row(`block ${b}`, t)),
+    '',
     `Standard coverage as of ${r.asOf} (weights: ${r.weightSource})`,
     `${''.padEnd(10)}${'cards'.padStart(6)}${'scripted'.padStart(9)}${'vanilla'.padStart(9)}${'unscripted'.padStart(11)}${'playing'.padStart(9)}`,
     row('overall', r.standard.overall),
