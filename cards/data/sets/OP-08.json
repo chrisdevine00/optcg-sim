@@ -2423,12 +2423,27 @@
    "rarity": "UC",
    "set": "OP-08",
    "block": 2,
-   "effectText": "[On Play] You may reveal 2 cards with a type including \"Whitebeard Piratess\" from your hand: If your Leader's type includes \"Whitebeard Piratess\", return up to 1 of your opponent's Characters with a cost of 4 or less to the owner's hand.",
+   "effectText": "[On Play] You may reveal 2 cards with a type including \"Whitebeard Pirates\" from your hand: If your Leader's type includes \"Whitebeard Pirates\", return up to 1 of your opponent's Characters with a cost of 4 or less to the owner's hand.",
    "triggerText": null,
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "Whitebeard Piratess",
+     "to": "Whitebeard Pirates",
+     "source": "https://en.onepiece-cardgame.com/rules/"
+    },
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "Whitebeard Piratess",
+     "to": "Whitebeard Pirates",
+     "source": "https://en.onepiece-cardgame.com/rules/"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP08-040",
@@ -2593,12 +2608,20 @@
    "rarity": "SR",
    "set": "OP-08",
    "block": 2,
-   "effectText": "[On Play] If your Leader's type includes \"Whitebeard Piratess\" and you have 2 or less Life cards, select all of your opponent's Characters on their field. Until the end of your opponent's next turn, none of the selected Characters can attack unless your opponent trashes 2 cards from their hand whenever they attack.",
+   "effectText": "[On Play] If your Leader's type includes \"Whitebeard Pirates\" and you have 2 or less Life cards, select all of your opponent's Characters on their field. Until the end of your opponent's next turn, none of the selected Characters can attack unless your opponent trashes 2 cards from their hand whenever they attack.",
    "triggerText": null,
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "Whitebeard Piratess",
+     "to": "Whitebeard Pirates",
+     "source": "https://en.onepiece-cardgame.com/rules/"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP08-043",
@@ -2652,12 +2675,20 @@
    "rarity": "UC",
    "set": "OP-08",
    "block": 2,
-   "effectText": "[Activate:Main] [Once Per Turn] You may reveal 2 cards with a type including \"Whitebeard Piratess\" from your hand: This Character gains +2000 power during this turn.",
+   "effectText": "[Activate:Main] [Once Per Turn] You may reveal 2 cards with a type including \"Whitebeard Pirates\" from your hand: This Character gains +2000 power during this turn.",
    "triggerText": null,
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "Whitebeard Piratess",
+     "to": "Whitebeard Pirates",
+     "source": "https://en.onepiece-cardgame.com/rules/"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP08-044",
@@ -2938,12 +2969,20 @@
    "rarity": "C",
    "set": "OP-08",
    "block": 2,
-   "effectText": "[On Play] Reveal 1 card from the top of your deck and place it at the top or bottom of your deck. If the revealed card's type includes \"Whitebeard Piratess\", this Character gains [Rush] during this turn. (This card can attack on the turn in which it is played.)",
+   "effectText": "[On Play] Reveal 1 card from the top of your deck and place it at the top or bottom of your deck. If the revealed card's type includes \"Whitebeard Pirates\", this Character gains [Rush] during this turn. (This card can attack on the turn in which it is played.)",
    "triggerText": null,
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "Whitebeard Piratess",
+     "to": "Whitebeard Pirates",
+     "source": "https://en.onepiece-cardgame.com/rules/"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP08-049",
@@ -3173,12 +3212,27 @@
    "rarity": "R",
    "set": "OP-08",
    "block": 2,
-   "effectText": "[Main] If your Leader's type includes \"Whitebeard Piratess\", look at 3 cards from the top of your deck; reveal up to 1 card with a type including \"Whitebeard Piratess\" or [Monkey.D.Luffy] and add it to your hand. Then, place the rest at the top or bottom of your deck in any order.",
+   "effectText": "[Main] If your Leader's type includes \"Whitebeard Pirates\", look at 3 cards from the top of your deck; reveal up to 1 card with a type including \"Whitebeard Pirates\" or [Monkey.D.Luffy] and add it to your hand. Then, place the rest at the top or bottom of your deck in any order.",
    "triggerText": "Draw 1 card.",
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "Whitebeard Piratess",
+     "to": "Whitebeard Pirates",
+     "source": "https://en.onepiece-cardgame.com/rules/"
+    },
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "Whitebeard Piratess",
+     "to": "Whitebeard Pirates",
+     "source": "https://en.onepiece-cardgame.com/rules/"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP08-053",
@@ -3220,12 +3274,20 @@
    "rarity": "C",
    "set": "OP-08",
    "block": 2,
-   "effectText": "[Counter] Up to 1 of your Leader or Character cards gains +3000 power during this battle. Then, reveal 1 card from the top of your deck and play up to 1 Character card with a type including \"Whitebeard Piratess\" and a cost of 3 or less. Then, place the rest at the top or bottom of your deck.",
+   "effectText": "[Counter] Up to 1 of your Leader or Character cards gains +3000 power during this battle. Then, reveal 1 card from the top of your deck and play up to 1 Character card with a type including \"Whitebeard Pirates\" and a cost of 3 or less. Then, place the rest at the top or bottom of your deck.",
    "triggerText": null,
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "Whitebeard Piratess",
+     "to": "Whitebeard Pirates",
+     "source": "https://en.onepiece-cardgame.com/rules/"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP08-054",
@@ -3267,12 +3329,20 @@
    "rarity": "UC",
    "set": "OP-08",
    "block": 2,
-   "effectText": "[Main] You may reveal 2 cards with a type including \"Whitebeard Piratess\" from your hand: Place up to 1 Character with a cost of 6 or less at the bottom of the owner's deck.",
+   "effectText": "[Main] You may reveal 2 cards with a type including \"Whitebeard Pirates\" from your hand: Place up to 1 Character with a cost of 6 or less at the bottom of the owner's deck.",
    "triggerText": null,
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "Whitebeard Piratess",
+     "to": "Whitebeard Pirates",
+     "source": "https://en.onepiece-cardgame.com/rules/"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP08-055",
@@ -3314,12 +3384,20 @@
    "rarity": "C",
    "set": "OP-08",
    "block": 2,
-   "effectText": "[Your Turn] [Once Per Turn] When your Character with a type including \"Whitebeard Piratess\" is removed from the field by an effect, draw 1 card. Then, place 1 card from your hand at the top or bottom of your deck.",
+   "effectText": "[Your Turn] [Once Per Turn] When your Character with a type including \"Whitebeard Pirates\" is removed from the field by an effect, draw 1 card. Then, place 1 card from your hand at the top or bottom of your deck.",
    "triggerText": "Play this card.",
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "Whitebeard Piratess",
+     "to": "Whitebeard Pirates",
+     "source": "https://en.onepiece-cardgame.com/rules/"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP08-056",
@@ -7034,12 +7112,20 @@
    "rarity": "R",
    "set": "OP-08",
    "block": 2,
-   "effectText": "[DON!! x1] If you have less Life cards than your opponent, this Character cannot be K.O.'d in battle by attribute cards and gains +2000 power.",
+   "effectText": "[DON!! x1] If you have less Life cards than your opponent, this Character cannot be K.O.'d in battle by <Slash> attribute cards and gains +2000 power.",
    "triggerText": "You may trash 1 card from your hand: If you have 2 or less Life cards, play this card.",
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "in battle by attribute cards",
+     "to": "in battle by <Slash> attribute cards",
+     "source": "https://en.onepiece-cardgame.com/rules/"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP08-114",
@@ -7245,12 +7331,20 @@
    "rarity": "SEC",
    "set": "OP-08",
    "block": 2,
-   "effectText": "[On Play] Select up to 2 of your opponent's Characters, and give 1 Character 3000 power and the other 2000 power until the end of your opponent's next turn. Then, K.O. up to 1 of your opponent's Characters with 3000 power or less.",
+   "effectText": "[On Play] Select up to 2 of your opponent's Characters, and give 1 Character −3000 power and the other −2000 power until the end of your opponent's next turn. Then, K.O. up to 1 of your opponent's Characters with 3000 power or less.",
    "triggerText": null,
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "give 1 Character 3000 power and the other 2000 power",
+     "to": "give 1 Character −3000 power and the other −2000 power",
+     "source": "https://en.onepiece-cardgame.com/rules/"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP08-118",

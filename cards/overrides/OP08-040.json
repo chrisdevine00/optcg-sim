@@ -1,0 +1,22 @@
+{
+  "id": "OP08-040",
+  "verified": false,
+  "sources": [],
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "Whitebeard Piratess",
+      "replace": "Whitebeard Pirates",
+      "note": "Upstream typo; the official Q&A (OP-08 Q8, Q11, Q14) and OP08-052 read \"Whitebeard Pirates\".",
+      "source": "https://en.onepiece-cardgame.com/rules/"
+    },
+    {
+      "field": "effectText",
+      "find": "Whitebeard Piratess",
+      "replace": "Whitebeard Pirates",
+      "note": "Upstream typo; the official Q&A (OP-08 Q8, Q11, Q14) and OP08-052 read \"Whitebeard Pirates\".",
+      "source": "https://en.onepiece-cardgame.com/rules/"
+    }
+  ],
+  "note": "Text patch from the every-card OP-08 audit (2026-12-18); verify against the official list at scripting."
+}

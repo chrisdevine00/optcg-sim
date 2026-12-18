@@ -210,7 +210,7 @@
   {"block":2,"category":"Character","id":"OP08-047","legality":"legal","set":"OP-08","status":"unscripted","tags":["cost:returnOwnCharacter","move","timing:onPlay"],"untagged":0,"weight":37},
   {"block":2,"category":"Event","id":"OP08-077","legality":"legal","set":"OP-08","status":"unscripted","tags":["cost:donMinus","ko"],"untagged":0,"weight":21},
   {"block":2,"category":"Character","id":"OP08-050","legality":"legal","set":"OP-08","status":"unscripted","tags":["draw","lookAtTop","move","timing:onPlay"],"untagged":0,"weight":10},
-  {"block":2,"category":"Character","id":"OP08-118","legality":"legal","set":"OP-08","status":"unscripted","tags":["ko","timing:onPlay"],"untagged":1,"weight":9},
+  {"block":2,"category":"Character","id":"OP08-118","legality":"legal","set":"OP-08","status":"unscripted","tags":["ko","powerMod","timing:onPlay"],"untagged":0,"weight":9},
   {"block":2,"category":"Character","id":"OP08-007","legality":"legal","set":"OP-08","status":"unscripted","tags":["lookAtTop","timing:onPlay","timing:whenAttacking"],"untagged":0,"weight":8},
   {"block":2,"category":"Character","id":"OP08-023","legality":"legal","set":"OP-08","status":"unscripted","tags":["skipRefresh","timing:onPlay","timing:whenAttacking"],"untagged":0,"weight":8},
   {"block":2,"category":"Event","id":"OP08-019","legality":"legal","set":"OP-08","status":"unscripted","tags":["ko","powerMod"],"untagged":0,"weight":7},
@@ -1253,7 +1253,7 @@
  },
  "gaps": [
   {"cards":365,"dsl":"onPlay","implemented":"yes","kind":"timing","primitive":"timing:onPlay","weight":1455},
-  {"cards":263,"dsl":"power","implemented":"yes","kind":"action","primitive":"powerMod","weight":398},
+  {"cards":264,"dsl":"power","implemented":"yes","kind":"action","primitive":"powerMod","weight":407},
   {"cards":193,"dsl":"move","implemented":"yes","kind":"action","primitive":"move","weight":430},
   {"cards":174,"dsl":"play","implemented":"yes","kind":"action","primitive":"play","weight":523},
   {"cards":166,"dsl":"ko","implemented":"yes","kind":"action","primitive":"ko","weight":420},
@@ -1402,6 +1402,6 @@
    ]
   }
  },
- "tagger": {"cards":3024,"cardsWithText":2723,"clauseTagRate":97.75,"clauses":4442,"clausesTagged":4342},
+ "tagger": {"cards":3024,"cardsWithText":2723,"clauseTagRate":97.77,"clauses":4442,"clausesTagged":4343},
  "weightSource": "play-frequency.json (copies; leaders by decks)"
 }

@@ -1,0 +1,15 @@
+{
+  "id": "OP08-118",
+  "verified": false,
+  "sources": [],
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "give 1 Character 3000 power and the other 2000 power",
+      "replace": "give 1 Character −3000 power and the other −2000 power",
+      "note": "Upstream lost the minus signs; the official Q&A (OP-08 Q25) reads \"given −3000 power\" and \"given −2000 power\".",
+      "source": "https://en.onepiece-cardgame.com/rules/"
+    }
+  ],
+  "note": "Text patch from the every-card OP-08 audit (2026-12-18); verify against the official list at scripting."
+}
