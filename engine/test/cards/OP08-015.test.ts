@@ -19,7 +19,13 @@ describe('OP08-015 Dr.Kureha', () => {
     finishOrder(g);
     expect(hand(g, 'p1')).toEqual([DK]);
     expect(g.zone('p1', 'deck')[0]!.card).toBe(V.c1); // the 5th card was not looked at
-    expect(g.zone('p1', 'deck').slice(-3).map((c) => c.card).sort()).toEqual([BLUE, CHOPPER, ID].sort());
+    expect(
+      g
+        .zone('p1', 'deck')
+        .slice(-3)
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([BLUE, CHOPPER, ID].sort());
   });
 
   it('a [Tony Tony.Chopper] card can be taken', () => {

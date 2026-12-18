@@ -1,7 +1,16 @@
 /** OP08-026 Giovanni. */
 import { describe, expect, it } from 'vitest';
 import { V } from './helpers.ts';
-import { attackLeader, canPick, choose, finishBattle, kind, mk, RED, rested } from './helpers-op08g2.ts';
+import {
+  attackLeader,
+  canPick,
+  choose,
+  finishBattle,
+  kind,
+  mk,
+  RED,
+  rested,
+} from './helpers-op08g2.ts';
 
 const ID = 'OP08-026';
 const board = (don: number) =>

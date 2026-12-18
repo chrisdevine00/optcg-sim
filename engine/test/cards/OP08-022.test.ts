@@ -10,7 +10,8 @@ const board = (leader: string) =>
     { hand: [ID] },
     { characters: [rested(V.c3), rested(V.c5), rested(V.c4), rested(V.c6), V.c2] },
   );
-const isRested = (g: ReturnType<typeof board>, c: string) => g.card(g.find('p2', 'characters', c)).rested;
+const isRested = (g: ReturnType<typeof board>, c: string) =>
+  g.card(g.find('p2', 'characters', c)).rested;
 
 describe('OP08-022 Inuarashi', () => {
   it('[On Play] with a {Minks} Leader: up to 2 rested opposing Characters with cost 5 or less skip their next Refresh Phase', () => {

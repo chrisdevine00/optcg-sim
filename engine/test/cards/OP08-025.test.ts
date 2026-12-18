@@ -5,7 +5,8 @@ import { canPick, choose, mk, RED, rested } from './helpers-op08g2.ts';
 
 const ID = 'OP08-025';
 const board = () => mk(RED, { hand: [ID] }, { characters: [rested(V.c3), rested(V.c4), V.c2] });
-const isRested = (g: ReturnType<typeof board>, c: string) => g.card(g.find('p2', 'characters', c)).rested;
+const isRested = (g: ReturnType<typeof board>, c: string) =>
+  g.card(g.find('p2', 'characters', c)).rested;
 
 describe('OP08-025 Shishilian', () => {
   it('[On Play]: an opposing rested Character with cost 3 or less skips its next Refresh Phase', () => {

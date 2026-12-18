@@ -7,7 +7,8 @@ import { p2AttackBoard } from './helpers-rgl-penel.ts';
 import { don } from './helpers.ts';
 
 const ID = 'OP08-030';
-const modeOf = (g: ReturnType<typeof koed>, n: number) => expectDecision(g, 'choose', 'p1').options![n]!.id;
+const modeOf = (g: ReturnType<typeof koed>, n: number) =>
+  expectDecision(g, 'choose', 'p1').options![n]!.id;
 // p2 (turn 4) attacks the rested Pedro with a 9000 Character and K.O.s him; p1 then has [On K.O.].
 const koed = (p2: Parameters<typeof koedInBattle>[2] = {}) =>
   koedInBattle(ID, { leader: RED, costArea: { active: 0, rested: 0 } }, p2);

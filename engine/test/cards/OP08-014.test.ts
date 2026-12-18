@@ -5,13 +5,17 @@ import { attackLeader, canPick, choose, finishBattle, kind, mk, RED } from './he
 
 const ID = 'OP08-014';
 const board = (p2: string[] = [V.c4]) =>
-  mk(RED, { characters: [{ card: ID, don: 1 }], costArea: { active: 5, rested: 0 } }, { characters: p2 });
+  mk(
+    RED,
+    { characters: [{ card: ID, don: 1 }], costArea: { active: 5, rested: 0 } },
+    { characters: p2 },
+  );
 
 describe('OP08-014 Wapol', () => {
   it('[DON!! x1][When Attacking]: -2000 to an opposing Character this turn, then +2000 to itself until the end of the opponent next turn', () => {
     const g = board();
     const me = g.find('p1', 'characters', ID);
-    const base = g.power(me);
+    const base = g.power(me)!;
     attackLeader(g, me);
     expectDecision(g, 'choose', 'p1');
     expect(canPick(g, g.leader('p2'))).toBe(false);
@@ -30,7 +34,7 @@ describe('OP08-014 Wapol', () => {
   it('QA-OP08 Q3: the +2000 still happens when the opponent has no Character', () => {
     const g = board([]);
     const me = g.find('p1', 'characters', ID);
-    const base = g.power(me);
+    const base = g.power(me)!;
     attackLeader(g, me);
     if (kind(g) === 'choose') none(g);
     expect(g.power(me)).toBe(base + 2000);
@@ -39,7 +43,7 @@ describe('OP08-014 Wapol', () => {
   it('"up to 1": may pick nobody and still gain +2000', () => {
     const g = board();
     const me = g.find('p1', 'characters', ID);
-    const base = g.power(me);
+    const base = g.power(me)!;
     attackLeader(g, me);
     none(g);
     expect(g.power(g.find('p2', 'characters', V.c4))).toBe(6000);

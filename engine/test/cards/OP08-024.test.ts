@@ -1,12 +1,22 @@
 /** OP08-024 Concelot. */
 import { describe, expect, it } from 'vitest';
 import { none, V } from './helpers.ts';
-import { attackLeader, canPick, choose, finishBattle, kind, mk, RED, rested } from './helpers-op08g2.ts';
+import {
+  attackLeader,
+  canPick,
+  choose,
+  finishBattle,
+  kind,
+  mk,
+  RED,
+  rested,
+} from './helpers-op08g2.ts';
 
 const ID = 'OP08-024';
 const board = () =>
   mk(RED, { characters: [ID] }, { characters: [rested(V.c4), rested(V.c5), V.c2] });
-const isRested = (g: ReturnType<typeof board>, c: string) => g.card(g.find('p2', 'characters', c)).rested;
+const isRested = (g: ReturnType<typeof board>, c: string) =>
+  g.card(g.find('p2', 'characters', c)).rested;
 
 describe('OP08-024 Concelot', () => {
   it('[When Attacking]: an opposing rested Character with cost 4 or less skips its next Refresh Phase', () => {

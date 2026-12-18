@@ -20,7 +20,7 @@ describe('OP08-029 Pekoms', () => {
     expect(left(g, M3)).toBe(true);
   });
 
-  it("effects of either player are stopped (the text says \"by effects\")", () => {
+  it('effects of either player are stopped (the text says "by effects")', () => {
     const g = board();
     koBy(g, 'p1', M3, 'p1');
     expect(left(g, M3)).toBe(true);
