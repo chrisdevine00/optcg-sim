@@ -71,13 +71,16 @@ function rayMap(): Texture {
   const [c, g] = canvas2d(32, 256);
   const along = g.createLinearGradient(0, c.height, 0, 0);
   along.addColorStop(0, 'rgb(255 255 255 / 1)');
+  along.addColorStop(0.55, 'rgb(255 255 255 / 0.45)');
   along.addColorStop(1, 'rgb(255 255 255 / 0)');
   g.fillStyle = along;
   g.fillRect(0, 0, c.width, c.height);
   g.globalCompositeOperation = 'destination-in';
   const across = g.createLinearGradient(0, 0, c.width, 0);
   across.addColorStop(0, 'rgb(0 0 0 / 0)');
+  across.addColorStop(0.3, 'rgb(0 0 0 / 0.8)');
   across.addColorStop(0.5, 'rgb(0 0 0 / 1)');
+  across.addColorStop(0.7, 'rgb(0 0 0 / 0.8)');
   across.addColorStop(1, 'rgb(0 0 0 / 0)');
   g.fillStyle = across;
   g.fillRect(0, 0, c.width, c.height);
@@ -217,7 +220,7 @@ function studio(): Scene {
   return s;
 }
 
-/** A soft round white light, for the line of light down the tear (owner, 2026-12-17: white). */
+/** A soft round white light, for the middle of the tear's starburst (owner, 2026-12-17: white). */
 function glowMap(): Texture {
   const [c, g] = canvas2d(128, 128);
   const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -300,12 +303,14 @@ export class PackStage {
   private sheets: Sheet[] = [];
   private stack = new Group();
   /**
-   * The light of the tear (owner, 2026-12-17, chosen from five tried): a faint white line down the
-   * tear as it runs, then short rays of white light fan out of the opening as the strip comes away,
-   * turning a little as they fade.
+   * The light of the tear (owner, 2026-12-17, chosen from five tried, then refined): a point of
+   * white light rides the tear down with a short trail; reaching the bottom, it blooms into a soft
+   * six-point starburst that grows, turns and fades.
    */
-  private seam: Mesh;
   private rays = new Group();
+  /** The point of light at the tear as it runs down, and its short fading trail. */
+  private spark: Mesh;
+  private trail: Mesh;
   private inner = new PointLight(0xffffff, 0, 4);
   private key = new DirectionalLight(0xffffff, 1.7);
   private box: StageBox = { w: 1, h: 1, cx: 0.5, cy: 0.5, card: 240 };
@@ -421,16 +426,12 @@ export class PackStage {
       depthWrite: false,
       opacity: 0,
     });
-    this.seam = new Mesh(ggeo, smat);
-    this.seam.position.set(TEAR - 0.5, H / 2, 0.09);
-    this.seam.scale.set(0.06, 0.001, 1);
-    this.hand.add(this.seam);
 
-    // Rays out of the opening, fanned toward the torn side, from up to down, unevenly.
+    // Six wide, soft rays, evenly round, with a soft glow at their middle.
     const rm = rayMap();
     const rgeo = new PlaneGeometry(1, 1);
     rgeo.translate(0, 0.5, 0);
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 6; i++) {
       const m = new MeshBasicMaterial({
         map: rm,
         transparent: true,
@@ -439,12 +440,27 @@ export class PackStage {
         opacity: 0,
       });
       const ray = new Mesh(rgeo, m);
-      ray.rotation.z = -Math.PI * (0.1 + (0.8 * i) / 8) + Math.sin(i * 7.3) * 0.08;
-      ray.scale.set(0.05 + 0.05 * Math.abs(Math.sin(i * 3.1)), 0.001, 1);
+      ray.rotation.z = (Math.PI * 2 * i) / 6;
+      ray.scale.set(0.26, 0.001, 1);
       this.rays.add(ray);
       this.trash.push(m);
     }
-    this.rays.position.set(TEAR - 0.5, 0, 0.12);
+    this.spark = new Mesh(ggeo, smat.clone());
+    this.spark.scale.set(0.3, 0.3, 1);
+    this.spark.position.set(TEAR - 0.5, H / 2, 0.13);
+    this.trail = new Mesh(ggeo, smat.clone());
+    this.trail.position.set(TEAR - 0.5, H / 2, 0.12);
+    this.trail.scale.set(0.07, 0.001, 1);
+    this.hand.add(this.spark, this.trail);
+    this.trash.push(
+      this.spark.material as MeshBasicMaterial,
+      this.trail.material as MeshBasicMaterial,
+    );
+    const core = new Mesh(ggeo, smat.clone());
+    core.scale.set(0.001, 0.001, 1);
+    this.rays.add(core);
+    this.trash.push(core.material as MeshBasicMaterial);
+    this.rays.position.set(TEAR - 0.5, -H / 2 + 0.05, 0.12);
     this.hand.add(this.rays);
     this.trash.push(rm, rgeo, gm, smat, ggeo);
     this.inner.position.set(TEAR - 0.42, 0, 0.1);
@@ -618,10 +634,10 @@ export class PackStage {
       shake: 0,
       spin: 0,
     });
-    for (const r of this.rays.children) ((r as Mesh).material as MeshBasicMaterial).opacity = 0;
+    for (const r of [...this.rays.children, this.spark, this.trail])
+      ((r as Mesh).material as MeshBasicMaterial).opacity = 0;
     this.rays.rotation.z = 0;
     this.stack.visible = false;
-    (this.seam.material as MeshBasicMaterial).opacity = 0;
     this.body.visible = this.stripGroup.visible = true;
     this.stripGroup.position.set(0, 0, 0);
     this.stripGroup.rotation.set(0, 0, 0);
@@ -653,22 +669,51 @@ export class PackStage {
 
   /** The tear's light: the tear runs from 0.3 s to 0.92 s, and the strip comes away at 0.92. */
   private lightTear(tl: gsap.core.Timeline) {
-    const seam = this.seam.material as MeshBasicMaterial;
     const end = 0.92;
-    tl.to(seam, { opacity: 0.55, duration: 0.1 }, 0.3).to(seam, { opacity: 0, duration: 0.2 }, end);
-    // Short rays (owner, 2026-12-17: shorter), the fan turning as they fade.
-    this.rays.children.forEach((r, i) => {
-      const m = (r as Mesh).material as MeshBasicMaterial;
-      const at = end + (i % 3) * 0.03;
+    // Nothing shows until its moment: a fromTo would set its start at once.
+    const later = { immediateRender: false };
+    // The point of light runs down with the tear (its place is set each frame from the tear).
+    const spark = this.spark.material as MeshBasicMaterial;
+    const trail = this.trail.material as MeshBasicMaterial;
+    tl.to([spark, trail], { opacity: 1, duration: 0.08 }, 0.3).to(
+      [spark, trail],
+      { opacity: 0, duration: 0.1, ...later },
+      end,
+    );
+    // A soft starburst at the bottom of the tear as the strip comes away, turning as it fades.
+    const [core, ...rays] = [...this.rays.children].reverse() as Mesh[];
+    rays.forEach((r) => {
       tl.fromTo(
         r.scale,
-        { y: 0.08 },
-        { y: 0.4 + 0.3 * Math.abs(Math.sin(i * 2.3)), duration: 0.35, ease: 'power3.out' },
-        at,
-      ).fromTo(m, { opacity: 0.9 }, { opacity: 0, duration: 0.7, ease: 'power2.in' }, at);
+        { y: 0.05 },
+        { y: 0.95, duration: 0.32, ease: 'power3.out', ...later },
+        end,
+      ).fromTo(
+        r.material as MeshBasicMaterial,
+        { opacity: 0.95 },
+        { opacity: 0, duration: 0.7, ease: 'power2.in', ...later },
+        end,
+      );
     });
-    tl.fromTo(this.rays.rotation, { z: 0 }, { z: -0.45, duration: 0.8, ease: 'power1.out' }, end);
-    tl.fromTo(this.inner, { intensity: 6 }, { intensity: 0, duration: 0.6 }, end);
+    tl.fromTo(
+      core!.scale,
+      { x: 0.1, y: 0.1 },
+      { x: 0.75, y: 0.75, duration: 0.25, ease: 'power2.out', ...later },
+      end,
+    )
+      .fromTo(
+        core!.material as MeshBasicMaterial,
+        { opacity: 1 },
+        { opacity: 0, duration: 0.5, ease: 'power2.in', ...later },
+        end,
+      )
+      .fromTo(
+        this.rays.rotation,
+        { z: 0 },
+        { z: -0.6, duration: 0.8, ease: 'power1.out', ...later },
+        end,
+      )
+      .fromTo(this.inner, { intensity: 6 }, { intensity: 0, duration: 0.6, ...later }, end);
   }
 
   /** Opens the pack: the strip torn down its side, the cards out of it, and onto the page's pile. */
@@ -783,11 +828,13 @@ export class PackStage {
     this.scene.environmentRotation.set(s.rx.v * 0.9, -s.ry.v * 1.3 + sweep * calm, 0);
     this.key.position.set(-1.5 + s.ry.v * 5 + sweep * 2, 2 - s.rx.v * 4, 4);
     if (this.body.visible) this.bend();
-
-    // The line of light reaches as far down as the tear has run.
+    // The point of light sits where the tear has reached, a short trail above it.
     const torn = this.act.tear * H;
-    this.seam.scale.y = Math.max(torn, 0.001);
-    this.seam.position.y = H / 2 - torn / 2;
+    const tail = Math.min(torn, 0.3);
+    this.spark.position.y = H / 2 - torn;
+    this.trail.scale.y = Math.max(tail, 0.001);
+    this.trail.position.y = H / 2 - torn + tail / 2;
+
     this.renderer.render(this.scene, this.camera);
   }
 
