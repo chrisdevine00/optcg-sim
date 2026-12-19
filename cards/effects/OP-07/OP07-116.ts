@@ -10,7 +10,7 @@ export const OP07_116: CardScript = {
   },
   abilities: [
     {
-      id: 'main-counter',
+      id: 'main',
       kind: 'activate',
       when: ['main', 'counter'],
       label:
