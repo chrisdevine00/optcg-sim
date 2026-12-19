@@ -2,10 +2,17 @@
 import { describe, expect, it } from 'vitest';
 import { accept, decline, expectDecision, hand, pick, play, trash, V } from './helpers.ts';
 import { koBy } from './helpers-w3s.ts';
-import { cardsIn, mk } from './helpers-op12g3.ts';
+import { withAbilities } from '../../src/testing.ts';
+import { cardsIn, mk as mkBase } from './helpers-op12g3.ts';
 
 const ID = 'OP12-119';
 
+// OP02-049 (the helper's Leader) is scripted now: its [End of Your Turn] draw would deck out here.
+const mk = (...a: Parameters<typeof mkBase>) => {
+  const g = mkBase(...a);
+  g.state = withAbilities(g.state, 'OP02-049', []);
+  return g;
+};
 const start = (deck: string[] = [V.c3, V.c4]) => mk({ hand: [ID, V.c1], deck });
 
 describe('OP12-119 Bartholomew Kuma', () => {
