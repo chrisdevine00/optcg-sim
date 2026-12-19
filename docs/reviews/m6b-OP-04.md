@@ -101,3 +101,15 @@
 - OP-04 tests (author, wave, independent), `cards/test` and the goldens: 244 files, 10,702 tests, 10,701 pass; **1 fails**: `cards/test/measure.test.ts` (R2).
 - Full `vitest run` (with the review tests): 4,839 files pass, **2 fail** (34 skipped); 49,586 tests pass, 33 expected fails, **2 fail**: `cards/test/measure.test.ts` (R2) and `engine/test/cards/OP06-088.test.ts` (R3). The goldens and the drill tests pass.
 - Review tests: `engine/test/cards/review-op04/probes.test.ts` 6 pass; `engine/test/property/op04-games.test.ts` 2 pass (800 games at the review's count, 40 by default). Temporary `leaks`, `skeleton-diff` and `projection` wrappers on OP-04 decks at `ENGINE_GAMES=2000`: 12 of 12 pass (deleted).
+
+## Fix round (lead, 2026-12-19)
+
+- **R1** fixed (35ec4799): the ten group 3 independent test files formatted; `npm run lint` passes.
+- **R2** fixed (35ec4799): index, registry and coverage regenerated on the branch (OP-04 100%, P unchanged at main's figure).
+- **R3** fixed (e0c7c556): `OP06-088.test.ts` strips OP04-039 Rebecca's abilities before the Leader attacks; the other tests that use Rebecca as a stand-in Leader do not attack with her.
+- **R4** fixed (f60ec745): OP04-024 Sugar's Leader check is now an effect `if` around both rests (DECISIONS 2026-11-24, colon-less "If"); the ability triggers and spends its Once Per Turn with another Leader. The reading row is now a decision.
+- **R5** fixed (e14ea435): 41 blind tests for OP04-047, -048, -069 and -086, 0 disagreements.
+- **R6** deferred to its sets: the Baroque Works names of OP01-083 to -085 and OP02-063 to -065 go into the OP-01 and OP-02 audits (Task 13), P-148 into Task 15.
+- **R7** nits: left.
+
+Scoped re-review (lead): the fix commits change no engine or DSL source (`git diff 01b4baa6 HEAD -- engine/src cards/src` is empty); the Sugar diff matches OP11-041's shape. The full gate on the branch head decides.
