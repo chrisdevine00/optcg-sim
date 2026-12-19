@@ -13,7 +13,7 @@ describe('ST10-006 Monkey.D.Luffy', () => {
     expect(g.card(g.find('p1', 'characters', ID)).keywords).toContain('Rush');
   });
 
-  it("when the opponent activates a [Blocker]: K.O. up to 1 of their Characters with 8000 power or less", () => {
+  it('when the opponent activates a [Blocker]: K.O. up to 1 of their Characters with 8000 power or less', () => {
     const g = mk({ characters: [ID] }, { characters: [BLK2, V.c6] });
     attackLeader(g, g.find('p1', 'characters', ID));
     block(g, BLK2);

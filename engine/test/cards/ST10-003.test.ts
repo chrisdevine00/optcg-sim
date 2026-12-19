@@ -58,4 +58,3 @@ describe('ST10-003 Eustass"Captain"Kid', () => {
     expect(g.power(g.leader('p1'))).toBe(6000);
   });
 });
-

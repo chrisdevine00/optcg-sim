@@ -8,7 +8,12 @@ const ID = 'ST10-004';
 const six = { costArea: { active: 6, rested: 0 } };
 const rush = (g: ReturnType<typeof mk>) => g.card(g.find('p1', 'characters', ID)).keywords;
 const canAttack = (g: ReturnType<typeof mk>) =>
-  g.isLegal({ type: 'attack', attacker: g.find('p1', 'characters', ID), target: g.leader('p2'), player: 'p1' });
+  g.isLegal({
+    type: 'attack',
+    attacker: g.find('p1', 'characters', ID),
+    target: g.leader('p2'),
+    player: 'p1',
+  });
 
 describe('ST10-004 Sanji', () => {
   it('[On Play]: if the opponent has a Character with 5000 power or more, gains [Rush] this turn and can attack', () => {

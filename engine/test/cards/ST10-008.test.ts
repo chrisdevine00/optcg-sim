@@ -39,7 +39,11 @@ describe('ST10-008 Shachi & Penguin', () => {
   });
 
   it('R4: DON!! given to a Character counts as on the field', () => {
-    const g = mk({ hand: [ID], costArea: { active: 2, rested: 0 }, characters: [{ card: V.c1, don: 2 }] });
+    const g = mk({
+      hand: [ID],
+      costArea: { active: 2, rested: 0 },
+      characters: [{ card: V.c1, don: 2 }],
+    });
     playByEffect(g);
     expect(don(g, 'p1').rested).toBe(0);
   });

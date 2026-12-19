@@ -2,7 +2,13 @@
 import { describe, expect, it } from 'vitest';
 import { dec, PLAIN_PURPLE, V } from './helpers.ts';
 import { plantOpponentEffect } from './helpers-rgl-penel.ts';
-import { attackLeader, mk, plantOppReturnOnAttack, plantReturnDon, settleDon } from './helpers-st1011g1.ts';
+import {
+  attackLeader,
+  mk,
+  plantOppReturnOnAttack,
+  plantReturnDon,
+  settleDon,
+} from './helpers-st1011g1.ts';
 
 const ID = 'ST10-011';
 const returnOne = (g: ReturnType<typeof mk>) => {
@@ -37,7 +43,11 @@ describe('ST10-011 Heat', () => {
   });
 
   it("[Your Turn]: a return on the opponent's turn gives nothing", () => {
-    const g = mk({ characters: [ID], costArea: { active: 3, rested: 0 } }, {}, { turn: 4, activePlayer: 'p2' });
+    const g = mk(
+      { characters: [ID], costArea: { active: 3, rested: 0 } },
+      {},
+      { turn: 4, activePlayer: 'p2' },
+    );
     plantOpponentEffect(g, { returnDon: { n: 1, player: 'opponent' } });
     settleDon(g);
     expect(dec(g)?.kind).toBe('main');
