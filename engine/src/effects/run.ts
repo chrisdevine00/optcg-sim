@@ -48,7 +48,7 @@ import {
   type Frame,
   type Got,
 } from '../state.ts';
-import { restBlocked } from '../derive.ts';
+import { restBlocked, restCostBlocked } from '../derive.ts';
 import { program, type Instr } from './compile.ts';
 import { restrictionMod } from './layers.ts';
 import {
@@ -343,6 +343,9 @@ export function costText(costs: readonly Cost[] | undefined): string {
     if ('mill' in k) return `trash ${k.mill} cards from the top of your deck`;
     if ('rest' in k) {
       const n = k.rest.pick && 'exactly' in k.rest.pick ? k.rest.pick.exactly : 1;
+      // OP-07 wave G3: a replacement's payload may rest the opponent's Characters.
+      if (k.rest.owner === 'opponent')
+        return `rest ${n} of your opponent's Character${n === 1 ? '' : 's'}`;
       return `rest ${n} of your cards`;
     }
     if ('move' in k) {
@@ -800,7 +803,8 @@ function payCost(d: Draft, f: EffectFrame, k: Cost, reserve: number): Out {
   }
   if ('restSelf' in k) {
     if (!d.s.cards[f.card]) return anomaly(d, f, 'restSelf');
-    rest(d, f.card, 'cost');
+    // The payer and the paying card are known, so a watcher that counts costs sees them (G4).
+    rest(d, f.card, 'cost', f.controller, f.card);
     return 'next';
   }
   if ('trashSelf' in k) {
@@ -893,7 +897,12 @@ function payCost(d: Draft, f: EffectFrame, k: Cost, reserve: number): Out {
   if ('rest' in k) {
     const got = selectRest(d, f, k.rest, 'cost', reserve);
     if (got === WAIT) return WAIT;
-    for (const id of got.ids) rest(d, id, 'cost');
+    // Your own card pays as a cost; an opponent's Character (a replacement's payload, OP-07 wave
+    // G3, OP07-029) is rested by your effect: "cannot be rested by your opponent's effects"
+    // protects it and the watchers see a rest by your effect.
+    for (const id of got.ids)
+      if (d.card(id).owner === f.controller) rest(d, id, 'cost', f.controller, f.card);
+      else if (!rest(d, id, 'effect', f.controller, f.card)) return anomaly(d, f, 'rest');
     if (got.don > 0) payDon(d, f.controller, got.don);
     return 'next';
   }
@@ -1163,10 +1172,11 @@ function selectRest(
   const g = take(f);
   if (Array.isArray(g)) return split(g);
   const cards = pool(c, { ...sel, from: zones.filter((z) => z !== 'donCostArea') as never }).filter(
-    // A card that cannot be rested cannot pay a rest cost (rules-digest 57).
+    // A card that cannot be rested cannot pay a rest cost (rules-digest 57); an opponent's card
+    // rested as a cost is rested by the payer's effect (OP-07 wave G3, QA-OP07 Q33).
     (id) =>
       !d.card(id).rested &&
-      (role !== 'cost' || !restBlocked(dvOf(c, id), d.card(id).owner, 'cost')),
+      (role !== 'cost' || !restCostBlocked(dvOf(c, id), d.card(id).owner, f.controller)),
   );
   const don = withDon
     ? Math.max(0, d.ro(donOwner).donActive - (donOwner === f.controller ? reserve : 0))
@@ -1384,6 +1394,13 @@ function duration(d: Draft, f: EffectFrame, du: DslDuration): Duration {
       };
     case 'untilStartOfYourNextTurn':
       return { kind: 'untilStartOfNextTurn', player: f.controller };
+    case 'untilEndOfYourNextTurn':
+      // OP-07 wave G1: the End Phase of the controller's next turn; on the opponent's turn that is
+      // the next turn (QA-OP07 Q5), on the controller's own the turn after next.
+      return {
+        kind: 'untilEndOfTurn',
+        turn: d.s.turn + (d.s.active === f.controller ? 2 : 1),
+      };
   }
 }
 
@@ -1757,6 +1774,33 @@ function action(d: Draft, f: EffectFrame, a: EffectAction): Out {
   if ('shuffleDeck' in a) {
     // "Then, shuffle your deck" (G7): seeded, and it ends what either player knew of the order.
     shuffleDeck(d, you);
+    return 'next';
+  }
+  if ('revealHand' in a) {
+    // "Your opponent reveals their hand" (OP-07 wave G2): each card is shown to both players (the
+    // owner already sees it) and the controller knows it where it is until it moves (`known`). A
+    // card drawn later is not among them (QA-OP07 Q22).
+    const holder = other(you);
+    // In card id order: the order of the hand (when each card came) is not shown (ADR 0005).
+    const ids = [...d.ro(holder).hand].sort((x, y) => {
+      const a = d.card(x).card;
+      const b = d.card(y).card;
+      return a < b ? -1 : a > b ? 1 : x < y ? -1 : x > y ? 1 : 0;
+    });
+    for (const id of ids)
+      d.emit({
+        type: 'CardRevealed',
+        instance: id,
+        card: d.card(id).card,
+        player: you,
+        from: 'hand',
+        reason: 'effect',
+        owner: holder,
+      });
+    if (ids.length) {
+      markKnown(d, ids, [you]);
+      f.acted = true;
+    }
     return 'next';
   }
   if ('trashLifeUntil' in a) {

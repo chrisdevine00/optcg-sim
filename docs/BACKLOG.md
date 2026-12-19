@@ -254,3 +254,8 @@ All 29 were fixed on 2026-12-07 (DECISIONS 2026-12-07); for the two where Bandai
 - **Card data to recheck:** the OP-14 Q&A describes OP13-091 Marcus Mars and OP13-084 Ju Peter differently from our data (qa_op14_eb04 Q5).
 - **651 rulings wait on unscripted cards;** the ledger check flags each when its card is scripted.
 
+
+## 31. Every-card project carries (2026-12-18)
+
+- **The board does not show a revealed opponent hand** (review m6b-OP-07 R3, severity 2): OP07-090 Morgans makes the opponent reveal their hand; the engine's view lists the cards in `view.known`, but the app shows them only in the log. Needs Play-route room: the AI-data split (about 43 KB gzip, DECISIONS 2026-12-18 "217 KB") first.
+- **Validator nits** (review m6b-OP-07 R5, R6): a rest cost with `owner: 'any'` passes validation (no script uses it); OP07-029 uses `typeIncludes`; OP07-075 and OP07-076 differ in `costOptional`.

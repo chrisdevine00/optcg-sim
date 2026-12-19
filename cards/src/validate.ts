@@ -24,6 +24,13 @@ const intOrNull = (v: unknown) => v === null || (isInt(v) && (v as number) >= 0)
  * Validates one generated record against the schema and the game's invariants. Returns a list of
  * problems; an empty list means the record is valid. No dependencies, so it runs in tests and scripts.
  */
+/**
+ * Printed names that really end in a parenthetical (official card list), unlike upstream printing
+ * suffixes such as "(005)". OP07-041's "other than [Gloriosa (Grandma Nyon)]" must not match
+ * OP17-046 and EB05-052, printed [Gloriosa] (review m6b-OP-07 R1).
+ */
+const PRINTED_PARENTHETICAL_NAMES = new Set(['Gloriosa (Grandma Nyon)']);
+
 export function validateCard(c: Card): string[] {
   const p: string[] = [];
   const req = (ok: boolean, msg: string) => {
@@ -31,7 +38,10 @@ export function validateCard(c: Card): string[] {
   };
   req(isStr(c.id) && ID.test(c.id), `bad id ${String(c.id)}`);
   req(isStr(c.name) && c.name.trim() === c.name && c.name.length > 0, 'name empty or untrimmed');
-  req(!/\s\([^)]*\)$/.test(c.name), `name keeps a printing suffix: ${c.name}`);
+  req(
+    !/\s\([^)]*\)$/.test(c.name) || PRINTED_PARENTHETICAL_NAMES.has(c.name),
+    `name keeps a printing suffix: ${c.name}`,
+  );
   req((CATEGORIES as readonly string[]).includes(c.category), `bad category ${c.category}`);
   req(
     Array.isArray(c.colors) &&

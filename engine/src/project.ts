@@ -150,11 +150,15 @@ export function zoneVisible(
   }
 }
 
+const cmpStr = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
 /**
  * The ids of a zone in the order `viewer` is shown, and how many lead as revealed. The other
  * player's hand lists a card being played first (it is revealed, so where it sat in the hand must
  * not show: ADR 0005 hides "the position of a card in the opponent's hand"); a placeholder's index
- * then counts from after them, so they leave no gap. Everything else keeps its order.
+ * then counts from after them, so they leave no gap. The cards of that hand the viewer knows (a
+ * revealed hand, OP-07 wave G2) come next, in card id order, so their places do not tell when each
+ * arrived. Everything else keeps its order.
  */
 export function viewOrder(
   s: State,
@@ -165,8 +169,16 @@ export function viewOrder(
   const ids = zoneIds(s, p, zone);
   if (zone !== 'hand' || p === viewer) return { ids, lead: 0 };
   const up = ids.filter((id) => beingPlayed(s, id));
-  if (up.length === 0) return { ids, lead: 0 };
-  return { ids: [...up, ...ids.filter((id) => !up.includes(id))], lead: up.length };
+  const knows = s.known[viewer];
+  const known =
+    knows.length === 0
+      ? []
+      : ids
+          .filter((id) => !up.includes(id) && knows.includes(id))
+          .sort((a, b) => cmpStr(s.cards[a]!.card, s.cards[b]!.card) || cmpStr(a, b));
+  if (up.length === 0 && known.length === 0) return { ids, lead: 0 };
+  const rest = ids.filter((id) => !up.includes(id) && !known.includes(id));
+  return { ids: [...up, ...known, ...rest], lead: up.length };
 }
 
 function zonesFor(s: State, viewer: PlayerId): PlayerView['zones'] {

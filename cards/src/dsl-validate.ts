@@ -127,6 +127,8 @@ export const IMPLEMENTED = {
     'lookAtLife',
     'moveDon',
     'redirectAttack',
+    // OP-07 wave G2.
+    'revealHand',
   ],
   continuous: [
     'counter',
@@ -290,7 +292,14 @@ const ZONES = [
   'donField',
   'donDeck',
 ];
-const DURATIONS = ['battle', 'thisTurn', 'untilEndOfOpponentsNextTurn', 'untilStartOfYourNextTurn'];
+const DURATIONS = [
+  'battle',
+  'thisTurn',
+  'untilEndOfOpponentsNextTurn',
+  'untilStartOfYourNextTurn',
+  // OP-07 wave G1.
+  'untilEndOfYourNextTurn',
+];
 const NAMED = [
   'onPlay',
   'whenAttacking',
@@ -784,7 +793,13 @@ function cost(c: Ctx, path: string, v: unknown): void {
     case 'rest':
       selector(c, p, o[k]);
       if (isObj(o[k]) && !(o[k] as Obj).pick) err(c, p, 'a cost selector needs a pick');
-      if (k === 'rest')
+      if (k === 'rest' && isObj(o.rest) && (o.rest as Obj).owner === 'opponent') {
+        // "You may rest 1 of your opponent's Characters instead" (OP-07 wave G3, OP07-029): only a
+        // replacement's payload rests the opponent's cards as its price, and only Characters.
+        if (!c.noAlt)
+          err(c, p, "only a replacement's payload rests your opponent's cards as a cost");
+        zonesIn(c, p, o.rest, ['characters'], "a rest cost rests only your opponent's Characters");
+      } else if (k === 'rest')
         zonesIn(
           c,
           p,
@@ -1068,6 +1083,7 @@ function action(c: Ctx, path: string, v: unknown): void {
       'lookAtLife',
       'moveDon',
       'redirectAttack',
+      'revealHand',
     ],
     { draw: ['player', 'upTo'], addDon: ['player'] },
   );
@@ -1208,6 +1224,10 @@ function action(c: Ctx, path: string, v: unknown): void {
       return int(c, p, x);
     case 'shuffleDeck':
       if (x !== 'you') err(c, p, "expected 'you'");
+      return;
+    case 'revealHand':
+      // "Your opponent reveals their hand" (OP-07 wave G2): your own hand is never revealed so.
+      if (x !== 'opponent') err(c, p, "expected 'opponent'");
       return;
     case 'turnLifeFaceDown':
       // G41: only "all of your Life cards" (the cost form turns the top N).
@@ -2084,7 +2104,7 @@ function timing(c: Ctx, path: string, v: unknown): void {
   const own: Record<string, string[]> = {
     cardPlayed: ['from', 'via'],
     trashedFromHand: ['sourceFilter', 'includeCosts', 'by'],
-    rested: ['sourceFilter', 'by'],
+    rested: ['sourceFilter', 'by', 'includeCosts'],
     removed: ['cause', 'to'],
     leftField: ['cause', 'to'],
     donReturned: ['min', 'cause'],
@@ -2124,6 +2144,12 @@ function timing(c: Ctx, path: string, v: unknown): void {
       filter(c, `${path}.sourceFilter`, v.sourceFilter);
       if (v.by === undefined)
         err(c, `${path}.sourceFilter`, 'sourceFilter needs a "by" (an effect)');
+    }
+    // OP-07 wave G4: a rest paid as a cost counts as the payer's effect; only with a "by".
+    if (v.includeCosts !== undefined) {
+      if (v.includeCosts !== true) err(c, `${path}.includeCosts`, 'expected true');
+      else if (v.by === undefined)
+        err(c, `${path}.includeCosts`, 'includeCosts needs a "by" (whose effect paid it)');
     }
   } else if (v.event === 'removed' || v.event === 'leftField') {
     enumOf(c, `${path}.owner`, v.owner, P);

@@ -6238,7 +6238,7 @@
   },
   {
    "id": "OP14-103",
-   "name": "Gloriosa",
+   "name": "Gloriosa (Grandma Nyon)",
    "category": "Character",
    "colors": [
     "Yellow"
@@ -6261,7 +6261,15 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Gloriosa",
+     "to": "Gloriosa (Grandma Nyon)",
+     "source": "https://en.onepiece-cardgame.com/cardlist/"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP14-103",
