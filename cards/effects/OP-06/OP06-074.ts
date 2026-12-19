@@ -64,7 +64,7 @@ export const OP06_074: CardScript = {
     },
   ],
   rulings: [
-    'QA-OP06 Q32: negating does not reset power (a lowered or raised power counts); Q33: the K.O. does not fire its [On K.O.] (negated); Q34: a Character made "cannot be K.O.\'d by effects" stays; Q35: effects it already gave stay; Q36: it can still be targeted; Q37: it is not a Character with no base effect',
+    "QA-OP06 Q32: negating does not reset power (buffs stay); Q33: the K.O.d Character's [On K.O.] is negated and does not fire; Q34: the current power counts (a 7000 lowered to 5000 is K.O.d); Q35: a Character that cannot be K.O.'d by effects stays; Q36: effects it already gave stay; Q37: it can still be targeted this turn; Q38: it is not a Character with no base effect",
     'as OP09-093: "that Character" is the Character chosen for the negation (bound); with none chosen nothing is K.O.\'d; current power is read when the K.O. is checked',
   ],
 };

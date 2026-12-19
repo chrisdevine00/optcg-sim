@@ -10,7 +10,7 @@ const start = (mine: number, theirs: number) =>
 const ichiji = (g: ReturnType<typeof start>) => g.find('p1', 'characters', ID);
 
 describe('OP06-061 Vinsmoke Ichiji', () => {
-  it("[On Play] with fewer DON!! than the opponent: -2000 power this turn and [Rush]", () => {
+  it('[On Play] with fewer DON!! than the opponent: -2000 power this turn and [Rush]', () => {
     const g = start(7, 9);
     play(g, ID);
     pick(g, [g.find('p2', 'characters', V.c4)]);

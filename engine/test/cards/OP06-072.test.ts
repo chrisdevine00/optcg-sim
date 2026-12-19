@@ -20,7 +20,11 @@ describe('OP06-072 Cosette', () => {
 
   it('with 3 fewer she also has it; with only 1 fewer, equal or more she does not (R14: yours + 2 <= theirs)', () => {
     expect(start(2, 5).card(cosette(start(2, 5))).keywords).toContain('Blocker');
-    for (const [mine, theirs] of [[4, 5], [5, 5], [6, 5]] as const) {
+    for (const [mine, theirs] of [
+      [4, 5],
+      [5, 5],
+      [6, 5],
+    ] as const) {
       const g = start(mine, theirs);
       expect(g.card(cosette(g)).keywords).not.toContain('Blocker');
     }

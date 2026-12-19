@@ -62,7 +62,7 @@ export const OP06_083: CardScript = {
     },
   ],
   rulings: [
-    'QA-OP06 Q40: negation does not reset its power; Q41: a [Banish] it was given stays (a damaged Life card goes to the trash with no [Trigger]); Q56: it still cannot attack the turn it is played, as negating only removes "cannot attack" for later turns',
+    'QA-OP06 Q40: negation does not reset its power; Q41: a [Banish] it was given stays (a damaged Life card goes to the trash with no [Trigger]); Q42, Q43 (labelled Oars in the PDF, worded as Zephyr\'s): a negated Character can still be targeted by another effect and is not a Character with no base effect; Q56: it still cannot attack the turn it is played, as negating only removes "cannot attack" for later turns',
     'reading R10: Oars may pay the K.O. cost with itself (it is a {Thriller Bark Pirates} Character), leaving nothing to negate',
   ],
 };

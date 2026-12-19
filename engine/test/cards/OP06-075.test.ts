@@ -4,8 +4,7 @@ import { accept, decline, don, none, payDon, pick, play } from './helpers.ts';
 import { canPick, dn, mk, V } from './helpers-op06g3.ts';
 
 const ID = 'OP06-075';
-const start = () =>
-  mk({ hand: [ID], costArea: dn(8) }, { characters: [V.c1, V.c1, V.c2, V.c3] });
+const start = () => mk({ hand: [ID], costArea: dn(8) }, { characters: [V.c1, V.c1, V.c2, V.c3] });
 const rested = (g: ReturnType<typeof start>, c: string, n = 0) =>
   g.card(g.find('p2', 'characters', c, n)).rested;
 
@@ -48,7 +47,7 @@ describe('OP06-075 Count Battler', () => {
     expect(rested(g, V.c1, 0)).toBe(false);
   });
 
-  it("only Characters are candidates (not the opposing Leader)", () => {
+  it('only Characters are candidates (not the opposing Leader)', () => {
     const g = start();
     play(g, ID);
     accept(g);

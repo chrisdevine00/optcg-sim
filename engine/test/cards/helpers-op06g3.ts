@@ -49,5 +49,10 @@ export function mkGerma(
   return g;
 }
 
-export const idOf = (g: TestGame, who: 'p1' | 'p2', zone: Parameters<TestGame['find']>[1], card: string, nth = 0): InstanceId =>
-  g.find(who, zone, card, nth);
+export const idOf = (
+  g: TestGame,
+  who: 'p1' | 'p2',
+  zone: Parameters<TestGame['find']>[1],
+  card: string,
+  nth = 0,
+): InstanceId => g.find(who, zone, card, nth);

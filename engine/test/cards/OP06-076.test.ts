@@ -11,7 +11,7 @@ const returnDon = (g: ReturnType<typeof start>, n = 1) => plant(g, 'p1', { retur
 const opp = (g: ReturnType<typeof start>) => g.zone('p2', 'characters').map((c) => c.card);
 
 describe('OP06-076 Hitokiri Kamazo', () => {
-  it("[Your Turn] when a DON!! card on your field is returned to your DON!! deck: K.O. up to 1 opposing Character with a cost of 2 or less", () => {
+  it('[Your Turn] when a DON!! card on your field is returned to your DON!! deck: K.O. up to 1 opposing Character with a cost of 2 or less', () => {
     const g = start();
     returnDon(g);
     expect(canPick(g, g.find('p2', 'characters', V.c3))).toBe(false);

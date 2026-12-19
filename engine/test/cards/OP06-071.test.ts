@@ -6,16 +6,17 @@ import { canPick, dn, FILM, FILM_LEADER, mk, V } from './helpers-op06g3.ts';
 const ID = 'OP06-071';
 const GORDON = FILM.c1; // {FILM} cost 1
 const start = (leader: string = FILM_LEADER) =>
-  mk(
-    { leader, hand: [ID], costArea: dn(8), trash: [GORDON, FILM.c3, FILM.c4, FILM.c5, V.c2] },
-    {},
-  );
+  mk({ leader, hand: [ID], costArea: dn(8), trash: [GORDON, FILM.c3, FILM.c4, FILM.c5, V.c2] }, {});
 const run = (g: ReturnType<typeof start>) => {
   play(g, ID);
   accept(g);
   payDon(g);
 };
-const hand = (g: ReturnType<typeof start>) => g.zone('p1', 'hand').map((c) => c.card).sort();
+const hand = (g: ReturnType<typeof start>) =>
+  g
+    .zone('p1', 'hand')
+    .map((c) => c.card)
+    .sort();
 
 describe('OP06-071 Gild Tesoro', () => {
   it('[On Play] DON!! -1: with a {FILM} Leader adds up to 2 {FILM} Characters with a cost of 4 or less from the trash', () => {

@@ -27,8 +27,12 @@ describe('OP06-062 Vinsmoke Judge', () => {
     expectDecision(g, 'choose', 'p1');
     pick(g, [g.find('p1', 'hand', V.c1), g.find('p1', 'hand', V.c2)]);
     expect(don(g, 'p1').deck).toBe(1);
-    pick(g, [NIJI, YONJI, REIJU, ICHIJI].map((c) => g.find('p1', 'trash', c)));
-    for (const c of [NIJI, YONJI, REIJU, ICHIJI]) expect(g.find('p1', 'characters', c)).toBeTruthy();
+    pick(
+      g,
+      [NIJI, YONJI, REIJU, ICHIJI].map((c) => g.find('p1', 'trash', c)),
+    );
+    for (const c of [NIJI, YONJI, REIJU, ICHIJI])
+      expect(g.find('p1', 'characters', c)).toBeTruthy();
     expect(trashed(g).sort()).toEqual([V.c1, V.c2].sort());
   });
 

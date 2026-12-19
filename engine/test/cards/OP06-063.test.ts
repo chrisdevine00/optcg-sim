@@ -7,7 +7,10 @@ const ID = 'OP06-063';
 const YONJI = 'OP06-066'; // {The Vinsmoke Family}, 2000
 const BIG_NIJI = 'OP06-065'; // {The Vinsmoke Family}, 6000
 const start = (mine: number, theirs: number) =>
-  mk({ hand: [ID, V.c1], costArea: dn(mine), trash: [YONJI, BIG_NIJI, V.c2] }, { costArea: dn(theirs) });
+  mk(
+    { hand: [ID, V.c1], costArea: dn(mine), trash: [YONJI, BIG_NIJI, V.c2] },
+    { costArea: dn(theirs) },
+  );
 const run = (g: ReturnType<typeof start>) => {
   play(g, ID);
   accept(g);

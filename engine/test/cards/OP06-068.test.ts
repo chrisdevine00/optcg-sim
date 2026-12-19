@@ -32,7 +32,10 @@ describe('OP06-068 Vinsmoke Reiju', () => {
 
   it('QA-OP06 Q60: the [On Play] of the Reiju played draws 2, and the DON!! returned as the cost is a return a Leader watcher sees', () => {
     // OP06-042's [Your Turn] [Once Per Turn] "when a DON!! card on your field is returned: draw 1", planted on the Leader.
-    const g = start({ hand: times(5, V.c1), trash: [REIJU4], costArea: dn(5) }, { costArea: dn(5) });
+    const g = start(
+      { hand: times(5, V.c1), trash: [REIJU4], costArea: dn(5) },
+      { costArea: dn(5) },
+    );
     g.state = withAbilities(g.state, 'OP06-042', [
       {
         id: 'watch',
