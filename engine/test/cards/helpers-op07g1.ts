@@ -33,3 +33,9 @@ export function plantOn(g: TestGame, card: string, action: Record<string, unknow
     { id: 'k', kind: 'activate', when: 'activateMain', effect: [{ do: action }] } as never,
   ]);
 }
+
+export { damageWithP2 } from './helpers-rgl-penel.ts';
+export { counterStep, useCounter } from './helpers-luffyace.ts';
+export const BLACK_LEADER = 'ST06-001';
+export const GREEN_LEADER = 'ST02-001';
+export const BLUE_LEADER = 'ST03-001';

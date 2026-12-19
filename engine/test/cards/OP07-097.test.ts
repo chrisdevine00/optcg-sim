@@ -1,6 +1,6 @@
 /** OP07-097 Vegapunk (Leader). */
 import { describe, expect, it } from 'vitest';
-import { BLUE, dec, don, expectDecision, hand, option, pick } from './helpers.ts';
+import { BLUE, dec, don, hand, option, pick } from './helpers.ts';
 import { activate, canPick, game, offeredAb, PLAIN_BLUE, V } from './helpers-op07g1.ts';
 
 const ID = 'OP07-097';

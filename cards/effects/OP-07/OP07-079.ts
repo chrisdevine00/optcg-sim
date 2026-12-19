@@ -11,7 +11,8 @@ export const OP07_079: CardScript = {
   abilities: [
     {
       id: 'when-attacking',
-      label: "You may trash 2 cards from the top of your deck: give up to 1 of your opponent's Characters −1 cost during this turn",
+      label:
+        "You may trash 2 cards from the top of your deck: give up to 1 of your opponent's Characters −1 cost during this turn",
       kind: 'auto',
       when: ['whenAttacking'],
       cost: [{ mill: 2 }],

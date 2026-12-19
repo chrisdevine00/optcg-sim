@@ -11,7 +11,8 @@ export const OP07_019: CardScript = {
   abilities: [
     {
       id: 'opp-attack',
-      label: "Once per turn, rest 1 DON!!: rest up to 1 of your opponent's Leader or Character cards",
+      label:
+        "Once per turn, rest 1 DON!!: rest up to 1 of your opponent's Leader or Character cards",
       kind: 'auto',
       when: ['onOpponentAttack'],
       oncePerTurn: true,

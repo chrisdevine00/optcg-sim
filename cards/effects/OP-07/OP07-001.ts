@@ -11,7 +11,8 @@ export const OP07_001: CardScript = {
   abilities: [
     {
       id: 'give-don',
-      label: 'Once per turn: give up to 2 total of your currently given DON!! cards to 1 of your Characters',
+      label:
+        'Once per turn: give up to 2 total of your currently given DON!! cards to 1 of your Characters',
       kind: 'activate',
       when: 'activateMain',
       oncePerTurn: true,

@@ -17,7 +17,12 @@ export const OP07_038: CardScript = {
       optional: true,
       oncePerTurn: true,
       when: [
-        { event: 'removed', owner: 'you', filter: { category: ['Character'] }, cause: 'yourEffect' },
+        {
+          event: 'removed',
+          owner: 'you',
+          filter: { category: ['Character'] },
+          cause: 'yourEffect',
+        },
         {
           event: 'removed',
           owner: 'opponent',
@@ -31,6 +36,6 @@ export const OP07_038: CardScript = {
   ],
   rulings: [
     'QA-OP07 Q14: the effect may be declined and used on a later removal; the Once Per Turn is spent only when it resolves',
-    'Reading R3: either player\'s Character counts, a cost included; the hand size is a condition of the ability (read when a Character is removed), so with 6 or more cards it does not activate and Once Per Turn is not spent',
+    "Reading R3: either player's Character counts, a cost included; the hand size is a condition of the ability (read when a Character is removed), so with 6 or more cards it does not activate and Once Per Turn is not spent",
   ],
 };

@@ -7,7 +7,11 @@ const ID = 'OP07-059';
 const FOXY3 = [KOMEI, KOMEI, KOMEI];
 
 /** p1 (Foxy Leader) attacks p2's Leader; p2 has a rested Leader and rested Character(s). */
-const setup = (mine: string[] = FOXY3, p2chars: object[] = [{ card: V.c3, rested: true }], active = 5) => {
+const setup = (
+  mine: string[] = FOXY3,
+  p2chars: object[] = [{ card: V.c3, rested: true }],
+  active = 5,
+) => {
   const g = game(
     { leader: ID, characters: mine, costArea: { active, rested: 0 } },
     { leader: { card: PLAIN_BLUE, rested: true }, characters: p2chars as never },
