@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-18 — Room in the Play route: the app's bundle leaves out JSON nobody in it reads
+
+- **Context:** the Play route measured 216.4 KB gzip locally against its 217 KB cap (about 0.2 KB more on GitHub), and each remaining set of the every-card project adds about 0.6 KB. The cap stays.
+- **Decision:** a Vite plugin (`slimData` in `app/vite.config.ts`, pure part in `scripts/slim-data.ts`) slims two JSON imports of the AI as the app is built, for the page and both workers: the play-frequency table keeps only `asOf`, `leaderColors` and each card's `FrequencyRow` fields (it drops `window`, `events`, `decks`, `leaders` and `share`, read only by the meta report and the coverage measure from disk), and the 14 playbooks drop `notes` (where each choice comes from) and `assertions` (the game-plan checks the AI tests run). Nothing in `ai/src` or `app/src` reads those fields; the files on disk, the scripts and the tests keep them whole. `app/test/slim-data.test.ts` checks that every kept value is unchanged and that `FrequencyRow` and the kept fields agree. Play goes from 216.4 to 206.1 KB gzip (10.3 KB of room); the AI and review workers each drop about 10 KB too. No behavior changes.
+- **Not done yet:** the main thread's copy of the AI (the `app` and `knowledge` chunks, now about 33 KB gzip), read by the controller, the coach's blunder score and the review. It is the next step when the cap is reached again.
+- **Rejected:** a columnar play-frequency table (about 0.7 KB more, but `knowledge.ts` would read a different shape than the tests do); raising the cap.
+
 ## 2026-12-18 — The Play route's cap goes to 217 KB (OP-08 on main, OP-07 next)
 
 OP-08 measured 215.9 KB gzip for the Play route locally but 216.1 KB in the Deploy build on GitHub (run 50425081435), over the 216 KB cap, so OP-08 did not deploy. The OP-07 engine wave, already built on its branch, takes it to 216.2 KB by the local measure. No cheap saving was found: the growth is the engine's new paths and the card scripts, which Play must carry. The cap is raised to 217 KB now, so OP-08 deploys and OP-07 fits. The larger saving still available is the main thread's copy of the AI data, about 43 KB gzip, which the AI worker already holds; it is the next step when the cap is reached again. Rejected: trimming script labels or rulings for 0.2 KB (they are what the log and the review show, and the next set would need the room again).

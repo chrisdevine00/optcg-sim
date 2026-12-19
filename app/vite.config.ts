@@ -5,6 +5,7 @@ import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { slimmerFor } from '../scripts/slim-data.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 
@@ -106,6 +107,22 @@ function serviceWorker(): Plugin {
   };
 }
 
+/**
+ * Leaves out of the bundle the JSON fields the app never reads (scripts/slim-data.ts): the play-frequency
+ * table's report fields and the playbooks' notes and test assertions. Runs before Vite's JSON plugin.
+ */
+function slimData(): Plugin {
+  return {
+    name: 'optcg-slim-data',
+    enforce: 'pre',
+    transform(code, id) {
+      const slim = slimmerFor(id);
+      if (!slim) return null;
+      return { code: JSON.stringify(slim(JSON.parse(code) as Record<string, unknown>)), map: null };
+    },
+  };
+}
+
 // GitHub Pages serves the site under /<repo>/.
 export default defineConfig({
   base: '/optcg-sim/',
@@ -123,8 +140,8 @@ export default defineConfig({
         },
       }
     : {}),
-  plugins: [react(), serviceWorker()],
-  worker: { format: 'es' },
+  plugins: [slimData(), react(), serviceWorker()],
+  worker: { format: 'es', plugins: () => [slimData()] },
   build: {
     target: 'es2022',
     sourcemap: true,
