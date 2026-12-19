@@ -313,7 +313,9 @@ export function costText(costs: readonly Cost[] | undefined): string {
     if ('turnLifeFaceDown' in k)
       return typeof k.turnLifeFaceDown === 'number'
         ? `turn ${k.turnLifeFaceDown} of your Life cards face-down`
-        : `turn the ${endWords(k.turnLifeFaceDown.from)} of your Life cards face-down`;
+        : k.turnLifeFaceDown.from === 'any'
+          ? 'turn 1 of your face-up Life cards face-down'
+          : `turn the ${endWords(k.turnLifeFaceDown.from)} of your Life cards face-down`;
     if ('power' in k)
       return `give your Leader ${k.power.amount > 0 ? '+' : '\u2212'}${Math.abs(k.power.amount)} power`;
     if ('restDon' in k) return `rest ${String(k.restDon)} DON!!`;
@@ -857,6 +859,29 @@ function payCost(d: Draft, f: EffectFrame, k: Cost, reserve: number): Out {
     return 'next';
   }
   if ('turnLifeFaceDown' in k && typeof k.turnLifeFaceDown !== 'number') {
+    if (k.turnLifeFaceDown.from === 'any') {
+      // ST-10-14 wave G4 (QA-ST13 Q9): any face-up card; the player picks one when there are two.
+      const ups = d.ro(f.controller).life.filter((id) => d.card(id).faceUp);
+      if (ups.length === 0) return anomaly(d, f, 'turnLifeFaceDown');
+      let id = ups.length === 1 ? ups[0] : undefined;
+      if (id === undefined) {
+        const g = take(f);
+        if (!Array.isArray(g))
+          return ask(d, f, {
+            kind: 'choose',
+            player: f.controller,
+            prompt: `${nameOf(d, f)}: choose 1 of your face-up Life cards to turn face-down.`,
+            min: 1,
+            max: 1,
+            candidates: ups.slice().sort(),
+            picked: [],
+            role: 'cost',
+          });
+        id = g[0] as InstanceId;
+      }
+      turnFaceDown(d, [id], f.controller);
+      return 'next';
+    }
     const end = faceCostEnd(d, f, k.turnLifeFaceDown.from, true);
     if (end === WAIT) return WAIT;
     if (end === undefined) return anomaly(d, f, 'turnLifeFaceDown');

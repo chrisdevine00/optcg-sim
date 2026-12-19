@@ -751,7 +751,15 @@ function cost(c: Ctx, path: string, v: unknown): void {
         // "Turn 1 card from the top or bottom of your Life cards face-up/down" (G68).
         const spec = o[k] as Obj;
         fields(c, p, spec, ['n', 'from']);
-        enumOf(c, `${p}.from`, spec.from, ['top', 'bottom', 'topOrBottom']);
+        // 'any' (ST-10-14 wave G4): any face-up card, for the face-down form only.
+        enumOf(
+          c,
+          `${p}.from`,
+          spec.from,
+          k === 'turnLifeFaceDown'
+            ? ['top', 'bottom', 'topOrBottom', 'any']
+            : ['top', 'bottom', 'topOrBottom'],
+        );
         int(c, `${p}.n`, spec.n);
         if (spec.n !== 1) err(c, `${p}.n`, 'only n = 1 is implemented');
         return;

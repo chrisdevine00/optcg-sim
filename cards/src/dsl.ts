@@ -426,9 +426,11 @@ export type Cost =
   | { power: { target: Selector; amount: number; duration: Duration } }
   /**
    * "Turn N of your Life cards face-down": the top N, which must be face-up (G8). The object form
-   * (G68) names the end, as `turnLifeFaceUp` does, and needs a face-up card at it.
+   * (G68) names the end, as `turnLifeFaceUp` does, and needs a face-up card at it. `from: 'any'`
+   * (ST-10-14 wave G4, ST13-009; QA-ST13 Q9): any one face-up Life card, wherever it is; the
+   * player picks it (each is public).
    */
-  | { turnLifeFaceDown: number | { n: 1; from: 'top' | 'bottom' | 'topOrBottom' } }
+  | { turnLifeFaceDown: number | { n: 1; from: 'top' | 'bottom' | 'topOrBottom' | 'any' } }
   | { mill: number }
   /**
    * "Trash N cards from the top of your Life cards" (G30): not damage, so no [Trigger]; the card

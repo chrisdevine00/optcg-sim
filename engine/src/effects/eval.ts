@@ -435,10 +435,15 @@ export function lifeFaceEnds(
 function lifeFaceCost(
   s: State,
   p: PlayerId,
-  spec: number | { n: 1; from: 'top' | 'bottom' | 'topOrBottom' },
+  spec: number | { n: 1; from: 'top' | 'bottom' | 'topOrBottom' | 'any' },
   needFaceUp: boolean,
 ): boolean {
-  if (typeof spec !== 'number') return lifeFaceEnds(s, p, spec.from, needFaceUp).length > 0;
+  // Any card in the needed state, wherever it is (ST-10-14 wave G4).
+  if (typeof spec !== 'number') {
+    const from = spec.from;
+    if (from === 'any') return s.players[p].life.some((id) => s.cards[id]!.faceUp === needFaceUp);
+    return lifeFaceEnds(s, p, from, needFaceUp).length > 0;
+  }
   const top = s.players[p].life.slice(0, spec);
   return top.length >= spec && top.every((id) => s.cards[id]!.faceUp === needFaceUp);
 }
