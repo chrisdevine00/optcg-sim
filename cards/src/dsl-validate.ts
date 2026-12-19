@@ -129,6 +129,8 @@ export const IMPLEMENTED = {
     'redirectAttack',
     // OP-07 wave G2.
     'revealHand',
+    // ST-10-14 wave G6: "trash all of your face-up Life cards".
+    'trashLife',
   ],
   continuous: [
     'counter',
@@ -147,6 +149,8 @@ export const IMPLEMENTED = {
     'playCost',
     // OP-06 wave G4: "this Character can also attack your opponent's active Characters".
     'canAttackActive',
+    // ST-10-14 wave G1: face-up Life cards go to the deck bottom instead of the hand.
+    'faceUpLifeToDeckBottom',
   ],
   restrictions: [
     'cannotAttack',
@@ -749,7 +753,15 @@ function cost(c: Ctx, path: string, v: unknown): void {
         // "Turn 1 card from the top or bottom of your Life cards face-up/down" (G68).
         const spec = o[k] as Obj;
         fields(c, p, spec, ['n', 'from']);
-        enumOf(c, `${p}.from`, spec.from, ['top', 'bottom', 'topOrBottom']);
+        // 'any' (ST-10-14 wave G4): any face-up card, for the face-down form only.
+        enumOf(
+          c,
+          `${p}.from`,
+          spec.from,
+          k === 'turnLifeFaceDown'
+            ? ['top', 'bottom', 'topOrBottom', 'any']
+            : ['top', 'bottom', 'topOrBottom'],
+        );
         int(c, `${p}.n`, spec.n);
         if (spec.n !== 1) err(c, `${p}.n`, 'only n = 1 is implemented');
         return;
@@ -760,6 +772,14 @@ function cost(c: Ctx, path: string, v: unknown): void {
     case 'trashLife':
       // A number of Life cards, or 'all' of them (OP-18 wave G4).
       if (o[k] === 'all') return;
+      if (isObj(o[k])) {
+        // "Trash 1 card from the top or bottom of your Life cards" (ST-10-14 wave G3).
+        const spec = o[k] as Obj;
+        fields(c, p, spec, ['n', 'from']);
+        if (spec.n !== 1) err(c, `${p}.n`, 'only n = 1 is implemented');
+        if (spec.from !== 'topOrBottom') err(c, `${p}.from`, "expected 'topOrBottom'");
+        return;
+      }
       int(c, p, o[k]);
       if ((o[k] as number) < 1) err(c, p, 'must be at least 1 (or "all")');
       return;
@@ -1108,6 +1128,7 @@ function action(c: Ctx, path: string, v: unknown): void {
       'moveDon',
       'redirectAttack',
       'revealHand',
+      'trashLife',
     ],
     { draw: ['player', 'upTo'], addDon: ['player'] },
   );
@@ -1182,7 +1203,7 @@ function action(c: Ctx, path: string, v: unknown): void {
       if (x.rest === 'stay' && Array.isArray(x.take) && x.take.length > 0)
         err(c, `${p}.rest`, "'stay' leaves every card where it is, so nothing can be taken");
       arr(c, `${p}.take`, x.take, (t, q) => {
-        fields(c, q, t, ['pick', 'to'], ['filter', 'reveal', 'rested']);
+        fields(c, q, t, ['pick', 'to'], ['filter', 'reveal', 'rested', 'faceUp']);
         if (!isObj(t)) return;
         pick(c, `${q}.pick`, t.pick);
         if (t.filter !== undefined) filter(c, `${q}.filter`, t.filter);
@@ -1191,6 +1212,9 @@ function action(c: Ctx, path: string, v: unknown): void {
         if (t.rested !== undefined && t.rested !== true) err(c, `${q}.rested`, 'expected true');
         if (t.rested === true && t.to !== 'play')
           err(c, `${q}.rested`, 'only a take that plays the card can place it rested');
+        // ST-10-14 wave G5: "add ... to the top of your Life cards face-up".
+        if (t.faceUp !== undefined && (t.faceUp !== true || t.to !== 'lifeTop'))
+          err(c, `${q}.faceUp`, "only true, on a take to 'lifeTop'");
         if (t.to === 'play' && isObj(t.pick) && !('upTo' in t.pick || 'exactly' in t.pick))
           err(c, `${q}.pick`, 'a take that plays cards picks upTo or exactly');
       });
@@ -1256,6 +1280,11 @@ function action(c: Ctx, path: string, v: unknown): void {
     case 'turnLifeFaceDown':
       // G41: only "all of your Life cards" (the cost form turns the top N).
       if (x !== 'all') err(c, p, "expected 'all'");
+      return;
+    case 'trashLife':
+      // ST-10-14 wave G6: only "all of your face-up Life cards" (the cost form is a number).
+      fields(c, p, x, ['faceUp']);
+      if (isObj(x) && x.faceUp !== 'all') err(c, `${p}.faceUp`, "expected 'all'");
       return;
     case 'play': {
       fields(c, p, x, ['what'], ['rested', 'player']);
@@ -1424,12 +1453,17 @@ function action(c: Ctx, path: string, v: unknown): void {
     case 'lookAtLife': {
       // Two shapes (G64): look at one card of either Life area and place it top or bottom, or look
       // at all of your own Life cards and put them back in any order.
-      fields(c, p, x, ['owner', 'n', 'place']);
+      fields(c, p, x, ['owner', 'n', 'place'], ['toDeckTop']);
       if (!isObj(x)) return;
       if (x.n === 'all') {
         if (x.owner !== 'you' || x.place !== 'anyOrder')
           err(c, p, "looking at all Life cards is { owner: 'you', n: 'all', place: 'anyOrder' }");
+        // ST-10-14 wave G2: "place 1 card at the top of your deck" first.
+        if (x.toDeckTop !== undefined && x.toDeckTop !== 1)
+          err(c, `${p}.toDeckTop`, 'only 1 card goes to the top of the deck');
       } else {
+        if (x.toDeckTop !== undefined)
+          err(c, `${p}.toDeckTop`, "only a look at all Life cards ('all') places one on the deck");
         enumOf(c, `${p}.owner`, x.owner, [...P, 'any']);
         if (x.n !== 1) err(c, `${p}.n`, "expected 1 or 'all'");
         if (x.place !== 'topOrBottom')
@@ -1960,6 +1994,7 @@ function continuous(c: Ctx, path: string, v: unknown): void {
     'playRested',
     'negate',
     'canAttackActive',
+    'faceUpLifeToDeckBottom',
   ]);
   if (!k) return;
   const x = (v as Obj)[k];
@@ -1967,6 +2002,10 @@ function continuous(c: Ctx, path: string, v: unknown): void {
   if (!has(IMPLEMENTED.continuous, k))
     return err(c, path, `permanent ${k} is not implemented in the runtime yet`);
   switch (k) {
+    case 'faceUpLifeToDeckBottom':
+      // ST-10-14 wave G1 (ST13-003): a flag on the controller, nothing to name.
+      if (x !== true) err(c, p, 'must be true');
+      return;
     case 'negate': {
       // "Your Leader and Characters without a type including X have their effects negated" (G66):
       // read before any other stage, so the filter reads printed values and nothing chosen.

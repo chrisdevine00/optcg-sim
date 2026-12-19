@@ -10,6 +10,7 @@
 import type { GameEvent, InstanceId, PlayerId } from '../api.ts';
 import { deriveLive, restBlocked } from '../derive.ts';
 import type { Draft } from '../draft.ts';
+import { faceUpLifeToDeckBottom } from '../effects/eval.ts';
 import { shuffle } from '../rng.ts';
 import { other, type Cause, type Modifier, type PlayerState, type Zone } from '../state.ts';
 
@@ -118,6 +119,16 @@ export function moveCard(d: Draft, id: InstanceId, to: Zone, opts: MoveOptions =
   const c = d.card(id);
   const from = c.zone;
   const wasFaceUp = c.faceUp;
+  // ST-10-14 wave G1 (ST13-003): a face-up Life card that would go to its owner's hand goes to the
+  // bottom of their deck instead, face-down; it was public, so both players know where it is.
+  if (from === 'life' && to === 'hand' && wasFaceUp && faceUpLifeToDeckBottom(d.s, c.owner)) {
+    const nid = moveCard(d, id, 'deck', {
+      position: 'bottom',
+      extra: { ...opts.extra, instead: 'hand' },
+    });
+    markKnown(d, nid, ['p1', 'p2']);
+    return nid;
+  }
   if (from === 'leader')
     throw new Error('A Leader cannot be moved out of the Leader area (CR 3-6-3).');
   if (to === 'leader') throw new Error('Nothing moves into the Leader area during a game.');

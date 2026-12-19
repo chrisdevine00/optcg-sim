@@ -156,6 +156,7 @@ export function layered(s: State): boolean {
               !('counter' in c) &&
               !('lockAttackTarget' in c) &&
               !('playRested' in c) &&
+              !('faceUpLifeToDeckBottom' in c) &&
               !('playCost' in c),
           ),
       ),

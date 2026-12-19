@@ -21,7 +21,7 @@ export const ST13_012: CardScript = {
   ],
   rulings: [
     'QA-ST13 Q11: the face-up Life cards go back face-up and the face-down ones face-down (lookAtLife keeps each face state)',
-    'QA-ST13 Q4 (ST13-003 Monkey.D.Luffy as Leader, a face-up card going to the deck bottom instead of the hand so the cost is not paid): waits for the engine wave (ST-10-14-G1); the cost already stops the effect when the card does not reach the hand',
+    'QA-ST13 Q4 (ST13-003 Monkey.D.Luffy as Leader): a face-up card paid goes to the deck bottom instead of the hand, so the cost is not paid and nothing happens (ST-10-14 wave G1; tested in engine/test/cards/ST13-003.test.ts)',
     'reading (as OP10-103): the cost is the choice; the end of Life to take from is chosen when both ends hold a card; with 0 Life the cost cannot be paid and nothing happens; the look is after the cost, so it covers the Life left',
   ],
 };

@@ -1,7 +1,13 @@
 {
   "id": "ST13-003",
-  "verified": false,
-  "sources": [],
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/ST13-003",
+      "date": "2026-12-18",
+      "use": "cross-check"
+    }
+  ],
   "keywords": [],
   "fields": {
     "colors": {
@@ -10,5 +16,5 @@
       "source": "https://onepiece.limitlesstcg.com/cards/ST13-003"
     }
   },
-  "note": "Fix from the every-card ST-10 to ST-14 audit (2026-12-18, docs/research/m6b-audit/ST-10-14.md section 5); verify against the official list at scripting."
+  "note": "Colors Black/Yellow verified against the Limitless page on 2026-12-18 (read by hand; name, category, power, Life, types and text agree with the data). Fix from the every-card ST-10 to ST-14 audit (docs/research/m6b-audit/ST-10-14.md section 5)."
 }

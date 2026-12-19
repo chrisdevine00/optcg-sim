@@ -313,7 +313,9 @@ export function costText(costs: readonly Cost[] | undefined): string {
     if ('turnLifeFaceDown' in k)
       return typeof k.turnLifeFaceDown === 'number'
         ? `turn ${k.turnLifeFaceDown} of your Life cards face-down`
-        : `turn the ${endWords(k.turnLifeFaceDown.from)} of your Life cards face-down`;
+        : k.turnLifeFaceDown.from === 'any'
+          ? 'turn 1 of your face-up Life cards face-down'
+          : `turn the ${endWords(k.turnLifeFaceDown.from)} of your Life cards face-down`;
     if ('power' in k)
       return `give your Leader ${k.power.amount > 0 ? '+' : '\u2212'}${Math.abs(k.power.amount)} power`;
     if ('restDon' in k) return `rest ${String(k.restDon)} DON!!`;
@@ -341,6 +343,8 @@ export function costText(costs: readonly Cost[] | undefined): string {
         ? `turn ${k.turnLifeFaceUp} of your Life cards face-up`
         : `turn the ${endWords(k.turnLifeFaceUp.from)} of your Life cards face-up`;
     if ('mill' in k) return `trash ${k.mill} cards from the top of your deck`;
+    if ('trashLife' in k && typeof k.trashLife === 'object')
+      return 'trash the top or bottom card of your Life cards';
     if ('rest' in k) {
       const n = k.rest.pick && 'exactly' in k.rest.pick ? k.rest.pick.exactly : 1;
       // OP-07 wave G3: a replacement's payload may rest the opponent's Characters.
@@ -855,6 +859,29 @@ function payCost(d: Draft, f: EffectFrame, k: Cost, reserve: number): Out {
     return 'next';
   }
   if ('turnLifeFaceDown' in k && typeof k.turnLifeFaceDown !== 'number') {
+    if (k.turnLifeFaceDown.from === 'any') {
+      // ST-10-14 wave G4 (QA-ST13 Q9): any face-up card; the player picks one when there are two.
+      const ups = d.ro(f.controller).life.filter((id) => d.card(id).faceUp);
+      if (ups.length === 0) return anomaly(d, f, 'turnLifeFaceDown');
+      let id = ups.length === 1 ? ups[0] : undefined;
+      if (id === undefined) {
+        const g = take(f);
+        if (!Array.isArray(g))
+          return ask(d, f, {
+            kind: 'choose',
+            player: f.controller,
+            prompt: `${nameOf(d, f)}: choose 1 of your face-up Life cards to turn face-down.`,
+            min: 1,
+            max: 1,
+            candidates: ups.slice().sort(),
+            picked: [],
+            role: 'cost',
+          });
+        id = g[0] as InstanceId;
+      }
+      turnFaceDown(d, [id], f.controller);
+      return 'next';
+    }
     const end = faceCostEnd(d, f, k.turnLifeFaceDown.from, true);
     if (end === WAIT) return WAIT;
     if (end === undefined) return anomaly(d, f, 'turnLifeFaceDown');
@@ -883,6 +910,26 @@ function payCost(d: Draft, f: EffectFrame, k: Cost, reserve: number): Out {
     // "Trash N cards from the top of your Life cards" (G30): not damage, so no [Trigger]; each card
     // goes face up to the trash and the Life watchers (`lifeRemoved`) fire as for any Life move.
     // 'all' (G4): every Life card, as many as there are (at least one: `payable`).
+    if (typeof k.trashLife === 'object') {
+      // "From the top or bottom" (ST-10-14 wave G3): the end is asked when there are two.
+      const life = d.ro(f.controller).life;
+      if (life.length === 0) return anomaly(d, f, 'trashLife');
+      let bottom = false;
+      if (life.length > 1) {
+        const end = lifeEnd(
+          d,
+          f,
+          `${nameOf(d, f)}: trash the top or the bottom card of your Life cards?`,
+        );
+        if (end === WAIT) return WAIT;
+        bottom = end === 'bottom';
+      }
+      moveCard(d, bottom ? life[life.length - 1]! : life[0]!, 'trash', {
+        revealed: true,
+        extra: { reason: 'cost' },
+      });
+      return 'next';
+    }
     const n = k.trashLife === 'all' ? d.ro(f.controller).life.length : k.trashLife;
     if (d.ro(f.controller).life.length < n) return anomaly(d, f, 'trashLife');
     for (let i = 0; i < n; i++)
@@ -1061,7 +1108,21 @@ function lifeToHandCost(
       if (end === WAIT) return WAIT;
       bottom = end === 'bottom';
     }
-    moveCard(d, bottom ? life[life.length - 1]! : life[0]!, 'hand', { extra: { reason: 'life' } });
+    const nid = moveCard(d, bottom ? life[life.length - 1]! : life[0]!, 'hand', {
+      extra: { reason: 'life' },
+    });
+    // ST-10-14 wave G1: a face-up card sent to the deck instead did not pay (QA-ST13 Q4).
+    if (d.card(nid).zone !== 'hand') {
+      d.emit({
+        type: 'EffectDeclined',
+        player: p,
+        instance: f.card,
+        card: f.cardId,
+        ability: f.ability,
+        reason: 'costNotPaid',
+      });
+      return 'stop';
+    }
     done++;
   }
   return 'next';
@@ -1789,6 +1850,14 @@ function action(d: Draft, f: EffectFrame, a: EffectAction): Out {
     if (ids.length === 0) return 'next';
     f.acted = true;
     turnFaceDown(d, ids, you);
+    return 'next';
+  }
+  if ('trashLife' in a) {
+    // "Trash all of your face-up Life cards" (ST-10-14 wave G6): not damage, no [Trigger]; the
+    // face-down cards stay in their order. One Life move (`lifeRemoved`) per card.
+    const ids = d.ro(you).life.filter((id) => d.card(id).faceUp);
+    if (ids.length) f.acted = true;
+    for (const id of ids) moveCard(d, id, 'trash', { revealed: true, extra: { reason: 'effect' } });
     return 'next';
   }
   if ('shuffleDeck' in a) {
@@ -2813,7 +2882,13 @@ function lookAtTop(
             reason: 'search',
           });
         if (tk.to === 'lifeTop')
-          moveCard(d, id, 'life', { position: 'top', faceUp: false, extra: { reason: 'search' } });
+          moveCard(d, id, 'life', {
+            position: 'top',
+            // Face-up when the card says so (ST-10-14 wave G5): public, so revealed.
+            faceUp: tk.faceUp === true,
+            ...(tk.faceUp ? { revealed: true } : {}),
+            extra: { reason: 'search' },
+          });
         else moveCard(d, id, 'hand', { revealed: tk.reveal === true, extra: { reason: 'search' } });
       }
       look = look.filter((id) => !(g as InstanceId[]).includes(id));
@@ -2955,7 +3030,34 @@ function lookAtLife(
       markKnown(d, ids, [you]);
       d.emit({ type: 'CardsLooked', player: you, owner: you, count: ids.length, zone: 'life' });
     }
-    const look = f.look ?? [];
+    let look = f.look ?? [];
+    if (spec.toDeckTop && !f.tmp?.top) {
+      // ST-10-14 wave G2: 1 of the cards to the top of your deck, face-down (QA-ST13 Q8), first.
+      let id = look.length === 1 ? look[0] : undefined;
+      if (id === undefined) {
+        const g = take(f);
+        if (!Array.isArray(g)) {
+          const sorted = look.slice().sort();
+          return ask(d, f, {
+            kind: 'choose',
+            player: you,
+            prompt: `${nameOf(d, f)}: choose 1 of your Life cards to place at the top of your deck.`,
+            min: 1,
+            max: 1,
+            candidates: sorted,
+            picked: [],
+            role: 'target',
+            secret: true,
+          });
+        }
+        id = g[0] as InstanceId;
+      }
+      const nid = moveCard(d, id, 'deck', { position: 'top', extra: { reason: 'look' } });
+      markKnown(d, nid, [you]);
+      look = look.filter((x) => x !== id);
+      f.look = look;
+      f.tmp = { ...f.tmp, top: true };
+    }
     const order = [...(f.tmp?.order ?? [])];
     const g = take(f);
     if (typeof g === 'string') order.push(g);

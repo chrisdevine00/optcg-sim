@@ -98,6 +98,7 @@ function action(a: Action): boolean {
   // Turns the face-up cards of your own Life face-down: reads no hidden card, and what it hides
   // was public (G41).
   if ('turnLifeFaceDown' in a) return false;
+  if ('trashLife' in a) return false; // face-up cards, trashed face up
   // Damage takes the top Life card without reading it; what the damaged player does with a
   // [Trigger] is their own decision (G36). Winning the game reads nothing (G35).
   if ('damage' in a) return num(a.damage.n);
@@ -160,6 +161,8 @@ function continuous(c: Continuous): boolean {
   if ('canAttackActive' in c) return selector(c.canAttackActive.target);
   // A filter on the card being played reads its printed values, no hidden zone (G50).
   if ('playRested' in c) return false;
+  // A flag on the controller (ST-10-14 wave G1).
+  if ('faceUpLifeToDeckBottom' in c) return false;
   // Names cards on the field by printed values (G66).
   if ('negate' in c) return selector(c.negate.target);
   if ('tiers' in c) return c.tiers.some((t) => condition(t.when) || t.apply.some(continuous));
