@@ -34,7 +34,10 @@ describe('OP07-088 Hattori: [Your Turn] [On Play] +2000 to a Rob Lucci', () => {
   });
 
   it('only your own cards named Rob Lucci are offered (not Hattori, not other cards, not the opponent’s Lucci)', () => {
-    const g = mine({ ...hand, characters: [C.lucciChar, VAN.marco] }, { characters: [C.lucciChar] });
+    const g = mine(
+      { ...hand, characters: [C.lucciChar, VAN.marco] },
+      { characters: [C.lucciChar] },
+    );
     play(g, g.find('p1', 'hand', C.hattori));
     expect(choiceCards(g).sort()).toEqual([LD.lucci, C.lucciChar].sort());
   });

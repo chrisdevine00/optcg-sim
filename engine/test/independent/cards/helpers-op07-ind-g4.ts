@@ -55,10 +55,20 @@ export const CPCARD = C.hattori;
 
 export const BLK = VAN.sunny; // filler
 
-export function mine(p1: Partial<PlayerSpec> = {}, p2: Partial<PlayerSpec> = {}, leader: string = LD.lucci, opp: string = 'ST01-001'): TestGame {
+export function mine(
+  p1: Partial<PlayerSpec> = {},
+  p2: Partial<PlayerSpec> = {},
+  leader: string = LD.lucci,
+  opp: string = 'ST01-001',
+): TestGame {
   return myTurn(side(leader, BLK, p1), side(opp, VAN.mohji, p2));
 }
-export function theirs(p1: Partial<PlayerSpec> = {}, p2: Partial<PlayerSpec> = {}, leader: string = LD.lucci, opp: string = 'ST01-001'): TestGame {
+export function theirs(
+  p1: Partial<PlayerSpec> = {},
+  p2: Partial<PlayerSpec> = {},
+  leader: string = LD.lucci,
+  opp: string = 'ST01-001',
+): TestGame {
   return theirTurn(side(leader, BLK, p1), side(opp, VAN.mohji, p2));
 }
 export { fill };
@@ -77,7 +87,11 @@ export function orderBy(g: TestGame, labels: string[] = []): void {
 }
 
 /** Run optional/choose/order decisions of `player` taking the first legal answer (yes), until it passes. */
-export function labels(g: TestGame, zone: Parameters<TestGame['zone']>[1], player: 'p1' | 'p2'): string[] {
+export function labels(
+  g: TestGame,
+  zone: Parameters<TestGame['zone']>[1],
+  player: 'p1' | 'p2',
+): string[] {
   return g.zone(player, zone).map((c) => c.card);
 }
 

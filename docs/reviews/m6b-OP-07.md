@@ -105,3 +105,11 @@ Every OP-07 row of OPEN-QUESTIONS "Readings taken" is the best supported reading
 2. R2: fix the three unused imports and format the listed files before the PR.
 3. R3: show the known cards of the opponent's hand in the app.
 4. R4 to R6: reword the stale lines; tighten the rest-cost validator; the nits.
+
+## Fix round (2026-12-18, lead)
+
+- **R1 fixed.** OP07-041 and OP14-103 carry their printed name "Gloriosa (Grandma Nyon)" (overrides `fields.name`; `cards/src/validate.ts` allows that one printed parenthetical in `PRINTED_PARENTHETICAL_NAMES`). The script excludes `name: 'Gloriosa (Grandma Nyon)'`, so OP17-046 and EB05-052 [Gloriosa] can be added. The pinning test is now `it` and passes.
+- **R2 fixed.** The three unused imports are gone and the batch's files are Prettier-formatted; `npm run lint` passes.
+- **R3 deferred** (severity 2, app): the board does not show `view.known`, so Morgans's reveal is visible only in the log. Listed in `docs/BACKLOG.md`; the Play route has 0.6 KB left under its cap, and the display belongs with the AI-data split that makes room.
+- **R4 fixed** for OP07-053 (the ruling line and its OPEN-QUESTIONS row name the order decision). The cap entry is replaced on main by the 2026-12-18 "217 KB" entry, which reports the Deploy build's measure.
+- **R5, R6 accepted** (severity 1, no card affected): noted for the next validator pass.

@@ -12,7 +12,18 @@
  */
 import { describe, expect, it } from 'vitest';
 import { decision, play } from '../helpers.ts';
-import { accept, choiceCards, choose, chooseNone, decider, decline, kind, offered, payWith, VAN } from './kit.ts';
+import {
+  accept,
+  choiceCards,
+  choose,
+  chooseNone,
+  decider,
+  decline,
+  kind,
+  offered,
+  payWith,
+  VAN,
+} from './kit.ts';
 import { C, mine, orderBy } from './helpers-op07-ind-g4.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
@@ -29,7 +40,13 @@ function game(p1: Partial<PlayerSpec> = {}, p2: Partial<PlayerSpec> = {}) {
 function start(g: ReturnType<typeof game>) {
   play(g, g.find('p1', 'hand', C.lucciChar));
   if (offered(g, 'p1')) accept(g);
-  payWith(g, g.zone('p1', 'trash').slice(0, 3).map((c) => c.instance));
+  payWith(
+    g,
+    g
+      .zone('p1', 'trash')
+      .slice(0, 3)
+      .map((c) => c.instance),
+  );
   orderBy(g);
 }
 
@@ -56,7 +73,13 @@ describe('OP07-093 Rob Lucci: [On Play] place 3 from trash: opponent trashes 1, 
   it('the cost accepts any cards from the trash, not only CP cards', () => {
     const g = game();
     start(g);
-    expect(g.zone('p1', 'deck').slice(-3).map((c) => c.card).sort()).toEqual([VAN.sai, VAN.marco, VAN.hajrudin].sort());
+    expect(
+      g
+        .zone('p1', 'deck')
+        .slice(-3)
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([VAN.sai, VAN.marco, VAN.hajrudin].sort());
   });
 
   it('Q24: the player using the card chooses from the opponent’s trash, including the card just trashed from hand', () => {

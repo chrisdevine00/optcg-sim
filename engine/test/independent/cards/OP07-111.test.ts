@@ -13,13 +13,29 @@
  */
 import { describe, expect, it } from 'vitest';
 import { act, attack, fill, passBlock, play } from '../helpers.ts';
-import { choiceCards, choose, chooseNone, hasEvent, kind, LEAD, RED, settleYes, side, theirTurn, VAN } from './kit.ts';
+import {
+  choiceCards,
+  choose,
+  chooseNone,
+  hasEvent,
+  kind,
+  LEAD,
+  RED,
+  settleYes,
+  side,
+  theirTurn,
+  VAN,
+} from './kit.ts';
 import { C, LD, mine, orderBy } from './helpers-op07-ind-g4.ts';
 
 const TOP5 = [VAN.sai, C.franky, C.lilith, VAN.marco, C.brilliant];
 
 function game(top: string[] = TOP5) {
-  return mine({ hand: [C.lilith], costArea: { active: 3, rested: 0 }, deck: [...top, ...fill(VAN.sunny, 10)] });
+  return mine({
+    hand: [C.lilith],
+    costArea: { active: 3, rested: 0 },
+    deck: [...top, ...fill(VAN.sunny, 10)],
+  });
 }
 
 describe('OP07-111 Lilith: [On Play] look at 5, add an {Egghead} card other than Lilith, rest to the bottom', () => {
@@ -63,7 +79,13 @@ describe('OP07-111 Lilith: [On Play] look at 5, add an {Egghead} card other than
     chooseNone(g);
     orderBy(g);
     expect(g.zone('p1', 'hand')).toHaveLength(0);
-    expect(g.zone('p1', 'deck').slice(-5).map((c) => c.card).sort()).toEqual([...TOP5].sort());
+    expect(
+      g
+        .zone('p1', 'deck')
+        .slice(-5)
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([...TOP5].sort());
   });
 
   it('"in any order": the chosen order puts the first-named card highest of the placed cards', () => {
@@ -71,7 +93,12 @@ describe('OP07-111 Lilith: [On Play] look at 5, add an {Egghead} card other than
     play(g, g.find('p1', 'hand', C.lilith));
     choose(g, [g.find('p1', 'deck', C.franky)]);
     orderBy(g, ['Kingdew', 'Hajrudin', 'Marco', 'Sai']);
-    expect(g.zone('p1', 'deck').slice(-4).map((c) => c.card)).toEqual([VAN.kingdew, VAN.hajrudin, VAN.marco, VAN.sai]);
+    expect(
+      g
+        .zone('p1', 'deck')
+        .slice(-4)
+        .map((c) => c.card),
+    ).toEqual([VAN.kingdew, VAN.hajrudin, VAN.marco, VAN.sai]);
   });
 
   it('no {Egghead} card in the top 5: nothing to take, all 5 go to the bottom', () => {
@@ -81,11 +108,29 @@ describe('OP07-111 Lilith: [On Play] look at 5, add an {Egghead} card other than
     orderBy(g);
     expect(g.zone('p1', 'hand')).toHaveLength(0);
     expect(g.zone('p1', 'deck')).toHaveLength(15);
-    expect(g.zone('p1', 'deck').slice(-5).map((c) => c.card).sort()).toEqual([VAN.sai, VAN.marco, VAN.hajrudin, VAN.kingdew, C.lilith].sort());
+    expect(
+      g
+        .zone('p1', 'deck')
+        .slice(-5)
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([VAN.sai, VAN.marco, VAN.hajrudin, VAN.kingdew, C.lilith].sort());
   });
 
   it('only the top 5 cards are looked at: an {Egghead} card at position 6 is not offered', () => {
-    const g2 = mine({ hand: [C.lilith], costArea: { active: 3, rested: 0 }, deck: [VAN.sai, VAN.marco, VAN.hajrudin, VAN.kingdew, VAN.thatch, C.franky, ...fill(VAN.sunny, 8)] });
+    const g2 = mine({
+      hand: [C.lilith],
+      costArea: { active: 3, rested: 0 },
+      deck: [
+        VAN.sai,
+        VAN.marco,
+        VAN.hajrudin,
+        VAN.kingdew,
+        VAN.thatch,
+        C.franky,
+        ...fill(VAN.sunny, 8),
+      ],
+    });
     play(g2, g2.find('p1', 'hand', C.lilith));
     expect(choiceCards(g2)).not.toContain(C.franky);
   });

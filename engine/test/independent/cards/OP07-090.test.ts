@@ -44,7 +44,12 @@ describe('OP07-090 Morgans: [On Play] opponent trashes 1, reveals their hand, dr
     playMorgans(g);
     // The opponent owes the choice, and may pick any of their 3 cards.
     expect(decider(g)).toBe('p2');
-    expect(choices(g).sort()).toEqual(g.zone('p2', 'hand').map((c) => c.instance).sort());
+    expect(choices(g).sort()).toEqual(
+      g
+        .zone('p2', 'hand')
+        .map((c) => c.instance)
+        .sort(),
+    );
     trashPick(g, VAN.sai);
     expect(sortedIds(g, 'p2', 'trash')).toEqual([VAN.sai]);
     expect(sortedIds(g, 'p2', 'hand')).toEqual([VAN.hajrudin, VAN.kingdew, VAN.marco].sort());

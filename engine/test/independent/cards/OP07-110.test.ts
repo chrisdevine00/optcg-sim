@@ -12,13 +12,32 @@
  */
 import { describe, expect, it } from 'vitest';
 import { act, attack, decision, fill, passBlock, play } from '../helpers.ts';
-import { accept, choiceCards, choose, chooseNone, decline, kind, LEAD, offered, RED, settleYes, side, theirTurn, VAN } from './kit.ts';
+import {
+  accept,
+  choiceCards,
+  choose,
+  chooseNone,
+  decline,
+  kind,
+  LEAD,
+  offered,
+  RED,
+  settleYes,
+  side,
+  theirTurn,
+  VAN,
+} from './kit.ts';
 import { C, LD, mine, pickOption } from './helpers-op07-ind-g4.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
 function game(p1: Partial<PlayerSpec> = {}, p2: Partial<PlayerSpec> = {}) {
   return mine(
-    { hand: [C.york], costArea: { active: 5, rested: 0 }, life: [VAN.hajrudin, VAN.kingdew, VAN.thatch], ...p1 },
+    {
+      hand: [C.york],
+      costArea: { active: 5, rested: 0 },
+      life: [VAN.hajrudin, VAN.kingdew, VAN.thatch],
+      ...p1,
+    },
     { characters: [VAN.komachiyo, VAN.sai, VAN.marco], ...p2 },
   );
 }

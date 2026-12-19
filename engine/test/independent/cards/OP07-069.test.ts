@@ -14,10 +14,18 @@ import { chooseIfAsked, PURPLE, RED, side, sortedIds, theirTurn, VAN } from './k
 import { C, G3 } from './helpers-op07-ind-g3.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
-function game(characters: (string | { card: string; rested?: boolean })[], myDon = 3, oppDon = 5, p1: Partial<PlayerSpec> = {}) {
+function game(
+  characters: (string | { card: string; rested?: boolean })[],
+  myDon = 3,
+  oppDon = 5,
+  p1: Partial<PlayerSpec> = {},
+) {
   return theirTurn(
     side(G3.foxyLeader, PURPLE, { characters, costArea: { active: myDon, rested: 0 }, ...p1 }),
-    side(G3.luffy, RED, { hand: [G3.tenFinger, G3.barrier], costArea: { active: oppDon, rested: 0 } }),
+    side(G3.luffy, RED, {
+      hand: [G3.tenFinger, G3.barrier],
+      costArea: { active: oppDon, rested: 0 },
+    }),
   );
 }
 
@@ -63,7 +71,10 @@ describe('OP07-069 Pickles: Foxy Pirates Characters cannot be K.O.’d by effect
 
   it('"by your opponent’s effects" only: a K.O. in battle still works', () => {
     const g = theirTurn(
-      side(G3.foxyLeader, PURPLE, { characters: [C.pickles, { card: G3.komei, rested: true }], costArea: { active: 3, rested: 0 } }),
+      side(G3.foxyLeader, PURPLE, {
+        characters: [C.pickles, { card: G3.komei, rested: true }],
+        costArea: { active: 3, rested: 0 },
+      }),
       side(G3.luffy, RED, { characters: [VAN.littleOars], costArea: { active: 5, rested: 0 } }),
     );
     attack(g, g.find('p2', 'characters', VAN.littleOars), g.find('p1', 'characters', G3.komei));

@@ -71,7 +71,11 @@ describe('OP07-055 Snake Dance: [Counter] +4000 this battle, then return up to 1
     const g = counterGame();
     const targets = eventCounterTargets(g, g.find('p1', 'hand', C.snakeDance));
     expect(targets.sort()).toEqual(
-      [g.leader('p1'), g.find('p1', 'characters', VAN.mohji), g.find('p1', 'characters', VAN.sai)].sort(),
+      [
+        g.leader('p1'),
+        g.find('p1', 'characters', VAN.mohji),
+        g.find('p1', 'characters', VAN.sai),
+      ].sort(),
     );
   });
 
@@ -114,7 +118,9 @@ describe('OP07-055 Snake Dance: [Counter] +4000 this battle, then return up to 1
   });
 
   it('cost 2: with 2 active DON!! it can be used, with 1 it cannot', () => {
-    expect(canCounterWith(counterGame(), counterGame().find('p1', 'hand', C.snakeDance))).toBe(true);
+    expect(canCounterWith(counterGame(), counterGame().find('p1', 'hand', C.snakeDance))).toBe(
+      true,
+    );
     const g = counterGame({ costArea: { active: 1, rested: 3 } });
     expect(canCounterWith(g, g.find('p1', 'hand', C.snakeDance))).toBe(false);
   });

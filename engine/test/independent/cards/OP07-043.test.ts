@@ -8,12 +8,16 @@
  * allows choosing none (CR 8-4-4-1). "During this turn" ends in the End Phase (RL-09).
  */
 import { describe, expect, it } from 'vitest';
-import { endTurn, fill, play } from '../helpers.ts';
+import { endTurn, play } from '../helpers.ts';
 import { BLUE, choiceCards, choose, chooseNone, myTurn, RED, side, VAN } from './kit.ts';
 import { C, G3 } from './helpers-op07-ind-g3.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
-function game(p1: Partial<PlayerSpec> = {}, leader: string = G3.kujaLeader, p2: Partial<PlayerSpec> = {}) {
+function game(
+  p1: Partial<PlayerSpec> = {},
+  leader: string = G3.kujaLeader,
+  p2: Partial<PlayerSpec> = {},
+) {
   return myTurn(
     side(leader, BLUE, {
       hand: [C.salome],
@@ -62,7 +66,10 @@ describe('OP07-043 Salome: [On Play] up to 1 [Boa Hancock] gains +2000 this turn
   it('"up to 1": at most one of two [Boa Hancock] cards gains power', () => {
     const g = game({ characters: [G3.hancockKuja6, G3.hancockKuja6] }, G3.luffy);
     play(g, g.find('p1', 'hand', C.salome));
-    const [a, b] = [g.find('p1', 'characters', G3.hancockKuja6, 0), g.find('p1', 'characters', G3.hancockKuja6, 1)];
+    const [a, b] = [
+      g.find('p1', 'characters', G3.hancockKuja6, 0),
+      g.find('p1', 'characters', G3.hancockKuja6, 1),
+    ];
     choose(g, [a]);
     expect([g.power(a)!, g.power(b)!].sort((x, y) => x - y)).toEqual([8000, 10000]);
   });

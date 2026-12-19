@@ -12,7 +12,18 @@
  */
 import { describe, expect, it } from 'vitest';
 import { act, attack, decision, fill, passBlock } from '../helpers.ts';
-import { choiceCards, choose, chooseNone, donOf, LEAD, RED, settleYes, side, theirTurn, VAN } from './kit.ts';
+import {
+  choiceCards,
+  choose,
+  chooseNone,
+  donOf,
+  LEAD,
+  RED,
+  settleYes,
+  side,
+  theirTurn,
+  VAN,
+} from './kit.ts';
 import { C, LD } from './helpers-op07-ind-g4.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
@@ -33,7 +44,12 @@ describe('OP07-102 Jinbe: [Trigger] return a cost-4-or-less opposing Character a
     act(g, { type: 'trigger', activate: true });
     choose(g, [g.find('p2', 'characters', VAN.hajrudin)]);
     expect(g.zone('p2', 'hand').map((c) => c.card)).toEqual([VAN.hajrudin]);
-    expect(g.zone('p2', 'characters').map((c) => c.card).sort()).toEqual([VAN.sai, VAN.kingdew].sort());
+    expect(
+      g
+        .zone('p2', 'characters')
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([VAN.sai, VAN.kingdew].sort());
     expect(g.zone('p1', 'hand').map((c) => c.card)).toEqual([C.jinbe]);
     expect(g.zone('p1', 'trash')).toHaveLength(0);
   });

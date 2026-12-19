@@ -13,12 +13,26 @@
  */
 import { describe, expect, it } from 'vitest';
 import { act, attack, fill, passBlock } from '../helpers.ts';
-import { chooseIfAsked, choose, chooseNone, LEAD, RED, reachablePickSets, side, theirTurn, useCounter, VAN } from './kit.ts';
+import {
+  chooseIfAsked,
+  choose,
+  chooseNone,
+  LEAD,
+  RED,
+  reachablePickSets,
+  side,
+  theirTurn,
+  useCounter,
+  VAN,
+} from './kit.ts';
 import { C, LD, theirs } from './helpers-op07-ind-g4.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
 function counterGame(life: number, p1: Partial<PlayerSpec> = {}) {
-  const g = theirs({ hand: [C.requasar], costArea: { active: 1, rested: 0 }, life: fill(VAN.mohji, life), ...p1 }, { characters: [VAN.sai] });
+  const g = theirs(
+    { hand: [C.requasar], costArea: { active: 1, rested: 0 }, life: fill(VAN.mohji, life), ...p1 },
+    { characters: [VAN.sai] },
+  );
   attack(g, g.find('p2', 'characters', VAN.sai), g.leader('p1'));
   passBlock(g);
   return g;
@@ -90,7 +104,12 @@ describe('OP07-115 Re-Quasar Helllp!!: [Trigger] play an {Egghead} Character cos
     choose(g, [g.find('p1', 'trash', C.zoro)]);
     const zoro = g.find('p1', 'characters', C.zoro);
     expect(g.card(zoro).rested).toBe(false);
-    expect(g.zone('p1', 'trash').map((c) => c.card).sort()).toEqual([C.requasar, VAN.sai].sort());
+    expect(
+      g
+        .zone('p1', 'trash')
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([C.requasar, VAN.sai].sort());
   });
 
   it('only {Egghead} Characters with cost 5 or less are offered (not non-Egghead, not cost 6+, not Events)', () => {
@@ -111,6 +130,11 @@ describe('OP07-115 Re-Quasar Helllp!!: [Trigger] play an {Egghead} Character cos
     const g = trig([VAN.sai]);
     act(g, { type: 'trigger', activate: true });
     expect(g.zone('p1', 'characters')).toHaveLength(0);
-    expect(g.zone('p1', 'trash').map((c) => c.card).sort()).toEqual([C.requasar, VAN.sai].sort());
+    expect(
+      g
+        .zone('p1', 'trash')
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([C.requasar, VAN.sai].sort());
   });
 });

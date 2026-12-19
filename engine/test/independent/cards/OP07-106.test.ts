@@ -14,9 +14,19 @@ import { choiceCards, choose, chooseNone, LEAD, RED, side, myTurn, VAN } from '.
 import { C, LD } from './helpers-op07-ind-g4.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
-function game(life: number, don: number, p2: Partial<PlayerSpec> = {}, p1: Partial<PlayerSpec> = {}) {
+function game(
+  life: number,
+  don: number,
+  p2: Partial<PlayerSpec> = {},
+  p1: Partial<PlayerSpec> = {},
+) {
   const g = myTurn(
-    side(LD.vegapunk, VAN.mohji, { life: fill(VAN.mohji, life), characters: [{ card: C.fuza, don }], costArea: { active: 3, rested: 0 }, ...p1 }),
+    side(LD.vegapunk, VAN.mohji, {
+      life: fill(VAN.mohji, life),
+      characters: [{ card: C.fuza, don }],
+      costArea: { active: 3, rested: 0 },
+      ...p1,
+    }),
     side(LEAD.luffy, RED, { characters: [VAN.komachiyo, VAN.marco, VAN.hajrudin], ...p2 }),
   );
   attack(g, g.find('p1', 'characters', C.fuza), g.leader('p2'));
@@ -27,7 +37,12 @@ describe('OP07-106 Fuza: [DON!! x1] [When Attacking] with 1 or less Life, K.O. a
   it('happy path (1 Life, 1 DON!!): the chosen cost-3 Character is K.O.’d', () => {
     const g = game(1, 1);
     choose(g, [g.find('p2', 'characters', VAN.marco)]);
-    expect(g.zone('p2', 'characters').map((c) => c.card).sort()).toEqual([VAN.komachiyo, VAN.hajrudin].sort());
+    expect(
+      g
+        .zone('p2', 'characters')
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([VAN.komachiyo, VAN.hajrudin].sort());
     expect(g.zone('p2', 'trash').map((c) => c.card)).toEqual([VAN.marco]);
   });
 
@@ -72,7 +87,11 @@ describe('OP07-106 Fuza: [DON!! x1] [When Attacking] with 1 or less Life, K.O. a
 
   it('the K.O. happens only when attacking: no effect on being played or on defence', () => {
     const g = myTurn(
-      side(LD.vegapunk, VAN.mohji, { life: fill(VAN.mohji, 1), hand: [C.fuza], costArea: { active: 4, rested: 0 } }),
+      side(LD.vegapunk, VAN.mohji, {
+        life: fill(VAN.mohji, 1),
+        hand: [C.fuza],
+        costArea: { active: 4, rested: 0 },
+      }),
       side(LEAD.luffy, RED, { characters: [VAN.komachiyo] }),
     );
     play(g, g.find('p1', 'hand', C.fuza));

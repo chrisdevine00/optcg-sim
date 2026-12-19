@@ -11,13 +11,26 @@
  */
 import { describe, expect, it } from 'vitest';
 import { decision, play } from '../helpers.ts';
-import { accept, choiceCards, choose, chooseNone, decline, offered, payWith, reachablePickSets, VAN } from './kit.ts';
+import {
+  accept,
+  choiceCards,
+  choose,
+  chooseNone,
+  decline,
+  offered,
+  payWith,
+  reachablePickSets,
+  VAN,
+} from './kit.ts';
 import { C, mine, orderBy } from './helpers-op07-ind-g4.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
 const CP_TRASH = [C.hattori, C.lucciChar, C.shave];
 
-function game(trash: string[] = CP_TRASH, p2: Partial<PlayerSpec> = { characters: [VAN.komachiyo, VAN.sai] }) {
+function game(
+  trash: string[] = CP_TRASH,
+  p2: Partial<PlayerSpec> = { characters: [VAN.komachiyo, VAN.sai] },
+) {
   return mine({ hand: [C.joseph], costArea: { active: 1, rested: 0 }, trash }, p2);
 }
 
@@ -39,7 +52,13 @@ describe('OP07-092 Joseph: [On Play] place 2 CP cards from trash: K.O. cost 1 or
     expect(g.zone('p2', 'trash').map((c) => c.card)).toEqual([VAN.komachiyo]);
     expect(g.zone('p1', 'trash').map((c) => c.card)).toEqual([C.shave]);
     expect(g.zone('p1', 'deck')).toHaveLength(deckBefore + 2);
-    expect(g.zone('p1', 'deck').slice(-2).map((c) => c.card).sort()).toEqual([C.hattori, C.lucciChar].sort());
+    expect(
+      g
+        .zone('p1', 'deck')
+        .slice(-2)
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([C.hattori, C.lucciChar].sort());
   });
 
   it('the cost can only be paid with cards whose type includes "CP" (a non-CP card is not offered)', () => {
@@ -47,7 +66,8 @@ describe('OP07-092 Joseph: [On Play] place 2 CP cards from trash: K.O. cost 1 or
     play(g, g.find('p1', 'hand', C.joseph));
     if (offered(g, 'p1')) accept(g);
     const sets = [...reachablePickSets(g)].filter((x) => x !== '');
-    for (const set of sets) for (const id of set.split('+')) expect([C.hattori, C.shave, C.lucciChar]).toContain(id);
+    for (const set of sets)
+      for (const id of set.split('+')) expect([C.hattori, C.shave, C.lucciChar]).toContain(id);
     expect(sets.some((x) => x.includes(VAN.hajrudin) || x.includes(VAN.marco))).toBe(false);
     expect(sets.length).toBeGreaterThan(0);
   });
@@ -70,7 +90,15 @@ describe('OP07-092 Joseph: [On Play] place 2 CP cards from trash: K.O. cost 1 or
   });
 
   it('only the opponent’s Characters are K.O. targets (your own cost-1 Character is not offered)', () => {
-    const g = mine({ hand: [C.joseph], costArea: { active: 1, rested: 0 }, trash: CP_TRASH, characters: [VAN.sunny] }, { characters: [VAN.komachiyo] });
+    const g = mine(
+      {
+        hand: [C.joseph],
+        costArea: { active: 1, rested: 0 },
+        trash: CP_TRASH,
+        characters: [VAN.sunny],
+      },
+      { characters: [VAN.komachiyo] },
+    );
     play(g, g.find('p1', 'hand', C.joseph));
     if (offered(g, 'p1')) accept(g);
     pay(g, [C.hattori, C.lucciChar]);

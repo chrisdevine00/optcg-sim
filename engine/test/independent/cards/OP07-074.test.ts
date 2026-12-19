@@ -10,7 +10,18 @@
  */
 import { describe, expect, it } from 'vitest';
 import { takeMost } from '../helpers.ts';
-import { activate, canActivate, count, donOf, myTurn, offered, PURPLE, RED, side, sortedIds } from './kit.ts';
+import {
+  activate,
+  canActivate,
+  count,
+  donOf,
+  myTurn,
+  offered,
+  PURPLE,
+  RED,
+  side,
+  sortedIds,
+} from './kit.ts';
 import { C, G3 } from './helpers-op07-ind-g3.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
@@ -52,7 +63,10 @@ describe('OP07-074 Monda: [Activate: Main] trash this Character: with a Foxy Pir
   });
 
   it('no DON!! cost and no rest: usable with 0 DON!! and on the turn it was played', () => {
-    const g = game(G3.foxyLeader, { characters: [{ card: C.monda, playedThisTurn: true }], costArea: { active: 0, rested: 0 } });
+    const g = game(G3.foxyLeader, {
+      characters: [{ card: C.monda, playedThisTurn: true }],
+      costArea: { active: 0, rested: 0 },
+    });
     expect(canActivate(g, g.find('p1', 'characters', C.monda))).toBe(true);
   });
 

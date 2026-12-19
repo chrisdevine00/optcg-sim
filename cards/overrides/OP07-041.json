@@ -9,5 +9,12 @@
     }
   ],
   "keywords": [],
-  "note": "Every-card OP-07 audit (2026-12-18): printed name \"Gloriosa (Grandma Nyon)\"; the data keeps \"Gloriosa\" (names never carry a parenthetical, cards/src/validate.ts), so the script's self-exclusion names [Gloriosa]."
+  "note": "Printed name \"Gloriosa (Grandma Nyon)\" (official card list), a different name from OP17-046 and EB05-052 [Gloriosa]; kept in the data so the [On Play]'s self-exclusion matches only it and OP14-103 (review m6b-OP-07 R1).",
+  "fields": {
+    "name": {
+      "value": "Gloriosa (Grandma Nyon)",
+      "upstream": "Gloriosa",
+      "source": "https://en.onepiece-cardgame.com/cardlist/"
+    }
+  }
 }

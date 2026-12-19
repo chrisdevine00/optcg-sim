@@ -34,7 +34,11 @@ import type { TestGame } from '../../fixtures/index.ts';
 
 const TB = [G3.lola, G3.perona, G3.oars, C.john, G3.moriaVanilla];
 
-function game(trash: string[] = [...TB, VAN.mohji], p1: Partial<PlayerSpec> = {}, p2: Partial<PlayerSpec> = {}) {
+function game(
+  trash: string[] = [...TB, VAN.mohji],
+  p1: Partial<PlayerSpec> = {},
+  p2: Partial<PlayerSpec> = {},
+) {
   return myTurn(
     side(G3.luffy, BLUE, { characters: [C.moria83], trash, ...p1 }),
     side(G3.luffy, RED, p2),
@@ -42,12 +46,16 @@ function game(trash: string[] = [...TB, VAN.mohji], p1: Partial<PlayerSpec> = {}
 }
 
 function settleOrder(g: TestGame) {
-  for (let i = 0; i < 10 && kind(g) === 'order'; i++) g.act(g.legal().find((a) => a.type === 'order')!);
+  for (let i = 0; i < 10 && kind(g) === 'order'; i++)
+    g.act(g.legal().find((a) => a.type === 'order')!);
 }
 
 function use(g: TestGame, pay: string[] = [G3.lola, G3.perona, G3.oars, C.john]) {
   activate(g, g.find('p1', 'characters', C.moria83));
-  payWith(g, pay.map((c) => g.find('p1', 'trash', c)));
+  payWith(
+    g,
+    pay.map((c) => g.find('p1', 'trash', c)),
+  );
   settleOrder(g);
 }
 
@@ -59,7 +67,13 @@ describe('OP07-083 Gecko Moria: [Activate: Main] place 4 Thriller Bark Pirates f
     expect(g.card(m).keywords).toContain('Banish');
     expect(g.power(m)).toBe(6000);
     expect(count(g, 'p1', 'deck')).toBe(19);
-    expect(g.zone('p1', 'deck').slice(-4).map((c) => c.card).sort()).toEqual([G3.lola, G3.perona, G3.oars, C.john].sort());
+    expect(
+      g
+        .zone('p1', 'deck')
+        .slice(-4)
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([G3.lola, G3.perona, G3.oars, C.john].sort());
     expect(sortedIds(g, 'p1', 'trash')).toEqual([G3.moriaVanilla, VAN.mohji].sort());
   });
 
@@ -81,7 +95,9 @@ describe('OP07-083 Gecko Moria: [Activate: Main] place 4 Thriller Bark Pirates f
   it('the player picks which 4 of 5 Thriller Bark Pirates cards; non-TB cards are not offered', () => {
     const g = game();
     activate(g, g.find('p1', 'characters', C.moria83));
-    const cards = new Set([...reachablePickSets(g, 4)].flatMap((k) => k.split('+')).filter(Boolean));
+    const cards = new Set(
+      [...reachablePickSets(g, 4)].flatMap((k) => k.split('+')).filter(Boolean),
+    );
     expect([...cards].sort()).toEqual([...TB].sort());
     expect(choiceCards(g).every((c) => (TB as readonly (string | null)[]).includes(c))).toBe(true);
   });
@@ -127,7 +143,17 @@ describe('OP07-083 Gecko Moria: [Activate: Main] place 4 Thriller Bark Pirates f
   it('"in any order": either order of the 4 placed cards is reachable', () => {
     const g = game([G3.lola, G3.perona, G3.oars, C.john]);
     activate(g, g.find('p1', 'characters', C.moria83));
-    const out = outcomes(g, 'p1', (x) => x.zone('p1', 'deck').slice(-4).map((c) => c.card).join('>'), 14);
+    const out = outcomes(
+      g,
+      'p1',
+      (x) =>
+        x
+          .zone('p1', 'deck')
+          .slice(-4)
+          .map((c) => c.card)
+          .join('>'),
+      14,
+    );
     expect(out.size).toBeGreaterThan(1);
   });
 });

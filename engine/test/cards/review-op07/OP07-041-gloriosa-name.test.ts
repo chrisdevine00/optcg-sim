@@ -29,7 +29,7 @@ describe('R1 OP07-041: "other than [Gloriosa (Grandma Nyon)]" by printed name', 
     expect(choiceCards(g)).toEqual([SC.amazon]);
   });
 
-  it.fails('OP17-046 [Gloriosa], an {Amazon Lily} card with another name, can be added', () => {
+  it('OP17-046 [Gloriosa], an {Amazon Lily} card with another name, can be added', () => {
     const g = setup([YOUNG_GLORIOSA, SC.c2p4, SC.c3p5, SC.c1p3, SC.c4p6]);
     playCard(g, ME);
     expect(choiceCards(g)).toEqual([YOUNG_GLORIOSA]);

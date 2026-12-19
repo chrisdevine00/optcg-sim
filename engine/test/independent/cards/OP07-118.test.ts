@@ -11,7 +11,17 @@
  */
 import { describe, expect, it } from 'vitest';
 import { decision, play } from '../helpers.ts';
-import { accept, choiceCards, choose, chooseNone, decline, kind, offered, payWith, VAN } from './kit.ts';
+import {
+  accept,
+  choiceCards,
+  choose,
+  chooseNone,
+  decline,
+  kind,
+  offered,
+  payWith,
+  VAN,
+} from './kit.ts';
 import { C, mine } from './helpers-op07-ind-g4.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
@@ -35,8 +45,18 @@ describe('OP07-118 Sabo: [On Play] trash 1 card from hand: K.O. one cost-5-or-le
     start(g);
     choose(g, [g.find('p2', 'characters', VAN.kingdew)]);
     choose(g, [g.find('p2', 'characters', VAN.marco)]);
-    expect(g.zone('p2', 'characters').map((c) => c.card).sort()).toEqual([VAN.hajrudin, VAN.sai].sort());
-    expect(g.zone('p2', 'trash').map((c) => c.card).sort()).toEqual([VAN.kingdew, VAN.marco].sort());
+    expect(
+      g
+        .zone('p2', 'characters')
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([VAN.hajrudin, VAN.sai].sort());
+    expect(
+      g
+        .zone('p2', 'trash')
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([VAN.kingdew, VAN.marco].sort());
     expect(g.zone('p1', 'trash').map((c) => c.card)).toEqual([VAN.sai]);
   });
 
@@ -88,7 +108,10 @@ describe('OP07-118 Sabo: [On Play] trash 1 card from hand: K.O. one cost-5-or-le
   });
 
   it('with an empty hand the cost cannot be paid: no K.O.', () => {
-    const g = mine({ hand: [C.sabo], costArea: { active: 8, rested: 0 } }, { characters: [VAN.kingdew, VAN.marco] });
+    const g = mine(
+      { hand: [C.sabo], costArea: { active: 8, rested: 0 } },
+      { characters: [VAN.kingdew, VAN.marco] },
+    );
     play(g, g.find('p1', 'hand', C.sabo));
     if (offered(g, 'p1')) {
       try {

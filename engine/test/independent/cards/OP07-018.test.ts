@@ -27,7 +27,11 @@ import { CARD, LEAD, RED, rested, side, VAN } from './helpers-op07-ind-g5.ts';
 /** p1 (Dragon, Revolutionary Army) defends with KEEP OUT in hand; p2 attacks with `attacker`. */
 function counterGame(chars: string[] = [rested(CARD.hack)], active = 3) {
   return theirTurn(
-    side(CARD.dragon, RED, { hand: [CARD.keepOut], costArea: { active, rested: 0 }, characters: chars }),
+    side(CARD.dragon, RED, {
+      hand: [CARD.keepOut],
+      costArea: { active, rested: 0 },
+      characters: chars,
+    }),
     side(LEAD.luffy, RED, { characters: [VAN.hajrudin] }),
   );
 }

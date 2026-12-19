@@ -12,7 +12,18 @@
  */
 import { describe, expect, it } from 'vitest';
 import { play } from '../helpers.ts';
-import { PURPLE, choiceCards, choose, chooseNone, count, myTurn, RED, side, sortedIds, VAN } from './kit.ts';
+import {
+  PURPLE,
+  choiceCards,
+  choose,
+  chooseNone,
+  count,
+  myTurn,
+  RED,
+  side,
+  sortedIds,
+  VAN,
+} from './kit.ts';
 import { C, G3 } from './helpers-op07-ind-g3.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
@@ -66,7 +77,10 @@ describe('OP07-062 Vinsmoke Reiju: [On Play] if my DON!! <= opponent’s, return
   });
 
   it('DON!! given to cards counts as on the field: 2 in the cost area + 1 given = 3 vs 2 fails', () => {
-    const g = game({ costArea: { active: 2, rested: 0 }, characters: [C.sanji, { card: VAN.mohji, don: 1 }] }, { costArea: { active: 2, rested: 0 } });
+    const g = game(
+      { costArea: { active: 2, rested: 0 }, characters: [C.sanji, { card: VAN.mohji, don: 1 }] },
+      { costArea: { active: 2, rested: 0 } },
+    );
     cast(g);
     expect(count(g, 'p1', 'hand')).toBe(0);
   });

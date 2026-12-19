@@ -11,7 +11,21 @@
  */
 import { describe, expect, it } from 'vitest';
 import { play } from '../helpers.ts';
-import { accept, count, decline, donOf, donOnField, myTurn, offered, payDon, PURPLE, RED, side, sortedIds, VAN } from './kit.ts';
+import {
+  accept,
+  count,
+  decline,
+  donOf,
+  donOnField,
+  myTurn,
+  offered,
+  payDon,
+  PURPLE,
+  RED,
+  side,
+  sortedIds,
+  VAN,
+} from './kit.ts';
 import { C, G3 } from './helpers-op07-ind-g3.ts';
 import type { PlayerSpec } from '@optcg/engine';
 

@@ -10,7 +10,7 @@
  * A KO in battle is not removal "by an effect".
  */
 import { describe, expect, it } from 'vitest';
-import { act, attack, fill, noDefence, passBlock, play } from '../helpers.ts';
+import { act, attack, fill, passBlock, play } from '../helpers.ts';
 import {
   accept,
   canCounterWith,

@@ -96,7 +96,12 @@ describe('OP07-029 Basil Hawkins: [Once Per Turn] replace removal by an opponent
     burnHawkins(g);
     accept(g);
     if (kind(g) === 'choose') {
-      expect(choices(g).sort()).toEqual(g.zone('p2', 'characters').map((c) => c.instance).sort());
+      expect(choices(g).sort()).toEqual(
+        g
+          .zone('p2', 'characters')
+          .map((c) => c.instance)
+          .sort(),
+      );
       const sai = g.find('p2', 'characters', VAN.sai);
       act(g, { type: 'pick', choice: sai });
       expect(g.card(sai).rested).toBe(true);

@@ -10,14 +10,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { act, attack, blockers, decision, endTurn, noDefence } from '../helpers.ts';
-import {
-  activate,
-  decider,
-  kind,
-  myTurn,
-  settleYes,
-  theirTurn,
-} from './kit.ts';
+import { activate, decider, kind, myTurn, settleYes, theirTurn } from './kit.ts';
 import { CARD, LEAD, RED, side, VAN } from './helpers-op07-ind-g5.ts';
 
 const GRN = VAN.sunny; // filler only
@@ -75,7 +68,10 @@ describe('OP07-031 Bartolomeo: [Blocker]; [Your Turn] [Once Per Turn] a Characte
 
   it('[Once Per Turn]: a second rest by your effect in the same turn draws nothing more', () => {
     const g = game({ extra: [CARD.milky, CARD.milky] });
-    const [m1, m2] = g.zone('p1', 'characters').filter((c) => c.card === CARD.milky).map((c) => c.instance);
+    const [m1, m2] = g
+      .zone('p1', 'characters')
+      .filter((c) => c.card === CARD.milky)
+      .map((c) => c.instance);
     const deckBefore = g.zone('p1', 'deck').length;
     activate(g, m1!);
     settleYes(g, 'p1');
@@ -122,7 +118,9 @@ describe('OP07-031 Bartolomeo: [Blocker]; [Your Turn] [Once Per Turn] a Characte
     act(g, { type: 'playCard', card: g.find('p2', 'hand', CARD.usoppRest) });
     // p2 may be asked for the target; pick p1's Marco if so.
     for (let i = 0; i < 6 && decider(g) === 'p2' && kind(g) === 'choose'; i++) {
-      const pick = g.legal().find((a) => a.type === 'pick' && a.choice === g.find('p1', 'characters', VAN.marco));
+      const pick = g
+        .legal()
+        .find((a) => a.type === 'pick' && a.choice === g.find('p1', 'characters', VAN.marco));
       if (pick) g.act(pick);
       else if (g.legal().some((a) => a.type === 'done')) act(g, { type: 'done' });
       else g.act(g.legal().find((a) => a.type === 'pick')!);
