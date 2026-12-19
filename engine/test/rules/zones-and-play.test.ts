@@ -54,11 +54,13 @@ describe('playing cards (CR 6-5-3-1, 2-7-2..2-7-4)', () => {
   });
 
   it('Event: an unscripted Event cannot be activated (E-D8); whyNot says so', () => {
+    // OP01-026 is a red Event with printed text and no script (OP03-017, used before, is scripted now).
+    const UNSCRIPTED_EVENT = 'OP01-026';
     const g = scenario({
-      p1: { leader: LUFFY, hand: [EVENT_RED], costArea: { active: 5, rested: 0 } },
+      p1: { leader: LUFFY, hand: [UNSCRIPTED_EVENT], costArea: { active: 5, rested: 0 } },
       p2: { leader: KAIDO },
     });
-    const card = g.find('p1', 'hand', EVENT_RED);
+    const card = g.find('p1', 'hand', UNSCRIPTED_EVENT);
     expect(g.legal().some((a) => a.type === 'playCard')).toBe(false);
     expect(whyNot(g.state, 'p1', { type: 'playCard', card })!.text).toMatch(/not automated/);
   });
