@@ -2,11 +2,11 @@
   "source": "optcgapi.com (normalized; see cards/README.md); OP-18, ST-37, ST-38, P from Limitless card pages (https://onepiece.limitlesstcg.com, ADR 0015)",
   "sourceUrl": "https://optcgapi.com",
   "fetchedAt": "2026-11-28T01:53:05.689Z",
-  "generatedAt": "2026-12-19T00:56:21.812Z",
+  "generatedAt": "2026-12-19T00:56:22.508Z",
   "cardCount": 3024,
   "printingCount": 5679,
   "newestSet": "OP-18",
-  "verifiedCount": 2248,
+  "verifiedCount": 2249,
   "sets": [
     {
       "code": "OP-01",
@@ -474,7 +474,7 @@
     "source: Limitless card page (ADR 0015)": 164,
     "cleanup: reprint disclaimer": 1,
     "override: printed keywords": 2249,
-    "override: verified": 2248,
+    "override: verified": 2249,
     "override: effectText": 36,
     "override: triggerText": 15,
     "override: name": 13,
