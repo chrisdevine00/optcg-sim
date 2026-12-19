@@ -148,6 +148,12 @@ export type AutoTiming =
     }
   | { event: 'lifeRemoved'; owner: P | 'any' }
   /**
+   * "When you draw a card outside of your Draw Phase" (OP-05 wave G3, OP05-053): `owner` drew at
+   * least one card. One event per draw instruction (an effect's "draw 2" is one). With
+   * `outsideDrawPhase`, the rule draw of the Draw Phase does not count.
+   */
+  | { event: 'drawn'; owner: P; outsideDrawPhase?: true }
+  /**
    * "When you take damage" (G43): `owner` took damage (battle or effect), at least one Life card
    * was taken, and the damage processing, [Trigger] included, has ended (rules-digest 106). One
    * event per damage (a Double Attack's 2 points are one damage). A damage a replacement stopped

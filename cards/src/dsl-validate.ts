@@ -43,6 +43,8 @@ export const IMPLEMENTED = {
     'event:trashedFromHand',
     'event:rested',
     'event:removed',
+    // OP-05 wave G3: "when you draw a card outside of your Draw Phase".
+    'event:drawn',
     'event:leftField',
   ],
   zones: [
@@ -2164,6 +2166,7 @@ function timing(c: Ctx, path: string, v: unknown): void {
       'cause',
       'to',
       'min',
+      'outsideDrawPhase',
     ],
   );
   if (!isObj(v)) return;
@@ -2178,8 +2181,18 @@ function timing(c: Ctx, path: string, v: unknown): void {
     removed: ['cause', 'to'],
     leftField: ['cause', 'to'],
     donReturned: ['min', 'cause'],
+    drawn: ['outsideDrawPhase'],
   };
-  for (const k of ['from', 'via', 'sourceFilter', 'includeCosts', 'cause', 'to', 'min'])
+  for (const k of [
+    'from',
+    'via',
+    'sourceFilter',
+    'includeCosts',
+    'cause',
+    'to',
+    'min',
+    'outsideDrawPhase',
+  ])
     if (k in v && !(own[String(v.event)] ?? []).includes(k))
       err(c, `${path}.${k}`, `${k} does not apply to a ${String(v.event)} event`);
   if (v.event === 'attack') {
@@ -2234,6 +2247,11 @@ function timing(c: Ctx, path: string, v: unknown): void {
     if (v.owner !== undefined) enumOf(c, `${path}.owner`, v.owner, P);
   } else if (v.event === 'lifeRemoved') {
     enumOf(c, `${path}.owner`, v.owner, [...P, 'any']);
+  } else if (v.event === 'drawn') {
+    // OP-05 wave G3: who drew, and whether the Draw Phase's rule draw is left out.
+    enumOf(c, `${path}.owner`, v.owner, P);
+    if (v.outsideDrawPhase !== undefined && v.outsideDrawPhase !== true)
+      err(c, `${path}.outsideDrawPhase`, 'expected true');
   } else if (v.event === 'donReturned') {
     // G40: 2 or more returned at once, and whose effect returned them.
     enumOf(c, `${path}.owner`, v.owner, P);

@@ -19,6 +19,8 @@ import { other, type Cause, type Modifier, type PlayerState, type Zone } from '.
  */
 export const hooks: {
   lifeRemoved?: (d: Draft, owner: PlayerId) => void;
+  /** `p` drew one or more cards by one draw instruction (OP-05 wave G3). */
+  drawn?: (d: Draft, p: PlayerId) => void;
   /** A card went from active to rested (M6b wave 3, G24). */
   rested?: (
     d: Draft,
@@ -237,15 +239,19 @@ function dropModifiers(d: Draft, id: InstanceId): void {
 
 /** Draw `n` cards one at a time (CR 4-5-3). Each card is checked for deck-out (CR 9-1-2). */
 export function draw(d: Draft, p: PlayerId, n: number): void {
+  let drew = 0;
   for (let i = 0; i < n && !d.s.result; i++) {
     const deck = d.ro(p).deck;
     if (deck.length === 0) {
       // Drawing from an empty deck: the player has 0 cards in their deck (CR 1-2-1-1-2).
       touchDeck(d, p);
-      return;
+      break;
     }
     moveCard(d, deck[0]!, 'hand', { extra: { reason: 'draw' } });
+    drew++;
   }
+  // One event per draw instruction (OP-05 wave G3): "when you draw a card".
+  if (drew > 0 && !d.s.result) hooks.drawn?.(d, p);
 }
 
 /** Shuffle a deck (CR 3-2-4). Every card in it gets a fresh projection key. */

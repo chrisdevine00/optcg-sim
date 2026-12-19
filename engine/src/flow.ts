@@ -1476,6 +1476,23 @@ hooks.lifeRemoved = (d, owner) => {
   );
 };
 
+// A player drew (OP-05 wave G3): "when you draw a card outside of your Draw Phase" (OP05-053). One
+// event per draw instruction; the Draw Phase's rule draw is the draw made in that phase.
+hooks.drawn = (d, player) => {
+  const drawPhase = d.s.phase === 'draw';
+  fire(
+    d,
+    [d.s.active, other(d.s.active)],
+    (q) => fieldCards(d, q),
+    (w, _card, p) =>
+      typeof w === 'object' &&
+      w.event === 'drawn' &&
+      (w.owner === 'you') === (p === player) &&
+      !(w.outsideDrawPhase && drawPhase),
+    'drawn',
+  );
+};
+
 // A card became rested (G24): "[Your Turn] When this Character becomes rested", "when a Character is
 // rested by your effect". `reason` says how (a rest by an effect, a cost, or the rules: attacking,
 // blocking); `by` is the player whose effect rested it and `source` that effect's card.
@@ -1750,6 +1767,7 @@ const TIMING_WORDS: Record<string, string> = {
   endOfThisTurn: '(at the end of this turn)',
   startOfOpponentsNextMainPhase: "(at the start of the opponent's next Main Phase)",
   donReturned: '(DON!! returned)',
+  drawn: '(card drawn)',
   onBlock: '[On Block]',
   startOfYourTurn: '(start of turn)',
   rested: '(when rested)',
