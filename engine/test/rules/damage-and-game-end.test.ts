@@ -20,8 +20,9 @@ import {
 } from '../support/game.ts';
 
 describe('damage and [Trigger] (CR 4-6, 10-1-5)', () => {
-  const hit = (life: string[], hand: string[] = []) => {
+  const hit = (life: string[], hand: string[] = [], strip: string[] = []) => {
     const g = scenario({ p1: { leader: LUFFY }, p2: { leader: KAIDO, life, hand } });
+    for (const c of strip) g.state = withAbilities(g.state, c, []);
     g.act({ type: 'attack', attacker: g.leader('p1'), target: g.leader('p2') });
     noDefence(g);
     return g;
@@ -30,13 +31,7 @@ describe('damage and [Trigger] (CR 4-6, 10-1-5)', () => {
   it('E-D8: an unscripted [Trigger] is not offered; the card goes to hand', () => {
     // OP01-037 has printed [Trigger] text; it is scripted now, so its abilities are stripped
     // (OP05-011 and OP03-026, used before, are scripted too).
-    const g = scenario({
-      p1: { leader: LUFFY },
-      p2: { leader: KAIDO, life: ['OP01-037', PUR_1], hand: [] },
-    });
-    g.state = withAbilities(g.state, 'OP01-037', []);
-    g.act({ type: 'attack', attacker: g.leader('p1'), target: g.leader('p2') });
-    noDefence(g);
+    const g = hit(['OP01-037', PUR_1], [], ['OP01-037']);
     expect(queries.decision(g.state)).toMatchObject({ kind: 'main', player: 'p1' });
     expect(g.zone('p2', 'hand').map((c) => c.card)).toEqual(['OP01-037']);
   });

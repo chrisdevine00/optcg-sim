@@ -32,8 +32,8 @@ export const OP01_041: CardScript = {
     },
   ],
   rulings: [
-    'QA-OP01 Q27: any color of {Land of Wano} card (any category)',
-    'QA-OP01 Q28: nothing taken: all 5 go to the bottom',
-    'QA-OP01 Q29: playable with another Leader (no Leader condition on this card); the [Activate: Main] needs 1 active DON!! and Momonosuke active',
+    'QA-OP01 Q27: the rest cost may be paid the turn it is played',
+    'QA-OP01 Q28: any color of {Land of Wano} card (any category)',
+    'QA-OP01 Q29: nothing taken: all 5 go to the bottom in any order',
   ],
 };
