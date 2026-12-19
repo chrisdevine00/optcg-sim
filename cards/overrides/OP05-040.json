@@ -1,0 +1,22 @@
+{
+  "id": "OP05-040",
+  "verified": false,
+  "sources": [],
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "trash this SAtage.",
+      "replace": "trash this Stage.",
+      "note": "Typo upstream.",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP05-040"
+    }
+  ],
+  "fields": {
+    "types": {
+      "value": ["Donquixote Pirates"],
+      "upstream": ["NULL"],
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569105"
+    }
+  },
+  "note": "Fix from the every-card OP-05 audit (2026-12-18, docs/research/m6b-audit/OP-05.md section 5); verify against the official list at scripting."
+}

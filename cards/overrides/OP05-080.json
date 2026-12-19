@@ -1,0 +1,15 @@
+{
+  "id": "OP05-080",
+  "verified": false,
+  "sources": [],
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "This Character gains and +10000 power",
+      "replace": "This Character gains [Double Attack] and +10000 power",
+      "note": "Upstream lost \"[Double Attack]\"; Limitless and the official list print it (the reminder text belongs to it).",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569105"
+    }
+  ],
+  "note": "Fix from the every-card OP-05 audit (2026-12-18, docs/research/m6b-audit/OP-05.md section 5); verify against the official list at scripting."
+}
