@@ -5,27 +5,37 @@
   {
    "n": 1,
    "card": "EB01-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The +1000 on the Leader stays after the {Land of Wano} cost-5 Character is gone.",
+   "test": "engine/test/cards/EB01-001.test.ts > QA-EB01 EB01-001: the +1000 stays when the condition stops being true"
   },
   {
    "n": 2,
    "card": "EB01-003",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The +2000 already given stays even if the opponent's Life count changes afterwards.",
+   "test": "engine/test/cards/EB01-003.test.ts > QA-EB01 Kid & Killer: the +2000 is a modifier of the turn, so it stays when the Life count changes after it was given"
   },
   {
    "n": 3,
    "card": "EB01-008",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With no Event or Stage in hand the [Once Per Turn] cannot be used, so the Character is K.O.'d.",
+   "test": "engine/test/cards/EB01-008.test.ts > QA-EB01 EB01-008: with no Event or Stage in hand it cannot be used (the secret cost is offered with accept unavailable) and it is K.O.d"
   },
   {
    "n": 4,
    "card": "EB01-011",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character with 1000 base power but 2000+ current power from given DON!! can still be placed (base power counts).",
+   "test": "engine/test/cards/EB01-011.test.ts > QA-EB01 EB01-011: base power counts, so a 1000-base Character with DON!! given (current 2000) still qualifies"
   },
   {
    "n": 5,
    "card": "EB01-012",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Another Cavendish on the field, even OP01-008, stops the [On Play] from setting DON!! active.",
+   "test": "engine/test/cards/EB01-012.test.ts > QA-EB01 EB01-012: an [OP01-008 Cavendish] on the field counts as another [Cavendish]: nothing is set"
   },
   {
    "n": 6,
@@ -35,32 +45,44 @@
   {
    "n": 7,
    "card": "EB01-021",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With no DON!! in the DON!! deck the [End of Your Turn] cost can still be paid to return the Character.",
+   "test": "engine/test/cards/EB01-021.test.ts > QA-EB01 EB01-021: with no DON!! in the DON!! deck the cost can still be paid (the Character returns, nothing is added)"
   },
   {
    "n": 8,
    "card": "EB01-022",
-   "verdict": "not-scripted"
+   "verdict": "engine-gap",
+   "about": "After Emporio.Ivankov's [End of Your Turn] draw 2 with an empty hand, Inazuma can draw 2 more. The author test plants an Ivankov ability (OP02-049 is not scripted); the independent test with the real Leader is an expected failure: the engine offers no ordering, so Inazuma resolves first. A script/engine contradiction.",
+   "test": "engine/test/independent/cards/EB01-022.test.ts > Q8: Ivankov Leader, hand empty: both [End of Your Turn] draws are reachable (Ivankov draws 2, then Inazuma draws 2 more)"
   },
   {
    "n": 9,
    "card": "EB01-024",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 4 or less cards in hand Hamlet itself also gains +1000.",
+   "test": "engine/test/cards/EB01-024.test.ts > with 4 or less cards in hand, all {SMILE} Characters gain +1000 (Hamlet included: QA-EB01 EB01-024)"
   },
   {
    "n": 10,
    "card": "EB01-028",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent of the player who activated the [Counter] chooses which Character is returned.",
+   "test": "engine/test/cards/EB01-028.test.ts > QA-EB01 EB01-028 Q10: the opponent chooses which active Character returns"
   },
   {
    "n": 11,
    "card": "EB01-028",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With a Leader that is not {Impel Down} the [Counter] cannot be used to make the opponent return a Character.",
+   "test": "engine/test/cards/EB01-028.test.ts > QA-EB01 EB01-028 Q11: with a Leader that is not {Impel Down}, nothing happens (no boost, no return)"
   },
   {
    "n": 12,
    "card": "EB01-029",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A revealed card with cost 3 or less stays on top of the deck.",
+   "test": "engine/test/cards/EB01-029.test.ts > QA-EB01 EB01-029: with cost 3 or less nothing is returned and the revealed card stays on top"
   },
   {
    "n": 13,
@@ -75,17 +97,23 @@
   {
    "n": 15,
    "card": "EB01-040",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With the top Life card already face-up, the [Activate: Main] cost cannot be paid.",
+   "test": "engine/test/cards/EB01-040.test.ts > QA-EB01 Q15: with the top Life card already face-up the effect cannot be used"
   },
   {
    "n": 16,
    "card": "EB01-042",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character played by the effect has its [On Play] see the opponent's Character at -2 cost. Tested with OP10-044 Cub, as OP04-082 Kyros has no script.",
+   "test": "engine/test/cards/EB01-042.test.ts > QA-EB01 Q16: the played Character's [On Play] sees the -2 cost (cost 3 becomes 1 and can be returned)"
   },
   {
    "n": 17,
    "card": "EB01-045",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Character keeps [Rush] and can attack when the opponent no longer has a cost-0 Character.",
+   "test": "engine/test/cards/EB01-045.test.ts > QA-EB01 Q17: [Rush] is kept when the opponent no longer has a cost-0 Character"
   },
   {
    "n": 18,
@@ -95,7 +123,9 @@
   {
    "n": 19,
    "card": "EB01-051",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 1 or fewer cards in the deck the trash-deck cost cannot be paid.",
+   "test": "engine/test/cards/EB01-051.test.ts > QA-EB01 Q19: with 1 or fewer cards in the deck the cost cannot be paid"
   },
   {
    "n": 20,
@@ -124,12 +154,16 @@
   {
    "n": 24,
    "card": "EB01-060",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 1 Life or less the [Main] effect changes nothing.",
+   "test": "engine/test/cards/EB01-060.test.ts > QA-EB01 Q24: with 1 or 0 Life the Life is unchanged"
   },
   {
    "n": 25,
    "card": "EB01-061",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A chosen 5000-power Character makes this Character 6000 even with 1 DON!! given.",
+   "test": "engine/test/cards/EB01-061.test.ts > QA-EB01 Q25: a selected 5000 Character with 1 DON!! given makes this Character 6000"
   }
  ]
 }

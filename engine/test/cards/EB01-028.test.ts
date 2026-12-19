@@ -23,6 +23,13 @@ describe('EB01-028 Gum-Gum Champion Rifle', () => {
     expect(ids(g, 'p2', 'characters')).toEqual([V.c5, V.c1]);
   });
 
+  it('QA-EB01 EB01-028 Q10: the opponent chooses which active Character returns', () => {
+    const g = start(IMPEL_LEADER, [V.c1, V.c2]);
+    pick(g, [g.leader('p1')]);
+    expectDecision(g, 'choose', 'p2');
+    expect(dec(g)?.player).toBe('p2');
+  });
+
   it('QA-EB01 EB01-028 Q11: with a Leader that is not {Impel Down}, nothing happens (no boost, no return)', () => {
     const g = start(PLAIN_BLUE, [V.c1]);
     expect(dec(g)?.kind).toBe('counter');
