@@ -2,7 +2,47 @@
 import type { CardScript } from '../../src/dsl.ts';
 import { OP02_005 } from './OP02-005.ts';
 import { OP02_013 } from './OP02-013.ts';
+import { OP02_022 } from './OP02-022.ts';
+import { OP02_023 } from './OP02-023.ts';
+import { OP02_024 } from './OP02-024.ts';
+import { OP02_027 } from './OP02-027.ts';
+import { OP02_029 } from './OP02-029.ts';
+import { OP02_030 } from './OP02-030.ts';
+import { OP02_031 } from './OP02-031.ts';
+import { OP02_032 } from './OP02-032.ts';
+import { OP02_034 } from './OP02-034.ts';
+import { OP02_035 } from './OP02-035.ts';
+import { OP02_036 } from './OP02-036.ts';
+import { OP02_037 } from './OP02-037.ts';
+import { OP02_040 } from './OP02-040.ts';
+import { OP02_041 } from './OP02-041.ts';
+import { OP02_042 } from './OP02-042.ts';
+import { OP02_044 } from './OP02-044.ts';
+import { OP02_045 } from './OP02-045.ts';
+import { OP02_046 } from './OP02-046.ts';
 import { OP02_068 } from './OP02-068.ts';
 
-const SET: readonly CardScript[] = [OP02_005, OP02_013, OP02_068];
+const SET: readonly CardScript[] = [
+  OP02_005,
+  OP02_013,
+  OP02_022,
+  OP02_023,
+  OP02_024,
+  OP02_027,
+  OP02_029,
+  OP02_030,
+  OP02_031,
+  OP02_032,
+  OP02_034,
+  OP02_035,
+  OP02_036,
+  OP02_037,
+  OP02_040,
+  OP02_041,
+  OP02_042,
+  OP02_044,
+  OP02_045,
+  OP02_046,
+  OP02_068,
+];
 export default SET;
