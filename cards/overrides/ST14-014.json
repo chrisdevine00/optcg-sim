@@ -1,7 +1,13 @@
 {
   "id": "ST14-014",
-  "verified": false,
-  "sources": [],
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/ST14-014",
+      "date": "2026-12-18",
+      "use": "cross-check"
+    }
+  ],
   "keywords": [],
   "fields": {
     "name": {
@@ -15,5 +21,5 @@
       "source": "https://onepiece.limitlesstcg.com/cards/ST14-014"
     }
   },
-  "note": "Fix from the every-card ST-10 to ST-14 audit (2026-12-18, docs/research/m6b-audit/ST-10-14.md section 5); verify against the official list at scripting."
+  "note": "Fix from the every-card ST-10 to ST-14 audit (2026-12-18, docs/research/m6b-audit/ST-10-14.md section 5); verified against the Limitless page at scripting."
 }
