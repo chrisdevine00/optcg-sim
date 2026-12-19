@@ -102,6 +102,8 @@ function action(a: Action): boolean {
   // [Trigger] is their own decision (G36). Winning the game reads nothing (G35).
   if ('damage' in a) return num(a.damage.n);
   if ('winGame' in a) return false;
+  // An extra turn reads nothing (OP-05 wave G6).
+  if ('extraTurn' in a) return false;
   if ('swapBasePower' in a) return selector(a.swapBasePower.a) || selector(a.swapBasePower.b);
   if ('canAttackActive' in a) return selector(a.canAttackActive.target);
   if ('addReplacement' in a) return replacementReads(a.addReplacement);

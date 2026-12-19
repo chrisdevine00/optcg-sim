@@ -1840,7 +1840,7 @@ export function Game({
   const turnWords =
     view.turn.phase === 'setup'
       ? 'Setup'
-      : `Turn ${view.turn.number} · ${names.hotseat ? `${names.player[view.turn.activePlayer]}’s turn` : view.turn.activePlayer === me ? 'Your turn' : 'Opponent’s turn'}`;
+      : `Turn ${view.turn.number} · ${names.hotseat ? `${names.player[view.turn.activePlayer]}’s turn` : view.turn.activePlayer === me ? 'Your turn' : 'Opponent’s turn'}${view.turn.extra ? ' (extra turn)' : ''}`;
   const midline = (
     <button
       type="button"

@@ -125,6 +125,8 @@ export const IMPLEMENTED = {
     'swapBasePower',
     'canAttackActive',
     'addReplacement',
+    // OP-05 wave G6.
+    'extraTurn',
     // M6b wave 7 (G64, G65, D3).
     'lookAtLife',
     'moveDon',
@@ -1105,6 +1107,7 @@ function action(c: Ctx, path: string, v: unknown): void {
       'select',
       'damage',
       'winGame',
+      'extraTurn',
       'swapBasePower',
       'canAttackActive',
       'addReplacement',
@@ -1540,6 +1543,7 @@ function action(c: Ctx, path: string, v: unknown): void {
       enumOf(c, `${p}.player`, x.player, P);
       return num(c, `${p}.n`, x.n);
     case 'winGame':
+    case 'extraTurn':
       if (x !== true) err(c, p, 'expected true');
       return;
     case 'swapBasePower': {

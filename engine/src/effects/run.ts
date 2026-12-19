@@ -42,6 +42,7 @@ import {
 import type { Dest, Restriction } from '@optcg/cards';
 import {
   other,
+  turnsOf,
   type DecisionState,
   type Duration,
   type Ev,
@@ -1416,11 +1417,9 @@ function duration(d: Draft, f: EffectFrame, du: DslDuration): Duration {
       return { kind: 'untilStartOfNextTurn', player: f.controller };
     case 'untilEndOfYourNextTurn':
       // OP-07 wave G1: the End Phase of the controller's next turn; on the opponent's turn that is
-      // the next turn (QA-OP07 Q5), on the controller's own the turn after next.
-      return {
-        kind: 'untilEndOfTurn',
-        turn: d.s.turn + (d.s.active === f.controller ? 2 : 1),
-      };
+      // the next turn (QA-OP07 Q5), on the controller's own a later one. Read by whose turn it is,
+      // not counted, so an extra turn is "your next turn" (OP-05 wave G6).
+      return { kind: 'untilEndOfPlayersNextTurn', player: f.controller, after: d.s.turn };
   }
 }
 
@@ -1695,6 +1694,18 @@ function action(d: Draft, f: EffectFrame, a: EffectAction): Out {
       });
       f.acted = true;
     }
+    return 'next';
+  }
+  if ('extraTurn' in a) {
+    // "Take an extra turn after this one" (OP-05 wave G6, OP05-119): owed now, taken when this turn
+    // ends (flow.ts `endPass`).
+    const x = d.s.extra ?? {
+      owed: [],
+      turns: { p1: turnsOf(d.s, 'p1'), p2: turnsOf(d.s, 'p2') },
+      current: false,
+    };
+    d.s.extra = { ...x, owed: [...x.owed, you] };
+    d.emit({ type: 'ExtraTurnGranted', player: you, instance: f.card });
     return 'next';
   }
   if ('winGame' in a) {

@@ -143,7 +143,13 @@ export const queries: Queries = {
   result: (g) => st(g).result,
   turn: (g) => {
     const s = st(g);
-    return { number: s.turn, activePlayer: s.active, phase: s.phase, battleStep: battleStepOf(s) };
+    return {
+      number: s.turn,
+      activePlayer: s.active,
+      phase: s.phase,
+      battleStep: battleStepOf(s),
+      ...(s.extra?.current ? { extra: true as const } : {}),
+    };
   },
   zone: (g, p, zone) => {
     const s = st(g);

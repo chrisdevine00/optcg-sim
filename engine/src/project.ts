@@ -305,6 +305,7 @@ export function project(s: State, player: PlayerId): ProjectedView {
       activePlayer: s.active,
       phase: s.phase,
       battleStep: battleStepOf(s),
+      ...(s.extra?.current ? { extra: true as const } : {}),
     },
     result: s.result,
     zones: zonesFor(s, player),

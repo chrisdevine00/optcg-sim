@@ -107,6 +107,7 @@ import { OP05_115 } from './OP05-115.ts';
 import { OP05_116 } from './OP05-116.ts';
 import { OP05_117 } from './OP05-117.ts';
 import { OP05_118 } from './OP05-118.ts';
+import { OP05_119 } from './OP05-119.ts';
 
 const SET: readonly CardScript[] = [
   OP05_001,
@@ -216,5 +217,6 @@ const SET: readonly CardScript[] = [
   OP05_116,
   OP05_117,
   OP05_118,
+  OP05_119,
 ];
 export default SET;

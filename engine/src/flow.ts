@@ -313,15 +313,34 @@ function runTurn(d: Draft, f: Extract<Frame, { f: 'turn' }>): void {
       );
       f.step = 'endPass';
       return;
-    case 'endPass':
-      // 6-6-1-4: the other player becomes the turn player.
+    case 'endPass': {
+      // 6-6-1-4: the other player becomes the turn player, unless a player is owed an extra turn
+      // ("take an extra turn after this one", OP-05 wave G6): then that player takes the next one.
       d.emit({ type: 'TurnEnded', turn: s.turn, player: p });
       if (s.oncePerTurn.length) s.oncePerTurn = [];
       s.turn += 1;
-      s.active = other(p);
-      d.emit({ type: 'TurnStarted', turn: s.turn, player: s.active });
+      let next = other(p);
+      const x = s.extra;
+      if (x) {
+        const owed = x.owed.slice();
+        const taker = owed.shift();
+        if (taker !== undefined) next = taker;
+        s.extra = {
+          owed,
+          turns: { ...x.turns, [next]: x.turns[next] + 1 },
+          current: taker !== undefined,
+        };
+      }
+      s.active = next;
+      d.emit({
+        type: 'TurnStarted',
+        turn: s.turn,
+        player: s.active,
+        ...(s.extra?.current ? { extra: true } : {}),
+      });
       f.step = 'refresh';
       return;
+    }
   }
 }
 
@@ -330,6 +349,7 @@ function endsAtEndPhase(s: State, m: Modifier): boolean {
   if (du.kind === 'untilEndOfTurn') return du.turn <= s.turn;
   if (du.kind === 'untilEndOfOpponentsNextEndPhase')
     return s.active !== du.player && s.turn > du.after;
+  if (du.kind === 'untilEndOfPlayersNextTurn') return s.active === du.player && s.turn > du.after;
   return false;
 }
 

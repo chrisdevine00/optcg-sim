@@ -107,6 +107,8 @@ export interface PlayerState {
  * - `untilStartOfNextTurn`: Refresh 6-2-1 of `player`'s next turn;
  * - `untilEndOfOpponentsNextEndPhase`: 6-6-1-2 (2) of the first turn after `after` in which
  *   `player`'s opponent is the turn player ("until the end of your opponent's next End Phase/turn");
+ * - `untilEndOfPlayersNextTurn`: 6-6-1-2 of the first turn after `after` in which `player` is the
+ *   turn player ("until the end of your next turn", OP-07 wave G1); an extra turn counts (G6);
  * - `whileSource`: while instance `source` stays where it is;
  * - `afterRefresh`: after the Refresh Phase's untap (6-2-4) of `player`'s next turn ("will not become
  *   active in your next Refresh Phase").
@@ -117,6 +119,7 @@ export type Duration =
   | { kind: 'thisTurn'; turn: number }
   | { kind: 'untilStartOfNextTurn'; player: PlayerId }
   | { kind: 'untilEndOfOpponentsNextEndPhase'; player: PlayerId; after: number }
+  | { kind: 'untilEndOfPlayersNextTurn'; player: PlayerId; after: number }
   | { kind: 'whileSource'; source: InstanceId }
   | { kind: 'afterRefresh'; player: PlayerId };
 
@@ -576,6 +579,28 @@ export interface State {
   delayed: Delayed[];
   /** This turn's K.O.s and Event activations, when a card in the game reads them (G26). */
   hist?: History;
+  /**
+   * Extra turns (OP-05 wave G6, OP05-119 "take an extra turn after this one"). Absent until one is
+   * granted, so a game without one keeps its state and hash. `owed`: the players owed an extra
+   * turn, taken in order as turns end. `turns`: each player's turns started so far, which turn
+   * parity no longer gives. `current`: the turn under way is an extra turn.
+   */
+  extra?: ExtraTurns;
+}
+
+export interface ExtraTurns {
+  owed: PlayerId[];
+  turns: Record<PlayerId, number>;
+  current: boolean;
+}
+
+/**
+ * How many turns `p` has started (their turn index). Turns alternate from the first player's turn 1
+ * until an extra turn is granted; from then on the count is kept in `extra.turns`.
+ */
+export function turnsOf(s: Pick<State, 'turn' | 'first' | 'extra'>, p: PlayerId): number {
+  if (s.extra) return s.extra.turns[p];
+  return p === s.first ? Math.ceil(s.turn / 2) : Math.floor(s.turn / 2);
 }
 
 export interface Delayed {

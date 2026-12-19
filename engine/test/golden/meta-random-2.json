@@ -1,8 +1,8 @@
 {
-  "note": "Random legal game, seed 2024, random policy. Engine 0.5.22.",
+  "note": "Random legal game, seed 2024, random policy. Engine 0.5.23.",
   "record": {
     "versions": {
-      "engine": "0.5.22",
+      "engine": "0.5.23",
       "cards": "cards-1a657ea580197a18",
       "scripts": "scripts-02301e7d19f33d07"
     },

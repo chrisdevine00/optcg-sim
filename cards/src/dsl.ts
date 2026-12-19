@@ -593,6 +593,12 @@ export type Action =
   /** "You win the game" (G35): the controller wins at once. */
   | { winGame: true }
   /**
+   * "Take an extra turn after this one" (OP-05 wave G6, OP05-119): when the current turn ends, the
+   * controller takes the next turn, a normal turn with every phase (Refresh, Draw, DON!!); then
+   * turns alternate again. For durations it is the controller's next turn (DECISIONS 2026-12-18).
+   */
+  | { extraTurn: true }
+  /**
    * "Select 2 Characters. Swap their base power with each other during this turn / battle" (G33):
    * `a` and `b` are chosen one after the other (`b` is never the card `a` chose); each one's base
    * power becomes the other's, read when the effect resolves.
