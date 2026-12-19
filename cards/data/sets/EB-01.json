@@ -1736,7 +1736,7 @@
   },
   {
    "id": "EB01-027",
-   "name": "Mr. 1",
+   "name": "Mr.1(Daz.Bonez)",
    "category": "Character",
    "colors": [
     "Blue"
@@ -1759,7 +1759,15 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Mr. 1",
+     "to": "Mr.1(Daz.Bonez)",
+     "source": "https://onepiece.limitlesstcg.com/cards/EB01-027"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "EB01-027",
@@ -2269,7 +2277,6 @@
     "Strike"
    ],
    "types": [
-    "Baroque Works",
     "Impel Down",
     "Jailer Beast"
    ],
@@ -2278,10 +2285,20 @@
    "block": 2,
    "effectText": "[Rush] (This card can attack on the turn in which it is played.)[On K.O.] If your Leader has the [Impel Down] type, add up to 1 DON!! card from your DON!! deck and rest it.",
    "triggerText": null,
-   "keywords": [],
+   "keywords": [
+    "Rush"
+   ],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "types",
+     "kind": "override",
+     "from": "[\"Baroque Works\",\"Impel Down\",\"Jailer Beast\"]",
+     "to": "[\"Impel Down\",\"Jailer Beast\"]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569201"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "EB01-036",
@@ -2453,11 +2470,19 @@
    "set": "EB-01",
    "block": 2,
    "effectText": "[Main] DON!! −1 (You may return the specified number of DON!! cards from your field to your DON!! deck.): K.O. up to 1 of your opponent's Characters with a cost of 8 or less.",
-   "triggerText": "Ad up to 1 DON!! card from your DON!! deck and set it as active.",
+   "triggerText": "Add up to 1 DON!! card from your DON!! deck and set it as active.",
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "triggerText",
+     "kind": "override",
+     "from": "Ad up to",
+     "to": "Add up to",
+     "source": "https://onepiece.limitlesstcg.com/cards/EB01-039"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "EB01-039",
@@ -3185,11 +3210,19 @@
    "set": "EB-01",
    "block": 2,
    "effectText": "[Main] You may trash 2 cards from the top of your deck: K.O. up to 1 of your opponent's Characters with a cost of 5 or less.",
-   "triggerText": null,
+   "triggerText": "Activate this card's [Main] effect.",
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "triggerText",
+     "kind": "override",
+     "from": "null",
+     "to": "Activate this card's [Main] effect.",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569201"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "EB01-051",
@@ -3755,12 +3788,20 @@
    "rarity": "C",
    "set": "EB-01",
    "block": 2,
-   "effectText": "[Main] Play up to 1 [Enel] with a cost of 7 or less life from your hand or trash. Then, trash cards from the top of your Life cards until you have 1 Life card.",
+   "effectText": "[Main] Play up to 1 [Enel] with a cost of 7 or less from your hand or trash. Then, trash cards from the top of your Life cards until you have 1 Life card.",
    "triggerText": "Draw 2 cards and trash 1 card from your hand.",
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "7 or less life from",
+     "to": "7 or less from",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569201"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "EB01-060",
@@ -3806,7 +3847,7 @@
   },
   {
    "id": "EB01-061",
-   "name": "Mr.2.Bon.Kurei",
+   "name": "Mr.2.Bon.Kurei(Bentham)",
    "category": "Character",
    "colors": [
     "Purple"
@@ -3829,7 +3870,15 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Mr.2.Bon.Kurei",
+     "to": "Mr.2.Bon.Kurei(Bentham)",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569201"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "EB01-061",

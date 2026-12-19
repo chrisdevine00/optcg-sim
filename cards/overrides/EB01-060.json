@@ -1,0 +1,15 @@
+{
+  "id": "EB01-060",
+  "verified": false,
+  "sources": [],
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "7 or less life from",
+      "replace": "7 or less from",
+      "note": "Stray word upstream.",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569201"
+    }
+  ],
+  "note": "Fix from the every-card EB-01 audit (2026-12-18, docs/research/m6b-audit/EB-01.md section 5); verify against the official list at scripting."
+}

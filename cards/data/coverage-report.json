@@ -193,7 +193,7 @@
   {"block":2,"category":"Character","id":"EB01-047","legality":"legal","set":"EB-01","status":"unscripted","tags":["draw","timing:autoEvent","trashFromHand"],"untagged":0,"weight":0},
   {"block":2,"category":"Character","id":"EB01-048","legality":"legal","set":"EB-01","status":"unscripted","tags":["cost:restSelf","costMod"],"untagged":0,"weight":0},
   {"block":2,"category":"Event","id":"EB01-050","legality":"legal","set":"EB-01","status":"unscripted","tags":["move"],"untagged":0,"weight":0},
-  {"block":2,"category":"Event","id":"EB01-051","legality":"legal","set":"EB-01","status":"unscripted","tags":["cost:mill","ko"],"untagged":0,"weight":0},
+  {"block":2,"category":"Event","id":"EB01-051","legality":"legal","set":"EB-01","status":"unscripted","tags":["activateAbility","cost:mill","ko"],"untagged":0,"weight":0},
   {"block":2,"category":"Character","id":"EB01-052","legality":"legal","set":"EB-01","status":"unscripted","tags":["chooseOne","timing:onPlay","turnLifeFace"],"untagged":1,"weight":0},
   {"block":2,"category":"Character","id":"EB01-053","legality":"legal","set":"EB-01","status":"unscripted","tags":["move","powerMod","timing:onPlay"],"untagged":0,"weight":0},
   {"block":2,"category":"Character","id":"EB01-054","legality":"legal","set":"EB-01","status":"unscripted","tags":["ko","timing:onPlay"],"untagged":0,"weight":0},
@@ -1065,7 +1065,7 @@
   {"cards":40,"dsl":"restDon","implemented":"yes","kind":"cost","primitive":"cost:restDon","weight":176},
   {"cards":35,"dsl":null,"implemented":"unknown","kind":"timing","primitive":"timing:autoEvent","weight":23},
   {"cards":34,"dsl":null,"implemented":"unknown","kind":"cost","primitive":"cost:other","weight":15},
-  {"cards":31,"dsl":"activate","implemented":"yes","kind":"action","primitive":"activateAbility","weight":8},
+  {"cards":32,"dsl":"activate","implemented":"yes","kind":"action","primitive":"activateAbility","weight":8},
   {"cards":28,"dsl":null,"implemented":"unknown","kind":"action","primitive":"mill","weight":31},
   {"cards":25,"dsl":"cannotBeKOd","implemented":"yes","kind":"restriction","primitive":"restrict:cannotBeKO","weight":0},
   {"cards":24,"dsl":"endOfYourTurn","implemented":"yes","kind":"timing","primitive":"timing:endOfYourTurn","weight":5},
@@ -1193,6 +1193,6 @@
    ]
   }
  },
- "tagger": {"cards":3024,"cardsWithText":2723,"clauseTagRate":97.8,"clauses":4447,"clausesTagged":4349},
+ "tagger": {"cards":3024,"cardsWithText":2723,"clauseTagRate":97.8,"clauses":4448,"clausesTagged":4350},
  "weightSource": "play-frequency.json (copies; leaders by decks)"
 }
