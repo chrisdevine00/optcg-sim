@@ -54,9 +54,9 @@
     {
       "n": 8,
       "card": "EB01-022",
-      "verdict": "engine-gap",
-      "about": "After Emporio.Ivankov's [End of Your Turn] draw 2 with an empty hand, Inazuma can draw 2 more. The author test plants an Ivankov ability (OP02-049 is not scripted); the independent test with the real Leader is an expected failure: the engine offers no ordering, so Inazuma resolves first. A script/engine contradiction.",
-      "test": "engine/test/independent/cards/EB01-022.test.ts > Q8: Ivankov Leader, hand empty: both [End of Your Turn] draws are reachable (Ivankov draws 2, then Inazuma draws 2 more)"
+      "verdict": "tested",
+      "about": "After Emporio.Ivankov's [End of Your Turn] draw 2 with an empty hand, Inazuma can draw 2 more: with Ivankov's ability planted (OP02-049 is not scripted yet) the engine offers both orders and Ivankov first draws 4 (review EB-01 R1). The independent test with the real Leader stays an expected failure until OP02-049 is scripted (Task 13).",
+      "test": "engine/test/cards/review-eb01/EB01-022-q8.test.ts > with Ivankov planted, both orders are offered and Ivankov first draws 4 (Q8)"
     },
     {
       "n": 9,

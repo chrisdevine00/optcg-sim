@@ -61,7 +61,7 @@ Logged in `docs/OPEN-QUESTIONS.md` § "Readings taken (every-card project)": EB0
 ## Other changes on this branch
 
 - `cards/overrides/EB01-036.json`: Prettier formatting only (from the scripting groups), so `npm run lint` passes.
-- `docs/research/qa-audit/qa_eb01.json`: the 19 rows for cards the scripting groups added were still `not-scripted`, which `engine/test/qa-ledger.test.ts` refuses once the card is scripted; each now names the author test that covers it. All 25 rows are `tested`.
+- `docs/research/qa-audit/qa_eb01.json`: the 19 rows for cards the scripting groups added were still `not-scripted`, which `engine/test/qa-ledger.test.ts` refuses once the card is scripted; each now names the author test that covers it. All 25 rows are `tested` (row 8 since review EB-01 R1).
 
 ## Results
 

@@ -98,3 +98,10 @@ Decks (`engine/test/support/eb01-decks.ts`): an EB-01 Leader or one of three Lea
 2. R2: decide R7 (allow the [Counter] redirect after a block, or log it as an open question).
 3. R3: keep the owner-forgets test.
 4. R4: correct the two "25/25" lines.
+
+## Fix round (lead, 2026-12-19)
+
+- R1: ledger row 8 is `tested`, citing the review test with Ivankov planted; the g1 disagreement is marked resolved; the independent `it.fails` stays until OP02-049 is scripted (Task 13).
+- R2: kept reading R7 (no change of target after a block); it is in OPEN-QUESTIONS "Readings taken" for an official ruling.
+- R3: the review test `G3-owner-forgets.test.ts` stays as the coverage.
+- R4: the wave note's line is corrected; STATUS is rewritten at the merge.
