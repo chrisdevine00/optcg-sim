@@ -33,7 +33,7 @@ export const OP09_078: CardScript = {
         {
           if: {
             leader: {
-              typeIncludes: 'Straw Hat Crew',
+              type: 'Straw Hat Crew',
             },
           },
           then: [

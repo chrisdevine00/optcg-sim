@@ -1820,12 +1820,6 @@ function fireDelayed(d: Draft, controller: PlayerId, batch: number): void {
 }
 
 /**
- * "At the start of your opponent's next Main Phase" (D8): the delayed effects of the player whose
- * opponent `active` is, made in an earlier turn, run now. Their conditions were read when they
- * were created (official PRB02 Q&A for PRB02-005), so nothing is checked here. This runs once, as the
- * Main Phase begins, so an entry of the same turn was made before it began (W8-R4: `<=`, not `<`).
- */
-/**
  * "At the end of this battle" (OP-02 wave G2, OP02-064): the delayed effects made during the battle
  * now ending (CR 7-1-5-1) join the end-of-battle effects. A battle that ends early (the attacker or
  * target left the field) still reaches its end step, so they run then too. Only one battle is ever
@@ -1852,6 +1846,12 @@ function fireDelayedBattle(d: Draft): void {
   ];
 }
 
+/**
+ * "At the start of your opponent's next Main Phase" (D8): the delayed effects of the player whose
+ * opponent `active` is, made in an earlier turn, run now. Their conditions were read when they
+ * were created (official PRB02 Q&A for PRB02-005), so nothing is checked here. This runs once, as the
+ * Main Phase begins, so an entry of the same turn was made before it began (W8-R4: `<=`, not `<`).
+ */
 function fireDelayedMain(d: Draft, active: PlayerId): void {
   const now = d.s.delayed.filter(
     (x) =>

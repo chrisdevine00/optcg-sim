@@ -20,3 +20,7 @@ Notes on the test setup (not script faults):
 ## Resolved (lead, 2026-12-19)
 
 All four disagreements were one script fault: OP02-022 and OP02-024 filtered on the exact type {Whitebeard Pirates}. Their text says "a type including", so they now use `typeIncludes`, as OP02-018, OP02-019 and OP08-052 do. The four `it.fails` are now passing `it` tests.
+
+## Resolved (fix round, 2026-12-19)
+
+The note that the Leader OP02-001 Edward.Newgate [End of Your Turn] add-Life effect "did not fire" described a stale registry: group 1 was not yet listed in `cards/effects/OP-02/index.ts` and `registry.ts` when the blind tests ran. At the head the registry is current and the effect fires (`engine/test/cards/OP02-001.test.ts`, Q1). It was never an engine fault.

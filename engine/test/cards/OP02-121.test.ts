@@ -1,7 +1,6 @@
 /** OP02-121 Kuzan. */
 import { describe, expect, it } from 'vitest';
 import { applyOp } from '../../src/testing.ts';
-import { SCRIPTED_ID_LIST } from '../../../cards/effects/registry.ts';
 import { game, none, payDon, pick, play, PLAIN_BLUE, PLAIN_PURPLE } from './helpers.ts';
 import { canPick, choose, costOf, lower, mk, RED, V } from './helpers-op02g5.ts';
 
@@ -63,29 +62,26 @@ describe('OP02-121 Kuzan', () => {
     expect(costOf(g, 'p2', V.c6)).toBe(4);
   });
 
-  it.runIf(SCRIPTED_ID_LIST.includes(HELMEPPO))(
-    'QA-OP03 Q37: base 6 at 1 under Kuzan, set to 0 by [OP03-091 Helmeppo]: Kuzan leaves, it is still 0',
-    () => {
-      const g = game(
-        {
-          leader: PLAIN_PURPLE,
-          hand: [HELMEPPO],
-          characters: [ID],
-          costArea: { active: 1, rested: 0 },
-        },
-        { leader: PLAIN_BLUE, characters: [V.c6] },
-      );
-      expect(costOf(g, 'p2', V.c6)).toBe(1);
-      play(g, HELMEPPO);
-      payDon(g);
-      pick(g, [g.find('p2', 'characters', V.c6)]);
-      expect(costOf(g, 'p2', V.c6)).toBe(0);
-      g.state = applyOp(g.state, {
-        op: 'bounce',
-        card: g.find('p1', 'characters', ID),
-        by: 'p1',
-      }).state;
-      expect(costOf(g, 'p2', V.c6)).toBe(0);
-    },
-  );
+  it('QA-OP03 Q37: base 6 at 1 under Kuzan, set to 0 by [OP03-091 Helmeppo]: Kuzan leaves, it is still 0', () => {
+    const g = game(
+      {
+        leader: PLAIN_PURPLE,
+        hand: [HELMEPPO],
+        characters: [ID],
+        costArea: { active: 1, rested: 0 },
+      },
+      { leader: PLAIN_BLUE, characters: [V.c6] },
+    );
+    expect(costOf(g, 'p2', V.c6)).toBe(1);
+    play(g, HELMEPPO);
+    payDon(g);
+    pick(g, [g.find('p2', 'characters', V.c6)]);
+    expect(costOf(g, 'p2', V.c6)).toBe(0);
+    g.state = applyOp(g.state, {
+      op: 'bounce',
+      card: g.find('p1', 'characters', ID),
+      by: 'p1',
+    }).state;
+    expect(costOf(g, 'p2', V.c6)).toBe(0);
+  });
 });

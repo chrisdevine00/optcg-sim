@@ -15,3 +15,7 @@ Notes for the reviewer:
 - OP02-095 Onigumo: no Character has a printed cost of 0, so the tests make one with OP02-096 Kuzan.
 - OP02-085 Magellan: the "K.O.'d on my own turn" case cannot be set up (a Character that attacks is
   never K.O.'d by losing the battle), so only the opponent's-turn K.O. and the survives case are tested.
+
+## Resolved (fix round, 2026-12-19)
+
+The stale `cards/effects/OP-02/index.ts` and `registry.ts` noted above are current at the head (`npm run cards:effects-index` changes nothing), so every group 4 script loads.
