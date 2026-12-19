@@ -16,6 +16,16 @@ test.describe('M11 board', () => {
   test('the playmat arrangement: zones where the playsheet puts them', async ({ page }) => {
     await startGame(page, LATE);
     await expect(page.locator('.board.playmat')).toBeVisible();
+    // Every card lands with fx-card-in (play/fx.css, 320 ms on --ease-pop): it overshoots, so the
+    // Leader dips up to 1.5 px below its place before it settles. Read the boxes once it has landed.
+    await page.locator('.board.playmat').evaluate((board) =>
+      Promise.allSettled(
+        board
+          .getAnimations({ subtree: true })
+          .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+          .map((a) => a.finished),
+      ),
+    );
     const vw = page.viewportSize()!;
     const life = await box(page, '[data-zid="life"]');
     const leader = await box(page, '[data-zone="my-row"].bc-leader');
@@ -31,8 +41,7 @@ test.describe('M11 board', () => {
     // Life at the left beside both rows; DON!! deck under it; Deck at the right; Trash under the Deck.
     expect(life.x + life.width).toBeLessThan(leader.x);
     expect(life.y).toBeLessThanOrEqual(chars.y);
-    // 2 px of slack: on a loaded CI runner the Leader's box is read mid-settle, up to 1.5 px lower (CI 2026-12-19).
-    expect(life.y + life.height).toBeGreaterThanOrEqual(leader.y + leader.height - 2);
+    expect(life.y + life.height).toBeGreaterThanOrEqual(leader.y + leader.height - 1);
     expect(don.y).toBeGreaterThanOrEqual(life.y + life.height);
     expect(deck.x).toBeGreaterThan(leader.x + leader.width);
     expect(trash.y).toBeGreaterThanOrEqual(deck.y + deck.height);
