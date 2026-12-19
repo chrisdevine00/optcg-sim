@@ -208,7 +208,7 @@
    "verdict": "tested",
    "about": "Luffy cannot attack at all with 5 or more cards in hand, so trashing 2 to attack is never reached.",
    "test": "engine/test/qa/qa_op11.test.ts > Q29: with 6 cards in hand it cannot attack at all, so an attack cost of trashing 2 is never reached",
-   "note": "OP08-043 Newgate's attack tax is unscripted; only Luffy's half (cannot attack at 6 cards in hand) is checked."
+   "note": "Newgate's attack tax (OP-08 wave G1) is checked after Luffy's own restriction, so the attack stays illegal; OP08-043 is scripted (engine/test/cards/OP08-043.test.ts)."
   },
   {
    "n": 30,

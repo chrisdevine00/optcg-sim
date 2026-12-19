@@ -81,7 +81,8 @@ export function abilityOf(s: State, cardId: string, abilityId: string): Ability 
   // A replacement an effect created lives in its modifier, as the ability `mod-<id>` (D6).
   if (abilityId.startsWith('mod-')) {
     const id = Number(abilityId.slice(4));
-    return s.mods.find((m) => m.kind === 'replacement' && m.id === id)?.ab;
+    return s.mods.find((m) => (m.kind === 'replacement' || m.kind === 'attackCost') && m.id === id)
+      ?.ab;
   }
   return s.defs[cardId]?.abilities.find((a) => a.id === abilityId);
 }
@@ -127,6 +128,8 @@ function runFrame(d: Draft, f: Frame): void {
       return runPlay(d, f);
     case 'battle':
       return runBattle(d);
+    case 'attack':
+      return runAttack(d, f);
     case 'damage':
       return runDamage(d, f);
     case 'ko':
@@ -495,6 +498,63 @@ function moved(d: Draft): boolean {
   const a = d.s.cards[b.attacker];
   const t = d.s.cards[b.target];
   return !a || !ON_FIELD.has(a.zone) || !t || !ON_FIELD.has(t.zone);
+}
+
+/**
+ * The attack action (CR 7-1-1-1). An attack that costs its controller something (OP-08 wave G1,
+ * OP08-043: "cannot attack unless your opponent trashes 2 cards from their hand") pays first, one
+ * effect frame per `attackCost` modifier, the controller choosing the cards; then it is declared,
+ * so [When Attacking] comes after the payment.
+ */
+export function beginAttack(d: Draft, p: PlayerId, attacker: InstanceId, target: InstanceId): void {
+  const ids = deriveLive(d.s, attacker).attackCosts;
+  if (ids.length === 0) {
+    declareAttack(d, p, attacker, target);
+    return;
+  }
+  push(d, { f: 'attack', attacker, target, player: p });
+  for (const id of [...ids].reverse()) {
+    const m = d.s.mods.find((x) => x.id === id);
+    if (!m?.ab) continue;
+    // The price outlives its source (OP08-043 lasts through the opponent's next turn, review
+    // m6b-OP-08 R1): once the source has left the field its instance is gone, so the attacker
+    // stands in as the frame's card. The ability lives in the modifier (`mod-<id>`), not the card.
+    const card = m.source && d.s.cards[m.source] ? m.source : attacker;
+    pushEffect(d, card, d.card(card).card, m.ab, p, 'effect');
+  }
+}
+
+/** After the attack's costs are paid: declare it, unless the attacker or the target is gone. */
+function runAttack(d: Draft, f: Extract<Frame, { f: 'attack' }>): void {
+  pop(d);
+  const a = d.card(f.attacker);
+  const t = d.card(f.target);
+  const onField = (z: string) => z === 'leader' || z === 'characters';
+  if (!onField(a.zone) || a.rested || a.owner !== f.player || !onField(t.zone)) return;
+  declareAttack(d, f.player, f.attacker, f.target);
+}
+
+/** CR 7-1-1-1: rest the attacker to declare the attack; then the target. */
+function declareAttack(d: Draft, p: PlayerId, attacker: InstanceId, target: InstanceId): void {
+  rest(d, attacker);
+  d.s.battle = {
+    attacker,
+    attackerOwner: p,
+    target,
+    step: 'attack',
+    blocker: null,
+    attackerWon: null,
+    keys: { attacker: d.card(attacker).key, target: d.card(target).key },
+  };
+  d.emit({
+    type: 'AttackDeclared',
+    attacker,
+    target,
+    player: p,
+    card: d.card(attacker).card,
+    targetCard: d.card(target).card,
+  });
+  push(d, { f: 'battle' });
 }
 
 function runBattle(d: Draft): void {

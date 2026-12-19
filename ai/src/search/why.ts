@@ -77,11 +77,14 @@ export function battleFacts(s: GameState, me: PlayerId, ctx: WhyContext): Battle
   if (!n) return null;
   const foe = n.attacker.owner;
   const turn = queries.turn(s).number;
+  const foeHand = queries.zone(s, foe, 'hand').length;
   const ready = [...queries.zone(s, foe, 'leader'), ...queries.zone(s, foe, 'characters')].filter(
     (c) =>
       c.instance !== n.b.attacker &&
       !c.rested &&
       !c.cannotAttack &&
+      // An attack price (OP08-043) the hand cannot pay keeps it from attacking.
+      (c.attackCost?.hand ?? 0) <= foeHand &&
       (c.zone === 'leader' || (c.played ?? -1) < turn || c.keywords.includes('Rush')),
   );
   const pb = ctx.playbook;
@@ -361,6 +364,7 @@ export function citation(s: GameState, a: Action, me: PlayerId, ctx: WhyContext)
             c.zone === 'characters' &&
             !c.rested &&
             !c.cannotAttack &&
+            (c.attackCost?.hand ?? 0) <= queries.zone(s, me, 'hand').length &&
             ((c.played ?? -1) < turn || c.keywords.includes('Rush'))
           )
             return citeOf(b);

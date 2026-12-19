@@ -331,15 +331,27 @@ function score(
 // Playbook biases (ai/playbooks/*.json)
 // ------------------------------------------------------------------------------------------------
 
-/** Can this Character attack this turn (active, not "cannot attack", not summoning-sick unless Rush)? */
+/**
+ * Can this Character attack this turn (active, not "cannot attack", not summoning-sick unless Rush,
+ * and its attack price, OP08-043's hand cards, payable from `hand` cards)?
+ */
 function canAttackNow(
-  c: { rested: boolean; cannotAttack?: boolean; played?: number; keywords: string[]; zone: string },
+  c: {
+    rested: boolean;
+    cannotAttack?: boolean;
+    attackCost?: { hand: number };
+    played?: number;
+    keywords: string[];
+    zone: string;
+  },
   turn: number,
+  hand: number,
 ): boolean {
   return (
     c.zone === 'characters' &&
     !c.rested &&
     !c.cannotAttack &&
+    (c.attackCost?.hand ?? 0) <= hand &&
     ((c.played ?? -1) < turn || c.keywords.includes('Rush'))
   );
 }
@@ -820,7 +832,8 @@ export function otherBias(root: GameState, me: PlayerId, setup: PirateSetup) {
         typeof a.choice === 'string'
       ) {
         const ch = queries.card(root, a.choice);
-        if (ch.owner === me && canAttackNow(ch, turnNo)) b += bias.bonus;
+        const inHand = queries.zone(root, me, 'hand').length;
+        if (ch.owner === me && canAttackNow(ch, turnNo, inHand)) b += bias.bonus;
       }
       // The same for a removal's optional cost (Sakazuki's DON!! -1): not paid for a cheap body.
       if (

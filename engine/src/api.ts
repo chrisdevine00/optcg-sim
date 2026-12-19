@@ -203,6 +203,12 @@ export interface CardView {
   playCost?: number;
   /** Added in M4a. Set while an effect says it cannot attack. */
   cannotAttack?: boolean;
+  /**
+   * What each attack by this card costs its controller while an effect puts a price on its attacks
+   * (OP-08 wave G1, OP08-043): in words ("trash 2 cards from your hand") and as the number of hand
+   * cards it trashes. Public.
+   */
+  attackCost?: { text: string; hand: number };
   /** Added in M4a. Set while its effects are negated (CR 8-2). */
   negated?: boolean;
   /**
@@ -296,6 +302,8 @@ export interface ViewCard {
   /** What playing this hand card costs now, when it differs from `cost` (see `CardView.playCost`). */
   playCost?: number;
   cannotAttack?: boolean;
+  /** What each attack by it costs (see `CardView.attackCost`). */
+  attackCost?: { text: string; hand: number };
   negated?: boolean;
 }
 

@@ -119,7 +119,16 @@ function charValue(c: CardView, bonus: number, W: Weights): number {
 
 /** Attacks, hits needed and stoppers when `a` attacks `d` on `a`'s next turn. */
 function threatMargin(s: GameState, a: PlayerId, d: PlayerId, dCounter: number): number {
-  const attackers = 1 + queries.zone(s, a, 'characters').filter((c) => !c.cannotAttack).length;
+  // An attack that costs hand cards (OP08-043) is counted only while the hand can still pay it.
+  let hand = queries.zone(s, a, 'hand').length;
+  let attackers = 1;
+  for (const c of queries.zone(s, a, 'characters')) {
+    if (c.cannotAttack) continue;
+    const price = c.attackCost?.hand ?? 0;
+    if (price > hand) continue;
+    hand -= price;
+    attackers += 1;
+  }
   const hits = queries.zone(s, d, 'life').length + 1;
   const blockers = queries
     .zone(s, d, 'characters')

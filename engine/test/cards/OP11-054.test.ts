@@ -30,11 +30,12 @@ describe('OP11-054 Nami', () => {
     pick(g, [g.find('p1', 'hand', V.c1), g.find('p1', 'hand', V.c2)]);
     // One choice for both cards: top or bottom.
     option(g, 'bottom');
+    // Then "in any order" (review m6b-OP-08 R3): V.c2 placed first ends up above V.c1.
+    expectDecision(g, 'order', 'p1');
+    g.act({ type: 'order', first: g.find('p1', 'hand', V.c2) });
     expect(hand(g, 'p1')).toEqual([BLUE, BLUE, BLUE]);
     const deck = g.zone('p1', 'deck').map((c) => c.card);
-    expect(deck).toHaveLength(3);
-    expect(deck[0]).toBe(V.c3);
-    expect(deck.slice(1).sort()).toEqual([V.c1, V.c2].sort());
+    expect(deck).toEqual([V.c3, V.c2, V.c1]);
     expectDecision(g, 'main', 'p1');
   });
 
@@ -42,8 +43,9 @@ describe('OP11-054 Nami', () => {
     const g = start(HANCOCK);
     pick(g, [g.find('p1', 'hand', V.c1), g.find('p1', 'hand', V.c2)]);
     option(g, 'top');
+    g.act({ type: 'order', first: g.find('p1', 'hand', V.c2) });
     const deck = g.zone('p1', 'deck').map((c) => c.card);
-    expect(deck.slice(0, 2).sort()).toEqual([V.c1, V.c2].sort());
+    expect(deck.slice(0, 2)).toEqual([V.c2, V.c1]);
     expect(deck[2]).toBe(V.c3);
   });
 

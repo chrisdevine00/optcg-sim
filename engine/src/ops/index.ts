@@ -98,6 +98,8 @@ export interface MoveOptions {
   position?: 'top' | 'bottom';
   /** With 'bottom': leave this many cards of the deck below it (placed earlier, same effect). */
   above?: number;
+  /** With 'top': leave this many cards of the deck above it (placed earlier, same effect). */
+  under?: number;
   faceUp?: boolean;
   /** Why the card leaves the field; required when it does. */
   cause?: Cause;
@@ -160,7 +162,7 @@ export function moveCard(d: Draft, id: InstanceId, to: Zone, opts: MoveOptions =
     const arr = zoneArray(ps, to)!;
     const pos =
       opts.position ?? (to === 'deck' || to === 'life' || to === 'trash' ? 'top' : 'bottom');
-    if (pos === 'top') arr.unshift(nid);
+    if (pos === 'top') arr.splice(Math.min(arr.length, opts.under ?? 0), 0, nid);
     else if (opts.above) arr.splice(Math.max(0, arr.length - opts.above), 0, nid);
     else arr.push(nid);
   }

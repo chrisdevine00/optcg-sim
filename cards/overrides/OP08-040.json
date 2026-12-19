@@ -1,7 +1,13 @@
 {
   "id": "OP08-040",
-  "verified": false,
-  "sources": [],
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/OP08-040",
+      "date": "2026-12-18",
+      "use": "cross-check"
+    }
+  ],
   "textPatches": [
     {
       "field": "effectText",
@@ -18,5 +24,6 @@
       "source": "https://en.onepiece-cardgame.com/rules/"
     }
   ],
-  "note": "Text patch from the every-card OP-08 audit (2026-12-18); verify against the official list at scripting."
+  "note": "Text patch from the every-card OP-08 audit (2026-12-18); verified against Limitless by reading at scripting.",
+  "keywords": []
 }
