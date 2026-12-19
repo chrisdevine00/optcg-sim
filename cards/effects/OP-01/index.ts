@@ -43,9 +43,27 @@ import { OP01_061 } from './OP01-061.ts';
 import { OP01_062 } from './OP01-062.ts';
 import { OP01_063 } from './OP01-063.ts';
 import { OP01_091 } from './OP01-091.ts';
+import { OP01_097 } from './OP01-097.ts';
 import { OP01_098 } from './OP01-098.ts';
+import { OP01_099 } from './OP01-099.ts';
+import { OP01_101 } from './OP01-101.ts';
+import { OP01_102 } from './OP01-102.ts';
+import { OP01_104 } from './OP01-104.ts';
 import { OP01_105 } from './OP01-105.ts';
+import { OP01_106 } from './OP01-106.ts';
+import { OP01_108 } from './OP01-108.ts';
+import { OP01_109 } from './OP01-109.ts';
+import { OP01_111 } from './OP01-111.ts';
+import { OP01_112 } from './OP01-112.ts';
+import { OP01_113 } from './OP01-113.ts';
+import { OP01_114 } from './OP01-114.ts';
+import { OP01_115 } from './OP01-115.ts';
+import { OP01_116 } from './OP01-116.ts';
+import { OP01_117 } from './OP01-117.ts';
+import { OP01_118 } from './OP01-118.ts';
+import { OP01_119 } from './OP01-119.ts';
 import { OP01_120 } from './OP01-120.ts';
+import { OP01_121 } from './OP01-121.ts';
 
 const SET: readonly CardScript[] = [
   OP01_001,
@@ -91,8 +109,26 @@ const SET: readonly CardScript[] = [
   OP01_062,
   OP01_063,
   OP01_091,
+  OP01_097,
   OP01_098,
+  OP01_099,
+  OP01_101,
+  OP01_102,
+  OP01_104,
   OP01_105,
+  OP01_106,
+  OP01_108,
+  OP01_109,
+  OP01_111,
+  OP01_112,
+  OP01_113,
+  OP01_114,
+  OP01_115,
+  OP01_116,
+  OP01_117,
+  OP01_118,
+  OP01_119,
   OP01_120,
+  OP01_121,
 ];
 export default SET;
