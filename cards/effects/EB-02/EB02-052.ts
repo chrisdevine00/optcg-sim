@@ -16,7 +16,7 @@ export const EB02_052: CardScript = {
       conditions: [
         {
           leader: {
-            typeIncludes: 'Sky Island',
+            type: 'Sky Island',
           },
         },
       ],

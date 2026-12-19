@@ -103,6 +103,9 @@ describe('OP02-065 Mr.3: [End of Your Turn] trash 1: set this Character as activ
     const g = game([VAN.sai], SC.ivankovLeader);
     endTurn(g);
     const out = outcomes(g, 'p1', (x) => String(count(x, 'p1', 'hand')));
-    expect(out.has('2')).toBe(true);
+    // Ivankov's "if" (an empty hand) pins the set: from a 1-card hand the reachable sizes are exactly
+    // 0 (Mr.3 trashed, Ivankov not resolved or no draw), 1 (declined) and 2 (Mr.3 first, then the
+    // Leader draws 2), never 3. An always-true Leader would draw 2 whatever the hand.
+    expect([...out].sort()).toEqual(['0', '1', '2']);
   });
 });

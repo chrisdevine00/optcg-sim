@@ -13,3 +13,8 @@ Notes (not disagreements):
 - OP02-071 Magellan: the card text in the data has no [Activate: Main]; the "[Your Turn]" part is tested only with DON!! returned on your own turn (no scenery was found that returns your DON!! on the opponent's turn).
 - OP02-064 Bentham: the Q&A also mentions an [End of Your Turn] effect that the card text in the data does not have; only the printed [When Attacking] is tested.
 - A cost never shows below 0 (Sengoku, Tashigi, Tsuru, Ice Age tests assert cost 0 for a cost 1 target).
+
+## Resolved (fix round, 2026-12-19)
+
+- "The [On Play] DON!! -1 abilities of OP02-076, -078, -079 and -085 never asked for the DON!! cost": the cause was the stale registry (see g4: the group 4 scripts were not listed when the blind tests ran). At the head the cost is asked whenever it can be paid, with no target, with no [SMILE] in hand, with rested DON!! only, and under three Leaders (`engine/test/cards/review-op02/probes.test.ts`). Not an engine fault.
+- "The Q&A for OP02-064 mentions an [End of Your Turn] effect" and "OP02-071 ... has no [Activate: Main]": a misread of the PDF layout, where a card's header follows its questions. The [End of Your Turn] question (Q46) sits between the OP02-064 and OP02-065 headers, so it is OP02-065 Mr.3's; the "[Activate: Main] number correct" question (Q59) is OP02-082 Byrnndi World's. The ledger attributes both correctly and our card data is right.

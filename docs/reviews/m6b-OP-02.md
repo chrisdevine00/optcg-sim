@@ -101,3 +101,13 @@
 - `npm run build`: pass. Play route 209.7 KB gzipped, cap 217.0 KB.
 - Full `vitest run` at the head (before the review files): 5,279 files, 5,245 pass, 34 skipped; 53,520 tests pass, 32 expected fails, 20 skipped, 164 todo; **none fail**.
 - Review tests: `engine/test/cards/review-op02/probes.test.ts` 22 pass; `engine/test/property/op02-games.test.ts` 2 pass (800 games at the review's count, 40 by default). Temporary `leaks`, `skeleton-diff` and `projection` wrappers on OP-02 decks at `ENGINE_GAMES=2000`: 12 of 12 pass (deleted).
+
+## Fix round
+
+- **R1** fixed by the lead in `663c41d6` (prettier on the six files).
+- **R2** the 26 group readings (g1 7, g2 4, g3 7, g4 3, g5 5) are copied into `docs/OPEN-QUESTIONS.md` "Readings taken (every-card project)", under the OP-02 rows, in the same layout.
+- **R3** a "Resolved (fix round)" section in `DISAGREEMENTS-OP-02-g2.md`, `-g4.md` and `-g5.md` (stale registry for the Newgate and DON!! -1 notes; the Q&A header misread for OP02-064 and OP02-071).
+- **R4** the OP02-065 independent test now asserts the whole reachable set from a 1-card hand: exactly 0, 1 and 2. Test only.
+- **R5** `OP02-121.test.ts`: `it.runIf(...)` is a plain `it`; the `SCRIPTED_ID_LIST` import is dropped.
+- **R6** `EB02-052`, `OP07-029` and `OP09-078` use the exact `type`; their author and independent tests pass unchanged.
+- **R7** `fireDelayedBattle` and its comment moved above the D8 comment, which now sits on `fireDelayedMain`.

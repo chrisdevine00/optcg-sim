@@ -18,7 +18,7 @@ export const OP07_029: CardScript = {
       id: 'blocker',
       label: 'With a {Supernovas} Leader, this Character gains [Blocker]',
       kind: 'permanent',
-      conditions: [{ leader: { typeIncludes: 'Supernovas' } }],
+      conditions: [{ leader: { type: 'Supernovas' } }],
       apply: [{ grant: { target: { from: 'self', owner: 'you' }, keyword: 'Blocker' } }],
     },
     {
