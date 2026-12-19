@@ -107,3 +107,35 @@ export function toCounterStep(g: TestGame, attacker: string = g.leader('p2')): v
 }
 
 export const decisionKind = (g: TestGame) => decision(g)?.kind ?? null;
+
+/** Answer a "how many (up to N)" pick: an `{ option: '<n>' }` pick. */
+export function pickNumber(g: TestGame, n: number): void {
+  act(g, { type: 'pick', choice: { option: String(n) } });
+}
+
+/** End the active player's turn and run through the other player's start so the next Main Phase begins. */
+export function endTurnOf(g: TestGame, player: PlayerId): void {
+  if (g.decider !== player) throw new Error(`${player} is not the deciding player`);
+  act(g, { type: 'endTurn' });
+}
+
+/**
+ * Pick these targets in whatever order the engine accepts (unordered picks have a canonical order),
+ * then confirm with `done` if the same decision is still open.
+ */
+export function pickAll(g: TestGame, targets: string[]): void {
+  const left = [...targets];
+  for (let guard = 0; left.length && guard < 10; guard++) {
+    const offered = g
+      .legal()
+      .flatMap((a) => (a.type === 'pick' && typeof a.choice === 'string' ? [a.choice] : []));
+    const i = left.findIndex((t) => offered.includes(t));
+    if (i < 0) throw new Error(`None of ${left} is offered; offered ${offered}`);
+    act(g, { type: 'pick', choice: left[i]! });
+    left.splice(i, 1);
+  }
+  if (g.legal().some((a) => a.type === 'done') && decision(g)?.kind === 'choose') {
+    const stillPicking = g.legal().some((a) => a.type === 'pick');
+    if (!stillPicking || left.length === 0) act(g, { type: 'done' });
+  }
+}
