@@ -1,0 +1,22 @@
+{
+  "id": "OP03-022",
+  "verified": false,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569103",
+      "date": "2026-10-28",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "[When Attacking (1)",
+      "replace": "[When Attacking] (1)",
+      "note": "Upstream lost the closing bracket of [When Attacking]; the official list prints \"[When Attacking] ①\".",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569103"
+    }
+  ],
+  "note": "Fix from the every-card OP-03 audit (2026-12-19, docs/research/m6b-audit/OP-03.md section 5); read by hand against the cached official list (series 569103, cached 2026-10-28); verify against the official list at scripting."
+}

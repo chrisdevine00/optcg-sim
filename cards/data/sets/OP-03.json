@@ -793,12 +793,20 @@
    "rarity": "SR",
    "set": "OP-03",
    "block": 1,
-   "effectText": "[Your Turn] [On Play] K.O. up to 1 of your opponent's Characters with 3000 power or less. [On K.O.] You may trash 1 Event from your hand",
+   "effectText": "[Your Turn] [On Play] K.O. up to 1 of your opponent's Characters with 3000 power or less. [On K.O.] You may trash 1 Event from your hand: You may play this Character card from your trash rested.",
    "triggerText": null,
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "[Your Turn] [On Play] K.O. up to 1 of your opponent's Characters with 3000 power or less. [On K.O.] You may trash 1 Event from your hand",
+     "to": "[Your Turn] [On Play] K.O. up to 1 of your opponent's Characters with 3000 power or less. [On K.O.] You may trash 1 Event from your hand: You may play this Character card from your trash rested.",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569103"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP03-013",
@@ -921,12 +929,22 @@
    "rarity": "UC",
    "set": "OP-03",
    "block": 1,
-   "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+   "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [Opponent's Turn] When this Character is K.O.'d, give up to 1 of your opponent's Leader or Character cards −2000 power during this turn.",
    "triggerText": null,
-   "keywords": [],
+   "keywords": [
+    "Blocker"
+   ],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+     "to": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [Opponent's Turn] When this Character is K.O.'d, give up to 1 of your opponent's Leader or Character cards −2000 power during this turn.",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569103"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP03-015",
@@ -1288,12 +1306,20 @@
    "rarity": "L",
    "set": "OP-03",
    "block": 1,
-   "effectText": "[DON!! x2] [When Attacking (1) (You may rest the specified number of DON!! cards in your cost area.): Play up to 1 Character card with a cost of 4 or less and a [Trigger] from your hand.",
+   "effectText": "[DON!! x2] [When Attacking] (1) (You may rest the specified number of DON!! cards in your cost area.): Play up to 1 Character card with a cost of 4 or less and a [Trigger] from your hand.",
    "triggerText": null,
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "[When Attacking (1)",
+     "to": "[When Attacking] (1)",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569103"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP03-022",
@@ -2137,7 +2163,8 @@
    "life": null,
    "attributes": [],
    "types": [
-    "NULL"
+    "East Blue",
+    "Black Cat Pirates"
    ],
    "rarity": "C",
    "set": "OP-03",
@@ -2147,7 +2174,15 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "types",
+     "kind": "override",
+     "from": "[\"NULL\"]",
+     "to": "[\"East Blue\",\"Black Cat Pirates\"]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569103"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP03-036",
@@ -2233,7 +2268,8 @@
    "life": null,
    "attributes": [],
    "types": [
-    "NULL"
+    "East Blue",
+    "Krieg Pirates"
    ],
    "rarity": "R",
    "set": "OP-03",
@@ -2243,7 +2279,15 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "types",
+     "kind": "override",
+     "from": "[\"NULL\"]",
+     "to": "[\"East Blue\",\"Krieg Pirates\"]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569103"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP03-038",
@@ -2287,11 +2331,19 @@
    "set": "OP-03",
    "block": 1,
    "effectText": "[Main] Rest up to 1 of your opponent's Characters with a cost of 1 or less. Then, up to 1 of your Characters gains +1000 power during this turn.",
-   "triggerText": null,
+   "triggerText": "Rest up to 1 of your opponent's Characters with a cost of 4 or less.",
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "triggerText",
+     "kind": "override",
+     "from": "null",
+     "to": "Rest up to 1 of your opponent's Characters with a cost of 4 or less.",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569103"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP03-039",
@@ -2454,12 +2506,20 @@
    "rarity": "C",
    "set": "OP-03",
    "block": 1,
-   "effectText": "[On Play] Add up to 1 blue [Usopp from your trash to your hand.",
+   "effectText": "[On Play] Add up to 1 blue [Usopp] from your trash to your hand.",
    "triggerText": null,
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "blue [Usopp from",
+     "to": "blue [Usopp] from",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569103"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP03-042",
@@ -2993,7 +3053,7 @@
   },
   {
    "id": "OP03-051",
-   "name": "Bell-mere",
+   "name": "Bell-mère",
    "category": "Character",
    "colors": [
     "Blue"
@@ -3017,7 +3077,15 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Bell-mere",
+     "to": "Bell-mère",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569103"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP03-051",
@@ -4449,12 +4517,20 @@
    "rarity": "UC",
    "set": "OP-03",
    "block": 1,
-   "effectText": "[Main] DON!! −1 (You may return the specified number of DON!! cards from your field to your DON!! deck.): Place up to 1 of your opponent's Characters with a cost of 4 or less at the bottom of the owner's deck.",
+   "effectText": "[Main] DON!! −2 (You may return the specified number of DON!! cards from your field to your DON!! deck.): Place up to 1 of your opponent's Characters with a cost of 4 or less at the bottom of the owner's deck.",
    "triggerText": "Activate this card's [Main] effect.",
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "[Main] DON!! −1",
+     "to": "[Main] DON!! −2",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569103"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP03-074",
@@ -5599,12 +5675,20 @@
    "rarity": "R",
    "set": "OP-03",
    "block": 1,
-   "effectText": "[DON!! x1] [This Character gains [Blocker]. (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [On K.O.] Play up to 1 Character card with a type including \"CP\" and a cost of 4 or less from your trash rested.",
+   "effectText": "[DON!! x1] This Character gains [Blocker]. (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [On K.O.] Play up to 1 Character card with a type including \"CP\" and a cost of 4 or less from your trash rested.",
    "triggerText": null,
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "[DON!! x1] [This Character gains",
+     "to": "[DON!! x1] This Character gains",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569103"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP03-090",
@@ -6884,11 +6968,19 @@
    "set": "OP-03",
    "block": 1,
    "effectText": "[When Attacking] You may add 1 card from the top or bottom of your Life cards to your hand: This Character gains +2000 power during this battle.",
-   "triggerText": null,
+   "triggerText": "You may trash 1 card from your hand: Play this card.",
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "triggerText",
+     "kind": "override",
+     "from": "null",
+     "to": "You may trash 1 card from your hand: Play this card.",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569103"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP03-110",
@@ -7027,7 +7119,7 @@
    ],
    "cost": 1,
    "power": 2000,
-   "counter": 2000,
+   "counter": 1000,
    "life": null,
    "attributes": [
     "Wisdom"
@@ -7043,7 +7135,15 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "counter",
+     "kind": "override",
+     "from": "2000",
+     "to": "1000",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569103"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP03-112",
@@ -7240,6 +7340,7 @@
     "Special"
    ],
    "types": [
+    "The Four Emperors",
     "Big Mom Pirates"
    ],
    "rarity": "SR",
@@ -7250,7 +7351,15 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "types",
+     "kind": "override",
+     "from": "[\"Big Mom Pirates\"]",
+     "to": "[\"The Four Emperors\",\"Big Mom Pirates\"]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569103"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP03-114",
