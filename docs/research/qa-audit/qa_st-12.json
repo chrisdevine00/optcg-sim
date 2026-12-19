@@ -5,32 +5,44 @@
   {
    "n": 1,
    "card": "ST12-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The base-7000 limit reads current power: a Character raised to 8000 by a given DON!! cannot be set active.",
+   "test": "engine/test/cards/ST12-001.test.ts > QA-ST12 Q1: the 7000 limit is current power: a base-7000 Character with a DON!! card given cannot be set active"
   },
   {
    "n": 2,
    "card": "ST12-003",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 3 Characters including Mihawk, the [On Play] cannot play a Character card.",
+   "test": "engine/test/cards/ST12-003.test.ts > QA-ST12 Q2: with 3 Characters including Mihawk the effect does not play a card"
   },
   {
    "n": 3,
    "card": "ST12-011",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Sanji keeps +2000 power even if the hand grows to 6 or more before your next turn.",
+   "test": "engine/test/cards/ST12-011.test.ts > QA-ST12 Q3: the +2000 is kept when the hand grows to 6 or more afterwards"
   },
   {
    "n": 4,
    "card": "ST12-011",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Activating the [When Attacking] twice in one turn gives a total of +4000 power.",
+   "test": "engine/test/cards/ST12-011.test.ts > QA-ST12 Q4: activated twice in one turn (set active by ST12-001), it gains +4000 in all"
   },
   {
    "n": 5,
    "card": "ST12-010",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A cost-2 Character in hand cannot be played; only the revealed card can be played by this [On Play].",
+   "test": "engine/test/cards/ST12-010.test.ts > QA-ST12 Q5: a cost-2 Character in the hand cannot be played; only the revealed card can"
   },
   {
    "n": 6,
    "card": "ST12-010",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "\"The rest\" refers to the revealed card, not the hand; the hand is untouched.",
+   "test": "engine/test/cards/ST12-010.test.ts > QA-ST12 Q6: \"the rest\" is the revealed card, not the hand: the hand is untouched whichever way it goes"
   }
  ]
 }

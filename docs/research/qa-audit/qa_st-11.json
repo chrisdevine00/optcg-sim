@@ -5,12 +5,16 @@
   {
    "n": 1,
    "card": "ST11-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Nothing happens to the rest of the deck when a {FILM} card is added to hand; the \"place the rest at the bottom\" has nothing left to do.",
+   "test": "engine/test/cards/ST11-001.test.ts > QA-ST11 Q1: when the {FILM} card is added, nothing goes to the bottom of the deck"
   },
   {
    "n": 2,
    "card": "ST11-004",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Even if no {FILM} card other than [New Genesis] is added, you can still set 1 DON!! as active.",
+   "test": "engine/test/cards/ST11-004.test.ts > QA-ST11 Q2: even when no card is added, 1 DON!! is still set as active"
   }
  ]
 }

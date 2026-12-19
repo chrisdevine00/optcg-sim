@@ -426,16 +426,20 @@ export type Cost =
   | { power: { target: Selector; amount: number; duration: Duration } }
   /**
    * "Turn N of your Life cards face-down": the top N, which must be face-up (G8). The object form
-   * (G68) names the end, as `turnLifeFaceUp` does, and needs a face-up card at it.
+   * (G68) names the end, as `turnLifeFaceUp` does, and needs a face-up card at it. `from: 'any'`
+   * (ST-10-14 wave G4, ST13-009; QA-ST13 Q9): any one face-up Life card, wherever it is; the
+   * player picks it (each is public).
    */
-  | { turnLifeFaceDown: number | { n: 1; from: 'top' | 'bottom' | 'topOrBottom' } }
+  | { turnLifeFaceDown: number | { n: 1; from: 'top' | 'bottom' | 'topOrBottom' | 'any' } }
   | { mill: number }
   /**
    * "Trash N cards from the top of your Life cards" (G30): not damage, so no [Trigger]; the card
    * is trashed face up. Payable while the Life area holds N cards. `'all'` (G4, OP18-117): every
-   * Life card, payable with any number, none included (M6b-Q97).
+   * Life card, payable with any number, none included (M6b-Q97). The object form (ST-10-14 wave G3,
+   * ST13-005, ST13-008) is "trash 1 card from the top or bottom of your Life cards": the player
+   * picks the end (public, before the card is seen), payable with 1 or more Life cards.
    */
-  | { trashLife: number | 'all' }
+  | { trashLife: number | 'all' | { n: 1; from: 'topOrBottom' } }
   /**
    * Replacement payloads: "return 1 DON!! card from your field to your DON!! deck instead". The
    * object form returns active cost-area DON!! only: "return 2 of your active DON!! cards" (G9).
@@ -520,6 +524,8 @@ export interface Take {
   /** `play`: play the taken Characters for free, rested with `rested` (G17). */
   to: 'hand' | 'lifeTop' | 'play';
   rested?: true;
+  /** With `to: 'lifeTop'`: the card goes face-up, public (ST-10-14 wave G5, ST13-002). */
+  faceUp?: true;
 }
 
 export type Action =
@@ -576,6 +582,11 @@ export type Action =
    * face-down (the cost form turns the top N, G8). Face-down cards stay as they are.
    */
   | { turnLifeFaceDown: 'all' }
+  /**
+   * "Trash all of your face-up Life cards" (ST-10-14 wave G6, ST13-002): every face-up card of
+   * your Life area goes to the trash; face-down cards stay in their order. Not damage, no [Trigger].
+   */
+  | { trashLife: { faceUp: 'all' } }
   /** "You take N damage" / "deal N damage to your opponent": real damage, a [Trigger] may activate (G36). */
   | { damage: { player: P; n: Num } }
   /** "You win the game" (G35): the controller wins at once. */
@@ -681,12 +692,14 @@ export type Action =
    * or bottom of the Life cards" (`owner: 'any'`: you choose whose, or none; with `you` or
    * `opponent` the look is not optional), or "look at all of your Life cards and place them back in
    * any order" (G64). The cards stay in their owner's Life with the face state they had; only you
-   * see them, and you remember what you saw.
+   * see them, and you remember what you saw. `toDeckTop: 1` (ST-10-14 wave G2, ST13-004, ST13-016):
+   * "place 1 card at the top of your deck and place the rest back in any order": you first pick 1 of
+   * the cards, which goes face-down to the top of your deck (QA-ST13 Q8), then order the rest.
    */
   | {
       lookAtLife:
         | { owner: P | 'any'; n: 1; place: 'topOrBottom' }
-        | { owner: 'you'; n: 'all'; place: 'anyOrder' };
+        | { owner: 'you'; n: 'all'; place: 'anyOrder'; toDeckTop?: 1 };
     }
   /**
    * "Give up to 1 of your currently given DON!! cards to 1 of your Characters" (G65): take `n` DON!!
@@ -798,6 +811,14 @@ export type Continuous =
    * OP06-110): the permanent form of the timed `canAttackActive` (G32), while the conditions hold.
    */
   | { canAttackActive: { target: Selector } }
+  /**
+   * "According to the rules, your face-up Life cards are placed at the bottom of your owner's deck
+   * instead of being added to your hand" (ST-10-14 wave G1, ST13-003): while it holds, a face-up
+   * Life card of yours that would go to your hand (damage, a cost, any effect) goes face-down to
+   * the bottom of your deck; a damage card's [Trigger] is not offered (QA-ST13 Q3), and a cost
+   * paid so is not paid (Q4). A permanent, so a negated source loses it.
+   */
+  | { faceUpLifeToDeckBottom: true }
   | { tiers: { when: Condition; apply: Continuous[] }[] };
 
 /**

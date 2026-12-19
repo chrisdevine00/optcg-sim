@@ -12,6 +12,7 @@ import { deriveLive, isNegated, koProtected, restBlocked } from './derive.ts';
 import {
   allHold,
   costIsSecret,
+  faceUpLifeToDeckBottom,
   matches,
   payable,
   playCostOf,
@@ -708,6 +709,11 @@ function runDamage(d: Draft, f: Extract<Frame, { f: 'damage' }>): void {
   if (f.banish) {
     // CR 10-1-3-1: trashed instead, no [Trigger].
     moveCard(d, card, 'trash', { revealed: true, extra: { reason: 'banish' } });
+    return;
+  }
+  // ST-10-14 wave G1 (ST13-003): a face-up card goes to the deck bottom, no [Trigger] (QA-ST13 Q3).
+  if (d.card(card).faceUp && faceUpLifeToDeckBottom(d.s, f.player)) {
+    moveCard(d, card, 'hand', { extra: { reason: 'damage' } });
     return;
   }
   // CR 4-6-3, 10-1-5-1: the damaged player may reveal a [Trigger] and activate it instead. The

@@ -1,71 +1,97 @@
 {
- "source": "https://en.onepiece-cardgame.com/pdf/qa_st-13.pdf?20240405",
- "checked": "2026-12-06",
- "rulings": [
-  {
-   "n": 1,
-   "card": "ST13-001",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 2,
-   "card": "ST13-002",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 3,
-   "card": "ST13-003",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 4,
-   "card": "ST13-003",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 5,
-   "card": "ST13-003",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 6,
-   "card": "ST13-003",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 7,
-   "card": "ST13-004",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 8,
-   "card": "ST13-004",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 9,
-   "card": "ST13-009",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 10,
-   "card": "ST13-011",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 11,
-   "card": "ST13-012",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 12,
-   "card": "ST13-016",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 13,
-   "card": "ST13-017",
-   "verdict": "not-scripted"
-  }
- ]
+  "source": "https://en.onepiece-cardgame.com/pdf/qa_st-13.pdf?20240405",
+  "checked": "2026-12-06",
+  "rulings": [
+    {
+      "n": 1,
+      "card": "ST13-001",
+      "verdict": "tested",
+      "about": "A base-6000 Character raised to 7000 or more (by DON!! etc.) may be added to Life by the cost.",
+      "test": "engine/test/cards/ST13-001.test.ts > QA-ST13 Q1: a Character whose power was raised to 7000 by a DON!! card qualifies, and its DON!! returns rested"
+    },
+    {
+      "n": 2,
+      "card": "ST13-002",
+      "verdict": "tested",
+      "about": "The [End of Your Turn] trashes every face-up Life card, those placed face-up by other effects too.",
+      "test": "engine/test/cards/ST13-002.test.ts > QA-ST13 Q2: [End of Your Turn] trashes every face-up Life card, those placed by other effects too; face-down ones stay; engine/test/cards/st13-wave/g6-trash-face-up-life.test.ts > QA-ST13 Q2: face-up, face-down, face-up: both face-up cards are trashed at the end of the turn, the face-down one stays; no [Trigger]"
+    },
+    {
+      "n": 3,
+      "card": "ST13-003",
+      "verdict": "tested",
+      "about": "With this Leader the [Trigger] of a face-up Life card cannot be activated.",
+      "test": "engine/test/cards/ST13-003.test.ts > QA-ST13 Q3: a face-up Life card taken by damage goes to the deck bottom face-down; no [Trigger] decision; engine/test/cards/st13-wave/g1-face-up-life-to-deck.test.ts > QA-ST13 Q3: a face-up card taken by damage goes to the deck bottom face-down, no [Trigger] is offered"
+    },
+    {
+      "n": 4,
+      "card": "ST13-003",
+      "verdict": "tested",
+      "about": "With this Leader, ST13-012 Makino paid with a face-up Life card puts it at the deck bottom; the cost is not paid, so nothing happens.",
+      "test": "engine/test/cards/ST13-003.test.ts > QA-ST13 Q4: ST13-012 Makino paid with a face-up Life card puts it at the deck bottom; the cost is not paid and nothing happens; engine/test/cards/st13-wave/g1-face-up-life-to-deck.test.ts > QA-ST13 Q4: Makino's cost paid with a face-up card puts it at the deck bottom; the cost is not paid and the look does not happen"
+    },
+    {
+      "n": 5,
+      "card": "ST13-003",
+      "verdict": "tested",
+      "about": "With this Leader, OP06-116 Reject deals the damage, then your face-up Life card goes to the deck bottom.",
+      "test": "engine/test/cards/ST13-003.test.ts > QA-ST13 Q5: OP06-116 Reject deals 1 damage, then your face-up top Life card goes to the deck bottom; engine/test/cards/st13-wave/g1-face-up-life-to-deck.test.ts > QA-ST13 Q5: the opponent's effect adding your face-up top Life card to your hand puts it at your deck bottom"
+    },
+    {
+      "n": 6,
+      "card": "ST13-003",
+      "verdict": "tested",
+      "about": "The [Activate: Main] may add one card from the hand and one from the trash.",
+      "test": "engine/test/cards/ST13-003.test.ts > QA-ST13 Q6: with 0 Life, trash 1 from hand, then add 1 cost-5 Character from the hand and 1 from the trash to the top of Life face-up"
+    },
+    {
+      "n": 7,
+      "card": "ST13-004",
+      "verdict": "tested",
+      "about": "Life cards placed back keep their face states.",
+      "test": "engine/test/cards/ST13-004.test.ts > QA-ST13 Q7: the cards placed back keep their face states"
+    },
+    {
+      "n": 8,
+      "card": "ST13-004",
+      "verdict": "tested",
+      "about": "A face-up Life card placed on the deck top goes face-down.",
+      "test": "engine/test/cards/ST13-004.test.ts > QA-ST13 Q8: a face-up Life card placed on the deck goes face-down"
+    },
+    {
+      "n": 9,
+      "card": "ST13-009",
+      "verdict": "tested",
+      "about": "Any face-up Life card may be turned face-down, whatever its position.",
+      "test": "engine/test/cards/ST13-009.test.ts > QA-ST13 Q9: the face-up card in the middle may be turned; with 7 cards in the opponent hand their top Life card is trashed; engine/test/cards/st13-wave/g4-turn-any-life-face-down.test.ts > QA-ST13 Q9: with face-down, face-up, face-down Life the middle card is turned and the effect resolves"
+    },
+    {
+      "n": 10,
+      "card": "ST13-011",
+      "verdict": "tested",
+      "about": "[Rush] stays when the Life count rises above 2 afterwards.",
+      "test": "engine/test/cards/ST13-011.test.ts > QA-ST13 Q10: [Rush] is kept when the Life count rises to 3 afterwards"
+    },
+    {
+      "n": 11,
+      "card": "ST13-012",
+      "verdict": "tested",
+      "about": "Life cards placed back keep their face states.",
+      "test": "engine/test/cards/ST13-012.test.ts > QA-ST13 Q11: face-up Life cards go back face-up and face-down ones face-down"
+    },
+    {
+      "n": 12,
+      "card": "ST13-016",
+      "verdict": "tested",
+      "about": "Life cards placed back keep their face states.",
+      "test": "engine/test/cards/ST13-016.test.ts > QA-ST13 Q12: face-up Life cards go back face-up, face-down ones face-down"
+    },
+    {
+      "n": 13,
+      "card": "ST13-017",
+      "verdict": "tested",
+      "about": "Life cards placed back keep their face states.",
+      "test": "engine/test/cards/ST13-017.test.ts > QA-ST13 Q13: face-up Life cards go back face-up, face-down ones face-down"
+    }
+  ]
 }
