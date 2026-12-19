@@ -618,10 +618,18 @@ function select(
   o: SelectOpts,
 ): InstanceId[] | typeof WAIT {
   const ids = selectCards(d, f, sel, o);
-  // "Reveal up to N ... from your hand" (OP10-119, OP10-058): the chosen cards are shown to the
-  // opponent (CR 11-2-1), as a cost `reveal` shows them. Nothing is shown while a choice waits.
-  if (ids !== WAIT && sel.reveal)
-    for (const id of ids)
+  if (ids === WAIT || !sel.reveal) return ids;
+  if (sel.owner === 'opponent') {
+    // "Choose N cards from your opponent's hand; your opponent reveals them" (OP-01 wave G2): the
+    // blind pick is shown to both players at once (QA-OP01 Q87), in card id order (the hand's
+    // order is not told), and the controller knows the cards while they stay in that hand.
+    const holder = other(f.controller);
+    const shown = ids.slice().sort((x, y) => {
+      const a = d.card(x).card;
+      const b = d.card(y).card;
+      return a < b ? -1 : a > b ? 1 : x < y ? -1 : x > y ? 1 : 0;
+    });
+    for (const id of shown)
       d.emit({
         type: 'CardRevealed',
         instance: id,
@@ -629,7 +637,24 @@ function select(
         player: f.controller,
         from: 'hand',
         reason: 'effect',
+        owner: holder,
       });
+    if (shown.length) markKnown(d, shown, [f.controller]);
+    return ids;
+  }
+  // "Reveal up to N ... from your hand" (OP10-119, OP10-058): the chosen cards are shown to the
+  // opponent (CR 11-2-1), as a cost `reveal` shows them. Nothing is shown while a choice waits.
+  // A card searched from the deck (OP-01 wave G1) is shown the same way, as `lookAtTop` shows one.
+  const deck = sel.from === 'deck';
+  for (const id of ids)
+    d.emit({
+      type: 'CardRevealed',
+      instance: id,
+      card: d.card(id).card,
+      player: f.controller,
+      from: deck ? 'deck' : 'hand',
+      reason: deck ? 'search' : 'effect',
+    });
   return ids;
 }
 
@@ -2636,13 +2661,16 @@ function move(
     // cards". Not damage: no [Trigger] (QA-GR). "Up to" may be declined, and it reveals nothing, so
     // it is asked; a trashed card goes face up.
     const toTrash = to.zone === 'trash';
+    // OP-01 wave G3 (OP01-063): "place up to 1 card from your opponent's Life area at the bottom
+    // of the owner's deck": face-down, not revealed, and not damage.
+    const toDeck = to.zone === 'deck';
     const owners =
       what.owner === 'any'
         ? [you, other(you)]
         : [rel(ctxOf(d, f), what.owner === 'opponent' ? 'opponent' : 'you')];
     const owner = owners[0]!;
     // Your own Life card to your own hand by your own effect (G60); an opponent's goes to theirs.
-    if (!toTrash && owner === you && cannotLifeToHandByEffect(d.s, you)) return 'next';
+    if (!toTrash && !toDeck && owner === you && cannotLifeToHandByEffect(d.s, you)) return 'next';
     const mandatory = !what.pick || 'exactly' in what.pick;
     // With every player's Life in play, only the players that have a Life card are asked about.
     if (owners.every((p) => d.ro(p).life.length === 0)) return 'next';
@@ -2651,7 +2679,9 @@ function move(
       return ask(d, f, {
         kind: 'optional',
         player: you,
-        prompt: `${nameOf(d, f)}: ${toTrash ? 'trash' : 'add'} the top card of ${owner === you ? 'your' : "your opponent's"} Life cards${toTrash ? '' : ` to ${owner === you ? 'your' : 'their'} hand`}?`,
+        prompt: toDeck
+          ? `${nameOf(d, f)}: place the top card of ${owner === you ? 'your' : "your opponent's"} Life cards at the bottom of ${owner === you ? 'your' : 'their'} deck?`
+          : `${nameOf(d, f)}: ${toTrash ? 'trash' : 'add'} the top card of ${owner === you ? 'your' : "your opponent's"} Life cards${toTrash ? '' : ` to ${owner === you ? 'your' : 'their'} hand`}?`,
         role: 'use',
       });
     if (g === true) {
@@ -2661,6 +2691,9 @@ function move(
         if (top === undefined) continue;
         if (toTrash) {
           moveCard(d, top, 'trash', { revealed: true, extra: { reason: 'effect' } });
+          f.acted = true;
+        } else if (toDeck) {
+          moveCard(d, top, 'deck', { position: 'bottom', extra: { reason: 'effect' } });
           f.acted = true;
         } else {
           const nid = moveCard(d, top, 'hand', { extra: { reason: 'life' } });
@@ -2683,12 +2716,23 @@ function move(
   } else {
     const picked = select(d, f, what, {
       role: 'target',
-      verb: to.zone === 'hand' ? 'return' : 'choose',
+      verb:
+        to.zone === 'hand'
+          ? zones[0] === 'deck'
+            ? 'reveal and add to your hand'
+            : 'return'
+          : 'choose',
     });
     if (picked === WAIT) return WAIT;
     ids = picked;
   }
   if (ids.length) f.acted = true;
+  if (zones.length === 1 && zones[0] === 'deck' && to.zone === 'hand') {
+    // "Reveal up to 1 [card] from your deck and add it to your hand" (OP-01 wave G1): `select`
+    // showed it to both players; it goes to the hand in the open, as `lookAtTop` adds one.
+    for (const id of ids) moveCard(d, id, 'hand', { revealed: true, extra: { reason: 'search' } });
+    return 'next';
+  }
   if (to.zone === 'deck' && to.position === 'topOrBottom') {
     // "Place 2 cards from your hand at the top or bottom of your deck in any order" (OP11-054,
     // OP08-050): one choice of end for all of them, then the player orders them, as `lookAtTop`

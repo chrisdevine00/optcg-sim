@@ -259,22 +259,30 @@
   {
    "n": 49,
    "card": "OP01-063",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Arlong's \"You may rest this Character\" can be activated on the turn it is played.",
+   "test": "engine/test/cards/OP01-063.test.ts > can be activated the turn it is played (QA-OP01 Q49), but not without a DON!! given or while rested"
   },
   {
    "n": 50,
    "card": "OP01-063",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The card is chosen from the opponent's hand face-down.",
+   "test": "engine/test/cards/OP01-063.test.ts > the card is chosen face-down: nothing is asked of either player before the reveal (QA-OP01 Q50, Q51)"
   },
   {
    "n": 51,
    "card": "OP01-063",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent may rearrange their hand while the card is chosen.",
+   "test": "engine/test/cards/OP01-063.test.ts > the card is chosen face-down: nothing is asked of either player before the reveal (QA-OP01 Q50, Q51)"
   },
   {
    "n": 52,
    "card": "OP01-063",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With no cards in the opponent's hand it can be activated, and nothing happens.",
+   "test": "engine/test/cards/OP01-063.test.ts > with an empty opponent hand it can be activated and nothing happens (QA-OP01 Q52)"
   },
   {
    "n": 53,
@@ -439,17 +447,23 @@
   {
    "n": 85,
    "card": "OP01-105",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The 2 cards are chosen from the opponent's hand face-down.",
+   "test": "engine/test/cards/OP01-105.test.ts > the cards are chosen face-down: no choice is shown to either player (QA-OP01 Q85, Q86)"
   },
   {
    "n": 86,
    "card": "OP01-105",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent may rearrange their hand while the cards are chosen.",
+   "test": "engine/test/cards/OP01-105.test.ts > the cards are chosen face-down: no choice is shown to either player (QA-OP01 Q85, Q86)"
   },
   {
    "n": 87,
    "card": "OP01-105",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The 2 cards are chosen at the same time and revealed at the same time.",
+   "test": "engine/test/cards/OP01-105.test.ts > the 2 cards are chosen together and revealed together (QA-OP01 Q87)"
   },
   {
    "n": 88,

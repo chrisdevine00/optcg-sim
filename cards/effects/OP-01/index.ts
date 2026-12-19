@@ -3,7 +3,18 @@ import type { CardScript } from '../../src/dsl.ts';
 import { OP01_016 } from './OP01-016.ts';
 import { OP01_039 } from './OP01-039.ts';
 import { OP01_055 } from './OP01-055.ts';
+import { OP01_063 } from './OP01-063.ts';
+import { OP01_098 } from './OP01-098.ts';
+import { OP01_105 } from './OP01-105.ts';
 import { OP01_120 } from './OP01-120.ts';
 
-const SET: readonly CardScript[] = [OP01_016, OP01_039, OP01_055, OP01_120];
+const SET: readonly CardScript[] = [
+  OP01_016,
+  OP01_039,
+  OP01_055,
+  OP01_063,
+  OP01_098,
+  OP01_105,
+  OP01_120,
+];
 export default SET;

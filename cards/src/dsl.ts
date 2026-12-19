@@ -378,9 +378,14 @@ export type Zone =
    * Your whole deck, searched (OP-18 wave G7, OP18-117 Buster Call: "play ... from your deck or
    * trash. Then, shuffle your deck"). Only the source of a `play`, owner `you`; the cards that
    * match are shown to you alone while you choose, and the deck's order is never told. The
-   * ability shuffles afterwards (`shuffleDeck`).
+   * ability shuffles afterwards (`shuffleDeck`). Also (OP-01 wave G1, OP01-098) the source of a
+   * `move` to your hand with `reveal`: the card taken is shown to both players.
    */
   | 'deck'
+  /**
+   * The top Life card: the source of a `move` to the owner's hand or the trash, or (OP-01 wave G3,
+   * OP01-063) to the bottom of the owner's deck, face-down and not revealed.
+   */
   | 'lifeTop'
   | 'lifeTopOrBottom'
   | 'looked'
@@ -407,7 +412,12 @@ export interface Selector {
    * "Reveal up to N ... from your hand" (block 3 batch A review, B3B-R3): the chosen cards are
    * shown to the opponent (a `CardRevealed` event, reason `effect`) once chosen. Only for cards in
    * your own hand (`from: 'hand'`, `owner: 'you'`); the cost `{ reveal: Selector }` already shows
-   * the cards of a cost.
+   * the cards of a cost. Also (OP-01 wave G2) "choose N cards from your opponent's hand; your
+   * opponent reveals them" (OP01-063, OP01-105): `from: 'hand'`, `owner: 'opponent'`, `blind`, a
+   * `pick: { exactly: n }`; the cards are chosen together and shown to both players together
+   * (QA-OP01 Q87), and the controller knows them while they stay in that hand. And (OP-01 wave G1)
+   * "reveal up to 1 [card] from your deck and add it to your hand" (OP01-098): the source of a
+   * `move` from `deck` to `hand`, which needs it.
    */
   reveal?: true;
   /** Store the chosen instances in the frame for a later `{ ref }`. */

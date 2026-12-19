@@ -619,7 +619,11 @@ function selector(c: Ctx, path: string, v: unknown): void {
     if ((z === 'lifeTop' || z === 'lifeTopOrBottom') && !c.lifeOk)
       err(c, `${path}.from`, `${z} can only be the source of a move to a hand or the trash`);
     if (z === 'deck' && !c.deckOk)
-      err(c, `${path}.from`, 'the whole deck can only be searched as the source of a play');
+      err(
+        c,
+        `${path}.from`,
+        'the whole deck can only be searched as the source of a play or a move to your hand',
+      );
   }
   enumOf(c, `${path}.owner`, v.owner, [...P, 'any']);
   if (v.filter !== undefined) filter(c, `${path}.filter`, v.filter);
@@ -628,8 +632,25 @@ function selector(c: Ctx, path: string, v: unknown): void {
   if (v.blind !== undefined && v.blind !== true) err(c, `${path}.blind`, 'expected true');
   if (v.reveal !== undefined) {
     if (v.reveal !== true) err(c, `${path}.reveal`, 'expected true');
-    else if (v.from !== 'hand' || v.owner !== 'you')
-      err(c, `${path}.reveal`, "only for cards in your own hand ({ from: 'hand', owner: 'you' })");
+    else if (v.from === 'hand' && v.owner === 'opponent') {
+      // "Choose N cards from your opponent's hand; your opponent reveals them" (OP-01 wave G2):
+      // chosen face-down (QA-OP01 Q50, Q85), so `blind`, and a fixed number.
+      const pk = isObj(v.pick) ? v.pick : undefined;
+      if (v.blind !== true || !pk || typeof pk.exactly !== 'number')
+        err(
+          c,
+          `${path}.reveal`,
+          "cards revealed from your opponent's hand are chosen blind: blind true, { exactly: n }",
+        );
+    } else if (v.from === 'deck' && v.owner === 'you') {
+      // A searched card added to your hand (OP-01 wave G1): `moveShape` allows it there only.
+      if (!c.deckOk) err(c, `${path}.reveal`, 'a card revealed from your deck is a move to hand');
+    } else if (v.from !== 'hand' || v.owner !== 'you')
+      err(
+        c,
+        `${path}.reveal`,
+        "only for cards in your own hand, a blind pick from your opponent's hand, or a search of your deck",
+      );
   }
   if (v.lki !== undefined) {
     // The event's subject (D9): "that Character" after a card is played, or the opponent's Character
@@ -1318,8 +1339,10 @@ function action(c: Ctx, path: string, v: unknown): void {
       fields(c, p, x, ['what', 'to']);
       if (!isObj(x)) return;
       c.lifeOk = true;
+      c.deckOk = true;
       selector(c, `${p}.what`, x.what);
       c.lifeOk = false;
+      c.deckOk = false;
       dest(c, `${p}.to`, x.to);
       return moveShape(c, p, x.what, x.to);
     case 'trashLifeUntil':
@@ -1826,6 +1849,20 @@ function moveShape(c: Ctx, path: string, what: unknown, to: unknown): void {
     if (what.filter !== undefined) err(c, `${path}.what.filter`, 'this card takes no filter');
     return;
   }
+  if (zones.includes('deck')) {
+    // "Reveal up to N [card] from your deck and add it to your hand" (OP-01 wave G1, OP01-098): your
+    // own deck, chosen by you, shown to both players; the ability shuffles afterwards.
+    const pk = what.pick as Record<string, unknown> | undefined;
+    if (zones.length !== 1 || dz !== 'hand' || pos !== undefined || to.faceUp !== undefined)
+      return err(c, path, 'a search of the deck is implemented only as a move to your hand');
+    if (what.owner !== 'you' || what.chooser !== undefined || what.blind !== undefined)
+      err(c, `${path}.what`, 'a searched deck is yours and you choose: owner "you", no chooser');
+    if (what.reveal !== true)
+      err(c, `${path}.what.reveal`, 'a card searched from the deck into the hand is revealed');
+    if (!pk || typeof pk.upTo !== 'number')
+      err(c, `${path}.what.pick`, 'a search of the deck needs { upTo: n }');
+    return;
+  }
   if (zones.includes('deckTop')) {
     if (zones.length !== 1 || dz !== 'life' || pos !== 'top')
       return err(c, path, 'a move from the deck top is implemented only to the top of Life');
@@ -1851,17 +1888,19 @@ function moveShape(c: Ctx, path: string, what: unknown, to: unknown): void {
     return;
   }
   if (zones.includes('lifeTop')) {
-    // To the owner's hand, or (G30) to the trash: not damage, so no [Trigger] either way.
+    // To the owner's hand, or (G30) to the trash, or (OP-01 wave G3) to the bottom of the owner's
+    // deck: not damage, so no [Trigger] either way.
+    const toDeckBottom = dz === 'deck' && pos === 'bottom';
     if (
       zones.length !== 1 ||
-      (dz !== 'hand' && dz !== 'trash') ||
-      pos !== undefined ||
+      (dz !== 'hand' && dz !== 'trash' && !toDeckBottom) ||
+      (pos !== undefined && !toDeckBottom) ||
       to.faceUp !== undefined
     )
       return err(
         c,
         path,
-        "a move from the top of Life is implemented only to the owner's hand or to the trash",
+        "a move from the top of Life is implemented only to the owner's hand, the trash or the bottom of the owner's deck",
       );
     const pk = what.pick as Record<string, unknown> | undefined;
     if (!pk || (pk.upTo !== 1 && pk.exactly !== 1))
