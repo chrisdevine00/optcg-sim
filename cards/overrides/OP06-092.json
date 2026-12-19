@@ -1,0 +1,21 @@
+{
+  "id": "OP06-092",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/OP06-092",
+      "date": "2026-12-18",
+      "use": "cross-check"
+    }
+  ],
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "at bottom of their deck",
+      "replace": "at the bottom of their deck",
+      "note": "Missing article upstream.",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP06-092"
+    }
+  ],
+  "keywords": []
+}

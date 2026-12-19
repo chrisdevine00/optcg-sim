@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { expectDecision, game, none, pick, play, PLAIN_BLUE, PURPLE, V } from './helpers.ts';
 import { damageGame, HANCOCK } from './helpers-hancock-rosi.ts';
+import { project, projectEvents } from '../../src/index.ts';
 
 describe('OP06-058 Gravity Blade Raging Tiger', () => {
   const start = () => {
@@ -58,4 +59,37 @@ describe('OP06-058 Gravity Blade Raging Tiger', () => {
     expect(g.zone('p2', 'deck').at(-1)!.card).toBe(V.c5);
     expect(g.zone('p2', 'characters').map((c) => c.card)).toEqual([V.c7, V.c6]);
   });
+  // Q27 and Q28: the two opponent Characters go to the bottom of their owner's deck; the owner orders them,
+  // and the player using the card is not told the order.
+  const ordered = () => {
+    const g = game(
+      { leader: HANCOCK, hand: ['OP06-058'], costArea: { active: 7, rested: 0 } },
+      { leader: PLAIN_BLUE, characters: [V.c6, V.c1] },
+    );
+    play(g, 'OP06-058');
+    pick(g, [g.find('p2', 'characters', V.c6), g.find('p2', 'characters', V.c1)]);
+    return g;
+  };
+
+  it('Q27: the owner of the two cards chooses their order', () => {
+    const g = ordered();
+    expectDecision(g, 'order', 'p2');
+  });
+
+  it('Q28: the player using the card is not told the order (events and views are identical for both answers)', () => {
+    const a = ordered();
+    const b = ordered();
+    expectDecision(a, 'order', 'p2');
+    const from = a.events.length;
+    const answer = (g: typeof a, card: string) =>
+      g.act(g.legal().find((x) => x.type === 'order' && g.card(x.first).card === card)!);
+    answer(a, V.c6);
+    answer(b, V.c1);
+    const seen = (g: typeof a) => JSON.stringify(projectEvents(g.events.slice(from), 'p1'));
+    expect(seen(a)).toBe(seen(b));
+    expect(JSON.stringify(project(a.state, 'p1'))).toBe(JSON.stringify(project(b.state, 'p1')));
+    expect(a.zone('p2', 'deck').slice(-2).map((c) => c.card)).toEqual([V.c6, V.c1]);
+    expect(b.zone('p2', 'deck').slice(-2).map((c) => c.card)).toEqual([V.c1, V.c6]);
+  });
+
 });

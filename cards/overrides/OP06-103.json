@@ -1,0 +1,18 @@
+{
+  "id": "OP06-103",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/OP06-103",
+      "date": "2026-12-18",
+      "use": "cross-check"
+    }
+  ],
+  "fields": {
+    "triggerText": {
+      "value": "If your opponent has 3 or less Life cards, play this card.",
+      "upstream": null,
+      "source": "https://onepiece.limitlesstcg.com/cards/OP06-103"
+    }
+  }
+}

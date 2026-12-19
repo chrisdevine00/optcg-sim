@@ -1,0 +1,13 @@
+{
+  "id": "OP06-102",
+  "verified": false,
+  "sources": [],
+  "fields": {
+    "triggerText": {
+      "value": "If you have 2 or less Life cards, play this card.",
+      "upstream": null,
+      "source": "https://onepiece.limitlesstcg.com/cards/OP06-102"
+    }
+  },
+  "note": "Text fix from the every-card OP-06 audit (2026-12-18, docs/research/m6b-audit/OP-06.md section 5); verify against the official list at scripting."
+}

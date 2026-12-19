@@ -1,0 +1,61 @@
+# OP-06 scripting, group 2: readings
+
+Started 2026-12-18 19:55 EST, finished 2026-12-18 20:08 EST (`date`).
+
+Cards (25): OP06-031, 032, 033, 034, 035, 036, 038, 039, 040, 041, 042, 044, 045, 046, 048, 050, 051, 052, 053, 054, 055, 056, 057, 059, 060. All scripted, none left out; no engine gap used (none of the group is a gap card). Overrides: OP06-054 and OP06-056 (the `verified: false` text fixes of commit 6e4db055) were checked against their Limitless pages on 2026-12-18 ("If you have 5 or less cards in your hand" for -054, no Trigger; "[Trigger] Activate this card's [Main] effect." for -056), set `verified: true` with that source, and `cards:update` was re-run (no --refresh). Every other override in the group was already `verified: true`; no card text or Trigger in the data disagrees with the audit's Limitless comparison. One line per reading, with the card text.
+
+- **OP06-031 Hatchan** (Trigger only) "[Trigger] Play up to 1 [Fish-Man] or [Merfolk] type Character card with a cost of 3 or less from your hand." The bracketed types are the exact types {Fish-Man} and {Merfolk}; "up to 1" is asked even with no match (public filters only).
+- **OP06-032 Hammond** "[Blocker]". Keyword only, `abilities: []`.
+- **OP06-033 Vander Decken IX** "[On Play] You may trash 1 "Fish-Man" type card from your hand or 1 [The Ark Noah] from your hand or field: K.O. up to 1 of your opponent's rested Characters." Cost `oneOf`: a hand card that is {Fish-Man} or named [The Ark Noah], or the Stage [The Ark Noah] on the field. The quoted "Fish-Man" is the exact type (so [The Ark Noah], type {Fish-Man Island}, is matched by name only); a lone payable alternative is taken without asking which.
+- **OP06-034 Hyouzou** "[Activate: Main] [Once Per Turn] Rest up to 1 of your opponent's Characters with a cost of 4 or less and this Character gains +1000 power during this turn. Then, add 1 card from the top of your Life cards to your hand." The +1000 does not depend on a Character being rested; the Life add is mandatory (the top card) and happens whatever the first part did.
+- **OP06-035 Hody Jones** "[On Play] Rest up to a total of 2 of your opponent's Characters or DON!! cards. Then, add 1 card from the top of your Life cards to your hand." One pick of up to 2 over Characters and cost-area DON!! together (OP09-036); QA-OP06 Q15: the Life add also when nothing was rested. (Picks are made in canonical order, Characters before DON!!.)
+- **OP06-036 Ryuma** "[On Play] / [On K.O.] K.O. up to 1 of your opponent's rested Characters with a cost of 4 or less." One ability, two timings.
+- **OP06-038 The Billion-fold World Trichiliocosm** "[Counter] ... Then, if you have 8 or more rested cards, that card gains an additional +2000 power during this battle." Rested cards = rested Leader, Characters, Stage and cost-area DON!! (OP12-118, OP08-028); the DON!! rested to pay the Event count (Q16), DON!! given to cards do not (Q17); the extra +2000 goes to the same card.
+- **OP06-039 You Ain't Even Worth Killing Time!!** "[Main] Choose one: ..." A `chooseOne`; both modes are "up to 1". "[Trigger] Activate this card's [Main] effect." runs the same choice.
+- **OP06-040 Shark Arrows** "[Main] K.O. up to 2 of your opponent's rested Characters with a cost of 3 or less." Up to 2 from one pick.
+- **OP06-041 The Ark Noah** "[On Play] Rest all of your opponent's Characters." No pick; opponent Characters only. "[Trigger] Play this card." plays the Stage, whose [On Play] then runs.
+- **OP06-042 Vinsmoke Reiju (Leader)** "[Your Turn] [Once Per Turn] When a DON!! card on your field is returned to your DON!! deck, draw 1 card." `donReturned` owner you, any cause (Q18, an opponent's effect counts), your turn only, once per turn; no hand limit (Q60).
+- **OP06-044 Gion** "[Your Turn][Once Per Turn] When your opponent activates an Event, your opponent must place 1 card from their hand at the bottom of their deck." The opponent chooses the card; it resolves after the Event's effect; an Event's [Trigger] is not an activation (Q20); an empty hand does nothing.
+- **OP06-045 Kuzan** "[On Play] Draw 2 cards and place 2 cards from your hand at the bottom of your deck in any order." Exactly 2 from the hand, drawn cards included; the order is yours.
+- **OP06-046 Sakazuki** / **OP06-053 Jaguar.D.Saul** "Place up to 1 Character with a cost of 2 or less at the bottom of the owner's deck." Either player's Character, Sakazuki herself is cost 5 and not a candidate; Saul's is [On K.O.] only (a bounce does not fire it); "up to 1" may be declined.
+- **OP06-048 Zeff** "[Your Turn] When your opponent activates [Blocker] or an Event, if your Leader has the [East Blue] type, you may trash 4 cards from the top of your deck." One optional ability for both events; the Leader type is an ability condition (read when the event happens), so with another Leader the ability is not offered; own turn only; no Once Per Turn. Q21: an Event's [Trigger] is not an activation; Q22: Zeff's mill resolves before the opponent's [On Block] that places Zeff.
+- **OP06-050 Tashigi** "[On Play] Look at 5 cards ...; reveal up to 1 "Navy" type card other than [Tashigi] and add it to your hand. Then, place the rest at the bottom of your deck in any order." As OP09-002: the quoted type is exact; the search may take nothing; another card named [Tashigi] is excluded by name.
+- **OP06-051 Tsuru** "[On Play] You may trash 2 cards from your hand: Your opponent returns 1 of their Characters to the owner's hand." Q23: the opponent chooses; with no opponent Character the cost is still paid.
+- **OP06-052 Tokikake** "[DON!! x1] If you have 4 or less cards in your hand, this Character cannot be K.O.'d in battle." Permanent: `donGiven: 1` and a hand count; battle only (an effect K.O. works).
+- **OP06-054 Borsalino** "If you have 5 or less cards in your hand, this Character gains [Blocker]." Permanent grant while the hand is 5 or less, read at the moment of the block (Q24: losing it after the block changes nothing).
+- **OP06-055 Monkey.D.Garp** "[DON!! x2][When Attacking] If you have 4 or less cards in your hand, your opponent cannot activate [Blocker] during this battle." The DON!! requirement is the ability's; the hand count is an effect `if` (no colon, B3A-R1); `cannotActivateBlockerAgainstIt` for the battle.
+- **OP06-056 Ama no Murakumo Sword** "[Main] Place up to 1 of your opponent's Characters with a cost of 2 or less and up to 1 of your opponent's Characters with a cost of 1 or less at the bottom of the owner's deck in any order." Two selects (the second never the card the first chose), then one move of both; the owner orders them (Q25) and the other player is not told (Q26).
+- **OP06-057 But I Will Never Doubt a Woman's Tears!!!!** "[Main] Up to 1 of your Leader or Character cards gains +1000 power during this turn. Then, reveal 1 card from the top of your deck, play up to 1 Character card with a cost of 2, and place the rest at the top or bottom of your deck." OP08-052's composition (R16): the revealed card is placed only when it was not played; the player picks the end after seeing it. The +1000 is "up to 1" and may be declined without stopping the rest.
+- **OP06-059 White Snake** "[Counter] ... and draw 1 card." The draw is independent of the +1000 pick. "[Trigger] Look at 5 cards ... top or bottom ... in any order." One end for all 5 (OP15-066, DECISIONS 2026-12-18).
+- **OP06-060 Vinsmoke Ichiji** "[Activate: Main] DON!! -1 ... You may trash this Character: If your Leader has the [GERMA 66] type, play up to 1 [Vinsmoke Ichiji] with a cost of 7 from your hand or trash." The If is after the colon: an effect condition (B3A-R1), so with another Leader the cost is still paid and nothing is played. This Character (cost 4) in the trash is not a candidate. DON!! -1 is paid without a choice.
+
+Test notes: tests share `engine/test/cards/helpers-op06g2.ts` (re-exports of existing helpers plus the constants for this group). Stand-ins planted with `withAbilities`: OP06-042's DON!! returns (an own and an opponent's effect), OP06-048 Q22's [On Block] of [Crocodile] ST03-003 (unscripted), a cost reduction on Zeff for Q22. Where a test needs a Leader of type GERMA 66 it uses OP06-042 with its text blanked.
+
+No engine bugs found. No `DECK_RULES` entry needed (no "any number of this card" in the group).
+
+## Q&A coverage
+
+| Q | Card | Test file | Test name |
+| - | ---- | --------- | --------- |
+| 15 | OP06-035 | engine/test/cards/OP06-035.test.ts | Q15: the Life card is added also when nothing was rested |
+| 16 | OP06-038 | engine/test/cards/OP06-038.test.ts | Q16: with 8 or more rested cards, the DON!! rested to pay it included, the card gains +2000 more (total +4000) |
+| 17 | OP06-038 | engine/test/cards/OP06-038.test.ts | Q17: 7 rested cards (3 DON!! given to the Leader do not count) give only +2000 |
+| 18 | OP06-042 | engine/test/cards/OP06-042.test.ts | Q18: a DON!! card returned by an opponent's effect also draws |
+| 20 | OP06-044 | engine/test/cards/OP06-044.test.ts | Q20: an Event's [Trigger] activated during your turn does not count |
+| 21 | OP06-048 | engine/test/cards/OP06-048.test.ts | Q21: an Event's [Trigger] is not an activation |
+| 22 | OP06-048 | engine/test/cards/OP06-048.test.ts | Q22: Zeff trashes 4 first, then an opponent [On Block] effect may place Zeff at the deck bottom |
+| 23 | OP06-051 | engine/test/cards/OP06-051.test.ts | [On Play] you may trash 2 cards from your hand: your opponent returns 1 of their Characters to their hand (the opponent is asked) |
+| 24 | OP06-054 | engine/test/cards/OP06-054.test.ts | Q24: if the hand grows to 6 after the block, the battle goes on with this Character as the target |
+| 25 | OP06-056 | engine/test/cards/OP06-056.test.ts | Q25: the owner of the two cards chooses their order |
+| 26 | OP06-056 | engine/test/cards/OP06-056.test.ts | Q26: the player using the card is not told the order (events and views are identical for both answers) |
+| 60 | OP06-042 | engine/test/cards/OP06-042.test.ts | Q60: the draw has no hand limit (8 cards in hand is fine) |
+
+## Readings taken (for OPEN-QUESTIONS)
+
+| Set | Card | Text (the clause) | Reading taken | Alternative | Test file |
+| --- | ---- | ----------------- | ------------- | ----------- | --------- |
+| OP-06 | OP06-033 Vander Decken IX | "trash 1 "Fish-Man" type card from your hand or 1 [The Ark Noah] from your hand or field" | The quoted type is the exact type {Fish-Man}; [The Ark Noah] ({Fish-Man Island}) is accepted by name from the hand or from the Stage on the field | A type that merely includes "Fish-Man" would also accept {Fish-Man Island} cards | engine/test/cards/OP06-033.test.ts |
+| OP-06 | OP06-034 Hyouzou | "Rest up to 1 of your opponent's Characters ... and this Character gains +1000 power during this turn. Then, add 1 card from the top of your Life cards to your hand." | The +1000 and the Life add do not depend on a Character having been rested | The +1000 only when a Character was rested | engine/test/cards/OP06-034.test.ts |
+| OP-06 | OP06-048 Zeff | "When your opponent activates [Blocker] or an Event, if your Leader has the [East Blue] type, you may trash 4 cards" | The Leader type is an ability condition read when the event happens (the "if" sits before the "you may", no colon) | An effect condition: the optional prompt is offered with any Leader and does nothing without {East Blue} | engine/test/cards/OP06-048.test.ts |
+| OP-06 | OP06-057 But I Will Never Doubt a Woman's Tears!!!! | "reveal 1 card from the top of your deck, play up to 1 Character card with a cost of 2, and place the rest at the top or bottom of your deck" | The revealed card is placed only when it was not played (or the play was declined); the end is chosen after seeing it (audit R16) | The card is always placed, even when played (nothing to place) | engine/test/cards/OP06-057.test.ts |
+| OP-06 | OP06-060 Vinsmoke Ichiji | "You may trash this Character: If your Leader has the [GERMA 66] type, play up to 1 [Vinsmoke Ichiji] ..." | The If is after the colon: an effect condition, so with another Leader the DON!! are returned, this Character trashed and nothing is played (B3A-R1) | An activation condition: the ability is not offered without a {GERMA 66} Leader | engine/test/cards/OP06-060.test.ts |

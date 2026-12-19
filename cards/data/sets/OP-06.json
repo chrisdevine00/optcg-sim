@@ -413,7 +413,7 @@
    "rarity": "SR",
    "set": "OP-06",
    "block": 2,
-   "effectText": "[On play] K.O. up to 1 of your opponent's Characters with 10000 power or less.",
+   "effectText": "[On Play] K.O. up to 1 of your opponent's Characters with 10000 power or less.",
    "triggerText": null,
    "keywords": [],
    "verified": true,
@@ -424,7 +424,15 @@
      "use": "cross-check"
     }
    ],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "[On play]",
+     "to": "[On Play]",
+     "source": "https://onepiece.limitlesstcg.com/cards/OP06-007"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP06-007",
@@ -547,9 +555,17 @@
    "block": 2,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[When Attacking] / [On Block] [Once Per Turn] This Character's base power becomes the same as your opponent's Leader until the start of your next turn.",
    "triggerText": null,
-   "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "keywords": [
+    "Blocker"
+   ],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP06-009",
+     "date": "2026-12-18",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -1254,12 +1270,26 @@
    "rarity": "L",
    "set": "OP-06",
    "block": 2,
-   "effectText": "[Activate:Main] [Once Per Turn] Choose one:\n• Rest up to 1 of your opponent's Characters with a cost of 4 or less.\n• Give up to 1 of your opponent's Characters −1 cost tot your opponent's during this turn.",
+   "effectText": "[Activate:Main] [Once Per Turn] Choose one:\n• Rest up to 1 of your opponent's Characters with a cost of 4 or less.\n• Give up to 1 of your opponent's Characters −1 cost during this turn.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP06-021",
+     "date": "2026-12-18",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "−1 cost tot your opponent's during this turn",
+     "to": "−1 cost during this turn",
+     "source": "https://onepiece.limitlesstcg.com/cards/OP06-021"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP06-021",
@@ -1507,7 +1537,7 @@
    "rarity": "UC",
    "set": "OP-06",
    "block": 2,
-   "effectText": "[On Play] If your Leader has the [New FIsh-Man Pirates] type, play up to 1 [Fish-Man] type Character card with a cost of 4 or less from your hand. Then, add 1 card from the top of your Life cards to your hand.",
+   "effectText": "[On Play] If your Leader has the [New Fish-Man Pirates] type, play up to 1 [Fish-Man] type Character card with a cost of 4 or less from your hand. Then, add 1 card from the top of your Life cards to your hand.",
    "triggerText": null,
    "keywords": [],
    "verified": true,
@@ -1518,7 +1548,15 @@
      "use": "cross-check"
     }
    ],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "[New FIsh-Man Pirates]",
+     "to": "[New Fish-Man Pirates]",
+     "source": "https://onepiece.limitlesstcg.com/cards/OP06-024"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP06-024",
@@ -1778,7 +1816,7 @@
    "rarity": "C",
    "set": "OP-06",
    "block": 2,
-   "effectText": "[DON!! x1][When Attacking] If your Leader has the [New FIsh-Man Pirates] type, set up to 1 of your DON!! cards as active and this Character gains +1000 power during this turn. Then, add 1 card from the top of your Life cards to your hand.",
+   "effectText": "[DON!! x1][When Attacking] If your Leader has the [New Fish-Man Pirates] type, set up to 1 of your DON!! cards as active and this Character gains +1000 power during this turn. Then, add 1 card from the top of your Life cards to your hand.",
    "triggerText": null,
    "keywords": [],
    "verified": true,
@@ -1789,7 +1827,15 @@
      "use": "cross-check"
     }
    ],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "[New FIsh-Man Pirates]",
+     "to": "[New Fish-Man Pirates]",
+     "source": "https://onepiece.limitlesstcg.com/cards/OP06-028"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP06-028",
@@ -1834,7 +1880,7 @@
    "rarity": "UC",
    "set": "OP-06",
    "block": 2,
-   "effectText": "[DON!! x1][When Attacking][Once Per Turn] If your Leader has the [New FIsh-Man Pirates] type, set this Character as active and this Character gains +1000 power during this turn. Then, add 1 card from the top of your Life cards to your hand.",
+   "effectText": "[DON!! x1][When Attacking][Once Per Turn] If your Leader has the [New Fish-Man Pirates] type, set this Character as active and this Character gains +1000 power during this turn. Then, add 1 card from the top of your Life cards to your hand.",
    "triggerText": null,
    "keywords": [],
    "verified": true,
@@ -1845,7 +1891,15 @@
      "use": "cross-check"
     }
    ],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "[New FIsh-Man Pirates]",
+     "to": "[New Fish-Man Pirates]",
+     "source": "https://onepiece.limitlesstcg.com/cards/OP06-029"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP06-029",
@@ -3501,12 +3555,26 @@
    "rarity": "UC",
    "set": "OP-06",
    "block": 2,
-   "effectText": "If you have 4 or less cards in your hand, this Character gains [Blocker].\n(After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+   "effectText": "If you have 5 or less cards in your hand, this Character gains [Blocker].\n(After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP06-054",
+     "date": "2026-12-18",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "If you have 4 or less cards",
+     "to": "If you have 5 or less cards",
+     "source": "https://onepiece.limitlesstcg.com/cards/OP06-054"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP06-054",
@@ -3604,11 +3672,25 @@
    "set": "OP-06",
    "block": 2,
    "effectText": "[Main] Place up to 1 of your opponent's Characters with a cost of 2 or less and up to 1 of your opponent's Characters with a cost of 1 or less at the bottom of the owner's deck in any order.",
-   "triggerText": null,
+   "triggerText": "Activate this card's [Main] effect.",
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP06-056",
+     "date": "2026-12-18",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "triggerText",
+     "kind": "override",
+     "from": "null",
+     "to": "Activate this card's [Main] effect.",
+     "source": "https://onepiece.limitlesstcg.com/cards/OP06-056"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP06-056",
@@ -4995,8 +5077,14 @@
    "effectText": "[On Play] DON!! −1 (You may return the specified number of DON!! cards from your field to your DON!! deck.): Negate the effect of up to 1 of your opponent's Characters during this turn. Then, if that Character has 5000 power or less, K.O. it.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP06-074",
+     "date": "2026-12-18",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -5439,8 +5527,14 @@
    "effectText": "[DON!!×1] [When Attacking] 2 (You may rest the specified number of DON!! cards in your cost area.) You may trash 1 card from your hand: Trash 2 cards from the top of your deck and play up to 1 \"Thriller Bark Pirates\" type Character card with a cost of 4 or less from your trash.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP06-080",
+     "date": "2026-12-18",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -5805,8 +5899,14 @@
    "effectText": "[On Play] Choose up to 1 Character card with a cost of 4 or less and up to 1 Character card with a cost of 2 or less from your trash. Play 1 card and play the other card rested.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP06-086",
+     "date": "2026-12-18",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -6189,12 +6289,26 @@
    "rarity": "R",
    "set": "OP-06",
    "block": 2,
-   "effectText": "[On Play] Choose one:\n• Trash up to 1 of your opponent's Characters with a cost of 4 or less.\n• Your opponent places 3 cards from their trash at bottom of their deck in any order.",
+   "effectText": "[On Play] Choose one:\n• Trash up to 1 of your opponent's Characters with a cost of 4 or less.\n• Your opponent places 3 cards from their trash at the bottom of their deck in any order.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP06-092",
+     "date": "2026-12-18",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "at bottom of their deck",
+     "to": "at the bottom of their deck",
+     "source": "https://onepiece.limitlesstcg.com/cards/OP06-092"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP06-092",
@@ -6928,11 +7042,19 @@
    "set": "OP-06",
    "block": 2,
    "effectText": "[Activate:Main][Once Per Turn] You may place 1 Stage with a cost of 1 at the bottom of the owner's deck: K.O. up to 1 of your opponent's Characters with a cost of 2 or less.",
-   "triggerText": null,
+   "triggerText": "If you have 2 or less Life cards, play this card.",
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "triggerText",
+     "kind": "override",
+     "from": "null",
+     "to": "If you have 2 or less Life cards, play this card.",
+     "source": "https://onepiece.limitlesstcg.com/cards/OP06-102"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP06-102",
@@ -6979,11 +7101,25 @@
    "set": "OP-06",
    "block": 2,
    "effectText": "[When Attacking] You may trash 2 cards from your hand: Add up to 1 of your Characters with 0 power to the top or bottom of the owner's Life cards face-up.",
-   "triggerText": null,
+   "triggerText": "If your opponent has 3 or less Life cards, play this card.",
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP06-103",
+     "date": "2026-12-18",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "triggerText",
+     "kind": "override",
+     "from": "null",
+     "to": "If your opponent has 3 or less Life cards, play this card.",
+     "source": "https://onepiece.limitlesstcg.com/cards/OP06-103"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP06-103",
@@ -7959,11 +8095,25 @@
    "set": "OP-06",
    "block": 2,
    "effectText": "[Main] Choose one:\n• K.O. up to 1 of your opponent's Characters with a cost of 5 or less.\n• If your opponent has 1 Life card, deal 1 damage to your opponent.\nThen, add 1 card from the top of your Life cards to your hand.",
-   "triggerText": "Draw 1 cards.",
+   "triggerText": "Draw 1 card.",
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP06-116",
+     "date": "2026-12-18",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "triggerText",
+     "kind": "override",
+     "from": "Draw 1 cards.",
+     "to": "Draw 1 card.",
+     "source": "https://onepiece.limitlesstcg.com/cards/OP06-116"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP06-116",

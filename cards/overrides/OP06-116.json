@@ -1,0 +1,21 @@
+{
+  "id": "OP06-116",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/OP06-116",
+      "date": "2026-12-18",
+      "use": "cross-check"
+    }
+  ],
+  "textPatches": [
+    {
+      "field": "triggerText",
+      "find": "Draw 1 cards.",
+      "replace": "Draw 1 card.",
+      "note": "Typo upstream.",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP06-116"
+    }
+  ],
+  "keywords": []
+}

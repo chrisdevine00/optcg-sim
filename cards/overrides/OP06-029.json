@@ -8,5 +8,14 @@
       "use": "cross-check"
     }
   ],
-  "keywords": []
+  "keywords": [],
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "[New FIsh-Man Pirates]",
+      "replace": "[New Fish-Man Pirates]",
+      "note": "Capital I upstream; Limitless prints \"New Fish-Man Pirates\".",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP06-029"
+    }
+  ]
 }
