@@ -27,7 +27,7 @@ Goal: every English card released by 2026-12-18 plays fully, in Standard and Ext
 - [ ] Task 16: the 16 held cards
 - [ ] Task 17: Done, and the readings with the owner
 
-**Next: Task 8 (OP-05), step f (review), after the engine wave branch is merged into `cards/OP-05`.** `cards/OP-05` (worktree `.claude/worktrees/batch-OP-05`) has all four scripting groups, independent tests (1 disagreement each in g3 OP05-087 Hakuba vs Fukurou, g4 OP05-096 "Then, draw" scope) and the ledger; 2 cards parked by the optional-cost checker (OP05-100, OP05-111, `docs/research/OP-05-g4-parked/`). Its wave (G1-G6, G6 extra turn) starts from main. EB-01 (Task 9): `cards/EB-01` (worktree `.claude/worktrees/batch-EB-01`) has both scripting groups (93.4%) and readings; independent tests g1 and g2 running. A fresh session: merge finished `worktree-agent-*` branches into their set's batch branch, then continue the runbook.
+**Next: Task 11 (block 2 promos), step h (gate on `cards/P2`, then merge to `main` and push); Task 12 (OP-04), step b (audit running from `main` 1b156054).** `cards/P2` (worktree `.claude/worktrees/batch-P2`): 31 cards scripted, author and blind tests, ledger, review FAIL on lint, fix round c9182d36 (R5, P-059's prompt verb, deferred: it needs an engine change). Ledger: `.superpowers/sdd/2026-12-18-every-card/progress.md`.
 
 ## Design revisions (2026-12-09): slices 3 to 17 done; the owner asked (2026-12-10) for the slices to run without a stop between them
 
