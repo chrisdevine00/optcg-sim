@@ -52,4 +52,17 @@ describe('OP01-003 Monkey.D.Luffy', () => {
     expect(offeredAb(g, g.leader('p1'), AB)).toBe(false);
     expect(dec(g)?.kind).toBe('main');
   });
+
+  it('QA-OP01 Q3: a Character set as active by this effect can attack again', () => {
+    const g = start();
+    const c = g.find('p1', 'characters', SHC3);
+    expect(g.isLegal({ type: 'attack', attacker: c, target: g.leader('p2'), player: 'p1' })).toBe(
+      false,
+    );
+    activate(g, g.leader('p1'), AB);
+    pick(g, [c]);
+    expect(g.isLegal({ type: 'attack', attacker: c, target: g.leader('p2'), player: 'p1' })).toBe(
+      true,
+    );
+  });
 });

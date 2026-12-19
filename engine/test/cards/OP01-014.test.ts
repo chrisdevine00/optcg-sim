@@ -55,4 +55,22 @@ describe('OP01-014 Jinbe', () => {
     expect(g.zone('p1', 'characters')).toHaveLength(1);
     expect(hand(g, 'p1')).toEqual([PURPLE1]);
   });
+
+  it('QA-OP01 Q10: with 5 Characters the played Character forces a rule trash of one of them', () => {
+    const g = p2Attacks(
+      {
+        leader: 'ST01-001',
+        characters: [{ card: ID, don: 1 }, V.c1, V.c1, V.c1, V.c1],
+        hand: [RED2],
+      },
+      V.c4,
+    );
+    g.act({ type: 'block', blocker: g.find('p1', 'characters', ID) });
+    pick(g, [g.find('p1', 'hand', RED2)]);
+    expect(dec(g)?.kind).toBe('choose'); // which Character to trash
+    pick(g, [g.find('p1', 'characters', V.c1)]);
+    expect(g.zone('p1', 'characters').map((c) => c.card)).toContain(RED2);
+    expect(g.zone('p1', 'characters')).toHaveLength(5);
+    expect(g.zone('p1', 'trash').map((c) => c.card)).toEqual([V.c1]);
+  });
 });
