@@ -413,7 +413,7 @@
    "rarity": "SR",
    "set": "OP-06",
    "block": 2,
-   "effectText": "[On play] K.O. up to 1 of your opponent's Characters with 10000 power or less.",
+   "effectText": "[On Play] K.O. up to 1 of your opponent's Characters with 10000 power or less.",
    "triggerText": null,
    "keywords": [],
    "verified": true,
@@ -424,7 +424,15 @@
      "use": "cross-check"
     }
    ],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "[On play]",
+     "to": "[On Play]",
+     "source": "https://onepiece.limitlesstcg.com/cards/OP06-007"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP06-007",
@@ -550,8 +558,14 @@
    "keywords": [
     "Blocker"
    ],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP06-009",
+     "date": "2026-12-18",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -1259,8 +1273,14 @@
    "effectText": "[Activate:Main] [Once Per Turn] Choose one:\n• Rest up to 1 of your opponent's Characters with a cost of 4 or less.\n• Give up to 1 of your opponent's Characters −1 cost during this turn.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP06-021",
+     "date": "2026-12-18",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [
     {
      "field": "effectText",
