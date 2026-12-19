@@ -16,6 +16,7 @@ import { OP07_014 } from './OP07-014.ts';
 import { OP07_015 } from './OP07-015.ts';
 import { OP07_016 } from './OP07-016.ts';
 import { OP07_017 } from './OP07-017.ts';
+import { OP07_018 } from './OP07-018.ts';
 import { OP07_019 } from './OP07-019.ts';
 import { OP07_020 } from './OP07-020.ts';
 import { OP07_021 } from './OP07-021.ts';
@@ -24,7 +25,9 @@ import { OP07_023 } from './OP07-023.ts';
 import { OP07_024 } from './OP07-024.ts';
 import { OP07_025 } from './OP07-025.ts';
 import { OP07_026 } from './OP07-026.ts';
+import { OP07_029 } from './OP07-029.ts';
 import { OP07_030 } from './OP07-030.ts';
+import { OP07_031 } from './OP07-031.ts';
 import { OP07_032 } from './OP07-032.ts';
 import { OP07_033 } from './OP07-033.ts';
 import { OP07_034 } from './OP07-034.ts';
@@ -80,6 +83,7 @@ import { OP07_085 } from './OP07-085.ts';
 import { OP07_086 } from './OP07-086.ts';
 import { OP07_087 } from './OP07-087.ts';
 import { OP07_088 } from './OP07-088.ts';
+import { OP07_090 } from './OP07-090.ts';
 import { OP07_091 } from './OP07-091.ts';
 import { OP07_092 } from './OP07-092.ts';
 import { OP07_093 } from './OP07-093.ts';
@@ -88,6 +92,7 @@ import { OP07_095 } from './OP07-095.ts';
 import { OP07_096 } from './OP07-096.ts';
 import { OP07_097 } from './OP07-097.ts';
 import { OP07_098 } from './OP07-098.ts';
+import { OP07_099 } from './OP07-099.ts';
 import { OP07_100 } from './OP07-100.ts';
 import { OP07_101 } from './OP07-101.ts';
 import { OP07_102 } from './OP07-102.ts';
@@ -125,6 +130,7 @@ const SET: readonly CardScript[] = [
   OP07_015,
   OP07_016,
   OP07_017,
+  OP07_018,
   OP07_019,
   OP07_020,
   OP07_021,
@@ -133,7 +139,9 @@ const SET: readonly CardScript[] = [
   OP07_024,
   OP07_025,
   OP07_026,
+  OP07_029,
   OP07_030,
+  OP07_031,
   OP07_032,
   OP07_033,
   OP07_034,
@@ -189,6 +197,7 @@ const SET: readonly CardScript[] = [
   OP07_086,
   OP07_087,
   OP07_088,
+  OP07_090,
   OP07_091,
   OP07_092,
   OP07_093,
@@ -197,6 +206,7 @@ const SET: readonly CardScript[] = [
   OP07_096,
   OP07_097,
   OP07_098,
+  OP07_099,
   OP07_100,
   OP07_101,
   OP07_102,

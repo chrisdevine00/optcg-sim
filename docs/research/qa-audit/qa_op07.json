@@ -82,12 +82,16 @@
   {
    "n": 12,
    "card": "OP07-029",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With no active opponent Character, Hawkins's replacement cannot be used to stay on the field.",
+   "test": "engine/test/cards/OP07-029.test.ts > QA-OP07 Q12: with no active opponent Character it cannot be used"
   },
   {
    "n": 13,
    "card": "OP07-031",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Resting your own Character to pay an [Activate: Main] \"rest this Character\" cost counts as a rest by your effect, so Bartolomeo activates.",
+   "test": "engine/test/cards/OP07-031.test.ts > QA-OP07 Q13: resting your Character to pay \"[Activate: Main] Rest this Character:\" activates it"
   },
   {
    "n": 14,
@@ -149,7 +153,9 @@
   {
    "n": 22,
    "card": "OP07-090",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The card the opponent draws after revealing their hand is not revealed.",
+   "test": "engine/test/cards/OP07-090.test.ts > QA-OP07 Q22: the card the opponent draws afterwards is not revealed"
   },
   {
    "n": 23,
@@ -224,7 +230,9 @@
   {
    "n": 33,
    "card": "OP07-029",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Hawkins's replacement cannot name an opponent Character that cannot be rested.",
+   "test": "engine/test/cards/OP07-029.test.ts > QA-OP07 Q33: an opponent Character that cannot be rested cannot be chosen"
   }
  ]
 }

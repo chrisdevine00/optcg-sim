@@ -1486,14 +1486,17 @@ hooks.rested = (d, id, reason, by, source) => {
     (w, card, p) => {
       if (typeof w !== 'object' || w.event !== 'rested') return false;
       if (w.owner !== 'any' && (w.owner === 'you') !== (owner === p)) return false;
+      // A rest paid as a cost is the payer's effect only for a watcher that opts in (OP-07 wave G4,
+      // QA-OP07 Q13); an attack or a block (`rule`) never is.
+      const byEffect = reason === 'effect' || (reason === 'cost' && w.includeCosts === true);
       if (w.by) {
-        if (reason !== 'effect' || by === undefined) return false;
+        if (!byEffect || by === undefined) return false;
         if (w.by === 'yourEffect' && by !== p) return false;
         if (w.by === 'opponentEffect' && by === p) return false;
       }
       const c: Ctx = { s: d.s, you: p, self: card, live: true };
       if (w.sourceFilter) {
-        if (reason !== 'effect' || source === undefined || !d.s.cards[source]) return false;
+        if (!byEffect || source === undefined || !d.s.cards[source]) return false;
         if (!matches(c, source, w.sourceFilter)) return false;
       }
       return !w.filter || matches(c, id, w.filter);

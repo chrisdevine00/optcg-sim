@@ -114,6 +114,15 @@ export function restBlocked(
   return dv.cannotBeRestedByOpp && reason === 'effect' && by !== undefined && by !== owner;
 }
 
+/**
+ * Can this card not pay a rest cost of `payer`'s? Your own card pays as a cost; an opponent's
+ * Character (a replacement's payload, OP-07 wave G3) is rested by the payer's effect, so "cannot be
+ * rested by your opponent's effects" stops it too (QA-OP07 Q33).
+ */
+export function restCostBlocked(dv: Derived, owner: string, payer: string): boolean {
+  return owner === payer ? restBlocked(dv, owner, 'cost') : restBlocked(dv, owner, 'effect', payer);
+}
+
 /** Per-computation memo of the staged permanent layers (see the header). */
 export interface LayerMemo {
   perms: Map<number, Map<InstanceId, Modifier[]>>;

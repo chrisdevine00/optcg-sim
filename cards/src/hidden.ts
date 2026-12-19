@@ -93,6 +93,8 @@ function action(a: Action): boolean {
   if ('chooseNumber' in a) return false;
   if ('trashLifeUntil' in a) return false; // trashed face up
   if ('shuffleDeck' in a) return false; // reads nothing
+  // Shows the opponent's hand to the controller (OP-07 wave G2): a hidden zone, so it counts.
+  if ('revealHand' in a) return true;
   // Turns the face-up cards of your own Life face-down: reads no hidden card, and what it hides
   // was public (G41).
   if ('turnLifeFaceDown' in a) return false;
