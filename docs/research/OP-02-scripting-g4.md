@@ -1,6 +1,6 @@
 # OP-02 scripting, group 4: readings
 
-Started: Sat Dec 19 14:52:56 EST 2026. Finished: Sat Dec 19 15:12:00 EST 2026.
+Started: Sat Dec 19 14:52:56 EST 2026. Finished: Sat Dec 19 15:16:43 EST 2026.
 
 Cards: OP02-075, 076, 078, 079, 081, 082, 083, 085, 086, 087, 089, 090, 091, 092, 094, 095, 096, 098, 099 (19 cards, all `verified: true` against the Limitless OP-02 text page read by hand on 2026-12-19; no data fix needed, the effect and [Trigger] text match `cards/data`). 18 scripted. OP02-081 Domino is [Blocker] only: a verified override with `keywords: ["Blocker"]` and no script, as the audit says. Printed keywords: OP02-081 and -086 [Blocker], OP02-087 [Double Attack]; OP02-095's [Banish] is granted, not printed. No engine gap used. No Any-number-in-deck card in this group.
 
