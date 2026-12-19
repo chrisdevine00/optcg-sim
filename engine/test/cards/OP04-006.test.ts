@@ -1,6 +1,6 @@
 /** OP04-006 Koza. */
 import { describe, expect, it } from 'vitest';
-import { accept, decline, dec, expectDecision, V } from './helpers.ts';
+import { accept, decline, dec, expectDecision } from './helpers.ts';
 import { attackLeader, finishBattle, mk, shrinkLeader } from './helpers-a09g1.ts';
 
 const ID = 'OP04-006';

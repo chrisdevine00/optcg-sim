@@ -1,6 +1,6 @@
 /** OP04-020 Issho (Leader). */
 import { describe, expect, it } from 'vitest';
-import { dec, expectDecision, don, none, pick, V } from './helpers.ts';
+import { expectDecision, don, none, pick, V } from './helpers.ts';
 import { withAbilities } from '../../src/testing.ts';
 import { canPick, mk, rested } from './helpers-a09g1.ts';
 
