@@ -2598,8 +2598,14 @@
    "effectText": "When your deck is reduced to 0, you win the game instead of losing, according to the rules. [DON!! x1] When this Leader's attack deals damage to your opponent's Life, you may trash 1 card from the top of your deck.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569103",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -2657,9 +2663,17 @@
    "block": 1,
    "effectText": "[Rush] (This card can attack on the turn in which it is played.) [DON!! x1] When this Character's attack deals damage to your opponent's Life, you may trash 7 cards from the top of your deck.",
    "triggerText": null,
-   "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "keywords": [
+    "Rush"
+   ],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569103",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -2780,8 +2794,14 @@
    "effectText": "When you deal damage to your opponent's Life, you may trash 3 cards from the top of your deck. If you do, trash this Character.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569103",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -3047,8 +3067,14 @@
    "effectText": "[DON!! x1] When this Character's attack deals damage to your opponent's Life, you may trash 7 cards from the top of your deck. [On Play] Return up to 1 Character with a cost of 3 or less to the owner's hand, and you may trash 2 cards from the top of your deck.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569103",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [
     {
      "field": "effectText",
@@ -3311,8 +3337,14 @@
    "effectText": "[DON!! x1] When this Character's attack deals damage to your opponent's Life, you may trash 7 cards from the top of your deck. [On K.O.] You may trash 3 cards from the top of your deck.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569103",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [
     {
      "field": "name",
@@ -5501,8 +5533,14 @@
    "effectText": "[On Play] Look at 5 cards from the top of your deck and trash up to 2 cards. Then, place the rest at the bottom of your deck in any order.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569103",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -6165,8 +6203,14 @@
    "effectText": "[On Play] Set the cost of up to 1 of your opponent's Characters with no base effect to 0 during this turn.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569103",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {

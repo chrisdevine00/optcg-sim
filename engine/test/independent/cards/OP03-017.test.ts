@@ -5,6 +5,7 @@
  * "[Trigger] Activate this card's [Main] effect."
  */
 import { describe, expect, it } from 'vitest';
+import { withAbilities } from '../../../src/testing.ts';
 import {
   act,
   at,
@@ -78,6 +79,8 @@ describe('OP03-017 Cross Fire', () => {
 
   it('[Counter]: used in the Counter Step with a Whitebeard Leader, it shrinks the attacker', () => {
     const g = pos({ leader: LD3.ace, hand: [X] }, { characters: [OPP.c5] }, 'p2');
+    // Ace's own "is attacked" prompt is scenery here: the stand-in Leader only supplies the type.
+    g.state = withAbilities(g.state, LD3.ace, []);
     p2Swing(g, OPP.c5);
     passBlock(g);
     useCounter(g, at(g, 'p1', 'hand', X), g.leader('p1'));
@@ -93,6 +96,7 @@ describe('OP03-017 Cross Fire', () => {
       { characters: [OPP.c5] },
       'p2',
     );
+    g.state = withAbilities(g.state, LD3.ace, []); // scenery: only the type matters
     p2Swing(g, OPP.c5);
     passBlock(g);
     expect(canCounterWith(g, at(g, 'p1', 'hand', X))).toBe(false);

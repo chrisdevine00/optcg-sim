@@ -58,6 +58,40 @@ describe('OP03-005 Thatch', () => {
     expect(trash(g, 'p1')).toEqual([]);
   });
 
+  const moveThatch = (g: ReturnType<typeof pos>, zone: 'hand' | 'deck') => {
+    plantOn(g, g.card(g.leader('p1')).card, {
+      move: {
+        what: {
+          from: 'characters',
+          owner: 'you',
+          filter: { name: 'Thatch' },
+          pick: { exactly: 1 },
+        },
+        to: zone === 'hand' ? { zone: 'hand' } : { zone: 'deck', position: 'bottom' },
+      },
+    });
+    g.act({ type: 'activate', card: g.leader('p1'), ability: 'planted' });
+  };
+
+  it('QA-OP03 Q7: moved once to the hand and left there, it is not trashed at the end of the turn', () => {
+    const g = pos({ hand: [] });
+    activate(g, g.find('p1', 'characters', ID), AB);
+    moveThatch(g, 'hand');
+    g.act({ type: 'endTurn' });
+    expect(hand(g, 'p1')).toEqual([ID]);
+    expect(trash(g, 'p1')).toEqual([]);
+  });
+
+  it('QA-OP03 Q7: moved once to the deck, it is not trashed at the end of the turn', () => {
+    const g = pos({ hand: [] });
+    activate(g, g.find('p1', 'characters', ID), AB);
+    moveThatch(g, 'deck');
+    expect(ids(g, 'p1', 'characters')).toEqual([]);
+    g.act({ type: 'endTurn' });
+    expect(trash(g, 'p1')).toEqual([]);
+    expect(g.zone('p1', 'deck').some((c) => c.card === ID)).toBe(true);
+  });
+
   it('a rested Thatch can still be activated and is trashed at the end of the turn', () => {
     const g = pos({ characters: [{ card: ID, rested: true }] });
     const me = g.find('p1', 'characters', ID);

@@ -65,7 +65,7 @@ describe('OP03-074 Top Knot', () => {
     expect(cardsIn(g, 'p2', 'deck').at(-1)).toBe(V.c3);
   });
 
-  it('the Character placed is not K.O.\'d: it goes to the deck, not the trash', () => {
+  it("the Character placed is not K.O.'d: it goes to the deck, not the trash", () => {
     const g = start();
     play(g, ID);
     accept(g);

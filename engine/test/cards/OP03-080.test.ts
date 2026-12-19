@@ -18,11 +18,7 @@ describe('OP03-080 Kaku', () => {
     pick(g, [g.find('p2', 'characters', V.c3)]);
     expect(gone(g, V.c3)).toBe(true);
     expect(trash(g, 'p1')).toEqual([V.c1]);
-    expect(
-      cardsIn(g, 'p1', 'deck')
-        .slice(-2)
-        .sort(),
-    ).toEqual([CP.c2, CP.c3].sort());
+    expect(cardsIn(g, 'p1', 'deck').slice(-2).sort()).toEqual([CP.c2, CP.c3].sort());
   });
 
   it('a type including "CP" counts: {CP6} and {CP9} both qualify, a non-"CP" card is not a candidate', () => {

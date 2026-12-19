@@ -21,7 +21,7 @@ describe('OP03-093 Wanze', () => {
     expect(gone(g, V.c2)).toBe(false);
   });
 
-  it('the Leader check is an effect condition: with another Leader the card is trashed and nothing is K.O.\'d', () => {
+  it("the Leader check is an effect condition: with another Leader the card is trashed and nothing is K.O.'d", () => {
     const g = start(OTHER_LEADER);
     play(g, ID);
     accept(g);

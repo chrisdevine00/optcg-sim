@@ -701,7 +701,14 @@ function runBattle(d: Draft): void {
 // ---------------------------------------------------------------------------------------------
 
 function runDamage(d: Draft, f: Extract<Frame, { f: 'damage' }>): void {
-  if (f.pending !== null) return; // waiting on the trigger decision
+  if (f.pending !== null) {
+    // The `damageDealt` watchers have resolved (OP-03 wave G1): now the [Trigger] decision.
+    if (f.ask) {
+      delete f.ask;
+      askTrigger(d, f, f.pending);
+    }
+    return; // waiting on the trigger decision
+  }
   if (f.remaining <= 0) {
     pop(d);
     // "When you take damage" (G43): after the damage processing, the [Trigger] included, ends.
@@ -726,22 +733,36 @@ function runDamage(d: Draft, f: Extract<Frame, { f: 'damage' }>): void {
     return;
   }
   const card = life[0]!;
-  const def = d.s.defs[d.card(card).card]!;
   f.taken = (f.taken ?? 0) + 1;
   if (f.banish) {
     // CR 10-1-3-1: trashed instead, no [Trigger].
     moveCard(d, card, 'trash', { revealed: true, extra: { reason: 'banish' } });
+    fireDamageDealt(d, f);
     return;
   }
   // ST-10-14 wave G1 (ST13-003): a face-up card goes to the deck bottom, no [Trigger] (QA-ST13 Q3).
   if (d.card(card).faceUp && faceUpLifeToDeckBottom(d.s, f.player)) {
     moveCard(d, card, 'hand', { extra: { reason: 'damage' } });
+    fireDamageDealt(d, f);
     return;
   }
-  // CR 4-6-3, 10-1-5-1: the damaged player may reveal a [Trigger] and activate it instead. The
-  // decision is asked for every Life card taken, [Trigger] or not, so the opponent cannot tell
-  // the two apart (ADR 0005, M2-01); "activate" is offered only for a scripted [Trigger] (E-D8).
   f.pending = card;
+  // "When ... deals damage to your opponent's Life" (OP-03 wave G1): the checked card waits while
+  // the watchers resolve; the decision is asked when the frame runs again.
+  if (fireDamageDealt(d, f)) {
+    f.ask = true;
+    return;
+  }
+  askTrigger(d, f, card);
+}
+
+/**
+ * CR 4-6-3, 10-1-5-1: the damaged player may reveal a [Trigger] and activate it instead. The
+ * decision is asked for every Life card taken, [Trigger] or not, so the opponent cannot tell the
+ * two apart (ADR 0005, M2-01); "activate" is offered only for a scripted [Trigger] (E-D8).
+ */
+function askTrigger(d: Draft, f: Extract<Frame, { f: 'damage' }>, card: InstanceId): void {
+  const def = d.s.defs[d.card(card).card]!;
   ask(d, {
     kind: 'trigger',
     player: f.player,
@@ -749,6 +770,34 @@ function runDamage(d: Draft, f: Extract<Frame, { f: 'damage' }>): void {
       ? `Damage: activate the [Trigger] of ${def.name}, or add it to your hand?`
       : `Damage: add ${def.name} to your hand.`,
   });
+}
+
+/**
+ * "When you deal damage to your opponent's Life" / "when this card's attack deals damage to your
+ * opponent's Life" (OP-03 wave G1): at the first Life card a battle damage takes (once per damage,
+ * a [Double Attack] included, QA-OP03 Q20), the dealer's watchers queue ahead of anything already
+ * pending, so they resolve before the [Trigger] decision (QA-OP03 Q16, Q17, Q21: the card's own
+ * ruling, ahead of CR 8-6-2's wait for the end of the damage). Returns whether one queued; when
+ * none does, nothing in the state changes.
+ */
+function fireDamageDealt(d: Draft, f: Extract<Frame, { f: 'damage' }>): boolean {
+  if (!f.battle || f.taken !== 1) return false;
+  const before = d.s.pending;
+  d.s.pending = [];
+  const attacker = d.s.battle?.attacker;
+  fire(
+    d,
+    [f.by],
+    (q) => fieldCards(d, q),
+    (w, card) =>
+      typeof w === 'object' &&
+      w.event === 'damageDealt' &&
+      (w.attacker === undefined || card === attacker),
+    'damageDealt',
+  );
+  const added = d.s.pending;
+  d.s.pending = added.length ? [...added, ...before] : before;
+  return added.length > 0;
 }
 
 /** `player` took damage and its processing is over: the watchers on both fields (G43). */
@@ -1895,6 +1944,7 @@ const TIMING_WORDS: Record<string, string> = {
   rested: '(when rested)',
   removed: '(removed from the field)',
   triggerActivated: '(a [Trigger] activated)',
+  damageDealt: "(damage dealt to the opponent's Life)",
   trashedFromHand: '(card trashed from hand)',
 };
 
@@ -1910,8 +1960,13 @@ export const pendingKey = (e: { card: InstanceId; ability: string }): string =>
 function drainPending(d: Draft): boolean {
   if (d.s.pending.length === 0) return false;
   const f = top(d);
-  if (!f || (f.f !== 'turn' && f.f !== 'battle' && f.f !== 'setup')) return false;
-  formWave(d);
+  if (!f) return false;
+  if (f.f === 'damage') {
+    // Inside a damage processing only the `damageDealt` watchers resolve (OP-03 wave G1), queued
+    // at the head as one batch of the dealer's; the rest wait for its end (CR 8-6-2).
+    if (d.s.pending[0]!.timing !== 'damageDealt') return false;
+  } else if (f.f !== 'turn' && f.f !== 'battle' && f.f !== 'setup') return false;
+  else formWave(d);
   // One ability queued twice by one action (a K.O. that is also a removal) is one choice, not two,
   // and a [Once Per Turn] already spent does nothing, so there is nothing to order it against.
   const group = orderGroup(d.s).filter(

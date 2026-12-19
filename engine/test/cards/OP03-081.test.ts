@@ -48,7 +48,10 @@ describe('OP03-081 Kalifa', () => {
   });
 
   it('only opponent Characters are candidates (your own Characters are not)', () => {
-    const g = mk({ hand: [ID, V.c3], deck: [V.c1, V.c2, V.c6], characters: [V.c4] }, { characters: [V.c5] });
+    const g = mk(
+      { hand: [ID, V.c3], deck: [V.c1, V.c2, V.c6], characters: [V.c4] },
+      { characters: [V.c5] },
+    );
     play(g, ID);
     pick(g, [g.find('p1', 'hand', V.c3), g.find('p1', 'hand', V.c1)]);
     const legal = g.legal().filter((a) => a.type === 'pick');
