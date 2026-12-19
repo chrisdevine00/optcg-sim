@@ -131,7 +131,8 @@ describe('EB05-001 Jewelry Bonney: [Activate: Main] [Once Per Turn] -1000 to a L
   });
 
   it('the opposing Leader is a candidate when it has 6000 power or more', () => {
-    const g = withBonney(EL.magellan);
+    // ST10-002 Luffy: 6000, only an [Activate: Main] (OP02-071 Magellan is 5000 since the OP-02 audit).
+    const g = withBonney('ST10-002');
     activate(g, bonney(g));
     expect(leaderOffered(g)).toBe(true);
     choose(g, [g.leader('p2')]);

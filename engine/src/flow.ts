@@ -682,6 +682,7 @@ function runBattle(d: Draft): void {
     case 'end':
       // CR 7-1-5-1, 7-1-5-2: the battle ends; end-of-battle effects activate.
       b.step = 'endExpire';
+      fireDelayedBattle(d);
       fireFor(d, [s.active, other(s.active)], 'endOfBattle', (q) => fieldCards(d, q));
       fireBattleEnded(d, b.attacker, b.target);
       return;
@@ -1680,7 +1681,8 @@ export function fireDonReturned(d: Draft, returner: PlayerId, n: number, by: Pla
     (q) => fieldCards(d, q),
     (w, _card, p) => {
       if (typeof w !== 'object' || w.event !== 'donReturned') return false;
-      if ((w.owner === 'you') !== (returner === p)) return false;
+      // OP-02 wave G3: `any` is either player's DON!! (QA-OP02 Q57).
+      if (w.owner !== 'any' && (w.owner === 'you') !== (returner === p)) return false;
       if (w.min !== undefined && n < w.min) return false;
       if (w.cause === 'yourEffect' && by !== p) return false;
       if (w.cause === 'opponentEffect' && by === p) return false;
@@ -1689,6 +1691,25 @@ export function fireDonReturned(d: Draft, returner: PlayerId, n: number, by: Pla
     'donReturned',
   );
 }
+
+// A DON!! card was given to a Leader or Character (OP-02 wave G1, OP02-002): "when this Leader or
+// any of your Characters is given a DON!! card". One event per DON!! card (QA-OP02 Q3: 2 given at
+// once by one effect fire twice), from the Main Phase attach, a `giveDon` action or cost, or a
+// `moveDon` (reading R2). Nothing is queued, and nothing in the state changes, without a watcher.
+hooks.donGiven = (d, target, n) => {
+  for (let i = 0; i < n; i++)
+    fire(
+      d,
+      [d.s.active, other(d.s.active)],
+      (q) => fieldCards(d, q),
+      (w, card, p) =>
+        typeof w === 'object' &&
+        w.event === 'donGiven' &&
+        !!d.s.cards[target] &&
+        pool({ s: d.s, you: p, self: card, live: true }, w.to).includes(target),
+      'donGiven',
+    );
+};
 
 /** Named-timing shorthand (CR 10-2). */
 export function fireFor(
@@ -1755,6 +1776,33 @@ function fireDelayed(d: Draft, controller: PlayerId, batch: number): void {
  * were created (official PRB02 Q&A for PRB02-005), so nothing is checked here. This runs once, as the
  * Main Phase begins, so an entry of the same turn was made before it began (W8-R4: `<=`, not `<`).
  */
+/**
+ * "At the end of this battle" (OP-02 wave G2, OP02-064): the delayed effects made during the battle
+ * now ending (CR 7-1-5-1) join the end-of-battle effects. A battle that ends early (the attacker or
+ * target left the field) still reaches its end step, so they run then too. Only one battle is ever
+ * in progress, so every such entry is this battle's.
+ */
+function fireDelayedBattle(d: Draft): void {
+  const now = d.s.delayed.filter((x) => x.at === 'endOfThisBattle');
+  if (now.length === 0) return;
+  const batch = d.s.nextMod++;
+  d.s.delayed = d.s.delayed.filter((x) => !now.includes(x));
+  d.s.pending = [
+    ...d.s.pending,
+    ...now.map((x) => ({
+      batch,
+      card: x.card,
+      key: x.key,
+      cardId: x.cardId,
+      ability: x.ability,
+      controller: x.controller,
+      timing: 'endOfThisBattle',
+      start: x.start,
+      ...(x.b ? { b: x.b } : {}),
+    })),
+  ];
+}
+
 function fireDelayedMain(d: Draft, active: PlayerId): void {
   const now = d.s.delayed.filter(
     (x) =>
@@ -1838,7 +1886,9 @@ const TIMING_WORDS: Record<string, string> = {
   endOfOpponentsTurn: "[End of Your Opponent's Turn]",
   endOfThisTurn: '(at the end of this turn)',
   startOfOpponentsNextMainPhase: "(at the start of the opponent's next Main Phase)",
+  endOfThisBattle: '(at the end of this battle)',
   donReturned: '(DON!! returned)',
+  donGiven: '(DON!! given)',
   drawn: '(card drawn)',
   onBlock: '[On Block]',
   startOfYourTurn: '(start of turn)',

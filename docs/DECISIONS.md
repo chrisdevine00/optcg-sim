@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-19 — OP-02 engine wave: a DON!!-given watcher fired per DON!!, an end-of-battle delayed step, `donReturned` over either player
+
+- **Context:** the OP-02 audit's three gaps (`docs/research/m6b-wave-op02.md`): OP02-002 Monkey.D.Garp (G1), OP02-064 Mr.2.Bon.Kurei(Bentham) (G2), OP02-071 Magellan (G3).
+- **Decision:** G1 is a DSL timing `{ event: 'donGiven'; to: Selector }` fired by a new `hooks.donGiven(d, target, n)` from every place a DON!! lands on a card (the Main Phase attach in `ops.giveDon`, the `giveDon` cost, the `giveDon` action, `moveDon`), once per DON!! card (QA-OP02 Q3), so a single hook keeps the sources in one list; the watcher matches when `to` (evaluated for the watcher) contains the card given to. G2 is a third `delayed.at`, `endOfThisBattle`, valid only in an ability that resolves during a battle (an auto on [When Attacking], [On Your Opponent's Attack] or [On Block], or a [Counter]); `runBattle`'s `end` step queues every such entry before the end-of-battle fire (a battle that ends early still reaches `end`), and a `delay` with no battle in progress registers nothing. G3 widens `donReturned` `owner` to `P | 'any'`.
+- **Versions:** no recorded game changes: the hook adds a pending entry only for a `donGiven` timing, the battle queue only for an `endOfThisBattle` entry, and `any` only for a watcher that says it, all read only by the three new scripts; ENGINE_VERSION unchanged (0.5.23).
+- **Rejected:** reusing the OP-04 `battleEnded` watcher for G2 (it needs an opponent's Character battled and still there, so it misses an attack on the Leader and QA-OP02 Q45); reading the `DonGiven` engine events to fire G1 (the event stream is output, not a rules input); one event per giving instruction with the count (Q3 rules the card gives −1 per DON!!).
+
 ## 2026-12-19 — OP-04 engine wave: an end-of-battle watcher with the battled card as subject, a battle-K.O. qualifier, the attacker's power; G4 stays script-side
 
 - **Context:** the OP-04 audit's four S gaps (`docs/research/m6b-wave-op04.md`): OP04-047 Ice Oni (G1), OP04-086 Chinjao (G2), OP04-069 Mr.2.Bon.Kurei(Bentham) (G3), OP04-048 Sasaki (G4).
