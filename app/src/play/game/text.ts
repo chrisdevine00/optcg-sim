@@ -118,6 +118,8 @@ export function modifierWords(e: GameEvent): string {
       return 'can also attack active Characters';
     case 'cannotAttackTarget':
       return 'cannot attack some cards';
+    case 'playerCannotAttackTarget':
+      return 'your cards cannot attack some cards';
     case 'skipRefreshDon':
       return `${String(e.amount)} rested DON!! stay rested next Refresh Phase`;
     case 'replacement':

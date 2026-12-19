@@ -1,319 +1,433 @@
 {
  "source": "https://en.onepiece-cardgame.com/pdf/qa_op06.pdf?20240419",
- "checked": "2026-12-06",
+ "checked": "2026-12-18",
  "rulings": [
   {
    "n": 1,
    "card": "OP06-002",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A 7000-power attacker's [Banish] is lost when a Counter Event lowers its power to 6000 or less; the battle is processed without it.",
+   "test": "engine/test/cards/OP06-002.test.ts > a timed boost to 7000 gives it, and it is lost when the power drops back (QA-OP06 Q1)"
   },
   {
    "n": 2,
    "card": "OP06-006",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Saga's end-of-turn trash of a {FILM} Character still happens after Saga has left the field.",
+   "test": "engine/test/cards/OP06-006.test.ts > still trashes a {FILM} Character at the end of the turn when Saga has left the field (QA-OP06 Q2)"
   },
   {
    "n": 3,
    "card": "OP06-009",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 1 DON!! given and 5000 power, Shuraiya's base becomes the Leader's power and its own DON!! add on top (6000).",
+   "test": "engine/test/cards/OP06-009.test.ts > its own DON!! add on top of the new base power (QA-OP06 Q3)"
   },
   {
    "n": 4,
    "card": "OP06-009",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "After [Blocker] and [On Block] copy the attacking Leader's power (DON!! included), a Counter may still raise the Character.",
+   "test": "engine/test/cards/OP06-009.test.ts > [On Block]: takes the attacking Leader's power (DON!! included) and a Counter may still raise it (QA-OP06 Q4)"
   },
   {
    "n": 5,
    "card": "OP06-009",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [When Attacking] reads the Leader's power when it resolves; a later Counter on the Leader does not change Shuraiya's power.",
+   "test": "engine/test/cards/OP06-009.test.ts > reads the Leader's power when the effect resolves: a later Counter does not change it (QA-OP06 Q5)"
   },
   {
    "n": 6,
    "card": "OP06-013",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Activating [Trigger] runs the [On Play] effect but the card is not played onto the field.",
+   "test": "engine/test/cards/OP06-013.test.ts > [Trigger]: activates the [On Play] effect, and the card is not played (QA-OP06 Q6)"
   },
   {
    "n": 7,
    "card": "OP06-014",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The +1000 bonus goes to one card, never split: 2 Characters cannot each get +1000.",
+   "test": "engine/test/cards/OP06-014.test.ts > the whole bonus goes to ONE card, never split between Characters (QA-OP06 Q7)"
   },
   {
    "n": 8,
    "card": "OP06-018",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The +3000 and +1000 may be given to different Leader or Character cards.",
+   "test": "engine/test/cards/OP06-018.test.ts > [Main]: +3000 power to a Leader or Character; then with an opponent Character of 7000 power or more, +1000 to up to 1 (a different card may be chosen, QA-OP06 Q8)"
   },
   {
    "n": 9,
    "card": "OP06-023",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The chosen rested Leader becomes active in its refresh phase but cannot attack that turn.",
+   "test": "engine/test/cards/OP06-023.test.ts > [On Play] trash 1 card: up to 1 of your opponent's rested Leader cannot attack until the end of their next turn"
   },
   {
    "n": 10,
    "card": "OP06-024",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Ikaros Much cannot play OP06-034 Hyouzou with its [On Play].",
+   "test": "engine/test/cards/OP06-024.test.ts > [Hyouzou] cannot be played by this effect (QA-OP06 Q10)"
   },
   {
    "n": 11,
    "card": "OP06-024",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Life card is still added to the hand when no Character was played from the hand.",
+   "test": "engine/test/cards/OP06-024.test.ts > the Life card is added even when nothing was played (QA-OP06 Q11)"
   },
   {
    "n": 12,
    "card": "OP06-026",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "After the [On Play], no Leader or Character of yours may attack the opponent's Leader, the one set active included.",
+   "test": "engine/test/cards/OP06-026.test.ts > Q12: then no Leader or Character of yours can attack the Leader, the one set active included; a rested Character still can be attacked"
   },
   {
    "n": 13,
    "card": "OP06-026",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [On Play] may be activated after you have already attacked the opponent's Leader that turn.",
+   "test": "engine/test/cards/OP06-026.test.ts > Q13: it can be activated after you have already attacked the Leader"
   },
   {
    "n": 14,
    "card": "OP06-028",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Life card is still added when no DON!! card was set active.",
+   "test": "engine/test/cards/OP06-028.test.ts > the Life card is added even when no DON!! was set active (QA-OP06 Q14)"
   },
   {
    "n": 15,
    "card": "OP06-035",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Life card is still added when nothing was rested.",
+   "test": "engine/test/cards/OP06-035.test.ts > Q15: the Life card is added also when nothing was rested"
   },
   {
    "n": 16,
    "card": "OP06-038",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 8 or more rested cards, counting the DON!! rested to pay, the Counter gives +4000 in total.",
+   "test": "engine/test/cards/OP06-038.test.ts > Q16: with 8 or more rested cards, the DON!! rested to pay it included, the card gains +2000 more (total +4000)"
   },
   {
    "n": 17,
    "card": "OP06-038",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "DON!! given to the Leader do not count as rested cards: 7 rested cards give only +2000.",
+   "test": "engine/test/cards/OP06-038.test.ts > Q17: 7 rested cards (3 DON!! given to the Leader do not count) give only +2000"
   },
   {
    "n": 18,
    "card": "OP06-042",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A DON!! card returned to the DON!! deck by the opponent's effect during your turn also triggers the draw.",
+   "test": "engine/test/cards/OP06-042.test.ts > Q18: a DON!! card returned by an opponent's effect also draws"
   },
   {
    "n": 19,
    "card": "OP06-043",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [Activate: Main] cannot be used when neither field has a Character with a cost of 2 or less.",
+   "test": "engine/test/cards/OP06-043.test.ts > Q19: not usable when neither field has a Character with a cost of 2 or less"
   },
   {
    "n": 20,
    "card": "OP06-044",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "An Event's [Trigger] activated during your turn does not count for Gion's [Your Turn] effect.",
+   "test": "engine/test/cards/OP06-044.test.ts > Q20: an Event's [Trigger] activated during your turn does not count"
   },
   {
    "n": 21,
    "card": "OP06-048",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "An Event's [Trigger] is not an Event activation for Zeff's [Your Turn] effect.",
+   "test": "engine/test/cards/OP06-048.test.ts > Q21: an Event's [Trigger] is not an activation"
   },
   {
    "n": 22,
    "card": "OP06-048",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Zeff's trash of 4 happens after the opponent's [Blocker] changes the target; Zeff may then be placed at the deck bottom by the [On Block].",
+   "test": "engine/test/cards/OP06-048.test.ts > Q22: Zeff trashes 4 first, then an opponent [On Block] effect may place Zeff at the deck bottom"
   },
   {
    "n": 23,
    "card": "OP06-051",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent chooses which of their Characters is returned to their hand.",
+   "test": "engine/test/cards/OP06-051.test.ts > [On Play] you may trash 2 cards from your hand: your opponent returns 1 of their Characters to their hand"
   },
   {
    "n": 24,
    "card": "OP06-054",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "If the hand reaches 6 or more after [Blocker], the battle goes on with the blocker as the attack target.",
+   "test": "engine/test/cards/OP06-054.test.ts > Q24: if the hand grows to 6 after the block, the battle goes on with this Character as the target"
   },
   {
    "n": 25,
    "card": "OP06-056",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The owner of the 2 Characters placed at the deck bottom chooses their order.",
+   "test": "engine/test/cards/OP06-056.test.ts > Q25: the owner of the two cards chooses their order"
   },
   {
    "n": 26,
    "card": "OP06-056",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The player using the card is not allowed to know the order the opponent's Characters are placed.",
+   "test": "engine/test/cards/OP06-056.test.ts > Q26: the player using the card is not told the order (events and views are identical for both answers)"
   },
   {
    "n": 27,
    "card": "OP06-058",
    "verdict": "tested",
-   "about": "The owner of the Characters being placed at the bottom decides their order.",
-   "test": "engine/test/qa/qa_op06.test.ts > Q27: the owner of the two Characters (not the player of the Event) chooses the order they go to the bottom"
+   "about": "The owner of the 2 Characters placed at the deck bottom chooses their order (Gravity Blade).",
+   "test": "engine/test/cards/OP06-058.test.ts > Q27: the owner of the two cards chooses their order"
   },
   {
    "n": 28,
    "card": "OP06-058",
    "verdict": "tested",
-   "about": "You are not entitled to know the order in which the opponent's Characters go to the bottom of their deck.",
-   "test": "engine/test/qa/qa_op06.test.ts > Q28: the player of the Event is not told the order: the cards at the bottom of the opponent deck stay hidden"
+   "about": "The player using the card is not allowed to know the order (Gravity Blade).",
+   "test": "engine/test/cards/OP06-058.test.ts > Q28: the player using the card is not told the order (events and views are identical for both answers)"
   },
   {
    "n": 29,
    "card": "OP06-061",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The -2000 power and [Rush] last the turn even when the DON!! count passes the opponent's later.",
+   "test": "engine/test/cards/OP06-061.test.ts > QA-OP06 Q29: the power loss and [Rush] stay when the DON!! count passes the opponent later"
   },
   {
    "n": 30,
    "card": "OP06-065",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [On Play] may return an opponent Character with cost 2 to the hand.",
+   "test": "engine/test/cards/OP06-065.test.ts > QA-OP06 Q30: the cost-2 Character may be returned to the hand"
   },
   {
    "n": 31,
    "card": "OP06-072",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "If the opponent's [When Attacking] returns their DON!! so the gap is under 2, [Blocker] cannot be activated.",
+   "test": "engine/test/cards/OP06-072.test.ts > QA-OP06 Q31: if the opponent's [When Attacking] returns their DON!! so the gap is under 2, [Blocker] cannot be activated"
   },
   {
    "n": 32,
    "card": "OP06-074",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Negating does not reset a Character's power: a +1000 buff stays (6000, not K.O.'d).",
+   "test": "engine/test/cards/OP06-074.test.ts > QA-OP06 Q32: negating does not reset the power: a Character with a +1000 buff (6000) is not K.O.d"
   },
   {
    "n": 33,
    "card": "OP06-074",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The K.O.'d Character's [On K.O.] effect is negated and does not activate.",
+   "test": "engine/test/cards/OP06-074.test.ts > QA-OP06 Q33: the K.O.d Character's [On K.O.] is negated and does not activate"
   },
   {
    "n": 34,
    "card": "OP06-074",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The power read is the current power: a 7000 Character lowered to 5000 can be K.O.'d.",
+   "test": "engine/test/cards/OP06-074.test.ts > QA-OP06 Q34: the power is the current power: a 7000 Character lowered to 5000 is K.O.d, no power is reset"
   },
   {
    "n": 35,
    "card": "OP06-074",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character that cannot be K.O.'d by effects this turn is not K.O.'d.",
+   "test": "engine/test/cards/OP06-074.test.ts > QA-OP06 Q35: a Character that cannot be K.O.'d by effects this turn stays on the field (negated)"
   },
   {
    "n": 36,
    "card": "OP06-074",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Effects the negated Character already gave stay (the Leader keeps +2000).",
+   "test": "engine/test/cards/OP06-074.test.ts > QA-OP06 Q36: effects the negated Character already gave stay (a +2000 on the Leader is kept)"
   },
   {
    "n": 37,
    "card": "OP06-074",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A negated Character can still be targeted by another card's effect that turn.",
+   "test": "engine/test/cards/OP06-074.test.ts > QA-OP06 Q37: a negated Character can still be targeted by another effect this turn"
   },
   {
    "n": 38,
    "card": "OP06-074",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A negated Character is not a Character with no base effect.",
+   "test": "engine/test/cards/OP06-074.test.ts > QA-OP06 Q38: a negated Character is not \"a Character with no base effect\" (that reads the printed text)"
   },
   {
    "n": 39,
    "card": "OP06-080",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The card trashed as the cost may be the one played.",
+   "test": "engine/test/cards/OP06-080.test.ts > QA-OP06 Q39: the card trashed as the cost may be the one played"
   },
   {
    "n": 40,
    "card": "OP06-083",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Negating does not reset Oars's power: a +1000 buff stays.",
+   "test": "engine/test/cards/OP06-083.test.ts > QA-OP06 Q40: negating does not reset the power (a +1000 buff stays)"
   },
   {
    "n": 41,
    "card": "OP06-083",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A [Banish] Oars was given stays after negation: no [Trigger] is activated and the Life card is trashed.",
+   "test": "engine/test/cards/OP06-083.test.ts > QA-OP06 Q41: a [Banish] Oars was given stays after the negation: no [Trigger] is activated, the Life card is trashed"
   },
   {
    "n": 42,
    "card": "OP06-083",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character negated by this effect can still be targeted by another effect that turn.",
+   "test": "engine/test/cards/OP06-083.test.ts > QA-OP06 Q42, Q43 (as worded for a negated Character): it can still be targeted, and it is not \"no base effect\""
   },
   {
    "n": 43,
    "card": "OP06-083",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A negated Character is not a Character with no base effect.",
+   "test": "engine/test/cards/OP06-083.test.ts > QA-OP06 Q42, Q43 (as worded for a negated Character): it can still be targeted, and it is not \"no base effect\""
   },
   {
    "n": 44,
    "card": "OP06-086",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With only 1 Character card played, it is played active, not rested.",
+   "test": "engine/test/cards/OP06-086.test.ts > QA-OP06 Q44: with only one card chosen it is played active"
   },
   {
    "n": 45,
    "card": "OP06-092",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Trashing the opponent's Character by mode 1 does not activate its [On K.O.].",
+   "test": "engine/test/cards/OP06-092.test.ts > mode 1 does not fire the trashed Character [On K.O.] (Q&A OP06 Q45)"
   },
   {
    "n": 46,
    "card": "OP06-092",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Mode 1 trashes a Character that cannot be K.O.'d (it is a trash, not a K.O.).",
+   "test": "engine/test/cards/OP06-092.test.ts > mode 1 is a trash, not a K.O.: it works on a Character that cannot be K.O.d (Q&A OP06 Q46)"
   },
   {
    "n": 47,
    "card": "OP06-092",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Mode 2 may be chosen with fewer than 3 cards in the opponent's trash; all of them are placed.",
+   "test": "engine/test/cards/OP06-092.test.ts > mode 2 with fewer than 3 cards in the trash places all of them (Q&A OP06 Q47)"
   },
   {
    "n": 48,
    "card": "OP06-102",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent's Stage with a cost of 1 may be placed at the bottom of their deck to pay.",
+   "test": "engine/test/cards/OP06-102.test.ts > Q48: the opponent's cost-1 Stage may pay; then K.O. up to 1 opponent Character with a cost of 2 or less"
   },
   {
    "n": 49,
    "card": "OP06-103",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character whose power was lowered below 0 cannot be placed in Life (a power below 0 is not 0).",
+   "test": "engine/test/cards/OP06-103.test.ts > a power below 0 is not 0 (Q&A OP06 Q49)"
   },
   {
    "n": 50,
    "card": "OP06-106",
    "verdict": "tested",
-   "about": "The card added from hand to Life is placed face-down and not shown to the opponent.",
-   "test": "engine/test/qa/qa_op06.test.ts > Q50: the card added from hand to Life is placed face-down and is not shown to the opponent"
+   "about": "The card added from the hand to the Life cards is placed face-down without showing it to the opponent.",
+   "test": "engine/test/cards/review-op06/OP06-106-q50.test.ts > OP01-041 Kouzuki Momonosuke may be added to the Life cards (Hiyori names no exclusion)"
   },
   {
    "n": 51,
    "card": "OP06-107",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Momonosuke's [On Play] cannot add OP01-041 Kouzuki Momonosuke (or itself) to the Life cards (the text says other than [Kouzuki Momonosuke]).",
+   "test": "engine/test/cards/OP06-107.test.ts > cannot add itself or another card named [Kouzuki Momonosuke] (Q&A OP06 Q51)"
   },
   {
    "n": 52,
    "card": "OP06-111",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent's Stage with a cost of 1 may be placed at the bottom of their deck to pay.",
+   "test": "engine/test/cards/OP06-111.test.ts > Q52: the opponent's cost-1 Stage may pay; then rest up to 1 opponent Character with a cost of 4 or less"
   },
   {
    "n": 53,
    "card": "OP06-114",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent's Stage with a cost of 1 may be placed at the bottom of their deck to pay.",
+   "test": "engine/test/cards/OP06-114.test.ts > Q53: the opponent's cost-1 Stage may pay; look at 5, add an [Upper Yard] or {Shandian Warrior} card, the rest to the bottom"
   },
   {
    "n": 54,
    "card": "OP06-115",
    "verdict": "tested",
-   "about": "With 0 Life and an empty hand, the [Trigger] can still add the top deck card to Life.",
-   "test": "engine/test/qa/qa_op06.test.ts > Q54: with 0 Life and no card in hand the [Trigger] can still add the top card of the deck to Life"
+   "about": "With 0 Life and 0 cards in hand the [Trigger] may still add the top deck card to Life.",
+   "test": "engine/test/cards/OP06-115.test.ts > Q54: with 0 Life and 0 cards in hand the add still happens (nothing is left to trash)"
   },
   {
    "n": 55,
    "card": "OP06-118",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A declined [When Attacking] may still be used on the second attack after [Activate: Main].",
+   "test": "engine/test/cards/OP06-118.test.ts > declined [When Attacking] may still be used on a second attack (Q&A OP06 Q55)"
   },
   {
    "n": 56,
    "card": "OP06-083",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character played this turn still cannot attack after being set active (no [Rush]).",
+   "test": "engine/test/cards/OP06-083.test.ts > QA-OP06 Q56: played this turn, Oars still cannot attack after the negation"
   },
   {
    "n": 57,
    "card": "OP06-086",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The player orders the [On Play] effects of both played Characters.",
+   "test": "engine/test/cards/OP06-086.test.ts > QA-OP06 Q57: both played Characters' [On Play] effects are ordered by their player"
   },
   {
    "n": 58,
    "card": "OP06-086",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character trashed by the 5-Character rule before its [On Play] resolves does not resolve it.",
+   "test": "engine/test/cards/OP06-086.test.ts > QA-OP06 Q58: a Character trashed by the 5-Character rule before its [On Play] resolves does not resolve it"
   },
   {
    "n": 59,
    "card": "OP06-091",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "This effect never trashes cards from the opponent's deck.",
+   "test": "engine/test/cards/OP06-091.test.ts > never trashes the opponent's deck (Q&A OP06 Q59)"
   },
   {
    "n": 60,
    "card": "OP06-042",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "After Reiju's [On Play] draws 2, the Leader's [Your Turn] may draw 1 more to reach 8 cards in hand (a DON!! returned as the cost counts).",
+   "test": "engine/test/cards/OP06-042.test.ts > Q60: the draw has no hand limit (8 cards in hand is fine)"
   },
   {
    "n": 61,
    "card": "OP06-116",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "In the damage mode with fewer than 1 opponent Life, no damage is dealt and no Life card is added to the hand.",
+   "test": "engine/test/cards/OP06-116.test.ts > mode 2 with 2 opponent Life does nothing, and no Life card is added (Q&A OP06 Q61)"
   }
  ]
 }

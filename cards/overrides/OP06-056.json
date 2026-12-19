@@ -1,7 +1,14 @@
 {
   "id": "OP06-056",
-  "verified": false,
-  "sources": [],
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/OP06-056",
+      "date": "2026-12-18",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
   "fields": {
     "triggerText": {
       "value": "Activate this card's [Main] effect.",
@@ -9,5 +16,5 @@
       "source": "https://onepiece.limitlesstcg.com/cards/OP06-056"
     }
   },
-  "note": "Text fix from the every-card OP-06 audit (2026-12-18, docs/research/m6b-audit/OP-06.md section 5); verify against the official list at scripting."
+  "note": "Text fix from the every-card OP-06 audit (2026-12-18); verified against Limitless at scripting."
 }

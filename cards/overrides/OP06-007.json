@@ -8,5 +8,14 @@
       "use": "cross-check"
     }
   ],
-  "keywords": []
+  "keywords": [],
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "[On play]",
+      "replace": "[On Play]",
+      "note": "Lower-case p upstream; the official card prints [On Play].",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP06-007"
+    }
+  ]
 }

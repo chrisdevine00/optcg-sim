@@ -159,6 +159,11 @@ export type ModKind =
   /** This card cannot attack a card matching `filter` (M6b wave 5 G47). */
   | 'cannotAttackTarget'
   /**
+   * On a player's Leader: none of that player's Leader or Characters can attack a card matching
+   * `filter`, those played later included (OP-06 wave G3, OP06-026, QA-OP06 Q12).
+   */
+  | 'playerCannotAttackTarget'
+  /**
    * On a player's Leader: `amount` of that player's rested DON!! cards stay rested through their
    * next Refresh Phase (M6b wave 5 G48).
    */
@@ -184,7 +189,7 @@ export interface Modifier {
   keyword?: string;
   /** For `grantAttribute`: the attribute (G59). */
   attribute?: string;
-  /** For `cannotPlay`, `playCost` and `cannotAttackTarget`: which cards. */
+  /** For `cannotPlay`, `playCost`, `cannotAttackTarget` and `playerCannotAttackTarget`: which cards. */
   filter?: Filter;
   /**
    * For `replacement`: the replacement ability, whose id is `mod-<id>` (D6). For `attackCost`: an
