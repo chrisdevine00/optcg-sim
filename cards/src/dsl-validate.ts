@@ -214,7 +214,10 @@ interface Ctx {
   abKind?: string;
   /** The ability is a permanent that works from the hand (G63). */
   abHand?: boolean;
-  /** The ability is an auto on [On Your Opponent's Attack] (D3: only it has an attack to redirect). */
+  /**
+   * The ability is an auto on [On Your Opponent's Attack] or (EB-01 wave G4) a [Counter], used only
+   * during the opponent's attack (D3: only these have an attack to redirect).
+   */
   onOppAttack?: boolean;
   /** Every timing of the auto ability is `onOpponentAttack`, so there is an attacker to read (G71). */
   attackerOk?: boolean;
@@ -1473,7 +1476,8 @@ function action(c: Ctx, path: string, v: unknown): void {
       // Only an [On Your Opponent's Attack] has an attack whose target can change (D3).
       fields(c, p, x, ['to']);
       if (!isObj(x)) return;
-      if (!c.onOppAttack) err(c, p, "redirectAttack is for an auto ability on 'onOpponentAttack'");
+      if (!c.onOppAttack)
+        err(c, p, "redirectAttack is for an auto ability on 'onOpponentAttack' or a [Counter]");
       selector(c, `${p}.to`, x.to);
       zonesIn(c, `${p}.to`, x.to, ['leader', 'characters'], 'only your Leader or a Character');
       ownerYou(c, `${p}.to`, x.to, 'the attack is redirected to your own card');
@@ -2248,7 +2252,9 @@ function ability(c: Ctx, path: string, v: unknown, ids: Set<string>): void {
   c.revealed = new Set();
   c.abKind = typeof v.kind === 'string' ? v.kind : undefined;
   c.abHand = v.kind === 'permanent' && v.zone === 'hand';
-  c.onOppAttack = v.kind === 'auto' && Array.isArray(v.when) && v.when.includes('onOpponentAttack');
+  c.onOppAttack =
+    (v.kind === 'auto' && Array.isArray(v.when) && v.when.includes('onOpponentAttack')) ||
+    (v.kind === 'activate' && v.when === 'counter');
   c.attackerOk =
     v.kind === 'auto' &&
     Array.isArray(v.when) &&

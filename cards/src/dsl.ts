@@ -706,7 +706,9 @@ export type Action =
    * "Change the attack target to the selected card" (D3): during an opponent's attack, before the
    * Block Step, the target becomes the card `to` chooses among your Leader and Characters, active or
    * rested. [When Attacking] and [On Your Opponent's Attack] do not fire again; a Blocker may still
-   * be declared against the new target (but not by it).
+   * be declared against the new target (but not by it). Also from a [Counter] (EB-01 wave G4,
+   * EB01-038): the Block Step is over, so the new target cannot block (QA-EB01 Q14), and with a
+   * blocker already declared the target does not change.
    */
   | { redirectAttack: { to: Selector } }
   | { select: Selector };
