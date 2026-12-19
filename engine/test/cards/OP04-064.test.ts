@@ -1,7 +1,6 @@
 /** OP04-064 Ms. All Sunday. */
 import { describe, expect, it } from 'vitest';
 import { addMost, dec, don, hand, option, play } from './helpers.ts';
-import { withAbilities, type Ability } from '../../src/testing.ts';
 import { damageWith, ids, mk, WS_LEADER } from './helpers-op04g3.ts';
 
 const ID = 'OP04-064';
@@ -41,18 +40,8 @@ describe('OP04-064 Ms. All Sunday', () => {
   });
 
   it('Q40: a DON!! a Leader effect adds after the cost is counted for the draw (4 left, +1 Leader, +1 [On Play] = 6)', () => {
-    const g = damageWith(ID, { leader: WS_LEADER, costArea: { active: 6, rested: 0 } });
-    // Stand-in for the Leader [Crocodile OP04-058]'s [Opponent's Turn] watcher.
-    g.state = withAbilities(g.state, WS_LEADER, [
-      {
-        id: 'l',
-        kind: 'auto',
-        when: [{ event: 'donReturned', owner: 'you', cause: 'yourEffect' }],
-        oncePerTurn: true,
-        conditions: [{ opponentsTurn: true }],
-        effect: [{ do: { addDon: [{ n: 1, state: 'active', upTo: true }] } }],
-      } as unknown as Ability,
-    ]);
+    // The real Leader [OP04-058 Crocodile]: [Opponent's Turn] [Once Per Turn] a DON!! you return by your effect adds 1 active.
+    const g = damageWith(ID, { leader: 'OP04-058', costArea: { active: 6, rested: 0 } });
     g.act({ type: 'trigger', activate: true });
     for (let i = 0; i < 4 && ['order', 'choose'].includes(dec(g)?.kind ?? ''); i++) {
       if (dec(g)!.kind === 'order') g.act(g.legal().find((x) => x.type === 'order')!);

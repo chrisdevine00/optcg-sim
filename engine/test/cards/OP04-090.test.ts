@@ -57,6 +57,30 @@ describe('OP04-090 Monkey.D.Luffy', () => {
     expect(g.zone('p1', 'trash')).toHaveLength(0);
   });
 
+  it('QA-OP04 Q61: the player chooses the order of the 7 cards and they land at the bottom in that order', () => {
+    const cards = [V.c1, V.c2, V.c3, V.c4, V.c5, 'OP01-006', 'OP01-004'];
+    const g = start(0, true, { trash: cards, deck: [V.c2] });
+    g.act({ type: 'activate', card: luffy(g), ability: 'reset' });
+    if (dec(g)?.kind === 'optional') accept(g);
+    if (dec(g)?.kind === 'choose')
+      pick(
+        g,
+        g.zone('p1', 'trash').map((c) => c.instance),
+      );
+    // Not the order the cards were in the trash: the player picks the top-to-bottom order.
+    const want = ['OP01-004', V.c5, V.c1, 'OP01-006', V.c3, V.c4, V.c2];
+    for (const card of want.slice(0, 6)) {
+      // (the last card is placed without a choice)
+      expectDecision(g, 'order', 'p1');
+      const a = g
+        .legal()
+        .filter((x) => x.type === 'order')
+        .find((x) => g.card((x as { first: string }).first).card === card)!;
+      g.act(a);
+    }
+    expect(g.zone('p1', 'deck').map((c) => c.card)).toEqual([V.c2, ...want]);
+  });
+
   it('must not be offered with only 6 cards in the trash', () => {
     const g = start(6);
     expect(canActivate(g, luffy(g), 'reset')).toBe(false);

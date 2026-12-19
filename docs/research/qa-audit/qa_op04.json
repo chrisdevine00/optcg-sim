@@ -5,42 +5,58 @@
   {
    "n": 1,
    "card": "OP04-002",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [Activate: Main] cost can be paid when the active Leader is at 0 power; it goes to -5000.",
+   "test": "engine/test/cards/OP04-002.test.ts > QA-OP04 Q1: payable when the active Leader is already at 0 power (it goes to -5000)"
   },
   {
    "n": 2,
    "card": "OP04-003",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Base power is the power printed on the card; buffs and lowerings do not change it.",
+   "test": "engine/test/cards/OP04-003.test.ts > QA-OP04 Q2: base power is the printed power, so a buff or a lowering does not move a Character in or out"
   },
   {
    "n": 3,
    "card": "OP04-004",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With fewer rested DON!! than Alabasta Characters, the player picks as many Characters as rested DON!! and gives each 1.",
+   "test": "engine/test/cards/OP04-004.test.ts > QA-OP04 Q3: with fewer rested DON!! than targets, the player picks which Characters get one"
   },
   {
    "n": 4,
    "card": "OP04-004",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The DON!! given must be a rested one from the cost area, never one already given to a Character.",
+   "test": "engine/test/cards/OP04-004.test.ts > QA-OP04 Q4: only rested DON!! in the cost area, never one already given to a Character"
   },
   {
    "n": 5,
    "card": "OP04-006",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [When Attacking] cost can be paid when the active Leader is at 0 power (-5000).",
+   "test": "engine/test/cards/OP04-006.test.ts > QA-OP04 Q5: payable when the active Leader is already at 0 power"
   },
   {
    "n": 6,
    "card": "OP04-008",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The -3000 and the K.O. of a 0-power-or-less Character may take different Characters.",
+   "test": "engine/test/cards/OP04-008.test.ts > QA-OP04 Q6: the K.O. may take a different Character than the one lowered"
   },
   {
    "n": 7,
    "card": "OP04-009",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [When Attacking] cost can be paid when the active Leader is at 0 power (-5000).",
+   "test": "engine/test/cards/OP04-009.test.ts > QA-OP04 Q7: payable when the active Leader is already at 0 power"
   },
   {
    "n": 8,
    "card": "OP04-011",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The top-of-deck reveal on attacking is mandatory.",
+   "test": "engine/test/cards/OP04-011.test.ts > QA-OP04 Q8: the reveal is mandatory (no prompt to decline it)"
   },
   {
    "n": 9,
@@ -52,206 +68,282 @@
   {
    "n": 10,
    "card": "OP04-017",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With the Leader active the Counter can give one card -3000 in total (both parts on the same card).",
+   "test": "engine/test/cards/OP04-017.test.ts > QA-OP04 Q10: the same card may take both (-3000 in all)"
   },
   {
    "n": 11,
    "card": "OP04-018",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Main effect cannot put -4000 in total on one Character; two different Characters take -2000 each.",
+   "test": "engine/test/cards/OP04-018.test.ts > QA-OP04 Q11: two different Characters, never -4000 on one (a chosen Character is not offered again)"
   },
   {
    "n": 12,
    "card": "OP04-019",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [End of Your Turn] effect cannot set DON!! already given to a Character as active; only cost-area DON!!.",
+   "test": "engine/test/cards/OP04-019.test.ts > QA-OP04 Q12: a DON!! given to a Character is not set active (cost area only)"
   },
   {
    "n": 13,
    "card": "OP04-020",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A DON!! made active by another [End of Your Turn] effect can be rested to pay this effect's cost.",
+   "test": "engine/test/cards/OP04-020.test.ts > QA-OP04 Q13: a DON!! made active by another [End of Your Turn] effect can pay the (1)"
   },
   {
    "n": 14,
    "card": "OP04-024",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Sugar's [Opponent's Turn] effect can be used while Sugar is rested.",
+   "test": "engine/test/cards/OP04-024.test.ts > works while Sugar is rested (Q14)"
   },
   {
    "n": 15,
    "card": "OP04-024",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Once Per Turn and not optional: the first Character the opponent plays is the one it rests; it cannot be saved for the next.",
+   "test": "engine/test/cards/OP04-024.test.ts > is Once Per Turn and not optional: the first Character played is the one that counts (Q15), the next one starts nothing"
   },
   {
    "n": 16,
    "card": "OP04-024",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [On Play] still rests a cost 4 or less Character when the Leader lacks the {Donquixote Pirates} type.",
+   "test": "engine/test/cards/OP04-024.test.ts > [On Play]: rests up to 1 opposing Character with a cost of 4 or less (4 yes, 5 no), with no Leader type needed (Q16)"
   },
   {
    "n": 17,
    "card": "OP04-024",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "If the opponent's [On Play] K.O.s Sugar, Sugar's [Opponent's Turn] effect cannot be used for that Character.",
+   "test": "engine/test/cards/OP04-024.test.ts > does not resolve when the played Character's [On Play] K.O.s Sugar (Q17)"
   },
   {
    "n": 18,
    "card": "OP04-026",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The end-of-turn DON!! set active still happens after the Character has left the field.",
+   "test": "engine/test/cards/OP04-026.test.ts > the end-of-turn DON!! is still set when Senor Pink has left the field (Q18)"
   },
   {
    "n": 19,
    "card": "OP04-028",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "DON!! made active by another [End of Your Turn] effect count; the controller chooses the order.",
+   "test": "engine/test/cards/OP04-028.test.ts > Q19: DON!! set active by another [End of Your Turn] effect count; the order is the controller's"
   },
   {
    "n": 20,
    "card": "OP04-031",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character chosen to stay rested that becomes active again before the Refresh Phase is not rested.",
+   "test": "engine/test/cards/OP04-031.test.ts > Q20: a chosen card that becomes active again before the Refresh Phase is not rested afterwards"
   },
   {
    "n": 21,
    "card": "OP04-031",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The player who activated the [On Play] chooses which Leader or Characters stay rested.",
+   "test": "engine/test/cards/OP04-031.test.ts > [On Play]: only rested Leader and Character cards of your opponent can be chosen, by the controller (Q21)"
   },
   {
    "n": 22,
    "card": "OP04-031",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Up to 3 of the opponent's Characters can be chosen (the total stays rested).",
+   "test": "engine/test/cards/OP04-031.test.ts > up to a total of 3 stay rested in their next Refresh Phase; the others become active (Q22: 3 Characters)"
   },
   {
    "n": 23,
    "card": "OP04-033",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Without the {Donquixote Pirates} type on the Leader the DON!! cannot be set active.",
+   "test": "engine/test/cards/OP04-033.test.ts > Q23: must not fire without a {Donquixote Pirates} Leader: no rest and no DON!! either"
   },
   {
    "n": 24,
    "card": "OP04-033",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The end-of-turn DON!! set active still happens after the Character has left the field.",
+   "test": "engine/test/cards/OP04-033.test.ts > Q24: the end-of-turn DON!! is still set when Machvise has left the field"
   },
   {
    "n": 25,
    "card": "OP04-034",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "DON!! made active by another [End of Your Turn] effect are counted for the active-DON!! condition.",
+   "test": "engine/test/cards/OP04-034.test.ts > Q25: DON!! set active by another [End of Your Turn] effect count (2 active + Dellinger = 3)"
   },
   {
    "n": 26,
    "card": "OP04-035",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Setting the attacked Character active does not nullify the attack; the target is already set.",
+   "test": "engine/test/cards/OP04-035.test.ts > Q26: setting the attacked Character active does not nullify the attack"
   },
   {
    "n": 27,
    "card": "OP04-035",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A [Blocker] set active by the Counter cannot block this battle; the Block Step has ended.",
+   "test": "engine/test/cards/OP04-035.test.ts > Q27: a [Blocker] set active by it cannot block this battle (the Block Step is over)"
   },
   {
    "n": 28,
    "card": "OP04-036",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The card cannot be activated from hand in the Main Phase; it is a [Counter] timing only.",
+   "test": "engine/test/cards/OP04-036.test.ts > Q28: cannot be activated in the Main Phase (a [Counter] timing only)"
   },
   {
    "n": 29,
    "card": "OP04-038",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Character just rested may be the one K.O.'d afterwards.",
+   "test": "engine/test/cards/OP04-038.test.ts > Q29: the Character just rested may be the one K.O.d"
   },
   {
    "n": 30,
    "card": "OP04-040",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With a cost 8 or more Character and 4 or fewer Life and hand cards, the draw can be chosen instead of adding to Life.",
+   "test": "engine/test/cards/OP04-040.test.ts > QA-OP04 Q30: with a cost 8 Character the draw can be chosen instead of adding to Life"
   },
   {
    "n": 31,
    "card": "OP04-043",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The player's own Character can be returned to their hand (or deck bottom).",
+   "test": "engine/test/cards/OP04-043.test.ts > Q31: your own Character may be chosen, and it goes to your hand"
   },
   {
    "n": 32,
    "card": "OP04-043",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The player who activated the effect chooses hand or deck bottom for the returned Character.",
+   "test": "engine/test/cards/OP04-043.test.ts > [DON!! x1] [When Attacking]: returns a Character with a cost of 2 or less to its owner's hand, the activating player choosing the mode (Q32)"
   },
   {
    "n": 33,
    "card": "OP04-046",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Two [Plague Rounds] or two [Ice Oni] can be added to the hand.",
+   "test": "engine/test/cards/OP04-046.test.ts > Q33: both cards may have the same name (2 [Plague Rounds])"
   },
   {
    "n": 34,
    "card": "OP04-047",
    "verdict": "tested",
-   "about": "A Character K.O.'d in Ice Oni's battle is trashed, not placed at the bottom of the deck.",
+   "about": "The Character K.O.'d in the battle is trashed, not placed at the bottom of the deck.",
    "test": "engine/test/cards/OP04-047.test.ts > QA-OP04 Q34: a Character K.O.'d in the battle stays in the trash"
   },
   {
    "n": 35,
    "card": "OP04-053",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Activating an Event's [Trigger] is not activating an Event, so the [DON!! x1] draw does not happen.",
+   "test": "engine/test/cards/OP04-053.test.ts > Q35: an Event's [Trigger] is not an Event activation: Page One does not fire"
   },
   {
    "n": 36,
    "card": "OP04-055",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Your own Character with a cost of 4 or less can be the one placed at the deck bottom.",
+   "test": "engine/test/cards/OP04-055.test.ts > Q36: once both costs are paid the [Ice Oni] play is not optional"
   },
   {
    "n": 37,
    "card": "OP04-055",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The effect cannot be used without placing a Character at the deck bottom; the [Ice Oni] play is then not optional.",
+   "test": "engine/test/cards/OP04-055.test.ts > Q37: your own Character may be the one placed"
   },
   {
    "n": 38,
    "card": "OP04-055",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The effect cannot be activated unless both an [Ice Oni] and a Character to place are available.",
+   "test": "engine/test/cards/OP04-055.test.ts > Q38: with no [Ice Oni] in hand the effect cannot be activated; engine/test/cards/OP04-055.test.ts > Q38: with no Character of cost 4 or less on either field the effect cannot be activated"
   },
   {
    "n": 39,
    "card": "OP04-058",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With a [Trigger] DON!! -N play, the controller orders the Leader's effect and the played Character's [On Play].",
+   "test": "engine/test/cards/OP04-058.test.ts > QA-OP04 Q39: with a [Trigger] \"DON!! -1: Play this card\" the controller orders the Crocodile effect and the [On Play]"
   },
   {
    "n": 40,
    "card": "OP04-064",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A DON!! the Leader's [Opponent's Turn] effect adds after the cost counts toward the 6-DON!! draw condition.",
+   "test": "engine/test/cards/OP04-064.test.ts > Q40: a DON!! a Leader effect adds after the cost is counted for the draw (4 left, +1 Leader, +1 [On Play] = 6)"
   },
   {
    "n": 41,
    "card": "OP04-064",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Once the DON!! -2 is paid the Character must be played; the cost cannot be paid without playing.",
+   "test": "engine/test/cards/OP04-064.test.ts > Q41: once the DON!! −2 is paid the card is played (not optional)"
   },
   {
    "n": 42,
    "card": "OP04-066",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Another [Miss.Valentine(Mikita)] can be added to the hand by the [On Play].",
+   "test": "engine/test/cards/OP04-066.test.ts > Q42: another [Miss.Valentine(Mikita)] may be taken; a non-Baroque Works card and the 6th card may not"
   },
   {
    "n": 43,
    "card": "OP04-066",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [Trigger] DON!! -1 must play the card once paid; it cannot be paid without playing.",
+   "test": "engine/test/cards/OP04-066.test.ts > Q43: [Trigger] DON!! −1 plays the card (not optional once paid)"
   },
   {
    "n": 44,
    "card": "OP04-069",
    "verdict": "tested",
-   "about": "The [Trigger] cannot return DON!! without playing this Character.",
+   "about": "The [Trigger] DON!! -1 must play this Character; it cannot be paid without playing.",
    "test": "engine/test/cards/OP04-069.test.ts > QA-OP04 Q44: the [Trigger] DON!! −1 plays this Character; it cannot be paid without playing"
   },
   {
    "n": 45,
    "card": "OP04-079",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character with 'cannot be K.O.'d by effects' can be chosen for the K.O.; it stays on the field.",
+   "test": "engine/test/cards/OP04-079.test.ts > QA-OP04 Q45: a Character that cannot be K.O.'d by effects may be chosen and stays"
   },
   {
    "n": 46,
    "card": "OP04-079",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "If Orlumbus is the only Character, the K.O. cannot be declined and Orlumbus is the target.",
+   "test": "engine/test/cards/OP04-079.test.ts > QA-OP04 Q46: with Orlumbus the only {Dressrosa} Character the K.O. is mandatory and hits him"
   },
   {
    "n": 47,
    "card": "OP04-079",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Activate: Main deck trash cannot be skipped (the cost 2 cards from the deck top are mandatory).",
+   "test": "engine/test/cards/OP04-079.test.ts > QA-OP04 Q47: the 2-card deck trash is mandatory even when no opposing Character is chosen"
   },
   {
    "n": 48,
    "card": "OP04-081",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [When Attacking] deck trash cannot be skipped.",
+   "test": "engine/test/cards/OP04-081.test.ts > QA-OP04 Q48: \"up to 1\" may take nobody, but the 2-card deck trash is mandatory"
   },
   {
    "n": 49,
    "card": "OP04-082",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [On Play] deck trash cannot be skipped.",
+   "test": "engine/test/cards/OP04-082.test.ts > QA-OP04 Q49: \"up to 1\" may take nobody, but the deck trash is mandatory"
   },
   {
    "n": 50,
@@ -263,62 +355,86 @@
   {
    "n": 51,
    "card": "OP04-085",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [On Play]/[When Attacking] deck trash cannot be skipped.",
+   "test": "engine/test/cards/OP04-085.test.ts > QA-OP04 Q51: \"up to 1\" may take nobody, but the deck trash is mandatory"
   },
   {
    "n": 52,
    "card": "OP04-091",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [On Play] deck trash cannot be skipped.",
+   "test": "engine/test/cards/OP04-091.test.ts > QA-OP04 Q52: \"up to 1\" may take nobody, but the 2-card deck trash is mandatory"
   },
   {
    "n": 53,
    "card": "OP04-093",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 14 cards in trash, the Event itself makes 15, so the Character gains [Double Attack].",
+   "test": "engine/test/cards/OP04-093.test.ts > QA-OP04 Q53: with 14 cards in the trash plus this Event (15), the Character gains [Double Attack]"
   },
   {
    "n": 54,
    "card": "OP04-094",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 14 cards in trash, the Event itself makes 15, so a cost 6 or less Character can be chosen.",
+   "test": "engine/test/cards/OP04-094.test.ts > QA-OP04 Q54: with 14 in the trash plus this Event (15) cost 6 or less may be chosen"
   },
   {
    "n": 55,
    "card": "OP04-095",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 14 cards in trash, the Event itself makes 15, so a Leader or Character can get +4000 in total.",
+   "test": "engine/test/cards/OP04-095.test.ts > QA-OP04 Q55: with 14 in the trash plus this Event (15), one card gets +4000 in total"
   },
   {
    "n": 56,
    "card": "OP04-095",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 15 or more in trash only one card can be chosen; it cannot split +2000 between two cards.",
+   "test": "engine/test/cards/OP04-095.test.ts > QA-OP04 Q56: two cards cannot be chosen; the additional +2000 goes to the same Character"
   },
   {
    "n": 57,
    "card": "OP04-099",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Olin's [Trigger] plays when the Leader took damage with 2 Life (1 left).",
+   "test": "engine/test/cards/OP04-099.test.ts > QA-OP04 Q57: [Trigger] with 2 Life before the damage (1 after): play this card"
   },
   {
    "n": 58,
    "card": "OP04-111",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With two Heras on the field, one can use its [Activate: Main] to trash the other.",
+   "test": "engine/test/cards/OP04-111.test.ts > QA-OP04 Q58: with two Heras, one may trash the other"
   },
   {
    "n": 59,
    "card": "OP04-118",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The cost is the current cost: a Character whose cost has fallen below 3 loses [Rush] even if it gained it.",
+   "test": "engine/test/cards/OP04-118.test.ts > QA-OP04 Q59: the cost is the current cost: a Character whose cost falls below 3 loses [Rush]"
   },
   {
    "n": 60,
    "card": "OP04-119",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Base cost is the cost printed on the card; a raised or lowered cost does not change it.",
+   "test": "engine/test/cards/OP04-119.test.ts > Q60 \"base cost\": a cost 4 Character raised to 5 is not protected; a cost 5 Character raised to 7 is"
   },
   {
    "n": 61,
    "card": "OP04-090",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The 7 cards returned from the trash are shown to the opponent but their order is chosen out of view and they land at the bottom in that order.",
+   "test": "engine/test/cards/OP04-090.test.ts > QA-OP04 Q61: the player chooses the order of the 7 cards and they land at the bottom in that order"
   },
   {
    "n": 62,
    "card": "OP04-119",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "When Rosinante and the protected Characters would be K.O.'d together by one effect, only Rosinante is K.O.'d.",
+   "test": "engine/test/cards/OP04-119.test.ts > Q62: when Rosinante and the protected Characters would be K.O.d by one effect together, only Rosinante is"
   }
  ]
 }
