@@ -62,21 +62,15 @@ describe('OP02-024 Moby Dick', () => {
     expect(power(g, WB2.newgateChar)).toBe(8000);
   });
 
-  it.fails(
-    'a type "including" Whitebeard Pirates counts: {Former Whitebeard Pirates} Marco gains +2000',
-    () => {
-      const g = mine(1, [WB2.marco3]);
-      expect(power(g, WB2.marco3)).toBe(7000);
-    },
-  );
+  it('a type "including" Whitebeard Pirates counts: {Former Whitebeard Pirates} Marco gains +2000', () => {
+    const g = mine(1, [WB2.marco3]);
+    expect(power(g, WB2.marco3)).toBe(7000);
+  });
 
-  it.fails(
-    'a type "including" Whitebeard Pirates counts: {Whitebeard Pirates Allies} LittleOars Jr. gains +2000',
-    () => {
-      const g = mine(1, [WB2.oars7]);
-      expect(power(g, WB2.oars7)).toBe(11000);
-    },
-  );
+  it('a type "including" Whitebeard Pirates counts: {Whitebeard Pirates Allies} LittleOars Jr. gains +2000', () => {
+    const g = mine(1, [WB2.oars7]);
+    expect(power(g, WB2.oars7)).toBe(11000);
+  });
 
   it('a Character without a Whitebeard Pirates type gains nothing', () => {
     const g = mine(1, [WB2.hajrudin4, WB2.sunny1]);

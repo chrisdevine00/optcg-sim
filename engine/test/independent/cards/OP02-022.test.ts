@@ -51,23 +51,17 @@ describe('OP02-022 Whitebeard Pirates', () => {
     expect(g.zone('p1', 'trash').map((c) => c.card)).toEqual([E]);
   });
 
-  it.fails(
-    'a type "including" Whitebeard Pirates counts: {Former Whitebeard Pirates} Marco is offered',
-    () => {
-      const g = pos({ hand: [E], deck: [WB2.marco3, N.c2, WB2.atmos4, N.c3, N.c4, N.c5] });
-      playFromHand(g, E);
-      expect(offeredIds(g)).toEqual([WB2.marco3, WB2.atmos4].sort());
-    },
-  );
+  it('a type "including" Whitebeard Pirates counts: {Former Whitebeard Pirates} Marco is offered', () => {
+    const g = pos({ hand: [E], deck: [WB2.marco3, N.c2, WB2.atmos4, N.c3, N.c4, N.c5] });
+    playFromHand(g, E);
+    expect(offeredIds(g)).toEqual([WB2.marco3, WB2.atmos4].sort());
+  });
 
-  it.fails(
-    'a type "including" Whitebeard Pirates counts: {Whitebeard Pirates Allies} LittleOars Jr. is offered',
-    () => {
-      const g = pos({ hand: [E], deck: [WB2.oars7, N.c2, N.c3, N.c4, N.c5, N.c6] });
-      playFromHand(g, E);
-      expect(offeredIds(g)).toEqual([WB2.oars7]);
-    },
-  );
+  it('a type "including" Whitebeard Pirates counts: {Whitebeard Pirates Allies} LittleOars Jr. is offered', () => {
+    const g = pos({ hand: [E], deck: [WB2.oars7, N.c2, N.c3, N.c4, N.c5, N.c6] });
+    playFromHand(g, E);
+    expect(offeredIds(g)).toEqual([WB2.oars7]);
+  });
 
   it('only Character cards can be taken: a {Whitebeard Pirates} Event and Stage are not offered', () => {
     const g = pos({ hand: [E], deck: [E, WB2.moby, WB2.atmos4, N.c3, N.c4, N.c5] });

@@ -45,7 +45,7 @@ export const OP02_024: CardScript = {
                         category: ['Character'],
                       },
                       {
-                        type: 'Whitebeard Pirates',
+                        typeIncludes: 'Whitebeard Pirates',
                       },
                     ],
                   },

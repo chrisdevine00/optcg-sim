@@ -16,3 +16,7 @@ Notes on the test setup (not script faults):
 - The Q&A extract in the main tree's qa_op02.txt is laid out in columns and some rows are attached to the wrong card heading (the OP02-023 rows about paying "add 1 Life card to hand" costs and the OP02-024 rows about Newgate's +2000 appear under neighbouring cards). The tests follow the answers, not the headings; the Q numbers in the file headers are from the ledger and cover Q12 to Q14 for OP02-023.
 - The Leader OP02-001 Edward.Newgate [End of Your Turn] add-Life effect did not fire in a scenario at all (hand stayed 0 after ending a turn with 3 Life). It is not a group 2 card, so no test depends on it; the OP02-023 lock is tested with OP08-103 Charlotte Custard's "add 1 Life card to hand" cost instead.
 - Shishilian (OP02-032) is itself a {Minks} Character with cost 2, so it is one of its own set-active targets.
+
+## Resolved (lead, 2026-12-19)
+
+All four disagreements were one script fault: OP02-022 and OP02-024 filtered on the exact type {Whitebeard Pirates}. Their text says "a type including", so they now use `typeIncludes`, as OP02-018, OP02-019 and OP08-052 do. The four `it.fails` are now passing `it` tests.
