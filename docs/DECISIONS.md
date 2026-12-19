@@ -2,6 +2,10 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-18 — The Play route's cap goes to 217 KB (OP-08 on main, OP-07 next)
+
+OP-08 measured 215.9 KB gzip for the Play route locally but 216.1 KB in the Deploy build on GitHub (run 50425081435), over the 216 KB cap, so OP-08 did not deploy. The OP-07 engine wave, already built on its branch, takes it to 216.2 KB by the local measure. No cheap saving was found: the growth is the engine's new paths and the card scripts, which Play must carry. The cap is raised to 217 KB now, so OP-08 deploys and OP-07 fits. The larger saving still available is the main thread's copy of the AI data, about 43 KB gzip, which the AI worker already holds; it is the next step when the cap is reached again. Rejected: trimming script labels or rulings for 0.2 KB (they are what the log and the review show, and the next set would need the room again).
+
 ## 2026-12-18 — OP-08 review fix round: "top or bottom, in any order" asks the order (ENGINE_VERSION 0.5.22)
 
 - **Context:** the m6b OP-08 review (R3) found that OP08-050 Namule and OP11-054 Nami ("place 2 cards from your hand at the top or bottom of your deck in any order") placed the pair in canonical id order, chosen by nobody. The 2026-11-16 note (M4b fix round 1) kept it that way as "a hidden detail only on much later draws": true at the bottom, not at the top, where the order decides which known card is drawn next turn. The same round fixed R1 (OP08-043's attack cost crashed once Newgate had left the field) and R2 (a [Trigger]'s Life cost counted the revealed card itself).
