@@ -33,6 +33,30 @@ describe('OP02-001 Edward.Newgate', () => {
     expect(dec(g)?.player).toBe('p2');
   });
 
+  it('QA-OP02 Q1: it fires with Life cards (the top one goes to hand) and with none nothing happens', () => {
+    const g = start([V.c1]);
+    g.act({ type: 'endTurn' });
+    expect(hand(g, 'p1')).toEqual([V.c1]);
+    expect(g.life('p1')).toBe(0);
+    expect(g.eventsOfType('EffectActivated').some((e) => e.card === ID)).toBe(true);
+    const none = start([]);
+    none.act({ type: 'endTurn' });
+    expect(hand(none, 'p1')).toEqual([]);
+    expect(none.life('p1')).toBe(0);
+    expect(dec(none)?.player).toBe('p2');
+  });
+
+  it('reading: OP02-023 "cannot add Life cards to your hand using your own effects" stops it that turn (an independent tester saw no draw in that case)', () => {
+    const g = game(
+      { leader: ID, life: times(3, BLUE), hand: ['OP02-023'], costArea: { active: 10, rested: 0 } },
+      { leader: PLAIN_BLUE },
+    );
+    play(g, 'OP02-023');
+    g.act({ type: 'endTurn' });
+    expect(g.life('p1')).toBe(3);
+    expect(hand(g, 'p1')).toEqual([]);
+  });
+
   it("must not fire at the end of your opponent's turn", () => {
     const g = start(times(3, BLUE), { turn: 4, activePlayer: 'p2' });
     g.act({ type: 'endTurn' });

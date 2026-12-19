@@ -40,6 +40,16 @@ describe('OP02-009 Squard', () => {
     expect(g.zone('p1', 'characters').map((c) => c.card)).toEqual([ID]);
   });
 
+  it('QA-OP02 Q5: with no Life cards the -4000 power is still given, and no Life card is added', () => {
+    const g = start('OP02-001', []);
+    play(g, ID);
+    pick(g, [g.find('p2', 'characters', V.c3)]);
+    expect(g.power(g.find('p2', 'characters', V.c3))).toBe(1000);
+    expect(hand(g, 'p1')).toEqual([]);
+    expect(g.life('p1')).toBe(0);
+    expect(dec(g)?.kind).toBe('main');
+  });
+
   it('must not fire with a Leader of another type', () => {
     const g = start('ST01-001');
     play(g, ID);

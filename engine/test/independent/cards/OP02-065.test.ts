@@ -99,13 +99,10 @@ describe('OP02-065 Mr.3: [End of Your Turn] trash 1: set this Character as activ
     expect(offered(g, 'p1')).toBe(false);
   });
 
-  it.fails(
-    'Q&A: with the Leader [Emporio.Ivankov] it can be resolved first so the Leader then draws 2',
-    () => {
-      const g = game([VAN.sai], SC.ivankovLeader);
-      endTurn(g);
-      const out = outcomes(g, 'p1', (x) => String(count(x, 'p1', 'hand')));
-      expect(out.has('2')).toBe(true);
-    },
-  );
+  it('Q&A: with the Leader [Emporio.Ivankov] it can be resolved first so the Leader then draws 2', () => {
+    const g = game([VAN.sai], SC.ivankovLeader);
+    endTurn(g);
+    const out = outcomes(g, 'p1', (x) => String(count(x, 'p1', 'hand')));
+    expect(out.has('2')).toBe(true);
+  });
 });

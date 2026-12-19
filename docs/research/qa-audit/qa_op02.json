@@ -5,7 +5,9 @@
   {
    "n": 1,
    "card": "OP02-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With no Life cards the [End of Your Turn] add-Life effect does nothing and you do not lose the game.",
+   "test": "engine/test/cards/OP02-001.test.ts > QA-OP02 Q1: it fires with Life cards (the top one goes to hand) and with none nothing happens"
   },
   {
    "n": 2,
@@ -24,22 +26,30 @@
   {
    "n": 4,
    "card": "OP02-004",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "After this [On Play], a cost of \"add 1 Life card to your hand\" cannot be paid that turn (the activation is not possible).",
+   "test": "engine/test/cards/OP02-004.test.ts > QA-OP02 Q4: then a \"add 1 Life card to your hand\" cost cannot be paid this turn"
   },
   {
    "n": 5,
    "card": "OP02-009",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With no Life cards you can still play this Character and give -4000 power; only the Life card cannot be added.",
+   "test": "engine/test/cards/OP02-009.test.ts > QA-OP02 Q5: with no Life cards the -4000 power is still given, and no Life card is added; engine/test/cards/OP02-009.test.ts > QA-OP02 Q5: playable with no Life cards; nothing is added"
   },
   {
    "n": 6,
    "card": "OP02-009",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "You cannot decline the [On Play]: the Life card is added whenever possible.",
+   "test": "engine/test/cards/OP02-009.test.ts > QA-OP02 Q6, Q7: the Life card is mandatory even when the -4000 is not given"
   },
   {
    "n": 7,
    "card": "OP02-009",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Even when you do not give -4000 power, the Life card is still added whenever possible.",
+   "test": "engine/test/cards/OP02-009.test.ts > QA-OP02 Q6, Q7: the Life card is mandatory even when the -4000 is not given"
   },
   {
    "n": 8,
@@ -65,162 +75,226 @@
   {
    "n": 11,
    "card": "OP02-014",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With [DON!! x1] this Character can attack the opponent's active Characters (the PDF question says \"rested\"; the card text and the answer are about active Characters).",
+   "test": "engine/test/cards/OP02-014.test.ts > QA-OP02 Q11: [DON!! x1] may attack an active Character of the opponent"
   },
   {
    "n": 12,
    "card": "OP02-018",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character K.O.'d with -2000 power and then played from the trash is a new card: the -2000 is gone.",
+   "test": "engine/test/cards/OP02-018.test.ts > QA-OP02 Q12: the returned card is a new card (an earlier -2000 power is gone)"
   },
   {
    "n": 13,
    "card": "OP02-023",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "\"3 or less Life cards\" is the number you hold now; with 1 Life the lock applies.",
+   "test": "engine/test/cards/OP02-023.test.ts > with 1 Life the condition holds (\"3 or less\" counts the current Life, Q13)"
   },
   {
    "n": 14,
    "card": "OP02-023",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "After this [Main] (with 3 or less Life), a cost of adding a Life card to your hand cannot be paid that turn.",
+   "test": "engine/test/cards/OP02-023.test.ts > [Main]: with 3 Life, your own Life-to-hand costs cannot be paid this turn (Q14)"
   },
   {
    "n": 15,
    "card": "OP02-023",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 4 or more Life the [Main] can be activated but nothing happens (no lock).",
+   "test": "engine/test/cards/OP02-023.test.ts > with 4 or more Life the effect can be activated but nothing happens (Q15)"
   },
   {
    "n": 16,
    "card": "OP02-024",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "[Your Turn] with 1 or less Life gives your [Edward.Newgate] Leader +2000 power.",
+   "test": "engine/test/cards/OP02-024.test.ts > [Your Turn] with 1 Life: [Edward.Newgate] Leader and {Whitebeard Pirates} Characters gain +2000 (Q16)"
   },
   {
    "n": 17,
    "card": "OP02-024",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character [Edward.Newgate] with the Whitebeard type gains +2000 once, not +4000.",
+   "test": "engine/test/cards/OP02-024.test.ts > a Character [Edward.Newgate] with the type gains +2000 once, not +4000 (Q17)"
   },
   {
    "n": 18,
    "card": "OP02-025",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Activated with 0 Characters: a Character that is not {Land of Wano} does not use up the discount; the next {Land of Wano} cost-3+ Character costs 1 less.",
+   "test": "engine/test/cards/OP02-025.test.ts > QA-OP02 Q18, Q19, Q22: a Character that does not qualify (other type, or a cost of 1) does not use it up"
   },
   {
    "n": 19,
    "card": "OP02-025",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A {Land of Wano} Character with a cost of 1 does not use up the discount; the next cost-3 one costs 1 less.",
+   "test": "engine/test/cards/OP02-025.test.ts > QA-OP02 Q18, Q19, Q22: a Character that does not qualify (other type, or a cost of 1) does not use it up"
   },
   {
    "n": 20,
    "card": "OP02-025",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Law's [On Play] plays only a cost of 3 or less, so a cost-4 {Land of Wano} Character cannot be played by it (and an effect play spends no discount).",
+   "test": "engine/test/cards/OP02-025.test.ts > QA-OP02 Q20: an effect that plays only a cost of 3 or less offers no cost-4 {Land of Wano} Character, and the effect play spends nothing"
   },
   {
    "n": 21,
    "card": "OP02-025",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A cost-3 {Land of Wano} Character played free by an effect does not use up the discount; the next one played from hand costs 1 less.",
+   "test": "engine/test/cards/OP02-025.test.ts > QA-OP02 Q21: an effect play neither uses nor spends it"
   },
   {
    "n": 22,
    "card": "OP02-025",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The 1-or-less Characters check is made at activation only: with 2 Characters later, the next {Land of Wano} cost-3 Character is still reduced by 1.",
+   "test": "engine/test/cards/OP02-025.test.ts > QA-OP02 Q22: the Characters check is read at activation only: 1 Character then, 2 later, still reduced"
   },
   {
    "n": 23,
    "card": "OP02-026",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The played Character counts toward \"3 or less Characters\": with 3 before the play, the DON!! are not set active.",
+   "test": "engine/test/cards/OP02-026.test.ts > QA-OP02 Q23: the played Character counts, so 3 Characters before the play is too many"
   },
   {
    "n": 24,
    "card": "OP02-026",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 0 Characters the effect is mandatory: you cannot choose not to set 2 DON!! as active.",
+   "test": "engine/test/cards/OP02-026.test.ts > QA-OP02 Q24: with 0 Characters it is mandatory (no choice is offered)"
   },
   {
    "n": 25,
    "card": "OP02-026",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "On your opponent's turn it works too: a vanilla played from hand by an effect lets you set 2 DON!! as active.",
+   "test": "engine/test/cards/OP02-026.test.ts > QA-OP02 Q25: also on your opponent's turn (a play from hand by an effect)"
   },
   {
    "n": 26,
    "card": "OP02-027",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "\"Cannot be removed from the field by your opponent's effects\" stops K.O. and also moving it to the hand, deck or trash.",
+   "test": "engine/test/cards/OP02-027.test.ts > QA-OP02 Q26: it is not moved to the hand, the deck or the trash by an opponent's effect either; engine/test/cards/OP02-027.test.ts > with all DON!! rested it is not K.O.'d by an opponent's effect (Q26)"
   },
   {
    "n": 27,
    "card": "OP02-027",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "DON!! cards given to your Characters or Leader mean not all your DON!! are rested, so the condition fails.",
+   "test": "engine/test/cards/OP02-027.test.ts > a DON!! card given to a Character breaks the condition (Q27); engine/test/cards/OP02-027.test.ts > QA-OP02 Q27: a DON!! card given to the Leader breaks the condition too"
   },
   {
    "n": 28,
    "card": "OP02-030",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [On K.O.] plays only a Character with a cost of exactly 3 (not 2 or less) from the deck, then shuffles.",
+   "test": "engine/test/cards/OP02-030.test.ts > [On K.O.]: plays a green {Land of Wano} Character with a cost of exactly 3 from the deck, then shuffles (Q28)"
   },
   {
    "n": 29,
    "card": "OP02-030",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With no Character played the deck is still shuffled: the [On K.O.] is always activated.",
+   "test": "engine/test/cards/OP02-030.test.ts > the deck is shuffled even when no Character is played (Q29)"
   },
   {
    "n": 30,
    "card": "OP02-031",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character such as [Yamato] treated as [Kouzuki Oden] lets this Character gain [Blocker].",
+   "test": "engine/test/cards/OP02-031.test.ts > [Yamato], treated as [Kouzuki Oden], counts (Q30)"
   },
   {
    "n": 31,
    "card": "OP02-035",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [Activate: Main] plays only a Character with a cost of exactly 3 from hand (not 2 or less).",
+   "test": "engine/test/cards/OP02-035.test.ts > [Activate: Main] rest 1 DON!! and return this Character to the hand: plays a Character with a cost of 3 from the hand (Q31)"
   },
   {
    "n": 32,
    "card": "OP02-049",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With Mr.3 on the field the turn player may resolve Mr.3's [End of Your Turn] first, so the hand reaches 0 and the Leader's [End of Your Turn] draws 2.",
+   "test": "engine/test/cards/OP02-049.test.ts > QA-OP02 Q32: with [OP02-065 Mr.3(Galdino)] the turn player may resolve Mr.3 first: the hand reaches 0 and the Leader draws 2"
   },
   {
    "n": 33,
    "card": "OP02-049",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 0 cards in hand you cannot decline: you must draw 2.",
+   "test": "engine/test/cards/OP02-049.test.ts > QA-OP02 Q33: it is mandatory (no choice is offered)"
   },
   {
    "n": 34,
    "card": "OP02-050",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Using a Counter from hand during the attack brings the hand to 1 or less, and Inazuma gains +2000 power.",
+   "test": "engine/test/cards/OP02-050.test.ts > a Counter played from the hand during a battle brings the hand to 1 and the +2000 applies at once (Q34)"
   },
   {
    "n": 35,
    "card": "OP02-051",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "You can play the Character whether or not you hold 3 or more cards after drawing.",
+   "test": "engine/test/cards/OP02-051.test.ts > [On Play]: draws until you have 3 cards, then plays a blue {Impel Down} Character with a cost of 6 or less (Q35)"
   },
   {
    "n": 36,
    "card": "OP02-051",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 4 or more cards in hand you trash nothing; you simply draw nothing and play.",
+   "test": "engine/test/cards/OP02-051.test.ts > with 4 or more cards in hand nothing is drawn and nothing is trashed (Q36)"
   },
   {
    "n": 37,
    "card": "OP02-051",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 2 or less cards you must draw until you have 3.",
+   "test": "engine/test/cards/OP02-051.test.ts > with 0 cards in hand it draws 3 (the draw is mandatory, Q37)"
   },
   {
    "n": 38,
    "card": "OP02-059",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "You can trash 0 cards for \"trash up to 3 cards from your hand\".",
+   "test": "engine/test/cards/OP02-059.test.ts > \"up to 3\": may trash 0 cards (Q38)"
   },
   {
    "n": 39,
    "card": "OP02-062",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [On Play] / [When Attacking] can return your own Character to your hand.",
+   "test": "engine/test/cards/OP02-062.test.ts > may return your own Character (Q39)"
   },
   {
    "n": 40,
    "card": "OP02-062",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With fewer than 2 cards in hand you can still play or attack with Luffy, but cannot activate the [On Play] or [When Attacking].",
+   "test": "engine/test/cards/OP02-062.test.ts > with fewer than 2 cards in hand the cost cannot be paid and nothing happens; Luffy is still played (Q40); engine/test/cards/OP02-062.test.ts > QA-OP02 Q40: it can attack with fewer than 2 cards in hand, but the [When Attacking] cannot be activated"
   },
   {
    "n": 41,
    "card": "OP02-062",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "After trashing 2 cards you may return 0 Characters; Luffy still gains [Double Attack].",
+   "test": "engine/test/cards/OP02-062.test.ts > \"up to 1\": returning nobody still gives [Double Attack] (Q41)"
   },
   {
    "n": 42,
    "card": "OP02-063",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [On Play] adds only a blue Event with a cost of exactly 1 (not 0) from the trash.",
+   "test": "engine/test/cards/OP02-063.test.ts > [On Play]: adds a blue Event with a cost of exactly 1 from the trash to the hand (Q42)"
   },
   {
    "n": 43,
@@ -246,22 +320,30 @@
   {
    "n": 46,
    "card": "OP02-065",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "While Mr.3 is active the cost can still be paid; nothing happens to set it active.",
+   "test": "engine/test/cards/OP02-065.test.ts > while active the cost can still be paid and nothing else happens (Q46)"
   },
   {
    "n": 47,
    "card": "OP02-065",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With Leader [Emporio.Ivankov], a card drawn by its [End of Your Turn] can be trashed for Mr.3's cost (the Leader resolves first, then Mr.3).",
+   "test": "engine/test/cards/OP02-065.test.ts > QA-OP02 Q47: with Leader [OP02-049 Emporio.Ivankov], a card it drew at the end of the turn can be trashed for Mr.3's cost"
   },
   {
    "n": 48,
    "card": "OP02-066",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Without an {Impel Down} Leader the cost can still be paid, but you cannot draw 2.",
+   "test": "engine/test/cards/OP02-066.test.ts > with a Leader that is not {Impel Down} the cost can still be paid but nothing is drawn (Q48)"
   },
   {
    "n": 49,
    "card": "OP02-067",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [Main] can return your own Character to your hand.",
+   "test": "engine/test/cards/OP02-067.test.ts > may return your own Character (Q49)"
   },
   {
    "n": 50,
@@ -280,27 +362,37 @@
   {
    "n": 52,
    "card": "OP02-069",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Counter draws so that you have 2 cards counted after this card has left your hand.",
+   "test": "engine/test/cards/OP02-069.test.ts > [Counter]: +6000 power during this battle, then draws so that you have 2 cards (Q52: this card has left the hand)"
   },
   {
    "n": 53,
    "card": "OP02-069",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 3 or more cards in hand you draw nothing and trash nothing for the [Counter].",
+   "test": "engine/test/cards/OP02-069.test.ts > with 3 or more cards in hand nothing is drawn and nothing is trashed (Q53)"
   },
   {
    "n": 54,
    "card": "OP02-069",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [Trigger] can return your own Character to your hand.",
+   "test": "engine/test/cards/OP02-069.test.ts > [Trigger]: returns up to 1 Character with a cost of 7 or less (your own too, Q54)"
   },
   {
    "n": 55,
    "card": "OP02-070",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "You can trash 0 cards for \"trash up to 3 cards from your hand\".",
+   "test": "engine/test/cards/OP02-070.test.ts > \"up to 3\": may trash 0 cards (Q55)"
   },
   {
    "n": 56,
    "card": "OP02-070",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With a Leader other than [Emporio.Ivankov] you can still activate: the Stage is rested but nothing else happens.",
+   "test": "engine/test/cards/OP02-070.test.ts > with another Leader the Stage is rested but nothing is drawn or trashed (Q56)"
   },
   {
    "n": 57,
@@ -319,127 +411,177 @@
   {
    "n": 59,
    "card": "OP02-082",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The +792000 power number printed on this [Activate: Main] is correct.",
+   "test": "engine/test/cards/OP02-082.test.ts > [Activate: Main] DON!! -8: gains +792000 power during this turn (QA-OP02 Q59: the number is right)"
   },
   {
    "n": 60,
    "card": "OP02-085",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent may return DON!! cards given to their Characters or Leader.",
+   "test": "engine/test/cards/OP02-085.test.ts > a DON!! given to their Character may be the one returned (QA-OP02 Q60)"
   },
   {
    "n": 61,
    "card": "OP02-085",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Your opponent chooses which of their DON!! cards are returned, not you.",
+   "test": "engine/test/cards/OP02-085.test.ts > [On Play] DON!! -1: your opponent returns 1 DON!! from their field and chooses which (QA-OP02 Q61)"
   },
   {
    "n": 62,
    "card": "OP02-089",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "\"Up to a total of 2\" allows 1 Leader and 1 Character.",
+   "test": "engine/test/cards/OP02-089.test.ts > [Counter] DON!! -1: gives 1 Leader and 1 Character -3000 power this turn (QA-OP02 Q62)"
   },
   {
    "n": 63,
    "card": "OP02-089",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "\"Up to a total of 2\" allows 2 Characters.",
+   "test": "engine/test/cards/OP02-089.test.ts > may choose 2 Characters (QA-OP02 Q63)"
   },
   {
    "n": 64,
    "card": "OP02-089",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "You cannot choose 1 Character twice to give it -6000 power.",
+   "test": "engine/test/cards/OP02-089.test.ts > cannot choose 1 Character twice for -6000 (QA-OP02 Q64)"
   },
   {
    "n": 65,
    "card": "OP02-089",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent may return a DON!! card given to their Character or Leader for the [Trigger].",
+   "test": "engine/test/cards/OP02-089.test.ts > [Trigger] a DON!! given to their Leader may be returned (QA-OP02 Q65)"
   },
   {
    "n": 66,
    "card": "OP02-089",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Your opponent chooses which DON!! card is returned for the [Trigger].",
+   "test": "engine/test/cards/OP02-089.test.ts > [Trigger] with 6 or more opposing DON!!: the opponent returns 1 (QA-OP02 Q66: they choose)"
   },
   {
    "n": 67,
    "card": "OP02-090",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent may return a DON!! card given to their Character or Leader for the [Trigger].",
+   "test": "engine/test/cards/OP02-090.test.ts > [Trigger] a DON!! given to their Leader may be returned (QA-OP02 Q67)"
   },
   {
    "n": 68,
    "card": "OP02-090",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Your opponent chooses which DON!! card is returned for the [Trigger].",
+   "test": "engine/test/cards/OP02-090.test.ts > [Trigger] with 6 or more opposing DON!!: the opponent returns 1 and chooses which (QA-OP02 Q67, Q68)"
   },
   {
    "n": 69,
    "card": "OP02-091",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent may return a DON!! card given to their Character or Leader for the [Trigger].",
+   "test": "engine/test/cards/OP02-091.test.ts > [Trigger] a DON!! given to their Leader may be returned (QA-OP02 Q69)"
   },
   {
    "n": 70,
    "card": "OP02-091",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Your opponent chooses which DON!! card is returned for the [Trigger].",
+   "test": "engine/test/cards/OP02-091.test.ts > [Trigger] with 6 or more opposing DON!!: the opponent returns 1 and chooses which (QA-OP02 Q69, Q70)"
   },
   {
    "n": 71,
    "card": "OP02-093",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character with a cost of 0 other than the one just reduced counts for the +1000 power.",
+   "test": "engine/test/cards/OP02-093.test.ts > QA-OP02 Q71: a different Character already at cost 0 counts, not only the one reduced"
   },
   {
    "n": 72,
    "card": "OP02-093",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 2 Characters at cost 0 the Leader gains +1000 once, not +2000.",
+   "test": "engine/test/cards/OP02-093.test.ts > QA-OP02 Q72: +1000 once even with 2 Characters at cost 0"
   },
   {
    "n": 73,
    "card": "OP02-102",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 2 Characters at cost 0 this Character gains +2000 once, not +4000.",
+   "test": "engine/test/cards/OP02-102.test.ts > two Characters with a cost of 0 give +2000, not +4000 (Q73)"
   },
   {
    "n": 74,
    "card": "OP02-110",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A chosen active Character with [Rush] still cannot attack.",
+   "test": "engine/test/cards/OP02-110.test.ts > Q74: a chosen active Character with [Rush] cannot attack"
   },
   {
    "n": 75,
    "card": "OP02-110",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A chosen rested Character that is later set active still cannot attack that turn.",
+   "test": "engine/test/cards/OP02-110.test.ts > Q75: a rested Character chosen still cannot attack after it is set active"
   },
   {
    "n": 76,
    "card": "OP02-110",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Choosing the Character already attacking this one: the declared attack goes on and the battle proceeds as usual.",
+   "test": "engine/test/cards/OP02-110.test.ts > Q76: choosing the attacker itself: the declared attack goes on and Hina is K.O.d by the 7000"
   },
   {
    "n": 77,
    "card": "OP02-112",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With no opposing Characters, a Leader or Character still gains +1000 power.",
+   "test": "engine/test/cards/OP02-112.test.ts > Q77: with no opponent Character the +1000 is still given"
   },
   {
    "n": 78,
    "card": "OP02-113",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character with a cost of 0 other than the one reduced counts, so this Character gains +2000 power.",
+   "test": "engine/test/cards/OP02-113.test.ts > Q78: another Character with a cost of 0 counts, not only the one just reduced"
   },
   {
    "n": 79,
    "card": "OP02-113",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 2 Characters at cost 0 this Character gains +2000 once, not +4000.",
+   "test": "engine/test/cards/OP02-113.test.ts > Q79: two Characters with a cost of 0 give +2000, not +4000"
   },
   {
    "n": 80,
    "card": "OP02-120",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character played after this [On Play] does not gain the +1000 power.",
+   "test": "engine/test/cards/OP02-120.test.ts > Q80: a Character played after the effect does not gain the +1000"
   },
   {
    "n": 81,
    "card": "OP02-121",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [Your Turn] -5 cost affects Characters on the field only, not Character cards in the opponent's hand or trash.",
+   "test": "engine/test/cards/OP02-121.test.ts > Q81: Character cards in the opponent hand or trash are not given -5 cost"
   },
   {
    "n": 82,
    "card": "OP02-121",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With -5 (cost 1) then -2 (cost 0), when Kuzan leaves the cost becomes 4 (the modifiers sum before the floor).",
+   "test": "engine/test/cards/OP02-121.test.ts > Q82: base 6 at 1 under Kuzan, then -2 (to 0): when Kuzan leaves the cost is 4"
   },
   {
    "n": 83,
    "card": "OP02-121",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [On Play] can choose a Character whose cost was reduced to 0 by this card's [Your Turn].",
+   "test": "engine/test/cards/OP02-121.test.ts > [On Play]: K.O.s an opponent Character with a cost of 0, its own -5 included (Q83)"
   }
  ]
 }

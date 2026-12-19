@@ -50,6 +50,17 @@ describe('OP02-062 Monkey.D.Luffy', () => {
     expect(hand(g, 'p2')).toEqual([]);
   });
 
+  it('QA-OP02 Q40: it can attack with fewer than 2 cards in hand, but the [When Attacking] cannot be activated', () => {
+    const g = mk(RED, { characters: [ID], hand: [V.c1] }, { characters: [V.c3] });
+    attackLeader(g, g.find('p1', 'characters', ID));
+    expect(g.isLegal({ type: 'optional', accept: true, player: 'p1' })).toBe(false);
+    decline(g);
+    expect(hasDouble(g, ID)).toBe(false);
+    expect(hand(g, 'p1')).toEqual([V.c1]);
+    expect(hand(g, 'p2')).toEqual([]);
+    expectDecision(g, 'block', 'p2');
+  });
+
   it('the cost may be declined: no cards are trashed', () => {
     const g = mk(RED, { hand: [ID, V.c1, V.c2] }, { characters: [V.c4] });
     play(g, ID);

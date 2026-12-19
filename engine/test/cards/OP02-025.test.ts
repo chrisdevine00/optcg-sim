@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { don, game, PLAIN_BLUE, pick, play, V } from './helpers.ts';
 import { withAbilities, type Ability } from '../../src/testing.ts';
 import { activate, offeredAb } from './helpers-w3s.ts';
+import { canPick } from './helpers-a09g1.ts';
 
 const ID = 'OP02-025';
 const WANO3 = 'OP01-043'; // {Land of Wano}, cost 3
@@ -41,6 +42,50 @@ describe("OP02-025 Kin'emon", () => {
     const before = don(g, 'p1').active;
     play(g, WANO4);
     expect(before - don(g, 'p1').active).toBe(3);
+  });
+
+  it('QA-OP02 Q22: the Characters check is read at activation only: 1 Character then, 2 later, still reduced', () => {
+    const g = start([V.c1], [V.c3, WANO3]);
+    use(g);
+    play(g, V.c3);
+    expect(g.zone('p1', 'characters')).toHaveLength(2);
+    const before = don(g, 'p1').active;
+    play(g, WANO3);
+    expect(before - don(g, 'p1').active).toBe(2);
+  });
+
+  it('QA-OP02 Q20: an effect that plays only a cost of 3 or less offers no cost-4 {Land of Wano} Character, and the effect play spends nothing', () => {
+    // [OP01-047 Trafalgar Law] is not scripted; this plants its "cost of 3 or less from hand" play.
+    const g = start([V.c1], [WANO4, WANO3, WANO3]);
+    g.state = withAbilities(g.state, V.c1, [
+      {
+        id: 'law',
+        kind: 'activate',
+        when: 'activateMain',
+        effect: [
+          {
+            do: {
+              play: {
+                what: {
+                  from: 'hand',
+                  owner: 'you',
+                  filter: { cost: { lte: 3 } },
+                  pick: { exactly: 1 },
+                },
+              },
+            },
+          },
+        ],
+      } as unknown as Ability,
+    ]);
+    use(g);
+    activate(g, g.find('p1', 'characters', V.c1), 'law');
+    expect(canPick(g, g.find('p1', 'hand', WANO4))).toBe(false);
+    expect(canPick(g, g.find('p1', 'hand', WANO3))).toBe(true);
+    pick(g, [g.find('p1', 'hand', WANO3)]);
+    expect(don(g, 'p1').active).toBe(10);
+    play(g, WANO3);
+    expect(don(g, 'p1').active).toBe(8);
   });
 
   it('QA-OP02 Q21: an effect play neither uses nor spends it', () => {
