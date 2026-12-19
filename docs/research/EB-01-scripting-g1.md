@@ -1,0 +1,68 @@
+# EB-01 scripting, group 1: readings
+
+Start: Fri Dec 18 21:41 EST 2026. End: Fri Dec 18 22:23 EST 2026.
+
+Cards (25): EB01-001, 002, 003, 004, 006, 007, 008, 009, 010, 011, 012, 013, 014, 015, 016, 017, 019, 021, 022, 023, 024, 026, 027, 028, 029. 24 scripted, EB01-017 needs no script. `EB01-027` was `verified: false`; it is now verified against Limitless (`https://onepiece.limitlesstcg.com/cards/EB01-027`, name "Mr.1(Daz.Bonez)", text and type match the data) and `npm run cards:update` (no --refresh) carried the flag into the data. The other 24 overrides were `verified: true` already, with keywords equal to the data. No gap card is in this group. No engine primitive was missing; no engine bug found. One change of shape: EB01-029's "place the revealed card at the bottom" is a one-card `lookAtTop` that takes nothing (`rest: 'bottomAnyOrder'`), because a `move` from the deck top to the deck bottom is not implemented; the revealed card is still the top card, so it is the same card.
+
+## No script
+
+- **EB01-017 Blueno** "[Blocker]" only: a printed keyword, no ability text. Nothing to script (`keywords` come from the data and the engine).
+
+## Readings (one line per card)
+
+- **EB01-001 Kouzuki Oden (Leader)** "All of your [Land of Wano] type Character cards without a Counter have a +1000 Counter, according to the rules." A `permanent` `counter` 1000 on `hand` Characters of type {Land of Wano} with `hasCounter: false` (OP17-063); a card with a printed Counter keeps its own (CR 2-10-4). "[DON!! x1] [When Attacking] If you have a [Land of Wano] type Character with a cost of 5 or more, this Leader gains +1000 power until the start of your next turn." No colon, so an effect `if` after the `donGiven: 1` condition; the power is a modifier, so it stays when the condition ends (QA-EB01).
+- **EB01-002 Izo** "[On Play] Give up to 1 rested DON!! card to your Leader or 1 of your Characters." One pick over Leader and Characters (himself included). "[On Your Opponent's Attack] [Once Per Turn] You may trash 1 card from your hand: If your Leader has the [Land of Wano] or [Whitebeard Pirates] type, give up to 1 of your opponent's Leader or Character cards -2000 power during this turn." The "If" is after the colon, so it is an effect condition read on resolution: with another Leader the card is trashed and nothing happens; the -2000 lasts the turn.
+- **EB01-003 Kid & Killer** "[Rush] [When Attacking] If your opponent has 2 or less Life cards, this Character gains +2000 power during this turn." Effect `if` on the opponent's Life count; the bonus is a modifier (QA-EB01).
+- **EB01-004 Koza** "[When Attacking] You may give your 1 active Leader -5000 power during this turn: Give up to 1 of your opponent's Characters -3000 power during this turn." `power` cost on the Leader (EB03-006, G62): needs an active Leader; the cost is paid even when no target is chosen.
+- **EB01-006 Tony Tony.Chopper** "[Blocker] [DON!! x2] [When Attacking] Give up to 1 of your opponent's Characters -3000 power during this turn." Characters only; the Leader is not a target.
+- **EB01-007 Yamato** "[Activate: Main] [Once Per Turn] Give up to 1 rested DON!! card to your Leader or 1 of your Characters." Exactly one pick over Leader and Characters (EB03-045).
+- **EB01-008 LittleOars Jr.** "[Once Per Turn] If this Character would be K.O.'d by an effect, you may trash 1 Event or Stage card from your hand instead." A `ko` replacement with `cause: 'effect'` (ST20-002): an effect of either player, a cost included, not a battle K.O.; the payload is a hand trash of an Event or Stage. The hand is secret, so the replacement is offered even with no Event or Stage in hand and accept is unavailable (ADR 0005); QA-EB01 "cannot" holds.
+- **EB01-009 Just Shut Up and Come with Us!!!!** "[Counter] Look at 5 cards from the top of your deck and play up to 1 [Animal] type Character card with a cost of 3 or less. Then, place the rest at the bottom of your deck in any order." `lookAtTop` 5, `take.to: 'play'` (not rested), rest to the bottom in any order (OP08-007).
+- **EB01-010 There's No Way You Could Defeat Me!!** "[Counter] K.O. up to 1 of your opponent's Characters with 6000 base power or less. [Trigger] ... 5000 base power or less." Base power (a buff does not move a Character out).
+- **EB01-011 Mini-Merry** "[Activate: Main] You may rest this card and place 1 of your Characters with 1000 base power at the bottom of your deck: Draw 1 card." Two costs (`restSelf`, a move of one Character with `basePower` 1000 to the deck bottom, OP15-041); base power, so DON!! given do not matter (QA-EB01).
+- **EB01-012 Cavendish** "[On Play]/[When Attacking] If your Leader has the [Supernovas] type and you have no other [Cavendish] Characters, set up to 2 of your DON!! cards as active." One ability with two timings; a `none` over my other Characters named Cavendish (any card number, QA-EB01); the engine asks the count (0 to 2).
+- **EB01-013 Kouzuki Hiyori** "[Activate: Main] You may trash this Character: Play up to 1 [Land of Wano] type Character card with a cost of 5 or less other than [Kouzuki Hiyori] from your hand. Then, draw 1 card." `trashSelf` cost; the "up to 1" is asked at max 0 when the hand has no candidate (no prompt depends on the hand); the draw happens whether or not a card was played.
+- **EB01-014 Sanji** "[DON!! x1] [Your Turn] This Character gains +1000 power for every 3 of your rested DON!! cards." Permanent with `donGiven: 1` and `yourTurn`; amount `mul [div [donOnField you rested, 3], 1000]` (OP07-023): rested DON!! of the cost area only.
+- **EB01-015 Scratchmen Apoo** "[On Play] Rest up to 1 of your opponent's Characters with a cost of 2 or less." Plain `rest`.
+- **EB01-016 Bingoh** "[Activate: Main] You may rest this Character: K.O. up to 1 of your opponent's rested Characters with a cost of 1 or less." `restSelf` cost, filter rested and cost 1 or less.
+- **EB01-019 Off-White** "[Counter] Up to 1 of your Leader or Character cards gains +4000 power during this battle. Then, look at 3 cards from the top of your deck; reveal up to 1 [Donquixote Pirates] type Character card and add it to your hand. Then, place the rest at the bottom of your deck in any order." Two steps, both "up to"; the reveal is shown (OP18-110).
+- **EB01-021 Hannyabal (Leader)** "[End of Your Turn] You may return 1 of your [Impel Down] type Characters with a cost of 2 or more to the owner's hand: Add up to 1 DON!! card from your DON!! deck and set it as active." A `move` to hand as the cost (OP10-002); `addDon` active "up to 1" (the engine asks the count); payable with an empty DON!! deck (QA-EB01).
+- **EB01-022 Inazuma** "[End of Your Turn] If you have 2 or less cards in your hand, draw 2 cards." Effect `if` on the hand count, read when it resolves (QA-EB01).
+- **EB01-023 Edward Weevil** "[On Play] Draw 1 card." Plain draw.
+- **EB01-024 Hamlet** "If you have 4 or less cards in your hand, all of your [SMILE] type Characters gain +1000 power." A permanent over my Characters of type {SMILE}, himself included (QA-EB01); the opponent's are not touched.
+- **EB01-026 Prince Bellett** "[DON!! x1] [When Attacking] If you have 1 or less cards in your hand, return up to 1 Character with a cost of 3 or less to the owner's hand." Effect `if` on the hand count; the Character is of either player (owner `any`), his own side included (OP14-058).
+- **EB01-027 Mr.1(Daz.Bonez)** "If your Leader's type includes "Baroque Works", this Character gains +1000 power for every 2 Events in your trash. [On Play] Draw 2 cards and trash 1 card from your hand." A permanent gated on the Leader (`typeIncludes`); `div [count trash Event, 2]` (OP12-070); [On Play] is draw 2 then an exact hand trash of 1, a drawn card may be it.
+- **EB01-028 Gum-Gum Champion Rifle** "[Counter] If your Leader has the [Impel Down] type, up to 1 of your Leader or Character cards gains +2000 power during this battle. Then, your opponent returns 1 of their active Characters to the owner's hand. [Trigger] Return up to 1 Character with a cost of 3 or less to the bottom of the owner's deck." Both sentences inside the Leader condition (QA-EB01 Q11); the opponent chooses their own active Character (`chooser: 'opponent'`, OP09-058, QA-EB01 Q10); mandatory when they have one (the attacker is rested, so it is not active).
+- **EB01-029 Sorry. I'm a Goner.** "[Counter] Reveal 1 card from the top of your deck. If the revealed card has a cost of 4 or more, return up to 1 of your Characters to the owner's hand. Then, place the revealed card at the bottom of your deck. [Trigger] Return up to 1 Character with a cost of 8 or less to the owner's hand." `reveal` then an `if ref matches cost >= 4` holding both the return and the placement (QA-EB01: with cost 3 or less the card stays on top); see the shape note above for the placement.
+
+## Q&A coverage
+
+| Q | Card | Test file | Test name |
+| --- | --- | --- | --- |
+| 1 | EB01-001 | engine/test/cards/EB01-001.test.ts | QA-EB01 EB01-001: the +1000 stays when the condition stops being true |
+| 2 | EB01-003 | engine/test/cards/EB01-003.test.ts | QA-EB01 Kid & Killer: the +2000 is a modifier of the turn, so it stays when the Life count changes after it was given |
+| 3 | EB01-008 | engine/test/cards/EB01-008.test.ts | QA-EB01 EB01-008: with no Event or Stage in hand it cannot be used (the secret cost is offered with accept unavailable) and it is K.O.d |
+| 4 | EB01-011 | engine/test/cards/EB01-011.test.ts | QA-EB01 EB01-011: base power counts, so a 1000-base Character with DON!! given (current 2000) still qualifies |
+| 5 | EB01-012 | engine/test/cards/EB01-012.test.ts | QA-EB01 EB01-012: an [OP01-008 Cavendish] on the field counts as another [Cavendish]: nothing is set |
+| 7 | EB01-021 | engine/test/cards/EB01-021.test.ts | QA-EB01 EB01-021: with no DON!! in the DON!! deck the cost can still be paid (the Character returns, nothing is added) |
+| 8 | EB01-022 | engine/test/cards/EB01-022.test.ts | QA-EB01 EB01-022: after another [End of Your Turn] draw (here Emporio.Ivankov's, planted) it reads the hand when it resolves and draws 2 more |
+| 9 | EB01-024 | engine/test/cards/EB01-024.test.ts | with 4 or less cards in hand, all {SMILE} Characters gain +1000 (Hamlet included: QA-EB01 EB01-024) |
+| 10 | EB01-028 | engine/test/cards/EB01-028.test.ts | [Counter]: with an {Impel Down} Leader, +2000 this battle, then the opponent returns 1 of their active Characters |
+| 11 | EB01-028 | engine/test/cards/EB01-028.test.ts | QA-EB01 EB01-028 Q11: with a Leader that is not {Impel Down}, nothing happens (no boost, no return) |
+| 12 | EB01-029 | engine/test/cards/EB01-029.test.ts | QA-EB01 EB01-029: with cost 3 or less nothing is returned and the revealed card stays on top |
+
+Notes on two rows. Q2: the Q&A case (the opponent's Life rising to 3) cannot be set up in a test (there is no op that adds a Life card); the test shows the same path, the bonus being a turn modifier that does not read Life again when the Life count changes. Q8: Emporio.Ivankov (OP02-049) is not scripted, so the test gives it an equivalent [End of Your Turn] draw 2 (hand = 0) with `withAbilities` and orders it first.
+
+## Readings taken (for OPEN-QUESTIONS)
+
+| Set | Card | Text (the clause) | Reading taken | Alternative | Test file |
+| --- | --- | --- | --- | --- | --- |
+| EB-01 | EB01-001 | "All of your [Land of Wano] type Character cards without a Counter have a +1000 Counter" | Hand Characters whose printed Counter is none; a card with a printed Counter keeps it (highest applies, CR 2-10-4) | A card with a Counter from another effect is excluded | engine/test/cards/EB01-001.test.ts |
+| EB-01 | EB01-002 | "You may trash 1 card from your hand: If your Leader has the [Land of Wano] or [Whitebeard Pirates] type, give ... -2000" | The If is after the colon: an effect condition read on resolution; the card is trashed even with another Leader | The condition gates the activation | engine/test/cards/EB01-002.test.ts |
+| EB-01 | EB01-008 | "If this Character would be K.O.'d by an effect" | An effect of either player, a cost included, not a battle K.O.; the Event or Stage is the player's choice | Only the opponent's effects | engine/test/cards/EB01-008.test.ts |
+| EB-01 | EB01-014 | "+1000 power for every 3 of your rested DON!! cards" | Rested DON!! in the cost area; DON!! given to cards are not counted | Given DON!! count as rested | engine/test/cards/EB01-014.test.ts |
+| EB-01 | EB01-027 | "+1000 power for every 2 Events in your trash" | Event cards in the trash, counted continuously, only with a Baroque Works Leader | None | engine/test/cards/EB01-027.test.ts |
+| EB-01 | EB01-028 | "Then, your opponent returns 1 of their active Characters" | Mandatory for the opponent when they have an active Character, none otherwise; the +2000 target may be declined and the return still happens | None | engine/test/cards/EB01-028.test.ts |
+| EB-01 | EB01-029 | "If the revealed card has a cost of 4 or more, return up to 1 ... Then, place the revealed card at the bottom" | With cost 4 or more the revealed card goes to the bottom even if no Character was returned ("up to 1"); with 3 or less it stays on top (QA Q12) | The bottom placement only when a Character returned | engine/test/cards/EB01-029.test.ts |
+| EB-01 | EB01-013 | "Play up to 1 ... from your hand. Then, draw 1 card." | The draw happens whether or not a card was played | The draw only after a successful play | engine/test/cards/EB01-013.test.ts |
+| EB-01 | EB01-004 | "You may give your 1 active Leader -5000 power during this turn:" | A cost that needs an active Leader and is paid even when no target is then chosen | None | engine/test/cards/EB01-004.test.ts |
