@@ -1,6 +1,6 @@
 # OP-01 scripting, group 5 of 5: readings
 
-Started: Sat Dec 19 17:38:16 EST 2026. Finished: END_TIME.
+Started: Sat Dec 19 17:38:16 EST 2026. Finished: Sat Dec 19 18:20:06 EST 2026.
 
 Cards: OP01-097, 099, 100, 101, 102, 104, 106, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 121 (19 cards, all `verified: true`, none left unscripted; OP01-100 is keyword-only: an override with `keywords: ["Blocker"]` and no script). Text checked by hand against the Limitless OP-01 text page on 2026-12-19; every card's effect and [Trigger] text matches the data. Printed keywords added by override: OP01-100 and -111 [Blocker], OP01-121 [Double Attack] and [Banish]. OP01-116's override (audit fix) was already verified. No engine gap was needed. One line per reading, with the card text.
 
