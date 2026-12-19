@@ -1852,6 +1852,15 @@ function action(d: Draft, f: EffectFrame, a: EffectAction): Out {
     turnFaceDown(d, ids, you);
     return 'next';
   }
+  if ('trashLife' in a) {
+    // "Trash all of your face-up Life cards" (ST-10-14 wave G6): not damage, no [Trigger]; the
+    // face-down cards stay in their order. One Life move (`lifeRemoved`) per card.
+    const ids = d.ro(you).life.filter((id) => d.card(id).faceUp);
+    if (ids.length) f.acted = true;
+    for (const id of ids)
+      moveCard(d, id, 'trash', { revealed: true, extra: { reason: 'effect' } });
+    return 'next';
+  }
   if ('shuffleDeck' in a) {
     // "Then, shuffle your deck" (G7): seeded, and it ends what either player knew of the order.
     shuffleDeck(d, you);

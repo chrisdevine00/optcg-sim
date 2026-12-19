@@ -98,6 +98,7 @@ function action(a: Action): boolean {
   // Turns the face-up cards of your own Life face-down: reads no hidden card, and what it hides
   // was public (G41).
   if ('turnLifeFaceDown' in a) return false;
+  if ('trashLife' in a) return false; // face-up cards, trashed face up
   // Damage takes the top Life card without reading it; what the damaged player does with a
   // [Trigger] is their own decision (G36). Winning the game reads nothing (G35).
   if ('damage' in a) return num(a.damage.n);

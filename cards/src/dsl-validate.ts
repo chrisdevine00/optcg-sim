@@ -129,6 +129,8 @@ export const IMPLEMENTED = {
     'redirectAttack',
     // OP-07 wave G2.
     'revealHand',
+    // ST-10-14 wave G6: "trash all of your face-up Life cards".
+    'trashLife',
   ],
   continuous: [
     'counter',
@@ -1126,6 +1128,7 @@ function action(c: Ctx, path: string, v: unknown): void {
       'moveDon',
       'redirectAttack',
       'revealHand',
+      'trashLife',
     ],
     { draw: ['player', 'upTo'], addDon: ['player'] },
   );
@@ -1277,6 +1280,11 @@ function action(c: Ctx, path: string, v: unknown): void {
     case 'turnLifeFaceDown':
       // G41: only "all of your Life cards" (the cost form turns the top N).
       if (x !== 'all') err(c, p, "expected 'all'");
+      return;
+    case 'trashLife':
+      // ST-10-14 wave G6: only "all of your face-up Life cards" (the cost form is a number).
+      fields(c, p, x, ['faceUp']);
+      if (isObj(x) && x.faceUp !== 'all') err(c, `${p}.faceUp`, "expected 'all'");
       return;
     case 'play': {
       fields(c, p, x, ['what'], ['rested', 'player']);

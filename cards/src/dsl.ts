@@ -582,6 +582,11 @@ export type Action =
    * face-down (the cost form turns the top N, G8). Face-down cards stay as they are.
    */
   | { turnLifeFaceDown: 'all' }
+  /**
+   * "Trash all of your face-up Life cards" (ST-10-14 wave G6, ST13-002): every face-up card of
+   * your Life area goes to the trash; face-down cards stay in their order. Not damage, no [Trigger].
+   */
+  | { trashLife: { faceUp: 'all' } }
   /** "You take N damage" / "deal N damage to your opponent": real damage, a [Trigger] may activate (G36). */
   | { damage: { player: P; n: Num } }
   /** "You win the game" (G35): the controller wins at once. */
