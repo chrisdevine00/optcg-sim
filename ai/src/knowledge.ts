@@ -158,6 +158,7 @@ export interface Prior {
   pool?: string[];
 }
 
+/** The app's bundle keeps only these fields of each row (`scripts/slim-data.ts`): add a new one there too. */
 interface FrequencyRow {
   id: string;
   decks: number;
