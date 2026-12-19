@@ -58,7 +58,10 @@ describe('OP05-040 Birdcage: Characters with a cost of 5 or less do not become a
   });
 
   it('the Leader and DON!! still refresh normally', () => {
-    const g = theirs(C.doffy, { leader: { card: C.doffy, rested: true } as never, costArea: { active: 0, rested: 3 } });
+    const g = theirs(C.doffy, {
+      leader: { card: C.doffy, rested: true } as never,
+      costArea: { active: 0, rested: 3 },
+    });
     endTurn(g);
     expect(g.card(g.leader('p1')).rested).toBe(false);
   });
@@ -86,7 +89,11 @@ describe('OP05-040 Birdcage: [End of Your Turn] with 10 DON!! on my field, K.O. 
   const ten = { costArea: { active: 6, rested: 4 } };
 
   it('K.O.s rested Characters with cost 5 or less, on both sides, and trashes the Stage', () => {
-    const g = mine(C.doffy, { ...ten, characters: [rested(C.c5), rested(C.c2), C.c3, rested(C.c6)] }, { characters: [rested(C.c4), rested(C.c1), C.c3, rested(C.c7)] });
+    const g = mine(
+      C.doffy,
+      { ...ten, characters: [rested(C.c5), rested(C.c2), C.c3, rested(C.c6)] },
+      { characters: [rested(C.c4), rested(C.c1), C.c3, rested(C.c7)] },
+    );
     endTurn(g);
     expect(sortedIn(g, 'p1', 'characters')).toEqual([C.c3, C.c6].sort());
     expect(sortedIn(g, 'p2', 'characters')).toEqual([C.c3, C.c7].sort());
@@ -110,7 +117,13 @@ describe('OP05-040 Birdcage: [End of Your Turn] with 10 DON!! on my field, K.O. 
   });
 
   it('the 10 DON!! count the whole field: 7 in the cost area and 3 given to Characters', () => {
-    const g = mine(C.doffy, { costArea: { active: 4, rested: 3 }, characters: [{ card: C.c4, rested: true, don: 2 }, { card: C.c6, don: 1 }] });
+    const g = mine(C.doffy, {
+      costArea: { active: 4, rested: 3 },
+      characters: [
+        { card: C.c4, rested: true, don: 2 },
+        { card: C.c6, don: 1 },
+      ],
+    });
     endTurn(g);
     expect(sortedIn(g, 'p1', 'characters')).toEqual([C.c6]);
     expect(cardsIn(g, 'p1', 'stage')).toEqual([]);

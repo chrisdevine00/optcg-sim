@@ -14,12 +14,28 @@ import { describe, expect, it } from 'vitest';
 import { queries, type PlayerSpec } from '@optcg/engine';
 import { act, attack, endTurn, noDefence, play } from '../helpers.ts';
 import { myTurn, side, abilities, canAttackAny, settleYes, LEAD, count } from './kit.ts';
-import { C, cardsIn, donOf, kindOf, many, no, orderFirst, rested, resultOf, turnOf, yes } from './helpers-op05-ind-g5.ts';
+import {
+  C,
+  cardsIn,
+  donOf,
+  kindOf,
+  many,
+  no,
+  orderFirst,
+  rested,
+  resultOf,
+  turnOf,
+  yes,
+} from './helpers-op05-ind-g5.ts';
 
 const LUFFY = 'OP05-119';
 
 /** p1's turn 3: Luffy in hand, 10 active DON!!. Filler deck of 15, Life 4. */
-function lg(m: Partial<PlayerSpec> = {}, o: Partial<PlayerSpec> = {}, mLeader: string = C.luffyLeader) {
+function lg(
+  m: Partial<PlayerSpec> = {},
+  o: Partial<PlayerSpec> = {},
+  mLeader: string = C.luffyLeader,
+) {
   return myTurn(
     side(mLeader, C.red, { hand: [LUFFY], costArea: { active: 10, rested: 0 }, ...m }),
     side(LEAD.crocodile, C.blue, o),
@@ -251,7 +267,8 @@ describe('OP05-119 Luffy: [Activate: Main] [Once Per Turn] (1): add 1 DON!! from
     const luffy = g.find('p1', 'characters', LUFFY);
     const [ab] = abilities(g, luffy);
     act(g, { type: 'activate', card: luffy, ability: ab! });
-    while (kindOf(g) === 'choose' && g.legal().some((a) => a.type === 'pick')) g.act(g.legal().find((a) => a.type === 'pick')!);
+    while (kindOf(g) === 'choose' && g.legal().some((a) => a.type === 'pick'))
+      g.act(g.legal().find((a) => a.type === 'pick')!);
     const after = donOf(g, 'p1');
     expect(after.deck).toBe(before.deck - 1);
     expect(after.rested).toBe(before.rested + 1);
@@ -263,7 +280,8 @@ describe('OP05-119 Luffy: [Activate: Main] [Once Per Turn] (1): add 1 DON!! from
     const luffy = g.find('p1', 'characters', LUFFY);
     const [ab] = abilities(g, luffy);
     act(g, { type: 'activate', card: luffy, ability: ab! });
-    while (kindOf(g) === 'choose' && g.legal().some((a) => a.type === 'pick')) g.act(g.legal().find((a) => a.type === 'pick')!);
+    while (kindOf(g) === 'choose' && g.legal().some((a) => a.type === 'pick'))
+      g.act(g.legal().find((a) => a.type === 'pick')!);
     expect(kindOf(g)).toBe('main');
     expect(abilities(g, luffy)).toEqual([]);
   });
@@ -278,11 +296,29 @@ describe('OP05-119 Luffy: [Activate: Main] [Once Per Turn] (1): add 1 DON!! from
     const luffy = g.find('p1', 'characters', LUFFY);
     const [ab] = abilities(g, luffy);
     act(g, { type: 'activate', card: luffy, ability: ab! });
-    while (kindOf(g) === 'choose' && g.legal().some((a) => a.type === 'pick')) g.act(g.legal().find((a) => a.type === 'pick')!);
+    while (kindOf(g) === 'choose' && g.legal().some((a) => a.type === 'pick'))
+      g.act(g.legal().find((a) => a.type === 'pick')!);
     expect(abilities(g, luffy)).toEqual([]);
     endTurn(g);
     endTurn(g); // opponent's turn
     expect(abilities(g, luffy).length).toBe(1); // next own turn, DON!! active again
+  });
+});
+
+describe('OP05-119 Luffy: [Activate: Main] in the extra turn', () => {
+  it('Luffy played in turn 3 can use its [Activate: Main] in the extra turn (2 DON!! from the DON!! Phase, pay 1, add 1)', () => {
+    const g = lg();
+    takeExtra(g);
+    const luffy = g.find('p1', 'characters', LUFFY);
+    expect(abilities(g, luffy)).toEqual([]); // 0 active DON!! in turn 3
+    endTurn(g);
+    expect(donOf(g, 'p1')).toEqual({ deck: 8, active: 2, rested: 0, given: 0 });
+    const [ab] = abilities(g, luffy);
+    expect(ab).toBeDefined();
+    act(g, { type: 'activate', card: luffy, ability: ab! });
+    settleYes(g, 'p1');
+    expect(donOf(g, 'p1')).toEqual({ deck: 7, active: 2, rested: 1, given: 0 });
+    expect(abilities(g, luffy)).toEqual([]); // once per turn
   });
 });
 
@@ -297,7 +333,9 @@ describe('OP05-119 Luffy: a whole game with the extra turn', () => {
     attack(g, luffy, g.leader('p2'));
     noDefence(g);
     expect(resultOf(g)).toMatchObject({ winner: 'p1' });
-    expect(g.eventsOfType('TurnStarted').map((e) => (e as { player: string }).player)).not.toContain('p2');
+    expect(
+      g.eventsOfType('TurnStarted').map((e) => (e as unknown as { player: string }).player),
+    ).not.toContain('p2');
   });
 
   it('Luffy’s 12000 hits twice in two turns: the opponent loses 2 Life across the two turns, in a row', () => {

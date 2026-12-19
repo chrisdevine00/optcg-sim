@@ -139,7 +139,8 @@ describe('OP05-001 Sabo: [Opponent’s Turn] a 5000+ Character that would be K.O
     attack(g, g.find('p1', 'characters', C.c3, 1), g.leader('p2'));
     passBlock(g);
     act(g, { type: 'endCounter' });
-    while (g.decider === 'p2' && g.legal().some((a) => a.type === 'trigger')) act(g, { type: 'trigger', activate: false });
+    while (g.decider === 'p2' && g.legal().some((a) => a.type === 'trigger'))
+      act(g, { type: 'trigger', activate: false });
     endTurn(g); // p2's turn 6
     const rest = g.zone('p1', 'characters').filter((c) => c.rested);
     expect(rest.length).toBeGreaterThan(0);
@@ -160,7 +161,8 @@ describe('OP05-001 Sabo: [Opponent’s Turn] a 5000+ Character that would be K.O
     act(g, { type: 'endCounter' });
     expect(g.decider).toBe('p2');
     act(g, { type: 'trigger', activate: true });
-    while (g.decider === 'p2' && g.legal().some((a) => a.type === 'pick')) g.act(g.legal().find((a) => a.type === 'pick')!);
+    while (g.decider === 'p2' && g.legal().some((a) => a.type === 'pick'))
+      g.act(g.legal().find((a) => a.type === 'pick')!);
     if (g.decider === 'p2' && g.legal().some((a) => a.type === 'done')) act(g, { type: 'done' });
     expect(offered(g, 'p1')).toBe(false);
     expect(cardsIn(g, 'p1', 'trash')).toEqual([C.c3]);
@@ -175,7 +177,8 @@ describe('OP05-001 Sabo: Q&A, one effect K.O.s two 5000+ Characters at once (the
       side(C.kaidoLeader, C.blue, { hand: ['OP06-040'], costArea: { active: 10, rested: 0 } }),
     );
     play(g, g.find('p2', 'hand', 'OP06-040'));
-    while (g.decider === 'p2' && g.legal().some((a) => a.type === 'pick')) g.act(g.legal().find((a) => a.type === 'pick')!);
+    while (g.decider === 'p2' && g.legal().some((a) => a.type === 'pick'))
+      g.act(g.legal().find((a) => a.type === 'pick')!);
     if (g.decider === 'p2' && g.legal().some((a) => a.type === 'done')) act(g, { type: 'done' });
     return g;
   }
@@ -205,7 +208,8 @@ describe('OP05-001 Sabo: Q&A, one effect K.O.s two 5000+ Characters at once (the
       side(C.kaidoLeader, C.blue, { hand: ['OP06-040'], costArea: { active: 10, rested: 0 } }),
     );
     play(g, g.find('p2', 'hand', 'OP06-040'));
-    while (g.decider === 'p2' && g.legal().some((a) => a.type === 'pick')) g.act(g.legal().find((a) => a.type === 'pick')!);
+    while (g.decider === 'p2' && g.legal().some((a) => a.type === 'pick'))
+      g.act(g.legal().find((a) => a.type === 'pick')!);
     if (g.decider === 'p2' && g.legal().some((a) => a.type === 'done')) act(g, { type: 'done' });
     expect(offered(g, 'p1')).toBe(true);
     yes(g);
