@@ -1,0 +1,22 @@
+{
+  "id": "ST02-009",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569002",
+      "date": "2026-12-18",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "\"Supernovas\" or \"Heart Pirates\" type",
+      "replace": "{Supernovas} or {Heart Pirates} type",
+      "note": "Official list prints braces; wording only.",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569002"
+    }
+  ],
+  "note": "Data text read against the official list (ST-01 to ST-09 group 1 scripting, 2026-12-18); matches."
+}
