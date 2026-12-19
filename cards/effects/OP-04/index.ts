@@ -20,10 +20,50 @@ import { OP04_019 } from './OP04-019.ts';
 import { OP04_020 } from './OP04-020.ts';
 import { OP04_039 } from './OP04-039.ts';
 import { OP04_040 } from './OP04-040.ts';
+import { OP04_044 } from './OP04-044.ts';
+import { OP04_045 } from './OP04-045.ts';
+import { OP04_046 } from './OP04-046.ts';
+import { OP04_049 } from './OP04-049.ts';
+import { OP04_050 } from './OP04-050.ts';
+import { OP04_051 } from './OP04-051.ts';
+import { OP04_052 } from './OP04-052.ts';
+import { OP04_053 } from './OP04-053.ts';
+import { OP04_055 } from './OP04-055.ts';
+import { OP04_056 } from './OP04-056.ts';
+import { OP04_057 } from './OP04-057.ts';
 import { OP04_058 } from './OP04-058.ts';
+import { OP04_059 } from './OP04-059.ts';
+import { OP04_060 } from './OP04-060.ts';
+import { OP04_061 } from './OP04-061.ts';
+import { OP04_063 } from './OP04-063.ts';
+import { OP04_064 } from './OP04-064.ts';
+import { OP04_065 } from './OP04-065.ts';
+import { OP04_066 } from './OP04-066.ts';
+import { OP04_067 } from './OP04-067.ts';
+import { OP04_068 } from './OP04-068.ts';
+import { OP04_070 } from './OP04-070.ts';
 import { OP04_077 } from './OP04-077.ts';
 import { OP04_083 } from './OP04-083.ts';
 import { OP04_096 } from './OP04-096.ts';
+import { OP04_097 } from './OP04-097.ts';
+import { OP04_098 } from './OP04-098.ts';
+import { OP04_099 } from './OP04-099.ts';
+import { OP04_100 } from './OP04-100.ts';
+import { OP04_101 } from './OP04-101.ts';
+import { OP04_102 } from './OP04-102.ts';
+import { OP04_103 } from './OP04-103.ts';
+import { OP04_104 } from './OP04-104.ts';
+import { OP04_105 } from './OP04-105.ts';
+import { OP04_106 } from './OP04-106.ts';
+import { OP04_108 } from './OP04-108.ts';
+import { OP04_109 } from './OP04-109.ts';
+import { OP04_110 } from './OP04-110.ts';
+import { OP04_111 } from './OP04-111.ts';
+import { OP04_112 } from './OP04-112.ts';
+import { OP04_113 } from './OP04-113.ts';
+import { OP04_115 } from './OP04-115.ts';
+import { OP04_116 } from './OP04-116.ts';
+import { OP04_117 } from './OP04-117.ts';
 import { OP04_118 } from './OP04-118.ts';
 
 const SET: readonly CardScript[] = [
@@ -47,10 +87,50 @@ const SET: readonly CardScript[] = [
   OP04_020,
   OP04_039,
   OP04_040,
+  OP04_044,
+  OP04_045,
+  OP04_046,
+  OP04_049,
+  OP04_050,
+  OP04_051,
+  OP04_052,
+  OP04_053,
+  OP04_055,
+  OP04_056,
+  OP04_057,
   OP04_058,
+  OP04_059,
+  OP04_060,
+  OP04_061,
+  OP04_063,
+  OP04_064,
+  OP04_065,
+  OP04_066,
+  OP04_067,
+  OP04_068,
+  OP04_070,
   OP04_077,
   OP04_083,
   OP04_096,
+  OP04_097,
+  OP04_098,
+  OP04_099,
+  OP04_100,
+  OP04_101,
+  OP04_102,
+  OP04_103,
+  OP04_104,
+  OP04_105,
+  OP04_106,
+  OP04_108,
+  OP04_109,
+  OP04_110,
+  OP04_111,
+  OP04_112,
+  OP04_113,
+  OP04_115,
+  OP04_116,
+  OP04_117,
   OP04_118,
 ];
 export default SET;
