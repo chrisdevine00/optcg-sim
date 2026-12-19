@@ -5,278 +5,352 @@
   {
    "n": 1,
    "card": "OP03-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Leader's \"When this Leader attacks\" effect activates before the opponent's [Blocker] or Counter.",
+   "test": "engine/test/cards/OP03-001.test.ts > when this Leader attacks: trash any number of Event or Stage cards"
   },
   {
    "n": 2,
    "card": "OP03-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "\"When this Leader is attacked\" activates before your Counter.",
+   "test": "engine/test/cards/OP03-001.test.ts > when this Leader is attacked (Q2)"
   },
   {
    "n": 3,
    "card": "OP03-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent's [When Attacking] effects activate first, then the Leader's \"is attacked\" effect.",
+   "test": "engine/test/cards/OP03-001.test.ts > Q3: the opponent"
   },
   {
    "n": 4,
    "card": "OP03-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Ruled that \"is attacked\" activates after the [Blocker]. Superseded by the newer QA-OP17 (OP17-040) and CR 10-2-16-1: it activates before [Blocker] (audit R1). The test asserts the engine's newer behaviour.",
+   "test": "engine/test/cards/OP03-001.test.ts > QA-OP03 Q4 (superseded by QA-OP17"
   },
   {
    "n": 5,
    "card": "OP03-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "After a Counter has been activated in the Counter Step the Leader effect can no longer be used.",
+   "test": "engine/test/cards/OP03-001.test.ts > Q5: once the Counter Step"
   },
   {
    "n": 6,
    "card": "OP03-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Leader effect is not available when one of your Characters is attacked.",
+   "test": "engine/test/cards/OP03-001.test.ts > Q6: not when one"
   },
   {
    "n": 7,
    "card": "OP03-005",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Thatch moved once to the hand or deck during the turn is not trashed at the end of the turn (a new card).",
+   "test": "engine/test/cards/OP03-005.test.ts > QA-OP03 Q7: moved once to the deck"
   },
   {
    "n": 8,
    "card": "OP03-012",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character trashed by the [When Attacking] cost does not activate its [On K.O.].",
+   "test": "engine/test/cards/OP03-012.test.ts > Q8: a Character trashed"
   },
   {
    "n": 9,
    "card": "OP03-012",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The 4000 power is current power: a 3000 Character with DON!! given qualifies.",
+   "test": "engine/test/cards/OP03-012.test.ts > Q9: the 4000"
   },
   {
    "n": 10,
    "card": "OP03-016",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Choosing not to K.O. a Character still gives the Ace Leader [Double Attack] and +3000.",
+   "test": "engine/test/cards/OP03-016.test.ts > Q10: choosing no Character"
   },
   {
    "n": 11,
    "card": "OP03-027",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With a Leader that is not {East Blue}, no [Buchi] is played even with none on the field.",
+   "test": "engine/test/cards/OP03-027.test.ts > QA-OP03 Q11"
   },
   {
    "n": 12,
    "card": "OP03-028",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character that is not {East Blue} cannot be set active by mode 1.",
+   "test": "engine/test/cards/OP03-028.test.ts > [On Play] mode 1: sets up to 1 {East Blue}"
   },
   {
    "n": 13,
    "card": "OP03-028",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "In mode 2 this Character must be rested.",
+   "test": "engine/test/cards/OP03-028.test.ts > mode 2: rests this Character and up to 1 opponent Character"
   },
   {
    "n": 14,
    "card": "OP03-033",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With a non-{East Blue} Leader the [Trigger] may still be activated; the card is trashed unplayed.",
+   "test": "engine/test/cards/OP03-033.test.ts > QA-OP03 Q14"
   },
   {
    "n": 15,
    "card": "OP03-036",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "\"Your [Kuro]\" means both your Leader and your Character [Kuro] cards.",
+   "test": "engine/test/cards/OP03-036.test.ts > QA-OP03 Q15"
   },
   {
    "n": 16,
    "card": "OP03-040",
    "verdict": "tested",
-   "about": "The opponent checks the Life card, then this effect activates and resolves, then the [Trigger] may be activated.",
-   "test": "engine/test/cards/OP03-040.test.ts > QA-OP03 Q16: the Life card is checked, this effect resolves, then the [Trigger] decision"
+   "about": "The Life card is checked, then this effect resolves, then the [Trigger] decision.",
+   "test": "engine/test/cards/OP03-040.test.ts > QA-OP03 Q16"
   },
   {
    "n": 17,
    "card": "OP03-041",
    "verdict": "tested",
-   "about": "The opponent checks the Life card, then this effect activates and resolves, then the [Trigger] may be activated.",
-   "test": "engine/test/cards/OP03-041.test.ts > QA-OP03 Q17: [DON!! x1] its attack deals damage: trash 7 before the [Trigger] decision"
+   "about": "The Character's damage effect resolves after the Life check and before the [Trigger] decision.",
+   "test": "engine/test/cards/OP03-041.test.ts > QA-OP03 Q17"
   },
   {
    "n": 18,
    "card": "OP03-043",
    "verdict": "tested",
-   "about": "It activates on the damage of any attack of yours, not only this Character's.",
-   "test": "engine/test/cards/OP03-043.test.ts > QA-OP03 Q18, Q21: another Character's attack deals damage: trash 3, then this Character, before the [Trigger]"
+   "about": "It activates when another Character or the Leader deals damage to the opponent's Life.",
+   "test": "engine/test/cards/OP03-043.test.ts > QA-OP03 Q18: the Leader"
   },
   {
    "n": 19,
    "card": "OP03-043",
    "verdict": "tested",
-   "about": "A Life card moved to the hand or trashed by an effect does not activate it.",
-   "test": "engine/test/cards/OP03-043.test.ts > QA-OP03 Q19: a Life card moved by an effect does not activate it"
+   "about": "A Life card moved or trashed by another card's effect does not activate it.",
+   "test": "engine/test/cards/OP03-043.test.ts > QA-OP03 Q19"
   },
   {
    "n": 20,
    "card": "OP03-043",
    "verdict": "tested",
-   "about": "A [Double Attack] dealing 2 damage activates it only once.",
-   "test": "engine/test/cards/OP03-043.test.ts > QA-OP03 Q20: a [Double Attack] dealing 2 damage activates it once"
+   "about": "A [Double Attack] dealing 2 damage activates it once.",
+   "test": "engine/test/cards/OP03-043.test.ts > QA-OP03 Q20"
   },
   {
    "n": 21,
    "card": "OP03-043",
    "verdict": "tested",
-   "about": "The opponent checks the Life card, then this effect activates and resolves, then the [Trigger] may be activated.",
-   "test": "engine/test/cards/OP03-043.test.ts > QA-OP03 Q18, Q21: another Character's attack deals damage: trash 3, then this Character, before the [Trigger]"
+   "about": "It activates after the Life check and before the [Trigger] decision.",
+   "test": "engine/test/cards/OP03-043.test.ts > QA-OP03 Q18, Q21"
   },
   {
    "n": 22,
    "card": "OP03-047",
    "verdict": "tested",
-   "about": "The [On Play] may return a Character and decline the deck trash.",
-   "test": "engine/test/cards/OP03-047.test.ts > QA-OP03 Q22: [On Play] returns an opponent's cost 3 and may decline the deck trash"
+   "about": "The [On Play] return may be taken and the deck trash declined.",
+   "test": "engine/test/cards/OP03-047.test.ts > QA-OP03 Q22"
   },
   {
    "n": 23,
    "card": "OP03-047",
    "verdict": "tested",
-   "about": "The opponent checks the Life card, then this effect activates and resolves, then the [Trigger] may be activated.",
-   "test": "engine/test/cards/OP03-047.test.ts > QA-OP03 Q23: [DON!! x1] its attack deals damage: trash 7 before the [Trigger] decision"
+   "about": "Its damage effect resolves after the Life check and before the [Trigger] decision.",
+   "test": "engine/test/cards/OP03-047.test.ts > QA-OP03 Q23"
   },
   {
    "n": 24,
    "card": "OP03-051",
    "verdict": "tested",
-   "about": "The opponent checks the Life card, then this effect activates and resolves, then the [Trigger] may be activated.",
-   "test": "engine/test/cards/OP03-051.test.ts > QA-OP03 Q24: [DON!! x1] its attack deals damage: trash 7 before the [Trigger] decision"
+   "about": "Its damage effect resolves after the Life check and before the [Trigger] decision.",
+   "test": "engine/test/cards/OP03-051.test.ts > QA-OP03 Q24"
   },
   {
    "n": 25,
    "card": "OP03-054",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [Counter] gives +2000 and the deck trash may be declined.",
+   "test": "engine/test/cards/OP03-054.test.ts > QA-OP03 Q25"
   },
   {
    "n": 26,
    "card": "OP03-054",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Once the [Trigger] is activated the draw is mandatory; only the trash is optional.",
+   "test": "engine/test/cards/OP03-054.test.ts > QA-OP03 Q26"
   },
   {
    "n": 27,
    "card": "OP03-055",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [Counter] gives +4000 and the deck trash may be declined.",
+   "test": "engine/test/cards/OP03-055.test.ts > QA-OP03 Q27"
   },
   {
    "n": 28,
    "card": "OP03-066",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 7 DON!! the added DON!! makes 8, so the K.O. is available.",
+   "test": "engine/test/cards/OP03-066.test.ts > QA-OP03 Q28"
   },
   {
    "n": 29,
    "card": "OP03-070",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Only a Character card with a cost of exactly 5 can be trashed; a cost 4 cannot.",
+   "test": "engine/test/cards/OP03-070.test.ts > QA-OP03 Q29"
   },
   {
    "n": 30,
    "card": "OP03-072",
    "verdict": "tested",
-   "about": "The Counter can be played without trashing a card; then no card gains +3000 power.",
+   "about": "The [Counter] may be activated declining the optional trash; nothing gains +3000.",
    "test": "engine/test/cards/OP03-072.test.ts > declining the optional cost gives nothing"
   },
   {
    "n": 31,
    "card": "OP03-076",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Declining the cost does not spend the Once Per Turn; the next K.O. offers it again.",
+   "test": "engine/test/cards/OP03-076.test.ts > Q31: declining does not spend"
   },
   {
    "n": 32,
    "card": "OP03-076",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The 2-card hand trash is paid when the opponent's Character is K.O.'d.",
+   "test": "engine/test/cards/OP03-076.test.ts > Q32: the trash is paid at the K.O."
   },
   {
    "n": 33,
    "card": "OP03-078",
-   "verdict": "not-scripted"
+   "verdict": "engine-gap",
+   "about": "The activating player chooses the 2 cards from the face-down hand. The engine trashes the last 2 without asking (engine gap: no choice decision; the review decides the fix).",
+   "test": "engine/test/cards/OP03-078.test.ts > QA-OP03 Q33 gap"
   },
   {
    "n": 34,
    "card": "OP03-078",
-   "verdict": "not-scripted"
+   "verdict": "not-applicable",
+   "about": "The opponent may rearrange their hand before the 2 cards are chosen.",
+   "note": "Moot while Q33 is an engine gap: the engine picks the 2 cards uniformly at random, so no order can matter. If Q33 is fixed (the player chooses face-down), the opponent must be allowed to rearrange first."
   },
   {
    "n": 35,
    "card": "OP03-089",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The type must be exactly {Navy}: {Former Navy} and {Neo Navy} cards cannot be added.",
+   "test": "engine/test/cards/OP03-089.test.ts > QA-OP03 Q35"
   },
   {
    "n": 36,
    "card": "OP03-090",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A \"CP\" Character K.O.'d at the same time as Blueno is already in the trash and may be played (simultaneous K.O. by a K.O. effect).",
+   "test": "engine/test/cards/OP03-090.test.ts > QA-OP03 Q36"
   },
   {
    "n": 37,
    "card": "OP03-091",
    "verdict": "tested",
-   "about": "A base cost 6 Character at 1 under OP02-121 Kuzan's -5, set to 0, stays 0 when Kuzan leaves the field.",
-   "test": "engine/test/cards/OP03-091.test.ts > QA-OP03 Q37: base cost 6 at 1 under a −5, set to 0; the −5 source leaves: still 0"
+   "about": "A base cost 6 Character at 1 under a -5, set to 0, stays 0 when the -5 source leaves (the engine's OP02-121 Kuzan is a permanent stand-in; Kuzan is unscripted).",
+   "test": "engine/test/cards/OP03-091.test.ts > QA-OP03 Q37"
   },
   {
    "n": 38,
    "card": "OP03-094",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The played Character's [On Play] activates after the rest are trashed.",
+   "test": "engine/test/cards/OP03-094.test.ts > QA-OP03 Q38"
   },
   {
    "n": 39,
    "card": "OP03-095",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Two different Characters get -2 each; one Character cannot be given -4.",
+   "test": "engine/test/cards/OP03-095.test.ts > QA-OP03 Q39"
   },
   {
    "n": 40,
    "card": "OP03-097",
    "verdict": "tested",
-   "about": "The Counter can be played without trashing a card; then no card gains +3000 power.",
-   "test": "engine/test/cards/OP03-097.test.ts > declining the optional cost gives nothing; with no other card the cost cannot be paid"
+   "about": "The [Counter] may be activated declining the trash; nothing gains +3000.",
+   "test": "engine/test/cards/OP03-097.test.ts > declining the optional cost gives nothing; with no other card"
   },
   {
    "n": 41,
    "card": "OP03-099",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The +1000 is gained when there is no Life card to look at.",
+   "test": "engine/test/cards/OP03-099.test.ts > Q41: the +1000"
   },
   {
    "n": 42,
    "card": "OP03-099",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A face-up Life card may be looked at and placed face-up top or bottom; +1000 still given.",
+   "test": "engine/test/cards/OP03-099.test.ts > Q42: a face-up"
   },
   {
    "n": 43,
    "card": "OP03-100",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With no other Life card the cost cannot be paid: the revealed card has left the Life area.",
+   "test": "engine/test/cards/OP03-100.test.ts > QA-OP03 Q43"
   },
   {
    "n": 44,
    "card": "OP03-108",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "If Life counts become equal after the first damage, the second damage is still dealt.",
+   "test": "engine/test/cards/OP03-108.test.ts > QA-OP03 Q44"
   },
   {
    "n": 45,
    "card": "OP03-112",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A [Sanji] without the {Big Mom Pirates} type can be added to the hand.",
+   "test": "engine/test/cards/OP03-112.test.ts > QA-OP03 Q45"
   },
   {
    "n": 46,
    "card": "OP03-117",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "\"Your [Charlotte Linlin]\" means both the Leader and Character cards.",
+   "test": "engine/test/cards/OP03-117.test.ts > QA-OP03 Q46"
   },
   {
    "n": 47,
    "card": "OP03-118",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [Trigger] resolves between the two damage points of a [Double Attack].",
+   "test": "engine/test/cards/OP03-118.test.ts > QA-OP03 Q47"
   },
   {
    "n": 48,
    "card": "OP03-119",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Life counts are read when the effect resolves.",
+   "test": "engine/test/cards/OP03-119.test.ts > QA-OP03 Q48"
   },
   {
    "n": 49,
    "card": "OP03-122",
    "verdict": "tested",
-   "about": "Sogeking can choose not to return a Character and still draws 2 and trashes 2.",
-   "test": "engine/test/cards/OP03-122.test.ts > \"up to 1\": returning nobody still draws 2 and trashes 2"
+   "about": "Choosing not to return a Character still draws 2 and trashes 2.",
+   "test": "engine/test/cards/OP03-122.test.ts > \"up to 1\": returning nobody still draws 2"
   },
   {
    "n": 50,
    "card": "OP03-123",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Your own Character can be added to your own Life.",
+   "test": "engine/test/cards/OP03-123.test.ts > QA-OP03 Q50"
   }
  ]
 }
