@@ -10,7 +10,10 @@ import { choiceCards, choose, chooseNone, decision, mine, SC } from './helpers-o
 
 const ME = 'OP05-071';
 function go(myDon: number, oppDon: number, opp: object[] | string[] = [SC.c4, SC.c5]) {
-  const g = mine({ characters: [ME], costArea: { active: myDon, rested: 0 } }, { characters: opp as never, costArea: { active: oppDon, rested: 0 } });
+  const g = mine(
+    { characters: [ME], costArea: { active: myDon, rested: 0 } },
+    { characters: opp as never, costArea: { active: oppDon, rested: 0 } },
+  );
   attack(g, g.find('p1', 'characters', ME), g.leader('p2'));
   return g;
 }
@@ -47,7 +50,10 @@ describe('OP05-071 Bepo', () => {
   });
 
   it('only opposing Characters are offered (no Leader, no own Character)', () => {
-    const g = mine({ characters: [ME, SC.c2], costArea: { active: 3, rested: 0 } }, { characters: [SC.c4], costArea: { active: 4, rested: 0 } });
+    const g = mine(
+      { characters: [ME, SC.c2], costArea: { active: 3, rested: 0 } },
+      { characters: [SC.c4], costArea: { active: 4, rested: 0 } },
+    );
     attack(g, g.find('p1', 'characters', ME), g.leader('p2'));
     expect(choiceCards(g)).toEqual([SC.c4]);
   });
@@ -57,9 +63,17 @@ describe('OP05-071 Bepo', () => {
     choose(g, [g.find('p2', 'characters', SC.c4)]);
     // finish the attack and the turn
     for (let i = 0; i < 6 && decision(g)?.player === 'p2'; i++) {
-      const a = g.legal().find((x) => x.type === 'block' || x.type === 'endCounter' || x.type === 'trigger');
+      const a = g
+        .legal()
+        .find((x) => x.type === 'block' || x.type === 'endCounter' || x.type === 'trigger');
       if (!a) break;
-      g.act(a.type === 'block' ? { type: 'block', blocker: null } : a.type === 'trigger' ? { type: 'trigger', activate: false } : { type: 'endCounter' });
+      g.act(
+        a.type === 'block'
+          ? { type: 'block', blocker: null }
+          : a.type === 'trigger'
+            ? { type: 'trigger', activate: false }
+            : { type: 'endCounter' },
+      );
     }
     endTurn(g);
     expect(g.power(g.find('p2', 'characters', SC.c4))).toBe(6000);
@@ -68,7 +82,11 @@ describe('OP05-071 Bepo', () => {
   it('DON!! given to the opponent cards count: 3 vs 3 + 1 given', () => {
     const g = mine(
       { characters: [ME], costArea: { active: 3, rested: 0 } },
-      { characters: [SC.c4], costArea: { active: 3, rested: 0 }, leader: { card: 'ST01-001', don: 1 } },
+      {
+        characters: [SC.c4],
+        costArea: { active: 3, rested: 0 },
+        leader: { card: 'ST01-001', don: 1 },
+      },
     );
     attack(g, g.find('p1', 'characters', ME), g.leader('p2'));
     expect(choiceCards(g)).toEqual([SC.c4]);

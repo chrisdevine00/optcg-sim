@@ -91,7 +91,10 @@ describe('OP05-011 Kuma: [Trigger] if my Leader is multicolored, play this card'
     const g = lifeGame(SC.luffy);
     hit(g);
     // Whether or not the engine offers the activation, the condition is false: Kuma is not played.
-    act(g, { type: 'trigger', activate: g.legal().some((a) => a.type === 'trigger' && a.activate) });
+    act(g, {
+      type: 'trigger',
+      activate: g.legal().some((a) => a.type === 'trigger' && a.activate),
+    });
     expect(g.zone('p1', 'characters')).toHaveLength(0);
     expect(g.zone('p2', 'characters')).toHaveLength(0);
   });

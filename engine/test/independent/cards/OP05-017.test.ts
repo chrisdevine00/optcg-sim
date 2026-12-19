@@ -101,14 +101,20 @@ describe('OP05-017 Lindbergh: [Trigger] trash 1 card from hand: if my Leader is 
   it('with an empty hand Lindbergh is not played', () => {
     const g = lifeGame(SC.law, []);
     hit(g);
-    act(g, { type: 'trigger', activate: g.legal().some((a) => a.type === 'trigger' && a.activate) });
+    act(g, {
+      type: 'trigger',
+      activate: g.legal().some((a) => a.type === 'trigger' && a.activate),
+    });
     expect(g.zone('p1', 'characters')).toHaveLength(0);
   });
 
   it('a mono-colored Leader (Luffy): Lindbergh is not played', () => {
     const g = lifeGame(SC.luffy, ['OP01-023']);
     hit(g);
-    act(g, { type: 'trigger', activate: g.legal().some((a) => a.type === 'trigger' && a.activate) });
+    act(g, {
+      type: 'trigger',
+      activate: g.legal().some((a) => a.type === 'trigger' && a.activate),
+    });
     if (offered(g, 'p1')) act(g, { type: 'optional', accept: false });
     expect(g.zone('p1', 'characters')).toHaveLength(0);
   });

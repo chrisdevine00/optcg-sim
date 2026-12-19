@@ -6,13 +6,29 @@
  * in any order."
  */
 import { describe, expect, it } from 'vitest';
-import { finishIfAsked, choiceCards, choose, chooseNone, decision, deckIds, fillN, handIds, mine, playCard, SC, settleOrder } from './helpers-op05-ind-g3.ts';
+import {
+  finishIfAsked,
+  choiceCards,
+  choose,
+  chooseNone,
+  deckIds,
+  fillN,
+  handIds,
+  mine,
+  playCard,
+  SC,
+  settleOrder,
+} from './helpers-op05-ind-g3.ts';
 import { PURPLE } from './kit.ts';
 
 const ME = 'OP05-064';
 const top5 = [SC.heat, SC.g1, ME, SC.wire, SC.c3];
 const cast = (top: string[] = top5) =>
-  mine({ hand: [ME], deck: [...top, SC.kidKiller, ...fillN(PURPLE, 10)], costArea: { active: 1, rested: 0 } });
+  mine({
+    hand: [ME],
+    deck: [...top, SC.kidKiller, ...fillN(PURPLE, 10)],
+    costArea: { active: 1, rested: 0 },
+  });
 
 describe('OP05-064 Killer', () => {
   it('offers only [Kid Pirates] cards other than [Killer]: Heat and Wire, not Gordon, Killer or Marco', () => {
@@ -76,7 +92,11 @@ describe('OP05-064 Killer', () => {
   });
 
   it('with a short deck (3 cards) it looks at all 3', () => {
-    const g = mine({ hand: [ME], deck: [SC.g1, SC.heat, SC.g1], costArea: { active: 1, rested: 0 } });
+    const g = mine({
+      hand: [ME],
+      deck: [SC.g1, SC.heat, SC.g1],
+      costArea: { active: 1, rested: 0 },
+    });
     playCard(g, ME);
     expect(choiceCards(g)).toEqual([SC.heat]);
   });

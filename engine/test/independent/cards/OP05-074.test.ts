@@ -7,7 +7,19 @@
  */
 import { describe, expect, it } from 'vitest';
 import { attack, blockers, passBlock } from '../helpers.ts';
-import { accept, choose, donOf, LD, mine, offered, payDon, playCard, SC, takeMost, theirs } from './helpers-op05-ind-g3.ts';
+import {
+  accept,
+  choose,
+  donOf,
+  LD,
+  mine,
+  offered,
+  payDon,
+  playCard,
+  SC,
+  takeMost,
+  theirs,
+} from './helpers-op05-ind-g3.ts';
 
 const ME = 'OP05-074';
 const PUNK = 'OP05-078';
@@ -20,7 +32,11 @@ function punk(g: ReturnType<typeof mine>) {
   takeMost(g);
 }
 const setup = (extra: object = {}) =>
-  mine({ hand: [PUNK, 'OP05-078'], characters: [ME], costArea: { active: 5, rested: 0 }, ...extra }, {}, LD.kidLeader);
+  mine(
+    { hand: [PUNK, 'OP05-078'], characters: [ME], costArea: { active: 5, rested: 0 }, ...extra },
+    {},
+    LD.kidLeader,
+  );
 
 describe('OP05-074 Eustass"Captain"Kid', () => {
   it('[Blocker]: can block', () => {
@@ -59,7 +75,10 @@ describe('OP05-074 Eustass"Captain"Kid', () => {
   });
 
   it("[Your Turn]: on the opponent's turn a DON!! returned by Mr.1 adds nothing", () => {
-    const g = theirs({ characters: [ME, 'OP05-075'], costArea: { active: 5, rested: 0 } }, { characters: [SC.c5] });
+    const g = theirs(
+      { characters: [ME, 'OP05-075'], costArea: { active: 5, rested: 0 } },
+      { characters: [SC.c5] },
+    );
     attack(g, g.find('p2', 'characters', SC.c5), g.leader('p1'));
     expect(offered(g, 'p1')).toBe(true);
     accept(g);

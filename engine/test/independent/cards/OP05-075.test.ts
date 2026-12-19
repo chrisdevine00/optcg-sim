@@ -8,7 +8,22 @@
  */
 import { describe, expect, it } from 'vitest';
 import { attack, passBlock, passCounter } from '../helpers.ts';
-import { accept, act, charIds, choiceCards, choose, chooseNone, decline, decision, donOf, mine, offered, payDon, SC, theirs } from './helpers-op05-ind-g3.ts';
+import {
+  accept,
+  act,
+  charIds,
+  choiceCards,
+  choose,
+  chooseNone,
+  decline,
+  decision,
+  donOf,
+  mine,
+  offered,
+  payDon,
+  SC,
+  theirs,
+} from './helpers-op05-ind-g3.ts';
 
 const ME = 'OP05-075';
 function def(hand: string[], don = { active: 3, rested: 0 }, oppChars: string[] = [SC.c3, SC.c2]) {
@@ -17,7 +32,7 @@ function def(hand: string[], don = { active: 3, rested: 0 }, oppChars: string[] 
   return g;
 }
 
-describe("OP05-075 Mr.1(Daz.Bonez)", () => {
+describe('OP05-075 Mr.1(Daz.Bonez)', () => {
   it('happy path: DON!! −1, a [Baroque Works] cost-3 Character is played from hand', () => {
     const g = def([SC.sunday]);
     expect(offered(g, 'p1')).toBe(true);
@@ -57,7 +72,7 @@ describe("OP05-075 Mr.1(Daz.Bonez)", () => {
     expect(charIds(g)).toEqual([ME]);
   });
 
-  it('Q&A: a Mr.1 played by this effect cannot use [On Your Opponent\'s Attack] in the same attack', () => {
+  it("Q&A: a Mr.1 played by this effect cannot use [On Your Opponent's Attack] in the same attack", () => {
     const g = def([ME]);
     accept(g);
     payDon(g, 1);
@@ -72,7 +87,11 @@ describe("OP05-075 Mr.1(Daz.Bonez)", () => {
     accept(g);
     payDon(g, 1);
     choose(g, [g.find('p1', 'hand', SC.sunday)]);
-    expect(g.legal().some((a) => a.type === 'block' && a.blocker === g.find('p1', 'characters', SC.sunday))).toBe(true);
+    expect(
+      g
+        .legal()
+        .some((a) => a.type === 'block' && a.blocker === g.find('p1', 'characters', SC.sunday)),
+    ).toBe(true);
   });
 
   it('[Once Per Turn]: the second attack of the turn does not offer it again', () => {

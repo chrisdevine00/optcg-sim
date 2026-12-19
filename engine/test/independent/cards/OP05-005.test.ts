@@ -38,7 +38,9 @@ describe('OP05-005 Karasu: [On Play] with an RA Leader, −1000 to an opposing L
 
   it('only opposing cards are offered: the Leader and Characters, not my own', () => {
     const g = playKarasu(SC.dragon, { characters: [VAN.marco] });
-    expect(choices(g).sort()).toEqual([g.leader('p2'), g.find('p2', 'characters', VAN.marco)].sort());
+    expect(choices(g).sort()).toEqual(
+      [g.leader('p2'), g.find('p2', 'characters', VAN.marco)].sort(),
+    );
   });
 
   it('"up to 1": choosing none leaves everything unchanged', () => {

@@ -56,7 +56,10 @@ export const SC = {
 export function mine(leader: CardId, spec: Partial<PlayerSpec> = {}): PlayerSpec {
   return side(leader, RED, spec);
 }
-export function theirs(spec: Partial<PlayerSpec> = {}, leader: CardId = LEAD.crocodile): PlayerSpec {
+export function theirs(
+  spec: Partial<PlayerSpec> = {},
+  leader: CardId = LEAD.crocodile,
+): PlayerSpec {
   return side(leader, BLUE, spec);
 }
 export function mg(
@@ -106,5 +109,8 @@ export function endTurn(g: TestGame): void {
 
 /** Card ids in a zone, sorted. */
 export function sorted(g: TestGame, p: 'p1' | 'p2', z: Parameters<TestGame['zone']>[1]): string[] {
-  return g.zone(p, z).map((c) => c.card).sort();
+  return g
+    .zone(p, z)
+    .map((c) => c.card)
+    .sort();
 }

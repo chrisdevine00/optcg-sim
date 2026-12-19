@@ -13,7 +13,11 @@ import { endTurn, mg, og, SC, sorted } from './helpers-op05-ind-g1.ts';
 const EVT = 'OP05-020';
 
 function cast(opp: string[], mine: string[] = []) {
-  const g = mg(SC.dragon, { hand: [EVT], characters: mine, costArea: { active: 2, rested: 0 } }, { characters: opp });
+  const g = mg(
+    SC.dragon,
+    { hand: [EVT], characters: mine, costArea: { active: 2, rested: 0 } },
+    { characters: opp },
+  );
   play(g, g.find('p1', 'hand', EVT));
   if (offered(g, 'p1')) accept(g);
   return g;

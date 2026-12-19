@@ -10,8 +10,14 @@ import { blockers, fillN, LD, mine, SC, theirs } from './helpers-op05-ind-g3.ts'
 
 const ME = 'OP05-086';
 const def = (trash: number, me: string | object = ME) =>
-  theirs({ characters: [me as never], trash: fillN(SC.c2, trash) }, { characters: [SC.c5] }, LD.black, 'OP02-097');
-const hit = (g: ReturnType<typeof def>) => attack(g, g.find('p2', 'characters', SC.c5), g.leader('p1'));
+  theirs(
+    { characters: [me as never], trash: fillN(SC.c2, trash) },
+    { characters: [SC.c5] },
+    LD.black,
+    'OP02-097',
+  );
+const hit = (g: ReturnType<typeof def>) =>
+  attack(g, g.find('p2', 'characters', SC.c5), g.leader('p1'));
 
 describe('OP05-086 Nefeltari Vivi', () => {
   it('10 cards in the trash: it can block', () => {
@@ -46,7 +52,12 @@ describe('OP05-086 Nefeltari Vivi', () => {
   });
 
   it('my own trash counts, not the opponent trash', () => {
-    const g = theirs({ characters: [ME], trash: fillN(SC.c2, 5) }, { characters: [SC.c5], trash: fillN(SC.c2, 8) }, LD.black, 'OP02-097');
+    const g = theirs(
+      { characters: [ME], trash: fillN(SC.c2, 5) },
+      { characters: [SC.c5], trash: fillN(SC.c2, 8) },
+      LD.black,
+      'OP02-097',
+    );
     hit(g);
     expect(blockers(g)).toEqual([]);
   });

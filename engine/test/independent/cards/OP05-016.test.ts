@@ -13,11 +13,7 @@ import { mg, og, SC, sorted } from './helpers-op05-ind-g1.ts';
 const MORLEY = 'OP05-016';
 
 function game(don: number) {
-  return mg(
-    SC.dragon,
-    { characters: [{ card: MORLEY, don }] },
-    { characters: [SC.chopper] },
-  );
+  return mg(SC.dragon, { characters: [{ card: MORLEY, don }] }, { characters: [SC.chopper] });
 }
 
 describe('OP05-016 Morley: [When Attacking] with 7000+ power, the opponent cannot activate [Blocker] this battle', () => {
@@ -98,14 +94,20 @@ describe('OP05-016 Morley: [Trigger] trash 1 card from hand: if my Leader is mul
   it('with an empty hand the cost cannot be paid: Morley is not played', () => {
     const g = lifeGame(SC.law, []);
     hit(g);
-    act(g, { type: 'trigger', activate: g.legal().some((a) => a.type === 'trigger' && a.activate) });
+    act(g, {
+      type: 'trigger',
+      activate: g.legal().some((a) => a.type === 'trigger' && a.activate),
+    });
     expect(g.zone('p1', 'characters')).toHaveLength(0);
   });
 
   it('a mono-colored Leader (Luffy): Morley is not played', () => {
     const g = lifeGame(SC.luffy, ['OP01-023']);
     hit(g);
-    act(g, { type: 'trigger', activate: g.legal().some((a) => a.type === 'trigger' && a.activate) });
+    act(g, {
+      type: 'trigger',
+      activate: g.legal().some((a) => a.type === 'trigger' && a.activate),
+    });
     if (offered(g, 'p1')) act(g, { type: 'optional', accept: false });
     expect(g.zone('p1', 'characters')).toHaveLength(0);
   });

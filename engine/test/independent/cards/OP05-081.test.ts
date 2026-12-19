@@ -6,11 +6,25 @@
  */
 import { describe, expect, it } from 'vitest';
 import { endTurn } from '../helpers.ts';
-import { canActivate, activate, charIds, choiceCards, choose, chooseNone, decision, LD, mine, SC, trashIds } from './helpers-op05-ind-g3.ts';
+import {
+  canActivate,
+  activate,
+  charIds,
+  choiceCards,
+  choose,
+  chooseNone,
+  decision,
+  LD,
+  mine,
+  SC,
+  trashIds,
+} from './helpers-op05-ind-g3.ts';
 
 const ME = 'OP05-081';
-const go = (opp: string[] = [SC.c5, SC.c6], mineChars: (string | { card: string; playedThisTurn: boolean })[] = [ME]) =>
-  mine({ characters: mineChars }, { characters: opp }, LD.black, 'OP02-097');
+const go = (
+  opp: string[] = [SC.c5, SC.c6],
+  mineChars: (string | { card: string; playedThisTurn: boolean })[] = [ME],
+) => mine({ characters: mineChars }, { characters: opp }, LD.black, 'OP02-097');
 const cost = (g: ReturnType<typeof go>, c: string) => g.card(g.find('p2', 'characters', c)).cost;
 
 describe('OP05-081 One-Legged Toy Soldier', () => {

@@ -6,7 +6,15 @@
  */
 import { describe, expect, it } from 'vitest';
 import { endTurn } from '../helpers.ts';
-import { choiceCards, choose, chooseNone, decision, mine, playCard, SC } from './helpers-op05-ind-g3.ts';
+import {
+  choiceCards,
+  choose,
+  chooseNone,
+  decision,
+  mine,
+  playCard,
+  SC,
+} from './helpers-op05-ind-g3.ts';
 
 const ME = 'OP05-072';
 const cast = (active: number, opp: string[] = [SC.c4, SC.c5, SC.c3], mineChars: string[] = []) =>
@@ -49,7 +57,9 @@ describe('OP05-072 Hone-Kichi', () => {
     const g = cast(8);
     playCard(g, ME);
     choose(g, [g.find('p2', 'characters', SC.c3), g.find('p2', 'characters', SC.c4)]);
-    const changed = [SC.c3, SC.c4, SC.c5].filter((c) => pw(g, c) !== { [SC.c3]: 5000, [SC.c4]: 6000, [SC.c5]: 7000 }[c]);
+    const changed = [SC.c3, SC.c4, SC.c5].filter(
+      (c) => pw(g, c) !== { [SC.c3]: 5000, [SC.c4]: 6000, [SC.c5]: 7000 }[c],
+    );
     expect(changed).toHaveLength(2);
   });
 

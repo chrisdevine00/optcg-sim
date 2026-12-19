@@ -77,7 +77,11 @@ describe('OP05-018 Emporio Energy Hormone: [Counter] +3000 power, then play an R
     const g = counterGame([SC.morley6, VAN.marco, SC.koala4, SC.hack]);
     use(g, g.leader('p1'));
     choose(g, [g.leader('p1')]);
-    expect(choices(g).map((i) => g.card(i).card).sort()).toEqual([SC.hack, SC.koala4].sort());
+    expect(
+      choices(g)
+        .map((i) => g.card(i).card)
+        .sort(),
+    ).toEqual([SC.hack, SC.koala4].sort());
   });
 
   it('"up to 1": the play can be declined and the boost still applies', () => {
@@ -114,7 +118,11 @@ describe('OP05-018 Emporio Energy Hormone: [Counter] +3000 power, then play an R
 
 describe('OP05-018 Emporio Energy Hormone: [Trigger] play an RA Character (5000 or less) from hand', () => {
   function lifeGame(hand: string[]) {
-    return og(SC.dragon, { hand, life: [EVENT, ...fill('P-015', 3)], costArea: { active: 0, rested: 0 } }, {});
+    return og(
+      SC.dragon,
+      { hand, life: [EVENT, ...fill('P-015', 3)], costArea: { active: 0, rested: 0 } },
+      {},
+    );
   }
   function hit(g: ReturnType<typeof lifeGame>) {
     attack(g, g.leader('p2'), g.leader('p1'));

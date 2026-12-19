@@ -14,7 +14,11 @@ import { endTurn, mg, og, SC, sorted } from './helpers-op05-ind-g1.ts';
 const FF = 'OP05-019';
 
 function cast(life: number, opp: string[]) {
-  const g = mg(SC.dragon, { hand: [FF], costArea: { active: 2, rested: 0 }, life: fill('P-015', life) }, { characters: opp });
+  const g = mg(
+    SC.dragon,
+    { hand: [FF], costArea: { active: 2, rested: 0 }, life: fill('P-015', life) },
+    { characters: opp },
+  );
   play(g, g.find('p1', 'hand', FF));
   if (offered(g, 'p1')) accept(g);
   return g;
@@ -94,11 +98,7 @@ describe('OP05-019 Fire Fist: [Main] −4000 to an opposing Character, then K.O.
 
 describe('OP05-019 Fire Fist: [Trigger] activate this card’s [Main] effect', () => {
   function lifeGame(lifeCards: number, opp: string[]) {
-    return og(
-      SC.dragon,
-      { life: [FF, ...fill('P-015', lifeCards - 1)] },
-      { characters: opp },
-    );
+    return og(SC.dragon, { life: [FF, ...fill('P-015', lifeCards - 1)] }, { characters: opp });
   }
   function hit(g: ReturnType<typeof lifeGame>) {
     attack(g, g.leader('p2'), g.leader('p1'));

@@ -9,7 +9,22 @@
  */
 import { describe, expect, it } from 'vitest';
 import { attack, noDefence, passBlock } from '../helpers.ts';
-import { act, decision, deckIds, fillN, handIds, LD, mine, pickN, playCard, SC, settleOrder, theirs, trashIds, charIds } from './helpers-op05-ind-g3.ts';
+import {
+  act,
+  decision,
+  deckIds,
+  fillN,
+  handIds,
+  LD,
+  mine,
+  pickN,
+  playCard,
+  SC,
+  settleOrder,
+  theirs,
+  trashIds,
+  charIds,
+} from './helpers-op05-ind-g3.ts';
 import { PURPLE } from './kit.ts';
 
 const ME = 'OP05-058';

@@ -6,7 +6,22 @@
  */
 import { describe, expect, it } from 'vitest';
 import { attack, passBlock } from '../helpers.ts';
-import { accept, act, charIds, choiceCards, choose, chooseNone, decision, fillN, handIds, LD, mine, playCard, SC, theirs } from './helpers-op05-ind-g3.ts';
+import {
+  accept,
+  act,
+  charIds,
+  choiceCards,
+  choose,
+  chooseNone,
+  decision,
+  fillN,
+  handIds,
+  LD,
+  mine,
+  playCard,
+  SC,
+  theirs,
+} from './helpers-op05-ind-g3.ts';
 import { PURPLE } from './kit.ts';
 
 const ME = 'OP05-059';
@@ -70,7 +85,11 @@ describe('OP05-059 Let Us Begin the World of Violence!!!', () => {
   });
 
   it('[Trigger] with a multicoloured Leader: draws 2 cards', () => {
-    const g = theirs({ life: [ME, ...fillN(PURPLE, 3)], deck: [SC.c2, SC.c3, SC.c4, ...fillN(PURPLE, 12)] }, {}, LD.multi);
+    const g = theirs(
+      { life: [ME, ...fillN(PURPLE, 3)], deck: [SC.c2, SC.c3, SC.c4, ...fillN(PURPLE, 12)] },
+      {},
+      LD.multi,
+    );
     attack(g, g.leader('p2'), g.leader('p1'));
     passBlock(g);
     act(g, { type: 'endCounter' });
@@ -79,7 +98,11 @@ describe('OP05-059 Let Us Begin the World of Violence!!!', () => {
   });
 
   it('[Trigger] with a mono-coloured Leader: draws nothing', () => {
-    const g = theirs({ life: [ME, ...fillN(PURPLE, 3)], deck: [SC.c2, SC.c3, SC.c4, ...fillN(PURPLE, 12)] }, {}, LD.blue);
+    const g = theirs(
+      { life: [ME, ...fillN(PURPLE, 3)], deck: [SC.c2, SC.c3, SC.c4, ...fillN(PURPLE, 12)] },
+      {},
+      LD.blue,
+    );
     attack(g, g.leader('p2'), g.leader('p1'));
     passBlock(g);
     act(g, { type: 'endCounter' });

@@ -10,7 +10,10 @@ import { mg, SC, sorted } from './helpers-op05-ind-g1.ts';
 
 const LAW = 'OP05-027';
 
-function game(opp: (string | { card: string; rested: boolean })[], mine: Record<string, unknown> = {}) {
+function game(
+  opp: (string | { card: string; rested: boolean })[],
+  mine: Record<string, unknown> = {},
+) {
   return mg(SC.kid, { characters: [LAW], ...mine }, { characters: opp });
 }
 const law = (g: ReturnType<typeof game>) => g.find('p1', 'characters', LAW);

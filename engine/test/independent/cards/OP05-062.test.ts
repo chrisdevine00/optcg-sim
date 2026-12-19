@@ -11,7 +11,10 @@ import { attack as atk } from '../helpers.ts';
 
 const ME = 'OP05-062';
 const def = (active: number, extra: object = {}) =>
-  theirs({ characters: [ME], costArea: { active, rested: 0 }, ...extra }, { characters: ['OP02-006'] });
+  theirs(
+    { characters: [ME], costArea: { active, rested: 0 }, ...extra },
+    { characters: ['OP02-006'] },
+  );
 function hit(g: ReturnType<typeof def>) {
   atk(g, g.find('p2', 'characters', 'OP02-006'), g.leader('p1'));
 }
@@ -37,7 +40,12 @@ describe('OP05-062 O-Nami', () => {
 
   it('DON!! given to a card count as on the field (9 in the cost area + 1 given to the Leader)', () => {
     const g = theirs(
-      { characters: [ME], leader: { card: 'ST04-001', don: 1 }, costArea: { active: 9, rested: 0 }, donDeck: 0 },
+      {
+        characters: [ME],
+        leader: { card: 'ST04-001', don: 1 },
+        costArea: { active: 9, rested: 0 },
+        donDeck: 0,
+      },
       { characters: ['OP02-006'] },
     );
     hit(g);
@@ -45,7 +53,10 @@ describe('OP05-062 O-Nami', () => {
   });
 
   it('rested DON!! count too (5 active + 5 rested = 10)', () => {
-    const g = theirs({ characters: [ME], costArea: { active: 5, rested: 5 } }, { characters: ['OP02-006'] });
+    const g = theirs(
+      { characters: [ME], costArea: { active: 5, rested: 5 } },
+      { characters: ['OP02-006'] },
+    );
     hit(g);
     expect(blockers(g)).toEqual([g.find('p1', 'characters', ME)]);
   });
@@ -63,7 +74,10 @@ describe('OP05-062 O-Nami', () => {
   });
 
   it('a rested O-Nami cannot block even at 10 DON!!', () => {
-    const g = theirs({ characters: [{ card: ME, rested: true }], costArea: { active: 10, rested: 0 } }, { characters: ['OP02-006'] });
+    const g = theirs(
+      { characters: [{ card: ME, rested: true }], costArea: { active: 10, rested: 0 } },
+      { characters: ['OP02-006'] },
+    );
     hit(g);
     expect(blockers(g)).toEqual([]);
   });

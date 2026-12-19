@@ -55,7 +55,11 @@ describe('OP05-067 Zoro-Juurou', () => {
   });
 
   it('it triggers on each attack declaration, not on play (not when merely on the field)', () => {
-    const g = mine({ characters: [ME], life: fillN(PURPLE, 3), costArea: { active: 2, rested: 0 } });
+    const g = mine({
+      characters: [ME],
+      life: fillN(PURPLE, 3),
+      costArea: { active: 2, rested: 0 },
+    });
     expect(donOf(g, 'p1')).toMatchObject({ active: 2, deck: 8 });
   });
 });

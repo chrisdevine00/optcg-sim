@@ -10,7 +10,12 @@ import { LD, mine, playCard, SC, theirs } from './helpers-op05-ind-g3.ts';
 
 const ME = 'OP05-084';
 const go = (mineChars: string[], opp: string[] = [SC.c5, SC.c7], hand: string[] = []) =>
-  mine({ characters: mineChars, hand, costArea: { active: 5, rested: 0 } }, { characters: opp }, LD.black, 'OP02-097');
+  mine(
+    { characters: mineChars, hand, costArea: { active: 5, rested: 0 } },
+    { characters: opp },
+    LD.black,
+    'OP02-097',
+  );
 const cost = (g: ReturnType<typeof go>, c: string) => g.card(g.find('p2', 'characters', c)).cost;
 
 describe('OP05-084 Saint Charlos', () => {

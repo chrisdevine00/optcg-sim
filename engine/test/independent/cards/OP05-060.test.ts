@@ -6,7 +6,17 @@
  * DON!! deck and set it as active."
  */
 import { describe, expect, it } from 'vitest';
-import { activate, canActivate, decision, donOf, fillN, handIds, mine, LD, takeMost } from './helpers-op05-ind-g3.ts';
+import {
+  activate,
+  canActivate,
+  decision,
+  donOf,
+  fillN,
+  handIds,
+  mine,
+  LD,
+  takeMost,
+} from './helpers-op05-ind-g3.ts';
 import { PURPLE } from './kit.ts';
 
 const lead = (don: { active: number; rested: number }, p1: object = {}) =>

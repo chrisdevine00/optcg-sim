@@ -56,7 +56,11 @@ describe('OP05-021 Revolutionary Army HQ: [Activate:Main] trash 1 card and rest 
   it('only RA cards among the top 3 are offered', () => {
     const g = game([VAN.sai, SC.hack, SC.koala4, VAN.thatch]);
     run(g);
-    expect(choices(g).map((i) => g.card(i).card).sort()).toEqual([SC.hack, SC.koala4].sort());
+    expect(
+      choices(g)
+        .map((i) => g.card(i).card)
+        .sort(),
+    ).toEqual([SC.hack, SC.koala4].sort());
   });
 
   it('only the top 3 are looked at: an RA card in 4th place is not offered', () => {

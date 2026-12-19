@@ -8,7 +8,10 @@ import { canAttackAny, mine } from './helpers-op05-ind-g3.ts';
 
 const ME = 'OP05-070';
 const go = (attached: number, active: number, rested = 0) =>
-  mine({ characters: [{ card: ME, don: attached, playedThisTurn: true }], costArea: { active, rested } });
+  mine({
+    characters: [{ card: ME, don: attached, playedThisTurn: true }],
+    costArea: { active, rested },
+  });
 const me = (g: ReturnType<typeof go>) => g.find('p1', 'characters', ME);
 
 describe('OP05-070 Fra-Nosuke', () => {
@@ -41,15 +44,31 @@ describe('OP05-070 Fra-Nosuke', () => {
 
   it('Rush lets it attack the opponent Leader', () => {
     const g = go(1, 7);
-    expect(g.legal().some((a) => a.type === 'attack' && a.attacker === me(g) && a.target === g.leader('p2'))).toBe(true);
+    expect(
+      g
+        .legal()
+        .some((a) => a.type === 'attack' && a.attacker === me(g) && a.target === g.leader('p2')),
+    ).toBe(true);
   });
 
   it('with Rush it can attack a rested opposing Character too', () => {
     const g = mine(
-      { characters: [{ card: ME, don: 1, playedThisTurn: true }], costArea: { active: 7, rested: 0 } },
+      {
+        characters: [{ card: ME, don: 1, playedThisTurn: true }],
+        costArea: { active: 7, rested: 0 },
+      },
       { characters: [{ card: 'OP02-006', rested: true }] },
     );
-    expect(g.legal().some((a) => a.type === 'attack' && a.attacker === me(g) && a.target === g.find('p2', 'characters', 'OP02-006'))).toBe(true);
+    expect(
+      g
+        .legal()
+        .some(
+          (a) =>
+            a.type === 'attack' &&
+            a.attacker === me(g) &&
+            a.target === g.find('p2', 'characters', 'OP02-006'),
+        ),
+    ).toBe(true);
   });
 
   it('a Fra-Nosuke played on an earlier turn attacks regardless of Rush', () => {

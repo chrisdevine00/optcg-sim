@@ -5,7 +5,15 @@
  * [Straw Hat Crew] type Characters with 6000 power or less as active."
  */
 import { describe, expect, it } from 'vitest';
-import { choiceCards, choose, chooseNone, decision, mine, playCard, SC } from './helpers-op05-ind-g3.ts';
+import {
+  choiceCards,
+  choose,
+  chooseNone,
+  decision,
+  mine,
+  playCard,
+  SC,
+} from './helpers-op05-ind-g3.ts';
 
 const ME = 'OP05-068';
 const R = (card: string) => ({ card, rested: true });
@@ -60,7 +68,10 @@ describe('OP05-068 Chopa-Emon', () => {
   });
 
   it('opponent Characters are never offered', () => {
-    const g = mine({ hand: [ME], costArea: { active: 8, rested: 0 }, characters: [R(SC.usoppP6)] }, { characters: [{ card: 'OP05-062', rested: true }] });
+    const g = mine(
+      { hand: [ME], costArea: { active: 8, rested: 0 }, characters: [R(SC.usoppP6)] },
+      { characters: [{ card: 'OP05-062', rested: true }] },
+    );
     playCard(g, ME);
     expect(choiceCards(g)).toEqual([ME, SC.usoppP6].sort());
   });

@@ -12,7 +12,11 @@ import { endTurn, mg, SC, sorted } from './helpers-op05-ind-g1.ts';
 const PELL = 'OP05-014';
 
 function game(don: number, o: Record<string, unknown> = {}) {
-  return mg(SC.dragon, { characters: [{ card: PELL, don }] }, { characters: [VAN.marco, VAN.sai], ...o });
+  return mg(
+    SC.dragon,
+    { characters: [{ card: PELL, don }] },
+    { characters: [VAN.marco, VAN.sai], ...o },
+  );
 }
 const pell = (g: ReturnType<typeof game>) => g.find('p1', 'characters', PELL);
 

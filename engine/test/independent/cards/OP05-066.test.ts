@@ -39,7 +39,7 @@ describe('OP05-066 Jinbe', () => {
     expect(g.power(g.find('p1', 'characters', ME))).toBe(7000);
   });
 
-  it('[Opponent\'s Turn]: on my own turn with 10 DON!! it stays 6000', () => {
+  it("[Opponent's Turn]: on my own turn with 10 DON!! it stays 6000", () => {
     const g = mine({ characters: [ME], costArea: { active: 10, rested: 0 } });
     expect(g.power(g.find('p1', 'characters', ME))).toBe(6000);
   });

@@ -7,13 +7,34 @@
  */
 import { describe, expect, it } from 'vitest';
 import { attack, endTurn, passBlock } from '../helpers.ts';
-import { accept, act, choiceCards, choose, chooseNone, decision, donOf, fillN, LD, mine, offered, payDon, playCard, SC, takeMost, theirs } from './helpers-op05-ind-g3.ts';
+import {
+  accept,
+  act,
+  choiceCards,
+  choose,
+  chooseNone,
+  decision,
+  donOf,
+  fillN,
+  LD,
+  mine,
+  offered,
+  payDon,
+  playCard,
+  SC,
+  takeMost,
+  theirs,
+} from './helpers-op05-ind-g3.ts';
 import { PURPLE } from './kit.ts';
 
 const ME = 'OP05-078';
 const KID = 'OP05-074';
 const cast = (p1: object = {}) =>
-  mine({ hand: [ME], characters: [KID, SC.c2], costArea: { active: 5, rested: 0 }, ...p1 }, {}, LD.kidLeader);
+  mine(
+    { hand: [ME], characters: [KID, SC.c2], costArea: { active: 5, rested: 0 }, ...p1 },
+    {},
+    LD.kidLeader,
+  );
 
 function start(g: ReturnType<typeof cast>) {
   playCard(g, ME);
@@ -44,7 +65,11 @@ describe('OP05-078 Punk Rotten', () => {
   });
 
   it('opposing Kid Pirates cards are not offered', () => {
-    const g2 = mine({ hand: [ME], characters: [KID], costArea: { active: 5, rested: 0 } }, { characters: [SC.heat] }, LD.kidLeader);
+    const g2 = mine(
+      { hand: [ME], characters: [KID], costArea: { active: 5, rested: 0 } },
+      { characters: [SC.heat] },
+      LD.kidLeader,
+    );
     start(g2);
     expect(choiceCards(g2)).toEqual([LD.kidLeader, KID].sort());
   });
@@ -75,7 +100,11 @@ describe('OP05-078 Punk Rotten', () => {
   });
 
   it('[Trigger]: adds 1 active DON!! from the DON!! deck, no DON!! −1 paid', () => {
-    const g = theirs({ life: [ME, ...fillN(PURPLE, 3)], costArea: { active: 0, rested: 2 } }, {}, LD.kidLeader);
+    const g = theirs(
+      { life: [ME, ...fillN(PURPLE, 3)], costArea: { active: 0, rested: 2 } },
+      {},
+      LD.kidLeader,
+    );
     attack(g, g.leader('p2'), g.leader('p1'));
     passBlock(g);
     act(g, { type: 'endCounter' });

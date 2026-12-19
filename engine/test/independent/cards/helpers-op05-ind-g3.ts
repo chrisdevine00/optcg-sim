@@ -12,7 +12,6 @@ import type { TestGame } from '../../fixtures/index.ts';
 
 export * from './kit.ts';
 
-
 export const LD = {
   /** ST04-001 Kaido: Purple, 5000, 5 Life; only an [Activate: Main]. */
   purple: 'ST04-001',
@@ -107,13 +106,18 @@ export function playCard(g: TestGame, id: CardId): void {
 }
 
 export const handIds = (g: TestGame, p: 'p1' | 'p2' = 'p1') =>
-  g.zone(p, 'hand').map((c) => c.card).sort();
+  g
+    .zone(p, 'hand')
+    .map((c) => c.card)
+    .sort();
 export const trashIds = (g: TestGame, p: 'p1' | 'p2' = 'p1') =>
   g.zone(p, 'trash').map((c) => c.card);
-export const deckIds = (g: TestGame, p: 'p1' | 'p2' = 'p1') =>
-  g.zone(p, 'deck').map((c) => c.card);
+export const deckIds = (g: TestGame, p: 'p1' | 'p2' = 'p1') => g.zone(p, 'deck').map((c) => c.card);
 export const charIds = (g: TestGame, p: 'p1' | 'p2' = 'p1') =>
-  g.zone(p, 'characters').map((c) => c.card).sort();
+  g
+    .zone(p, 'characters')
+    .map((c) => c.card)
+    .sort();
 
 /** Pick the first `n` offered card instances of the pending `choose` (a pick for N cards, nothing else). */
 export function pickN(g: TestGame, n: number): InstanceId[] {

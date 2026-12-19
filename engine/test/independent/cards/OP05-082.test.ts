@@ -8,7 +8,20 @@
  * opponent does not trash.
  */
 import { describe, expect, it } from 'vitest';
-import { activate, canActivate, deckIds, decision, fillN, LD, mine, pickN, SC, settleOrder, trashIds, handIds } from './helpers-op05-ind-g3.ts';
+import {
+  activate,
+  canActivate,
+  deckIds,
+  decision,
+  fillN,
+  LD,
+  mine,
+  pickN,
+  SC,
+  settleOrder,
+  trashIds,
+  handIds,
+} from './helpers-op05-ind-g3.ts';
 
 const ME = 'OP05-082';
 const go = (oppHand: number, trash: string[] = [SC.c2, SC.c3, SC.c4], me: object = { card: ME }) =>

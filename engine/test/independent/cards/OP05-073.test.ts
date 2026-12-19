@@ -7,7 +7,25 @@
  */
 import { describe, expect, it } from 'vitest';
 import { attack, passBlock } from '../helpers.ts';
-import { accept, act, charIds, decline, decision, donOf, fillN, handIds, mine, offered, payDon, payWith, playCard, SC, takeMost, theirs, trashIds } from './helpers-op05-ind-g3.ts';
+import {
+  accept,
+  act,
+  charIds,
+  decline,
+  decision,
+  donOf,
+  fillN,
+  handIds,
+  mine,
+  offered,
+  payDon,
+  payWith,
+  playCard,
+  SC,
+  takeMost,
+  theirs,
+  trashIds,
+} from './helpers-op05-ind-g3.ts';
 import { PURPLE } from './kit.ts';
 
 const ME = 'OP05-073';
@@ -86,7 +104,10 @@ describe('OP05-073 Miss Doublefinger(Zala)', () => {
 
   it('[Trigger] with 0 DON!! on the field the cost cannot be paid: it is not played', () => {
     const g = triggerGame({ active: 0, rested: 0 });
-    if (decision(g)?.kind === 'trigger' && g.legal().some((a) => a.type === 'trigger' && a.activate)) {
+    if (
+      decision(g)?.kind === 'trigger' &&
+      g.legal().some((a) => a.type === 'trigger' && a.activate)
+    ) {
       act(g, { type: 'trigger', activate: true });
     }
     expect(charIds(g)).toEqual([]);

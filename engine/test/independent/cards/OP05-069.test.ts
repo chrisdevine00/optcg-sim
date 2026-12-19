@@ -7,14 +7,29 @@
  */
 import { describe, expect, it } from 'vitest';
 import { attack } from '../helpers.ts';
-import { choiceCards, choose, chooseNone, deckIds, fillN, finishIfAsked, handIds, mine, SC, settleOrder } from './helpers-op05-ind-g3.ts';
+import {
+  choiceCards,
+  choose,
+  chooseNone,
+  deckIds,
+  fillN,
+  finishIfAsked,
+  handIds,
+  mine,
+  SC,
+  settleOrder,
+} from './helpers-op05-ind-g3.ts';
 import { PURPLE } from './kit.ts';
 
 const ME = 'OP05-069';
 const top = [SC.g1, SC.bepo, SC.jeanBart, SC.g1, SC.c3];
 function go(myDon: number, oppDon: number, oppExtra: object = {}) {
   const g = mine(
-    { characters: [ME], deck: [...top, SC.heat, ...fillN(PURPLE, 10)], costArea: { active: myDon, rested: 0 } },
+    {
+      characters: [ME],
+      deck: [...top, SC.heat, ...fillN(PURPLE, 10)],
+      costArea: { active: myDon, rested: 0 },
+    },
     { costArea: { active: oppDon, rested: 0 }, ...oppExtra },
   );
   attack(g, g.find('p1', 'characters', ME), g.leader('p2'));
@@ -64,7 +79,11 @@ describe('OP05-069 Trafalgar Law', () => {
 
   it('only my DON!! cost-area plus given count for me (rested counts): 3 active + 2 rested vs 5 is equal', () => {
     const g = mine(
-      { characters: [ME], deck: [...top, SC.heat, ...fillN(PURPLE, 10)], costArea: { active: 3, rested: 2 } },
+      {
+        characters: [ME],
+        deck: [...top, SC.heat, ...fillN(PURPLE, 10)],
+        costArea: { active: 3, rested: 2 },
+      },
       { costArea: { active: 5, rested: 0 } },
     );
     attack(g, g.find('p1', 'characters', ME), g.leader('p2'));
@@ -73,7 +92,11 @@ describe('OP05-069 Trafalgar Law', () => {
 
   it('only 5 cards are looked at: a Heart Pirates card in 6th place is not offered', () => {
     const g = mine(
-      { characters: [ME], deck: [SC.g1, SC.g1, SC.g1, SC.g1, SC.g1, SC.bepo, ...fillN(PURPLE, 9)], costArea: { active: 1, rested: 0 } },
+      {
+        characters: [ME],
+        deck: [SC.g1, SC.g1, SC.g1, SC.g1, SC.g1, SC.bepo, ...fillN(PURPLE, 9)],
+        costArea: { active: 1, rested: 0 },
+      },
       { costArea: { active: 3, rested: 0 } },
     );
     attack(g, g.find('p1', 'characters', ME), g.leader('p2'));

@@ -31,7 +31,8 @@ const chaka = (g: ReturnType<typeof game>) => g.find('p1', 'characters', CHAKA);
 
 function giveTo(g: ReturnType<typeof game>, n: number, target: string) {
   activate(g, chaka(g));
-  if (kind(g) === 'choose' && optionChoices(g).length) act(g, { type: 'pick', choice: { option: String(n) } });
+  if (kind(g) === 'choose' && optionChoices(g).length)
+    act(g, { type: 'pick', choice: { option: String(n) } });
   act(g, { type: 'pick', choice: target });
 }
 
@@ -54,7 +55,8 @@ describe('OP05-008 Chaka: [DON!! x1][Activate:Main][Once Per Turn] give up to 2 
   it('the target pick is a single card: it is not possible to split the DON!! between Leader and a Character', () => {
     const g = game();
     activate(g, chaka(g));
-    if (kind(g) === 'choose' && optionChoices(g).length) act(g, { type: 'pick', choice: { option: '2' } });
+    if (kind(g) === 'choose' && optionChoices(g).length)
+      act(g, { type: 'pick', choice: { option: '2' } });
     act(g, { type: 'pick', choice: g.leader('p1') });
     // After the one target pick the effect is finished: no second target is requested.
     expect(kind(g)).toBe('main');
@@ -96,7 +98,8 @@ describe('OP05-008 Chaka: [DON!! x1][Activate:Main][Once Per Turn] give up to 2 
   it('the target pick offers my Leader and my Characters only', () => {
     const g = game();
     activate(g, chaka(g));
-    if (kind(g) === 'choose' && optionChoices(g).length) act(g, { type: 'pick', choice: { option: '2' } });
+    if (kind(g) === 'choose' && optionChoices(g).length)
+      act(g, { type: 'pick', choice: { option: '2' } });
     expect(choices(g).sort()).toEqual(
       [g.leader('p1'), chaka(g), g.find('p1', 'characters', VAN.marco)].sort(),
     );

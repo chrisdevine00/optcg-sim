@@ -14,7 +14,11 @@ const BETTY = 'OP05-015';
 
 /** Top of deck first: 5 looked-at cards, then 3 more. */
 function game(top: string[], rest: string[] = [SC.hack, SC.koala4, VAN.marco]) {
-  const g = mg(SC.dragon, { hand: [BETTY], deck: [...top, ...rest], costArea: { active: 1, rested: 0 } });
+  const g = mg(SC.dragon, {
+    hand: [BETTY],
+    deck: [...top, ...rest],
+    costArea: { active: 1, rested: 0 },
+  });
   play(g, g.find('p1', 'hand', BETTY));
   if (offered(g, 'p1')) accept(g);
   return g;
@@ -24,7 +28,11 @@ const MIXED = [VAN.marco, SC.hack, BETTY, VAN.sai, SC.koala4];
 describe('OP05-015 Belo Betty: [On Play] look at 5, add up to 1 RA card other than [Belo Betty], rest to the bottom', () => {
   it('only Revolutionary Army cards other than Belo Betty are offered', () => {
     const g = game(MIXED);
-    expect(choices(g).map((i) => g.card(i).card).sort()).toEqual([SC.hack, SC.koala4].sort());
+    expect(
+      choices(g)
+        .map((i) => g.card(i).card)
+        .sort(),
+    ).toEqual([SC.hack, SC.koala4].sort());
   });
 
   it('adding Hack puts it in my hand', () => {
@@ -56,7 +64,10 @@ describe('OP05-015 Belo Betty: [On Play] look at 5, add up to 1 RA card other th
   });
 
   it('only the top 5 are looked at: an RA card in 6th place is not offered', () => {
-    const g = game([VAN.marco, VAN.sai, VAN.thatch, VAN.kingdew, VAN.hajrudin], [SC.hack, SC.koala4]);
+    const g = game(
+      [VAN.marco, VAN.sai, VAN.thatch, VAN.kingdew, VAN.hajrudin],
+      [SC.hack, SC.koala4],
+    );
     expect(kind(g)).toBe('choose');
     expect(choices(g)).toEqual([]);
   });

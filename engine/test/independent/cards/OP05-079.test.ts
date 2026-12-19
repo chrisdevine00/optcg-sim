@@ -6,12 +6,27 @@
  * Official Q&A: the player who did NOT activate the effect (the opponent) chooses which cards.
  */
 import { describe, expect, it } from 'vitest';
-import { deckIds, decision, LD, mine, pickN, playCard, SC, settleOrder, trashIds } from './helpers-op05-ind-g3.ts';
+import {
+  deckIds,
+  decision,
+  LD,
+  mine,
+  pickN,
+  playCard,
+  SC,
+  settleOrder,
+  trashIds,
+} from './helpers-op05-ind-g3.ts';
 
 const ME = 'OP05-079';
 const OPP_TRASH = [SC.c2, SC.c3, SC.c4, SC.c5, SC.c6];
 const cast = (oppTrash: string[] = OPP_TRASH, p1: object = {}) =>
-  mine({ hand: [ME], costArea: { active: 2, rested: 0 }, ...p1 }, { trash: oppTrash }, LD.black, 'OP02-097');
+  mine(
+    { hand: [ME], costArea: { active: 2, rested: 0 }, ...p1 },
+    { trash: oppTrash },
+    LD.black,
+    'OP02-097',
+  );
 
 describe('OP05-079 Viola', () => {
   it('Q&A: the opponent chooses the 3 cards, then they go to the bottom of their deck', () => {
@@ -78,7 +93,12 @@ describe('OP05-079 Viola', () => {
   });
 
   it('the placed cards are not drawn next: the old top of the deck stays on top', () => {
-    const g = mine({ hand: [ME], costArea: { active: 2, rested: 0 } }, { trash: OPP_TRASH, deck: [SC.g1, ...Array(14).fill(SC.c2)] }, LD.black, 'OP02-097');
+    const g = mine(
+      { hand: [ME], costArea: { active: 2, rested: 0 } },
+      { trash: OPP_TRASH, deck: [SC.g1, ...Array(14).fill(SC.c2)] },
+      LD.black,
+      'OP02-097',
+    );
     playCard(g, ME);
     pickN(g, 3);
     settleOrder(g);

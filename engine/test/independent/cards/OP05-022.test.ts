@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import { act, attack, blockers, fill, passCounter } from '../helpers.ts';
 import { RED, VAN } from './kit.ts';
-import { endTurn, og, mg, SC } from './helpers-op05-ind-g1.ts';
+import { endTurn, og, mg } from './helpers-op05-ind-g1.ts';
 
 const ROS = 'OP05-022';
 
@@ -49,7 +49,11 @@ describe('OP05-022 Rosinante: [Blocker]', () => {
   });
 
   it('a rested Leader cannot block', () => {
-    const g = og({ card: ROS, rested: true } as never, { characters: [SAI_R] }, { characters: [VAN.kingdew] });
+    const g = og(
+      { card: ROS, rested: true } as never,
+      { characters: [SAI_R] },
+      { characters: [VAN.kingdew] },
+    );
     attack(g, g.find('p2', 'characters', VAN.kingdew), g.find('p1', 'characters', VAN.sai));
     expect(blockers(g)).not.toContain(g.leader('p1'));
   });

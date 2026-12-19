@@ -5,11 +5,25 @@
  * opponent's Characters with a cost of 3 or less."
  */
 import { describe, expect, it } from 'vitest';
-import { charIds, choiceCards, choose, chooseNone, decision, mine, playCard, SC, trashIds } from './helpers-op05-ind-g3.ts';
+import {
+  charIds,
+  choiceCards,
+  choose,
+  chooseNone,
+  decision,
+  mine,
+  playCard,
+  SC,
+  trashIds,
+} from './helpers-op05-ind-g3.ts';
 
 const ME = 'OP05-063';
-const cast = (active: number, rested = 0, opp: string[] = [SC.c3, SC.c4], mineChars: string[] = []) =>
-  mine({ hand: [ME], costArea: { active, rested }, characters: mineChars }, { characters: opp });
+const cast = (
+  active: number,
+  rested = 0,
+  opp: string[] = [SC.c3, SC.c4],
+  mineChars: string[] = [],
+) => mine({ hand: [ME], costArea: { active, rested }, characters: mineChars }, { characters: opp });
 
 describe('OP05-063 O-Robi', () => {
   it('8 DON!! (still on the field after paying cost 4): K.O.s a cost-3 Character', () => {

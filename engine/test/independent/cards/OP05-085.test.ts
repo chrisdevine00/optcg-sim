@@ -5,11 +5,26 @@
  */
 import { describe, expect, it } from 'vitest';
 import { attack } from '../helpers.ts';
-import { blockers, deckIds, decision, LD, mine, playCard, SC, theirs, trashIds } from './helpers-op05-ind-g3.ts';
+import {
+  blockers,
+  deckIds,
+  decision,
+  LD,
+  mine,
+  playCard,
+  SC,
+  theirs,
+  trashIds,
+} from './helpers-op05-ind-g3.ts';
 
 const ME = 'OP05-085';
 const cast = (deck: string[] = [SC.c3, SC.c4, SC.c5, SC.c2]) =>
-  mine({ hand: [ME], deck, costArea: { active: 2, rested: 0 } }, { deck: [SC.c6, SC.c7, SC.c6] }, LD.black, 'OP02-097');
+  mine(
+    { hand: [ME], deck, costArea: { active: 2, rested: 0 } },
+    { deck: [SC.c6, SC.c7, SC.c6] },
+    LD.black,
+    'OP02-097',
+  );
 
 describe('OP05-085 Nefeltari Cobra', () => {
   it('[On Play]: trashes the top card of my deck', () => {
@@ -58,7 +73,12 @@ describe('OP05-085 Nefeltari Cobra', () => {
   });
 
   it('[On Play] does not fire again when it blocks', () => {
-    const g = theirs({ characters: [ME], deck: [SC.c3, SC.c4, SC.c5] }, { characters: [SC.c5] }, LD.black, 'OP02-097');
+    const g = theirs(
+      { characters: [ME], deck: [SC.c3, SC.c4, SC.c5] },
+      { characters: [SC.c5] },
+      LD.black,
+      'OP02-097',
+    );
     attack(g, g.find('p2', 'characters', SC.c5), g.leader('p1'));
     g.act({ type: 'block', blocker: g.find('p1', 'characters', ME) });
     expect(trashIds(g)).toEqual([]);
