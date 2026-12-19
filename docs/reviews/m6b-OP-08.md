@@ -98,3 +98,20 @@ Every OP-08 row of OPEN-QUESTIONS "Readings taken" is the best supported reading
 3. R3: add the `order` decision to `topOrBottom` placements of 2 or more cards; amend DECISIONS 2026-11-16; ENGINE_VERSION bump; flip the independent `it.fails`.
 4. R4, R5: show the attack price; fix `pirate.ts`/`why.ts`; a Q29 test.
 5. R6, R7: ledger update; keep or park the OP-08 property test.
+
+## Fix round
+
+One round (runbook step g), on the review branch after `6c32e7a3`. Each fix's test was run against the code before the fix and fails there.
+
+| Finding | Fix | Commit | Test |
+| --- | --- | --- | --- |
+| R1 (4) OP08-043 attack crashes once Newgate has left | `beginAttack` (`engine/src/flow.ts`): when the `attackCost` modifier's source instance is gone, the attacker stands in as the cost frame's card (the ability lives in the modifier, `mod-<id>`). `extras()`/`costText` read only the modifier and needed nothing. | `7d968b9d` | `engine/test/cards/review-OP08-043-source-gone.test.ts`, now `it`. Its pick was also corrected: p2 holds 3 cards after the draw and trashes 2 (the old test tried to pick all 3). |
+| R2 (3) OP08-117 [Trigger] offered with an unpayable Life cost | `triggerPayable` (`engine/src/actions.ts`) checks the [Trigger]'s cost against the Life zone without the revealed card, so it is right for every Life cost (`lifeToHand`, `trashLife`, `turnLifeFace*`), not only this card. As the last Life card, OP08-117 offers only "decline". | `a31d4e3a` | `engine/test/cards/review-OP08-117-last-life.test.ts`: the two `it.fails` are now `it` ("cannot be activated", with `whyNot` refusing it; "declining adds it to the hand, with no Anomaly"). The old "activating pays nothing" case is gone: activation is no longer legal. |
+| R3 (3) OP08-050 / OP11-054 "in any order" not choosable | The `move` `topOrBottom` branch (`engine/src/effects/run.ts`) asks an `order` decision after the end, at the top and the bottom, as `lookAtTop` does. The cards leave the hand in a fixed order (by id) and are slotted (`MoveOptions.under` for the top, new; `above` for the bottom), so the other player's events and view are the same for every answer. DECISIONS 2026-12-18 amends 2026-11-16; script `rulings` lines updated; DISAGREEMENTS-OP-08-g1 records the ruling. ENGINE_VERSION 0.5.21 → 0.5.22; goldens and drill banks regenerated (version strings; meta-random-2's scripts version); records tests pass (old records open read-only from snapshots). | `c51712fc` | `engine/test/independent/cards/OP08-050.test.ts` "in any order" is now `it` (6 ordered tops reachable); new `engine/test/cards/m6b-order/top-or-bottom-order.test.ts` (order asked, top and bottom placement by answer, projection identical for both answers). Author tests for OP08-050, OP11-054 and `m4b/actions.test.ts` answer the order and now pin it. |
+| R4 (2) AI helpers ignore the attack price | `canAttackNow` (`ai/src/search/pirate.ts`) and both ready-attacker checks in `ai/src/search/why.ts` skip a Character whose `attackCost.hand` exceeds its owner's hand. The app badge part of R4 (showing the price before attacking) is not done. | `f02586fb` | `ai/test/attack-cost-why.test.ts` (`battleFacts` with 1 and 2 cards in hand). |
+
+Build: `npm run build` passes; Play route 215.9 KB gz (cap 216.0; was 215.5).
+
+Also: `6f1f26c6` formats 14 OP-08 author tests and drops an unused import (`npm run lint` failed on the branch).
+
+Not fixed here: R4's app display, R5 (test gaps), R6 (the Q&A ledger: `engine/test/qa-ledger.test.ts` "qa_op08.json" still fails, 23 rows `not-scripted` for scripted cards; Q11, Q16, Q26, Q27 and Q29 have no named test yet), R7 (the OP-08 property test stays; R1 and R2 are fixed).
