@@ -1426,12 +1426,17 @@ function action(c: Ctx, path: string, v: unknown): void {
     case 'lookAtLife': {
       // Two shapes (G64): look at one card of either Life area and place it top or bottom, or look
       // at all of your own Life cards and put them back in any order.
-      fields(c, p, x, ['owner', 'n', 'place']);
+      fields(c, p, x, ['owner', 'n', 'place'], ['toDeckTop']);
       if (!isObj(x)) return;
       if (x.n === 'all') {
         if (x.owner !== 'you' || x.place !== 'anyOrder')
           err(c, p, "looking at all Life cards is { owner: 'you', n: 'all', place: 'anyOrder' }");
+        // ST-10-14 wave G2: "place 1 card at the top of your deck" first.
+        if (x.toDeckTop !== undefined && x.toDeckTop !== 1)
+          err(c, `${p}.toDeckTop`, 'only 1 card goes to the top of the deck');
       } else {
+        if (x.toDeckTop !== undefined)
+          err(c, `${p}.toDeckTop`, "only a look at all Life cards ('all') places one on the deck");
         enumOf(c, `${p}.owner`, x.owner, [...P, 'any']);
         if (x.n !== 1) err(c, `${p}.n`, "expected 1 or 'all'");
         if (x.place !== 'topOrBottom')

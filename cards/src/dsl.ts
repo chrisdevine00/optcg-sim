@@ -681,12 +681,14 @@ export type Action =
    * or bottom of the Life cards" (`owner: 'any'`: you choose whose, or none; with `you` or
    * `opponent` the look is not optional), or "look at all of your Life cards and place them back in
    * any order" (G64). The cards stay in their owner's Life with the face state they had; only you
-   * see them, and you remember what you saw.
+   * see them, and you remember what you saw. `toDeckTop: 1` (ST-10-14 wave G2, ST13-004, ST13-016):
+   * "place 1 card at the top of your deck and place the rest back in any order": you first pick 1 of
+   * the cards, which goes face-down to the top of your deck (QA-ST13 Q8), then order the rest.
    */
   | {
       lookAtLife:
         | { owner: P | 'any'; n: 1; place: 'topOrBottom' }
-        | { owner: 'you'; n: 'all'; place: 'anyOrder' };
+        | { owner: 'you'; n: 'all'; place: 'anyOrder'; toDeckTop?: 1 };
     }
   /**
    * "Give up to 1 of your currently given DON!! cards to 1 of your Characters" (G65): take `n` DON!!

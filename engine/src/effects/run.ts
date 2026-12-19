@@ -2969,7 +2969,34 @@ function lookAtLife(
       markKnown(d, ids, [you]);
       d.emit({ type: 'CardsLooked', player: you, owner: you, count: ids.length, zone: 'life' });
     }
-    const look = f.look ?? [];
+    let look = f.look ?? [];
+    if (spec.toDeckTop && !f.tmp?.top) {
+      // ST-10-14 wave G2: 1 of the cards to the top of your deck, face-down (QA-ST13 Q8), first.
+      let id = look.length === 1 ? look[0] : undefined;
+      if (id === undefined) {
+        const g = take(f);
+        if (!Array.isArray(g)) {
+          const sorted = look.slice().sort();
+          return ask(d, f, {
+            kind: 'choose',
+            player: you,
+            prompt: `${nameOf(d, f)}: choose 1 of your Life cards to place at the top of your deck.`,
+            min: 1,
+            max: 1,
+            candidates: sorted,
+            picked: [],
+            role: 'target',
+            secret: true,
+          });
+        }
+        id = g[0] as InstanceId;
+      }
+      const nid = moveCard(d, id, 'deck', { position: 'top', extra: { reason: 'look' } });
+      markKnown(d, nid, [you]);
+      look = look.filter((x) => x !== id);
+      f.look = look;
+      f.tmp = { ...f.tmp, top: true };
+    }
     const order = [...(f.tmp?.order ?? [])];
     const g = take(f);
     if (typeof g === 'string') order.push(g);
