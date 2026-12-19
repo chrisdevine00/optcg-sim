@@ -1,0 +1,27 @@
+{
+  "id": "ST02-013",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569002",
+      "date": "2026-12-19",
+      "use": "cross-check"
+    },
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/ST02-013",
+      "date": "2026-12-19",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": ["Blocker"],
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "[End of Your Turn] Set this card as active.",
+      "replace": "[End of Your Turn] Set this Character as active.",
+      "note": "The official list (and the 569901 reprint) print \"Set this Character as active\"; upstream has \"this card\". Wording only.",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569002"
+    }
+  ],
+  "note": "Fix from the every-card ST-01 to ST-09 and block 1 promos audit (2026-12-19, docs/research/m6b-audit/ST-01-09.md section 5); read by hand against the official list (series 569002, read with a web reader on 2026-12-19) and Limitless (2026-12-19). Wording of the [End of Your Turn] effect."
+}

@@ -464,7 +464,7 @@
   },
   {
    "id": "ST07-009",
-   "name": "Charlotte Mont-d'Or",
+   "name": "Charlotte Mont-d'or",
    "category": "Character",
    "colors": [
     "Yellow"
@@ -485,9 +485,28 @@
    "effectText": "[Activate:Main] You may rest this Character and add 1 card from the top or bottom of your Life cards to your hand: K.O. up to 1 of your opponent's Characters with a cost of 3 or less.",
    "triggerText": "You may trash 1 card from your hand: Play this card.",
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569007",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/ST07-009",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Charlotte Mont-d'Or",
+     "to": "Charlotte Mont-d'or",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569007"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "ST07-009",
@@ -851,11 +870,30 @@
    "set": "ST-07",
    "block": 1,
    "effectText": "[Counter] Look at up to 1 card from the top of your or your opponent's Life cards, and place it at the top or bottom of the Life cards. Then, up to 1 of your Leader or Character cards gains +2000 power during this battle.",
-   "triggerText": "Draw 1 card, look at up to 1 card from the top of your opponent's Life cards, and place it at the top or bottom of the Life cards.",
+   "triggerText": "Draw 1 card, look at up to 1 card from the top of your or your opponent's Life cards, and place it at the top or bottom of the Life cards.",
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569007",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/ST07-016",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "triggerText",
+     "kind": "override",
+     "from": "from the top of your opponent's Life cards",
+     "to": "from the top of your or your opponent's Life cards",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569007"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "ST07-016",

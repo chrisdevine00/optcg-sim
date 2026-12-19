@@ -1,0 +1,25 @@
+{
+  "id": "ST02-017",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569002",
+      "date": "2026-12-19",
+      "use": "cross-check"
+    },
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/ST02-017",
+      "date": "2026-12-19",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "fields": {
+    "triggerText": {
+      "value": "Play up to 1 {Supernovas} type card with a cost of 2 or less from your hand.",
+      "upstream": null,
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569002"
+    }
+  },
+  "note": "Fix from the every-card ST-01 to ST-09 and block 1 promos audit (2026-12-19, docs/research/m6b-audit/ST-01-09.md section 5); read by hand against the official list (series 569002, read with a web reader on 2026-12-19) and Limitless (2026-12-19). Upstream lacks the [Trigger] (official list, Limitless; QA-ST01-04 Q38, Q39 rule on it)."
+}

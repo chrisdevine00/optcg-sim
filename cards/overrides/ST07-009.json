@@ -1,0 +1,25 @@
+{
+  "id": "ST07-009",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569007",
+      "date": "2026-12-19",
+      "use": "cross-check"
+    },
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/ST07-009",
+      "date": "2026-12-19",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "fields": {
+    "name": {
+      "value": "Charlotte Mont-d'or",
+      "upstream": "Charlotte Mont-d'Or",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569007"
+    }
+  },
+  "note": "Fix from the every-card ST-01 to ST-09 and block 1 promos audit (2026-12-19, docs/research/m6b-audit/ST-01-09.md section 5); read by hand against the official list (series 569007, read with a web reader on 2026-12-19) and Limitless (2026-12-19). Name spelling (official list, Limitless; the two other printings in the data already read \"Mont-d'or\")."
+}

@@ -635,7 +635,7 @@
   },
   {
    "id": "ST08-013",
-   "name": "Mr.2.Bon.Kurei",
+   "name": "Mr.2.Bon.Kurei(Bentham)",
    "category": "Character",
    "colors": [
     "Black"
@@ -656,9 +656,28 @@
    "effectText": "[DON!! x1] At the end of a battle in which this Character battles your opponent's Character, you may K.O. the opponent's Character you battled with. If you do, K.O. this Character.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569008",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/ST08-013",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Mr.2.Bon.Kurei",
+     "to": "Mr.2.Bon.Kurei(Bentham)",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569008"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "ST08-013",

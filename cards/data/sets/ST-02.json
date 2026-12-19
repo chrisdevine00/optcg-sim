@@ -793,17 +793,37 @@
    "rarity": "SR",
    "set": "ST-02",
    "block": 1,
-   "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [DON!! x1] [End of Your Turn] Set this card as active.",
+   "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [DON!! x1] [End of Your Turn] Set this Character as active.",
    "triggerText": null,
-   "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "keywords": [
+    "Blocker"
+   ],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569002",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/ST02-013",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [
     {
      "field": "effectText",
      "kind": "cleanup",
      "from": "This card has been officially errata'd.",
      "to": ""
+    },
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "[End of Your Turn] Set this card as active.",
+     "to": "[End of Your Turn] Set this Character as active.",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569002"
     }
    ],
    "artworks": [
@@ -1026,11 +1046,30 @@
    "set": "ST-02",
    "block": 1,
    "effectText": "[Main] Rest up to 1 of your opponent's Characters.",
-   "triggerText": null,
+   "triggerText": "Play up to 1 {Supernovas} type card with a cost of 2 or less from your hand.",
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569002",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/ST02-017",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "triggerText",
+     "kind": "override",
+     "from": "null",
+     "to": "Play up to 1 {Supernovas} type card with a cost of 2 or less from your hand.",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569002"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "ST02-017",

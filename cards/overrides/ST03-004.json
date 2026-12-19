@@ -1,0 +1,27 @@
+{
+  "id": "ST03-004",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569003",
+      "date": "2026-12-19",
+      "use": "cross-check"
+    },
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/ST03-004",
+      "date": "2026-12-19",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "with a cost of 4 or less than [Gecko Moria]",
+      "replace": "with a cost of 4 or less other than [Gecko Moria]",
+      "note": "Upstream dropped \"other\"; the official list, the 569801 and 569901 reprints and Limitless print \"other than [Gecko Moria]\" (QA-ST01-04 Q43).",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569003"
+    }
+  ],
+  "note": "Fix from the every-card ST-01 to ST-09 and block 1 promos audit (2026-12-19, docs/research/m6b-audit/ST-01-09.md section 5); read by hand against the official list (series 569003, read with a web reader on 2026-12-19) and Limitless (2026-12-19). Missing word in the effect."
+}

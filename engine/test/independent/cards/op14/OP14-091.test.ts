@@ -60,14 +60,14 @@ describe('OP14-091 Mr.2.Bon.Kurei(Bentham): [On K.O.] play a Baroque Works Chara
     expect(offeredIds(g)).toEqual([BW.mr9]);
   });
 
-  it('"type including": {Former Baroque Works} Characters qualify; a different name with a similar look is allowed', () => {
-    const g = koed({ hand: [BW.daz, BW.mr2c5] });
+  it('"type including": {Former Baroque Works} Characters of other names qualify', () => {
+    const g = koed({ hand: [BW.daz, BW.galdino] });
     need(g, 'choose', 'p1');
-    expect(offeredIds(g)).toEqual([BW.daz, BW.mr2c5].sort());
+    expect(offeredIds(g)).toEqual([BW.daz, BW.galdino].sort());
   });
 
   it('"other than" by name: the K.O.d Bentham itself (now in the trash) and another Bentham in hand or trash are not offered', () => {
-    const g = koed({ hand: [BW.bentham4], trash: [BW.bentham, BW.mr9] });
+    const g = koed({ hand: [BW.bentham4, BW.mr2c5], trash: [BW.bentham, BW.mr9] });
     need(g, 'choose', 'p1');
     expect(offeredIds(g)).toEqual([BW.mr9]);
   });

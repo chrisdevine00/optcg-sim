@@ -224,12 +224,31 @@
    "rarity": "C",
    "set": "ST-03",
    "block": 1,
-   "effectText": "[On Play] Add up to 1 \"The Seven Warlords of the Sea\" or \"Thriller Bark Pirates\" type Character with a cost of 4 or less than [Gecko Moria] from your trash to your hand.",
+   "effectText": "[On Play] Add up to 1 \"The Seven Warlords of the Sea\" or \"Thriller Bark Pirates\" type Character with a cost of 4 or less other than [Gecko Moria] from your trash to your hand.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569003",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/ST03-004",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "with a cost of 4 or less than [Gecko Moria]",
+     "to": "with a cost of 4 or less other than [Gecko Moria]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569003"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "ST03-004",

@@ -1,0 +1,27 @@
+{
+  "id": "P-030",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+      "date": "2026-10-28",
+      "use": "cross-check"
+    },
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/P-030",
+      "date": "2026-12-19",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "with a cost of 4 or less",
+      "replace": "with a cost of 3 or less",
+      "note": "The official list (569901 and the 569801 reprints) and Limitless print \"a cost of 3 or less\"; upstream has 4.",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569901"
+    }
+  ],
+  "note": "Fix from the every-card ST-01 to ST-09 and block 1 promos audit (2026-12-19, docs/research/m6b-audit/ST-01-09.md section 5); read by hand against the official list (series 569901, cached 2026-10-28 in .cache/track-b/official/569901.json) and Limitless (2026-12-19). Cost number in the [On K.O.] effect."
+}

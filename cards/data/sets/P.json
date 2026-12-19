@@ -176,7 +176,7 @@
   },
   {
    "id": "P-002",
-   "name": "I Smell Adventure Ahead!",
+   "name": "I Smell Adventure!!!",
    "category": "Event",
    "colors": [
     "Red"
@@ -195,9 +195,28 @@
    "effectText": "[Main] Return all cards in your hand to your deck and shuffle your deck. Then, draw cards equal to the number you returned to your deck.",
    "triggerText": "Activate this card's [Main] effect.",
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/P-002",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "I Smell Adventure Ahead!",
+     "to": "I Smell Adventure!!!",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569901"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "P-002",
@@ -818,9 +837,11 @@
    "power": 5000,
    "counter": null,
    "life": 5,
-   "attributes": [],
-   "types": [
+   "attributes": [
     "Special"
+   ],
+   "types": [
+    "FILM"
    ],
    "rarity": "PR",
    "set": "P",
@@ -828,9 +849,35 @@
    "effectText": "[Activate:Main] [Once Per Turn] (1) (You may rest the specified number of DON!! cards in your cost area): Up to 1 of your Characters with no base effect gains +2000 power during this turn.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/P-011",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "attributes",
+     "kind": "override",
+     "from": "[]",
+     "to": "[\"Special\"]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569901"
+    },
+    {
+     "field": "types",
+     "kind": "override",
+     "from": "[\"Special\"]",
+     "to": "[\"FILM\"]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569901"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "P-011",
@@ -2032,12 +2079,31 @@
    "rarity": "PR",
    "set": "P",
    "block": 1,
-   "effectText": "[On K.O.] Place up to 1 Character with a cost of 4 or less at the bottom of the owner's deck.",
+   "effectText": "[On K.O.] Place up to 1 Character with a cost of 3 or less at the bottom of the owner's deck.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/P-030",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "with a cost of 4 or less",
+     "to": "with a cost of 3 or less",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569901"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "P-030",

@@ -619,8 +619,7 @@
     "Slash"
    ],
    "types": [
-    "Animal Kingdom Pirates",
-    "SMILE"
+    "Animal Kingdom Pirates"
    ],
    "rarity": "C",
    "set": "ST-04",
@@ -628,9 +627,28 @@
    "effectText": "[On Play] DON!! −1 (You may return the specified number of DON!! cards from your field to your DON!! deck.): K.O. up to 1 of your opponent's Characters with a cost of 3 or less.",
    "triggerText": "Play this card.",
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569004",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/ST04-010",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "types",
+     "kind": "override",
+     "from": "[\"Animal Kingdom Pirates\",\"SMILE\"]",
+     "to": "[\"Animal Kingdom Pirates\"]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569004"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "ST04-010",
