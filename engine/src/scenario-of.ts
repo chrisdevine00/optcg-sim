@@ -30,7 +30,9 @@ export type NotExpressibleReason =
   | 'delayed'
   | 'duration'
   | 'once-per-turn'
-  | 'known';
+  | 'known'
+  /** OP-05 wave G6: an extra turn was granted; a scenario's turn parity cannot say whose turn it is. */
+  | 'extra-turn';
 
 export const NOT_EXPRESSIBLE_REASONS: readonly NotExpressibleReason[] = [
   'finished',
@@ -43,6 +45,7 @@ export const NOT_EXPRESSIBLE_REASONS: readonly NotExpressibleReason[] = [
   'duration',
   'once-per-turn',
   'known',
+  'extra-turn',
 ];
 
 export class NotExpressible extends Error {
@@ -93,6 +96,7 @@ export function scenarioOf(
   if (s.mods.length > 0) throw new NotExpressible('duration');
   if (s.oncePerTurn.length > 0) throw new NotExpressible('once-per-turn');
   if (s.known.p1.length > 0 || s.known.p2.length > 0) throw new NotExpressible('known');
+  if (s.extra) throw new NotExpressible('extra-turn');
 
   const ids = (list: readonly string[]): CardId[] => list.map((i) => s.cards[i]!.card);
   const checked = (list: CardId[]): CardId[] => {

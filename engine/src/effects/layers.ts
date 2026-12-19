@@ -83,6 +83,8 @@ function stageOfApply(ap: Continuous): number {
   if ('grant' in ap) return STAGE_OF.grant!;
   // "Can also attack active Characters" (OP-06 wave G4) feeds no other stage: with the restrictions.
   if ('canAttackActive' in ap) return STAGE_OF.restrict!;
+  // "Do not become active in the Refresh Phase" (OP-05 wave G2) likewise.
+  if ('skipRefresh' in ap) return STAGE_OF.restrict!;
   if ('restrict' in ap) {
     const { target, what } = ap.restrict;
     return isSel(target) && restrictionMod(what) ? STAGE_OF.restrict! : 0;
@@ -238,6 +240,12 @@ export function computePerms(
             if (stage !== STAGE_OF.restrict) continue;
             for (const id of pool(c, ap.canAttackActive.target))
               add({ ...base, kind: 'attackActive', target: id, amount: 0 });
+          } else if ('skipRefresh' in ap) {
+            // "All Characters with a cost of 5 or less do not become active in your and your
+            // opponent's Refresh Phases" (OP-05 wave G2, OP05-040), read at the Refresh Phase.
+            if (stage !== STAGE_OF.restrict) continue;
+            for (const id of pool(c, ap.skipRefresh.target))
+              add({ ...base, kind: 'skipRefresh', target: id, amount: 0 });
           } else if ('restrict' in ap) {
             if (stage !== STAGE_OF.restrict) continue;
             const { target, what } = ap.restrict;

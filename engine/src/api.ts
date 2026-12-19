@@ -233,6 +233,8 @@ export type GameEventType =
   | 'LifePlaced'
   | 'TurnStarted'
   | 'TurnEnded'
+  /** OP-05 wave G6: `player` will take an extra turn after this one (OP05-119). */
+  | 'ExtraTurnGranted'
   | 'PhaseChanged'
   | 'Refreshed'
   | 'MainPhaseEnded'
@@ -318,6 +320,8 @@ export interface PlayerView {
     activePlayer: PlayerId;
     phase: Phase;
     battleStep: BattleStep | null;
+    /** OP-05 wave G6: present while the turn under way is an extra turn (OP05-119). */
+    extra?: true;
   };
   readonly result: GameResult | null;
   /** Every zone of both players. Hidden cards have card: null and a handle re-keyed per ARCH §2.7. Zone lengths are always public (CR 3-1-4). */
@@ -373,6 +377,8 @@ export interface Queries {
     activePlayer: PlayerId;
     phase: Phase;
     battleStep: BattleStep | null;
+    /** OP-05 wave G6: present while the turn under way is an extra turn (OP05-119). */
+    extra?: true;
   };
   /** Cards in a zone, top first for ordered zones. */
   zone(state: GameState, player: PlayerId, zone: ZoneName): CardView[];

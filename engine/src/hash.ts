@@ -94,6 +94,8 @@ export function summary(s: State, dedupeMods = false): unknown {
     oncePerTurn: s.oncePerTurn.map(canon),
     // This turn's K.O.s and Event activations, only in a game where a card reads them (G26).
     hist: s.hist && s.hist.turn === s.turn ? s.hist : undefined,
+    // Extra turns owed and each player's turn count, only once one was granted (OP-05 wave G6).
+    extra: s.extra,
     result: s.result,
     rng: s.rng,
   };

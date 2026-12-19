@@ -1,0 +1,16 @@
+{
+  "id": "P-058",
+  "verified": false,
+  "sources": [],
+  "keywords": [],
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "If your leader is",
+      "replace": "If your Leader is",
+      "note": "Typo upstream.",
+      "source": "https://onepiece.limitlesstcg.com/cards/P-058"
+    }
+  ],
+  "note": "Fix from the every-card block 2 promo audit (2026-12-19, docs/research/m6b-audit/promos-block2.md section 5); verify against the official list at scripting."
+}

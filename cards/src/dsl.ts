@@ -146,7 +146,19 @@ export type AutoTiming =
       min?: number;
       cause?: 'effect' | 'yourEffect' | 'opponentEffect';
     }
-  | { event: 'lifeRemoved'; owner: P | 'any' }
+  /**
+   * A card left `owner`'s Life area (damage, an effect, a cost). `to: 'hand'` (OP-05 wave G4,
+   * OP05-107): "when a card is added to your hand from your Life", only a move straight to the
+   * hand; a [Trigger] card that adds itself goes through its reveal first and does not count
+   * (QA-OP05 Q45).
+   */
+  | { event: 'lifeRemoved'; owner: P | 'any'; to?: 'hand' }
+  /**
+   * "When you draw a card outside of your Draw Phase" (OP-05 wave G3, OP05-053): `owner` drew at
+   * least one card. One event per draw instruction (an effect's "draw 2" is one). With
+   * `outsideDrawPhase`, the rule draw of the Draw Phase does not count.
+   */
+  | { event: 'drawn'; owner: P; outsideDrawPhase?: true }
   /**
    * "When you take damage" (G43): `owner` took damage (battle or effect), at least one Life card
    * was taken, and the damage processing, [Trigger] included, has ended (rules-digest 106). One
@@ -157,9 +169,11 @@ export type AutoTiming =
   | { event: 'lifeBecameZero'; owner: P }
   /**
    * "When one of your Characters is K.O.'d" (`owner` absent or `you`), or "when one of your
-   * opponent's Characters is K.O.'d" (`owner: 'opponent'`, G38).
+   * opponent's Characters is K.O.'d" (`owner: 'opponent'`, G38), or "when a Character is K.O.'d"
+   * (`owner: 'any'`, EB-01 wave G1): either player's, the watcher itself included (QA-EB01 Q18), its
+   * own K.O. then resolving from the trash as an [On K.O.] does.
    */
-  | { event: 'koed'; filter: Filter; owner?: P }
+  | { event: 'koed'; filter: Filter; owner?: P | 'any' }
   /**
    * "When a card is trashed from your hand by an effect" (G22): fires once per instruction with
    * the number trashed (`{ eventCount }`). `by`: whose effect (relative to the watcher; absent:
@@ -393,6 +407,12 @@ export type Filter =
   | { ref: Name }
   /** "With the same card name as" the card a selector bound (G54); a card that is gone matches nothing. */
   | { sameNameAs: Name }
+  /**
+   * "The same color as" a card a selector bound (EB-01 wave G2): the card has one of its printed
+   * colors. A bound card that moved in this step is followed to where it is (a Character returned to
+   * hand); one that is gone matches nothing. "A different color than" is `{ not: { sharesColorWith } }`.
+   */
+  | { sharesColorWith: Name }
   | { all: Filter[] }
   | { any: Filter[] }
   | { not: Filter };
@@ -592,6 +612,12 @@ export type Action =
   /** "You win the game" (G35): the controller wins at once. */
   | { winGame: true }
   /**
+   * "Take an extra turn after this one" (OP-05 wave G6, OP05-119): when the current turn ends, the
+   * controller takes the next turn, a normal turn with every phase (Refresh, Draw, DON!!); then
+   * turns alternate again. For durations it is the controller's next turn (DECISIONS 2026-12-18).
+   */
+  | { extraTurn: true }
+  /**
    * "Select 2 Characters. Swap their base power with each other during this turn / battle" (G33):
    * `a` and `b` are chosen one after the other (`b` is never the card `a` chose); each one's base
    * power becomes the other's, read when the effect resolves.
@@ -690,16 +716,17 @@ export type Action =
   /**
    * "Look at up to 1 card from the top of your or your opponent's Life cards and place it at the top
    * or bottom of the Life cards" (`owner: 'any'`: you choose whose, or none; with `you` or
-   * `opponent` the look is not optional), or "look at all of your Life cards and place them back in
-   * any order" (G64). The cards stay in their owner's Life with the face state they had; only you
-   * see them, and you remember what you saw. `toDeckTop: 1` (ST-10-14 wave G2, ST13-004, ST13-016):
-   * "place 1 card at the top of your deck and place the rest back in any order": you first pick 1 of
-   * the cards, which goes face-down to the top of your deck (QA-ST13 Q8), then order the rest.
+   * `opponent` the look is not optional), or "look at all of your (your opponent's, EB-01 wave G3)
+   * Life cards and place them back in any order" (G64). The cards stay in their owner's Life with
+   * the face state they had (QA-EB01 Q20); only you see them, and you remember what you saw.
+   * `toDeckTop: 1` (ST-10-14 wave G2, ST13-004, ST13-016, your own Life only): "place 1 card at the
+   * top of your deck and place the rest back in any order": you first pick 1 of the cards, which
+   * goes face-down to the top of your deck (QA-ST13 Q8), then order the rest.
    */
   | {
       lookAtLife:
         | { owner: P | 'any'; n: 1; place: 'topOrBottom' }
-        | { owner: 'you'; n: 'all'; place: 'anyOrder'; toDeckTop?: 1 };
+        | { owner: P; n: 'all'; place: 'anyOrder'; toDeckTop?: 1 };
     }
   /**
    * "Give up to 1 of your currently given DON!! cards to 1 of your Characters" (G65): take `n` DON!!
@@ -711,7 +738,9 @@ export type Action =
    * "Change the attack target to the selected card" (D3): during an opponent's attack, before the
    * Block Step, the target becomes the card `to` chooses among your Leader and Characters, active or
    * rested. [When Attacking] and [On Your Opponent's Attack] do not fire again; a Blocker may still
-   * be declared against the new target (but not by it).
+   * be declared against the new target (but not by it). Also from a [Counter] (EB-01 wave G4,
+   * EB01-038): the Block Step is over, so the new target cannot block (QA-EB01 Q14), and with a
+   * blocker already declared the target does not change.
    */
   | { redirectAttack: { to: Selector } }
   | { select: Selector };
@@ -819,6 +848,12 @@ export type Continuous =
    * paid so is not paid (Q4). A permanent, so a negated source loses it.
    */
   | { faceUpLifeToDeckBottom: true }
+  /**
+   * "All Characters with a cost of 5 or less do not become active in your and your opponent's
+   * Refresh Phases" (OP-05 wave G2, OP05-040): the matched cards stay rested in any Refresh Phase
+   * while the ability's conditions hold, read at that Refresh Phase.
+   */
+  | { skipRefresh: { target: Selector } }
   | { tiers: { when: Condition; apply: Continuous[] }[] };
 
 /**

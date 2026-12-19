@@ -57,6 +57,8 @@ export interface Derived {
   cannotBlock: boolean;
   /** This card can also attack active Characters (G32). */
   attackActive: boolean;
+  /** This card does not become active in a Refresh Phase (OP13-040's timed form, OP-05 wave G2). */
+  noRefresh: boolean;
   /** This card cannot attack a card matching one of these (G47); empty for nearly every card. */
   cannotAttackTarget: readonly Filter[];
   /** Its attributes: the printed ones, and any a timed effect gave it (G59). */
@@ -377,6 +379,7 @@ function compute(s: State, id: InstanceId, mods: Modifier[] | undefined): Derive
   let cannotBeRestedByOpp = false;
   let cannotBlock = false;
   let attackActive = false;
+  let noRefresh = false;
   let noTarget: Filter[] | null = null;
   let attributes: readonly string[] = def.attributes;
   let noEffectPlay = false;
@@ -420,6 +423,9 @@ function compute(s: State, id: InstanceId, mods: Modifier[] | undefined): Derive
           break;
         case 'attackActive':
           attackActive = true;
+          break;
+        case 'skipRefresh':
+          noRefresh = true;
           break;
         case 'grantAttribute':
           if (m.attribute && !attributes.includes(m.attribute))
@@ -478,6 +484,7 @@ function compute(s: State, id: InstanceId, mods: Modifier[] | undefined): Derive
     cannotBeRestedByOpp,
     cannotBlock,
     attackActive,
+    noRefresh,
     cannotAttackTarget: noTarget ?? NO_FILTERS,
     attributes,
     noEffectPlay,

@@ -231,6 +231,7 @@ export function skeletonOf(s: State, viewer: PlayerId): Skeleton {
       'battle' | 'stack' | 'decision' | 'mods' | 'pending' | 'oncePerTurn' | 'delayed'
     >),
     ...(s.hist ? { hist: s.hist } : {}),
+    ...(s.extra ? { extra: s.extra } : {}),
     v: s.v,
     rng: 0,
     idRng: 0,

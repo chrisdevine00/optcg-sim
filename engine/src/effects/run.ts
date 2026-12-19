@@ -42,6 +42,7 @@ import {
 import type { Dest, Restriction } from '@optcg/cards';
 import {
   other,
+  turnsOf,
   type DecisionState,
   type Duration,
   type Ev,
@@ -1513,11 +1514,9 @@ function duration(d: Draft, f: EffectFrame, du: DslDuration): Duration {
       return { kind: 'untilStartOfNextTurn', player: f.controller };
     case 'untilEndOfYourNextTurn':
       // OP-07 wave G1: the End Phase of the controller's next turn; on the opponent's turn that is
-      // the next turn (QA-OP07 Q5), on the controller's own the turn after next.
-      return {
-        kind: 'untilEndOfTurn',
-        turn: d.s.turn + (d.s.active === f.controller ? 2 : 1),
-      };
+      // the next turn (QA-OP07 Q5), on the controller's own a later one. Read by whose turn it is,
+      // not counted, so an extra turn is "your next turn" (OP-05 wave G6).
+      return { kind: 'untilEndOfPlayersNextTurn', player: f.controller, after: d.s.turn };
   }
 }
 
@@ -1792,6 +1791,18 @@ function action(d: Draft, f: EffectFrame, a: EffectAction): Out {
       });
       f.acted = true;
     }
+    return 'next';
+  }
+  if ('extraTurn' in a) {
+    // "Take an extra turn after this one" (OP-05 wave G6, OP05-119): owed now, taken when this turn
+    // ends (flow.ts `endPass`).
+    const x = d.s.extra ?? {
+      owed: [],
+      turns: { p1: turnsOf(d.s, 'p1'), p2: turnsOf(d.s, 'p2') },
+      current: false,
+    };
+    d.s.extra = { ...x, owed: [...x.owed, you] };
+    d.emit({ type: 'ExtraTurnGranted', player: you, instance: f.card });
     return 'next';
   }
   if ('winGame' in a) {
@@ -3069,15 +3080,18 @@ function lookAtLife(
 ): Out {
   const you = f.controller;
   if (spec.n === 'all') {
-    // Your whole Life area, in an order you choose (top first).
+    // A whole Life area, yours or (EB-01 wave G3) your opponent's, in an order you choose (top
+    // first). You look and order; the cards stay in their owner's Life, faces as they were.
+    const owner = spec.owner === 'opponent' ? other(you) : you;
+    const whose = owner === you ? 'your' : "your opponent's";
     if (f.ph === undefined) {
-      const ids = d.ro(you).life.slice();
+      const ids = d.ro(owner).life.slice();
       if (ids.length === 0) return 'next';
       f.look = ids;
       f.ph = 2;
       f.tmp = { order: [] };
       markKnown(d, ids, [you]);
-      d.emit({ type: 'CardsLooked', player: you, owner: you, count: ids.length, zone: 'life' });
+      d.emit({ type: 'CardsLooked', player: you, owner, count: ids.length, zone: 'life' });
     }
     let look = f.look ?? [];
     if (spec.toDeckTop && !f.tmp?.top) {
@@ -3120,15 +3134,19 @@ function lookAtLife(
       return ask(d, f, {
         kind: 'order',
         player: you,
-        prompt: `${nameOf(d, f)}: choose the next card from the top of your Life cards.`,
+        prompt: `${nameOf(d, f)}: choose the next card from the top of ${whose} Life cards.`,
         candidates: sorted,
         role: 'order',
         options: sorted.map((id) => ({ id, label: d.s.defs[d.card(id).card]!.name })),
       });
     }
     order.push(...left);
-    orderLife(d, you, order);
+    orderLife(d, owner, order);
     markKnown(d, order, [you]);
+    // The owner did not see the new order: what they knew of their face-down cards was where they
+    // were, so they forget it (an opponent's order is hidden from them).
+    if (owner !== you)
+      d.s.known = { ...d.s.known, [owner]: d.s.known[owner].filter((x) => !order.includes(x)) };
     delete f.look;
     return 'next';
   }

@@ -206,3 +206,62 @@ describe('the start-of-turn printed window ("This effect can be activated at the
     expect(p).toEqual(['T-1.x: no text unit found for this ability']);
   });
 });
+
+describe('OP-05 wave: the two parked cards (OP05-100 Enel, OP05-111 Hotori)', () => {
+  const chr = (effectText: string) => ({ category: 'Character', effectText, triggerText: null });
+  const auto = (extra: object): Ability =>
+    ({ id: 'x', kind: 'auto', when: ['onPlay'], effect: [], ...extra }) as unknown as Ability;
+  const leave = (optional: boolean): Ability =>
+    ({
+      id: 'x',
+      kind: 'replacement',
+      optional,
+      replaces: { leaveField: { from: 'characters', owner: 'you' }, cause: 'any' },
+      instead: [{ trashLife: 1 }],
+    }) as unknown as Ability;
+  const enel = chr(
+    '[Rush] [Once Per Turn] If this Character would leave the field, you may trash 1 card from the top of your Life cards instead.',
+  );
+  it('a "would leave the field" replacement is found and judged on its "you may"', () => {
+    expect(optionalCostProblems({ cardId: 'T-1', abilities: [leave(true)] }, enel)).toEqual([]);
+    expect(optionalCostProblems({ cardId: 'T-1', abilities: [leave(false)] }, enel)).toHaveLength(
+      1,
+    );
+  });
+  const mayPlay = (from: string, then = true): Ability =>
+    auto({
+      effect: [
+        {
+          may: [
+            {
+              do: {
+                play: { what: { from, owner: 'you', filter: { name: 'K' }, pick: { upTo: 1 } } },
+              },
+              label: 'played',
+            },
+          ],
+        },
+        ...(then ? [{ ifDid: 'played', then: [{ do: { draw: 1 } }] }] : []),
+      ],
+    });
+  const hotori = chr('[On Play] You may play 1 [Kotori] from your hand: Draw 1 card.');
+  it('"You may play 1 [X] from your hand:" is accepted as a may play from the hand with ifDid', () => {
+    expect(optionalCostProblems({ cardId: 'T-1', abilities: [mayPlay('hand')] }, hotori)).toEqual(
+      [],
+    );
+  });
+  it('the exemption is narrow: another script shape or another clause is still refused', () => {
+    expect(
+      optionalCostProblems({ cardId: 'T-1', abilities: [mayPlay('trash')] }, hotori),
+    ).toHaveLength(1);
+    expect(
+      optionalCostProblems({ cardId: 'T-1', abilities: [mayPlay('hand', false)] }, hotori),
+    ).toHaveLength(1);
+    expect(
+      optionalCostProblems(
+        { cardId: 'T-1', abilities: [mayPlay('hand')] },
+        chr('[On Play] You may trash 1 card from your hand: Draw 1 card.'),
+      ),
+    ).toHaveLength(1);
+  });
+});

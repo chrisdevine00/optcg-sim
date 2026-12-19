@@ -43,6 +43,8 @@ export const IMPLEMENTED = {
     'event:trashedFromHand',
     'event:rested',
     'event:removed',
+    // OP-05 wave G3: "when you draw a card outside of your Draw Phase".
+    'event:drawn',
     'event:leftField',
   ],
   zones: [
@@ -123,6 +125,8 @@ export const IMPLEMENTED = {
     'swapBasePower',
     'canAttackActive',
     'addReplacement',
+    // OP-05 wave G6.
+    'extraTurn',
     // M6b wave 7 (G64, G65, D3).
     'lookAtLife',
     'moveDon',
@@ -151,6 +155,8 @@ export const IMPLEMENTED = {
     'canAttackActive',
     // ST-10-14 wave G1: face-up Life cards go to the deck bottom instead of the hand.
     'faceUpLifeToDeckBottom',
+    // OP-05 wave G2: "do not become active in the Refresh Phase", permanent.
+    'skipRefresh',
   ],
   restrictions: [
     'cannotAttack',
@@ -218,7 +224,10 @@ interface Ctx {
   abKind?: string;
   /** The ability is a permanent that works from the hand (G63). */
   abHand?: boolean;
-  /** The ability is an auto on [On Your Opponent's Attack] (D3: only it has an attack to redirect). */
+  /**
+   * The ability is an auto on [On Your Opponent's Attack] or (EB-01 wave G4) a [Counter], used only
+   * during the opponent's attack (D3: only these have an attack to redirect).
+   */
   onOppAttack?: boolean;
   /** Every timing of the auto ability is `onOpponentAttack`, so there is an attacker to read (G71). */
   attackerOk?: boolean;
@@ -480,6 +489,7 @@ function filter(c: Ctx, path: string, v: unknown): void {
     'donGiven',
     'ref',
     'sameNameAs',
+    'sharesColorWith',
     'all',
     'any',
     'not',
@@ -491,7 +501,8 @@ function filter(c: Ctx, path: string, v: unknown): void {
     case 'hasTiming':
       return enumOf(c, p, x, PRINTED_TIMINGS);
     case 'sameNameAs':
-      // The name of a card an earlier selector bound (G54).
+    case 'sharesColorWith':
+      // The name or colors of a card an earlier selector bound (G54; EB-01 wave G2).
       return ref(c, p, x);
     case 'donGiven':
       return cmp(c, p, x);
@@ -1121,6 +1132,7 @@ function action(c: Ctx, path: string, v: unknown): void {
       'select',
       'damage',
       'winGame',
+      'extraTurn',
       'swapBasePower',
       'canAttackActive',
       'addReplacement',
@@ -1456,11 +1468,16 @@ function action(c: Ctx, path: string, v: unknown): void {
       fields(c, p, x, ['owner', 'n', 'place'], ['toDeckTop']);
       if (!isObj(x)) return;
       if (x.n === 'all') {
-        if (x.owner !== 'you' || x.place !== 'anyOrder')
-          err(c, p, "looking at all Life cards is { owner: 'you', n: 'all', place: 'anyOrder' }");
-        // ST-10-14 wave G2: "place 1 card at the top of your deck" first.
-        if (x.toDeckTop !== undefined && x.toDeckTop !== 1)
-          err(c, `${p}.toDeckTop`, 'only 1 card goes to the top of the deck');
+        // Your own or (EB-01 wave G3) your opponent's whole Life area.
+        if ((x.owner !== 'you' && x.owner !== 'opponent') || x.place !== 'anyOrder')
+          err(
+            c,
+            p,
+            "looking at all Life cards is { owner: 'you' | 'opponent', n: 'all', place: 'anyOrder' }",
+          );
+        // ST-10-14 wave G2: "place 1 card at the top of your deck" first (your own Life only).
+        if (x.toDeckTop !== undefined && (x.toDeckTop !== 1 || x.owner !== 'you'))
+          err(c, `${p}.toDeckTop`, 'only 1 card of your own Life goes to the top of your deck');
       } else {
         if (x.toDeckTop !== undefined)
           err(c, `${p}.toDeckTop`, "only a look at all Life cards ('all') places one on the deck");
@@ -1500,7 +1517,8 @@ function action(c: Ctx, path: string, v: unknown): void {
       // Only an [On Your Opponent's Attack] has an attack whose target can change (D3).
       fields(c, p, x, ['to']);
       if (!isObj(x)) return;
-      if (!c.onOppAttack) err(c, p, "redirectAttack is for an auto ability on 'onOpponentAttack'");
+      if (!c.onOppAttack)
+        err(c, p, "redirectAttack is for an auto ability on 'onOpponentAttack' or a [Counter]");
       selector(c, `${p}.to`, x.to);
       zonesIn(c, `${p}.to`, x.to, ['leader', 'characters'], 'only your Leader or a Character');
       ownerYou(c, `${p}.to`, x.to, 'the attack is redirected to your own card');
@@ -1570,6 +1588,7 @@ function action(c: Ctx, path: string, v: unknown): void {
       enumOf(c, `${p}.player`, x.player, P);
       return num(c, `${p}.n`, x.n);
     case 'winGame':
+    case 'extraTurn':
       if (x !== true) err(c, p, 'expected true');
       return;
     case 'swapBasePower': {
@@ -1995,6 +2014,7 @@ function continuous(c: Ctx, path: string, v: unknown): void {
     'negate',
     'canAttackActive',
     'faceUpLifeToDeckBottom',
+    'skipRefresh',
   ]);
   if (!k) return;
   const x = (v as Obj)[k];
@@ -2070,6 +2090,21 @@ function continuous(c: Ctx, path: string, v: unknown): void {
         x.target,
         ['leader', 'characters', 'field', 'self'],
         'only a Leader or Character attacks',
+      );
+      if (isObj(x.target) && (x.target.pick !== undefined || x.target.chooser !== undefined))
+        err(c, `${p}.target`, 'a permanent names every match: no pick or chooser');
+      return;
+    case 'skipRefresh':
+      // OP-05 wave G2 (OP05-040): field cards it names stay rested in a Refresh Phase.
+      fields(c, p, x, ['target']);
+      if (!isObj(x)) return;
+      selector(c, `${p}.target`, x.target);
+      zonesIn(
+        c,
+        `${p}.target`,
+        x.target,
+        ['leader', 'characters', 'stage', 'field', 'self'],
+        'only a field card becomes active in the Refresh Phase',
       );
       if (isObj(x.target) && (x.target.pick !== undefined || x.target.chooser !== undefined))
         err(c, `${p}.target`, 'a permanent names every match: no pick or chooser');
@@ -2185,6 +2220,7 @@ function timing(c: Ctx, path: string, v: unknown): void {
       'cause',
       'to',
       'min',
+      'outsideDrawPhase',
     ],
   );
   if (!isObj(v)) return;
@@ -2199,8 +2235,19 @@ function timing(c: Ctx, path: string, v: unknown): void {
     removed: ['cause', 'to'],
     leftField: ['cause', 'to'],
     donReturned: ['min', 'cause'],
+    drawn: ['outsideDrawPhase'],
+    lifeRemoved: ['to'],
   };
-  for (const k of ['from', 'via', 'sourceFilter', 'includeCosts', 'cause', 'to', 'min'])
+  for (const k of [
+    'from',
+    'via',
+    'sourceFilter',
+    'includeCosts',
+    'cause',
+    'to',
+    'min',
+    'outsideDrawPhase',
+  ])
     if (k in v && !(own[String(v.event)] ?? []).includes(k))
       err(c, `${path}.${k}`, `${k} does not apply to a ${String(v.event)} event`);
   if (v.event === 'attack') {
@@ -2251,10 +2298,17 @@ function timing(c: Ctx, path: string, v: unknown): void {
   } else if (v.event === 'koed') {
     if (v.filter === undefined) err(c, path, 'a koed event needs a filter');
     else filter(c, `${path}.filter`, v.filter);
-    // G38: whose Characters. Absent means the watcher's own, as before.
-    if (v.owner !== undefined) enumOf(c, `${path}.owner`, v.owner, P);
+    // G38: whose Characters. Absent means the watcher's own, as before; 'any' (EB-01 wave G1).
+    if (v.owner !== undefined) enumOf(c, `${path}.owner`, v.owner, [...P, 'any']);
   } else if (v.event === 'lifeRemoved') {
     enumOf(c, `${path}.owner`, v.owner, [...P, 'any']);
+    // OP-05 wave G4: "added to your hand from your Life".
+    if (v.to !== undefined) enumOf(c, `${path}.to`, v.to, ['hand']);
+  } else if (v.event === 'drawn') {
+    // OP-05 wave G3: who drew, and whether the Draw Phase's rule draw is left out.
+    enumOf(c, `${path}.owner`, v.owner, P);
+    if (v.outsideDrawPhase !== undefined && v.outsideDrawPhase !== true)
+      err(c, `${path}.outsideDrawPhase`, 'expected true');
   } else if (v.event === 'donReturned') {
     // G40: 2 or more returned at once, and whose effect returned them.
     enumOf(c, `${path}.owner`, v.owner, P);
@@ -2280,7 +2334,9 @@ function ability(c: Ctx, path: string, v: unknown, ids: Set<string>): void {
   c.revealed = new Set();
   c.abKind = typeof v.kind === 'string' ? v.kind : undefined;
   c.abHand = v.kind === 'permanent' && v.zone === 'hand';
-  c.onOppAttack = v.kind === 'auto' && Array.isArray(v.when) && v.when.includes('onOpponentAttack');
+  c.onOppAttack =
+    (v.kind === 'auto' && Array.isArray(v.when) && v.when.includes('onOpponentAttack')) ||
+    (v.kind === 'activate' && v.when === 'counter');
   c.attackerOk =
     v.kind === 'auto' &&
     Array.isArray(v.when) &&

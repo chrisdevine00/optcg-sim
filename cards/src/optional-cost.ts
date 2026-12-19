@@ -18,7 +18,12 @@
  *   "choose one:" (not a cost). The fix-round scan of every scripted auto found OP09-101 only.
  *   "This effect can be activated when ..." makes an auto optional ("can", W57-R5): with no cost
  *   the script needs `optional: true` (or a `may` step).
- * - `replacement`: `optional` equals "you may" in the replacement sentence.
+ * - `replacement`: `optional` equals "you may" in the replacement sentence ("would be/take", or
+ *   "would leave the field", OP05-100).
+ * - "You may play 1 [X] from your hand:" (OP05-111 Hotori, audit R13) is written as a cost but is a
+ *   play the player may decline: scripted as an opening `may` step that plays from the hand, with
+ *   the rest of the effect under `ifDid`. Only that wording and that script shape are exempt from
+ *   "a 'you may ... :' clause needs a script cost".
  * - DON!! −X alone is always optional (RL-52, its reminder text says "You may return"), so a cost
  *   made only of DON!! −X is not judged against the wording.
  */
@@ -63,7 +68,7 @@ const lead = (u: string): string => /^(?:\[[^\]]*\]\s*\/?\s*)+/.exec(u)?.[0] ?? 
 
 function unitFor(ab: Ability, units: string[]): string | undefined {
   if (ab.kind === 'replacement')
-    return units.find((u) => /would (?:be|take)|cannot be K\.O\.'d/.test(u));
+    return units.find((u) => /would (?:be|take|leave the field)|cannot be K\.O\.'d/.test(u));
   const ts = timings(ab);
   const first = ts[0];
   if (typeof first === 'string') {
@@ -103,6 +108,24 @@ function costClause(unit: string): string | undefined {
 }
 
 const hasYouMay = (s: string) => /\byou may\b/i.test(s);
+
+/** "You may play 1 [X] from your hand:" (names removed by `costClause`). */
+const PLAY_FROM_HAND = /^\s*you may play 1\b[^:]*\bfrom your hand\s*$/i;
+/** The script shape of that clause: an opening `may` that plays from the hand, then `ifDid`. */
+function mayPlayFromHand(ab: Ability): boolean {
+  if (ab.kind !== 'auto' || ab.cost?.length) return false;
+  const [first, ...rest] = ab.effect;
+  if (!first || !('may' in first)) return false;
+  const step = first.may[0];
+  const ok =
+    first.may.length === 1 &&
+    !!step &&
+    'do' in step &&
+    'play' in step.do &&
+    step.do.play.what.from === 'hand' &&
+    step.do.play.what.owner === 'you';
+  return ok && rest.length > 0 && rest.every((st) => 'ifDid' in st);
+}
 const nonDon = (c: readonly Cost[] | undefined) => (c ?? []).some((k) => !('donMinus' in k));
 
 export function optionalCostProblems(
@@ -142,6 +165,7 @@ export function optionalCostProblems(
         `${at}: the text says "This effect can be activated ..." but the auto is not optional`,
       );
     if (!ab.cost?.length) {
+      if (clause !== undefined && PLAY_FROM_HAND.test(clause) && mayPlayFromHand(ab)) continue;
       if (clause !== undefined && hasYouMay(clause))
         out.push(`${at}: the text has a "you may ... :" cost clause but the script has no cost`);
       else if (

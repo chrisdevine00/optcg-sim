@@ -29,7 +29,7 @@ import {
   type LayerMemo,
 } from '../derive.ts';
 import { historyOf } from '../history.ts';
-import { other, type Def, type Ev, type State } from '../state.ts';
+import { other, turnsOf, type Def, type Ev, type State } from '../state.ts';
 
 export interface Ctx {
   s: State;
@@ -246,6 +246,15 @@ function matchesOf(c: Ctx, id: InstanceId, f: Filter): boolean {
       return !!bc && names(c.s.defs[bc.card]!).some((n) => mine.includes(n));
     });
   }
+  if ('sharesColorWith' in f) {
+    // A printed color shared with a bound card (EB-01 wave G2), followed if it moved this step.
+    return (c.b?.[f.sharesColorWith] ?? []).some((bid) => {
+      let now = bid;
+      for (const [o, n] of c.s.renames) if (o === now) now = n;
+      const bc = c.s.cards[now];
+      return !!bc && c.s.defs[bc.card]!.colors.some((k) => def.colors.includes(k));
+    });
+  }
   if ('all' in f) return f.all.every((g) => matches(c, id, g));
   if ('any' in f) return f.any.some((g) => matches(c, id, g));
   if ('not' in f) return !matches(c, id, f.not);
@@ -310,8 +319,8 @@ function numOf(c: Ctx, n: Num): number {
   if ('donOnField' in n) return donOnField(s, rel(c, n.donOnField), n.state);
   if ('donGiven' in n) return givenDon(s, rel(c, n.donGiven));
   if ('turnIndex' in n) {
-    const p = rel(c, n.turnIndex);
-    return p === s.first ? Math.ceil(s.turn / 2) : Math.floor(s.turn / 2);
+    // The player's turn count: kept in state once an extra turn exists (OP-05 wave G6).
+    return turnsOf(s, rel(c, n.turnIndex));
   }
   // The number a `chooseNumber` action bound (G44).
   if ('chosen' in n) return c.n?.[n.chosen] ?? 0;
