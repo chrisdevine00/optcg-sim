@@ -1,0 +1,14 @@
+{
+  "id": "P-055",
+  "verified": false,
+  "sources": [],
+  "keywords": [],
+  "fields": {
+    "counter": {
+      "value": 1000,
+      "upstream": null,
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569901"
+    }
+  },
+  "note": "Fix from the every-card block 2 promo audit (2026-12-19, docs/research/m6b-audit/promos-block2.md section 5); verify against the official list at scripting."
+}
