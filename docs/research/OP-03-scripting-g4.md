@@ -1,6 +1,6 @@
 # OP-03 scripting, group 4 of the every-card batch: readings
 
-Started Sat Dec 19 12:54:07 EST 2026; finished END_TIME.
+Started Sat Dec 19 12:54:07 EST 2026; finished Sat Dec 19 13:46:38 EST 2026 (`date` at the last commit).
 
 Cards: OP03-070, 071, 073, 074, 075, 078, 079, 080, 081, 086, 088, 089, 090, 092, 093, 094, 095, 096, 098 (19 cards, all `verified: true`, all scripted). No engine primitive was missing and no card is left unscripted. Every override cites the official OP-03 card list (`https://en.onepiece-cardgame.com/cardlist/?series=569103`, the cached page read by hand, cross-check). The data text of all 19 matches the official list apart from the cosmetic differences the audit already lists (OP03-086 "include" for "includes"; types in a different order; braces for brackets). The two audit data fixes in this group match the official list and are now verified: OP03-074 `DON!! −2` (upstream had −1) and the stray bracket of OP03-090 "[DON!! x1] This Character gains [Blocker]". The [Trigger] lines of -073, -074, -094, -095, -096 and -098 match the official list. OP03-088 Fukurou is the only card with a printed keyword line ([Blocker]); OP03-090's [Blocker] is granted by [DON!! x1], so it has no `keywords` entry.
 
@@ -28,7 +28,7 @@ One line per reading, with the card text.
 
 Test notes: `engine/test/cards/helpers-op03g4.ts` holds the group's constants: the {CP0} Leader [Rob Lucci] OP07-079 (a [When Attacking] only), the {Water Seven} Leader OP18-022, the [Iceburg] Leader OP03-058, {CP} vanillas (OP03-082, -084, -085, -087), {Navy} vanillas (OP02-097, -107, -116), [Bell-mère] {Former Navy} (EB05-058), and the helpers `battleOn` (the opponent's 9000 Character attacks your rested Character), `effectKo` (a planted effect K.O. on the opponent's turn) and `lowerCost`. Decks in the tests that draw or trash the whole deck keep one card back (an empty deck ends the game).
 
-Stand-in tests: none changed. The other tests that name a card of this group use it only as a vanilla fixture ([Galley-La Company] as a cost 3 Stage, [Spandam] in EB01-044) or have no use of the new script (the full `engine` and `cards` suites pass).
+Stand-in tests changed: `engine/test/independent/cards/op18/OP18-066.test.ts` ("CR 2-8-2: Zambai in hand has no [Activate: Main] on the field") used the then-unscripted [Galley-La Company] OP03-075 as a vanilla Stage and asserted that no `activate` action exists at all; OP03-075 now has its own [Activate: Main], so the assertion is narrowed to activations of the Zambai in hand. The other tests that name a card of this group use it as a vanilla fixture ([Galley-La Company] as a cost 3 Stage, [Spandam] in EB01-044, {CP} vanillas) and pass. `engine/test/qa-ledger.test.ts` lists the OP03 Q&A rulings of this group as "scripted now; check this ruling" until the lead fills `qa_op03.json` from the table below.
 
 No engine bugs found. No `DECK_RULES` entry needed (no "any number of this card" in this group).
 

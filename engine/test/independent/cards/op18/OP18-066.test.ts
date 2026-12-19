@@ -126,7 +126,9 @@ describe('OP18-066 Zambai: [Activate: Main] K.O. 1 of your Stages (cost 5 or les
 
   it('CR 2-8-2: Zambai in hand has no [Activate: Main] on the field', () => {
     const g = mine(LDR.luffy, { hand: [ZAMBAI], stage: STG.galley });
-    expect(g.legal().some((a) => a.type === 'activate')).toBe(false);
+    // The Stage on the field (the unscripted-vanilla stand-in OP03-075 now has its own [Activate: Main]) is not Zambai.
+    const zambai = g.find('p1', 'hand', ZAMBAI);
+    expect(g.legal().some((a) => a.type === 'activate' && a.card === zambai)).toBe(false);
   });
 
   it('Rush is only for the Zambai that paid: another Character played this turn still cannot attack', () => {
