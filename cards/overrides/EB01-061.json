@@ -1,0 +1,13 @@
+{
+  "id": "EB01-061",
+  "verified": false,
+  "sources": [],
+  "fields": {
+    "name": {
+      "value": "Mr.2.Bon.Kurei(Bentham)",
+      "upstream": "Mr.2.Bon.Kurei",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569201"
+    }
+  },
+  "note": "Fix from the every-card EB-01 audit (2026-12-18, docs/research/m6b-audit/EB-01.md section 5); verify against the official list at scripting."
+}

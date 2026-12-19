@@ -2687,17 +2687,32 @@
    "life": null,
    "attributes": [],
    "types": [
-    "NULL"
+    "Donquixote Pirates"
    ],
    "rarity": "C",
    "set": "OP-05",
    "block": 2,
-   "effectText": "If your Leader is [Donquixote Doflamingo], all Characters with a cost of 5 or less do not become active in your and your opponent's Refresh Phases. [End of Your Turn] If you have 10 DON!! cards on your field, K.O. all rested Characters with a cost of 5 or less. Then, trash this SAtage.",
+   "effectText": "If your Leader is [Donquixote Doflamingo], all Characters with a cost of 5 or less do not become active in your and your opponent's Refresh Phases. [End of Your Turn] If you have 10 DON!! cards on your field, K.O. all rested Characters with a cost of 5 or less. Then, trash this Stage.",
    "triggerText": null,
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "types",
+     "kind": "override",
+     "from": "[\"NULL\"]",
+     "to": "[\"Donquixote Pirates\"]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569105"
+    },
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "trash this SAtage.",
+     "to": "trash this Stage.",
+     "source": "https://onepiece.limitlesstcg.com/cards/OP05-040"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP05-040",
@@ -3867,7 +3882,7 @@
   },
   {
    "id": "OP05-059",
-   "name": "Let Us Begin the World of Violence!!",
+   "name": "Let Us Begin the World of Violence!!!",
    "category": "Event",
    "colors": [
     "Blue"
@@ -3889,7 +3904,15 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Let Us Begin the World of Violence!!",
+     "to": "Let Us Begin the World of Violence!!!",
+     "source": "https://onepiece.limitlesstcg.com/cards/OP05-059"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP05-059",
@@ -5096,7 +5119,7 @@
   },
   {
    "id": "OP05-075",
-   "name": "Mr.1",
+   "name": "Mr.1(Daz.Bonez)",
    "category": "Character",
    "colors": [
     "Purple"
@@ -5119,7 +5142,15 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Mr.1",
+     "to": "Mr.1(Daz.Bonez)",
+     "source": "https://onepiece.limitlesstcg.com/cards/OP05-075"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP05-075",
@@ -5438,12 +5469,20 @@
    "rarity": "UC",
    "set": "OP-05",
    "block": 2,
-   "effectText": "[When Attacking][Once Per Turn] You may return 20 cards from your trash to your deck and shuffle it: This Character gains and +10000 power during this battle. (This card deals 2 damage.)",
+   "effectText": "[When Attacking][Once Per Turn] You may return 20 cards from your trash to your deck and shuffle it: This Character gains [Double Attack] and +10000 power during this battle. (This card deals 2 damage.)",
    "triggerText": null,
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "This Character gains and +10000 power",
+     "to": "This Character gains [Double Attack] and +10000 power",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569105"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP05-080",
@@ -6399,7 +6438,7 @@
   },
   {
    "id": "OP05-094",
-   "name": "Haute Couture Patch Work",
+   "name": "Haute Couture Patch★Work",
    "category": "Event",
    "colors": [
     "Black"
@@ -6421,7 +6460,15 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Haute Couture Patch Work",
+     "to": "Haute Couture Patch★Work",
+     "source": "https://onepiece.limitlesstcg.com/cards/OP05-094"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP05-094",
@@ -6511,7 +6558,9 @@
    "counter": null,
    "life": null,
    "attributes": [],
-   "types": [],
+   "types": [
+    "Celestial Dragons"
+   ],
    "rarity": "UC",
    "set": "OP-05",
    "block": 2,
@@ -6520,7 +6569,15 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "types",
+     "kind": "override",
+     "from": "[]",
+     "to": "[\"Celestial Dragons\"]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569105"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP05-096",

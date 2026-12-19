@@ -1,0 +1,15 @@
+{
+  "id": "EB01-039",
+  "verified": false,
+  "sources": [],
+  "textPatches": [
+    {
+      "field": "triggerText",
+      "find": "Ad up to",
+      "replace": "Add up to",
+      "note": "Typo upstream.",
+      "source": "https://onepiece.limitlesstcg.com/cards/EB01-039"
+    }
+  ],
+  "note": "Fix from the every-card EB-01 audit (2026-12-18, docs/research/m6b-audit/EB-01.md section 5); verify against the official list at scripting."
+}

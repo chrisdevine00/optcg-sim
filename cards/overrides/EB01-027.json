@@ -1,0 +1,13 @@
+{
+  "id": "EB01-027",
+  "verified": false,
+  "sources": [],
+  "fields": {
+    "name": {
+      "value": "Mr.1(Daz.Bonez)",
+      "upstream": "Mr. 1",
+      "source": "https://onepiece.limitlesstcg.com/cards/EB01-027"
+    }
+  },
+  "note": "Fix from the every-card EB-01 audit (2026-12-18, docs/research/m6b-audit/EB-01.md section 5); verify against the official list at scripting."
+}

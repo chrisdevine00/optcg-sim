@@ -374,7 +374,7 @@ export interface Playbook {
   aiName: string;
   asOf: string;
   guide: string;
-  /** Where each choice comes from. */
+  /** Where each choice comes from. Not in the app's bundle (`scripts/slim-data.ts`). */
   notes?: string[];
   /** Turn order (strategy-concepts §10, S17). */
   goFirst: boolean;
@@ -389,6 +389,7 @@ export interface Playbook {
   counterAggression: number;
   mulligan: MulliganRule;
   biases: Bias[];
+  /** The game-plan checks the AI tests run. Not in the app's bundle (`scripts/slim-data.ts`). */
   assertions: Assertion[];
   /** The Leader's defensive trick, for "Why?" (explanations.md E16). */
   leaderTrick?: LeaderTrickCopy & { source: string; ability: string };

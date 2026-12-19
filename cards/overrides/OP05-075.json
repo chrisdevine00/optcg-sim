@@ -1,0 +1,13 @@
+{
+  "id": "OP05-075",
+  "verified": false,
+  "sources": [],
+  "fields": {
+    "name": {
+      "value": "Mr.1(Daz.Bonez)",
+      "upstream": "Mr.1",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP05-075"
+    }
+  },
+  "note": "Fix from the every-card OP-05 audit (2026-12-18, docs/research/m6b-audit/OP-05.md section 5); verify against the official list at scripting."
+}
