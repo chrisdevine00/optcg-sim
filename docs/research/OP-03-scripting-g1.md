@@ -1,6 +1,6 @@
 # OP-03 scripting, group 1 of 4: readings
 
-Started 2026-12-19 12:33 EST, ended 2026-12-19 12:58 EST (`date`).
+Started 2026-12-19 12:33 EST, ended 2026-12-19 13:41 EST (`date`).
 
 Cards: OP03-001, 002, 003, 004, 005, 009, 010, 011, 012, 013, 014, 015, 016, 021, 022, 058, 076, 077, 099 (19 cards, all `verified: true`). OP03-010 Fossa is a [Blocker]-only card: a verified override with `keywords: ["Blocker"]`, no script. The other 18 are scripted. No engine gap was used. Every card was compared by hand with the cached official list (`.cache/track-b/official/569103.json`, `https://en.onepiece-cardgame.com/cardlist/?series=569103`); all match the data. The three audit fixes in this group (OP03-013 text, OP03-015 second ability, OP03-022 bracket) agree with the official list. One line per reading, with the card text.
 
@@ -24,7 +24,7 @@ Cards: OP03-001, 002, 003, 004, 005, 009, 010, 011, 012, 013, 014, 015, 016, 021
 - **OP03-077 Charlotte Linlin (Leader)** "[DON!! x2] [When Attacking] (2) You may trash 1 card from your hand: If you have 1 or less Life cards, add up to 1 card from the top of your deck to the top of your Life cards." Costs `restDon: 2` and a trash of exactly 1; the "If" follows the colon, so it is an effect `if` (OP04-098): the cost is paid even with 2 or more Life; the Life count is read after the cost; "up to 1" may be declined (EB04-054).
 - **OP03-099 Charlotte Katakuri (Leader)** "[DON!! x1] [When Attacking] Look at up to 1 card from the top of your or your opponent's Life cards, and place it at the top or bottom of the Life cards. Then, this Leader gains +1000 power during this battle." `lookAtLife` (ST20-003), then +1000 on the Leader for the battle; the bonus does not depend on the look (Q41: no Life; Q42: a face-up card stays face-up).
 
-Test notes: the group's helpers are `engine/test/cards/helpers-op03g1.ts`. OP03-021 and OP03-015 are used as vanilla stand-ins by other tests (`helpers-op15g1.ts` EB_LEADER, `helpers-a09g1.ts` ODY.c3); the full engine suite was run after scripting them. A Leader with DON!! given needs `costArea` of 10 minus the DON!! given in a scenario.
+Test notes: the group's helpers are `engine/test/cards/helpers-op03g1.ts`. OP03-021 and OP03-015 are used as vanilla stand-ins by other tests (`helpers-op15g1.ts` EB_LEADER, `helpers-a09g1.ts` ODY.c3); the full engine suite was run after scripting them: `OP04-061.test.ts` used OP03-058 Iceburg as its {Water Seven} Leader and asserted no `activate` at all, so it now looks only for an activation of Tom (the Leader has its own [Activate: Main]). Only the committed coverage report and `qa-ledger` (the lead fills `qa_op03.json`) fail, as expected. A Leader with DON!! given needs `costArea` of 10 minus the DON!! given in a scenario.
 
 ## Q&A coverage
 
