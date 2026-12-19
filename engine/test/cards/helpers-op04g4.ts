@@ -23,7 +23,6 @@ export const NON_DRESS = V.c4;
 export const trashOf = (n: number, card: string = V.c1): string[] => times(n, card);
 export const ca = (n: number) => ({ active: n, rested: 0 });
 
-
 export { withAbilities, type Ability } from '../../src/testing.ts';
 import type { Ability } from '../../src/testing.ts';
 

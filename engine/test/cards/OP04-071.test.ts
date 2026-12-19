@@ -1,6 +1,6 @@
 /** OP04-071 Mr.4(Babe). */
 import { describe, expect, it } from 'vitest';
-import { accept, decline, don, endCounter, expectDecision, passBlock, V } from './helpers.ts';
+import { accept, decline, don, endCounter, expectDecision, passBlock } from './helpers.ts';
 import { BW_LEADER, ca, canAccept, oppAttack } from './helpers-op04g4.ts';
 
 const ID = 'OP04-071';
