@@ -433,9 +433,11 @@ export type Cost =
   /**
    * "Trash N cards from the top of your Life cards" (G30): not damage, so no [Trigger]; the card
    * is trashed face up. Payable while the Life area holds N cards. `'all'` (G4, OP18-117): every
-   * Life card, payable with any number, none included (M6b-Q97).
+   * Life card, payable with any number, none included (M6b-Q97). The object form (ST-10-14 wave G3,
+   * ST13-005, ST13-008) is "trash 1 card from the top or bottom of your Life cards": the player
+   * picks the end (public, before the card is seen), payable with 1 or more Life cards.
    */
-  | { trashLife: number | 'all' }
+  | { trashLife: number | 'all' | { n: 1; from: 'topOrBottom' } }
   /**
    * Replacement payloads: "return 1 DON!! card from your field to your DON!! deck instead". The
    * object form returns active cost-area DON!! only: "return 2 of your active DON!! cards" (G9).

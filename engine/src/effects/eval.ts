@@ -516,7 +516,9 @@ export function payable(c: Ctx, costs: readonly Cost[] | undefined, o: PayOption
       // 'all' needs at least one Life card: with none the cost cannot be paid (official Q&A,
       // OP18-020 and OP18-117; was payable with none, M6b-Q97).
       lifeNeeds += k.lifeToHand.n === 'all' ? 1 : k.lifeToHand.n;
-    } else if ('trashLife' in k) lifeNeeds += k.trashLife === 'all' ? 1 : k.trashLife;
+    } else if ('trashLife' in k)
+      // 'all' and the top-or-bottom form (ST-10-14 wave G3) need at least one Life card.
+      lifeNeeds += typeof k.trashLife === 'number' ? k.trashLife : 1;
     else if ('turnLifeFaceUp' in k) {
       // The top Life card is turned: it must be there and face-down (an end, G68).
       if (!lifeFaceCost(s, c.you, k.turnLifeFaceUp, false)) return false;

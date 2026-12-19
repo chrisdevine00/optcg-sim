@@ -341,6 +341,8 @@ export function costText(costs: readonly Cost[] | undefined): string {
         ? `turn ${k.turnLifeFaceUp} of your Life cards face-up`
         : `turn the ${endWords(k.turnLifeFaceUp.from)} of your Life cards face-up`;
     if ('mill' in k) return `trash ${k.mill} cards from the top of your deck`;
+    if ('trashLife' in k && typeof k.trashLife === 'object')
+      return 'trash the top or bottom card of your Life cards';
     if ('rest' in k) {
       const n = k.rest.pick && 'exactly' in k.rest.pick ? k.rest.pick.exactly : 1;
       // OP-07 wave G3: a replacement's payload may rest the opponent's Characters.
@@ -883,6 +885,26 @@ function payCost(d: Draft, f: EffectFrame, k: Cost, reserve: number): Out {
     // "Trash N cards from the top of your Life cards" (G30): not damage, so no [Trigger]; each card
     // goes face up to the trash and the Life watchers (`lifeRemoved`) fire as for any Life move.
     // 'all' (G4): every Life card, as many as there are (at least one: `payable`).
+    if (typeof k.trashLife === 'object') {
+      // "From the top or bottom" (ST-10-14 wave G3): the end is asked when there are two.
+      const life = d.ro(f.controller).life;
+      if (life.length === 0) return anomaly(d, f, 'trashLife');
+      let bottom = false;
+      if (life.length > 1) {
+        const end = lifeEnd(
+          d,
+          f,
+          `${nameOf(d, f)}: trash the top or the bottom card of your Life cards?`,
+        );
+        if (end === WAIT) return WAIT;
+        bottom = end === 'bottom';
+      }
+      moveCard(d, bottom ? life[life.length - 1]! : life[0]!, 'trash', {
+        revealed: true,
+        extra: { reason: 'cost' },
+      });
+      return 'next';
+    }
     const n = k.trashLife === 'all' ? d.ro(f.controller).life.length : k.trashLife;
     if (d.ro(f.controller).life.length < n) return anomaly(d, f, 'trashLife');
     for (let i = 0; i < n; i++)

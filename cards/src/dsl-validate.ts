@@ -762,6 +762,14 @@ function cost(c: Ctx, path: string, v: unknown): void {
     case 'trashLife':
       // A number of Life cards, or 'all' of them (OP-18 wave G4).
       if (o[k] === 'all') return;
+      if (isObj(o[k])) {
+        // "Trash 1 card from the top or bottom of your Life cards" (ST-10-14 wave G3).
+        const spec = o[k] as Obj;
+        fields(c, p, spec, ['n', 'from']);
+        if (spec.n !== 1) err(c, `${p}.n`, 'only n = 1 is implemented');
+        if (spec.from !== 'topOrBottom') err(c, `${p}.from`, "expected 'topOrBottom'");
+        return;
+      }
       int(c, p, o[k]);
       if ((o[k] as number) < 1) err(c, p, 'must be at least 1 (or "all")');
       return;
