@@ -25,18 +25,13 @@ export const P_059: CardScript = {
           then: [
             {
               do: {
-                move: {
-                  what: {
-                    from: 'characters',
-                    owner: 'you',
-                    pick: {
-                      any: true,
-                    },
-                    bind: 'returned',
+                select: {
+                  from: 'characters',
+                  owner: 'you',
+                  pick: {
+                    any: true,
                   },
-                  to: {
-                    zone: 'hand',
-                  },
+                  bind: 'returned',
                 },
               },
             },
@@ -57,6 +52,11 @@ export const P_059: CardScript = {
                       target: {
                         from: ['leader', 'characters'],
                         owner: 'you',
+                        filter: {
+                          not: {
+                            ref: 'returned',
+                          },
+                        },
                         pick: {
                           upTo: 1,
                         },
@@ -73,6 +73,22 @@ export const P_059: CardScript = {
                     },
                   },
                 },
+                {
+                  do: {
+                    move: {
+                      what: {
+                        from: 'characters',
+                        owner: 'you',
+                        filter: {
+                          ref: 'returned',
+                        },
+                      },
+                      to: {
+                        zone: 'hand',
+                      },
+                    },
+                  },
+                },
               ],
             },
           ],
@@ -81,7 +97,7 @@ export const P_059: CardScript = {
     },
   ],
   rulings: [
-    'reading: "you may return any number" is the pick itself (choosing none is the decline); the bonus is +2000 times the Characters chosen to return, and a returned Character can no longer receive it',
+    'reading: "you may return any number" is the pick itself (choosing none is the decline); the bonus is +2000 times the Characters chosen to return, and a Character chosen to return cannot be the one that receives it (the choice is bound first, then counted, because a returned card has a new instance and no longer counts); if the return is replaced the bonus still counts',
     'reading: returning the attacked Character ends the battle, so the bonus then does nothing',
   ],
 };
