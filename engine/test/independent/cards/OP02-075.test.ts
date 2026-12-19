@@ -12,7 +12,6 @@ import { describe, expect, it } from 'vitest';
 import { act, attack, passBlock, play } from '../helpers.ts';
 import {
   C,
-  cardsIn,
   choose,
   decisionKind,
   donOf,

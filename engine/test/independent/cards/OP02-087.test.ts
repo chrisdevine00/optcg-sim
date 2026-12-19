@@ -25,7 +25,12 @@ const ME = OP.minotaur;
 
 function koed(leader: string = LD.impel, p1 = {}) {
   const g = theirs(
-    { characters: [{ card: ME, rested: true }], costArea: { active: 2, rested: 0 }, donDeck: 8, ...p1 },
+    {
+      characters: [{ card: ME, rested: true }],
+      costArea: { active: 2, rested: 0 },
+      donDeck: 8,
+      ...p1,
+    },
     { characters: [C.c4] },
     leader,
   );

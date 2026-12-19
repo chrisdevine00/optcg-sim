@@ -27,7 +27,12 @@ const ME = OP.minokoala;
 /** p2's 6000 Character attacks p1's rested Minokoala and K.O.s it; p1's decision is then pending. */
 function koed(leader: string = LD.impel, p1 = {}) {
   const g = theirs(
-    { characters: [{ card: ME, rested: true }], costArea: { active: 2, rested: 0 }, donDeck: 8, ...p1 },
+    {
+      characters: [{ card: ME, rested: true }],
+      costArea: { active: 2, rested: 0 },
+      donDeck: 8,
+      ...p1,
+    },
     { characters: [C.c4] },
     leader,
   );
@@ -58,7 +63,11 @@ describe('OP02-086 Minokoala: [Blocker]', () => {
   });
 
   it('a rested Minokoala cannot block', () => {
-    const g = theirs({ characters: [{ card: ME, rested: true }] }, { characters: [C.c3] }, LD.impel);
+    const g = theirs(
+      { characters: [{ card: ME, rested: true }] },
+      { characters: [C.c3] },
+      LD.impel,
+    );
     attack(g, g.find('p2', 'characters', C.c3), g.leader('p1'));
     expect(blockers(g)).toEqual([]);
   });

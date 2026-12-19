@@ -166,6 +166,8 @@ describe('OP02-092 Impel Down: timing', () => {
 
   it('the opponent’s own turn view offers no activation of my Stage', () => {
     const g = theirs({ stage: ME, hand: [C.c1] });
-    expect(g.legal().some((a) => a.type === 'activate' && a.card === g.find('p1', 'stage', ME))).toBe(false);
+    expect(
+      g.legal().some((a) => a.type === 'activate' && a.card === g.find('p1', 'stage', ME)),
+    ).toBe(false);
   });
 });
