@@ -2874,7 +2874,13 @@ function lookAtTop(
             reason: 'search',
           });
         if (tk.to === 'lifeTop')
-          moveCard(d, id, 'life', { position: 'top', faceUp: false, extra: { reason: 'search' } });
+          moveCard(d, id, 'life', {
+            position: 'top',
+            // Face-up when the card says so (ST-10-14 wave G5): public, so revealed.
+            faceUp: tk.faceUp === true,
+            ...(tk.faceUp ? { revealed: true } : {}),
+            extra: { reason: 'search' },
+          });
         else moveCard(d, id, 'hand', { revealed: tk.reveal === true, extra: { reason: 'search' } });
       }
       look = look.filter((id) => !(g as InstanceId[]).includes(id));

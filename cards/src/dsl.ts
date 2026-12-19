@@ -524,6 +524,8 @@ export interface Take {
   /** `play`: play the taken Characters for free, rested with `rested` (G17). */
   to: 'hand' | 'lifeTop' | 'play';
   rested?: true;
+  /** With `to: 'lifeTop'`: the card goes face-up, public (ST-10-14 wave G5, ST13-002). */
+  faceUp?: true;
 }
 
 export type Action =

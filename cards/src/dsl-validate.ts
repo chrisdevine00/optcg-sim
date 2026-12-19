@@ -1200,7 +1200,7 @@ function action(c: Ctx, path: string, v: unknown): void {
       if (x.rest === 'stay' && Array.isArray(x.take) && x.take.length > 0)
         err(c, `${p}.rest`, "'stay' leaves every card where it is, so nothing can be taken");
       arr(c, `${p}.take`, x.take, (t, q) => {
-        fields(c, q, t, ['pick', 'to'], ['filter', 'reveal', 'rested']);
+        fields(c, q, t, ['pick', 'to'], ['filter', 'reveal', 'rested', 'faceUp']);
         if (!isObj(t)) return;
         pick(c, `${q}.pick`, t.pick);
         if (t.filter !== undefined) filter(c, `${q}.filter`, t.filter);
@@ -1209,6 +1209,9 @@ function action(c: Ctx, path: string, v: unknown): void {
         if (t.rested !== undefined && t.rested !== true) err(c, `${q}.rested`, 'expected true');
         if (t.rested === true && t.to !== 'play')
           err(c, `${q}.rested`, 'only a take that plays the card can place it rested');
+        // ST-10-14 wave G5: "add ... to the top of your Life cards face-up".
+        if (t.faceUp !== undefined && (t.faceUp !== true || t.to !== 'lifeTop'))
+          err(c, `${q}.faceUp`, "only true, on a take to 'lifeTop'");
         if (t.to === 'play' && isObj(t.pick) && !('upTo' in t.pick || 'exactly' in t.pick))
           err(c, `${q}.pick`, 'a take that plays cards picks upTo or exactly');
       });
