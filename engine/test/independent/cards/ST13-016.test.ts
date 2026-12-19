@@ -9,7 +9,19 @@ import { describe, expect, it } from 'vitest';
 import { queries } from '@optcg/engine';
 import { atMain, kind, playFromHand, pos } from './helpers-st37-38.ts';
 import { canAttackAny, choose } from './kit.ts';
-import { GORDON, HAJ, KING, MARCO, SAI, THATCH, deckIds, lifeInst, lifeOf, orderFirst, up } from './helpers-st10-14-ind-g4.ts';
+import {
+  GORDON,
+  HAJ,
+  KING,
+  MARCO,
+  SAI,
+  THATCH,
+  deckIds,
+  lifeInst,
+  lifeOf,
+  orderFirst,
+  up,
+} from './helpers-st10-14-ind-g4.ts';
 
 const Y = 'ST13-016';
 type Life = (string | { card: string; faceUp: boolean })[];
@@ -75,14 +87,21 @@ describe('ST13-016 Yamato', () => {
     const g = play([up(SAI), MARCO, up(HAJ), THATCH]);
     putOnDeck(g, THATCH);
     orderFirst(g, [HAJ, MARCO, SAI]);
-    expect(lifeOf(g)).toEqual([[HAJ, true], [MARCO, false], [SAI, true]]);
+    expect(lifeOf(g)).toEqual([
+      [HAJ, true],
+      [MARCO, false],
+      [SAI, true],
+    ]);
   });
 
   it('Q12: the faces follow the cards when the order changes', () => {
     const g = play([up(SAI), MARCO, KING]);
     putOnDeck(g, KING);
     orderFirst(g, [MARCO, SAI]);
-    expect(lifeOf(g)).toEqual([[MARCO, false], [SAI, true]]);
+    expect(lifeOf(g)).toEqual([
+      [MARCO, false],
+      [SAI, true],
+    ]);
   });
 
   it('a face-up Life card placed on top of the deck lands there face-down', () => {

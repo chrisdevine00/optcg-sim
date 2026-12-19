@@ -6,12 +6,37 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  act, at, chars, choices, chooseNone, closeEmpty, costOf, deck, don, endTurn, hand, hitLeader, idle, kind, LDR, mk, offeredCards, pick, playFromHand, S, SH, trash, VN,
+  act,
+  at,
+  chars,
+  choices,
+  chooseNone,
+  closeEmpty,
+  costOf,
+  deck,
+  don,
+  endTurn,
+  hand,
+  hitLeader,
+  idle,
+  kind,
+  LDR,
+  mk,
+  offeredCards,
+  pick,
+  playFromHand,
+  S,
+  SH,
+  trash,
+  VN,
 } from './helpers-st10-14-ind-g2.ts';
 
 const EV = 'ST14-016';
 const main = (mine: string[], opp: string[] = []) => {
-  const g = mk({ leader: LDR.black, hand: [EV], characters: mine, deck: [S.c5, S.c4, S.c3, S.c2] }, { characters: opp });
+  const g = mk(
+    { leader: LDR.black, hand: [EV], characters: mine, deck: [S.c5, S.c4, S.c3, S.c2] },
+    { characters: opp },
+  );
   playFromHand(g, EV);
   return g;
 };
@@ -27,7 +52,7 @@ describe('ST14-016 I Have My Crew!!', () => {
     expect(don(g, 'p1').rested).toBe(1);
   });
 
-  it('any of my Characters can be chosen (not only Straw Hat Crew), but not the opponent\'s', () => {
+  it("any of my Characters can be chosen (not only Straw Hat Crew), but not the opponent's", () => {
     const g = main([S.c2, SH.navy2], [S.c3]);
     expect(offeredCards(g)).toEqual([S.c2, SH.navy2].sort());
   });
@@ -64,7 +89,10 @@ describe('ST14-016 I Have My Crew!!', () => {
   });
 
   it('a boosted 5-cost Character reaches 8 and triggers other 8-cost checks (ST14-006 Nami draws)', () => {
-    const g = mk({ leader: LDR.black, hand: [EV, 'ST14-006'], characters: [SH.c5], deck: [S.c5, S.c4, S.c3] }, {});
+    const g = mk(
+      { leader: LDR.black, hand: [EV, 'ST14-006'], characters: [SH.c5], deck: [S.c5, S.c4, S.c3] },
+      {},
+    );
     playFromHand(g, EV);
     pick(g, at(g, 'p1', 'characters', SH.c5));
     expect(costOf(g, at(g, 'p1', 'characters', SH.c5))).toBe(8);
@@ -74,7 +102,11 @@ describe('ST14-016 I Have My Crew!!', () => {
   });
 
   const trig = (opp: string[]) => {
-    const g = mk({ leader: LDR.black, life: [EV, VN.mohji, VN.mohji] }, { characters: [S.c6, ...opp] }, 'p2');
+    const g = mk(
+      { leader: LDR.black, life: [EV, VN.mohji, VN.mohji] },
+      { characters: [S.c6, ...opp] },
+      'p2',
+    );
     hitLeader(g, at(g, 'p2', 'characters', S.c6));
     return g;
   };

@@ -7,8 +7,19 @@ import { describe, expect, it } from 'vitest';
 import { act, atMain, kind, playFromHand, pos } from './helpers-st37-38.ts';
 import { accept, decline, optionChoices } from './kit.ts';
 import {
-  ACE5, HAJ, KING, MARCO, MOHJI, SAI, THATCH,
-  chooseOption, lifeOf, offeredIds, pickCardId, trashIds, up,
+  ACE5,
+  HAJ,
+  KING,
+  MARCO,
+  MOHJI,
+  SAI,
+  THATCH,
+  chooseOption,
+  lifeOf,
+  offeredIds,
+  pickCardId,
+  trashIds,
+  up,
 } from './helpers-st10-14-ind-g4.ts';
 
 const SABO = 'ST13-008';
@@ -27,8 +38,16 @@ function pay(g: ReturnType<typeof play>, where: 'top' | 'bottom') {
   if (opts.length) chooseOption(g, where);
 }
 
-const theirChars = (g: ReturnType<typeof play>) => g.zone('p2', 'characters').map((c) => c.card).sort();
-const theirTrash = (g: ReturnType<typeof play>) => g.zone('p2', 'trash').map((c) => c.card).sort();
+const theirChars = (g: ReturnType<typeof play>) =>
+  g
+    .zone('p2', 'characters')
+    .map((c) => c.card)
+    .sort();
+const theirTrash = (g: ReturnType<typeof play>) =>
+  g
+    .zone('p2', 'trash')
+    .map((c) => c.card)
+    .sort();
 
 describe('ST13-008 Sabo', () => {
   it('pay with the top Life card: it is trashed and an opponent cost-5 Character is K.O.d', () => {
@@ -98,7 +117,8 @@ describe('ST13-008 Sabo', () => {
 
   it('with no Life cards the cost cannot be paid: nothing is K.O.d', () => {
     const g = play([], [KING]);
-    if (kind(g) === 'optional' && g.legal().some((a) => a.type === 'optional' && a.accept)) accept(g);
+    if (kind(g) === 'optional' && g.legal().some((a) => a.type === 'optional' && a.accept))
+      accept(g);
     else if (kind(g) === 'optional') decline(g);
     if (kind(g) === 'choose' && g.legal().some((a) => a.type === 'done')) act(g, { type: 'done' });
     expect(theirChars(g)).toEqual([KING]);

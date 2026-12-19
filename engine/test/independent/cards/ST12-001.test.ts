@@ -7,7 +7,20 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  act, at, attack, choices, chooseNone, hand, isRested, kind, LDR, mk, no, pick, S, yes, chars,
+  at,
+  attack,
+  choices,
+  chooseNone,
+  hand,
+  isRested,
+  kind,
+  LDR,
+  mk,
+  no,
+  pick,
+  S,
+  yes,
+  chars,
 } from './helpers-st10-14-ind-g2.ts';
 
 const L = LDR.zs;
@@ -68,9 +81,7 @@ describe('ST12-001 Roronoa Zoro & Sanji', () => {
     ]);
     yes(g);
     pick(g, at(g, 'p1', 'characters', S.c2));
-    expect(choices(g).sort()).toEqual(
-      [at(g, 'p1', 'characters', S.c5)].sort(),
-    );
+    expect(choices(g).sort()).toEqual([at(g, 'p1', 'characters', S.c5)].sort());
     pick(g, at(g, 'p1', 'characters', S.c5));
     expect(isRested(g, at(g, 'p1', 'characters', S.c5))).toBe(false);
     expect(isRested(g, at(g, 'p1', 'characters', S.c6))).toBe(true);
@@ -78,7 +89,11 @@ describe('ST12-001 Roronoa Zoro & Sanji', () => {
 
   it('Q&A: a base-7000 Character raised to 8000 by a given DON!! cannot be set active', () => {
     const g = mk(
-      { leader: { card: L, don: 1 }, characters: [S.c2, { card: S.c5, rested: true, don: 1 }], costArea: { active: 8, rested: 0 } },
+      {
+        leader: { card: L, don: 1 },
+        characters: [S.c2, { card: S.c5, rested: true, don: 1 }],
+        costArea: { active: 8, rested: 0 },
+      },
       { characters: [S.c1] },
     );
     expect(g.power(at(g, 'p1', 'characters', S.c5))).toBe(8000);
@@ -112,13 +127,16 @@ describe('ST12-001 Roronoa Zoro & Sanji', () => {
   });
 
   it('[DON!! x1]: with no DON!! given to the Leader the effect does not trigger', () => {
-    const g = mk({ leader: L, characters: [S.c2, { card: S.c4, rested: true }] }, { characters: [S.c1] });
+    const g = mk(
+      { leader: L, characters: [S.c2, { card: S.c4, rested: true }] },
+      { characters: [S.c1] },
+    );
     attack(g, g.leader('p1'), g.leader('p2'));
     expect(kind(g)).toBe('block');
     expect(hand(g)).toEqual([]);
   });
 
-  it('[When Attacking] is the Leader\'s own: a Character attacking does not trigger it', () => {
+  it("[When Attacking] is the Leader's own: a Character attacking does not trigger it", () => {
     const g = mk(
       { leader: { card: L, don: 1 }, characters: [S.c2, { card: S.c4, rested: true }] },
       { characters: [S.c1] },

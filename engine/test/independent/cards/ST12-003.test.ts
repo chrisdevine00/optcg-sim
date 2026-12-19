@@ -6,7 +6,22 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  at, chars, don, chooseNone, closeEmpty, hand, isRested, kind, LDR, mk, offeredCards, pick, playFromHand, S, SL, idle,
+  at,
+  chars,
+  don,
+  chooseNone,
+  closeEmpty,
+  hand,
+  isRested,
+  kind,
+  LDR,
+  mk,
+  offeredCards,
+  pick,
+  playFromHand,
+  S,
+  SL,
+  idle,
 } from './helpers-st10-14-ind-g2.ts';
 
 const M = 'ST12-003';
@@ -74,7 +89,7 @@ describe('ST12-003 Dracule Mihawk', () => {
     expect(hand(g).sort()).toEqual([SL.slash5, SL.strike3].sort());
   });
 
-  it('the played card costs nothing: no DON!! beyond Mihawk\'s own 3 are rested', () => {
+  it("the played card costs nothing: no DON!! beyond Mihawk's own 3 are rested", () => {
     const g = mk({ leader: LDR.green, hand: [M, SL.muggy4] });
     playFromHand(g, M);
     pick(g, at(g, 'p1', 'hand', SL.muggy4));

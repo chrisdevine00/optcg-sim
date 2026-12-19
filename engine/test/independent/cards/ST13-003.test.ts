@@ -12,22 +12,37 @@ import { describe, expect, it } from 'vitest';
 import { act, at, attack, kind, passBlock, playFromHand, pos } from './helpers-st37-38.ts';
 import { abilities, accept, canActivate, choose } from './kit.ts';
 import {
-  ACE5, GORDON, HAJ, KING, LUFFY5, MARCO, MOHJI, SAI,
-  deckIds, handIds, lifeOf, offeredIds, pickCardId, trashIds, up,
+  ACE5,
+  GORDON,
+  HAJ,
+  KING,
+  LUFFY5,
+  MARCO,
+  MOHJI,
+  SAI,
+  deckIds,
+  handIds,
+  lifeOf,
+  offeredIds,
+  pickCardId,
+  trashIds,
+  up,
 } from './helpers-st10-14-ind-g4.ts';
 
 const L = 'ST13-003';
 const REJECT = 'OP06-116'; // Event, cost 4, [Trigger] Draw 1 card
 const MAKINO = 'ST13-012';
 
-function luffy(o: {
-  don?: number;
-  hand?: string[];
-  trash?: string[];
-  life?: (string | { card: string; faceUp: boolean })[];
-  deck?: string[];
-  characters?: string[];
-} = {}) {
+function luffy(
+  o: {
+    don?: number;
+    hand?: string[];
+    trash?: string[];
+    life?: (string | { card: string; faceUp: boolean })[];
+    deck?: string[];
+    characters?: string[];
+  } = {},
+) {
   return pos({
     leader: { card: L, don: o.don ?? 2 },
     costArea: { active: 8, rested: 0 },
@@ -81,7 +96,11 @@ describe('ST13-003 Monkey.D.Luffy', () => {
     choose(g, [at(g, 'p1', 'hand', KING), at(g, 'p1', 'hand', ACE5)]);
     finishUp(g);
     expect(lifeOf(g).map(([, f]) => f)).toEqual([true, true]);
-    expect(lifeOf(g).map(([c]) => c).sort()).toEqual([ACE5, KING].sort());
+    expect(
+      lifeOf(g)
+        .map(([c]) => c)
+        .sort(),
+    ).toEqual([ACE5, KING].sort());
     expect(handIds(g)).toEqual([]);
   });
 
@@ -109,7 +128,11 @@ describe('ST13-003 Monkey.D.Luffy', () => {
     act(g, { type: 'pick', choice: at(g, 'p1', 'hand', KING) });
     act(g, { type: 'pick', choice: at(g, 'p1', 'trash', ACE5) });
     finishUp(g);
-    expect(lifeOf(g).map(([c]) => c).sort()).toEqual([ACE5, KING].sort());
+    expect(
+      lifeOf(g)
+        .map(([c]) => c)
+        .sort(),
+    ).toEqual([ACE5, KING].sort());
     expect(lifeOf(g).every(([, f]) => f)).toBe(true);
     expect(trashIds(g)).toEqual([MOHJI]);
     expect(handIds(g)).toEqual([]);
@@ -170,11 +193,7 @@ describe('ST13-003 Monkey.D.Luffy', () => {
 
   describe('damage with face-up Life (the passive)', () => {
     function hit(life: (string | { card: string; faceUp: boolean })[], deck?: string[]) {
-      const g = pos(
-        { leader: { card: L, don: 0 }, life, deck, hand: [] },
-        { },
-        'p2',
-      );
+      const g = pos({ leader: { card: L, don: 0 }, life, deck, hand: [] }, {}, 'p2');
       attack(g, g.leader('p2'), g.leader('p1'));
       passBlock(g);
       return g;
@@ -242,7 +261,8 @@ describe('ST13-003 Monkey.D.Luffy', () => {
     );
     playFromHand(g, REJECT);
     act(g, { type: 'pick', choice: { option: '1' } });
-    for (let i = 0; i < 4 && kind(g) === 'trigger'; i++) act(g, { type: 'trigger', activate: false });
+    for (let i = 0; i < 4 && kind(g) === 'trigger'; i++)
+      act(g, { type: 'trigger', activate: false });
     expect(g.zone('p2', 'life')).toHaveLength(0);
     expect(handIds(g)).toEqual([]);
     expect(deckIds(g).at(-1)).toBe(MARCO);

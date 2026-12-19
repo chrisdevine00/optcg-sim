@@ -6,11 +6,30 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  activate, at, attack, chars, chooseNone, closeEmpty, costOf, kind, LDR, mk, offeredCards, pick, S, SH, trash,
+  activate,
+  at,
+  attack,
+  chars,
+  chooseNone,
+  closeEmpty,
+  costOf,
+  kind,
+  LDR,
+  mk,
+  offeredCards,
+  pick,
+  S,
+  SH,
+  trash,
 } from './helpers-st10-14-ind-g2.ts';
 
 const U = 'ST14-002';
-function swing(mine: (string | { card: string; don?: number })[], opp: string[], don = 1, leader: string | { card: string; don: number } = LDR.black) {
+function swing(
+  mine: (string | { card: string; don?: number })[],
+  opp: string[],
+  don = 1,
+  leader: string | { card: string; don: number } = LDR.black,
+) {
   const g = mk({ leader, characters: [{ card: U, don }, ...mine] }, { characters: opp });
   attack(g, at(g, 'p1', 'characters', U), g.leader('p2'));
   return g;

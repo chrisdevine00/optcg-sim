@@ -78,7 +78,8 @@ export const charIds = (g: TestGame, who: PlayerId): InstanceId[] =>
   g.zone(who, 'characters').map((c) => c.instance);
 
 /** The card's current cost (with every continuous effect), from the public query. */
-export const costOf = (g: TestGame, id: InstanceId): number | null => queries.card(g.state, id).cost;
+export const costOf = (g: TestGame, id: InstanceId): number | null =>
+  queries.card(g.state, id).cost;
 
 export const isRested = (g: TestGame, id: InstanceId): boolean => queries.card(g.state, id).rested;
 
@@ -120,7 +121,13 @@ export function mk(p1: Side = {}, p2: Side = {}, who: PlayerId = 'p1'): TestGame
   const fix = (s: Side): Side =>
     s.costArea
       ? s
-      : { ...s, costArea: { active: 10 - donIn([s.leader as Place, ...((s.characters as Place[]) ?? [])]), rested: 0 } };
+      : {
+          ...s,
+          costArea: {
+            active: 10 - donIn([s.leader as Place, ...((s.characters as Place[]) ?? [])]),
+            rested: 0,
+          },
+        };
   return pos(fix(p1), fix(p2), who);
 }
 
@@ -172,7 +179,12 @@ export function hitLeader(g: TestGame, attacker: InstanceId): void {
  */
 export function closeEmpty(g: TestGame): void {
   const d = decision(g);
-  if (d?.kind === 'choose' && choices(g).length === 0 && !d.options?.length && g.legal().some((a) => a.type === 'done')) {
+  if (
+    d?.kind === 'choose' &&
+    choices(g).length === 0 &&
+    !d.options?.length &&
+    g.legal().some((a) => a.type === 'done')
+  ) {
     act(g, { type: 'done' });
   }
 }
@@ -184,4 +196,5 @@ export function orderNext(g: TestGame, instance: InstanceId): void {
 }
 
 /** Deck instance ids, top first. */
-export const deckIds = (g: TestGame, who: PlayerId = 'p1'): InstanceId[] => g.zone(who, 'deck').map((c) => c.instance);
+export const deckIds = (g: TestGame, who: PlayerId = 'p1'): InstanceId[] =>
+  g.zone(who, 'deck').map((c) => c.instance);

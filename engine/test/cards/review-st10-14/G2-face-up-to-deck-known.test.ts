@@ -23,14 +23,14 @@ function yamatoPutsOnDeck(life: (string | { card: string; faceUp: boolean })[], 
   return { g, top: top.instance };
 }
 
-describe('R3 G2: a face-up Life card placed on the deck top', () => {
+describe('R4 G2: a face-up Life card placed on the deck top', () => {
   it('control: a face-down card placed on the deck is known to its owner only', () => {
     const { g, top } = yamatoPutsOnDeck([V.c1, up(V.c2)], V.c1);
     expect(canSee(internals(g.state), top, 'p1')).toBe(true);
     expect(canSee(internals(g.state), top, 'p2')).toBe(false);
   });
 
-  it.fails('a face-up (public) card placed on the deck stays known to the opponent', () => {
+  it('a face-up (public) card placed on the deck stays known to the opponent', () => {
     const { g, top } = yamatoPutsOnDeck([V.c1, up(V.c2)], V.c2);
     expect(canSee(internals(g.state), top, 'p1')).toBe(true);
     expect(canSee(internals(g.state), top, 'p2')).toBe(true);

@@ -5,12 +5,32 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  at, attack, blockWith, deck, hand, kind, LDR, mk, playFromHand, S, SH, times, LD, idle,
+  at,
+  attack,
+  blockWith,
+  deck,
+  hand,
+  kind,
+  LDR,
+  mk,
+  playFromHand,
+  S,
+  SH,
+  times,
+  LD,
+  idle,
 } from './helpers-st10-14-ind-g2.ts';
 
 const N = 'ST14-006';
-const play = (handN: number, mine: (string | { card: string; don?: number })[], leader: string | { card: string; don: number } = LDR.black) => {
-  const g = mk({ leader, hand: [N, ...times(handN, S.c1)], characters: mine, deck: [S.c5, S.c4, S.c3] }, {});
+const play = (
+  handN: number,
+  mine: (string | { card: string; don?: number })[],
+  leader: string | { card: string; don: number } = LDR.black,
+) => {
+  const g = mk(
+    { leader, hand: [N, ...times(handN, S.c1)], characters: mine, deck: [S.c5, S.c4, S.c3] },
+    {},
+  );
   playFromHand(g, N);
   return g;
 };
@@ -44,7 +64,7 @@ describe('ST14-006 Nami', () => {
     expect(hand(g)).toHaveLength(2);
   });
 
-  it('the Leader\'s +1 cost counts: a printed 7-cost Character is 8, so it draws', () => {
+  it("the Leader's +1 cost counts: a printed 7-cost Character is 8, so it draws", () => {
     const g = play(2, [SH.c7], { card: LDR.luffyB, don: 1 });
     expect(hand(g)).toHaveLength(3);
   });
@@ -61,6 +81,7 @@ describe('ST14-006 Nami', () => {
     blockWith(g, at(g, 'p1', 'characters', N));
     expect(g.zone('p1', 'life')).toHaveLength(3);
     expect(kind(g)).toBe('main');
-    void idle; void LD;
+    void idle;
+    void LD;
   });
 });

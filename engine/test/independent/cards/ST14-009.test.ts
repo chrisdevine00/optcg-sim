@@ -6,14 +6,29 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  at, chars, kind, LDR, mk, offeredCards, pick, playFromHand, S, SH, trash, choices, act,
+  at,
+  chars,
+  kind,
+  LDR,
+  mk,
+  offeredCards,
+  pick,
+  playFromHand,
+  S,
+  SH,
+  trash,
+  choices,
+  act,
 } from './helpers-st10-14-ind-g2.ts';
 
 const F = 'ST14-009';
 const SJ = 'ST14-003'; // opponent's Sanji: [On Play] K.O. a Character with cost 5 or less if they have a 6+ cost Character
 
 /** p2's turn: p2 plays Sanji (it has a 6-cost Character, so its [On Play] is live) aiming at Franky. */
-function sanjiPlayed(p1chars: (string | { card: string; don?: number })[], leader: string | { card: string; don: number } = LDR.red) {
+function sanjiPlayed(
+  p1chars: (string | { card: string; don?: number })[],
+  leader: string | { card: string; don: number } = LDR.red,
+) {
   const g = mk(
     { leader, characters: p1chars },
     { leader: LDR.black, hand: [SJ], characters: [S.c6] },
@@ -62,7 +77,7 @@ describe('ST14-009 Franky', () => {
     expect(trash(g, 'p1')).toEqual([F]);
   });
 
-  it('without a DON!! given he is K.O.\'d even with the 6-cost Character', () => {
+  it("without a DON!! given he is K.O.'d even with the 6-cost Character", () => {
     const g = sanjiPlayed([F, SH.c6]);
     pick(g, at(g, 'p1', 'characters', F));
     expect(trash(g, 'p1')).toEqual([F]);
@@ -75,12 +90,21 @@ describe('ST14-009 Franky', () => {
       'p2',
     );
     expect(g.power(at(g, 'p1', 'characters', F))).toBe(8000);
-    void sanjiPlayed; void act;
+    void sanjiPlayed;
+    void act;
   });
 
   it('the protection is only against effects: a battle can still K.O. him', () => {
-    const g = mk({ leader: LDR.black, characters: [{ card: F, rested: true, don: 1 }, SH.c6] }, { characters: [S.c8] }, 'p2');
-    act(g, { type: 'attack', attacker: at(g, 'p2', 'characters', S.c8), target: at(g, 'p1', 'characters', F) });
+    const g = mk(
+      { leader: LDR.black, characters: [{ card: F, rested: true, don: 1 }, SH.c6] },
+      { characters: [S.c8] },
+      'p2',
+    );
+    act(g, {
+      type: 'attack',
+      attacker: at(g, 'p2', 'characters', S.c8),
+      target: at(g, 'p1', 'characters', F),
+    });
     act(g, { type: 'block', blocker: null });
     act(g, { type: 'endCounter' });
     expect(chars(g, 'p1')).not.toContain(F);

@@ -42,17 +42,14 @@ describe('R1 G1 with "If you do" (OP08-116 Burn Bazooka under ST13-003)', () => 
     expect(g.zone('p1', 'deck').at(-1)!.card).toBe(V.c1);
   });
 
-  it.fails(
-    'the face-up card was not added to the hand, so "If you do" does not run (as QA-ST13 Q4 for a cost)',
-    () => {
-      const g = start([up(V.c1), V.c2]);
-      pick(g, [g.leader('p1')]);
-      accept(g);
-      option(g, 'top');
-      // Nothing more is asked and the {Shandian Warrior} stays in the hand.
-      expect(dec(g)?.kind).not.toBe('choose');
-      expect(hand(g, 'p1')).toContain(GENBO);
-      expect(g.zone('p1', 'life').map((c) => c.card)).toEqual([V.c2]);
-    },
-  );
+  it('the face-up card was not added to the hand, so "If you do" does not run (as QA-ST13 Q4 for a cost)', () => {
+    const g = start([up(V.c1), V.c2]);
+    pick(g, [g.leader('p1')]);
+    accept(g);
+    option(g, 'top');
+    // Nothing more is asked and the {Shandian Warrior} stays in the hand.
+    expect(dec(g)?.kind).not.toBe('choose');
+    expect(hand(g, 'p1')).toContain(GENBO);
+    expect(g.zone('p1', 'life').map((c) => c.card)).toEqual([V.c2]);
+  });
 });

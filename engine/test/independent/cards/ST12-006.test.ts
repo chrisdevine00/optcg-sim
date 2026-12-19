@@ -6,7 +6,22 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  at, attack, choices, chooseNone, chars, closeEmpty, isRested, kind, LDR, mk, mode, pick, S, idle, offeredCards, trash,
+  at,
+  attack,
+  choices,
+  chooseNone,
+  chars,
+  closeEmpty,
+  isRested,
+  kind,
+  LDR,
+  mk,
+  mode,
+  pick,
+  S,
+  idle,
+  offeredCards,
+  trash,
 } from './helpers-st10-14-ind-g2.ts';
 
 const Y = 'ST12-006';
@@ -48,7 +63,10 @@ describe('ST12-006 Yosaku & Johnny', () => {
   });
 
   it('mode 2: K.O.s a rested opponent Character with cost 2 or less', () => {
-    const g = swing([{ card: S.c2, rested: true }, { card: S.c3, rested: true }]);
+    const g = swing([
+      { card: S.c2, rested: true },
+      { card: S.c3, rested: true },
+    ]);
     mode(g, /^K\.O\./);
     expect(offeredCards(g)).toEqual([S.c2]);
     pick(g, at(g, 'p2', 'characters', S.c2));

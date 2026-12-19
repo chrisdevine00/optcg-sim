@@ -7,7 +7,23 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  act, at, attack, chars, chooseNone, closeEmpty, deck, deckIds, isRested, kind, LDR, mk, orderNext, pick, playFromHand, S, idle,
+  act,
+  at,
+  attack,
+  chars,
+  chooseNone,
+  closeEmpty,
+  deck,
+  deckIds,
+  isRested,
+  kind,
+  LDR,
+  mk,
+  orderNext,
+  pick,
+  playFromHand,
+  S,
+  idle,
 } from './helpers-st10-14-ind-g2.ts';
 
 const Z = 'ST12-013';
@@ -20,7 +36,8 @@ describe('ST12-013 Zeff', () => {
     expect(kind(g)).toBe('choose');
     act(g, { type: 'pick', choice: { option: 'top' } });
     const [a, b] = deckIds(g).slice(0, 3).reverse().slice(0, 2); // c4 (3rd), c5 (2nd)
-    void a; void b;
+    void a;
+    void b;
     // ask for Hajrudin (c4) first, then Marco (c3), leaving Kingdew (c5) last
     orderNext(g, at(g, 'p1', 'deck', S.c4));
     orderNext(g, at(g, 'p1', 'deck', S.c3));

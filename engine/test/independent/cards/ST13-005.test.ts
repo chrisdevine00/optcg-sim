@@ -9,8 +9,22 @@ import { describe, expect, it } from 'vitest';
 import { act, attack, atMain, kind, passBlock, playFromHand, pos } from './helpers-st37-38.ts';
 import { accept, decline, optionChoices } from './kit.ts';
 import {
-  ACE5, GORDON, HAJ, KING, LUFFY5, MARCO, MOHJI, SAI, THATCH,
-  chooseOption, handIds, lifeOf, offeredIds, pickCardId, trashIds, up,
+  ACE5,
+  GORDON,
+  HAJ,
+  KING,
+  LUFFY5,
+  MARCO,
+  MOHJI,
+  SAI,
+  THATCH,
+  chooseOption,
+  handIds,
+  lifeOf,
+  offeredIds,
+  pickCardId,
+  trashIds,
+  up,
 } from './helpers-st10-14-ind-g4.ts';
 
 const IV = 'ST13-005';
@@ -36,11 +50,7 @@ function done(g: ReturnType<typeof play>) {
 
 describe('ST13-005 Emporio.Ivankov', () => {
   it('[Blocker]: it can block an attack on my Leader, and the attack does not damage me', () => {
-    const g = pos(
-      { characters: [IV], life: [MOHJI, MOHJI, MOHJI] },
-      {},
-      'p2',
-    );
+    const g = pos({ characters: [IV], life: [MOHJI, MOHJI, MOHJI] }, {}, 'p2');
     const iv = g.find('p1', 'characters', IV);
     attack(g, g.leader('p2'), g.leader('p1'));
     expect(g.legal().some((a) => a.type === 'block' && a.blocker === iv)).toBe(true);
@@ -56,7 +66,11 @@ describe('ST13-005 Emporio.Ivankov', () => {
     pickCardId(g, KING);
     done(g);
     expect(trashIds(g)).toEqual([SAI]);
-    expect(lifeOf(g)).toEqual([[KING, false], [MARCO, false], [HAJ, false]]);
+    expect(lifeOf(g)).toEqual([
+      [KING, false],
+      [MARCO, false],
+      [HAJ, false],
+    ]);
     expect(handIds(g)).toEqual([HAJ]);
   });
 
@@ -66,7 +80,11 @@ describe('ST13-005 Emporio.Ivankov', () => {
     pickCardId(g, KING);
     done(g);
     expect(trashIds(g)).toEqual([THATCH]);
-    expect(lifeOf(g)).toEqual([[KING, false], [SAI, false], [MARCO, false]]);
+    expect(lifeOf(g)).toEqual([
+      [KING, false],
+      [SAI, false],
+      [MARCO, false],
+    ]);
   });
 
   it('only a Character with a cost of exactly 5 is offered', () => {
@@ -118,7 +136,10 @@ describe('ST13-005 Emporio.Ivankov', () => {
     pickCardId(g, KING);
     done(g);
     expect(trashIds(g)).toEqual([SAI]);
-    expect(lifeOf(g)).toEqual([[KING, false], [MARCO, false]]);
+    expect(lifeOf(g)).toEqual([
+      [KING, false],
+      [MARCO, false],
+    ]);
   });
 
   it('with no cost-5 Character in hand the cost may still be paid, but nothing is added', () => {

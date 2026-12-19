@@ -8,7 +8,25 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  act, at, chars, chooseNone, closeEmpty, don, endTurn, hitLeader, idle, kind, LDR, mk, offeredCards, pick, playFromHand, S, SH, trash, VN,
+  act,
+  at,
+  chars,
+  chooseNone,
+  closeEmpty,
+  don,
+  endTurn,
+  hitLeader,
+  idle,
+  kind,
+  LDR,
+  mk,
+  offeredCards,
+  pick,
+  playFromHand,
+  S,
+  SH,
+  trash,
+  VN,
 } from './helpers-st10-14-ind-g2.ts';
 
 const EV = 'ST14-015';
@@ -91,7 +109,11 @@ describe('ST14-015 Gum-Gum Diable ... Phoenix Cannon', () => {
   });
 
   const trig = (mine: string[], opp: string[]) => {
-    const g = mk({ leader: LDR.black, life: [EV, VN.mohji, VN.mohji], characters: mine }, { characters: [S.c6, ...opp] }, 'p2');
+    const g = mk(
+      { leader: LDR.black, life: [EV, VN.mohji, VN.mohji], characters: mine },
+      { characters: [S.c6, ...opp] },
+      'p2',
+    );
     hitLeader(g, at(g, 'p2', 'characters', S.c6));
     return g;
   };
@@ -105,7 +127,7 @@ describe('ST14-015 Gum-Gum Diable ... Phoenix Cannon', () => {
     expect(chars(g, 'p2')).toEqual([S.c6]);
   });
 
-  it('[Trigger] without an 8-cost Character: nothing is K.O.\'d', () => {
+  it("[Trigger] without an 8-cost Character: nothing is K.O.'d", () => {
     const g = trig([SH.c7], [S.c5]);
     act(g, { type: 'trigger', activate: true });
     closeEmpty(g);

@@ -10,8 +10,17 @@ import { describe, expect, it } from 'vitest';
 import { atMain, kind, playFromHand, pos } from './helpers-st37-38.ts';
 import { choose } from './kit.ts';
 import {
-  GORDON, HAJ, KING, MARCO, MOHJI, SAI, THATCH,
-  deckIds, lifeInst, lifeOf, orderFirst, up,
+  GORDON,
+  HAJ,
+  KING,
+  MARCO,
+  SAI,
+  THATCH,
+  deckIds,
+  lifeInst,
+  lifeOf,
+  orderFirst,
+  up,
 } from './helpers-st10-14-ind-g4.ts';
 
 const NG = 'ST13-004';
@@ -35,7 +44,12 @@ describe('ST13-004 Edward.Newgate', () => {
     const g = play([MARCO, SAI, HAJ]);
     expect(kind(g)).toBe('choose');
     // 3 Life + 1 added = 4 offered, one of them the deck top (Thatch)
-    expect(g.zone('p1', 'life').map((c) => c.card).sort()).toEqual([HAJ, MARCO, SAI, THATCH].sort());
+    expect(
+      g
+        .zone('p1', 'life')
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([HAJ, MARCO, SAI, THATCH].sort());
     expect(g.zone('p1', 'life')[0]!.card).toBe(THATCH);
   });
 

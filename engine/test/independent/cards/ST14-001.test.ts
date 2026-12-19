@@ -53,10 +53,18 @@ describe('ST14-001 Monkey.D.Luffy', () => {
     expect(g.power(g.leader('p1'))).toBe(6000);
   });
 
-  it('Q&A: on the opponent\'s turn the Leader has 6000 with an 8-cost Character (no DON!! power) and 5000 once it is gone', () => {
-    const g = mk({ leader: { card: L, don: 1 }, characters: [SH.c8] }, { characters: [S.c3] }, 'p2');
+  it("Q&A: on the opponent's turn the Leader has 6000 with an 8-cost Character (no DON!! power) and 5000 once it is gone", () => {
+    const g = mk(
+      { leader: { card: L, don: 1 }, characters: [SH.c8] },
+      { characters: [S.c3] },
+      'p2',
+    );
     expect(g.power(g.leader('p1'))).toBe(6000);
-    const g2 = mk({ leader: { card: L, don: 1 }, characters: [S.c1] }, { characters: [S.c3] }, 'p2');
+    const g2 = mk(
+      { leader: { card: L, don: 1 }, characters: [S.c1] },
+      { characters: [S.c3] },
+      'p2',
+    );
     expect(g2.power(g2.leader('p1'))).toBe(5000);
     void VN;
   });

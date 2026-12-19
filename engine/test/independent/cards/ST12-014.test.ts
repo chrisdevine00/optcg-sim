@@ -5,7 +5,22 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  act, at, attack, blockWith, chars, deck, kind, LDR, mk, orderNext, playFromHand, S, VN, idle, hand, times,
+  act,
+  at,
+  attack,
+  blockWith,
+  chars,
+  deck,
+  kind,
+  LDR,
+  mk,
+  orderNext,
+  playFromHand,
+  S,
+  VN,
+  idle,
+  hand,
+  times,
 } from './helpers-st10-14-ind-g2.ts';
 
 const D = 'ST12-014';
@@ -14,13 +29,19 @@ describe('ST12-014 Duval', () => {
   it('[Blocker]: after the opponent attacks, Duval can block and the Leader takes no damage', () => {
     const g = mk({ leader: LDR.blue, characters: [D] }, { characters: [S.c6] }, 'p2');
     attack(g, at(g, 'p2', 'characters', S.c6), g.leader('p1'));
-    expect(g.legal().some((a) => a.type === 'block' && a.blocker === at(g, 'p1', 'characters', D))).toBe(true);
+    expect(
+      g.legal().some((a) => a.type === 'block' && a.blocker === at(g, 'p1', 'characters', D)),
+    ).toBe(true);
     blockWith(g, at(g, 'p1', 'characters', D));
     expect(g.zone('p1', 'life')).toHaveLength(3);
   });
 
   it('[Blocker]: a rested Duval cannot block', () => {
-    const g = mk({ leader: LDR.blue, characters: [{ card: D, rested: true }] }, { characters: [S.c6] }, 'p2');
+    const g = mk(
+      { leader: LDR.blue, characters: [{ card: D, rested: true }] },
+      { characters: [S.c6] },
+      'p2',
+    );
     attack(g, at(g, 'p2', 'characters', S.c6), g.leader('p1'));
     expect(g.legal().some((a) => a.type === 'block' && a.blocker !== null)).toBe(false);
   });
@@ -72,7 +93,11 @@ describe('ST12-014 Duval', () => {
   });
 
   it('[On Play] does not fire again when Duval blocks', () => {
-    const g = mk({ leader: LDR.blue, characters: [D], deck: times(4, VN.gordon) }, { characters: [S.c6] }, 'p2');
+    const g = mk(
+      { leader: LDR.blue, characters: [D], deck: times(4, VN.gordon) },
+      { characters: [S.c6] },
+      'p2',
+    );
     attack(g, at(g, 'p2', 'characters', S.c6), g.leader('p1'));
     blockWith(g, at(g, 'p1', 'characters', D));
     expect(deck(g)).toHaveLength(4);

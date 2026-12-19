@@ -6,18 +6,41 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  act, at, attack, chooseNone, closeEmpty, don, hand, hitLeader, kind, LDR, mk, offeredCards, pick, S, SH, trash, VN,
+  act,
+  at,
+  attack,
+  chooseNone,
+  closeEmpty,
+  don,
+  hand,
+  hitLeader,
+  kind,
+  LDR,
+  mk,
+  offeredCards,
+  pick,
+  S,
+  SH,
+  trash,
+  VN,
 } from './helpers-st10-14-ind-g2.ts';
 
 const GR = 'ST14-014';
 /** p2 attacks p1's Leader (5000) with a 6000 Character; p1 reaches the Counter Step. */
-function counterStep(mine: (string | { card: string; don?: number })[] = [], leader: string | { card: string; don: number } = LDR.black) {
+function counterStep(
+  mine: (string | { card: string; don?: number })[] = [],
+  leader: string | { card: string; don: number } = LDR.black,
+) {
   const g = mk({ leader, hand: [GR], characters: mine }, { characters: [S.c4] }, 'p2');
   attack(g, at(g, 'p2', 'characters', S.c4), g.leader('p1'));
   act(g, { type: 'block', blocker: null });
   return g;
 }
-const use = (g: ReturnType<typeof mk>) => act(g, g.legal().find((a) => a.type === 'activate')!);
+const use = (g: ReturnType<typeof mk>) =>
+  act(
+    g,
+    g.legal().find((a) => a.type === 'activate')!,
+  );
 
 describe('ST14-014 Gum-Gum Giant Rifle', () => {
   it('[Counter] with an 8-cost Character: the Leader gets +3000 (5000 -> 8000) during this battle', () => {
@@ -78,7 +101,11 @@ describe('ST14-014 Gum-Gum Giant Rifle', () => {
   });
 
   it('[Trigger]: adds a Character with cost 2 or less from the trash to the hand', () => {
-    const g = mk({ leader: LDR.black, life: [GR, VN.mohji, VN.mohji], trash: [S.c2, S.c3, S.c1] }, { characters: [S.c6] }, 'p2');
+    const g = mk(
+      { leader: LDR.black, life: [GR, VN.mohji, VN.mohji], trash: [S.c2, S.c3, S.c1] },
+      { characters: [S.c6] },
+      'p2',
+    );
     hitLeader(g, at(g, 'p2', 'characters', S.c6));
     expect(kind(g)).toBe('trigger');
     act(g, { type: 'trigger', activate: true });
@@ -89,7 +116,11 @@ describe('ST14-014 Gum-Gum Giant Rifle', () => {
   });
 
   it('[Trigger]: a cost-3 Character alone cannot be added; "up to 1" may take nothing', () => {
-    const g = mk({ leader: LDR.black, life: [GR, VN.mohji, VN.mohji], trash: [S.c3, S.c2] }, { characters: [S.c6] }, 'p2');
+    const g = mk(
+      { leader: LDR.black, life: [GR, VN.mohji, VN.mohji], trash: [S.c3, S.c2] },
+      { characters: [S.c6] },
+      'p2',
+    );
     hitLeader(g, at(g, 'p2', 'characters', S.c6));
     act(g, { type: 'trigger', activate: true });
     chooseNone(g);
@@ -97,7 +128,11 @@ describe('ST14-014 Gum-Gum Giant Rifle', () => {
   });
 
   it('[Trigger] has no cost: no DON!! is rested', () => {
-    const g = mk({ leader: LDR.black, life: [GR, VN.mohji, VN.mohji], trash: [S.c1] }, { characters: [S.c6] }, 'p2');
+    const g = mk(
+      { leader: LDR.black, life: [GR, VN.mohji, VN.mohji], trash: [S.c1] },
+      { characters: [S.c6] },
+      'p2',
+    );
     hitLeader(g, at(g, 'p2', 'characters', S.c6));
     act(g, { type: 'trigger', activate: true });
     pick(g, at(g, 'p1', 'trash', S.c1));

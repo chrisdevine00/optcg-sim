@@ -7,11 +7,28 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  at, chars, chooseNone, closeEmpty, kind, LDR, mk, offeredCards, pick, playFromHand, S, SH, trash, idle,
+  at,
+  chars,
+  chooseNone,
+  closeEmpty,
+  kind,
+  LDR,
+  mk,
+  offeredCards,
+  pick,
+  playFromHand,
+  S,
+  SH,
+  trash,
+  idle,
 } from './helpers-st10-14-ind-g2.ts';
 
 const SJ = 'ST14-003';
-const play = (mine: string[], opp: string[], leader: string | { card: string; don: number } = LDR.black) => {
+const play = (
+  mine: string[],
+  opp: string[],
+  leader: string | { card: string; don: number } = LDR.black,
+) => {
   const g = mk({ leader, hand: [SJ], characters: mine }, { characters: opp });
   playFromHand(g, SJ);
   return g;
@@ -31,7 +48,7 @@ describe('ST14-003 Sanji', () => {
     expect(offeredCards(g)).toEqual([S.c1, S.c5].sort());
   });
 
-  it('a 5-cost Character is not enough (Sanji himself is 5): nothing is K.O.\'d', () => {
+  it("a 5-cost Character is not enough (Sanji himself is 5): nothing is K.O.'d", () => {
     const g = play([SH.c5], [S.c2]);
     closeEmpty(g);
     expect(chars(g, 'p2')).toEqual([S.c2]);

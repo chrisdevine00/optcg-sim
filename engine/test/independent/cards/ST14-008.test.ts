@@ -6,7 +6,24 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  activate, at, canActivate, choices, chooseNone, costOf, deck, hand, idle, isRested, kind, LDR, mk, offeredCards, pick, S, SH, trash,
+  activate,
+  at,
+  canActivate,
+  choices,
+  chooseNone,
+  costOf,
+  deck,
+  hand,
+  idle,
+  isRested,
+  kind,
+  LDR,
+  mk,
+  offeredCards,
+  pick,
+  S,
+  SH,
+  trash,
 } from './helpers-st10-14-ind-g2.ts';
 
 const H = 'ST14-008';

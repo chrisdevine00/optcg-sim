@@ -7,7 +7,21 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  act, activate, at, attack, endBattle, endTurn, hand, kind, LDR, mk, pick, S, times, yes, idle,
+  act,
+  activate,
+  at,
+  attack,
+  endBattle,
+  endTurn,
+  hand,
+  kind,
+  LDR,
+  mk,
+  pick,
+  S,
+  times,
+  yes,
+  idle,
 } from './helpers-st10-14-ind-g2.ts';
 
 const SA = 'ST12-011';

@@ -29,7 +29,10 @@ export const GORDON = 'ST05-007'; // cost 1
 export const cardOf = (g: TestGame, i: InstanceId): CardId => queries.card(g.state, i).card;
 
 /** Card ids (sorted) the pending `choose` offers. */
-export const offeredIds = (g: TestGame): CardId[] => choices(g).map((i) => cardOf(g, i)).sort();
+export const offeredIds = (g: TestGame): CardId[] =>
+  choices(g)
+    .map((i) => cardOf(g, i))
+    .sort();
 
 /** The deck of a player, top first. */
 export const deckIds = (g: TestGame, p: PlayerId = 'p1'): CardId[] =>

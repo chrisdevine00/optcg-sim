@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-19 — A replaced Life-to-hand move did not happen: costs are not paid and "If you do" fails
+
+- **Context:** review m6b-ST-10-14 R2. G1 (ST13-003) redirects a face-up Life card bound for the hand to the deck bottom in `moveCard`, but only `lifeToHandCost`'s count form checked where the card went. The `lifeTopOrBottom` and `lifeTop` branches of `move` set `acted` whatever happened, and an accepted `may` counted as done, so OP08-116 Burn Bazooka under ST13-003 still ran "If you do, add ... to the top of your Life cards face-up" after its face-up card went to the deck.
+- **Decision:** a replaced Life-to-hand move did not happen: costs are not paid (QA-ST13 Q4) and `ifDid` fails. Both `move` branches set `acted` only when the new instance is in the hand (a `lifeTop` trash still acts), and when nothing reached the hand they withdraw the label of the innermost accepted `may` whose body holds the move (`notDone`). `lifeToHandCost`'s `n: 'all'` form moves every card and then, if any went to the deck, stops with `costNotPaid`. Same fix round (R4): `lookAtLife` `toDeckTop` marks a face-up (public) card known to both players, as G1 does.
+- **Versions:** no recorded game changes: every changed path needs the ST13-003 permanent or ST13-004 / ST13-016's `toDeckTop`, all new on `cards/ST-10-14` and never in a recorded game. ENGINE_VERSION unchanged (0.5.22).
+- **Rejected:** making every `may` label depend on its body acting: right in principle but an accepted `may` counts today even when its body does nothing, so the change could alter cards in recorded games and needs its own audit. Not covered, noted: the internal `lifeToHand` op (replacement payloads, `ops.lifeToHand`) has no "If you do" reader, and the Life-to-hand watcher being built for OP-05 (another branch) must count only cards that reached the hand.
+
 ## 2026-12-18 — ST-10 to ST-14 engine wave: face-up Life cards bound for the hand are redirected in `moveCard`
 
 - **Context:** the ST-10 to ST-14 audit (`docs/research/m6b-audit/ST-10-14.md`) found six gaps, all on ST-13's Life cards (`docs/research/m6b-wave-st13.md`). The M one, G1 (ST13-003 Monkey.D.Luffy, "your face-up Life cards are placed at the bottom of your deck instead of being added to your hand, according to the rules"), covers damage (QA-ST13 Q3: no [Trigger]), a cost (Q4: Makino's cost is not paid) and any effect of either player (Q5: OP06-116 Reject).

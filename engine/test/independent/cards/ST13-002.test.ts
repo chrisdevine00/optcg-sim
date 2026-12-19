@@ -10,14 +10,31 @@ import { describe, expect, it } from 'vitest';
 import { act, endTurn, kind, pos } from './helpers-st37-38.ts';
 import { abilities, chooseNone } from './kit.ts';
 import {
-  ACE5, GORDON, HAJ, KING, LUFFY5, MARCO, MOHJI, SAI, THATCH,
-  deckIds, lifeOf, offeredIds, orderFirst, pickCardId, trashIds, up,
+  ACE5,
+  GORDON,
+  HAJ,
+  KING,
+  LUFFY5,
+  MARCO,
+  MOHJI,
+  SAI,
+  THATCH,
+  deckIds,
+  lifeOf,
+  offeredIds,
+  orderFirst,
+  pickCardId,
+  trashIds,
+  up,
 } from './helpers-st10-14-ind-g4.ts';
 
 const L = 'ST13-002';
 const LIFE4 = [MOHJI, MOHJI, MOHJI, MOHJI];
 
-function ace(deck: string[], opts: { don?: number; life?: (string | { card: string; faceUp: boolean })[] } = {}) {
+function ace(
+  deck: string[],
+  opts: { don?: number; life?: (string | { card: string; faceUp: boolean })[] } = {},
+) {
   return pos({
     leader: { card: L, don: opts.don ?? 2 },
     costArea: { active: 8, rested: 0 },
@@ -50,7 +67,11 @@ describe('ST13-002 Portgas.D.Ace', () => {
     pickCardId(g, KING);
     expect(lifeOf(g)[0]).toEqual([KING, true]);
     expect(lifeOf(g)).toHaveLength(5);
-    expect(lifeOf(g).slice(1).every(([, f]) => f === false)).toBe(true);
+    expect(
+      lifeOf(g)
+        .slice(1)
+        .every(([, f]) => f === false),
+    ).toBe(true);
   });
 
   it('only the top 5 are looked at: a cost-5 Character in 6th place is not offered', () => {
@@ -132,7 +153,11 @@ describe('ST13-002 Portgas.D.Ace', () => {
   it('Q2: face-up Life cards that came from other effects are trashed too, wherever they are', () => {
     const g = ace(DECK, { life: [MOHJI, up(SAI), MOHJI, up(MARCO), MOHJI] });
     endTurn(g);
-    expect(lifeOf(g)).toEqual([[MOHJI, false], [MOHJI, false], [MOHJI, false]]);
+    expect(lifeOf(g)).toEqual([
+      [MOHJI, false],
+      [MOHJI, false],
+      [MOHJI, false],
+    ]);
     expect(trashIds(g).sort()).toEqual([MARCO, SAI].sort());
   });
 
@@ -149,6 +174,10 @@ describe('ST13-002 Portgas.D.Ace', () => {
       { life: [up(HAJ), MOHJI, MOHJI] },
     );
     endTurn(g);
-    expect(g.zone('p2', 'life').map((c) => [c.card, c.faceUp])).toEqual([[HAJ, true], [MOHJI, false], [MOHJI, false]]);
+    expect(g.zone('p2', 'life').map((c) => [c.card, c.faceUp])).toEqual([
+      [HAJ, true],
+      [MOHJI, false],
+      [MOHJI, false],
+    ]);
   });
 });

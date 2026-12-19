@@ -6,7 +6,23 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  act, activate, at, attack, chooseNone, closeEmpty, costOf, endTurn, kind, LDR, mk, offeredCards, pick, playFromHand, S, SH, idle,
+  act,
+  activate,
+  at,
+  attack,
+  chooseNone,
+  closeEmpty,
+  costOf,
+  endTurn,
+  kind,
+  LDR,
+  mk,
+  offeredCards,
+  pick,
+  playFromHand,
+  S,
+  SH,
+  idle,
 } from './helpers-st10-14-ind-g2.ts';
 
 const R = 'ST14-007';

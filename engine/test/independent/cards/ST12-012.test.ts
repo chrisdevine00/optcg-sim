@@ -4,13 +4,25 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  abilities, activate, at, canActivate, chars, don, hand, kind, LDR, mk, playFromHand, S, idle,
+  abilities,
+  activate,
+  at,
+  canActivate,
+  chars,
+  don,
+  hand,
+  kind,
+  LDR,
+  mk,
+  playFromHand,
+  S,
+  idle,
 } from './helpers-st10-14-ind-g2.ts';
 
 const P = 'ST12-012';
 
 describe('ST12-012 Charlotte Pudding', () => {
-  it('[Activate:Main] returns it to its owner\'s hand', () => {
+  it("[Activate:Main] returns it to its owner's hand", () => {
     const g = mk({ leader: LDR.blue, characters: [P] });
     activate(g, at(g, 'p1', 'characters', P));
     expect(chars(g, 'p1')).toEqual([]);
@@ -19,7 +31,11 @@ describe('ST12-012 Charlotte Pudding', () => {
   });
 
   it('has no DON!! or rest cost: usable at once and even when already rested', () => {
-    const g = mk({ leader: LDR.blue, characters: [{ card: P, rested: true }], costArea: { active: 0, rested: 10 } });
+    const g = mk({
+      leader: LDR.blue,
+      characters: [{ card: P, rested: true }],
+      costArea: { active: 0, rested: 10 },
+    });
     expect(canActivate(g, at(g, 'p1', 'characters', P))).toBe(true);
     activate(g, at(g, 'p1', 'characters', P));
     expect(hand(g)).toEqual([P]);

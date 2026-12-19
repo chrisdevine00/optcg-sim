@@ -2,12 +2,30 @@
  * ST12-016 Lion Strike (Green Event, cost 2, {Straw Hat Crew}).
  * "[Main]/[Counter] Rest up to 1 of your opponent's Leader or Character cards with a cost of 4 or less."
  * "[Trigger] Activate this card's [Main] effect."
- * Rules: only Characters, Events and Stages have a cost (CR 2-7-5), so a Leader never satisfies a
- * "cost of 4 or less" filter.
+ * Reading: M6b-Q48, the cost limit restricts the Characters only; the opposing Leader is always
+ * eligible (review m6b-ST-10-14 R3 corrected the two tests that assumed CR 2-7-5 excludes it).
  */
 import { describe, expect, it } from 'vitest';
 import {
-  act, at, attack, chars, chooseNone, closeEmpty, hitLeader, isRested, kind, LDR, mk, pick, playFromHand, S, don, offeredCards, choices, trash, idle,
+  act,
+  at,
+  attack,
+  chars,
+  chooseNone,
+  closeEmpty,
+  hitLeader,
+  isRested,
+  kind,
+  LDR,
+  mk,
+  pick,
+  playFromHand,
+  S,
+  don,
+  offeredCards,
+  choices,
+  trash,
+  idle,
 } from './helpers-st10-14-ind-g2.ts';
 
 const LS = 'ST12-016';
@@ -43,19 +61,21 @@ describe('ST12-016 Lion Strike', () => {
     expect(isRested(g, at(g, 'p2', 'characters', S.c3))).toBe(false);
   });
 
-  it.fails('CR 2-7-5: a Leader has no cost, so the opponent Leader is not a legal target', () => {
+  // M6b-Q48 (review m6b-ST-10-14 R3): the cost limit restricts the Characters only; the opposing
+  // Leader is always eligible.
+  it('M6b-Q48: the opponent Leader is a legal target', () => {
     const g = mk({ leader: LDR.green, hand: [LS] }, { characters: [S.c2] });
     playFromHand(g, LS);
-    expect(choices(g)).not.toContain(g.leader('p2'));
+    expect(choices(g)).toContain(g.leader('p2'));
   });
 
-  it.fails('with only a cost-5 Character and a Leader on their side nothing can be rested', () => {
+  it('M6b-Q48: with only a cost-5 Character and a Leader on their side, only the Leader is offered', () => {
     const g = mk({ leader: LDR.green, hand: [LS] }, { characters: [S.c5] });
     playFromHand(g, LS);
-    expect(choices(g)).toEqual([]);
-    closeEmpty(g);
+    expect(choices(g)).toEqual([g.leader('p2')]);
+    pick(g, g.leader('p2'));
+    expect(isRested(g, g.leader('p2'))).toBe(true);
     expect(isRested(g, at(g, 'p2', 'characters', S.c5))).toBe(false);
-    expect(isRested(g, g.leader('p2'))).toBe(false);
   });
 
   it('[Counter]: during the opponent attack, rests an attacking-side Character (cost 4 or less) from the Counter Step', () => {
@@ -63,7 +83,10 @@ describe('ST12-016 Lion Strike', () => {
     attack(g, at(g, 'p2', 'characters', S.c6), g.leader('p1'));
     act(g, { type: 'block', blocker: null });
     expect(kind(g)).toBe('counter');
-    act(g, g.legal().find((a) => a.type === 'activate')!);
+    act(
+      g,
+      g.legal().find((a) => a.type === 'activate')!,
+    );
     pick(g, at(g, 'p2', 'characters', S.c2));
     expect(isRested(g, at(g, 'p2', 'characters', S.c2))).toBe(true);
     expect(trash(g, 'p1')).toEqual([LS]);
@@ -73,14 +96,21 @@ describe('ST12-016 Lion Strike', () => {
     const g = mk({ leader: LDR.green, hand: [LS] }, { characters: [S.c6] }, 'p2');
     attack(g, at(g, 'p2', 'characters', S.c6), g.leader('p1'));
     act(g, { type: 'block', blocker: null });
-    act(g, g.legal().find((a) => a.type === 'activate')!);
+    act(
+      g,
+      g.legal().find((a) => a.type === 'activate')!,
+    );
     closeEmpty(g);
     expect(isRested(g, at(g, 'p2', 'characters', S.c6))).toBe(true); // it is rested by attacking, not by this effect
     expect(chars(g, 'p2')).toEqual([S.c6]);
   });
 
   it('[Trigger]: when revealed from Life it activates the [Main] effect for free', () => {
-    const g = mk({ leader: LDR.green, life: [LS, S.mohji, S.mohji] }, { characters: [S.c6, S.c3] }, 'p2');
+    const g = mk(
+      { leader: LDR.green, life: [LS, S.mohji, S.mohji] },
+      { characters: [S.c6, S.c3] },
+      'p2',
+    );
     hitLeader(g, at(g, 'p2', 'characters', S.c6));
     expect(kind(g)).toBe('trigger');
     act(g, { type: 'trigger', activate: true });
@@ -88,6 +118,7 @@ describe('ST12-016 Lion Strike', () => {
     expect(isRested(g, at(g, 'p2', 'characters', S.c3))).toBe(true);
     expect(don(g, 'p1').rested).toBe(0);
     expect(trash(g, 'p1')).toEqual([LS]);
-    void attack; void idle;
+    void attack;
+    void idle;
   });
 });

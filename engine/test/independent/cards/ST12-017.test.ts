@@ -6,7 +6,21 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  act, at, attack, chars, chooseNone, closeEmpty, deck, hand, kind, LDR, mk, pick, S, trash, don,
+  act,
+  at,
+  attack,
+  chars,
+  chooseNone,
+  closeEmpty,
+  deck,
+  hand,
+  kind,
+  LDR,
+  mk,
+  pick,
+  S,
+  trash,
+  don,
 } from './helpers-st10-14-ind-g2.ts';
 
 const PS = 'ST12-017';
@@ -22,7 +36,11 @@ function counterStep(deckList: string[], extra: object = {}) {
   act(g, { type: 'block', blocker: null });
   return g;
 }
-const use = (g: ReturnType<typeof mk>) => act(g, g.legal().find((a) => a.type === 'activate')!);
+const use = (g: ReturnType<typeof mk>) =>
+  act(
+    g,
+    g.legal().find((a) => a.type === 'activate')!,
+  );
 
 describe('ST12-017 Plastic Surgery Shot', () => {
   it('[Counter]: the Leader gains +2000 power during this battle (5000 -> 7000)', () => {

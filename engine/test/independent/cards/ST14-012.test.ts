@@ -5,7 +5,17 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  activate, at, kind, LDR, mk, pick, S, SH, costOf, playFromHand, hand,
+  activate,
+  at,
+  kind,
+  LDR,
+  mk,
+  pick,
+  S,
+  SH,
+  costOf,
+  playFromHand,
+  hand,
 } from './helpers-st10-14-ind-g2.ts';
 
 const LU = 'ST14-012';
@@ -55,10 +65,16 @@ describe('ST14-012 Monkey.D.Luffy', () => {
   });
 
   it('[Rush] lets it attack the opponent Leader and also Characters', () => {
-    const g = mk({ leader: LDR.black, hand: [LU], characters: [S.c10] }, { characters: [{ card: S.c1, rested: true }] });
+    const g = mk(
+      { leader: LDR.black, hand: [LU], characters: [S.c10] },
+      { characters: [{ card: S.c1, rested: true }] },
+    );
     playFromHand(g, LU);
     const luffy = at(g, 'p1', 'characters', LU);
-    const targets = g.legal().filter((a) => a.type === 'attack' && a.attacker === luffy).map((a) => (a as { target: string }).target);
+    const targets = g
+      .legal()
+      .filter((a) => a.type === 'attack' && a.attacker === luffy)
+      .map((a) => (a as { target: string }).target);
     expect(targets).toContain(g.leader('p2'));
     expect(targets).toContain(at(g, 'p2', 'characters', S.c1));
   });

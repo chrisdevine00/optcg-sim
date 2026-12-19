@@ -1085,6 +1085,25 @@ function fieldCost(d: Draft, f: EffectFrame, sel: Selector, how: FieldCostHow): 
   return 'jump';
 }
 
+/**
+ * A Life card the step was to add to the hand went to the deck instead (ST-10-14 wave G1), so the
+ * step did not happen: an accepted "you may" around it no longer counts for its "If you do"
+ * (review m6b-ST-10-14 R2; QA-ST13 Q4 rules the same for a cost). `acted` is already left unset for
+ * a labelled `do`. Only the innermost `may` whose body holds this instruction is withdrawn.
+ */
+function notDone(d: Draft, f: EffectFrame): void {
+  const ab = abilityOf(d.s, f.cardId, f.ability);
+  if (!ab || !f.did?.length) return;
+  const prog = program(ab, f.part);
+  for (let j = f.ip - 1; j >= 0; j--) {
+    const ins = prog[j]!;
+    if (ins.k === 'may' && ins.to > f.ip) {
+      f.did = f.did.filter((l) => l !== ins.label);
+      return;
+    }
+  }
+}
+
 /** "Add N cards from the top (or top or bottom) of your Life cards to your hand" (CR 8-3-1; not damage). */
 function lifeToHandCost(
   d: Draft,
@@ -1094,7 +1113,24 @@ function lifeToHandCost(
   const p = f.controller;
   if (spec.n === 'all') {
     // Every Life card, from the top (G4): not damage, no [Trigger]; none is a legal payment.
-    for (const id of [...d.ro(p).life]) moveCard(d, id, 'hand', { extra: { reason: 'life' } });
+    // G1: a face-up card sent to the deck instead was not added, so the cost was not paid (QA-ST13
+    // Q4; review m6b-ST-10-14 R2). Every card still moves: the cost is carried out as far as it goes.
+    let paid = true;
+    for (const id of [...d.ro(p).life]) {
+      const nid = moveCard(d, id, 'hand', { extra: { reason: 'life' } });
+      if (d.card(nid).zone !== 'hand') paid = false;
+    }
+    if (!paid) {
+      d.emit({
+        type: 'EffectDeclined',
+        player: p,
+        instance: f.card,
+        card: f.cardId,
+        ability: f.ability,
+        reason: 'costNotPaid',
+      });
+      return 'stop';
+    }
     return 'next';
   }
   let done = f.ph ?? 0;
@@ -2546,8 +2582,13 @@ function move(
       if (end === WAIT) return WAIT;
       bottom = end === 'bottom';
     }
-    moveCard(d, bottom ? life[life.length - 1]! : life[0]!, 'hand', { extra: { reason: 'life' } });
-    f.acted = true;
+    const nid = moveCard(d, bottom ? life[life.length - 1]! : life[0]!, 'hand', {
+      extra: { reason: 'life' },
+    });
+    // ST-10-14 wave G1: a face-up card sent to the deck instead was not added to the hand, so an
+    // "If you do" that follows does not run (review m6b-ST-10-14 R2; QA-ST13 Q4 for a cost).
+    if (d.card(nid).zone === 'hand') f.acted = true;
+    else notDone(d, f);
     return 'next';
   }
   if (zones.length === 1 && zones[0] === 'lifeTop') {
@@ -2575,13 +2616,21 @@ function move(
         role: 'use',
       });
     if (g === true) {
+      let redirected = false;
       for (const p of owners) {
         const top = d.ro(p).life[0];
         if (top === undefined) continue;
-        if (toTrash) moveCard(d, top, 'trash', { revealed: true, extra: { reason: 'effect' } });
-        else moveCard(d, top, 'hand', { extra: { reason: 'life' } });
-        f.acted = true;
+        if (toTrash) {
+          moveCard(d, top, 'trash', { revealed: true, extra: { reason: 'effect' } });
+          f.acted = true;
+        } else {
+          const nid = moveCard(d, top, 'hand', { extra: { reason: 'life' } });
+          // G1: a face-up card sent to the deck instead was not added (review m6b-ST-10-14 R2).
+          if (d.card(nid).zone === 'hand') f.acted = true;
+          else redirected = true;
+        }
       }
+      if (redirected && !f.acted) notDone(d, f);
     }
     return 'next';
   }
@@ -3052,8 +3101,11 @@ function lookAtLife(
         }
         id = g[0] as InstanceId;
       }
+      // A face-up Life card is public: both players saw it go to the deck top, so both still know
+      // it (review m6b-ST-10-14 R4, as G1's deck-bottom card); a face-down one only its owner.
+      const wasFaceUp = d.card(id).faceUp === true;
       const nid = moveCard(d, id, 'deck', { position: 'top', extra: { reason: 'look' } });
-      markKnown(d, nid, [you]);
+      markKnown(d, nid, wasFaceUp ? ['p1', 'p2'] : [you]);
       look = look.filter((x) => x !== id);
       f.look = look;
       f.tmp = { ...f.tmp, top: true };

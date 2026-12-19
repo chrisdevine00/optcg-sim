@@ -5,7 +5,23 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  activate, act, at, canActivate, choices, chooseNone, chars, hitLeader, isRested, kind, LDR, mk, pick, S, VN, idle, abilities,
+  activate,
+  act,
+  at,
+  canActivate,
+  choices,
+  chooseNone,
+  chars,
+  hitLeader,
+  isRested,
+  kind,
+  LDR,
+  mk,
+  pick,
+  S,
+  VN,
+  idle,
+  abilities,
 } from './helpers-st10-14-ind-g2.ts';
 
 const K = 'ST12-002';
@@ -64,12 +80,19 @@ describe('ST12-002 Kuina', () => {
   });
 
   it('is usable the turn it is played (no summoning-sickness restriction on [Activate:Main])', () => {
-    const g = mk({ leader: LDR.green, characters: [{ card: K, playedThisTurn: true }] }, { characters: [S.c2] });
+    const g = mk(
+      { leader: LDR.green, characters: [{ card: K, playedThisTurn: true }] },
+      { characters: [S.c2] },
+    );
     expect(canActivate(g, at(g, 'p1', 'characters', K))).toBe(true);
   });
 
   it('[Trigger] Play this card: a Life card Kuina can be played when the Trigger is activated', () => {
-    const g = mk({ leader: LDR.green, life: [K, VN.mohji, VN.mohji] }, { characters: [S.c6] }, 'p2');
+    const g = mk(
+      { leader: LDR.green, life: [K, VN.mohji, VN.mohji] },
+      { characters: [S.c6] },
+      'p2',
+    );
     hitLeader(g, at(g, 'p2', 'characters', S.c6));
     expect(kind(g)).toBe('trigger');
     act(g, { type: 'trigger', activate: true });
@@ -78,7 +101,11 @@ describe('ST12-002 Kuina', () => {
   });
 
   it('[Trigger] declined: Kuina goes to the hand instead', () => {
-    const g = mk({ leader: LDR.green, life: [K, VN.mohji, VN.mohji] }, { characters: [S.c6] }, 'p2');
+    const g = mk(
+      { leader: LDR.green, life: [K, VN.mohji, VN.mohji] },
+      { characters: [S.c6] },
+      'p2',
+    );
     hitLeader(g, at(g, 'p2', 'characters', S.c6));
     act(g, { type: 'trigger', activate: false });
     expect(chars(g, 'p1')).toEqual([]);

@@ -3,7 +3,20 @@
  * "[DON!! x1][When Attacking] Rest up to 1 of your opponent's Characters with a cost of 6 or less."
  */
 import { describe, expect, it } from 'vitest';
-import { at, attack, choices, chooseNone, isRested, kind, LDR, mk, pick, S, closeEmpty, offeredCards } from './helpers-st10-14-ind-g2.ts';
+import {
+  at,
+  attack,
+  choices,
+  chooseNone,
+  isRested,
+  kind,
+  LDR,
+  mk,
+  pick,
+  S,
+  closeEmpty,
+  offeredCards,
+} from './helpers-st10-14-ind-g2.ts';
 
 const Z = 'ST12-008';
 function swing(opp: string[], don = 1) {

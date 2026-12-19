@@ -7,7 +7,18 @@
 import { describe, expect, it } from 'vitest';
 import { act, atMain, kind, playFromHand, pos } from './helpers-st37-38.ts';
 import { accept, choose, decline } from './kit.ts';
-import { HAJ, KING, MARCO, MOHJI, SAI, THATCH, lifeInst, lifeOf, offeredIds, up } from './helpers-st10-14-ind-g4.ts';
+import {
+  HAJ,
+  KING,
+  MARCO,
+  MOHJI,
+  SAI,
+  THATCH,
+  lifeInst,
+  lifeOf,
+  offeredIds,
+  up,
+} from './helpers-st10-14-ind-g4.ts';
 
 const SH = 'ST13-009';
 type Life = (string | { card: string; faceUp: boolean })[];
@@ -65,7 +76,11 @@ describe('ST13-009 Shanks', () => {
   it('the cost turns the face-up Life card face-down (it stays in the Life area, same position)', () => {
     const g = play([MARCO, up(SAI), HAJ], 7);
     run(g);
-    expect(lifeOf(g)).toEqual([[MARCO, false], [SAI, false], [HAJ, false]]);
+    expect(lifeOf(g)).toEqual([
+      [MARCO, false],
+      [SAI, false],
+      [HAJ, false],
+    ]);
   });
 
   it('Q9: with several face-up cards, a card that is not the top one can be the one turned face-down', () => {
@@ -83,7 +98,12 @@ describe('ST13-009 Shanks', () => {
   it('Q9: the bottom face-up card can be turned down while the top face-up card stays face-up', () => {
     const g = play([MOHJI, up(SAI), HAJ, up(MARCO)], 6);
     run(g, MARCO);
-    expect(lifeOf(g)).toEqual([[MOHJI, false], [SAI, true], [HAJ, false], [MARCO, false]]);
+    expect(lifeOf(g)).toEqual([
+      [MOHJI, false],
+      [SAI, true],
+      [HAJ, false],
+      [MARCO, false],
+    ]);
   });
 
   it('only face-up cards can pay the cost: face-down Life cards are not offered', () => {
@@ -95,7 +115,8 @@ describe('ST13-009 Shanks', () => {
 
   it('with no face-up Life card the cost cannot be paid: nothing is trashed', () => {
     const g = play([MOHJI, SAI], 8);
-    if (kind(g) === 'optional' && g.legal().some((a) => a.type === 'optional' && a.accept)) accept(g);
+    if (kind(g) === 'optional' && g.legal().some((a) => a.type === 'optional' && a.accept))
+      accept(g);
     else if (kind(g) === 'optional') decline(g);
     expect(oppLife(g)).toEqual([KING, HAJ, THATCH]);
     expect(lifeOf(g).every(([, f]) => !f)).toBe(true);

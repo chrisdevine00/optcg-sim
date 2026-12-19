@@ -6,11 +6,31 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  at, don, isRested, kind, LDR, mk, no, offeredCards, pick, playFromHand, S, SL, yes, idle, closeEmpty, chooseNone, VN,
+  at,
+  don,
+  isRested,
+  kind,
+  LDR,
+  mk,
+  no,
+  offeredCards,
+  pick,
+  playFromHand,
+  S,
+  SL,
+  yes,
+  idle,
+  closeEmpty,
+  chooseNone,
+  VN,
 } from './helpers-st10-14-ind-g2.ts';
 
 const R = 'ST12-007';
-const board = (mine: (string | { card: string; rested?: boolean })[], oppLife = 3, extra: object = {}) =>
+const board = (
+  mine: (string | { card: string; rested?: boolean })[],
+  oppLife = 3,
+  extra: object = {},
+) =>
   mk(
     { leader: LDR.green, hand: [R], characters: mine, ...extra },
     { life: Array.from({ length: oppLife }, () => VN.mohji) },
@@ -23,8 +43,26 @@ describe('ST12-007 Rika', () => {
     expect(kind(g)).toBe('optional');
     yes(g);
     // pay the optional (2): rest 2 DON!!
-    for (let i = 0; i < 2 && kind(g) === 'choose' && g.legal().some((a) => a.type === 'pick' && typeof a.choice === 'object' && 'from' in a.choice); i++) {
-      g.act(g.legal().find((a) => a.type === 'pick' && typeof a.choice === 'object' && 'from' in a.choice && a.choice.from === 'costActive')!);
+    for (
+      let i = 0;
+      i < 2 &&
+      kind(g) === 'choose' &&
+      g
+        .legal()
+        .some((a) => a.type === 'pick' && typeof a.choice === 'object' && 'from' in a.choice);
+      i++
+    ) {
+      g.act(
+        g
+          .legal()
+          .find(
+            (a) =>
+              a.type === 'pick' &&
+              typeof a.choice === 'object' &&
+              'from' in a.choice &&
+              a.choice.from === 'costActive',
+          )!,
+      );
     }
     if (kind(g) === 'choose') pick(g, at(g, 'p1', 'characters', SL.slash4));
     expect(isRested(g, at(g, 'p1', 'characters', SL.slash4))).toBe(false);
@@ -48,7 +86,9 @@ describe('ST12-007 Rika', () => {
       // If the engine asks, accepting must still not set anything active.
       yes(g);
       for (let i = 0; i < 4 && kind(g) === 'choose'; i++) {
-        const pay = g.legal().find((a) => a.type === 'pick' && typeof a.choice === 'object' && 'from' in a.choice);
+        const pay = g
+          .legal()
+          .find((a) => a.type === 'pick' && typeof a.choice === 'object' && 'from' in a.choice);
         if (!pay) break;
         g.act(pay);
       }
@@ -62,7 +102,9 @@ describe('ST12-007 Rika', () => {
     playFromHand(g, R);
     yes(g);
     for (let i = 0; i < 4 && kind(g) === 'choose'; i++) {
-      const pay = g.legal().find((a) => a.type === 'pick' && typeof a.choice === 'object' && 'from' in a.choice);
+      const pay = g
+        .legal()
+        .find((a) => a.type === 'pick' && typeof a.choice === 'object' && 'from' in a.choice);
       if (!pay) break;
       g.act(pay);
     }
@@ -79,7 +121,9 @@ describe('ST12-007 Rika', () => {
     playFromHand(g, R);
     yes(g);
     for (let i = 0; i < 4 && kind(g) === 'choose'; i++) {
-      const pay = g.legal().find((a) => a.type === 'pick' && typeof a.choice === 'object' && 'from' in a.choice);
+      const pay = g
+        .legal()
+        .find((a) => a.type === 'pick' && typeof a.choice === 'object' && 'from' in a.choice);
       if (!pay) break;
       g.act(pay);
     }
@@ -91,7 +135,9 @@ describe('ST12-007 Rika', () => {
     playFromHand(g, R);
     yes(g);
     for (let i = 0; i < 4 && kind(g) === 'choose'; i++) {
-      const pay = g.legal().find((a) => a.type === 'pick' && typeof a.choice === 'object' && 'from' in a.choice);
+      const pay = g
+        .legal()
+        .find((a) => a.type === 'pick' && typeof a.choice === 'object' && 'from' in a.choice);
       if (!pay) break;
       g.act(pay);
     }
@@ -117,7 +163,9 @@ describe('ST12-007 Rika', () => {
     playFromHand(g, R);
     if (kind(g) === 'optional') yes(g);
     for (let i = 0; i < 4 && kind(g) === 'choose'; i++) {
-      const pay = g.legal().find((a) => a.type === 'pick' && typeof a.choice === 'object' && 'from' in a.choice);
+      const pay = g
+        .legal()
+        .find((a) => a.type === 'pick' && typeof a.choice === 'object' && 'from' in a.choice);
       if (!pay) break;
       g.act(pay);
     }

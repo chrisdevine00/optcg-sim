@@ -8,7 +8,26 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  act, at, attack, chars, chooseNone, closeEmpty, deck, deckIds, hand, kind, LDR, mk, no, peek, pick, playFromHand, S, idle, times, yes,
+  act,
+  at,
+  attack,
+  chars,
+  chooseNone,
+  closeEmpty,
+  deck,
+  deckIds,
+  hand,
+  kind,
+  LDR,
+  mk,
+  no,
+  peek,
+  pick,
+  playFromHand,
+  S,
+  idle,
+  times,
+  yes,
 } from './helpers-st10-14-ind-g2.ts';
 
 const I = 'ST12-010';
@@ -106,6 +125,10 @@ describe('ST12-010 Emporio.Ivankov', () => {
     closeEmpty(g);
     act(g, { type: 'pick', choice: { option: 'top' } });
     expect(hand(g)).toEqual([]);
-    void no; void yes; void peek; void top; void deckIds;
+    void no;
+    void yes;
+    void peek;
+    void top;
+    void deckIds;
   });
 });

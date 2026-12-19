@@ -6,7 +6,23 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  act, activate, at, canActivate, choices, chooseNone, costOf, endTurn, idle, isRested, kind, LDR, mk, offeredCards, pick, S, SH,
+  act,
+  activate,
+  at,
+  canActivate,
+  choices,
+  chooseNone,
+  costOf,
+  endTurn,
+  idle,
+  isRested,
+  kind,
+  LDR,
+  mk,
+  offeredCards,
+  pick,
+  S,
+  SH,
 } from './helpers-st10-14-ind-g2.ts';
 
 const H = 'ST14-011';
@@ -78,7 +94,10 @@ describe('ST14-011 Heracles', () => {
   });
 
   it('has no draw effect: the hand and deck are untouched even when an 8-cost Character results', () => {
-    const g = mk({ leader: LDR.black, characters: [H, SH.c6], hand: [S.c1], deck: [S.c5, S.c4] }, {});
+    const g = mk(
+      { leader: LDR.black, characters: [H, SH.c6], hand: [S.c1], deck: [S.c5, S.c4] },
+      {},
+    );
     activate(g, at(g, 'p1', 'characters', H));
     pick(g, at(g, 'p1', 'characters', SH.c6));
     expect(g.zone('p1', 'hand')).toHaveLength(1);

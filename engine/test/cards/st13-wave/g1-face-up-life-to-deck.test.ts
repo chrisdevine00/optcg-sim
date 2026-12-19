@@ -201,4 +201,72 @@ describe('G1 face-up Life cards to the deck bottom instead of the hand', () => {
     expect(hand(g, 'p1')).toEqual([]);
     expect(deckBottom(g).card).toBe(V.c1);
   });
+
+  // Review m6b-ST-10-14 R2: a replaced Life-to-hand move did not happen, so "If you do" fails.
+  const planted = (effect: unknown[], extra: Record<string, unknown> = {}) =>
+    ({
+      id: 'planted',
+      kind: 'activate',
+      when: 'activateMain',
+      effect,
+      ...extra,
+    }) as unknown as Ability;
+  const drawIfDid = { ifDid: 'took', then: [{ do: { draw: 1 } }] };
+  const handAfter = (life: LifeSpec, ab: Ability, end?: 'top' | 'bottom') => {
+    const g = game({ leader: PLAIN_PURPLE, life, deck: [V.c4, V.c4] }, { leader: PLAIN_BLUE });
+    g.state = withAbilities(g.state, PLAIN_PURPLE, [perm, ab]);
+    g.act({ type: 'activate', card: g.leader('p1'), ability: 'planted' });
+    if (dec(g)?.kind === 'optional') accept(g);
+    if (end) option(g, end);
+    return g;
+  };
+
+  it('R2: a labelled top-or-bottom move whose face-up card is redirected does not count as done', () => {
+    const ab = planted([
+      {
+        do: { move: { what: { from: 'lifeTopOrBottom', owner: 'you' }, to: { zone: 'hand' } } },
+        label: 'took',
+      },
+      drawIfDid,
+    ]);
+    expect(hand(handAfter([up(V.c1), V.c2], ab, 'top'), 'p1')).toEqual([]);
+    expect(hand(handAfter([up(V.c1), V.c2], ab, 'bottom'), 'p1')).toEqual([V.c2, V.c4]);
+  });
+
+  it('R2: an accepted "you may" add from the Life top, redirected, does not count as done', () => {
+    const ab = planted([
+      {
+        may: [
+          {
+            do: {
+              move: {
+                what: { from: 'lifeTop', owner: 'you', pick: { exactly: 1 } },
+                to: { zone: 'hand' },
+              },
+            },
+          },
+        ],
+        label: 'took',
+      },
+      drawIfDid,
+    ]);
+    expect(hand(handAfter([up(V.c1), V.c2], ab), 'p1')).toEqual([]);
+    expect(hand(handAfter([V.c1, up(V.c2)], ab), 'p1')).toEqual([V.c1, V.c4]);
+  });
+
+  it('R2: "add all your Life cards to your hand" as a cost with a face-up card among them is not paid', () => {
+    const ab = planted([{ do: { draw: 1 } }], {
+      cost: [{ lifeToHand: { from: 'top', n: 'all' } }],
+    });
+    const g = handAfter([V.c1, up(V.c2)], ab);
+    expect(hand(g, 'p1')).toEqual([V.c1]);
+    expect(deckBottom(g).card).toBe(V.c2);
+    expect(
+      g
+        .eventsOfType('EffectDeclined')
+        .some((e) => (e as { reason?: string }).reason === 'costNotPaid'),
+    ).toBe(true);
+    // Control: all face-down, the cost is paid and the effect draws.
+    expect(hand(handAfter([V.c1, V.c2], ab), 'p1').sort()).toEqual([V.c1, V.c2, V.c4].sort());
+  });
 });
