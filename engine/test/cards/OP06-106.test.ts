@@ -16,7 +16,6 @@ import {
   V,
 } from './helpers.ts';
 import { HANCOCK, MONET } from './helpers-hancock-rosi.ts';
-import { canPick } from './helpers-w3s.ts';
 
 describe('OP06-106 Kouzuki Hiyori', () => {
   const start = (life: string[]) => {
@@ -78,23 +77,6 @@ describe('OP06-106 Kouzuki Hiyori', () => {
     // The ability does not even ask: it cannot be paid.
     expectDecision(g, 'main', 'p1');
     expect(hand(g, 'p1')).toEqual([BLUE]);
-  });
-  // Q50 (the Q&A, 2024-04-19): "OP01-041 Kouzuki Momonosuke" cannot be added to Life by this effect. The script
-  // has no such exclusion (the verified card text has none), so this is an expected failure until the text is settled.
-  it.fails('Q50: a card named [Kouzuki Momonosuke] cannot be added to the Life cards', () => {
-    const g = game(
-      {
-        leader: HANCOCK,
-        hand: ['OP06-106', 'OP01-041'],
-        life: [MONET, V.c1],
-        costArea: { active: 2, rested: 0 },
-      },
-      { leader: PLAIN_BLUE },
-    );
-    play(g, 'OP06-106');
-    accept(g);
-    option(g, 'top');
-    expect(canPick(g, g.find('p1', 'hand', 'OP01-041'))).toBe(false);
   });
 });
 

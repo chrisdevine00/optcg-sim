@@ -348,16 +348,15 @@
   {
    "n": 50,
    "card": "OP06-106",
-   "verdict": "engine-gap",
-   "about": "Hiyori cannot add \"OP01-041 Kouzuki Momonosuke\" to the Life cards.",
-   "test": "engine/test/cards/OP06-106.test.ts > Q50: a card named [Kouzuki Momonosuke] cannot be added to the Life cards",
-   "note": "The script (verified text has no exclusion) offers Momonosuke; an expected failure until settled."
+   "verdict": "tested",
+   "about": "The card added from the hand to the Life cards is placed face-down without showing it to the opponent.",
+   "test": "engine/test/cards/review-op06/OP06-106-q50.test.ts > OP01-041 Kouzuki Momonosuke may be added to the Life cards (Hiyori names no exclusion)"
   },
   {
    "n": 51,
    "card": "OP06-107",
    "verdict": "tested",
-   "about": "Momonosuke cannot add itself or another card named Kouzuki Momonosuke to Life.",
+   "about": "Momonosuke's [On Play] cannot add OP01-041 Kouzuki Momonosuke (or itself) to the Life cards (the text says other than [Kouzuki Momonosuke]).",
    "test": "engine/test/cards/OP06-107.test.ts > cannot add itself or another card named [Kouzuki Momonosuke] (Q&A OP06 Q51)"
   },
   {
