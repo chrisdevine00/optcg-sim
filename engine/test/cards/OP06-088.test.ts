@@ -1,5 +1,6 @@
 /** OP06-088 Sai. */
 import { describe, expect, it } from 'vitest';
+import { withAbilities } from '../../src/testing.ts';
 import { PLAIN_BLUE } from './helpers.ts';
 import { attackLeader, DRESS_L, mk } from './helpers-op06g4.ts';
 
@@ -25,6 +26,8 @@ describe('OP06-088 Sai', () => {
   });
   it('the bonus follows the Leader live: once the Leader attacks and rests it is gone', () => {
     const g = mk({ leader: DRESS_L, characters: [ID] });
+    // OP04-039 Rebecca "cannot attack": strip her abilities so the Leader can attack and rest.
+    g.state = withAbilities(g.state, DRESS_L, []);
     const sai = g.find('p1', 'characters', ID);
     attackLeader(g, g.leader('p1'));
     expect(g.power(sai)).toBe(4000);
