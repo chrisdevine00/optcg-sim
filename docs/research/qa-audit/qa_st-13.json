@@ -5,7 +5,9 @@
   {
    "n": 1,
    "card": "ST13-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [Activate: Main] can add a base-6000 Character whose power was raised to 7000 or more by DON!! to the top of Life.",
+   "test": "engine/test/cards/ST13-001.test.ts > QA-ST13 Q1: a Character whose power was raised to 7000 by a DON!! card qualifies, and its DON!! returns rested"
   },
   {
    "n": 2,
@@ -50,12 +52,16 @@
   {
    "n": 10,
    "card": "ST13-011",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Character keeps [Rush] and can still attack when your Life rises to 3 after it was played at 2.",
+   "test": "engine/test/cards/ST13-011.test.ts > QA-ST13 Q10: [Rush] is kept when the Life count rises to 3 afterwards"
   },
   {
    "n": 11,
    "card": "ST13-012",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Looking at all Life cards and placing them back: face-up cards go back face-up, face-down cards face-down.",
+   "test": "engine/test/cards/ST13-012.test.ts > QA-ST13 Q11: face-up Life cards go back face-up and face-down ones face-down"
   },
   {
    "n": 12,
@@ -65,7 +71,9 @@
   {
    "n": 13,
    "card": "ST13-017",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Looking at all Life cards and placing them back: face-up cards go back face-up, face-down cards face-down.",
+   "test": "engine/test/cards/ST13-017.test.ts > QA-ST13 Q13: face-up Life cards go back face-up, face-down ones face-down"
   }
  ]
 }

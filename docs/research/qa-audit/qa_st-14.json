@@ -5,42 +5,58 @@
   {
    "n": 1,
    "card": "ST14-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [DON!! x1] +1 cost applies only to Characters on your field, not to cards in hand or trash.",
+   "test": "engine/test/cards/ST14-001.test.ts > QA-ST14 Q1: Characters in hand are not changed (the +1 cost is for the field only)"
   },
   {
    "n": 2,
    "card": "ST14-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "When the last Character with a cost of 8 or more leaves during the opponent's turn, the Leader's +1000 ends and it returns to 5000.",
+   "test": "engine/test/cards/ST14-001.test.ts > QA-ST14 Q2: on the opponent's turn the +1000 ends when the last Character with a cost of 8 or more leaves"
   },
   {
    "n": 3,
    "card": "ST14-002",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Usopp counts as having a cost of 8 or more for his own [When Attacking] and can K.O. a cost-4 Character.",
+   "test": "engine/test/cards/ST14-002.test.ts > QA-ST14 Q3: Usopp counts himself when his own cost is 8 or more"
   },
   {
    "n": 4,
    "card": "ST14-003",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Sanji with a cost of 6 or more can use his [On Play] to K.O. a cost-5 Character.",
+   "test": "engine/test/cards/ST14-003.test.ts > QA-ST14 Q4, Q5: Sanji counts himself: with ST14-001 and a DON!! card given he is a 6-cost Character and his own [On Play] works"
   },
   {
    "n": 5,
    "card": "ST14-003",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With ST14-001 (DON!! given) and no other Characters, playing Sanji makes him a cost-6 Character so his [On Play] K.O. works.",
+   "test": "engine/test/cards/ST14-003.test.ts > QA-ST14 Q4, Q5: Sanji counts himself: with ST14-001 and a DON!! card given he is a 6-cost Character and his own [On Play] works"
   },
   {
    "n": 6,
    "card": "ST14-007",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Robin counts as having a cost of 8 or more for her own [On Play]/[When Attacking] and can give -5 cost.",
+   "test": "engine/test/cards/ST14-007.test.ts > [When Attacking]: the same effect; QA-ST14 Q6: Robin counts herself when her own cost is 8 or more"
   },
   {
    "n": 7,
    "card": "ST14-009",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Franky with a cost of 6 or more cannot be K.O.'d by opponent's effects and gains +2000 power on the opponent's turn.",
+   "test": "engine/test/cards/ST14-009.test.ts > QA-ST14 Q7: Franky counts himself when his own cost is 6 or more"
   },
   {
    "n": 8,
    "card": "ST14-012",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Luffy with a cost of 10 or more gains [Rush].",
+   "test": "engine/test/cards/ST14-012.test.ts > QA-ST14 Q8: Luffy counts himself when his own cost is 10 or more"
   },
   {
    "n": 9,

@@ -5,42 +5,58 @@
   {
    "n": 1,
    "card": "ST10-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [Activate: Main] still plays a Character of cost 4 or less when the opponent has no Character with 3000 power or less.",
+   "test": "engine/test/cards/ST10-001.test.ts > QA-ST10 Q1: with no opponent Character of 3000 power or less, the Character can still be played"
   },
   {
    "n": 2,
    "card": "ST10-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent's Character can be moved to the deck bottom without playing a Character, and the other way round.",
+   "test": "engine/test/cards/ST10-001.test.ts > QA-ST10 Q2: the Character may be left in hand and the opponent Character still moved (and the other way round)"
   },
   {
    "n": 3,
    "card": "ST10-002",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "At the start of the game (outside the Main Phase) the [Activate: Main] cannot be used to add a DON!!, even with no DON!! on the field.",
+   "test": "engine/test/cards/ST10-002.test.ts > QA-ST10 Q3: it is an [Activate: Main], so it is not offered outside the Main Phase"
   },
   {
    "n": 4,
    "card": "ST10-002",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "\"0 DON!! cards on your field\" means none in the cost area and none given to Characters or Leader.",
+   "test": "engine/test/cards/ST10-002.test.ts > QA-ST10 Q4: \"0 DON!! cards on your field\" counts the cost area and given DON!!"
   },
   {
    "n": 5,
    "card": "ST10-004",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Character keeps [Rush] and can attack even if the opponent no longer has a Character with 5000 or more power.",
+   "test": "engine/test/cards/ST10-004.test.ts > QA-ST10 Q5: [Rush] is kept when the opponent no longer has a 5000-power Character"
   },
   {
    "n": 6,
    "card": "ST10-006",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [Once Per Turn] K.O. may target any opponent Character, not only the one that activated [Blocker].",
+   "test": "engine/test/cards/ST10-006.test.ts > QA-ST10 Q6: any opponent Character may be K.O.d, not only the one that blocked"
   },
   {
    "n": 7,
    "card": "ST10-006",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "If the K.O. is used on the Character that activated [Blocker], the battle ends without moving to the Counter Step.",
+   "test": "engine/test/cards/ST10-006.test.ts > QA-ST10 Q7: K.O.ing the blocker ends the battle without the Counter Step"
   },
   {
    "n": 8,
    "card": "ST10-007",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Killer's [Your Turn] effect activates when a DON!! card on your field is returned to the DON!! deck by an opponent's card effect.",
+   "test": "engine/test/cards/ST10-007.test.ts > QA-ST10 Q8: a DON!! returned by an opponent's effect counts"
   },
   {
    "n": 9,
@@ -52,27 +68,38 @@
   {
    "n": 10,
    "card": "ST10-011",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Heat's [Your Turn] effect activates when a DON!! card on your field is returned to the DON!! deck by an opponent's card effect.",
+   "test": "engine/test/cards/ST10-011.test.ts > QA-ST10 Q10: a DON!! returned by an opponent's effect counts"
   },
   {
    "n": 11,
    "card": "ST10-014",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Wire's [Once Per Turn] effect activates when a DON!! card is returned to the DON!! deck by an opponent's card effect.",
+   "test": "engine/test/cards/ST10-014.test.ts > QA-ST10 Q11: it works on the opponent's turn too, with a DON!! returned by the opponent's effect"
   },
   {
    "n": 12,
    "card": "ST10-014",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Wire's draw and trash are mandatory: you must draw 1 card and trash 1 card from your hand.",
+   "test": "engine/test/cards/ST10-014.test.ts > QA-ST10 Q12: it is mandatory: no \"may\", the draw happens and exactly 1 card is trashed (the drawn card may be it)"
   },
   {
    "n": 13,
    "card": "ST10-016",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [Trigger] +1000 power lasts through your next turn and ends when that turn has concluded.",
+   "test": "engine/test/cards/ST10-016.test.ts > [Trigger]: +1000 power on your Leader until the end of your next turn (QA-ST10 Q13: through your next turn)"
   },
   {
    "n": 14,
    "card": "ST10-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent may use OP05-100 Enel's [Once Per Turn] replacement to trash 1 Life card instead of Enel being placed at the deck bottom.",
+   "test": "engine/test/cards/ST10-001.test.ts > QA-ST10 Q14: OP05-100 Enel's replacement may answer the move (trash 1 Life instead)",
+   "note": "OP05-100 Enel is not scripted; its replacement text is planted in the test."
   }
  ]
 }
