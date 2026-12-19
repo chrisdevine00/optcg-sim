@@ -1,7 +1,7 @@
 # OP-07 scripting, group 4 of 4: readings
 
-Started: Fri Dec 18 18:55:42 EST 2026. Finished: see the last line of this header block, set when the group was handed back.
-Finished: Fri Dec 18 19:08 EST 2026.
+Started: Fri Dec 18 18:55:42 EST 2026.
+Finished: Fri Dec 18 19:07:33 EST 2026.
 
 Cards: OP07-088, 091, 092, 093, 094, 095, 098, 100, 101, 102, 103, 105, 106, 107, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119 (25 cards, all with `verified: true` overrides kept as they were, none left unscripted). No engine gap was needed. One line per reading, with the card text.
 
