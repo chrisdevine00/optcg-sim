@@ -6,7 +6,7 @@
  * Official Q&A: Q53 the opponent's Stage with a cost of 1 may be the one placed at the bottom of their deck.
  */
 import { describe, expect, it } from 'vitest';
-import { act, C, decision, drive, mine, n, offeredIds, STG, zone } from './helpers-op06-ind-g5.ts';
+import { act, decision, drive, mine, n, offeredIds, STG, zone } from './helpers-op06-ind-g5.ts';
 
 const WYP = 'OP06-114';
 const UY = 'OP05-117'; // Upper Yard (Yellow Stage, cost 1): matches by NAME
