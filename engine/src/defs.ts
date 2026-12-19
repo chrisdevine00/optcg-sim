@@ -39,6 +39,8 @@ export const DECK_RULES: Readonly<Record<CardId, RulesClause[]>> = {
   'OP18-093': [{ anyNumberInDeck: true }],
   // OP08-072 Biscuit Warrior: "you may have any number of this card in your deck".
   'OP08-072': [{ anyNumberInDeck: true }],
+  // OP01-075 Pacifista: "you may have any number of this card in your deck".
+  'OP01-075': [{ anyNumberInDeck: true }],
 };
 
 /**
