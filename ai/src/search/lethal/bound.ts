@@ -257,6 +257,7 @@ const LIFE_SAFE_OPS = new Set([
   'skipRefresh',
   'power',
   'setBasePower',
+  'setCost',
   'cost',
   'playCost',
   'giveDon',

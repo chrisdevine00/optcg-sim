@@ -1756,6 +1756,24 @@ function action(d: Draft, f: EffectFrame, a: EffectAction): Out {
         });
     return 'next';
   }
+  if ('setCost' in a) {
+    // "Set the cost of up to 1 of your opponent's Characters ... to 0 during this turn" (OP-03 wave
+    // G3, OP03-091): a base-stage set; the `cost` changes still apply over it (QA-OP03 Q37).
+    const ids = select(d, f, a.setCost.target, { role: 'target', verb: 'choose' });
+    if (ids === WAIT) return WAIT;
+    const du = duration(d, f, a.setCost.duration);
+    for (const id of ids)
+      if (FIELD.has(d.card(id).zone))
+        addModifier(d, {
+          kind: 'baseCost',
+          target: id,
+          amount: num({ ...c, target: id }, a.setCost.value),
+          duration: du,
+          controller: you,
+          source: f.card,
+        });
+    return 'next';
+  }
   if ('playCost' in a) {
     // "The next time you play [Trafalgar Law] ... from your hand during this turn, the cost will be
     // reduced by 2": a one-shot change on the Leader, spent by the play it applies to (E-Q2).
@@ -2941,7 +2959,10 @@ function lookAtTop(
             player: f.controller,
             reason: 'search',
           });
-        if (tk.to === 'lifeTop')
+        if (tk.to === 'trash')
+          // "Trash up to N cards" (OP-03 wave G4, OP03-083): face-up, public.
+          moveCard(d, id, 'trash', { revealed: true, extra: { reason: 'search' } });
+        else if (tk.to === 'lifeTop')
           moveCard(d, id, 'life', {
             position: 'top',
             // Face-up when the card says so (ST-10-14 wave G5): public, so revealed.
@@ -2982,7 +3003,7 @@ function lookAtTop(
     return ask(d, f, {
       kind: 'choose',
       player: f.controller,
-      prompt: `${nameOf(d, f)}: choose up to ${n} of the cards you are looking at to ${tk.to === 'play' ? 'play' : `add to your ${tk.to === 'lifeTop' ? 'Life cards' : 'hand'}`}.`,
+      prompt: `${nameOf(d, f)}: choose up to ${n} of the cards you are looking at to ${tk.to === 'play' ? 'play' : tk.to === 'trash' ? 'trash' : `add to your ${tk.to === 'lifeTop' ? 'Life cards' : 'hand'}`}.`,
       min: 0,
       max: Math.min(n, cands.length),
       candidates: cands,

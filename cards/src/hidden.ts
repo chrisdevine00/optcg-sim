@@ -121,6 +121,7 @@ function action(a: Action): boolean {
   if ('skipRefresh' in a) return selector(a.skipRefresh);
   if ('power' in a) return selector(a.power.target) || num(a.power.amount);
   if ('setBasePower' in a) return selector(a.setBasePower.target) || num(a.setBasePower.value);
+  if ('setCost' in a) return selector(a.setCost.target) || num(a.setCost.value);
   if ('cost' in a) return selector(a.cost.target) || num(a.cost.amount);
   if ('playCost' in a) return a.playCost.from === 'hand';
   if ('giveDon' in a) return selector(a.giveDon.to) || num(a.giveDon.n);
