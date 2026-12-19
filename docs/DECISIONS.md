@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-18 — OP-06 engine wave: an opponent's cost is their effect for watchers and replacements too
+
+- **Context:** the OP-06 wave (`docs/research/m6b-wave-op06.md`) lets a move cost take either player's Character or Stage to its owner's deck (OP06-043, -102, -111, -114; QA-OP06 Q19, Q48, Q52, Q53). "Cannot be removed by your opponent's effects" already treated the opponent's cost as their effect (`byOpponentEffect`, M6b-Q78), but a `removed` watcher and a `leaveField` replacement with `cause: 'opponentEffect'` did not.
+- **Decision:** both now use the same test: a cost of the opponent's that moves your card is the opponent's effect (RL-16, audit reading R4). For the deck form, an opponent's card under that protection cannot be chosen, so the ability is not offered with only such a card. The Life form (OP09-101, G61) keeps M6b-Q78 (the card may be chosen, then the cost fails); the end state is the same. Player restrictions gain `cannotAttackTarget` (OP06-026), `Dest` gains `position: 'shuffle'` (OP06-047, reused by OP05-080), and permanents gain `canAttackActive` (OP06-110).
+- **Versions:** no recorded game changes; ENGINE_VERSION and the Play cap (217 KB, now at 217.0) are unchanged.
+- **Rejected:** a cost that is not an effect for watchers (inconsistent with the protection and with RL-16); letting the protected card be chosen in the deck form (it spends [Once Per Turn] and the hand trash for nothing).
+
 ## 2026-12-18 — Room in the Play route: the app's bundle leaves out JSON nobody in it reads
 
 - **Context:** the Play route measured 216.4 KB gzip locally against its 217 KB cap (about 0.2 KB more on GitHub), and each remaining set of the every-card project adds about 0.6 KB. The cap stays.

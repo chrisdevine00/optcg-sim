@@ -1067,8 +1067,8 @@ export function collectReplacements(
       if (event === 'rest') return false;
       // "removed from the field by your opponent's effect" (`opponentEffect`), or by anything
       // that takes it off the field, a battle K.O. and your own effects too (`any`, G14).
-      if (rp.cause === 'opponentEffect' && (cause.kind !== 'effect' || cause.by === p))
-        return false;
+      // A cost of the opponent's that moves the card is their effect's (RL-16, OP-06 wave G1).
+      if (rp.cause === 'opponentEffect' && !byOpponentEffect(cause, p)) return false;
       return pool(c, rp.leaveField).includes(card);
     }
     if ('rest' in rp) {
@@ -1523,7 +1523,8 @@ hooks.removed = (d, info) => {
         // An effect, or a cost (part of the effect, RL-16); a rule move or a battle is neither.
         if (c.kind !== 'effect' && c.kind !== 'cost') return false;
         if (w.cause === 'yourEffect' && c.by !== p) return false;
-        if (w.cause === 'opponentEffect' && (c.kind !== 'effect' || c.by === p)) return false;
+        // The opponent's cost that moves your card is their effect's (RL-16, OP-06 wave G1).
+        if (w.cause === 'opponentEffect' && c.by === p) return false;
       }
       return (
         !w.filter ||

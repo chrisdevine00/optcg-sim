@@ -94,6 +94,19 @@ describe("OP06-115 You're the One Who Should Disappear.", () => {
       expect(hand(g, 'p1')).toEqual([]);
     });
 
+    it('Q54: with 0 Life and 0 cards in hand the add still happens (nothing is left to trash)', () => {
+      const g = damageGame('OP06-115', {
+        leader: HANCOCK,
+        life: ['OP06-115'],
+        hand: [],
+        deck: [V.c1, V.c2],
+      });
+      g.act({ type: 'trigger', activate: true });
+      accept(g);
+      expect(g.zone('p1', 'life').map((c) => c.card)).toEqual([V.c1]);
+      expect(hand(g, 'p1')).toEqual([]);
+    });
+
     it('with 1 or more Life left nothing happens, not even the trash', () => {
       const g = damageGame('OP06-115', {
         leader: HANCOCK,

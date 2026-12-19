@@ -108,6 +108,40 @@ describe('OP09-101 Kuzan', () => {
     expect(ids(g, 'p2', 'trash')).toEqual([]);
   });
 
+  it('review m6b-OP-06 R6: the placement is the opponent\'s effect for their replacement: "instead, rest this Character" keeps it, so the cost is not paid', () => {
+    const shield = {
+      id: 's',
+      kind: 'replacement',
+      optional: false,
+      replaces: {
+        leaveField: { from: 'characters', owner: 'you', filter: { isSelf: true } },
+        cause: 'opponentEffect',
+      },
+      instead: [
+        {
+          rest: {
+            from: 'characters',
+            owner: 'you',
+            filter: { isSelf: true },
+            pick: { exactly: 1 },
+          },
+        },
+      ],
+    } as unknown as Ability;
+    expectValid([shield]);
+    const g = mk({}, { characters: [PURPLE] });
+    g.state = withAbilities(g.state, PURPLE, [shield]);
+    play(g);
+    option(g, 'top');
+    // The Character stayed (rested by its own replacement); the cost was not paid, so nothing else happens.
+    expect(ids(g, 'p2', 'characters')).toEqual([PURPLE]);
+    expect(g.card(g.find('p2', 'characters', PURPLE)).rested).toBe(true);
+    expect(g.life('p2')).toBe(3);
+    expect(ids(g, 'p2', 'hand')).toEqual([V.c1, V.c2]);
+    expect(ids(g, 'p2', 'trash')).toEqual([]);
+    expect(g.eventsOfType('Anomaly')).toHaveLength(0);
+  });
+
   it('with an empty hand the Character is still placed and nothing is trashed', () => {
     const g = mk({}, { hand: [] });
     play(g);

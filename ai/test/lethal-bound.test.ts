@@ -540,7 +540,7 @@ describe('the Trigger caveat follows the certainty (L-13) and is not dropped (L-
 
 describe('L-16: each term of the bound is pinned by a planted position', () => {
   const BLOCKER = 'OP17-042'; // [Blocker] 6000
-  const WEAK = 'OP06-108'; // vanilla 2000, no script
+  const WEAK = 'EB01-017'; // 2000, only [Blocker] (no script; OP06-108 got one with OP-06)
   const WEAK0 = 'OP13-014'; // vanilla 0
   const PLUS2 = 'OP08-051'; // [On Play] +2000 to a Leader or Character, cost 1
   type Side = Record<string, unknown>;

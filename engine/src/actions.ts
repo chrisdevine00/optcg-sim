@@ -10,6 +10,7 @@ import { hasTiming, optionalCost, type Ability } from './abilities.ts';
 import { attackCostOf, derive } from './derive.ts';
 import {
   allHold,
+  attackBarredForPlayer,
   attackLock,
   counterOf,
   matches,
@@ -374,6 +375,9 @@ function checkAttack(
     )
   )
     return r('An effect says this card cannot attack that card.', 'CR 1-3-3');
+  // "You cannot attack a Leader during this turn" (OP-06 wave G3): a restriction on the player.
+  if (attackBarredForPlayer(s, p, attacker, target))
+    return r('An effect says you cannot attack that card this turn.', 'CR 1-3-3');
   if (isSick && !kw.includes('Rush') && t.zone === 'leader')
     return r(
       '[Rush: Character] can attack only Characters on the turn it is played.',

@@ -55,7 +55,8 @@ describe('G47 cannotAttackTarget', () => {
       errorsOf({ id: 'a', kind: 'activate', when: 'activateMain', effect: [e] });
     for (const by of [{ ref: 'x' }, { isSelf: true }, { donGiven: { gte: 1 } }, { color: 'Plaid' }])
       expect(bad(restrict({ from: 'leader', owner: 'you' }, by))).not.toEqual([]);
-    // A Stage does not attack; a player is not an attacker.
+    // A Stage does not attack. A player restriction covers all of their attackers since the
+    // OP-06 wave (G3, OP06-026): see engine/test/cards/op06-wave/.
     expect(bad(restrict({ from: 'stage', owner: 'you' }))).not.toEqual([]);
     expect(
       bad({
@@ -63,7 +64,7 @@ describe('G47 cannotAttackTarget', () => {
           restrict: { target: 'you', what: { cannotAttackTarget: barred }, duration: 'thisTurn' },
         },
       }),
-    ).not.toEqual([]);
+    ).toEqual([]);
     // Permanent form: on a Leader or Character of yours.
     expectValid([
       {

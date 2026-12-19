@@ -1,7 +1,13 @@
 {
   "id": "OP06-116",
-  "verified": false,
-  "sources": [],
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/OP06-116",
+      "date": "2026-12-18",
+      "use": "cross-check"
+    }
+  ],
   "textPatches": [
     {
       "field": "triggerText",
@@ -11,5 +17,5 @@
       "source": "https://onepiece.limitlesstcg.com/cards/OP06-116"
     }
   ],
-  "note": "Text fix from the every-card OP-06 audit (2026-12-18, docs/research/m6b-audit/OP-06.md section 5); verify against the official list at scripting."
+  "keywords": []
 }

@@ -227,7 +227,8 @@ export function play(g: TestGame, card: InstanceId): void {
 function payFromActive(g: TestGame, player: PlayerId): void {
   for (let i = 0; i < 20; i++) {
     const d = decision(g);
-    if (!d || d.kind !== 'choose' || d.player !== player) return;
+    // Only a cost choice is answered here; any other choice (an effect's targets) is the test's own.
+    if (!d || d.kind !== 'choose' || d.player !== player || d.purpose !== 'cost') return;
     const legal = g.legal();
     const pay = legal.find(
       (a) =>
