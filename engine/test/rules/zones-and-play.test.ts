@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { IllegalAction, project, queries, whyNot } from '../../src/index.ts';
 import { scenario } from '../fixtures/index.ts';
+import { withAbilities } from '../../src/testing.ts';
 import {
   EVENT_RED,
   give,
@@ -54,12 +55,14 @@ describe('playing cards (CR 6-5-3-1, 2-7-2..2-7-4)', () => {
   });
 
   it('Event: an unscripted Event cannot be activated (E-D8); whyNot says so', () => {
-    // OP01-026 is a red Event with printed text and no script (OP03-017, used before, is scripted now).
+    // OP01-026 is a red Event with printed text; it is scripted now, so its abilities are stripped
+    // (OP03-017, used before, is scripted too).
     const UNSCRIPTED_EVENT = 'OP01-026';
     const g = scenario({
       p1: { leader: LUFFY, hand: [UNSCRIPTED_EVENT], costArea: { active: 5, rested: 0 } },
       p2: { leader: KAIDO },
     });
+    g.state = withAbilities(g.state, UNSCRIPTED_EVENT, []);
     const card = g.find('p1', 'hand', UNSCRIPTED_EVENT);
     expect(g.legal().some((a) => a.type === 'playCard')).toBe(false);
     expect(whyNot(g.state, 'p1', { type: 'playCard', card })!.text).toMatch(/not automated/);

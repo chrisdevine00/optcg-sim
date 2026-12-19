@@ -542,6 +542,7 @@ describe('OP12-041 Sanji', () => {
 
   it('Q36: only [Main] effects can be activated: an Event with just a [Counter] is not offered', () => {
     const g = sanji();
+    g.state = withAbilities(g.state, SHC_B, []); // OP01-030 is scripted now: it stands in as an unscripted Event
     g.state = withAbilities(g.state, SHC_A, [
       {
         id: 'counter',
