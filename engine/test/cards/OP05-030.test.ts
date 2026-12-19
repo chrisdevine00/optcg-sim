@@ -1,5 +1,6 @@
 /** OP05-030 Donquixote Rosinante ([Blocker]; [Opponent's Turn] K.O. replacement). */
 import { describe, expect, it } from 'vitest';
+import type { PlayerSpec } from '@optcg/engine';
 import type { Ability } from '@optcg/cards';
 import { withAbilities } from '../../src/testing.ts';
 import {
@@ -25,8 +26,7 @@ import {
 const ID = 'OP05-030';
 const koOne = { ko: { from: 'characters', owner: 'opponent', pick: { upTo: 1 } } };
 const koAll = { ko: { from: 'characters', owner: 'opponent' } };
-const oppTurn = (chars: Parameters<typeof mk>[0]['characters']) =>
-  mk({ characters: chars }, {}, OPP);
+const oppTurn = (chars: PlayerSpec['characters']) => mk({ characters: chars }, {}, OPP);
 
 describe('OP05-030 Donquixote Rosinante', () => {
   it('has [Blocker] (printed)', () => {
@@ -53,7 +53,7 @@ describe('OP05-030 Donquixote Rosinante', () => {
     expect(cardsIn(g, 'p1', 'trash')).toEqual([V.c3]);
   });
 
-  it('covers a K.O. in battle (any cause)', () => {
+  it('Q13: covers a K.O. in battle (any cause); the battle still happened, the Character is trashed instead', () => {
     const g = mk({ characters: [ID, rested(V.c3)] }, { characters: [V.c7] }, OPP);
     g.act({
       type: 'attack',
@@ -87,7 +87,7 @@ describe('OP05-030 Donquixote Rosinante', () => {
     expect(cardsIn(g, 'p1', 'trash')).toEqual([ID]);
   });
 
-  describe('Q13/Q15: a trash is not a K.O.: an opponent\'s "Character is K.O.\'d" watcher does not see it', () => {
+  describe('Q15: a trash is not a K.O.: an opponent\'s "Character is K.O.\'d" watcher does not see it', () => {
     const watched = () => {
       const g = oppTurn([ID, rested(V.c3)]);
       g.state = withAbilities(g.state, PLAIN_BLUE, [

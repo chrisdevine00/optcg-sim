@@ -14,7 +14,6 @@ import {
   koBy,
   mk,
   OPP,
-  pick,
   pickIf,
   plantOpponentEffect,
   rested,
