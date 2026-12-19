@@ -288,17 +288,23 @@
   {
    "n": 41,
    "card": "OP05-100",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Leaving the field by your own effect may be replaced too (trash 1 Life instead).",
+   "test": "engine/test/cards/OP05-100.test.ts > your own effects too: the cost of OP01-047 Trafalgar Law that would return Enel is not paid, so Law plays nothing (Q&A OP05 Q42)"
   },
   {
    "n": 42,
    "card": "OP05-100",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Chosen for OP01-047 Law's 'return 1 Character to your hand' cost and replaced: the cost is not paid and Law plays nothing.",
+   "test": "engine/test/cards/OP05-100.test.ts > your own effects too: the cost of OP01-047 Trafalgar Law that would return Enel is not paid, so Law plays nothing (Q&A OP05 Q42)"
   },
   {
    "n": 43,
    "card": "OP05-100",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "[Rush] is not negated by a [Monkey.D.Luffy] Character; only the replacement is.",
+   "test": "engine/test/cards/OP05-100.test.ts > [Rush] is not negated by a [Monkey.D.Luffy] Character (Q&A OP05 Q43)"
   },
   {
    "n": 44,

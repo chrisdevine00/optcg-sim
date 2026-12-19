@@ -91,6 +91,7 @@ import { OP05_096 } from './OP05-096.ts';
 import { OP05_097 } from './OP05-097.ts';
 import { OP05_098 } from './OP05-098.ts';
 import { OP05_099 } from './OP05-099.ts';
+import { OP05_100 } from './OP05-100.ts';
 import { OP05_101 } from './OP05-101.ts';
 import { OP05_102 } from './OP05-102.ts';
 import { OP05_103 } from './OP05-103.ts';
@@ -99,6 +100,7 @@ import { OP05_105 } from './OP05-105.ts';
 import { OP05_106 } from './OP05-106.ts';
 import { OP05_107 } from './OP05-107.ts';
 import { OP05_109 } from './OP05-109.ts';
+import { OP05_111 } from './OP05-111.ts';
 import { OP05_112 } from './OP05-112.ts';
 import { OP05_114 } from './OP05-114.ts';
 import { OP05_115 } from './OP05-115.ts';
@@ -198,6 +200,7 @@ const SET: readonly CardScript[] = [
   OP05_097,
   OP05_098,
   OP05_099,
+  OP05_100,
   OP05_101,
   OP05_102,
   OP05_103,
@@ -206,6 +209,7 @@ const SET: readonly CardScript[] = [
   OP05_106,
   OP05_107,
   OP05_109,
+  OP05_111,
   OP05_112,
   OP05_114,
   OP05_115,
