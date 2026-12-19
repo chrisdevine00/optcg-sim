@@ -22,11 +22,21 @@ describe('OP06-098 Thriller Bark', () => {
     expect(g.zone('p1', 'trash')).toHaveLength(2);
   });
   it('costs 1 DON!!: not offered with no active DON!!', () => {
-    const g = mk({ leader: TBP_L, stage: ID, trash: [CERBERUS], costArea: { active: 0, rested: 3 } });
+    const g = mk({
+      leader: TBP_L,
+      stage: ID,
+      trash: [CERBERUS],
+      costArea: { active: 0, rested: 3 },
+    });
     expect(offeredAb(g, g.find('p1', 'stage', ID), 'activate')).toBe(false);
   });
   it('is not offered once the Stage is rested', () => {
-    const g = mk({ leader: TBP_L, stage: { card: ID, rested: true }, trash: [CERBERUS], costArea: { active: 3, rested: 0 } });
+    const g = mk({
+      leader: TBP_L,
+      stage: { card: ID, rested: true },
+      trash: [CERBERUS],
+      costArea: { active: 3, rested: 0 },
+    });
     expect(offeredAb(g, g.find('p1', 'stage', ID), 'activate')).toBe(false);
   });
   it('with a Leader of another type the cost is paid and nothing is played', () => {

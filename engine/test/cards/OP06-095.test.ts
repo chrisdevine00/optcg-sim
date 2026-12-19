@@ -51,7 +51,12 @@ describe('OP06-095 Shadows Asgard', () => {
   });
 
   it('[Counter]: the same effect during the opponent attack (Leader +1000 and +1000 per K.O.)', () => {
-    const g = counterStep({ leader: TBP_L, hand: [ID], characters: [KO_ABLE], costArea: { active: 3, rested: 0 } });
+    const g = counterStep({
+      leader: TBP_L,
+      hand: [ID],
+      characters: [KO_ABLE],
+      costArea: { active: 3, rested: 0 },
+    });
     const leader = g.leader('p1');
     const base = g.power(leader)!;
     useCounter(g, ID, 'main');

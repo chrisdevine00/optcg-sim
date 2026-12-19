@@ -42,7 +42,11 @@ describe('OP06-092 Brook', () => {
     mode(g, 1);
     // The opponent chooses which 3.
     expectDecision(g, 'choose', 'p2');
-    pick(g, [g.find('p2', 'trash', V.c1), g.find('p2', 'trash', V.c2), g.find('p2', 'trash', V.c3)]);
+    pick(g, [
+      g.find('p2', 'trash', V.c1),
+      g.find('p2', 'trash', V.c2),
+      g.find('p2', 'trash', V.c3),
+    ]);
     orderAll(g);
     expect(names(g, 'p2', 'trash')).toEqual([V.c4]);
     expect(names(g, 'p2', 'deck')).toHaveLength(13);

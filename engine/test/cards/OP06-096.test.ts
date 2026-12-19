@@ -1,6 +1,18 @@
 /** OP06-096 ...Nothing...at All!!! */
 import { describe, expect, it } from 'vitest';
-import { accept, decline, dec, endCounter, expectDecision, game, passBlock, PLAIN_BLUE, PLAIN_PURPLE, PURPLE, V } from './helpers.ts';
+import {
+  accept,
+  decline,
+  dec,
+  endCounter,
+  expectDecision,
+  game,
+  passBlock,
+  PLAIN_BLUE,
+  PLAIN_PURPLE,
+  PURPLE,
+  V,
+} from './helpers.ts';
 import { damageGame } from './helpers-hancock-rosi.ts';
 import { useCounter } from './helpers-luffyace.ts';
 import { names } from './helpers-op06g4.ts';
@@ -12,11 +24,21 @@ const LIFE = [V.c1, V.c2, V.c3];
 /** p2's 9000 attacker attacks p1's rested `target` Character; p1 is at the Counter Step with the Event. */
 const battle = (target: string) => {
   const g = game(
-    { leader: PLAIN_BLUE, hand: [ID], life: LIFE, characters: [{ card: target, rested: true }], costArea: { active: 3, rested: 0 } },
+    {
+      leader: PLAIN_BLUE,
+      hand: [ID],
+      life: LIFE,
+      characters: [{ card: target, rested: true }],
+      costArea: { active: 3, rested: 0 },
+    },
     { leader: PLAIN_PURPLE, characters: [V.c7] },
     { turn: 4, activePlayer: 'p2' },
   );
-  g.act({ type: 'attack', attacker: g.find('p2', 'characters', V.c7), target: g.find('p1', 'characters', target) });
+  g.act({
+    type: 'attack',
+    attacker: g.find('p2', 'characters', V.c7),
+    target: g.find('p1', 'characters', target),
+  });
   passBlock(g);
   return g;
 };
