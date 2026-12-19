@@ -23,6 +23,7 @@ import {
   LAST_STAGE,
   newMemo,
   restBlocked,
+  restCostBlocked,
   type Derived,
   type LayerMemo,
 } from '../derive.ts';
@@ -553,7 +554,7 @@ export function payable(c: Ctx, costs: readonly Cost[] | undefined, o: PayOption
     // Only an active card can be rested (CR 1-3-2-1); DON!! in the cost area count when named.
     const zones = Array.isArray(sel.from) ? sel.from : [sel.from];
     const cards = pool(c, { ...sel, from: zones.filter((z) => z !== 'donCostArea') }).filter(
-      (id) => !s.cards[id]!.rested && !restBlocked(dvOf(c, id), s.cards[id]!.owner, 'cost'),
+      (id) => !s.cards[id]!.rested && !restCostBlocked(dvOf(c, id), s.cards[id]!.owner, c.you),
     );
     const don = zones.includes('donCostArea') ? Math.max(0, active - rests) : 0;
     if (cards.length + don < n) return false;

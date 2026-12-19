@@ -302,7 +302,15 @@ class Searcher {
  * a card's own Trigger never fires from the hand. Everything else (power, K.O., rest, untap, DON!!,
  * keywords, playing a card, restrictions, anything unknown) can.
  */
-const IDLE_OPS = new Set(['draw', 'lookAtTop', 'mill', 'reveal', 'trashLifeUntil', 'skipRefresh']);
+const IDLE_OPS = new Set([
+  'draw',
+  'lookAtTop',
+  'mill',
+  'reveal',
+  'revealHand',
+  'trashLifeUntil',
+  'skipRefresh',
+]);
 
 /** With the deck known, a draw or a look at the top can find the card that wins: not idle. */
 const DECK_OPS = new Set(['draw', 'lookAtTop']);
