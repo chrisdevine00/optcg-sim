@@ -1857,8 +1857,7 @@ function action(d: Draft, f: EffectFrame, a: EffectAction): Out {
     // face-down cards stay in their order. One Life move (`lifeRemoved`) per card.
     const ids = d.ro(you).life.filter((id) => d.card(id).faceUp);
     if (ids.length) f.acted = true;
-    for (const id of ids)
-      moveCard(d, id, 'trash', { revealed: true, extra: { reason: 'effect' } });
+    for (const id of ids) moveCard(d, id, 'trash', { revealed: true, extra: { reason: 'effect' } });
     return 'next';
   }
   if ('shuffleDeck' in a) {

@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-18 — ST-10 to ST-14 engine wave: face-up Life cards bound for the hand are redirected in `moveCard`
+
+- **Context:** the ST-10 to ST-14 audit (`docs/research/m6b-audit/ST-10-14.md`) found six gaps, all on ST-13's Life cards (`docs/research/m6b-wave-st13.md`). The M one, G1 (ST13-003 Monkey.D.Luffy, "your face-up Life cards are placed at the bottom of your deck instead of being added to your hand, according to the rules"), covers damage (QA-ST13 Q3: no [Trigger]), a cost (Q4: Makino's cost is not paid) and any effect of either player (Q5: OP06-116 Reject).
+- **Decision:** a permanent `{ faceUpLifeToDeckBottom: true }`, read by `faceUpLifeToDeckBottom(s, p)` (a live, non-negated source whose conditions hold, as `playsRested`). `moveCard`, the one choke point, sends a face-up Life card bound for its owner's hand to the bottom of their deck face-down, known to both players; `runDamage` moves such a card without the `trigger` decision; `lifeToHandCost` stops with `costNotPaid` when the card did not reach the hand. The five S gaps are local shapes: `lookAtLife` `toDeckTop: 1` (G2), cost `trashLife: { n: 1, from: 'topOrBottom' }` (G3), cost `turnLifeFaceDown: { n: 1, from: 'any' }` (G4), `Take.faceUp` for `to: 'lifeTop'` (G5), action `trashLife: { faceUp: 'all' }` (G6). Seven cards scripted (ST13-002, -003, -004, -005, -008, -009, -016); ST13-003's colors verified on Limitless.
+- **Versions:** no recorded game changes (the redirect needs the new permanent, which no earlier card has): ENGINE_VERSION unchanged.
+- **Rejected:** a replacement effect (`ReplaceEvent`) for G1: the text is a rule-like continuous effect with no choice, and replacements are collected only by the K.O. and removal frames, not by every Life move; checking at each Life-to-hand call site (damage, `lifeToHand`, the `move` branches, replacement payloads), which would miss any later one.
+
 ## 2026-12-18 — OP-06 engine wave: an opponent's cost is their effect for watchers and replacements too
 
 - **Context:** the OP-06 wave (`docs/research/m6b-wave-op06.md`) lets a move cost take either player's Character or Stage to its owner's deck (OP06-043, -102, -111, -114; QA-OP06 Q19, Q48, Q52, Q53). "Cannot be removed by your opponent's effects" already treated the opponent's cost as their effect (`byOpponentEffect`, M6b-Q78), but a `removed` watcher and a `leaveField` replacement with `cause: 'opponentEffect'` did not.
