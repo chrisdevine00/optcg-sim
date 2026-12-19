@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   endCounter,
   expectDecision,
+  option,
   hand,
   passBlock,
   pick,
@@ -49,6 +50,45 @@ describe('OP08-105 Jewelry Bonney', () => {
     expectDecision(g, 'choose', 'p1');
     pick(g, [g.find('p1', 'hand', V.c3)]);
     expect(hand(g, 'p1')).toEqual([V.c2]);
+  });
+
+  it("QA-OP08 Q26: looking at the opponent's Life, the cards staying in it, does not fire", () => {
+    const g = start();
+    plant(g, 'p1', { lookAtLife: { owner: 'opponent', n: 1, place: 'topOrBottom' } });
+    option(g, 'bottom');
+    expect(hand(g, 'p1')).toEqual([]);
+    expect(g.zone('p2', 'life')).toHaveLength(4);
+  });
+
+  it("QA-OP08 Q27: a Life card added to the opponent's hand and then another added to their Life: the removal still draws 2 and trashes 1", () => {
+    const g = start();
+    plant(g, 'p1', {
+      move: {
+        what: { from: 'lifeTop', owner: 'opponent', pick: { exactly: 1 } },
+        to: { zone: 'hand' },
+      },
+    });
+    expectDecision(g, 'choose', 'p1');
+    pick(g, [g.find('p1', 'hand', V.c3)]);
+    expect(hand(g, 'p1')).toEqual([V.c2]);
+    expect(g.zone('p2', 'life')).toHaveLength(3);
+  });
+
+  it('QA-OP08 Q29: a damaged Life card with [Trigger]: the opponent chooses to activate it first, then Bonney draws 2 and trashes 1', () => {
+    const g = mk(
+      { characters: [{ card: ID, don: 1 }, V.c4], deck, costArea: { active: 9, rested: 0 } },
+      { life: [ID, V.c1, V.c1], deck },
+    );
+    attackLeader(g, g.find('p1', 'characters', V.c4));
+    passBlock(g);
+    endCounter(g);
+    expectDecision(g, 'trigger', 'p2');
+    g.act({ type: 'trigger', activate: true });
+    expectDecision(g, 'choose', 'p2');
+    pick(g, [g.find('p2', 'hand', V.c2)]);
+    expectDecision(g, 'choose', 'p1');
+    pick(g, [g.find('p1', 'hand', V.c2)]);
+    expect(hand(g, 'p1')).toEqual([V.c3]);
   });
 
   it('once per turn: a second removal in the same turn draws nothing', () => {

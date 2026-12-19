@@ -5,22 +5,30 @@
   {
    "n": 1,
    "card": "OP08-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [Activate: Main] gives at most 1 DON!! to each Character, never 2 to the same one.",
+   "test": "engine/test/cards/OP08-001.test.ts > QA-OP08 Q1: one rested DON!! each, never 2 to the same Character"
   },
   {
    "n": 2,
    "card": "OP08-006",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The +2000 is read by card name in the trash (Kuromarimo and Chess); another Chessmarimo does not count.",
+   "test": "engine/test/cards/OP08-006.test.ts > QA-OP08 Q2: by card name; extra copies and other cards in the trash change nothing"
   },
   {
    "n": 3,
    "card": "OP08-014",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Wapol still gets +2000 when the opponent has no Characters.",
+   "test": "engine/test/cards/OP08-014.test.ts > QA-OP08 Q3: the +2000 still happens when the opponent has no Character"
   },
   {
    "n": 4,
    "card": "OP08-019",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The +3000 is still given when the opponent has no Character for the -3000.",
+   "test": "engine/test/cards/OP08-019.test.ts > QA-OP08 Q4: the +3000 is still given when the -3000 is declined, and vice versa"
   },
   {
    "n": 5,
@@ -32,17 +40,23 @@
   {
    "n": 6,
    "card": "OP08-038",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character played after the Event resolves is not protected from K.O. by effects.",
+   "test": "engine/test/cards/OP08-038.test.ts > QA-OP08 Q6: a Character played after the Event is not protected; the protection ends after the next opponent turn"
   },
   {
    "n": 7,
    "card": "OP08-039",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Zou sets a {Minks} Character active even if the Leader is not {Minks}.",
+   "test": "engine/test/independent/cards/OP08-039.test.ts > QA-OP08 Q7: [End of Your Turn] has no Leader condition: it works with a Leader that is not {Minks}"
   },
   {
    "n": 8,
    "card": "OP08-040",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "\"Reveal 2 cards ... from your hand:\" shows them to the opponent and returns them to their previous state.",
+   "test": "engine/test/cards/OP08-040.test.ts > QA-OP08 Q8: with another Leader the reveal is still paid but nothing is returned"
   },
   {
    "n": 9,
@@ -61,37 +75,51 @@
   {
    "n": 11,
    "card": "OP08-044",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "\"Reveal 2 cards with a type including Whitebeard Pirates\" shows them to the opponent, then they return to the hand as before.",
+   "test": "engine/test/cards/OP08-044.test.ts > QA-OP08 Q11: \"reveal 2 cards\" shows them to the opponent and returns them to the hand as they were"
   },
   {
    "n": 12,
    "card": "OP08-045",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Thatch trashed to draw instead is not a K.O.: another card's \"when a Character is K.O.'d\" does not fire.",
+   "test": "engine/test/independent/cards/OP08-045.test.ts > QA-OP08 Q12 / RL-31: trashing is not a K.O.: no KO event is recorded"
   },
   {
    "n": 13,
    "card": "OP08-046",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Shakuyaku can use its [Your Turn] effect when already rested.",
+   "test": "engine/test/cards/OP08-046.test.ts > QA-OP08 Q13: usable when already rested (the hand card is still placed)"
   },
   {
    "n": 14,
    "card": "OP08-055",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Revealing 2 cards from the hand returns them to their previous state.",
+   "test": "engine/test/independent/cards/OP08-055.test.ts > Q14: the two revealed cards go back to the hand; only the Event is spent"
   },
   {
    "n": 15,
    "card": "OP08-058",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "If either of the top 2 Life cards is already face-up the cost cannot be paid.",
+   "test": "engine/test/cards/OP08-058.test.ts > QA-OP08 Q15: the top 2 must both be face-down, else the cost cannot be paid"
   },
   {
    "n": 16,
    "card": "OP08-060",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "King keeps [Rush] this turn when the opponent drops to 4 or fewer DON!! after the [On Play] resolved.",
+   "test": "engine/test/cards/OP08-060.test.ts > QA-OP08 Q16: [Rush] stays this turn when the opponent drops below 5 DON!! after the [On Play]"
   },
   {
    "n": 17,
    "card": "OP08-063",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "If the chosen top Life card is already face-down the effect cannot be used.",
+   "test": "engine/test/independent/cards/OP08-063.test.ts > Q17: the top Life card is already face-down: the cost cannot be paid, no DON!! is added"
   },
   {
    "n": 18,
@@ -103,17 +131,23 @@
   {
    "n": 19,
    "card": "OP08-079",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "On a later turn Kaido can trash 1 card from the hand and nothing else happens.",
+   "test": "engine/test/independent/cards/OP08-079.test.ts > Q19: not played this turn: the hand card is still trashed, but nothing else happens"
   },
   {
    "n": 20,
    "card": "OP08-082",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "\"Rest 1 of your DON!! cards\" is an activation cost paid by resting one active DON!!.",
+   "test": "engine/test/independent/cards/OP08-082.test.ts > Q20: the DON!! rest is an activation cost: it is paid before the target is chosen, from an active DON!!"
   },
   {
    "n": 21,
    "card": "OP08-084",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Jack's +4 cost applies only on the field; in the hand the cost is 7.",
+   "test": "engine/test/independent/cards/OP08-084.test.ts > Q21: the cost is 11 on the field but 7 in the hand"
   },
   {
    "n": 22,
@@ -125,27 +159,37 @@
   {
    "n": 23,
    "card": "OP08-105",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Bonney draws 2 and trashes 1 when an opposing Life card is removed by an effect (here trashed), not only by damage.",
+   "test": "engine/test/cards/OP08-105.test.ts > QA-OP08 Q23: also when an effect removes the Life card (trashing it, no damage)"
   },
   {
    "n": 24,
    "card": "OP08-114",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "S-Hawk gains +2000 power even when not in battle with a <Slash> card.",
+   "test": "engine/test/cards/OP08-114.test.ts > QA-OP08 Q24: in any battle"
   },
   {
    "n": 25,
    "card": "OP08-118",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The -3000, the -2000 and the K.O. may all be different Characters.",
+   "test": "engine/test/cards/OP08-118.test.ts > QA-OP08 Q25: three different cards allowed"
   },
   {
    "n": 26,
    "card": "OP08-105",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Looking at, revealing or reordering the opponent's Life cards is not a removal: Bonney's effect does not activate.",
+   "test": "engine/test/cards/OP08-105.test.ts > QA-OP08 Q26: looking at the opponent's Life, the cards staying in it, does not fire"
   },
   {
    "n": 27,
    "card": "OP08-105",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Life card moved to the opponent's hand (even if they then add a card to the top of their Life) lets Bonney draw 2 and trash 1.",
+   "test": "engine/test/cards/OP08-105.test.ts > QA-OP08 Q27: a Life card added to the opponent's hand and then another added to their Life: the removal still draws 2 and trashes 1"
   },
   {
    "n": 28,
@@ -157,7 +201,9 @@
   {
    "n": 29,
    "card": "OP08-105",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Damage on a Life card with [Trigger]: the opponent chooses whether to activate it; it resolves first, then Bonney's effect.",
+   "test": "engine/test/cards/OP08-105.test.ts > QA-OP08 Q29: a damaged Life card with [Trigger]: the opponent chooses to activate it first, then Bonney draws 2 and trashes 1"
   }
  ]
 }

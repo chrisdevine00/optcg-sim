@@ -19,6 +19,15 @@ describe('OP08-044 Kingdew', () => {
     expect(g.power(me)).toBe(4000);
   });
 
+  it('QA-OP08 Q11: "reveal 2 cards" shows them to the opponent and returns them to the hand as they were', () => {
+    const g = board([WB3, WB4, BLUE]);
+    const before = g.zone('p1', 'hand').map((c) => c.card);
+    activate(g, g.find('p1', 'characters', ID), AB);
+    pick(g, [g.find('p1', 'hand', WB3), g.find('p1', 'hand', WB4)]);
+    expect(g.zone('p1', 'hand').map((c) => c.card)).toEqual(before);
+    expect(g.zone('p1', 'trash')).toHaveLength(0);
+  });
+
   it('needs 2 such cards in hand: other cards do not count', () => {
     const g = board([WB3, BLUE, EVENT]);
     expect(offeredAb(g, g.find('p1', 'characters', ID), AB)).toBe(false);

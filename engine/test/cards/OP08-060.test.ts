@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { accept, dec, decline, don, payDon, play } from './helpers.ts';
 import { mk } from './helpers-op08g3.ts';
+import { plant } from './helpers-op08g1.ts';
 
 const ID = 'OP08-060';
 const start = (oppDon: number) => mk({ hand: [ID] }, { costArea: { active: oppDon, rested: 0 } });
@@ -27,6 +28,15 @@ describe('OP08-060 King', () => {
     expect(don(g, 'p1').deck).toBe(1);
     expect(g.card(kingOf(g)).keywords).not.toContain('Rush');
     expect(g.legal().some((a) => a.type === 'attack' && a.attacker === kingOf(g))).toBe(false);
+  });
+
+  it('QA-OP08 Q16: [Rush] stays this turn when the opponent drops below 5 DON!! after the [On Play]', () => {
+    const g = start(5);
+    run(g);
+    plant(g, 'p1', { returnDon: { n: 2, player: 'opponent' } });
+    expect(don(g, 'p2')).toMatchObject({ active: 3, deck: 7 });
+    expect(g.card(kingOf(g)).keywords).toContain('Rush');
+    expect(g.legal().some((a) => a.type === 'attack' && a.attacker === kingOf(g))).toBe(true);
   });
 
   it("the opponent's given DON!! count as being on their field", () => {
