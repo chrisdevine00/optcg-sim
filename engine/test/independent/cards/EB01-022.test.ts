@@ -76,15 +76,12 @@ describe('EB01-022 Inazuma [End of Your Turn]', () => {
     expect(g.zone('p1', 'hand')).toHaveLength(after + 1);
   });
 
-  it.fails(
-    'Q8: Ivankov Leader, hand empty: both [End of Your Turn] draws are reachable (Ivankov draws 2, then Inazuma draws 2 more)',
-    () => {
-      const g = field([], LD.ivankov);
-      endTurn(g);
-      settleOrder(g);
-      expect(g.zone('p1', 'hand')).toHaveLength(4);
-    },
-  );
+  it('Q8: Ivankov Leader, hand empty: both [End of Your Turn] draws are reachable (Ivankov draws 2, then Inazuma draws 2 more)', () => {
+    const g = field([], LD.ivankov);
+    endTurn(g);
+    settleOrder(g);
+    expect(g.zone('p1', 'hand')).toHaveLength(4);
+  });
 
   it('not on the field: nothing is drawn by a card in hand', () => {
     const g = field([ME], LD.croc, false);

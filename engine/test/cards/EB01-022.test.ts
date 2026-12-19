@@ -1,7 +1,6 @@
 /** EB01-022 Inazuma. */
 import { describe, expect, it } from 'vitest';
 import { dec, hand, V } from './helpers.ts';
-import { withAbilities, type Ability } from '../../src/testing.ts';
 import { mk } from './helpers-eb01g1.ts';
 
 const ID = 'EB01-022';
@@ -36,16 +35,8 @@ describe('EB01-022 Inazuma', () => {
     expect(hand(g, 'p1')).toHaveLength(3);
   });
 
-  it("QA-EB01 EB01-022: after another [End of Your Turn] draw (here Emporio.Ivankov's, planted) it reads the hand when it resolves and draws 2 more", () => {
+  it("QA-EB01 EB01-022: after another [End of Your Turn] draw (here Emporio.Ivankov's) it reads the hand when it resolves and draws 2 more", () => {
     const g = mk({ leader: 'OP02-049', characters: [ID], hand: [], deck });
-    g.state = withAbilities(g.state, 'OP02-049', [
-      {
-        id: 'ivankov',
-        kind: 'auto',
-        when: ['endOfYourTurn'],
-        effect: [{ if: { cmp: [{ hand: 'you' }, '=', 0] }, then: [{ do: { draw: 2 } }] }],
-      } as unknown as Ability,
-    ]);
     g.act({ type: 'endTurn' });
     const orders = g.legal().filter((a) => a.type === 'order');
     expect(orders.length).toBe(2);
