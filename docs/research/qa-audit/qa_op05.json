@@ -5,12 +5,16 @@
   {
    "n": 1,
    "card": "OP05-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character with 4000 base power raised to 5000 in the Counter Step may be given -1000 instead of being K.O.'d.",
+   "test": "engine/test/cards/OP05-001.test.ts > QA-OP05 Q1: a 4000-base Character raised to 5000 (say by a Counter) is covered"
   },
   {
    "n": 2,
    "card": "OP05-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Declining the replacement does not use the [Once Per Turn]; it may be used later that turn.",
+   "test": "engine/test/cards/OP05-001.test.ts > QA-OP05 Q2: declined once, it may still be used later that turn"
   },
   {
    "n": 3,
@@ -314,7 +318,9 @@
   {
    "n": 47,
    "card": "OP05-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "One K.O. effect over two 5000-power Characters: both are kept with -1000, or both are K.O.'d.",
+   "test": "engine/test/cards/OP05-001.test.ts > QA-OP05 Q47: one K.O. of two 5000+ Characters is answered once; both stay with -1000"
   },
   {
    "n": 48,

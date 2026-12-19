@@ -1295,7 +1295,9 @@ export function applyReplacement(d: Draft, r: ReplacementRef): void {
     });
     d.stack().splice(d.stack().indexOf(mate), 1);
   }
-  // A payload that names "the replaced card" reads it as `{ ref: 'replaced' }` (G61, OP11-101).
+  // A payload that names "the replaced card" reads it as `{ ref: 'replaced' }` (G61, OP11-101);
+  // it names every card the replacement covers (OP-05-G1, QA-OP05 Q47: OP05-001 gives each of the
+  // Characters it keeps -1000).
   pushEffect(
     d,
     r.card,
@@ -1303,7 +1305,7 @@ export function applyReplacement(d: Draft, r: ReplacementRef): void {
     ab,
     r.controller,
     'instead',
-    readsReplaced(ab) ? { b: { replaced: [f.card] } } : {},
+    readsReplaced(ab) ? { b: { replaced: [f.card, ...mates.map((m) => m.card)] } } : {},
   );
 }
 
