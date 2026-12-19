@@ -147,6 +147,8 @@ export const IMPLEMENTED = {
     'playCost',
     // OP-06 wave G4: "this Character can also attack your opponent's active Characters".
     'canAttackActive',
+    // ST-10-14 wave G1: face-up Life cards go to the deck bottom instead of the hand.
+    'faceUpLifeToDeckBottom',
   ],
   restrictions: [
     'cannotAttack',
@@ -1960,6 +1962,7 @@ function continuous(c: Ctx, path: string, v: unknown): void {
     'playRested',
     'negate',
     'canAttackActive',
+    'faceUpLifeToDeckBottom',
   ]);
   if (!k) return;
   const x = (v as Obj)[k];
@@ -1967,6 +1970,10 @@ function continuous(c: Ctx, path: string, v: unknown): void {
   if (!has(IMPLEMENTED.continuous, k))
     return err(c, path, `permanent ${k} is not implemented in the runtime yet`);
   switch (k) {
+    case 'faceUpLifeToDeckBottom':
+      // ST-10-14 wave G1 (ST13-003): a flag on the controller, nothing to name.
+      if (x !== true) err(c, p, 'must be true');
+      return;
     case 'negate': {
       // "Your Leader and Characters without a type including X have their effects negated" (G66):
       // read before any other stage, so the filter reads printed values and nothing chosen.

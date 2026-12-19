@@ -160,6 +160,8 @@ function continuous(c: Continuous): boolean {
   if ('canAttackActive' in c) return selector(c.canAttackActive.target);
   // A filter on the card being played reads its printed values, no hidden zone (G50).
   if ('playRested' in c) return false;
+  // A flag on the controller (ST-10-14 wave G1).
+  if ('faceUpLifeToDeckBottom' in c) return false;
   // Names cards on the field by printed values (G66).
   if ('negate' in c) return selector(c.negate.target);
   if ('tiers' in c) return c.tiers.some((t) => condition(t.when) || t.apply.some(continuous));

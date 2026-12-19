@@ -710,6 +710,23 @@ export function playsRested(s: State, p: PlayerId, card: InstanceId, live = true
   return false;
 }
 
+/**
+ * "Your face-up Life cards are placed at the bottom of your deck instead of being added to your
+ * hand" (ST-10-14 wave G1, ST13-003): does a live permanent of `p`'s field say so now?
+ */
+export function faceUpLifeToDeckBottom(s: State, p: PlayerId): boolean {
+  for (const src of liveSources(s, p, true)) {
+    if (!ON_FIELD.has(s.cards[src]!.zone)) continue;
+    for (const ab of permanents(s, src)) {
+      if ((ab.zone ?? 'field') !== 'field') continue;
+      const c: Ctx = { s, you: p, self: src, live: true };
+      if (!allHold(c, ab.conditions)) continue;
+      if (ab.apply.some((ap) => 'faceUpLifeToDeckBottom' in ap)) return true;
+    }
+  }
+  return false;
+}
+
 // ---------------------------------------------------------------------------------------------
 // Restrictions and discounts on a player (M4b wave 1)
 //

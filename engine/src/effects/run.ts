@@ -1061,7 +1061,21 @@ function lifeToHandCost(
       if (end === WAIT) return WAIT;
       bottom = end === 'bottom';
     }
-    moveCard(d, bottom ? life[life.length - 1]! : life[0]!, 'hand', { extra: { reason: 'life' } });
+    const nid = moveCard(d, bottom ? life[life.length - 1]! : life[0]!, 'hand', {
+      extra: { reason: 'life' },
+    });
+    // ST-10-14 wave G1: a face-up card sent to the deck instead did not pay (QA-ST13 Q4).
+    if (d.card(nid).zone !== 'hand') {
+      d.emit({
+        type: 'EffectDeclined',
+        player: p,
+        instance: f.card,
+        card: f.cardId,
+        ability: f.ability,
+        reason: 'costNotPaid',
+      });
+      return 'stop';
+    }
     done++;
   }
   return 'next';

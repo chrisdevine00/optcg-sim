@@ -798,6 +798,14 @@ export type Continuous =
    * OP06-110): the permanent form of the timed `canAttackActive` (G32), while the conditions hold.
    */
   | { canAttackActive: { target: Selector } }
+  /**
+   * "According to the rules, your face-up Life cards are placed at the bottom of your owner's deck
+   * instead of being added to your hand" (ST-10-14 wave G1, ST13-003): while it holds, a face-up
+   * Life card of yours that would go to your hand (damage, a cost, any effect) goes face-down to
+   * the bottom of your deck; a damage card's [Trigger] is not offered (QA-ST13 Q3), and a cost
+   * paid so is not paid (Q4). A permanent, so a negated source loses it.
+   */
+  | { faceUpLifeToDeckBottom: true }
   | { tiers: { when: Condition; apply: Continuous[] }[] };
 
 /**
