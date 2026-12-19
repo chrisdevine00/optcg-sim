@@ -261,7 +261,7 @@
   {"block":2,"category":"Character","id":"OP06-053","legality":"legal","set":"OP-06","status":"unscripted","tags":["move","timing:onKO"],"untagged":0,"weight":0},
   {"block":2,"category":"Character","id":"OP06-054","legality":"legal","set":"OP-06","status":"unscripted","tags":["grantKeyword"],"untagged":0,"weight":0},
   {"block":2,"category":"Character","id":"OP06-055","legality":"legal","set":"OP-06","status":"unscripted","tags":["restrict:cannotActivateBlocker","timing:whenAttacking"],"untagged":0,"weight":0},
-  {"block":2,"category":"Event","id":"OP06-056","legality":"legal","set":"OP-06","status":"unscripted","tags":["move"],"untagged":0,"weight":0},
+  {"block":2,"category":"Event","id":"OP06-056","legality":"legal","set":"OP-06","status":"unscripted","tags":["activateAbility","move"],"untagged":0,"weight":0},
   {"block":2,"category":"Event","id":"OP06-057","legality":"legal","set":"OP-06","status":"unscripted","tags":["lookAtTop","play","powerMod","reveal"],"untagged":0,"weight":0},
   {"block":2,"category":"Event","id":"OP06-059","legality":"legal","set":"OP-06","status":"unscripted","tags":["draw","lookAtTop","powerMod"],"untagged":0,"weight":0},
   {"block":2,"category":"Character","id":"OP06-060","legality":"legal","set":"OP-06","status":"unscripted","tags":["cost:donMinus","cost:trashSelf","play"],"untagged":0,"weight":0},
@@ -295,8 +295,8 @@
   {"block":2,"category":"Stage","id":"OP06-098","legality":"legal","set":"OP-06","status":"unscripted","tags":["cost:restDon","cost:restSelf","play"],"untagged":0,"weight":0},
   {"block":2,"category":"Character","id":"OP06-099","legality":"legal","set":"OP-06","status":"unscripted","tags":["lookAtTop","timing:onPlay"],"untagged":0,"weight":0},
   {"block":2,"category":"Character","id":"OP06-100","legality":"legal","set":"OP-06","status":"unscripted","tags":["cost:trashFromHand","ko","play","timing:whenAttacking"],"untagged":0,"weight":0},
-  {"block":2,"category":"Character","id":"OP06-102","legality":"legal","set":"OP-06","status":"unscripted","tags":["cost:other","ko"],"untagged":0,"weight":0},
-  {"block":2,"category":"Character","id":"OP06-103","legality":"legal","set":"OP-06","status":"unscripted","tags":["cost:trashFromHand","move","timing:whenAttacking"],"untagged":0,"weight":0},
+  {"block":2,"category":"Character","id":"OP06-102","legality":"legal","set":"OP-06","status":"unscripted","tags":["cost:other","ko","play"],"untagged":0,"weight":0},
+  {"block":2,"category":"Character","id":"OP06-103","legality":"legal","set":"OP-06","status":"unscripted","tags":["cost:trashFromHand","move","play","timing:whenAttacking"],"untagged":0,"weight":0},
   {"block":2,"category":"Character","id":"OP06-107","legality":"legal","set":"OP-06","status":"unscripted","tags":["move","timing:onPlay"],"untagged":0,"weight":0},
   {"block":2,"category":"Character","id":"OP06-108","legality":"legal","set":"OP-06","status":"unscripted","tags":["powerMod"],"untagged":0,"weight":0},
   {"block":2,"category":"Character","id":"OP06-109","legality":"legal","set":"OP-06","status":"unscripted","tags":["play","restrict:cannotBeKO"],"untagged":0,"weight":0},
@@ -1047,7 +1047,7 @@
   {"cards":288,"dsl":"onPlay","implemented":"yes","kind":"timing","primitive":"timing:onPlay","weight":1196},
   {"cards":219,"dsl":"power","implemented":"yes","kind":"action","primitive":"powerMod","weight":336},
   {"cards":155,"dsl":"move","implemented":"yes","kind":"action","primitive":"move","weight":301},
-  {"cards":140,"dsl":"play","implemented":"yes","kind":"action","primitive":"play","weight":330},
+  {"cards":142,"dsl":"play","implemented":"yes","kind":"action","primitive":"play","weight":330},
   {"cards":137,"dsl":"ko","implemented":"yes","kind":"action","primitive":"ko","weight":285},
   {"cards":135,"dsl":"whenAttacking","implemented":"yes","kind":"timing","primitive":"timing:whenAttacking","weight":447},
   {"cards":106,"dsl":"draw","implemented":"yes","kind":"action","primitive":"draw","weight":115},
@@ -1065,7 +1065,7 @@
   {"cards":40,"dsl":"restDon","implemented":"yes","kind":"cost","primitive":"cost:restDon","weight":176},
   {"cards":35,"dsl":null,"implemented":"unknown","kind":"timing","primitive":"timing:autoEvent","weight":23},
   {"cards":34,"dsl":null,"implemented":"unknown","kind":"cost","primitive":"cost:other","weight":15},
-  {"cards":30,"dsl":"activate","implemented":"yes","kind":"action","primitive":"activateAbility","weight":8},
+  {"cards":31,"dsl":"activate","implemented":"yes","kind":"action","primitive":"activateAbility","weight":8},
   {"cards":28,"dsl":null,"implemented":"unknown","kind":"action","primitive":"mill","weight":31},
   {"cards":25,"dsl":"cannotBeKOd","implemented":"yes","kind":"restriction","primitive":"restrict:cannotBeKO","weight":0},
   {"cards":24,"dsl":"endOfYourTurn","implemented":"yes","kind":"timing","primitive":"timing:endOfYourTurn","weight":5},
@@ -1193,6 +1193,6 @@
    ]
   }
  },
- "tagger": {"cards":3024,"cardsWithText":2723,"clauseTagRate":97.77,"clauses":4444,"clausesTagged":4345},
+ "tagger": {"cards":3024,"cardsWithText":2723,"clauseTagRate":97.77,"clauses":4447,"clausesTagged":4348},
  "weightSource": "play-frequency.json (copies; leaders by decks)"
 }
