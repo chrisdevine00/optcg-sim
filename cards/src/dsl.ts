@@ -395,6 +395,12 @@ export type Filter =
   | { ref: Name }
   /** "With the same card name as" the card a selector bound (G54); a card that is gone matches nothing. */
   | { sameNameAs: Name }
+  /**
+   * "The same color as" a card a selector bound (EB-01 wave G2): the card has one of its printed
+   * colors. A bound card that moved in this step is followed to where it is (a Character returned to
+   * hand); one that is gone matches nothing. "A different color than" is `{ not: { sharesColorWith } }`.
+   */
+  | { sharesColorWith: Name }
   | { all: Filter[] }
   | { any: Filter[] }
   | { not: Filter };
