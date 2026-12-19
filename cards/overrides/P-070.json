@@ -1,7 +1,15 @@
 {
   "id": "P-070",
-  "verified": false,
-  "sources": [],
-  "keywords": ["Blocker"],
-  "note": "Fix from the every-card block 2 promo audit (2026-12-19, docs/research/m6b-audit/promos-block2.md section 5); verify against the official list at scripting."
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+      "date": "2026-12-18",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [
+    "Blocker"
+  ],
+  "note": "Text, stats, Counter, attributes, types and [Trigger] read against the official card list entry (series 569901, cached page 2026-10-28) and the Limitless page; all match the data."
 }
