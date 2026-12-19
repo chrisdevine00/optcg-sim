@@ -389,6 +389,7 @@ function compute(s: State, id: InstanceId, mods: Modifier[] | undefined): Derive
     let costDelta = 0;
     let grants: string[] | null = null;
     let setBase: number | null = null;
+    let setCost: number | null = null;
     for (const m of mods) {
       switch (m.kind) {
         case 'basePower':
@@ -400,6 +401,11 @@ function compute(s: State, id: InstanceId, mods: Modifier[] | undefined): Derive
           break;
         case 'cost':
           costDelta += m.amount;
+          break;
+        case 'baseCost':
+          // "Set the cost of ... to N" (OP-03 wave G3): the latest set replaces the printed cost;
+          // every cost change still applies over it (QA-OP03 Q37).
+          setCost = m.amount;
           break;
         case 'grant':
           if (m.keyword && !grants?.includes(m.keyword)) (grants ??= []).push(m.keyword);
@@ -457,6 +463,7 @@ function compute(s: State, id: InstanceId, mods: Modifier[] | undefined): Derive
     if (basePower !== null && setBase !== null) basePower = setBase;
     if (basePower !== null) power = basePower + extra;
     // Negative intermediate costs carry through the calculation; the result floors at 0 (CR 1-3-6-2).
+    if (cost !== null && setCost !== null) cost = setCost;
     if (cost !== null) cost = Math.max(0, cost + costDelta);
     if (grants) {
       const printed = keywords;

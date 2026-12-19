@@ -1,0 +1,22 @@
+{
+  "id": "OP03-042",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569103",
+      "date": "2026-12-18",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "blue [Usopp from",
+      "replace": "blue [Usopp] from",
+      "note": "Upstream lost the closing bracket of the name [Usopp].",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569103"
+    }
+  ],
+  "note": "Bracket fix from the every-card OP-03 audit; verified by hand against the official list (series 569103) at scripting: only the [Usopp] closing bracket differed."
+}

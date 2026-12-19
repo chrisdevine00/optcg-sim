@@ -48,6 +48,8 @@ export const IMPLEMENTED = {
     'event:leftField',
     // OP-04 wave G1: "at the end of a battle in which this Character battles ...".
     'event:battleEnded',
+    // OP-03 wave G1: "when this card's attack deals damage to your opponent's Life".
+    'event:damageDealt',
   ],
   zones: [
     'leader',
@@ -137,6 +139,8 @@ export const IMPLEMENTED = {
     'revealHand',
     // ST-10-14 wave G6: "trash all of your face-up Life cards".
     'trashLife',
+    // OP-03 wave G3: "set the cost of ... to 0".
+    'setCost',
   ],
   continuous: [
     'counter',
@@ -1139,6 +1143,7 @@ function action(c: Ctx, path: string, v: unknown): void {
       'skipRefresh',
       'power',
       'setBasePower',
+      'setCost',
       'cost',
       'playCost',
       'giveDon',
@@ -1238,7 +1243,10 @@ function action(c: Ctx, path: string, v: unknown): void {
         if (!isObj(t)) return;
         pick(c, `${q}.pick`, t.pick);
         if (t.filter !== undefined) filter(c, `${q}.filter`, t.filter);
-        enumOf(c, `${q}.to`, t.to, ['hand', 'lifeTop', 'play']);
+        // OP-03 wave G4: 'trash', "trash up to N cards" (face-up, public: no `reveal`).
+        enumOf(c, `${q}.to`, t.to, ['hand', 'lifeTop', 'play', 'trash']);
+        if (t.to === 'trash' && t.reveal !== undefined)
+          err(c, `${q}.reveal`, 'a card taken to the trash is public: no reveal');
         if (t.reveal !== undefined && t.reveal !== true) err(c, `${q}.reveal`, 'expected true');
         if (t.rested !== undefined && t.rested !== true) err(c, `${q}.rested`, 'expected true');
         if (t.rested === true && t.to !== 'play')
@@ -1395,6 +1403,7 @@ function action(c: Ctx, path: string, v: unknown): void {
       c.perTarget = false;
       return enumOf(c, `${p}.duration`, x.duration, DURATIONS);
     case 'setBasePower':
+    case 'setCost':
       fields(c, p, x, ['target', 'value', 'duration']);
       if (!isObj(x)) return;
       selector(c, `${p}.target`, x.target);
@@ -2339,6 +2348,11 @@ function timing(c: Ctx, path: string, v: unknown): void {
     // OP-04 wave G1: the opponent's Character this card battled, read at the end of the battle.
     if (v.battledWith === undefined) err(c, path, 'a battleEnded event needs battledWith');
     else filter(c, `${path}.battledWith`, v.battledWith);
+  } else if (v.event === 'damageDealt') {
+    // OP-03 wave G1: your battle damage to the opponent's Life; `attacker: 'self'`, this card's.
+    if (v.attacker !== undefined) enumOf(c, `${path}.attacker`, v.attacker, ['self']);
+    if (v.owner !== undefined)
+      err(c, `${path}.owner`, 'the damage is always yours, to your opponent');
   } else if (v.event === 'lifeRemoved') {
     enumOf(c, `${path}.owner`, v.owner, [...P, 'any']);
     // OP-05 wave G4: "added to your hand from your Life".
@@ -2579,7 +2593,13 @@ export function validateScript(script: unknown): string[] {
     arr(c, `${path}.keywords`, script.keywords, (k, p) => enumOf(c, p, k, KEYWORDS));
   if (script.rules !== undefined)
     arr(c, `${path}.rules`, script.rules, (r, p) => {
-      const k = oneOf(c, p, r, ['donDeckSize', 'alsoNamed', 'anyNumberInDeck', 'deckRestriction']);
+      const k = oneOf(c, p, r, [
+        'donDeckSize',
+        'alsoNamed',
+        'anyNumberInDeck',
+        'deckRestriction',
+        'deckOutWins',
+      ]);
       if (!k) return;
       if (k === 'donDeckSize') int(c, `${p}.donDeckSize`, (r as Obj).donDeckSize);
       else if (k === 'alsoNamed')
@@ -2587,6 +2607,9 @@ export function validateScript(script: unknown): string[] {
       else if (k === 'anyNumberInDeck') {
         // G12: "you may have any number of this card in your deck" (deck construction, CR 5-1-2-3).
         if ((r as Obj).anyNumberInDeck !== true) err(c, `${p}.anyNumberInDeck`, 'expected true');
+      } else if (k === 'deckOutWins') {
+        // OP-03 wave G2: "when your deck is reduced to 0, you win the game instead of losing".
+        if ((r as Obj).deckOutWins !== true) err(c, `${p}.deckOutWins`, 'expected true');
       } else deckFilter(c, `${p}.deckRestriction`, (r as Obj).deckRestriction);
     });
   if (script.rulings !== undefined)

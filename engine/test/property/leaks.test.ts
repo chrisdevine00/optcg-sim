@@ -129,10 +129,12 @@ export function leakGame(
 
 /** Ids `viewer` cannot see. A Life card on a damage decision is hidden from the non-owner only. */
 function hiddenFrom(s: State, viewer: PlayerId): string[] {
-  const top = s.stack[s.stack.length - 1];
-  const pending = top?.f === 'damage' ? top.pending : null;
+  // A damage frame at any depth (an effect frame can sit on it, as with `damageDealt`): its owner
+  // has seen the Life card being checked (as `determinize.ts` does).
+  const pending = new Set<string>();
+  for (const f of s.stack) if (f.f === 'damage' && f.pending) pending.add(f.pending);
   return Object.keys(s.cards).filter(
-    (id) => !canSee(s, id, viewer) && !(id === pending && s.cards[id]!.owner === viewer),
+    (id) => !canSee(s, id, viewer) && !(pending.has(id) && s.cards[id]!.owner === viewer),
   );
 }
 

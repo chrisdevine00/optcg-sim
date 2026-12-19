@@ -1,0 +1,19 @@
+{
+  "id": "OP03-110",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569103",
+      "date": "2026-12-18",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "fields": {
+    "triggerText": {
+      "value": "You may trash 1 card from your hand: Play this card.",
+      "upstream": null,
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569103"
+    }
+  }
+}

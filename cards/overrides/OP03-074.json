@@ -1,0 +1,22 @@
+{
+  "id": "OP03-074",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569103",
+      "date": "2026-12-18",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "[Main] DON!! −1",
+      "replace": "[Main] DON!! −2",
+      "note": "Upstream has DON!! −1; the official list prints DON!! −2.",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569103"
+    }
+  ],
+  "note": "Fix from the every-card OP-03 audit (2026-12-19, docs/research/m6b-audit/OP-03.md section 5); verified by hand against the cached official list (series 569103) at scripting: the patched text matches it."
+}

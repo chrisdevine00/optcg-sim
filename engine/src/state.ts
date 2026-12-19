@@ -50,6 +50,12 @@ export interface Def {
    */
   alsoNamed?: string[];
   /**
+   * "When your deck is reduced to 0, you win the game instead of losing" (`rules.deckOutWins`, OP-03
+   * wave G2, OP03-040): read on the Leader at rule processing, unless the Leader is negated
+   * (QA-OP09 Q28, Q33, Q37). Absent for every other card.
+   */
+  deckOutWins?: true;
+  /**
    * The card is treated as having every card name, type and attribute (`EVENT_LEADERS`, defs.ts: the
    * six-colour event Leader). A name, type or attribute check of this card holds.
    */
@@ -126,6 +132,8 @@ export type Duration =
 export type ModKind =
   | 'power'
   | 'cost'
+  /** "Set the cost of ... to N" (OP-03 wave G3): the base cost, under every `cost` change. */
+  | 'baseCost'
   | 'basePower'
   | 'grant'
   /** "gains the <Slash> attribute" (M6b wave 7 G59): `attribute` is added to the printed ones. */
@@ -326,6 +334,11 @@ export type Frame =
       zero?: true;
       /** Life cards this damage has taken so far: `damageTaken` fires when it ends with any (G43). */
       taken?: number;
+      /**
+       * The `trigger` decision for `pending` waits for the `damageDealt` watchers to resolve (OP-03
+       * wave G1). Set only when one fired.
+       */
+      ask?: true;
     }
   | {
       f: 'ko';

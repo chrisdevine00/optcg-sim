@@ -8,7 +8,7 @@
  * unreplaceable step.
  */
 import type { GameEvent, InstanceId, PlayerId } from '../api.ts';
-import { deriveLive, restBlocked } from '../derive.ts';
+import { deriveLive, isNegated, restBlocked } from '../derive.ts';
 import type { Draft } from '../draft.ts';
 import { faceUpLifeToDeckBottom } from '../effects/eval.ts';
 import { shuffle } from '../rng.ts';
@@ -499,12 +499,31 @@ export function ruleProcessing(d: Draft): void {
   dt.clear();
   dz.clear();
   if (losers.length === 0) return;
+  // "When your deck is reduced to 0, you win the game instead of losing, according to the rules"
+  // (OP-03 wave G2, OP03-040): a deck-out of a player whose Leader has the rule, not negated
+  // (QA-OP09 Q28, Q33, Q37), is a win instead; the other player's defeat at the same check is then
+  // moot (audit R23). Both: a draw.
+  const winners = losers.filter((l) => l.reason === 'deck out' && deckOutWins(d, l.p));
+  if (winners.length === 1) {
+    endGame(d, { winner: winners[0]!.p, reason: 'deck out (rule)' });
+    return;
+  }
+  if (winners.length === 2) {
+    endGame(d, { draw: 'bothLost' });
+    return;
+  }
   if (losers.length === 2) {
     endGame(d, { draw: 'bothLost' });
   } else {
     const l = losers[0]!;
     endGame(d, { winner: other(l.p), reason: l.reason });
   }
+}
+
+function deckOutWins(d: Draft, p: PlayerId): boolean {
+  const leader = d.ro(p).leader;
+  const c = d.s.cards[leader];
+  return !!c && d.s.defs[c.card]!.deckOutWins === true && !isNegated(d.s, leader);
 }
 
 export function endGame(d: Draft, result: NonNullable<Draft['s']['result']>): void {

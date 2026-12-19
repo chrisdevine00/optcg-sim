@@ -1,0 +1,20 @@
+{
+  "id": "OP03-051",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569103",
+      "date": "2026-12-19",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "fields": {
+    "name": {
+      "value": "Bell-mère",
+      "upstream": "Bell-mere",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569103"
+    }
+  },
+  "note": "Fix from the every-card OP-03 audit (2026-12-19, docs/research/m6b-audit/OP-03.md section 5). Name, stats, attribute, types and text read by hand against the cached official list (series 569103) on 2026-12-19 (OP-03 engine wave): the accented name is the official one; the rest matches cards/data."
+}

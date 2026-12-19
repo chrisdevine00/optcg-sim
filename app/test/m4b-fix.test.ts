@@ -22,6 +22,7 @@ describe('every modifier kind has words (review M4b-12)', () => {
   const kinds: Record<ModKind, true> = {
     power: true, // logged as PowerModified, not ModifierAdded
     cost: true,
+    baseCost: true,
     basePower: true,
     grant: true,
     cannotBeKOd: true,

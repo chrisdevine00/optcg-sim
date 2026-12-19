@@ -36,6 +36,9 @@ describe('OP04-061 Tom', () => {
 
   it('is offered from the field only', () => {
     const g = mk({ leader: WS_LEADER, hand: [ID] });
-    expect(g.legal().some((a) => a.type === 'activate')).toBe(false);
+    // (the Leader, OP03-058 Iceburg, has an [Activate: Main] of its own since it was scripted)
+    expect(
+      g.legal().some((a) => a.type === 'activate' && a.card === g.find('p1', 'hand', ID)),
+    ).toBe(false);
   });
 });

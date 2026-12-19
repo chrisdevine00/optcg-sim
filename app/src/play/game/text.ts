@@ -86,6 +86,8 @@ export function modifierWords(e: GameEvent): string {
       return `base power ${num(amount)}`;
     case 'cost':
       return `cost ${signed}`;
+    case 'baseCost':
+      return `cost set to ${num(amount)}`;
     case 'cannotDraw':
       return 'cannot draw with effects';
     case 'cannotSetDon':
