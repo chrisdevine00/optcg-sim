@@ -4,7 +4,8 @@ import { addMost, don, expectDecision, option, trash } from './helpers.ts';
 import { activate, FOXY_L, ids, mk, offeredAb } from './helpers-op07g3.ts';
 
 const ID = 'OP07-074';
-const start = (leader: string) => mk({ leader, characters: [ID], costArea: { active: 2, rested: 0 } });
+const start = (leader: string) =>
+  mk({ leader, characters: [ID], costArea: { active: 2, rested: 0 } });
 
 describe('OP07-074 Monda', () => {
   it('[Activate: Main] trash this Character: with a {Foxy Pirates} Leader adds 1 DON!! from the DON!! deck, rested', () => {

@@ -7,8 +7,11 @@ const ID = 'OP07-062';
 const opp = { costArea: { active: 5, rested: 0 } };
 
 describe('OP07-062 Vinsmoke Reiju', () => {
-  it('[On Play] with DON!! on your field equal to or fewer than the opponent\'s: returns up to 1 {The Vinsmoke Family} Character with a cost of 1', () => {
-    const g = mk({ hand: [ID], characters: [SANJI, NIJI], costArea: { active: 5, rested: 0 } }, opp);
+  it("[On Play] with DON!! on your field equal to or fewer than the opponent's: returns up to 1 {The Vinsmoke Family} Character with a cost of 1", () => {
+    const g = mk(
+      { hand: [ID], characters: [SANJI, NIJI], costArea: { active: 5, rested: 0 } },
+      opp,
+    );
     play(g, ID);
     expectDecision(g, 'choose', 'p1');
     expect(canPick(g, g.find('p1', 'characters', NIJI))).toBe(false);
@@ -33,7 +36,11 @@ describe('OP07-062 Vinsmoke Reiju', () => {
 
   it('DON!! given to Characters count as on the field: 4 in the cost area + 2 given is more than 5', () => {
     const g = mk(
-      { hand: [ID], characters: [SANJI, { card: NIJI, don: 2 }], costArea: { active: 4, rested: 0 } },
+      {
+        hand: [ID],
+        characters: [SANJI, { card: NIJI, don: 2 }],
+        costArea: { active: 4, rested: 0 },
+      },
       opp,
     );
     play(g, ID);

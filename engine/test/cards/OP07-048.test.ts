@@ -6,7 +6,8 @@ import { activate, ids, mk, offeredAb, WL } from './helpers-op07g3.ts';
 const ID = 'OP07-048';
 const start = (top: string, don2 = { active: 2, rested: 0 }) =>
   mk({ characters: [ID], deck: [top, ...times(8, BLUE)], costArea: don2 });
-const use = (g: ReturnType<typeof start>) => activate(g, g.find('p1', 'characters', ID), 'activate');
+const use = (g: ReturnType<typeof start>) =>
+  activate(g, g.find('p1', 'characters', ID), 'activate');
 /** Settle an order decision if one is open. */
 const settle = (g: ReturnType<typeof start>) => {
   while (dec(g)?.kind === 'order') g.act(g.legal().find((a) => a.type === 'order')!);

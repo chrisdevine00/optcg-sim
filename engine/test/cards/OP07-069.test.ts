@@ -43,7 +43,7 @@ describe('OP07-069 Pickles', () => {
     expect(ids(g, 'p1', 'characters')).toEqual([KOMEI]);
   });
 
-  it('only your opponent\'s effects are stopped: your own effect can K.O. a protected Character', () => {
+  it("only your opponent's effects are stopped: your own effect can K.O. a protected Character", () => {
     const g = start(3, 4);
     koBy(g, KOMEI, 'p1');
     expect(ids(g, 'p1', 'characters')).not.toContain(KOMEI);

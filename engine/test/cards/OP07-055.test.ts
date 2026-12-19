@@ -40,9 +40,12 @@ describe('OP07-055 Snake Dance', () => {
     expect(g.power(g.leader('p1'))).toBe(9000);
   });
 
-  const trig = (p1: string[] = [V.c2], p2: string[] = []) => {
-    const g = damageWith(ID, { leader: PLAIN_BLUE, characters: p1, costArea: { active: 0, rested: 0 } });
-    void p2;
+  const trig = (p1: string[] = [V.c2]) => {
+    const g = damageWith(ID, {
+      leader: PLAIN_BLUE,
+      characters: p1,
+      costArea: { active: 0, rested: 0 },
+    });
     return g;
   };
 

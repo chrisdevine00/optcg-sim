@@ -1,9 +1,9 @@
 /** OP07-075 Slow-Slow Beam. */
 import { describe, expect, it } from 'vitest';
-import { accept, decline, don, expectDecision, game, none, payDon, pick, trash } from './helpers.ts';
+import { accept, decline, don, expectDecision, none, payDon, pick, trash } from './helpers.ts';
 import { counterStep, useCounter } from './helpers-luffyace.ts';
 import { FOXY_L, V } from './helpers-op07g3.ts';
-import { applyOp, withAbilities } from '../../src/testing.ts';
+import { withAbilities } from '../../src/testing.ts';
 
 const ID = 'OP07-075';
 const start = () => {
@@ -14,8 +14,6 @@ const start = () => {
   g.state = withAbilities(g.state, FOXY_L, []);
   return g;
 };
-void game;
-void applyOp;
 
 describe('OP07-075 Slow-Slow Beam', () => {
   it("[Counter] DON!! -1: gives up to 1 each of the opponent's Leader and Character -2000 power", () => {

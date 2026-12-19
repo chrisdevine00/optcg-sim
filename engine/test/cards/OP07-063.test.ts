@@ -6,7 +6,11 @@ import { canPick, FOXY_L, mk, V } from './helpers-op07g3.ts';
 const ID = 'OP07-063';
 const start = (leader?: string) =>
   mk(
-    { ...(leader ? { leader } : { leader: FOXY_L }), hand: [ID], costArea: { active: 5, rested: 0 } },
+    {
+      ...(leader ? { leader } : { leader: FOXY_L }),
+      hand: [ID],
+      costArea: { active: 5, rested: 0 },
+    },
     { characters: [V.c5, V.c6, V.c7] },
   );
 const canAttack = (g: ReturnType<typeof start>, c: string) =>

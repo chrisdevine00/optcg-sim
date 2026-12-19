@@ -4,7 +4,11 @@ import { addMost, dec, don, expectDecision, option } from './helpers.ts';
 import { FOXY_L, mk } from './helpers-op07g3.ts';
 
 const ID = 'OP07-068';
-const start = (givenDon: number, mine: { active: number; rested: number }, theirs: { active: number; rested: number }) => {
+const start = (
+  givenDon: number,
+  mine: { active: number; rested: number },
+  theirs: { active: number; rested: number },
+) => {
   const g = mk(
     { leader: FOXY_L, characters: [{ card: ID, don: givenDon }], costArea: mine },
     { costArea: theirs },
@@ -14,7 +18,7 @@ const start = (givenDon: number, mine: { active: number; rested: number }, their
 };
 
 describe('OP07-068 Hamburg', () => {
-  it('[DON!! x1][When Attacking] with DON!! on your field equal to or fewer than the opponent\'s: adds 1 DON!! from the DON!! deck, rested', () => {
+  it("[DON!! x1][When Attacking] with DON!! on your field equal to or fewer than the opponent's: adds 1 DON!! from the DON!! deck, rested", () => {
     const g = start(1, { active: 3, rested: 0 }, { active: 5, rested: 0 });
     expectDecision(g, 'choose', 'p1');
     addMost(g);

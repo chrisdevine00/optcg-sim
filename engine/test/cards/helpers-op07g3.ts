@@ -62,7 +62,12 @@ export function mk(
 }
 
 /** Change `target`'s cost by `n` for the turn (a stand-in for an effect that did it). */
-export function costMod(g: TestGame, target: string, n: number, controller: 'p1' | 'p2' = 'p1'): void {
+export function costMod(
+  g: TestGame,
+  target: string,
+  n: number,
+  controller: 'p1' | 'p2' = 'p1',
+): void {
   g.state = applyOp(g.state, {
     op: 'modifier',
     mod: { kind: 'cost', target, amount: n, duration: { kind: 'thisTurn', turn: 3 }, controller },

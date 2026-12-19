@@ -1,7 +1,17 @@
 /** OP07-058 Island of Women. */
 import { describe, expect, it } from 'vitest';
 import { expectDecision, hand, pick, trash } from './helpers.ts';
-import { activate, AMAZON, canPick, ids, KUJA, KUJA_L, mk, offeredAb, V } from './helpers-op07g3.ts';
+import {
+  activate,
+  AMAZON,
+  canPick,
+  ids,
+  KUJA,
+  KUJA_L,
+  mk,
+  offeredAb,
+  V,
+} from './helpers-op07g3.ts';
 
 const ID = 'OP07-058';
 const start = (p1: Parameters<typeof mk>[0] = {}) =>

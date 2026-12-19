@@ -33,7 +33,11 @@ describe('OP07-070 Big Bun', () => {
 
   it('given DON!! count: 6 in the cost area + 2 given is more than 7', () => {
     const g = mk(
-      { hand: [ID, KOMEI], characters: [{ card: V.c1, don: 2 }], costArea: { active: 6, rested: 0 } },
+      {
+        hand: [ID, KOMEI],
+        characters: [{ card: V.c1, don: 2 }],
+        costArea: { active: 6, rested: 0 },
+      },
       { costArea: { active: 7, rested: 0 } },
     );
     play(g, ID);
