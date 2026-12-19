@@ -7,6 +7,8 @@ Cards covered (19): OP03-001, 002, 003, 004, 005, 009, 010, 011, 012, 013, 014, 
 
 ## OP03-001 Portgas.D.Ace
 
+Both entries RESOLVED (review m6b-OP-03 R4): the project follows the newer QA-OP17 OP17-040 and CR 10-2-16-1 (rulings.md RL-18): "is attacked" activates at the [On Your Opponent's Attack] timing, before [Blocker] and Counter. QA-OP03 Q4 is superseded. Both tests are now passing `it`s of that order.
+
 1. Test: "Q&A: the "is attacked" effect comes after the Block Step, so nothing is asked before the defender may block" (kept as `it.fails`).
    Text and Q&A: the "when this Leader is attacked" effect activates after the Blocker step (a Blocker Character that takes the attack
    becomes the target, so the effect cannot be used) and before the Counter Step. The engine: right after the opponent declares the

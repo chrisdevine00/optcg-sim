@@ -21,7 +21,7 @@ describe("OP03-088 Fukurou: cannot be K.O.'d by effects; [Blocker]", () => {
     expect(effectKo({ card: V.c3 }).zone('p1', 'characters')).toHaveLength(0);
   });
 
-  it('it is still K.O.\'d in battle', () => {
+  it("it is still K.O.'d in battle", () => {
     expect(alive(battleOn({ card: ID }))).toBe(false);
   });
 });

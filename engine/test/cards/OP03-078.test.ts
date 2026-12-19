@@ -37,12 +37,17 @@ describe('OP03-078 Issho', () => {
     expect(cardsIn(g, 'p2', 'trash')).toHaveLength(2);
   });
 
-  // QA-OP03 Q33: the activating player chooses the 2 cards from the face-down hand. The engine
-  // trashes the last 2 without asking (engine gap; the review decides the fix).
-  it.fails('QA-OP03 Q33 gap: the player who activated [On Play] chooses 2 face-down cards', () => {
-    const g = mk({ hand: [ID] }, { hand: HAND6 });
-    play(g, ID);
-    expectDecision(g, 'choose', 'p1');
+  // QA-OP03 Q33: the hand is face-down, so the pick is random from the seeded RNG (`blind`), with no
+  // decision; the same seed gives the same pair. Over several seeds more than one pair is trashed.
+  it('QA-OP03 Q33: the 2 cards are a random pick (more than one pair over seeds, none a decision)', () => {
+    const pairs = new Set<string>();
+    for (let seed = 1; seed <= 20; seed++) {
+      const g = mk({ hand: [ID] }, { hand: HAND6 }, { seed });
+      play(g, ID);
+      expectDecision(g, 'main', 'p1');
+      pairs.add(cardsIn(g, 'p2', 'trash').sort().join('+'));
+    }
+    expect(pairs.size).toBeGreaterThan(1);
   });
 
   it("with 5 cards in the opponent's hand nothing is trashed", () => {

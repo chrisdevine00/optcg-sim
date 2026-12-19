@@ -95,14 +95,12 @@ describe('OP03-070 Monkey.D.Luffy: [On Play] DON!! −1, trash a cost-5 Characte
     expect(chars(g)).toEqual([LUFFY]);
   });
 
-  // The text has no colon after "DON!! −1 (...)": it is a sentence of its own, and only "You may trash
-  // ...:" is the cost of the [Rush]. So the DON!! −1 stands without a cost-5 Character in hand.
-  it.fails(
-    'DON!! −1 is its own effect: it is offered even with no cost-5 Character in hand',
-    () => {
-      const g = game([SC3.apoo4]);
-      drive(g, 'p1');
-      expect(donOf(g, 'p1').deck).toBe(1);
-    },
-  );
+  // CR 8-3-1, 8-3-1-3: the one colon follows "from your hand", so "DON!! -1" and the trash are a single
+  // activation cost; a cost that cannot be paid in full cannot be paid at all. With no cost-5
+  // Character in hand the DON!! -1 is not paid either.
+  it('DON!! -1 and the trash are one cost (CR 8-3-1): with no cost-5 Character in hand no DON!! goes back', () => {
+    const g = game([SC3.apoo4]);
+    drive(g, 'p1');
+    expect(donOf(g, 'p1').deck).toBe(0);
+  });
 });

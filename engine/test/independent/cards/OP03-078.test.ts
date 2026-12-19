@@ -8,19 +8,19 @@
  */
 import { describe, expect, it } from 'vitest';
 import { play } from '../helpers.ts';
-import {
-  chars,
-  decider,
-  drive,
-  hand,
-  kind,
-  mine,
-  theirs,
-  trash,
-  V,
-} from './helpers-op03-ind-g4.ts';
+import { scenario } from '../../fixtures/index.ts';
+import { side } from './kit.ts';
+import { chars, drive, hand, kind, LD3, mine, theirs, trash, V } from './helpers-op03-ind-g4.ts';
 
 const ISSHO = 'OP03-078';
+const seeded = (seed: number) => {
+  const g = scenario({
+    seed,
+    p1: side(LD3.kaido, V.c1, { hand: [ISSHO], costArea: { active: 10, rested: 0 } }),
+    p2: side(LD3.luffy, V.c1, { hand: H6, costArea: { active: 10, rested: 0 } }),
+  });
+  return g;
+};
 const H6 = [V.c1, V.c2, V.c3, V.c4, V.c5, V.c6];
 
 function played(p2hand: string[]) {
@@ -42,17 +42,19 @@ describe('OP03-078 Issho: [DON!! x1] [Your Turn] −3 cost to all opposing Chara
     expect(trash(g, 'p2')).toHaveLength(2);
   });
 
-  // QA-OP03: the activating player chooses the 2 cards from the opponent's face-down hand.
-  it.fails(
-    'QA-OP03: I am asked to choose the 2 cards (the opponent’s cost-5 and cost-6 cards)',
-    () => {
-      const g = played(H6);
-      expect(kind(g)).toBe('choose');
-      expect(decider(g)).toBe('p1');
-      drive(g, 'p1', { want: [g.find('p2', 'hand', V.c5), g.find('p2', 'hand', V.c6)] });
-      expect(trash(g, 'p2').sort()).toEqual([V.c5, V.c6].sort());
-    },
-  );
+  // QA-OP03 Q33: the hand is face-down, so the engine takes the 2 cards at random from the seeded RNG
+  // (`blind`), with no decision. Over several seeds more than one pair is trashed.
+  it('the 2 cards are a random pick (no decision; more than one pair over several seeds)', () => {
+    const pairs = new Set<string>();
+    for (let seed = 1; seed <= 20; seed++) {
+      const g = seeded(seed);
+      play(g, g.find('p1', 'hand', ISSHO));
+      expect(kind(g)).toBe('main');
+      expect(trash(g, 'p2')).toHaveLength(2);
+      pairs.add(trash(g, 'p2').sort().join('+'));
+    }
+    expect(pairs.size).toBeGreaterThan(1);
+  });
 
   it('[On Play] with 7 cards in hand: exactly 2 are trashed', () => {
     const g = played([...H6, V.c7]);

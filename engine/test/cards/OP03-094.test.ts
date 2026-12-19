@@ -71,11 +71,7 @@ describe('OP03-094 Air Door: [Main]', () => {
 
 describe('OP03-094 Air Door: [Trigger]', () => {
   it('plays up to 1 black Character with a cost of 3 or less from the trash', () => {
-    const g = damageGame(
-      ID,
-      { leader: OTHER_LEADER, trash: [NAVY.c3, CP.c4, V.c1, NAVY.c2] },
-      {},
-    );
+    const g = damageGame(ID, { leader: OTHER_LEADER, trash: [NAVY.c3, CP.c4, V.c1, NAVY.c2] }, {});
     g.act({ type: 'trigger', activate: true });
     expect(canPick(g, g.find('p1', 'trash', NAVY.c3))).toBe(true); // cost 3: the boundary
     expect(canPick(g, g.find('p1', 'trash', NAVY.c2))).toBe(true);

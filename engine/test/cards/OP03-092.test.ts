@@ -16,11 +16,7 @@ describe('OP03-092 Rob Lucci', () => {
     settleOrder(g);
     expect(rush(g)).toBe(true);
     expect(trash(g, 'p1')).toEqual([V.c1]);
-    expect(
-      cardsIn(g, 'p1', 'deck')
-        .slice(-2)
-        .sort(),
-    ).toEqual([CP.c2, CP.c3].sort());
+    expect(cardsIn(g, 'p1', 'deck').slice(-2).sort()).toEqual([CP.c2, CP.c3].sort());
   });
 
   it('with 3 "CP" cards, exactly 2 are chosen; a non-"CP" card is not a candidate', () => {
@@ -28,9 +24,9 @@ describe('OP03-092 Rob Lucci', () => {
     play(g, ID);
     accept(g);
     expectDecision(g, 'choose', 'p1');
-    expect(g.legal().some((a) => a.type === 'pick' && a.choice === g.find('p1', 'trash', V.c1))).toBe(
-      false,
-    );
+    expect(
+      g.legal().some((a) => a.type === 'pick' && a.choice === g.find('p1', 'trash', V.c1)),
+    ).toBe(false);
     pick(g, [g.find('p1', 'trash', CP.c2), g.find('p1', 'trash', CP.c4)]);
     settleOrder(g);
     expect(rush(g)).toBe(true);

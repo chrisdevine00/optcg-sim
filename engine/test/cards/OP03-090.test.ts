@@ -48,9 +48,7 @@ describe('OP03-090 Blueno', () => {
         id: 'k',
         kind: 'activate',
         when: 'activateMain',
-        effect: [
-          { do: { ko: { from: 'characters', owner: 'opponent', pick: { exactly: 2 } } } },
-        ],
+        effect: [{ do: { ko: { from: 'characters', owner: 'opponent', pick: { exactly: 2 } } } }],
       } as Ability,
     ]);
     g.act({ type: 'activate', card: g.find('p2', 'characters', V.c1), ability: 'k' });

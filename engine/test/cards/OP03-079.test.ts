@@ -11,7 +11,7 @@ describe("OP03-079 Vergo: [DON!! x1] This Character cannot be K.O.'d in battle",
     expect(alive(battleOn({ card: ID, don: 1 }))).toBe(true);
   });
 
-  it('without a DON!! given it is K.O.\'d in battle', () => {
+  it("without a DON!! given it is K.O.'d in battle", () => {
     expect(alive(battleOn({ card: ID }))).toBe(false);
   });
 

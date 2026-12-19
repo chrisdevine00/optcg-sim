@@ -229,16 +229,16 @@
   {
    "n": 33,
    "card": "OP03-078",
-   "verdict": "engine-gap",
-   "about": "The activating player chooses the 2 cards from the face-down hand. The engine trashes the last 2 without asking (engine gap: no choice decision; the review decides the fix).",
-   "test": "engine/test/cards/OP03-078.test.ts > QA-OP03 Q33 gap"
+   "verdict": "tested",
+   "about": "The activating player chooses the 2 cards from the face-down hand. The engine picks the 2 at random from the seeded RNG (`blind`), with no decision: a face-down choice gives the chooser no more information than a random pick, the project's reading for every face-down hand trash (review m6b-OP-03 R3).",
+   "test": "engine/test/cards/OP03-078.test.ts > QA-OP03 Q33: the 2 cards are a random pick"
   },
   {
    "n": 34,
    "card": "OP03-078",
    "verdict": "not-applicable",
    "about": "The opponent may rearrange their hand before the 2 cards are chosen.",
-   "note": "Moot while Q33 is an engine gap: the engine picks the 2 cards uniformly at random, so no order can matter. If Q33 is fixed (the player chooses face-down), the opponent must be allowed to rearrange first."
+   "note": "The random pick stands for any arrangement: a uniformly random pick is the same whatever order the owner left the hand in, so no rearranging step is needed (review m6b-OP-03 R3)."
   },
   {
    "n": 35,

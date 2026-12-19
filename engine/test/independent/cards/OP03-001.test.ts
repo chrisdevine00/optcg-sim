@@ -136,14 +136,14 @@ describe('OP03-001 Ace: trash Events/Stages from hand for +1000 each during this
     expect(g.life('p1')).toBe(4);
   });
 
-  it.fails(
-    'Q&A: the "is attacked" effect comes after the Block Step, so nothing is asked before the defender may block',
-    () => {
-      const g = theirs();
-      attackLeader(g);
-      expect(kind(g)).toBe('block');
-    },
-  );
+  // QA-OP17 OP17-040 (newer than QA-OP03 Q4; RL-18, CR 10-2-16-1): "is attacked" activates at the
+  // [On Your Opponent's Attack] timing, before the defender's [Blocker] and Counter.
+  it('QA-OP17: the "is attacked" effect is asked before the Block Step, so the defender is asked first', () => {
+    const g = theirs();
+    attackLeader(g);
+    expect(kind(g)).toBe('choose');
+    expect(decision(g)?.player).toBe('p1');
+  });
 
   it('Q&A: no effect when my Character is attacked instead of my Leader', () => {
     const g = theirs({ characters: [{ card: SC.c1, rested: true }] });
@@ -154,16 +154,15 @@ describe('OP03-001 Ace: trash Events/Stages from hand for +1000 each during this
     expect(hand(g, 'p1')).toHaveLength(3);
   });
 
-  it.fails(
-    'Q&A: if a Blocker Character takes the attack, the Leader is not attacked and nothing is trashed',
-    () => {
-      const g = theirs({ characters: [BLOCKER] });
-      attackLeader(g);
-      expect(kind(g)).toBe('block');
-      act(g, { type: 'block', blocker: g.find('p1', 'characters', BLOCKER) });
-      expect(decision(g)?.kind).not.toBe('choose');
-      expect(hand(g, 'p1')).toHaveLength(3);
-      expect(pow(g, g.leader('p1'))).toBe(5000);
-    },
-  );
+  it('QA-OP17: the effect is asked before a Blocker is chosen; a block afterwards leaves the +1000 on a Leader no longer attacked', () => {
+    const g = theirs({ characters: [BLOCKER] });
+    attackLeader(g);
+    expect(kind(g)).toBe('choose');
+    choose(g, [g.find('p1', 'hand', STAGE)]);
+    expect(kind(g)).toBe('block');
+    act(g, { type: 'block', blocker: g.find('p1', 'characters', BLOCKER) });
+    expect(decision(g)?.kind).not.toBe('choose');
+    expect(hand(g, 'p1')).toHaveLength(2);
+    expect(pow(g, g.leader('p1'))).toBe(6000);
+  });
 });

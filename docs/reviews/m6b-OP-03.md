@@ -101,3 +101,14 @@
 - OP-03 tests (author, wave, independent), `cards/test` (the coverage report is current), `engine/test/qa` and the goldens: 275 files, 11,657 tests, 11,650 pass, 5 expected fails (R3, R4); **2 fail**: `engine/test/independent/cards/OP03-017.test.ts` (R2).
 - Full `vitest run` at the head (before the review files): 5,086 files, 5,051 pass, **1 fails**, 34 skipped; 51,603 tests pass, 38 expected fails, **2 fail**: the two OP03-017 tests of R2. No other set's test broke on an OP-03 stand-in; the goldens, the QA tests and the drill tests pass.
 - Review tests: `engine/test/cards/review-op03/probes.test.ts` 8 pass; `engine/test/property/op03-games.test.ts` 2 pass (800 games at the review's count, 40 by default). Temporary `leaks`, `skeleton-diff` and `projection` wrappers on OP-03 decks at `ENGINE_GAMES=2000`: 11 of 12 pass, the twelfth is R5 and passes with R5's fix (deleted).
+
+## Fix round
+
+Runbook step g, on `cards/OP-03` at `d12a8840`. Tests, ledger and docs only; no script, engine or script file changed.
+
+- **R1:** `npx prettier --write` on the ten group 4 author tests (`OP03-073, -074, -079, -080, -081, -088, -090, -092, -093, -094`); `npm run lint` passes.
+- **R2:** the two OP03-017 independent tests (Counter Step, 0 active DON!!) strip OP03-001's abilities (`withAbilities(g.state, LD3.ace, [])`) so the stand-in Leader only supplies the {Whitebeard Pirates} type; the checks are unchanged.
+- **R3:** ledger Q33 is `tested` (the engine's seeded random pick for a face-down hand, `blind`), Q34 stays `not-applicable` with the reason that a random pick is the same for any arrangement. The author and independent `it.fails` are now passing tests of the real behaviour: no decision, 2 cards trashed, more than one pair over 20 seeds. `DISAGREEMENTS-OP-03-g4.md` marks it resolved.
+- **R4:** the two Ace `it.fails` are passing tests of the QA-OP17 OP17-040 order (the defender is asked before the Block Step; a block afterwards leaves the +1000 on a Leader no longer attacked); the Luffy `it.fails` is a passing test of CR 8-3-1-3 (no cost-5 Character: no DON!! paid). `DISAGREEMENTS-OP-03-g1.md` and `-g4.md` mark all three resolved with the citations.
+- **R5:** `hiddenFrom` in `engine/test/property/leaks.test.ts` collects the `pending` of every `damage` frame on the stack, as `determinize.ts` does.
+- **R6:** not in this round (nits, deferred).

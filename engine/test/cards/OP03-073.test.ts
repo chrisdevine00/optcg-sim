@@ -1,15 +1,7 @@
 /** OP03-073 Hull Dismantler Slash (Event, cost 1). */
 import { describe, expect, it } from 'vitest';
 import { accept, decline, don, expectDecision, none, payDon, pick, play } from './helpers.ts';
-import {
-  canPick,
-  damageGame,
-  gone,
-  mk,
-  OTHER_LEADER,
-  V,
-  WS_LEADER,
-} from './helpers-op03g4.ts';
+import { canPick, damageGame, gone, mk, OTHER_LEADER, V, WS_LEADER } from './helpers-op03g4.ts';
 
 const ID = 'OP03-073';
 const start = (leader: string, active = 5) =>
@@ -30,7 +22,7 @@ describe('OP03-073 Hull Dismantler Slash', () => {
     expect(don(g, 'p1').deck).toBe(before + 1);
   });
 
-  it('the Leader check is an effect condition: with another Leader the DON!! is paid and nothing is K.O.\'d', () => {
+  it("the Leader check is an effect condition: with another Leader the DON!! is paid and nothing is K.O.'d", () => {
     const g = start(OTHER_LEADER);
     const before = don(g, 'p1').deck;
     play(g, ID);
