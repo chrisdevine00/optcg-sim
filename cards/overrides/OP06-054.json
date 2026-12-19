@@ -1,0 +1,15 @@
+{
+  "id": "OP06-054",
+  "verified": false,
+  "sources": [],
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "If you have 4 or less cards",
+      "replace": "If you have 5 or less cards",
+      "note": "Upstream prints 4; Limitless prints 5, and the official Q&A (OP-06 Q24, \"became 6 or more\") agrees.",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP06-054"
+    }
+  ],
+  "note": "Text fix from the every-card OP-06 audit (2026-12-18, docs/research/m6b-audit/OP-06.md section 5); verify against the official list at scripting."
+}
