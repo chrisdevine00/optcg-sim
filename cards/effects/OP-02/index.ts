@@ -3,9 +3,126 @@ import type { CardScript } from '../../src/dsl.ts';
 import { OP02_002 } from './OP02-002.ts';
 import { OP02_005 } from './OP02-005.ts';
 import { OP02_013 } from './OP02-013.ts';
+import { OP02_022 } from './OP02-022.ts';
+import { OP02_023 } from './OP02-023.ts';
+import { OP02_024 } from './OP02-024.ts';
+import { OP02_027 } from './OP02-027.ts';
+import { OP02_029 } from './OP02-029.ts';
+import { OP02_030 } from './OP02-030.ts';
+import { OP02_031 } from './OP02-031.ts';
+import { OP02_032 } from './OP02-032.ts';
+import { OP02_034 } from './OP02-034.ts';
+import { OP02_035 } from './OP02-035.ts';
+import { OP02_036 } from './OP02-036.ts';
+import { OP02_037 } from './OP02-037.ts';
+import { OP02_040 } from './OP02-040.ts';
+import { OP02_041 } from './OP02-041.ts';
+import { OP02_042 } from './OP02-042.ts';
+import { OP02_044 } from './OP02-044.ts';
+import { OP02_045 } from './OP02-045.ts';
+import { OP02_046 } from './OP02-046.ts';
+import { OP02_047 } from './OP02-047.ts';
+import { OP02_048 } from './OP02-048.ts';
+import { OP02_050 } from './OP02-050.ts';
+import { OP02_051 } from './OP02-051.ts';
+import { OP02_052 } from './OP02-052.ts';
+import { OP02_056 } from './OP02-056.ts';
+import { OP02_057 } from './OP02-057.ts';
+import { OP02_058 } from './OP02-058.ts';
+import { OP02_059 } from './OP02-059.ts';
+import { OP02_061 } from './OP02-061.ts';
+import { OP02_062 } from './OP02-062.ts';
+import { OP02_063 } from './OP02-063.ts';
 import { OP02_064 } from './OP02-064.ts';
+import { OP02_065 } from './OP02-065.ts';
+import { OP02_066 } from './OP02-066.ts';
+import { OP02_067 } from './OP02-067.ts';
 import { OP02_068 } from './OP02-068.ts';
+import { OP02_069 } from './OP02-069.ts';
+import { OP02_070 } from './OP02-070.ts';
 import { OP02_071 } from './OP02-071.ts';
+import { OP02_073 } from './OP02-073.ts';
+import { OP02_074 } from './OP02-074.ts';
+import { OP02_100 } from './OP02-100.ts';
+import { OP02_101 } from './OP02-101.ts';
+import { OP02_102 } from './OP02-102.ts';
+import { OP02_103 } from './OP02-103.ts';
+import { OP02_104 } from './OP02-104.ts';
+import { OP02_105 } from './OP02-105.ts';
+import { OP02_106 } from './OP02-106.ts';
+import { OP02_110 } from './OP02-110.ts';
+import { OP02_111 } from './OP02-111.ts';
+import { OP02_112 } from './OP02-112.ts';
+import { OP02_113 } from './OP02-113.ts';
+import { OP02_114 } from './OP02-114.ts';
+import { OP02_115 } from './OP02-115.ts';
+import { OP02_117 } from './OP02-117.ts';
+import { OP02_118 } from './OP02-118.ts';
+import { OP02_119 } from './OP02-119.ts';
+import { OP02_120 } from './OP02-120.ts';
+import { OP02_121 } from './OP02-121.ts';
 
-const SET: readonly CardScript[] = [OP02_002, OP02_005, OP02_013, OP02_064, OP02_068, OP02_071];
+const SET: readonly CardScript[] = [
+  OP02_002,
+  OP02_005,
+  OP02_013,
+  OP02_022,
+  OP02_023,
+  OP02_024,
+  OP02_027,
+  OP02_029,
+  OP02_030,
+  OP02_031,
+  OP02_032,
+  OP02_034,
+  OP02_035,
+  OP02_036,
+  OP02_037,
+  OP02_040,
+  OP02_041,
+  OP02_042,
+  OP02_044,
+  OP02_045,
+  OP02_046,
+  OP02_047,
+  OP02_048,
+  OP02_050,
+  OP02_051,
+  OP02_052,
+  OP02_056,
+  OP02_057,
+  OP02_058,
+  OP02_059,
+  OP02_061,
+  OP02_062,
+  OP02_063,
+  OP02_064,
+  OP02_065,
+  OP02_066,
+  OP02_067,
+  OP02_068,
+  OP02_069,
+  OP02_070,
+  OP02_071,
+  OP02_073,
+  OP02_074,
+  OP02_100,
+  OP02_101,
+  OP02_102,
+  OP02_103,
+  OP02_104,
+  OP02_105,
+  OP02_106,
+  OP02_110,
+  OP02_111,
+  OP02_112,
+  OP02_113,
+  OP02_114,
+  OP02_115,
+  OP02_117,
+  OP02_118,
+  OP02_119,
+  OP02_120,
+  OP02_121,
+];
 export default SET;
