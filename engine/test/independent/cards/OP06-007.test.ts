@@ -40,7 +40,7 @@ describe('OP06-007 Shanks', () => {
     expect(offered(g)).toEqual([NF.p10000, NF.p5000].sort());
   });
 
-  it('with only a 12000 power Character on the other side nothing can be K.O.\'d', () => {
+  it("with only a 12000 power Character on the other side nothing can be K.O.'d", () => {
     const g = game([NF.p12000]);
     playFromHand(g, SHANKS);
     run(g);
@@ -64,7 +64,7 @@ describe('OP06-007 Shanks', () => {
     expect(kind(g)).toBe('main');
   });
 
-  it('only the opponent\'s Characters are offered, not my own', () => {
+  it("only the opponent's Characters are offered, not my own", () => {
     const g = game([NF.p5000], [NF.p3000]);
     playFromHand(g, SHANKS);
     expect(offered(g)).toEqual([NF.p5000]);

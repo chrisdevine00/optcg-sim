@@ -29,7 +29,7 @@ function attacked(p1chars: unknown[], p2: Parameters<typeof pos>[1]) {
 }
 
 describe('OP06-012 Bear.King', () => {
-  it('opposing Leader with 6000 base power (Newgate): not K.O.\'d in battle by an 8000 attacker', () => {
+  it("opposing Leader with 6000 base power (Newgate): not K.O.'d in battle by an 8000 attacker", () => {
     const g = attacked([{ card: BEAR, rested: true }], {
       leader: LEADER.newgate,
       characters: [NF.p8000],
@@ -38,12 +38,12 @@ describe('OP06-012 Bear.King', () => {
     expect(trash(g)).toEqual([]);
   });
 
-  it('opposing Character with 6000+ base power (the attacker itself, 8000): not K.O.\'d in battle', () => {
+  it("opposing Character with 6000+ base power (the attacker itself, 8000): not K.O.'d in battle", () => {
     const g = attacked([{ card: BEAR, rested: true }], { characters: [NF.p8000] });
     expect(chars(g)).toEqual([BEAR]);
   });
 
-  it('no opposing Leader or Character with 6000+ base power: it is K.O.\'d in battle as usual', () => {
+  it("no opposing Leader or Character with 6000+ base power: it is K.O.'d in battle as usual", () => {
     // The attacker is a 5000 base Character with 3 DON!! (8000 power): base power is below 6000.
     const g = pos(
       { characters: [{ card: BEAR, rested: true }] },
@@ -78,7 +78,7 @@ describe('OP06-012 Bear.King', () => {
     expect(trash(g)).toEqual([BEAR]);
   });
 
-  it('my own 6000+ Characters do not count, only the opponent\'s', () => {
+  it("my own 6000+ Characters do not count, only the opponent's", () => {
     const g = pos(
       { characters: [{ card: BEAR, rested: true }, NF.p8000] },
       { characters: [{ card: NF.p5000, don: 3 }] },

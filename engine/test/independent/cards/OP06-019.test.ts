@@ -57,7 +57,7 @@ describe('OP06-019 Blue Dragon Seal Water Stream', () => {
     expect(offered(g)).toEqual([NF.p3000, NF.p5000].sort());
   });
 
-  it('[Main]: only the opponent\'s Characters, not my own', () => {
+  it("[Main]: only the opponent's Characters, not my own", () => {
     const g = main([NF.p5000]);
     playFromHand(g, STREAM);
     expect(offered(g)).toEqual([NF.p5000]);
@@ -87,7 +87,7 @@ describe('OP06-019 Blue Dragon Seal Water Stream', () => {
     expect(trash(g)).toEqual([STREAM]);
   });
 
-  it('[Main]: with only 6000+ Characters opposite, nothing can be K.O.\'d', () => {
+  it("[Main]: with only 6000+ Characters opposite, nothing can be K.O.'d", () => {
     const g = main([NF.p6000]);
     playFromHand(g, STREAM);
     run(g);

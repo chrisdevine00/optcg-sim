@@ -63,7 +63,7 @@ describe('OP06-006 Saga', () => {
     expect(pw(g, s)).toBe(8000);
   });
 
-  it('the +1000 lasts until the start of my next turn: still there on the opponent\'s turn, gone on mine', () => {
+  it("the +1000 lasts until the start of my next turn: still there on the opponent's turn, gone on mine", () => {
     const g = pos({ characters: [saga(1), FILM.p3000] });
     const s = at(g, 'p1', 'characters', SAGA);
     attack(g, s, g.leader('p2'));

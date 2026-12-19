@@ -32,10 +32,7 @@ import {
 const IKAROS = 'OP06-024';
 
 function game(p2chars: string[] = [NF.p3000, NF.p5000, NF.p6000]) {
-  return pos(
-    { leader: LEADER.hody },
-    { characters: p2chars, costArea: { active: 3, rested: 0 } },
-  );
+  return pos({ leader: LEADER.hody }, { characters: p2chars, costArea: { active: 3, rested: 0 } });
 }
 
 describe('OP06-020 Hody Jones', () => {

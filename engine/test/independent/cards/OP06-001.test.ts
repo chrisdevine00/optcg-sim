@@ -90,9 +90,14 @@ describe('OP06-001 Uta', () => {
     expect(hand(g)).toEqual([FILM.p3000]);
   });
 
-  it('targets: only the opponent\'s Characters (not their Leader, not my own Characters)', () => {
+  it("targets: only the opponent's Characters (not their Leader, not my own Characters)", () => {
     const g = pos(
-      { leader: UTA, hand: [FILM.p3000], characters: [NF.p6000], costArea: { active: 5, rested: 0 } },
+      {
+        leader: UTA,
+        hand: [FILM.p3000],
+        characters: [NF.p6000],
+        costArea: { active: 5, rested: 0 },
+      },
       { characters: [NF.p4000, NF.p5000] },
     );
     attack(g, g.leader('p1'), g.leader('p2'));
@@ -101,7 +106,7 @@ describe('OP06-001 Uta', () => {
     expect(offered(g)).toEqual([NF.p4000, NF.p5000].sort());
   });
 
-  it('the -2000 lasts this turn only: the Character is back to full power on the opponent\'s turn', () => {
+  it("the -2000 lasts this turn only: the Character is back to full power on the opponent's turn", () => {
     const g = game([FILM.p3000]);
     const target = at(g, 'p2', 'characters', NF.p5000);
     attack(g, g.leader('p1'), g.leader('p2'));

@@ -99,7 +99,10 @@ describe('OP06-013 Monkey.D.Luffy', () => {
 
   it('[Trigger]: activates the [On Play] effect from the Life area (QA: the card is not played)', () => {
     const g = pos(
-      { life: [LUFFY, NF.mohji, NF.mohji], deck: [FILM.p3000, NF.p3000, NF.p4000, ...Array(7).fill(PAD)] },
+      {
+        life: [LUFFY, NF.mohji, NF.mohji],
+        deck: [FILM.p3000, NF.p3000, NF.p4000, ...Array(7).fill(PAD)],
+      },
       { characters: [NF.p5000] },
       'p2',
     );
@@ -117,7 +120,10 @@ describe('OP06-013 Monkey.D.Luffy', () => {
 
   it('[Trigger] declined: the Luffy goes to hand as ordinary damage and nothing is looked at', () => {
     const g = pos(
-      { life: [LUFFY, NF.mohji, NF.mohji], deck: [FILM.p3000, NF.p3000, NF.p4000, ...Array(7).fill(PAD)] },
+      {
+        life: [LUFFY, NF.mohji, NF.mohji],
+        deck: [FILM.p3000, NF.p3000, NF.p4000, ...Array(7).fill(PAD)],
+      },
       { characters: [NF.p5000] },
       'p2',
     );

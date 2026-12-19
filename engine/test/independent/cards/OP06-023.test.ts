@@ -31,7 +31,10 @@ const restedLeader = { card: LEADER.luffy, rested: true };
 
 describe('OP06-023 Arlong', () => {
   it('[On Play]: trashing 1 card stops the opposing rested Leader attacking on their next turn', () => {
-    const g = pos({ hand: [ARLONG, NF.p3000] }, { leader: restedLeader as never, characters: [NF.p4000] });
+    const g = pos(
+      { hand: [ARLONG, NF.p3000] },
+      { leader: restedLeader as never, characters: [NF.p4000] },
+    );
     playFromHand(g, ARLONG);
     run(g, { prefer: [at(g, 'p1', 'hand', NF.p3000), g.leader('p2')] });
     expect(trash(g)).toEqual([NF.p3000]);

@@ -32,7 +32,7 @@ describe('OP06-009 Shuraiya', () => {
     expect(kw(g, at(g, 'p1', 'characters', SHU))).toContain('Blocker');
   });
 
-  it('[When Attacking]: base power becomes the opposing Leader\'s power (6000 Newgate leader)', () => {
+  it("[When Attacking]: base power becomes the opposing Leader's power (6000 Newgate leader)", () => {
     const g = pos({ characters: [SHU] }, { leader: LEADER.newgate });
     const s = at(g, 'p1', 'characters', SHU);
     expect(pw(g, s)).toBe(4000);
@@ -50,11 +50,8 @@ describe('OP06-009 Shuraiya', () => {
     expect(pw(g, s)).toBe(6000);
   });
 
-  it('QA-OP06 Q5: a Counter that raises the opposing Leader afterwards does not raise Shuraiya\'s power', () => {
-    const g = pos(
-      { characters: [SHU] },
-      { hand: [NF.p3000], characters: [] },
-    );
+  it("QA-OP06 Q5: a Counter that raises the opposing Leader afterwards does not raise Shuraiya's power", () => {
+    const g = pos({ characters: [SHU] }, { hand: [NF.p3000], characters: [] });
     const s = at(g, 'p1', 'characters', SHU);
     attack(g, s, g.leader('p2'));
     run(g, { max: 3 });
@@ -66,7 +63,7 @@ describe('OP06-009 Shuraiya', () => {
     expect(pw(g, s)).toBe(5000);
   });
 
-  it('QA-OP06 Q4: [On Block] copies the attacking Leader\'s power with DON!! (8000), and Counters on Shuraiya still add', () => {
+  it("QA-OP06 Q4: [On Block] copies the attacking Leader's power with DON!! (8000), and Counters on Shuraiya still add", () => {
     const g = pos(
       { characters: [SHU], hand: [NF.p3000] },
       { leader: { card: LEADER.luffy, don: 3 } as never },

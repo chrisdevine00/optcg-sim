@@ -62,10 +62,7 @@ describe('OP06-015 Lily Carnation', () => {
   });
 
   it('offers only FILM Characters with 2000 to 5000 power: 2000 and 5000 yes; 1000, 6000 and non-FILM no', () => {
-    const g = game(
-      [NF.p6000],
-      [FILM2000, FILM.p5000, FILM1000, FILM.p6000, NF.p3000, NF.p5000],
-    );
+    const g = game([NF.p6000], [FILM2000, FILM.p5000, FILM1000, FILM.p6000, NF.p3000, NF.p5000]);
     activate(g, at(g, 'p1', 'characters', LILY));
     payCost(g, NF.p6000);
     expect(kind(g)).toBe('choose');

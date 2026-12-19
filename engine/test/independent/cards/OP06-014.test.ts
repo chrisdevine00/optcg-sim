@@ -110,7 +110,7 @@ describe('OP06-014 Ratchet', () => {
     void decision;
   });
 
-  it('it does not ask when I attack: only on the opponent\'s attack', () => {
+  it("it does not ask when I attack: only on the opponent's attack", () => {
     const g = pos({ hand: [FILM.p3000], characters: [RATCHET] });
     attack(g, g.leader('p1'), g.leader('p2'));
     expect(decision(g)?.player).toBe('p2');

@@ -36,13 +36,16 @@ describe('OP06-016 Raise Max', () => {
   });
 
   it('it goes to the BOTTOM: the previous top of the deck is unchanged', () => {
-    const g = pos({ characters: [RAISE], deck: [NF.p3000, NF.p4000, NF.p5000] }, { characters: [NF.p5000] });
+    const g = pos(
+      { characters: [RAISE], deck: [NF.p3000, NF.p4000, NF.p5000] },
+      { characters: [NF.p5000] },
+    );
     activate(g, at(g, 'p1', 'characters', RAISE));
     run(g);
     expect(deck(g)).toEqual([NF.p3000, NF.p4000, NF.p5000, RAISE]);
   });
 
-  it('only the opponent\'s Characters are offered, not their Leader or my own Characters', () => {
+  it("only the opponent's Characters are offered, not their Leader or my own Characters", () => {
     const g = pos({ characters: [RAISE, NF.p3000] }, { characters: [NF.p5000, NF.p4000] });
     activate(g, at(g, 'p1', 'characters', RAISE));
     expect(kind(g)).toBe('choose');

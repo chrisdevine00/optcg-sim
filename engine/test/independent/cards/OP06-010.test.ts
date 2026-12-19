@@ -3,15 +3,7 @@
  * "If your Leader has the "FILM" type, this Character gains [Blocker]."
  */
 import { describe, expect, it } from 'vitest';
-import {
-  at,
-  attack,
-  blockers,
-  kw,
-  LEADER,
-  NF,
-  pos,
-} from './helpers-op06-ind-g1.ts';
+import { at, attack, blockers, kw, LEADER, NF, pos } from './helpers-op06-ind-g1.ts';
 
 const BULLET = 'OP06-010';
 

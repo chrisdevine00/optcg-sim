@@ -188,7 +188,10 @@ export { queries };
 
 /** DON!! given in a placement list (a Leader or Characters). */
 function givenDon(s: Side): number {
-  const one = (c: unknown) => (typeof c === 'object' && c !== null && 'don' in c ? Number((c as { don?: number }).don ?? 0) : 0);
+  const one = (c: unknown) =>
+    typeof c === 'object' && c !== null && 'don' in c
+      ? Number((c as { don?: number }).don ?? 0)
+      : 0;
   return one(s.leader) + (s.characters ?? []).reduce((n, c) => n + one(c), 0);
 }
 
