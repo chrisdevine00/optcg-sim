@@ -1429,8 +1429,13 @@ function action(c: Ctx, path: string, v: unknown): void {
       fields(c, p, x, ['owner', 'n', 'place']);
       if (!isObj(x)) return;
       if (x.n === 'all') {
-        if (x.owner !== 'you' || x.place !== 'anyOrder')
-          err(c, p, "looking at all Life cards is { owner: 'you', n: 'all', place: 'anyOrder' }");
+        // Your own or (EB-01 wave G3) your opponent's whole Life area.
+        if ((x.owner !== 'you' && x.owner !== 'opponent') || x.place !== 'anyOrder')
+          err(
+            c,
+            p,
+            "looking at all Life cards is { owner: 'you' | 'opponent', n: 'all', place: 'anyOrder' }",
+          );
       } else {
         enumOf(c, `${p}.owner`, x.owner, [...P, 'any']);
         if (x.n !== 1) err(c, `${p}.n`, "expected 1 or 'all'");

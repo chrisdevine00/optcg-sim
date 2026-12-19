@@ -40,8 +40,9 @@ describe('G64 look at Life cards and place them back', () => {
     expect(bad({ lookAtLife: { owner: 'any', n: 1, place: 'topOrBottom' } })).toEqual([]);
     expect(bad({ lookAtLife: { owner: 'opponent', n: 1, place: 'topOrBottom' } })).toEqual([]);
     expect(bad({ lookAtLife: { owner: 'you', n: 'all', place: 'anyOrder' } })).toEqual([]);
-    // Looking at all of the opponent's Life, in an order, or a count that is not 1 or all.
-    expect(bad({ lookAtLife: { owner: 'opponent', n: 'all', place: 'anyOrder' } })).not.toEqual([]);
+    // All of the opponent's Life is valid since the EB-01 wave (G3, EB01-052).
+    expect(bad({ lookAtLife: { owner: 'opponent', n: 'all', place: 'anyOrder' } })).toEqual([]);
+    // Either player's whole Life, or a count that is not 1 or all.
     expect(bad({ lookAtLife: { owner: 'any', n: 'all', place: 'anyOrder' } })).not.toEqual([]);
     expect(bad({ lookAtLife: { owner: 'you', n: 2, place: 'topOrBottom' } })).not.toEqual([]);
     expect(bad({ lookAtLife: { owner: 'you', n: 1, place: 'anyOrder' } })).not.toEqual([]);

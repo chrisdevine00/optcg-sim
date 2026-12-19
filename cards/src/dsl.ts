@@ -687,14 +687,14 @@ export type Action =
   /**
    * "Look at up to 1 card from the top of your or your opponent's Life cards and place it at the top
    * or bottom of the Life cards" (`owner: 'any'`: you choose whose, or none; with `you` or
-   * `opponent` the look is not optional), or "look at all of your Life cards and place them back in
-   * any order" (G64). The cards stay in their owner's Life with the face state they had; only you
-   * see them, and you remember what you saw.
+   * `opponent` the look is not optional), or "look at all of your (your opponent's, EB-01 wave G3)
+   * Life cards and place them back in any order" (G64). The cards stay in their owner's Life with
+   * the face state they had (QA-EB01 Q20); only you see them, and you remember what you saw.
    */
   | {
       lookAtLife:
         | { owner: P | 'any'; n: 1; place: 'topOrBottom' }
-        | { owner: 'you'; n: 'all'; place: 'anyOrder' };
+        | { owner: P; n: 'all'; place: 'anyOrder' };
     }
   /**
    * "Give up to 1 of your currently given DON!! cards to 1 of your Characters" (G65): take `n` DON!!
