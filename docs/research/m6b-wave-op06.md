@@ -77,7 +77,7 @@ Logged in `docs/OPEN-QUESTIONS.md` § "Readings taken (every-card project)":
 
 ## Results
 
-The Play route is 217.0 KB gzip after the merge of the OP-07 wave, the OP-06 scripts and this wave, within its 217 KB cap (`scripts/bundle-budget.ts` passes); the cap is unchanged. It has almost no room left: the next wave that adds engine code will likely need a saving or a raise.
+The Play route was measured at 217.0 KB gzip before the last merge of main; the m6b review measured it at the batch head as 222,210 bytes gzip, 2 bytes over its 217 KB cap (222,208), so `scripts/bundle-budget.ts` failed (review R2; being fixed separately, not in this wave). The next wave that adds engine code will likely need a saving or a raise.
 
 `ENGINE_VERSION` stays as it was and the goldens are not re-recorded: no recorded game changes (the golden and record tests pass unchanged). The new destination, continuous form and player restriction are used only by the new scripts; a move cost on your own card is selected and paid as before (the protection filter only ever leaves out an opponent's card); the watcher and replacement change matters only when a cost moves an opponent's card, which before this wave only OP09-101 did, and no recorded game has OP09-101 meet such a watcher; and a record holding one of the seven cards carries a different per-game scripts hash (`scriptsVersionOf`).
 

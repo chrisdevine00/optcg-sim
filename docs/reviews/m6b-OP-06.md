@@ -116,3 +116,15 @@ Decks (`engine/test/support/op06-decks.ts`): both seats an OP-06 Leader and 50 O
 4. R4: fix the ledger rows Q50 and Q51 and delete Hiyori's `it.fails`.
 5. R5: fix the two Hody tests and the `payFromActive` helper.
 6. R6, R7: the OP09-101 replacement test; the stale lines.
+
+## Fix round
+
+Branch `cards/OP-06`, runbook step g. Each finding is its own commit.
+
+- **R1 (fixed):** `cards/effects/OP-06/OP06-116.ts` mode 1 (K.O.) no longer moves a Life card to the hand; the add stays inside the damage mode's 1-Life condition (Q61). `textHash` unchanged (text unchanged). The review's `it.fails` and the group-4 independent `it.fails` are now `it`; the author test `engine/test/cards/OP06-116.test.ts` expects no Life card after mode 1 (also when no Character is chosen). The OPEN-QUESTIONS row and `OP-06-scripting-g4.md` (R15 line and row) now give the damage-mode-only reading; `DISAGREEMENTS-OP-06-g4.md` has a "Resolved" note.
+- **R2:** not touched (another agent is making room in the Play route).
+- **R3 (fixed):** the unused `act` (OP06-006) and `C` (OP06-114) imports removed; also the `canPick` import that R4 left unused in `OP06-106.test.ts`. `npm run lint` passes.
+- **R4 (fixed):** ledger `qa_op06.json` Q50 is now OP06-106 Hiyori, "face-down, not shown to the opponent", `tested`, citing `review-op06/OP06-106-q50.test.ts`; Q51 is OP06-107 with the OP01-041 wording, citing its existing test `OP06-107.test.ts` ("cannot add itself or another card named [Kouzuki Momonosuke] (Q&A OP06 Q51)"). Hiyori's misread `it.fails` is deleted from `OP06-106.test.ts`.
+- **R5 (fixed):** `payFromActive` in `engine/test/independent/helpers.ts` now acts only when the decision's `purpose` is `cost`. The two OP06-035 `it.fails` are plain `it` tests with the choices made through `g.act` (1 Character + 1 DON!!, and 2 Characters with the opponent holding active DON!!). `DISAGREEMENTS-OP-06-g2.md` has a "Resolved" note. The helper change was run against all of `engine/test/independent`: no other test changed.
+- **R6 (fixed):** `engine/test/cards/OP09-101.test.ts` has a test with an opponent Character whose replacement is "if this would be removed by your opponent's effect, instead rest this Character": Kuzan's placement cost sees it as an opponent effect, the Character stays (rested), the cost is not paid, nothing is trashed.
+- **R7 (fixed):** `m6b-wave-op06.md` "Results" no longer claims the Play route passes (it points at R2); the g2 and g4 disagreement files carry their resolution notes.
