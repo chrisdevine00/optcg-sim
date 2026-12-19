@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-18 — OP-06 engine wave: an opponent's cost is their effect for watchers and replacements too
+
+- **Context:** the OP-06 wave (`docs/research/m6b-wave-op06.md`) lets a move cost take either player's Character or Stage to its owner's deck (OP06-043, -102, -111, -114; QA-OP06 Q19, Q48, Q52, Q53). "Cannot be removed by your opponent's effects" already treated the opponent's cost as their effect (`byOpponentEffect`, M6b-Q78), but a `removed` watcher and a `leaveField` replacement with `cause: 'opponentEffect'` did not.
+- **Decision:** both now use the same test: a cost of the opponent's that moves your card is the opponent's effect (RL-16, audit reading R4). For the deck form, an opponent's card under that protection cannot be chosen, so the ability is not offered with only such a card. The Life form (OP09-101, G61) keeps M6b-Q78 (the card may be chosen, then the cost fails); the end state is the same. Player restrictions gain `cannotAttackTarget` (OP06-026), `Dest` gains `position: 'shuffle'` (OP06-047, reused by OP05-080), and permanents gain `canAttackActive` (OP06-110).
+- **Versions:** no recorded game changes; ENGINE_VERSION and the Play cap (217 KB, now at 217.0) are unchanged.
+- **Rejected:** a cost that is not an effect for watchers (inconsistent with the protection and with RL-16); letting the protected card be chosen in the deck form (it spends [Once Per Turn] and the hand trash for nothing).
+
 ## 2026-12-18 — The Play route's cap goes to 217 KB (OP-07 engine wave)
 
 The OP-07 engine wave (four primitives: "until the end of your next turn", "your opponent reveals their hand", a replacement that rests an opponent's Character, a `rested` watcher that counts costs; `docs/research/m6b-wave-op07.md`) and its five card scripts took the Play route from 215.9 KB to 216.2 KB gzip, over its 216 KB cap. No cheap saving was found: the growth is the engine's new paths and the scripts themselves, which Play must carry. The cap is raised to 217 KB. The larger saving still available is the main thread's copy of the AI data, about 43 KB gzip, which the AI worker already holds. Rejected: trimming script labels or rulings to win back 0.2 KB (they are what the log and the review show, and the next set would need the room again).

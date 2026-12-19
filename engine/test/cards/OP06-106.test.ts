@@ -83,7 +83,12 @@ describe('OP06-106 Kouzuki Hiyori', () => {
   // has no such exclusion (the verified card text has none), so this is an expected failure until the text is settled.
   it.fails('Q50: a card named [Kouzuki Momonosuke] cannot be added to the Life cards', () => {
     const g = game(
-      { leader: HANCOCK, hand: ['OP06-106', 'OP01-041'], life: [MONET, V.c1], costArea: { active: 2, rested: 0 } },
+      {
+        leader: HANCOCK,
+        hand: ['OP06-106', 'OP01-041'],
+        life: [MONET, V.c1],
+        costArea: { active: 2, rested: 0 },
+      },
       { leader: PLAIN_BLUE },
     );
     play(g, 'OP06-106');
@@ -91,7 +96,6 @@ describe('OP06-106 Kouzuki Hiyori', () => {
     option(g, 'top');
     expect(canPick(g, g.find('p1', 'hand', 'OP01-041'))).toBe(false);
   });
-
 });
 
 void PURPLE;

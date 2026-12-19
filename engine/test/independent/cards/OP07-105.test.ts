@@ -12,14 +12,35 @@
  */
 import { describe, expect, it } from 'vitest';
 import { act, attack, decision, fill, noDefence, passBlock } from '../helpers.ts';
-import { choiceCards, choose, chooseNone, reachablePickSets, LEAD, RED, settleYes, side, theirTurn, VAN } from './kit.ts';
+import {
+  choiceCards,
+  choose,
+  chooseNone,
+  reachablePickSets,
+  LEAD,
+  RED,
+  settleYes,
+  side,
+  theirTurn,
+  VAN,
+} from './kit.ts';
 import { C, LD } from './helpers-op07-ind-g4.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
 /** p2's Thatch (8000) attacks my rested Pythagoras (6000) and K.O.s it. */
-function ko(life: number, trash: string[], attackerCard: string = VAN.thatch, p1: Partial<PlayerSpec> = {}) {
+function ko(
+  life: number,
+  trash: string[],
+  attackerCard: string = VAN.thatch,
+  p1: Partial<PlayerSpec> = {},
+) {
   const g = theirTurn(
-    side(LD.vegapunk, VAN.mohji, { life: fill(VAN.mohji, life), characters: [{ card: C.pythagoras, rested: true }], trash, ...p1 }),
+    side(LD.vegapunk, VAN.mohji, {
+      life: fill(VAN.mohji, life),
+      characters: [{ card: C.pythagoras, rested: true }],
+      trash,
+      ...p1,
+    }),
     side(LEAD.luffy, RED, { characters: [attackerCard] }),
   );
   attack(g, g.find('p2', 'characters', attackerCard), g.find('p1', 'characters', C.pythagoras));
@@ -34,7 +55,12 @@ describe('OP07-105 Pythagoras: [On K.O.] with 2 or less Life, play an {Egghead} 
     choose(g, [g.find('p1', 'trash', C.franky)]);
     const franky = g.find('p1', 'characters', C.franky);
     expect(g.card(franky).rested).toBe(true);
-    expect(g.zone('p1', 'trash').map((c) => c.card).sort()).toEqual([C.pythagoras, VAN.hajrudin].sort());
+    expect(
+      g
+        .zone('p1', 'trash')
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([C.pythagoras, VAN.hajrudin].sort());
   });
 
   it('only {Egghead} Characters with cost 4 or less are offered (cost 5 Egghead and non-Egghead are not)', () => {
@@ -76,7 +102,11 @@ describe('OP07-105 Pythagoras: [On K.O.] with 2 or less Life, play an {Egghead} 
 
   it('no [On K.O.] when Pythagoras survives the battle (weaker attacker)', () => {
     const g = theirTurn(
-      side(LD.vegapunk, VAN.mohji, { life: fill(VAN.mohji, 2), characters: [{ card: C.pythagoras, rested: true }], trash: [C.franky] }),
+      side(LD.vegapunk, VAN.mohji, {
+        life: fill(VAN.mohji, 2),
+        characters: [{ card: C.pythagoras, rested: true }],
+        trash: [C.franky],
+      }),
       side(LEAD.luffy, RED, { characters: [VAN.sai] }),
     );
     attack(g, g.find('p2', 'characters', VAN.sai), g.find('p1', 'characters', C.pythagoras));

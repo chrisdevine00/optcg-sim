@@ -13,13 +13,31 @@
  */
 import { describe, expect, it } from 'vitest';
 import { act, attack, decision, fill, passBlock } from '../helpers.ts';
-import { activate, canActivate, choiceCards, choose, chooseNone, count, myTurn, LEAD, RED, side, theirTurn, VAN } from './kit.ts';
+import {
+  activate,
+  canActivate,
+  choiceCards,
+  choose,
+  chooseNone,
+  count,
+  myTurn,
+  LEAD,
+  RED,
+  side,
+  theirTurn,
+  VAN,
+} from './kit.ts';
 import { C, LD } from './helpers-op07-ind-g4.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
 function game(life: number, p1: Partial<PlayerSpec> = {}, p2: Partial<PlayerSpec> = {}) {
   return myTurn(
-    side(LD.vegapunk, VAN.mohji, { life: fill(VAN.mohji, life), characters: [C.luffy109], deck: [VAN.hajrudin, ...fill(VAN.sunny, 10)], ...p1 }),
+    side(LD.vegapunk, VAN.mohji, {
+      life: fill(VAN.mohji, life),
+      characters: [C.luffy109],
+      deck: [VAN.hajrudin, ...fill(VAN.sunny, 10)],
+      ...p1,
+    }),
     side(LEAD.luffy, RED, { characters: [VAN.sai, VAN.hajrudin, VAN.kingdew], ...p2 }),
   );
 }

@@ -13,14 +13,34 @@
  */
 import { describe, expect, it } from 'vitest';
 import { act, attack, endTurn, fill, passBlock, play } from '../helpers.ts';
-import { chooseIfAsked, choiceCards, choose, chooseNone, LEAD, myTurn, RED, side, theirTurn, useCounter, VAN } from './kit.ts';
+import {
+  chooseIfAsked,
+  choiceCards,
+  choose,
+  chooseNone,
+  LEAD,
+  myTurn,
+  RED,
+  side,
+  theirTurn,
+  useCounter,
+  VAN,
+} from './kit.ts';
 import { C, LD, theirs } from './helpers-op07-ind-g4.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
 function mainGame(oppLife: number, p2: Partial<PlayerSpec> = {}) {
   return myTurn(
-    side(LD.vegapunk, VAN.mohji, { hand: [C.blaze], costArea: { active: 1, rested: 0 }, characters: [VAN.marco] }),
-    side(LEAD.luffy, RED, { life: fill(RED, oppLife), characters: [VAN.sai, VAN.hajrudin, VAN.kingdew], ...p2 }),
+    side(LD.vegapunk, VAN.mohji, {
+      hand: [C.blaze],
+      costArea: { active: 1, rested: 0 },
+      characters: [VAN.marco],
+    }),
+    side(LEAD.luffy, RED, {
+      life: fill(RED, oppLife),
+      characters: [VAN.sai, VAN.hajrudin, VAN.kingdew],
+      ...p2,
+    }),
   );
 }
 

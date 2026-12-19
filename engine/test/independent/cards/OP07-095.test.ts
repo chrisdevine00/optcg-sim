@@ -12,12 +12,27 @@
  */
 import { describe, expect, it } from 'vitest';
 import { act, attack, decision, fill, passBlock } from '../helpers.ts';
-import { chooseIfAsked, choose, chooseNone, settleYes, side, theirTurn, useCounter, VAN, LEAD, RED, choiceCards } from './kit.ts';
+import {
+  chooseIfAsked,
+  choose,
+  chooseNone,
+  settleYes,
+  side,
+  theirTurn,
+  useCounter,
+  VAN,
+  LEAD,
+  RED,
+  choiceCards,
+} from './kit.ts';
 import { C, LD, theirs } from './helpers-op07-ind-g4.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
 function counterGame(p1: Partial<PlayerSpec> = {}) {
-  const g = theirs({ hand: [C.ironBody], costArea: { active: 2, rested: 0 }, ...p1 }, { characters: [VAN.sai] });
+  const g = theirs(
+    { hand: [C.ironBody], costArea: { active: 2, rested: 0 }, ...p1 },
+    { characters: [VAN.sai] },
+  );
   attack(g, g.find('p2', 'characters', VAN.sai), g.leader('p1'));
   passBlock(g);
   return g;
@@ -79,7 +94,10 @@ describe('OP07-095 Iron Body: [Counter] +4000, +2000 more with 10+ in trash', ()
 describe('OP07-095 Iron Body: [Trigger] +1000 this turn', () => {
   function triggerGame() {
     const g = theirTurn(
-      side(LD.lucci, VAN.sunny, { life: [C.ironBody, ...fill(VAN.sunny, 3)], characters: [VAN.marco] }),
+      side(LD.lucci, VAN.sunny, {
+        life: [C.ironBody, ...fill(VAN.sunny, 3)],
+        characters: [VAN.marco],
+      }),
       side(LEAD.luffy, RED),
     );
     attack(g, g.leader('p2'), g.leader('p1'));

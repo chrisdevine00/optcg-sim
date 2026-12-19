@@ -11,7 +11,17 @@
  */
 import { describe, expect, it } from 'vitest';
 import { act, attack, decision, fill, passBlock, play } from '../helpers.ts';
-import { reachablePickSets, choose, count, LEAD, RED, settleYes, side, theirTurn, VAN } from './kit.ts';
+import {
+  reachablePickSets,
+  choose,
+  count,
+  LEAD,
+  RED,
+  settleYes,
+  side,
+  theirTurn,
+  VAN,
+} from './kit.ts';
 import { C, LD, mine } from './helpers-op07-ind-g4.ts';
 
 function game(life: number) {
@@ -30,8 +40,18 @@ describe('OP07-100 Edison: [On Play] with 2 or less Life, draw 2 then trash 2 fr
     expect(count(g, 'p1', 'hand')).toBe(4);
     expect(g.zone('p1', 'deck')).toHaveLength(10);
     choose(g, [g.find('p1', 'hand', VAN.sai), g.find('p1', 'hand', VAN.marco)]);
-    expect(g.zone('p1', 'hand').map((c) => c.card).sort()).toEqual([VAN.hajrudin, VAN.kingdew].sort());
-    expect(g.zone('p1', 'trash').map((c) => c.card).sort()).toEqual([VAN.sai, VAN.marco].sort());
+    expect(
+      g
+        .zone('p1', 'hand')
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([VAN.hajrudin, VAN.kingdew].sort());
+    expect(
+      g
+        .zone('p1', 'trash')
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([VAN.sai, VAN.marco].sort());
   });
 
   it('the trash pick is made after drawing: the drawn cards are among the choices', () => {
@@ -55,7 +75,12 @@ describe('OP07-100 Edison: [On Play] with 2 or less Life, draw 2 then trash 2 fr
     const g = game(2);
     play(g, g.find('p1', 'hand', C.edison));
     choose(g, [g.find('p1', 'hand', VAN.hajrudin), g.find('p1', 'hand', VAN.kingdew)]);
-    expect(g.zone('p1', 'hand').map((c) => c.card).sort()).toEqual([VAN.sai, VAN.marco].sort());
+    expect(
+      g
+        .zone('p1', 'hand')
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([VAN.sai, VAN.marco].sort());
   });
 
   it('1 Life: the condition holds', () => {
@@ -83,7 +108,10 @@ describe('OP07-100 Edison: [On Play] with 2 or less Life, draw 2 then trash 2 fr
 describe('OP07-100 Edison: [Trigger] if your Leader is [Vegapunk], play this card', () => {
   function trig(leader: string) {
     const g = theirTurn(
-      side(leader, VAN.mohji, { life: [C.edison, ...fill(VAN.mohji, 2)], deck: [VAN.hajrudin, VAN.kingdew, ...fill(VAN.sunny, 10)] }),
+      side(leader, VAN.mohji, {
+        life: [C.edison, ...fill(VAN.mohji, 2)],
+        deck: [VAN.hajrudin, VAN.kingdew, ...fill(VAN.sunny, 10)],
+      }),
       side(LEAD.luffy, RED),
     );
     attack(g, g.leader('p2'), g.leader('p1'));

@@ -13,13 +13,30 @@
  */
 import { describe, expect, it } from 'vitest';
 import { attack, decision, fill } from '../helpers.ts';
-import { accept, choiceCards, choose, chooseNone, decline, LEAD, myTurn, offered, RED, side, VAN } from './kit.ts';
+import {
+  accept,
+  choiceCards,
+  choose,
+  chooseNone,
+  decline,
+  LEAD,
+  myTurn,
+  offered,
+  RED,
+  side,
+  VAN,
+} from './kit.ts';
 import { C, LD, pickOption } from './helpers-op07-ind-g4.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
 function game(life: string[], p1: Partial<PlayerSpec> = {}) {
   const g = myTurn(
-    side(LD.vegapunk, VAN.mohji, { life, characters: [C.lucy], deck: [VAN.hajrudin, ...fill(VAN.sunny, 10)], ...p1 }),
+    side(LD.vegapunk, VAN.mohji, {
+      life,
+      characters: [C.lucy],
+      deck: [VAN.hajrudin, ...fill(VAN.sunny, 10)],
+      ...p1,
+    }),
     side(LEAD.luffy, RED, { characters: [VAN.sai, VAN.hajrudin, VAN.kingdew] }),
   );
   attack(g, g.find('p1', 'characters', C.lucy), g.leader('p2'));

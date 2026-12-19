@@ -17,7 +17,14 @@ import { VAN } from './kit.ts';
 import { C, mine, orderBy } from './helpers-op07-ind-g4.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
-const BIG: string[] = [VAN.hajrudin, VAN.kingdew, VAN.thatch, VAN.littleOars, VAN.shiki8, VAN.hajrudin];
+const BIG: string[] = [
+  VAN.hajrudin,
+  VAN.kingdew,
+  VAN.thatch,
+  VAN.littleOars,
+  VAN.shiki8,
+  VAN.hajrudin,
+];
 
 function game(trash: string[], p2: Partial<PlayerSpec> = { characters: [VAN.sai] }) {
   const g = mine({ characters: [C.luffy91], trash }, p2);
@@ -30,7 +37,11 @@ function game(trash: string[], p2: Partial<PlayerSpec> = { characters: [VAN.sai]
 function run(g: ReturnType<typeof game>['g'], place: number) {
   if (kind(g) === 'choose' && choiceCards(g).includes(VAN.sai)) chooseNone(g);
   if (kind(g) !== 'choose') return;
-  const ids = g.zone('p1', 'trash').filter((c) => BIG.includes(c.card)).slice(0, place).map((c) => c.instance);
+  const ids = g
+    .zone('p1', 'trash')
+    .filter((c) => BIG.includes(c.card))
+    .slice(0, place)
+    .map((c) => c.instance);
   if (place === 0) chooseNone(g);
   else choose(g, ids);
   orderBy(g);
@@ -56,10 +67,15 @@ describe('OP07-091 Luffy: [When Attacking] trash an opposing Character with cost
   });
 
   it('"Then" continues when nothing was trashed: cards can still be placed from the trash', () => {
-    const { g, luffy } = game([VAN.hajrudin, VAN.kingdew, VAN.thatch], { characters: [VAN.thatch] });
+    const { g, luffy } = game([VAN.hajrudin, VAN.kingdew, VAN.thatch], {
+      characters: [VAN.thatch],
+    });
     // No target of cost 2 or less: go straight to the trash pick.
     expect(choiceCards(g).sort()).toEqual([VAN.hajrudin, VAN.kingdew, VAN.thatch].sort());
-    choose(g, g.zone('p1', 'trash').map((c) => c.instance));
+    choose(
+      g,
+      g.zone('p1', 'trash').map((c) => c.instance),
+    );
     orderBy(g);
     expect(g.power(luffy)).toBe(7000);
   });
@@ -78,16 +94,30 @@ describe('OP07-091 Luffy: place Characters (cost 4+) from the trash at the botto
     run(g, 3);
     expect(g.zone('p1', 'trash')).toHaveLength(0);
     expect(g.zone('p1', 'deck')).toHaveLength(before + 3);
-    expect(g.zone('p1', 'deck').slice(-3).map((c) => c.card).sort()).toEqual([VAN.hajrudin, VAN.kingdew, VAN.thatch].sort());
+    expect(
+      g
+        .zone('p1', 'deck')
+        .slice(-3)
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([VAN.hajrudin, VAN.kingdew, VAN.thatch].sort());
     expect(g.power(luffy)).toBe(7000);
   });
 
   it('"in any order": the chosen order puts the first-named card higher in the deck', () => {
     const { g } = game([VAN.hajrudin, VAN.kingdew]);
     chooseNone(g);
-    choose(g, g.zone('p1', 'trash').map((c) => c.instance));
+    choose(
+      g,
+      g.zone('p1', 'trash').map((c) => c.instance),
+    );
     orderBy(g, ['Kingdew', 'Hajrudin']);
-    expect(g.zone('p1', 'deck').slice(-2).map((c) => c.card)).toEqual([VAN.kingdew, VAN.hajrudin]);
+    expect(
+      g
+        .zone('p1', 'deck')
+        .slice(-2)
+        .map((c) => c.card),
+    ).toEqual([VAN.kingdew, VAN.hajrudin]);
   });
 
   it('fewer than 3 placed: no bonus (2 cards, power stays 6000)', () => {

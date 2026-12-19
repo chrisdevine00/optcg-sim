@@ -1,6 +1,6 @@
 /** OP06-083 Oars. */
 import { describe, expect, it } from 'vitest';
-import { dec, expectDecision, pick, play, PLAIN_PURPLE, PURPLE } from './helpers.ts';
+import { dec, expectDecision, pick, play, PURPLE } from './helpers.ts';
 import { activate, canPick, dn, mk, offeredAb, plant, TBP, V } from './helpers-op06g3.ts';
 import { buff } from './helpers-op11g1.ts';
 import { finishBattle } from './helpers-w4sb.ts';

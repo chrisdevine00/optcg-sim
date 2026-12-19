@@ -48,7 +48,7 @@ import {
   type Frame,
   type Got,
 } from '../state.ts';
-import { restBlocked, restCostBlocked } from '../derive.ts';
+import { moveCostBlocked, restBlocked, restCostBlocked } from '../derive.ts';
 import { program, type Instr } from './compile.ts';
 import { restrictionMod } from './layers.ts';
 import {
@@ -352,6 +352,13 @@ export function costText(costs: readonly Cost[] | undefined): string {
       const zs = Array.isArray(k.move.from) ? k.move.from : [k.move.from];
       if (zs.includes('self'))
         return `place this card ${k.to.zone === 'deck' ? `at the ${k.to.position === 'top' ? 'top' : 'bottom'} of your deck` : `in your ${k.to.zone}`}`;
+      // Either player's Character or Stage to its owner's deck (OP-06 wave G1).
+      if (
+        k.move.owner !== 'you' &&
+        k.to.zone === 'deck' &&
+        zs.every((z) => z === 'characters' || z === 'stage')
+      )
+        return `place 1 ${k.move.owner === 'opponent' ? "of your opponent's " : ''}${zs.includes('stage') ? (zs.includes('characters') ? 'Character or Stage' : 'Stage') : 'Character'}${k.move.owner === 'opponent' ? 's' : ''} at the ${k.to.position === 'top' ? 'top' : 'bottom'} of the owner's deck`;
       return 'move cards';
     }
     if ('oneOf' in k) return k.oneOf.map((a) => costText(a)).join(' or ');
@@ -927,6 +934,8 @@ function payCost(d: Draft, f: EffectFrame, k: Cost, reserve: number): Out {
       if (picked === WAIT) return WAIT;
       ids = picked;
     }
+    if (k.to.zone === 'deck' && k.to.position === 'shuffle')
+      return shuffleIn(d, f, ids, k.move.owner, 'cost');
     if (bottom && ids.length > 1) return placeHandTrash(d, f, ids, k.to as Dest, 'cost');
     const held = heldOf(d, ids);
     placeCards(d, ids, k.to, 'cost');
@@ -980,7 +989,18 @@ function fieldCost(d: Draft, f: EffectFrame, sel: Selector, how: FieldCostHow): 
   // A selection already made waits for the end of the Life area the controller picks (G61).
   let ids = f.tmp?.sel;
   if (!ids) {
-    const picked = select(d, f, sel, { role: 'cost', verb: 'ko' in how ? 'K.O.' : 'move' });
+    const picked = select(d, f, sel, {
+      role: 'cost',
+      verb: 'ko' in how ? 'K.O.' : 'move',
+      // An opponent's card that "cannot be removed by your opponent's effects" cannot pay a move
+      // to its owner's deck (OP-06 wave G1; `payable` agrees).
+      ...(!('ko' in how) && how.remove === 'deck'
+        ? {
+            restrict: (id: InstanceId) =>
+              !moveCostBlocked(dvOf(ctxOf(d, f), id), d.card(id).owner, f.controller),
+          }
+        : {}),
+    });
     if (picked === WAIT) return WAIT;
     ids = picked;
   }
@@ -1899,6 +1919,15 @@ function action(d: Draft, f: EffectFrame, a: EffectAction): Out {
         });
       else if (typeof what === 'object' && 'cannotSetDonActive' in what)
         addModifier(d, { ...base, kind: 'cannotSetDon', amount: 0 });
+      else if (typeof what === 'object' && 'cannotAttackTarget' in what)
+        // "You cannot attack a Leader during this turn" (OP-06 wave G3, OP06-026): every attacker
+        // of that player, the ones played later included (QA-OP06 Q12), read in `checkAttack`.
+        addModifier(d, {
+          ...base,
+          kind: 'playerCannotAttackTarget',
+          amount: 0,
+          filter: what.cannotAttackTarget,
+        });
       else return unsupported(d, f, `restriction ${JSON.stringify(what)} on a player`);
       return 'next';
     }
@@ -2588,6 +2617,8 @@ function move(
     placeCards(d, ids, to as Dest, 'effect');
     return 'next';
   }
+  if (to.zone === 'deck' && to.position === 'shuffle')
+    return shuffleIn(d, f, ids, what.owner, 'effect');
   if (zones.every((z) => z === 'trash' || z === 'hand')) {
     return placeHandTrash(d, f, ids, to as Dest, 'effect');
   }
@@ -2654,6 +2685,33 @@ function placeHandTrash(
     placed.push(id);
   }
   if (to.zone === 'trash') handTrashed(d, f, held, reason === 'cost');
+  return 'next';
+}
+
+/**
+ * Cards from a hand or trash into their owners' decks, which are then shuffled (OP-06 wave G2,
+ * OP06-047: "your opponent returns all cards in their hand to their deck and shuffles their deck").
+ * Nothing is asked: the cards leave in card id order, a hand card is not revealed, and each deck
+ * the selector names is shuffled with the seeded RNG (the text shuffles it even when no card went
+ * in), which also ends what anyone knew of its order. Returns 'next'.
+ */
+function shuffleIn(
+  d: Draft,
+  f: EffectFrame,
+  ids: InstanceId[],
+  owner: Selector['owner'],
+  reason: string,
+): Out {
+  for (const id of ids.slice().sort())
+    moveCard(d, id, 'deck', {
+      revealed: d.card(id).zone !== 'hand',
+      position: 'top',
+      extra: { reason },
+    });
+  if (ids.length) f.acted = true;
+  const c = ctxOf(d, f);
+  const decks = owner === 'any' ? [f.controller, other(f.controller)] : [rel(c, owner)];
+  for (const p of decks) shuffleDeck(d, p);
   return 'next';
 }
 

@@ -13,13 +13,29 @@
  */
 import { describe, expect, it } from 'vitest';
 import { act, attack, fill, passBlock, play } from '../helpers.ts';
-import { choiceCards, choose, chooseNone, hasEvent, kind, LEAD, RED, settleYes, side, theirTurn, VAN } from './kit.ts';
+import {
+  choiceCards,
+  choose,
+  chooseNone,
+  hasEvent,
+  kind,
+  LEAD,
+  RED,
+  settleYes,
+  side,
+  theirTurn,
+  VAN,
+} from './kit.ts';
 import { C, LD, mine, orderBy } from './helpers-op07-ind-g4.ts';
 
 const TOP5 = [VAN.sai, C.lilith, C.brilliant, VAN.marco, C.franky];
 
 function game(top: string[] = TOP5) {
-  return mine({ hand: [C.brilliant], costArea: { active: 1, rested: 0 }, deck: [...top, ...fill(VAN.sunny, 10)] });
+  return mine({
+    hand: [C.brilliant],
+    costArea: { active: 1, rested: 0 },
+    deck: [...top, ...fill(VAN.sunny, 10)],
+  });
 }
 
 describe('OP07-114 Brilliant Mind: [Main] look at 5, add an {Egghead} card, rest to the bottom', () => {
@@ -29,7 +45,13 @@ describe('OP07-114 Brilliant Mind: [Main] look at 5, add an {Egghead} card, rest
     choose(g, [g.find('p1', 'deck', C.franky)]);
     orderBy(g);
     expect(g.zone('p1', 'hand').map((c) => c.card)).toEqual([C.franky]);
-    expect(g.zone('p1', 'deck').slice(-4).map((c) => c.card).sort()).toEqual([VAN.sai, C.lilith, C.brilliant, VAN.marco].sort());
+    expect(
+      g
+        .zone('p1', 'deck')
+        .slice(-4)
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([VAN.sai, C.lilith, C.brilliant, VAN.marco].sort());
     expect(g.zone('p1', 'deck')).toHaveLength(14);
     expect(g.zone('p1', 'trash').map((c) => c.card)).toEqual([C.brilliant]);
   });
@@ -46,7 +68,13 @@ describe('OP07-114 Brilliant Mind: [Main] look at 5, add an {Egghead} card, rest
     chooseNone(g);
     orderBy(g);
     expect(g.zone('p1', 'hand')).toHaveLength(0);
-    expect(g.zone('p1', 'deck').slice(-5).map((c) => c.card).sort()).toEqual([...TOP5].sort());
+    expect(
+      g
+        .zone('p1', 'deck')
+        .slice(-5)
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([...TOP5].sort());
   });
 
   it('the chosen card is revealed', () => {
@@ -62,7 +90,12 @@ describe('OP07-114 Brilliant Mind: [Main] look at 5, add an {Egghead} card, rest
     play(g, g.find('p1', 'hand', C.brilliant));
     choose(g, [g.find('p1', 'deck', C.franky)]);
     orderBy(g, ['Kingdew', 'Hajrudin', 'Marco', 'Sai']);
-    expect(g.zone('p1', 'deck').slice(-4).map((c) => c.card)).toEqual([VAN.kingdew, VAN.hajrudin, VAN.marco, VAN.sai]);
+    expect(
+      g
+        .zone('p1', 'deck')
+        .slice(-4)
+        .map((c) => c.card),
+    ).toEqual([VAN.kingdew, VAN.hajrudin, VAN.marco, VAN.sai]);
   });
 
   it('no {Egghead} card in the top 5: all 5 go to the bottom and nothing is added', () => {
@@ -71,11 +104,29 @@ describe('OP07-114 Brilliant Mind: [Main] look at 5, add an {Egghead} card, rest
     if (kind(g) === 'choose') chooseNone(g);
     orderBy(g);
     expect(g.zone('p1', 'hand')).toHaveLength(0);
-    expect(g.zone('p1', 'deck').slice(-5).map((c) => c.card).sort()).toEqual([VAN.sai, VAN.marco, VAN.hajrudin, VAN.kingdew, VAN.thatch].sort());
+    expect(
+      g
+        .zone('p1', 'deck')
+        .slice(-5)
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([VAN.sai, VAN.marco, VAN.hajrudin, VAN.kingdew, VAN.thatch].sort());
   });
 
   it('only the top 5 are looked at (an {Egghead} card in position 6 is not offered)', () => {
-    const g = mine({ hand: [C.brilliant], costArea: { active: 1, rested: 0 }, deck: [VAN.sai, VAN.marco, VAN.hajrudin, VAN.kingdew, VAN.thatch, C.franky, ...fill(VAN.sunny, 8)] });
+    const g = mine({
+      hand: [C.brilliant],
+      costArea: { active: 1, rested: 0 },
+      deck: [
+        VAN.sai,
+        VAN.marco,
+        VAN.hajrudin,
+        VAN.kingdew,
+        VAN.thatch,
+        C.franky,
+        ...fill(VAN.sunny, 8),
+      ],
+    });
     play(g, g.find('p1', 'hand', C.brilliant));
     expect(choiceCards(g)).not.toContain(C.franky);
   });
@@ -84,7 +135,10 @@ describe('OP07-114 Brilliant Mind: [Main] look at 5, add an {Egghead} card, rest
 describe('OP07-114 Brilliant Mind: [Trigger] draw 1 card', () => {
   function trig(leader: string) {
     const g = theirTurn(
-      side(leader, VAN.mohji, { life: [C.brilliant, ...fill(VAN.mohji, 2)], deck: [VAN.hajrudin, ...fill(VAN.sunny, 10)] }),
+      side(leader, VAN.mohji, {
+        life: [C.brilliant, ...fill(VAN.mohji, 2)],
+        deck: [VAN.hajrudin, ...fill(VAN.sunny, 10)],
+      }),
       side(LEAD.luffy, RED),
     );
     attack(g, g.leader('p2'), g.leader('p1'));

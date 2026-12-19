@@ -13,7 +13,19 @@
  */
 import { describe, expect, it } from 'vitest';
 import { act, attack, decision, endTurn, fill, passBlock } from '../helpers.ts';
-import { choiceCards, choose, chooseNone, reachablePickSets, LEAD, myTurn, RED, settleYes, side, theirTurn, VAN } from './kit.ts';
+import {
+  choiceCards,
+  choose,
+  chooseNone,
+  reachablePickSets,
+  LEAD,
+  myTurn,
+  RED,
+  settleYes,
+  side,
+  theirTurn,
+  VAN,
+} from './kit.ts';
 import { C, LD } from './helpers-op07-ind-g4.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
@@ -24,7 +36,12 @@ function game(life: number, p1: Partial<PlayerSpec> = {}) {
     side(LD.vegapunk, VAN.mohji, {
       life: fill(VAN.mohji, life),
       stage: C.egghead,
-      characters: [{ card: C.franky, rested: true }, { card: VAN.marco, rested: true }, { card: C.zoro, rested: true }, { card: BIG_EGG, rested: true }],
+      characters: [
+        { card: C.franky, rested: true },
+        { card: VAN.marco, rested: true },
+        { card: C.zoro, rested: true },
+        { card: BIG_EGG, rested: true },
+      ],
       ...p1,
     }),
     side(LEAD.luffy, RED),
@@ -76,7 +93,11 @@ describe('OP07-117 Egghead: [End of Your Turn] with 3 or less Life, set an {Eggh
 
   it('it only works at the end of its owner’s turn: the opponent’s turn end does nothing', () => {
     const g = theirTurn(
-      side(LD.vegapunk, VAN.mohji, { life: fill(VAN.mohji, 3), stage: C.egghead, characters: [{ card: C.franky, rested: true }] }),
+      side(LD.vegapunk, VAN.mohji, {
+        life: fill(VAN.mohji, 3),
+        stage: C.egghead,
+        characters: [{ card: C.franky, rested: true }],
+      }),
       side(LEAD.luffy, RED),
     );
     endTurn(g);

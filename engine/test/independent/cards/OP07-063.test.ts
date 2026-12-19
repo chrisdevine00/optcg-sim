@@ -11,7 +11,21 @@
 import { describe, expect, it } from 'vitest';
 import { attackers, canAttackAny } from './kit.ts';
 import { endTurn, play } from '../helpers.ts';
-import { accept, choiceCards, choose, chooseNone, decline, donOnField, myTurn, offered, payDon, PURPLE, RED, side, VAN } from './kit.ts';
+import {
+  accept,
+  choiceCards,
+  choose,
+  chooseNone,
+  decline,
+  donOnField,
+  myTurn,
+  offered,
+  payDon,
+  PURPLE,
+  RED,
+  side,
+  VAN,
+} from './kit.ts';
 import { C, G3 } from './helpers-op07-ind-g3.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
@@ -56,7 +70,8 @@ describe('OP07-063 Capote: [On Play] DON!! −1: with a Foxy Pirates Leader, an 
     const g = game(G3.luffy);
     cast(g);
     expect(donOnField(g, 'p1')).toBe(3);
-    for (const c of [VAN.marco, VAN.thatch]) expect(g.card(g.find('p2', 'characters', c)).cannotAttack).toBeFalsy();
+    for (const c of [VAN.marco, VAN.thatch])
+      expect(g.card(g.find('p2', 'characters', c)).cannotAttack).toBeFalsy();
   });
 
   it('declining the DON!! −1: no DON!! returned and no restriction', () => {
@@ -92,6 +107,12 @@ describe('OP07-063 Capote: [On Play] DON!! −1: with a Foxy Pirates Leader, an 
     cast(g);
     choose(g, [g.find('p2', 'characters', VAN.marco)]);
     endTurn(g);
-    expect(attackers(g)).toEqual([g.find('p2', 'characters', VAN.thatch), g.find('p2', 'characters', VAN.littleOars), g.leader('p2')].sort());
+    expect(attackers(g)).toEqual(
+      [
+        g.find('p2', 'characters', VAN.thatch),
+        g.find('p2', 'characters', VAN.littleOars),
+        g.leader('p2'),
+      ].sort(),
+    );
   });
 });

@@ -16,7 +16,11 @@ import { C, LD } from './helpers-op07-ind-g4.ts';
 
 function trig(lifeAfter: number, leader: string = LD.vegapunk) {
   const g = theirTurn(
-    side(leader, VAN.mohji, { life: [C.franky, ...fill(VAN.mohji, lifeAfter)], hand: [VAN.sai], deck: [VAN.hajrudin, ...fill(VAN.sunny, 10)] }),
+    side(leader, VAN.mohji, {
+      life: [C.franky, ...fill(VAN.mohji, lifeAfter)],
+      hand: [VAN.sai],
+      deck: [VAN.hajrudin, ...fill(VAN.sunny, 10)],
+    }),
     side(LEAD.luffy, RED),
   );
   attack(g, g.leader('p2'), g.leader('p1'));
@@ -30,7 +34,12 @@ describe('OP07-107 Franky: [Trigger] draw 1, then play this card if 1 or less Li
     const g = trig(1);
     act(g, { type: 'trigger', activate: true });
     settleYes(g, 'p1', 0);
-    expect(g.zone('p1', 'hand').map((c) => c.card).sort()).toEqual([VAN.hajrudin, VAN.sai].sort());
+    expect(
+      g
+        .zone('p1', 'hand')
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([VAN.hajrudin, VAN.sai].sort());
     expect(g.zone('p1', 'characters').map((c) => c.card)).toEqual([C.franky]);
     expect(g.zone('p1', 'trash')).toHaveLength(0);
   });
@@ -84,7 +93,12 @@ describe('OP07-107 Franky: [Trigger] draw 1, then play this card if 1 or less Li
   it('declining the Trigger adds Franky to hand with no draw', () => {
     const g = trig(1);
     act(g, { type: 'trigger', activate: false });
-    expect(g.zone('p1', 'hand').map((c) => c.card).sort()).toEqual([C.franky, VAN.sai].sort());
+    expect(
+      g
+        .zone('p1', 'hand')
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([C.franky, VAN.sai].sort());
     expect(g.zone('p1', 'deck')).toHaveLength(11);
   });
 });

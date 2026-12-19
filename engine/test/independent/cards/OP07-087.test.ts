@@ -11,13 +11,29 @@
  */
 import { describe, expect, it } from 'vitest';
 import { endTurn, play } from '../helpers.ts';
-import { accept, BLUE, choose, myTurn, offered, payWith, RED, side, theirTurn, VAN } from './kit.ts';
+import {
+  accept,
+  BLUE,
+  choose,
+  myTurn,
+  offered,
+  payWith,
+  RED,
+  side,
+  theirTurn,
+  VAN,
+} from './kit.ts';
 import { C, G3 } from './helpers-op07-ind-g3.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
 function game(hand: string[], p2: string[], p1: Partial<PlayerSpec> = {}) {
   return myTurn(
-    side(G3.luffy, BLUE, { hand, characters: [C.baskerville], costArea: { active: 4, rested: 0 }, ...p1 }),
+    side(G3.luffy, BLUE, {
+      hand,
+      characters: [C.baskerville],
+      costArea: { active: 4, rested: 0 },
+      ...p1,
+    }),
     side(G3.luffy, RED, { characters: p2 }),
   );
 }
@@ -56,7 +72,8 @@ describe('OP07-087 Baskerville: [Your Turn] +3000 while the opponent has a cost-
     play(g, g.find('p1', 'hand', C.kaku));
     if (offered(g, 'p1')) accept(g);
     payWith(g, [g.find('p1', 'trash', 'OP03-082'), g.find('p1', 'trash', 'OP03-087')]);
-    for (let i = 0; i < 4 && g.legal().some((a) => a.type === 'order'); i++) g.act(g.legal().find((a) => a.type === 'order')!);
+    for (let i = 0; i < 4 && g.legal().some((a) => a.type === 'order'); i++)
+      g.act(g.legal().find((a) => a.type === 'order')!);
     choose(g, [g.find('p2', 'characters', VAN.marco)]);
     expect(g.power(base(g))).toBe(6000);
   });

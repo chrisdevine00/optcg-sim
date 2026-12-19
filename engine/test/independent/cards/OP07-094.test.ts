@@ -14,12 +14,28 @@
  */
 import { describe, expect, it } from 'vitest';
 import { act, attack, decision, fill, passBlock } from '../helpers.ts';
-import { chooseIfAsked, choiceCards, choose, chooseNone, donOf, settleYes, theirTurn, useCounter, side, VAN, LEAD, RED } from './kit.ts';
+import {
+  chooseIfAsked,
+  choiceCards,
+  choose,
+  chooseNone,
+  donOf,
+  settleYes,
+  theirTurn,
+  useCounter,
+  side,
+  VAN,
+  LEAD,
+  RED,
+} from './kit.ts';
 import { C, LD, theirs } from './helpers-op07-ind-g4.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
 function counterGame(p1: Partial<PlayerSpec> = {}) {
-  const g = theirs({ hand: [C.shave], costArea: { active: 1, rested: 0 }, ...p1 }, { characters: [VAN.sai] });
+  const g = theirs(
+    { hand: [C.shave], costArea: { active: 1, rested: 0 }, ...p1 },
+    { characters: [VAN.sai] },
+  );
   attack(g, g.find('p2', 'characters', VAN.sai), g.leader('p1'));
   passBlock(g);
   return g;
@@ -97,7 +113,10 @@ describe('OP07-094 Shave: [Counter] +2000, then bounce a CP Character with 10+ i
 describe('OP07-094 Shave: [Trigger] return up to 1 of your Characters to hand', () => {
   function triggerGame() {
     const g = theirTurn(
-      side(LD.lucci, VAN.sunny, { life: [C.shave, ...fill(VAN.sunny, 3)], characters: [{ card: VAN.marco, don: 1 }, C.hattori] }),
+      side(LD.lucci, VAN.sunny, {
+        life: [C.shave, ...fill(VAN.sunny, 3)],
+        characters: [{ card: VAN.marco, don: 1 }, C.hattori],
+      }),
       side(LEAD.luffy, RED),
     );
     attack(g, g.leader('p2'), g.leader('p1'));

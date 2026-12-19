@@ -123,6 +123,15 @@ export function restCostBlocked(dv: Derived, owner: string, payer: string): bool
   return owner === payer ? restBlocked(dv, owner, 'cost') : restBlocked(dv, owner, 'effect', payer);
 }
 
+/**
+ * Can this field card not pay a move cost of `payer`'s (OP-06 wave G1)? An opponent's card moved as
+ * a cost is moved by the payer's effect (a cost is part of the effect, RL-16), so "cannot be
+ * removed from the field by your opponent's effects" keeps it from being chosen; your own card pays.
+ */
+export function moveCostBlocked(dv: Derived, owner: string, payer: string): boolean {
+  return owner !== payer && dv.removalProof;
+}
+
 /** Per-computation memo of the staged permanent layers (see the header). */
 export interface LayerMemo {
   perms: Map<number, Map<InstanceId, Modifier[]>>;

@@ -38,8 +38,16 @@ function game() {
   );
 }
 
-const deckTop = (g: TestGame, n = 2) => g.zone('p1', 'deck').slice(0, n).map((c) => c.card);
-const deckBottom = (g: TestGame, n = 2) => g.zone('p1', 'deck').slice(-n).map((c) => c.card);
+const deckTop = (g: TestGame, n = 2) =>
+  g
+    .zone('p1', 'deck')
+    .slice(0, n)
+    .map((c) => c.card);
+const deckBottom = (g: TestGame, n = 2) =>
+  g
+    .zone('p1', 'deck')
+    .slice(-n)
+    .map((c) => c.card);
 
 function place(g: TestGame, cards: string[], where: 'top' | 'bottom') {
   const ids = cards.map((c) => g.find('p1', 'hand', c));
@@ -99,7 +107,9 @@ describe('OP07-053 Portgas.D.Ace: [On Play] draw 2, then place 2 hand cards at t
     const g = game();
     play(g, g.find('p1', 'hand', C.ace));
     const out = outcomes(g, 'p1', (x) => deckTop(x).join('>'));
-    expect(out.has(`${VAN.marco}>${VAN.thatch}`) && out.has(`${VAN.thatch}>${VAN.marco}`)).toBe(true);
+    expect(out.has(`${VAN.marco}>${VAN.thatch}`) && out.has(`${VAN.thatch}>${VAN.marco}`)).toBe(
+      true,
+    );
   });
 
   it('the cards are placed from hand, not from the deck or the field', () => {

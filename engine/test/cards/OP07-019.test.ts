@@ -74,7 +74,7 @@ describe('OP07-019 Jewelry Bonney (Leader)', () => {
     expect(dec(g)?.kind).toBe('block');
   });
 
-  it('QA-OP07 Q32: a Character played by the attacker\'s [Jinbe] [On Play] after the effect is not rested by it', () => {
+  it("QA-OP07 Q32: a Character played by the attacker's [Jinbe] [On Play] after the effect is not rested by it", () => {
     const g = game(
       { leader: ID, characters: [V.c1], costArea: { active: 3, rested: 0 } },
       { leader: PLAIN_BLUE, hand: ['OP07-045', 'ST03-011'] },
@@ -89,7 +89,12 @@ describe('OP07-019 Jewelry Bonney (Leader)', () => {
           {
             do: {
               play: {
-                what: { from: 'hand', owner: 'you', filter: { name: 'Jinbe' }, pick: { exactly: 1 } },
+                what: {
+                  from: 'hand',
+                  owner: 'you',
+                  filter: { name: 'Jinbe' },
+                  pick: { exactly: 1 },
+                },
               },
             },
           },

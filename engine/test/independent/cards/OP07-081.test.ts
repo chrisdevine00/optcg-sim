@@ -14,7 +14,10 @@ import { C, G3 } from './helpers-op07-ind-g3.ts';
 
 const OPP = [VAN.marco, VAN.sai, VAN.mohji];
 
-function mine(kalifa: string | { card: string; don?: number } = { card: C.kalifa, don: 1 }, extra: string[] = []) {
+function mine(
+  kalifa: string | { card: string; don?: number } = { card: C.kalifa, don: 1 },
+  extra: string[] = [],
+) {
   return myTurn(
     side(G3.luffy, BLUE, { characters: [kalifa, ...extra], costArea: { active: 2, rested: 0 } }),
     side(G3.luffy, RED, { characters: OPP, hand: [VAN.thatch] }),
@@ -67,7 +70,13 @@ describe('OP07-081 Kalifa: [DON!! x1][Your Turn] all opposing Characters −1 co
     // The second Kalifa has no DON!! given, so only one applies.
     expect(costOf(g, VAN.marco)).toBe(2);
     const g2 = myTurn(
-      side(G3.luffy, BLUE, { characters: [{ card: C.kalifa, don: 1 }, { card: C.kalifa, don: 1 }], costArea: { active: 2, rested: 0 } }),
+      side(G3.luffy, BLUE, {
+        characters: [
+          { card: C.kalifa, don: 1 },
+          { card: C.kalifa, don: 1 },
+        ],
+        costArea: { active: 2, rested: 0 },
+      }),
       side(G3.luffy, RED, { characters: OPP }),
     );
     expect(costOf(g2, VAN.marco)).toBe(1);

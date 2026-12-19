@@ -12,7 +12,17 @@
  */
 import { describe, expect, it } from 'vitest';
 import { act, attack, blockers, decision, endTurn, fill, passBlock } from '../helpers.ts';
-import { choiceCards, choose, chooseNone, LEAD, RED, settleYes, side, theirTurn, VAN } from './kit.ts';
+import {
+  choiceCards,
+  choose,
+  chooseNone,
+  LEAD,
+  RED,
+  settleYes,
+  side,
+  theirTurn,
+  VAN,
+} from './kit.ts';
 import { C, LD } from './helpers-op07-ind-g4.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
@@ -88,7 +98,10 @@ describe('OP07-103 Chopper: [Trigger] an {Egghead} Character gains [Blocker] thi
 
   it('the opponent’s Characters are never offered, even Egghead ones', () => {
     const g = theirTurn(
-      side(LD.vegapunk, VAN.mohji, { life: [C.chopper, ...fill(VAN.mohji, 2)], characters: [C.franky] }),
+      side(LD.vegapunk, VAN.mohji, {
+        life: [C.chopper, ...fill(VAN.mohji, 2)],
+        characters: [C.franky],
+      }),
       side(LEAD.luffy, RED, { characters: [C.zoro, VAN.sai] }),
     );
     attack(g, g.leader('p2'), g.leader('p1'));

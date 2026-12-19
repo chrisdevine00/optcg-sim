@@ -13,7 +13,6 @@ import { describe, expect, it } from 'vitest';
 import { act, attack, passBlock } from '../helpers.ts';
 import {
   accept,
-  BLUE,
   canCounterWith,
   choiceCards,
   choose,

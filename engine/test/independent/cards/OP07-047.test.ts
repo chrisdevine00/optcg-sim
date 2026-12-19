@@ -72,14 +72,19 @@ describe('OP07-047 Trafalgar Law: [Activate: Main] return this: opponent with 6+
   });
 
   it('the condition is on cards in the opponent’s hand, not on the activator’s hand', () => {
-    const g = game(SIX.slice(0, 5), { hand: [VAN.marco, VAN.sai, VAN.thatch, VAN.hajrudin, VAN.kingdew, VAN.komachiyo] });
+    const g = game(SIX.slice(0, 5), {
+      hand: [VAN.marco, VAN.sai, VAN.thatch, VAN.hajrudin, VAN.kingdew, VAN.komachiyo],
+    });
     activate(g, g.find('p1', 'characters', C.law));
     expect(count(g, 'p2', 'hand')).toBe(5);
     expect(count(g, 'p2', 'deck')).toBe(15);
   });
 
   it('no rest and no DON!! cost: it can be used with no DON!!, and when Law was played this turn', () => {
-    const g = game(SIX, { characters: [{ card: C.law, playedThisTurn: true }], costArea: { active: 0, rested: 0 } });
+    const g = game(SIX, {
+      characters: [{ card: C.law, playedThisTurn: true }],
+      costArea: { active: 0, rested: 0 },
+    });
     expect(canActivate(g, g.find('p1', 'characters', C.law))).toBe(true);
   });
 

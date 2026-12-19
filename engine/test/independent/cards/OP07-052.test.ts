@@ -9,7 +9,18 @@
  */
 import { describe, expect, it } from 'vitest';
 import { play } from '../helpers.ts';
-import { BLUE, choiceCards, choose, chooseNone, count, myTurn, RED, side, sortedIds, VAN } from './kit.ts';
+import {
+  BLUE,
+  choiceCards,
+  choose,
+  chooseNone,
+  count,
+  myTurn,
+  RED,
+  side,
+  sortedIds,
+  VAN,
+} from './kit.ts';
 import { C, G3 } from './helpers-op07-ind-g3.ts';
 import type { PlayerSpec } from '@optcg/engine';
 

@@ -480,9 +480,16 @@ export type Duration =
   | 'untilStartOfYourNextTurn'
   | 'untilEndOfYourNextTurn';
 
+/**
+ * `position: 'shuffle'` (OP-06 wave G2): into the owner's deck, which is then shuffled ("your
+ * opponent returns all cards in their hand to their deck and shuffles their deck", OP06-047). No
+ * order is asked and nobody learns where a card went: each deck a card entered is shuffled with the
+ * seeded RNG right after the move, and a card from a hand is not revealed. Only from a hand or a
+ * trash (OP05-080's "return 20 cards from your trash to your deck and shuffle" is the cost form).
+ */
 export interface Dest {
   zone: 'hand' | 'trash' | 'deck' | 'life';
-  position?: 'top' | 'bottom' | 'topOrBottom';
+  position?: 'top' | 'bottom' | 'topOrBottom' | 'shuffle';
   faceUp?: boolean;
 }
 
@@ -738,6 +745,9 @@ export type Restriction =
    * "Cannot attack your opponent's Characters with a base cost of 7 or less" (G47): the restricted
    * Leader or Character cannot attack a card matching the filter. The filter reads the target:
    * printed and current values, keywords and rested state, nothing relative to the attacker.
+   * On a player too (OP-06 wave G3, OP06-026 Koushirou: "you cannot attack a Leader during this
+   * turn", `restrict` with `target: 'you'`): none of that player's Leader or Characters can attack a
+   * matching card, those played later included (QA-OP06 Q12). A modifier on their Leader.
    */
   | { cannotAttackTarget: Filter }
   /**
@@ -783,6 +793,11 @@ export type Continuous =
   | { negate: { target: Selector } }
   /** "Your opponent cannot attack any card other than …" (OP17-044). */
   | { lockAttackTarget: { attacker: P; only: Selector } }
+  /**
+   * "[DON!! x2] This Character can also attack your opponent's active Characters" (OP-06 wave G4,
+   * OP06-110): the permanent form of the timed `canAttackActive` (G32), while the conditions hold.
+   */
+  | { canAttackActive: { target: Selector } }
   | { tiers: { when: Condition; apply: Continuous[] }[] };
 
 /**

@@ -67,7 +67,9 @@ describe('OP07-068 Hamburg: [DON!! x1][When Attacking] if my DON!! <= opponentâ€
   it('rested DON!! count too: 0 active + 2 rested + 1 given = 3 vs 3 works', () => {
     const g = game({ costArea: { active: 0, rested: 2 } });
     swing(g);
-    expect(donOf(g, 'p1').deck).toBe(donOf(game({ costArea: { active: 0, rested: 2 } }), 'p1').deck - 1);
+    expect(donOf(g, 'p1').deck).toBe(
+      donOf(game({ costArea: { active: 0, rested: 2 } }), 'p1').deck - 1,
+    );
   });
 
   it('[DON!! x1]: with no DON!! given to Hamburg the effect does not trigger', () => {

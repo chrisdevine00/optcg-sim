@@ -11,13 +11,29 @@
  */
 import { describe, expect, it } from 'vitest';
 import { play } from '../helpers.ts';
-import { choiceCards, choose, chooseNone, count, donOf, myTurn, PURPLE, RED, side, sortedIds, VAN } from './kit.ts';
+import {
+  choiceCards,
+  choose,
+  chooseNone,
+  count,
+  donOf,
+  myTurn,
+  PURPLE,
+  RED,
+  side,
+  sortedIds,
+  VAN,
+} from './kit.ts';
 import { C, G3 } from './helpers-op07-ind-g3.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
 function game(hand: string[], myDon = 6, oppDon = 6, p1: Partial<PlayerSpec> = {}) {
   return myTurn(
-    side(G3.foxyLeader, PURPLE, { hand: [C.bigBun, ...hand], costArea: { active: myDon, rested: 0 }, ...p1 }),
+    side(G3.foxyLeader, PURPLE, {
+      hand: [C.bigBun, ...hand],
+      costArea: { active: myDon, rested: 0 },
+      ...p1,
+    }),
     side(G3.luffy, RED, { costArea: { active: oppDon, rested: 0 } }),
   );
 }

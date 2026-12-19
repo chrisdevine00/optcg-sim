@@ -17,7 +17,10 @@ import { C, LD } from './helpers-op07-ind-g4.ts';
 /** p2 attacks p1's rested Atlas (6000) with Thatch (8000). */
 function defend(p1Life: number, p2Life: number) {
   const g = theirTurn(
-    side(LD.vegapunk, VAN.mohji, { life: fill(VAN.mohji, p1Life), characters: [{ card: C.atlas, rested: true }] }),
+    side(LD.vegapunk, VAN.mohji, {
+      life: fill(VAN.mohji, p1Life),
+      characters: [{ card: C.atlas, rested: true }],
+    }),
     side(LEAD.luffy, RED, { life: fill(RED, p2Life), characters: [VAN.thatch] }),
   );
   attack(g, g.find('p2', 'characters', VAN.thatch), g.find('p1', 'characters', C.atlas));
@@ -51,7 +54,10 @@ describe('OP07-098 Atlas: cannot be K.O.’d in battle while I have fewer Life t
   it('it also protects Atlas when Atlas is the attacker and loses', () => {
     const g = myTurn(
       side(LD.vegapunk, VAN.mohji, { life: fill(VAN.mohji, 2), characters: [C.atlas] }),
-      side(LEAD.luffy, RED, { life: fill(RED, 4), characters: [{ card: VAN.thatch, rested: true }] }),
+      side(LEAD.luffy, RED, {
+        life: fill(RED, 4),
+        characters: [{ card: VAN.thatch, rested: true }],
+      }),
     );
     attack(g, g.find('p1', 'characters', C.atlas), g.find('p2', 'characters', VAN.thatch));
     passBlock(g);
@@ -64,7 +70,11 @@ describe('OP07-098 Atlas: cannot be K.O.’d in battle while I have fewer Life t
     // OP07-118 Sabo [On Play] (cost 8): trash 1 from hand: K.O. a Character with cost 5 or less.
     const g = theirTurn(
       side(LD.vegapunk, VAN.mohji, { life: fill(VAN.mohji, 2), characters: [C.atlas] }),
-      side(LEAD.luffy, RED, { life: fill(RED, 4), hand: [C.sabo, VAN.sai], costArea: { active: 8, rested: 0 } }),
+      side(LEAD.luffy, RED, {
+        life: fill(RED, 4),
+        hand: [C.sabo, VAN.sai],
+        costArea: { active: 8, rested: 0 },
+      }),
     );
     act(g, { type: 'playCard', card: g.find('p2', 'hand', C.sabo) });
     settleYes(g, 'p2', 0);

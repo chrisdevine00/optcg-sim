@@ -10,7 +10,21 @@
  * condition is checked on resolution.
  */
 import { describe, expect, it } from 'vitest';
-import { activate, BLUE, canActivate, choiceCards, choose, chooseNone, count, myTurn, payWith, RED, side, sortedIds, VAN } from './kit.ts';
+import {
+  activate,
+  BLUE,
+  canActivate,
+  choiceCards,
+  choose,
+  chooseNone,
+  count,
+  myTurn,
+  payWith,
+  RED,
+  side,
+  sortedIds,
+  VAN,
+} from './kit.ts';
 import { C, G3 } from './helpers-op07-ind-g3.ts';
 import type { PlayerSpec } from '@optcg/engine';
 

@@ -47,13 +47,17 @@ function cast(g: TestGame, pay: string[] = [G3.kumadori, G3.nero]) {
   play(g, g.find('p1', 'hand', C.kaku));
   expect(offered(g, 'p1')).toBe(true);
   accept(g);
-  payWith(g, pay.map((c) => g.find('p1', 'trash', c)));
+  payWith(
+    g,
+    pay.map((c) => g.find('p1', 'trash', c)),
+  );
   settleOrder(g);
 }
 
 /** The engine asks for the order of cards placed "in any order"; take the first listed order. */
 function settleOrder(g: TestGame) {
-  for (let i = 0; i < 10 && kind(g) === 'order'; i++) g.act(g.legal().find((a) => a.type === 'order')!);
+  for (let i = 0; i < 10 && kind(g) === 'order'; i++)
+    g.act(g.legal().find((a) => a.type === 'order')!);
 }
 
 describe('OP07-080 Kaku: [On Play] place 2 CP cards from trash at the bottom: âˆ’3 cost to an opposing Character', () => {
@@ -65,7 +69,12 @@ describe('OP07-080 Kaku: [On Play] place 2 CP cards from trash at the bottom: âˆ
     expect(sortedIds(g, 'p1', 'trash')).toEqual([G3.jerry, VAN.mohji].sort());
     const deck = g.zone('p1', 'deck');
     expect(deck).toHaveLength(17);
-    expect(deck.slice(-2).map((c) => c.card).sort()).toEqual([G3.kumadori, G3.nero].sort());
+    expect(
+      deck
+        .slice(-2)
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([G3.kumadori, G3.nero].sort());
   });
 
   it('the cost is reduced by exactly 3: Hajrudin (cost 4) becomes 1', () => {
@@ -89,7 +98,9 @@ describe('OP07-080 Kaku: [On Play] place 2 CP cards from trash at the bottom: âˆ
     const g = game([G3.jerry, G3.kumadori, C.kalifa, VAN.mohji, VAN.marco]);
     play(g, g.find('p1', 'hand', C.kaku));
     accept(g);
-    const cards = new Set([...reachablePickSets(g, 2)].flatMap((k) => k.split('+')).filter(Boolean));
+    const cards = new Set(
+      [...reachablePickSets(g, 2)].flatMap((k) => k.split('+')).filter(Boolean),
+    );
     expect([...cards].sort()).toEqual([G3.jerry, G3.kumadori, C.kalifa].sort());
   });
 
@@ -138,7 +149,11 @@ describe('OP07-080 Kaku: [On Play] place 2 CP cards from trash at the bottom: âˆ
     const g = game();
     play(g, g.find('p1', 'hand', C.kaku));
     const out = outcomes(g, 'p1', (x) =>
-      x.zone('p1', 'deck').slice(-2).map((c) => c.card).join('>'),
+      x
+        .zone('p1', 'deck')
+        .slice(-2)
+        .map((c) => c.card)
+        .join('>'),
     );
     expect(out.has(`${G3.kumadori}>${G3.nero}`) && out.has(`${G3.nero}>${G3.kumadori}`)).toBe(true);
   });

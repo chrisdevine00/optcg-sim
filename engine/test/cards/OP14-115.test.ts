@@ -65,6 +65,9 @@ describe('OP14-115 Rindo', () => {
       { leader: PLAIN_BLUE },
     );
     koBy(g, 'p1', ID, 'p1');
+    // The Leader (OP07-038 Boa Hancock, scripted since) offers its own draw on a removal by your
+    // effect; declined, it changes nothing here.
+    if (dec(g)?.kind === 'optional') decline(g);
     expect(dec(g)?.kind).toBe('main');
     expect(g.life('p1')).toBe(3);
     expect(cardsIn(g, 'p1', 'trash')).toEqual([ID]);

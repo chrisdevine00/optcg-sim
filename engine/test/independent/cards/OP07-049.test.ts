@@ -8,13 +8,29 @@
  */
 import { describe, expect, it } from 'vitest';
 import { play } from '../helpers.ts';
-import { BLUE, choiceCards, choose, chooseNone, count, donOf, myTurn, RED, side, sortedIds, VAN } from './kit.ts';
+import {
+  BLUE,
+  choiceCards,
+  choose,
+  chooseNone,
+  count,
+  donOf,
+  myTurn,
+  RED,
+  side,
+  sortedIds,
+  VAN,
+} from './kit.ts';
 import { C, G3 } from './helpers-op07-ind-g3.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
 function game(hand: string[], p1: Partial<PlayerSpec> = {}) {
   return myTurn(
-    side(G3.warlordLeader, BLUE, { hand: [C.buckin, ...hand], costArea: { active: 2, rested: 0 }, ...p1 }),
+    side(G3.warlordLeader, BLUE, {
+      hand: [C.buckin, ...hand],
+      costArea: { active: 2, rested: 0 },
+      ...p1,
+    }),
     side(G3.luffy, RED),
   );
 }
@@ -60,7 +76,10 @@ describe('OP07-049 Buckin: [On Play] play up to 1 [Edward Weevil] cost <=4 from 
   });
 
   it('only from hand: a Weevil in the deck, trash or on the field is not played', () => {
-    const g = game([], { deck: [G3.weevil3, ...Array.from({ length: 14 }, () => BLUE)], trash: [G3.weevil4] });
+    const g = game([], {
+      deck: [G3.weevil3, ...Array.from({ length: 14 }, () => BLUE)],
+      trash: [G3.weevil4],
+    });
     play(g, g.find('p1', 'hand', C.buckin));
     expect(sortedIds(g, 'p1', 'characters')).toEqual([C.buckin]);
     expect(count(g, 'p1', 'deck')).toBe(15);

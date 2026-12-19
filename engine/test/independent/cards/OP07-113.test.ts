@@ -12,7 +12,17 @@
  */
 import { describe, expect, it } from 'vitest';
 import { act, attack, decision, fill, passBlock } from '../helpers.ts';
-import { choiceCards, choose, chooseNone, LEAD, RED, settleYes, side, theirTurn, VAN } from './kit.ts';
+import {
+  choiceCards,
+  choose,
+  chooseNone,
+  LEAD,
+  RED,
+  settleYes,
+  side,
+  theirTurn,
+  VAN,
+} from './kit.ts';
 import { C, LD } from './helpers-op07-ind-g4.ts';
 import type { PlayerSpec } from '@optcg/engine';
 
