@@ -1,7 +1,13 @@
 {
   "id": "OP05-096",
-  "verified": false,
-  "sources": [],
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/OP05-096",
+      "date": "2026-12-18",
+      "use": "cross-check"
+    }
+  ],
   "fields": {
     "types": {
       "value": ["Celestial Dragons"],
@@ -9,5 +15,5 @@
       "source": "https://en.onepiece-cardgame.com/cardlist/?series=569105"
     }
   },
-  "note": "Fix from the every-card OP-05 audit (2026-12-18, docs/research/m6b-audit/OP-05.md section 5); verify against the official list at scripting."
+  "keywords": []
 }
