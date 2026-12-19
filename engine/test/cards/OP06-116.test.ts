@@ -14,21 +14,22 @@ const start = (oppLife: number, chars: string[] = [V.c4, V.c6]) => {
 };
 
 describe('OP06-116 Reject', () => {
-  it('[Main] mode 1: K.O.s up to 1 opponent Character with cost 5 or less, then adds your top Life card to your hand', () => {
+  it('[Main] mode 1: K.O.s up to 1 opponent Character with cost 5 or less and adds no Life card (the "Then" is in mode 2, Q&A OP06 Q61)', () => {
     const g = start(3);
     mode(g, 0);
     expect(canPick(g, g.find('p2', 'characters', V.c6))).toBe(false);
     pick(g, [g.find('p2', 'characters', V.c4)]);
     expect(names(g, 'p2', 'characters')).toEqual([V.c6]);
-    expect(names(g, 'p1', 'life')).toEqual([V.c2, V.c3]);
-    expect(names(g, 'p1', 'hand')).toEqual([V.c1]);
+    expect(names(g, 'p1', 'life')).toEqual(MY_LIFE);
+    expect(names(g, 'p1', 'hand')).toEqual([]);
   });
-  it('mode 1: the Life card is added even when no Character was K.O.d ("up to 1", reading R15)', () => {
+  it('mode 1: choosing no Character adds no Life card either', () => {
     const g = start(3);
     mode(g, 0);
     none(g);
     expect(g.zone('p2', 'characters')).toHaveLength(2);
-    expect(names(g, 'p1', 'hand')).toEqual([V.c1]);
+    expect(names(g, 'p1', 'hand')).toEqual([]);
+    expect(g.zone('p1', 'life')).toHaveLength(3);
   });
   it('mode 2: with exactly 1 opponent Life, deals 1 damage, then adds your top Life card to your hand', () => {
     const g = start(1);

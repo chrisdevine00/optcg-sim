@@ -49,17 +49,14 @@ describe('OP06-116 Reject: K.O. a cost-5-or-less Character, or deal 1 damage to 
     expect(zone(g, 'p2', 'trash')).toEqual([C.c5]);
   });
 
-  // DISAGREEMENT (see DISAGREEMENTS-OP-06-g4.md): the engine also adds the Life card to the hand after mode 1.
-  it.fails(
-    'mode 1 adds nothing from our Life to the hand (the "Then" is part of the damage mode)',
-    () => {
-      const g = play({}, { characters: [C.c5] });
-      pickMode(g, 'K.O.');
-      choose(g, [g.find('p2', 'characters', C.c5)]);
-      expect(g.life('p1')).toBe(4);
-      expect(zone(g, 'p1', 'hand')).toEqual([]);
-    },
-  );
+  // Was a disagreement (DISAGREEMENTS-OP-06-g4.md), settled by the m6b review fix round (R1).
+  it('mode 1 adds nothing from our Life to the hand (the "Then" is part of the damage mode)', () => {
+    const g = play({}, { characters: [C.c5] });
+    pickMode(g, 'K.O.');
+    choose(g, [g.find('p2', 'characters', C.c5)]);
+    expect(g.life('p1')).toBe(4);
+    expect(zone(g, 'p1', 'hand')).toEqual([]);
+  });
 
   it('mode 1 "up to 1": may K.O. nobody', () => {
     const g = play({}, { characters: [C.c5] });

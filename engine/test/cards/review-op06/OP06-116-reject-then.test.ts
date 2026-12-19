@@ -2,7 +2,7 @@
  * Review m6b-OP-06 R1: OP06-116 Reject. QA-OP06 Q61 names the second option as the whole sentence
  * "If your opponent has 1 Life card, deal 1 damage to your opponent. Then, add 1 card from the top
  * of your Life cards to your hand." The "Then" belongs to the damage mode, so the K.O. mode adds no
- * Life card. The script adds one after the K.O. mode too.
+ * Life card. The script (after the R1 fix) adds none.
  */
 import { describe, expect, it } from 'vitest';
 import { act } from '../../independent/helpers.ts';
@@ -24,7 +24,7 @@ describe('review m6b-OP-06 R1: OP06-116 Reject, the "Then" is part of the damage
     expect(zone(g, 'p2', 'trash')).toEqual([C.c5]);
   });
 
-  it.fails('the K.O. mode adds no Life card to the hand', () => {
+  it('the K.O. mode adds no Life card to the hand', () => {
     const g = play({ characters: [C.c5] });
     pickMode(g, 'K.O.');
     choose(g, [g.find('p2', 'characters', C.c5)]);

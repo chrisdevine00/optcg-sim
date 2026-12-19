@@ -12,7 +12,7 @@ export const OP06_116: CardScript = {
     {
       id: 'main',
       label:
-        'Choose one: K.O. up to 1 opponent Character with cost 5 or less; or if your opponent has 1 Life, deal 1 damage. Then add 1 Life card to your hand',
+        'Choose one: K.O. up to 1 opponent Character with cost 5 or less; or if your opponent has 1 Life, deal 1 damage, then add 1 Life card to your hand (the "Then" belongs to this second mode, QA-OP06 Q61)',
       kind: 'activate',
       when: 'main',
       effect: [
@@ -31,22 +31,6 @@ export const OP06_116: CardScript = {
                     },
                     pick: {
                       upTo: 1,
-                    },
-                  },
-                },
-              },
-              {
-                do: {
-                  move: {
-                    what: {
-                      from: 'lifeTop',
-                      owner: 'you',
-                      pick: {
-                        exactly: 1,
-                      },
-                    },
-                    to: {
-                      zone: 'hand',
                     },
                   },
                 },
