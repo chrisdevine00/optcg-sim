@@ -13,7 +13,7 @@ Goal: every English card released by 2026-12-18 plays fully, in Standard and Ext
 - [x] Task 2: random Extra Regulation games in the property run
 - [x] Task 3: PLAN A2, ADR 0014, DECISIONS, STATUS, OPEN-QUESTIONS (pushed with Tasks 1 and 2)
 - [x] Task 4: refresh the card data to 2026-12-18, check ST-37, ST-38 and the 11 promos. **The optcgapi refresh was not taken** (it drops line breaks in 268 texts and its new OP-18 rows have shifted columns and lost Triggers); the data is rebuilt from the 2026-11-28 cache (kept in `.cache/cards/`; never run `--refresh` without reading the diff). No English card is new since 2026-12-15. ST-37, ST-38 and the promos match the official list (`docs/research/ST-37-38-release-check.md`; P-040, P-108, P-116, P-118 are not on the official list yet and were checked on Limitless).
-- [ ] Task 5: OP-08 (100). Measure the pace: it sets the estimate in PLAN A2
+- [x] Task 5: OP-08 (100): **100% plays fully, pushed 2026-12-18.** 100 cards scripted; ~2,000 author and independent tests; one engine gap (G1 attack cost, OP08-043). Review FAIL (R1 sev4 crash with Newgate gone, R2 and R3 sev3: Trigger payability counted the revealed Life card; "top or bottom in any order" gave no order choice), fix round, re-review PASS (~2,200 games). ENGINE_VERSION 0.5.22. 23 readings logged. **Pace:** about 7 agent-hours (audit 0.3, wave 0.5, scripting 4×0.3, independent tests 5×0.3, review 0.8, fixes 1.5, re-review and ledger 0.8), about **14 cards an hour**, wall clock about 5 hours with groups in parallel. **Switch rule:** Sonnet kept for scripting and independent tests: 0 severity-3 findings in scripts (all three were engine-side), independent tests disagreed with 1 of 100 scripts (1%). Play is at 215.9 of 216 KB gz: OP-07's engine wave must make room or raise the cap.
 - [ ] Task 6: OP-07 (108)
 - [ ] Task 7: OP-06 (106)
 - [ ] Task 8: OP-05 (101)
@@ -27,7 +27,7 @@ Goal: every English card released by 2026-12-18 plays fully, in Standard and Ext
 - [ ] Task 16: the 16 held cards
 - [ ] Task 17: Done, and the readings with the owner
 
-**Next: Task 5 (OP-08), step g re-review, then h.** The fix round fixed R1 to R3 (and R4's AI part); ENGINE_VERSION 0.5.22; Play 215.9 of 216 KB. Running: the scoped re-review of the fixes and the Q&A ledger update (R6). All on the local branch `cards/OP-08` (worktree `.claude/worktrees/batch-OP-08`). OP-07: 103 cards scripted and ~917 independent tests on local branch `cards/OP-07` (worktree `.claude/worktrees/batch-OP-07`); its engine wave waits for OP-08 on main. OP-06 audit being written. A fresh session: merge the `worktree-agent-*` branches whose last commit is the ledger update or the re-review into `cards/OP-08`, then step h (local gate, merge to main, push).
+**Next: Task 6 (OP-07), step c (engine wave G1 to G4), then script the 5 gap cards.** OP-07: 103 cards scripted and ~917 independent tests on local branch `cards/OP-07` (worktree `.claude/worktrees/batch-OP-07`); it needs main merged in. OP-06 audit committed (`docs/research/m6b-audit/OP-06.md`: 4 small gaps, 11 text defects).
 
 ## Design revisions (2026-12-09): slices 3 to 17 done; the owner asked (2026-12-10) for the slices to run without a stop between them
 
