@@ -37,8 +37,14 @@ const EVT = 'OP16-040';
 const LUFFY = 'OP07-033';
 /** ST30-014 Mr.3(Galdino): cost 2, 3000, Counter +2000; only an [Activate: Main]. */
 const MR3 = 'ST30-014';
-/** OP01-085 Mr.3: cost 2; a different card name from [Mr.3(Galdino)] (OP02-065 now carries the full name). */
-const MR3_PLAIN = 'OP01-085';
+/**
+ * OP18-050 Mr.3 & Miss.Goldenweek: cost 5; a card name containing "Mr.3" that is not [Mr.3(Galdino)].
+ * Only an [On Play], which a Character set on the field does not use. (OP01-085 was the short-named
+ * stand-in until the OP-01 audit gave it its full name, so it now counts: see the last case.)
+ */
+const MR3_OTHER = 'OP18-050';
+/** OP01-085 Mr.3(Galdino): cost 2, only an [On Play]; its full name since the OP-01 audit. */
+const MR3_OP01 = 'OP01-085';
 const R = (card: string) => ({ card, rested: true });
 
 function start(
@@ -88,12 +94,21 @@ describe('OP16-040 Gum-Gum Hammer Rifle: [Main] with [Monkey.D.Luffy] and [Mr.3(
     expect(rested(g, inst(g, 'p2', 'characters', SCN.c4))).toBe(false);
   });
 
-  it('CR 2-1-2: a Character named just [Mr.3] is not [Mr.3(Galdino)]', () => {
-    const g = start([LUFFY, MR3_PLAIN], [R(SCN.c4)]);
+  it('CR 2-1-2: [Mr.3 & Miss.Goldenweek] is not [Mr.3(Galdino)]', () => {
+    const g = start([LUFFY, MR3_OTHER], [R(SCN.c4)]);
     put(g, EVT);
     expect(kind(g)).not.toBe('choose');
     endTurn(g);
     expect(rested(g, inst(g, 'p2', 'characters', SCN.c4))).toBe(false);
+  });
+
+  it('OP01-085 Mr.3(Galdino) (full name since the OP-01 audit) counts as [Mr.3(Galdino)]', () => {
+    const g = start([LUFFY, MR3_OP01], [R(SCN.c4)]);
+    put(g, EVT);
+    need(g, 'choose', 'p1');
+    pickInst(g, [inst(g, 'p2', 'characters', SCN.c4)]);
+    endTurn(g);
+    expect(rested(g, inst(g, 'p2', 'characters', SCN.c4))).toBe(true);
   });
 
   it('cost boundary: a cost-6 rested Character is offered, a cost-7 one and an active one are not', () => {

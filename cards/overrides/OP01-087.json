@@ -1,0 +1,25 @@
+{
+  "id": "OP01-087",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569101",
+      "date": "2026-12-19",
+      "use": "cross-check"
+    },
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/OP01?display=text",
+      "date": "2026-12-19",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "fields": {
+    "triggerText": {
+      "value": "Activate this card's [Counter] effect.",
+      "upstream": null,
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569101"
+    }
+  },
+  "note": "Fix from the every-card OP-01 audit (2026-12-19, docs/research/m6b-audit/OP-01.md section 5); read by hand against the official list (series 569101, read with a web reader on 2026-12-19) and Limitless (2026-12-19). Upstream lacks the [Trigger] (official list, Errata Card; Limitless)."
+}

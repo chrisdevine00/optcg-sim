@@ -99,17 +99,35 @@
    "rarity": "L",
    "set": "OP-01",
    "block": 1,
-   "effectText": "[Activate:Main] [Once Per Turn] (2) (You may rest the specified number of DON!! cards in your cost area.): If you have 5 Characters, return 1 of your Characters to your hand. Then, play up to 1 Character with a cost of 5 or less from your hand that is a different color than the returned Character.",
+   "effectText": "[Activate:Main] [Once Per Turn] (2) (You may rest the specified number of DON!! cards in your cost area.): If you have 5 Characters, return 1 of your Characters to the owner's hand. Then, play up to 1 Character with a cost of 5 or less from your hand that is a different color than the returned Character.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569101",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP01?display=text",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [
     {
      "field": "effectText",
      "kind": "cleanup",
      "from": "This card has been officially errata'd.",
      "to": ""
+    },
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "return 1 of your Characters to your hand",
+     "to": "return 1 of your Characters to the owner's hand",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569101"
     }
    ],
    "artworks": [
@@ -170,17 +188,35 @@
    "rarity": "L",
    "set": "OP-01",
    "block": 1,
-   "effectText": "[Activate:Main] [Once Per Turn] (4) (You may rest the specified number of DON!! cards in your cost area): Set up to 1 of your \"Supernova\" or \"Straw Hat Crew\" type Character cards with a cost of 5 or less as active. It gains +1000 power during this turn.",
+   "effectText": "[Activate:Main] [Once Per Turn] (4) (You may rest the specified number of DON!! cards in your cost area): Set up to 1 of your \"Supernovas\" or \"Straw Hat Crew\" type Character cards with a cost of 5 or less as active. It gains +1000 power during this turn.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569101",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP01?display=text",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [
     {
      "field": "effectText",
      "kind": "cleanup",
      "from": "This card has been officially errata'd.",
      "to": ""
+    },
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "\"Supernova\" or \"Straw Hat Crew\"",
+     "to": "\"Supernovas\" or \"Straw Hat Crew\"",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569101"
     }
    ],
    "artworks": [
@@ -2102,16 +2138,34 @@
    "set": "OP-01",
    "block": 1,
    "effectText": "[Counter] Up to 1 of your Leader or Character cards gains +2000 power during this battle. Then, if you have 2 or less Life cards, that card gains an additional +2000 power.",
-   "triggerText": null,
+   "triggerText": "Up to 1 of your Leader or Character cards gains +1000 power during this turn.",
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569101",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP01?display=text",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [
     {
      "field": "effectText",
      "kind": "cleanup",
      "from": "This card has been officially errata'd.",
      "to": ""
+    },
+    {
+     "field": "triggerText",
+     "kind": "override",
+     "from": "null",
+     "to": "Up to 1 of your Leader or Character cards gains +1000 power during this turn.",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569101"
     }
    ],
    "artworks": [
@@ -3580,17 +3634,35 @@
    "rarity": "R",
    "set": "OP-01",
    "block": 1,
-   "effectText": "[DON!! x1] [When Attacking] Play up to 1 \"Heart Pirates\" type card other than [Bepo] with a cost of 4 or less from your hand.",
+   "effectText": "[DON!! x1] [When Attacking] Play up to 1 \"Heart Pirates\" type Character card other than [Bepo] with a cost of 4 or less from your hand.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569101",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP01?display=text",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [
     {
      "field": "effectText",
      "kind": "cleanup",
      "from": "This card has been officially errata'd.",
      "to": ""
+    },
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "\"Heart Pirates\" type card other than [Bepo]",
+     "to": "\"Heart Pirates\" type Character card other than [Bepo]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569101"
     }
    ],
    "artworks": [
@@ -5637,12 +5709,31 @@
    "rarity": "C",
    "set": "OP-01",
    "block": 1,
-   "effectText": "[On K.O.] Draw a card.",
+   "effectText": "[On K.O.] Draw 1 card.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569101",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP01?display=text",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "[On K.O.] Draw a card.",
+     "to": "[On K.O.] Draw 1 card.",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569101"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP01-080",
@@ -5774,7 +5865,7 @@
   },
   {
    "id": "OP01-083",
-   "name": "Mr.1",
+   "name": "Mr.1(Daz.Bonez)",
    "category": "Character",
    "colors": [
     "Blue"
@@ -5795,9 +5886,28 @@
    "effectText": "[DON!! x1] [Your Turn] If your Leader has the \"Baroque Works\" type, this Character gains +1000 power for every 2 Events in your trash.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569101",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP01?display=text",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Mr.1",
+     "to": "Mr.1(Daz.Bonez)",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569101"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP01-083",
@@ -5824,7 +5934,7 @@
   },
   {
    "id": "OP01-084",
-   "name": "Mr.2.Bon.Kurei",
+   "name": "Mr.2.Bon.Kurei(Bentham)",
    "category": "Character",
    "colors": [
     "Blue"
@@ -5845,14 +5955,32 @@
    "effectText": "[DON!! x1] [When Attacking] Look at 5 cards from the top of your deck; reveal up to 1 \"Baroque Works\" type Event card and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569101",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP01?display=text",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [
     {
      "field": "effectText",
      "kind": "cleanup",
      "from": "This card has been officially errata'd.",
      "to": ""
+    },
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Mr.2.Bon.Kurei",
+     "to": "Mr.2.Bon.Kurei(Bentham)",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569101"
     }
    ],
    "artworks": [
@@ -5891,7 +6019,7 @@
   },
   {
    "id": "OP01-085",
-   "name": "Mr.3",
+   "name": "Mr.3(Galdino)",
    "category": "Character",
    "colors": [
     "Blue"
@@ -5912,14 +6040,32 @@
    "effectText": "[On Play] If your Leader has the \"Baroque Works\" type, select up to 1 of your opponent's Characters with a cost of 4 or less. The selected Character cannot attack until the end of your opponent's next turn.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569101",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP01?display=text",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [
     {
      "field": "effectText",
      "kind": "cleanup",
      "from": "This card has been officially errata'd.",
      "to": ""
+    },
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Mr.3",
+     "to": "Mr.3(Galdino)",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569101"
     }
    ],
    "artworks": [
@@ -5966,16 +6112,34 @@
    "set": "OP-01",
    "block": 1,
    "effectText": "[Counter] Up to 1 of your Leader or Character cards gains +4000 power during this battle. Then, return up to 1 active Character with a cost of 3 or less to the owner's hand.",
-   "triggerText": "Return up to 1 card with a cost of 4 or less to the owner's hand.",
+   "triggerText": "Return up to 1 Character with a cost of 4 or less to the owner's hand.",
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569101",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP01?display=text",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [
     {
      "field": "effectText",
      "kind": "cleanup",
      "from": "This card has been officially errata'd.",
      "to": ""
+    },
+    {
+     "field": "triggerText",
+     "kind": "override",
+     "from": "Return up to 1 card with a cost of 4 or less",
+     "to": "Return up to 1 Character with a cost of 4 or less",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569101"
     }
    ],
    "artworks": [
@@ -6020,16 +6184,34 @@
    "set": "OP-01",
    "block": 1,
    "effectText": "[Counter] Play up to 1 \"Baroque Works\" type card with a cost of 3 or less from your hand.",
-   "triggerText": null,
+   "triggerText": "Activate this card's [Counter] effect.",
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569101",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP01?display=text",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [
     {
      "field": "effectText",
      "kind": "cleanup",
      "from": "This card has been officially errata'd.",
      "to": ""
+    },
+    {
+     "field": "triggerText",
+     "kind": "override",
+     "from": "null",
+     "to": "Activate this card's [Counter] effect.",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569101"
     }
    ],
    "artworks": [
@@ -6075,16 +6257,34 @@
    "set": "OP-01",
    "block": 1,
    "effectText": "[Counter] Up to 1 of your Leader or Character cards gains +2000 power during this battle. Then, look at 3 cards from the top of your deck and place them at the top or bottom of the deck in any order.",
-   "triggerText": null,
+   "triggerText": "Draw 2 cards and trash 1 card from your hand.",
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569101",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP01?display=text",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [
     {
      "field": "effectText",
      "kind": "cleanup",
      "from": "This card has been officially errata'd.",
      "to": ""
+    },
+    {
+     "field": "triggerText",
+     "kind": "override",
+     "from": "null",
+     "to": "Draw 2 cards and trash 1 card from your hand.",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569101"
     }
    ],
    "artworks": [
@@ -7749,16 +7949,34 @@
    "set": "OP-01",
    "block": 1,
    "effectText": "[Main] Look at 5 cards from the top of your deck; play up to 1 \"SMILE\" type Character card with a cost of 3 or less. Then, place the rest at the bottom of your deck in any order.",
-   "triggerText": null,
+   "triggerText": "Activate this card's [Main] effect.",
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569101",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP01?display=text",
+     "date": "2026-12-19",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [
     {
      "field": "effectText",
      "kind": "cleanup",
      "from": "This card has been officially errata'd.",
      "to": ""
+    },
+    {
+     "field": "triggerText",
+     "kind": "override",
+     "from": "null",
+     "to": "Activate this card's [Main] effect.",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569101"
     }
    ],
    "artworks": [
