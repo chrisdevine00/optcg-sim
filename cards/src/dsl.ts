@@ -269,6 +269,15 @@ export type Num =
   | { donOnField: P; state?: 'active' | 'rested' }
   | { donGiven: P }
   | { turnIndex: P }
+  /**
+   * The number of cards bound to `Name` that still exist under the bound ids. TRAP: a card that
+   * leaves the field (Leader, Character or Stage zone) is rekeyed to a fresh id by `moveCard`
+   * (CR 3-1-6), so a name bound by a `move` or `ko` of field cards counts 0 once they have moved.
+   * Bind with `select`, read the count (`refCount`, `refStat`, `ref`), then `move`/`ko` last
+   * (P-059, OP06-095). Moves that keep the id (hand to deck, trash to deck) are safe, as are
+   * `sharesColorWith` reads, which follow `s.renames`. Pinned by
+   * `engine/test/cards/review-p2/P-059-refcount.test.ts`.
+   */
   | { refCount: Name }
   /** The number a `chooseNumber` action bound (G44). */
   | { chosen: Name }

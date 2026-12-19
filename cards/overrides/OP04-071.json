@@ -1,10 +1,15 @@
 {
   "id": "OP04-071",
-  "verified": false,
+  "verified": true,
   "sources": [
     {
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569104",
       "date": "2026-12-19",
+      "use": "cross-check"
+    },
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/OP04-071",
+      "date": "2026-12-18",
       "use": "cross-check"
     }
   ],
@@ -16,5 +21,5 @@
       "source": "https://en.onepiece-cardgame.com/cardlist/?series=569104"
     }
   },
-  "note": "Fix from the every-card OP-04 audit (2026-12-19, docs/research/m6b-audit/OP-04.md section 5); read by hand against the official list and Limitless; verify against the official list at scripting."
+  "note": "Fix from the every-card OP-04 audit (docs/research/m6b-audit/OP-04.md section 5); verified against the official list and Limitless at scripting."
 }

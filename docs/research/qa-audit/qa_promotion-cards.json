@@ -124,32 +124,44 @@
   {
    "n": 24,
    "card": "P-048",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Yes: the opponent, as owner of the hand, chooses which card goes from it.",
+   "test": "engine/test/cards/P-048.test.ts > with 4 Life cards the opponent chooses 1 card from their own hand to place at the bottom of their deck (QA-PROMO P-048)"
   },
   {
    "n": 25,
    "card": "P-055",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Yes: the opponent chooses which of their Characters is placed at the bottom of their deck.",
+   "test": "engine/test/cards/P-055.test.ts > trashes 2, then the OPPONENT chooses which of their Characters goes to the bottom of their deck (QA-PROMO P-055 Q25)"
   },
   {
    "n": 26,
    "card": "P-055",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The 2-card trash may still be used when the opponent has no Characters; nothing is placed.",
+   "test": "engine/test/cards/P-055.test.ts > the cost may be paid when the opponent has no Character: nothing is placed (QA-PROMO P-055 Q26)"
   },
   {
    "n": 27,
    "card": "P-057",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A rested Character chosen by the effect that becomes active the same turn is not rested during the opponent's next Refresh Phase.",
+   "test": "engine/test/cards/P-057.test.ts > QA-PROMO Q27: a chosen Character that is set active again that turn is not rested by it"
   },
   {
    "n": 28,
    "card": "P-058",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A {FILM} Character played and rested later that turn is set active by the end-of-turn step.",
+   "test": "engine/test/cards/P-058.test.ts > QA-PROMO Q28: a {FILM} Character played and rested later this turn is set active too"
   },
   {
    "n": 29,
    "card": "P-060",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "\"Your [Uta] cards\" means both the [Uta] Leader and [Uta] Characters.",
+   "test": "engine/test/cards/P-060.test.ts > QA-PROMO Q29: the [Uta] may be a Character instead of the Leader"
   },
   {
    "n": 30,

@@ -1,7 +1,13 @@
 {
   "id": "P-073",
-  "verified": false,
-  "sources": [],
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569801",
+      "date": "2026-12-18",
+      "use": "cross-check"
+    }
+  ],
   "keywords": [],
   "textPatches": [
     {
@@ -12,5 +18,5 @@
       "source": "https://onepiece.limitlesstcg.com/cards/P-073"
     }
   ],
-  "note": "Fix from the every-card block 2 promo audit (2026-12-19, docs/research/m6b-audit/promos-block2.md section 5); verify against the official list at scripting."
+  "note": "Text, stats and block read against the official card list (cached series page 569801); matches the data once the textPatches typo fix is applied."
 }
