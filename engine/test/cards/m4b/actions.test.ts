@@ -776,10 +776,13 @@ describe('"if you do" after an action, top-or-bottom placement, activate conditi
       run(g);
       pick(g, [g.find('p1', 'hand', V.c1), g.find('p1', 'hand', V.c2)]);
       g.act({ type: 'pick', choice: { option: where } });
+      // "In any order" (review m6b-OP-08 R3): the player orders them, here V.c2 first.
+      expect(dec(g)?.kind).toBe('order');
+      g.act({ type: 'order', first: g.find('p1', 'hand', V.c2) });
       return g.zone('p1', 'deck').map((c) => c.card);
     };
-    expect(mk('top').slice(0, 2).sort()).toEqual([V.c1, V.c2].sort());
-    expect(mk('bottom').slice(-2).sort()).toEqual([V.c1, V.c2].sort());
+    expect(mk('top').slice(0, 2)).toEqual([V.c2, V.c1]);
+    expect(mk('bottom').slice(-2)).toEqual([V.c2, V.c1]);
   });
 
   it('an [Activate: Main] with a condition is not offered while the condition fails', () => {

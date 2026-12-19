@@ -1889,6 +1889,32 @@ function action(d: Draft, f: EffectFrame, a: EffectAction): Out {
       } else if ('negate' in a) addModifier(d, { ...base, kind: 'negate', amount: 0 });
       else {
         const what = (a as { restrict: { what: Restriction } }).restrict.what;
+        if (typeof what === 'object' && 'attackCost' in what) {
+          // "Cannot attack unless ... trashes 2 cards from their hand whenever they attack" (OP-08
+          // wave G1): the price is an ability kept in the modifier (`mod-<id>`), paid by the
+          // attacker's controller at each attack (`beginAttack`).
+          const mid = d.s.nextMod;
+          addModifier(d, {
+            ...base,
+            kind: 'attackCost',
+            amount: what.attackCost.reduce(
+              (n, k) =>
+                n +
+                ('trash' in k && k.trash.pick && 'exactly' in k.trash.pick
+                  ? k.trash.pick.exactly
+                  : 0),
+              0,
+            ),
+            ab: {
+              id: `mod-${mid}`,
+              kind: 'activate',
+              when: 'activateMain',
+              cost: what.attackCost,
+              effect: [],
+            } as Ability,
+          });
+          continue;
+        }
         const spec = restrictionMod(what);
         if (!spec) return unsupported(d, f, `restriction ${JSON.stringify(what)}`);
         addModifier(d, {
@@ -2434,11 +2460,12 @@ function move(
   }
   if (ids.length) f.acted = true;
   if (to.zone === 'deck' && to.position === 'topOrBottom') {
-    // "Place 2 cards from your hand at the top or bottom of your deck in any order" (OP11-054):
-    // one choice for all of them, then they go in the order picked.
+    // "Place 2 cards from your hand at the top or bottom of your deck in any order" (OP11-054,
+    // OP08-050): one choice of end for all of them, then the player orders them, as `lookAtTop`
+    // does (review m6b-OP-08 R3: at the top the order decides which card is drawn next).
     if (ids.length === 0) return 'next';
-    const g = take(f);
-    if (!Array.isArray(g)) {
+    let g = f.tmp?.top === undefined ? take(f) : undefined;
+    if (f.tmp?.top === undefined && !Array.isArray(g)) {
       f.tmp = { ...f.tmp, sel: ids };
       return ask(d, f, {
         kind: 'choose',
@@ -2455,9 +2482,48 @@ function move(
         ],
       });
     }
-    const top = (g[0] as { option: string }).option === 'top';
-    for (const id of top ? ids.slice().reverse() : ids)
-      moveCard(d, id, 'deck', { position: top ? 'top' : 'bottom', extra: { reason: 'effect' } });
+    if (f.tmp?.top === undefined)
+      f.tmp = {
+        ...f.tmp,
+        sel: ids,
+        top: (g as { option: string }[])[0]!.option === 'top',
+        order: [],
+      };
+    else g = take(f);
+    const top = f.tmp.top === true;
+    const order = [...(f.tmp.order ?? [])];
+    if (typeof g === 'string') order.push(g);
+    const left = ids.filter((id) => !order.includes(id));
+    if (left.length >= 2) {
+      f.tmp = { ...f.tmp, order };
+      const sorted = left.slice().sort();
+      return ask(d, f, {
+        kind: 'order',
+        player: you,
+        prompt: top
+          ? `${nameOf(d, f)}: choose the next card from the top of your deck.`
+          : `${nameOf(d, f)}: choose the next card to place at the bottom of your deck (it ends up above the ones after it).`,
+        candidates: sorted,
+        role: 'order',
+        options: sorted.map((id) => ({ id, label: d.s.defs[d.card(id).card]!.name })),
+      });
+    }
+    order.push(...left);
+    // The other player must not learn the order (official OP06 Q&A, as `bottomOrder`): the cards
+    // leave the hand in a fixed order, each slotted past the ones placed before it that rank
+    // nearer the end it went to.
+    const rank = new Map(order.map((id, i) => [id, i]));
+    const placed: InstanceId[] = [];
+    for (const id of ids.slice().sort()) {
+      const r = rank.get(id)!;
+      const n = placed.filter((x) => (top ? rank.get(x)! < r : rank.get(x)! > r)).length;
+      moveCard(d, id, 'deck', {
+        position: top ? 'top' : 'bottom',
+        ...(n > 0 ? (top ? { under: n } : { above: n }) : {}),
+        extra: { reason: 'effect' },
+      });
+      placed.push(id);
+    }
     return 'next';
   }
   if (to.zone === 'life') {

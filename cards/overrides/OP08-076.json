@@ -1,0 +1,25 @@
+{
+  "id": "OP08-076",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/OP08-076",
+      "date": "2026-12-18",
+      "use": "cross-check"
+    },
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/",
+      "date": "2026-12-18",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "note": "optcgapi has no [Trigger] text; Limitless and the official card list show the printed [Trigger]. A clear upstream defect, not a reading.",
+  "fields": {
+    "triggerText": {
+      "value": "Add up to 1 DON!! card from your DON!! deck and set it as active.",
+      "upstream": null,
+      "source": "https://onepiece.limitlesstcg.com/cards/OP08-076"
+    }
+  }
+}

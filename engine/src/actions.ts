@@ -7,7 +7,7 @@
  */
 import type { Action, InstanceId, Intent, OptionChoice, PlayerId, Reason } from './api.ts';
 import { hasTiming, optionalCost, type Ability } from './abilities.ts';
-import { derive } from './derive.ts';
+import { attackCostOf, derive } from './derive.ts';
 import {
   allHold,
   attackLock,
@@ -18,7 +18,7 @@ import {
   playCostOf,
   type Ctx,
 } from './effects/eval.ts';
-import { answerEffect, pushEffect } from './effects/run.ts';
+import { answerEffect, costText, pushEffect } from './effects/run.ts';
 import type { Draft } from './draft.ts';
 import { OPENING_HAND } from './defs.ts';
 import {
@@ -26,6 +26,7 @@ import {
   answerAbilityOptional,
   answerTrigger,
   applyReplacement,
+  beginAttack,
   beginEndPhase,
   fireActor,
   fireFor,
@@ -350,6 +351,13 @@ function checkAttack(
   // Attacking rests the attacker, so a card that cannot be rested cannot attack (rules-digest 57).
   if (dv.cannotBeRested)
     return r('An effect says this card cannot be rested, so it cannot attack.', 'QA-GR');
+  // "Cannot attack unless your opponent trashes 2 cards from their hand" (OP-08 wave G1): the
+  // attack is legal only while its cost can be paid (official OP-11 Q&A, OP11-058 Q29).
+  if (dv.attackCosts.length > 0 && !payable(ctx(s, p, attacker), attackCostOf(s, attacker)))
+    return r(
+      `An effect says this card can attack only if you ${costText(attackCostOf(s, attacker))}, and you can't.`,
+      'OP08-043',
+    );
   const kw = dv.keywords;
   const isSick = sick(s, attacker);
   if (isSick && !kw.includes('Rush') && !kw.includes('Rush: Character'))
@@ -380,9 +388,22 @@ function checkAttack(
   return null;
 }
 
+/**
+ * Can the pending [Trigger]'s own cost be paid? The revealed card still sits in the Life zone while
+ * the decision is open, but it is no longer one of your Life cards (CR 4-6-3): by the time the cost
+ * is paid it has left for the resolving area. So a Life cost (`lifeToHand`, `trashLife`,
+ * `turnLifeFace*`) is checked against the Life cards without it (review m6b-OP-08 R2, OP08-117).
+ */
 function triggerPayable(s: State, p: PlayerId, card: InstanceId): boolean {
   const ab = s.defs[s.cards[card]!.card]!.abilities.find((x) => x.kind === 'trigger');
-  return !!ab && ab.kind === 'trigger' && payable(ctx(s, p, card), ab.cost);
+  if (!ab || ab.kind !== 'trigger') return false;
+  if (!ab.cost || ab.cost.length === 0) return true;
+  const ps = s.players[p];
+  const without: State = {
+    ...s,
+    players: { ...s.players, [p]: { ...ps, life: ps.life.filter((id) => id !== card) } },
+  };
+  return payable(ctx(without, p, card), ab.cost);
 }
 
 function choiceKey(x: Choice): string {
@@ -606,29 +627,10 @@ export function apply(d: Draft, a: Action): void {
       pushEffect(d, a.card, c.card, ab, p, 'effect');
       break;
     }
-    case 'attack': {
-      // CR 7-1-1-1: rest the attacker to declare; then the target.
-      rest(d, a.attacker);
-      s.battle = {
-        attacker: a.attacker,
-        attackerOwner: p,
-        target: a.target,
-        step: 'attack',
-        blocker: null,
-        attackerWon: null,
-        keys: { attacker: d.card(a.attacker).key, target: d.card(a.target).key },
-      };
-      d.emit({
-        type: 'AttackDeclared',
-        attacker: a.attacker,
-        target: a.target,
-        player: p,
-        card: d.card(a.attacker).card,
-        targetCard: d.card(a.target).card,
-      });
-      push(d, { f: 'battle' });
+    case 'attack':
+      // CR 7-1-1-1, after any cost the attack carries (OP-08 wave G1).
+      beginAttack(d, p, a.attacker, a.target);
       break;
-    }
     case 'endTurn':
       d.emit({ type: 'MainPhaseEnded', player: p, turn: s.turn });
       beginEndPhase(d);

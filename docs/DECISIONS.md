@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-18 — OP-08 review fix round: "top or bottom, in any order" asks the order (ENGINE_VERSION 0.5.22)
+
+- **Context:** the m6b OP-08 review (R3) found that OP08-050 Namule and OP11-054 Nami ("place 2 cards from your hand at the top or bottom of your deck in any order") placed the pair in canonical id order, chosen by nobody. The 2026-11-16 note (M4b fix round 1) kept it that way as "a hidden detail only on much later draws": true at the bottom, not at the top, where the order decides which known card is drawn next turn. The same round fixed R1 (OP08-043's attack cost crashed once Newgate had left the field) and R2 (a [Trigger]'s Life cost counted the revealed card itself).
+- **Decision:** after the one choice of end, the player gets an `order` decision (as `lookAtTop` and `bottomOrder` do), at the top and at the bottom. The cards still leave the hand in a fixed order (by id), each slotted past the ones placed before it (`MoveOptions.under` for the top, `above` for the bottom), so the other player's events say nothing about the order. This amends the 2026-11-16 note. A [Trigger]'s own cost is checked against the Life cards without the revealed card (`triggerPayable`), for every Life cost (`lifeToHand`, `trashLife`, `turnLifeFace*`), so OP08-117 as the last Life card offers only "decline". An `attackCost` modifier whose source has left the field is paid with the attacker as the cost frame's card.
+- **Versions:** ENGINE_VERSION 0.5.22 (OP11-054 games change); goldens and drill banks regenerated.
+- **Rejected:** ordering only at the top (the card text says "in any order" for both ends, and the bottom already asks in OP16-047 and OP17-095).
+
 ## 2026-12-18 — Every English card plays fully
 
 - **Request (owner):** the next project is playing friends online. Friends bring the decks they own, so a card whose effect silently does nothing makes a game wrong. All English cards, all sets, all variants, up to 2026-12-18. This comes before friend play.

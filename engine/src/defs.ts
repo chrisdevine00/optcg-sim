@@ -37,6 +37,8 @@ export const DECK_RULES: Readonly<Record<CardId, RulesClause[]>> = {
   'ST37-001': [{ deckRestriction: { not: { type: 'Alabasta' } } }],
   // OP18-093 Sleeptids: "you may have any number of this card in your deck".
   'OP18-093': [{ anyNumberInDeck: true }],
+  // OP08-072 Biscuit Warrior: "you may have any number of this card in your deck".
+  'OP08-072': [{ anyNumberInDeck: true }],
 };
 
 /**

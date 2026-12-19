@@ -722,6 +722,15 @@ export type Restriction =
    */
   | { cannotAttackTarget: Filter }
   /**
+   * "None of these Characters can attack unless your opponent trashes 2 cards from their hand
+   * whenever they attack" (OP-08 wave G1, OP08-043): each attack by the restricted Leader or
+   * Character costs its controller these costs, paid as the attack is declared, before [When
+   * Attacking]; an attack whose cost cannot be paid is not legal. `you` in a cost is the restricted
+   * card's controller. Implemented: hand trashes (`{ trash: { from: 'hand', owner: 'you', pick:
+   * { exactly: N } } }`), in a timed `restrict` action.
+   */
+  | { attackCost: Cost[] }
+  /**
    * "You cannot play <cards> during this turn". Plays by any means unless `from: 'hand'` ("cannot
    * play cards from your hand", OP13-028): then only plays of a card in the hand are barred and a
    * play from the trash, deck or Life by an effect is not (M6b-Q33).
