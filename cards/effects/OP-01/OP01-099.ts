@@ -5,13 +5,15 @@ export const OP01_099: CardScript = {
   cardId: 'OP01-099',
   textHash: '0e1d898cd2754f',
   verified: {
-    source: 'cards/overrides/OP01-099.json (Limitless OP-01 text page, official card list, card text in cards/data)',
+    source:
+      'cards/overrides/OP01-099.json (Limitless OP-01 text page, official card list, card text in cards/data)',
     date: '2026-12-19',
   },
   abilities: [
     {
       id: 'ko-guard',
-      label: "{Kurozumi Clan} type Characters other than your [Kurozumi Semimaru] cannot be K.O.'d in battle",
+      label:
+        "{Kurozumi Clan} type Characters other than your [Kurozumi Semimaru] cannot be K.O.'d in battle",
       kind: 'permanent',
       apply: [
         {

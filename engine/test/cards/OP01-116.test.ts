@@ -74,7 +74,7 @@ describe('OP01-116 Artificial Devil Fruit SMILE', () => {
     expect(canPick(g, g.find('p1', 'deck', SMILE2))).toBe(false);
   });
 
-  it("the Character is played active and its [On Play] activates (QA-OP01 Q96)", () => {
+  it('the Character is played active and its [On Play] activates (QA-OP01 Q96)', () => {
     const g = start([DAIFUGO, BLUE, PURPLE, PURPLE, PURPLE, PURPLE]);
     play(g, ID);
     pick(g, [g.find('p1', 'deck', DAIFUGO)]);
@@ -85,9 +85,14 @@ describe('OP01-116 Artificial Devil Fruit SMILE', () => {
     expectDecision(g, 'optional', 'p1');
   });
 
-  it('[Trigger] activates its [Main] effect (QA-OP01 Q96: the played Character\'s [On Play] activates)', () => {
+  it("[Trigger] activates its [Main] effect (QA-OP01 Q96: the played Character's [On Play] activates)", () => {
     const g = game(
-      { leader: KAIDO, life: [ID, PURPLE], deck: [DAIFUGO, BLUE, PURPLE, PURPLE, PURPLE, PURPLE], costArea: dn(5) },
+      {
+        leader: KAIDO,
+        life: [ID, PURPLE],
+        deck: [DAIFUGO, BLUE, PURPLE, PURPLE, PURPLE, PURPLE],
+        costArea: dn(5),
+      },
       { leader: PLAIN_BLUE, characters: [V.c7] },
       { turn: 4, activePlayer: 'p2' },
     );

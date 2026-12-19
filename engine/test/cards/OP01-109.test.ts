@@ -6,10 +6,7 @@ import { dn, mk } from './helpers-op06g3.ts';
 
 const ID = 'OP01-109';
 const board = (given: number, active: number, rested = 0, extra: Partial<PlayerSpec> = {}) =>
-  mk(
-    { characters: [{ card: ID, don: given }], costArea: dn(active, rested), ...extra },
-    {},
-  );
+  mk({ characters: [{ card: ID, don: given }], costArea: dn(active, rested), ...extra }, {});
 const pw = (g: ReturnType<typeof board>) => g.power(g.find('p1', 'characters', ID));
 
 describe("OP01-109 Who's.Who", () => {
@@ -43,7 +40,13 @@ describe("OP01-109 Who's.Who", () => {
   });
 
   it('DON!! given to another card of yours counts toward the 8', () => {
-    const g = mk({ characters: [{ card: ID, don: 1 }, { card: V.c1, don: 1 }], costArea: dn(6) });
+    const g = mk({
+      characters: [
+        { card: ID, don: 1 },
+        { card: V.c1, don: 1 },
+      ],
+      costArea: dn(6),
+    });
     expect(pw(g)).toBe(5000);
   });
 });

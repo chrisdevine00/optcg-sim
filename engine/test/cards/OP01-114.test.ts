@@ -1,6 +1,19 @@
 /** OP01-114 X.Drake. */
 import { describe, expect, it } from 'vitest';
-import { accept, BLUE, decline, don, expectDecision, hand, payDon, pick, play, PURPLE, trash, V } from './helpers.ts';
+import {
+  accept,
+  BLUE,
+  decline,
+  don,
+  expectDecision,
+  hand,
+  payDon,
+  pick,
+  play,
+  PURPLE,
+  trash,
+  V,
+} from './helpers.ts';
 import { dn, mk } from './helpers-op06g3.ts';
 
 const ID = 'OP01-114';

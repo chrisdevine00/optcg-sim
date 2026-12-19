@@ -5,7 +5,8 @@ export const OP01_108: CardScript = {
   cardId: 'OP01-108',
   textHash: '0db4655b434025',
   verified: {
-    source: 'cards/overrides/OP01-108.json (Limitless OP-01 text page, official card list, card text in cards/data)',
+    source:
+      'cards/overrides/OP01-108.json (Limitless OP-01 text page, official card list, card text in cards/data)',
     date: '2026-12-19',
   },
   abilities: [
@@ -29,7 +30,5 @@ export const OP01_108: CardScript = {
       ],
     },
   ],
-  rulings: [
-    'QA-OP01 Q88: the DON!! -1 cost is optional; declined, nothing is K.O.\'d',
-  ],
+  rulings: ["QA-OP01 Q88: the DON!! -1 cost is optional; declined, nothing is K.O.'d"],
 };

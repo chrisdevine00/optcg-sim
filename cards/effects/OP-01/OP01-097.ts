@@ -5,20 +5,26 @@ export const OP01_097: CardScript = {
   cardId: 'OP01-097',
   textHash: '0c14effc84cf36',
   verified: {
-    source: 'cards/overrides/OP01-097.json (Limitless OP-01 text page, official card list, card text in cards/data)',
+    source:
+      'cards/overrides/OP01-097.json (Limitless OP-01 text page, official card list, card text in cards/data)',
     date: '2026-12-19',
   },
   abilities: [
     {
       id: 'on-play',
-      label: "DON!! -1: this Character gains [Rush] this turn; give up to 1 of your opponent's Characters -2000 power",
+      label:
+        "DON!! -1: this Character gains [Rush] this turn; give up to 1 of your opponent's Characters -2000 power",
       kind: 'auto',
       when: ['onPlay'],
       cost: [{ donMinus: 1 }],
       effect: [
         {
           do: {
-            grant: { target: { from: 'self', owner: 'you' }, keyword: 'Rush', duration: 'thisTurn' },
+            grant: {
+              target: { from: 'self', owner: 'you' },
+              keyword: 'Rush',
+              duration: 'thisTurn',
+            },
           },
         },
         {

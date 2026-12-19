@@ -7,7 +7,13 @@ import { damageWith } from './triggers.ts';
 const ID = 'OP01-119';
 const life = (n: number) => Array.from({ length: n }, () => PURPLE);
 const start = (n: number, extra = {}) =>
-  counterStep({ hand: [ID], life: life(n), characters: [V.c1], costArea: { active: 5, rested: 0 }, ...extra });
+  counterStep({
+    hand: [ID],
+    life: life(n),
+    characters: [V.c1],
+    costArea: { active: 5, rested: 0 },
+    ...extra,
+  });
 
 describe('OP01-119 Thunder Bagua', () => {
   it('[Counter] +4000 during this battle, then with 2 or less Life adds 1 rested DON!!', () => {

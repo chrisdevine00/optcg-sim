@@ -5,13 +5,15 @@ export const OP01_112: CardScript = {
   cardId: 'OP01-112',
   textHash: '0f6f83fdfcdcea',
   verified: {
-    source: 'cards/overrides/OP01-112.json (Limitless OP-01 text page, official card list, card text in cards/data)',
+    source:
+      'cards/overrides/OP01-112.json (Limitless OP-01 text page, official card list, card text in cards/data)',
     date: '2026-12-19',
   },
   abilities: [
     {
       id: 'activate-main',
-      label: "DON!! -1: this Character can also attack your opponent's active Characters during this turn",
+      label:
+        "DON!! -1: this Character can also attack your opponent's active Characters during this turn",
       kind: 'activate',
       when: 'activateMain',
       oncePerTurn: true,

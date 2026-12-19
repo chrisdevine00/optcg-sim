@@ -1,6 +1,17 @@
 /** OP01-117 Sheep's Horn. */
 import { describe, expect, it } from 'vitest';
-import { accept, decline, don, expectDecision, none, payDon, pick, play, trash, V } from './helpers.ts';
+import {
+  accept,
+  decline,
+  don,
+  expectDecision,
+  none,
+  payDon,
+  pick,
+  play,
+  trash,
+  V,
+} from './helpers.ts';
 import { canPick, dn, mk } from './helpers-op06g3.ts';
 
 const ID = 'OP01-117';

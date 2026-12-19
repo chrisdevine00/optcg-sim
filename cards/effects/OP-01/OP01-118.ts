@@ -5,13 +5,15 @@ export const OP01_118: CardScript = {
   cardId: 'OP01-118',
   textHash: '1e07a3d4a8bd45',
   verified: {
-    source: 'cards/overrides/OP01-118.json (Limitless OP-01 text page, official card list, card text in cards/data)',
+    source:
+      'cards/overrides/OP01-118.json (Limitless OP-01 text page, official card list, card text in cards/data)',
     date: '2026-12-19',
   },
   abilities: [
     {
       id: 'counter',
-      label: 'DON!! -2: up to 1 of your Leader or Character cards gains +2000 power during this battle; draw 1 card',
+      label:
+        'DON!! -2: up to 1 of your Leader or Character cards gains +2000 power during this battle; draw 1 card',
       kind: 'activate',
       when: 'counter',
       cost: [{ donMinus: 2 }],
@@ -35,7 +37,5 @@ export const OP01_118: CardScript = {
       effect: [{ do: { addDon: [{ n: 1, state: 'active', upTo: true }] } }],
     },
   ],
-  rulings: [
-    'QA-OP01 Q97: the draw is mandatory once the cost is paid',
-  ],
+  rulings: ['QA-OP01 Q97: the draw is mandatory once the cost is paid'],
 };

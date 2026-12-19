@@ -5,7 +5,8 @@ export const OP01_115: CardScript = {
   cardId: 'OP01-115',
   textHash: '1e3dda61308f31',
   verified: {
-    source: 'cards/overrides/OP01-115.json (Limitless OP-01 text page, official card list, card text in cards/data)',
+    source:
+      'cards/overrides/OP01-115.json (Limitless OP-01 text page, official card list, card text in cards/data)',
     date: '2026-12-19',
   },
   abilities: [

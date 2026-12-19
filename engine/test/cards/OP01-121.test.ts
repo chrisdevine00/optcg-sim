@@ -14,10 +14,7 @@ describe('OP01-121 Yamato', () => {
   });
 
   it('is treated as a [Kouzuki Oden] Character for a name check (OP02-031 Toki gains [Blocker])', () => {
-    const g = game(
-      { leader: PLAIN_PURPLE, characters: [TOKI, ID] },
-      { leader: PLAIN_BLUE },
-    );
+    const g = game({ leader: PLAIN_PURPLE, characters: [TOKI, ID] }, { leader: PLAIN_BLUE });
     expect(g.card(g.find('p1', 'characters', TOKI)).keywords).toContain('Blocker');
   });
 

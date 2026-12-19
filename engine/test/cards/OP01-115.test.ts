@@ -19,7 +19,8 @@ import {
 import { canPick, dn, mk } from './helpers-op06g3.ts';
 
 const ID = 'OP01-115';
-const start = (active = 10) => mk({ hand: [ID], costArea: dn(active) }, { characters: [V.c1, V.c2, V.c3] });
+const start = (active = 10) =>
+  mk({ hand: [ID], costArea: dn(active) }, { characters: [V.c1, V.c2, V.c3] });
 const oppChars = (g: ReturnType<typeof start>) => g.zone('p2', 'characters').map((c) => c.card);
 
 describe("OP01-115 Elephant's Marchoo", () => {

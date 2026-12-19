@@ -5,13 +5,15 @@ export const OP01_109: CardScript = {
   cardId: 'OP01-109',
   textHash: '18fb7a441983cf',
   verified: {
-    source: 'cards/overrides/OP01-109.json (Limitless OP-01 text page, official card list, card text in cards/data)',
+    source:
+      'cards/overrides/OP01-109.json (Limitless OP-01 text page, official card list, card text in cards/data)',
     date: '2026-12-19',
   },
   abilities: [
     {
       id: 'power',
-      label: '[DON!! x1] [Your Turn] If you have 8 or more DON!! on your field, this Character gains +1000 power',
+      label:
+        '[DON!! x1] [Your Turn] If you have 8 or more DON!! on your field, this Character gains +1000 power',
       kind: 'permanent',
       conditions: [{ donGiven: 1 }, { yourTurn: true }, { cmp: [{ donOnField: 'you' }, '>=', 8] }],
       apply: [{ power: { target: { from: 'self', owner: 'you' }, amount: 1000 } }],

@@ -5,7 +5,8 @@ export const OP01_114: CardScript = {
   cardId: 'OP01-114',
   textHash: '06a35fba6d5825',
   verified: {
-    source: 'cards/overrides/OP01-114.json (Limitless OP-01 text page, official card list, card text in cards/data)',
+    source:
+      'cards/overrides/OP01-114.json (Limitless OP-01 text page, official card list, card text in cards/data)',
     date: '2026-12-19',
   },
   abilities: [
@@ -30,7 +31,7 @@ export const OP01_114: CardScript = {
     },
   ],
   rulings: [
-    'QA-OP01 Q92: playable with the opponent\'s hand empty; the cost may be paid but nothing happens',
+    "QA-OP01 Q92: playable with the opponent's hand empty; the cost may be paid but nothing happens",
     'QA-OP01 Q93: the opponent (the owner of the hand) chooses which card to trash',
   ],
 };

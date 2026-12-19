@@ -27,7 +27,7 @@ describe('OP01-108 Hitokiri Kamazo', () => {
     expect(don(g, 'p1').deck).toBe(6);
   });
 
-  it('it fires on the opponent\'s turn too', () => {
+  it("it fires on the opponent's turn too", () => {
     const g = start(true);
     koBy(g, 'p1', ID, 'p2');
     accept(g);
@@ -36,7 +36,7 @@ describe('OP01-108 Hitokiri Kamazo', () => {
     expect(oppChars(g)).toEqual([V.c5, V.c6]);
   });
 
-  it('QA-OP01 Q88: the cost can be declined; nothing is K.O.\'d and no DON!! returns', () => {
+  it("QA-OP01 Q88: the cost can be declined; nothing is K.O.'d and no DON!! returns", () => {
     const g = start();
     koBy(g, 'p1', ID, 'p2');
     decline(g);

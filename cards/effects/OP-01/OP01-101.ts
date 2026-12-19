@@ -5,13 +5,15 @@ export const OP01_101: CardScript = {
   cardId: 'OP01-101',
   textHash: '1a9bf327761198',
   verified: {
-    source: 'cards/overrides/OP01-101.json (Limitless OP-01 text page, official card list, card text in cards/data)',
+    source:
+      'cards/overrides/OP01-101.json (Limitless OP-01 text page, official card list, card text in cards/data)',
     date: '2026-12-19',
   },
   abilities: [
     {
       id: 'when-attacking',
-      label: '[DON!! x1] Trash 1 card from your hand: add up to 1 DON!! from your DON!! deck and rest it',
+      label:
+        '[DON!! x1] Trash 1 card from your hand: add up to 1 DON!! from your DON!! deck and rest it',
       kind: 'auto',
       when: ['whenAttacking'],
       conditions: [{ donGiven: 1 }],

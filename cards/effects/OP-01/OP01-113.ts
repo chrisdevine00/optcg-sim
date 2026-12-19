@@ -5,7 +5,8 @@ export const OP01_113: CardScript = {
   cardId: 'OP01-113',
   textHash: '1f297cc510810a',
   verified: {
-    source: 'cards/overrides/OP01-113.json (Limitless OP-01 text page, official card list, card text in cards/data)',
+    source:
+      'cards/overrides/OP01-113.json (Limitless OP-01 text page, official card list, card text in cards/data)',
     date: '2026-12-19',
   },
   abilities: [
@@ -17,7 +18,5 @@ export const OP01_113: CardScript = {
       effect: [{ do: { addDon: [{ n: 1, state: 'rested', upTo: true }] } }],
     },
   ],
-  rulings: [
-    'QA-OP01 Q91: "up to 1", the DON!! may be left in the deck',
-  ],
+  rulings: ['QA-OP01 Q91: "up to 1", the DON!! may be left in the deck'],
 };
