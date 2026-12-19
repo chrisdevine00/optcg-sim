@@ -24,8 +24,33 @@ import { OP05_025 } from './OP05-025.ts';
 import { OP05_026 } from './OP05-026.ts';
 import { OP05_027 } from './OP05-027.ts';
 import { OP05_038 } from './OP05-038.ts';
+import { OP05_058 } from './OP05-058.ts';
+import { OP05_059 } from './OP05-059.ts';
+import { OP05_060 } from './OP05-060.ts';
+import { OP05_061 } from './OP05-061.ts';
+import { OP05_062 } from './OP05-062.ts';
+import { OP05_063 } from './OP05-063.ts';
+import { OP05_064 } from './OP05-064.ts';
+import { OP05_066 } from './OP05-066.ts';
+import { OP05_067 } from './OP05-067.ts';
+import { OP05_068 } from './OP05-068.ts';
+import { OP05_069 } from './OP05-069.ts';
+import { OP05_070 } from './OP05-070.ts';
+import { OP05_071 } from './OP05-071.ts';
+import { OP05_072 } from './OP05-072.ts';
+import { OP05_073 } from './OP05-073.ts';
+import { OP05_074 } from './OP05-074.ts';
+import { OP05_075 } from './OP05-075.ts';
 import { OP05_076 } from './OP05-076.ts';
 import { OP05_077 } from './OP05-077.ts';
+import { OP05_078 } from './OP05-078.ts';
+import { OP05_079 } from './OP05-079.ts';
+import { OP05_081 } from './OP05-081.ts';
+import { OP05_082 } from './OP05-082.ts';
+import { OP05_084 } from './OP05-084.ts';
+import { OP05_085 } from './OP05-085.ts';
+import { OP05_086 } from './OP05-086.ts';
+import { OP05_087 } from './OP05-087.ts';
 import { OP05_098 } from './OP05-098.ts';
 import { OP05_114 } from './OP05-114.ts';
 import { OP05_115 } from './OP05-115.ts';
@@ -56,8 +81,33 @@ const SET: readonly CardScript[] = [
   OP05_026,
   OP05_027,
   OP05_038,
+  OP05_058,
+  OP05_059,
+  OP05_060,
+  OP05_061,
+  OP05_062,
+  OP05_063,
+  OP05_064,
+  OP05_066,
+  OP05_067,
+  OP05_068,
+  OP05_069,
+  OP05_070,
+  OP05_071,
+  OP05_072,
+  OP05_073,
+  OP05_074,
+  OP05_075,
   OP05_076,
   OP05_077,
+  OP05_078,
+  OP05_079,
+  OP05_081,
+  OP05_082,
+  OP05_084,
+  OP05_085,
+  OP05_086,
+  OP05_087,
   OP05_098,
   OP05_114,
   OP05_115,
