@@ -73,4 +73,21 @@ describe('OP07-026 Jewelry Bonney', () => {
     g.act({ type: 'endTurn' });
     expect([rested(g, V.c3), rested(g, V.c4)].filter(Boolean)).toHaveLength(1);
   });
+
+  it('QA-OP07 Q11: DON!! given to an opponent Character is not a candidate for the DON!! mode', () => {
+    const g = game(
+      { leader: GREEN_LEADER, hand: [ID], costArea: { active: 5, rested: 0 } },
+      {
+        leader: PLAIN_BLUE,
+        characters: [{ card: V.c3, rested: true, don: 2 }],
+        costArea: { active: 4, rested: 0 },
+      },
+    );
+    play(g, ID);
+    option(g, '1');
+    while (dec(g)?.kind === 'choose') g.act({ type: 'done' });
+    g.act({ type: 'endTurn' });
+    expect(don(g, 'p2')).toMatchObject({ active: 8, rested: 0 }); // 4 + 2 given, back from the Character, + 2
+    expect(g.card(g.find('p2', 'characters', V.c3)).don).toBe(0);
+  });
 });

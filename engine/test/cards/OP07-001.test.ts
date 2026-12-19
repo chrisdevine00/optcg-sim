@@ -78,4 +78,18 @@ describe('OP07-001 Monkey.D.Dragon (Leader)', () => {
     expect(dons(g)).toEqual({ leader: 0, a: 0, b: 0, c: 0 });
     expect(offeredAb(g, g.leader('p1'), AB)).toBe(false);
   });
+
+  it('QA-OP07 Q1: the DON!! all go to one receiver, never 1 each to 2 other Characters', () => {
+    const g = start({ a: 1, b: 1 });
+    activate(g, g.leader('p1'), AB);
+    pick(g, [g.find('p1', 'characters', V.c3)]); // the single receiver
+    while (dec(g)?.kind === 'choose') {
+      // after the receiver is fixed, no other Character is a destination
+      expect(canPick(g, g.find('p1', 'characters', V.c3))).toBe(false);
+      const src = [V.c1, V.c2].map((c) => g.find('p1', 'characters', c)).find((i) => canPick(g, i));
+      if (!src) break;
+      pick(g, [src]);
+    }
+    expect(dons(g)).toEqual({ leader: 0, a: 0, b: 0, c: 2 });
+  });
 });

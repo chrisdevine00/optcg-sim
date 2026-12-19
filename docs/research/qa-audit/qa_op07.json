@@ -5,57 +5,79 @@
   {
    "n": 1,
    "card": "OP07-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Dragon's effect gives all the DON!! to one Character; it cannot give 1 each to 2 other Characters.",
+   "test": "engine/test/cards/OP07-001.test.ts > QA-OP07 Q1: the DON!! all go to one receiver"
   },
   {
    "n": 2,
    "card": "OP07-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character cannot receive DON!! from itself: its own 2 given DON!! cannot be given to it again.",
+   "test": "engine/test/cards/OP07-001.test.ts > QA-OP07 Q2: not from the Character that receives them"
   },
   {
    "n": 3,
    "card": "OP07-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "2 Characters with 1 DON!! each can give those 2 to 1 other Character.",
+   "test": "engine/test/cards/OP07-001.test.ts > QA-OP07 Q3: the 2 DON!! may come from two different cards"
   },
   {
    "n": 4,
    "card": "OP07-002",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Ain sets power to 0 for this turn only; a later +1000 counter on that Character counts (power 1000).",
+   "test": "engine/test/cards/OP07-002.test.ts > buffs on the Character do not survive"
   },
   {
    "n": 5,
    "card": "OP07-002",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Ain's 0 lasts this turn; a buff that runs into the next turn applies again then (7000 on 5000 base +2000).",
+   "test": "engine/test/cards/OP07-002.test.ts > QA-OP07 Q5: a buff that lasts into the next turn"
   },
   {
    "n": 6,
    "card": "OP07-014",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Moda's [Your Turn] [On Play] gives +2000 once, not twice.",
+   "test": "engine/test/cards/OP07-014.test.ts > can boost an [Portgas.D.Ace] Character instead, for this turn only"
   },
   {
    "n": 7,
    "card": "OP07-017",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Dragon Breath may K.O. a Character with 3000 power or less even when there is no Stage of cost 1 or less.",
+   "test": "engine/test/cards/OP07-017.test.ts > either part alone is fine (QA-OP07 Q7)"
   },
   {
    "n": 8,
    "card": "OP07-019",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Bonney's Once Per Turn is spent only when used: it may be declined the first attack and used the second.",
+   "test": "engine/test/cards/OP07-019.test.ts > QA-OP07 Q8: Once Per Turn is spent only when used"
   },
   {
    "n": 9,
    "card": "OP07-024",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Character that gains [Blocker] from Koala may block the attack that triggered it.",
+   "test": "engine/test/cards/OP07-024.test.ts > [On Your Opponent's Attack]: rest this Character: a {Fish-Man} Character"
   },
   {
    "n": 10,
    "card": "OP07-026",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Bonney cannot choose an opponent's active DON!!; only rested ones.",
+   "test": "engine/test/cards/OP07-026.test.ts > QA-OP07 Q10, Q11: with no rested DON!! the DON!! mode holds nothing"
   },
   {
    "n": 11,
    "card": "OP07-026",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Bonney cannot choose a DON!! card given to an opponent's Character.",
+   "test": "engine/test/cards/OP07-026.test.ts > QA-OP07 Q11: DON!! given to an opponent Character is not a candidate"
   },
   {
    "n": 12,
@@ -70,27 +92,37 @@
   {
    "n": 14,
    "card": "OP07-038",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Hancock's [Your Turn] draw may be declined once and used on a later removal.",
+   "test": "engine/test/cards/OP07-038.test.ts > QA-OP07 Q14: it may be declined"
   },
   {
    "n": 15,
    "card": "OP07-042",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Moria cannot place the only Character [Gecko Moria] at the bottom of the deck in its replacement effect.",
+   "test": "engine/test/cards/OP07-042.test.ts > (QA-OP07 Q15)"
   },
   {
    "n": 16,
    "card": "OP07-043",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Salome's [Your Turn] [On Play] gives +2000 once, not twice.",
+   "test": "engine/test/cards/OP07-043.test.ts > [Your Turn][On Play]: an own [Boa Hancock] Character gains +2000 power this turn"
   },
   {
    "n": 17,
    "card": "OP07-059",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Foxy may select the opponent's rested Leader and a rested Character, 2 cards in all.",
+   "test": "engine/test/cards/OP07-059.test.ts > [When Attacking] DON!! −3: with 3 Foxy Pirates Characters, the rested Leader and a rested Character stay rested"
   },
   {
    "n": 18,
    "card": "OP07-059",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With the opponent's Leader active, Foxy may still select 1 rested Character.",
+   "test": "engine/test/cards/OP07-059.test.ts > QA-OP07 Q18"
   },
   {
    "n": 19,
@@ -103,12 +135,16 @@
   {
    "n": 20,
    "card": "OP07-085",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 0 other Characters Stussy may trash herself as the cost and K.O. an opponent's Character.",
+   "test": "engine/test/cards/OP07-085.test.ts > QA-OP07 Q20: Stussy herself may be the Character trashed"
   },
   {
    "n": 21,
    "card": "OP07-088",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Hattori's [Your Turn] [On Play] gives +2000 once, not twice.",
+   "test": "engine/test/cards/OP07-088.test.ts > [Your Turn] [On Play]: a [Rob Lucci] Character gains +2000 power during this turn"
   },
   {
    "n": 22,
@@ -118,52 +154,72 @@
   {
    "n": 23,
    "card": "OP07-091",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Placing 5 cost 4+ Characters from the trash gives +1000 power only (+1000 per 3).",
+   "test": "engine/test/cards/OP07-091.test.ts > QA-OP07 Q23"
   },
   {
    "n": 24,
    "card": "OP07-093",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The player using Lucci chooses the opponent trash card; it goes to the bottom of the owner's deck.",
+   "test": "engine/test/cards/OP07-093.test.ts > then you may place up to 1 card from your opponent's trash"
   },
   {
    "n": 25,
    "card": "OP07-094",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Shave with 9 cards in the trash when activated (the Event makes 10) may return a {CP} Character.",
+   "test": "engine/test/cards/OP07-094.test.ts > QA-OP07 Q25"
   },
   {
    "n": 26,
    "card": "OP07-095",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Iron Body with 9 cards in the trash when activated gives +6000 in all.",
+   "test": "engine/test/cards/OP07-095.test.ts > with 10 or more cards in the trash (the Event counts), that card gains an additional +2000"
   },
   {
    "n": 27,
    "card": "OP07-096",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Tempest Kick with 9 cards in the trash when activated gives -3 cost.",
+   "test": "engine/test/cards/OP07-096.test.ts > QA-OP07 Q27"
   },
   {
    "n": 28,
    "card": "OP07-097",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Vegapunk's play option cannot play an {Egghead} Event.",
+   "test": "engine/test/cards/OP07-097.test.ts > [Activate: Main] (1): play up to 1 {Egghead} Character or Stage"
   },
   {
    "n": 29,
    "card": "OP07-107",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Franky's [Trigger] with 2 or more Life cards draws 1 and trashes the card.",
+   "test": "engine/test/cards/OP07-107.test.ts > QA-OP07 Q29"
   },
   {
    "n": 30,
    "card": "OP07-111",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Lilith reveals the {Egghead} card she adds to the hand.",
+   "test": "engine/test/cards/OP07-111.test.ts > [On Play]: looks at 5 cards and adds up to 1 {Egghead} card"
   },
   {
    "n": 31,
    "card": "OP07-119",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Ace gains [Rush] with 2 or less Life even when no card was added to the Life.",
+   "test": "engine/test/cards/OP07-119.test.ts > QA-OP07 Q31"
   },
   {
    "n": 32,
    "card": "OP07-019",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character played by Jinbe's [On Play] after Bonney's effect is offered is not affected by it.",
+   "test": "engine/test/cards/OP07-019.test.ts > QA-OP07 Q32"
   },
   {
    "n": 33,

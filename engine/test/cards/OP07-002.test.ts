@@ -1,5 +1,6 @@
 /** OP07-002 Ain. */
 import { describe, expect, it } from 'vitest';
+import { applyOp } from '../../src/testing.ts';
 import { dec, pick, play } from './helpers.ts';
 import { boost, canPick, game, mk, PLAIN_BLUE, V } from './helpers-op07g1.ts';
 
@@ -53,5 +54,26 @@ describe('OP07-002 Ain', () => {
     );
     play(g, ID);
     expect(dec(g)?.kind).toBe('main');
+  });
+
+  it('QA-OP07 Q5: a buff that lasts into the next turn is back after the this-turn 0 ends', () => {
+    const g = start();
+    const c7 = g.find('p2', 'characters', V.c7);
+    g.state = applyOp(g.state, {
+      op: 'modifier',
+      mod: {
+        kind: 'power',
+        target: c7,
+        amount: 2000,
+        duration: { kind: 'untilEndOfOpponentsNextEndPhase', player: 'p1', after: 3 },
+        controller: 'p2',
+      },
+    }).state;
+    expect(g.power(c7)).toBe(11000);
+    play(g, ID);
+    pick(g, [c7]);
+    expect(g.power(c7)).toBe(0); // 0 during this turn
+    g.act({ type: 'endTurn' });
+    expect(g.power(c7)).toBe(11000); // base 9000 plus the buff during the opponent's turn
   });
 });
