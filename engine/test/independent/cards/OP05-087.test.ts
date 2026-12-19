@@ -7,8 +7,23 @@
  * and the -5 cost is not given.
  */
 import { describe, expect, it } from 'vitest';
+import { withAbilities } from '../../../src/testing.ts';
 import { attack, endTurn } from '../helpers.ts';
-import { accept, charIds, choiceCards, choose, chooseIfAsked, chooseNone, decline, decision, LD, mine, offered, SC, trashIds } from './helpers-op05-ind-g3.ts';
+import {
+  accept,
+  charIds,
+  choiceCards,
+  choose,
+  chooseIfAsked,
+  chooseNone,
+  decline,
+  decision,
+  LD,
+  mine,
+  offered,
+  SC,
+  trashIds,
+} from './helpers-op05-ind-g3.ts';
 
 const ME = 'OP05-087';
 function go(attached = 1, mineChars: string[] = [SC.c2], opp: string[] = [SC.c6, SC.c3]) {
@@ -88,16 +103,40 @@ describe('OP05-087 Hakuba', () => {
     choose(g, [g.find('p2', 'characters', SC.c6)]);
     // end the battle then the turn
     for (let i = 0; i < 8 && decision(g)?.player === 'p2'; i++) {
-      const a = g.legal().find((x) => x.type === 'block' || x.type === 'endCounter' || x.type === 'trigger');
+      const a = g
+        .legal()
+        .find((x) => x.type === 'block' || x.type === 'endCounter' || x.type === 'trigger');
       if (!a) break;
-      g.act(a.type === 'block' ? { type: 'block', blocker: null } : a.type === 'trigger' ? { type: 'trigger', activate: false } : { type: 'endCounter' });
+      g.act(
+        a.type === 'block'
+          ? { type: 'block', blocker: null }
+          : a.type === 'trigger'
+            ? { type: 'trigger', activate: false }
+            : { type: 'endCounter' },
+      );
     }
     endTurn(g);
     expect(cost(g, SC.c6)).toBe(6);
   });
 
-  it.fails('Q&A: choosing my [Fukurou] (cannot be K.O.d by effects) as the cost: not K.O.d and no -5 cost', () => {
+  // OP03-088 Fukurou is not scripted yet (the OP-03 set comes later), so its printed "This Character
+  // cannot be K.O.'d by effects" is given to it here; the cost K.O. respects it (OP-05 wave).
+  it('Q&A: choosing my [Fukurou] (cannot be K.O.d by effects) as the cost: not K.O.d and no -5 cost', () => {
     const g = go(1, [SC.fukurou]);
+    g.state = withAbilities(g.state, SC.fukurou, [
+      {
+        id: 'printed',
+        kind: 'permanent',
+        apply: [
+          {
+            restrict: {
+              target: { from: 'self', owner: 'you' },
+              what: { cannotBeKOd: { cause: 'effect' } },
+            },
+          },
+        ],
+      },
+    ] as never);
     const sacrifice = g.find('p1', 'characters', SC.fukurou);
     accept(g);
     chooseIfAsked(g, [sacrifice]);

@@ -113,15 +113,13 @@ describe('OP05-096 I Bid 500 Million!!: [Main] choose one (K.O. / return / place
     expect(cards(g, 'p1', 'hand')).toEqual([]);
   });
 
-  it.fails(
-    "mode 1 does not draw even with a {Celestial Dragons} Character (the draw is mode 3's)",
-    () => {
-      const g = cast({ characters: [SC.jalmac] });
-      pickOpt(g, MODE.ko);
-      choose(g, [g.find('p2', 'characters', SC.komille)]);
-      expect(cards(g, 'p1', 'hand')).toEqual([]);
-    },
-  );
+  // Settled in the OP-05 engine wave: the script now closes the third bullet with the draw.
+  it("mode 1 does not draw even with a {Celestial Dragons} Character (the draw is mode 3's)", () => {
+    const g = cast({ characters: [SC.jalmac] });
+    pickOpt(g, MODE.ko);
+    choose(g, [g.find('p2', 'characters', SC.komille)]);
+    expect(cards(g, 'p1', 'hand')).toEqual([]);
+  });
 
   it('"up to 1": choosing no target does nothing', () => {
     const g = cast();

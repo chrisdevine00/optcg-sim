@@ -10,3 +10,5 @@ Cards: OP05-058 059 060 061 062 063 064 066 067 068 069 070 071 072 073 074 075 
 Not a disagreement on my cards, a data note: OP01-079 Ms. All Sunday prints [Blocker] in its text but `keywords` is empty in cards/data, so the engine does not let it block (found while choosing scenery; the tests use ST38-007 instead).
 
 Not testable through the public API (noted): OP05-087 Q&A with OP04-082 Kyros (not written; same shape as the Fukurou case).
+
+**Settled (OP-05 engine wave, 2026-12-18): the engine was right; the test changed.** OP03-088 Fukurou is not scripted on this branch (the OP-03 set comes later), so its "cannot be K.O.'d by effects" did not exist in the game and the cost K.O. went through. The engine's cost K.O. already respects that protection (a cost is part of the effect; `engine/test/cards/OP05-087.test.ts` Q32 plants it and passes). The test now gives Fukurou its printed text with `withAbilities` and is `it`; it passes.

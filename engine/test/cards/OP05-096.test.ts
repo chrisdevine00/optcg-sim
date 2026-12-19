@@ -14,14 +14,14 @@ const start = (chars: string[] = [V.c4]) =>
   );
 
 describe('OP05-096 I Bid 500 Million!!', () => {
-  it('mode 1: K.O. a Character cost 1 or less; then draws with a {Celestial Dragons} Character', () => {
+  it("mode 1: K.O. a Character cost 1 or less; no draw even with a {Celestial Dragons} Character (the draw is mode 3's)", () => {
     const g = start([CD]);
     play(g, ID);
     option(g, '0');
     pick(g, [g.find('p2', 'characters', V.c1)]);
     expect(g.zone('p2', 'characters').map((c) => c.card)).toEqual([V.c2]);
     expect(g.zone('p2', 'trash').map((c) => c.card)).toEqual([V.c1]);
-    expect(hand(g, 'p1')).toEqual([V.c5]);
+    expect(hand(g, 'p1')).toEqual([]);
   });
 
   it("mode 2: returns it to the owner's hand; no draw without a {Celestial Dragons} Character", () => {
@@ -43,6 +43,16 @@ describe('OP05-096 I Bid 500 Million!!', () => {
     expect(life[life.length - 1]!.card).toBe(V.c1);
     expect(life[life.length - 1]!.faceUp).toBe(true);
     expect(g.zone('p2', 'characters').map((c) => c.card)).toEqual([V.c2]);
+    expect(hand(g, 'p1')).toEqual([]);
+  });
+
+  it('mode 3 with a {Celestial Dragons} Character: then draws 1', () => {
+    const g = start([CD]);
+    play(g, ID);
+    option(g, '2');
+    pick(g, [g.find('p2', 'characters', V.c1)]);
+    option(g, 'top');
+    expect(hand(g, 'p1')).toEqual([V.c5]);
   });
 
   it('only a Character with cost 1 or less is a candidate', () => {
@@ -53,10 +63,10 @@ describe('OP05-096 I Bid 500 Million!!', () => {
     expect(canPick(g, g.find('p2', 'characters', V.c2))).toBe(false);
   });
 
-  it('the draw follows even when the chosen mode did nothing (reading R15)', () => {
+  it('mode 3: the draw follows even when nothing was placed (reading R15)', () => {
     const g = start([CD]);
     play(g, ID);
-    option(g, '0');
+    option(g, '2');
     none(g);
     expect(g.zone('p2', 'characters')).toHaveLength(2);
     expect(hand(g, 'p1')).toEqual([V.c5]);
