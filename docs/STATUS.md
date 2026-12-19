@@ -27,7 +27,7 @@ Goal: every English card released by 2026-12-18 plays fully, in Standard and Ext
 - [ ] Task 16: the 16 held cards
 - [ ] Task 17: Done, and the readings with the owner
 
-**Next: Task 5 (OP-08), step d: four scripting groups (Sonnet, in worktrees) and the G1 engine wave (Opus) started 2026-12-18 about 18:10. Done: audit `docs/research/m6b-audit/OP-08.md` (1 gap, 17 readings) and the OP-08 text fixes (b73b98b5). A fresh session: check `git worktree list` for `worktree-agent-*` branches with OP-08 work, merge them, then step e.**
+**Next: Task 5 (OP-08), step g re-review, then h.** The fix round fixed R1 to R3 (and R4's AI part); ENGINE_VERSION 0.5.22; Play 215.9 of 216 KB. Running: the scoped re-review of the fixes and the Q&A ledger update (R6). All on the local branch `cards/OP-08` (worktree `.claude/worktrees/batch-OP-08`). OP-07: 103 cards scripted and ~917 independent tests on local branch `cards/OP-07` (worktree `.claude/worktrees/batch-OP-07`); its engine wave waits for OP-08 on main. OP-06 audit being written. A fresh session: merge the `worktree-agent-*` branches whose last commit is the ledger update or the re-review into `cards/OP-08`, then step h (local gate, merge to main, push).
 
 ## Design revisions (2026-12-09): slices 3 to 17 done; the owner asked (2026-12-10) for the slices to run without a stop between them
 

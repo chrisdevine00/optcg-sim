@@ -1,0 +1,13 @@
+{
+  "id": "OP07-041",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/OP07-041",
+      "date": "2026-12-18",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "note": "Every-card OP-07 audit (2026-12-18): printed name \"Gloriosa (Grandma Nyon)\"; the data keeps \"Gloriosa\" (names never carry a parenthetical, cards/src/validate.ts), so the script's self-exclusion names [Gloriosa]."
+}

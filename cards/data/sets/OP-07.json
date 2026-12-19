@@ -1072,7 +1072,7 @@
   },
   {
    "id": "OP07-018",
-   "name": "Keep Out",
+   "name": "KEEP OUT",
    "category": "Event",
    "colors": [
     "Red"
@@ -1092,9 +1092,23 @@
    "effectText": "[Counter] Up to 1 of your [Revolutionary Army] type Characters gains +2000 power until the end of your next turn.",
    "triggerText": "Activate this card's [Counter] effect.",
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP07-018",
+     "date": "2026-12-18",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Keep Out",
+     "to": "KEEP OUT",
+     "source": "https://onepiece.limitlesstcg.com/cards/OP07-018"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP07-018",
@@ -2788,8 +2802,14 @@
    "effectText": "[On Play] Look at 5 cards from the top of your deck; reveal up to 1 [Amazon Lily] or [Kuja Pirates] type card other than [Gloriosa (Grandma Nyon)] and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP07-041",
+     "date": "2026-12-18",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
