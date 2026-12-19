@@ -1,135 +1,181 @@
 {
- "source": "https://en.onepiece-cardgame.com/pdf/qa_eb01.pdf?20240419",
- "checked": "2026-12-06",
- "rulings": [
-  {
-   "n": 1,
-   "card": "EB01-001",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 2,
-   "card": "EB01-003",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 3,
-   "card": "EB01-008",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 4,
-   "card": "EB01-011",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 5,
-   "card": "EB01-012",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 6,
-   "card": "EB01-020",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 7,
-   "card": "EB01-021",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 8,
-   "card": "EB01-022",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 9,
-   "card": "EB01-024",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 10,
-   "card": "EB01-028",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 11,
-   "card": "EB01-028",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 12,
-   "card": "EB01-029",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 13,
-   "card": "EB01-038",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 14,
-   "card": "EB01-038",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 15,
-   "card": "EB01-040",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 16,
-   "card": "EB01-042",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 17,
-   "card": "EB01-045",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 18,
-   "card": "EB01-047",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 19,
-   "card": "EB01-051",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 20,
-   "card": "EB01-052",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 21,
-   "card": "EB01-052",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 22,
-   "card": "EB01-059",
-   "verdict": "tested",
-   "about": "With 1 or 0 Life, the [Main] effect does not change your number of Life cards.",
-   "test": "engine/test/cards/EB01-059.test.ts > [Main] with 1 Life (or 0) nothing is trashed"
-  },
-  {
-   "n": 23,
-   "card": "EB01-059",
-   "verdict": "tested",
-   "about": "The [Trigger]'s own card is not counted: with 2 Life each and 1 damage, only a cost of 3 or less can be K.O.'d.",
-   "test": "engine/test/qa/qa_eb01.test.ts > Q23: with 2 Life each and 1 damage taken, the [Trigger] card does not count: only a cost of 3 or less can be K.O.d, not 4"
-  },
-  {
-   "n": 24,
-   "card": "EB01-060",
-   "verdict": "not-scripted"
-  },
-  {
-   "n": 25,
-   "card": "EB01-061",
-   "verdict": "not-scripted"
-  }
- ]
+  "source": "https://en.onepiece-cardgame.com/pdf/qa_eb01.pdf?20240419",
+  "checked": "2026-12-06",
+  "rulings": [
+    {
+      "n": 1,
+      "card": "EB01-001",
+      "verdict": "tested",
+      "about": "Kouzuki Oden's +1000 from [When Attacking] stays until the start of your next turn when the condition stops being true.",
+      "test": "engine/test/cards/EB01-001.test.ts > QA-EB01 EB01-001: the +1000 stays when the condition stops being true"
+    },
+    {
+      "n": 2,
+      "card": "EB01-003",
+      "verdict": "tested",
+      "about": "Kid & Killer's +2000 stays when the opponent's Life count changes after it was given.",
+      "test": "engine/test/cards/EB01-003.test.ts > QA-EB01 Kid & Killer: the +2000 is a modifier of the turn, so it stays when the Life count changes after it was given"
+    },
+    {
+      "n": 3,
+      "card": "EB01-008",
+      "verdict": "tested",
+      "about": "LittleOars Jr.'s replacement cannot be used with no Event or Stage in hand.",
+      "test": "engine/test/cards/EB01-008.test.ts > QA-EB01 EB01-008: with no Event or Stage in hand it cannot be used (the secret cost is offered with accept unavailable) and it is K.O.d"
+    },
+    {
+      "n": 4,
+      "card": "EB01-011",
+      "verdict": "tested",
+      "about": "Mini-Merry's cost reads base power: a 1000-base Character with DON!! given qualifies.",
+      "test": "engine/test/cards/EB01-011.test.ts > QA-EB01 EB01-011: base power counts, so a 1000-base Character with DON!! given (current 2000) still qualifies"
+    },
+    {
+      "n": 5,
+      "card": "EB01-012",
+      "verdict": "tested",
+      "about": "An OP01-008 Cavendish on the field counts as another [Cavendish].",
+      "test": "engine/test/cards/EB01-012.test.ts > QA-EB01 EB01-012: an [OP01-008 Cavendish] on the field counts as another [Cavendish]: nothing is set"
+    },
+    {
+      "n": 6,
+      "card": "EB01-020",
+      "verdict": "tested",
+      "about": "With no Characters, Chambres's [Main] cannot play a cost 2 or less Character from hand.",
+      "test": "engine/test/cards/EB01-020.test.ts > QA-EB01 EB01-020 Q6: with no Character to return, no Character is played"
+    },
+    {
+      "n": 7,
+      "card": "EB01-021",
+      "verdict": "tested",
+      "about": "Hannyabal's cost may be paid with no DON!! in the DON!! deck.",
+      "test": "engine/test/cards/EB01-021.test.ts > QA-EB01 EB01-021: with no DON!! in the DON!! deck the cost can still be paid (the Character returns, nothing is added)"
+    },
+    {
+      "n": 8,
+      "card": "EB01-022",
+      "verdict": "engine-gap",
+      "about": "After Emporio.Ivankov's [End of Your Turn] draw 2 with an empty hand, Inazuma can draw 2 more. The author test plants an Ivankov ability (OP02-049 is not scripted); the independent test with the real Leader is an expected failure: the engine offers no ordering, so Inazuma resolves first. A script/engine contradiction.",
+      "test": "engine/test/independent/cards/EB01-022.test.ts > Q8: Ivankov Leader, hand empty: both [End of Your Turn] draws are reachable (Ivankov draws 2, then Inazuma draws 2 more)"
+    },
+    {
+      "n": 9,
+      "card": "EB01-024",
+      "verdict": "tested",
+      "about": "Hamlet's +1000 applies to Hamlet itself.",
+      "test": "engine/test/cards/EB01-024.test.ts > with 4 or less cards in hand, all {SMILE} Characters gain +1000 (Hamlet included: QA-EB01 EB01-024)"
+    },
+    {
+      "n": 10,
+      "card": "EB01-028",
+      "verdict": "tested",
+      "about": "Gum-Gum Champion Rifle: the opponent chooses which active Character returns.",
+      "test": "engine/test/cards/EB01-028.test.ts > [Counter]: with an {Impel Down} Leader, +2000 this battle, then the opponent returns 1 of their active Characters"
+    },
+    {
+      "n": 11,
+      "card": "EB01-028",
+      "verdict": "tested",
+      "about": "Gum-Gum Champion Rifle: with a non-{Impel Down} Leader neither sentence happens.",
+      "test": "engine/test/cards/EB01-028.test.ts > QA-EB01 EB01-028 Q11: with a Leader that is not {Impel Down}, nothing happens (no boost, no return)"
+    },
+    {
+      "n": 12,
+      "card": "EB01-029",
+      "verdict": "tested",
+      "about": "Sorry. I'm a Goner.: a revealed card with a cost of 3 or less goes back face-down to the top of the deck.",
+      "test": "engine/test/cards/EB01-029.test.ts > QA-EB01 EB01-029: with cost 3 or less nothing is returned and the revealed card stays on top"
+    },
+    {
+      "n": 13,
+      "card": "EB01-038",
+      "verdict": "tested",
+      "about": "Oh Come My Way may change the attack target to an active Character.",
+      "test": "engine/test/cards/EB01-038.test.ts > [Counter] DON!! -1: the attack moves to the selected active Character (QA-EB01 Q13)"
+    },
+    {
+      "n": 14,
+      "card": "EB01-038",
+      "verdict": "tested",
+      "about": "A [Blocker] Character made the new target by Oh Come My Way cannot activate [Blocker].",
+      "test": "engine/test/cards/EB01-038.test.ts > QA-EB01 EB01-038 Q14: a [Blocker] made the new target cannot block"
+    },
+    {
+      "n": 15,
+      "card": "EB01-040",
+      "verdict": "tested",
+      "about": "Kyros's [Activate: Main] cannot be used when the top Life card is face-up.",
+      "test": "engine/test/cards/EB01-040.test.ts > QA-EB01 Q15: with the top Life card already face-up the effect cannot be used"
+    },
+    {
+      "n": 16,
+      "card": "EB01-042",
+      "verdict": "tested",
+      "about": "A Character played by Scarlet sees the -2 cost given afterwards in its [On Play].",
+      "test": "engine/test/cards/EB01-042.test.ts > QA-EB01 Q16: the played Character's [On Play] sees the -2 cost (cost 3 becomes 1 and can be returned)"
+    },
+    {
+      "n": 17,
+      "card": "EB01-045",
+      "verdict": "tested",
+      "about": "Brook keeps [Rush] when the opponent no longer has a cost-0 Character.",
+      "test": "engine/test/cards/EB01-045.test.ts > QA-EB01 Q17: [Rush] is kept when the opponent no longer has a cost-0 Character"
+    },
+    {
+      "n": 18,
+      "card": "EB01-047",
+      "verdict": "tested",
+      "about": "Laboon K.O.'d alone activates its own \"When a Character is K.O.'d\" effect.",
+      "test": "engine/test/cards/EB01-047.test.ts > QA-EB01 EB01-047 Q18: K.O.'d alone, it draws 1 and trashes 1 from the trash"
+    },
+    {
+      "n": 19,
+      "card": "EB01-051",
+      "verdict": "tested",
+      "about": "Finger Pistol cannot be used with 1 or fewer cards in the deck.",
+      "test": "engine/test/cards/EB01-051.test.ts > QA-EB01 Q19: with 1 or fewer cards in the deck the cost cannot be paid"
+    },
+    {
+      "n": 20,
+      "card": "EB01-052",
+      "verdict": "tested",
+      "about": "Viola's look at the opponent's Life returns face-up cards face-up and face-down cards face-down.",
+      "test": "engine/test/cards/EB01-052.test.ts > QA-EB01 EB01-052 Q20: face-up Life cards go back face-up, face-down ones face-down"
+    },
+    {
+      "n": 21,
+      "card": "EB01-052",
+      "verdict": "tested",
+      "about": "Turning all of your Life cards face-down with Viola does not change their order.",
+      "test": "engine/test/cards/EB01-052.test.ts > QA-EB01 EB01-052 Q21: turning them face-down does not change their order"
+    },
+    {
+      "n": 22,
+      "card": "EB01-059",
+      "verdict": "tested",
+      "about": "With 1 or 0 Life, the [Main] effect does not change your number of Life cards.",
+      "test": "engine/test/cards/EB01-059.test.ts > [Main] with 1 Life (or 0) nothing is trashed"
+    },
+    {
+      "n": 23,
+      "card": "EB01-059",
+      "verdict": "tested",
+      "about": "The [Trigger]'s own card is not counted: with 2 Life each and 1 damage, only a cost of 3 or less can be K.O.'d.",
+      "test": "engine/test/qa/qa_eb01.test.ts > Q23: with 2 Life each and 1 damage taken, the [Trigger] card does not count: only a cost of 3 or less can be K.O.d, not 4"
+    },
+    {
+      "n": 24,
+      "card": "EB01-060",
+      "verdict": "tested",
+      "about": "Did Someone Say...Kami?: with 1 or 0 Life the Life is unchanged.",
+      "test": "engine/test/cards/EB01-060.test.ts > QA-EB01 Q24: with 1 or 0 Life the Life is unchanged"
+    },
+    {
+      "n": 25,
+      "card": "EB01-061",
+      "verdict": "tested",
+      "about": "Mr.2.Bon.Kurei: a selected 5000 Character with 1 DON!! given on this card makes 6000.",
+      "test": "engine/test/cards/EB01-061.test.ts > QA-EB01 Q25: a selected 5000 Character with 1 DON!! given makes this Character 6000"
+    }
+  ]
 }
