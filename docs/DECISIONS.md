@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-18 — EB-01 engine wave: a K.O. watcher that sees itself, a color filter, the opponent's Life reordered, a [Counter] redirect
+
+- **Context:** the EB-01 audit (`docs/research/m6b-audit/EB-01.md` section 3) left four cards on four size-S gaps: EB01-047 Laboon ("When a Character is K.O.'d", QA-EB01 Q18: its own K.O. fires it), EB01-020 Chambres ("a different color than the returned Character"), EB01-052 Viola ("look at all of your opponent's Life cards and place them back in any order", Q20, Q21) and EB01-038 Oh Come My Way (a [Counter] that changes the attack target, Q13, Q14). Built in `docs/research/m6b-wave-eb01.md`.
+- **Decision:** `koed` takes `owner: 'any'`, and only that form also fires for the K.O.'d card itself, from the trash, as an [On K.O.] does (not when it was negated). `Filter` gains `sharesColorWith: Name` (printed colors of the bound card, followed through this step's renames to the hand it went to; gone matches nothing). `lookAtLife` `n: 'all'` takes `owner: 'opponent'`: the controller looks and orders, faces are kept, and the owner forgets the positions of face-down cards they knew. `redirectAttack` validates in an `activate` on `counter` too; the D3 runtime was already battle-driven and stops when a blocker was declared (R7).
+- **Versions:** no recorded game changes (the new forms are used only by the four new scripts; a `koed` watcher without `owner: 'any'` and a look at your own Life run as before); ENGINE_VERSION unchanged.
+- **Rejected:** two `koed` entries (`you` and `opponent`) for Laboon (the self-K.O. would still be missed, Q18); following every bound card across zones in every filter (`ref`, `sameNameAs` keep "gone matches nothing"); undoing a declared block on a [Counter] redirect (no ruling; the Block Step is over, Q14).
+
 ## 2026-12-18 — OP-06 engine wave: an opponent's cost is their effect for watchers and replacements too
 
 - **Context:** the OP-06 wave (`docs/research/m6b-wave-op06.md`) lets a move cost take either player's Character or Stage to its owner's deck (OP06-043, -102, -111, -114; QA-OP06 Q19, Q48, Q52, Q53). "Cannot be removed by your opponent's effects" already treated the opponent's cost as their effect (`byOpponentEffect`, M6b-Q78), but a `removed` watcher and a `leaveField` replacement with `cause: 'opponentEffect'` did not.
