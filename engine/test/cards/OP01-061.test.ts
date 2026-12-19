@@ -1,9 +1,11 @@
 /** OP01-061 Kaido (Leader). */
 import { describe, expect, it } from 'vitest';
-import { addMost, dec, don, V } from './helpers.ts';
+import { accept, addMost, dec, don, payDon, pick, V } from './helpers.ts';
+import { koBy } from './helpers-w3s.ts';
 import { koByEffect, mk, OPP } from './helpers-a09g1.ts';
 
 const ID = 'OP01-061';
+const KAMAZO = 'OP01-108'; // [On K.O.] DON!! -1: K.O. up to 1 Character with a cost of 5 or less
 const start = (leaderDon: number, extra: object = {}) =>
   mk(
     {
@@ -54,6 +56,20 @@ describe('OP01-061 Kaido', () => {
     const g = start(1, OPP);
     const a = don(g, 'p1').active;
     koByEffect(g, 'p2', V.c1);
+    expect(don(g, 'p1').active).toBe(a);
+  });
+  it("QA-OP01 Q44: a K.O. by DON!! -1 that returns the Leader's given DON!! does not fire it (the condition is read at the K.O.)", () => {
+    const g = mk(
+      { leader: { card: ID, don: 1 }, characters: [KAMAZO], costArea: { active: 0, rested: 0 } },
+      { characters: [V.c1] },
+    );
+    const a = don(g, 'p1').active;
+    koBy(g, 'p1', KAMAZO, 'p2');
+    accept(g);
+    payDon(g);
+    pick(g, [g.find('p2', 'characters', V.c1)]);
+    expect(g.zone('p2', 'characters')).toHaveLength(0);
+    expect(g.card(g.leader('p1')).don).toBe(0);
     expect(don(g, 'p1').active).toBe(a);
   });
 });
