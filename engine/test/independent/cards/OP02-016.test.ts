@@ -18,7 +18,10 @@ import {
 
 const MG = 'OP02-016';
 
-function game(chars: PlayerSpec['characters'] = [SC.c1], p2chars: PlayerSpec['characters'] = [SC.c1]) {
+function game(
+  chars: PlayerSpec['characters'] = [SC.c1],
+  p2chars: PlayerSpec['characters'] = [SC.c1],
+) {
   return myTurn(
     side(SC.luffy, SC.c1, { hand: [MG], characters: chars, costArea: { active: 1, rested: 0 } }),
     side(SC.croc, SC.mohji, { characters: p2chars }),

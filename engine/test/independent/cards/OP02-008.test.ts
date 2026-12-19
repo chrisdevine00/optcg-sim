@@ -53,6 +53,8 @@ describe('OP02-008 Jozu: [DON!! x1] with 2 or less Life and a Whitebeard Pirates
   it('with Rush it can attack the opponent’s Leader', () => {
     const g = game2({ don: 1, life: 2 });
     const j = g.find('p1', 'characters', J);
-    expect(g.legal().some((a) => a.type === 'attack' && a.attacker === j && a.target === g.leader('p2'))).toBe(true);
+    expect(
+      g.legal().some((a) => a.type === 'attack' && a.attacker === j && a.target === g.leader('p2')),
+    ).toBe(true);
   });
 });

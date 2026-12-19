@@ -43,8 +43,7 @@ function koMarco(g: ReturnType<typeof game>): InstanceId {
   return m;
 }
 
-const onField = (g: ReturnType<typeof game>) =>
-  g.zone('p1', 'characters').map((c) => c.card);
+const onField = (g: ReturnType<typeof game>) => g.zone('p1', 'characters').map((c) => c.card);
 const inTrash = (g: ReturnType<typeof game>) => g.zone('p1', 'trash').map((c) => c.card);
 
 describe('OP02-018 Marco: [Blocker]; [On K.O.] trash a Whitebeard Pirates card: with 2 or less Life, play it from trash rested', () => {

@@ -24,7 +24,12 @@ describe('OP02-049 Ivankov (Leader): [End of Your Turn] with 0 cards in hand, dr
     const g = game();
     act(g, { type: 'endTurn' });
     expect(count(g, 'p1', 'hand')).toBe(2);
-    expect(g.zone('p1', 'hand').map((c) => c.card).sort()).toEqual([SC.c2, SC.c3].sort());
+    expect(
+      g
+        .zone('p1', 'hand')
+        .map((c) => c.card)
+        .sort(),
+    ).toEqual([SC.c2, SC.c3].sort());
     expect(count(g, 'p1', 'deck')).toBe(11);
   });
 

@@ -189,7 +189,12 @@ export function answerOptional(g: TestGame, yes: boolean): boolean {
 }
 
 /** Jozu (OP02-008) scenery: Jozu with `don` DON!! given, `life` Life cards, a chosen Leader. */
-export function game2(o: { don: number; life: number; leader?: string; fresh?: boolean }): TestGame {
+export function game2(o: {
+  don: number;
+  life: number;
+  leader?: string;
+  fresh?: boolean;
+}): TestGame {
   return myTurn(
     side(o.leader ?? SX.newgateLeader, SC.c1, {
       life: times(o.life, SC.c2),
