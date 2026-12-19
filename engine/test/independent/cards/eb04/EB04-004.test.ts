@@ -86,7 +86,8 @@ describe('EB04-004 Zeff: [When Attacking] Leader base power becomes 7000 until t
   });
 
   it('"base power" is set, not added: a 6000 Leader becomes 7000, not 8000', () => {
-    const g = mine(LE.magellan, { characters: [ZEFF] }, {});
+    // ST10-002 Luffy: 6000, only an [Activate: Main] (OP02-071 Magellan is 5000 since the OP-02 audit).
+    const g = mine('ST10-002', { characters: [ZEFF] }, {});
     expect(leader(g)).toBe(6000);
     swing(g);
     expect(leader(g)).toBe(7000);

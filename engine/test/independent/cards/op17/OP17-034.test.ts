@@ -27,7 +27,9 @@ import {
 } from './kit-op17b.ts';
 
 const ROCKSTAR = 'OP17-034';
-const MAGELLAN = 'OP02-071'; // Purple, 6000, 5 Life. Its only effect needs DON!! returned on its own turn.
+// ST10-002 Luffy: Purple/Red, 6000, 3 Life; only an [Activate: Main] (OP02-071 Magellan is 5000 since
+// the OP-02 audit's power fix).
+const LEADER_6000 = 'ST10-002';
 const ROGER = 'OP13-003'; // Purple/Red, 7000, 5 Life: its text does not change its power.
 const VANILLA_5000 = 'ST01-001';
 
@@ -42,7 +44,7 @@ function setup(leader: string, opp: string, rested = 3, don_?: number) {
 
 describe('OP17-034 Rockstar: [Activate: Main] [Once Per Turn] if the opposing Leader has 6000+: set up 1 DON!!, Leader base 6000', () => {
   it('opposing Leader at 6000: sets up 1 DON!! and my {Red-Haired Pirates} Leader gets base power 6000', () => {
-    const g = setup(LD.rhp, MAGELLAN);
+    const g = setup(LD.rhp, LEADER_6000);
     expect(g.power(g.leader('p1'))).toBe(5000);
     useAbility(g, at(g, 'p1', 'characters', ROCKSTAR));
     takeMost(g);
@@ -68,14 +70,14 @@ describe('OP17-034 Rockstar: [Activate: Main] [Once Per Turn] if the opposing Le
   });
 
   it('"up to 1": exactly one rested DON!! is set up, not all of them', () => {
-    const g = setup(LD.rhp, MAGELLAN, 5);
+    const g = setup(LD.rhp, LEADER_6000, 5);
     useAbility(g, at(g, 'p1', 'characters', ROCKSTAR));
     takeMost(g);
     expect(don(g)).toMatchObject({ active: 3, rested: 4 });
   });
 
   it('"Then" is not gated on the DON!! being set up: with no rested DON!! the Leader still gets base 6000', () => {
-    const g = setup(LD.rhp, MAGELLAN, 0);
+    const g = setup(LD.rhp, LEADER_6000, 0);
     useAbility(g, at(g, 'p1', 'characters', ROCKSTAR));
     takeMost(g);
     expect(don(g)).toMatchObject({ active: 2, rested: 0 });
@@ -83,7 +85,7 @@ describe('OP17-034 Rockstar: [Activate: Main] [Once Per Turn] if the opposing Le
   });
 
   it('the Leader must be a {Red-Haired Pirates} type: another Leader keeps its power, the DON!! is still set up', () => {
-    const g = setup(LD.neutral, MAGELLAN);
+    const g = setup(LD.neutral, LEADER_6000);
     useAbility(g, at(g, 'p1', 'characters', ROCKSTAR));
     takeMost(g);
     expect(don(g)).toMatchObject({ active: 3, rested: 2 });
@@ -91,7 +93,7 @@ describe('OP17-034 Rockstar: [Activate: Main] [Once Per Turn] if the opposing Le
   });
 
   it('"base" power: DON!! given to the Leader still add +1000 each on top of 6000', () => {
-    const g = setup(LD.rhp, MAGELLAN, 3, 2);
+    const g = setup(LD.rhp, LEADER_6000, 3, 2);
     expect(g.power(g.leader('p1'))).toBe(7000);
     useAbility(g, at(g, 'p1', 'characters', ROCKSTAR));
     takeMost(g);
@@ -99,7 +101,7 @@ describe('OP17-034 Rockstar: [Activate: Main] [Once Per Turn] if the opposing Le
   });
 
   it("lasts until the end of the opponent's next End Phase: still 6000 during their turn, back to 5000 after", () => {
-    const g = setup(LD.rhp, MAGELLAN);
+    const g = setup(LD.rhp, LEADER_6000);
     useAbility(g, at(g, 'p1', 'characters', ROCKSTAR));
     takeMost(g);
     act(g, { type: 'endTurn' });
@@ -110,7 +112,7 @@ describe('OP17-034 Rockstar: [Activate: Main] [Once Per Turn] if the opposing Le
   });
 
   it('[Once Per Turn]: not offered again the same turn', () => {
-    const g = setup(LD.rhp, MAGELLAN, 5);
+    const g = setup(LD.rhp, LEADER_6000, 5);
     const r = at(g, 'p1', 'characters', ROCKSTAR);
     expect(offeredAbilities(g, r)).toHaveLength(1);
     useAbility(g, r);
@@ -119,7 +121,7 @@ describe('OP17-034 Rockstar: [Activate: Main] [Once Per Turn] if the opposing Le
   });
 
   it('usable again on my next turn (a fresh use)', () => {
-    const g = setup(LD.rhp, MAGELLAN, 5);
+    const g = setup(LD.rhp, LEADER_6000, 5);
     const r = at(g, 'p1', 'characters', ROCKSTAR);
     useAbility(g, r);
     takeMost(g);

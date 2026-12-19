@@ -27,6 +27,7 @@ import {
   addModifier,
   draw,
   endGame,
+  hooks,
   lastKnown,
   leaveField,
   lifeToHand,
@@ -542,6 +543,11 @@ function exec(d: Draft, f: EffectFrame, ins: Instr, ab: Ability): Out {
       return 'jump';
     }
     case 'delay':
+      // "At the end of this battle" (OP-02 wave G2) with no battle in progress has no time to run.
+      if (ins.at === 'endOfThisBattle' && !d.s.battle) {
+        f.ip = ins.to;
+        return 'jump';
+      }
       d.s.delayed = [
         ...d.s.delayed,
         {
@@ -788,6 +794,7 @@ function payCost(d: Draft, f: EffectFrame, k: Cost, reserve: number): Out {
       rested: fromOpp,
       by: 'cost',
     });
+    hooks.donGiven?.(d, id, g.n);
     return 'next';
   }
   if ('trash' in k) {
@@ -2267,6 +2274,8 @@ function action(d: Draft, f: EffectFrame, a: EffectAction): Out {
       card: d.card(to).card,
       fromCard: d.card(from).card,
     });
+    // The receiving card is "given" the DON!! moved to it (OP-02 wave G1, reading R2).
+    hooks.donGiven?.(d, to, k);
     return 'next';
   }
   if ('redirectAttack' in a) {
@@ -2371,6 +2380,7 @@ function giveDon(
         rested,
         by: 'effect',
       });
+      hooks.donGiven?.(d, id, n);
     }
   };
   if (g.each) {

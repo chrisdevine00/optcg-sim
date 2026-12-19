@@ -36,6 +36,8 @@ export const hooks: {
     d: Draft,
     info: { card: InstanceId; owner: PlayerId; to: Zone; cause: Cause; lki: Lki },
   ) => void;
+  /** `n` DON!! cards were given to `target`, a Leader or Character (OP-02 wave G1). */
+  donGiven?: (d: Draft, target: InstanceId, n: number) => void;
 } = {};
 
 const FIELD: ReadonlySet<Zone> = new Set(['leader', 'characters', 'stage']);
@@ -373,6 +375,7 @@ export function giveDon(d: Draft, p: PlayerId, target: InstanceId): void {
   ps.donActive -= 1;
   d.wcard(target).don += 1;
   d.emit({ type: 'DonGiven', player: p, target, card: d.card(target).card, count: 1 });
+  hooks.donGiven?.(d, target, 1);
 }
 
 /** Rest `n` active DON!! in the cost area to pay a cost (CR 2-7-2, 8-3-1-5). */

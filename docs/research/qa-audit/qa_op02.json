@@ -10,12 +10,16 @@
   {
    "n": 2,
    "card": "OP02-002",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character whose cost was reduced to 7 or less by another effect can be given -1 cost.",
+   "test": "engine/test/cards/OP02-002.test.ts > QA-OP02 Q2: a cost-8 Character already reduced to 7 by another effect can be chosen"
   },
   {
    "n": 3,
    "card": "OP02-002",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "2 DON!! given at once by ST01-011 Brook give -2 cost (once per DON!!).",
+   "test": "engine/test/cards/OP02-002.test.ts > QA-OP02 Q3: ST01-011 Brook gives 2 rested DON!! at once: it fires twice, -2 in all"
   },
   {
    "n": 4,
@@ -221,17 +225,23 @@
   {
    "n": 43,
    "card": "OP02-064",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Mr.2 moved from the field during the battle is a new card and is not placed at the bottom.",
+   "test": "engine/test/cards/OP02-064.test.ts > QA-OP02 Q43: returned to the hand by a [Counter] during the battle, it is a new card and stays there"
   },
   {
    "n": 44,
    "card": "OP02-064",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Your own Character can be placed at the bottom of the deck.",
+   "test": "engine/test/cards/OP02-064.test.ts > QA-OP02 Q44: your own Character can be placed"
   },
   {
    "n": 45,
    "card": "OP02-064",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With the attack target placed at the bottom, Mr.2 still goes to the bottom at the end of the battle.",
+   "test": "engine/test/cards/OP02-064.test.ts > QA-OP02 Q45: the attack target placed at the bottom: the battle ends and this Character still goes"
   },
   {
    "n": 46,
@@ -295,12 +305,16 @@
   {
    "n": 57,
    "card": "OP02-071",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent's DON!! returned to the opponent's DON!! deck counts.",
+   "test": "engine/test/cards/OP02-071.test.ts > QA-OP02 Q57: the opponent's DON!! returned to the opponent's DON!! deck counts"
   },
   {
    "n": 58,
    "card": "OP02-071",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "DON!! -2 returning 2 at once gives +1000.",
+   "test": "engine/test/cards/OP02-071.test.ts > QA-OP02 Q58: DON!! -2 returns 2 at once: +1000"
   },
   {
    "n": 59,

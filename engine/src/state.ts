@@ -614,9 +614,10 @@ export interface Delayed {
   start: number;
   /**
    * When it runs, if not at the end of `turn`: `startOfOpponentsNextMainPhase` (D8) runs when the
-   * Main Phase of a later turn of `controller`'s opponent begins. Absent: the end of `turn`.
+   * Main Phase of a later turn of `controller`'s opponent begins; `endOfThisBattle` (OP-02 wave
+   * G2) at the end of the battle in progress when it was made. Absent: the end of `turn`.
    */
-  at?: 'startOfOpponentsNextMainPhase';
+  at?: 'startOfOpponentsNextMainPhase' | 'endOfThisBattle';
   /**
    * The selections the creating effect had bound by then (`bind`), restored when the body runs
    * so it can read them with `{ ref }` (G39). Absent when nothing was bound.

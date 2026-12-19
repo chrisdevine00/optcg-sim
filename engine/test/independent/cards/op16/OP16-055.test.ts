@@ -68,8 +68,9 @@ describe("OP16-055 Mr.2.Bon.Kurei(Bentham): [On Play] draw 1; [DON!! x1] [When A
     expect(power(g)).toBe(6000);
   });
 
-  it('the opponent’s Leader power is read as it is: a 6000 Leader ({Impel Down} Magellan) gives base 6000 (7000 with the DON!!)', () => {
-    const g = attacking(1, LDR.impel);
+  it('the opponent’s Leader power is read as it is: a 6000 Leader (ST10-002 Luffy) gives base 6000 (7000 with the DON!!)', () => {
+    // OP02-071 Magellan is 5000 since the OP-02 audit's power fix; ST10-002 has only an [Activate: Main].
+    const g = attacking(1, 'ST10-002');
     expect(power(g)).toBe(7000);
   });
 

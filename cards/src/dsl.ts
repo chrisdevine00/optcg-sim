@@ -139,10 +139,12 @@ export type AutoTiming =
    * instruction that returns DON!!, with the number returned. `min`: "2 or more DON!! cards are
    * returned" (G40); `cause`: "by your effect" (`yourEffect`) or by the other player's
    * (`opponentEffect`), any effect (`effect`); a DON!! −N cost is part of the effect (RL-16).
+   * `owner: 'any'` (OP-02 wave G3, OP02-071): either player's DON!! returned to its owner's DON!!
+   * deck (QA-OP02 Q57).
    */
   | {
       event: 'donReturned';
-      owner: P;
+      owner: P | 'any';
       min?: number;
       cause?: 'effect' | 'yourEffect' | 'opponentEffect';
     }
@@ -193,6 +195,12 @@ export type AutoTiming =
    * does not match (QA-OP04 Q34).
    */
   | { event: 'battleEnded'; battledWith: Filter }
+  /**
+   * "When this Leader or any of your Characters is given a DON!! card" (OP-02 wave G1, OP02-002):
+   * fires once per DON!! card given to a card `to` names (QA-OP02 Q3: 2 given at once fire twice),
+   * whatever gives it: the Main Phase attach, a `giveDon` action or cost, or a `moveDon` (R2).
+   */
+  | { event: 'donGiven'; to: Selector }
   /**
    * "When a card is trashed from your hand by an effect" (G22): fires once per instruction with
    * the number trashed (`{ eventCount }`). `by`: whose effect (relative to the watcher; absent:
@@ -570,9 +578,14 @@ export type Step =
    * `endOfThisTurn`: after this turn's [End of Your Turn] effects. `startOfOpponentsNextMainPhase`
    * (D8): at the start of the Main Phase of the other player's next turn, after that Main Phase's
    * own "start of Main Phase" effects; conditions written outside the `delayed` step are read when
-   * it is created, not then (official PRB02 Q&A for PRB02-005).
+   * it is created, not then (official PRB02 Q&A for PRB02-005). `endOfThisBattle` (OP-02 wave G2,
+   * OP02-064): at the end of the battle in progress (CR 7-1-5-1), with that battle's end-of-battle
+   * effects; only in an ability that resolves during a battle.
    */
-  | { delayed: { at: 'endOfThisTurn' | 'startOfOpponentsNextMainPhase' }; do: Step[] };
+  | {
+      delayed: { at: 'endOfThisTurn' | 'startOfOpponentsNextMainPhase' | 'endOfThisBattle' };
+      do: Step[];
+    };
 export type Effect = Step[];
 
 export interface Take {

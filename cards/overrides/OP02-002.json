@@ -1,6 +1,6 @@
 {
   "id": "OP02-002",
-  "verified": false,
+  "verified": true,
   "sources": [
     {
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569102",
@@ -23,5 +23,5 @@
       "source": "https://en.onepiece-cardgame.com/cardlist/?series=569102"
     }
   ],
-  "note": "Fix from the every-card OP-02 audit (2026-12-19, docs/research/m6b-audit/OP-02.md section 5); read by hand against the official list (series 569102, read with a web reader on 2026-12-19) and Limitless; verify against the official list at scripting."
+  "note": "Fix from the every-card OP-02 audit (2026-12-19, docs/research/m6b-audit/OP-02.md section 5); name, stats, attribute, types and text (Errata Card) read by hand against the official list on 2026-12-19 (OP-02 engine wave); they match cards/data with this patch."
 }

@@ -48,6 +48,8 @@ export const IMPLEMENTED = {
     'event:leftField',
     // OP-04 wave G1: "at the end of a battle in which this Character battles ...".
     'event:battleEnded',
+    // OP-02 wave G1: "when this Leader or any of your Characters is given a DON!! card".
+    'event:donGiven',
   ],
   zones: [
     'leader',
@@ -240,6 +242,11 @@ interface Ctx {
    * or a `battleEnded` one (the opponent's Character battled, OP-04 wave G1).
    */
   subjectOk?: boolean;
+  /**
+   * The ability resolves during a battle (OP-02 wave G2): an auto whose timings are all
+   * [When Attacking], [On Your Opponent's Attack] or [On Block], or a [Counter].
+   */
+  battleOk?: boolean;
 }
 
 const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -1111,7 +1118,15 @@ function step(c: Ctx, path: string, v: unknown): void {
         enumOf(c, `${path}.delayed.at`, o.delayed.at, [
           'endOfThisTurn',
           'startOfOpponentsNextMainPhase',
+          'endOfThisBattle',
         ]);
+      // OP-02 wave G2: "at the end of this battle" needs a battle in progress when it is created.
+      if (isObj(o.delayed) && o.delayed.at === 'endOfThisBattle' && !c.battleOk)
+        err(
+          c,
+          `${path}.delayed.at`,
+          'endOfThisBattle is created by an ability that resolves during a battle',
+        );
       return steps(c, `${path}.do`, o.do);
   }
 }
@@ -2260,6 +2275,7 @@ function timing(c: Ctx, path: string, v: unknown): void {
     lifeRemoved: ['to'],
     koed: ['inBattleWith'],
     battleEnded: ['battledWith'],
+    donGiven: ['to'],
   };
   for (const k of [
     'from',
@@ -2339,6 +2355,18 @@ function timing(c: Ctx, path: string, v: unknown): void {
     // OP-04 wave G1: the opponent's Character this card battled, read at the end of the battle.
     if (v.battledWith === undefined) err(c, path, 'a battleEnded event needs battledWith');
     else filter(c, `${path}.battledWith`, v.battledWith);
+  } else if (v.event === 'donGiven') {
+    // OP-02 wave G1: the cards watched for a DON!! given; DON!! are given to a Leader or Character.
+    if (v.to === undefined) err(c, path, 'a donGiven event needs a "to" selector');
+    else {
+      selector(c, `${path}.to`, v.to);
+      if (isObj(v.to)) {
+        const zones = Array.isArray(v.to.from) ? v.to.from : [v.to.from];
+        if (zones.some((z) => z !== 'leader' && z !== 'characters'))
+          err(c, `${path}.to.from`, 'DON!! are given to a Leader or a Character');
+        if (v.to.pick !== undefined) err(c, `${path}.to.pick`, 'a watched selector picks nothing');
+      }
+    }
   } else if (v.event === 'lifeRemoved') {
     enumOf(c, `${path}.owner`, v.owner, [...P, 'any']);
     // OP-05 wave G4: "added to your hand from your Life".
@@ -2349,8 +2377,8 @@ function timing(c: Ctx, path: string, v: unknown): void {
     if (v.outsideDrawPhase !== undefined && v.outsideDrawPhase !== true)
       err(c, `${path}.outsideDrawPhase`, 'expected true');
   } else if (v.event === 'donReturned') {
-    // G40: 2 or more returned at once, and whose effect returned them.
-    enumOf(c, `${path}.owner`, v.owner, P);
+    // G40: 2 or more returned at once, and whose effect returned them. OP-02 wave G3: `any`.
+    enumOf(c, `${path}.owner`, v.owner, [...P, 'any']);
     if (v.min !== undefined) {
       int(c, `${path}.min`, v.min);
       if (typeof v.min === 'number' && v.min < 2)
@@ -2386,6 +2414,12 @@ function ability(c: Ctx, path: string, v: unknown, ids: Set<string>): void {
     Array.isArray(v.when) &&
     v.when.length > 0 &&
     v.when.every((w) => isObj(w) && (w.event === 'cardPlayed' || w.event === 'battleEnded'));
+  c.battleOk =
+    (v.kind === 'auto' &&
+      Array.isArray(v.when) &&
+      v.when.length > 0 &&
+      v.when.every((w) => w === 'whenAttacking' || w === 'onOpponentAttack' || w === 'onBlock')) ||
+    (v.kind === 'activate' && v.when === 'counter');
   c.evCount =
     v.kind === 'auto' &&
     Array.isArray(v.when) &&
