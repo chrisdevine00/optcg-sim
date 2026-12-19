@@ -192,12 +192,16 @@ export function describeMove(
         bits.push('End of turn');
         flush();
         break;
+      case 'ExtraTurnGranted':
+        // OP-05 wave G6 (OP05-119).
+        bits.push('Will take an extra turn after this one');
+        break;
       case 'TurnStarted':
         flush();
         out.push({
           kind: 'turn',
           actor: p ?? null,
-          text: `Turn ${String(e.turn)} · ${tag(ctx.names, p!)}`,
+          text: `Turn ${String(e.turn)} · ${tag(ctx.names, p!)}${e.extra ? ' · extra turn' : ''}`,
           cards: [],
           auto: false,
           index,

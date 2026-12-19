@@ -40,7 +40,7 @@ import {
   top,
 } from './flow.ts';
 import { addModifier, draw, endGame, giveDon, moveCard, rest, shuffleDeck } from './ops/index.ts';
-import { other, type Choice, type DecisionState, type State } from './state.ts';
+import { other, turnsOf, type Choice, type DecisionState, type State } from './state.ts';
 
 const r = (text: string, rule?: string): Reason => (rule ? { text, rule } : { text });
 
@@ -55,7 +55,8 @@ function isOwnLeaderOrCharacter(s: State, p: PlayerId, id: InstanceId): boolean 
 
 /** The player's own first turn: turn 1 for the first player, turn 2 for the second (CR 6-5-6-1). */
 function firstTurnOf(s: State): boolean {
-  return s.turn <= 2;
+  // By the turn count, not the number: an extra turn shifts parity (OP-05 wave G6).
+  return turnsOf(s, s.active) <= 1;
 }
 
 /** Cards that may be trashed from hand for their Counter value (CR 7-1-3-1-1; OP-18 wave G1). */

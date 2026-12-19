@@ -43,6 +43,8 @@ export const IMPLEMENTED = {
     'event:trashedFromHand',
     'event:rested',
     'event:removed',
+    // OP-05 wave G3: "when you draw a card outside of your Draw Phase".
+    'event:drawn',
     'event:leftField',
   ],
   zones: [
@@ -123,6 +125,8 @@ export const IMPLEMENTED = {
     'swapBasePower',
     'canAttackActive',
     'addReplacement',
+    // OP-05 wave G6.
+    'extraTurn',
     // M6b wave 7 (G64, G65, D3).
     'lookAtLife',
     'moveDon',
@@ -147,6 +151,8 @@ export const IMPLEMENTED = {
     'playCost',
     // OP-06 wave G4: "this Character can also attack your opponent's active Characters".
     'canAttackActive',
+    // OP-05 wave G2: "do not become active in the Refresh Phase", permanent.
+    'skipRefresh',
   ],
   restrictions: [
     'cannotAttack',
@@ -1101,6 +1107,7 @@ function action(c: Ctx, path: string, v: unknown): void {
       'select',
       'damage',
       'winGame',
+      'extraTurn',
       'swapBasePower',
       'canAttackActive',
       'addReplacement',
@@ -1536,6 +1543,7 @@ function action(c: Ctx, path: string, v: unknown): void {
       enumOf(c, `${p}.player`, x.player, P);
       return num(c, `${p}.n`, x.n);
     case 'winGame':
+    case 'extraTurn':
       if (x !== true) err(c, p, 'expected true');
       return;
     case 'swapBasePower': {
@@ -1960,6 +1968,7 @@ function continuous(c: Ctx, path: string, v: unknown): void {
     'playRested',
     'negate',
     'canAttackActive',
+    'skipRefresh',
   ]);
   if (!k) return;
   const x = (v as Obj)[k];
@@ -2031,6 +2040,21 @@ function continuous(c: Ctx, path: string, v: unknown): void {
         x.target,
         ['leader', 'characters', 'field', 'self'],
         'only a Leader or Character attacks',
+      );
+      if (isObj(x.target) && (x.target.pick !== undefined || x.target.chooser !== undefined))
+        err(c, `${p}.target`, 'a permanent names every match: no pick or chooser');
+      return;
+    case 'skipRefresh':
+      // OP-05 wave G2 (OP05-040): field cards it names stay rested in a Refresh Phase.
+      fields(c, p, x, ['target']);
+      if (!isObj(x)) return;
+      selector(c, `${p}.target`, x.target);
+      zonesIn(
+        c,
+        `${p}.target`,
+        x.target,
+        ['leader', 'characters', 'stage', 'field', 'self'],
+        'only a field card becomes active in the Refresh Phase',
       );
       if (isObj(x.target) && (x.target.pick !== undefined || x.target.chooser !== undefined))
         err(c, `${p}.target`, 'a permanent names every match: no pick or chooser');
@@ -2146,6 +2170,7 @@ function timing(c: Ctx, path: string, v: unknown): void {
       'cause',
       'to',
       'min',
+      'outsideDrawPhase',
     ],
   );
   if (!isObj(v)) return;
@@ -2160,8 +2185,19 @@ function timing(c: Ctx, path: string, v: unknown): void {
     removed: ['cause', 'to'],
     leftField: ['cause', 'to'],
     donReturned: ['min', 'cause'],
+    drawn: ['outsideDrawPhase'],
+    lifeRemoved: ['to'],
   };
-  for (const k of ['from', 'via', 'sourceFilter', 'includeCosts', 'cause', 'to', 'min'])
+  for (const k of [
+    'from',
+    'via',
+    'sourceFilter',
+    'includeCosts',
+    'cause',
+    'to',
+    'min',
+    'outsideDrawPhase',
+  ])
     if (k in v && !(own[String(v.event)] ?? []).includes(k))
       err(c, `${path}.${k}`, `${k} does not apply to a ${String(v.event)} event`);
   if (v.event === 'attack') {
@@ -2216,6 +2252,13 @@ function timing(c: Ctx, path: string, v: unknown): void {
     if (v.owner !== undefined) enumOf(c, `${path}.owner`, v.owner, P);
   } else if (v.event === 'lifeRemoved') {
     enumOf(c, `${path}.owner`, v.owner, [...P, 'any']);
+    // OP-05 wave G4: "added to your hand from your Life".
+    if (v.to !== undefined) enumOf(c, `${path}.to`, v.to, ['hand']);
+  } else if (v.event === 'drawn') {
+    // OP-05 wave G3: who drew, and whether the Draw Phase's rule draw is left out.
+    enumOf(c, `${path}.owner`, v.owner, P);
+    if (v.outsideDrawPhase !== undefined && v.outsideDrawPhase !== true)
+      err(c, `${path}.outsideDrawPhase`, 'expected true');
   } else if (v.event === 'donReturned') {
     // G40: 2 or more returned at once, and whose effect returned them.
     enumOf(c, `${path}.owner`, v.owner, P);

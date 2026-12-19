@@ -29,7 +29,7 @@ import {
   type LayerMemo,
 } from '../derive.ts';
 import { historyOf } from '../history.ts';
-import { other, type Def, type Ev, type State } from '../state.ts';
+import { other, turnsOf, type Def, type Ev, type State } from '../state.ts';
 
 export interface Ctx {
   s: State;
@@ -310,8 +310,8 @@ function numOf(c: Ctx, n: Num): number {
   if ('donOnField' in n) return donOnField(s, rel(c, n.donOnField), n.state);
   if ('donGiven' in n) return givenDon(s, rel(c, n.donGiven));
   if ('turnIndex' in n) {
-    const p = rel(c, n.turnIndex);
-    return p === s.first ? Math.ceil(s.turn / 2) : Math.floor(s.turn / 2);
+    // The player's turn count: kept in state once an extra turn exists (OP-05 wave G6).
+    return turnsOf(s, rel(c, n.turnIndex));
   }
   // The number a `chooseNumber` action bound (G44).
   if ('chosen' in n) return c.n?.[n.chosen] ?? 0;

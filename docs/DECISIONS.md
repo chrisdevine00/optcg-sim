@@ -2,6 +2,14 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-18 — OP-05 engine wave: an extra turn, and turns counted per player (ENGINE_VERSION 0.5.23)
+
+- **Context:** the OP-05 audit's six gaps (`docs/research/m6b-wave-op05.md`). G6, OP05-119 Monkey.D.Luffy's "take an extra turn after this one", breaks the engine's assumption that turns alternate: whose turn it is, a player's turn count (`turnIndex`, the first-turn rule) and the durations were all read from the parity of the turn number.
+- **Decision:** the state gains `extra` (who is owed an extra turn, each player's turn count, whether the current turn is an extra one), absent until a card grants one, so every other game keeps its state and hash. The turn hand-off takes the next player from what is owed, else the other player; `turnsOf` replaces parity everywhere it was read. The extra turn is a normal turn (Refresh, Draw, DON!! Phases), taken even when no Character was placed (audit reading R18). "Until the end of your next turn" is stored as a player and a turn (`untilEndOfPlayersNextTurn`), not a turn number + 2, so it ends with the extra turn; the other durations already read whose turn it is. A position with an extra turn under way cannot be a scenario (`NotExpressible('extra-turn')`). The log and the turn banner say "extra turn". The other gaps: a replacement's `replaced` names every card it kept (Q47, OP05-001); a permanent `skipRefresh` (OP05-040); watchers for a draw outside the Draw Phase (OP05-053) and for Life to hand (OP05-107, Q45); OP05-080 needed no engine change. The optional-cost checker accepts "would leave the field" as a replacement and exempts a "You may play 1 [X] from your hand:" whose script is a `may` play then `ifDid` steps (OP05-100, OP05-111), and nothing else.
+- **Disagreements:** OP05-087's Fukurou test relied on an unscripted card (test fixed); OP05-096's draw now closes the third mode only, after QA-OP06 Q61's reading of the same layout on OP06-116 (script fixed; a reading in OPEN-QUESTIONS).
+- **Versions:** ENGINE_VERSION 0.5.23 (the stored duration of OP-07 G1 cards changes); goldens and drill banks regenerated.
+- **Rejected:** a turn-number-only model with an "extra turn" flag (parity would still name the wrong player for every later turn); skipping the Refresh, Draw or DON!! Phase of the extra turn (nothing in the text or the rules says so).
+
 ## 2026-12-18 — OP-06 engine wave: an opponent's cost is their effect for watchers and replacements too
 
 - **Context:** the OP-06 wave (`docs/research/m6b-wave-op06.md`) lets a move cost take either player's Character or Stage to its owner's deck (OP06-043, -102, -111, -114; QA-OP06 Q19, Q48, Q52, Q53). "Cannot be removed by your opponent's effects" already treated the opponent's cost as their effect (`byOpponentEffect`, M6b-Q78), but a `removed` watcher and a `leaveField` replacement with `cause: 'opponentEffect'` did not.

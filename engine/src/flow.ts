@@ -313,15 +313,34 @@ function runTurn(d: Draft, f: Extract<Frame, { f: 'turn' }>): void {
       );
       f.step = 'endPass';
       return;
-    case 'endPass':
-      // 6-6-1-4: the other player becomes the turn player.
+    case 'endPass': {
+      // 6-6-1-4: the other player becomes the turn player, unless a player is owed an extra turn
+      // ("take an extra turn after this one", OP-05 wave G6): then that player takes the next one.
       d.emit({ type: 'TurnEnded', turn: s.turn, player: p });
       if (s.oncePerTurn.length) s.oncePerTurn = [];
       s.turn += 1;
-      s.active = other(p);
-      d.emit({ type: 'TurnStarted', turn: s.turn, player: s.active });
+      let next = other(p);
+      const x = s.extra;
+      if (x) {
+        const owed = x.owed.slice();
+        const taker = owed.shift();
+        if (taker !== undefined) next = taker;
+        s.extra = {
+          owed,
+          turns: { ...x.turns, [next]: x.turns[next] + 1 },
+          current: taker !== undefined,
+        };
+      }
+      s.active = next;
+      d.emit({
+        type: 'TurnStarted',
+        turn: s.turn,
+        player: s.active,
+        ...(s.extra?.current ? { extra: true } : {}),
+      });
       f.step = 'refresh';
       return;
+    }
   }
 }
 
@@ -330,6 +349,7 @@ function endsAtEndPhase(s: State, m: Modifier): boolean {
   if (du.kind === 'untilEndOfTurn') return du.turn <= s.turn;
   if (du.kind === 'untilEndOfOpponentsNextEndPhase')
     return s.active !== du.player && s.turn > du.after;
+  if (du.kind === 'untilEndOfPlayersNextTurn') return s.active === du.player && s.turn > du.after;
   return false;
 }
 
@@ -1295,7 +1315,9 @@ export function applyReplacement(d: Draft, r: ReplacementRef): void {
     });
     d.stack().splice(d.stack().indexOf(mate), 1);
   }
-  // A payload that names "the replaced card" reads it as `{ ref: 'replaced' }` (G61, OP11-101).
+  // A payload that names "the replaced card" reads it as `{ ref: 'replaced' }` (G61, OP11-101);
+  // it names every card the replacement covers (OP-05-G1, QA-OP05 Q47: OP05-001 gives each of the
+  // Characters it keeps -1000).
   pushEffect(
     d,
     r.card,
@@ -1303,7 +1325,7 @@ export function applyReplacement(d: Draft, r: ReplacementRef): void {
     ab,
     r.controller,
     'instead',
-    readsReplaced(ab) ? { b: { replaced: [f.card] } } : {},
+    readsReplaced(ab) ? { b: { replaced: [f.card, ...mates.map((m) => m.card)] } } : {},
   );
 }
 
@@ -1459,7 +1481,9 @@ export function fireActor(
 
 // A card left a Life area (damage, an effect, a cost): "when a card is removed from your or your
 // opponent's Life cards" (OP12-099) and "when your number of Life cards becomes 0" (OP05-098).
-hooks.lifeRemoved = (d, owner) => {
+// "When a card is added to your hand from your Life" (OP-05 wave G4, OP05-107) is `to: 'hand'`: a
+// move straight to the hand (damage, an effect, a cost), not a [Trigger]'s reveal (QA-OP05 Q45).
+hooks.lifeRemoved = (d, owner, to) => {
   const zero = d.ro(owner).life.length === 0;
   fire(
     d,
@@ -1468,9 +1492,27 @@ hooks.lifeRemoved = (d, owner) => {
     (w, _card, p) =>
       typeof w === 'object' &&
       ((w.event === 'lifeRemoved' &&
-        (w.owner === 'any' || (w.owner === 'you') === (p === owner))) ||
+        (w.owner === 'any' || (w.owner === 'you') === (p === owner)) &&
+        (w.to === undefined || w.to === to)) ||
         (zero && w.event === 'lifeBecameZero' && (w.owner === 'you') === (p === owner))),
     'lifeRemoved',
+  );
+};
+
+// A player drew (OP-05 wave G3): "when you draw a card outside of your Draw Phase" (OP05-053). One
+// event per draw instruction; the Draw Phase's rule draw is the draw made in that phase.
+hooks.drawn = (d, player) => {
+  const drawPhase = d.s.phase === 'draw';
+  fire(
+    d,
+    [d.s.active, other(d.s.active)],
+    (q) => fieldCards(d, q),
+    (w, _card, p) =>
+      typeof w === 'object' &&
+      w.event === 'drawn' &&
+      (w.owner === 'you') === (p === player) &&
+      !(w.outsideDrawPhase && drawPhase),
+    'drawn',
   );
 };
 
@@ -1748,6 +1790,7 @@ const TIMING_WORDS: Record<string, string> = {
   endOfThisTurn: '(at the end of this turn)',
   startOfOpponentsNextMainPhase: "(at the start of the opponent's next Main Phase)",
   donReturned: '(DON!! returned)',
+  drawn: '(card drawn)',
   onBlock: '[On Block]',
   startOfYourTurn: '(start of turn)',
   rested: '(when rested)',

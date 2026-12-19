@@ -1,7 +1,11 @@
 /** OP14-071 Pica. */
 import { describe, expect, it } from 'vitest';
 import { addMost, dec, don, expectDecision } from './helpers.ts';
-import { DP_LEADER, game, OTHER_LEADER, PLAIN_BLUE } from './helpers-op14g3.ts';
+import { game, OTHER_LEADER, PLAIN_BLUE } from './helpers-op14g3.ts';
+
+// OP12-061 Rosinante: a {Donquixote Pirates} Leader with no [End of Your Turn]. The shared DP_LEADER
+// (OP05-022) now has a scripted [End of Your Turn] of its own (OP-05), which would add an order choice.
+const DP_LEADER = 'OP12-061';
 
 const ID = 'OP14-071';
 

@@ -146,7 +146,19 @@ export type AutoTiming =
       min?: number;
       cause?: 'effect' | 'yourEffect' | 'opponentEffect';
     }
-  | { event: 'lifeRemoved'; owner: P | 'any' }
+  /**
+   * A card left `owner`'s Life area (damage, an effect, a cost). `to: 'hand'` (OP-05 wave G4,
+   * OP05-107): "when a card is added to your hand from your Life", only a move straight to the
+   * hand; a [Trigger] card that adds itself goes through its reveal first and does not count
+   * (QA-OP05 Q45).
+   */
+  | { event: 'lifeRemoved'; owner: P | 'any'; to?: 'hand' }
+  /**
+   * "When you draw a card outside of your Draw Phase" (OP-05 wave G3, OP05-053): `owner` drew at
+   * least one card. One event per draw instruction (an effect's "draw 2" is one). With
+   * `outsideDrawPhase`, the rule draw of the Draw Phase does not count.
+   */
+  | { event: 'drawn'; owner: P; outsideDrawPhase?: true }
   /**
    * "When you take damage" (G43): `owner` took damage (battle or effect), at least one Life card
    * was taken, and the damage processing, [Trigger] included, has ended (rules-digest 106). One
@@ -581,6 +593,12 @@ export type Action =
   /** "You win the game" (G35): the controller wins at once. */
   | { winGame: true }
   /**
+   * "Take an extra turn after this one" (OP-05 wave G6, OP05-119): when the current turn ends, the
+   * controller takes the next turn, a normal turn with every phase (Refresh, Draw, DON!!); then
+   * turns alternate again. For durations it is the controller's next turn (DECISIONS 2026-12-18).
+   */
+  | { extraTurn: true }
+  /**
    * "Select 2 Characters. Swap their base power with each other during this turn / battle" (G33):
    * `a` and `b` are chosen one after the other (`b` is never the card `a` chose); each one's base
    * power becomes the other's, read when the effect resolves.
@@ -798,6 +816,12 @@ export type Continuous =
    * OP06-110): the permanent form of the timed `canAttackActive` (G32), while the conditions hold.
    */
   | { canAttackActive: { target: Selector } }
+  /**
+   * "All Characters with a cost of 5 or less do not become active in your and your opponent's
+   * Refresh Phases" (OP-05 wave G2, OP05-040): the matched cards stay rested in any Refresh Phase
+   * while the ability's conditions hold, read at that Refresh Phase.
+   */
+  | { skipRefresh: { target: Selector } }
   | { tiers: { when: Condition; apply: Continuous[] }[] };
 
 /**
