@@ -97,9 +97,9 @@
    "n": 14,
    "card": "ST10-001",
    "verdict": "tested",
-   "about": "The opponent may use OP05-100 Enel's [Once Per Turn] replacement to trash 1 Life card instead of Enel being placed at the deck bottom.",
-   "test": "engine/test/cards/ST10-001.test.ts > QA-ST10 Q14: OP05-100 Enel's replacement may answer the move (trash 1 Life instead)",
-   "note": "OP05-100 Enel is not scripted; its replacement text is planted in the test."
+   "about": "The opponent may use OP05-100 Enel's [Once Per Turn] replacement to trash 1 Life card instead of Enel being placed at the deck bottom (tested on the real scripted OP05-100).",
+   "test": "engine/test/cards/ST10-001.test.ts > QA-ST10 Q14: OP05-100 Enel's replacement may answer the move (trash 1 Life instead; the real Enel)",
+   "note": "Runs on the real, scripted OP05-100 Enel (no planted ability); the independent test of the same Q&A is enabled too."
   }
  ]
 }

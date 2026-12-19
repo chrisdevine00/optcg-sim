@@ -1,7 +1,6 @@
 /** ST10-001 Trafalgar Law (Leader). */
 import { describe, expect, it } from 'vitest';
 import { accept, dec, don, expectDecision, hand, none, pick, trash, V } from './helpers.ts';
-import { withAbilities, type Ability } from '../../src/testing.ts';
 import { activate, canPick, mk, offeredAb } from './helpers-st1011g1.ts';
 import { shrink } from './helpers-a09g1.ts';
 
@@ -75,19 +74,9 @@ describe('ST10-001 Trafalgar Law', () => {
     expect(offeredAb(few, few.leader('p1'), AB)).toBe(false);
   });
 
-  it("QA-ST10 Q14: OP05-100 Enel's replacement may answer the move (trash 1 Life instead)", () => {
+  it("QA-ST10 Q14: OP05-100 Enel's replacement may answer the move (trash 1 Life instead; the real Enel)", () => {
     const ENEL = 'OP05-100';
     const g = mk({ leader: ID, hand: [V.c4] }, { characters: [ENEL] });
-    g.state = withAbilities(g.state, ENEL, [
-      {
-        id: 'enel',
-        kind: 'replacement',
-        replaces: { leaveField: { from: 'self', owner: 'you' }, cause: 'opponentEffect' },
-        optional: true,
-        oncePerTurn: true,
-        instead: [{ trashLife: 1 }],
-      } as unknown as Ability,
-    ]);
     shrink(g, g.find('p2', 'characters', ENEL), 4000, 'p1');
     activate(g, g.leader('p1'), AB);
     payAll(g);

@@ -155,8 +155,8 @@ describe('ST10-001 Trafalgar Law', () => {
     expect(abilities(g, g.leader('p1'))).toEqual([]);
   });
 
-  // OP05-100 Enel is not scripted yet (OP-05 is not done), so this Q&A cannot run: skipped, not a disagreement.
-  it.skip("Q&A (ST10-001/OP05-100): the opponent may use Enel's replacement (trash a Life) instead of the placing", () => {
+  // OP05-100 Enel is scripted (OP-05 wave, merged into this branch): the Q&A runs on the real card.
+  it("Q&A (ST10-001/OP05-100): the opponent may use Enel's replacement (trash a Life) instead of the placing", () => {
     // ST35-002 Lindbergh ([On Play] -3000 power, cost 4) twice takes Enel from 7000 to 1000.
     const g = g1(
       { hand: ['ST35-002', 'ST35-002'] },
