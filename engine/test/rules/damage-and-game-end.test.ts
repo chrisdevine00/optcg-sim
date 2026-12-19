@@ -27,10 +27,10 @@ describe('damage and [Trigger] (CR 4-6, 10-1-5)', () => {
   };
 
   it('E-D8: an unscripted [Trigger] is not offered; the card goes to hand', () => {
-    // OP03-026 has printed [Trigger] text but no script (OP05-011, used before, is scripted now).
-    const g = hit(['OP03-026', PUR_1]);
+    // OP01-037 has printed [Trigger] text but no script (OP05-011 and OP03-026, used before, are scripted now).
+    const g = hit(['OP01-037', PUR_1]);
     expect(queries.decision(g.state)).toMatchObject({ kind: 'main', player: 'p1' });
-    expect(g.zone('p2', 'hand').map((c) => c.card)).toEqual(['OP03-026']);
+    expect(g.zone('p2', 'hand').map((c) => c.card)).toEqual(['OP01-037']);
   });
 
   it('CR 4-6-3 / 10-1-5-1: a scripted [Trigger] is offered during damage processing', () => {
