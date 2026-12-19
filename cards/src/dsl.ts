@@ -146,7 +146,13 @@ export type AutoTiming =
       min?: number;
       cause?: 'effect' | 'yourEffect' | 'opponentEffect';
     }
-  | { event: 'lifeRemoved'; owner: P | 'any' }
+  /**
+   * A card left `owner`'s Life area (damage, an effect, a cost). `to: 'hand'` (OP-05 wave G4,
+   * OP05-107): "when a card is added to your hand from your Life", only a move straight to the
+   * hand; a [Trigger] card that adds itself goes through its reveal first and does not count
+   * (QA-OP05 Q45).
+   */
+  | { event: 'lifeRemoved'; owner: P | 'any'; to?: 'hand' }
   /**
    * "When you draw a card outside of your Draw Phase" (OP-05 wave G3, OP05-053): `owner` drew at
    * least one card. One event per draw instruction (an effect's "draw 2" is one). With

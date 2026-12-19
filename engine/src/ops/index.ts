@@ -18,7 +18,8 @@ import { other, type Cause, type Modifier, type PlayerState, type Zone } from '.
  * module importing the frames that own the pending queue.
  */
 export const hooks: {
-  lifeRemoved?: (d: Draft, owner: PlayerId) => void;
+  /** A card left `owner`'s Life area for zone `to` (OP-05 wave G4 reads `to`). */
+  lifeRemoved?: (d: Draft, owner: PlayerId, to: Zone) => void;
   /** `p` drew one or more cards by one draw instruction (OP-05 wave G3). */
   drawn?: (d: Draft, p: PlayerId) => void;
   /** A card went from active to rested (M6b wave 3, G24). */
@@ -192,7 +193,7 @@ export function moveCard(d: Draft, id: InstanceId, to: Zone, opts: MoveOptions =
   if (opts.extra) Object.assign(e, opts.extra);
   d.emit(e);
   if (from === 'deck') touchDeck(d, owner);
-  if (from === 'life') hooks.lifeRemoved?.(d, owner);
+  if (from === 'life') hooks.lifeRemoved?.(d, owner, to);
   if (lki) hooks.removed?.(d, { card: nid, owner, to, cause: lki.cause, lki });
   return nid;
 }

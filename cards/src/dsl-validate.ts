@@ -2182,6 +2182,7 @@ function timing(c: Ctx, path: string, v: unknown): void {
     leftField: ['cause', 'to'],
     donReturned: ['min', 'cause'],
     drawn: ['outsideDrawPhase'],
+    lifeRemoved: ['to'],
   };
   for (const k of [
     'from',
@@ -2247,6 +2248,8 @@ function timing(c: Ctx, path: string, v: unknown): void {
     if (v.owner !== undefined) enumOf(c, `${path}.owner`, v.owner, P);
   } else if (v.event === 'lifeRemoved') {
     enumOf(c, `${path}.owner`, v.owner, [...P, 'any']);
+    // OP-05 wave G4: "added to your hand from your Life".
+    if (v.to !== undefined) enumOf(c, `${path}.to`, v.to, ['hand']);
   } else if (v.event === 'drawn') {
     // OP-05 wave G3: who drew, and whether the Draw Phase's rule draw is left out.
     enumOf(c, `${path}.owner`, v.owner, P);

@@ -1461,7 +1461,9 @@ export function fireActor(
 
 // A card left a Life area (damage, an effect, a cost): "when a card is removed from your or your
 // opponent's Life cards" (OP12-099) and "when your number of Life cards becomes 0" (OP05-098).
-hooks.lifeRemoved = (d, owner) => {
+// "When a card is added to your hand from your Life" (OP-05 wave G4, OP05-107) is `to: 'hand'`: a
+// move straight to the hand (damage, an effect, a cost), not a [Trigger]'s reveal (QA-OP05 Q45).
+hooks.lifeRemoved = (d, owner, to) => {
   const zero = d.ro(owner).life.length === 0;
   fire(
     d,
@@ -1470,7 +1472,8 @@ hooks.lifeRemoved = (d, owner) => {
     (w, _card, p) =>
       typeof w === 'object' &&
       ((w.event === 'lifeRemoved' &&
-        (w.owner === 'any' || (w.owner === 'you') === (p === owner))) ||
+        (w.owner === 'any' || (w.owner === 'you') === (p === owner)) &&
+        (w.to === undefined || w.to === to)) ||
         (zero && w.event === 'lifeBecameZero' && (w.owner === 'you') === (p === owner))),
     'lifeRemoved',
   );

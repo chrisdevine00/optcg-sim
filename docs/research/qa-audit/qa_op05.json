@@ -310,7 +310,9 @@
   {
    "n": 45,
    "card": "OP05-107",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A [Trigger] card that adds itself to your hand (ST09-002) does not activate the [Your Turn] effect.",
+   "test": "engine/test/cards/OP05-107.test.ts > QA-OP05 Q45: a [Trigger] card that adds itself to your hand does not count"
   },
   {
    "n": 46,

@@ -345,6 +345,7 @@ export const SCRIPTED_ID_LIST: readonly string[] = [
   'OP05-104',
   'OP05-105',
   'OP05-106',
+  'OP05-107',
   'OP05-109',
   'OP05-112',
   'OP05-114',
