@@ -8,8 +8,6 @@
       "use": "cross-check"
     }
   ],
-  "keywords": [
-    "Rush"
-  ],
+  "keywords": ["Rush"],
   "note": "Data text read against the official list (ST-01 to ST-09 group 1 scripting, 2026-12-18); matches."
 }
