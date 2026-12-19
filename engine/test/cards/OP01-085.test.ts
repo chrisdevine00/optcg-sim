@@ -14,8 +14,7 @@ import {
 } from './helpers-op01g4.ts';
 
 const ID = 'OP01-085';
-const start = (leader = BW_L) =>
-  mk({ leader, hand: [ID] }, { characters: [V.c3, V.c4, V.c5] });
+const start = (leader = BW_L) => mk({ leader, hand: [ID] }, { characters: [V.c3, V.c4, V.c5] });
 const canAttack = (g: ReturnType<typeof start>, c: string) =>
   g.legal().some((a) => a.type === 'attack' && a.attacker === g.find('p2', 'characters', c));
 
@@ -62,8 +61,7 @@ describe('OP01-085 Mr.3(Galdino)', () => {
     pick(g, [g.find('p1', 'hand', ID)]);
     pick(g, [target]);
     finishBattle(g);
-    const canHit = () =>
-      g.legal().some((a) => a.type === 'attack' && a.attacker === target);
+    const canHit = () => g.legal().some((a) => a.type === 'attack' && a.attacker === target);
     expect(canHit()).toBe(false); // still p2's turn: the restriction holds
     g.act({ type: 'endTurn' });
     g.act({ type: 'endTurn' }); // p2's next turn: it has ended

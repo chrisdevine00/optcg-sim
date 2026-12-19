@@ -6,7 +6,11 @@ import { BW_EVENT, BW_L, inert, mk, OTHER_L, V } from './helpers-op01g4.ts';
 const ID = 'OP01-083';
 const BASE = 4000; // 3000 printed + 1000 for the DON!! card given, on your turn
 const start = (events: number, don = 1, leader = BW_L) => {
-  const g = mk({ leader, characters: [{ card: ID, don }], trash: [...times(events, BW_EVENT), V.c1] });
+  const g = mk({
+    leader,
+    characters: [{ card: ID, don }],
+    trash: [...times(events, BW_EVENT), V.c1],
+  });
   inert(g, BW_EVENT);
   return g;
 };

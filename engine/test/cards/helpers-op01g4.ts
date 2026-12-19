@@ -53,6 +53,8 @@ export type Spec = Partial<PlayerSpec>;
 
 /** Strip the text of those of `cards` that are in the game (a card that is not in the game is skipped). */
 export function inert(g: TestGame, ...cards: string[]): void {
-  const inGame = new Set(Object.keys(g.state.defs));
+  const inGame = new Set(
+    Object.keys((g.state as unknown as { defs: Record<string, unknown> }).defs),
+  );
   stripEach(g, ...cards.filter((c) => inGame.has(c)));
 }

@@ -5,7 +5,10 @@ import { mk, V } from './helpers-op01g4.ts';
 
 const ID = 'OP01-095';
 // Kyoshirou costs 5; the DON!! on the field stay the same when it is paid (active -> rested).
-const start = (costArea: { active: number; rested: number }, extra: Parameters<typeof mk>[0] = {}) => {
+const start = (
+  costArea: { active: number; rested: number },
+  extra: Parameters<typeof mk>[0] = {},
+) => {
   const g = mk({ hand: [ID], costArea, ...extra });
   play(g, ID);
   return g;

@@ -45,7 +45,7 @@ describe('OP01-093 Ulti', () => {
       const g = mk({ leader, hand: [ID], costArea: { active: 6, rested: 0 } });
       play(g, ID);
       accept(g);
-    addMost(g);
+      addMost(g);
       expect(don(g, 'p1').deck).toBe(3);
     }
   });

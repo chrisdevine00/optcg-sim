@@ -5,9 +5,13 @@ import { AKP_L, mk, OTHER_L, V } from './helpers-op01g4.ts';
 
 const ID = 'OP01-094';
 const full = { active: 10, rested: 0 };
-const chars = (g: ReturnType<typeof mk>, p: 'p1' | 'p2') => g.zone(p, 'characters').map((c) => c.card);
+const chars = (g: ReturnType<typeof mk>, p: 'p1' | 'p2') =>
+  g.zone(p, 'characters').map((c) => c.card);
 const start = (leader: string, p1chars: string[] = [V.c3], p2chars: string[] = [V.c5, V.c7]) => {
-  const g = mk({ leader, hand: [ID], characters: p1chars, costArea: full }, { characters: p2chars });
+  const g = mk(
+    { leader, hand: [ID], characters: p1chars, costArea: full },
+    { characters: p2chars },
+  );
   play(g, ID);
   return g;
 };
@@ -23,7 +27,7 @@ describe('OP01-094 Kaido', () => {
     expect(g.zone('p2', 'trash')).toHaveLength(2);
   });
 
-  it('the Leaders are not K.O.\'d (only Characters)', () => {
+  it("the Leaders are not K.O.'d (only Characters)", () => {
     const g = start(AKP_L);
     accept(g);
     payDon(g);
@@ -32,7 +36,7 @@ describe('OP01-094 Kaido', () => {
     expect(g.zone('p2', 'life')).toHaveLength(3);
   });
 
-  it('QA-OP01 Q77: with another Leader type the DON!! -6 may be paid and nothing is K.O.\'d', () => {
+  it("QA-OP01 Q77: with another Leader type the DON!! -6 may be paid and nothing is K.O.'d", () => {
     const g = start(OTHER_L);
     accept(g);
     payDon(g);
@@ -50,7 +54,7 @@ describe('OP01-094 Kaido', () => {
     expect(g.zone('p1', 'trash').map((c) => c.card)).toEqual([ID]);
   });
 
-  it('the DON!! -6 may be declined: nothing is returned and nothing K.O.\'d', () => {
+  it("the DON!! -6 may be declined: nothing is returned and nothing K.O.'d", () => {
     const g = start(AKP_L);
     decline(g);
     expect(don(g, 'p1').deck).toBe(0);

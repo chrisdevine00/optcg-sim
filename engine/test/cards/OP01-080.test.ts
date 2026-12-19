@@ -6,7 +6,7 @@ import { koByEffect, koedInBattle, mk, RED_LEADER } from './helpers-op01g4.ts';
 const ID = 'OP01-080';
 
 describe('OP01-080 Miss Doublefinger(Zala)', () => {
-  it('[On K.O.]: draws 1 card when K.O.\'d by an effect', () => {
+  it("[On K.O.]: draws 1 card when K.O.'d by an effect", () => {
     const g = mk({ characters: [ID] });
     koByEffect(g, ID);
     expect(hand(g, 'p1')).toHaveLength(1);
@@ -21,7 +21,7 @@ describe('OP01-080 Miss Doublefinger(Zala)', () => {
     expect(hand(g, 'p1')).toHaveLength(1);
   });
 
-  it('draws when K.O.\'d in battle too', () => {
+  it("draws when K.O.'d in battle too", () => {
     const g = koedInBattle(ID, { leader: RED_LEADER });
     expect(hand(g, 'p1')).toHaveLength(1);
   });

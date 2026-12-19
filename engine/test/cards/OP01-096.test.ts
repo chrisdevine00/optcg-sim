@@ -52,7 +52,7 @@ describe('OP01-096 King', () => {
     expect(left(h)).toEqual([V.c1, V.c2, V.c3, V.c4]);
   });
 
-  it('the DON!! -2 may be declined: nothing is returned and nothing is K.O.\'d', () => {
+  it("the DON!! -2 may be declined: nothing is returned and nothing is K.O.'d", () => {
     const g = mk({ hand: [ID], costArea: { active: 10, rested: 0 } }, { characters: [V.c1] });
     play(g, ID);
     decline(g);

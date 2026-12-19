@@ -66,7 +66,7 @@ describe('OP01-086 Overheat', () => {
     expect(g.zone('p2', 'characters')).toHaveLength(2);
   });
 
-  it('[Trigger]: returns up to 1 Character with a cost of 4 or less to its owner\'s hand', () => {
+  it("[Trigger]: returns up to 1 Character with a cost of 4 or less to its owner's hand", () => {
     const g = triggerVs(ID, { characters: [V.c4, V.c6] });
     g.act({ type: 'trigger', activate: true });
     expect(canPick(g, g.find('p1', 'characters', V.c4))).toBe(true); // cost 4: the boundary
