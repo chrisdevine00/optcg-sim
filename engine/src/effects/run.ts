@@ -2460,11 +2460,12 @@ function move(
   }
   if (ids.length) f.acted = true;
   if (to.zone === 'deck' && to.position === 'topOrBottom') {
-    // "Place 2 cards from your hand at the top or bottom of your deck in any order" (OP11-054):
-    // one choice for all of them, then they go in the order picked.
+    // "Place 2 cards from your hand at the top or bottom of your deck in any order" (OP11-054,
+    // OP08-050): one choice of end for all of them, then the player orders them, as `lookAtTop`
+    // does (review m6b-OP-08 R3: at the top the order decides which card is drawn next).
     if (ids.length === 0) return 'next';
-    const g = take(f);
-    if (!Array.isArray(g)) {
+    let g = f.tmp?.top === undefined ? take(f) : undefined;
+    if (f.tmp?.top === undefined && !Array.isArray(g)) {
       f.tmp = { ...f.tmp, sel: ids };
       return ask(d, f, {
         kind: 'choose',
@@ -2481,9 +2482,48 @@ function move(
         ],
       });
     }
-    const top = (g[0] as { option: string }).option === 'top';
-    for (const id of top ? ids.slice().reverse() : ids)
-      moveCard(d, id, 'deck', { position: top ? 'top' : 'bottom', extra: { reason: 'effect' } });
+    if (f.tmp?.top === undefined)
+      f.tmp = {
+        ...f.tmp,
+        sel: ids,
+        top: (g as { option: string }[])[0]!.option === 'top',
+        order: [],
+      };
+    else g = take(f);
+    const top = f.tmp.top === true;
+    const order = [...(f.tmp.order ?? [])];
+    if (typeof g === 'string') order.push(g);
+    const left = ids.filter((id) => !order.includes(id));
+    if (left.length >= 2) {
+      f.tmp = { ...f.tmp, order };
+      const sorted = left.slice().sort();
+      return ask(d, f, {
+        kind: 'order',
+        player: you,
+        prompt: top
+          ? `${nameOf(d, f)}: choose the next card from the top of your deck.`
+          : `${nameOf(d, f)}: choose the next card to place at the bottom of your deck (it ends up above the ones after it).`,
+        candidates: sorted,
+        role: 'order',
+        options: sorted.map((id) => ({ id, label: d.s.defs[d.card(id).card]!.name })),
+      });
+    }
+    order.push(...left);
+    // The other player must not learn the order (official OP06 Q&A, as `bottomOrder`): the cards
+    // leave the hand in a fixed order, each slotted past the ones placed before it that rank
+    // nearer the end it went to.
+    const rank = new Map(order.map((id, i) => [id, i]));
+    const placed: InstanceId[] = [];
+    for (const id of ids.slice().sort()) {
+      const r = rank.get(id)!;
+      const n = placed.filter((x) => (top ? rank.get(x)! < r : rank.get(x)! > r)).length;
+      moveCard(d, id, 'deck', {
+        position: top ? 'top' : 'bottom',
+        ...(n > 0 ? (top ? { under: n } : { above: n }) : {}),
+        extra: { reason: 'effect' },
+      });
+      placed.push(id);
+    }
     return 'next';
   }
   if (to.zone === 'life') {

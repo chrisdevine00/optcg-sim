@@ -20,10 +20,12 @@ describe('OP08-050 Namule', () => {
     expectDecision(g, 'choose', 'p1');
     pick(g, [g.find('p1', 'hand', V.c1), g.find('p1', 'hand', V.c2)]);
     option(g, 'bottom');
+    // "In any order" (review m6b-OP-08 R3): V.c1 placed first ends up above V.c2.
+    expectDecision(g, 'order', 'p1');
+    g.act({ type: 'order', first: g.find('p1', 'hand', V.c1) });
     expect(hand(g, 'p1')).toEqual([V.c3]);
     const deck = g.zone('p1', 'deck').map((c) => c.card);
-    expect(deck[0]).toBe(V.c4);
-    expect(deck.slice(1).sort()).toEqual([V.c1, V.c2].sort());
+    expect(deck).toEqual([V.c4, V.c1, V.c2]);
   });
 
   it('may place them on top of the deck instead, and a drawn card may be one of them', () => {
@@ -31,14 +33,16 @@ describe('OP08-050 Namule', () => {
     play(g, ID);
     pick(g, [g.find('p1', 'hand', V.c2), g.find('p1', 'hand', V.c3)]);
     option(g, 'top');
+    // The player picks the top card: V.c3 first, then V.c2.
+    expectDecision(g, 'order', 'p1');
+    g.act({ type: 'order', first: g.find('p1', 'hand', V.c3) });
     expect(hand(g, 'p1')).toEqual([V.c1]);
     expect(
       g
         .zone('p1', 'deck')
         .slice(0, 2)
-        .map((c) => c.card)
-        .sort(),
-    ).toEqual([V.c2, V.c3].sort());
+        .map((c) => c.card),
+    ).toEqual([V.c3, V.c2]);
     expect(g.zone('p1', 'deck')).toHaveLength(3);
   });
 

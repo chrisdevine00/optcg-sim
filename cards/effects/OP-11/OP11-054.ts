@@ -52,6 +52,6 @@ export const OP11_054: CardScript = {
     },
   ],
   rulings: [
-    'DECISIONS 2026-11-16: topOrBottom is one choice for all the cards placed, then they go in the order picked',
+    'DECISIONS 2026-12-18 (review m6b-OP-08 R3): topOrBottom is one choice of end for all the cards placed, then the player orders them',
   ],
 };

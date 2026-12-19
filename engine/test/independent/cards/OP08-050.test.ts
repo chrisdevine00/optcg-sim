@@ -39,6 +39,13 @@ function game(p1: Partial<PlayerSpec> = {}) {
   return g;
 }
 
+/** Top or bottom, then "in any order": the order decision answered with its first offer. */
+function place(g: TestGame, where: 'top' | 'bottom') {
+  pickOpt(g, where);
+  expect(kind(g)).toBe('order');
+  g.act(g.legal().find((a) => a.type === 'order')!);
+}
+
 const state = (g: TestGame) =>
   `${hand(g, 'p1').join(',')}|${g
     .zone('p1', 'deck')
@@ -76,7 +83,7 @@ describe('OP08-050 Namule: [Blocker]; [On Play] draw 2, place 2 from hand on top
     const g = game();
     choose(g, [g.find('p1', 'hand', A), g.find('p1', 'hand', B)]);
     expect(optionIds(g).sort()).toEqual(['bottom', 'top']);
-    pickOpt(g, 'top');
+    place(g, 'top');
     expect(
       g
         .zone('p1', 'deck')
@@ -89,7 +96,7 @@ describe('OP08-050 Namule: [Blocker]; [On Play] draw 2, place 2 from hand on top
   it('bottom: the two cards sit below the former deck', () => {
     const g = game();
     choose(g, [g.find('p1', 'hand', A), g.find('p1', 'hand', B)]);
-    pickOpt(g, 'bottom');
+    place(g, 'bottom');
     const deck = g.zone('p1', 'deck').map((c) => c.card);
     expect(deck.slice(0, 2)).toEqual([SC.thatch, SC.kingdew]);
     expect(deck.slice(2).sort()).toEqual([A, B].sort());
@@ -98,28 +105,25 @@ describe('OP08-050 Namule: [Blocker]; [On Play] draw 2, place 2 from hand on top
   it('any 2 cards of the hand may be placed: the old card too', () => {
     const g = game();
     choose(g, [g.find('p1', 'hand', K), g.find('p1', 'hand', A)]);
-    pickOpt(g, 'top');
+    place(g, 'top');
     expect(hand(g, 'p1')).toEqual([B]);
   });
 
-  it.fails(
-    '"in any order": for a chosen pair, both orders of the two cards can be reached on top',
-    () => {
-      const g = game();
-      const topTwo = new Set<string>();
-      for (const r of outcomes(g, 'p1', state)) {
-        const deck = r.split('|')[1]!.split(',');
-        if (deck[2] === SC.thatch) topTwo.add(deck.slice(0, 2).join(','));
-      }
-      // 3 possible pairs from {Sai, Marco, Komachiyo} x 2 orders = 6 distinct tops
-      expect(topTwo.size).toBe(6);
-    },
-  );
+  it('"in any order": for a chosen pair, both orders of the two cards can be reached on top', () => {
+    const g = game();
+    const topTwo = new Set<string>();
+    for (const r of outcomes(g, 'p1', state)) {
+      const deck = r.split('|')[1]!.split(',');
+      if (deck[2] === SC.thatch) topTwo.add(deck.slice(0, 2).join(','));
+    }
+    // 3 possible pairs from {Sai, Marco, Komachiyo} x 2 orders = 6 distinct tops
+    expect(topTwo.size).toBe(6);
+  });
 
   it('[Blocker] is on the printed card', () => {
     const g = game();
     choose(g, [g.find('p1', 'hand', A), g.find('p1', 'hand', B)]);
-    pickOpt(g, 'top');
+    place(g, 'top');
     expect(g.card(g.find('p1', 'characters', NAMULE)).keywords).toContain('Blocker');
   });
 
