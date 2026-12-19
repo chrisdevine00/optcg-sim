@@ -26,12 +26,16 @@ export function lower(g: TestGame, who: PlayerId, card: string, n: number, turn 
 }
 
 export const costOf = (g: TestGame, who: PlayerId, card: string): number =>
-  g.card(g.find(who, 'characters', card)).cost;
+  g.card(g.find(who, 'characters', card)).cost ?? 0;
 
 export const canBlock = (g: TestGame, blocker: InstanceId): boolean =>
   g.legal().some((a) => a.type === 'block' && a.blocker === blocker);
 
-export const canAttack = (g: TestGame, who: PlayerId, id: InstanceId, target: InstanceId): boolean =>
-  g.isLegal({ type: 'attack', attacker: id, target, player: who });
+export const canAttack = (
+  g: TestGame,
+  who: PlayerId,
+  id: InstanceId,
+  target: InstanceId,
+): boolean => g.isLegal({ type: 'attack', attacker: id, target, player: who });
 
 export const open = (g: TestGame): string | undefined => dec(g)?.kind;

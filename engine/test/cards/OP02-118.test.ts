@@ -10,7 +10,12 @@ const STAGE5 = 'OP05-040'; // cost 5
 /** p2's V.c7 attacks p1's rested V.c3; the counter step is open. */
 const counter = (hnd: string[]) => {
   const g = game(
-    { leader: RED, hand: hnd, characters: [rested(V.c3), rested(V.c2)], costArea: { active: 10, rested: 0 } },
+    {
+      leader: RED,
+      hand: hnd,
+      characters: [rested(V.c3), rested(V.c2)],
+      costArea: { active: 10, rested: 0 },
+    },
     { leader: PLAIN_BLUE, characters: [V.c7] },
     { turn: 4, activePlayer: 'p2' },
   );

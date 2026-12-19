@@ -12,7 +12,11 @@ const power = (g: ReturnType<typeof mk>) => g.power(g.find('p1', 'characters', I
 
 describe('OP02-102 Smoker', () => {
   it('cannot be K.O.d by effects', () => {
-    expect(effectKo({ card: ID }).zone('p1', 'characters').map((c) => c.card)).toEqual([ID]);
+    expect(
+      effectKo({ card: ID })
+        .zone('p1', 'characters')
+        .map((c) => c.card),
+    ).toEqual([ID]);
   });
 
   it('is still K.O.d in battle', () => {

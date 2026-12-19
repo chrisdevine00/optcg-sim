@@ -47,7 +47,9 @@ describe('OP02-105 Tashigi', () => {
     expect(costOf(g, 'p2', V.c3)).toBe(0);
     // finish the battle and the turn
     while (g.decider === 'p2') {
-      const a = g.legal().find((x) => x.type === 'block' || x.type === 'endCounter' || x.type === 'trigger');
+      const a = g
+        .legal()
+        .find((x) => x.type === 'block' || x.type === 'endCounter' || x.type === 'trigger');
       if (!a) break;
       g.act(a.type === 'trigger' ? { type: 'trigger', activate: false } : a);
     }

@@ -23,7 +23,8 @@ const battle = (p1: string[], p2: string[] = []) => {
   endCounter(g);
   return g;
 };
-const alive = (g: ReturnType<typeof battle>) => g.zone('p1', 'characters').some((c) => c.card === ID);
+const alive = (g: ReturnType<typeof battle>) =>
+  g.zone('p1', 'characters').some((c) => c.card === ID);
 
 describe('OP02-100 Jango', () => {
   it('with [Fullbody] it is not K.O.d in battle', () => {
@@ -39,10 +40,7 @@ describe('OP02-100 Jango', () => {
   });
 
   it('the protection is from battle only: an effect still K.O.s it', () => {
-    const g = game(
-      { leader: RED, characters: [ID, FULLBODY] },
-      { leader: PLAIN_BLUE },
-    );
+    const g = game({ leader: RED, characters: [ID, FULLBODY] }, { leader: PLAIN_BLUE });
     g.state = applyOp(g.state, { op: 'ko', card: g.find('p1', 'characters', ID), by: 'p2' }).state;
     expect(alive(g as never)).toBe(false);
   });
