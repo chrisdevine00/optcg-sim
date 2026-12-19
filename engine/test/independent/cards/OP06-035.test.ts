@@ -66,27 +66,27 @@ describe('OP06-035 Hody Jones: [Rush]; [On Play] rest up to a total of 2 opposin
     chooseNone(g);
   });
 
-  it.fails('the 2 may be 1 Character and 1 DON!! (a shared total)', () => {
+  // Was two `it.fails` (DISAGREEMENTS-OP-06-g2.md): the old `play` helper answered this effect's choice as a cost.
+  it('the 2 may be 1 Character and 1 DON!! (a shared total)', () => {
     const g = game({}, { costArea: { active: 3, rested: 0 } });
-    choose(g, [g.find('p2', 'characters', SC.c5)]);
     expect(donChoices(g).length).toBeGreaterThan(0);
+    g.act({ type: 'pick', choice: g.find('p2', 'characters', SC.c5) });
     g.act({ type: 'pick', choice: donChoices(g)[0]! });
     expect(restedOf(g, 'p2', SC.c5)).toBe(true);
     expect(queries.don(g.state, 'p2').rested).toBe(1);
     expect(queries.don(g.state, 'p2').active).toBe(2);
+    expect(g.life('p1')).toBe(3);
   });
 
-  it.fails(
-    'the opponent having active DON!! does not take the choice away: 2 Characters can still be chosen',
-    () => {
-      const g = game({}, { costArea: { active: 3, rested: 0 } });
-      expect(kind(g)).toBe('choose');
-      choose(g, [g.find('p2', 'characters', SC.c4), g.find('p2', 'characters', SC.c5)]);
-      expect(restedOf(g, 'p2', SC.c4)).toBe(true);
-      expect(restedOf(g, 'p2', SC.c5)).toBe(true);
-      expect(queries.don(g.state, 'p2').rested).toBe(0);
-    },
-  );
+  it('the opponent having active DON!! does not take the choice away: 2 Characters can still be chosen', () => {
+    const g = game({}, { costArea: { active: 3, rested: 0 } });
+    expect(kind(g)).toBe('choose');
+    g.act({ type: 'pick', choice: g.find('p2', 'characters', SC.c4) });
+    g.act({ type: 'pick', choice: g.find('p2', 'characters', SC.c5) });
+    expect(restedOf(g, 'p2', SC.c4)).toBe(true);
+    expect(restedOf(g, 'p2', SC.c5)).toBe(true);
+    expect(queries.don(g.state, 'p2').rested).toBe(0);
+  });
 
   it('2 DON!! cards can be rested instead of Characters', () => {
     const g = game({}, { costArea: { active: 3, rested: 0 } });

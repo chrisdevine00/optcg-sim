@@ -10,3 +10,7 @@ Readings checked and agreed (not disagreements):
 - OP06-097 Negative Hollow: the activating player picks the card blind (official ST10/OP17 Q&A, effect-dsl E-Q5), so no decision is asked of the opponent.
 - OP06-095 Shadows Asgard: "you may K.O. any number" is a single optional "any number" choose; choosing none declines.
 - A "You may rest this Stage" / "You may A:" cost on an [Activate: Main] is committed by activating (no second yes/no): OP06-098.
+
+## Resolved (m6b review fix round, R1)
+
+- OP06-116 Reject (item 1): the test was right and the script was wrong. QA-OP06 Q61 quotes the second bullet with the "Then" in it, so the add-a-Life-card step belongs to the damage mode only. The script now adds nothing after the K.O. mode, and the test is a plain `it`.
