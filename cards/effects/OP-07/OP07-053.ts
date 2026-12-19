@@ -43,6 +43,6 @@ export const OP07_053: CardScript = {
     },
   ],
   rulings: [
-    'DECISIONS 2026-11-16: topOrBottom is one choice for both cards, then they go in the order picked (as OP11-054); reading (audit R8)',
+    'DECISIONS 2026-11-16: topOrBottom is one choice for both cards, then the owner orders them (as OP11-054, DECISIONS 2026-12-18 order decision); reading (audit R8)',
   ],
 };

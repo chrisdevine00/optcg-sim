@@ -39,7 +39,7 @@ export const OP07_041: CardScript = {
                       },
                       {
                         not: {
-                          name: 'Gloriosa',
+                          name: 'Gloriosa (Grandma Nyon)',
                         },
                       },
                     ],
@@ -56,6 +56,6 @@ export const OP07_041: CardScript = {
     },
   ],
   rulings: [
-    'The data name is "Gloriosa" (names never carry a parenthetical, cards/src/validate.ts) for the printed [Gloriosa (Grandma Nyon)], so the self-exclusion filters on [Gloriosa]',
+    'The self-exclusion is by the printed name [Gloriosa (Grandma Nyon)] (OP07-041, OP14-103); OP17-046 and EB05-052 are [Gloriosa], a different name, and can be added (review m6b-OP-07 R1)',
   ],
 };
