@@ -37,8 +37,8 @@ const EVT = 'OP16-040';
 const LUFFY = 'OP07-033';
 /** ST30-014 Mr.3(Galdino): cost 2, 3000, Counter +2000; only an [Activate: Main]. */
 const MR3 = 'ST30-014';
-/** OP02-065 Mr.3: cost 4, 5000, [Blocker]; a different card name from [Mr.3(Galdino)]. */
-const MR3_PLAIN = 'OP02-065';
+/** OP01-085 Mr.3: cost 2; a different card name from [Mr.3(Galdino)] (OP02-065 now carries the full name). */
+const MR3_PLAIN = 'OP01-085';
 const R = (card: string) => ({ card, rested: true });
 
 function start(
