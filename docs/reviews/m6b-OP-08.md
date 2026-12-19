@@ -115,3 +115,26 @@ Build: `npm run build` passes; Play route 215.9 KB gz (cap 216.0; was 215.5).
 Also: `6f1f26c6` formats 14 OP-08 author tests and drops an unused import (`npm run lint` failed on the branch).
 
 Not fixed here: R4's app display, R5 (test gaps), R6 (the Q&A ledger: `engine/test/qa-ledger.test.ts` "qa_op08.json" still fails, 23 rows `not-scripted` for scripted cards; Q11, Q16, Q26, Q27 and Q29 have no named test yet), R7 (the OP-08 property test stays; R1 and R2 are fixed).
+
+## Re-review of the fixes
+
+**Reviewer:** independent adversarial re-review (subagent), runbook step g, `git diff 6c32e7a3..8a284765` only.
+
+**Verdict: PASS.** All four fixes are correct and complete for their findings; each fix's test fails with that fix reverted. No new severity 3 or 4. Two new severity 1 notes (S1, S2).
+
+| Finding | Check | Result |
+| --- | --- | --- |
+| R1 | Reverted `flow.ts`: the test throws `Unknown card instance`. Probes (scratch, deleted): two Newgates on the field, one K.O.'d and both K.O.'d, p2 with 5 cards: the attack costs 4, both cost frames resolve with the attacker standing in, no Anomaly, then the block step. Both K.O.'d and 3 cards in hand: the attack is not listed and `whyNot` refuses it. The frame's card only names the frame (the cost is `owner: 'you'` over the attacking player, no self reference), so the stand-in changes nothing but the prompt's name. | Correct. |
+| R2 | Reverted `actions.ts`: "cannot be activated" fails. `triggerPayable` is the only gate (listing at `actions.ts:542`, `whyNot` at `:284`) and it removes the revealed card from the Life zone before `payable`, so it holds for every Life cost (`lifeToHand`, `trashLife`, `turnLifeFace*`), not only OP08-117. No other scripted [Trigger] has a Life cost today. | Correct. |
+| R3 | Reverted `run.ts`/`ops/index.ts`: all 4 new tests and the independent "in any order" test fail. The `topOrBottom` `move` from the hand with 2 or more cards is used by OP08-050 and OP11-054 only (OP08-002/056 place 1 card; OP07-053 is not scripted yet and takes the same branch when it is; the "look at N ... top or bottom in any order" cards go through `lookAtTop`, unchanged). Slotting checked by hand: at the top the card goes under the already placed cards ranked above it, at the bottom above those ranked below it, so every answer gives the asked order. `f.tmp.top`/`order` are cleared with `tmp` at the next instruction. Hidden information: a foreign `order` decision projects to its generic prompt (`project.ts`) and is opaque in the search skeleton (`determinize.ts`); the number of `order` asks depends only on the count; the cards leave the hand in id order whatever the answer. The leak, skeleton-diff and projection properties with OP-08 decks (temporary wrapper, deleted) at `ENGINE_GAMES=3000`: clean. AI: new `ai/test/rereview-namule-order.test.ts` (Rookie, Pirate, Warlord play Namule's pick, end and `order` with no fallback). | Correct. |
+| R4 | Reverted `ai/src`: the test fails. `canAttackNow` and both `why.ts` checks compare `attackCost.hand` with the owner's hand. The app display is still open (as the fix round says). | Correct for the AI part. |
+| Records | 79 random OP-08 games recorded with snapshots under the 0.5.21 engine (`6c32e7a3`'s `engine/src`), verified under 0.5.22: 65 replay live (`engineDiffers`), 14 (games with a Namule placement) refused with `error`, which `liveness` turns into a read-only record (`broken`). Nothing throws. `engine/test/records` and `app/test/store-idb.test.ts`: 52 pass. | Old records open. |
+
+### S1 (1) An old game with a Namule or Nami placement is labelled "its record cannot be replayed"
+The 0.5.21 action list has no `order` answer, so replay under 0.5.22 stops on an illegal action and `verifyReplay` says `error`, shown as `broken` rather than `hash` ("replaying it no longer reaches the same positions"). The game still opens read-only; only the wording is less precise.
+
+### S2 (1) `skeleton-diff` "all mode" fails its sample floor at `ENGINE_GAMES=400`
+`ENGINE_GAMES=400 npx vitest run engine/test/property`: 36 of 37 pass; "equal views give equal search views (all mode)" with meta decks compares 194 positions, under its floor of 200 (`SEEDS` = 34 at 400). Not a leak and not from this round: the same failure at `6c32e7a3`'s engine, and the test passes at the default 500. A coverage floor that depends on `ENGINE_GAMES` should scale with it or use a fixed minimum of seeds.
+
+### Games played
+`ENGINE_GAMES=400` property suite: 940 random games (games 1-4: 400, standard 400, extra 100, OP-08 40) plus the leak, skeleton and projection runs. `op08-games.test.ts` at `OP08_GAMES=400` with `PROPERTY_SEED` 24301 (the seed that hit R2), 7777 and 9001: 1,200 games, pass. OP-08-deck leak/skeleton/projection at `ENGINE_GAMES=3000`: pass. 79 record-compat games. About 2,200 games in all.
