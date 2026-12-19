@@ -32,7 +32,11 @@ import { LEAD, side } from './helpers-op07-ind-g1.ts';
 const HANCOCK = 'OP07-038';
 const CROC = 'OP07-040';
 
-function game(hand: string[], opp: Parameters<typeof side>[2] = {}, mine: Parameters<typeof side>[2] = {}) {
+function game(
+  hand: string[],
+  opp: Parameters<typeof side>[2] = {},
+  mine: Parameters<typeof side>[2] = {},
+) {
   return myTurn(
     side(HANCOCK, BLUE, { hand, costArea: { active: 10, rested: 0 }, ...mine }),
     side(LEAD.luffy, RED, { characters: [VAN.sai, VAN.komachiyo], ...opp }),
@@ -40,7 +44,12 @@ function game(hand: string[], opp: Parameters<typeof side>[2] = {}, mine: Parame
 }
 
 /** Play Crocodile and bounce `target`, then let anything left run (the draw). */
-function bounce(g: ReturnType<typeof game>, croc: string, target: string, drawChoice: 'yes' | 'no' = 'yes') {
+function bounce(
+  g: ReturnType<typeof game>,
+  croc: string,
+  target: string,
+  drawChoice: 'yes' | 'no' = 'yes',
+) {
   play(g, croc);
   accept(g);
   payDon(g, 1);
@@ -99,7 +108,11 @@ describe('OP07-038 Boa Hancock: [Your Turn] [Once Per Turn] a Character removed 
   });
 
   it('removal by battle (K.O. in combat) is not "by your effect": no draw', () => {
-    const g = game([], { characters: [{ card: VAN.sai, rested: true }] }, { characters: [VAN.hajrudin] });
+    const g = game(
+      [],
+      { characters: [{ card: VAN.sai, rested: true }] },
+      { characters: [VAN.hajrudin] },
+    );
     const before = count(g, 'p1', 'hand');
     attack(g, g.find('p1', 'characters', VAN.hajrudin), g.find('p2', 'characters', VAN.sai));
     passBlock(g);

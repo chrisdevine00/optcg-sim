@@ -10,7 +10,7 @@
  * 1 other Character).
  */
 import { describe, expect, it } from 'vitest';
-import { type InstanceId } from '@optcg/engine';
+import { type InstanceId, type PlayerSpec } from '@optcg/engine';
 import { act } from '../helpers.ts';
 import {
   abilities,
@@ -31,7 +31,7 @@ import type { TestGame } from '../../fixtures/index.ts';
 
 const DRAGON = 'OP07-001';
 
-function game(chars: Parameters<typeof side>[2]['characters'], active = 3) {
+function game(chars: NonNullable<PlayerSpec['characters']>, active = 3) {
   return myTurn(
     side(DRAGON, RED, { characters: chars, costArea: { active, rested: 0 } }),
     side(LEAD.luffy, RED),
@@ -134,6 +134,20 @@ describe('OP07-001 Monkey.D.Dragon: [Activate: Main] [Once Per Turn] move up to 
     run(g, haj, [marco]);
     expect(g.card(haj).don).toBe(1);
     expect(g.card(marco).don).toBe(1);
+  });
+
+  it('"your currently given DON!! cards": DON!! given to my Leader can be moved to a Character too', () => {
+    const g = myTurn(
+      {
+        ...side(DRAGON, RED, { characters: [VAN.hajrudin], costArea: { active: 2, rested: 0 } }),
+        leader: { card: DRAGON, don: 1 },
+      },
+      side(LEAD.luffy, RED),
+    );
+    const haj = g.find('p1', 'characters', VAN.hajrudin);
+    run(g, haj, [g.leader('p1')]);
+    expect(g.card(haj).don).toBe(1);
+    expect(g.card(g.leader('p1')).don).toBe(0);
   });
 
   it('the Leader is not a destination: only Characters are offered as the target', () => {

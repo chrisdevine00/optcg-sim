@@ -26,7 +26,11 @@ import { LEAD, side } from './helpers-op07-ind-g1.ts';
 
 const CROC = 'OP07-040';
 
-function game(opp: Parameters<typeof side>[2] = {}, mine: Parameters<typeof side>[2] = {}, active = 5) {
+function game(
+  opp: Parameters<typeof side>[2] = {},
+  mine: Parameters<typeof side>[2] = {},
+  active = 5,
+) {
   return myTurn(
     side(LEAD.crocodile, BLUE, { hand: [CROC], costArea: { active, rested: 0 }, ...mine }),
     side(LEAD.luffy, RED, { characters: [VAN.komachiyo, VAN.sai, VAN.marco], ...opp }),
