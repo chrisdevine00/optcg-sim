@@ -28,7 +28,7 @@ describe('OP08-102 Charlotte Opera', () => {
     expect(canPick(g, g.find('p2', 'characters', V.c2))).toBe(true);
   });
 
-  it('with 0 Life no Character can be K.O.\'d (cost 0 or less only)', () => {
+  it("with 0 Life no Character can be K.O.'d (cost 0 or less only)", () => {
     const g = start([]);
     play(g, ID);
     accept(g);

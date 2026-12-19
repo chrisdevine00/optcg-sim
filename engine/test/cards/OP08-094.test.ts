@@ -12,7 +12,10 @@ describe('OP08-094 Imperial Flame', () => {
     const g = mk({ hand: [ID], trash: T3 }, { characters: [V.c2, V.c3] });
     play(g, ID);
     accept(g);
-    pick(g, T3.map((c) => g.find('p1', 'trash', c)));
+    pick(
+      g,
+      T3.map((c) => g.find('p1', 'trash', c)),
+    );
     orderAll(g);
     expect(ids(g, 'p1', 'trash')).toEqual([ID]); // only the Event itself
     expect(g.zone('p1', 'deck')).toHaveLength(13);
@@ -21,7 +24,7 @@ describe('OP08-094 Imperial Flame', () => {
     expect(ids(g, 'p2', 'characters')).toEqual([V.c3]);
   });
 
-  it('the cost may be declined: nothing is placed or K.O.\'d', () => {
+  it("the cost may be declined: nothing is placed or K.O.'d", () => {
     const g = mk({ hand: [ID], trash: T3 }, { characters: [V.c2] });
     play(g, ID);
     decline(g);
@@ -50,7 +53,10 @@ describe('OP08-094 Imperial Flame', () => {
   it('[Counter]: can be played as a [Counter] too', () => {
     const g = counterGame(ID, { leader: 'ST01-001', trash: T3 }, [V.c2], V.c5, 'main');
     accept(g);
-    pick(g, T3.map((c) => g.find('p1', 'trash', c)));
+    pick(
+      g,
+      T3.map((c) => g.find('p1', 'trash', c)),
+    );
     orderAll(g);
     pick(g, [g.find('p2', 'characters', V.c2)]);
     expect(ids(g, 'p2', 'characters')).toEqual([V.c5]);

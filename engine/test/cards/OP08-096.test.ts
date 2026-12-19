@@ -1,6 +1,6 @@
 /** OP08-096 People's Dreams Don't Ever End!!. */
 import { describe, expect, it } from 'vitest';
-import { accept, none, pick, trash } from './helpers.ts';
+import { none, pick, trash } from './helpers.ts';
 import { canPick, counterGame, ids, triggerGame, V } from './helpers-op08g4.ts';
 
 const ID = 'OP08-096';
@@ -8,7 +8,7 @@ const BLACK3 = 'OP02-116'; // Yamakaji, black, cost 3
 const BLACK6 = 'EB01-041'; // Crocus, black, cost 6
 const EVENT_HI = 'OP03-056'; // Event, cost 3 (not 6)
 
-describe('OP08-096 People\'s Dreams Don\'t Ever End!!', () => {
+describe("OP08-096 People's Dreams Don't Ever End!!", () => {
   it('[Counter]: trashes the top card; with cost 6 or more, +5000 power during this battle', () => {
     const g = counterGame(ID, { leader: 'ST01-001', deck: [BLACK6, V.c1, V.c1] });
     expect(trash(g, 'p1')).toEqual([BLACK6, ID]);

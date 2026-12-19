@@ -17,7 +17,7 @@ describe('OP08-091 Whos.Who', () => {
     expect(trash(g, 'p1')).toEqual([V.c2]);
   });
 
-  it('may be declined: nothing is trashed or K.O.\'d', () => {
+  it("may be declined: nothing is trashed or K.O.'d", () => {
     const g = mk({ hand: [ID, V.c2] }, { characters: [V.c3] });
     play(g, ID);
     decline(g);

@@ -17,7 +17,7 @@ describe('OP08-117 Burn Blade', () => {
     expect(ids(g, 'p2', 'characters')).toEqual([V.c6]);
   });
 
-  it('the cost may be declined: nothing is trashed or K.O.\'d', () => {
+  it("the cost may be declined: nothing is trashed or K.O.'d", () => {
     const g = mk({ hand: [ID], life: [V.c1, V.c2] }, { characters: [V.c7] });
     play(g, ID);
     decline(g);

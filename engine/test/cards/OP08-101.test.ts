@@ -48,7 +48,11 @@ describe('OP08-101 Charlotte Angel', () => {
   it('the card is added at the end of the turn even if Angel has left the field (reading R7)', () => {
     const g = start();
     activate(g, g.find('p1', 'characters', ID), AB);
-    g.state = applyOp(g.state, { op: 'trashFromField', card: g.find('p1', 'characters', ID), by: 'p2' }).state;
+    g.state = applyOp(g.state, {
+      op: 'trashFromField',
+      card: g.find('p1', 'characters', ID),
+      by: 'p2',
+    }).state;
     g.act({ type: 'endTurn' });
     expect(ids(g, 'p1', 'characters')).toEqual([]);
     expect(lifeOf(g)).toEqual([V.c4, V.c2, V.c3]);

@@ -9,7 +9,7 @@ const start = (life = [V.c1, V.c2, V.c3]) =>
   mk({ characters: [ID, V.c3], life }, { characters: [V.c4] });
 
 describe('OP08-103 Charlotte Custard', () => {
-  it('[Activate: Main]: add the top Life card to your hand: up to 1 Character gains +1000 until the end of your opponent\'s next turn', () => {
+  it("[Activate: Main]: add the top Life card to your hand: up to 1 Character gains +1000 until the end of your opponent's next turn", () => {
     const g = start();
     const t = g.find('p1', 'characters', V.c3);
     activate(g, g.find('p1', 'characters', ID), AB);

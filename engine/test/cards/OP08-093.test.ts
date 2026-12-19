@@ -22,7 +22,10 @@ describe('OP08-093 X.Drake', () => {
   });
 
   it('only this Character: another Character is unchanged', () => {
-    const g = mk({ characters: [{ card: ID, don: 1 }, 'OP02-077'], costArea: { active: 5, rested: 0 } });
+    const g = mk({
+      characters: [{ card: ID, don: 1 }, 'OP02-077'],
+      costArea: { active: 5, rested: 0 },
+    });
     expect(costOf(g, g.find('p1', 'characters', 'OP02-077'))).toBe(3);
   });
 });

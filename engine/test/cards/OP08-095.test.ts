@@ -7,7 +7,7 @@ const ID = 'OP08-095';
 const trashOf = (n: number) => Array.from({ length: n }, () => V.c1);
 
 describe('OP08-095 Iron Body Fang Flash', () => {
-  it('[Main]: with 10 or more cards in the trash, up to 1 Character gains +2000 until the end of your opponent\'s next turn', () => {
+  it("[Main]: with 10 or more cards in the trash, up to 1 Character gains +2000 until the end of your opponent's next turn", () => {
     const g = mk({ hand: [ID], characters: [V.c3], trash: trashOf(9) });
     const c = g.find('p1', 'characters', V.c3);
     play(g, ID); // the Event itself reaches the trash first: 10 cards

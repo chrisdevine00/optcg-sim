@@ -6,7 +6,7 @@ import { canPick, costOf, mk, V } from './helpers-op08g4.ts';
 const ID = 'OP08-088';
 
 describe('OP08-088 Duval', () => {
-  it('[On Play]: up to 1 of your Characters gains +1 cost until the end of your opponent\'s next turn', () => {
+  it("[On Play]: up to 1 of your Characters gains +1 cost until the end of your opponent's next turn", () => {
     const g = mk({ hand: [ID], characters: [V.c3] });
     play(g, ID);
     const t = g.find('p1', 'characters', V.c3);

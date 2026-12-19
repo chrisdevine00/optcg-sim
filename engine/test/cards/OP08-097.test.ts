@@ -1,7 +1,16 @@
 /** OP08-097 Heliceratops. */
 import { describe, expect, it } from 'vitest';
 import { none, pick, play } from './helpers.ts';
-import { canPick, costOf, ids, mk, shiftCost, triggerGame, AKP_LEADER, V } from './helpers-op08g4.ts';
+import {
+  canPick,
+  costOf,
+  ids,
+  mk,
+  shiftCost,
+  triggerGame,
+  AKP_LEADER,
+  V,
+} from './helpers-op08g4.ts';
 
 const ID = 'OP08-097';
 const start = (leader: string, p2: string[]) => mk({ leader, hand: [ID] }, { characters: p2 });

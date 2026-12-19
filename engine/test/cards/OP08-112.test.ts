@@ -14,7 +14,7 @@ const canAttack = (g: ReturnType<typeof mk>, card: string) =>
   });
 
 describe('OP08-112 S-Snake', () => {
-  it('[On Play]: up to 1 opponent Character with cost 6 or less other than [Monkey.D.Luffy] cannot attack until the end of your opponent\'s next turn', () => {
+  it("[On Play]: up to 1 opponent Character with cost 6 or less other than [Monkey.D.Luffy] cannot attack until the end of your opponent's next turn", () => {
     const g = mk({ hand: [ID] }, { characters: [V.c4, V.c5] });
     play(g, ID);
     pick(g, [g.find('p2', 'characters', V.c4)]);
@@ -43,7 +43,10 @@ describe('OP08-112 S-Snake', () => {
   });
 
   it('a Character the opponent plays later is not affected (the target is fixed when it resolves)', () => {
-    const g = mk({ hand: [ID] }, { characters: [V.c4], hand: [V.c3], costArea: { active: 5, rested: 0 } });
+    const g = mk(
+      { hand: [ID] },
+      { characters: [V.c4], hand: [V.c3], costArea: { active: 5, rested: 0 } },
+    );
     play(g, ID);
     pick(g, [g.find('p2', 'characters', V.c4)]);
     g.act({ type: 'endTurn' });
