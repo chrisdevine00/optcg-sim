@@ -28,7 +28,12 @@ import {
 
 const ME = 'OP04-068';
 const game = (opp: string[], active = 5) =>
-  theirs({ characters: [ME], costArea: { active, rested: 0 } }, { characters: opp }, LD.waterSeven, SC.g1);
+  theirs(
+    { characters: [ME], costArea: { active, rested: 0 } },
+    { characters: opp },
+    LD.waterSeven,
+    SC.g1,
+  );
 
 describe('OP04-068 Yokozuna', () => {
   it('[Blocker]: Yokozuna can block', () => {

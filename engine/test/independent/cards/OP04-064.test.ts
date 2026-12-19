@@ -32,11 +32,7 @@ const ME = 'OP04-064';
 const deck = [SC.c5, ...fillN(SC.g1, 14)];
 
 function onPlay(active: number, rested = 0) {
-  const g = mine(
-    { hand: [ME], deck, costArea: { active, rested } },
-    {},
-    LD.akpPurple,
-  );
+  const g = mine({ hand: [ME], deck, costArea: { active, rested } }, {}, LD.akpPurple);
   playCard(g, ME);
   takeMost(g);
   return g;
@@ -98,7 +94,11 @@ describe('OP04-064 Ms. All Sunday', () => {
   });
 
   it('[Trigger] not activated: she goes to hand, no DON!! returned', () => {
-    const g = theirs({ life: [ME, SC.g1, SC.g1], deck, costArea: { active: 7, rested: 0 } }, {}, LD.akpPurple);
+    const g = theirs(
+      { life: [ME, SC.g1, SC.g1], deck, costArea: { active: 7, rested: 0 } },
+      {},
+      LD.akpPurple,
+    );
     toCounterStep(g);
     toDamage(g);
     act(g, { type: 'trigger', activate: false });
@@ -109,7 +109,11 @@ describe('OP04-064 Ms. All Sunday', () => {
   });
 
   it('Q&A: after the [Trigger] is activated the DON!! −2 cannot be paid without playing her', () => {
-    const g = theirs({ life: [ME, SC.g1, SC.g1], deck, costArea: { active: 7, rested: 0 } }, {}, LD.akpPurple);
+    const g = theirs(
+      { life: [ME, SC.g1, SC.g1], deck, costArea: { active: 7, rested: 0 } },
+      {},
+      LD.akpPurple,
+    );
     toCounterStep(g);
     toDamage(g);
     act(g, { type: 'trigger', activate: true });

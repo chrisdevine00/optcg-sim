@@ -34,7 +34,7 @@ const game = (leader: string = LD.waterSeven, active = 5, mineChars: string[] = 
   );
 
 describe('OP04-063 Franky', () => {
-  it("offered when the opponent attacks (Water Seven Leader), costs DON!! −1", () => {
+  it('offered when the opponent attacks (Water Seven Leader), costs DON!! −1', () => {
     const g = game();
     oppAttackLeader(g);
     expect(offered(g, 'p1')).toBe(true);

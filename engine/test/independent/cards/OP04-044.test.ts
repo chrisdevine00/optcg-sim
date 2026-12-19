@@ -101,8 +101,8 @@ describe('OP04-044 Kaido', () => {
 
   it('it costs 10: with 9 active DON!! the card cannot be played', () => {
     const g = mine({ hand: [ME], costArea: { active: 9, rested: 0 } }, {}, LD.akpBlue);
-    expect(g.legal().some((a) => a.type === 'playCard' && a.card === g.find('p1', 'hand', ME))).toBe(
-      false,
-    );
+    expect(
+      g.legal().some((a) => a.type === 'playCard' && a.card === g.find('p1', 'hand', ME)),
+    ).toBe(false);
   });
 });

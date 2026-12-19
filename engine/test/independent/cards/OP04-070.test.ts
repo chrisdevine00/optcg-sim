@@ -25,7 +25,12 @@ import {
 
 const ME = 'OP04-070';
 const game = (opp: string[] = [SC.c3, SC.c1], active = 5) =>
-  theirs({ characters: [ME], costArea: { active, rested: 0 } }, { characters: opp }, LD.akpPurple, SC.g1);
+  theirs(
+    { characters: [ME], costArea: { active, rested: 0 } },
+    { characters: opp },
+    LD.akpPurple,
+    SC.g1,
+  );
 
 function start(g: ReturnType<typeof game>) {
   act(g, { type: 'attack', attacker: g.find('p2', 'characters', SC.c1), target: g.leader('p1') });
@@ -103,13 +108,21 @@ describe('OP04-070 Mr.3(Galdino)', () => {
 
   it('[Once Per Turn]: not offered for a second attack after it was used', () => {
     const g = game([SC.c3, SC.c1, SC.c1]);
-    act(g, { type: 'attack', attacker: g.find('p2', 'characters', SC.c1, 0), target: g.leader('p1') });
+    act(g, {
+      type: 'attack',
+      attacker: g.find('p2', 'characters', SC.c1, 0),
+      target: g.leader('p1'),
+    });
     accept(g);
     payDon(g, 1);
     choose(g, [g.find('p2', 'characters', SC.c3)]);
     pass(g);
     takeDamage(g);
-    act(g, { type: 'attack', attacker: g.find('p2', 'characters', SC.c1, 1), target: g.leader('p1') });
+    act(g, {
+      type: 'attack',
+      attacker: g.find('p2', 'characters', SC.c1, 1),
+      target: g.leader('p1'),
+    });
     expect(offered(g, 'p1')).toBe(false);
   });
 

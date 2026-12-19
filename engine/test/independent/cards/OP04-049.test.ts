@@ -27,7 +27,11 @@ const koGame = (mineExtra: string[]) =>
     LD.akpBlue,
   );
 const defend = (opp: string[] = [SC.c3]) =>
-  theirs({ characters: [{ card: ME, rested: true } as never], deck }, { characters: opp }, LD.akpBlue);
+  theirs(
+    { characters: [{ card: ME, rested: true } as never], deck },
+    { characters: opp },
+    LD.akpBlue,
+  );
 
 function attackJack(g: ReturnType<typeof defend>, attacker: string) {
   act(g, {

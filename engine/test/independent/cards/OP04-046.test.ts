@@ -52,7 +52,10 @@ describe('OP04-046 Queen', () => {
 
   it('Q&A: two [Plague Rounds] can be added', () => {
     const g = go([PR, PR, SC.c3, SC.c2, SC.c1, SC.g1, SC.m1]);
-    const prs = g.zone('p1', 'deck').filter((c) => c.card === PR).map((c) => c.instance);
+    const prs = g
+      .zone('p1', 'deck')
+      .filter((c) => c.card === PR)
+      .map((c) => c.instance);
     choose(g, prs);
     settleOrder(g);
     expect(handIds(g)).toEqual([PR, PR]);
@@ -60,7 +63,10 @@ describe('OP04-046 Queen', () => {
 
   it('Q&A: two [Ice Oni] can be added', () => {
     const g = go([IO, IO, SC.c3, SC.c2, SC.c1, SC.g1, SC.m1]);
-    const ios = g.zone('p1', 'deck').filter((c) => c.card === IO).map((c) => c.instance);
+    const ios = g
+      .zone('p1', 'deck')
+      .filter((c) => c.card === IO)
+      .map((c) => c.instance);
     choose(g, ios);
     settleOrder(g);
     expect(handIds(g)).toEqual([IO, IO]);

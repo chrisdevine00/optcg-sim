@@ -67,7 +67,11 @@ describe('OP04-067 Miss.MerryChristmas(Drophy)', () => {
   });
 
   const trig = () => {
-    const g = theirs({ life: [ME, SC.g1, SC.g1], costArea: { active: 3, rested: 0 } }, {}, LD.akpPurple);
+    const g = theirs(
+      { life: [ME, SC.g1, SC.g1], costArea: { active: 3, rested: 0 } },
+      {},
+      LD.akpPurple,
+    );
     toCounterStep(g);
     toDamage(g);
     return g;

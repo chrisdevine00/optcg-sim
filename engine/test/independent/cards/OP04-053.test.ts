@@ -37,7 +37,12 @@ const page = (don: number) => ({ card: ME, don });
 
 function go(hand: string[], don = 1, extraChars: string[] = []) {
   return mine(
-    { hand, characters: [page(don) as never, ...extraChars], deck, costArea: { active: 5, rested: 0 } },
+    {
+      hand,
+      characters: [page(don) as never, ...extraChars],
+      deck,
+      costArea: { active: 5, rested: 0 },
+    },
     {},
     LD.akpBlue,
   );
@@ -123,7 +128,7 @@ describe('OP04-053 Page One', () => {
     expect(deckIds(g)[deckIds(g).length - 1]).toBe(SC.c2);
   });
 
-  it("an opponent's Event activation does not trigger it (\"When you activate\")", () => {
+  it('an opponent\'s Event activation does not trigger it ("When you activate")', () => {
     const g = theirs(
       { characters: [page(1) as never, SC.c3], deck },
       { hand: [KO_EVENT], costArea: { active: 5, rested: 0 } },

@@ -68,7 +68,11 @@ describe('OP04-055 Plague Rounds', () => {
       else if (decision(g)?.kind === 'optional') act(g, { type: 'optional', accept: true });
     }
     expect(kind(g)).toBe('choose');
-    expect(choices(g).map((c) => g.card(c).card).sort()).toEqual([SC.c3, SC.c4].sort());
+    expect(
+      choices(g)
+        .map((c) => g.card(c).card)
+        .sort(),
+    ).toEqual([SC.c3, SC.c4].sort());
   });
 
   it('Q&A: my own Character with cost 4 or less can be placed at the bottom of my deck', () => {
