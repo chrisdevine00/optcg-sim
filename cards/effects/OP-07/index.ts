@@ -4,6 +4,61 @@ import { OP07_057 } from './OP07-057.ts';
 import { OP07_064 } from './OP07-064.ts';
 import { OP07_076 } from './OP07-076.ts';
 import { OP07_077 } from './OP07-077.ts';
+import { OP07_088 } from './OP07-088.ts';
+import { OP07_091 } from './OP07-091.ts';
+import { OP07_092 } from './OP07-092.ts';
+import { OP07_093 } from './OP07-093.ts';
+import { OP07_094 } from './OP07-094.ts';
+import { OP07_095 } from './OP07-095.ts';
+import { OP07_098 } from './OP07-098.ts';
+import { OP07_100 } from './OP07-100.ts';
+import { OP07_101 } from './OP07-101.ts';
+import { OP07_102 } from './OP07-102.ts';
+import { OP07_103 } from './OP07-103.ts';
+import { OP07_105 } from './OP07-105.ts';
+import { OP07_106 } from './OP07-106.ts';
+import { OP07_107 } from './OP07-107.ts';
+import { OP07_109 } from './OP07-109.ts';
+import { OP07_110 } from './OP07-110.ts';
+import { OP07_111 } from './OP07-111.ts';
+import { OP07_112 } from './OP07-112.ts';
+import { OP07_113 } from './OP07-113.ts';
+import { OP07_114 } from './OP07-114.ts';
+import { OP07_115 } from './OP07-115.ts';
+import { OP07_116 } from './OP07-116.ts';
+import { OP07_117 } from './OP07-117.ts';
+import { OP07_118 } from './OP07-118.ts';
+import { OP07_119 } from './OP07-119.ts';
 
-const SET: readonly CardScript[] = [OP07_057, OP07_064, OP07_076, OP07_077];
+const SET: readonly CardScript[] = [
+  OP07_057,
+  OP07_064,
+  OP07_076,
+  OP07_077,
+  OP07_088,
+  OP07_091,
+  OP07_092,
+  OP07_093,
+  OP07_094,
+  OP07_095,
+  OP07_098,
+  OP07_100,
+  OP07_101,
+  OP07_102,
+  OP07_103,
+  OP07_105,
+  OP07_106,
+  OP07_107,
+  OP07_109,
+  OP07_110,
+  OP07_111,
+  OP07_112,
+  OP07_113,
+  OP07_114,
+  OP07_115,
+  OP07_116,
+  OP07_117,
+  OP07_118,
+  OP07_119,
+];
 export default SET;
