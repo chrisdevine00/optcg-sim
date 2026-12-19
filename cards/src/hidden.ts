@@ -93,6 +93,8 @@ function action(a: Action): boolean {
   if ('chooseNumber' in a) return false;
   if ('trashLifeUntil' in a) return false; // trashed face up
   if ('shuffleDeck' in a) return false; // reads nothing
+  // Shows the opponent's hand to the controller (OP-07 wave G2): a hidden zone, so it counts.
+  if ('revealHand' in a) return true;
   // Turns the face-up cards of your own Life face-down: reads no hidden card, and what it hides
   // was public (G41).
   if ('turnLifeFaceDown' in a) return false;
@@ -154,6 +156,8 @@ function continuous(c: Continuous): boolean {
   if ('grant' in c) return selector(c.grant.target);
   if ('restrict' in c) return sel(c.restrict.target);
   if ('lockAttackTarget' in c) return selector(c.lockAttackTarget.only);
+  // The attackers, on the field (OP-06 wave G4).
+  if ('canAttackActive' in c) return selector(c.canAttackActive.target);
   // A filter on the card being played reads its printed values, no hidden zone (G50).
   if ('playRested' in c) return false;
   // Names cards on the field by printed values (G66).

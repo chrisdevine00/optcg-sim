@@ -23,6 +23,7 @@ import { OP06_022 } from './OP06-022.ts';
 import { OP06_023 } from './OP06-023.ts';
 import { OP06_024 } from './OP06-024.ts';
 import { OP06_025 } from './OP06-025.ts';
+import { OP06_026 } from './OP06-026.ts';
 import { OP06_027 } from './OP06-027.ts';
 import { OP06_028 } from './OP06-028.ts';
 import { OP06_029 } from './OP06-029.ts';
@@ -38,9 +39,11 @@ import { OP06_039 } from './OP06-039.ts';
 import { OP06_040 } from './OP06-040.ts';
 import { OP06_041 } from './OP06-041.ts';
 import { OP06_042 } from './OP06-042.ts';
+import { OP06_043 } from './OP06-043.ts';
 import { OP06_044 } from './OP06-044.ts';
 import { OP06_045 } from './OP06-045.ts';
 import { OP06_046 } from './OP06-046.ts';
+import { OP06_047 } from './OP06-047.ts';
 import { OP06_048 } from './OP06-048.ts';
 import { OP06_050 } from './OP06-050.ts';
 import { OP06_051 } from './OP06-051.ts';
@@ -91,14 +94,18 @@ import { OP06_098 } from './OP06-098.ts';
 import { OP06_099 } from './OP06-099.ts';
 import { OP06_100 } from './OP06-100.ts';
 import { OP06_101 } from './OP06-101.ts';
+import { OP06_102 } from './OP06-102.ts';
 import { OP06_103 } from './OP06-103.ts';
 import { OP06_104 } from './OP06-104.ts';
 import { OP06_106 } from './OP06-106.ts';
 import { OP06_107 } from './OP06-107.ts';
 import { OP06_108 } from './OP06-108.ts';
 import { OP06_109 } from './OP06-109.ts';
+import { OP06_110 } from './OP06-110.ts';
+import { OP06_111 } from './OP06-111.ts';
 import { OP06_112 } from './OP06-112.ts';
 import { OP06_113 } from './OP06-113.ts';
+import { OP06_114 } from './OP06-114.ts';
 import { OP06_115 } from './OP06-115.ts';
 import { OP06_116 } from './OP06-116.ts';
 import { OP06_117 } from './OP06-117.ts';
@@ -129,6 +136,7 @@ const SET: readonly CardScript[] = [
   OP06_023,
   OP06_024,
   OP06_025,
+  OP06_026,
   OP06_027,
   OP06_028,
   OP06_029,
@@ -144,9 +152,11 @@ const SET: readonly CardScript[] = [
   OP06_040,
   OP06_041,
   OP06_042,
+  OP06_043,
   OP06_044,
   OP06_045,
   OP06_046,
+  OP06_047,
   OP06_048,
   OP06_050,
   OP06_051,
@@ -197,14 +207,18 @@ const SET: readonly CardScript[] = [
   OP06_099,
   OP06_100,
   OP06_101,
+  OP06_102,
   OP06_103,
   OP06_104,
   OP06_106,
   OP06_107,
   OP06_108,
   OP06_109,
+  OP06_110,
+  OP06_111,
   OP06_112,
   OP06_113,
+  OP06_114,
   OP06_115,
   OP06_116,
   OP06_117,

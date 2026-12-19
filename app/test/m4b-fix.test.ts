@@ -38,6 +38,7 @@ describe('every modifier kind has words (review M4b-12)', () => {
     playCost: true,
     attackActive: true,
     cannotAttackTarget: true,
+    playerCannotAttackTarget: true,
     skipRefreshDon: true,
     replacement: true,
     grantAttribute: true,

@@ -127,6 +127,8 @@ export const IMPLEMENTED = {
     'lookAtLife',
     'moveDon',
     'redirectAttack',
+    // OP-07 wave G2.
+    'revealHand',
   ],
   continuous: [
     'counter',
@@ -143,6 +145,8 @@ export const IMPLEMENTED = {
     'negate',
     // OP-18 wave G5: "the cost of playing <cards> from your hand will be reduced by N".
     'playCost',
+    // OP-06 wave G4: "this Character can also attack your opponent's active Characters".
+    'canAttackActive',
   ],
   restrictions: [
     'cannotAttack',
@@ -290,7 +294,14 @@ const ZONES = [
   'donField',
   'donDeck',
 ];
-const DURATIONS = ['battle', 'thisTurn', 'untilEndOfOpponentsNextTurn', 'untilStartOfYourNextTurn'];
+const DURATIONS = [
+  'battle',
+  'thisTurn',
+  'untilEndOfOpponentsNextTurn',
+  'untilStartOfYourNextTurn',
+  // OP-07 wave G1.
+  'untilEndOfYourNextTurn',
+];
 const NAMED = [
   'onPlay',
   'whenAttacking',
@@ -683,7 +694,9 @@ function dest(c: Ctx, path: string, v: unknown): void {
   if (!isObj(v)) return;
   enumOf(c, `${path}.zone`, v.zone, ['hand', 'trash', 'deck', 'life']);
   if (v.position !== undefined)
-    enumOf(c, `${path}.position`, v.position, ['top', 'bottom', 'topOrBottom']);
+    enumOf(c, `${path}.position`, v.position, ['top', 'bottom', 'topOrBottom', 'shuffle']);
+  if (v.position === 'shuffle' && v.zone !== 'deck')
+    err(c, `${path}.position`, '"shuffle" puts cards into a deck');
   if (v.faceUp !== undefined && typeof v.faceUp !== 'boolean')
     err(c, `${path}.faceUp`, 'expected a boolean');
 }
@@ -784,7 +797,13 @@ function cost(c: Ctx, path: string, v: unknown): void {
     case 'rest':
       selector(c, p, o[k]);
       if (isObj(o[k]) && !(o[k] as Obj).pick) err(c, p, 'a cost selector needs a pick');
-      if (k === 'rest')
+      if (k === 'rest' && isObj(o.rest) && (o.rest as Obj).owner === 'opponent') {
+        // "You may rest 1 of your opponent's Characters instead" (OP-07 wave G3, OP07-029): only a
+        // replacement's payload rests the opponent's cards as its price, and only Characters.
+        if (!c.noAlt)
+          err(c, p, "only a replacement's payload rests your opponent's cards as a cost");
+        zonesIn(c, p, o.rest, ['characters'], "a rest cost rests only your opponent's Characters");
+      } else if (k === 'rest')
         zonesIn(
           c,
           p,
@@ -885,7 +904,18 @@ function cost(c: Ctx, path: string, v: unknown): void {
       if (isObj(o.move) && !(o.move as Obj).pick) err(c, p, 'a cost selector needs a pick');
       // A Character may also go into its owner's Life, an opponent's too (G61, OP09-101).
       const toLife = isObj(o.to) && o.to.zone === 'life';
-      const fieldSide = fieldOrHand(c, p, o.move, 'a move cost', ['hand', 'trash'], true, toLife);
+      // Either player's Character or Stage to its owner's deck (OP-06 wave G1: "place 1 Stage with
+      // a cost of 1 at the bottom of the owner's deck", QA-OP06 Q19, Q48, Q52, Q53).
+      const toDeck = isObj(o.to) && o.to.zone === 'deck';
+      const fieldSide = fieldOrHand(
+        c,
+        p,
+        o.move,
+        'a move cost',
+        ['hand', 'trash'],
+        true,
+        toLife ? 'life' : toDeck ? 'deck' : undefined,
+      );
       dest(c, `${path}.to`, o.to);
       if (fieldSide && isObj(o.to)) {
         // Your own Character or Stage goes to your hand, to the top or bottom of your deck, or to
@@ -899,7 +929,10 @@ function cost(c: Ctx, path: string, v: unknown): void {
         const pk = isObj(o.move) && isObj(o.move.pick) ? o.move.pick : undefined;
         if (o.to.zone === 'deck' && pk?.exactly !== 1)
           err(c, `${p}.pick`, 'a cost that puts a field card into the deck takes exactly 1');
-        if (o.to.zone === 'deck' && o.to.position === 'topOrBottom')
+        if (
+          o.to.zone === 'deck' &&
+          (o.to.position === 'topOrBottom' || o.to.position === 'shuffle')
+        )
           err(c, `${path}.to.position`, 'a field cost picks the top or the bottom');
       }
       // "Place this Character or Stage at the bottom of the owner's deck" (G52): the card itself,
@@ -927,8 +960,11 @@ function fieldOrHand(
   what: string,
   handSide: string[] = ['hand'],
   self = false,
-  /** The cards may be your opponent's: a Character placed into its owner's Life (G61). */
-  anyOwner = false,
+  /**
+   * The cards may be your opponent's: a Character placed into its owner's Life (G61, one named
+   * player), or a Character or Stage of either player to its owner's deck (OP-06 wave G1).
+   */
+  anyOwner?: 'life' | 'deck',
 ): boolean {
   if (!isObj(sel)) return false;
   const zones = (Array.isArray(sel.from) ? sel.from : [sel.from]) as string[];
@@ -941,7 +977,10 @@ function fieldOrHand(
       `${path}.from`,
       `${what} reads ${handSide.join(' or ')}, or your Characters or Stage, not ${zones.join(', ')}`,
     );
-  if (field && anyOwner) {
+  if (field && anyOwner === 'deck') {
+    if (zones.includes('self') && sel.owner !== 'you')
+      err(c, `${path}.owner`, `${what} of this card: owner must be "you"`);
+  } else if (field && anyOwner) {
     if (sel.owner === 'any')
       err(c, `${path}.owner`, `${what} names a player: owner must be "you" or "opponent"`);
     if (zones.some((z) => z !== 'characters'))
@@ -1068,6 +1107,7 @@ function action(c: Ctx, path: string, v: unknown): void {
       'lookAtLife',
       'moveDon',
       'redirectAttack',
+      'revealHand',
     ],
     { draw: ['player', 'upTo'], addDon: ['player'] },
   );
@@ -1208,6 +1248,10 @@ function action(c: Ctx, path: string, v: unknown): void {
       return int(c, p, x);
     case 'shuffleDeck':
       if (x !== 'you') err(c, p, "expected 'you'");
+      return;
+    case 'revealHand':
+      // "Your opponent reveals their hand" (OP-07 wave G2): your own hand is never revealed so.
+      if (x !== 'opponent') err(c, p, "expected 'opponent'");
       return;
     case 'turnLifeFaceDown':
       // G41: only "all of your Life cards" (the cost form turns the top N).
@@ -1445,12 +1489,15 @@ function action(c: Ctx, path: string, v: unknown): void {
         if (
           w !== 'cannotDrawByOwnEffects' &&
           w !== 'cannotAddLifeToHandByOwnEffects' &&
-          !(isObj(w) && ('cannotPlay' in w || 'cannotSetDonActive' in w))
+          !(
+            isObj(w) &&
+            ('cannotPlay' in w || 'cannotSetDonActive' in w || 'cannotAttackTarget' in w)
+          )
         )
           err(
             c,
             `${p}.what`,
-            'a restriction on a player is cannotDrawByOwnEffects, cannotAddLifeToHandByOwnEffects, cannotPlay or cannotSetDonActive',
+            'a restriction on a player is cannotDrawByOwnEffects, cannotAddLifeToHandByOwnEffects, cannotPlay, cannotSetDonActive or cannotAttackTarget',
           );
         // Your own effects (G60): only you can be barred from your own effects' Life moves.
         if (w === 'cannotAddLifeToHandByOwnEffects' && x.target !== 'you')
@@ -1769,12 +1816,21 @@ function moveShape(c: Ctx, path: string, what: unknown, to: unknown): void {
       );
     return;
   }
-  if (dz === 'deck' && pos !== 'top' && pos !== 'bottom' && pos !== 'topOrBottom')
+  if (
+    dz === 'deck' &&
+    pos !== 'top' &&
+    pos !== 'bottom' &&
+    pos !== 'topOrBottom' &&
+    pos !== 'shuffle'
+  )
     err(
       c,
       `${path}.to.position`,
-      'a move to the deck needs position "top", "bottom" or "topOrBottom"',
+      'a move to the deck needs position "top", "bottom", "topOrBottom" or "shuffle"',
     );
+  // Shuffled in (OP-06 wave G2): from a hand or a trash; a field card goes to an end.
+  if (pos === 'shuffle' && !all(['hand', 'trash']))
+    err(c, `${path}.to.position`, '"shuffle" is implemented for cards from a hand or trash');
   if (pos === 'topOrBottom' && !all(['hand', 'trash']))
     err(c, `${path}.to.position`, 'topOrBottom is implemented for cards from a hand or trash');
   if (dz !== 'deck' && pos !== undefined)
@@ -1903,6 +1959,7 @@ function continuous(c: Ctx, path: string, v: unknown): void {
     'tiers',
     'playRested',
     'negate',
+    'canAttackActive',
   ]);
   if (!k) return;
   const x = (v as Obj)[k];
@@ -1963,6 +2020,21 @@ function continuous(c: Ctx, path: string, v: unknown): void {
       if (!isObj(x)) return;
       selector(c, `${p}.target`, x.target);
       return int(c, `${p}.value`, x.value);
+    case 'canAttackActive':
+      // OP-06 wave G4 (OP06-110): the attackers it names, while the ability's conditions hold.
+      fields(c, p, x, ['target']);
+      if (!isObj(x)) return;
+      selector(c, `${p}.target`, x.target);
+      zonesIn(
+        c,
+        `${p}.target`,
+        x.target,
+        ['leader', 'characters', 'field', 'self'],
+        'only a Leader or Character attacks',
+      );
+      if (isObj(x.target) && (x.target.pick !== undefined || x.target.chooser !== undefined))
+        err(c, `${p}.target`, 'a permanent names every match: no pick or chooser');
+      return;
     case 'lockAttackTarget':
       fields(c, p, x, ['attacker', 'only']);
       if (!isObj(x)) return;
@@ -2084,7 +2156,7 @@ function timing(c: Ctx, path: string, v: unknown): void {
   const own: Record<string, string[]> = {
     cardPlayed: ['from', 'via'],
     trashedFromHand: ['sourceFilter', 'includeCosts', 'by'],
-    rested: ['sourceFilter', 'by'],
+    rested: ['sourceFilter', 'by', 'includeCosts'],
     removed: ['cause', 'to'],
     leftField: ['cause', 'to'],
     donReturned: ['min', 'cause'],
@@ -2124,6 +2196,12 @@ function timing(c: Ctx, path: string, v: unknown): void {
       filter(c, `${path}.sourceFilter`, v.sourceFilter);
       if (v.by === undefined)
         err(c, `${path}.sourceFilter`, 'sourceFilter needs a "by" (an effect)');
+    }
+    // OP-07 wave G4: a rest paid as a cost counts as the payer's effect; only with a "by".
+    if (v.includeCosts !== undefined) {
+      if (v.includeCosts !== true) err(c, `${path}.includeCosts`, 'expected true');
+      else if (v.by === undefined)
+        err(c, `${path}.includeCosts`, 'includeCosts needs a "by" (whose effect paid it)');
     }
   } else if (v.event === 'removed' || v.event === 'leftField') {
     enumOf(c, `${path}.owner`, v.owner, P);

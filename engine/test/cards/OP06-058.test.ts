@@ -88,8 +88,17 @@ describe('OP06-058 Gravity Blade Raging Tiger', () => {
     const seen = (g: typeof a) => JSON.stringify(projectEvents(g.events.slice(from), 'p1'));
     expect(seen(a)).toBe(seen(b));
     expect(JSON.stringify(project(a.state, 'p1'))).toBe(JSON.stringify(project(b.state, 'p1')));
-    expect(a.zone('p2', 'deck').slice(-2).map((c) => c.card)).toEqual([V.c6, V.c1]);
-    expect(b.zone('p2', 'deck').slice(-2).map((c) => c.card)).toEqual([V.c1, V.c6]);
+    expect(
+      a
+        .zone('p2', 'deck')
+        .slice(-2)
+        .map((c) => c.card),
+    ).toEqual([V.c6, V.c1]);
+    expect(
+      b
+        .zone('p2', 'deck')
+        .slice(-2)
+        .map((c) => c.card),
+    ).toEqual([V.c1, V.c6]);
   });
-
 });

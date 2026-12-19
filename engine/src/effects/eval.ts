@@ -22,7 +22,9 @@ import {
   isNegated,
   LAST_STAGE,
   newMemo,
+  moveCostBlocked,
   restBlocked,
+  restCostBlocked,
   type Derived,
   type LayerMemo,
 } from '../derive.ts';
@@ -529,7 +531,18 @@ export function payable(c: Ctx, costs: readonly Cost[] | undefined, o: PayOption
       });
     else if ('move' in k) {
       const n = k.move.pick && 'exactly' in k.move.pick ? k.move.pick.exactly : 1;
-      if (pool(c, k.move).length < n) return false;
+      // An opponent's card that cannot be removed by your effects cannot pay a move to its
+      // owner's deck (OP-06 wave G1, audit R4). The Life form (G61, OP09-101) keeps its reading:
+      // the card may be chosen and the removal then fails (M6b-Q78).
+      const cands =
+        k.to.zone === 'deck'
+          ? pool(c, k.move).filter(
+              (id) =>
+                !ON_FIELD.has(s.cards[id]!.zone) ||
+                !moveCostBlocked(dvOf(c, id), s.cards[id]!.owner, c.you),
+            )
+          : pool(c, k.move);
+      if (cands.length < n) return false;
       // "Place this Character or Stage at the bottom of the deck" (G52): it must be on the field.
       const zs = Array.isArray(k.move.from) ? k.move.from : [k.move.from];
       if (zs.includes('self')) {
@@ -553,7 +566,7 @@ export function payable(c: Ctx, costs: readonly Cost[] | undefined, o: PayOption
     // Only an active card can be rested (CR 1-3-2-1); DON!! in the cost area count when named.
     const zones = Array.isArray(sel.from) ? sel.from : [sel.from];
     const cards = pool(c, { ...sel, from: zones.filter((z) => z !== 'donCostArea') }).filter(
-      (id) => !s.cards[id]!.rested && !restBlocked(dvOf(c, id), s.cards[id]!.owner, 'cost'),
+      (id) => !s.cards[id]!.rested && !restCostBlocked(dvOf(c, id), s.cards[id]!.owner, c.you),
     );
     const don = zones.includes('donCostArea') ? Math.max(0, active - rests) : 0;
     if (cards.length + don < n) return false;
@@ -709,7 +722,13 @@ export function playsRested(s: State, p: PlayerId, card: InstanceId, live = true
 function leaderMods(
   s: State,
   p: PlayerId,
-  kind: 'cannotDraw' | 'cannotPlay' | 'playCost' | 'cannotSetDon' | 'cannotLifeToHand',
+  kind:
+    | 'cannotDraw'
+    | 'cannotPlay'
+    | 'playCost'
+    | 'cannotSetDon'
+    | 'cannotLifeToHand'
+    | 'playerCannotAttackTarget',
 ) {
   const leader = s.players[p].leader;
   return s.mods.filter((m) => m.kind === kind && m.target === leader);
@@ -720,6 +739,20 @@ function leaderMods(
  * effect whose source is a Character, of either player, cannot set `p`'s DON!! active. Effects of
  * Leaders, Stages and Events are not stopped, and neither is the Refresh Phase.
  */
+/**
+ * "You cannot attack a Leader during this turn" (OP-06 wave G3, OP06-026): does a restriction on
+ * player `p` stop `attacker` (any of their Leader or Characters) from attacking `target`?
+ */
+export const attackBarredForPlayer = (
+  s: State,
+  p: PlayerId,
+  attacker: InstanceId,
+  target: InstanceId,
+): boolean =>
+  leaderMods(s, p, 'playerCannotAttackTarget').some(
+    (m) => !!m.filter && matches({ s, you: p, self: attacker, live: false }, target, m.filter),
+  );
+
 export const cannotSetDonByCharacter = (s: State, p: PlayerId): boolean =>
   leaderMods(s, p, 'cannotSetDon').length > 0;
 

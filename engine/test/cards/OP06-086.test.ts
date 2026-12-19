@@ -1,6 +1,6 @@
 /** OP06-086 Gecko Moria (cost 8). */
 import { describe, expect, it } from 'vitest';
-import { dec, expectDecision, none, option, pick, play, times } from './helpers.ts';
+import { dec, expectDecision, none, pick, play, times } from './helpers.ts';
 import { canPick, dn, mk, V } from './helpers-op06g3.ts';
 import { finishOrder } from './helpers-luffyace.ts';
 import type { TestGame } from '../fixtures/index.ts';

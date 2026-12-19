@@ -82,12 +82,16 @@
   {
    "n": 12,
    "card": "OP06-026",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "After the [On Play], no Leader or Character of yours may attack the opponent's Leader, the one set active included.",
+   "test": "engine/test/cards/OP06-026.test.ts > Q12: then no Leader or Character of yours can attack the Leader, the one set active included; a rested Character still can be attacked"
   },
   {
    "n": 13,
    "card": "OP06-026",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [On Play] may be activated after you have already attacked the opponent's Leader that turn.",
+   "test": "engine/test/cards/OP06-026.test.ts > Q13: it can be activated after you have already attacked the Leader"
   },
   {
    "n": 14,
@@ -127,7 +131,9 @@
   {
    "n": 19,
    "card": "OP06-043",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [Activate: Main] cannot be used when neither field has a Character with a cost of 2 or less.",
+   "test": "engine/test/cards/OP06-043.test.ts > Q19: not usable when neither field has a Character with a cost of 2 or less"
   },
   {
    "n": 20,
@@ -328,7 +334,9 @@
   {
    "n": 48,
    "card": "OP06-102",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent's Stage with a cost of 1 may be placed at the bottom of their deck to pay.",
+   "test": "engine/test/cards/OP06-102.test.ts > Q48: the opponent's cost-1 Stage may pay; then K.O. up to 1 opponent Character with a cost of 2 or less"
   },
   {
    "n": 49,
@@ -355,12 +363,16 @@
   {
    "n": 52,
    "card": "OP06-111",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent's Stage with a cost of 1 may be placed at the bottom of their deck to pay.",
+   "test": "engine/test/cards/OP06-111.test.ts > Q52: the opponent's cost-1 Stage may pay; then rest up to 1 opponent Character with a cost of 4 or less"
   },
   {
    "n": 53,
    "card": "OP06-114",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent's Stage with a cost of 1 may be placed at the bottom of their deck to pay.",
+   "test": "engine/test/cards/OP06-114.test.ts > Q53: the opponent's cost-1 Stage may pay; look at 5, add an [Upper Yard] or {Shandian Warrior} card, the rest to the bottom"
   },
   {
    "n": 54,

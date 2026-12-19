@@ -172,7 +172,9 @@ export type AutoTiming =
    * rested. Without `by` any cause counts (an effect, a cost, an attack or a block). `by` limits it
    * to a rest by an effect: any (`effect`), the watcher's (`yourEffect`) or the other player's
    * (`opponentEffect`); `sourceFilter` is the effect's source card ("by your opponent's
-   * Character's effect"). M6b-Q30 is open.
+   * Character's effect"). M6b-Q30 is open. `includeCosts` (OP-07 wave G4, QA-OP07 Q13): with `by`,
+   * a rest paid as a cost of a player's ability counts as a rest by that player's effect (a cost is
+   * part of the effect, RL-16); opt-in, so the cards written before the ruling keep their reading.
    */
   | {
       event: 'rested';
@@ -180,6 +182,7 @@ export type AutoTiming =
       filter?: Filter;
       by?: 'effect' | 'yourEffect' | 'opponentEffect';
       sourceFilter?: Filter;
+      includeCosts?: true;
     }
   /**
    * "When your Character is removed from the field" (G29): a Character or Stage of `owner` leaves
@@ -464,12 +467,29 @@ export type Cost =
    */
   | { oneOf: Cost[][] };
 
+/**
+ * `untilEndOfYourNextTurn` (OP-07 wave G1): "until the end of your next turn", the End Phase of
+ * the controller's next turn: the next turn when given on the opponent's turn (QA-OP07 Q5, a
+ * KEEP OUT given then lasts through that player's next turn), the turn after next when given on
+ * the controller's own turn.
+ */
 export type Duration =
-  'battle' | 'thisTurn' | 'untilEndOfOpponentsNextTurn' | 'untilStartOfYourNextTurn';
+  | 'battle'
+  | 'thisTurn'
+  | 'untilEndOfOpponentsNextTurn'
+  | 'untilStartOfYourNextTurn'
+  | 'untilEndOfYourNextTurn';
 
+/**
+ * `position: 'shuffle'` (OP-06 wave G2): into the owner's deck, which is then shuffled ("your
+ * opponent returns all cards in their hand to their deck and shuffles their deck", OP06-047). No
+ * order is asked and nobody learns where a card went: each deck a card entered is shuffled with the
+ * seeded RNG right after the move, and a card from a hand is not revealed. Only from a hand or a
+ * trash (OP05-080's "return 20 cards from your trash to your deck and shuffle" is the cost form).
+ */
 export interface Dest {
   zone: 'hand' | 'trash' | 'deck' | 'life';
-  position?: 'top' | 'bottom' | 'topOrBottom';
+  position?: 'top' | 'bottom' | 'topOrBottom' | 'shuffle';
   faceUp?: boolean;
 }
 
@@ -545,6 +565,12 @@ export type Action =
   | { trashLifeUntil: number }
   /** "Then, shuffle your deck" (G7): after a search of the deck. Seeded, and ends what anyone knew of its order. */
   | { shuffleDeck: 'you' }
+  /**
+   * "Your opponent reveals their hand" (OP-07 wave G2, OP07-090): every card in the opponent's hand
+   * when it resolves is shown to the controller, who knows each one until it moves. A card that
+   * comes in afterwards (the draw that follows, QA-OP07 Q22) is not shown.
+   */
+  | { revealHand: 'opponent' }
   /**
    * "Turn all of your Life cards face-down" (G41): every face-up card of your Life area turns
    * face-down (the cost form turns the top N, G8). Face-down cards stay as they are.
@@ -719,6 +745,9 @@ export type Restriction =
    * "Cannot attack your opponent's Characters with a base cost of 7 or less" (G47): the restricted
    * Leader or Character cannot attack a card matching the filter. The filter reads the target:
    * printed and current values, keywords and rested state, nothing relative to the attacker.
+   * On a player too (OP-06 wave G3, OP06-026 Koushirou: "you cannot attack a Leader during this
+   * turn", `restrict` with `target: 'you'`): none of that player's Leader or Characters can attack a
+   * matching card, those played later included (QA-OP06 Q12). A modifier on their Leader.
    */
   | { cannotAttackTarget: Filter }
   /**
@@ -764,6 +793,11 @@ export type Continuous =
   | { negate: { target: Selector } }
   /** "Your opponent cannot attack any card other than …" (OP17-044). */
   | { lockAttackTarget: { attacker: P; only: Selector } }
+  /**
+   * "[DON!! x2] This Character can also attack your opponent's active Characters" (OP-06 wave G4,
+   * OP06-110): the permanent form of the timed `canAttackActive` (G32), while the conditions hold.
+   */
+  | { canAttackActive: { target: Selector } }
   | { tiers: { when: Condition; apply: Continuous[] }[] };
 
 /**

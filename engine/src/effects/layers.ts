@@ -81,6 +81,8 @@ function stageOfApply(ap: Continuous): number {
   if ('setBasePower' in ap) return STAGE_OF.setBasePower!;
   if ('cost' in ap) return STAGE_OF.cost!;
   if ('grant' in ap) return STAGE_OF.grant!;
+  // "Can also attack active Characters" (OP-06 wave G4) feeds no other stage: with the restrictions.
+  if ('canAttackActive' in ap) return STAGE_OF.restrict!;
   if ('restrict' in ap) {
     const { target, what } = ap.restrict;
     return isSel(target) && restrictionMod(what) ? STAGE_OF.restrict! : 0;
@@ -230,6 +232,12 @@ export function computePerms(
             if (stage !== STAGE_OF.grant) continue;
             for (const id of pool(c, ap.grant.target))
               add({ ...base, kind: 'grant', target: id, amount: 0, keyword: ap.grant.keyword });
+          } else if ('canAttackActive' in ap) {
+            // "[DON!! x2] This Character can also attack your opponent's active Characters"
+            // (OP-06 wave G4, OP06-110): the modifier the timed form (G32) makes, while it holds.
+            if (stage !== STAGE_OF.restrict) continue;
+            for (const id of pool(c, ap.canAttackActive.target))
+              add({ ...base, kind: 'attackActive', target: id, amount: 0 });
           } else if ('restrict' in ap) {
             if (stage !== STAGE_OF.restrict) continue;
             const { target, what } = ap.restrict;
