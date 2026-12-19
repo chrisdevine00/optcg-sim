@@ -2956,15 +2956,18 @@ function lookAtLife(
 ): Out {
   const you = f.controller;
   if (spec.n === 'all') {
-    // Your whole Life area, in an order you choose (top first).
+    // A whole Life area, yours or (EB-01 wave G3) your opponent's, in an order you choose (top
+    // first). You look and order; the cards stay in their owner's Life, faces as they were.
+    const owner = spec.owner === 'opponent' ? other(you) : you;
+    const whose = owner === you ? 'your' : "your opponent's";
     if (f.ph === undefined) {
-      const ids = d.ro(you).life.slice();
+      const ids = d.ro(owner).life.slice();
       if (ids.length === 0) return 'next';
       f.look = ids;
       f.ph = 2;
       f.tmp = { order: [] };
       markKnown(d, ids, [you]);
-      d.emit({ type: 'CardsLooked', player: you, owner: you, count: ids.length, zone: 'life' });
+      d.emit({ type: 'CardsLooked', player: you, owner, count: ids.length, zone: 'life' });
     }
     const look = f.look ?? [];
     const order = [...(f.tmp?.order ?? [])];
@@ -2977,15 +2980,19 @@ function lookAtLife(
       return ask(d, f, {
         kind: 'order',
         player: you,
-        prompt: `${nameOf(d, f)}: choose the next card from the top of your Life cards.`,
+        prompt: `${nameOf(d, f)}: choose the next card from the top of ${whose} Life cards.`,
         candidates: sorted,
         role: 'order',
         options: sorted.map((id) => ({ id, label: d.s.defs[d.card(id).card]!.name })),
       });
     }
     order.push(...left);
-    orderLife(d, you, order);
+    orderLife(d, owner, order);
     markKnown(d, order, [you]);
+    // The owner did not see the new order: what they knew of their face-down cards was where they
+    // were, so they forget it (an opponent's order is hidden from them).
+    if (owner !== you)
+      d.s.known = { ...d.s.known, [owner]: d.s.known[owner].filter((x) => !order.includes(x)) };
     delete f.look;
     return 'next';
   }

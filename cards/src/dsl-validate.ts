@@ -220,7 +220,10 @@ interface Ctx {
   abKind?: string;
   /** The ability is a permanent that works from the hand (G63). */
   abHand?: boolean;
-  /** The ability is an auto on [On Your Opponent's Attack] (D3: only it has an attack to redirect). */
+  /**
+   * The ability is an auto on [On Your Opponent's Attack] or (EB-01 wave G4) a [Counter], used only
+   * during the opponent's attack (D3: only these have an attack to redirect).
+   */
   onOppAttack?: boolean;
   /** Every timing of the auto ability is `onOpponentAttack`, so there is an attacker to read (G71). */
   attackerOk?: boolean;
@@ -482,6 +485,7 @@ function filter(c: Ctx, path: string, v: unknown): void {
     'donGiven',
     'ref',
     'sameNameAs',
+    'sharesColorWith',
     'all',
     'any',
     'not',
@@ -493,7 +497,8 @@ function filter(c: Ctx, path: string, v: unknown): void {
     case 'hasTiming':
       return enumOf(c, p, x, PRINTED_TIMINGS);
     case 'sameNameAs':
-      // The name of a card an earlier selector bound (G54).
+    case 'sharesColorWith':
+      // The name or colors of a card an earlier selector bound (G54; EB-01 wave G2).
       return ref(c, p, x);
     case 'donGiven':
       return cmp(c, p, x);
@@ -1434,8 +1439,13 @@ function action(c: Ctx, path: string, v: unknown): void {
       fields(c, p, x, ['owner', 'n', 'place']);
       if (!isObj(x)) return;
       if (x.n === 'all') {
-        if (x.owner !== 'you' || x.place !== 'anyOrder')
-          err(c, p, "looking at all Life cards is { owner: 'you', n: 'all', place: 'anyOrder' }");
+        // Your own or (EB-01 wave G3) your opponent's whole Life area.
+        if ((x.owner !== 'you' && x.owner !== 'opponent') || x.place !== 'anyOrder')
+          err(
+            c,
+            p,
+            "looking at all Life cards is { owner: 'you' | 'opponent', n: 'all', place: 'anyOrder' }",
+          );
       } else {
         enumOf(c, `${p}.owner`, x.owner, [...P, 'any']);
         if (x.n !== 1) err(c, `${p}.n`, "expected 1 or 'all'");
@@ -1473,7 +1483,8 @@ function action(c: Ctx, path: string, v: unknown): void {
       // Only an [On Your Opponent's Attack] has an attack whose target can change (D3).
       fields(c, p, x, ['to']);
       if (!isObj(x)) return;
-      if (!c.onOppAttack) err(c, p, "redirectAttack is for an auto ability on 'onOpponentAttack'");
+      if (!c.onOppAttack)
+        err(c, p, "redirectAttack is for an auto ability on 'onOpponentAttack' or a [Counter]");
       selector(c, `${p}.to`, x.to);
       zonesIn(c, `${p}.to`, x.to, ['leader', 'characters'], 'only your Leader or a Character');
       ownerYou(c, `${p}.to`, x.to, 'the attack is redirected to your own card');
@@ -2248,8 +2259,8 @@ function timing(c: Ctx, path: string, v: unknown): void {
   } else if (v.event === 'koed') {
     if (v.filter === undefined) err(c, path, 'a koed event needs a filter');
     else filter(c, `${path}.filter`, v.filter);
-    // G38: whose Characters. Absent means the watcher's own, as before.
-    if (v.owner !== undefined) enumOf(c, `${path}.owner`, v.owner, P);
+    // G38: whose Characters. Absent means the watcher's own, as before; 'any' (EB-01 wave G1).
+    if (v.owner !== undefined) enumOf(c, `${path}.owner`, v.owner, [...P, 'any']);
   } else if (v.event === 'lifeRemoved') {
     enumOf(c, `${path}.owner`, v.owner, [...P, 'any']);
     // OP-05 wave G4: "added to your hand from your Life".
@@ -2284,7 +2295,9 @@ function ability(c: Ctx, path: string, v: unknown, ids: Set<string>): void {
   c.revealed = new Set();
   c.abKind = typeof v.kind === 'string' ? v.kind : undefined;
   c.abHand = v.kind === 'permanent' && v.zone === 'hand';
-  c.onOppAttack = v.kind === 'auto' && Array.isArray(v.when) && v.when.includes('onOpponentAttack');
+  c.onOppAttack =
+    (v.kind === 'auto' && Array.isArray(v.when) && v.when.includes('onOpponentAttack')) ||
+    (v.kind === 'activate' && v.when === 'counter');
   c.attackerOk =
     v.kind === 'auto' &&
     Array.isArray(v.when) &&

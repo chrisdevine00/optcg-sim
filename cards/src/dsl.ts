@@ -169,9 +169,11 @@ export type AutoTiming =
   | { event: 'lifeBecameZero'; owner: P }
   /**
    * "When one of your Characters is K.O.'d" (`owner` absent or `you`), or "when one of your
-   * opponent's Characters is K.O.'d" (`owner: 'opponent'`, G38).
+   * opponent's Characters is K.O.'d" (`owner: 'opponent'`, G38), or "when a Character is K.O.'d"
+   * (`owner: 'any'`, EB-01 wave G1): either player's, the watcher itself included (QA-EB01 Q18), its
+   * own K.O. then resolving from the trash as an [On K.O.] does.
    */
-  | { event: 'koed'; filter: Filter; owner?: P }
+  | { event: 'koed'; filter: Filter; owner?: P | 'any' }
   /**
    * "When a card is trashed from your hand by an effect" (G22): fires once per instruction with
    * the number trashed (`{ eventCount }`). `by`: whose effect (relative to the watcher; absent:
@@ -405,6 +407,12 @@ export type Filter =
   | { ref: Name }
   /** "With the same card name as" the card a selector bound (G54); a card that is gone matches nothing. */
   | { sameNameAs: Name }
+  /**
+   * "The same color as" a card a selector bound (EB-01 wave G2): the card has one of its printed
+   * colors. A bound card that moved in this step is followed to where it is (a Character returned to
+   * hand); one that is gone matches nothing. "A different color than" is `{ not: { sharesColorWith } }`.
+   */
+  | { sharesColorWith: Name }
   | { all: Filter[] }
   | { any: Filter[] }
   | { not: Filter };
@@ -697,14 +705,14 @@ export type Action =
   /**
    * "Look at up to 1 card from the top of your or your opponent's Life cards and place it at the top
    * or bottom of the Life cards" (`owner: 'any'`: you choose whose, or none; with `you` or
-   * `opponent` the look is not optional), or "look at all of your Life cards and place them back in
-   * any order" (G64). The cards stay in their owner's Life with the face state they had; only you
-   * see them, and you remember what you saw.
+   * `opponent` the look is not optional), or "look at all of your (your opponent's, EB-01 wave G3)
+   * Life cards and place them back in any order" (G64). The cards stay in their owner's Life with
+   * the face state they had (QA-EB01 Q20); only you see them, and you remember what you saw.
    */
   | {
       lookAtLife:
         | { owner: P | 'any'; n: 1; place: 'topOrBottom' }
-        | { owner: 'you'; n: 'all'; place: 'anyOrder' };
+        | { owner: P; n: 'all'; place: 'anyOrder' };
     }
   /**
    * "Give up to 1 of your currently given DON!! cards to 1 of your Characters" (G65): take `n` DON!!
@@ -716,7 +724,9 @@ export type Action =
    * "Change the attack target to the selected card" (D3): during an opponent's attack, before the
    * Block Step, the target becomes the card `to` chooses among your Leader and Characters, active or
    * rested. [When Attacking] and [On Your Opponent's Attack] do not fire again; a Blocker may still
-   * be declared against the new target (but not by it).
+   * be declared against the new target (but not by it). Also from a [Counter] (EB-01 wave G4,
+   * EB01-038): the Block Step is over, so the new target cannot block (QA-EB01 Q14), and with a
+   * blocker already declared the target does not change.
    */
   | { redirectAttack: { to: Selector } }
   | { select: Selector };

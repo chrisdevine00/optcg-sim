@@ -3132,7 +3132,9 @@
    "block": 2,
    "effectText": "[Banish] (When this card deals damage, the target card is trashed without activating its Trigger.)",
    "triggerText": null,
-   "keywords": [],
+   "keywords": [
+    "Banish"
+   ],
    "verified": false,
    "verifiedBy": [],
    "textFixes": [],
@@ -3463,7 +3465,9 @@
    "block": 2,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[DON!! x1] [Your Turn] If you have 3 or less cards in your hand, this Character gains +4000 power.",
    "triggerText": null,
-   "keywords": [],
+   "keywords": [
+    "Blocker"
+   ],
    "verified": false,
    "verifiedBy": [],
    "textFixes": [],
@@ -3770,7 +3774,7 @@
    ],
    "cost": 4,
    "power": 5000,
-   "counter": null,
+   "counter": 1000,
    "life": null,
    "attributes": [
     "Strike"
@@ -3786,7 +3790,15 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "counter",
+     "kind": "override",
+     "from": "null",
+     "to": "1000",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569901"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "P-055",
@@ -3998,12 +4010,20 @@
    "rarity": "PR",
    "set": "P",
    "block": 2,
-   "effectText": "[Main] If your leader is [Uta], set all of your [FILM] type Characters as active at the end of this turn.",
+   "effectText": "[Main] If your Leader is [Uta], set all of your [FILM] type Characters as active at the end of this turn.",
    "triggerText": "Set all of your [FILM] type Characters as active.",
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "If your leader is",
+     "to": "If your Leader is",
+     "source": "https://onepiece.limitlesstcg.com/cards/P-058"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "P-058",
@@ -4829,7 +4849,9 @@
    "block": 2,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
    "triggerText": null,
-   "keywords": [],
+   "keywords": [
+    "Blocker"
+   ],
    "verified": false,
    "verifiedBy": [],
    "textFixes": [],
@@ -5034,12 +5056,20 @@
    "rarity": "PR",
    "set": "P",
    "block": 2,
-   "effectText": "[Activate:Main][Once Per Turn] You may add 1 card from the top or bottom of your Life cards to your hand: This character gains +1000 power during this turn.",
+   "effectText": "[Activate:Main][Once Per Turn] You may add 1 card from the top or bottom of your Life cards to your hand: This Character gains +1000 power during this turn.",
    "triggerText": null,
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "This character gains",
+     "to": "This Character gains",
+     "source": "https://onepiece.limitlesstcg.com/cards/P-073"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "P-073",
@@ -5114,12 +5144,20 @@
    "rarity": "PR",
    "set": "P",
    "block": 2,
-   "effectText": "[Activate:Main] You may return this Character to the owner's hand: Look at 5 cards from the top of your deck and place them as the top or bottom of the deck in any order.",
+   "effectText": "[Activate:Main] You may return this Character to the owner's hand: Look at 5 cards from the top of your deck and place them at the top or bottom of the deck in any order.",
    "triggerText": null,
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "place them as the top",
+     "to": "place them at the top",
+     "source": "https://onepiece.limitlesstcg.com/cards/P-074"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "P-074",
@@ -5268,8 +5306,7 @@
    "counter": null,
    "life": 4,
    "attributes": [
-    "Special",
-    "Strike"
+    "Special"
    ],
    "types": [
     "Navy"
@@ -5282,7 +5319,15 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "attributes",
+     "kind": "override",
+     "from": "[\"Special\",\"Strike\"]",
+     "to": "[\"Special\"]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569901"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "P-076",

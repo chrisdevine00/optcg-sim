@@ -987,15 +987,19 @@ function runKo(d: Draft, f: Extract<Frame, { f: 'ko' }>): void {
   // "When one of your Characters is K.O.'d" (OP14-041, OP13-002): the filter reads the card as it
   // was on the field, its last-known information, not the printed values it has in the trash (the
   // official Q&A for OP14-053 Vista: K.O.'d with its base power set to 6000 counts as 6000).
+  // "When a Character is K.O.'d" (`owner: 'any'`, EB-01 wave G1) also sees its own K.O. (QA-EB01
+  // Q18): the card, now in the trash, watches as an [On K.O.] does, unless it was negated there.
   fire(
     d,
     [d.s.active, other(d.s.active)],
-    (q) => fieldCards(d, q),
+    (q) => (q === owner && !dv.negated ? [...fieldCards(d, q), nid] : fieldCards(d, q)),
     (w, card, p) =>
       typeof w === 'object' &&
       w.event === 'koed' &&
       // `owner: 'opponent'` watches the other player's Characters (G38).
-      (w.owner === 'opponent' ? p !== owner : p === owner) &&
+      (card === nid
+        ? w.owner === 'any'
+        : w.owner === 'any' || (w.owner === 'opponent' ? p !== owner : p === owner)) &&
       // "When one of your Characters is K.O.'d": a K.O.'d Stage is not a Character.
       d.s.defs[d.s.cards[nid]!.card]!.category === 'Character' &&
       matches({ s: d.s, you: p, self: card, live: true, lki: { id: nid, ...lki } }, nid, w.filter),
