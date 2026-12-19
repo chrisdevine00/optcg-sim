@@ -1,7 +1,18 @@
 {
   "id": "EB01-039",
-  "verified": false,
-  "sources": [],
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/EB01?display=text",
+      "date": "2026-12-18",
+      "use": "cross-check"
+    },
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569201",
+      "date": "2026-12-18",
+      "use": "cross-check"
+    }
+  ],
   "textPatches": [
     {
       "field": "triggerText",
@@ -11,5 +22,6 @@
       "source": "https://onepiece.limitlesstcg.com/cards/EB01-039"
     }
   ],
-  "note": "Fix from the every-card EB-01 audit (2026-12-18, docs/research/m6b-audit/EB-01.md section 5); verify against the official list at scripting."
+  "note": "Fix from the every-card EB-01 audit (2026-12-18, docs/research/m6b-audit/EB-01.md section 5); verified at scripting against Limitless and the official list.",
+  "keywords": []
 }
