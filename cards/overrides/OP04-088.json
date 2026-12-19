@@ -11,15 +11,8 @@
   "keywords": [],
   "fields": {
     "types": {
-      "value": [
-        "Giant",
-        "Dressrosa",
-        "New Giant Pirates"
-      ],
-      "upstream": [
-        "Giant New Giant Pirate Crew",
-        "Dressrosa"
-      ],
+      "value": ["Giant", "Dressrosa", "New Giant Pirates"],
+      "upstream": ["Giant New Giant Pirate Crew", "Dressrosa"],
       "source": "https://en.onepiece-cardgame.com/cardlist/?series=569104"
     }
   },

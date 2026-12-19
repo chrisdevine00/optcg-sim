@@ -173,7 +173,26 @@ export type AutoTiming =
    * (`owner: 'any'`, EB-01 wave G1): either player's, the watcher itself included (QA-EB01 Q18), its
    * own K.O. then resolving from the trash as an [On K.O.] does.
    */
-  | { event: 'koed'; filter: Filter; owner?: P | 'any' }
+  | {
+      event: 'koed';
+      filter: Filter;
+      owner?: P | 'any';
+      /**
+       * "When this Character battles and K.O.'s your opponent's Character" (OP-04 wave G2,
+       * OP04-086): only a K.O. by a battle (CR 7-1-4-1-2) whose attacker is the watching card.
+       * With `owner: 'opponent'`.
+       */
+      inBattleWith?: 'self';
+    }
+  /**
+   * "At the end of a battle in which this Character battles your opponent's Character with …"
+   * (OP-04 wave G1, OP04-047): at the end of the battle (CR 7-1-5-1) the watcher was the attacker
+   * or the attack target (a blocker included), and the other card of the battle is an opponent's
+   * Character still on the field that matches `battledWith`, read then. That card is the event's
+   * subject (`lki: 'subject'`, D9); a Character K.O.'d in the battle is already in the trash and
+   * does not match (QA-OP04 Q34).
+   */
+  | { event: 'battleEnded'; battledWith: Filter }
   /**
    * "When a card is trashed from your hand by an effect" (G22): fires once per instruction with
    * the number trashed (`{ eventCount }`). `by`: whose effect (relative to the watcher; absent:
@@ -269,6 +288,14 @@ export type Num =
   | { donOnField: P; state?: 'active' | 'rested' }
   | { donGiven: P }
   | { turnIndex: P }
+  /**
+   * The number of cards a `bind` named. A pick (`selectRest`) records its count when it is made;
+   * otherwise it is the bound instances that still exist. A card keeps its id unless it leaves the
+   * field (CR 3-1-6), so after a move from a hand, trash or deck the moved cards still count
+   * ("draw cards equal to the number you returned to your deck", OP04-048, OP-04 wave G4), but
+   * after a move off the field (a K.O., a return to hand or deck) they have new ids and count 0:
+   * read such a count before the move, or bind what is left on the field.
+   */
   | { refCount: Name }
   /** The number a `chooseNumber` action bound (G44). */
   | { chosen: Name }
@@ -297,6 +324,14 @@ export type Num =
    * it lowers by the current power, so buffs and given DON!! do not survive, B4T-R1).
    */
   | { targetPower: true }
+  /**
+   * The current power of the card attacking in the battle that triggered this ability (OP-04 wave
+   * G3, OP04-069: "the same as the power of your opponent's attacking Leader or Character"), read
+   * once when the amount is. Only in an auto ability whose every timing is `onOpponentAttack`, as
+   * `attackerIs`. 0 when there is no battle or the attacker has left the field: guard the action
+   * with `if: { attackerIs: … }` when 0 must not be applied.
+   */
+  | { attackerPower: true }
   | { sum: Num[] }
   | { mul: [Num, number] }
   /** Integer floor of a division: "for every 5 cards in your trash" (G23). The divisor is >= 1. */
@@ -352,7 +387,8 @@ export interface Selector {
   bind?: Name;
   /**
    * Event-triggered autos (D9): only the card the event is about, the one just played for a
-   * `cardPlayed` timing ("that Character"), and only while it is still in the zones the selector
+   * `cardPlayed` timing ("that Character") or the opponent's Character battled for a
+   * `battleEnded` one (OP-04 wave G1), and only while it is still in the zones the selector
    * names and passes its filter. Without `pick` the pool (the one card, or none) is bound whole.
    */
   lki?: 'subject';

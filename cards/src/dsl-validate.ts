@@ -46,6 +46,8 @@ export const IMPLEMENTED = {
     // OP-05 wave G3: "when you draw a card outside of your Draw Phase".
     'event:drawn',
     'event:leftField',
+    // OP-04 wave G1: "at the end of a battle in which this Character battles ...".
+    'event:battleEnded',
   ],
   zones: [
     'leader',
@@ -195,6 +197,8 @@ export const IMPLEMENTED = {
     // M6b wave 7 (G67).
     'statOf',
     'totalCost',
+    // OP-04 wave G3: the attacking card's power.
+    'attackerPower',
   ],
 } as const;
 
@@ -231,7 +235,10 @@ interface Ctx {
   onOppAttack?: boolean;
   /** Every timing of the auto ability is `onOpponentAttack`, so there is an attacker to read (G71). */
   attackerOk?: boolean;
-  /** Every timing of the auto ability is a `cardPlayed` event, so the played card is the subject (D9). */
+  /**
+   * Every timing of the auto ability is a `cardPlayed` event (the played card is the subject, D9)
+   * or a `battleEnded` one (the opponent's Character battled, OP-04 wave G1).
+   */
   subjectOk?: boolean;
 }
 
@@ -354,6 +361,7 @@ function num(c: Ctx, path: string, v: unknown): void {
       'chosen',
       'statOf',
       'totalCost',
+      'attackerPower',
     ],
     { donOnField: ['state'], refStat: ['stat'], count: ['distinctNames'], statOf: ['stat'] },
   );
@@ -432,6 +440,16 @@ function num(c: Ctx, path: string, v: unknown): void {
         err(c, `${path}.div[1]`, 'the divisor is 1 or more');
       return;
     }
+    case 'attackerPower':
+      // The attacking card's power (OP-04 wave G3): only where there is an attacker to read.
+      if (o.attackerPower !== true) err(c, `${path}.attackerPower`, 'expected true');
+      else if (!c.attackerOk)
+        err(
+          c,
+          path,
+          "attackerPower is read by an auto ability whose timings are all 'onOpponentAttack'",
+        );
+      return;
     case 'donGivenToTarget':
       // The DON!! given to the card an amount applies to (G34): only `power` and `cost` have one.
       if (o.donGivenToTarget !== true) err(c, `${path}.donGivenToTarget`, 'expected true');
@@ -603,14 +621,15 @@ function selector(c: Ctx, path: string, v: unknown): void {
       err(c, `${path}.reveal`, "only for cards in your own hand ({ from: 'hand', owner: 'you' })");
   }
   if (v.lki !== undefined) {
-    // The event's subject (D9): "that Character" after a card is played. Only an auto whose timings
-    // are all `cardPlayed` has a played card to read, and the one card needs no choice.
+    // The event's subject (D9): "that Character" after a card is played, or the opponent's Character
+    // battled (OP-04 wave G1). Only an auto whose timings are all `cardPlayed` or `battleEnded` has
+    // such a card to read, and the one card needs no choice.
     if (v.lki !== 'subject') err(c, `${path}.lki`, "expected 'subject'");
     else if (!c.subjectOk)
       err(
         c,
         `${path}.lki`,
-        "lki 'subject' is read by an auto ability whose timings are all cardPlayed",
+        "lki 'subject' is read by an auto ability whose timings are all cardPlayed or battleEnded",
       );
     if (isObj(v.pick) && v.pick.exactly !== 1)
       err(c, `${path}.pick`, 'the subject is one card: no pick, or exactly 1');
@@ -2221,6 +2240,8 @@ function timing(c: Ctx, path: string, v: unknown): void {
       'to',
       'min',
       'outsideDrawPhase',
+      'inBattleWith',
+      'battledWith',
     ],
   );
   if (!isObj(v)) return;
@@ -2237,6 +2258,8 @@ function timing(c: Ctx, path: string, v: unknown): void {
     donReturned: ['min', 'cause'],
     drawn: ['outsideDrawPhase'],
     lifeRemoved: ['to'],
+    koed: ['inBattleWith'],
+    battleEnded: ['battledWith'],
   };
   for (const k of [
     'from',
@@ -2247,6 +2270,8 @@ function timing(c: Ctx, path: string, v: unknown): void {
     'to',
     'min',
     'outsideDrawPhase',
+    'inBattleWith',
+    'battledWith',
   ])
     if (k in v && !(own[String(v.event)] ?? []).includes(k))
       err(c, `${path}.${k}`, `${k} does not apply to a ${String(v.event)} event`);
@@ -2300,6 +2325,20 @@ function timing(c: Ctx, path: string, v: unknown): void {
     else filter(c, `${path}.filter`, v.filter);
     // G38: whose Characters. Absent means the watcher's own, as before; 'any' (EB-01 wave G1).
     if (v.owner !== undefined) enumOf(c, `${path}.owner`, v.owner, [...P, 'any']);
+    // OP-04 wave G2: "when this Character battles and K.O.'s your opponent's Character".
+    if (v.inBattleWith !== undefined) {
+      enumOf(c, `${path}.inBattleWith`, v.inBattleWith, ['self']);
+      if (v.owner !== 'opponent')
+        err(
+          c,
+          `${path}.inBattleWith`,
+          "a K.O. in this card's battle is of an opponent's Character",
+        );
+    }
+  } else if (v.event === 'battleEnded') {
+    // OP-04 wave G1: the opponent's Character this card battled, read at the end of the battle.
+    if (v.battledWith === undefined) err(c, path, 'a battleEnded event needs battledWith');
+    else filter(c, `${path}.battledWith`, v.battledWith);
   } else if (v.event === 'lifeRemoved') {
     enumOf(c, `${path}.owner`, v.owner, [...P, 'any']);
     // OP-05 wave G4: "added to your hand from your Life".
@@ -2346,7 +2385,7 @@ function ability(c: Ctx, path: string, v: unknown, ids: Set<string>): void {
     v.kind === 'auto' &&
     Array.isArray(v.when) &&
     v.when.length > 0 &&
-    v.when.every((w) => isObj(w) && w.event === 'cardPlayed');
+    v.when.every((w) => isObj(w) && (w.event === 'cardPlayed' || w.event === 'battleEnded'));
   c.evCount =
     v.kind === 'auto' &&
     Array.isArray(v.when) &&
