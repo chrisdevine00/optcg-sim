@@ -5,52 +5,72 @@
   {
    "n": 1,
    "card": "OP01-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Giving the Leader 2 DON!! cards does not stack the +1000: each Character gets +1000 only.",
+   "test": "engine/test/cards/OP01-001.test.ts > QA-OP01 Q1: with 2 DON!! given it is still +1000"
   },
   {
    "n": 2,
    "card": "OP01-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character played after the Leader was given DON!! also gains +1000.",
+   "test": "engine/test/cards/OP01-001.test.ts > QA-OP01 Q2: a Character played later gains it too"
   },
   {
    "n": 3,
    "card": "OP01-003",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character set as active by the Leader's [Activate: Main] can attack again.",
+   "test": "engine/test/cards/OP01-003.test.ts > QA-OP01 Q3: a Character set as active by this effect can attack again"
   },
   {
    "n": 4,
    "card": "OP01-004",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "If the Event removes Usopp from the field, nothing is drawn: the effect resolves after the Event has resolved.",
+   "test": "engine/test/cards/OP01-004.test.ts > QA-OP01 Q4: if an opponent Event removes Usopp from the field"
   },
   {
    "n": 5,
    "card": "OP01-004",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Activating an Event's [Trigger] is not activating an Event: no draw.",
+   "test": "engine/test/cards/OP01-004.test.ts > QA-OP01 Q5: an Event's [Trigger] is not an activation: no draw"
   },
   {
    "n": 6,
    "card": "OP01-004",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The draw is not optional: with a DON!! card given you must draw when the opponent activates an Event.",
+   "test": "engine/test/cards/OP01-004.test.ts > [DON!! x1] [Your Turn]: draws 1 card when your opponent activates an Event (QA-OP01 Q6: mandatory"
   },
   {
    "n": 7,
    "card": "OP01-004",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The effect activates after the Event has been activated and its effect resolved.",
+   "test": "engine/test/cards/OP01-004.test.ts > [DON!! x1] [Your Turn]: draws 1 card when your opponent activates an Event (QA-OP01 Q6: mandatory"
   },
   {
    "n": 8,
    "card": "OP01-011",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Gordon can be played with no other card in hand; the [On Play] cost cannot be paid, so nothing happens.",
+   "test": "engine/test/cards/OP01-011.test.ts > QA-OP01 Q8: with an empty hand the cost cannot be paid"
   },
   {
    "n": 9,
    "card": "OP01-014",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Jinbe's [Blocker] can be used when there is no Character card to play with the [On Block]; the effect does nothing.",
+   "test": "engine/test/cards/OP01-014.test.ts > QA-OP01 Q9: with nothing to play the [Blocker] works"
   },
   {
    "n": 10,
    "card": "OP01-014",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 5 Characters the [On Block] play is allowed: reveal the Character, trash 1 of yours, then play it.",
+   "test": "engine/test/cards/OP01-014.test.ts > QA-OP01 Q10: with 5 Characters the played Character forces a rule trash"
   },
   {
    "n": 11,
@@ -83,119 +103,163 @@
   {
    "n": 15,
    "card": "OP01-020",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Hyogoro's 'You may rest this Character:' cost can be paid the turn it is played.",
+   "test": "engine/test/cards/OP01-020.test.ts > QA-OP01 Q15: can be activated the turn it is played"
   },
   {
    "n": 16,
    "card": "OP01-021",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Franky's [DON!! x1] lets him attack active Characters only; it does not let him attack the turn he is played.",
+   "test": "engine/test/cards/OP01-021.test.ts > QA-OP01 Q16: it has no [Rush]"
   },
   {
    "n": 17,
    "card": "OP01-022",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Brook cannot give one Character -4000: the 2 targets must be different Characters.",
+   "test": "engine/test/cards/OP01-022.test.ts > QA-OP01 Q17: two different Characters only"
   },
   {
    "n": 18,
    "card": "OP01-024",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Luffy can be K.O.'d by effects of <Strike> Characters; the protection is only against K.O. as a battle result.",
+   "test": "engine/test/cards/OP01-024.test.ts > [DON!! x2]: a <Strike> Character that wins the battle does not K.O. it; engine/test/cards/OP01-024.test.ts > QA-OP01 Q18: battle only: an effect K.O. still works"
   },
   {
    "n": 19,
    "card": "OP01-026",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "If the attacker is K.O.'d by the [Counter] and is gone at the end of the Counter Step, the battle ends without a Damage Step.",
+   "test": "engine/test/cards/OP01-026.test.ts > QA-OP01 Q19: if the attacker is K.O.d by it"
   },
   {
    "n": 20,
    "card": "OP01-026",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "After the attacker is K.O.'d by this [Counter], another [Counter] can still be activated.",
+   "test": "engine/test/cards/OP01-026.test.ts > QA-OP01 Q20: another [Counter] can be activated"
   },
   {
    "n": 21,
    "card": "OP01-030",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A non-red {Straw Hat Crew} Character can be added, not only red ones.",
+   "test": "engine/test/cards/OP01-030.test.ts > QA-OP01 Q21: any color"
   },
   {
    "n": 22,
    "card": "OP01-030",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With nothing to add, all looked-at cards go to the bottom of the deck in any order.",
+   "test": "engine/test/cards/OP01-030.test.ts > QA-OP01 Q22: with nothing taken"
   },
   {
    "n": 23,
    "card": "OP01-035",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Character rested by Okiku's [When Attacking] cannot become the attack target: the target is already declared.",
+   "test": "engine/test/cards/OP01-035.test.ts > QA-OP01 Q23: the Character it rests cannot become the attack target"
   },
   {
    "n": 24,
    "card": "OP01-038",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent chooses a card from your hand without seeing its face (it stays face-down).",
+   "test": "engine/test/cards/OP01-038.test.ts > [On K.O.]: the opponent chooses 1 card from your hand (face-down: at random)"
   },
   {
    "n": 25,
    "card": "OP01-039",
    "verdict": "tested",
-   "about": "Killer counts himself toward \"3 or more Characters\".",
+   "about": "Kanjuro himself counts toward 'if you have 3 or more Characters'.",
    "test": "engine/test/cards/OP01-039.test.ts > [DON!! x1] [On Block]: with 3 or more Characters (himself included), draws 1 card"
   },
   {
    "n": 26,
    "card": "OP01-040",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Kin'emon can be played with another Leader; the [On Play] does nothing.",
+   "test": "engine/test/cards/OP01-040.test.ts > QA-OP01 Q26: with another Leader"
   },
   {
    "n": 27,
    "card": "OP01-041",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Momonosuke's 'You may rest this Character:' cost can be paid the turn it is played.",
+   "test": "engine/test/cards/OP01-041.test.ts > QA-OP01 Q27: can be activated the turn it is played"
   },
   {
    "n": 28,
    "card": "OP01-041",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A non-green {Land of Wano} card can be added, not only green ones.",
+   "test": "engine/test/cards/OP01-041.test.ts > QA-OP01 Q28: any color"
   },
   {
    "n": 29,
    "card": "OP01-041",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With nothing to add, all looked-at cards go to the bottom of the deck in any order.",
+   "test": "engine/test/cards/OP01-041.test.ts > QA-OP01 Q29: with nothing taken"
   },
   {
    "n": 30,
    "card": "OP01-042",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Komurasaki can be played with another Leader; the cost may be paid but nothing happens.",
+   "test": "engine/test/cards/OP01-042.test.ts > QA-OP01 Q30: with another Leader"
   },
   {
    "n": 31,
    "card": "OP01-046",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Denjiro can attack with another Leader; the [When Attacking] does nothing.",
+   "test": "engine/test/cards/OP01-046.test.ts > QA-OP01 Q31: with another Leader"
   },
   {
    "n": 32,
    "card": "OP01-047",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Character returned to hand by the cost can be the one played.",
+   "test": "engine/test/cards/OP01-047.test.ts > QA-OP01 Q32: the Character returned by the cost can be the one played"
   },
   {
    "n": 33,
    "card": "OP01-049",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 5 Characters, Bepo can be trashed for the new one; the attacker leaves the field and the battle ends with nothing happening.",
+   "test": "engine/test/cards/OP01-049.test.ts > QA-OP01 Q33: with 5 Characters Bepo may be trashed"
   },
   {
    "n": 34,
    "card": "OP01-051",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Kid's 'You may rest this Character:' cost can be paid the turn it is played.",
+   "test": "engine/test/cards/OP01-051.test.ts > QA-OP01 Q34: can be activated the turn it is played"
   },
   {
    "n": 35,
    "card": "OP01-051",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 2 rested Kids on a field, the opponent may attack either of them.",
+   "test": "engine/test/cards/OP01-051.test.ts > QA-OP01 Q35: with 2 of them on the field"
   },
   {
    "n": 36,
    "card": "OP01-051",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Kid's [Activate: Main] can be used with no Character of cost 3 or less in hand: the cost is paid and nothing is played.",
+   "test": "engine/test/cards/OP01-051.test.ts > QA-OP01 Q36: usable with no Character of cost 3 or less"
   },
   {
    "n": 37,
    "card": "OP01-052",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The attacking Raizo (rested by the attack) counts among the 2 rested Characters.",
+   "test": "engine/test/cards/OP01-052.test.ts > QA-OP01 Q37: the attacking Raizo"
   },
   {
    "n": 38,
@@ -214,47 +278,65 @@
   {
    "n": 40,
    "card": "OP01-057",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Setting the attacked Character active does not invalidate the attack: the target was already chosen.",
+   "test": "engine/test/cards/OP01-057.test.ts > QA-OP01 Q40: setting the attacked Character active"
   },
   {
    "n": 41,
    "card": "OP01-057",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A [Blocker] set active by it cannot block this battle: the Block Step is already over.",
+   "test": "engine/test/cards/OP01-057.test.ts > QA-OP01 Q41: a [Blocker] set active by it cannot block"
   },
   {
    "n": 42,
    "card": "OP01-059",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Character set active by this [Main] can attack again.",
+   "test": "engine/test/cards/OP01-059.test.ts > QA-OP01 Q42: the Character set active may attack again"
   },
   {
    "n": 43,
    "card": "OP01-060",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A revealed card that is not played goes back to the top of the deck face-down.",
+   "test": "engine/test/cards/OP01-060.test.ts > the play may be declined: QA-OP01 Q43"
   },
   {
    "n": 44,
    "card": "OP01-061",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A K.O. by an effect with a DON!! -1 cost that also removes the DON!! given to the Kaido Leader does not fire it: the [DON!! x1] condition is read at the K.O.",
+   "test": "engine/test/cards/OP01-061.test.ts > QA-OP01 Q44: a K.O. by DON!! -1 that returns"
   },
   {
    "n": 45,
    "card": "OP01-062",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The hand count is read after each Event resolves: at 6 cards then 5 the draw is allowed once it is down to 4 and none was drawn this turn.",
+   "test": "engine/test/cards/OP01-062.test.ts > QA-OP01 Q45: read after the Event resolved: with 6 cards; engine/test/cards/OP01-062.test.ts > QA-OP01 Q45: with 5 cards, the Event leaves 4"
   },
   {
    "n": 46,
    "card": "OP01-062",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The hand is counted after the Event's own effect: if it brings you back to 5 cards you cannot draw.",
+   "test": "engine/test/cards/OP01-062.test.ts > QA-OP01 Q46: the hand is read after the Event resolved"
   },
   {
    "n": 47,
    "card": "OP01-062",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Activating an Event's [Trigger] is not activating an Event: no draw.",
+   "test": "engine/test/cards/OP01-062.test.ts > QA-OP01 Q47: activating an Event's [Trigger]"
   },
   {
    "n": 48,
    "card": "OP01-062",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The effect activates after the Event has been activated and its effect resolved.",
+   "test": "engine/test/cards/OP01-062.test.ts > QA-OP01 Q45: read after the Event resolved: with 6 cards"
   },
   {
    "n": 49,
@@ -287,248 +369,338 @@
   {
    "n": 53,
    "card": "OP01-064",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Character card returned by this effect can still use its [Counter] in that battle.",
+   "test": "engine/test/cards/OP01-064.test.ts > QA-OP01 Q53: the returned Character card can be used for its Counter"
   },
   {
    "n": 54,
    "card": "OP01-067",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Several Crocodiles never take an Event's cost below 0.",
+   "test": "engine/test/cards/OP01-067.test.ts > QA-OP01 Q54: with several of them the cost never goes below 0"
   },
   {
    "n": 55,
    "card": "OP01-070",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Mihawk can place your own Character at the bottom of the deck.",
+   "test": "engine/test/cards/OP01-070.test.ts > QA-OP01 Q55: it can place your own Character"
   },
   {
    "n": 56,
    "card": "OP01-071",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Jinbe can place your own Character at the bottom of the deck.",
+   "test": "engine/test/cards/OP01-071.test.ts > QA-OP01 Q56: it can place your own Character"
   },
   {
    "n": 57,
    "card": "OP01-072",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Smiley's power follows the hand size, so a Counter that changes your hand changes it: the result is read at the Damage Step.",
+   "test": "engine/test/cards/OP01-072.test.ts > QA-OP01 Q57: read continuously"
   },
   {
    "n": 58,
    "card": "OP01-073",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "All 5 looked-at cards go to the top or the bottom together; you cannot split 1 on top and 4 below.",
+   "test": "engine/test/cards/OP01-073.test.ts > QA-OP01 Q58: all 5 go to the bottom together"
   },
   {
    "n": 59,
    "card": "OP01-073",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 4 or fewer cards in the deck you look at all of them; the deck is not counted as 0 while looking.",
+   "test": "engine/test/cards/OP01-073.test.ts > QA-OP01 Q59: with 4 or fewer cards in the deck"
   },
   {
    "n": 60,
    "card": "OP01-075",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Pacifista allows any number in the deck but the deck is still 50 cards, never 51 or more.",
+   "test": "engine/test/cards/OP01-075.test.ts > QA-OP01 Q60: any number of it is allowed"
   },
   {
    "n": 61,
    "card": "OP01-077",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "All 5 looked-at cards go to the top or the bottom together; you cannot split them.",
+   "test": "engine/test/cards/OP01-077.test.ts > QA-OP01 Q61: all 5 go to one end"
   },
   {
    "n": 62,
    "card": "OP01-077",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Perona's [On Play] can be used with 4 or fewer cards in the deck; the deck is not counted as 0 while looking.",
+   "test": "engine/test/cards/OP01-077.test.ts > QA-OP01 Q62: usable with 4 or fewer cards"
   },
   {
    "n": 63,
    "card": "OP01-080",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Doublefinger's [On K.O.] draw is not optional: you must draw 1 card.",
+   "test": "engine/test/cards/OP01-080.test.ts > QA-OP01 Q63: the draw is mandatory"
   },
   {
    "n": 64,
    "card": "OP01-084",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A non-blue {Baroque Works} Event can be added, not only blue ones.",
+   "test": "engine/test/cards/OP01-084.test.ts > QA-OP01 Q64: any color of Event"
   },
   {
    "n": 65,
    "card": "OP01-084",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With no {Baroque Works} Event, all 5 looked-at cards go to the bottom of the deck in any order.",
+   "test": "engine/test/cards/OP01-084.test.ts > QA-OP01 Q65: with no {Baroque Works} Event"
   },
   {
    "n": 66,
    "card": "OP01-085",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Played on the opponent's turn, the attack restriction lasts until the end of that same turn (the end of the opponent's next turn is this turn's end).",
+   "test": "engine/test/cards/OP01-085.test.ts > QA-OP01 Q66"
   },
   {
    "n": 67,
    "card": "OP01-086",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A [Counter] or [Trigger] return can pick your own Character.",
+   "test": "engine/test/cards/OP01-086.test.ts > QA-OP01 Q67: your own Character may be returned"
   },
   {
    "n": 68,
    "card": "OP01-086",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "If the attacker or the attacked Character has left the field at the end of the Counter Step, the battle ends without a Damage Step.",
+   "test": "engine/test/cards/OP01-086.test.ts > QA-OP01 Q68: returning the attacker ends the battle"
   },
   {
    "n": 69,
    "card": "OP01-087",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character played by this [Counter] cannot use [Blocker] this battle: the Block Step is already over.",
+   "test": "engine/test/cards/OP01-087.test.ts > QA-OP01 Q69: a played [Blocker] cannot block this battle"
   },
   {
    "n": 70,
    "card": "OP01-088",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "All 3 looked-at cards go to the top or the bottom together; you cannot split them.",
+   "test": "engine/test/cards/OP01-088.test.ts > QA-OP01 Q70: all 3 go to one end"
   },
   {
    "n": 71,
    "card": "OP01-088",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Event can be used with 2 or fewer cards in the deck; the deck is not counted as 0 while looking.",
+   "test": "engine/test/cards/OP01-088.test.ts > QA-OP01 Q71: usable with 2 or fewer cards"
   },
   {
    "n": 72,
    "card": "OP01-089",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Crescent Cutlass can be activated when your Leader lacks the {The Seven Warlords of the Sea} type; nothing happens.",
+   "test": "engine/test/cards/OP01-089.test.ts > QA-OP01 Q72: with another Leader type"
   },
   {
    "n": 73,
    "card": "OP01-089",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A [Counter] return can pick your own Character.",
+   "test": "engine/test/cards/OP01-089.test.ts > QA-OP01 Q73: your own Character may be returned"
   },
   {
    "n": 74,
    "card": "OP01-091",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "All DON!! on your field count for '10 DON!! cards', including those given to the Leader or Characters.",
+   "test": "engine/test/cards/OP01-091.test.ts > QA-OP01 Q74: DON!! given to cards count as on your field"
   },
   {
    "n": 75,
    "card": "OP01-093",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Ulti can be played with no cards in the DON!! deck; the cost may be paid and nothing is added.",
+   "test": "engine/test/cards/OP01-093.test.ts > QA-OP01 Q75: with an empty DON!! deck"
   },
   {
    "n": 76,
    "card": "OP01-093",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Ulti can be played even if the (1) cost of the [On Play] cannot be paid.",
+   "test": "engine/test/cards/OP01-093.test.ts > QA-OP01 Q76: playable when the (1) cannot be paid"
   },
   {
    "n": 77,
    "card": "OP01-094",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Kaido can be played with another Leader type; the DON!! -6 may be paid and nothing is K.O.'d.",
+   "test": "engine/test/cards/OP01-094.test.ts > QA-OP01 Q77: with another Leader type the DON!! -6 may be paid"
   },
   {
    "n": 78,
    "card": "OP01-094",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "'This Character' means only the card that activated the effect: another Kaido of yours is K.O.'d.",
+   "test": "engine/test/cards/OP01-094.test.ts > QA-OP01 Q78: \"this Character\" is this card alone"
   },
   {
    "n": 79,
    "card": "OP01-095",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Kyoshirou can be played with fewer than 8 DON!! on your field; nothing is drawn.",
+   "test": "engine/test/cards/OP01-095.test.ts > with 7 DON!! cards on the field nothing is drawn"
   },
   {
    "n": 80,
    "card": "OP01-095",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "All DON!! on your field count, including those given to the Leader or Characters.",
+   "test": "engine/test/cards/OP01-095.test.ts > QA-OP01 Q79/Q80"
   },
   {
    "n": 81,
    "card": "OP01-096",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "King's [On Play] can be used when only one Character can be K.O.'d.",
+   "test": "engine/test/cards/OP01-096.test.ts > QA-OP01 Q81: one target is enough"
   },
   {
    "n": 82,
    "card": "OP01-101",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Sasaki can attack with no cards in hand; the cost of the [When Attacking] simply cannot be paid.",
+   "test": "engine/test/cards/OP01-101.test.ts > QA-OP01 Q82: with an empty hand the attack still happens"
   },
   {
    "n": 83,
    "card": "OP01-101",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Sasaki's trash cost can be paid with no cards in the DON!! deck; nothing is added.",
+   "test": "engine/test/cards/OP01-101.test.ts > QA-OP01 Q83: the cost can be paid with an empty DON!! deck"
   },
   {
    "n": 84,
    "card": "OP01-102",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "You can choose not to return a DON!! card; then the [When Attacking] effect does not activate.",
+   "test": "engine/test/cards/OP01-102.test.ts > QA-OP01 Q84: the DON!! -1 may be declined"
   },
   {
    "n": 85,
    "card": "OP01-105",
    "verdict": "tested",
-   "about": "The 2 cards are chosen from the opponent's hand face-down.",
+   "about": "The opponent's hand stays face-down when you choose cards from it.",
    "test": "engine/test/cards/OP01-105.test.ts > the cards are chosen face-down: no choice is shown to either player (QA-OP01 Q85, Q86)"
   },
   {
    "n": 86,
    "card": "OP01-105",
    "verdict": "tested",
-   "about": "The opponent may rearrange their hand while the cards are chosen.",
+   "about": "The opponent can rearrange their hand while you choose (a table-top matter; the engine shows no choice).",
    "test": "engine/test/cards/OP01-105.test.ts > the cards are chosen face-down: no choice is shown to either player (QA-OP01 Q85, Q86)"
   },
   {
    "n": 87,
    "card": "OP01-105",
    "verdict": "tested",
-   "about": "The 2 cards are chosen at the same time and revealed at the same time.",
+   "about": "The 2 cards are chosen at the same time and revealed at the same time, not one by one.",
    "test": "engine/test/cards/OP01-105.test.ts > the 2 cards are chosen together and revealed together (QA-OP01 Q87)"
   },
   {
    "n": 88,
    "card": "OP01-108",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "When Kamazo is K.O.'d you can decline the DON!! -1 cost and so not K.O. a Character.",
+   "test": "engine/test/cards/OP01-108.test.ts > QA-OP01 Q88: the cost can be declined"
   },
   {
    "n": 89,
    "card": "OP01-109",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "All DON!! on your field count for '8 or more DON!!', including those given to the Leader or Characters.",
+   "test": "engine/test/cards/OP01-109.test.ts > [DON!! x1][Your Turn] with 8 DON!! on the field it gains +1000"
   },
   {
    "n": 90,
    "card": "OP01-112",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Page One's [Activate: Main] (attack active Characters) does not let it attack the turn it is played: it is not [Rush].",
+   "test": "engine/test/cards/OP01-112.test.ts > QA-OP01 Q90: played this turn it still cannot attack"
   },
   {
    "n": 91,
    "card": "OP01-113",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "When Holedem is K.O.'d you can choose not to add a DON!! card (it is 'up to 1').",
+   "test": "engine/test/cards/OP01-113.test.ts > QA-OP01 Q91: \"up to 1\""
   },
   {
    "n": 92,
    "card": "OP01-114",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "X.Drake can be played when the opponent has no hand; the cost may be paid and nothing happens.",
+   "test": "engine/test/cards/OP01-114.test.ts > QA-OP01 Q92: playable with the opponent's hand empty"
   },
   {
    "n": 93,
    "card": "OP01-114",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The owner of the hand (your opponent) chooses which card to trash.",
+   "test": "engine/test/cards/OP01-114.test.ts > [On Play] DON!! -1: the opponent trashes 1 card from their hand, their choice (QA-OP01 Q93)"
   },
   {
    "n": 94,
    "card": "OP01-115",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Elephant's Marchoo can be used with no cards in the DON!! deck.",
+   "test": "engine/test/cards/OP01-115.test.ts > QA-OP01 Q94: usable with an empty DON!! deck"
   },
   {
    "n": 95,
    "card": "OP01-116",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With no Character to play, all 5 looked-at cards go to the bottom of the deck in any order.",
+   "test": "engine/test/cards/OP01-116.test.ts > QA-OP01 Q95: with no {SMILE} Character"
   },
   {
    "n": 96,
    "card": "OP01-116",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character played by the [Trigger] has its [On Play] activate.",
+   "test": "engine/test/cards/OP01-116.test.ts > the Character is played active and its [On Play] activates (QA-OP01 Q96)"
   },
   {
    "n": 97,
    "card": "OP01-118",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The draw is not optional: you must draw 1 card.",
+   "test": "engine/test/cards/OP01-118.test.ts > QA-OP01 Q97: the draw is mandatory"
   },
   {
    "n": 98,
    "card": "OP01-119",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Thunder Bagua can be activated with no cards in the DON!! deck.",
+   "test": "engine/test/cards/OP01-119.test.ts > QA-OP01 Q98: usable with an empty DON!! deck"
   },
   {
    "n": 99,
    "card": "OP01-044",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "[Shachi & Penguin] is a different card name from [Penguin]: it cannot be played by Shachi's effect.",
+   "test": "engine/test/cards/OP01-044.test.ts > QA-OP01 Q99"
   },
   {
    "n": 100,
    "card": "OP01-050",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "[Shachi & Penguin] is a different card name from [Shachi]: it cannot be played by Penguin's effect.",
+   "test": "engine/test/cards/OP01-050.test.ts > QA-OP01 Q100"
   }
  ]
 }
