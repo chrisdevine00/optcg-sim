@@ -113,3 +113,13 @@ Every OP-07 row of OPEN-QUESTIONS "Readings taken" is the best supported reading
 - **R3 deferred** (severity 2, app): the board does not show `view.known`, so Morgans's reveal is visible only in the log. Listed in `docs/BACKLOG.md`; the Play route has 0.6 KB left under its cap, and the display belongs with the AI-data split that makes room.
 - **R4 fixed** for OP07-053 (the ruling line and its OPEN-QUESTIONS row name the order decision). The cap entry is replaced on main by the 2026-12-18 "217 KB" entry, which reports the Deploy build's measure.
 - **R5, R6 accepted** (severity 1, no card affected): noted for the next validator pass.
+
+## Re-review of the fixes (2026-12-18)
+
+**Verdict: PASS.** Scope: commit f016e74a only.
+
+- **R1.** The script now excludes `name: 'Gloriosa (Grandma Nyon)'`. Only OP07-041 and OP14-103 carry that name (override files with the official-list source; data regenerated, manifest "override: name" 13 to 15). OP17-046 and EB05-052 stay [Gloriosa]. With the script line reverted to `'Gloriosa'`, `review-op07/OP07-041-gloriosa-name.test.ts` fails (both tests); restored, it passes. The validator exception is a one-entry set (`PRINTED_PARENTHETICAL_NAMES`, that exact string); every other trailing parenthetical is still rejected. Other uses of "Gloriosa" (OP17-046, EB05-052 scripts and tests, kits, app plans and scenarios) address [Gloriosa] and are unaffected; the full suites below pass.
+- **R2.** `npm run lint` (eslint and prettier --check) passes.
+- **R4.** The OP07-053 ruling and its OPEN-QUESTIONS row now say one end for both cards, then the owner orders the pair (DECISIONS 2026-12-18); accurate against the script.
+- **Test reformatting.** Of 64 files, 59 are identical to the previous version once whitespace, commas, parentheses and quote style are ignored. The other 5 were read: OP07-019 (quote style and wrapping), OP07-042, -043, -075 (unused imports removed, wrapping), and the R1 test (`it.fails` to `it`). No logic change.
+- `npm run typecheck` clean. `vitest run cards/test engine/test/cards/OP07 engine/test/independent/cards/OP07 engine/test/cards/review-op07 engine/test/qa-ledger.test.ts`: 255 files, 8923 tests passed.
