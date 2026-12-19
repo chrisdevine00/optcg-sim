@@ -80,47 +80,65 @@
   {
    "n": 16,
    "card": "OP03-040",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent checks the Life card, then this effect activates and resolves, then the [Trigger] may be activated.",
+   "test": "engine/test/cards/OP03-040.test.ts > QA-OP03 Q16: the Life card is checked, this effect resolves, then the [Trigger] decision"
   },
   {
    "n": 17,
    "card": "OP03-041",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent checks the Life card, then this effect activates and resolves, then the [Trigger] may be activated.",
+   "test": "engine/test/cards/OP03-041.test.ts > QA-OP03 Q17: [DON!! x1] its attack deals damage: trash 7 before the [Trigger] decision"
   },
   {
    "n": 18,
    "card": "OP03-043",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "It activates on the damage of any attack of yours, not only this Character's.",
+   "test": "engine/test/cards/OP03-043.test.ts > QA-OP03 Q18, Q21: another Character's attack deals damage: trash 3, then this Character, before the [Trigger]"
   },
   {
    "n": 19,
    "card": "OP03-043",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Life card moved to the hand or trashed by an effect does not activate it.",
+   "test": "engine/test/cards/OP03-043.test.ts > QA-OP03 Q19: a Life card moved by an effect does not activate it"
   },
   {
    "n": 20,
    "card": "OP03-043",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A [Double Attack] dealing 2 damage activates it only once.",
+   "test": "engine/test/cards/OP03-043.test.ts > QA-OP03 Q20: a [Double Attack] dealing 2 damage activates it once"
   },
   {
    "n": 21,
    "card": "OP03-043",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent checks the Life card, then this effect activates and resolves, then the [Trigger] may be activated.",
+   "test": "engine/test/cards/OP03-043.test.ts > QA-OP03 Q18, Q21: another Character's attack deals damage: trash 3, then this Character, before the [Trigger]"
   },
   {
    "n": 22,
    "card": "OP03-047",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [On Play] may return a Character and decline the deck trash.",
+   "test": "engine/test/cards/OP03-047.test.ts > QA-OP03 Q22: [On Play] returns an opponent's cost 3 and may decline the deck trash"
   },
   {
    "n": 23,
    "card": "OP03-047",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent checks the Life card, then this effect activates and resolves, then the [Trigger] may be activated.",
+   "test": "engine/test/cards/OP03-047.test.ts > QA-OP03 Q23: [DON!! x1] its attack deals damage: trash 7 before the [Trigger] decision"
   },
   {
    "n": 24,
    "card": "OP03-051",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent checks the Life card, then this effect activates and resolves, then the [Trigger] may be activated.",
+   "test": "engine/test/cards/OP03-051.test.ts > QA-OP03 Q24: [DON!! x1] its attack deals damage: trash 7 before the [Trigger] decision"
   },
   {
    "n": 25,
@@ -187,7 +205,9 @@
   {
    "n": 37,
    "card": "OP03-091",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A base cost 6 Character at 1 under OP02-121 Kuzan's -5, set to 0, stays 0 when Kuzan leaves the field.",
+   "test": "engine/test/cards/OP03-091.test.ts > QA-OP03 Q37: base cost 6 at 1 under a −5, set to 0; the −5 source leaves: still 0"
   },
   {
    "n": 38,

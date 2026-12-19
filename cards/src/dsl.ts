@@ -44,6 +44,12 @@ export interface CardScript {
 export type RulesClause =
   | { donDeckSize: number }
   | { alsoNamed: string[] }
+  /**
+   * "When your deck is reduced to 0, you win the game instead of losing, according to the rules"
+   * (OP-03 wave G2, OP03-040): a Leader's rule, read at every rule processing (CR 9-2-1-2); a
+   * negated Leader loses it (QA-OP09 Q28, Q33, Q37: a negated Nami with an empty deck loses).
+   */
+  | { deckOutWins: true }
   | { anyNumberInDeck: true }
   | { deckRestriction: Filter };
 
@@ -166,6 +172,17 @@ export type AutoTiming =
    * is not taken.
    */
   | { event: 'damageTaken'; owner: P }
+  /**
+   * "When you deal damage to your opponent's Life" (OP-03 wave G1, OP03-043), or with
+   * `attacker: 'self'` "when this Leader's / Character's attack deals damage to your opponent's
+   * Life" (OP03-040, -041, -047, -051): a battle damage dealt by the watcher's controller (by the
+   * watching card's attack with `attacker`) that takes at least one Life card (a [Banish] trash
+   * included). It fires once per damage (a [Double Attack] is one, QA-OP03 Q20), when the first
+   * Life card is checked, and it resolves before that card's [Trigger] is offered (QA-OP03 Q16,
+   * Q17, Q21, Q23, Q24): the card-specific ruling ahead of CR 8-6-2. A Life card moved by an
+   * effect, or effect damage, is not it (Q19).
+   */
+  | { event: 'damageDealt'; attacker?: 'self' }
   | { event: 'lifeBecameZero'; owner: P }
   /**
    * "When one of your Characters is K.O.'d" (`owner` absent or `you`), or "when one of your
@@ -579,8 +596,11 @@ export interface Take {
   pick: Pick;
   filter?: Filter;
   reveal?: true;
-  /** `play`: play the taken Characters for free, rested with `rested` (G17). */
-  to: 'hand' | 'lifeTop' | 'play';
+  /**
+   * `play`: play the taken Characters for free, rested with `rested` (G17). `trash`: "trash up to
+   * N cards" from the looked-at cards (OP-03 wave G4, OP03-083), face-up, public.
+   */
+  to: 'hand' | 'lifeTop' | 'play' | 'trash';
   rested?: true;
   /** With `to: 'lifeTop'`: the card goes face-up, public (ST-10-14 wave G5, ST13-002). */
   faceUp?: true;
@@ -696,6 +716,12 @@ export type Action =
   | { power: { target: Selector; amount: Num; duration: Duration } }
   | { setBasePower: { target: Selector; value: Num; duration: Duration } }
   | { cost: { target: Selector; amount: Num; duration: Duration } }
+  /**
+   * "Set the cost of ... to N" (OP-03 wave G3, OP03-091): a base-stage set, as `setBasePower` is for
+   * power. Every `cost` change, before or after, still applies over it and the result floors at 0,
+   * so a set to 0 stays 0 when a −cost source leaves (QA-OP03 Q37) and a later +2 reads 2.
+   */
+  | { setCost: { target: Selector; value: Num; duration: Duration } }
   | { playCost: { next: Filter; from: 'hand'; amount: number; window: 'thisTurn'; uses: 1 } }
   | {
       giveDon: {

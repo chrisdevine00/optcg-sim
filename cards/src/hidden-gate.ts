@@ -113,6 +113,7 @@ function actionPrompts(a: Action, out: string[]): void {
       selPrompts(a.skipRefresh, out);
   } else if ('power' in a) selPrompts(a.power.target, out);
   else if ('setBasePower' in a) selPrompts(a.setBasePower.target, out);
+  else if ('setCost' in a) selPrompts(a.setCost.target, out);
   else if ('cost' in a) selPrompts(a.cost.target, out);
   else if ('giveDon' in a) {
     selPrompts(a.giveDon.to, out);
