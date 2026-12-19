@@ -1,6 +1,6 @@
 # OP-03 scripting, group 3 of 5: readings
 
-Started: Sat Dec 19 12:33 EST 2026. Ended: Sat Dec 19 12:50 EST 2026 (about 17 minutes).
+Started: Sat Dec 19 12:33 EST 2026. Ended: Sat Dec 19 13:08 EST 2026 (about 35 minutes, much of it waiting on a loaded machine).
 
 Cards: OP03-042, 045, 049, 050, 053, 054, 055, 056, 057, 059, 060, 062, 063, 064, 065, 066, 067, 068, 069 (19 cards, all `verified: true`). OP03-065 is a [Blocker]-only card: a verified override with `keywords: ["Blocker"]`, no script. 18 scripts, none left unscripted, no gap used. Every card's data text, [Trigger] and types were compared by hand with the cached official card list (series 569103): all match; the OP03-042 bracket fix agrees with the official list. Printed keywords added to the overrides: [Blocker] on 045, 050, 063, 065; [Banish] on 068. One line per reading, with the card text.
 
