@@ -1,0 +1,22 @@
+{
+  "id": "OP04-046",
+  "verified": false,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569104",
+      "date": "2026-12-19",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "reveal a total of 2 [Plague Rounds]",
+      "replace": "reveal a total of up to 2 [Plague Rounds]",
+      "note": "Upstream lost \"up to\"; the official list and Limitless print \"a total of up to 2\" (QA-OP04 Q33).",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569104"
+    }
+  ],
+  "note": "Fix from the every-card OP-04 audit (2026-12-19, docs/research/m6b-audit/OP-04.md section 5); read by hand against the official list and Limitless; verify against the official list at scripting."
+}

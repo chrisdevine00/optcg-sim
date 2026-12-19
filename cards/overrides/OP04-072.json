@@ -1,0 +1,20 @@
+{
+  "id": "OP04-072",
+  "verified": false,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569104",
+      "date": "2026-12-19",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "fields": {
+    "name": {
+      "value": "Mr.5(Gem)",
+      "upstream": "Mr.5",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569104"
+    }
+  },
+  "note": "Fix from the every-card OP-04 audit (2026-12-19, docs/research/m6b-audit/OP-04.md section 5); read by hand against the official list and Limitless; verify against the official list at scripting."
+}

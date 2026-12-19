@@ -2621,12 +2621,20 @@
    "rarity": "UC",
    "set": "OP-04",
    "block": 1,
-   "effectText": "[On Play] If your Leader has the [Animal Kingdom Pirates] type, look at 7 cards from the top of your deck; reveal a total of 2 [Plague Rounds] or [Ice Oni] cards and add them to your hand. Then, place the rest at the bottom of your deck in any order.",
+   "effectText": "[On Play] If your Leader has the [Animal Kingdom Pirates] type, look at 7 cards from the top of your deck; reveal a total of up to 2 [Plague Rounds] or [Ice Oni] cards and add them to your hand. Then, place the rest at the bottom of your deck in any order.",
    "triggerText": null,
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "reveal a total of 2 [Plague Rounds]",
+     "to": "reveal a total of up to 2 [Plague Rounds]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569104"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP04-046",
@@ -3837,7 +3845,7 @@
   },
   {
    "id": "OP04-069",
-   "name": "Mr.2.Bon.Kurei",
+   "name": "Mr.2.Bon.Kurei(Bentham)",
    "category": "Character",
    "colors": [
     "Purple"
@@ -3860,7 +3868,15 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Mr.2.Bon.Kurei",
+     "to": "Mr.2.Bon.Kurei(Bentham)",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569104"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP04-069",
@@ -3887,7 +3903,7 @@
   },
   {
    "id": "OP04-070",
-   "name": "Mr.3",
+   "name": "Mr.3(Galdino)",
    "category": "Character",
    "colors": [
     "Purple"
@@ -3910,7 +3926,15 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Mr.3",
+     "to": "Mr.3(Galdino)",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569104"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP04-070",
@@ -3937,7 +3961,7 @@
   },
   {
    "id": "OP04-071",
-   "name": "Mr.4",
+   "name": "Mr.4(Babe)",
    "category": "Character",
    "colors": [
     "Purple"
@@ -3960,7 +3984,15 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Mr.4",
+     "to": "Mr.4(Babe)",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569104"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP04-071",
@@ -3987,7 +4019,7 @@
   },
   {
    "id": "OP04-072",
-   "name": "Mr.5",
+   "name": "Mr.5(Gem)",
    "category": "Character",
    "colors": [
     "Purple"
@@ -4010,7 +4042,15 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Mr.5",
+     "to": "Mr.5(Gem)",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569104"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP04-072",
@@ -4927,8 +4967,9 @@
     "Strike"
    ],
    "types": [
-    "Giant New Giant Pirate Crew",
-    "Dressrosa"
+    "Giant",
+    "Dressrosa",
+    "New Giant Pirates"
    ],
    "rarity": "UC",
    "set": "OP-04",
@@ -4938,7 +4979,15 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "types",
+     "kind": "override",
+     "from": "[\"Giant New Giant Pirate Crew\",\"Dressrosa\"]",
+     "to": "[\"Giant\",\"Dressrosa\",\"New Giant Pirates\"]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569104"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP04-088",
@@ -5973,7 +6022,7 @@
    "counter": 1000,
    "life": null,
    "attributes": [
-    "Ranged"
+    "Strike"
    ],
    "types": [
     "The Vinsmoke Family"
@@ -5983,10 +6032,20 @@
    "block": 1,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
    "triggerText": "You may trash 1 card from your hand: Play this card.",
-   "keywords": [],
+   "keywords": [
+    "Blocker"
+   ],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "attributes",
+     "kind": "override",
+     "from": "[\"Ranged\"]",
+     "to": "[\"Strike\"]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569104"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP04-104",
