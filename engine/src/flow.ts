@@ -683,6 +683,7 @@ function runBattle(d: Draft): void {
       // CR 7-1-5-1, 7-1-5-2: the battle ends; end-of-battle effects activate.
       b.step = 'endExpire';
       fireFor(d, [s.active, other(s.active)], 'endOfBattle', (q) => fieldCards(d, q));
+      fireBattleEnded(d, b.attacker, b.target);
       return;
     case 'endExpire':
       // CR 7-1-5-3, 7-1-5-4: battle effects end, turn player's first; then back to Main.
@@ -1008,6 +1009,9 @@ function runKo(d: Draft, f: Extract<Frame, { f: 'ko' }>): void {
         : w.owner === 'any' || (w.owner === 'opponent' ? p !== owner : p === owner)) &&
       // "When one of your Characters is K.O.'d": a K.O.'d Stage is not a Character.
       d.s.defs[d.s.cards[nid]!.card]!.category === 'Character' &&
+      // "When this Character battles and K.O.'s ..." (OP-04 wave G2): a battle K.O. whose attacker
+      // is the watcher (CR 7-1-4-1-2; only the attacker's win K.O.'s a Character in a battle).
+      (w.inBattleWith !== 'self' || (f.cause.kind === 'battle' && f.src === card)) &&
       matches({ s: d.s, you: p, self: card, live: true, lki: { id: nid, ...lki } }, nid, w.filter),
     'koed',
   );
@@ -1393,6 +1397,39 @@ export function fieldCards(d: Draft, p: PlayerId): InstanceId[] {
 
 type TimingMatch = (when: AutoTiming, card: InstanceId, controller: PlayerId) => boolean;
 
+/**
+ * "At the end of a battle in which this Character battles your opponent's Character with …" (OP-04
+ * wave G1, OP04-047): the attacker and the target watch for each other. The other card must still
+ * be a Character on the field of the watcher's opponent and match the filter now (a Character
+ * K.O.'d in the battle is in the trash with a new id, QA-OP04 Q34); it is the event's subject.
+ * Nothing is fired, and nothing in the state changes, when neither card has such a timing.
+ */
+function fireBattleEnded(d: Draft, attacker: InstanceId, target: InstanceId): void {
+  const otherOf = (id: InstanceId) => (id === attacker ? target : attacker);
+  fire(
+    d,
+    [d.s.active, other(d.s.active)],
+    (q) =>
+      [attacker, target].filter(
+        (id) => d.s.cards[id]?.owner === q && ON_FIELD.has(d.s.cards[id]!.zone),
+      ),
+    (w, card, p) => {
+      if (typeof w !== 'object' || w.event !== 'battleEnded') return false;
+      const o = d.s.cards[otherOf(card)];
+      return (
+        !!o &&
+        o.zone === 'characters' &&
+        o.owner !== p &&
+        matches({ s: d.s, you: p, self: card, live: true }, otherOf(card), w.battledWith)
+      );
+    },
+    'battleEnded',
+    undefined,
+    undefined,
+    otherOf,
+  );
+}
+
 const subjectMemo = new WeakMap<object, boolean>();
 /** Does an ability select the event's subject (`lki: 'subject'`, D9)? Read once per ability. */
 function readsSubject(ab: Ability): boolean {
@@ -1431,7 +1468,8 @@ export function fire(
   label: string,
   shared?: number,
   ev?: Ev,
-  subject?: InstanceId,
+  /** The event's card (D9), or per watcher (`battleEnded`: the other card of the battle). */
+  subject?: InstanceId | ((card: InstanceId) => InstanceId),
 ): void {
   let added: State['pending'] | null = null;
   let batch = shared ?? -1;
@@ -1447,7 +1485,8 @@ export function fire(
         if (ab.oncePerTurn && d.s.oncePerTurn.includes(`${id}/${ab.id}`)) continue;
         // The card the event is about travels with the pending effect only when the ability reads it
         // (`lki: 'subject'`, D9), so the state of every other game is exactly as it was.
-        const here = subject !== undefined && readsSubject(ab) ? { ...ev, subject } : ev;
+        const subj = typeof subject === 'function' ? subject(id) : subject;
+        const here = subj !== undefined && readsSubject(ab) ? { ...ev, subject: subj } : ev;
         // Only the conditions tied to the event are read now: [DON!! xN] and the turn (CR 8-3-2-3)
         // and the K.O.'s cause. The rest are read when it activates (CR 8-4-1-1): an effect that
         // resolves first can make them true (official Q&A, OP11-043 Ichiji).

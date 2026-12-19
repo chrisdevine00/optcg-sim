@@ -348,6 +348,10 @@ function numOf(c: Ctx, n: Num): number {
   if ('targetPower' in n)
     return c.target && s.cards[c.target] ? Math.max(0, dvOf(c, c.target).power ?? 0) : 0;
   if ('donGivenToTarget' in n) return (c.target && s.cards[c.target]?.don) || 0;
+  // The attacking card's current power (OP-04 wave G3, OP04-069); 0 with no battle or once the
+  // attacker has left the field (its id is gone, CR 3-1-6).
+  if ('attackerPower' in n)
+    return s.battle && s.cards[s.battle.attacker] ? (dvOf(c, s.battle.attacker).power ?? 0) : 0;
   if ('sum' in n) return n.sum.reduce((a: number, x) => a + num(c, x), 0);
   // "For every 5 cards in your trash" (G23): the whole number of times it fits.
   if ('div' in n) return Math.floor(num(c, n.div[0]) / n.div[1]);

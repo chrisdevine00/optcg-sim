@@ -13,17 +13,11 @@
       "use": "cross-check"
     }
   ],
-  "keywords": [
-    "Blocker"
-  ],
+  "keywords": ["Blocker"],
   "fields": {
     "attributes": {
-      "value": [
-        "Strike"
-      ],
-      "upstream": [
-        "Ranged"
-      ],
+      "value": ["Strike"],
+      "upstream": ["Ranged"],
       "source": "https://en.onepiece-cardgame.com/cardlist/?series=569104"
     }
   },

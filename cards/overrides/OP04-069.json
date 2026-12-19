@@ -1,6 +1,6 @@
 {
   "id": "OP04-069",
-  "verified": false,
+  "verified": true,
   "sources": [
     {
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569104",
@@ -16,5 +16,5 @@
       "source": "https://en.onepiece-cardgame.com/cardlist/?series=569104"
     }
   },
-  "note": "Fix from the every-card OP-04 audit (2026-12-19, docs/research/m6b-audit/OP-04.md section 5); read by hand against the official list and Limitless; verify against the official list at scripting."
+  "note": "Fix from the every-card OP-04 audit (2026-12-19, docs/research/m6b-audit/OP-04.md section 5); name, stats, types, text and [Trigger] read by hand against the official list on 2026-12-19 (OP-04 engine wave)."
 }

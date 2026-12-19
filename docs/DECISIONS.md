@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-19 — OP-04 engine wave: an end-of-battle watcher with the battled card as subject, a battle-K.O. qualifier, the attacker's power; G4 stays script-side
+
+- **Context:** the OP-04 audit's four S gaps (`docs/research/m6b-wave-op04.md`): OP04-047 Ice Oni (G1), OP04-086 Chinjao (G2), OP04-069 Mr.2.Bon.Kurei(Bentham) (G3), OP04-048 Sasaki (G4).
+- **Decision:** G1 is a DSL timing `{ event: 'battleEnded'; battledWith }`, fired at the `end` step of `runBattle` for the attacker and the target, whose other card (an opponent's Character still on the field, matched then) is the event's subject; `fire` takes the subject per watcher. G2 is `inBattleWith: 'self'` on `koed`, matched against the K.O. frame's cause and battle source. G3 is the number `{ attackerPower: true }`, valid where `attackerIs` is. G4 needs no engine change: `moveCard` rekeys only a card leaving the field, so `refCount` over a hand moved into the deck still counts the cards; the `refCount` doc comment now states the pattern and its trap (a move off the field counts 0).
+- **Versions:** no recorded game changes (every new form is read only by the new scripts); ENGINE_VERSION unchanged (0.5.23).
+- **Rejected:** making the engine-only `endOfBattle` a public named timing (it cannot name the other card or filter it); having the `move` action record `f.n` for G4 as the audit proposed (no need, and it would change what `refCount` reads for a field move, where the current "what is left" reading is used); reading the attacker's power in the runtime as "do nothing" for a gone attacker (the script's `if` on `attackerIs` says it without a special case).
+
 ## 2026-12-19 — A replaced Life-to-hand move did not happen: costs are not paid and "If you do" fails
 
 - **Context:** review m6b-ST-10-14 R2. G1 (ST13-003) redirects a face-up Life card bound for the hand to the deck bottom in `moveCard`, but only `lifeToHandCost`'s count form checked where the card went. The `lifeTopOrBottom` and `lifeTop` branches of `move` set `acted` whatever happened, and an accepted `may` counted as done, so OP08-116 Burn Bazooka under ST13-003 still ran "If you do, add ... to the top of your Life cards face-up" after its face-up card went to the deck.
