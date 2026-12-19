@@ -128,3 +128,17 @@ Branch `cards/OP-06`, runbook step g. Each finding is its own commit.
 - **R5 (fixed):** `payFromActive` in `engine/test/independent/helpers.ts` now acts only when the decision's `purpose` is `cost`. The two OP06-035 `it.fails` are plain `it` tests with the choices made through `g.act` (1 Character + 1 DON!!, and 2 Characters with the opponent holding active DON!!). `DISAGREEMENTS-OP-06-g2.md` has a "Resolved" note. The helper change was run against all of `engine/test/independent`: no other test changed.
 - **R6 (fixed):** `engine/test/cards/OP09-101.test.ts` has a test with an opponent Character whose replacement is "if this would be removed by your opponent's effect, instead rest this Character": Kuzan's placement cost sees it as an opponent effect, the Character stays (rested), the cost is not paid, nothing is trashed.
 - **R7 (fixed):** `m6b-wave-op06.md` "Results" no longer claims the Play route passes (it points at R2); the g2 and g4 disagreement files carry their resolution notes.
+
+## Re-review of the fixes
+
+Scope: commits `75a21e84..f6d9881b` on `cards/OP-06` (head e355f17e). Verdict: **PASS**.
+
+- **R1:** mode 1 (K.O.) adds no Life card, mode 2 does; agrees with Q61. With only the script change reverted, 4 tests fail (the review test, the independent test, and 2 author tests); restored.
+- **R2:** `npm run build` passes. Route Play 206.7 KB gz, cap 217.0.
+- **R3:** the three unused imports are gone; `npm run lint` and `npm run typecheck` pass.
+- **R4:** ledger Q50 (OP06-106, face-down, not shown) and Q51 (OP06-107, OP01-041 wording) match `qa_op06.txt`. Hiyori's misread `it.fails` is gone.
+- **R5:** `payFromActive` answers only `purpose: 'cost'` decisions. Both Hody Jones tests make the mixed or two-Character pick through `g.act` and assert the outcome.
+- **R6:** the OP09-101 replacement test is real and passes.
+- **R7:** the stale bundle line is corrected and the disagreement notes carry resolutions.
+
+Tests: 254 files, 9405 tests pass (the requested set, the review folder, OP09-101, and the QA ledger test).
