@@ -15,82 +15,115 @@
   {
    "n": 3,
    "card": "OP05-002",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Belo Betty's +3000 cannot be given to the Leader; only qualifying Characters.",
+   "test": "engine/test/cards/OP05-002.test.ts > a Character with a [Trigger] qualifies without the type; a plain non-{Revolutionary Army} one does not; the Leader never does (Q3)"
   },
   {
    "n": 4,
    "card": "OP05-003",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "If the 7000 Character is lost before Inazuma attacks, Inazuma has no [Rush] and cannot attack.",
+   "test": "engine/test/cards/OP05-003.test.ts > Q4: when the 7000 Character is lost before attacking, [Rush] is lost and it cannot attack"
   },
   {
    "n": 5,
    "card": "OP05-003",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "If the condition stops holding during the battle, the battle proceeds as is.",
+   "test": "engine/test/cards/OP05-003.test.ts > Q5: if the condition stops holding during the battle, the battle proceeds as is"
   },
   {
    "n": 6,
    "card": "OP05-003",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A 7000 Character gained later in the turn gives Inazuma [Rush], so it can attack.",
+   "test": "engine/test/cards/OP05-003.test.ts > Q6: a 7000 Character gained later in the turn gives [Rush] (a buff counts: current power)"
   },
   {
    "n": 7,
    "card": "OP05-005",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [When Attacking] -1000 power works with a Leader that is not {Revolutionary Army}.",
+   "test": "engine/test/cards/OP05-005.test.ts > Q7 [When Attacking]: with 7000 power, -1000 power even with a Leader that is not {Revolutionary Army}"
   },
   {
    "n": 8,
    "card": "OP05-007",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [On Play] may K.O. a single Character with 4000 power.",
+   "test": "engine/test/cards/OP05-007.test.ts > Q8: a single Character of exactly 4000 power may be K.O.d; 5000 is not offered"
   },
   {
    "n": 9,
    "card": "OP05-007",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A -2000 power Character and a 6000 power Character (total 4000) may both be K.O.'d.",
+   "test": "engine/test/cards/OP05-007.test.ts > Q9: a -2000 power Character and a 6000 power Character together (4000) may both be K.O.d"
   },
   {
    "n": 10,
    "card": "OP05-008",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Both DON!! go to one card; they cannot be split between the Leader and a Character.",
+   "test": "engine/test/cards/OP05-008.test.ts > Q10: both DON!! go to ONE card (here a Character), not one each to the Leader and a Character"
   },
   {
    "n": 11,
    "card": "OP05-019",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The -4000 may go to one Character and the K.O. to a different Character with 0 power or less.",
+   "test": "engine/test/cards/OP05-019.test.ts > Q11: the K.O. may take a different Character than the one lowered"
   },
   {
    "n": 12,
    "card": "OP05-022",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Leader that blocked and loses the battle takes damage.",
+   "test": "engine/test/cards/OP05-022.test.ts > Q12: a Leader that blocked and loses the battle takes damage"
   },
   {
    "n": 13,
    "card": "OP05-030",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character K.O. replaced by Rosinante's trash is still a battle K.O.: the battle happens and the Character is trashed instead (so the opponent's battle effects can activate).",
+   "test": "engine/test/cards/OP05-030.test.ts > Q13: covers a K.O. in battle (any cause); the battle still happened, the Character is trashed instead",
+   "note": "ST02-010 Basil Hawkins is not scripted; the test checks the battle still happens and the replacement applies."
   },
   {
    "n": 14,
    "card": "OP05-030",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "One use of Rosinante's replacement covers both rested Characters of one K.O. effect.",
+   "test": "engine/test/cards/OP05-030.test.ts > Q14: one use covers both rested Characters of one K.O. effect"
   },
   {
    "n": 15,
    "card": "OP05-030",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character trashed instead is not K.O.'d, so an opponent's \"Character is K.O.'d\" effect (Rob Lucci) does not activate.",
+   "test": "engine/test/cards/OP05-030.test.ts > replaced by the trash: the watcher does not fire"
   },
   {
    "n": 16,
    "card": "OP05-031",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The attacking Buffalo counts as one of the 2 rested Characters, so it can set a rested cost-1 Character active.",
+   "test": "engine/test/cards/OP05-031.test.ts > Q16: the attacking Buffalo (rested by attacking) counts: Buffalo + 1 other rested Character is 2"
   },
   {
    "n": 17,
    "card": "OP05-032",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character K.O.'d at the same time as Pica may be the one rested to prevent Pica's K.O.",
+   "test": "engine/test/cards/OP05-032.test.ts > Q17: a Character K.O.ed at the same time as Pica may be the one rested; Pica stays"
   },
   {
    "n": 18,
    "card": "OP05-039",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "K.O.ing the attacking Character with the [Counter] ends the battle without a Damage Step.",
+   "test": "engine/test/cards/OP05-039.test.ts > Q18: K.O.ing the attacking Character (rested by attacking) ends the battle with no Damage Step"
   },
   {
    "n": 19,
@@ -105,82 +138,114 @@
   {
    "n": 21,
    "card": "OP05-047",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 4 or more cards in hand the [On Block] gives no +1000 power and no draw.",
+   "test": "engine/test/cards/OP05-047.test.ts > Q21: with 4 or more cards in hand there is no draw and no +1000 (the power is inside the condition)"
   },
   {
    "n": 22,
    "card": "OP05-047",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The hand is read when [On Block] resolves; dropping to 3 cards in the Counter Step does not enable it.",
+   "test": "engine/test/cards/OP05-047.test.ts > Q22: the hand is read when [On Block] resolves; losing cards to Counters in the Counter Step does not enable it"
   },
   {
    "n": 23,
    "card": "OP05-058",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Hands are trashed down to 5 by the turn player first, then the opponent.",
+   "test": "engine/test/cards/OP05-058.test.ts > Q23: then each player trashes down to 5, the turn player first"
   },
   {
    "n": 24,
    "card": "OP05-058",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The turn player orders their Characters to the deck bottom first, then the opponent.",
+   "test": "engine/test/cards/OP05-058.test.ts > Q24: with 2 Characters to place, each owner orders their own, the turn player first"
   },
   {
    "n": 25,
    "card": "OP05-062",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "O-Nami's [Blocker] needs 10 DON!! when it is declared; at 9 it cannot block.",
+   "test": "engine/test/cards/OP05-062.test.ts > boundary: with 9 DON!! it has no [Blocker] (Q25: read when the Blocker is declared)"
   },
   {
    "n": 26,
    "card": "OP05-062",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "O-Nami is not treated as having the card name Nami.",
+   "test": "engine/test/cards/OP05-062.test.ts > Q26: O-Nami is not treated as named [Nami]"
   },
   {
    "n": 27,
    "card": "OP05-075",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A second Mr.1 played by the effect cannot use its own [On Your Opponent's Attack] against the same attack.",
+   "test": "engine/test/cards/OP05-075.test.ts > Q27: a second Mr.1 played by this effect cannot use its own ability against the same attack"
   },
   {
    "n": 28,
    "card": "OP05-079",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opponent (not the player who activated the effect) chooses which trash cards go to the deck bottom.",
+   "test": "engine/test/cards/OP05-079.test.ts > [On Play]: the opponent places 3 cards from their trash at the bottom of their deck (Q28: they choose)"
   },
   {
    "n": 29,
    "card": "OP05-082",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 5 or fewer cards in the opponent's hand the cost is still paid; the opponent trashes nothing.",
+   "test": "engine/test/cards/OP05-082.test.ts > Q29: with 5 or fewer cards in their hand the cost is still paid and nothing is trashed"
   },
   {
    "n": 30,
    "card": "OP05-084",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Playing a non-{Celestial Dragons} Character ends the -4 cost at once, so its [On Play] does not see the reduction.",
+   "test": "engine/test/cards/OP05-084.test.ts > Q30: playing a non-{Celestial Dragons} Character removes it at once"
   },
   {
    "n": 31,
    "card": "OP05-086",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Vivi's [Blocker] needs 10 cards in the trash when declared; at 9 she cannot block.",
+   "test": "engine/test/cards/OP05-086.test.ts > boundary (Q31): with 9 cards it has no [Blocker]"
   },
   {
    "n": 32,
    "card": "OP05-087",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Choosing a Character that cannot be K.O.'d by effects: it is not K.O.'d and the -5 cost is not given.",
+   "test": "engine/test/cards/OP05-087.test.ts > Q32: a Character that cannot be K.O.'d by effects is not K.O.'d and the reduction does not happen"
   },
   {
    "n": 33,
    "card": "OP05-087",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A K.O. replaced by resting the Leader is not a K.O.: the -5 cost is not given.",
+   "test": "engine/test/cards/OP05-087.test.ts > Q33: a K.O. replaced (Leader rested instead) is no payment and the reduction does not happen"
   },
   {
    "n": 34,
    "card": "OP05-091",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The black Character just added to hand may be the one played rested.",
+   "test": "engine/test/cards/OP05-091.test.ts > the card just added may be the one played (Q&A OP05 Q34)"
   },
   {
    "n": 35,
    "card": "OP05-092",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Playing a non-{Celestial Dragons} Character ends the -6 cost at once, so its [On Play] does not see the reduction.",
+   "test": "engine/test/cards/OP05-092.test.ts > playing a non-{Celestial Dragons} Character switches it off at once"
   },
   {
    "n": 36,
    "card": "OP05-095",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 14 cards in the trash the Event itself makes 15, so the [Counter] K.O. works.",
+   "test": "engine/test/cards/OP05-095.test.ts > with 14 cards the Event itself makes 15 (Q&A OP05 Q36)"
   },
   {
    "n": 37,
@@ -230,7 +295,9 @@
   {
    "n": 44,
    "card": "OP05-101",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With no [Holly] revealed, a [Holly] in hand can still be played.",
+   "test": "engine/test/cards/OP05-101.test.ts > with no [Holly] among the 5 cards a [Holly] in the hand can still be played (Q&A OP05 Q44)"
   },
   {
    "n": 45,
@@ -240,7 +307,9 @@
   {
    "n": 46,
    "card": "OP05-109",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Pagaya's effect also activates when the opponent activates a [Trigger].",
+   "test": "engine/test/cards/OP05-109.test.ts > the opponent's [Trigger] counts too, on your own turn (Q&A OP05 Q46)"
   },
   {
    "n": 47,
@@ -250,7 +319,9 @@
   {
    "n": 48,
    "card": "OP05-002",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character whose effect is negated is no longer treated as having a [Trigger].",
+   "test": "engine/test/cards/OP05-002.test.ts > Q48: a Character whose [Trigger] is negated is no longer a Character with a [Trigger]"
   }
  ]
 }
