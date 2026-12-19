@@ -27,7 +27,7 @@ Goal: every English card released by 2026-12-18 plays fully, in Standard and Ext
 - [ ] Task 16: the 16 held cards
 - [ ] Task 17: Done, and the readings with the owner
 
-**Next: Task 7 (OP-06), step c engine wave (running, based on `cards/OP-07`), then review.** `cards/OP-06` (worktree `.claude/worktrees/batch-OP-06`): 101 cards scripted, ~916 independent tests (2 disagreements: OP06-035 Hody Jones's mixed Character/DON!! pick, OP06-116 Reject's "Then"), Q&A ledger done (Q50 OP06-106 Hiyori vs OP01-041 Momonosuke is an engine-gap `it.fails`). OP-05 audited (6 gaps, one L: OP05-119 extra turn). A fresh session: merge finished `worktree-agent-*` branches into their set's batch branch, then continue the runbook.
+**Next: Task 7 (OP-06), step g fix round (running), then h.** `cards/OP-06` (worktree `.claude/worktrees/batch-OP-06`) is at 100% with the engine wave; review FAIL (R1 sev3 Reject's "Then", R2 sev3 Play 2 bytes over 217 KB); a bundle-trim branch is being built on main's base to make room. OP-05 (Task 8): text fixes on main (90d8bb29), scripting groups 1 to 4 running; its wave waits for OP-06 (G5 reuses the shuffle). EB-01 (Task 9): audited (4 small gaps), text fixes on main (2bf6da04), scripting groups 1 and 2 running. Open on main: CI run 50428078970 failed one e2e layout check by 0.002 px (`app/e2e/m11-board.spec.ts:34`); watching whether it repeats. A fresh session: merge finished `worktree-agent-*` branches into their set's batch branch, then continue the runbook.
 
 ## Design revisions (2026-12-09): slices 3 to 17 done; the owner asked (2026-12-10) for the slices to run without a stop between them
 
