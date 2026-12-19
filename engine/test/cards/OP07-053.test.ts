@@ -29,6 +29,9 @@ describe('OP07-053 Portgas.D.Ace', () => {
     expectDecision(g, 'choose', 'p1');
     pick(g, [g.find('p1', 'hand', V.c1), g.find('p1', 'hand', V.c2)]);
     option(g, 'bottom');
+    // "In any order" (review m6b-OP-08 R3): the owner orders the pair.
+    expectDecision(g, 'order', 'p1');
+    g.act({ type: 'order', first: g.find('p1', 'hand', V.c1) });
     expect(hand(g, 'p1')).toEqual([BLUE, BLUE]);
     const deck = g.zone('p1', 'deck').map((c) => c.card);
     expect(deck).toHaveLength(4);
@@ -41,6 +44,8 @@ describe('OP07-053 Portgas.D.Ace', () => {
     const g = start();
     pick(g, [g.find('p1', 'hand', V.c1), g.find('p1', 'hand', V.c2)]);
     option(g, 'top');
+    expectDecision(g, 'order', 'p1');
+    g.act({ type: 'order', first: g.find('p1', 'hand', V.c1) });
     const deck = g.zone('p1', 'deck').map((c) => c.card);
     expect(deck.slice(0, 2).sort()).toEqual([V.c1, V.c2].sort());
     expect(deck[3]).toBe(V.c3);
@@ -50,6 +55,8 @@ describe('OP07-053 Portgas.D.Ace', () => {
     const g = start();
     pick(g, [g.find('p1', 'hand', BLUE), g.find('p1', 'hand', V.c1)]);
     option(g, 'bottom');
+    expectDecision(g, 'order', 'p1');
+    g.act({ type: 'order', first: g.find('p1', 'hand', V.c1) });
     expect(hand(g, 'p1').sort()).toEqual([BLUE, V.c2].sort());
   });
 });

@@ -42,9 +42,13 @@ const deckTop = (g: TestGame, n = 2) => g.zone('p1', 'deck').slice(0, n).map((c)
 const deckBottom = (g: TestGame, n = 2) => g.zone('p1', 'deck').slice(-n).map((c) => c.card);
 
 function place(g: TestGame, cards: string[], where: 'top' | 'bottom') {
-  choose(g, cards.map((c) => g.find('p1', 'hand', c)));
+  const ids = cards.map((c) => g.find('p1', 'hand', c));
+  choose(g, ids);
   expect(optionChoices(g)).toContain(where);
   act(g, { type: 'pick', choice: { option: where } });
+  // "In any order" (review m6b-OP-08 R3): the owner orders the pair.
+  expect(decision(g)?.kind).toBe('order');
+  act(g, { type: 'order', first: ids[0]! });
 }
 
 describe('OP07-053 Portgas.D.Ace: [Blocker]', () => {
@@ -91,7 +95,7 @@ describe('OP07-053 Portgas.D.Ace: [On Play] draw 2, then place 2 hand cards at t
     expect([d.min, d.max]).toEqual([2, 2]);
   });
 
-  it.fails('"in any order": both orders of the two placed cards on top can be reached', () => {
+  it('"in any order": both orders of the two placed cards on top can be reached', () => {
     const g = game();
     play(g, g.find('p1', 'hand', C.ace));
     const out = outcomes(g, 'p1', (x) => deckTop(x).join('>'));
