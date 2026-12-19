@@ -27,7 +27,7 @@ Goal: every English card released by 2026-12-18 plays fully, in Standard and Ext
 - [ ] Task 16: the 16 held cards
 - [ ] Task 17: Done, and the readings with the owner
 
-**Next: Task 12 (OP-03), step d (scripting groups 1 to 3 and the engine wave, G1 to G4, running on `cards/OP-03`, worktree `.claude/worktrees/batch-OP-03`; groups 4 and 5 next).** Ledger: `.superpowers/sdd/2026-12-18-every-card/progress.md`.
+**Next: Task 12 (OP-03), step h (review fix round merged; full gate running on `cards/OP-03`, worktree `.claude/worktrees/batch-OP-03`; then merge to `main`, STATUS line, push). Task 13 (OP-02) in parallel: audit done, engine wave merged, scripting groups 2 and 3 merged, 1, 4 and 5 running on `cards/OP-02`, worktree `.claude/worktrees/batch-OP-02`.** Ledger: `.superpowers/sdd/2026-12-18-every-card/progress.md`.
 
 ## Design revisions (2026-12-09): slices 3 to 17 done; the owner asked (2026-12-10) for the slices to run without a stop between them
 
