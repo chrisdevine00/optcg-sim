@@ -65,6 +65,11 @@ describe('OP14-115 Rindo', () => {
       { leader: PLAIN_BLUE },
     );
     koBy(g, 'p1', ID, 'p1');
+    // The Kuja Leader (OP07-038 Boa Hancock, scripted with OP-07) has its own [Your Turn] K.O.
+    // watcher: decline it; Rindo's [Opponent's Turn] [On K.O.] must not be offered.
+    expectDecision(g, 'optional', 'p1');
+    expect(dec(g)?.source).toMatchObject({ card: 'OP07-038' });
+    decline(g);
     expect(dec(g)?.kind).toBe('main');
     expect(g.life('p1')).toBe(3);
     expect(cardsIn(g, 'p1', 'trash')).toEqual([ID]);
