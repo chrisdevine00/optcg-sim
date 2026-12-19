@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { V } from './helpers.ts';
 import { koByEffect, mk } from './helpers-a09g1.ts';
-import { game, PLAIN_BLUE } from './helpers.ts';
+import { game } from './helpers.ts';
 
 const ID = 'OP04-118';
 const RED3 = 'OP04-006'; // red, cost 3 (Koza)

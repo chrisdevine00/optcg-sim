@@ -18,8 +18,28 @@ import { OP04_017 } from './OP04-017.ts';
 import { OP04_018 } from './OP04-018.ts';
 import { OP04_019 } from './OP04-019.ts';
 import { OP04_020 } from './OP04-020.ts';
+import { OP04_021 } from './OP04-021.ts';
+import { OP04_022 } from './OP04-022.ts';
+import { OP04_024 } from './OP04-024.ts';
+import { OP04_025 } from './OP04-025.ts';
+import { OP04_026 } from './OP04-026.ts';
+import { OP04_027 } from './OP04-027.ts';
+import { OP04_028 } from './OP04-028.ts';
+import { OP04_029 } from './OP04-029.ts';
+import { OP04_030 } from './OP04-030.ts';
+import { OP04_031 } from './OP04-031.ts';
+import { OP04_032 } from './OP04-032.ts';
+import { OP04_033 } from './OP04-033.ts';
+import { OP04_034 } from './OP04-034.ts';
+import { OP04_035 } from './OP04-035.ts';
+import { OP04_036 } from './OP04-036.ts';
+import { OP04_037 } from './OP04-037.ts';
+import { OP04_038 } from './OP04-038.ts';
 import { OP04_039 } from './OP04-039.ts';
 import { OP04_040 } from './OP04-040.ts';
+import { OP04_041 } from './OP04-041.ts';
+import { OP04_042 } from './OP04-042.ts';
+import { OP04_043 } from './OP04-043.ts';
 import { OP04_044 } from './OP04-044.ts';
 import { OP04_045 } from './OP04-045.ts';
 import { OP04_046 } from './OP04-046.ts';
@@ -42,8 +62,27 @@ import { OP04_066 } from './OP04-066.ts';
 import { OP04_067 } from './OP04-067.ts';
 import { OP04_068 } from './OP04-068.ts';
 import { OP04_070 } from './OP04-070.ts';
+import { OP04_071 } from './OP04-071.ts';
+import { OP04_072 } from './OP04-072.ts';
+import { OP04_073 } from './OP04-073.ts';
+import { OP04_074 } from './OP04-074.ts';
+import { OP04_075 } from './OP04-075.ts';
+import { OP04_076 } from './OP04-076.ts';
 import { OP04_077 } from './OP04-077.ts';
+import { OP04_079 } from './OP04-079.ts';
+import { OP04_080 } from './OP04-080.ts';
+import { OP04_081 } from './OP04-081.ts';
+import { OP04_082 } from './OP04-082.ts';
 import { OP04_083 } from './OP04-083.ts';
+import { OP04_084 } from './OP04-084.ts';
+import { OP04_085 } from './OP04-085.ts';
+import { OP04_088 } from './OP04-088.ts';
+import { OP04_090 } from './OP04-090.ts';
+import { OP04_091 } from './OP04-091.ts';
+import { OP04_092 } from './OP04-092.ts';
+import { OP04_093 } from './OP04-093.ts';
+import { OP04_094 } from './OP04-094.ts';
+import { OP04_095 } from './OP04-095.ts';
 import { OP04_096 } from './OP04-096.ts';
 import { OP04_097 } from './OP04-097.ts';
 import { OP04_098 } from './OP04-098.ts';
@@ -65,6 +104,7 @@ import { OP04_115 } from './OP04-115.ts';
 import { OP04_116 } from './OP04-116.ts';
 import { OP04_117 } from './OP04-117.ts';
 import { OP04_118 } from './OP04-118.ts';
+import { OP04_119 } from './OP04-119.ts';
 
 const SET: readonly CardScript[] = [
   OP04_001,
@@ -85,8 +125,28 @@ const SET: readonly CardScript[] = [
   OP04_018,
   OP04_019,
   OP04_020,
+  OP04_021,
+  OP04_022,
+  OP04_024,
+  OP04_025,
+  OP04_026,
+  OP04_027,
+  OP04_028,
+  OP04_029,
+  OP04_030,
+  OP04_031,
+  OP04_032,
+  OP04_033,
+  OP04_034,
+  OP04_035,
+  OP04_036,
+  OP04_037,
+  OP04_038,
   OP04_039,
   OP04_040,
+  OP04_041,
+  OP04_042,
+  OP04_043,
   OP04_044,
   OP04_045,
   OP04_046,
@@ -109,8 +169,27 @@ const SET: readonly CardScript[] = [
   OP04_067,
   OP04_068,
   OP04_070,
+  OP04_071,
+  OP04_072,
+  OP04_073,
+  OP04_074,
+  OP04_075,
+  OP04_076,
   OP04_077,
+  OP04_079,
+  OP04_080,
+  OP04_081,
+  OP04_082,
   OP04_083,
+  OP04_084,
+  OP04_085,
+  OP04_088,
+  OP04_090,
+  OP04_091,
+  OP04_092,
+  OP04_093,
+  OP04_094,
+  OP04_095,
   OP04_096,
   OP04_097,
   OP04_098,
@@ -132,5 +211,6 @@ const SET: readonly CardScript[] = [
   OP04_116,
   OP04_117,
   OP04_118,
+  OP04_119,
 ];
 export default SET;
