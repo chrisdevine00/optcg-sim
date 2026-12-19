@@ -1,0 +1,25 @@
+{
+  "id": "OP02-112",
+  "verified": false,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569102",
+      "date": "2026-12-19",
+      "use": "cross-check"
+    },
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/OP02?display=text",
+      "date": "2026-12-19",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "fields": {
+    "name": {
+      "value": "Bell-mère",
+      "upstream": "Bell-mere",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569102"
+    }
+  },
+  "note": "Fix from the every-card OP-02 audit (2026-12-19, docs/research/m6b-audit/OP-02.md section 5); read by hand against the official list (series 569102, read with a web reader on 2026-12-19) and Limitless; verify against the official list at scripting. As OP03-051 and EB05-058."
+}

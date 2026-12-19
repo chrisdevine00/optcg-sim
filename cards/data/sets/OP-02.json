@@ -107,12 +107,20 @@
    "rarity": "L",
    "set": "OP-02",
    "block": 1,
-   "effectText": "[Your Turn] When this Leader or 1 of your Characters is given a DON!! card, give up to 1 of your opponent's Characters with a cost of 7 or less −1 cost during this turn.",
+   "effectText": "[Your Turn] When this Leader or any of your Characters is given a DON!! card, give up to 1 of your opponent's Characters with a cost of 7 or less −1 cost during this turn.",
    "triggerText": null,
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "When this Leader or 1 of your Characters is given",
+     "to": "When this Leader or any of your Characters is given",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569102"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP02-002",
@@ -2514,6 +2522,7 @@
     "Slash"
    ],
    "types": [
+    "FILM",
     "Straw Hat Crew"
    ],
    "rarity": "R",
@@ -2524,7 +2533,15 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "types",
+     "kind": "override",
+     "from": "[\"Straw Hat Crew\"]",
+     "to": "[\"FILM\",\"Straw Hat Crew\"]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569102"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP02-040",
@@ -2573,18 +2590,29 @@
     "Strike"
    ],
    "types": [
-    "Straw Hat Crew",
-    "Supernovas"
+    "FILM",
+    "Supernovas",
+    "Straw Hat Crew"
    ],
    "rarity": "R",
    "set": "OP-02",
    "block": 1,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [On Play] Play up to 1 \"FILM\" or \"Straw Hat Crew\" type Character card with a cost of 4 or less from your hand.",
    "triggerText": null,
-   "keywords": [],
+   "keywords": [
+    "Blocker"
+   ],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "types",
+     "kind": "override",
+     "from": "[\"Straw Hat Crew\",\"Supernovas\"]",
+     "to": "[\"FILM\",\"Supernovas\",\"Straw Hat Crew\"]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569102"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP02-041",
@@ -3852,7 +3880,7 @@
   },
   {
    "id": "OP02-063",
-   "name": "Mr.1",
+   "name": "Mr.1(Daz.Bonez)",
    "category": "Character",
    "colors": [
     "Blue"
@@ -3876,7 +3904,15 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Mr.1",
+     "to": "Mr.1(Daz.Bonez)",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569102"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP02-063",
@@ -3963,7 +3999,7 @@
   },
   {
    "id": "OP02-064",
-   "name": "Mr.2.Bon.Kurei",
+   "name": "Mr.2.Bon.Kurei(Bentham)",
    "category": "Character",
    "colors": [
     "Blue"
@@ -3987,7 +4023,15 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Mr.2.Bon.Kurei",
+     "to": "Mr.2.Bon.Kurei(Bentham)",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569102"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP02-064",
@@ -4014,7 +4058,7 @@
   },
   {
    "id": "OP02-065",
-   "name": "Mr.3",
+   "name": "Mr.3(Galdino)",
    "category": "Character",
    "colors": [
     "Blue"
@@ -4035,10 +4079,20 @@
    "block": 1,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [End of Your Turn] You may trash 1 card from your hand: Set this Character as active.",
    "triggerText": null,
-   "keywords": [],
+   "keywords": [
+    "Blocker"
+   ],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Mr.3",
+     "to": "Mr.3(Galdino)",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569102"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP02-065",
@@ -4335,7 +4389,7 @@
     "Purple"
    ],
    "cost": null,
-   "power": 6000,
+   "power": 5000,
    "counter": null,
    "life": 5,
    "attributes": [
@@ -4347,12 +4401,27 @@
    "rarity": "L",
    "set": "OP-02",
    "block": 1,
-   "effectText": "[Your Turn] [Once Per Turn] When a DON!! card on your field is returned to your DON!! deck, this Leader gains +1000 power during this turn.",
+   "effectText": "[Your Turn] [Once Per Turn] When a DON!! card on the field is returned to your DON!! deck, this Leader gains +1000 power during this turn.",
    "triggerText": null,
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "power",
+     "kind": "override",
+     "from": "6000",
+     "to": "5000",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569102"
+    },
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "When a DON!! card on your field is returned",
+     "to": "When a DON!! card on the field is returned",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569102"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP02-071",
@@ -5565,12 +5634,20 @@
    "rarity": "L",
    "set": "OP-02",
    "block": 1,
-   "effectText": "[DON!! x1] [Activate:Main] [Once Per Turn] Give up to 1o of your opponent's Characters −1 cost during this turn. Then, if there is a Character with a cost of 0, this Leader gains +1000 power during this turn.",
+   "effectText": "[DON!! x1] [Activate:Main] [Once Per Turn] Give up to 1 of your opponent's Characters −1 cost during this turn. Then, if there is a Character with a cost of 0, this Leader gains +1000 power during this turn.",
    "triggerText": null,
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "Give up to 1o of your",
+     "to": "Give up to 1 of your",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569102"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP02-093",
@@ -6836,7 +6913,7 @@
   },
   {
    "id": "OP02-112",
-   "name": "Bell-mere",
+   "name": "Bell-mère",
    "category": "Character",
    "colors": [
     "Black"
@@ -6859,7 +6936,15 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Bell-mere",
+     "to": "Bell-mère",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569102"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP02-112",
