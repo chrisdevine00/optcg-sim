@@ -13,7 +13,7 @@ export const OP04_024: CardScript = {
     {
       id: 'opp-turn-play',
       label:
-        "[Opponent's Turn] [Once Per Turn] When your opponent plays a Character, if your Leader has the {Donquixote Pirates} type: rest up to 1 of your opponent's Characters, then rest this Character",
+        "[Opponent's Turn] [Once Per Turn] When your opponent plays a Character, if your Leader has the {Donquixote Pirates} type (effect condition): rest up to 1 of your opponent's Characters, then rest this Character",
       kind: 'auto',
       oncePerTurn: true,
       when: [
@@ -29,31 +29,35 @@ export const OP04_024: CardScript = {
         {
           opponentsTurn: true,
         },
-        {
-          leader: {
-            type: 'Donquixote Pirates',
-          },
-        },
       ],
       effect: [
         {
-          do: {
-            rest: {
-              from: 'characters',
-              owner: 'opponent',
-              pick: {
-                upTo: 1,
+          if: {
+            leader: {
+              type: 'Donquixote Pirates',
+            },
+          },
+          then: [
+            {
+              do: {
+                rest: {
+                  from: 'characters',
+                  owner: 'opponent',
+                  pick: {
+                    upTo: 1,
+                  },
+                },
               },
             },
-          },
-        },
-        {
-          do: {
-            rest: {
-              from: 'self',
-              owner: 'you',
+            {
+              do: {
+                rest: {
+                  from: 'self',
+                  owner: 'you',
+                },
+              },
             },
-          },
+          ],
         },
       ],
     },
@@ -87,6 +91,6 @@ export const OP04_024: CardScript = {
     'QA-OP04 Q15: not optional: the effect applies to the first Character the opponent plays each turn, it cannot be held for a later one',
     'QA-OP04 Q16: the [On Play] needs no Leader type',
     "QA-OP04 Q17: when the played Character's [On Play] K.O.s this Character, the [Opponent's Turn] effect does not resolve",
-    'Reading R9: the Leader type is a condition of the activation (without it the ability does not fire and its Once Per Turn is not spent); any opponent Character may be rested, not only the one just played; this Character rests even when no Character was chosen',
+    'Decision R4 (DECISIONS 2026-11-24, colon-less "If" is an effect condition): the Leader type is checked at resolution, around both rests (with another Leader the ability triggers, its Once Per Turn is spent and nothing happens); any opponent Character may be rested, not only the one just played; this Character rests even when no Character was chosen',
   ],
 };

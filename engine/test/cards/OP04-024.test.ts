@@ -72,12 +72,14 @@ describe('OP04-024 Sugar', () => {
     expect(isRested(g, at(g, 'p2', 'characters', V.c1))).toBe(true);
   });
 
-  it('must not fire without a {Donquixote Pirates} Leader, and the Once Per Turn is not spent (R9)', () => {
+  it('with another Leader nothing is rested, but the Once Per Turn is spent (R4: colon-less "If" is an effect condition)', () => {
     const g = oppTurn('ST03-001');
     play(g, V.c2);
     expect(dec(g)?.kind).toBe('main');
     expect(isRested(g, at(g, 'p1', 'characters', ID))).toBe(false);
     expect(isRested(g, at(g, 'p2', 'characters', V.c1))).toBe(false);
+    // The ability did trigger (the Once Per Turn is spent) and its effect `if` failed; with fixed Leader
+    // types the spent Once Per Turn has no visible consequence today.
   });
 
   it("does not resolve when the played Character's [On Play] K.O.s Sugar (Q17)", () => {
