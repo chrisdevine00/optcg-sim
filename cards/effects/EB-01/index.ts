@@ -16,6 +16,7 @@ import { EB01_014 } from './EB01-014.ts';
 import { EB01_015 } from './EB01-015.ts';
 import { EB01_016 } from './EB01-016.ts';
 import { EB01_019 } from './EB01-019.ts';
+import { EB01_020 } from './EB01-020.ts';
 import { EB01_021 } from './EB01-021.ts';
 import { EB01_022 } from './EB01-022.ts';
 import { EB01_023 } from './EB01-023.ts';
@@ -31,6 +32,7 @@ import { EB01_034 } from './EB01-034.ts';
 import { EB01_035 } from './EB01-035.ts';
 import { EB01_036 } from './EB01-036.ts';
 import { EB01_037 } from './EB01-037.ts';
+import { EB01_038 } from './EB01-038.ts';
 import { EB01_039 } from './EB01-039.ts';
 import { EB01_040 } from './EB01-040.ts';
 import { EB01_042 } from './EB01-042.ts';
@@ -38,10 +40,12 @@ import { EB01_043 } from './EB01-043.ts';
 import { EB01_044 } from './EB01-044.ts';
 import { EB01_045 } from './EB01-045.ts';
 import { EB01_046 } from './EB01-046.ts';
+import { EB01_047 } from './EB01-047.ts';
 import { EB01_048 } from './EB01-048.ts';
 import { EB01_049 } from './EB01-049.ts';
 import { EB01_050 } from './EB01-050.ts';
 import { EB01_051 } from './EB01-051.ts';
+import { EB01_052 } from './EB01-052.ts';
 import { EB01_053 } from './EB01-053.ts';
 import { EB01_054 } from './EB01-054.ts';
 import { EB01_056 } from './EB01-056.ts';
@@ -68,6 +72,7 @@ const SET: readonly CardScript[] = [
   EB01_015,
   EB01_016,
   EB01_019,
+  EB01_020,
   EB01_021,
   EB01_022,
   EB01_023,
@@ -83,6 +88,7 @@ const SET: readonly CardScript[] = [
   EB01_035,
   EB01_036,
   EB01_037,
+  EB01_038,
   EB01_039,
   EB01_040,
   EB01_042,
@@ -90,10 +96,12 @@ const SET: readonly CardScript[] = [
   EB01_044,
   EB01_045,
   EB01_046,
+  EB01_047,
   EB01_048,
   EB01_049,
   EB01_050,
   EB01_051,
+  EB01_052,
   EB01_053,
   EB01_054,
   EB01_056,

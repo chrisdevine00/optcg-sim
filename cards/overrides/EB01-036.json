@@ -13,20 +13,11 @@
       "use": "cross-check"
     }
   ],
-  "keywords": [
-    "Rush"
-  ],
+  "keywords": ["Rush"],
   "fields": {
     "types": {
-      "value": [
-        "Impel Down",
-        "Jailer Beast"
-      ],
-      "upstream": [
-        "Baroque Works",
-        "Impel Down",
-        "Jailer Beast"
-      ],
+      "value": ["Impel Down", "Jailer Beast"],
+      "upstream": ["Baroque Works", "Impel Down", "Jailer Beast"],
       "source": "https://en.onepiece-cardgame.com/cardlist/?series=569201"
     }
   },
