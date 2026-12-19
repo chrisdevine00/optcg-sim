@@ -17,5 +17,7 @@ export const OP01_113: CardScript = {
       effect: [{ do: { addDon: [{ n: 1, state: 'rested', upTo: true }] } }],
     },
   ],
-  rulings: ['QA-OP01 Q91: fires on a K.O. by battle or by an effect, on either turn'],
+  rulings: [
+    'QA-OP01 Q91: "up to 1", the DON!! may be left in the deck',
+  ],
 };

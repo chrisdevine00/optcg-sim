@@ -20,6 +20,8 @@ export const OP01_101: CardScript = {
     },
   ],
   rulings: [
-    'QA-OP01 Q82, Q83: the trash is a cost (nothing without a card in hand); the DON!! is added rested; [DON!! x1] needs 1 or more DON!! given',
+    'QA-OP01 Q82: the attack is allowed with an empty hand (the cost is just unpayable)',
+    'QA-OP01 Q83: the cost can be paid with an empty DON!! deck (the add does nothing)',
+    '[DON!! x1] needs 1 or more DON!! given; the added DON!! enters rested',
   ],
 };

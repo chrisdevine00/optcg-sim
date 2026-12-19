@@ -29,6 +29,6 @@ export const OP01_112: CardScript = {
     },
   ],
   rulings: [
-    'QA-OP01 Q90: this is not Rush; it does not let the Character attack the turn it is played, and does not remove the need to rest to attack',
+    'QA-OP01 Q90: this does not let the Character attack on the turn it was played (it is not Rush)',
   ],
 };

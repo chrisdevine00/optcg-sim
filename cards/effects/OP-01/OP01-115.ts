@@ -37,6 +37,7 @@ export const OP01_115: CardScript = {
     },
   ],
   rulings: [
-    'QA-OP01 Q94; reading: "then" is sequential, the DON!! is added even when nothing was K.O.\'d',
+    'QA-OP01 Q94: the [Main] can be activated with an empty DON!! deck',
+    'reading: "then" is sequential, the DON!! is added even when nothing was K.O.\'d',
   ],
 };

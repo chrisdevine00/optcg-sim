@@ -29,5 +29,8 @@ export const OP01_114: CardScript = {
       ],
     },
   ],
-  rulings: ['QA-OP01 Q92, Q93: the opponent chooses which card to trash'],
+  rulings: [
+    'QA-OP01 Q92: playable with the opponent\'s hand empty; the cost may be paid but nothing happens',
+    'QA-OP01 Q93: the opponent (the owner of the hand) chooses which card to trash',
+  ],
 };

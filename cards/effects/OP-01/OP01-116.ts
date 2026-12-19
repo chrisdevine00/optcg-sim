@@ -43,6 +43,7 @@ export const OP01_116: CardScript = {
     },
   ],
   rulings: [
-    "QA-OP01 Q95, Q96: the played Character's [On Play] activates; the Character is played active",
+    'QA-OP01 Q95: with no Character that can be played, all 5 cards go to the bottom of the deck in any order',
+    'QA-OP01 Q96: a Character played by the [Trigger] has its [On Play] activate',
   ],
 };

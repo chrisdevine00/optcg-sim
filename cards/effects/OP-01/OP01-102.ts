@@ -29,5 +29,8 @@ export const OP01_102: CardScript = {
       ],
     },
   ],
-  rulings: ['QA-OP01 Q84: the cost is optional; declined, nothing happens; the opponent chooses the card'],
+  rulings: [
+    'QA-OP01 Q84: the DON!! -1 is optional; declined, the effect does not happen',
+    'QA-OP01 Q85: the opponent chooses the card to trash',
+  ],
 };

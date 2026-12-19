@@ -35,5 +35,7 @@ export const OP01_118: CardScript = {
       effect: [{ do: { addDon: [{ n: 1, state: 'active', upTo: true }] } }],
     },
   ],
-  rulings: ['QA-OP01 Q97: the draw is mandatory once the cost is paid, even if no card was boosted'],
+  rulings: [
+    'QA-OP01 Q97: the draw is mandatory once the cost is paid',
+  ],
 };

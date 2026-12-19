@@ -29,5 +29,7 @@ export const OP01_108: CardScript = {
       ],
     },
   ],
-  rulings: ['QA-OP01 Q88: the DON!! -1 cost is optional; Characters only (not the Leader)'],
+  rulings: [
+    'QA-OP01 Q88: the DON!! -1 cost is optional; declined, nothing is K.O.\'d',
+  ],
 };

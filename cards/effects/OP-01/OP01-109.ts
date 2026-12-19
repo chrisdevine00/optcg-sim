@@ -18,6 +18,7 @@ export const OP01_109: CardScript = {
     },
   ],
   rulings: [
-    'QA-OP01 Q89: DON!! on the field counts active, rested and given DON!!; the bonus applies on your turn only',
+    'QA-OP01 Q89: every DON!! card on the field counts (cost area, given to Leader or Characters, Stage): active, rested or given',
+    'the bonus applies on your turn only',
   ],
 };

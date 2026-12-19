@@ -38,5 +38,7 @@ export const OP01_119: CardScript = {
       effect: [{ do: { addDon: [{ n: 1, state: 'active', upTo: true }] } }],
     },
   ],
-  rulings: ['QA-OP01 Q98: the Life check is made after the boost, when the effect resolves'],
+  rulings: [
+    'QA-OP01 Q98: the [Counter] can be activated with an empty DON!! deck; the Life check is made after the boost',
+  ],
 };
