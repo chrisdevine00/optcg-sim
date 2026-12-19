@@ -13,20 +13,11 @@
       "use": "cross-check"
     }
   ],
-  "keywords": [
-    "Blocker"
-  ],
+  "keywords": ["Blocker"],
   "fields": {
     "types": {
-      "value": [
-        "FILM",
-        "Supernovas",
-        "Straw Hat Crew"
-      ],
-      "upstream": [
-        "Straw Hat Crew",
-        "Supernovas"
-      ],
+      "value": ["FILM", "Supernovas", "Straw Hat Crew"],
+      "upstream": ["Straw Hat Crew", "Supernovas"],
       "source": "https://en.onepiece-cardgame.com/cardlist/?series=569102"
     }
   },

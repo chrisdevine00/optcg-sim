@@ -57,5 +57,4 @@ describe('OP02-069 DEATH WINK', () => {
     choose(g, g.find('p1', 'characters', V.c2));
     expect(hand(g, 'p1')).toContain(V.c2);
   });
-
 });

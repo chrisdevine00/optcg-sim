@@ -16,13 +16,8 @@
   "keywords": [],
   "fields": {
     "types": {
-      "value": [
-        "FILM",
-        "Straw Hat Crew"
-      ],
-      "upstream": [
-        "Straw Hat Crew"
-      ],
+      "value": ["FILM", "Straw Hat Crew"],
+      "upstream": ["Straw Hat Crew"],
       "source": "https://en.onepiece-cardgame.com/cardlist/?series=569102"
     }
   },
