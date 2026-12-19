@@ -2212,8 +2212,8 @@ function timing(c: Ctx, path: string, v: unknown): void {
   } else if (v.event === 'koed') {
     if (v.filter === undefined) err(c, path, 'a koed event needs a filter');
     else filter(c, `${path}.filter`, v.filter);
-    // G38: whose Characters. Absent means the watcher's own, as before.
-    if (v.owner !== undefined) enumOf(c, `${path}.owner`, v.owner, P);
+    // G38: whose Characters. Absent means the watcher's own, as before; 'any' (EB-01 wave G1).
+    if (v.owner !== undefined) enumOf(c, `${path}.owner`, v.owner, [...P, 'any']);
   } else if (v.event === 'lifeRemoved') {
     enumOf(c, `${path}.owner`, v.owner, [...P, 'any']);
   } else if (v.event === 'donReturned') {

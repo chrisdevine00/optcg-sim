@@ -157,9 +157,11 @@ export type AutoTiming =
   | { event: 'lifeBecameZero'; owner: P }
   /**
    * "When one of your Characters is K.O.'d" (`owner` absent or `you`), or "when one of your
-   * opponent's Characters is K.O.'d" (`owner: 'opponent'`, G38).
+   * opponent's Characters is K.O.'d" (`owner: 'opponent'`, G38), or "when a Character is K.O.'d"
+   * (`owner: 'any'`, EB-01 wave G1): either player's, the watcher itself included (QA-EB01 Q18), its
+   * own K.O. then resolving from the trash as an [On K.O.] does.
    */
-  | { event: 'koed'; filter: Filter; owner?: P }
+  | { event: 'koed'; filter: Filter; owner?: P | 'any' }
   /**
    * "When a card is trashed from your hand by an effect" (G22): fires once per instruction with
    * the number trashed (`{ eventCount }`). `by`: whose effect (relative to the watcher; absent:
