@@ -384,8 +384,10 @@ export function returnGivenDon(d: Draft, p: PlayerId): void {
 export function untapAll(d: Draft, p: PlayerId): void {
   const ps = d.ro(p);
   for (const id of [ps.leader, ...ps.characters, ...ps.stage]) {
-    // "Will not become active in your next Refresh Phase" (OP13-040, EB02-021).
-    if (d.s.mods.some((m) => m.kind === 'skipRefresh' && m.target === id)) continue;
+    // "Will not become active in your next Refresh Phase" (OP13-040, EB02-021), and the permanent
+    // "do not become active in your and your opponent's Refresh Phases" (OP-05 wave G2, OP05-040),
+    // read now: the derived view holds both.
+    if (deriveLive(d.s, id).noRefresh) continue;
     if (d.card(id).rested) d.wcard(id).rested = false;
   }
   if (ps.donRested > 0) {

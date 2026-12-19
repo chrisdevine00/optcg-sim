@@ -35,6 +35,7 @@ import { OP05_036 } from './OP05-036.ts';
 import { OP05_037 } from './OP05-037.ts';
 import { OP05_038 } from './OP05-038.ts';
 import { OP05_039 } from './OP05-039.ts';
+import { OP05_040 } from './OP05-040.ts';
 import { OP05_041 } from './OP05-041.ts';
 import { OP05_042 } from './OP05-042.ts';
 import { OP05_043 } from './OP05-043.ts';
@@ -138,6 +139,7 @@ const SET: readonly CardScript[] = [
   OP05_037,
   OP05_038,
   OP05_039,
+  OP05_040,
   OP05_041,
   OP05_042,
   OP05_043,

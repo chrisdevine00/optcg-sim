@@ -147,6 +147,8 @@ export const IMPLEMENTED = {
     'playCost',
     // OP-06 wave G4: "this Character can also attack your opponent's active Characters".
     'canAttackActive',
+    // OP-05 wave G2: "do not become active in the Refresh Phase", permanent.
+    'skipRefresh',
   ],
   restrictions: [
     'cannotAttack',
@@ -1960,6 +1962,7 @@ function continuous(c: Ctx, path: string, v: unknown): void {
     'playRested',
     'negate',
     'canAttackActive',
+    'skipRefresh',
   ]);
   if (!k) return;
   const x = (v as Obj)[k];
@@ -2031,6 +2034,21 @@ function continuous(c: Ctx, path: string, v: unknown): void {
         x.target,
         ['leader', 'characters', 'field', 'self'],
         'only a Leader or Character attacks',
+      );
+      if (isObj(x.target) && (x.target.pick !== undefined || x.target.chooser !== undefined))
+        err(c, `${p}.target`, 'a permanent names every match: no pick or chooser');
+      return;
+    case 'skipRefresh':
+      // OP-05 wave G2 (OP05-040): field cards it names stay rested in a Refresh Phase.
+      fields(c, p, x, ['target']);
+      if (!isObj(x)) return;
+      selector(c, `${p}.target`, x.target);
+      zonesIn(
+        c,
+        `${p}.target`,
+        x.target,
+        ['leader', 'characters', 'stage', 'field', 'self'],
+        'only a field card becomes active in the Refresh Phase',
       );
       if (isObj(x.target) && (x.target.pick !== undefined || x.target.chooser !== undefined))
         err(c, `${p}.target`, 'a permanent names every match: no pick or chooser');

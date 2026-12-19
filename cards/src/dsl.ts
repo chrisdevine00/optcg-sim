@@ -798,6 +798,12 @@ export type Continuous =
    * OP06-110): the permanent form of the timed `canAttackActive` (G32), while the conditions hold.
    */
   | { canAttackActive: { target: Selector } }
+  /**
+   * "All Characters with a cost of 5 or less do not become active in your and your opponent's
+   * Refresh Phases" (OP-05 wave G2, OP05-040): the matched cards stay rested in any Refresh Phase
+   * while the ability's conditions hold, read at that Refresh Phase.
+   */
+  | { skipRefresh: { target: Selector } }
   | { tiers: { when: Condition; apply: Continuous[] }[] };
 
 /**

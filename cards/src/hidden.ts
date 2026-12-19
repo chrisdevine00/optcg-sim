@@ -158,6 +158,8 @@ function continuous(c: Continuous): boolean {
   if ('lockAttackTarget' in c) return selector(c.lockAttackTarget.only);
   // The attackers, on the field (OP-06 wave G4).
   if ('canAttackActive' in c) return selector(c.canAttackActive.target);
+  // The field cards kept rested (OP-05 wave G2).
+  if ('skipRefresh' in c) return selector(c.skipRefresh.target);
   // A filter on the card being played reads its printed values, no hidden zone (G50).
   if ('playRested' in c) return false;
   // Names cards on the field by printed values (G66).

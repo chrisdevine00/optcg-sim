@@ -132,12 +132,16 @@
   {
    "n": 19,
    "card": "OP05-040",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [End of Your Turn] K.O. works without a [Donquixote Doflamingo] Leader.",
+   "test": "engine/test/cards/OP05-040.test.ts > [End of Your Turn] QA-OP05 Q19, Q20: with 10 DON!!, K.O. all rested cost 5 or less (both sides), then trash this Stage; no Doflamingo needed"
   },
   {
    "n": 20,
    "card": "OP05-040",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 10 DON!! on the field the [End of Your Turn] effect always activates (not optional).",
+   "test": "engine/test/cards/OP05-040.test.ts > [End of Your Turn] QA-OP05 Q19, Q20: with 10 DON!!, K.O. all rested cost 5 or less (both sides), then trash this Stage; no Doflamingo needed"
   },
   {
    "n": 21,
