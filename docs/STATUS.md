@@ -27,7 +27,7 @@ Goal: every English card released by 2026-12-18 plays fully, in Standard and Ext
 - [ ] Task 16: the 16 held cards
 - [ ] Task 17: Done, and the readings with the owner
 
-**Next: Task 6 (OP-07), step c, then the review.** Running: the OP-07 engine wave (G1 to G4 and the 5 gap cards) and the OP-07 Q&A ledger; `cards/OP-07` (worktree `.claude/worktrees/batch-OP-07`) has main merged in. OP-06 (Task 7): text fixes on main (6e4db055); scripting groups 1 to 4 running in `worktree-agent-*` branches. OP-05 audit being written. A fresh session: merge finished `worktree-agent-*` branches into their set's batch branch, then continue the runbook.
+**Next: Task 6 (OP-07), step f review (running), then g and h.** `cards/OP-07` (worktree `.claude/worktrees/batch-OP-07`) has the engine wave merged (G1 to G4, the 5 gap cards; Play cap raised to 217 KB, DECISIONS) and is at 100%. OP-06 (Task 7): 101 cards scripted on `cards/OP-06` (worktree `.claude/worktrees/batch-OP-06`), Q&A ledger done; running: independent tests g1 to g4 and the engine wave (based on `cards/OP-07`). OP-05 audit committed (6 gaps, one L: OP05-119's extra turn). A fresh session: merge finished `worktree-agent-*` branches into their set's batch branch, then continue the runbook.
 
 ## Design revisions (2026-12-09): slices 3 to 17 done; the owner asked (2026-12-10) for the slices to run without a stop between them
 
