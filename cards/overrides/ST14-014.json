@@ -1,0 +1,19 @@
+{
+  "id": "ST14-014",
+  "verified": false,
+  "sources": [],
+  "keywords": [],
+  "fields": {
+    "name": {
+      "value": "Gum-Gum Giant Rifle",
+      "upstream": "Gum-Gum Giant Rifl",
+      "source": "https://onepiece.limitlesstcg.com/cards/ST14-014"
+    },
+    "types": {
+      "value": ["Straw Hat Crew"],
+      "upstream": ["Straw Hat Cre"],
+      "source": "https://onepiece.limitlesstcg.com/cards/ST14-014"
+    }
+  },
+  "note": "Fix from the every-card ST-10 to ST-14 audit (2026-12-18, docs/research/m6b-audit/ST-10-14.md section 5); verify against the official list at scripting."
+}

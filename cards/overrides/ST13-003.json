@@ -1,0 +1,14 @@
+{
+  "id": "ST13-003",
+  "verified": false,
+  "sources": [],
+  "keywords": [],
+  "fields": {
+    "colors": {
+      "value": ["Black", "Yellow"],
+      "upstream": ["Yellow"],
+      "source": "https://onepiece.limitlesstcg.com/cards/ST13-003"
+    }
+  },
+  "note": "Fix from the every-card ST-10 to ST-14 audit (2026-12-18, docs/research/m6b-audit/ST-10-14.md section 5); verify against the official list at scripting."
+}

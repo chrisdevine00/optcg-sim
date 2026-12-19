@@ -185,6 +185,7 @@
    "name": "Monkey.D.Luffy",
    "category": "Leader",
    "colors": [
+    "Black",
     "Yellow"
    ],
    "cost": null,
@@ -206,7 +207,15 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "colors",
+     "kind": "override",
+     "from": "[\"Yellow\"]",
+     "to": "[\"Black\",\"Yellow\"]",
+     "source": "https://onepiece.limitlesstcg.com/cards/ST13-003"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "ST13-003",

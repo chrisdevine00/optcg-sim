@@ -806,7 +806,7 @@
   },
   {
    "id": "ST14-014",
-   "name": "Gum-Gum Giant Rifl",
+   "name": "Gum-Gum Giant Rifle",
    "category": "Event",
    "colors": [
     "Black"
@@ -817,7 +817,7 @@
    "life": null,
    "attributes": [],
    "types": [
-    "Straw Hat Cre"
+    "Straw Hat Crew"
    ],
    "rarity": "C",
    "set": "ST-14",
@@ -827,7 +827,22 @@
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Gum-Gum Giant Rifl",
+     "to": "Gum-Gum Giant Rifle",
+     "source": "https://onepiece.limitlesstcg.com/cards/ST14-014"
+    },
+    {
+     "field": "types",
+     "kind": "override",
+     "from": "[\"Straw Hat Cre\"]",
+     "to": "[\"Straw Hat Crew\"]",
+     "source": "https://onepiece.limitlesstcg.com/cards/ST14-014"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "ST14-014",
