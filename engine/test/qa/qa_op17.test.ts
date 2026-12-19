@@ -361,26 +361,6 @@ describe('OP17-044 Captain John', () => {
         { leader: PLAIN_PURPLE, characters: [V.c6] },
         { turn: 4, activePlayer: 'p2' },
       );
-      // P-067 is unscripted; give it its printed "if rested, only [Eustass"Captain"Kid] can be attacked".
-      g.state = withAbilities(g.state, 'P-067', [
-        {
-          id: 'kid-lock',
-          kind: 'permanent',
-          conditions: [{ self: { state: 'rested' } }],
-          apply: [
-            {
-              lockAttackTarget: {
-                attacker: 'opponent',
-                only: {
-                  from: 'characters',
-                  owner: 'you',
-                  filter: { name: 'Eustass"Captain"Kid' },
-                },
-              },
-            },
-          ],
-        } as unknown as Ability,
-      ]);
       const a = g.find('p2', 'characters', V.c6);
       const targets = g
         .legal()

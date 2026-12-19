@@ -1,0 +1,39 @@
+import type { CardScript } from '../../src/dsl.ts';
+
+/** P-068 Sanji. Scripted from the verified text in cards/data (effect-dsl.md E-D1). */
+export const P_068: CardScript = {
+  cardId: 'P-068',
+  textHash: '1146e172967180',
+  verified: {
+    source: 'cards/overrides/P-068.json (card text in cards/data)',
+    date: '2026-12-19',
+  },
+  abilities: [
+    {
+      id: 'activate',
+      label:
+        'You may trash this Character: look at 5 cards from the top of your deck and place them at the top or bottom in any order',
+      kind: 'activate',
+      when: 'activateMain',
+      cost: [
+        {
+          trashSelf: true,
+        },
+      ],
+      effect: [
+        {
+          do: {
+            lookAtTop: {
+              n: 5,
+              take: [],
+              rest: 'topOrBottomAnyOrder',
+            },
+          },
+        },
+      ],
+    },
+  ],
+  rulings: [
+    'reading (EB03-023): each card goes to the end of the deck the owner chooses, in any order; with fewer than 5 cards, all of them',
+  ],
+};
