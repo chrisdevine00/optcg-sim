@@ -28,7 +28,7 @@ Scripted (20): every card. None is keyword-only. Overrides: 17 new (`verified: t
 
 ## Engine note (not fixed, no engine edits)
 
-- **ST08-013 "If you do" and protection.** The engine sets the "did" flag (`acted`, `engine/src/effects/run.ts` around line 1692) as soon as a K.O. target is chosen, before the K.O. may be stopped. When the opponent's Character cannot be K.O.'d by effects, Bentham is still K.O.'d. The comprehensive rules read "if you do" as "if the K.O. happened"; the audit's R6 reading says the protected case stops both. Tests do not pin this case. The same flag governs every "K.O. ... If you do" card.
+- **ST08-013 "If you do" and protection.** Fixed on `eng/st0109-ko` (DECISIONS 2026-12-19, "If you do" after a K.O.): the `ko` action now waits for its K.O. frames and sets the "did" flag, or withdraws the accepted `may` label, only when a chosen card was actually K.O.'d. A protected or replaced K.O. stops both K.O.s (audit R6); `engine/test/cards/ST08-013.test.ts` pins the protected case.
 
 ## Q&A coverage
 
@@ -59,7 +59,7 @@ The question text is in `qa_st-07.txt`, `qa_st-08.txt` and `qa_st-09.txt`; the l
 | Set | Card | Text (the clause) | Reading taken | Alternative | Test file |
 | --- | --- | --- | --- | --- | --- |
 | ST-08 | ST08-001 | "When a Character is K.O.'d, give up to 1 rested DON!! card to this Leader" | A Character of either player, by battle or effect, one event per Character (Q1), no [Once Per Turn], your turn only | The opponent's Characters only | engine/test/cards/ST08-001.test.ts |
-| ST-08 | ST08-013 | "you may K.O. the opponent's Character you battled with. If you do, K.O. this Character" | The K.O.s are by your effect, on either turn; "if you do" follows the K.O. having been chosen (the engine's flag) | "If you do" only when the K.O. actually happened (a protected Character stops both) | engine/test/cards/ST08-013.test.ts |
+| ST-08 | ST08-013 | "you may K.O. the opponent's Character you battled with. If you do, K.O. this Character" | The K.O.s are by your effect, on either turn; "if you do" only when the K.O. actually happened (a protected or replaced K.O. stops both; audit R6) | "If you do" once the K.O. was chosen | engine/test/cards/ST08-013.test.ts |
 | ST-07 | ST07-016 | "Look at up to 1 card ... Then, up to 1 of your Leader or Character cards gains +2000 power" | The +2000 does not depend on the look (as OP03-099, Q41) | The +2000 only after a card was looked at | engine/test/cards/ST07-016.test.ts |
 | ST-08 | ST08-009 | "If there is a Character with a cost of 0, draw 1 card" | A Character of either player, current cost, read on resolution | Only the opponent's, or only yours | engine/test/cards/ST08-009.test.ts |
 

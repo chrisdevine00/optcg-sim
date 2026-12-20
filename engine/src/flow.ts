@@ -883,9 +883,12 @@ export function pushKo(
   src?: InstanceId,
   /** The source's last-known power and cost, when it left the field before the K.O. (G46). */
   srcLki?: { power: number | null; basePower: number | null; cost: number | null },
+  /** An effect's `ko` action waits on it: a K.O. that happens marks that effect's frame. */
+  tok?: number,
 ): void {
   const f: Frame = { f: 'ko', card, cause, considered: [] };
   if (group !== undefined) f.group = group;
+  if (tok !== undefined) f.tok = tok;
   if (src !== undefined) f.src = src;
   if (srcLki) f.srcLki = { power: srcLki.power, basePower: srcLki.basePower, cost: srcLki.cost };
   push(d, f);
@@ -1028,6 +1031,12 @@ function runKo(d: Draft, f: Extract<Frame, { f: 'ko' }>): void {
   const lki = lastKnown(d, f.card, f.cause);
   const nid = leaveField(d, f.card, 'trash', f.cause);
   pop(d);
+  // The `ko` action that pushed this K.O. learns that it happened, for its "If you do".
+  if (f.tok !== undefined) {
+    const waiting = d.stack()[f.tok];
+    if (waiting?.f === 'effect' && waiting.tmp?.koTok === f.tok)
+      waiting.tmp = { ...waiting.tmp, koed: true };
+  }
   // [On K.O.] activates on the field and resolves from the trash, following the rename
   // (CR 10-2-17-1/-2). A negated card's [On K.O.] does not activate (CR 8-2-1-1; E-Q1). The cause
   // goes with it, for "K.O.'d by your opponent's effect" (G28).

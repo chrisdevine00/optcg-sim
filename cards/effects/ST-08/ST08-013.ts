@@ -38,6 +38,6 @@ export const ST08_013: CardScript = {
   ],
   rulings: [
     'QA-ST08 Q3: not when this Character lost the battle and is in the trash (it is no longer on the field)',
-    'reading (audit R6): the K.O.s are by your effect and it fires on either turn; "if you do" follows the engine\'s `acted` flag, set once a Character was chosen to be K.O.\'d (a protected Character stops its own K.O. but still counts as done: suspected engine gap, see the scripting doc)',
+    'reading (audit R6): the K.O.s are by your effect and it fires on either turn; "if you do" holds only when the opponent\'s Character was actually K.O.\'d, so a protected or replaced K.O. stops both (DECISIONS 2026-12-19, "If you do" after a K.O.)',
   ],
 };
