@@ -88,7 +88,7 @@ export const BW = {
   /** ST08-013 Mr.2.Bon.Kurei(Bentham): Black, cost 5, 6000, no Counter, {Former Baroque Works}. Same NAME as OP14-091 (the data's short name was fixed by the ST-01 to ST-09 audit). Unscripted. */
   mr2c5: 'ST08-013',
   /** OP09-056 Mr.3(Galdino): Black, cost 1, {Former Baroque Works}/{Cross Guild}. A different name. */
-  galdino: 'OP09-056',
+  galdino1: 'OP09-056',
   /** OP12-069 Crocodile: Purple, cost 6, 8000, no Counter, {Baroque Works}/{The Seven Warlords of the Sea}. */
   croc6: 'OP12-069',
   /** OP04-060 Crocodile: Purple, cost 8, 9000, no Counter, {Baroque Works}/{The Seven Warlords of the Sea}. */

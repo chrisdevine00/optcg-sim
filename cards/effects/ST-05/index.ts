@@ -7,6 +7,7 @@ import { ST05_005 } from './ST05-005.ts';
 import { ST05_006 } from './ST05-006.ts';
 import { ST05_008 } from './ST05-008.ts';
 import { ST05_009 } from './ST05-009.ts';
+import { ST05_010 } from './ST05-010.ts';
 import { ST05_011 } from './ST05-011.ts';
 import { ST05_014 } from './ST05-014.ts';
 
@@ -18,6 +19,7 @@ const SET: readonly CardScript[] = [
   ST05_006,
   ST05_008,
   ST05_009,
+  ST05_010,
   ST05_011,
   ST05_014,
 ];

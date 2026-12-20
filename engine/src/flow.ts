@@ -1480,6 +1480,34 @@ function fireBattleEnded(d: Draft, attacker: InstanceId, target: InstanceId): vo
   );
 }
 
+/**
+ * "When this Character battles <Strike> attribute Characters" (ST-01-09 wave G1, ST05-010): at the
+ * end of the Block Step, the battle's two cards final, the attacker and the target (the blocker
+ * after a block) watch for each other. The other card must be a Character matching `with` now.
+ * Not fired when a card of the battle has left the field (the battle ends, CR 7-1-2-3). Nothing is
+ * fired, and nothing in the state changes, when neither card has such a timing.
+ */
+export function fireBattling(d: Draft): void {
+  if (!d.s.battle || moved(d)) return;
+  const { attacker, target } = d.s.battle;
+  const otherOf = (id: InstanceId) => (id === attacker ? target : attacker);
+  fire(
+    d,
+    [d.s.active, other(d.s.active)],
+    (q) => [attacker, target].filter((id) => d.s.cards[id]?.owner === q),
+    (w, card, p) => {
+      if (typeof w !== 'object' || w.event !== 'battling') return false;
+      const o = d.s.cards[otherOf(card)];
+      return (
+        !!o &&
+        o.zone === 'characters' &&
+        matches({ s: d.s, you: p, self: card, live: true }, otherOf(card), w.with)
+      );
+    },
+    'battling',
+  );
+}
+
 const subjectMemo = new WeakMap<object, boolean>();
 /** Does an ability select the event's subject (`lki: 'subject'`, D9)? Read once per ability. */
 function readsSubject(ab: Ability): boolean {
@@ -1945,6 +1973,7 @@ const TIMING_WORDS: Record<string, string> = {
   removed: '(removed from the field)',
   triggerActivated: '(a [Trigger] activated)',
   damageDealt: "(damage dealt to the opponent's Life)",
+  battling: '(when this Character battles)',
   trashedFromHand: '(card trashed from hand)',
 };
 

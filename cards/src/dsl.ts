@@ -213,6 +213,14 @@ export type AutoTiming =
    */
   | { event: 'battleEnded'; battledWith: Filter }
   /**
+   * "When this Character battles <Strike> attribute Characters" (ST-01-09 wave G1, ST05-010): once
+   * per battle, when its two cards are final, at the end of the Block Step (after any block, when
+   * the battle goes on to the Counter Step). The watcher is the attacker or the attack target (a
+   * blocker included), and the other card is a Character matching `with`, read then (current
+   * attributes, a granted one included). A Leader is not a Character.
+   */
+  | { event: 'battling'; with: Filter }
+  /**
    * "When this Leader or any of your Characters is given a DON!! card" (OP-02 wave G1, OP02-002):
    * fires once per DON!! card given to a card `to` names (QA-OP02 Q3: 2 given at once fire twice),
    * whatever gives it: the Main Phase attach, a `giveDon` action or cost, or a `moveDon` (R2).

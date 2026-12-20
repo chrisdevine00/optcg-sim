@@ -20,7 +20,9 @@
   {
    "n": 4,
    "card": "ST05-010",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Attacked twice by <Strike> Characters in a turn, it gains +6000.",
+   "test": "engine/test/cards/ST05-010.test.ts > QA-ST05 Q4: attacked twice by <Strike> Characters in a turn, +6000"
   },
   {
    "n": 5,
