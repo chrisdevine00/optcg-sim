@@ -29,7 +29,7 @@ Goal: every English card released by 2026-12-18 plays fully, in Standard and Ext
 - [ ] Task 16: the 16 held cards
 - [ ] Task 17: Done, and the readings with the owner
 
-**Next: Task 14 (ST-01 to ST-09 with the block 1 promos), steps d and e on `cards/ST-01-09` (worktree `.claude/worktrees/batch-ST-01-09`): scripting groups 1 to 4 merged, 5 and 6 running, 7 next; blind tests g3 merged, g1, g2, g4 running. Then the ledger, review, fix round, gate, push. Then Task 15.** Ledger: `.superpowers/sdd/2026-12-18-every-card/progress.md`.
+**Next: Task 14 (ST-01 to ST-09 with the block 1 promos), step f: review running on `cards/ST-01-09` (worktree `.claude/worktrees/batch-ST-01-09`); all 143 cards scripted, blind tests and ledger merged. Then fix round, gate, push (block 1 done). Then Task 15.** Ledger: `.superpowers/sdd/2026-12-18-every-card/progress.md`.
 
 ## Design revisions (2026-12-09): slices 3 to 17 done; the owner asked (2026-12-10) for the slices to run without a stop between them
 
