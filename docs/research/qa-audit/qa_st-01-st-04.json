@@ -406,14 +406,14 @@
    "card": "ST04-008",
    "verdict": "tested",
    "about": "With no cards in the DON!! deck the effect can be activated: the card is trashed and nothing else happens.",
-   "test": "engine/test/cards/ST04-008.test.ts > Q59: with an empty DON!! deck the cost is still paid"
+   "test": "engine/test/cards/ST04-008.test.ts > Q58: with an empty DON!! deck the cost is still paid"
   },
   {
    "n": 59,
    "card": "ST04-008",
    "verdict": "tested",
    "about": "The Character can be played with no card in hand, but its [On Play] cannot be activated.",
-   "test": "engine/test/cards/ST04-008.test.ts > Q58: with no other card in hand the [On Play] cannot be activated"
+   "test": "engine/test/cards/ST04-008.test.ts > Q59: with no other card in hand the [On Play] cannot be activated"
   },
   {
    "n": 60,
@@ -455,14 +455,14 @@
    "card": "ST04-017",
    "verdict": "tested",
    "about": "With a Leader without the {Animal Kingdom Pirates} type the Stage can be activated: it is rested and nothing happens.",
-   "test": "engine/test/cards/ST04-017.test.ts > Q66: with another Leader the Stage is rested and nothing is added"
+   "test": "engine/test/cards/ST04-017.test.ts > Q65: with another Leader the Stage is rested and nothing is added"
   },
   {
    "n": 66,
    "card": "ST04-017",
    "verdict": "tested",
    "about": "With no cards in the DON!! deck the Stage can still be activated; nothing is added.",
-   "test": "engine/test/cards/ST04-017.test.ts > Q65: with an empty DON!! deck it can still be activated, nothing is added"
+   "test": "engine/test/cards/ST04-017.test.ts > Q66: with an empty DON!! deck it can still be activated, nothing is added"
   },
   {
    "n": 67,

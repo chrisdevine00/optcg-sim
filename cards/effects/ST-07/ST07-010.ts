@@ -42,8 +42,12 @@ export const ST07_010: CardScript = {
           ],
           chooser: 'opponent',
           labels: [
-            "Trash 1 card from the top of your opponent's Life cards",
-            'Add 1 card from the top of your deck to the top of your Life cards',
+            'Trash 1 card from the top of your Life cards.',
+            'Your opponent adds 1 card from the top of their deck to the top of their Life cards.',
+          ],
+          neutral: [
+            "Charlotte Linlin's player trashes 1 card from the top of their opponent's Life cards.",
+            "Charlotte Linlin's player adds 1 card from the top of their deck to the top of their Life cards.",
           ],
         },
       ],

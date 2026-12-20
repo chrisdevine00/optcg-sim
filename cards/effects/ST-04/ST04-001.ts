@@ -28,7 +28,7 @@ export const ST04_001: CardScript = {
                 from: 'lifeTop',
                 owner: 'opponent',
                 pick: {
-                  exactly: 1,
+                  upTo: 1,
                 },
               },
               to: {
