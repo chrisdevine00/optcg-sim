@@ -1,5 +1,6 @@
 /** OP01-087 Officer Agents. */
 import { describe, expect, it } from 'vitest';
+import { cards } from '../fixtures/index.ts';
 import { expectDecision, hand, none, pick, trash } from './helpers.ts';
 import {
   BW,
@@ -33,6 +34,25 @@ describe('OP01-087 Officer Agents', () => {
     pick(g, [g.find('p1', 'hand', BW.c3)]);
     expect(chars(g)).toEqual([BW.c3]);
     expect(trash(g, 'p1')).toEqual([ID]);
+  });
+
+  it('review R1: only a Character is offered; a {Baroque Works} Stage is not (official text: "type Character card")', () => {
+    // No {Baroque Works} Stage is printed yet, so retype a cost-1 Stage (OP04-096) for this test.
+    const STAGE = 'OP04-096';
+    const stage = cards()(STAGE)!;
+    const saved = stage.types;
+    (stage as { types: string[] }).types = ['Baroque Works'];
+    try {
+      const g = start([BW.c3, STAGE]);
+      expect(stage.category).toBe('Stage');
+      expect(g.find('p1', 'hand', STAGE)).toBeDefined();
+      useCounter(g, ID);
+      expectDecision(g, 'choose', 'p1');
+      expect(canPick(g, g.find('p1', 'hand', BW.c3))).toBe(true);
+      expect(canPick(g, g.find('p1', 'hand', STAGE))).toBe(false);
+    } finally {
+      (stage as { types: string[] }).types = saved;
+    }
   });
 
   it('QA-OP01 Q69: a played [Blocker] cannot block this battle (the Block Step is over)', () => {

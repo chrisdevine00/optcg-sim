@@ -105,6 +105,14 @@ describe('card browser filters', () => {
   });
 
   it('"Automated only" keeps scripted, vanilla and keywords-only cards, and drops the rest', () => {
+    // OP-01 and OP-17 are now fully scripted, so add one card with effect text and no script.
+    const withText = cards.find((c) => c.effectText !== '' && SCRIPTED_IDS.has(c.id));
+    if (!withText) throw new Error('no scripted card with effect text in the sample');
+    const unscripted = { ...withText, id: 'OP17-999' };
+    expect(automation(unscripted, SCRIPTED_IDS)).toBe('not-automated');
+    const pool = [...cards, unscripted];
+    const run = (p: Partial<ReturnType<typeof emptyFilters>>) =>
+      filterCards(pool, { ...emptyFilters('all'), ...p }, order);
     const all = run({});
     const only = run({ automatedOnly: true });
     expect(only.length).toBeGreaterThan(0);

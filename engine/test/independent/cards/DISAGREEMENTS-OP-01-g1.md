@@ -16,3 +16,9 @@ Notes (not disagreements):
 - Scenery events: several common Events (OP01-086, ST01-014, ST03-016, ST05-016) are "not automated
   yet" on this branch, so the Event tests use EB04-040, OP17-076, OP02-067 and OP03-056 instead.
 - OP01-061 Q43 is tested with OP02-076 (DON!! -1 K.O.) paid from the DON!! given to the Leader.
+
+## Resolved (fix round)
+
+Causes found by the M6b OP-01 review (R5), `docs/reviews/m6b-OP-01.md`:
+
+- The note that the ledger's Q&A numbers are offset from the question text is wrong. The PDF prints a card's header line after its questions, so a question belongs to the card whose header follows it. Read that way, all 100 ledger rows (`docs/research/qa-audit/qa_op01.json`) are right.

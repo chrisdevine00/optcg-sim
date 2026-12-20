@@ -109,21 +109,17 @@ describe('OP01-118 Ulti-Mortar', () => {
   });
 
   it('with only 1 DON!! on the field after its cost the DON!! -2 cannot be paid: no boost and no draw', () => {
-    // The "you may" cost is skipped (CR 8-3-1-4); if the Event can still be played, nothing happens.
+    // The DON!! -2 counts every DON!! on the field, rested ones too: with 1 it cannot be paid.
     const g = counterStep({ costArea: { active: 1, rested: 0 } });
-    if (canCounterWith(g, g.find('p1', 'hand', U))) {
-      useCounter(g, g.find('p1', 'hand', U), g.leader('p1'));
-      if (offered(g, 'p1')) {
-        expect(g.legal().some((a) => a.type === 'optional' && a.accept)).toBe(false);
-        act(g, { type: 'optional', accept: false });
-      }
-    }
+    useCounter(g, g.find('p1', 'hand', U), g.leader('p1'));
+    expect(g.isLegal({ type: 'optional', accept: true, player: 'p1' })).toBe(false);
+    if (offered(g, 'p1')) act(g, { type: 'optional', accept: false });
     expect(g.power(g.leader('p1'))).toBe(5000);
     expect(hand(g, 'p1')).not.toContain(SC.sai);
   });
 
   it('with exactly 2 DON!! on the field after its cost 1 the effect works', () => {
-    const g = counterStep({ costArea: { active: 3, rested: 0 } });
+    const g = counterStep({ costArea: { active: 2, rested: 0 } });
     use(g, g.leader('p1'));
     expect(g.power(g.leader('p1'))).toBe(7000);
   });
