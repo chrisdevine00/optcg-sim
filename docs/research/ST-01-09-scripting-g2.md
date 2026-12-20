@@ -1,6 +1,6 @@
 # ST-01 to ST-09 scripting, group 2 of 9: readings
 
-Start: Sat Dec 19 18:40:23 EST 2026. End: END_TIME_PLACEHOLDER.
+Start: Sat Dec 19 18:40:23 EST 2026. End: Sat Dec 19 19:32:48 EST 2026 (about 45 minutes under heavy machine load; the three whole suites took most of it).
 
 Cards (20): ST03-001, ST04-001, ST02-014, ST02-015, ST02-016, ST02-017, ST03-003, ST03-004, ST03-005, ST03-007, ST03-008, ST03-009, ST03-010, ST03-013, ST03-014, ST03-015, ST03-016, ST03-017, ST04-002, ST04-003. 19 scripted; ST03-008 is keyword-only (a `verified: true` override with [Blocker], no script, as the audit says). All 20 have `verified: true` overrides (18 new ones read against the official list, series 569002/569003/569004, on 2026-12-18; ST02-017 and ST03-004 already had theirs). The Blocker cards ST03-003 and ST03-013 carry `keywords: ['Blocker']` in the script (the registry test needs it). No engine bug found, no engine primitive missing.
 
@@ -66,3 +66,7 @@ Stand-ins: ST03-001 and ST04-001 are default Leaders of the suite. See the secti
 | ST-04 | ST04-001 | "Trash up to 1 of your opponent's Life cards." | The top Life card, face down, trashed (not damage, no [Trigger]), as ST20-005 and ST13-009 (audit R3) | The player picks any Life card (same information, all face down) | engine/test/cards/ST04-001.test.ts |
 | ST-04 | ST04-003 | "[On Play] DON!! -5: K.O. up to 1 ... This Character gains [Rush] during this turn." | The Rush sentence is part of the effect after the cost colon: paying DON!! -5 is needed for both, Rush is gained even with no K.O. (Q57) | Rush is independent of the optional cost (granted even when DON!! -5 is declined) | engine/test/cards/ST04-003.test.ts |
 | ST-03 | ST03-017 | "Then, draw 1 card if you have 3 or less cards in your hand." | An effect `if` on the hand count at resolution, independent of whether the +4000 was given (no "if you do"), as OP12-057's "Then" | The draw needs the +4000 to have been given | engine/test/cards/ST03-017.test.ts |
+
+## Stand-ins: whole-suite results
+
+Whole `engine/test`, `ai/test` and `app/test` after scripting ST03-001 and ST04-001: two engine test files broke, both because the default Leader ST03-001 now offers an [Activate: Main] where the test asserts that no `activate` action exists. Fixed by stripping the Leader's abilities in that one test (`withAbilities(g.state, 'ST03-001', [])`), the check unchanged: `engine/test/cards/OP07-047.test.ts` ("not offered from the hand") and `engine/test/independent/cards/ST12-012.test.ts` ("is not offered for a copy in the hand"). ST04-001 broke no file. `ai/test` passes. Not mine: `engine/test/qa-ledger.test.ts` (the lead fills the ledger from the Q&A coverage table above) and `app/test/filters.test.ts` ("Automated only" expects some OP-01 or OP-17 card to be unautomated; it fails on the batch's OP-01 completion, not on this group).
