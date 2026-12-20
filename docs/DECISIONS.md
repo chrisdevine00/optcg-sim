@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-19 — ST-01 to ST-09 engine wave: a "battles" watcher fired when the Block Step ends
+
+- **Context:** the ST-01 to ST-09 audit's one gap (`docs/research/m6b-wave-st0109.md`): ST05-010 Zephyr (G1, "when this Character battles <Strike> attribute Characters, this Character gains +3000 power during this turn"; QA-ST05 Q4: attacked twice, +6000).
+- **Decision:** a DSL timing `{ event: 'battling'; with: Filter }` (validator: `with` required, and only on this event). `fireBattling` (flow.ts) runs once per battle when the `block` answer is applied (a block or no block), the point where the battle's two cards are final: the attacker and the target (the blocker after a block) watch for each other, and the other card must be a Character (zone `characters`, so never a Leader) matching `with`, read live (granted attributes included). It does nothing when a card of the battle has left the field. The effect then resolves before the Counter Step, so the +3000 counts for counters and the Damage Step (audit R4).
+- **Versions:** no recorded game changes: `fire` adds nothing and draws no id when neither battle card has a `battling` timing, and only ST05-010 has one. ENGINE_VERSION unchanged (0.5.23).
+- **Rejected:** firing in `runBattle`'s `blockEnd` step as the audit sketched (the step already moves to the Counter Step there, so an effect that removed a battle card would not end the battle; firing at the block answer leaves the `blockEnd` check after the effect); reusing `battleEnded` (its moment is the end of the battle and it needs an opponent's Character still on the field); two `attack` timings with an attacker or target filter (they fire at the declaration and miss the blocker).
+
 ## 2026-12-19 — OP-01 engine wave: a deck search into the hand, a blind reveal of the opponent's hand, a Life card to the deck bottom
 
 - **Context:** the OP-01 audit's three gaps (`docs/research/m6b-wave-op01.md`): OP01-098 Kurozumi Orochi (G1, "reveal up to 1 [card] from your deck and add it to your hand"), OP01-063 Arlong and OP01-105 Bao Huang (G2, "choose N cards from your opponent's hand; your opponent reveals them"), OP01-063 (G3, "place up to 1 card from your opponent's Life area at the bottom of the owner's deck").
