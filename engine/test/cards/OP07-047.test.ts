@@ -1,5 +1,6 @@
 /** OP07-047 Trafalgar Law. */
 import { describe, expect, it } from 'vitest';
+import { withAbilities } from '../../src/testing.ts';
 import { expectDecision, hand, pick, V } from './helpers.ts';
 import { activate, ids, mk, offeredAb } from './helpers-op07g3.ts';
 
@@ -28,6 +29,7 @@ describe('OP07-047 Trafalgar Law', () => {
 
   it('is an [Activate: Main] of the Character on the field, not offered from the hand', () => {
     const g = mk({ hand: [ID] }, { hand: SIX });
+    g.state = withAbilities(g.state, 'ST03-001', []); // the default Leader's own [Activate: Main] is not under test
     expect(g.legal().some((a) => a.type === 'activate')).toBe(false);
   });
 
