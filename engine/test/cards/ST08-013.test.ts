@@ -1,4 +1,4 @@
-/** ST08-013 Mr.2.Bon.Kurei(Bentham). QA-ST08 Q3. */
+/** ST08-013 Mr.2.Bon.Kurei(Bentham). QA-ST08 Q3; audit reading R6. */
 import { describe, expect, it } from 'vitest';
 import {
   accept,
@@ -47,6 +47,17 @@ describe('ST08-013 Mr.2.Bon.Kurei(Bentham)', () => {
     decline(g);
     expect(ids(g, 'p2', 'characters')).toEqual([V.c1]);
     expect(ids(g, 'p1', 'characters')).toEqual([ID]);
+  });
+
+  it('reading R6: a Character that cannot be K.O.\'d by effects stays, and so does Bentham ("If you do" fails)', () => {
+    const FUKUROU = 'OP03-088'; // 3000, "This Character cannot be K.O.'d by effects"
+    const g = attacked(FUKUROU);
+    finishBattle(g);
+    expectDecision(g, 'optional', 'p1');
+    accept(g);
+    expect(ids(g, 'p2', 'characters')).toEqual([FUKUROU]);
+    expect(ids(g, 'p1', 'characters')).toEqual([ID]);
+    expect(ids(g, 'p1', 'trash')).toEqual([]);
   });
 
   it('Q3: when Bentham lost the battle and is in the trash the effect cannot be used', () => {

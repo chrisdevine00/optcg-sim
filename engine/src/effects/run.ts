@@ -1042,6 +1042,8 @@ function onFieldZones(sel: Selector): boolean {
 
 /** The `ph` marker of a field cost whose removal frames have been pushed (see `fieldCost`). */
 const FIELD_COST_PUSHED = 90;
+/** The `ph` marker of a `ko` action whose K.O. frames have been pushed (see `action`). */
+const KO_PUSHED = 91;
 
 /**
  * A cost that takes one of your own Characters or Stage off the field: trash, return to hand, the
@@ -1686,13 +1688,26 @@ function action(d: Draft, f: EffectFrame, a: EffectAction): Out {
     return 'next';
   }
   if ('ko' in a) {
+    // The K.O. frames have run: "If you do" holds only if at least one chosen card was K.O.'d. A
+    // card that "cannot be K.O.'d", whose K.O. was replaced, or that already left was not, and an
+    // accepted "you may" around the K.O. no longer counts (`notDone`, as for Life to hand).
+    if (f.ph === KO_PUSHED) {
+      if (f.tmp?.koed) f.acted = true;
+      else notDone(d, f);
+      return 'next';
+    }
     const ids = select(d, f, a.ko, { role: 'target', verb: 'K.O.' });
     if (ids === WAIT) return WAIT;
+    if (ids.length === 0) return 'next';
     const group = ids.length > 1 ? d.s.nextMod++ : undefined;
-    if (ids.length) f.acted = true;
+    // The token is this frame's place on the stack: it stays put while the K.O.s run above it,
+    // and drawing no id keeps every other game's ids as they were.
+    const tok = d.stack().indexOf(f);
     for (const id of ids.slice().reverse())
-      pushKo(d, id, { kind: 'effect', by: you }, group, f.left?.id ?? f.card, f.left);
-    return 'next';
+      pushKo(d, id, { kind: 'effect', by: you }, group, f.left?.id ?? f.card, f.left, tok);
+    f.ph = KO_PUSHED;
+    f.tmp = { ...f.tmp, koTok: tok };
+    return 'jump';
   }
   if ('rest' in a) {
     const zones = Array.isArray(a.rest.from) ? a.rest.from : [a.rest.from];

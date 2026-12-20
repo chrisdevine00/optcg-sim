@@ -355,6 +355,11 @@ export type Frame =
       src?: InstanceId;
       /** The source left the field by a self-trash cost: its last-known power and cost (G46). */
       srcLki?: { power: number | null; basePower: number | null; cost: number | null };
+      /**
+       * An effect's `ko` action is waiting on this K.O.: that effect frame's index on the stack, also
+       * held in its `tmp.koTok`. A K.O. that happens marks it (`tmp.koed`), for its "If you do".
+       */
+      tok?: number;
     }
   /**
    * A rest by an effect, held while a replacement for it may be offered (G37). `by` is the player
@@ -456,6 +461,9 @@ export interface Scratch {
   ret?: number;
   /** `lookAtLife`: whose Life area the player chose to look at (G64). */
   lifeOwner?: PlayerId;
+  /** `ko`: this frame's stack index, given to the K.O. frames it pushed; set once one happened. */
+  koTok?: number;
+  koed?: true;
 }
 
 /** An auto effect that has activated and waits to resolve (CR 8-6). */
