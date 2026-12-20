@@ -1,0 +1,13 @@
+{
+  "id": "P-038",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/P-038",
+      "date": "2026-12-19",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "note": "Text, stats and keywords read against the Limitless page (2026-12-19); the card is on no cached official list and the official site's search did not find it. Types are left as the data has them ({Heart Pirates}, {Dressrosa}; Limitless prints {Heart Pirates} only): open, logged in docs/research/ST-01-09-scripting-g7.md."
+}

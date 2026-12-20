@@ -1,19 +1,36 @@
 {
   "id": "P-018",
-  "verified": false,
+  "verified": true,
   "sources": [
     {
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
       "date": "2026-10-28",
       "use": "disagreement"
+    },
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+      "date": "2026-10-28",
+      "use": "cross-check"
+    },
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/P-018",
+      "date": "2026-12-19",
+      "use": "cross-check"
     }
   ],
   "fields": {
     "types": {
-      "value": ["FILM", "Supernovas", "Barto Club"],
+      "value": [
+        "FILM",
+        "Supernovas",
+        "Barto Club"
+      ],
       "upstream": [],
       "source": "https://en.onepiece-cardgame.com/cardlist/?series=569901"
     }
   },
-  "note": "optcgapi: \"Barto Club Pirates Film Supernovas\"."
+  "keywords": [
+    "Blocker"
+  ],
+  "note": "optcgapi: \"Barto Club Pirates Film Supernovas\". Verified in ST-01 to ST-09 group 7 scripting (2026-12-19): text, stats and keywords match the cached official promotion list (series 569901) and Limitless."
 }
