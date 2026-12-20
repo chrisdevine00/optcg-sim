@@ -23,7 +23,7 @@ describe('P-020 Helmeppo', () => {
     expect(g.power(g.leader('p1'))).toBe(6000);
   });
 
-  it('may choose Helmeppo himself; the opponent\'s cards are not candidates', () => {
+  it("may choose Helmeppo himself; the opponent's cards are not candidates", () => {
     const g = start();
     expect(canPick(g, g.find('p1', 'characters', ID))).toBe(true);
     expect(canPick(g, g.leader('p2'))).toBe(false);

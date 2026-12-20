@@ -52,7 +52,7 @@ describe("P-024 I'm Gonna Be King of the Pirates!!", () => {
   });
 });
 
-describe("P-024 reading: the count is taken when the [Main] resolves", () => {
+describe('P-024 reading: the count is taken when the [Main] resolves', () => {
   it('a Character played afterwards does not raise the bonus', () => {
     const g = mk({ hand: [ID, V.c1], characters: [V.c2] });
     play(g, ID);

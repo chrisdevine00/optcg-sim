@@ -57,7 +57,11 @@ describe('P-030 Jinbe', () => {
 
   it('does not trigger when Jinbe leaves the field another way (returned to hand)', () => {
     const g = mk({ characters: [JINBE] }, { characters: [V.c1] });
-    g.state = applyOp(g.state, { op: 'bounce', card: g.find('p1', 'characters', JINBE), by: 'p2' }).state;
+    g.state = applyOp(g.state, {
+      op: 'bounce',
+      card: g.find('p1', 'characters', JINBE),
+      by: 'p2',
+    }).state;
     expect(dec(g)?.kind).toBe('main');
     expect(g.zone('p2', 'characters')).toHaveLength(1);
   });

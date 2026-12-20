@@ -61,9 +61,9 @@ describe('P-029 Bartolomeo', () => {
   it('an already rested Bartolomeo cannot pay the rest cost: accepting is not legal', () => {
     const g = mk({ characters: [rested(ID), rested(FILM)] });
     g.act({ type: 'endTurn' });
-    expect(dec(g)?.kind === 'optional' && g.isLegal({ type: 'optional', accept: true, player: 'p1' })).toBe(
-      false,
-    );
+    expect(
+      dec(g)?.kind === 'optional' && g.isLegal({ type: 'optional', accept: true, player: 'p1' }),
+    ).toBe(false);
     expect(g.card(g.find('p1', 'characters', FILM)).rested).toBe(true);
   });
 

@@ -13,8 +13,6 @@
       "use": "cross-check"
     }
   ],
-  "keywords": [
-    "Banish"
-  ],
+  "keywords": ["Banish"],
   "note": "Data text read against the cached official promotion list (series 569901) and Limitless (ST-01 to ST-09 group 7 scripting, 2026-12-19); matches."
 }

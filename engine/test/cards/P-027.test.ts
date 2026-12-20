@@ -12,7 +12,7 @@ describe('P-027 General Franky', () => {
     expect(g.power(ch(g, 'p1', ID))).toBe(4000); // its own base power is 4000
   });
 
-  it('only on the opponent\'s turn: on your turn there is no bonus', () => {
+  it("only on the opponent's turn: on your turn there is no bonus", () => {
     const g = mk({ characters: [ID, V.c1] });
     expect(g.power(ch(g, 'p1', V.c1))).toBe(3000);
   });
