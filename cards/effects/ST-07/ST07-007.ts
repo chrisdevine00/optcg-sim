@@ -5,7 +5,8 @@ export const ST07_007: CardScript = {
   cardId: 'ST07-007',
   textHash: '1bd13956a4001b',
   verified: {
-    source: 'cards/overrides/ST07-007.json (official card list, series 569007, read 2026-12-19; card text in cards/data)',
+    source:
+      'cards/overrides/ST07-007.json (official card list, series 569007, read 2026-12-19; card text in cards/data)',
     date: '2026-12-19',
   },
   keywords: ['Blocker'],

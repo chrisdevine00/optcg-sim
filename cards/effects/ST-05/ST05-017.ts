@@ -5,13 +5,15 @@ export const ST05_017: CardScript = {
   cardId: 'ST05-017',
   textHash: '03f179e75049fe',
   verified: {
-    source: 'cards/overrides/ST05-017.json (official card list, series 569005, read 2026-12-19; card text in cards/data)',
+    source:
+      'cards/overrides/ST05-017.json (official card list, series 569005, read 2026-12-19; card text in cards/data)',
     date: '2026-12-19',
   },
   abilities: [
     {
       id: 'counter',
-      label: '[Counter] Up to 1 of your {FILM} type Leader or Character cards gains +4000 power during this battle. If that card is a Character, it cannot be K.O.\'d during this turn',
+      label:
+        "[Counter] Up to 1 of your {FILM} type Leader or Character cards gains +4000 power during this battle. If that card is a Character, it cannot be K.O.'d during this turn",
       kind: 'activate',
       when: 'counter',
       effect: [

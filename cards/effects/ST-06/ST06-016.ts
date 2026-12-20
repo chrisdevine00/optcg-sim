@@ -5,16 +5,28 @@ export const ST06_016: CardScript = {
   cardId: 'ST06-016',
   textHash: '161011de32ae8e',
   verified: {
-    source: 'cards/overrides/ST06-016.json (official card list, series 569006, read 2026-12-19; card text in cards/data)',
+    source:
+      'cards/overrides/ST06-016.json (official card list, series 569006, read 2026-12-19; card text in cards/data)',
     date: '2026-12-19',
   },
   abilities: [
     {
       id: 'counter',
-      label: '[Counter] Up to 1 of your Leader or Character cards gains +2000 power during this battle',
+      label:
+        '[Counter] Up to 1 of your Leader or Character cards gains +2000 power during this battle',
       kind: 'activate',
       when: 'counter',
-      effect: [{ do: { power: { target: { from: ['leader', 'characters'], owner: 'you', pick: { upTo: 1 } }, amount: 2000, duration: 'battle' } } }],
+      effect: [
+        {
+          do: {
+            power: {
+              target: { from: ['leader', 'characters'], owner: 'you', pick: { upTo: 1 } },
+              amount: 2000,
+              duration: 'battle',
+            },
+          },
+        },
+      ],
     },
     {
       id: 'trigger',
@@ -35,6 +47,6 @@ export const ST06_016: CardScript = {
     },
   ],
   rulings: [
-    "QA-ST06 Q7: only the Characters on the field when the [Trigger] resolves are protected, not those played later",
+    'QA-ST06 Q7: only the Characters on the field when the [Trigger] resolves are protected, not those played later',
   ],
 };

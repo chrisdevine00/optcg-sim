@@ -5,7 +5,8 @@ export const ST05_016: CardScript = {
   cardId: 'ST05-016',
   textHash: '05d35d098b47a8',
   verified: {
-    source: 'cards/overrides/ST05-016.json (official card list, series 569005, read 2026-12-19; card text in cards/data)',
+    source:
+      'cards/overrides/ST05-016.json (official card list, series 569005, read 2026-12-19; card text in cards/data)',
     date: '2026-12-19',
   },
   abilities: [
@@ -15,7 +16,18 @@ export const ST05_016: CardScript = {
       kind: 'activate',
       when: 'main',
       cost: [{ donMinus: 2 }],
-      effect: [{ do: { ko: { from: 'characters', owner: 'opponent', filter: { cost: { lte: 5 } }, pick: { upTo: 1 } } } }],
+      effect: [
+        {
+          do: {
+            ko: {
+              from: 'characters',
+              owner: 'opponent',
+              filter: { cost: { lte: 5 } },
+              pick: { upTo: 1 },
+            },
+          },
+        },
+      ],
     },
     {
       id: 'trigger',
