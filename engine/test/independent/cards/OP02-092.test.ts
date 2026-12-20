@@ -9,6 +9,7 @@
  * the Stage; a rested Stage cannot pay again. Only the top 3 cards are looked at. "Up to 1" lets the
  * player take none (CR 8-4-4-1). The card taken may be any color, as long as it has the Impel Down type.
  */
+import { withAbilities } from '../../../src/testing.ts';
 import { describe, expect, it } from 'vitest';
 import { act, endTurn, play } from '../helpers.ts';
 import {
@@ -161,6 +162,7 @@ describe('OP02-092 Impel Down: timing', () => {
   it('is a Main Phase ability: it cannot be activated on the opponent’s turn', () => {
     const g = start([FILL, FILL, FILL]);
     endTurn(g);
+    g.state = withAbilities(g.state, 'ST01-001', []);
     expect(g.legal().some((a) => a.type === 'activate')).toBe(false);
   });
 

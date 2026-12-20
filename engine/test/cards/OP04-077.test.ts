@@ -1,4 +1,5 @@
 /** OP04-077 Ideo. */
+import { withAbilities } from '../../src/testing.ts';
 import { describe, expect, it } from 'vitest';
 import { dec, V } from './helpers.ts';
 import { mk } from './helpers-st29old.ts';
@@ -31,6 +32,7 @@ describe('OP04-077 Ideo', () => {
 
   it('has no other ability: no Activate is offered', () => {
     const g = mk({ characters: [ID] });
+    g.state = withAbilities(g.state, 'ST01-001', []);
     expect(g.legal().some((a) => a.type === 'activate')).toBe(false);
   });
 

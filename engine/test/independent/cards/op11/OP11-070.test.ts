@@ -10,6 +10,7 @@
  * from my field to my DON!! deck (CR 10-?); it cannot be paid with no DON!! on the field. Resting is
  * a cost, so the Character is rested afterwards. Looking at the top card changes nothing.
  */
+import { withAbilities } from '../../../../src/testing.ts';
 import { describe, expect, it } from 'vitest';
 import {
   answerIfAsked,
@@ -129,6 +130,7 @@ describe('OP11-070 Charlotte Pudding: [Activate: Main] DON!! -1, may rest this: 
     const g = field();
     g.act({ type: 'endTurn' });
     expect(g.decider).toBe('p2');
+    g.state = withAbilities(g.state, 'ST01-001', []);
     expect(g.legal().some((a) => a.type === 'activate')).toBe(false);
   });
 });

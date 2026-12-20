@@ -1,4 +1,5 @@
 /** OP09-054 Richie. */
+import { withAbilities } from '../../src/testing.ts';
 import { describe, expect, it } from 'vitest';
 import { dec, V } from './helpers.ts';
 import { mk, p2Attacks } from './helpers-a09g2.ts';
@@ -26,6 +27,7 @@ describe('OP09-054 Richie', () => {
 
   it('has no other ability: no Activate is offered and playing him asks nothing', () => {
     const g = mk({ characters: [ID], hand: [ID] });
+    g.state = withAbilities(g.state, 'ST01-001', []);
     expect(g.legal().some((a) => a.type === 'activate')).toBe(false);
     g.act({ type: 'playCard', card: g.find('p1', 'hand', ID) });
     expect(dec(g)?.kind).toBe('main');

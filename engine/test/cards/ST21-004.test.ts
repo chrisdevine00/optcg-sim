@@ -1,4 +1,5 @@
 /** ST21-004 Jewelry Bonney. */
+import { withAbilities } from '../../src/testing.ts';
 import { describe, expect, it } from 'vitest';
 import { BLUE, endCounter, hand, passBlock, V } from './helpers.ts';
 import { mk, oppTurn } from './helpers-st1821.ts';
@@ -54,6 +55,7 @@ describe('ST21-004 Jewelry Bonney', () => {
       costArea: { active: 5, rested: 0 },
     });
     expect(hand(g, 'p1')).toEqual([]);
+    g.state = withAbilities(g.state, 'ST01-001', []);
     expect(g.legal().some((a) => a.type === 'activate')).toBe(false);
   });
 });

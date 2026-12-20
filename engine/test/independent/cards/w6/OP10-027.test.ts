@@ -13,6 +13,7 @@
  * area when the play happens (CR 3-7-6-1 only trashes when the area is full at play). M6b-Q73: the
  * order of the two cards at the bottom is not asserted.
  */
+import { withAbilities } from '../../../../src/testing.ts';
 import { describe, expect, it } from 'vitest';
 import { act, decision } from '../../helpers.ts';
 import {
@@ -179,6 +180,7 @@ describe("OP10-027 Kin'emon: place this and a 1000-power [Kin'emon] from the tra
     });
     expect(kind(g)).toBe('main');
     expect(g.decider).toBe('p2');
+    g.state = withAbilities(g.state, 'ST01-001', []);
     expect(g.legal().some((a) => a.type === 'activate')).toBe(false);
   });
 });

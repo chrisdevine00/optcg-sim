@@ -7,6 +7,7 @@
  * Rules: [Activate: Main] is used in your Main Phase; the DON!! −8 cost needs 8 DON!! on the field.
  * "During this turn" ends at the end of the turn.
  */
+import { withAbilities } from '../../../src/testing.ts';
 import { describe, expect, it } from 'vitest';
 import { act, attack, endTurn } from '../helpers.ts';
 import {
@@ -98,6 +99,7 @@ describe('OP02-082 Byrnndi World: [Activate:Main] DON!! −8: +792000 power this
     const g = start();
     endTurn(g);
     expect(g.decider).toBe('p2');
+    g.state = withAbilities(g.state, 'ST01-001', []);
     expect(g.legal().some((a) => a.type === 'activate')).toBe(false);
   });
 });
