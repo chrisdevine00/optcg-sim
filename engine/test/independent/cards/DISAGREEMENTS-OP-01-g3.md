@@ -16,3 +16,10 @@ Notes for the lead (not disagreements):
   [Kouzuki Oden] Leader used by the OP01-046 tests) has no script. The regenerated files are not part of this commit.
 - OP01-090 is not scripted on this branch (an unscripted Event cannot be played), so OP01-067 uses OP05-057 and OP06-057
   as the blue Events.
+
+## Resolved (fix round)
+
+Causes found by the M6b OP-01 review (R5), `docs/reviews/m6b-OP-01.md`:
+
+- The note that the generated script index does not list OP01-063, OP01-098, OP01-105 and others is stale for the same reason: at the head `npm run cards:effects-index` changes nothing.
+- OP01-090 is scripted at the head; the note that it is not was true only of the group's branch.

@@ -104,4 +104,18 @@ describe('OP01-099 Kurozumi Semimaru', () => {
     expect(chars(g, 'p1').sort()).toEqual([HIGURASHI, U].sort());
     expect(chars(g, 'p2')).toEqual([SC.thatch]);
   });
+
+  it("the opponent's Kurozumi Clan Characters are protected by your Semimaru (the text names no owner)", () => {
+    const g = mine(
+      { characters: [U, SC.marco] },
+      { characters: [{ card: HIGURASHI, rested: true }] },
+    );
+    act(g, {
+      type: 'attack',
+      attacker: g.find('p1', 'characters', SC.marco),
+      target: g.find('p2', 'characters', HIGURASHI),
+    });
+    finishBattle(g);
+    expect(chars(g, 'p2')).toEqual([HIGURASHI]);
+  });
 });

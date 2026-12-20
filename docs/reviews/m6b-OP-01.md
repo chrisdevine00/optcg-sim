@@ -118,3 +118,16 @@ Every script compared; apart from R1, no mismatch in a cost, number, filter, own
 - The 349 OP-01 author, independent and wave files with `engine/test/qa`, `engine/test/rules` and the edited stand-ins: 3,313 tests pass.
 - Full `vitest run`: started, stopped after 19 minutes unfinished (three other sessions' `vitest` runs shared the machine); CI on the branch settles it. The targeted run above covers every file the batch touched.
 - Review tests: `engine/test/cards/review-op01/probes.test.ts` 8 pass, 2 expected fails (R1, R2); `engine/test/property/op01-games.test.ts` 2 pass (800 games at the review's count, 40 by default). Temporary `leaks`, `skeleton-diff` and `projection` wrappers on OP-01 decks at `ENGINE_GAMES=2000`: 12 of 12 pass (deleted).
+
+## Fix round
+
+Runbook step g, 2026-12-19. All eight findings fixed; no engine change, and the only script change is R1 (OP01-087) and R7 (a ruling string in OP01-102).
+
+- **R1 (3) fixed.** `cards/overrides/OP01-087.json` gains a `textPatches` entry (`type card with` to `type Character card with`, source the official list, series 569101); `npm run cards:update --allow-script-changes` (the flag the diff gate requires for a scripted card whose text changes) wrote OP-01.json; the script's filter is `category: ['Character']`, its label and rulings follow the official wording, `textHash` is `0557e89e85c166`. New author test: a {Baroque Works} Stage (OP04-096 retyped inside the test, restored after) is not offered (it fails with `['Character', 'Stage']` in the filter). The g4 reading (R15) is withdrawn in `docs/research/OP-01-scripting-g4.md` and was not copied to OPEN-QUESTIONS. The probe's `it.fails` is now `it`.
+- **R2 (3) fixed.** `cards/overrides/OP01-034.json` gains a `types` field fix (Land of Wano, Minks, The Akazaya Nine); `npm run cards:update` regenerated the data. The probe's `it.fails` is now `it`.
+- **R3 (2) fixed.** 28 rows (29 less the withdrawn OP01-087) copied into OPEN-QUESTIONS "Readings taken", after the wave's OP-01 rows, in the layout of the earlier sets.
+- **R4 (2) fixed.** The OP07-083 control keeps the real OP01-104 and asserts a `trigger` decision for p2.
+- **R5 (2) fixed.** A "Resolved (fix round)" section in each of `DISAGREEMENTS-OP-01-g1..g5.md` gives the cause (header line after its questions; stale index notes).
+- **R6 (2) fixed.** OP01-118: the 1-DON!! case asserts "yes" is not legal, and the boundary uses `active: 2`. OP01-099: a test that the opponent's {Kurozumi Clan} Character is protected by your Semimaru (it fails without Semimaru).
+- **R7 (1) fixed.** OP01-102 cites Q93 (OP01-114, same wording).
+- **R8 (1) fixed.** The quoted-type reading (g4 and its OPEN-QUESTIONS row) cites the official list's `{Baroque Works}` and CR 2-4-3 against 2-4-3-1.

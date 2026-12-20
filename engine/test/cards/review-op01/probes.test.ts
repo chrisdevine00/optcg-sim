@@ -35,12 +35,12 @@ const card = (id: string) => op01.find((c) => c.id === id)!;
 describe('review OP-01: card data against the official card list (series 569101)', () => {
   // R1: the official list and Limitless read "Play up to 1 {Baroque Works} type Character card";
   // cards/data (optcgapi) drops "Character" and the script allows a Stage.
-  it.fails('OP01-087 Officer Agents plays a {Baroque Works} type Character card', () => {
+  it('OP01-087 Officer Agents plays a {Baroque Works} type Character card', () => {
     expect(card('OP01-087').effectText).toContain('type Character card');
   });
 
   // R2: the official list and Limitless give Inuarashi Minks/Land of Wano/The Akazaya Nine only.
-  it.fails('OP01-034 Inuarashi has no {Former Whitebeard Pirates} type', () => {
+  it('OP01-034 Inuarashi has no {Former Whitebeard Pirates} type', () => {
     expect(card('OP01-034').types).not.toContain('Former Whitebeard Pirates');
   });
 

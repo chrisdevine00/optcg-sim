@@ -30,7 +30,6 @@ import {
 } from './kit.ts';
 import { C, G3 } from './helpers-op07-ind-g3.ts';
 import type { PlayerSpec } from '@optcg/engine';
-import { withAbilities } from '../../../src/testing.ts';
 import type { TestGame } from '../../fixtures/index.ts';
 
 const TB = [G3.lola, G3.perona, G3.oars, C.john, G3.moriaVanilla];
@@ -135,11 +134,10 @@ describe('OP07-083 Gecko Moria: [Activate: Main] place 4 Thriller Bark Pirates f
 
   it('control: without activating, the same attack offers the opponent the [Trigger]', () => {
     const g = game(undefined, {}, { life: ['OP01-104', VAN.sunny, VAN.sunny, VAN.sunny] });
-    g.state = withAbilities(g.state, 'OP01-104', []); // scenery: only the Life card matters here
     attack(g, g.find('p1', 'characters', C.moria83), g.leader('p2'));
     noDefence(g);
-    // Moria (5000) ties the 5000 Leader, so damage is dealt and the Trigger is offered or resolved.
-    expect(g.life('p2')).toBe(3);
+    // Moria (5000) ties the 5000 Leader, so damage is dealt and the real OP01-104 [Trigger] is offered.
+    expect(decision(g)).toMatchObject({ kind: 'trigger', player: 'p2' });
   });
 
   it('"in any order": either order of the 4 placed cards is reachable', () => {

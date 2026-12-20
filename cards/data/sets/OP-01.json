@@ -2711,7 +2711,6 @@
     "Slash"
    ],
    "types": [
-    "Former Whitebeard Pirates",
     "Land of Wano",
     "Minks",
     "The Akazaya Nine"
@@ -2725,6 +2724,11 @@
    "verified": true,
    "verifiedBy": [
     {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569101",
+     "date": "2026-12-19",
+     "use": "disagreement"
+    },
+    {
      "url": "https://onepiece.limitlesstcg.com/cards/OP01?display=text",
      "date": "2026-12-19",
      "use": "cross-check"
@@ -2736,6 +2740,13 @@
      "kind": "cleanup",
      "from": "This card has been officially errata'd.",
      "to": ""
+    },
+    {
+     "field": "types",
+     "kind": "override",
+     "from": "[\"Former Whitebeard Pirates\",\"Land of Wano\",\"Minks\",\"The Akazaya Nine\"]",
+     "to": "[\"Land of Wano\",\"Minks\",\"The Akazaya Nine\"]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569101"
     }
    ],
    "artworks": [
@@ -6584,7 +6595,7 @@
    "rarity": "C",
    "set": "OP-01",
    "block": 1,
-   "effectText": "[Counter] Play up to 1 \"Baroque Works\" type card with a cost of 3 or less from your hand.",
+   "effectText": "[Counter] Play up to 1 \"Baroque Works\" type Character card with a cost of 3 or less from your hand.",
    "triggerText": "Activate this card's [Counter] effect.",
    "keywords": [],
    "verified": true,
@@ -6612,6 +6623,13 @@
      "kind": "override",
      "from": "null",
      "to": "Activate this card's [Counter] effect.",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569101"
+    },
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "type card with",
+     "to": "type Character card with",
      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569101"
     }
    ],

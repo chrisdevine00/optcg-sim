@@ -3,10 +3,23 @@
   "verified": true,
   "sources": [
     {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569101",
+      "date": "2026-12-19",
+      "use": "disagreement"
+    },
+    {
       "url": "https://onepiece.limitlesstcg.com/cards/OP01?display=text",
       "date": "2026-12-19",
       "use": "cross-check"
     }
   ],
-  "keywords": []
+  "keywords": [],
+  "fields": {
+    "types": {
+      "value": ["Land of Wano", "Minks", "The Akazaya Nine"],
+      "upstream": ["Former Whitebeard Pirates", "Land of Wano", "Minks", "The Akazaya Nine"],
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569101"
+    }
+  },
+  "note": "Fix round R2 (review m6b-OP-01): optcgapi adds {Former Whitebeard Pirates}; the official list (series 569101) and Limitless give Minks / Land of Wano / The Akazaya Nine only."
 }

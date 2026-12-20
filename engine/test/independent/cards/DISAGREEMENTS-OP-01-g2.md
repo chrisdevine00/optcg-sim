@@ -16,3 +16,9 @@ Notes on test choices (not disagreements):
 - OP01-040 Kin'emon [Once Per Turn] on [When Attacking] is not tested: nothing in OP-01 can set a cost-6 Character active, so the Character cannot attack twice in a turn.
 - OP01-035 Okiku [Once Per Turn] is tested with OP01-040 Kin'emon (his [When Attacking] sets Okiku active again), a cross-card dependency.
 - OP01-024 Luffy, Q&A on effect K.O.: uses OP01-027 Round Table and OP05-011 Kuma (Strike, [On Play] K.O. 2000 power or less).
+
+## Resolved (fix round)
+
+Causes found by the M6b OP-01 review (R5), `docs/reviews/m6b-OP-01.md`:
+
+- The note about `cards/effects/OP-01/index.ts` and `registry.ts` listing only group 1 was true of the group's own branch and is stale: at the head of `cards/OP-01`, `npm run cards:effects-index` changes nothing.
