@@ -1,6 +1,6 @@
 # ST-01 to ST-09 scripting, group 3 of 6: ST-04 and ST-05
 
-Started: Sat Dec 19 18:40:22 EST 2026. Finished: see the last line of this file.
+Started: Sat Dec 19 18:40:22 EST 2026. Finished: Sat Dec 19 19:17:43 EST 2026.
 
 Cards (20): ST05-001, ST04-004, ST04-005, ST04-006, ST04-008, ST04-010, ST04-011, ST04-014, ST04-015, ST04-016, ST04-017, ST05-002, ST05-003, ST05-004, ST05-005, ST05-006, ST05-008, ST05-009, ST05-011, ST05-014. ST05-010 (the gap card) is not in this group.
 
