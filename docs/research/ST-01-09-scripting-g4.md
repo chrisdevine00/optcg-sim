@@ -1,6 +1,6 @@
 # ST-01-09 scripting, group 4 of 9: readings
 
-Started: Sat Dec 19 19:14:37 EST 2026. Finished: END_TIME.
+Started: Sat Dec 19 19:14:37 EST 2026. Finished: Sat Dec 19 20:21:11 EST 2026.
 
 Cards (20): ST06-001, ST07-001, ST05-016, ST05-017, ST06-002, ST06-004, ST06-005, ST06-006, ST06-007, ST06-010, ST06-012, ST06-014, ST06-015, ST06-016, ST06-017, ST07-003, ST07-004, ST07-005, ST07-007, ST07-008. 19 scripted and tested; ST06-007 Tsuru is keyword-only (a `verified: true` override with `keywords: ["Blocker"]`, no script). None of the 20 had an override: each now has one, read by hand against the official list (series 569005, 569006, 569007; the ST-05 cards from the cached series page and the ST-06 and ST-07 cards read with a web reader on 2026-12-19). Every name, cost, power, attribute, type, text and [Trigger] matches the data; no text patches were needed. Limitless was not read separately. One line per reading, with the card text.
 

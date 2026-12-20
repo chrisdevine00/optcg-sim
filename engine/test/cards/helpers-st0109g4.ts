@@ -53,7 +53,7 @@ export function mkLeader(
 /** Make `id` cost 0 for the turn (a cost 1 vanilla with -1). */
 export const toZero = (g: TestGame, who: 'p1' | 'p2', card: string): InstanceId => {
   const id = g.find(who, 'characters', card);
-  costMod(g, id, -g.card(id).cost);
+  costMod(g, id, -(g.card(id).cost ?? 0));
   return id;
 };
 
