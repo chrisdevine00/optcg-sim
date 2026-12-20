@@ -5,17 +5,23 @@
   {
    "n": 1,
    "card": "ST08-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Two Characters K.O.d at once give two DON!!.",
+   "test": "engine/test/cards/ST08-001.test.ts > Q1: two Characters K.O.'d at the same time give two DON!!"
   },
   {
    "n": 2,
    "card": "ST08-005",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "It K.O.s your own Characters with a cost of 1 or less too, with no choice.",
+   "test": "engine/test/cards/ST08-005.test.ts > Q2: it K.O.s your own Characters with a cost of 1 or less too, with no choice"
   },
   {
    "n": 3,
    "card": "ST08-013",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "When Bentham lost the battle and is in the trash, the effect cannot be used.",
+   "test": "engine/test/cards/ST08-013.test.ts > Q3: when Bentham lost the battle and is in the trash the effect cannot be used"
   }
  ]
 }

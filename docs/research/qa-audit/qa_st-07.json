@@ -5,77 +5,107 @@
   {
    "n": 1,
    "card": "ST07-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 3 Life the cost leaves 2, so a hand card is added to the top of Life.",
+   "test": "engine/test/cards/ST07-001.test.ts > Q1: with 3 Life the cost leaves 2, so a hand card is added to the top of Life"
   },
   {
    "n": 2,
    "card": "ST07-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 4 or more Life the cost is paid but nothing is added.",
+   "test": "engine/test/cards/ST07-001.test.ts > Q2: with 4 Life the cost is paid but nothing is added (3 Life left)"
   },
   {
    "n": 3,
    "card": "ST07-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 0 Life the cost cannot be paid.",
+   "test": "engine/test/cards/ST07-001.test.ts > Q3: with 0 Life the cost cannot be paid"
   },
   {
    "n": 4,
    "card": "ST07-010",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The trash mode trashes the top Life card of the player who did not activate the [On Play].",
+   "test": "engine/test/cards/ST07-010.test.ts > Q4: choosing the trash mode trashes the top card of the activating player's opponent's Life"
   },
   {
    "n": 5,
    "card": "ST07-010",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The add mode puts the top card of the activating player's deck on top of that player's Life.",
+   "test": "engine/test/cards/ST07-010.test.ts > Q5: choosing the add mode puts the top card of the activating player's deck on top of that player's Life"
   },
   {
    "n": 6,
    "card": "ST07-010",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The trash mode may be chosen when the opponent has 0 Life; nothing happens.",
+   "test": "engine/test/cards/ST07-010.test.ts > Q6: the trash mode may be chosen when the opponent has 0 Life cards; nothing happens"
   },
   {
    "n": 7,
    "card": "ST07-011",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "'Your [Charlotte Linlin]' means both your Leader and your Character of that name.",
+   "test": "engine/test/cards/ST07-011.test.ts > Q7: your Leader [Charlotte Linlin] and your Character [Charlotte Linlin] are both candidates; other cards are not"
   },
   {
    "n": 8,
    "card": "ST07-013",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "'Your [Charlotte Linlin]' means both your Leader and your Character of that name.",
+   "test": "engine/test/cards/ST07-013.test.ts > Q8: your Leader [Charlotte Linlin] and your Character [Charlotte Linlin] are both candidates; other cards are not"
   },
   {
    "n": 9,
    "card": "ST07-015",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The trash mode trashes the top Life card of the player who did not activate the [Main].",
+   "test": "engine/test/cards/ST07-015.test.ts > Q9: the trash mode trashes the top Life card of the player who did not activate it"
   },
   {
    "n": 10,
    "card": "ST07-015",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The add mode adds the top card of the activating player's deck to the top of that player's Life.",
+   "test": "engine/test/cards/ST07-015.test.ts > Q10: the add mode adds the top card of the activating player's deck to the top of that player's Life"
   },
   {
    "n": 11,
    "card": "ST07-015",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The trash mode may be chosen when the opponent has 0 Life; nothing happens.",
+   "test": "engine/test/cards/ST07-015.test.ts > Q11: the trash mode may be chosen when the opponent has 0 Life cards; nothing happens"
   },
   {
    "n": 12,
    "card": "ST07-015",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With [Double Attack], the [Trigger] adds to Life before the second damage is processed.",
+   "test": "engine/test/cards/ST07-015.test.ts > Q12: with a Double Attack the Life card is added before the second damage is processed"
   },
   {
    "n": 13,
    "card": "ST07-017",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "You may choose no Character: the Stage is rested and the Life card is still added to the hand.",
+   "test": "engine/test/cards/ST07-017.test.ts > Q13: may choose no Character; the Stage is rested and the Life card is added to the hand anyway"
   },
   {
    "n": 14,
    "card": "ST07-017",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Only a Character with a cost of exactly 3 can be added.",
+   "test": "engine/test/cards/ST07-017.test.ts > Q14: only a cost of exactly 3 is a candidate (cost 2 and 4 are not)"
   },
   {
    "n": 15,
    "card": "ST07-017",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character card in the hand cannot be added: 'Character' in card text means one on the field.",
+   "test": "engine/test/cards/ST07-017.test.ts > Q15: a cost 3 Character card in the hand cannot be added"
   }
  ]
 }

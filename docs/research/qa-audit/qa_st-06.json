@@ -5,42 +5,58 @@
   {
    "n": 1,
    "card": "ST06-002",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Playable with an empty hand, but the [On Play] cannot be activated.",
+   "test": "engine/test/cards/ST06-002.test.ts > Q1: playable with an empty hand, but the [On Play] cannot be activated"
   },
   {
    "n": 2,
    "card": "ST06-004",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "If the cost 0 Character leaves before the Damage Step, [Double Attack] is lost and it deals 1 damage.",
+   "test": "engine/test/cards/ST06-004.test.ts > Q2: loses [Double Attack] when the cost 0 Character leaves before the Damage Step (1 damage)"
   },
   {
    "n": 3,
    "card": "ST06-004",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "OP01-094 Kaido's K.O. all [On Play] does not K.O. this Character.",
+   "test": "engine/test/cards/ST06-004.test.ts > Q3: [OP01-094 Kaido]"
   },
   {
    "n": 4,
    "card": "ST06-012",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The activation costs cannot be paid in part: both costs or none.",
+   "test": "engine/test/cards/ST06-012.test.ts > Q4: not offered with no card in hand, nor with Garp already rested (both costs or none)"
   },
   {
    "n": 5,
    "card": "ST06-015",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [Trigger] can be activated with an empty opposing hand; nothing happens.",
+   "test": "engine/test/cards/ST06-015.test.ts > Q5: with an empty opposing hand the [Trigger] may be activated and nothing happens"
   },
   {
    "n": 6,
    "card": "ST06-015",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The -2 cost target is chosen after the draw (effects resolve in written order).",
+   "test": "engine/test/cards/ST06-015.test.ts > Q6: the target is chosen after the draw (the card is already in hand)"
   },
   {
    "n": 7,
    "card": "ST06-016",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character played after the [Trigger] resolved this turn is not protected from K.O.",
+   "test": "engine/test/cards/ST06-016.test.ts > Q7: a Character played afterwards in the same turn is not protected"
   },
   {
    "n": 8,
    "card": "ST06-017",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [On Play] and the [Activate: Main] may lower the cost of different Characters.",
+   "test": "engine/test/cards/ST06-017.test.ts > Q8: the [On Play] and the [Activate: Main] may lower different Characters"
   }
  ]
 }
