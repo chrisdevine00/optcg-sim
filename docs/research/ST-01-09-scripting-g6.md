@@ -1,6 +1,6 @@
 # ST-01-09 scripting, group 6 of 9: readings
 
-Started: Sat Dec 19 20:35:21 EST 2026. Finished: END_TIME_PLACEHOLDER.
+Started: Sat Dec 19 20:35:21 EST 2026. Finished: Sat Dec 19 21:32:27 EST 2026.
 
 Cards (22 listed in the brief, which says 25): P-011, ST09-004, ST09-005, ST09-007, ST09-008, ST09-009, ST09-010, ST09-012, ST09-014, ST09-015, P-001, P-002, P-003, P-004, P-005, P-006, P-007, P-008, P-009, P-010, P-013, P-014. All 22 scripted and tested. P-011 and P-002 already had `verified: true` overrides (kept); the other 20 got one, read by hand against the official card list (P cards: series 569901, cached `.cache/track-b/official/569901.json`; ST-09: series 569009 read with a web reader) on 2026-12-18 (the keyword fields are the printed ones: [Blocker] for ST09-007 and P-014, none for the rest, since P-001, P-003, P-004 and P-005 only grant keywords). Every name, category, cost, power, counter, color, attribute, type, text and [Trigger] matched the data. No gap, no engine primitive missing.
 
@@ -27,7 +27,7 @@ Cards (22 listed in the brief, which says 25): P-011, ST09-004, ST09-005, ST09-0
 - **P-013 Gordon** "[Activate: Main] You may place this Character at the bottom of the owner's deck: Give up to 1 of your opponent's Characters -3000 power during this turn." OP06-016's script (QA-PROMO Q13: the cost may be paid with no Character chosen).
 - **P-014 Koby** "[Blocker] [Trigger] Play this card." OP07-008's script, `keywords: ['Blocker']`.
 
-Stand-ins: P-011, P-006, P-003, ST09-007, ST09-009, ST09-014, ST09-015, P-013, P-014, P-001 are named in other tests (the audit's list: 18 non-test and test files named them). The full `engine/test`, `ai/test` and `app/test` suites were run after scripting (results in the report); see the end of this file for any file changed.
+Stand-ins: P-011, P-006, P-003, ST09-007, ST09-009, ST09-014, ST09-015, P-013, P-014, P-001 are named in other tests (the audit's list: 18 non-test and test files named them). The full `engine/test`, `ai/test` and `app/test` suites were run after scripting: no test needed a change (no `withAbilities` strip, no stand-in swap). The only failures are the Q&A ledger checks (`engine/test/qa-ledger.test.ts` for qa_st-01-st-04, -05, -06, -07, -09 and the promo ledger: the lead fills the ledger from the Q&A tables) and `app/test/filters.test.ts` "Automated only" (OP-17 plus OP-01 are now all automated, so nothing is dropped; it does not involve this group's cards).
 
 Hidden-zone gates: none. P-009 reads the opponent's hand size (public); every other condition reads Life counts, DON!! given or the field. The prompts that touch the deck or Life (the [Trigger] and [On K.O.] deck-to-Life moves) are "up to 1" at max 0, not gated on the deck.
 
