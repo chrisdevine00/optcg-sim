@@ -13,6 +13,24 @@ import { P_010 } from './P-010.ts';
 import { P_011 } from './P-011.ts';
 import { P_013 } from './P-013.ts';
 import { P_014 } from './P-014.ts';
+import { P_017 } from './P-017.ts';
+import { P_019 } from './P-019.ts';
+import { P_020 } from './P-020.ts';
+import { P_024 } from './P-024.ts';
+import { P_025 } from './P-025.ts';
+import { P_026 } from './P-026.ts';
+import { P_027 } from './P-027.ts';
+import { P_029 } from './P-029.ts';
+import { P_030 } from './P-030.ts';
+import { P_031 } from './P-031.ts';
+import { P_032 } from './P-032.ts';
+import { P_033 } from './P-033.ts';
+import { P_034 } from './P-034.ts';
+import { P_035 } from './P-035.ts';
+import { P_036 } from './P-036.ts';
+import { P_037 } from './P-037.ts';
+import { P_038 } from './P-038.ts';
+import { P_039 } from './P-039.ts';
 import { P_040 } from './P-040.ts';
 import { P_042 } from './P-042.ts';
 import { P_043 } from './P-043.ts';
@@ -69,6 +87,24 @@ const SET: readonly CardScript[] = [
   P_011,
   P_013,
   P_014,
+  P_017,
+  P_019,
+  P_020,
+  P_024,
+  P_025,
+  P_026,
+  P_027,
+  P_029,
+  P_030,
+  P_031,
+  P_032,
+  P_033,
+  P_034,
+  P_035,
+  P_036,
+  P_037,
+  P_038,
+  P_039,
   P_040,
   P_042,
   P_043,
