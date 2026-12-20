@@ -20,7 +20,7 @@ describe('ST04-017 Onigashima Island', () => {
     expect(don(g, 'p1')).toMatchObject({ active: 5, rested: 1, deck: 4 });
   });
 
-  it('Q66: with another Leader the Stage is rested and nothing is added', () => {
+  it('Q65: with another Leader the Stage is rested and nothing is added', () => {
     const g = start(NEUTRAL_LEADER);
     use(g);
     if (dec(g)?.kind === 'optional') accept(g);
@@ -28,7 +28,7 @@ describe('ST04-017 Onigashima Island', () => {
     expect(don(g, 'p1')).toMatchObject({ active: 5, rested: 0, deck: 5 });
   });
 
-  it('Q65: with an empty DON!! deck it can still be activated, nothing is added', () => {
+  it('Q66: with an empty DON!! deck it can still be activated, nothing is added', () => {
     const g = start(AKP_LEADER, 10);
     use(g);
     if (dec(g)?.kind === 'optional') accept(g);

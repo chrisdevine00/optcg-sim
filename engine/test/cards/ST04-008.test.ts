@@ -38,7 +38,7 @@ describe('ST04-008 Jack', () => {
     expect(don(g, 'p1')).toMatchObject({ active: 3, rested: 3, deck: 4 });
   });
 
-  it('Q58: with no other card in hand the [On Play] cannot be activated', () => {
+  it('Q59: with no other card in hand the [On Play] cannot be activated', () => {
     const g = start(6, [ID]);
     play(g, ID);
     if (dec(g)?.kind === 'optional') {
@@ -49,7 +49,7 @@ describe('ST04-008 Jack', () => {
     expectDecision(g, 'main');
   });
 
-  it('Q59: with an empty DON!! deck the cost is still paid, nothing is added', () => {
+  it('Q58: with an empty DON!! deck the cost is still paid, nothing is added', () => {
     const g = start(10);
     play(g, ID);
     accept(g);
