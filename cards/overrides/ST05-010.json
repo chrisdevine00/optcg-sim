@@ -1,0 +1,13 @@
+{
+  "id": "ST05-010",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569005",
+      "date": "2026-12-19",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "note": "Name, stats, attribute, types and text read by hand against the official list (series 569005, the local copy in .cache/track-b/official) on 2026-12-19 (ST-01-09 engine wave); they match cards/data. The official list writes ＜Strike＞ where the data has quotes (cosmetic)."
+}

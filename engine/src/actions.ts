@@ -30,6 +30,7 @@ import {
   beginAttack,
   beginEndPhase,
   fireActor,
+  fireBattling,
   fireFor,
   hasScriptedTrigger,
   choosePending,
@@ -661,6 +662,8 @@ export function apply(d: Draft, a: Action): void {
       } else {
         d.emit({ type: 'NoBlock', player: p });
       }
+      // The battle's two cards are final (ST-01-09 wave G1).
+      fireBattling(d);
       break;
     }
     case 'counter': {
