@@ -1,4 +1,5 @@
 /** OP02-112 Bell-mère. */
+import { withAbilities } from '../../src/testing.ts';
 import { describe, expect, it } from 'vitest';
 import { none } from './helpers.ts';
 import { canPick, choose, costOf, mk, RED, rested, V } from './helpers-op02g5.ts';
@@ -45,6 +46,7 @@ describe('OP02-112 Bell-mère', () => {
 
   it('a rested Bell-mère cannot activate (the rest is the cost)', () => {
     const g = mk(RED, { characters: [rested(ID)] }, { characters: [V.c4] });
+    g.state = withAbilities(g.state, 'ST01-001', []);
     expect(g.legal().some((a) => a.type === 'activate')).toBe(false);
   });
 });

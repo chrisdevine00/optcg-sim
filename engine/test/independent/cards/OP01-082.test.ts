@@ -2,6 +2,7 @@
  * OP01-082 Monet (Blue Character, cost 2, 3000, Counter +1000, {Donquixote Pirates}/{Punk Hazard}).
  * Card text: none (a vanilla Character).
  */
+import { withAbilities } from '../../../src/testing.ts';
 import { describe, expect, it } from 'vitest';
 import {
   act,
@@ -79,6 +80,7 @@ describe('OP01-082 Monet', () => {
 
   it('has no [Trigger] or other effect: nothing activates from the field', () => {
     const g = pos({ characters: [U] });
+    g.state = withAbilities(g.state, 'ST01-001', []);
     expect(g.legal().some((a) => a.type === 'activate')).toBe(false);
   });
 });

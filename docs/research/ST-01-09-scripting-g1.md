@@ -1,6 +1,6 @@
 # ST-01 to ST-09 scripting, group 1 of the batch: readings
 
-Start: Sat Dec 19 18:40:22 EST 2026. End: (filled at the end of the run).
+Start: Sat Dec 19 18:40:22 EST 2026. End: Sat Dec 19 20:34:00 EST 2026.
 
 Cards (20): ST01-001, ST01-002, ST01-004, ST01-005, ST01-006, ST01-007, ST01-012, ST01-013, ST01-014, ST01-015, ST01-016, ST01-017, ST02-001, ST02-003, ST02-004, ST02-005, ST02-008, ST02-009, ST02-010, ST02-013. Keyword-only (verified override with `keywords`, no script): ST01-006, ST02-004. The other 18 have a script and a test file. Every card had no override or an unverified one; all 20 are now `verified: true` against the official card list (series 569001 and 569002, read 2026-12-18); the data text matched, except ST02-009 (the list prints `{Supernovas} or {Heart Pirates}` where the data had quotes: a `textPatches` entry, wording only). ST01-012 gets the printed `keywords: ["Rush"]`. One line per reading, with the card text.
 
@@ -27,7 +27,11 @@ Test notes: p1 Leaders in these tests are ST04-001 (`PLAIN_PURPLE`) or ST03-001 
 
 ## Stand-ins (ST01-001, ST02-001)
 
-STAND_IN_PLACEHOLDER
+Whole `engine/test`, `ai/test` and `app/test` run after scripting (5480 files, 45499 tests). ST01-001's new [Activate: Main] and ST02-001's made 14 test files fail, all the same shape ("no Activate is offered", on either player's turn, with ST01-001 as the default Leader). Fix in each: `withAbilities(g.state, 'ST01-001', [])` before the assertion, nothing else changed: engine/test/cards/OP02-112, OP04-077, OP09-054, OP09-071, ST21-004, ST29-011, ST31-005; engine/test/independent/cards/OP01-082, OP02-082, OP02-092; engine/test/independent/cards/op11/OP11-070; engine/test/independent/cards/w6/OP10-027, OP12-080, PRB01-001 (all `.test.ts`).
+
+Two more failures are expected, not stand-ins: `app/test/filters.test.ts` ("Automated only" ... `expected 240 to be less than 240`: with these Leaders scripted, the browser fixture no longer has any card that the filter drops, so the strict `toBeLessThan(all.length)` fails; the lead should decide the fix) and `engine/test/qa-ledger.test.ts` for `qa_st-01-st-04.json` (29 rulings "the card is scripted now; check this ruling": the lead fills the ledger from the table below).
+
+No `DECK_RULES` entry is needed (no "any number of this card in your deck" card in the group).
 
 ## Q&A coverage
 

@@ -12,6 +12,7 @@
  * (the Stage is already at the bottom, so the rest end up below it); a Stage played while I have
  * another Stage trashes the old one (CR 3-8-2).
  */
+import { withAbilities } from '../../../../src/testing.ts';
 import { describe, expect, it } from 'vitest';
 import { act } from '../../helpers.ts';
 import {
@@ -169,6 +170,7 @@ describe('OP12-080 Baratie: place this Stage at the bottom of the deck; with a [
   it("[Activate: Main] is not offered on the opponent's turn", () => {
     const g = theirs(SANJI, { stage: BARATIE });
     expect(g.decider).toBe('p2');
+    g.state = withAbilities(g.state, 'ST01-001', []);
     expect(g.legal().some((a) => a.type === 'activate')).toBe(false);
   });
 

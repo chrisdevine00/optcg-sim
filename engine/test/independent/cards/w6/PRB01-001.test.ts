@@ -10,6 +10,7 @@
  * Play]) does not; "up to 1" lets me choose none; [Rush] lets a Character attack the turn it is
  * played (CR 10-1-1); "during this turn" ends with the turn; [Once Per Turn] (CR 8-1-3-1-1).
  */
+import { withAbilities } from '../../../../src/testing.ts';
 import { describe, expect, it } from 'vitest';
 import {
   at,
@@ -163,6 +164,7 @@ describe('PRB01-001 Sanji: [Activate: Main] [Once Per Turn] up to 1 Character wi
   it("[Activate: Main] is for my Main Phase only: not offered on the opponent's turn", () => {
     const g = theirs(SANJI, { characters: [V13.sai] });
     expect(g.decider).toBe('p2');
+    g.state = withAbilities(g.state, 'ST01-001', []);
     expect(g.legal().some((a) => a.type === 'activate')).toBe(false);
   });
 });

@@ -1,4 +1,5 @@
 /** ST31-005 Thousand Sunny. RL-35 (DON!! go to a Leader or Character only). */
+import { withAbilities } from '../../src/testing.ts';
 import { describe, expect, it } from 'vitest';
 import {
   don,
@@ -84,6 +85,7 @@ describe('ST31-005 Thousand Sunny', () => {
       },
       { leader: PLAIN_BLUE },
     );
+    rested.state = withAbilities(rested.state, 'ST01-001', []);
     expect(rested.legal().some((a) => a.type === 'activate')).toBe(false);
     // A Leader that is not [Monkey.D.Luffy] and no Luffy Character: the cost is paid, nothing is given.
     const none_ = game(

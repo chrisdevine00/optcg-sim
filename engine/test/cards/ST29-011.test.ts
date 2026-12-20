@@ -1,4 +1,5 @@
 /** ST29-011 Brook. */
+import { withAbilities } from '../../src/testing.ts';
 import { describe, expect, it } from 'vitest';
 import { dec, expectDecision, V } from './helpers.ts';
 import { mk } from './helpers-st29old.ts';
@@ -32,6 +33,7 @@ describe('ST29-011 Brook', () => {
 
   it('has no other ability: no Activate is offered on the field', () => {
     const g = mk({ characters: [ID] });
+    g.state = withAbilities(g.state, 'ST01-001', []);
     expect(g.legal().some((a) => a.type === 'activate')).toBe(false);
   });
 
