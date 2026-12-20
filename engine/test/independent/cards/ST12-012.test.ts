@@ -3,6 +3,7 @@
  * "[Activate:Main] Return this Character to the owner's hand."
  */
 import { describe, expect, it } from 'vitest';
+import { withAbilities } from '../../../src/testing.ts';
 import {
   abilities,
   activate,
@@ -74,6 +75,7 @@ describe('ST12-012 Charlotte Pudding', () => {
 
   it('is not offered for a copy in the hand', () => {
     const g = mk({ leader: LDR.blue, hand: [P] });
+    g.state = withAbilities(g.state, LDR.blue, []); // ST03-001's own [Activate: Main] is not under test
     expect(g.legal().some((a) => a.type === 'activate')).toBe(false);
     expect(kind(g)).toBe('main');
   });
