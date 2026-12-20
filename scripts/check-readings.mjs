@@ -20,7 +20,7 @@
  * Below NEAR, or with no row for the card, the reading is "missing".
  * Plain Node, no dependencies.
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -70,6 +70,30 @@ const SETS = [
     notes: /^OP-03-scripting-g\d+\.md$/,
     audit: 'OP-03.md',
     wave: 'm6b-wave-op03.md',
+  },
+  {
+    set: 'OP-01',
+    notes: /^OP-01-scripting-g\d+\.md$/,
+    audit: 'OP-01.md',
+    wave: 'm6b-wave-op01.md',
+  },
+  {
+    set: 'ST-01..09 and promos block 1',
+    setNames: [
+      'ST-01',
+      'ST-02',
+      'ST-03',
+      'ST-04',
+      'ST-05',
+      'ST-06',
+      'ST-07',
+      'ST-08',
+      'ST-09',
+      'P',
+    ],
+    notes: /^ST-01-09-scripting-g\d+\.md$/,
+    audit: 'ST-01-09.md',
+    wave: 'm6b-wave-st0109.md',
   },
   {
     set: 'OP-02',
@@ -304,8 +328,10 @@ function main() {
       sources.push(...parseTable(f, readFileSync(join(RESEARCH, f), 'utf8')));
     }
     const audit = join('m6b-audit', def.audit);
+    // A set not started on this branch has no audit yet: nothing to check.
+    if (!existsSync(join(RESEARCH, audit))) continue;
     sources.push(...parseAudit(audit, readFileSync(join(RESEARCH, audit), 'utf8')));
-    if (def.wave)
+    if (def.wave && existsSync(join(RESEARCH, def.wave)))
       sources.push(...parseWave(def.wave, readFileSync(join(RESEARCH, def.wave), 'utf8')));
 
     const count = { table: [0, 0], audit: [0, 0], wave: [0, 0] };
