@@ -5,27 +5,37 @@
   {
    "n": 1,
    "card": "ST09-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "After the first damage of a Double Attack leaves 2 Life the power is 6000, and the second damage is still processed.",
+   "test": "engine/test/cards/ST09-001.test.ts > Q1: after the first damage of a Double Attack leaves 2 Life the power is 6000, and the second damage is still processed"
   },
   {
    "n": 2,
    "card": "ST09-002",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Adding the card to the hand from the [Trigger] is not optional.",
+   "test": "engine/test/cards/ST09-002.test.ts > Q2: adding the card to the hand is not optional: with no candidate it is still added"
   },
   {
    "n": 3,
    "card": "ST09-008",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The card just added from Life may be the one played.",
+   "test": "engine/test/cards/ST09-008.test.ts > QA-ST09 Q3: the card just added from Life may be the one played"
   },
   {
    "n": 4,
    "card": "ST09-009",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [Trigger] card cannot be left in Life: it is added to the hand.",
+   "test": "engine/test/cards/ST09-009.test.ts > QA-ST09 Q4: the card is added to the hand"
   },
   {
    "n": 5,
    "card": "ST09-010",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With no Life cards the replacement is not offered and Ace is K.O.d.",
+   "test": "engine/test/cards/ST09-010.test.ts > QA-ST09 Q5: with no Life cards the replacement is not offered and Ace is K.O.'d"
   }
  ]
 }

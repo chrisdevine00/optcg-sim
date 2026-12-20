@@ -5,17 +5,23 @@
   {
    "n": 1,
    "card": "ST05-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Leader gets no +2000 from this effect (it names Characters), and a non-FILM Character gets none.",
+   "test": "engine/test/cards/ST05-001.test.ts > Q1: the Leader gets no +2000 and a non-{FILM} Character gets none"
   },
   {
    "n": 2,
    "card": "ST05-005",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 1 card in the DON!! deck it adds that 1.",
+   "test": "engine/test/cards/ST05-005.test.ts > QA Q2: with 1 card in the DON!! deck it adds that 1"
   },
   {
    "n": 3,
    "card": "ST05-008",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "DON!! given to Leader or Characters count toward the 8.",
+   "test": "engine/test/cards/ST05-008.test.ts > Q3: DON!! given to Characters count toward the 8"
   },
   {
    "n": 4,
@@ -27,12 +33,16 @@
   {
    "n": 5,
    "card": "ST05-011",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With no opposing Character it still gains [Double Attack].",
+   "test": "engine/test/cards/ST05-011.test.ts > Q5: with no opposing Character it still gains [Double Attack]"
   },
   {
    "n": 6,
    "card": "ST05-017",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The protected Character is not K.O.d by an effect or in battle.",
+   "test": "engine/test/cards/ST05-017.test.ts > Q6: also in battle: the protected Character survives an attack that out-powers it"
   }
  ]
 }

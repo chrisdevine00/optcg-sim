@@ -5,32 +5,44 @@
   {
    "n": 1,
    "card": "ST01-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A DON!! card already given to a Character is not a rested DON!!: it cannot be given again.",
+   "test": "engine/test/cards/ST01-001.test.ts > Q1: a DON!! already given to a Character is not a rested DON!!: with none rested nothing is given"
   },
   {
    "n": 2,
    "card": "ST01-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The orientation of the target Character does not matter when it is given a rested DON!!.",
+   "test": "engine/test/cards/ST01-001.test.ts > Q2: the target may be rested or active (the given DON!! orientation does not matter)"
   },
   {
    "n": 3,
    "card": "ST01-002",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Blocker that blocked stays the target even if its power goes to 6000 or more from a Counter afterwards.",
+   "test": "engine/test/cards/ST01-002.test.ts > Q3: a Blocker that blocked at 4000 and is then pumped past 5000 stays the target"
   },
   {
    "n": 4,
    "card": "ST01-004",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character rested by another effect the turn it is played cannot attack (Rush does not change that).",
+   "test": "engine/test/cards/ST01-004.test.ts > Q4: a rested Sanji cannot attack even with [Rush]"
   },
   {
    "n": 5,
    "card": "ST01-005",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With two copies on the field, one Jinbe's [When Attacking] can target the other: 'other than this card' means the card, not the name.",
+   "test": "engine/test/cards/ST01-005.test.ts > Q5: another [Jinbe] is a legal target"
   },
   {
    "n": 6,
    "card": "ST01-007",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Nami's [Activate: Main] may give the DON!! to Nami herself.",
+   "test": "engine/test/cards/ST01-007.test.ts > Q6: Nami may give the DON!! to herself"
   },
   {
    "n": 7,
@@ -49,52 +61,72 @@
   {
    "n": 9,
    "card": "ST01-012",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "[Blocker] is locked only during the battle of the selected attack: a later attack by another Character can be blocked.",
+   "test": "engine/test/cards/ST01-012.test.ts > Q9: the lock ends with the battle: a later attack by another Character can be blocked"
   },
   {
    "n": 10,
    "card": "ST01-013",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [DON!! x1] +1000 applies during the opponent's turn as well as yours.",
+   "test": "engine/test/cards/ST01-013.test.ts > Q10: the +1000 also applies during the opponent's turn"
   },
   {
    "n": 11,
    "card": "ST01-015",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The 6000-or-less check reads current power: a Character raised above 6000 cannot be K.O.d by this Event.",
+   "test": "engine/test/cards/ST01-015.test.ts > Q11: reads current power: a Character raised above 6000 cannot be chosen"
   },
   {
    "n": 12,
    "card": "ST01-016",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The selected Character cannot be blocked only while it is the attacker in that battle: another attacker can still be blocked.",
+   "test": "engine/test/cards/ST01-016.test.ts > Q12: the selected Character cannot be blocked this turn; another attacker can"
   },
   {
    "n": 13,
    "card": "ST01-016",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character with only the word [Blocker] in its text (not its own [Blocker]) cannot be K.O.d by the [Trigger].",
+   "test": "engine/test/cards/ST01-016.test.ts > Q13: a Character that only has the word [Blocker] in its text (ST01-012) is not a target"
   },
   {
    "n": 14,
    "card": "ST01-017",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Stage's 'rest this Stage' effect can be used the turn it is played.",
+   "test": "engine/test/cards/ST01-017.test.ts > Q14: usable the turn it is played, and a {Straw Hat Crew} Leader is a target"
   },
   {
    "n": 15,
    "card": "ST02-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Leader that already attacked can attack again after the effect sets it active.",
+   "test": "engine/test/cards/ST02-001.test.ts > Q15: the Leader that already attacked can attack again after it is set active"
   },
   {
    "n": 16,
    "card": "ST02-003",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Urouge's power is read at the Damage Step: if the Character count drops below 3 during the battle the +2000 is lost.",
+   "test": "engine/test/cards/ST02-003.test.ts > Q16: power is read at the Damage Step: dropping to 2 Characters during the Counter Step loses the +2000"
   },
   {
    "n": 17,
    "card": "ST02-003",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Urouge counts himself among the 3 or more Characters.",
+   "test": "engine/test/cards/ST02-003.test.ts > Q17: himself counts"
   },
   {
    "n": 18,
    "card": "ST02-003",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [DON!! x1] +2000 applies during the opponent's turn too.",
+   "test": "engine/test/cards/ST02-003.test.ts > Q18: it applies during the opponent's turn too"
   },
   {
    "n": 19,
@@ -120,237 +152,331 @@
   {
    "n": 22,
    "card": "ST02-008",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Only an active DON!! card can be rested: a rested DON!! cannot be chosen.",
+   "test": "engine/test/cards/ST02-008.test.ts > Q22: only active DON!! can be chosen: with none active nothing is asked"
   },
   {
    "n": 23,
    "card": "ST02-008",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A DON!! card given to an opponent's Character is not in the cost area and cannot be chosen.",
+   "test": "engine/test/cards/ST02-008.test.ts > Q23: a DON!! given to the opponent's Character is not in the cost area: it cannot be chosen"
   },
   {
    "n": 24,
    "card": "ST02-009",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character that already attacked can attack again after the effect sets it active.",
+   "test": "engine/test/cards/ST02-009.test.ts > Q24: a Character that already attacked, once set active, can attack again"
   },
   {
    "n": 25,
    "card": "ST02-009",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [On Play] cannot set the Leader active: it names Characters only.",
+   "test": "engine/test/cards/ST02-009.test.ts > Q25: the Leader cannot be chosen"
   },
   {
    "n": 26,
    "card": "ST02-010",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character set active by the effect can attack again, and the second battle does not reset the once-per-turn.",
+   "test": "engine/test/cards/ST02-010.test.ts > is Once Per Turn, and Q24-style re-attack: set active, it may attack again, the second battle does not reset it"
   },
   {
    "n": 27,
    "card": "ST02-010",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Character becomes active at the end of the battle when the attack target was a Character.",
+   "test": "engine/test/cards/ST02-010.test.ts > [DON!! x1] battles a Character and K.O.s it: set active at the end of the battle"
   },
   {
    "n": 28,
    "card": "ST02-010",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Attacking the Leader and being blocked by a Character still sets it active.",
+   "test": "engine/test/cards/ST02-010.test.ts > Q28: attacking the Leader, the opponent blocks with a Character: becomes active"
   },
   {
    "n": 29,
    "card": "ST02-010",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A [Blocker] Character that leaves the field (trashed by its own [On Block]) before the Damage Step: the target is gone, the battle ends, and it does not become active.",
+   "test": "engine/test/cards/ST02-010.test.ts > Q30: the opposing Character leaving the field before the Damage Step does not activate it"
   },
   {
    "n": 30,
    "card": "ST02-010",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The opposing Character leaving the field before the Damage Step suspends the battle: the effect does not activate.",
+   "test": "engine/test/cards/ST02-010.test.ts > Q30: the opposing Character leaving the field before the Damage Step does not activate it"
   },
   {
    "n": 31,
    "card": "ST02-013",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The set-active at the end of the turn is mandatory when the Character is rested with DON!! given.",
+   "test": "engine/test/cards/ST02-013.test.ts > (Q31: mandatory)"
   },
   {
    "n": 32,
    "card": "ST02-013",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "An already active Character: nothing happens.",
+   "test": "engine/test/cards/ST02-013.test.ts > Q32: an active Kid with DON!! given: nothing is asked or changes"
   },
   {
    "n": 33,
    "card": "ST02-014",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character with both {Supernovas} and {Navy} gains +1000 once, not twice.",
+   "test": "engine/test/cards/ST02-014.test.ts > Q33: a Character with both types gains +1000 once, not +2000"
   },
   {
    "n": 34,
    "card": "ST02-015",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Counter may set no DON!! active ('up to 1').",
+   "test": "engine/test/cards/ST02-015.test.ts > Q34: may set no DON!! active (\"up to 1\")"
   },
   {
    "n": 35,
    "card": "ST02-015",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [Trigger] can be activated with too few rested DON!!: it sets as many as there are, up to 1 or none.",
+   "test": "engine/test/cards/ST02-015.test.ts > Q35: the [Trigger] works with fewer than 2 rested DON!! (sets only the 1 there is)"
   },
   {
    "n": 36,
    "card": "ST02-016",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Counter may set no DON!! active.",
+   "test": "engine/test/cards/ST02-016.test.ts > Q36: may set no DON!! active"
   },
   {
    "n": 37,
    "card": "ST02-017",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "An already rested Character may be chosen; nothing happens.",
+   "test": "engine/test/cards/ST02-017.test.ts > Q37: an already rested Character may be chosen, nothing happens"
   },
   {
    "n": 38,
    "card": "ST02-017",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [Trigger] plays a Character or Stage only, never an Event.",
+   "test": "engine/test/cards/ST02-017.test.ts > (Q38: no Event)"
   },
   {
    "n": 39,
    "card": "ST02-017",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A card played by the [Trigger] has its [On Play] activated.",
+   "test": "engine/test/cards/ST02-017.test.ts > Q39: the played card's [On Play] activates"
   },
   {
    "n": 40,
    "card": "ST03-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Leader effect may return your own Character to the hand.",
+   "test": "engine/test/cards/ST03-001.test.ts > Q40: may return your own Character"
   },
   {
    "n": 41,
    "card": "ST03-003",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "If the attacker is placed at the bottom of the deck, the battle ends with nothing happening.",
+   "test": "engine/test/cards/ST03-003.test.ts > Q41: the attacker placed in the deck ends the battle with nothing happening"
   },
   {
    "n": 42,
    "card": "ST03-003",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [On Block] may place your own Character at the bottom of your deck.",
+   "test": "engine/test/cards/ST03-003.test.ts > Q42: may place your own Character; \"up to 1\" may be left empty"
   },
   {
    "n": 43,
    "card": "ST03-004",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "No card named Gecko Moria at all can be added to the hand.",
+   "test": "engine/test/cards/ST03-004.test.ts > Q43: no card named [Gecko Moria] at all may be added"
   },
   {
    "n": 44,
    "card": "ST03-005",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The mandatory draw 2 can reduce the deck to 0 cards, and the player then loses.",
+   "test": "engine/test/cards/ST03-005.test.ts > Q44: mandatory; a deck reduced to 0 by the draw loses the game"
   },
   {
    "n": 45,
    "card": "ST03-007",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With no [Pacifista] in the deck the effect can still be activated: look, then shuffle.",
+   "test": "engine/test/cards/ST03-007.test.ts > Q45: with no [Pacifista] in the deck the cost is paid and the deck is still shuffled"
   },
   {
    "n": 46,
    "card": "ST03-009",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [On Play] may return this Character or one of your other Characters.",
+   "test": "engine/test/cards/ST03-009.test.ts > Q46: may return your own Character, or Doflamingo himself"
   },
   {
    "n": 47,
    "card": "ST03-010",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "All 3 looked-at cards go to the top or all to the bottom: they cannot be split.",
+   "test": "engine/test/cards/ST03-010.test.ts > Q47: all 3 go to one end (top or bottom), the 4th card stays where it was"
   },
   {
    "n": 48,
    "card": "ST03-010",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The effect works with 2 or fewer cards in the deck: it looks at what is there.",
+   "test": "engine/test/cards/ST03-010.test.ts > Q48: works with 2 cards in the deck (looks at what is there)"
   },
   {
    "n": 49,
    "card": "ST03-014",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [On Play] may return your own Character.",
+   "test": "engine/test/cards/ST03-014.test.ts > Q49: may return your own Character"
   },
   {
    "n": 50,
    "card": "ST03-015",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [Main] may return your own Character to the hand.",
+   "test": "engine/test/cards/ST03-015.test.ts > Q50: may return one of your own Characters"
   },
   {
    "n": 51,
    "card": "ST03-016",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Returning the attacker or the target ends the battle with nothing happening.",
+   "test": "engine/test/cards/ST03-016.test.ts > Q51: returning the attacker ends the battle with nothing happening"
   },
   {
    "n": 52,
    "card": "ST03-016",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The [Counter] may return your own Character.",
+   "test": "engine/test/cards/ST03-016.test.ts > Q52: may return your own Character"
   },
   {
    "n": 53,
    "card": "ST03-016",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character returned to the hand can be used for its [Counter] in the same battle.",
+   "test": "engine/test/cards/ST03-016.test.ts > Q53: a Character returned to your hand can be used for its [Counter] in the same battle"
   },
   {
    "n": 54,
    "card": "ST03-017",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 4 cards in hand including this Event it still draws: the Event is in the trash when counted.",
+   "test": "engine/test/cards/ST03-017.test.ts > Q54: with 4 cards in hand including this one, it still draws (the Event is in the trash)"
   },
   {
    "n": 55,
    "card": "ST04-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With the opponent at no Life the effect can be activated but nothing happens: it does not win the game.",
+   "test": "engine/test/cards/ST04-001.test.ts > with no Life cards nothing happens (Q55): the cost is still paid"
   },
   {
    "n": 56,
    "card": "ST04-002",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Character can be played with no card in hand to play with its [On Play]; nothing is played.",
+   "test": "engine/test/cards/ST04-002.test.ts > Q56: can be played with no [Page One] in hand (nothing is played)"
   },
   {
    "n": 57,
    "card": "ST04-003",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "'Up to' lets you gain [Rush] with no Character to K.O.",
+   "test": "engine/test/cards/ST04-003.test.ts > Q57: gains [Rush] even when no Character is K.O."
   },
   {
    "n": 58,
    "card": "ST04-008",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With no cards in the DON!! deck the effect can be activated: the card is trashed and nothing else happens.",
+   "test": "engine/test/cards/ST04-008.test.ts > Q59: with an empty DON!! deck the cost is still paid"
   },
   {
    "n": 59,
    "card": "ST04-008",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Character can be played with no card in hand, but its [On Play] cannot be activated.",
+   "test": "engine/test/cards/ST04-008.test.ts > Q58: with no other card in hand the [On Play] cannot be activated"
   },
   {
    "n": 60,
    "card": "ST04-010",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Played by [Trigger] with no DON!! to return: it is played, the [On Play] cannot be activated.",
+   "test": "engine/test/cards/ST04-010.test.ts > Q60: played by [Trigger] with no DON!! to return"
   },
   {
    "n": 61,
    "card": "ST04-014",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The DON!! part cannot be done alone: the draw is mandatory whenever possible.",
+   "test": "engine/test/cards/ST04-014.test.ts > Q61: the draw is mandatory"
   },
   {
    "n": 62,
    "card": "ST04-014",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With no cards in the DON!! deck the Event can still be activated and still draws.",
+   "test": "engine/test/cards/ST04-014.test.ts > Q62: with an empty DON!! deck the Event can still be used and still draws"
   },
   {
    "n": 63,
    "card": "ST04-015",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With no cards in the DON!! deck the effect can still be activated: the K.O. happens and nothing is added.",
+   "test": "engine/test/cards/ST04-015.test.ts > with an empty DON!! deck the K.O. still happens and nothing is added"
   },
   {
    "n": 64,
    "card": "ST04-016",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The Event can be activated without paying the DON!! -1: nothing happens.",
+   "test": "engine/test/cards/ST04-016.test.ts > Q64: activated without paying the DON!! -1 nothing happens"
   },
   {
    "n": 65,
    "card": "ST04-017",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With a Leader without the {Animal Kingdom Pirates} type the Stage can be activated: it is rested and nothing happens.",
+   "test": "engine/test/cards/ST04-017.test.ts > Q66: with another Leader the Stage is rested and nothing is added"
   },
   {
    "n": 66,
    "card": "ST04-017",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With no cards in the DON!! deck the Stage can still be activated; nothing is added.",
+   "test": "engine/test/cards/ST04-017.test.ts > Q65: with an empty DON!! deck it can still be activated, nothing is added"
   },
   {
    "n": 67,
    "card": "ST01-016",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A printed [Blocker] whose effect is negated is not treated as having [Blocker], so it is not a target.",
+   "test": "engine/test/cards/ST01-016.test.ts > Q67: a printed [Blocker] that is negated is not a target"
   },
   {
    "n": 68,
    "card": "ST01-016",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A [Blocker] granted by another card stays even if the Character is negated, so it is still a target.",
+   "test": "engine/test/cards/ST01-016.test.ts > Q68: a granted [Blocker] stays a target even when the Character is negated"
   }
  ]
 }

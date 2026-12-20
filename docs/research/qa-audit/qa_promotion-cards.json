@@ -5,107 +5,149 @@
   {
    "n": 1,
    "card": "P-001",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "An attack on the turn the Character was played goes on after its DON!! are returned.",
+   "test": "engine/test/cards/P-001.test.ts > QA-PROMO Q1: an attack on the turn it was played goes on after the DON!! are returned"
   },
   {
    "n": 2,
    "card": "P-002",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With no other card in hand none is returned and none is drawn.",
+   "test": "engine/test/cards/P-002.test.ts > QA-PROMO Q2: with no other card in hand none is returned and none is drawn"
   },
   {
    "n": 3,
    "card": "P-004",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "After blocking, the target stays this Character when its DON!! leave.",
+   "test": "engine/test/cards/P-004.test.ts > QA-PROMO Q3: after blocking, the target stays Crocodile when its DON!! leave"
   },
   {
    "n": 4,
    "card": "P-005",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The effect may be activated several times a turn (no once-per-turn).",
+   "test": "engine/test/cards/P-005.test.ts > QA-PROMO Q4: may be activated again in the same turn (no [Once Per Turn])"
   },
   {
    "n": 5,
    "card": "P-007",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character without <Strike> can K.O. it in battle.",
+   "test": "engine/test/cards/P-007.test.ts > QA-PROMO Q5: a Character without <Strike> can K.O. it in battle"
   },
   {
    "n": 6,
    "card": "P-008",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "May be activated and Yamato rested when the opponent has no Character with a cost of 2 or less.",
+   "test": "engine/test/cards/P-008.test.ts > QA-PROMO Q6: may be activated (and Yamato rested) when the opponent has no Character with a cost of 2 or less"
   },
   {
    "n": 7,
    "card": "P-009",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With no opposing Life cards nothing is added and nobody wins.",
+   "test": "engine/test/cards/P-009.test.ts > QA-PROMO Q7: with no Life cards nothing is added and nobody wins"
   },
   {
    "n": 8,
    "card": "P-009",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Mandatory with 6 or more cards in hand: no choice is offered.",
+   "test": "engine/test/cards/P-009.test.ts > QA-PROMO Q8: mandatory with 6 or more cards (no choice is offered to anyone)"
   },
   {
    "n": 9,
    "card": "P-011",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character with only a [Trigger] and no card text has a base effect.",
+   "test": "engine/test/cards/P-011.test.ts > QA-PROMO Q9: a Character with only a [Trigger] and no card text has a base effect (not a target)"
   },
   {
    "n": 10,
    "card": "P-011",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character with only a Counter value and no card text has no base effect: it is a target.",
+   "test": "engine/test/cards/P-011.test.ts > QA-PROMO Q10: a Character with only a Counter value and no card text is a target"
   },
   {
    "n": 11,
    "card": "P-011",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character powered by another effect still has no base effect.",
+   "test": "engine/test/cards/P-011.test.ts > QA-PROMO Q11: a Character already powered by another effect still has no base effect"
   },
   {
    "n": 12,
    "card": "P-011",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A negated Character with a base effect does not become a target.",
+   "test": "engine/test/cards/P-011.test.ts > QA-PROMO Q12: negating a Character with a base effect does not make it a target"
   },
   {
    "n": 13,
    "card": "P-013",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The cost can be paid with no opposing Character chosen.",
+   "test": "engine/test/cards/P-013.test.ts > QA-PROMO Q13: the cost may be paid with no Character of the opponent chosen (or on the field)"
   },
   {
    "n": 14,
    "card": "P-027",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "'Base power' is the printed power.",
+   "test": "engine/test/cards/P-027.test.ts > Q14: \"base power\" is the printed power"
   },
   {
    "n": 15,
    "card": "P-027",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Two copies stack: +2000.",
+   "test": "engine/test/cards/P-027.test.ts > Q15: two of this card stack: +2000"
   },
   {
    "n": 16,
    "card": "P-030",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Your own Character may be placed at the bottom of your deck.",
+   "test": "engine/test/cards/P-030.test.ts > Q16: your own Character may be placed at the bottom of your deck"
   },
   {
    "n": 17,
    "card": "P-032",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Only Characters on the field are lowered, not cards in hand or trash.",
+   "test": "engine/test/cards/P-032.test.ts > Q17: only Characters on the field: a Character in the opponent hand is not lowered"
   },
   {
    "n": 18,
    "card": "P-032",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With a further -2 to 0, when Sengoku leaves the cost comes back to 1.",
+   "test": "engine/test/cards/P-032.test.ts > Q18: with a further -2 (to 0), when Sengoku leaves the field the cost comes back to 1"
   },
   {
    "n": 19,
    "card": "P-033",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 1 card in the deck the deck never reaches 0: you draw it and do not lose.",
+   "test": "engine/test/cards/P-033.test.ts > Q19: with 1 card in the deck the deck never reaches 0: you draw it and do not lose"
   },
   {
    "n": 20,
    "card": "P-036",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "This Character and up to 1 Leader both gain +1000.",
+   "test": "engine/test/cards/P-036.test.ts > Q20: [When Attacking] add 1 Life card from the top: this Character and up to 1 of your Leader both gain +1000 power"
   },
   {
    "n": 21,
    "card": "P-036",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The cost cannot be paid without giving this Character +1000: the self bonus is not optional.",
+   "test": "engine/test/cards/P-036.test.ts > Q21: the cost cannot be paid without giving this Character +1000"
   },
   {
    "n": 22,
