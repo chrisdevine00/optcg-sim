@@ -8,6 +8,10 @@ import { ST02_008 } from './ST02-008.ts';
 import { ST02_009 } from './ST02-009.ts';
 import { ST02_010 } from './ST02-010.ts';
 import { ST02_013 } from './ST02-013.ts';
+import { ST02_014 } from './ST02-014.ts';
+import { ST02_015 } from './ST02-015.ts';
+import { ST02_016 } from './ST02-016.ts';
+import { ST02_017 } from './ST02-017.ts';
 
 const SET: readonly CardScript[] = [
   ST02_001,
@@ -18,5 +22,9 @@ const SET: readonly CardScript[] = [
   ST02_009,
   ST02_010,
   ST02_013,
+  ST02_014,
+  ST02_015,
+  ST02_016,
+  ST02_017,
 ];
 export default SET;
