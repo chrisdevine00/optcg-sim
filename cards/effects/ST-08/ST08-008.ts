@@ -12,7 +12,7 @@ export const ST08_008: CardScript = {
   abilities: [
     {
       id: 'on-play',
-      label: "Give up to 1 of your opponent\'s Characters -2 cost during this turn",
+      label: "Give up to 1 of your opponent's Characters -2 cost during this turn",
       kind: 'auto',
       when: ['onPlay'],
       effect: [

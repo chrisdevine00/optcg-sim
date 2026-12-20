@@ -31,7 +31,7 @@ export const ST08_013: CardScript = {
         },
         {
           ifDid: 'koed',
-          then: [{ do: { ko: { from: 'self', owner: 'you' } } }],
+          then: [{ do: { ko: { from: 'characters', owner: 'you', filter: { isSelf: true } } } }],
         },
       ],
     },

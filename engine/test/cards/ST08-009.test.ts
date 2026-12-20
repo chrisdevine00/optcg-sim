@@ -38,7 +38,6 @@ describe('ST08-009 Makino', () => {
   it('with two Characters with a cost of 0 only 1 card is drawn', () => {
     const g = start({ characters: [V.c1, V.c2, V.c2] });
     reduce(g, V.c2);
-    g.state = g.state;
     play(g, ID);
     expect(hand(g, 'p1')).toEqual([V.c4]);
     expect(dec(g)?.kind).toBe('main');

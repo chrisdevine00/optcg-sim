@@ -3,7 +3,7 @@
  * a vanilla, or a card whose text is inert where the test puts it (a hand, a deck, a trash, a target).
  */
 import type { CardId, InstanceId, PlayerSpec } from '@optcg/engine';
-import { applyOp, internals } from '../../src/testing.ts';
+import { applyOp, internals, withAbilities } from '../../src/testing.ts';
 import type { TestGame } from '../fixtures/index.ts';
 import { dec, game, PLAIN_BLUE, V } from './helpers.ts';
 
@@ -86,7 +86,11 @@ export function mk(
   leader: CardId = OTHER_LEADER,
   active = 10,
 ): TestGame {
-  return game({ leader, costArea: { active, rested: 0 }, ...p1 }, { leader: PLAIN_BLUE, ...p2 });
+  const g = game({ leader, costArea: { active, rested: 0 }, ...p1 }, { leader: PLAIN_BLUE, ...p2 });
+  // ST08-001 is scripted ([Your Turn] DON!! on a K.O.): it is only scenery here, so it is inert.
+  if (g.card(g.leader('p1')).card === OTHER_LEADER)
+    g.state = withAbilities(g.state, OTHER_LEADER, []);
+  return g;
 }
 
 /** Card ids of a zone, in order. */
