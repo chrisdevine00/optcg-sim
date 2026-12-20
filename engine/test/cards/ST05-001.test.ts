@@ -3,7 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { canUse, don, FILM1, FILM_LEADER, mk, payDon, play, use, V } from './helpers-st0109g3.ts';
 
 const start = (active = 10) =>
-  mk({ leader: FILM_LEADER, characters: [FILM1, V.c1, FILM1], hand: [FILM1], costArea: { active, rested: 0 } });
+  mk({
+    leader: FILM_LEADER,
+    characters: [FILM1, V.c1, FILM1],
+    hand: [FILM1],
+    costArea: { active, rested: 0 },
+  });
 
 describe('ST05-001 Shanks', () => {
   it('[Activate: Main] DON!! -3: all your {FILM} Characters gain +2000 this turn', () => {

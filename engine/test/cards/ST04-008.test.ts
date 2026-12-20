@@ -1,7 +1,18 @@
 /** ST04-008 Jack. QA-ST01-04 Q58, Q59 (ledger numbers; the PDF text is displaced by one row). */
 import { describe, expect, it } from 'vitest';
 import { addMost, canAccept } from './helpers-a10g3.ts';
-import { accept, decline, don, expectDecision, hand, mk, pick, play, trash, V } from './helpers-st0109g3.ts';
+import {
+  accept,
+  decline,
+  don,
+  expectDecision,
+  hand,
+  mk,
+  pick,
+  play,
+  trash,
+  V,
+} from './helpers-st0109g3.ts';
 import { dec } from './helpers.ts';
 
 const ID = 'ST04-008';

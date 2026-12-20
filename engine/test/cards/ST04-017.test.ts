@@ -42,7 +42,12 @@ describe('ST04-017 Onigashima Island', () => {
     if (dec(g)?.kind === 'optional') accept(g);
     addMost(g);
     expect(
-      g.isLegal({ type: 'activate', card: g.find('p1', 'stage', ID), ability: 'activate', player: 'p1' }),
+      g.isLegal({
+        type: 'activate',
+        card: g.find('p1', 'stage', ID),
+        ability: 'activate',
+        player: 'p1',
+      }),
     ).toBe(false);
     void canAccept;
   });

@@ -1,6 +1,15 @@
 /** ST05-006 Gild Tesoro. */
 import { describe, expect, it } from 'vitest';
-import { accept, attack, decline, don, finishBattle, hand, mk, payDon } from './helpers-st0109g3.ts';
+import {
+  accept,
+  attack,
+  decline,
+  don,
+  finishBattle,
+  hand,
+  mk,
+  payDon,
+} from './helpers-st0109g3.ts';
 
 const ID = 'ST05-006';
 const start = (active = 10) => mk({ characters: [ID], costArea: { active, rested: 0 } });

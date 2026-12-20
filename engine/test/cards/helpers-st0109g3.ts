@@ -7,7 +7,19 @@ import type { PlayerSpec } from '@optcg/engine';
 import type { TestGame } from '../fixtures/index.ts';
 import { dec, endCounter, game, passBlock, PLAIN_BLUE } from './helpers.ts';
 
-export { accept, decline, don, expectDecision, hand, none, payDon, pick, play, trash, V } from './helpers.ts';
+export {
+  accept,
+  decline,
+  don,
+  expectDecision,
+  hand,
+  none,
+  payDon,
+  pick,
+  play,
+  trash,
+  V,
+} from './helpers.ts';
 export { canPick, pickable } from './helpers-w3s.ts';
 
 export const NEUTRAL_LEADER = 'OP01-060';
@@ -23,7 +35,11 @@ export function mk(
   p2: Partial<PlayerSpec> = {},
   extra: Parameters<typeof game>[2] = {},
 ): TestGame {
-  return game({ leader: NEUTRAL_LEADER, costArea: ca(10), ...p1 }, { leader: PLAIN_BLUE, ...p2 }, extra);
+  return game(
+    { leader: NEUTRAL_LEADER, costArea: ca(10), ...p1 },
+    { leader: PLAIN_BLUE, ...p2 },
+    extra,
+  );
 }
 
 /** Pass the block and counter steps if open and decline any [Trigger]. */

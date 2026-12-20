@@ -16,7 +16,19 @@ describe('ST05-002 Ain', () => {
   it('"up to 1": may add none', () => {
     const g = mk({ hand: [ID], costArea: { active: 6, rested: 0 } });
     play(g, ID);
-    g.act({ type: 'pick', choice: { option: g.legal().flatMap((a) => (a.type === 'pick' && typeof a.choice === 'object' && 'option' in a.choice ? [a.choice.option] : [])).at(-1)! } });
+    g.act({
+      type: 'pick',
+      choice: {
+        option: g
+          .legal()
+          .flatMap((a) =>
+            a.type === 'pick' && typeof a.choice === 'object' && 'option' in a.choice
+              ? [a.choice.option]
+              : [],
+          )
+          .at(-1)!,
+      },
+    });
     expect(don(g, 'p1')).toMatchObject({ rested: 4, deck: 4 });
   });
 

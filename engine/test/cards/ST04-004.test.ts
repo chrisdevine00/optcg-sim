@@ -1,6 +1,17 @@
 /** ST04-004 King. */
 import { describe, expect, it } from 'vitest';
-import { accept, canPick, decline, don, mk, none, payDon, pick, play, V } from './helpers-st0109g3.ts';
+import {
+  accept,
+  canPick,
+  decline,
+  don,
+  mk,
+  none,
+  payDon,
+  pick,
+  play,
+  V,
+} from './helpers-st0109g3.ts';
 
 const ID = 'ST04-004';
 const start = (active = 10) =>

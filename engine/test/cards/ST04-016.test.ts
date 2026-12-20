@@ -20,12 +20,16 @@ describe('ST04-016 Blast Breath', () => {
     accept(g);
     payDon(g);
     pick(g, [g.leader('p1')]);
-    expect(g.power(g.leader('p1'))).toBe(base + 4000);
+    expect(g.power(g.leader('p1'))).toBe(base! + 4000);
     expect(don(g, 'p1').deck).toBe(8);
   });
 
   it('may target a Character instead', () => {
-    const g = p2Attacks({ hand: [ID], characters: ['OP01-103'], costArea: { active: 3, rested: 0 } });
+    const g = p2Attacks({
+      hand: [ID],
+      characters: ['OP01-103'],
+      costArea: { active: 3, rested: 0 },
+    });
     passBlock(g);
     useCounter(g);
     accept(g);
@@ -52,7 +56,8 @@ describe('ST04-016 Blast Breath', () => {
     payDon(g);
     pick(g, [g.leader('p1')]);
     g.act({ type: 'endCounter' });
-    while (g.state && g.legal().some((a) => a.type === 'trigger')) g.act({ type: 'trigger', activate: false });
+    while (g.state && g.legal().some((a) => a.type === 'trigger'))
+      g.act({ type: 'trigger', activate: false });
     expect(g.power(g.leader('p1'))).toBe(base);
   });
 });

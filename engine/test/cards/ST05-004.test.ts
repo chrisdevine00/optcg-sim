@@ -1,6 +1,16 @@
 /** ST05-004 Uta. */
 import { describe, expect, it } from 'vitest';
-import { canPick, decline, don, mk, p2Attacks, payDon, pick, accept, V } from './helpers-st0109g3.ts';
+import {
+  canPick,
+  decline,
+  don,
+  mk,
+  p2Attacks,
+  payDon,
+  pick,
+  accept,
+  V,
+} from './helpers-st0109g3.ts';
 import { endCounter, passBlock } from './helpers.ts';
 
 const ID = 'ST05-004';
