@@ -48,6 +48,8 @@ export const IMPLEMENTED = {
     'event:leftField',
     // OP-04 wave G1: "at the end of a battle in which this Character battles ...".
     'event:battleEnded',
+    // ST-01-09 wave G1: "when this Character battles <Strike> attribute Characters".
+    'event:battling',
     // OP-02 wave G1: "when this Leader or any of your Characters is given a DON!! card".
     'event:donGiven',
     // OP-03 wave G1: "when this card's attack deals damage to your opponent's Life".
@@ -2305,6 +2307,7 @@ function timing(c: Ctx, path: string, v: unknown): void {
       'outsideDrawPhase',
       'inBattleWith',
       'battledWith',
+      'with',
     ],
   );
   if (!isObj(v)) return;
@@ -2323,6 +2326,7 @@ function timing(c: Ctx, path: string, v: unknown): void {
     lifeRemoved: ['to'],
     koed: ['inBattleWith'],
     battleEnded: ['battledWith'],
+    battling: ['with'],
     donGiven: ['to'],
   };
   for (const k of [
@@ -2336,6 +2340,7 @@ function timing(c: Ctx, path: string, v: unknown): void {
     'outsideDrawPhase',
     'inBattleWith',
     'battledWith',
+    'with',
   ])
     if (k in v && !(own[String(v.event)] ?? []).includes(k))
       err(c, `${path}.${k}`, `${k} does not apply to a ${String(v.event)} event`);
@@ -2403,6 +2408,10 @@ function timing(c: Ctx, path: string, v: unknown): void {
     // OP-04 wave G1: the opponent's Character this card battled, read at the end of the battle.
     if (v.battledWith === undefined) err(c, path, 'a battleEnded event needs battledWith');
     else filter(c, `${path}.battledWith`, v.battledWith);
+  } else if (v.event === 'battling') {
+    // ST-01-09 wave G1: the other card of this card's battle, read at the end of the Block Step.
+    if (v.with === undefined) err(c, path, 'a battling event needs "with"');
+    else filter(c, `${path}.with`, v.with);
   } else if (v.event === 'donGiven') {
     // OP-02 wave G1: the cards watched for a DON!! given; DON!! are given to a Leader or Character.
     if (v.to === undefined) err(c, path, 'a donGiven event needs a "to" selector');
