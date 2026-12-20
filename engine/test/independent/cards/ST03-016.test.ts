@@ -60,15 +60,18 @@ describe('ST03-016 Thrust Pad Cannon', () => {
     expect(atMain(g, 'p2')).toBe(true);
   });
 
-  it.fails(
-    '(Q51) returning the attacker ends the battle at once: no Counter Step is left open',
-    () => {
-      const g = counterStep(VN.c3);
-      useCounter(g, g.find('p1', 'hand', U), g.leader('p1'));
-      choose(g, [at(g, 'p2', 'characters', VN.c3)]);
-      expect(atMain(g, 'p2')).toBe(true);
-    },
-  );
+  // CR 7-1-3-1-3: the moved-card check runs at the end of the Counter Step, so the step stays
+  // open; ending it ends the battle with nothing happening (Q51).
+  it('(Q51, CR 7-1-3-1-3) returning the attacker: the Counter Step stays open, then the battle ends with no damage', () => {
+    const g = counterStep(VN.c3);
+    const life = g.life('p1');
+    useCounter(g, g.find('p1', 'hand', U), g.leader('p1'));
+    choose(g, [at(g, 'p2', 'characters', VN.c3)]);
+    expect(kind(g)).toBe('counter');
+    finishCounter(g);
+    expect(atMain(g, 'p2')).toBe(true);
+    expect(g.life('p1')).toBe(life);
+  });
 
   it('(Q51) returning the attacked Character: nothing else happens to it or to the attacker', () => {
     const g = pos(
@@ -86,21 +89,20 @@ describe('ST03-016 Thrust Pad Cannon', () => {
     expect(atMain(g, 'p2')).toBe(true);
   });
 
-  it.fails(
-    '(Q51) returning the attacked Character ends the battle at once: no Counter Step is left open',
-    () => {
-      const g = pos(
-        { hand: [U], characters: [{ card: VN.c3, rested: true }] },
-        { characters: [VN.c4] },
-        'p2',
-      );
-      attack(g, at(g, 'p2', 'characters', VN.c4), at(g, 'p1', 'characters', VN.c3));
-      passBlock(g);
-      useCounter(g, g.find('p1', 'hand', U), at(g, 'p1', 'characters', VN.c3));
-      choose(g, [at(g, 'p1', 'characters', VN.c3)]);
-      expect(atMain(g, 'p2')).toBe(true);
-    },
-  );
+  it('(Q51, CR 7-1-3-1-3) returning the attacked Character: the Counter Step stays open, then the battle ends', () => {
+    const g = pos(
+      { hand: [U], characters: [{ card: VN.c3, rested: true }] },
+      { characters: [VN.c4] },
+      'p2',
+    );
+    attack(g, at(g, 'p2', 'characters', VN.c4), at(g, 'p1', 'characters', VN.c3));
+    passBlock(g);
+    useCounter(g, g.find('p1', 'hand', U), at(g, 'p1', 'characters', VN.c3));
+    choose(g, [at(g, 'p1', 'characters', VN.c3)]);
+    expect(kind(g)).toBe('counter');
+    finishCounter(g);
+    expect(atMain(g, 'p2')).toBe(true);
+  });
 
   it('(Q52) my own Character may be returned to my hand', () => {
     const g = counterStep(VN.c4, [VN.c2]);
