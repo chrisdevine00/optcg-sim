@@ -1,6 +1,17 @@
 /** ST04-001 Kaido (Leader). */
 import { describe, expect, it } from 'vitest';
-import { activate, dec, don, mk, offeredAb, payDon, trash, V } from './helpers-st0109g2.ts';
+import {
+  accept,
+  activate,
+  dec,
+  decline,
+  don,
+  mk,
+  offeredAb,
+  payDon,
+  trash,
+  V,
+} from './helpers-st0109g2.ts';
 
 const ID = 'ST04-001';
 const A = 'activate';
@@ -14,6 +25,7 @@ describe('ST04-001 Kaido', () => {
     const g = start([V.c1, V.c2, V.c3]);
     activate(g, g.leader('p1'), A);
     payDon(g);
+    accept(g);
     expect(g.life('p2')).toBe(2);
     expect(trash(g, 'p2')).toEqual([V.c1]);
     expect(don(g, 'p1')).toMatchObject({ deck: 7, active: 3 });
@@ -23,8 +35,18 @@ describe('ST04-001 Kaido', () => {
     const g = start([TRIG, V.c2, V.c3]);
     activate(g, g.leader('p1'), A);
     payDon(g);
+    accept(g);
     expect(trash(g, 'p2')).toEqual([TRIG]);
     expect(dec(g)?.kind).toBe('main');
+  });
+
+  it('"up to 1": may trash none; the DON!! -7 is still paid', () => {
+    const g = start([V.c1, V.c2, V.c3]);
+    activate(g, g.leader('p1'), A);
+    payDon(g);
+    decline(g);
+    expect(g.life('p2')).toBe(3);
+    expect(don(g, 'p1').deck).toBe(7);
   });
 
   it('with no Life cards nothing happens (Q55): the cost is still paid', () => {
