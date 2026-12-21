@@ -10,6 +10,7 @@
  * (given DON!! add +1000 on its owner's turn).
  */
 import { takeMost } from '../../helpers.ts';
+import { withAbilities } from '../../../../src/testing.ts';
 import { describe, expect, it } from 'vitest';
 import {
   act,
@@ -63,6 +64,8 @@ describe('OP17-034 Rockstar: [Activate: Main] [Once Per Turn] if the opposing Le
 
   it('opposing Leader above the threshold (7000) also satisfies "6000 or more"', () => {
     const g = setup(LD.rhp, ROGER);
+    // OP13-003's own "9 or less DON!!: −2000" is stripped (held group B): the test needs a 7000 Leader.
+    g.state = withAbilities(g.state, ROGER, []);
     useAbility(g, at(g, 'p1', 'characters', ROCKSTAR));
     takeMost(g);
     expect(don(g)).toMatchObject({ active: 3, rested: 2 });

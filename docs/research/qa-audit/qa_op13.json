@@ -26,7 +26,9 @@
   {
    "n": 4,
    "card": "OP13-003",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With no DON!! on the field at the start of the turn (the first turn), the DON!! placed stay in the cost area; none is given to the Leader.",
+   "test": "engine/test/cards/OP13-003.test.ts > QA-OP13 Q4: no DON!! on the field at the start of its first turn: the DON!! placed stay in the cost area"
   },
   {
    "n": 5,

@@ -181,6 +181,8 @@ export const IMPLEMENTED = {
     'cannotBePlayedByEffects',
     // OP-08 wave G1: an attack that costs its controller cards from hand (OP08-043).
     'attackCost',
+    // Held wave G4: "your [On Play] effects are negated", on a player (OP09-081).
+    'onPlayNegated',
   ],
   nums: [
     'count',
@@ -699,6 +701,7 @@ function condition(c: Ctx, path: string, v: unknown): void {
       'handTrashedThisTurn',
       'attackerIs',
       'eventsActivatedThisTurn',
+      'battledThisTurn',
     ],
     { ref: ['matches'], eventsActivatedThisTurn: ['baseCost'] },
   );
@@ -750,6 +753,12 @@ function condition(c: Ctx, path: string, v: unknown): void {
       return filter(c, p, o.attackerIs);
     case 'handTrashedThisTurn':
       return enumOf(c, p, o.handTrashedThisTurn, P);
+    case 'battledThisTurn':
+      // Held wave G1 (OP12-020): this card battled an opponent's Character earlier this turn.
+      fields(c, p, o.battledThisTurn, ['with']);
+      if (isObj(o.battledThisTurn))
+        enumOf(c, `${p}.with`, o.battledThisTurn.with, ['opponentCharacter']);
+      return;
     case 'eventsActivatedThisTurn':
       enumOf(c, p, o.eventsActivatedThisTurn, P);
       if (o.baseCost !== undefined) cmp(c, `${path}.baseCost`, o.baseCost);
@@ -1609,6 +1618,7 @@ function action(c: Ctx, path: string, v: unknown): void {
         if (
           w !== 'cannotDrawByOwnEffects' &&
           w !== 'cannotAddLifeToHandByOwnEffects' &&
+          w !== 'onPlayNegated' &&
           !(
             isObj(w) &&
             ('cannotPlay' in w || 'cannotSetDonActive' in w || 'cannotAttackTarget' in w)
@@ -1617,7 +1627,7 @@ function action(c: Ctx, path: string, v: unknown): void {
           err(
             c,
             `${p}.what`,
-            'a restriction on a player is cannotDrawByOwnEffects, cannotAddLifeToHandByOwnEffects, cannotPlay, cannotSetDonActive or cannotAttackTarget',
+            'a restriction on a player is cannotDrawByOwnEffects, cannotAddLifeToHandByOwnEffects, onPlayNegated, cannotPlay, cannotSetDonActive or cannotAttackTarget',
           );
         // Your own effects (G60): only you can be barred from your own effects' Life moves.
         if (w === 'cannotAddLifeToHandByOwnEffects' && x.target !== 'you')
@@ -1628,6 +1638,7 @@ function action(c: Ctx, path: string, v: unknown): void {
         if (
           x.what === 'cannotDrawByOwnEffects' ||
           x.what === 'cannotAddLifeToHandByOwnEffects' ||
+          x.what === 'onPlayNegated' ||
           (isObj(x.what) && ('cannotPlay' in x.what || 'cannotSetDonActive' in x.what))
         )
           err(c, `${p}.what`, 'that restriction applies to a player, not to cards');
@@ -1985,6 +1996,7 @@ function restriction(c: Ctx, path: string, v: unknown): void {
     'cannotBeKOd',
     'cannotBeRested',
     'cannotActivateBlocker',
+    'onPlayNegated',
   ];
   if (typeof v === 'string') {
     enumOf(c, path, v, all);
@@ -2226,6 +2238,14 @@ function continuous(c: Ctx, path: string, v: unknown): void {
     case 'restrict':
       fields(c, p, x, ['target', 'what']);
       if (!isObj(x)) return;
+      if (x.what === 'onPlayNegated') {
+        // Held wave G4 (OP09-081): "your [On Play] effects are negated", read live on a player by
+        // `onPlayNegated` (eval.ts) while the source is on the field and not negated.
+        if (typeof x.target !== 'string')
+          err(c, `${p}.target`, 'onPlayNegated restricts a player: you or opponent');
+        else enumOf(c, `${p}.target`, x.target, P);
+        return restriction(c, `${p}.what`, x.what);
+      }
       if (typeof x.target === 'string')
         err(c, `${p}.target`, 'a permanent restricts cards, not players');
       else {
@@ -2681,8 +2701,16 @@ export function validateScript(script: unknown): string[] {
         'anyNumberInDeck',
         'deckRestriction',
         'deckOutWins',
+        'donPhaseToLeader',
+        'deckOutAtEndOfTurn',
       ]);
       if (!k) return;
+      // Held wave G2 and G3: a Leader's DON!! Phase give and delayed deck-out (OP13-003, OP15-022).
+      if (k === 'donPhaseToLeader' && (r as Obj).donPhaseToLeader !== 1)
+        err(c, `${p}.donPhaseToLeader`, 'expected 1');
+      if (k === 'deckOutAtEndOfTurn' && (r as Obj).deckOutAtEndOfTurn !== true)
+        err(c, `${p}.deckOutAtEndOfTurn`, 'expected true');
+      if (k === 'donPhaseToLeader' || k === 'deckOutAtEndOfTurn') return;
       if (k === 'donDeckSize') int(c, `${p}.donDeckSize`, (r as Obj).donDeckSize);
       else if (k === 'alsoNamed')
         arr(c, `${p}.alsoNamed`, (r as Obj).alsoNamed, (n, q) => str(c, q, n));

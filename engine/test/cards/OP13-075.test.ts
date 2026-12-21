@@ -1,5 +1,6 @@
 /** OP13-075 Guess We'll Have Another Scrap. You Can Only Risk Death While You're Still Alive!! */
 import { describe, expect, it } from 'vitest';
+import { withAbilities } from '../../src/testing.ts';
 import {
   accept,
   addMost,
@@ -62,6 +63,8 @@ describe("OP13-075 Guess We'll Have Another Scrap", () => {
 
   it('[Counter]: your Leader gains +3000 power during this battle', () => {
     const g = counterStep({ leader: ROGER_LEADER, hand: [ID], costArea: { active: 1, rested: 0 } });
+    // OP13-003's own "9 or less DON!!: −2000" is stripped (held group B): the test reads this card's +3000.
+    g.state = withAbilities(g.state, ROGER_LEADER, []);
     useCounter(g, ID);
     expect(g.power(g.leader('p1'))).toBe(10000);
     endCounter(g);

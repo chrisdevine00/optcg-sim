@@ -1,6 +1,6 @@
 /** OP13-064 Gol.D.Roger (Character, cost 10, 13000). */
 import { describe, expect, it } from 'vitest';
-import { applyOp } from '../../src/testing.ts';
+import { applyOp, withAbilities } from '../../src/testing.ts';
 import {
   accept,
   BLUE,
@@ -64,11 +64,15 @@ describe('OP13-064 Gol.D.Roger: effects of your Leader and non-Roger Pirates Cha
 
 describe('OP13-064 Gol.D.Roger [On Play] DON!! -3', () => {
   /** Roger in hand, 10 active DON!! (the cost), a Leader and the opponent's two Characters. */
-  const start = () =>
-    game(
+  // OP13-003's own "9 or less DON!!: −2000" is stripped (held group B): these tests read only this card's power.
+  const start = () => {
+    const g = game(
       { leader: ROGER_LEADER, hand: [ID], costArea: { active: 10, rested: 0 } },
       { leader: PLAIN_BLUE, characters: [V.c5, V.c2] },
     );
+    g.state = withAbilities(g.state, ROGER_LEADER, []);
+    return g;
+  };
 
   it('the Leader gains +2000 and every opposing Character -2000 (to the end of the next End Phase)', () => {
     const g = start();
@@ -95,6 +99,7 @@ describe('OP13-064 Gol.D.Roger [On Play] DON!! -3', () => {
       { leader: ROGER_LEADER, hand: [ID], costArea: { active: 10, rested: 0 } },
       { leader: PLAIN_BLUE },
     );
+    g.state = withAbilities(g.state, ROGER_LEADER, []);
     play(g, ID);
     accept(g);
     expect(g.power(g.leader('p1'))).toBe(9000);

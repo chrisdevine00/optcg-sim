@@ -501,6 +501,17 @@ export function ruleProcessing(d: Draft): void {
   }
   dt.clear();
   dz.clear();
+  // "You do not lose when your deck has 0 cards. You lose at the end of the turn in which your deck
+  // becomes 0 cards" (held wave G3, OP15-022): a deck-out of a player whose Leader has the rule, not
+  // negated now (QA-OP10 OP10-098), becomes a loss due at the end of this turn (`endPass`). Once due,
+  // a later negation of the Leader that turn does not bring it forward (audit R9).
+  for (const l of losers.slice()) {
+    if (l.reason !== 'deck out') continue;
+    const due = d.s.deckOutDue?.[l.p] === d.s.turn;
+    if (!due && !deckOutAtEndOfTurn(d, l.p)) continue;
+    losers.splice(losers.indexOf(l), 1);
+    if (!due) d.s.deckOutDue = { ...d.s.deckOutDue, [l.p]: d.s.turn };
+  }
   if (losers.length === 0) return;
   // "When your deck is reduced to 0, you win the game instead of losing, according to the rules"
   // (OP-03 wave G2, OP03-040): a deck-out of a player whose Leader has the rule, not negated
@@ -521,6 +532,24 @@ export function ruleProcessing(d: Draft): void {
     const l = losers[0]!;
     endGame(d, { winner: other(l.p), reason: l.reason });
   }
+}
+
+function deckOutAtEndOfTurn(d: Draft, p: PlayerId): boolean {
+  const leader = d.ro(p).leader;
+  const c = d.s.cards[leader];
+  return !!c && d.s.defs[c.card]!.deckOutAtEndOfTurn === true && !isNegated(d.s, leader);
+}
+
+/**
+ * The end of the turn (held wave G3, OP15-022): every player whose deck-out was delayed to the end
+ * of this turn loses now, whatever their deck holds (QA-OP15 Brook); two at once is `bothLost`.
+ */
+export function deckOutAtTurnEnd(d: Draft): void {
+  const due = d.s.deckOutDue;
+  if (!due || d.s.result) return;
+  const losers = [d.s.active, other(d.s.active)].filter((p) => due[p] === d.s.turn);
+  if (losers.length === 2) endGame(d, { draw: 'bothLost' });
+  else if (losers.length === 1) endGame(d, { winner: other(losers[0]!), reason: 'deck out' });
 }
 
 function deckOutWins(d: Draft, p: PlayerId): boolean {

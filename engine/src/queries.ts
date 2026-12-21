@@ -172,4 +172,9 @@ export const queries: Queries = {
       const i = k.indexOf('/');
       return { card: k.slice(0, i), ability: k.slice(i + 1) };
     }),
+  deckOutDue: (g) => {
+    const s = st(g);
+    const due = s.deckOutDue;
+    return due ? (['p1', 'p2'] as const).filter((p) => due[p] === s.turn) : [];
+  },
 };

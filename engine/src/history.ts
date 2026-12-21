@@ -7,7 +7,7 @@
  * recorded replays are exactly what they were before. The record names a turn and counts as empty
  * on any other turn, so nothing has to clear it when the turn passes.
  */
-import type { PlayerId } from './api.ts';
+import type { InstanceId, PlayerId } from './api.ts';
 import type { Draft } from './draft.ts';
 import type { History, State } from './state.ts';
 
@@ -23,7 +23,8 @@ export function tracksHistory(s: State): boolean {
       return (
         text.includes('"koedThisTurn"') ||
         text.includes('"eventsActivatedThisTurn"') ||
-        text.includes('"handTrashedThisTurn"')
+        text.includes('"handTrashedThisTurn"') ||
+        text.includes('"battledThisTurn"')
       );
     });
     memo.set(s.defs, v);
@@ -58,4 +59,22 @@ export function recordHandTrashed(d: Draft, owner: PlayerId, n: number): void {
   const h = historyOf(d.s);
   const was = h.handTrashed ?? { p1: 0, p2: 0 };
   d.s.hist = { ...h, handTrashed: { ...was, [owner]: was[owner] + n } };
+}
+
+/**
+ * A battle reached its Damage Step with `a` and `b` as its two cards (held wave G1, OP12-020: "if
+ * this Leader battles your opponent's Character during this turn"). Each card is recorded when the
+ * other is a Character (QA-OP12 Q23: a blocking Leader is a Leader battle; Q25: a battle that ended
+ * before the Damage Step is none). The two cards of a battle are never of the same player.
+ */
+export function recordBattle(d: Draft, a: InstanceId, b: InstanceId): void {
+  if (!tracksHistory(d.s)) return;
+  const add = [
+    ...(d.s.cards[b]?.zone === 'characters' ? [a] : []),
+    ...(d.s.cards[a]?.zone === 'characters' ? [b] : []),
+  ];
+  if (add.length === 0) return;
+  const h = historyOf(d.s);
+  const was = h.battled ?? [];
+  d.s.hist = { ...h, battled: [...was, ...add.filter((id) => !was.includes(id))] };
 }

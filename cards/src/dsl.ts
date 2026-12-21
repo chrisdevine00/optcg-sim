@@ -50,6 +50,20 @@ export type RulesClause =
    * negated Leader loses it (QA-OP09 Q28, Q33, Q37: a negated Nami with an empty deck loses).
    */
   | { deckOutWins: true }
+  /**
+   * "If you have any DON!! cards on your field, 1 DON!! card placed during your DON!! Phase is
+   * given to your Leader" (held wave G2, OP13-003): a Leader's rule, read in the DON!! Phase
+   * (CR 6-4) unless the Leader is negated (QA-OP13 Q4). The DON!! on the field are counted before
+   * the new ones are placed; the give fires `donGiven` watchers as any give does.
+   */
+  | { donPhaseToLeader: 1 }
+  /**
+   * "You do not lose when your deck has 0 cards. You lose at the end of the turn in which your deck
+   * becomes 0 cards" (held wave G3, OP15-022): a Leader's rule. A deck-out of its player at a rule
+   * processing, the Leader not negated then (QA-OP10 OP10-098), is a loss due at the end of that
+   * turn, whatever the deck holds by then (QA-OP15 Brook).
+   */
+  | { deckOutAtEndOfTurn: true }
   | { anyNumberInDeck: true }
   | { deckRestriction: Filter };
 
@@ -296,6 +310,14 @@ export type Condition =
    * earlier point of the turn, whatever the ability that reads it.
    */
   | { handTrashedThisTurn: P }
+  /**
+   * "If this Leader battles your opponent's Character during this turn" (held wave G1, OP12-020):
+   * this card (the ability's own) reached a Damage Step with an opponent's Character as the other
+   * card of the battle earlier this turn (QA-OP12 Q22 to Q25: a blocker Character counts, a blocking
+   * Leader does not, a battle that ended before the Damage Step does not). Read when the ability
+   * resolves. A card that left the field since has a new id and reads false.
+   */
+  | { battledThisTurn: { with: 'opponentCharacter' } }
   /**
    * "The attacking card is …" (G71): the card attacking in the battle that triggered this ability
    * matches the filter, read at its current attributes and cost. Only in an auto ability whose
@@ -858,6 +880,14 @@ export type Restriction =
    * (`zone: 'hand'`, target `self`). Playing it from your hand by the rules stays legal.
    */
   | 'cannotBePlayedByEffects'
+  /**
+   * "Your [On Play] effects are negated" / "your opponent's [On Play] effects are negated until the
+   * end of your opponent's next turn" (held wave G4, OP09-081): a restriction on a player, as a
+   * permanent or a timed `restrict`. The [On Play] of every card the player plays does not activate,
+   * and "activate this card's [On Play] effect" does nothing (QA-OP09 Q19); [When Attacking] and
+   * other timings still work (Q22), and the printed-timing filters still see the [On Play] (Q23, Q24).
+   */
+  | 'onPlayNegated'
   | 'cannotBeRemovedByOpponentEffects'
   /** Cannot be K.O.'d at all: by effects and in battle (RL-14). */
   | 'cannotBeKOd'

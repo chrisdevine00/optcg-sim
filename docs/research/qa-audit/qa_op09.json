@@ -131,32 +131,44 @@
   {
    "n": 19,
    "card": "OP09-081",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "While [On Play] effects are negated, a [Trigger] \"activate this card's [On Play] effect\" does nothing and the card is trashed.",
+   "test": "engine/test/cards/OP09-081.test.ts > QA-OP09 Q19: a [Trigger] \"activate this card's [On Play]\" does nothing; the card is trashed"
   },
   {
    "n": 20,
    "card": "OP09-081",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Teach deck may hold [On Play] cards; all their [On Play] effects are negated.",
+   "test": "engine/test/cards/OP09-081.test.ts > QA-OP09 Q20: its own [On Play] effects are negated (Lilith looks at nothing)"
   },
   {
    "n": 21,
    "card": "OP09-081",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "After the [Activate: Main], a Character the opponent plays in their next turn gets no [On Play].",
+   "test": "engine/test/cards/OP09-081.test.ts > QA-OP09 Q21: after the [Activate: Main], the opponent's next-turn [On Play] is negated; then it is back"
   },
   {
    "n": 22,
    "card": "OP09-081",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "[When Attacking] effects still activate while [On Play] effects are negated.",
+   "test": "engine/test/cards/OP09-081.test.ts > QA-OP09 Q22: [When Attacking] effects still activate"
   },
   {
    "n": 23,
    "card": "OP09-081",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "PRB01-001 Sanji still cannot target a Character whose [On Play] is negated by Teach: it has an [On Play].",
+   "test": "engine/test/cards/OP09-081.test.ts > QA-OP09 Q23, QA-PRB01 Q6: a negated [On Play] Character still has one for PRB01-001 Sanji's filter"
   },
   {
    "n": 24,
    "card": "OP09-081",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character with only an [On Play] is not a Character with no base effect while Teach negates it.",
+   "test": "engine/test/cards/OP09-081.test.ts > QA-OP09 Q24: a Character with only a negated [On Play] is not \"with no base effect\""
   },
   {
    "n": 25,

@@ -403,6 +403,8 @@ function holdsOf(c: Ctx, k: Condition): boolean {
   }
   if ('koedThisTurn' in k) return historyOf(s).koed[rel(c, k.koedThisTurn)] > 0;
   if ('attackerIs' in k) return !!s.battle && matches(c, s.battle.attacker, k.attackerIs);
+  // Held wave G1 (OP12-020): this card battled an opponent's Character earlier this turn.
+  if ('battledThisTurn' in k) return (historyOf(s).battled ?? []).includes(c.self);
   if ('handTrashedThisTurn' in k)
     return (historyOf(s).handTrashed?.[rel(c, k.handTrashedThisTurn)] ?? 0) > 0;
   if ('eventsActivatedThisTurn' in k) {
@@ -765,7 +767,8 @@ function leaderMods(
     | 'playCost'
     | 'cannotSetDon'
     | 'cannotLifeToHand'
-    | 'playerCannotAttackTarget',
+    | 'playerCannotAttackTarget'
+    | 'onPlayNegated',
 ) {
   const leader = s.players[p].leader;
   return s.mods.filter((m) => m.kind === kind && m.target === leader);
@@ -796,6 +799,40 @@ export const cannotSetDonByCharacter = (s: State, p: PlayerId): boolean =>
 /** "Cannot add Life cards to your hand using your own effects" is in force for `p` (G60). */
 export const cannotLifeToHandByEffect = (s: State, p: PlayerId): boolean =>
   leaderMods(s, p, 'cannotLifeToHand').length > 0;
+
+/**
+ * "Your [On Play] effects are negated" is in force for `p` (held wave G4, OP09-081): a timed
+ * modifier on `p`'s Leader, or a permanent `restrict` on a player of a live (not negated) field card
+ * of either side whose conditions hold, naming `p`.
+ */
+export function onPlayNegated(s: State, p: PlayerId): boolean {
+  if (leaderMods(s, p, 'onPlayNegated').length > 0) return true;
+  for (const q of [p, other(p)]) {
+    for (const src of liveSources(s, q, true)) {
+      for (const ab of permanents(s, src)) {
+        if ((ab.zone ?? 'field') !== 'field') continue;
+        const hit = ab.apply.some(
+          (ap) =>
+            'restrict' in ap &&
+            ap.restrict.what === 'onPlayNegated' &&
+            typeof ap.restrict.target === 'string',
+        );
+        if (!hit) continue;
+        const c: Ctx = { s, you: q, self: src, live: true };
+        if (!allHold(c, ab.conditions)) continue;
+        for (const ap of ab.apply)
+          if (
+            'restrict' in ap &&
+            ap.restrict.what === 'onPlayNegated' &&
+            typeof ap.restrict.target === 'string' &&
+            rel(c, ap.restrict.target) === p
+          )
+            return true;
+      }
+    }
+  }
+  return false;
+}
 
 /** "Cannot draw cards using your own effects" is in force for `p`. */
 export const cannotDrawByEffect = (s: State, p: PlayerId): boolean =>

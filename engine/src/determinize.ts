@@ -232,6 +232,7 @@ export function skeletonOf(s: State, viewer: PlayerId): Skeleton {
     >),
     ...(s.hist ? { hist: s.hist } : {}),
     ...(s.extra ? { extra: s.extra } : {}),
+    ...(s.deckOutDue ? { deckOutDue: s.deckOutDue } : {}),
     v: s.v,
     rng: 0,
     idRng: 0,

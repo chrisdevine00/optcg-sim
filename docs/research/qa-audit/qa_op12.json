@@ -153,22 +153,30 @@
   {
    "n": 22,
    "card": "OP12-020",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Zoro attacked the Leader and a [Blocker] Character blocked: that was a battle with a Character, so the [Activate: Main] sets Zoro active.",
+   "test": "engine/test/cards/OP12-020.test.ts > QA-OP12 Q22: attacks the Leader, a [Blocker] Character blocks: set active after the battle, then barred from cost 7 or less"
   },
   {
    "n": 23,
    "card": "OP12-020",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "Zoro attacked a Character and a [Blocker] Leader blocked: a Leader battle, so Zoro is not set active.",
+   "test": "engine/test/cards/OP12-020.test.ts > QA-OP12 Q23: a [Blocker] Leader blocks an attack on a Character: stays rested; the \"cannot attack\" still applies (R11)"
   },
   {
    "n": 24,
    "card": "OP12-020",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "DON!! may be given after the battle to meet [DON!! x3], then the [Activate: Main] sets Zoro active.",
+   "test": "engine/test/cards/OP12-020.test.ts > QA-OP12 Q24: 2 DON!! when attacking, a third given after the battle: it can be used"
   },
   {
    "n": 25,
    "card": "OP12-020",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "A Character removed in the Attack, Block or Counter Step was not battled: Zoro is not set active.",
+   "test": "engine/test/cards/OP12-020.test.ts > QA-OP12 Q25: the Character is removed before the Damage Step: no battle, it stays rested"
   },
   {
    "n": 26,

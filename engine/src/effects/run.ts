@@ -65,6 +65,7 @@ import {
   lifeFaceEnds,
   matches,
   num,
+  onPlayNegated,
   payable,
   playBlocked,
   pool,
@@ -2090,6 +2091,9 @@ function action(d: Draft, f: EffectFrame, a: EffectAction): Out {
         addModifier(d, { ...base, kind: 'cannotDraw', amount: 0 });
       else if (what === 'cannotAddLifeToHandByOwnEffects')
         addModifier(d, { ...base, kind: 'cannotLifeToHand', amount: 0 });
+      else if (what === 'onPlayNegated')
+        // Held wave G4 (OP09-081): read by `onPlayNegated` where [On Play] effects activate.
+        addModifier(d, { ...base, kind: 'onPlayNegated', amount: 0 });
       else if (typeof what === 'object' && 'cannotPlay' in what)
         addModifier(d, {
           ...base,
@@ -2271,8 +2275,10 @@ function action(d: Draft, f: EffectFrame, a: EffectAction): Out {
     if (a.activate.ability === 'onPlay') {
       // "Activate this card's [On Play] effect" (OP13-113): its conditions are checked when it
       // resolves and an optional cost is asked, as for any activation.
+      // While `you`'s [On Play] effects are negated (held wave G4, QA-OP09 Q19) it does nothing.
       const onPlay = def.abilities.find((x) => x.kind === 'auto' && x.when.includes('onPlay'));
-      if (onPlay) pushEffect(d, f.card, f.cardId, onPlay, you, 'effect');
+      if (onPlay && !onPlayNegated(d.s, you))
+        pushEffect(d, f.card, f.cardId, onPlay, you, 'effect');
       return 'next';
     }
     if (a.activate.ability === 'onKO') {

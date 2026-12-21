@@ -17,8 +17,9 @@ const load = (code: string) =>
 const real = [...load('OP-17'), ...load('OP-08'), ...load('OP-12')];
 const byId = new Map(real.map((c) => [c.id, c]));
 const scripted = [...SCRIPTED_IDS].filter((id) => byId.has(id));
-// A card nobody scripted and with effect text: it does not play fully.
-const base = real.find((c) => !SCRIPTED_IDS.has(c.id) && automation(c) === 'not-automated')!;
+// A card nobody scripted and with effect text: it does not play fully. Built from any card with
+// effect text under a new id (since OP12-020, held group B, every card of these sets is scripted).
+const base = real.find((c) => automation(c) === 'not-automated')!;
 const unscripted = { ...base, id: 'ZZ99-001' } as Card;
 const unscripted2 = { ...base, id: 'ZZ99-002' } as Card;
 // A card with no effect text at all.

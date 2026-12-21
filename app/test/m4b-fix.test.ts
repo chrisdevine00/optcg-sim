@@ -45,6 +45,7 @@ describe('every modifier kind has words (review M4b-12)', () => {
     grantAttribute: true,
     cannotPlayByEffect: true,
     cannotLifeToHand: true,
+    onPlayNegated: true,
     attackCost: true,
   };
   it.each(Object.keys(kinds).filter((k) => k !== 'power'))('%s', (kind) => {

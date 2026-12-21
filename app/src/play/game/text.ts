@@ -90,6 +90,8 @@ export function modifierWords(e: GameEvent): string {
       return `cost set to ${num(amount)}`;
     case 'cannotDraw':
       return 'cannot draw with effects';
+    case 'onPlayNegated':
+      return '[On Play] effects negated';
     case 'cannotSetDon':
       return 'cannot set DON!! active with Character effects';
     case 'cannotPlay':
