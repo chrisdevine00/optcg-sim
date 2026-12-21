@@ -53,7 +53,8 @@ describeLook({
   match: [BW.mr9, BW.croc6],
   multi: BW.daz,
   excluded: BW.mikita,
-  similar: BW.valentine,
+  // P-147 now prints the name [Miss.Valentine(Mikita)] (Task 15), so the similar name is [Miss.MerryChristmas(Drophy)].
+  similar: BW.drophy,
   miss: SC14.c2,
 });
 
