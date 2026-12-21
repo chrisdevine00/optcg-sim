@@ -1,6 +1,18 @@
 /** P-083 Shanks. */
 import { describe, expect, it } from 'vitest';
-import { accept, decline, expectDecision, game, hand, none, pick, PLAIN_BLUE, PLAIN_PURPLE, trash, V } from './helpers.ts';
+import {
+  accept,
+  decline,
+  expectDecision,
+  game,
+  hand,
+  none,
+  pick,
+  PLAIN_BLUE,
+  PLAIN_PURPLE,
+  trash,
+  V,
+} from './helpers.ts';
 import { canPick } from './helpers-w3s.ts';
 
 const ID = 'P-083';
@@ -19,7 +31,7 @@ const attack = (g: ReturnType<typeof mk>) =>
   g.act({ type: 'attack', attacker: g.find('p1', 'characters', ID), target: g.leader('p2') });
 
 describe('P-083 Shanks', () => {
-  it("[DON!! x1] [When Attacking] trash 1 Character card from hand: -1000 power to an opponent Character, then draw 1", () => {
+  it('[DON!! x1] [When Attacking] trash 1 Character card from hand: -1000 power to an opponent Character, then draw 1', () => {
     const g = mk();
     attack(g);
     accept(g);

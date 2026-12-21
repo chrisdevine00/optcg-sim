@@ -1,6 +1,18 @@
 /** P-085 Jewelry Bonney. */
 import { describe, expect, it } from 'vitest';
-import { BLUE, expectDecision, game, none, option, pick, PLAIN_BLUE, PLAIN_PURPLE, play, times, V } from './helpers.ts';
+import {
+  BLUE,
+  expectDecision,
+  game,
+  none,
+  option,
+  pick,
+  PLAIN_BLUE,
+  PLAIN_PURPLE,
+  play,
+  times,
+  V,
+} from './helpers.ts';
 import { canPick } from './helpers-w3s.ts';
 
 const ID = 'P-085';

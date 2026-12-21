@@ -12,7 +12,7 @@ const base = (p1: Parameters<typeof mk>[0] = {}, p2: Parameters<typeof mk>[1] = 
   mk({ leader: ID, costArea: { active: 2, rested: 5 }, ...p1 }, p2);
 
 describe('OP14-020 Dracule Mihawk', () => {
-  it('gains +1000 power while your opponent\'s Leader has the <Slash> attribute', () => {
+  it("gains +1000 power while your opponent's Leader has the <Slash> attribute", () => {
     const g = base({}, { leader: SLASH_LEADER });
     expect(g.power(g.leader('p1'))).toBe(6000);
     const h = base();

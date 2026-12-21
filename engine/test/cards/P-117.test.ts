@@ -22,7 +22,7 @@ const attack = (g: G) => {
 };
 
 describe('P-117 Nami', () => {
-  it('[DON!! x1] when this Leader\'s attack deals damage, you may trash 1 card from the top of your deck', () => {
+  it("[DON!! x1] when this Leader's attack deals damage, you may trash 1 card from the top of your deck", () => {
     const g = mk(1);
     attack(g);
     expectDecision(g, 'optional', 'p1');

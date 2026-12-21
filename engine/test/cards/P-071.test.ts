@@ -1,6 +1,16 @@
 /** P-071 Marco. */
 import { describe, expect, it } from 'vitest';
-import { accept, decline, expectDecision, game, hand, PLAIN_BLUE, PLAIN_PURPLE, trash, V } from './helpers.ts';
+import {
+  accept,
+  decline,
+  expectDecision,
+  game,
+  hand,
+  PLAIN_BLUE,
+  PLAIN_PURPLE,
+  trash,
+  V,
+} from './helpers.ts';
 import { koBy } from './helpers-w3s.ts';
 
 const ID = 'P-071';

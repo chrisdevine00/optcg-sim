@@ -1,6 +1,16 @@
 /** P-084 Buggy. */
 import { describe, expect, it } from 'vitest';
-import { expectDecision, game, hand, none, pick, PLAIN_BLUE, PLAIN_PURPLE, play, V } from './helpers.ts';
+import {
+  expectDecision,
+  game,
+  hand,
+  none,
+  pick,
+  PLAIN_BLUE,
+  PLAIN_PURPLE,
+  play,
+  V,
+} from './helpers.ts';
 import { canPick } from './helpers-w3s.ts';
 import { canAttack } from './helpers-stg1.ts';
 

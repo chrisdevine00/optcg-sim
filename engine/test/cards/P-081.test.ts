@@ -1,6 +1,15 @@
 /** P-081 Dracule Mihawk. */
 import { describe, expect, it } from 'vitest';
-import { BLUE, expectDecision, game, hand, none, pick, PLAIN_BLUE, PLAIN_PURPLE } from './helpers.ts';
+import {
+  BLUE,
+  expectDecision,
+  game,
+  hand,
+  none,
+  pick,
+  PLAIN_BLUE,
+  PLAIN_PURPLE,
+} from './helpers.ts';
 import { activate, canPick, offeredAb } from './helpers-w3s.ts';
 
 const ID = 'P-081';
@@ -9,10 +18,7 @@ const CG5 = 'OP12-055'; // blue {Cross Guild}, cost 5, vanilla
 const CG5B = 'OP09-055'; // blue {Former Baroque Works}{Cross Guild}, cost 5, vanilla
 const CG6 = 'OP12-049'; // blue {Cross Guild}, cost 6, vanilla
 const mk = (chars: string[], handCards: string[] = [CG5]) =>
-  game(
-    { leader: PLAIN_PURPLE, characters: chars, hand: handCards },
-    { leader: PLAIN_BLUE },
-  );
+  game({ leader: PLAIN_PURPLE, characters: chars, hand: handCards }, { leader: PLAIN_BLUE });
 const chars = (g: ReturnType<typeof mk>) => g.zone('p1', 'characters').map((c) => c.card);
 
 describe('P-081 Dracule Mihawk', () => {
@@ -51,7 +57,7 @@ describe('P-081 Dracule Mihawk', () => {
     expect(chars(g)).toEqual([CG5, CG5B, CG6]);
   });
 
-  it('the cost is paid even when the condition fails, and it is not an [Opponent]-gated ability: P-081 is in hand afterwards', () => {
+  it('the cost is paid even when the condition fails: P-081 is back in hand and nothing is played', () => {
     const g = mk([ID], []);
     activate(g, g.find('p1', 'characters', ID), AB);
     expect(chars(g)).toEqual([]);
