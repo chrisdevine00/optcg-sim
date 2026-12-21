@@ -228,7 +228,10 @@ export function evaluate(s: GameState, ctx: EvalContext): Breakdown {
   const near = (p: PlayerId) => (next === p ? 1 : W.threatLater);
   out.threat = w('threat') * W.threat * (myThreat * near(me) - theirThreat * near(opp));
 
-  // Deck-out (CR 9-2-1-2).
+  // Deck-out (CR 9-2-1-2). With OP15-022's rule (held wave G3) an empty deck is not a loss at once
+  // but a loss due at the end of the turn, which nothing but a win first cancels: score it as lost.
+  const due = queries.deckOutDue(s);
+  if (due.includes(me) !== due.includes(opp)) out.result = due.includes(me) ? -W.win : W.win;
   const deckLeft = queries.zone(s, me, 'deck').length;
   if (deckLeft < W.deckOutFrom) out.deck = -W.deckOut * (W.deckOutFrom - deckLeft);
   return out;

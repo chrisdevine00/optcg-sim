@@ -112,6 +112,11 @@ export function toDef(card: Card): Def {
   // "When your deck is reduced to 0, you win the game instead of losing" (OP-03 wave G2); a
   // negated Leader loses it (QA-OP09 Q28), which `ruleProcessing` checks.
   if (SCRIPTS[card.id]?.rules?.some((r) => 'deckOutWins' in r)) def.deckOutWins = true;
+  // Held wave G2 and G3 (OP13-003, OP15-022): Leader rules read in `flow.ts` and `ruleProcessing`.
+  const toLeader = SCRIPTS[card.id]?.rules?.find((r) => 'donPhaseToLeader' in r);
+  if (toLeader && 'donPhaseToLeader' in toLeader) def.donPhaseToLeader = toLeader.donPhaseToLeader;
+  if (SCRIPTS[card.id]?.rules?.some((r) => 'deckOutAtEndOfTurn' in r))
+    def.deckOutAtEndOfTurn = true;
   if (EVENT_LEADERS.has(card.id)) def.allIdentities = true;
   return def;
 }

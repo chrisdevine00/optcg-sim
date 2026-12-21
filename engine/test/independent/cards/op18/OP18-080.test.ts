@@ -11,8 +11,8 @@
  * turn only.
  *
  * Teach Leaders: OP09-081 (its [Activate: Main] "You may trash 1 card from your hand: ..." is the
- * only way to trigger the first clause on my turn) has NO script in the engine, so the clause cannot
- * be driven by a real play: that test is kept as it.fails (see DISAGREEMENTS-d.md). OP16-080 trashes
+ * only way to trigger the first clause on my turn) had no script until the held group B (2026-12-21);
+ * that test was an it.fails (see DISAGREEMENTS-d.md) and now drives the real play. OP16-080 trashes
  * a card on the OPPONENT's turn, so the [Your Turn] clause must stay silent for it.
  *
  * Scenery: OP01-104 Speed (Purple, has a [Trigger], paid by OP16-080), OP01-012 Sai, OP01-023 Marco,
@@ -85,26 +85,23 @@ describe('OP18-080 Van Augur: [On K.O.] draw 1 card', () => {
 });
 
 describe('OP18-080 Van Augur: [Your Turn] [Once Per Turn] a card trashed from hand by my [Marshall.D.Teach] Leader’s effect: draw 1', () => {
-  it.fails(
-    'with OP09-081 Teach, trashing a card for its [Activate: Main] cost draws 1 (the Leader has no script, so no activation exists)',
-    () => {
-      const g = myTurn(
-        side(TEACH_ACT, BLUE, {
-          characters: [AUGUR],
-          hand: [VAN.sai, VAN.marco],
-          deck: [TOP, VAN.sunny, VAN.sunny, VAN.sunny],
-        }),
-        side(LDR.luffy, RED),
-      );
-      const [ability] = offeredAbilities(g, g.leader('p1'));
-      expect(ability).toBeTruthy();
-      act(g, { type: 'activate', card: g.leader('p1'), ability: ability! });
-      if (offered(g, 'p1')) accept(g);
-      need(g, 'choose', 'p1');
-      act(g, { type: 'pick', choice: g.find('p1', 'hand', VAN.sai) });
-      expect(cardIds(g, 'p1', 'hand')).toContain(TOP);
-    },
-  );
+  it('with OP09-081 Teach, trashing a card for its [Activate: Main] cost draws 1 (an it.fails until OP09-081 was scripted, held group B)', () => {
+    const g = myTurn(
+      side(TEACH_ACT, BLUE, {
+        characters: [AUGUR],
+        hand: [VAN.sai, VAN.marco],
+        deck: [TOP, VAN.sunny, VAN.sunny, VAN.sunny],
+      }),
+      side(LDR.luffy, RED),
+    );
+    const [ability] = offeredAbilities(g, g.leader('p1'));
+    expect(ability).toBeTruthy();
+    act(g, { type: 'activate', card: g.leader('p1'), ability: ability! });
+    if (offered(g, 'p1')) accept(g);
+    need(g, 'choose', 'p1');
+    act(g, { type: 'pick', choice: g.find('p1', 'hand', VAN.sai) });
+    expect(cardIds(g, 'p1', 'hand')).toContain(TOP);
+  });
 
   it('a Leader that is not [Marshall.D.Teach] trashing from hand (OP18-079 Spandam’s cost) draws nothing', () => {
     const g = myTurn(

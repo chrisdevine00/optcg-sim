@@ -16,6 +16,7 @@ Ordered by value (PROMPT.md "After M10"). Items carried from closed milestones c
 - D5 whole-side [On Play] negation, OP09-081 Marshall.D.Teach (needs a ruling on [Trigger] [On Play]).
 - D7 a battle watcher registered by an Activate effect, OP12-020.
 Details and options: `docs/research/m6b-runtime-audit.md` §3.
+**Reopened 2026-12-21** (DECISIONS "D1, D5 and D7 reopened"): OP13-003, OP15-022, OP09-081 and OP12-020 are scripted on the held engine wave (`docs/research/m6b-wave-held.md`, branch `wave/held`); OP13-079 needs no new primitive (held audit P-D1b, group A).
 
 ## 4. EB-05 review nits (docs/reviews/m6b-EB-05.md)
 

@@ -56,6 +56,16 @@ export interface Def {
    */
   deckOutWins?: true;
   /**
+   * "1 DON!! card placed during your DON!! Phase is given to your Leader" (`rules.donPhaseToLeader`,
+   * held wave G2, OP13-003): read on the Leader in the DON!! Phase, unless negated. Absent otherwise.
+   */
+  donPhaseToLeader?: number;
+  /**
+   * "You lose at the end of the turn in which your deck becomes 0 cards" (`rules.deckOutAtEndOfTurn`,
+   * held wave G3, OP15-022): read on the Leader at rule processing, unless negated. Absent otherwise.
+   */
+  deckOutAtEndOfTurn?: true;
+  /**
    * The card is treated as having every card name, type and attribute (`EVENT_LEADERS`, defs.ts: the
    * six-colour event Leader). A name, type or attribute check of this card holds.
    */
@@ -163,6 +173,8 @@ export type ModKind =
   | 'cannotSetDon'
   /** On a player's Leader: that player cannot play cards matching `filter` (OP13-118). */
   | 'cannotPlay'
+  /** On a player's Leader: that player's [On Play] effects are negated (held wave G4, OP09-081). */
+  | 'onPlayNegated'
   /** On a player's Leader: the next play from hand matching `filter` costs `amount` more (OP12-061). */
   | 'playCost'
   /** This card can also attack active Characters (M6b wave 4 G32). */
@@ -265,6 +277,11 @@ export interface History {
   /** Cards trashed from each player's hand by an effect or cost this turn (G69); absent until one is. */
   handTrashed?: Record<PlayerId, number>;
   events: { by: PlayerId; baseCost: number | null }[];
+  /**
+   * The cards that reached a Damage Step against an opponent's Character this turn (held wave G1,
+   * OP12-020); absent until one does.
+   */
+  battled?: InstanceId[];
 }
 
 /** A replacement offered for one event: identified by card instance and ability id. */
@@ -600,6 +617,12 @@ export interface State {
   delayed: Delayed[];
   /** This turn's K.O.s and Event activations, when a card in the game reads them (G26). */
   hist?: History;
+  /**
+   * "You lose at the end of the turn in which your deck becomes 0 cards" (held wave G3, OP15-022):
+   * the turn at whose end each such player loses. Absent until a deck-out is so delayed, so every
+   * other game keeps its state and hash.
+   */
+  deckOutDue?: Partial<Record<PlayerId, number>>;
   /**
    * Extra turns (OP-05 wave G6, OP05-119 "take an extra turn after this one"). Absent until one is
    * granted, so a game without one keeps its state and hash. `owed`: the players owed an extra

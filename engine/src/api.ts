@@ -393,6 +393,12 @@ export interface Queries {
   ): { attacker: InstanceId; target: InstanceId; blocker: InstanceId | null } | null;
   /** Added in M5a: Once Per Turn abilities already used this turn, as `{ card, ability }`. */
   usedThisTurn(state: GameState): { card: InstanceId; ability: string }[];
+  /**
+   * Held wave G3 (OP15-022): the players whose deck-out loss is due at the end of the turn under
+   * way ("you lose at the end of the turn in which your deck becomes 0 cards"). Empty in every other
+   * game.
+   */
+  deckOutDue(state: GameState): PlayerId[];
 }
 
 export class IllegalAction extends Error {

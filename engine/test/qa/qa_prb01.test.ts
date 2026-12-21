@@ -84,8 +84,8 @@ describe('PRB01-001 Sanji', () => {
   });
 
   it('Q6: "[On Play] effects are negated" (OP09-081) does not make a Character with an [On Play] count as without one', () => {
-    // OP09-081 is not scripted, so its negation cannot be set up; the filter reads printed text only,
-    // which is what the ruling needs: the Character stays ineligible.
+    // The filter reads printed text only, which is what the ruling needs: the Character stays
+    // ineligible. With the real OP09-081 negation in place: engine/test/cards/OP09-081.test.ts.
     const g = mk([WITH_ON_PLAY, COST8], { turn: 3 });
     use(g);
     expect(offered(g, WITH_ON_PLAY)).toBe(false);

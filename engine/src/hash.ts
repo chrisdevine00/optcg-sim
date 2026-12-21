@@ -93,9 +93,17 @@ export function summary(s: State, dedupeMods = false): unknown {
     mods: modSet,
     oncePerTurn: s.oncePerTurn.map(canon),
     // This turn's K.O.s and Event activations, only in a game where a card reads them (G26).
-    hist: s.hist && s.hist.turn === s.turn ? s.hist : undefined,
+    // The cards that battled this turn (held wave G1) by board position, as every instance id.
+    hist:
+      s.hist && s.hist.turn === s.turn
+        ? s.hist.battled
+          ? { ...s.hist, battled: canon(s.hist.battled) }
+          : s.hist
+        : undefined,
     // Extra turns owed and each player's turn count, only once one was granted (OP-05 wave G6).
     extra: s.extra,
+    // A deck-out delayed to the end of a turn (held wave G3), only once one was.
+    ...(s.deckOutDue ? { deckOutDue: s.deckOutDue } : {}),
     result: s.result,
     rng: s.rng,
   };

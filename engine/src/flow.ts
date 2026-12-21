@@ -14,6 +14,7 @@ import {
   costIsSecret,
   faceUpLifeToDeckBottom,
   matches,
+  onPlayNegated,
   payable,
   playCostOf,
   playsRested,
@@ -25,9 +26,11 @@ import type { Draft } from './draft.ts';
 import { OPENING_HAND } from './defs.ts';
 import { summaryHash } from './hash.ts';
 import {
+  deckOutAtTurnEnd,
   draw,
   endGame,
   expireModifiers,
+  giveDon,
   hooks,
   lastKnown,
   leaveField,
@@ -40,7 +43,7 @@ import {
   ruleProcessing,
   untapAll,
 } from './ops/index.ts';
-import { recordEvent, recordKo } from './history.ts';
+import { recordBattle, recordEvent, recordKo } from './history.ts';
 import {
   other,
   type Cause,
@@ -258,12 +261,21 @@ function runTurn(d: Draft, f: Extract<Frame, { f: 'turn' }>): void {
       if (s.turn !== 1) draw(d, p, 1);
       f.step = 'don';
       return;
-    case 'don':
+    case 'don': {
       setPhase(d, 'don');
+      // "If you have any DON!! cards on your field" (held wave G2, OP13-003) is read before placing.
+      const had = donOnField(d, p) > 0;
       // CR 6-4-1: 2 DON!!, or 1 for the first player's first turn (fewer if the deck is short).
-      placeDon(d, p, s.turn === 1 ? 1 : 2);
+      const placed = placeDon(d, p, s.turn === 1 ? 1 : 2);
+      // "1 DON!! card placed during your DON!! Phase is given to your Leader" (QA-OP13 Q4), unless
+      // the Leader is negated.
+      const leader = d.ro(p).leader;
+      const n = s.defs[d.card(leader).card]!.donPhaseToLeader ?? 0;
+      if (had && placed > 0 && n > 0 && !isNegated(s, leader))
+        for (let i = 0; i < Math.min(n, placed); i++) giveDon(d, p, leader);
       f.step = 'mainStart';
       return;
+    }
     case 'mainStart':
       setPhase(d, 'main');
       f.step = 'main';
@@ -315,6 +327,9 @@ function runTurn(d: Draft, f: Extract<Frame, { f: 'turn' }>): void {
       f.step = 'endPass';
       return;
     case 'endPass': {
+      // "You lose at the end of the turn in which your deck becomes 0 cards" (held wave G3).
+      deckOutAtTurnEnd(d);
+      if (s.result) return;
       // 6-6-1-4: the other player becomes the turn player, unless a player is owed an extra turn
       // ("take an extra turn after this one", OP-05 wave G6): then that player takes the next one.
       d.emit({ type: 'TurnEnded', turn: s.turn, player: p });
@@ -343,6 +358,14 @@ function runTurn(d: Draft, f: Extract<Frame, { f: 'turn' }>): void {
       return;
     }
   }
+}
+
+/** DON!! on `p`'s field: the cost area plus those given to the Leader and Characters. */
+function donOnField(d: Draft, p: PlayerId): number {
+  const ps = d.ro(p);
+  let n = ps.donActive + ps.donRested;
+  for (const id of [ps.leader, ...ps.characters]) n += d.card(id).don;
+  return n;
 }
 
 function endsAtEndPhase(s: State, m: Modifier): boolean {
@@ -444,14 +467,16 @@ function runPlay(d: Draft, f: Extract<Frame, { f: 'play' }>): void {
       if (enters) w.rested = true;
       d.emit({ type: 'CardPlayed', instance: f.card, card: c.card, player: f.player, zone: to });
       f.step = 'done';
-      fire(
-        d,
-        [f.player],
-        () => [f.card],
-        (w) => w === 'onPlay',
-        'onPlay',
-        f.batch,
-      );
+      // "Your [On Play] effects are negated" (held wave G4, OP09-081): they do not activate.
+      if (!onPlayNegated(d.s, f.player))
+        fire(
+          d,
+          [f.player],
+          () => [f.card],
+          (w) => w === 'onPlay',
+          'onPlay',
+          f.batch,
+        );
       // "When you play a Character" (OP14-041): the cards on both fields that watch for it.
       fire(
         d,
@@ -629,6 +654,9 @@ function runBattle(d: Draft): void {
       // CR 7-1-4: compare once; the attacker wins ties. Damage processing and the K.O. run in
       // frames pushed above this one, still inside the Damage Step.
       b.step = 'damageEnd';
+      // "If this Leader battles your opponent's Character during this turn" (held wave G1): a
+      // battle counts once it reaches the Damage Step (QA-OP12 Q25).
+      recordBattle(d, b.attacker, b.target);
       const ap = deriveLive(s, b.attacker).power ?? 0;
       const tp = deriveLive(s, b.target).power ?? 0;
       const target = d.card(b.target);
