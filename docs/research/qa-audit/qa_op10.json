@@ -34,7 +34,9 @@
   {
    "n": 5,
    "card": "OP10-010",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "If this is the only Character with 6000 power or more and that power comes from DON!! cards, the [When Attacking] +1000 power still activates.",
+   "test": "engine/test/cards/OP10-010.test.ts > QA-OP10 Q5: 6000 power from given DON!! counts, and this Character counts itself (only one of 6000: +1000)"
   },
   {
    "n": 6,

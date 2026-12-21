@@ -70,7 +70,9 @@
   {
    "n": 10,
    "card": "PRB02-017",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "An active opposing Character other than [Monkey.D.Luffy] may be chosen as the target of the [On Play] \"cannot attack\".",
+   "test": "engine/test/cards/PRB02-017.test.ts > QA-PRB02 Q10: an active opposing Character may be chosen; the active Leader may not"
   }
  ]
 }
