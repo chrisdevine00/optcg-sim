@@ -56,12 +56,16 @@
     {
       "n": 8,
       "card": "OP14-020",
-      "verdict": "not-scripted"
+      "verdict": "tested",
+      "about": "The Activate: Main \"you cannot play Character cards\" restriction also stops other effects from playing Characters.",
+      "test": "engine/test/cards/OP14-020.test.ts > QA-OP14 Q8: other effects cannot play Characters either"
     },
     {
       "n": 9,
       "card": "OP14-020",
-      "verdict": "not-scripted"
+      "verdict": "tested",
+      "about": "The rest-1-of-your-cards cost can rest an active Leader, Character, Stage or DON!! card.",
+      "test": "engine/test/cards/OP14-020.test.ts > QA-OP14 Q9: the cost can rest an active Leader, Character, Stage or DON!! card (not a rested one)"
     },
     {
       "n": 10,
@@ -423,7 +427,9 @@
     {
       "n": 60,
       "card": "OP14-020",
-      "verdict": "not-scripted"
+      "verdict": "tested",
+      "about": "With no Character of cost 5 or more the DON!! set is not applied and neither is the Character-play restriction; the activation is still spent.",
+      "test": "engine/test/cards/OP14-020.test.ts > QA-OP14 Q60: with no Character of cost 5 or more nothing is set and no restriction applies; the use is spent"
     },
     {
       "n": 61,

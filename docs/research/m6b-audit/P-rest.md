@@ -41,7 +41,7 @@ Precedents: OP03-040 (`deckOutWins`, `damageDealt` `attacker: 'self'`, may mill 
 | P-091 | Shirahoshi | [On Play] play up to 1 from hand (Character, `any` [type Neptunian, type Fish-Man Island], cost<=5); [Activate: Main] cost restSelf: grant Rush: Character thisTurn on up to 1 own Character type Neptunian (probed) | ready (typo fix) |
 | P-092 | Koby | permanent, opponentsTurn: −3000 self (OP10-086's form); [When Attacking] if Leader type Navy: setBasePower own Leader 7000 untilEndOfOpponentsNextTurn (EB04-004 with a condition; its reading: also down to 7000) | ready |
 | P-096 | Girl | [On Play] draw 1; trashFromHand exactly 1; [Activate: Main][OPT] giveDon 1 rested to exactly 1 own [leader, characters] name Nami (OP16-094 with a name) | ready |
-| P-097 | Shanks | [On Play]/[When Attacking] restrict cannotActivateBlocker thisTurn on the opponent as a player (Blockers played later included) | gap P-rest-G1 (R6) |
+| P-097 | Shanks | [On Play]/[When Attacking] restrict cannotActivateBlocker thisTurn on the opponent as a player (Blockers played later included) | scripted (wave/prest, player-level cannotActivateBlocker; R6) |
 | P-098 | Buggy | Blocker; [On Play] if cmp count own Characters cost>=5 < 5: move self to deck bottom (OP09-051's second half; itself counts) | ready (keyword fix) |
 | P-099 | Monkey.D.Luffy | [When Attacking] cost donMinus 10: setActive self (OP06-118's form) | ready (wording fix) |
 | P-100 | Marshall.D.Teach | [When Attacking] negate thisTurn opponent [leader, characters], no pick (OP06-074's timed `negate`, probed) | reading (R7) |
