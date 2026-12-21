@@ -366,17 +366,123 @@ const PAIRS: [string, string][] = [
   ['OP12-061', 'OP13-004'],
 ];
 
+/**
+ * The nightly Warlord run is split across jobs (it outgrew the 150-minute cap, DECISIONS
+ * 2026-12-21): `PLAN_SHARD=i/n` plays only the games with `g % n === i` and writes its tallies to
+ * its own report without judging them; `PLAN_MERGE=n` then reads the n shard reports, sums them
+ * (hits and totals add, so the union is exactly the unsharded run) and judges the thresholds over
+ * all `PLAN_GAMES` games. Neither set: one run plays and judges every game, as before.
+ */
+const SHARD = (() => {
+  const v = process.env.PLAN_SHARD;
+  if (!v) return null;
+  const [i, n] = v.split('/').map(Number);
+  if (!Number.isInteger(i) || !Number.isInteger(n) || n! < 1 || i! < 0 || i! >= n!)
+    throw new Error(`PLAN_SHARD must be i/n with 0 <= i < n, got ${v}`);
+  return { i: i!, n: n! };
+})();
+const MERGE = Number(process.env.PLAN_MERGE ?? 0);
+const REPORT = `test-results/game-plan-g3-${PLAN_GAMES}${PLAN_TIER === 'pirate' ? '' : `-${PLAN_TIER}`}`;
+const shardReport = (i: number, n: number) => `${REPORT}.shard${i}of${n}.json`;
+
+interface RunReport {
+  results: Record<string, number>;
+  finishingTurnsExempted: Record<string, { finishing: number; turns: number }>;
+  plan: (Tally & { rate: number | null })[];
+}
+
+const withRates = (tallies: Tally[]) =>
+  mergeTallies(tallies).map((t) => ({ ...t, rate: t.total ? t.hits / t.total : null }));
+
+/** The sum of shard reports: what one run over the union of their games reports. */
+function mergeReports(parts: RunReport[]): RunReport {
+  const results: Record<string, number> = {};
+  const exempt: Record<string, { finishing: number; turns: number }> = {};
+  for (const p of parts) {
+    for (const [k, v] of Object.entries(p.results)) results[k] = (results[k] ?? 0) + v;
+    for (const [k, v] of Object.entries(p.finishingTurnsExempted)) {
+      const e = (exempt[k] ??= { finishing: 0, turns: 0 });
+      e.finishing += v.finishing;
+      e.turns += v.turns;
+    }
+  }
+  return {
+    results,
+    finishingTurnsExempted: exempt,
+    plan: withRates(parts.flatMap((p) => p.plan.map(({ rate: _r, ...t }) => t))),
+  };
+}
+
 describe('group 3 game plans over Pirate-vs-Pirate games', () => {
-  it.runIf(PLAN_GAMES > 0)(
-    `game-plan assertions over ${PLAN_GAMES} games, with and without the biases`,
+  it('the shard merge sums tallies, results and exemptions', () => {
+    const t = (leader: string, seed: number, hits: number, total: number) => ({
+      leader,
+      seed,
+      text: 'x',
+      threshold: 0.5,
+      hits,
+      total,
+      rate: hits / total,
+    });
+    const m = mergeReports([
+      {
+        results: { A: 1 },
+        finishingTurnsExempted: { A: { finishing: 1, turns: 4 } },
+        plan: [t('A', 1, 2, 3)],
+      },
+      {
+        results: { A: 2, B: 1 },
+        finishingTurnsExempted: { A: { finishing: 0, turns: 5 } },
+        plan: [t('A', 1, 3, 4), t('B', 2, 1, 1)],
+      },
+    ]);
+    expect(m.results).toEqual({ A: 3, B: 1 });
+    expect(m.finishingTurnsExempted).toEqual({ A: { finishing: 1, turns: 9 } });
+    expect(m.plan.map((p) => [p.leader, p.seed, p.hits, p.total, p.rate])).toEqual([
+      ['A', 1, 5, 7, 5 / 7],
+      ['B', 2, 1, 1, 1],
+    ]);
+  });
+
+  it.runIf(PLAN_GAMES > 0 && MERGE > 0)(
+    `game-plan assertions over ${PLAN_GAMES} games, merged from ${MERGE} shards`,
+    () => {
+      const parts = Array.from(
+        { length: MERGE },
+        (_, i) =>
+          JSON.parse(readFileSync(shardReport(i, MERGE), 'utf8')) as {
+            withBias: RunReport;
+            noBias: RunReport | null;
+          },
+      );
+      const withBias = mergeReports(parts.map((p) => p.withBias));
+      const noBias = parts.every((p) => p.noBias)
+        ? mergeReports(parts.map((p) => p.noBias!))
+        : null;
+      mkdirSync('test-results', { recursive: true });
+      writeFileSync(
+        `${REPORT}.json`,
+        JSON.stringify(
+          { date: new Date().toISOString(), shards: MERGE, withBias, noBias },
+          null,
+          2,
+        ),
+      );
+      expectTalliesMeetThresholds(withBias.plan);
+    },
+  );
+
+  it.runIf(PLAN_GAMES > 0 && MERGE === 0)(
+    `game-plan assertions over ${PLAN_GAMES} games${SHARD ? ` (shard ${SHARD.i}/${SHARD.n})` : ''}, with and without the biases`,
     () => {
       const all = metaDecks();
       const deck = (leader: string): DeckSpec => all.find((d) => d.leader === leader)!;
-      const run = (biases: boolean) => {
+      const run = (biases: boolean): RunReport => {
         const tallies: Tally[] = [];
         const results: Record<string, number> = {};
         const exempt: Record<string, { finishing: number; turns: number }> = {};
         for (let g = 0; g < PLAN_GAMES; g++) {
+          if (SHARD && g % SHARD.n !== SHARD.i) continue;
           const [x, y] = PAIRS[g % PAIRS.length]!;
           const swap = Math.floor(g / PAIRS.length) % 2 === 1;
           const bySeat = swap ? { p1: deck(y), p2: deck(x) } : { p1: deck(x), p2: deck(y) };
@@ -410,24 +516,18 @@ describe('group 3 game plans over Pirate-vs-Pirate games', () => {
           const w = r.result && 'winner' in r.result ? bySeat[r.result.winner].leader : 'draw';
           results[w] = (results[w] ?? 0) + 1;
         }
-        return {
-          results,
-          finishingTurnsExempted: exempt,
-          plan: mergeTallies(tallies).map((t) => ({
-            ...t,
-            rate: t.total ? t.hits / t.total : null,
-          })),
-        };
+        return { results, finishingTurnsExempted: exempt, plan: withRates(tallies) };
       };
       const withBias = run(true);
       // The biases-off report is for the Pirate; the Warlord's nightly run is the biases-on tally.
       const noBias = PLAN_TIER === 'pirate' ? run(false) : null;
       mkdirSync('test-results', { recursive: true });
       writeFileSync(
-        `test-results/game-plan-g3-${PLAN_GAMES}${PLAN_TIER === 'pirate' ? '' : `-${PLAN_TIER}`}.json`,
-        JSON.stringify({ date: new Date().toISOString(), withBias, noBias }, null, 2),
+        SHARD ? shardReport(SHARD.i, SHARD.n) : `${REPORT}.json`,
+        JSON.stringify({ date: new Date().toISOString(), shard: SHARD, withBias, noBias }, null, 2),
       );
-      expectTalliesMeetThresholds(withBias.plan);
+      // A shard's tallies are judged only once merged with the others (PLAN_MERGE).
+      if (!SHARD) expectTalliesMeetThresholds(withBias.plan);
     },
     PLAN_TIER === 'pirate' ? 3_600_000 : 10_800_000,
   );

@@ -167,7 +167,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        file: [strength, game-plan-g1, game-plan-g2, game-plan-g3, game-plan-g4]
+        # game-plan-g3 has its own sharded jobs below (plan-warlord-g3).
+        file: [strength, game-plan-g1, game-plan-g2, game-plan-g4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -184,4 +185,64 @@ jobs:
         if: always()
         with:
           name: plan-warlord-${{ matrix.file }}
+          path: test-results/
+  # Group 3's Warlord tallies outgrew one 150-minute job (140 minutes one night, cancelled at 150 the
+  # next, on the same commit; DECISIONS 2026-12-21). Two shards of the 40 games (PLAN_SHARD=i/2 plays
+  # the games with g % 2 === i), each writing its own report and judging nothing; then a merge job
+  # sums the two reports and judges the thresholds over all 40 games, as the single job did.
+  # Estimate (2026-12-21): games 0-5 took 475 s unsharded on a loaded laptop (about 80 s a game); the
+  # same games as two shards took 193 s and 317 s (games vary in length; parity gives each shard
+  # all three pairings in both seats). The single hosted job ran 140 to 150+ minutes, so a shard of
+  # 20 games should take about 70 to 80 minutes, 90 at a 60/40 split: inside the 150-minute cap.
+  plan-warlord-g3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run ai/test/game-plan-g3.test.ts -t 'game-plan assertions|game plans'
+        env:
+          PLAN_TIER: warlord
+          PLAN_GAMES: '40'
+          PLAN_SHARD: ${{ matrix.shard }}/2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plan-warlord-game-plan-g3-shard${{ matrix.shard }}
+          path: test-results/
+  plan-warlord-g3-merge:
+    needs: plan-warlord-g3
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: plan-warlord-game-plan-g3-shard*
+          path: test-results/
+          merge-multiple: true
+      # A missing shard report (a shard that failed or timed out) fails this step with its path.
+      - run: npx vitest run ai/test/game-plan-g3.test.ts -t 'merged from'
+        env:
+          PLAN_TIER: warlord
+          PLAN_GAMES: '40'
+          PLAN_MERGE: '2'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plan-warlord-game-plan-g3
           path: test-results/

@@ -2,6 +2,12 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-21 — The nightly's Warlord group 3 tallies run in two shards and a merge
+
+- **Context:** the nightly `plan-warlord (game-plan-g3)` job (40 Warlord-vs-Warlord games, biases on) ran 140 minutes one night and was cancelled at its 150-minute cap the next, on the same commit: hosted-runner noise on a job with no margin. Main's rollouts are about 17% slower than 2026-12-13's (the new `deriveLive` reads in `untapAll` and `beginAttack`, and the larger script pool), with identical games.
+- **Decision:** `ai/test/game-plan-g3.test.ts` takes `PLAN_SHARD=i/n` (play only the games with `g % n === i`, write `game-plan-g3-<games>-<tier>.shard<i>of<n>.json`, judge nothing) and `PLAN_MERGE=n` (read the n shard reports, sum results, exemptions and each assertion's hits and totals, write the usual `game-plan-g3-<games>-<tier>.json` and judge the thresholds). The thresholds are judged on pooled hits over totals (`expectTalliesMeetThresholds`), so the merged tallies are exactly the unsharded run's and the assertions are unchanged over all 40 games; a unit test checks the sum, and a 6-game run sharded and merged gave the same report as unsharded. The nightly runs `plan-warlord-g3` (two shards, 150-minute cap each) and `plan-warlord-g3-merge` (after both, unless cancelled; a missing shard report fails it). Without either variable the test runs as before.
+- **Rejected:** a longer cap (the hosted maximum is 360, but every other job is held near twice its time, and the job would keep growing with the script pool); fewer games (the thresholds were set on 40); judging each shard alone (20 games are too few for several assertions' minimum of 10 situations, and the confidence intervals would widen).
+
 ## 2026-12-21 — A DON!! return keeps the later costs of its ability payable (E-D6 lookahead)
 
 - **Context:** review m6b-P-rest R1. P-086 Trafalgar Law pays DON!! −3, then places 1 of your Characters with 3000 power or more at the bottom of the deck. The return picker offered a DON!! given to the only qualifying Character, whose return drops it below 3000: the second cost had no candidate, an Anomaly, and the DON!! and Once Per Turn were lost. The E-D6 lookahead (`reserve`) kept only active DON!! for later DON!! costs.
