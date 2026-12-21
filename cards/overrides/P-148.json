@@ -8,9 +8,7 @@
       "use": "cross-check"
     }
   ],
-  "keywords": [
-    "Blocker"
-  ],
+  "keywords": ["Blocker"],
   "fields": {
     "name": {
       "value": "Mr.3(Galdino)",

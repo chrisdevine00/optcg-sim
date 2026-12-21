@@ -24,7 +24,7 @@ export const P_112: CardScript = {
                 giveDon: {
                   n: 1,
                   state: 'rested',
-                  to: { from: 'leader', owner: 'you', pick: { exactly: 1 } },
+                  to: { from: 'leader', owner: 'you', pick: { upTo: 1 } },
                 },
               },
             },

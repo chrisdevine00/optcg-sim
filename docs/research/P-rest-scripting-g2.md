@@ -2,7 +2,7 @@
 
 Start: Mon Dec 21 13:37:40 EST 2026. End: Mon Dec 21 14:10:02 EST 2026.
 
-Cards (19, all scripted, all `verified: true`): P-090, P-091, P-092, P-098, P-099, P-102, P-104, P-106, P-112, P-113, P-114, P-115, P-136, P-138, P-139, P-140, P-142, P-147, P-148. P-097 is not in this group (gap card). One line per reading, with the card text.
+Cards (19, all scripted; `verified: true` except the eight with no English official source, P-114, P-136, P-138, P-139, P-140, P-142, P-147, P-148, which are `verified: false` under the ADR 0007 exception of DECISIONS 2026-12-21): P-090, P-091, P-092, P-098, P-099, P-102, P-104, P-106, P-112, P-113, P-114, P-115, P-136, P-138, P-139, P-140, P-142, P-147, P-148. P-097 is not in this group (gap card). One line per reading, with the card text.
 
 ## Sources of the unverified cards
 

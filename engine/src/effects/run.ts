@@ -2076,6 +2076,10 @@ function action(d: Draft, f: EffectFrame, a: EffectAction): Out {
             : 'negate' in a
               ? a.negate
               : a.restrict;
+    // "During this battle" with no battle going on (a [Counter] effect activated from a [Trigger]
+    // by effect damage, G5) has nothing to last through: it does nothing, and nothing is chosen.
+    // Before the player branch too (review m6b-P-rest R3), or a player lock would bar the next battle.
+    if (spec.duration === 'battle' && !d.s.battle) return 'next';
     if (typeof spec.target === 'string') {
       // A restriction on a player is a modifier on their Leader (see `playBlocked`).
       const what = (a as { restrict: { what: Restriction } }).restrict.what;
@@ -2116,9 +2120,6 @@ function action(d: Draft, f: EffectFrame, a: EffectAction): Out {
       else return unsupported(d, f, `restriction ${JSON.stringify(what)} on a player`);
       return 'next';
     }
-    // "During this battle" with no battle going on (a [Counter] effect activated from a [Trigger]
-    // by effect damage, G5) has nothing to last through: it does nothing, and nothing is chosen.
-    if (spec.duration === 'battle' && !d.s.battle) return 'next';
     const ids = select(d, f, spec.target, { role: 'target', verb: 'choose' });
     if (ids === WAIT) return WAIT;
     const du = duration(d, f, spec.duration);

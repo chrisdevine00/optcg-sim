@@ -114,4 +114,23 @@ describe('G1 "your opponent cannot activate [Blocker] during this turn"', () => 
     attack(g, V.c5);
     expect(blockers(g)).toEqual([g.find('p2', 'characters', PURPLE)]);
   });
+
+  it('review m6b-P-rest R3: "during this battle" used outside a battle does nothing; the next battle may be blocked', () => {
+    const outside = {
+      ...probe,
+      effect: [
+        {
+          do: {
+            restrict: { target: 'opponent', what: 'cannotActivateBlocker', duration: 'battle' },
+          },
+        },
+      ],
+    } as unknown as Ability;
+    const g = mk();
+    g.state = withAbilities(g.state, BLUE, [outside]);
+    g.act({ type: 'activate', card: g.find('p1', 'characters', BLUE), ability: 'a' });
+    attack(g, V.c5);
+    expect(dec(g)).toMatchObject({ kind: 'block', player: 'p2' });
+    expect(blockers(g)).toEqual([g.find('p2', 'characters', PURPLE)]);
+  });
 });
