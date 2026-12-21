@@ -2,8 +2,8 @@
  * Review m6b-P-rest: the random-game property (games.ts: invariants, replay hash, listed and
  * unlisted actions) with both seats on random Task 15 decks (`pRestDecksFor`,
  * engine/test/support/p-rest-decks.ts), swapped in for `extraDecksFor`. PREST_GAMES games
- * (default 40; the review ran 400, see docs/reviews/m6b-P-rest.md). P-086 is drawn only with
- * PREST_LEADERS=all until review finding R1 is fixed (support file).
+ * (default 40; the review ran 400, see docs/reviews/m6b-P-rest.md). Every Leader is drawn,
+ * P-086 too since review finding R1 was fixed; PREST_LEADERS narrows them (support file).
  */
 import { writeFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
@@ -29,10 +29,7 @@ describe('random legal games with the P-rest batch on both seats', () => {
         for (const id of [d.leader, ...d.main]) cards.add(id);
       }
     expect([...leaders].sort()).toEqual([...DRAWN].sort());
-    // Without P-086 (R1) every other batch card is still in some deck.
-    expect(
-      BATCH_IDS.filter((id) => !cards.has(id) && (id !== 'P-086' || DRAWN.includes(id))),
-    ).toEqual([]);
+    expect(BATCH_IDS.filter((id) => !cards.has(id))).toEqual([]);
   });
 
   it('invariants, replay hash, listed and unlisted actions', () => {

@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { dec, expectDecision, game, PLAIN_BLUE, PLAIN_PURPLE, V } from '../helpers.ts';
 import { mk } from '../helpers-st1011g1.ts';
+import { internals } from '../../../src/testing.ts';
 
 const NAMI2 = 'EB02-017'; // 2000 power, cost 1
 const B2 = 'EB01-017'; // [Blocker] 2000
@@ -11,31 +12,37 @@ const canBlock = (g: ReturnType<typeof game>, blocker: string) =>
   g.legal().some((a) => a.type === 'block' && a.blocker === blocker);
 
 describe('review P-rest probes', () => {
-  // R1: fails today (an Anomaly); remove `.fails` once the DON!! -3 picker (or the cost check)
-  // keeps the second cost payable.
-  it.fails(
-    'P-086 (R1): DON!! -3 may return the DON!! that makes the only 3000-power Character qualify, then the second cost cannot be paid',
-    () => {
-      // The random-game failure (review seed 1502623581): P-136 Usopp 2000 + 1 given DON!! = 3000.
-      const g = mk({
-        leader: 'P-086',
-        hand: ['OP01-045'],
-        characters: [{ card: NAMI2, don: 1 }],
-        costArea: { active: 4, rested: 1 },
-      });
-      const c = g.find('p1', 'characters', NAMI2);
-      expect(g.power(c)).toBe(3000);
-      g.act({ type: 'activate', card: g.leader('p1'), ability: 'activate' });
-      for (const choice of [
-        { from: 'costActive' },
-        { from: 'costRested' },
-        { from: 'given', card: c },
-      ])
-        g.act({ type: 'pick', choice } as never);
-      // Expected: the given DON!! is not offered (or the ability is not paid this way) and no Anomaly.
-      expect(g.events.some((e) => e.type === 'Anomaly')).toBe(false);
-    },
-  );
+  // R1, fixed: the DON!! -3 picker keeps the second cost payable (E-D6 lookahead).
+  it('P-086 (R1): DON!! -3 may return the DON!! that makes the only 3000-power Character qualify, then the second cost cannot be paid', () => {
+    // The random-game failure (review seed 1502623581): P-136 Usopp 2000 + 1 given DON!! = 3000.
+    const g = mk({
+      leader: 'P-086',
+      hand: ['OP01-045'],
+      characters: [{ card: NAMI2, don: 1 }],
+      costArea: { active: 4, rested: 1 },
+    });
+    const c = g.find('p1', 'characters', NAMI2);
+    expect(g.power(c)).toBe(3000);
+    g.act({ type: 'activate', card: g.leader('p1'), ability: 'activate' });
+    const offersGiven = () =>
+      g.legal().some((a) => a.type === 'pick' && JSON.stringify(a.choice).includes('given'));
+    // The given DON!! is never offered, and the review's picks cannot be made.
+    expect(offersGiven()).toBe(false);
+    g.act({ type: 'pick', choice: { from: 'costActive' } } as never);
+    expect(offersGiven()).toBe(false);
+    // costRested now would leave only the given DON!! for the third (canonical order).
+    expect(
+      g.legal().some((a) => a.type === 'pick' && JSON.stringify(a.choice).includes('costRested')),
+    ).toBe(false);
+    for (let i = 0; i < 2; i++) {
+      expect(offersGiven()).toBe(false);
+      g.act(g.legal().find((a) => a.type === 'pick')!);
+    }
+    // The second cost is paid with the 3000-power Character (the only candidate).
+    expect(internals(g.state).players.p1.characters).not.toContain(c);
+    expect(internals(g.state).cards[c]).toBeUndefined();
+    expect(g.events.some((e) => e.type === 'Anomaly')).toBe(false);
+  });
 
   it('ST01-012: the battle lock ends with the battle; a second attack the same turn may be blocked', () => {
     const g = game(
