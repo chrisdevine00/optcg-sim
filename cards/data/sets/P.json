@@ -7399,8 +7399,14 @@
    "effectText": "[On Play]/[When Attacking] Your opponent cannot activate [Blocker] during this turn.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {

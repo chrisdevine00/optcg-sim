@@ -765,7 +765,8 @@ function leaderMods(
     | 'playCost'
     | 'cannotSetDon'
     | 'cannotLifeToHand'
-    | 'playerCannotAttackTarget',
+    | 'playerCannotAttackTarget'
+    | 'playerCannotBlock',
 ) {
   const leader = s.players[p].leader;
   return s.mods.filter((m) => m.kind === kind && m.target === leader);
@@ -789,6 +790,10 @@ export const attackBarredForPlayer = (
   leaderMods(s, p, 'playerCannotAttackTarget').some(
     (m) => !!m.filter && matches({ s, you: p, self: attacker, live: false }, target, m.filter),
   );
+
+/** "Your opponent cannot activate [Blocker] during this turn" is in force for `p` (P-rest wave G1). */
+export const blockBarredForPlayer = (s: State, p: PlayerId): boolean =>
+  leaderMods(s, p, 'playerCannotBlock').length > 0;
 
 export const cannotSetDonByCharacter = (s: State, p: PlayerId): boolean =>
   leaderMods(s, p, 'cannotSetDon').length > 0;
