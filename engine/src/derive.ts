@@ -18,9 +18,9 @@
  */
 import type { Continuous, Cost, Filter } from '@optcg/cards';
 import type { InstanceId } from './api.ts';
-import { computePerms } from './effects/layers.ts';
+import { computePerms, permanentMayMake } from './effects/layers.ts';
 import { allHold, holds, pool, type Ctx } from './effects/eval.ts';
-import type { Modifier, State } from './state.ts';
+import type { ModKind, Modifier, State } from './state.ts';
 
 /** A "cannot be K.O.'d" that stops only K.O.s by a source matching `by` (G46). */
 export interface KoGuard {
@@ -232,6 +232,37 @@ export function attackCostOf(s: State, id: InstanceId): Cost[] {
 /** Uncached: for a state that is still being written inside `reduce`. */
 export function deriveLive(s: State, id: InstanceId): Derived {
   return deriveAt(s, id, LAST_STAGE, newMemo(), true);
+}
+
+/**
+ * The fast paths below skip or share live derivations when the result cannot differ. Off (tests
+ * only, `internals.setFastPaths`), every caller computes the full live view as it did before them;
+ * engine/test/property/fast-paths.test.ts plays games both ways and compares every state.
+ */
+let fastPaths = true;
+export function setFastPaths(on: boolean): void {
+  fastPaths = on;
+}
+
+/**
+ * Could a modifier of `kind` be on this card now? `compute` reads a kind only from the card's
+ * modifiers: the stored ones (`s.mods`), the G66 negation (`negate` only) and the permanent layers.
+ * False only when no stored modifier of that kind names the card and no permanent of this game can
+ * make one (`permanentMayMake`, from the definitions, true when unsure).
+ */
+export function mayCarry(s: State, id: InstanceId, kind: ModKind): boolean {
+  if (!fastPaths) return true;
+  return s.mods.some((m) => m.kind === kind && m.target === id) || permanentMayMake(s, kind);
+}
+
+/**
+ * Live reads of one draft between which nothing is written: they share one memo, so the permanent
+ * layers are computed once for all of them. Without fast paths, each read is a fresh `deriveLive`.
+ */
+export function liveReader(s: State): (id: InstanceId) => Derived {
+  if (!fastPaths) return (id) => deriveLive(s, id);
+  const memo = newMemo();
+  return (id) => deriveAt(s, id, LAST_STAGE, memo, true);
 }
 
 /**

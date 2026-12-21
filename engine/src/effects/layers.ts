@@ -172,6 +172,78 @@ function costTargets(
   });
 }
 
+/**
+ * The modifier kinds `computePerms` (and the G66 negation) can make from one apply, read from its
+ * shape alone; `'any'` for a shape this module does not recognise, so a new shape is assumed to
+ * make anything until it is added here (fail-safe for `permanentMayMake`). The shapes listed with
+ * no kinds are read elsewhere, never by the layers.
+ */
+function applyKinds(ap: Continuous): readonly ModKind[] | 'any' {
+  if ('tiers' in ap) {
+    const out: ModKind[] = [];
+    for (const t of ap.tiers)
+      for (const a of t.apply) {
+        const k = applyKinds(a);
+        if (k === 'any') return 'any';
+        out.push(...k);
+      }
+    return out;
+  }
+  if ('power' in ap) return ['power'];
+  if ('setBasePower' in ap) return ['basePower'];
+  if ('cost' in ap) return ['cost'];
+  if ('grant' in ap) return ['grant'];
+  if ('canAttackActive' in ap) return ['attackActive'];
+  if ('skipRefresh' in ap) return ['skipRefresh'];
+  if ('negate' in ap) return ['negate'];
+  if ('restrict' in ap) {
+    const spec = restrictionMod(ap.restrict.what);
+    return isSel(ap.restrict.target) && spec ? [spec.kind] : [];
+  }
+  if (
+    'counter' in ap ||
+    'playCost' in ap ||
+    'playRested' in ap ||
+    'lockAttackTarget' in ap ||
+    'faceUpLifeToDeckBottom' in ap
+  )
+    return [];
+  return 'any';
+}
+
+const mayMakeMemo = new WeakMap<object, Map<ModKind, boolean>>();
+
+/**
+ * Could a permanent effect of any card in this game make a modifier of `kind`? Read from the card
+ * definitions once per game's definitions and kind. True when unsure (an unrecognised shape), so a
+ * caller that skips the derived view when this is false never misses a permanent's modifier.
+ */
+export function permanentMayMake(s: State, kind: ModKind): boolean {
+  let per = mayMakeMemo.get(s.defs);
+  if (!per) {
+    per = new Map();
+    mayMakeMemo.set(s.defs, per);
+  }
+  let v = per.get(kind);
+  if (v === undefined) {
+    v = Object.values(s.defs).some((d) => defMayMake(d, kind));
+    per.set(kind, v);
+  }
+  return v;
+}
+
+/** Could a permanent effect of this one definition make a modifier of `kind` (as above)? */
+export function defMayMake(def: { abilities: readonly Ability[] }, kind: ModKind): boolean {
+  return def.abilities.some(
+    (a) =>
+      a.kind === 'permanent' &&
+      a.apply.some((ap) => {
+        const k = applyKinds(ap);
+        return k === 'any' || k.includes(kind);
+      }),
+  );
+}
+
 /** The modifiers that stage `stage` of every live permanent effect produces, by target. */
 export function computePerms(
   s: State,

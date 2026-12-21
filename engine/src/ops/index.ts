@@ -8,7 +8,7 @@
  * unreplaceable step.
  */
 import type { GameEvent, InstanceId, PlayerId } from '../api.ts';
-import { deriveLive, isNegated, restBlocked } from '../derive.ts';
+import { deriveLive, isNegated, mayCarry, restBlocked } from '../derive.ts';
 import type { Draft } from '../draft.ts';
 import { faceUpLifeToDeckBottom } from '../effects/eval.ts';
 import { shuffle } from '../rng.ts';
@@ -408,7 +408,8 @@ export function untapAll(d: Draft, p: PlayerId): void {
     // "Will not become active in your next Refresh Phase" (OP13-040, EB02-021), and the permanent
     // "do not become active in your and your opponent's Refresh Phases" (OP-05 wave G2, OP05-040),
     // read now: the derived view holds both.
-    if (deriveLive(d.s, id).noRefresh) continue;
+    // Only a `skipRefresh` modifier makes `noRefresh`: without one possible, skip the full view.
+    if (mayCarry(d.s, id, 'skipRefresh') && deriveLive(d.s, id).noRefresh) continue;
     if (d.card(id).rested) d.wcard(id).rested = false;
   }
   if (ps.donRested > 0) {

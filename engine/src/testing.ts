@@ -148,3 +148,10 @@ export function applyOp(state: GameState, op: TestOp): Step {
 export function internals(state: GameState): State {
   return st(state);
 }
+
+/**
+ * Turn the derive fast paths off (false) or back on (true): off, every caller computes the full
+ * live derived view, as before the fast paths (engine/test/property/fast-paths.test.ts).
+ */
+export { setFastPaths } from './derive.ts';
+export { defMayMake } from './effects/layers.ts';

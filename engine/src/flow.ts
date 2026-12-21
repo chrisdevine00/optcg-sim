@@ -8,7 +8,7 @@ import { isEffect } from '@optcg/cards';
 import type { InstanceId, PlayerId } from './api.ts';
 import type { Ability, AutoTiming, InternalStep } from './abilities.ts';
 import { hasTiming, isInternal } from './abilities.ts';
-import { deriveLive, isNegated, koProtected, restBlocked } from './derive.ts';
+import { deriveLive, isNegated, koProtected, liveReader, mayCarry, restBlocked } from './derive.ts';
 import {
   allHold,
   costIsSecret,
@@ -546,7 +546,8 @@ function moved(d: Draft): boolean {
  * so [When Attacking] comes after the payment.
  */
 export function beginAttack(d: Draft, p: PlayerId, attacker: InstanceId, target: InstanceId): void {
-  const ids = deriveLive(d.s, attacker).attackCosts;
+  // Only an `attackCost` modifier makes `attackCosts`: without one possible, skip the full view.
+  const ids = mayCarry(d.s, attacker, 'attackCost') ? deriveLive(d.s, attacker).attackCosts : [];
   if (ids.length === 0) {
     declareAttack(d, p, attacker, target);
     return;
@@ -650,8 +651,10 @@ function runBattle(d: Draft): void {
       // "If this Leader battles your opponent's Character during this turn" (held wave G1): a
       // battle counts once it reaches the Damage Step (QA-OP12 Q25).
       recordBattle(d, b.attacker, b.target);
-      const ap = deriveLive(s, b.attacker).power ?? 0;
-      const tp = deriveLive(s, b.target).power ?? 0;
+      // One memo for the reads below: nothing between them writes the cards or modifiers.
+      const live = liveReader(s);
+      const ap = live(b.attacker).power ?? 0;
+      const tp = live(b.target).power ?? 0;
       const target = d.card(b.target);
       b.attackerWon = ap >= tp;
       d.emit({
@@ -664,7 +667,7 @@ function runBattle(d: Draft): void {
       });
       if (!b.attackerWon) return; // CR 7-1-4-2
       if (target.zone === 'leader') {
-        const kw = deriveLive(s, b.attacker).keywords;
+        const kw = live(b.attacker).keywords;
         const n = kw.includes('Double Attack') ? 2 : 1;
         const banish = kw.includes('Banish');
         d.emit({ type: 'DamageDealt', player: defender, amount: n, by: b.attackerOwner });
