@@ -1,0 +1,48 @@
+{
+  "id": "ST15-005",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569116",
+      "date": "2026-12-21",
+      "use": "cross-check"
+    },
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/ST15-005",
+      "date": "2026-11-24",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "fields": {
+    "counter": {
+      "value": 1000,
+      "upstream": null,
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569116"
+    }
+  },
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "gains [Rush].(This card",
+      "replace": "gains [Rush].\n(This card",
+      "note": "Line break before the reminder text (official list).",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569116"
+    },
+    {
+      "field": "effectText",
+      "find": "is played.)[Once Per Turn]",
+      "replace": "is played.)\n[Once Per Turn]",
+      "note": "Line break before [Once Per Turn] (official list).",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569116"
+    },
+    {
+      "field": "effectText",
+      "find": "give this Character 2000 power",
+      "replace": "give this Character −2000 power",
+      "note": "Upstream dropped the minus sign (official list, Limitless; PRB02-002 has the same clause with −2000).",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569116"
+    }
+  ],
+  "note": "Every-card Task 16 (held cards) audit, 2026-12-21 (docs/research/m6b-audit/held.md section 5); every field read by hand against the official card list (series 569116, the local copy .cache/track-b/official/569116.json, cached 2026-10-28 (the OP-16 SP printing) and the reprints in 569801 and 569901, all identical). Counter 1000 where upstream has none (B3-V4); the minus sign and two line breaks restored."
+}

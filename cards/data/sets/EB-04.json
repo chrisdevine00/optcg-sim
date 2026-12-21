@@ -2950,12 +2950,31 @@
    "rarity": "SR",
    "set": "EB-04",
    "block": 4,
-   "effectText": "If your Leader's type includes \"CP\", this Character gains +1000 power and −2 cost for every 5 cards in your trash.\n[On Play] You may trash 1 of your Characters: Draw 1 card.",
+   "effectText": "If your Leader's type includes \"CP\", this Character gains +1000 power and +2 cost for every 5 cards in your trash.\n[On Play] You may trash 1 of your Characters: Draw 1 card.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569115",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/EB04-048",
+     "date": "2026-11-24",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "+1000 power and −2 cost",
+     "to": "+1000 power and +2 cost",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569115"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "EB04-048",

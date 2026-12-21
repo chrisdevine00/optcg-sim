@@ -1824,7 +1824,7 @@
    "colors": [
     "Purple"
    ],
-   "cost": 5,
+   "cost": 4,
    "power": 5000,
    "counter": 1000,
    "life": null,
@@ -1841,9 +1841,28 @@
    "effectText": "[On Play] DON!! −1: If your Leader has the {The Vinsmoke Family} type, trash 10 cards from the top of your deck.\n[Activate: Main] You may trash this Character: If your opponent has a Character with 8000 base power or more, add up to 4 DON!! cards as active from your DON!! deck.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569205",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/EB05-031",
+     "date": "2026-11-24",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "cost",
+     "kind": "override",
+     "from": "5",
+     "to": "4",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569205"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "EB05-031",

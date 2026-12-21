@@ -1291,7 +1291,7 @@
    "rarity": "L",
    "set": "OP-15",
    "block": 4,
-   "effectText": "Under the rules of this game, you do not lose when your deck has 0 cards. You lose at the end of the turn in which your deck becomes 0 cards. [Activate: Main] [Once Per Turn] Trash 4 cards from the top of your deck. Then, if your deck has 0 cards, set up to 1 of your Characters as active.",
+   "effectText": "Under the rules of this game, you do not lose when your deck has 0 cards. You lose at the end of the turn in which your deck becomes 0 cards.\n[Activate: Main] [Once Per Turn] Trash 4 cards from the top of your deck. Then, if your deck has 0 cards, set up to 1 of your Characters as active.",
    "triggerText": null,
    "keywords": [],
    "verified": true,
@@ -1300,9 +1300,22 @@
      "url": "https://onepiece.limitlesstcg.com/cards/OP15-022",
      "date": "2026-11-24",
      "use": "cross-check"
+    },
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569115",
+     "date": "2026-12-21",
+     "use": "cross-check"
     }
    ],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "becomes 0 cards. [Activate: Main]",
+     "to": "becomes 0 cards.\n[Activate: Main]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569115"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP15-022",

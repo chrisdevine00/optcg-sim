@@ -1,0 +1,25 @@
+{
+  "id": "OP14-094",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569114",
+      "date": "2026-12-21",
+      "use": "cross-check"
+    },
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/OP14-094",
+      "date": "2026-11-24",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": ["Blocker"],
+  "fields": {
+    "attributes": {
+      "value": ["Special"],
+      "upstream": ["Strike"],
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569114"
+    }
+  },
+  "note": "Every-card Task 16 (held cards) audit, 2026-12-21 (docs/research/m6b-audit/held.md section 5); every field read by hand against the official card list (series 569114, the local copy .cache/track-b/official/569114.json, cached 2026-10-28). Upstream attribute <Strike>; the official list and Limitless print <Special> (B4-V3)."
+}

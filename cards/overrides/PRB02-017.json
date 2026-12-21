@@ -1,0 +1,34 @@
+{
+  "id": "PRB02-017",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569302",
+      "date": "2026-12-21",
+      "use": "cross-check"
+    },
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/PRB02-017",
+      "date": "2026-11-24",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "fields": {
+    "triggerText": {
+      "value": "K.O. up to 1 of your opponent's Characters with a cost of 4 or less.",
+      "upstream": "K.O up to 1 of your opponent's Characters with a cost of 4 or less",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569302"
+    }
+  },
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "[Once Per Turn] You may trash",
+      "replace": "[On Play] You may trash",
+      "note": "Upstream lost the [On Play] timing and wrote [Once Per Turn]; the official list (both printings), Limitless and QA-PRB02 Q10 (\"this [On Play] effect\") give [On Play] (M6b-Q3, B4-V4).",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569302"
+    }
+  ],
+  "note": "Every-card Task 16 (held cards) audit, 2026-12-21 (docs/research/m6b-audit/held.md section 5); every field read by hand against the official card list (series 569302, the local copy .cache/track-b/official/569302.json, cached 2026-10-28). Timing fixed to [On Play] (B4-V4); [Trigger] punctuation fixed."
+}

@@ -6,8 +6,36 @@
       "url": "https://onepiece.limitlesstcg.com/cards/OP13-079",
       "date": "2026-11-24",
       "use": "cross-check"
+    },
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569113",
+      "date": "2026-12-21",
+      "use": "cross-check"
     }
   ],
   "keywords": [],
-  "note": "Limitless shows the \"?\" attribute icon, which the schema has no value for; the empty attribute list is the faithful value."
+  "note": "Limitless shows the \"?\" attribute icon, which the schema has no value for; the empty attribute list is the faithful value. Every-card Task 16 audit (2026-12-21, docs/research/m6b-audit/held.md section 5): text re-read on the official list (series 569113, web reader); line break and type braces restored so textHash reads the printed text.",
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "[Mary Geoise] type Stage",
+      "replace": "{Mary Geoise} type Stage",
+      "note": "Type in braces as printed (the brackets read as a card name).",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569113"
+    },
+    {
+      "field": "effectText",
+      "find": "from your deck.[Activate: Main]",
+      "replace": "from your deck.\n[Activate: Main]",
+      "note": "Line break before [Activate: Main] (official list).",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569113"
+    },
+    {
+      "field": "effectText",
+      "find": "[Celestial Dragons] type",
+      "replace": "{Celestial Dragons} type",
+      "note": "Type in braces as printed.",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569113"
+    }
+  ]
 }

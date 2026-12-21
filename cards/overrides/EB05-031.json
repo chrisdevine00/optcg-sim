@@ -1,0 +1,25 @@
+{
+  "id": "EB05-031",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569205",
+      "date": "2026-12-21",
+      "use": "cross-check"
+    },
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/EB05-031",
+      "date": "2026-11-24",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "fields": {
+    "cost": {
+      "value": 4,
+      "upstream": 5,
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569205"
+    }
+  },
+  "note": "Every-card Task 16 (held cards) audit, 2026-12-21 (docs/research/m6b-audit/held.md section 5); every field read by hand against the official card list (series 569205, the local copy .cache/track-b/official/569205.json, cached 2026-10-28). Upstream cost 5; the official list and Limitless print 4 (OPEN-QUESTIONS EB-05-V1). Everything else matches."
+}

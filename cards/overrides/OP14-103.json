@@ -1,13 +1,25 @@
 {
   "id": "OP14-103",
-  "verified": false,
-  "sources": [],
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569114",
+      "date": "2026-12-21",
+      "use": "cross-check"
+    },
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/OP14-103",
+      "date": "2026-11-24",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
   "fields": {
     "name": {
       "value": "Gloriosa (Grandma Nyon)",
       "upstream": "Gloriosa",
-      "source": "https://en.onepiece-cardgame.com/cardlist/"
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569114"
     }
   },
-  "note": "Printed name \"Gloriosa (Grandma Nyon)\" (official card list; review m6b-OP-07 R1). Name only; the rest is not verified yet."
+  "note": "Every-card Task 16 (held cards) audit, 2026-12-21 (docs/research/m6b-audit/held.md section 5); every field read by hand against the official card list (series 569114, the local copy .cache/track-b/official/569114.json, cached 2026-10-28). Printed name \"Gloriosa (Grandma Nyon)\" (official card list; review m6b-OP-07 R1, validate.ts PRINTED_PARENTHETICAL_NAMES; B4-V7 settled). Everything else matches (power \"-\" is 0)."
 }

@@ -1,0 +1,25 @@
+{
+  "id": "OP10-064",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569110",
+      "date": "2026-12-21",
+      "use": "cross-check"
+    },
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/OP10-064",
+      "date": "2026-11-24",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": ["Blocker"],
+  "fields": {
+    "types": {
+      "value": ["Kingdom of GERMA"],
+      "upstream": ["The Vinsmoke Family", "Kingdom of GERMA"],
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569110"
+    }
+  },
+  "note": "Every-card Task 16 (held cards) audit, 2026-12-21 (docs/research/m6b-audit/held.md section 5); every field read by hand against the official card list (series 569110, read with a web reader on 2026-12-21). Upstream adds {The Vinsmoke Family}; the official list and Limitless give {Kingdom of GERMA} only (B3-V2). Keyword-only [Blocker], no script."
+}

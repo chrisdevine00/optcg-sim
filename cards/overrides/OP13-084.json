@@ -1,0 +1,25 @@
+{
+  "id": "OP13-084",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569113",
+      "date": "2026-12-21",
+      "use": "cross-check"
+    },
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/OP13-084",
+      "date": "2026-11-24",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "fields": {
+    "effectText": {
+      "value": "If you have 7 or more cards in your trash, this Character cannot be removed from the field by your opponent's effects.\n[Your Turn] If you have 10 or more cards in your trash, set the base power of all of your {Five Elders} type Characters to 7000.",
+      "upstream": "If you have 7 or more cards in your trash, this Character cannot be removed from the field by your opponent's effects.\n[On Play] Look at 5 cards from the top of your deck; reveal up to 1 \"Five Elders\" type card and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569113"
+    }
+  },
+  "note": "Every-card Task 16 (held cards) audit, 2026-12-21 (docs/research/m6b-audit/held.md section 5); every field read by hand against the official card list (series 569113, read with a web reader on 2026-12-21). Upstream has a different second ability ([On Play] look at 5); the official list and Limitless print the [Your Turn] base-power ability (B4-V2), which QA-OP13 Q30 and QA-OP14-EB04 Q5 rule on."
+}

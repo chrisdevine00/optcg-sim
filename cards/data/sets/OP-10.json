@@ -573,7 +573,7 @@
   },
   {
    "id": "OP10-010",
-   "name": "Chadros.Higelyges",
+   "name": "Chadros.Higelyges (Brownbeard)",
    "category": "Character",
    "colors": [
     "Red"
@@ -595,9 +595,28 @@
    "effectText": "[When Attacking] If you have 1 or less Characters with 6000 power or more, this Character gains +1000 power during this turn.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569110",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP10-010",
+     "date": "2026-11-24",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Chadros.Higelyges",
+     "to": "Chadros.Higelyges (Brownbeard)",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569110"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP10-010",
@@ -3967,7 +3986,6 @@
     "Ranged"
    ],
    "types": [
-    "The Vinsmoke Family",
     "Kingdom of GERMA"
    ],
    "rarity": "C",
@@ -3975,10 +3993,31 @@
    "block": 3,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
    "triggerText": null,
-   "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "keywords": [
+    "Blocker"
+   ],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569110",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP10-064",
+     "date": "2026-11-24",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "types",
+     "kind": "override",
+     "from": "[\"The Vinsmoke Family\",\"Kingdom of GERMA\"]",
+     "to": "[\"Kingdom of GERMA\"]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569110"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP10-064",

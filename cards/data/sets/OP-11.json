@@ -1943,9 +1943,9 @@
     "Strike"
    ],
    "types": [
-    "The Sun Pirates",
-    "Merfolk",
-    "Fish-Man Island"
+    "Fish-Man",
+    "Fish-Man Island",
+    "The Sun Pirates"
    ],
    "rarity": "SR",
    "set": "OP-11",
@@ -1953,9 +1953,28 @@
    "effectText": "[On Play] If your Leader has the \"Fish-Man\" or \"Merfolk\" type, rest up to 1 of your opponent's Characters with a cost of 5 or less.\n[Activate: Main] [Once Per Turn] Up to 1 of your \"Fish-Man\" or \"Merfolk\" type Characters can attack Characters on the turn in which it is played.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569111",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP11-031",
+     "date": "2026-11-24",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "types",
+     "kind": "override",
+     "from": "[\"The Sun Pirates\",\"Merfolk\",\"Fish-Man Island\"]",
+     "to": "[\"Fish-Man\",\"Fish-Man Island\",\"The Sun Pirates\"]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569111"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP11-031",

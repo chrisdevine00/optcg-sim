@@ -1,0 +1,25 @@
+{
+  "id": "OP10-010",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569110",
+      "date": "2026-12-21",
+      "use": "cross-check"
+    },
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/OP10-010",
+      "date": "2026-11-24",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "fields": {
+    "name": {
+      "value": "Chadros.Higelyges (Brownbeard)",
+      "upstream": "Chadros.Higelyges",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569110"
+    }
+  },
+  "note": "Every-card Task 16 (held cards) audit, 2026-12-21 (docs/research/m6b-audit/held.md section 5); every field read by hand against the official card list (series 569110, read with a web reader on 2026-12-21). The official list and QA-OP10 Q5 print the name \"Chadros.Higelyges (Brownbeard)\" (B3-V1; validate.ts PRINTED_PARENTHETICAL_NAMES). Everything else matches."
+}

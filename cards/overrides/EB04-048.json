@@ -1,0 +1,27 @@
+{
+  "id": "EB04-048",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569115",
+      "date": "2026-12-21",
+      "use": "cross-check"
+    },
+    {
+      "url": "https://onepiece.limitlesstcg.com/cards/EB04-048",
+      "date": "2026-11-24",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "+1000 power and −2 cost",
+      "replace": "+1000 power and +2 cost",
+      "note": "Upstream prints −2 cost; the official list (both printings) and Limitless print +2 cost (B4-V1).",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569115"
+    }
+  ],
+  "note": "Every-card Task 16 (held cards) audit, 2026-12-21 (docs/research/m6b-audit/held.md section 5); every field read by hand against the official card list (series 569115, the local copy .cache/track-b/official/569115.json, cached 2026-10-28). Only the cost sign differs (B4-V1)."
+}

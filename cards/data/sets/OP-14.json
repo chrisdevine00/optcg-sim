@@ -5742,7 +5742,7 @@
    "counter": 1000,
    "life": null,
    "attributes": [
-    "Strike"
+    "Special"
    ],
    "types": [
     "Baroque Works"
@@ -5752,10 +5752,31 @@
    "block": 4,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] If there is a Character with a cost of 0 or with a cost of 8 or more, draw 2 cards and trash 1 card from your hand.",
    "triggerText": null,
-   "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "keywords": [
+    "Blocker"
+   ],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569114",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP14-094",
+     "date": "2026-11-24",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "attributes",
+     "kind": "override",
+     "from": "[\"Strike\"]",
+     "to": "[\"Special\"]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569114"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP14-094",
@@ -6259,15 +6280,26 @@
    "effectText": "[On Play] You may add 1 card from the top or bottom of your Life cards to your hand: Add up to 1 card from your hand to the top of your Life cards.",
    "triggerText": "Play this card.",
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569114",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/OP14-103",
+     "date": "2026-11-24",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [
     {
      "field": "name",
      "kind": "override",
      "from": "Gloriosa",
      "to": "Gloriosa (Grandma Nyon)",
-     "source": "https://en.onepiece-cardgame.com/cardlist/"
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569114"
     }
    ],
    "artworks": [

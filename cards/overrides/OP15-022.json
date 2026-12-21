@@ -6,7 +6,22 @@
       "url": "https://onepiece.limitlesstcg.com/cards/OP15-022",
       "date": "2026-11-24",
       "use": "cross-check"
+    },
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569115",
+      "date": "2026-12-21",
+      "use": "cross-check"
     }
   ],
-  "keywords": []
+  "keywords": [],
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "becomes 0 cards. [Activate: Main]",
+      "replace": "becomes 0 cards.\n[Activate: Main]",
+      "note": "Line break before [Activate: Main] (official list, both printings).",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569115"
+    }
+  ],
+  "note": "Every-card Task 16 audit (2026-12-21, docs/research/m6b-audit/held.md section 5): re-read on the official list (series 569115, the local copy .cache/track-b/official/569115.json); line break restored so textHash reads the printed text."
 }

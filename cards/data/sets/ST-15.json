@@ -296,7 +296,7 @@
    ],
    "cost": 5,
    "power": 6000,
-   "counter": null,
+   "counter": 1000,
    "life": null,
    "attributes": [
     "Special"
@@ -307,12 +307,52 @@
    "rarity": "SR",
    "set": "ST-15",
    "block": 3,
-   "effectText": "If your Leader's type includes \"Whitebeard Pirates\", this Character gains [Rush].(This card can attack on the turn in which it is played.)[Once Per Turn] If this Character would be removed from the field by your opponent's effect, you may give this Character 2000 power during this turn instead.",
+   "effectText": "If your Leader's type includes \"Whitebeard Pirates\", this Character gains [Rush].\n(This card can attack on the turn in which it is played.)\n[Once Per Turn] If this Character would be removed from the field by your opponent's effect, you may give this Character −2000 power during this turn instead.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569116",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/ST15-005",
+     "date": "2026-11-24",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "counter",
+     "kind": "override",
+     "from": "null",
+     "to": "1000",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569116"
+    },
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "gains [Rush].(This card",
+     "to": "gains [Rush].\n(This card",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569116"
+    },
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "is played.)[Once Per Turn]",
+     "to": "is played.)\n[Once Per Turn]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569116"
+    },
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "give this Character 2000 power",
+     "to": "give this Character −2000 power",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569116"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "ST15-005",

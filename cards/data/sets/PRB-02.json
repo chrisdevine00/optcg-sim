@@ -1174,12 +1174,38 @@
    "rarity": "SR",
    "set": "PRB-02",
    "block": 3,
-   "effectText": "[Once Per Turn] You may trash 1 card with a [Trigger] from your hand: Your opponent's rested Leader or up to 1 of your opponent's Characters other than [Monkey.D.Luffy] cannot attack until the end of your opponent's next End Phase.",
-   "triggerText": "K.O up to 1 of your opponent's Characters with a cost of 4 or less",
+   "effectText": "[On Play] You may trash 1 card with a [Trigger] from your hand: Your opponent's rested Leader or up to 1 of your opponent's Characters other than [Monkey.D.Luffy] cannot attack until the end of your opponent's next End Phase.",
+   "triggerText": "K.O. up to 1 of your opponent's Characters with a cost of 4 or less.",
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569302",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://onepiece.limitlesstcg.com/cards/PRB02-017",
+     "date": "2026-11-24",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "triggerText",
+     "kind": "override",
+     "from": "K.O up to 1 of your opponent's Characters with a cost of 4 or less",
+     "to": "K.O. up to 1 of your opponent's Characters with a cost of 4 or less.",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569302"
+    },
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "[Once Per Turn] You may trash",
+     "to": "[On Play] You may trash",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569302"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "PRB02-017",

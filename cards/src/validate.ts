@@ -27,9 +27,13 @@ const intOrNull = (v: unknown) => v === null || (isInt(v) && (v as number) >= 0)
 /**
  * Printed names that really end in a parenthetical (official card list), unlike upstream printing
  * suffixes such as "(005)". OP07-041's "other than [Gloriosa (Grandma Nyon)]" must not match
- * OP17-046 and EB05-052, printed [Gloriosa] (review m6b-OP-07 R1).
+ * OP17-046 and EB05-052, printed [Gloriosa] (review m6b-OP-07 R1). OP10-010 is printed
+ * "Chadros.Higelyges (Brownbeard)" (official list series 569110, QA-OP10 Q5; held-cards audit).
  */
-const PRINTED_PARENTHETICAL_NAMES = new Set(['Gloriosa (Grandma Nyon)']);
+const PRINTED_PARENTHETICAL_NAMES = new Set([
+  'Gloriosa (Grandma Nyon)',
+  'Chadros.Higelyges (Brownbeard)',
+]);
 
 export function validateCard(c: Card): string[] {
   const p: string[] = [];
