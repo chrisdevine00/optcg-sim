@@ -1,6 +1,6 @@
 # Held cards, group A (Task 16): readings
 
-Started: Mon Dec 21 13:40:44 EST 2026. Ended: see the last line of this file.
+Started: Mon Dec 21 13:40:44 EST 2026. Ended: see the last line.
 Cards (11, all `verified: true`, none left unscripted): OP13-079, OP14-103, OP13-084, OP14-094, PRB02-017, EB03-034, EB04-048, EB05-031, OP10-010, OP11-031, ST15-005. No new engine primitive was needed.
 
 **For the lead (engine edits I may not make):** `engine/src/defs.ts` `DECK_RULES` needs
@@ -48,3 +48,5 @@ Cards (11, all `verified: true`, none left unscripted): OP13-079, OP14-103, OP13
 | EB-05 | EB05-031 | "DON!! −1: If your Leader has the {The Vinsmoke Family} type, trash 10 cards" | the DON!! −1 is paid whatever the Leader | the cost is offered only with a {The Vinsmoke Family} Leader | engine/test/cards/EB05-031.test.ts |
 | OP-11 | OP11-031 | "Up to 1 of your ... Characters can attack Characters on the turn in which it is played" | a timed [Rush: Character] on a Character on the field when it resolves; one played later is not covered | a Character played later the same turn may be chosen | engine/test/cards/OP11-031.test.ts |
 | EB-03 | EB03-034 | "Draw 1 card and place 1 card from your hand at the top of your deck" | mandatory, exactly 1, the drawn card allowed | none | engine/test/cards/EB03-034.test.ts |
+
+Ended: Mon Dec 21 14:42:43 EST 2026
