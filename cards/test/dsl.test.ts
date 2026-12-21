@@ -11,6 +11,7 @@ import { textHash } from '../src/dsl.ts';
 import { validateScript } from '../src/dsl-validate.ts';
 import type { Card, SetFile } from '../src/schema.ts';
 import { SCRIPTS } from '../effects/index.ts';
+import { UNVERIFIED_SCRIPTED } from './unverified-scripted.ts';
 
 const byId = new Map<string, Card>();
 for (const f of readdirSync(new URL('../data/sets/', import.meta.url))) {
@@ -290,7 +291,7 @@ describe('registered scripts', () => {
     (id, s) => {
       const card = byId.get(id);
       expect(card, `${id} is not in the card data`).toBeDefined();
-      expect(card!.verified).toBe(true);
+      expect(card!.verified, id).toBe(!UNVERIFIED_SCRIPTED.has(id));
       expect(s.textHash, `${id}: card text changed; re-verify the script`).toBe(
         textHash(card!.effectText, card!.triggerText),
       );

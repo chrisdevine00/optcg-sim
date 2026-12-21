@@ -1,6 +1,6 @@
 {
   "id": "P-086",
-  "verified": true,
+  "verified": false,
   "sources": [
     {
       "url": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/one-piece/P/P-086_EN.webp",
@@ -18,5 +18,5 @@
       "source": "https://onepiece.limitlesstcg.com/cards/P-086"
     }
   ],
-  "note": "Not on the official English card list (2026-12-21: promotion and other product pages, cached lists). Text, stats, block 3 read by hand from the Limitless page the data came from (cached .cache/cards/limitless/P-086.html); the only difference is \"1 of your Characters\" (patched). The printed-card scan was not read (no download made); every other field matches the data. Printed keywords: none."
+  "note": "Not on the official English card list (2026-12-21: promotion and other product pages, cached lists). Text, stats, block 3 read by hand from the Limitless page the data came from (cached .cache/cards/limitless/P-086.html); the only difference is \"1 of your Characters\" (patched). The printed-card scan was not read (no download made); every other field matches the data. Printed keywords: none. Unverified (ADR 0007 exception, DECISIONS 2026-12-21): no English official source; text from the official Japanese list and/or Limitless. The English print has not been read."
 }

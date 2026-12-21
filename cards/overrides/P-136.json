@@ -1,6 +1,6 @@
 {
   "id": "P-136",
-  "verified": true,
+  "verified": false,
   "sources": [
     {
       "url": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-136",
@@ -18,5 +18,5 @@
       "source": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-136"
     }
   ],
-  "note": "Not on the official English list; read by hand from the official Japanese card list (P-136). The Japanese text is an [Activate: Main] with the cost 'rest this Character' and the target a {Straw Hat Crew} Leader or Character, not {Land of Wano} with no cost (optcgapi). English wording rebuilt from the Japanese in the pattern of the printed English cards; Bandai's English print has not been read."
+  "note": "Not on the official English list; read by hand from the official Japanese card list (P-136). The Japanese text is an [Activate: Main] with the cost 'rest this Character' and the target a {Straw Hat Crew} Leader or Character, not {Land of Wano} with no cost (optcgapi). English wording rebuilt from the Japanese in the pattern of the printed English cards; Bandai's English print has not been read. Unverified (ADR 0007 exception, DECISIONS 2026-12-21): no English official source; text from the official Japanese list and/or Limitless. The English print has not been read."
 }

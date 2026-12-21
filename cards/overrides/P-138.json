@@ -1,6 +1,6 @@
 {
   "id": "P-138",
-  "verified": true,
+  "verified": false,
   "sources": [
     {
       "url": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-138",
@@ -9,5 +9,5 @@
     }
   ],
   "keywords": [],
-  "note": "Not on the official English list; text read by hand from the official Japanese card list (P-138: [Opponent's Turn] +2000 power); matches the data."
+  "note": "Not on the official English list; text read by hand from the official Japanese card list (P-138: [Opponent's Turn] +2000 power); matches the data. Unverified (ADR 0007 exception, DECISIONS 2026-12-21): no English official source; text from the official Japanese list and/or Limitless. The English print has not been read."
 }

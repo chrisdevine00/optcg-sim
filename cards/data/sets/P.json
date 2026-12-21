@@ -6784,14 +6784,8 @@
    "effectText": "[Activate:Main] [Once Per Turn] DON!!-3, You may place 1 of your Characters with 3000 power or more at the bottom of your deck: Play up to 1 \"Heart Pirates\" type Character card with a cost of 4 or less from your hand.",
    "triggerText": null,
    "keywords": [],
-   "verified": true,
-   "verifiedBy": [
-    {
-     "url": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/one-piece/P/P-086_EN.webp",
-     "date": "2026-12-21",
-     "use": "cross-check"
-    }
-   ],
+   "verified": false,
+   "verifiedBy": [],
    "textFixes": [
     {
      "field": "effectText",
@@ -8629,14 +8623,8 @@
    "keywords": [
     "Blocker"
    ],
-   "verified": true,
-   "verifiedBy": [
-    {
-     "url": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-114",
-     "date": "2026-12-21",
-     "use": "cross-check"
-    }
-   ],
+   "verified": false,
+   "verifiedBy": [],
    "textFixes": [],
    "artworks": [
     {
@@ -9048,14 +9036,8 @@
    "effectText": "[Activate: Main] You may rest this Character: Give up to 1 rested DON!! card to your {Straw Hat Crew} type Leader or 1 of your {Straw Hat Crew} type Characters.",
    "triggerText": null,
    "keywords": [],
-   "verified": true,
-   "verifiedBy": [
-    {
-     "url": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-136",
-     "date": "2026-12-21",
-     "use": "cross-check"
-    }
-   ],
+   "verified": false,
+   "verifiedBy": [],
    "textFixes": [
     {
      "field": "effectText",
@@ -9113,14 +9095,8 @@
    "effectText": "[Opponent's Turn] This Character gains +2000 power.",
    "triggerText": null,
    "keywords": [],
-   "verified": true,
-   "verifiedBy": [
-    {
-     "url": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-138",
-     "date": "2026-12-21",
-     "use": "cross-check"
-    }
-   ],
+   "verified": false,
+   "verifiedBy": [],
    "textFixes": [],
    "artworks": [
     {
@@ -9167,14 +9143,8 @@
    "effectText": "[On Play] Give up to 1 rested DON!! card to your Leader or 1 of your Characters.\n[DON!! x1] [When Attacking] Draw 1 card.",
    "triggerText": null,
    "keywords": [],
-   "verified": true,
-   "verifiedBy": [
-    {
-     "url": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-139",
-     "date": "2026-12-21",
-     "use": "cross-check"
-    }
-   ],
+   "verified": false,
+   "verifiedBy": [],
    "textFixes": [
     {
      "field": "effectText",
@@ -9233,14 +9203,8 @@
    "keywords": [
     "Blocker"
    ],
-   "verified": true,
-   "verifiedBy": [
-    {
-     "url": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-140",
-     "date": "2026-12-21",
-     "use": "cross-check"
-    }
-   ],
+   "verified": false,
+   "verifiedBy": [],
    "textFixes": [],
    "artworks": [
     {
@@ -9287,14 +9251,8 @@
    "effectText": "If your {Straw Hat Crew} type Character with 8000 base power or less would be K.O.'d, you may trash this Stage instead.",
    "triggerText": null,
    "keywords": [],
-   "verified": true,
-   "verifiedBy": [
-    {
-     "url": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-142",
-     "date": "2026-12-21",
-     "use": "cross-check"
-    }
-   ],
+   "verified": false,
+   "verifiedBy": [],
    "textFixes": [
     {
      "field": "effectText",
@@ -9349,14 +9307,8 @@
    "effectText": "If there is a Character with a cost of 0 or with a cost of 8 or more, this Character gains +2000 power.\n[On K.O.] Add up to 1 Character card with a type including \"Baroque Works\" from your trash to your hand.",
    "triggerText": null,
    "keywords": [],
-   "verified": true,
-   "verifiedBy": [
-    {
-     "url": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-147",
-     "date": "2026-12-21",
-     "use": "cross-check"
-    }
-   ],
+   "verified": false,
+   "verifiedBy": [],
    "textFixes": [
     {
      "field": "name",
@@ -9422,14 +9374,8 @@
    "keywords": [
     "Blocker"
    ],
-   "verified": true,
-   "verifiedBy": [
-    {
-     "url": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-148",
-     "date": "2026-12-21",
-     "use": "cross-check"
-    }
-   ],
+   "verified": false,
+   "verifiedBy": [],
    "textFixes": [
     {
      "field": "name",

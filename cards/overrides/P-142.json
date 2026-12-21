@@ -1,6 +1,6 @@
 {
   "id": "P-142",
-  "verified": true,
+  "verified": false,
   "sources": [
     {
       "url": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-142",
@@ -18,5 +18,5 @@
       "source": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-142"
     }
   ],
-  "note": "Not on the official English list; the optcgapi text is garbled. Read by hand from the official Japanese card list (P-142): 'If your {Straw Hat Crew} type Character with an original power of 8000 or less would be K.O.'d, you may place this Stage in the trash instead'. English wording rebuilt from the Japanese in the pattern of OP09-012; Bandai's English print has not been read."
+  "note": "Not on the official English list; the optcgapi text is garbled. Read by hand from the official Japanese card list (P-142): 'If your {Straw Hat Crew} type Character with an original power of 8000 or less would be K.O.'d, you may place this Stage in the trash instead'. English wording rebuilt from the Japanese in the pattern of OP09-012; Bandai's English print has not been read. Unverified (ADR 0007 exception, DECISIONS 2026-12-21): no English official source; text from the official Japanese list and/or Limitless. The English print has not been read."
 }

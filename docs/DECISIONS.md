@@ -2,6 +2,12 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-21 — Nine promos are scripted without an English official source (ADR 0007 exception)
+
+- **Context:** Task 15 of the every-card project. P-136, P-138, P-139, P-140, P-142 (Premium Card Collection -Live Action Edition Vol.2-), P-147, P-148 (its Baroque Works box) are on no English official page and their Limitless pages do not exist; optcgapi's text is wrong or garbled for several (P-136's cost and type, P-142's whole text). P-114 and P-086 are on Limitless only. The official Japanese card list carries all of them. ADR 0007 requires every scripted card to be verified against the official (English) card list, and "verified" means exactly that.
+- **Decision (owner's coordinator, 2026-12-21, option A):** the nine are scripted, with `verified: false` overrides that cite the Japanese list and/or Limitless and say the English print has not been read. They are the only exception to "every scripted card is verified": `cards/test/unverified-scripted.ts` lists them one by one (no pattern), `cards/test/data.test.ts` and `dsl.test.ts` allow exactly those IDs and check each is scripted and unverified, STATUS lists them, and each has a row in OPEN-QUESTIONS for the owner's walk-through. When an English print is read, the card's override becomes `verified: true` and it leaves the list.
+- **Rejected:** marking them verified on the Japanese list (a translation is not the English official text); leaving them stats-only (the owner wants every card playing, and the text is known well enough to play).
+
 ## 2026-12-19 — "If you do" after a K.O. needs a card that was actually K.O.'d
 
 - **Context:** ST-01 to ST-09 audit reading R6. ST08-013 Mr.2.Bon.Kurei(Bentham): "you may K.O. the opponent's Character you battled with. If you do, K.O. this Character." The `ko` action set `acted` as soon as targets were chosen and pushed the K.O.s as frames that ran later, and an accepted `may` around it counted whatever happened. So when the opponent's Character "cannot be K.O.'d by effects", when an "instead" replacement took the K.O.'s place, or when the card had already left, Bentham was still K.O.'d. The same class of bug as the Life-to-hand entry below.
