@@ -28,7 +28,7 @@ import { hashString } from './hash.ts';
 import { PLAYERS, type State, type Zone } from './state.ts';
 import type { Action } from './api.ts';
 import { CARD_FIELDS, INSTANCE_ID } from './draft.ts';
-import { battleStepOf, extras, publicDecision, zoneIds } from './queries.ts';
+import { battleStepOf, deckOutDueOf, extras, publicDecision, zoneIds } from './queries.ts';
 import { attackLock } from './effects/eval.ts';
 
 /** Extra runtime fields beyond the frozen `PlayerView`: the open battle and the no-area slot. */
@@ -49,6 +49,11 @@ export interface ProjectedView extends PlayerView {
   readonly attackLock: string[] | null;
   /** M4a: delayed effects waiting ("at the end of this turn, …"), public. */
   readonly delayed: { player: PlayerId; card: CardId; turn: number }[];
+  /**
+   * Held wave G3 (OP15-022, review m6b-held H2): the players whose deck-out loss is due at the end
+   * of this turn, public (an empty deck and the Leader are). Absent when none is due.
+   */
+  readonly deckOutDue?: PlayerId[];
 }
 
 const ZONE_NAMES: readonly ZoneName[] = [
@@ -296,6 +301,7 @@ export function project(s: State, player: PlayerId): ProjectedView {
       });
     }
   }
+  const due = deckOutDueOf(s);
   return {
     player,
     decision,
@@ -320,6 +326,7 @@ export function project(s: State, player: PlayerId): ProjectedView {
     looking: lookingAt(s, player).map((id) => viewCard(s, id, player)),
     attackLock: lock && lock.map(h),
     delayed: s.delayed.map((x) => ({ player: x.controller, card: x.cardId, turn: x.turn })),
+    ...(due.length > 0 ? { deckOutDue: due } : {}),
     __brand: 'PlayerView',
   };
 }

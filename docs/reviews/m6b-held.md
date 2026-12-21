@@ -83,3 +83,14 @@
 - The 42 changed test files, `qa-ledger.test.ts`, `cards/test`, `app/test`, `ai/test` (at `85db1790`): 245 files, 13,454 tests pass, 30 expected fails, 20 skipped, 0 fail. `cards/test/check-readings.test.ts` (added in `27edc100`): 7 pass.
 - Random games: `HELD_GAMES=300` (PROPERTY_SEED default): 300 games, 53,232 actions, 239 won on damage, 61 decked out, none capped; invariants, replay hash, 96,890 listed actions reduced and 416,706 unlisted actions threw: **pass**.
 - Review tests: `history-battled-probes.test.ts` 3 pass, 1 expected fail (H1); `held-games.test.ts` 2 pass (40 games by default).
+
+## Fix round
+
+Branch `fix/held` from `cards/held` at `57017870`.
+
+- **H1 fixed.** `history.ts` gains `tracksBattles(s)`, its own memoised check (a card's abilities mention `"battledThisTurn"`), built on the same per-defs `WeakMap` scan as `tracksHistory` (now a shared `anyDefReads`); `recordBattle` asks it instead of `tracksHistory`. A game whose only history readers are OP15-002, ST33-004 or OP16-100 records no `battled` list, so its state and `summaryHash` are what they were on `main` and ENGINE_VERSION 0.5.23 stays safe. The probe's `it.fails` is a plain `it` and fails on the reviewed code (checked by restoring the old `history.ts`: 1 fail); its hash test now uses an OP12-020 Leader, which still records the list. The wave note and DECISIONS 2026-12-21 (Decision and Versions) are reworded.
+- **H2 fixed.** `queries.ts` exports `deckOutDueOf(s)` (the query uses it); the projection carries `deckOutDue` (absent when none is due) and the session's public view keeps it (public: an empty deck and the Leader). The board draws a due player's deck as it draws 0 Life: the warning slot and plate, "⚠ 0 Deck · loses at end of turn", accessible name "… deck, 0 cards, loses at the end of this turn (OP15-022)". The loss at `endPass` has its own reason, `deck out at end of turn` (an immediate deck-out, Brook negated included, keeps `deck out`); `resultReason` says "Your deck ran out, and the loss came at the end of the turn (OP15-022)." Six engine assertions of the delayed loss's reason move to the new string. New `app/test/deck-out-due.test.ts` (4 tests).
+- **H3 fixed.** `flow.ts` imports `donOnField` from `effects/eval.ts`; the local copy is gone.
+- Seen, not changed: `resultReason` has no words for OP03-040's `deck out (rule)` win and falls through to "Leader was hit at 0 Life".
+
+Results: `npm run typecheck` pass; Prettier and ESLint on the 14 changed files pass. `engine/test/golden`, `engine/test/records` 34 pass. Held tests (held-wave, review-held, the four Leaders' author and independent tests, `held-games.test.ts`, RL-26, `qa-ledger.test.ts`): 16 files, 157 pass, 4 todo. `app/test` and `ai/test`: 179 files, 2,129 pass, 29 expected fail, 20 skipped, 0 fail. `npm run build` pass, **Play route 211.6 KB gzipped**, cap 217.0 KB.

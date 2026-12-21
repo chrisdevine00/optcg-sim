@@ -333,6 +333,8 @@ export class GameSession {
       attackLock: own.attackLock && own.attackLock.filter((h) => visible.has(h)),
       // Delayed effects are public (who, which card, when).
       delayed: own.delayed,
+      // A deck-out loss due at the end of the turn is public (OP15-022).
+      ...(own.deckOutDue ? { deckOutDue: own.deckOutDue } : {}),
       __brand: 'PlayerView',
       __public: true,
     };

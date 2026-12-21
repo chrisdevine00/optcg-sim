@@ -542,14 +542,16 @@ function deckOutAtEndOfTurn(d: Draft, p: PlayerId): boolean {
 
 /**
  * The end of the turn (held wave G3, OP15-022): every player whose deck-out was delayed to the end
- * of this turn loses now, whatever their deck holds (QA-OP15 Brook); two at once is `bothLost`.
+ * of this turn loses now, whatever their deck holds (QA-OP15 Brook); two at once is `bothLost`. The
+ * reason is its own, so the end screen can name the card rather than CR 9-2-1-2 (review m6b-held H2).
  */
 export function deckOutAtTurnEnd(d: Draft): void {
   const due = d.s.deckOutDue;
   if (!due || d.s.result) return;
   const losers = [d.s.active, other(d.s.active)].filter((p) => due[p] === d.s.turn);
   if (losers.length === 2) endGame(d, { draw: 'bothLost' });
-  else if (losers.length === 1) endGame(d, { winner: other(losers[0]!), reason: 'deck out' });
+  else if (losers.length === 1)
+    endGame(d, { winner: other(losers[0]!), reason: 'deck out at end of turn' });
 }
 
 function deckOutWins(d: Draft, p: PlayerId): boolean {

@@ -96,7 +96,7 @@ describe('G3 "you lose at the end of the turn in which your deck becomes 0 cards
     drawP1(g); // touched again the same turn: still only due
     expect(queries.result(g.state)).toBeNull();
     g.act({ type: 'endTurn' });
-    expect(queries.result(g.state)).toEqual({ winner: 'p2', reason: 'deck out' });
+    expect(queries.result(g.state)).toEqual({ winner: 'p2', reason: 'deck out at end of turn' });
   });
 
   it('QA-OP15 Brook: a card put back in the deck does not save it', () => {
@@ -108,7 +108,7 @@ describe('G3 "you lose at the end of the turn in which your deck becomes 0 cards
     if (queries.decision(g.state)?.kind !== 'main') pick(g, [g.zone('p1', 'trash')[0]!.instance]);
     expect(g.zone('p1', 'deck')).toHaveLength(1);
     g.act({ type: 'endTurn' });
-    expect(queries.result(g.state)).toEqual({ winner: 'p2', reason: 'deck out' });
+    expect(queries.result(g.state)).toEqual({ winner: 'p2', reason: 'deck out at end of turn' });
   });
 
   it("its deck reaches 0 on the opponent's turn: it loses at the end of that turn", () => {
@@ -116,7 +116,7 @@ describe('G3 "you lose at the end of the turn in which your deck becomes 0 cards
     drawP1(g);
     expect(queries.result(g.state)).toBeNull();
     g.act({ type: 'endTurn' });
-    expect(queries.result(g.state)).toEqual({ winner: 'p2', reason: 'deck out' });
+    expect(queries.result(g.state)).toEqual({ winner: 'p2', reason: 'deck out at end of turn' });
   });
 
   it('QA-OP10 OP10-098: the Leader negated when the deck reaches 0: it loses at once', () => {
@@ -133,7 +133,7 @@ describe('G3 "you lose at the end of the turn in which your deck becomes 0 cards
     drawP1(g);
     expect(queries.result(g.state)).toBeNull();
     g.act({ type: 'endTurn' });
-    expect(queries.result(g.state)).toEqual({ winner: 'p2', reason: 'deck out' });
+    expect(queries.result(g.state)).toEqual({ winner: 'p2', reason: 'deck out at end of turn' });
   });
 
   it('it defeats the opponent before the turn ends: it wins', () => {
