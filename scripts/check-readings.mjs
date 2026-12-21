@@ -18,15 +18,17 @@
  * the content words of the reading are found in the row's text at or above MATCH. Between NEAR and MATCH
  * the card is logged but the wording differs: a "near-miss", reported separately for a person to judge.
  * Below NEAR, or with no row for the card, the reading is "missing".
- * Plain Node, no dependencies.
+ * Fails loudly (exit 2): an unknown --set, a cards/<batch> branch with no entry, a selected entry with no
+ * audit file or no scripting notes, or a run that checked no entry. Plain Node, no dependencies.
  */
+import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const RESEARCH = join(ROOT, 'docs', 'research');
-const OQ_FILE = join(ROOT, 'docs', 'OPEN-QUESTIONS.md');
+let RESEARCH = join(ROOT, 'docs', 'research');
+let OQ_FILE = join(ROOT, 'docs', 'OPEN-QUESTIONS.md');
 const OQ_HEADING = '## Readings taken (every-card project)';
 
 /** Share of the reading's content words found in the row at or above which it is the same reading. */
@@ -37,6 +39,7 @@ const NEAR = 0.2;
 const SETS = [
   {
     set: 'P-rest',
+    batch: 'P-rest',
     setNames: ['P', 'OP-14'],
     notes: /^P-rest-scripting-g\d+\.md$/,
     audit: 'P-rest.md',
@@ -44,6 +47,7 @@ const SETS = [
   },
   {
     set: 'held',
+    batch: 'held',
     setNames: [
       'OP-09',
       'OP-10',
@@ -106,6 +110,7 @@ const SETS = [
   },
   {
     set: 'ST-01..09 and promos block 1',
+    batch: 'ST-01-09',
     setNames: [
       'ST-01',
       'ST-02',
@@ -136,6 +141,7 @@ const SETS = [
   },
   {
     set: 'ST-10..14',
+    batch: 'ST-10-14',
     setNames: ['ST-10', 'ST-11', 'ST-12', 'ST-13', 'ST-14'],
     notes: /^ST-10-14-scripting-g\d+\.md$/,
     audit: 'ST-10-14.md',
@@ -143,6 +149,7 @@ const SETS = [
   },
   {
     set: 'Promos block 2',
+    batch: 'P2',
     setNames: ['P'],
     notes: /^P2-scripting-g\d+\.md$/,
     audit: 'promos-block2.md',
@@ -348,20 +355,54 @@ function main() {
   const only = args.flatMap((a, i) =>
     a === '--set' && args[i + 1] ? [args[i + 1].toLowerCase()] : [],
   );
+  // Test hooks: `--root <dir>` reads docs/ under another tree, `--branch <name>` stands for the git branch.
+  const opt = (name) => {
+    const i = args.indexOf(name);
+    return i >= 0 ? args[i + 1] : undefined;
+  };
+  const root = opt('--root') ?? ROOT;
+  RESEARCH = join(root, 'docs', 'research');
+  OQ_FILE = join(root, 'docs', 'OPEN-QUESTIONS.md');
+  const branch = opt('--branch') ?? currentBranch(root);
   const rows = parseOpenQuestions(readFileSync(OQ_FILE, 'utf8'));
   const files = readdirSync(RESEARCH);
   const total = { missing: 0, near: 0, unkeyed: 0 };
 
-  for (const def of SETS) {
-    if (only.length && !only.some((o) => def.set.toLowerCase().startsWith(o))) continue;
+  // A false "0 missing" twice (OP-01, then held) came from a batch with no entry being skipped in
+  // silence. Now: an unknown --set, or a cards/<batch> branch with no entry, is an error, and so is
+  // a selected entry whose sources resolve to no file.
+  const batchOf = (def) => (def.batch ?? def.set).toLowerCase();
+  const failures = [];
+  let selected = SETS;
+  if (only.length) {
+    selected = SETS.filter((def) =>
+      only.some((o) => def.set.toLowerCase().startsWith(o) || batchOf(def) === o),
+    );
+    if (!selected.length) failures.push(`no entry in SETS for --set ${only.join(', ')}`);
+  }
+  const onBatch = /^cards\/(.+)$/.exec(branch ?? '')?.[1]?.toLowerCase();
+  if (onBatch && !SETS.some((def) => batchOf(def) === onBatch))
+    failures.push(`branch ${branch} has no entry in SETS (add one with batch: '${onBatch}')`);
+  /** Entries that must be checked: named by --set, or the batch of this branch. */
+  const required = (def) => only.length > 0 || batchOf(def) === onBatch;
+  let checked = 0;
+
+  for (const def of selected) {
     const setRows = rows.filter((r) => (def.setNames ?? [def.set]).includes(r.set));
     const sources = [];
-    for (const f of files.filter((x) => def.notes.test(x)).sort()) {
+    const notes = files.filter((x) => def.notes.test(x)).sort();
+    for (const f of notes) {
       sources.push(...parseTable(f, readFileSync(join(RESEARCH, f), 'utf8')));
     }
     const audit = join('m6b-audit', def.audit);
-    // A set not started on this branch has no audit yet: nothing to check.
-    if (!existsSync(join(RESEARCH, audit))) continue;
+    if (!existsSync(join(RESEARCH, audit))) {
+      // A set not started on this branch has no audit yet: nothing to check, unless it was asked for.
+      if (required(def)) failures.push(`${def.set}: no audit file docs/research/${audit}`);
+      continue;
+    }
+    if (!notes.length)
+      failures.push(`${def.set}: no scripting notes match ${def.notes} in docs/research`);
+    checked++;
     sources.push(...parseAudit(audit, readFileSync(join(RESEARCH, audit), 'utf8')));
     if (def.wave && existsSync(join(RESEARCH, def.wave)))
       sources.push(...parseWave(def.wave, readFileSync(join(RESEARCH, def.wave), 'utf8')));
@@ -416,8 +457,23 @@ function main() {
     total.near += near.length;
     total.unkeyed += unkeyed.length;
   }
+  if (!checked) failures.push('no entry was checked');
+  for (const f of failures) console.error(`ERROR: ${f}`);
   console.log(`\nmissing ${total.missing}, near-misses ${total.near}, unkeyed ${total.unkeyed}`);
-  process.exitCode = total.missing > 0 ? 1 : 0;
+  process.exitCode = failures.length ? 2 : total.missing > 0 ? 1 : 0;
+}
+
+/** The git branch of `root`, or undefined outside a work tree. */
+function currentBranch(root) {
+  try {
+    return execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch {
+    return undefined;
+  }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
