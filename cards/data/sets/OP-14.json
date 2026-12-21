@@ -1208,12 +1208,33 @@
    "rarity": "L",
    "set": "OP-14",
    "block": 4,
-   "effectText": "If your opponent's Leader has the \"Slash\" attribute, this leader gains +1000 power.\n[Activate:Main] [Once Per Turn] You may rest 1 of your cards: If there is a Character with a cost of 5 or more, set up to 3 of your DON!! cards as active. Then, you cannot play character cards during this turn.",
+   "effectText": "If your opponent's Leader has the \"Slash\" attribute, this Leader gains +1000 power.\n[Activate:Main] [Once Per Turn] You may rest 1 of your cards: If there is a Character with a cost of 5 or more, set up to 3 of your DON!! cards as active. Then, you cannot play Character cards during this turn.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569114",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "this leader gains +1000 power",
+     "to": "this Leader gains +1000 power",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569114"
+    },
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "you cannot play character cards",
+     "to": "you cannot play Character cards",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569114"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP14-020",

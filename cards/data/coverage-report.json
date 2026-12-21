@@ -38,7 +38,7 @@
   {"block":3,"category":"Character","id":"P-083","legality":"legal","set":"P","status":"unscripted","tags":["cost:trashFromHand","draw","powerMod","timing:whenAttacking"],"untagged":0,"weight":0},
   {"block":3,"category":"Character","id":"P-085","legality":"legal","set":"P","status":"unscripted","tags":["move","timing:onPlay"],"untagged":0,"weight":0},
   {"block":3,"category":"Character","id":"P-090","legality":"legal","set":"P","status":"unscripted","tags":["cost:donMinus","play","timing:onKO"],"untagged":0,"weight":0},
-  {"block":3,"category":"Character","id":"P-091","legality":"legal","set":"P","status":"unscripted","tags":["cost:restSelf","grantKeyword","timing:onPlay"],"untagged":1,"weight":0},
+  {"block":3,"category":"Character","id":"P-091","legality":"legal","set":"P","status":"unscripted","tags":["cost:restSelf","grantKeyword","play","timing:onPlay"],"untagged":0,"weight":0},
   {"block":3,"category":"Character","id":"P-092","legality":"legal","set":"P","status":"unscripted","tags":["powerMod","setBasePower","timing:whenAttacking"],"untagged":0,"weight":0},
   {"block":3,"category":"Character","id":"P-097","legality":"legal","set":"P","status":"unscripted","tags":["restrict:cannotActivateBlocker","timing:onPlay","timing:whenAttacking"],"untagged":0,"weight":0},
   {"block":3,"category":"Character","id":"P-098","legality":"legal","set":"P","status":"unscripted","tags":["move","timing:onPlay"],"untagged":0,"weight":0},
@@ -140,10 +140,10 @@
   {"cards":24,"dsl":"onPlay","implemented":"yes","kind":"timing","primitive":"timing:onPlay","weight":364},
   {"cards":11,"dsl":"power","implemented":"yes","kind":"action","primitive":"powerMod","weight":136},
   {"cards":10,"dsl":"giveDon","implemented":"yes","kind":"action","primitive":"giveDon","weight":13},
+  {"cards":9,"dsl":"play","implemented":"yes","kind":"action","primitive":"play","weight":169},
   {"cards":9,"dsl":"move","implemented":"yes","kind":"action","primitive":"move","weight":64},
   {"cards":9,"dsl":"draw","implemented":"yes","kind":"action","primitive":"draw","weight":40},
   {"cards":9,"dsl":"setActive","implemented":"yes","kind":"action","primitive":"setActive","weight":3},
-  {"cards":8,"dsl":"play","implemented":"yes","kind":"action","primitive":"play","weight":169},
   {"cards":7,"dsl":"whenAttacking","implemented":"yes","kind":"timing","primitive":"timing:whenAttacking","weight":1},
   {"cards":5,"dsl":"donMinus","implemented":"yes","kind":"cost","primitive":"cost:donMinus","weight":4},
   {"cards":5,"dsl":"onKO","implemented":"yes","kind":"timing","primitive":"timing:onKO","weight":4},
@@ -264,6 +264,6 @@
    ]
   }
  },
- "tagger": {"cards":3024,"cardsWithText":2723,"clauseTagRate":97.8,"clauses":4456,"clausesTagged":4358},
+ "tagger": {"cards":3024,"cardsWithText":2723,"clauseTagRate":97.82,"clauses":4456,"clausesTagged":4359},
  "weightSource": "play-frequency.json (copies; leaders by decks)"
 }

@@ -1,0 +1,29 @@
+{
+  "id": "OP14-020",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569114",
+      "date": "2026-10-28",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "this leader gains +1000 power",
+      "replace": "this Leader gains +1000 power",
+      "note": "The official list prints \"this Leader\". Wording only.",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569114"
+    },
+    {
+      "field": "effectText",
+      "find": "you cannot play character cards",
+      "replace": "you cannot play Character cards",
+      "note": "The official list prints \"Character cards\". Wording only.",
+      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569114"
+    }
+  ],
+  "note": "Fix from the every-card remaining promos audit (2026-12-21, docs/research/m6b-audit/P-rest.md section 5); read by hand against the official list (series 569114, both printings, cached 2026-10-28). Two capitals; the card is banned (Standard and Extra) but plays fully in Free play."
+}

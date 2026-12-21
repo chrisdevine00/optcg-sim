@@ -5503,7 +5503,7 @@
     "Slash"
    ],
    "types": [
-    "Monsters"
+    "MONSTERS"
    ],
    "rarity": "PR",
    "set": "P",
@@ -5511,9 +5511,23 @@
    "effectText": "[On Play]/[On K.O.] Rest up to 1 of your opponent's Characters with a cost of 4 or less.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569801",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "types",
+     "kind": "override",
+     "from": "[\"Monsters\"]",
+     "to": "[\"MONSTERS\"]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569801"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "P-072",
@@ -6112,9 +6126,22 @@
    "block": 3,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[End of Your Turn] If you have 2 or more rested \"ODYSSEY\" type Characters, set this Character as active.",
    "triggerText": null,
-   "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "keywords": [
+    "Blocker"
+   ],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569302",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -7018,12 +7045,26 @@
    "rarity": "PR",
    "set": "P",
    "block": 3,
-   "effectText": "[On Play] Play-up to 1 \"Neptunian\" or \"Fish-Man Island\" type Character card with a cost of 5 or less from your hand.\n[Activate: Main] You may rest this Character: Up to 1 of your \"Neptunian\" type Characters can attack Characters on the turn in which it is played.",
+   "effectText": "[On Play] Play up to 1 \"Neptunian\" or \"Fish-Man Island\" type Character card with a cost of 5 or less from your hand.\n[Activate: Main] You may rest this Character: Up to 1 of your \"Neptunian\" type Characters can attack Characters on the turn in which it is played.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "[On Play] Play-up to 1",
+     "to": "[On Play] Play up to 1",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569901"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "P-091",
@@ -7344,9 +7385,17 @@
    "block": 3,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] If you do not have 5 Characters with a cost of 5 or more, place this Character at the bottom of the owner's deck.",
    "triggerText": null,
-   "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "keywords": [
+    "Blocker"
+   ],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -7403,12 +7452,26 @@
    "rarity": "PR",
    "set": "P",
    "block": 3,
-   "effectText": "[When Attacking] DON!! −10 (You may return the specified number of DON!! cards from your field to your DON!! deck.): Set this character as active.",
+   "effectText": "[When Attacking] DON!! −10 (You may return the specified number of DON!! cards from your field to your DON!! deck.): Set this Character as active.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "Set this character as active.",
+     "to": "Set this Character as active.",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569901"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "P-099",
@@ -7547,9 +7610,17 @@
    "block": 4,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] Give up to 1 rested DON!! card to your Leader.",
    "triggerText": null,
-   "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "keywords": [
+    "Blocker"
+   ],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -8345,11 +8416,25 @@
    "set": "P",
    "block": 4,
    "effectText": "[DON!!x2] [Opponent's Turn] This Character gains [Blocker] and +2000 power.",
-   "triggerText": "K.O up to 1 of your opponent's Characters with a cost of 3 or less.",
+   "triggerText": "K.O. up to 1 of your opponent's Characters with a cost of 3 or less.",
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "triggerText",
+     "kind": "override",
+     "from": "K.O up to 1",
+     "to": "K.O. up to 1",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569901"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "P-113",
@@ -8455,12 +8540,26 @@
    "rarity": "PR",
    "set": "P",
    "block": 4,
-   "effectText": "[On Play] Give up to 1-rested DON!! card to your Leader or 1 of your Characters.",
+   "effectText": "[On Play] Give up to 1 rested DON!! card to your Leader or 1 of your Characters.",
    "triggerText": "Play up to 1 yellow Character card with 5000 power or less and a [Trigger] from your hand.",
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "Give up to 1-rested DON!!",
+     "to": "Give up to 1 rested DON!!",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569901"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "P-115",
