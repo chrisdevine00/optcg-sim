@@ -1,5 +1,6 @@
 /** ST01-012 Monkey.D.Luffy. */
 import { describe, expect, it } from 'vitest';
+import { withKeywords } from '../../src/testing.ts';
 import { expectDecision, game, passBlock, PLAIN_BLUE, PLAIN_PURPLE, V } from './helpers.ts';
 
 const ID = 'ST01-012';
@@ -40,6 +41,13 @@ describe('ST01-012 Monkey.D.Luffy', () => {
     expectDecision(g, 'block', 'p2');
     expect(canBlock(g, g.find('p2', 'characters', B2))).toBe(false);
     expect(canBlock(g, g.find('p2', 'characters', B5))).toBe(false);
+  });
+
+  it('a Character that gains [Blocker] after the [When Attacking] cannot block this battle either', () => {
+    const g = attack(2, [V.c1]);
+    expectDecision(g, 'block', 'p2');
+    g.state = withKeywords(g.state, V.c1, ['Blocker']);
+    expect(canBlock(g, g.find('p2', 'characters', V.c1))).toBe(false);
   });
 
   it('must not fire with only 1 DON!! given', () => {
