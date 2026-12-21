@@ -57,8 +57,10 @@ describe('OP12-020 Roronoa Zoro', () => {
     expect(abilities(g, g.leader('p1'))).toEqual([]);
   });
 
-  it('[DON!! x3]: with 3 DON!! given it is offered', () => {
+  it('[DON!! x3]: with 3 DON!! given and a battle with a Character it is offered', () => {
     const g = zpos(3, { characters: [RESTED(COST3)] });
+    expect(abilities(g, g.leader('p1'))).toEqual([]); // no battle yet (QA-OP12 Q25)
+    zoroAttacks(g, at(g, 'p2', 'characters', COST3));
     expect(abilities(g, g.leader('p1'))).toHaveLength(1);
   });
 
@@ -101,8 +103,7 @@ describe('OP12-020 Roronoa Zoro', () => {
     const g = zpos(3, { characters: [RESTED(COST3)] });
     zoroAttacks(g, g.leader('p2'));
     expect(isRested(g)).toBe(true);
-    useEffect(g);
-    expect(isRested(g)).toBe(true);
+    expect(abilities(g, g.leader('p1'))).toEqual([]);
   });
 
   it('Q&A: attacking the Leader but battling a [Blocker] Character counts', () => {
@@ -123,7 +124,7 @@ describe('OP12-020 Roronoa Zoro', () => {
     act(g, { type: 'attack', attacker: g.leader('p1'), target: at(g, 'p2', 'characters', COST8) });
     blockWith(g, g.leader('p2'));
     expect(atMain(g, 'p1')).toBe(true);
-    useEffect(g);
+    expect(abilities(g, g.leader('p1'))).toEqual([]);
     expect(isRested(g)).toBe(true);
   });
 
@@ -146,18 +147,18 @@ describe('OP12-020 Roronoa Zoro', () => {
     expect(abilities(g, g.leader('p1'))).toEqual([]);
   });
 
-  it('activating before any battle does nothing: Leader unchanged, and no attack restriction applies', () => {
+  it('QA-OP12 Q25: before any battle the effect is not offered, and no attack restriction applies', () => {
     const g = zpos(3, { characters: [RESTED(COST3)] });
-    useEffect(g);
-    expect(isRested(g)).toBe(false);
+    expect(abilities(g, g.leader('p1'))).toEqual([]);
     expect(canAttack(g, g.leader('p1'), at(g, 'p2', 'characters', COST3))).toBe(true);
   });
 
-  it('activating before any battle uses up [Once Per Turn]: no retry after a later battle', () => {
+  it('[Once Per Turn] is not spent before a battle: it is used after the first battle', () => {
     const g = zpos(3, { characters: [RESTED(COST8), RESTED(COST8)] });
-    useEffect(g);
+    expect(abilities(g, g.leader('p1'))).toEqual([]);
     zoroAttacks(g, at(g, 'p2', 'characters', COST8, 0));
     expect(isRested(g)).toBe(true);
-    expect(abilities(g, g.leader('p1'))).toEqual([]);
+    useEffect(g);
+    expect(isRested(g)).toBe(false);
   });
 });

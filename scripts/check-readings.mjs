@@ -133,6 +133,11 @@ const EXCLUDED = new Map([
   ['P2-scripting-g2.md|P-074', 'ruled (m6b-P2 R2)'],
   ['m6b-audit/promos-block2.md|P-068', 'ruled (m6b-P2 R2)'],
   ['m6b-audit/promos-block2.md|P-074', 'ruled (m6b-P2 R2)'],
+  // OP12-020 Zoro (held R11): settled by QA-OP12 Q23 and Q25 (the effect cannot be activated without a
+  // battle with an opponent's Character; a battle counts from the Damage Step), not a reading.
+  ['m6b-audit/held.md|OP12-020', 'ruled (QA-OP12 Q23, Q25)'],
+  ['held-scripting-gB.md|OP12-020', 'ruled (QA-OP12 Q23, Q25)'],
+  ['m6b-wave-held.md|OP12-020', 'ruled (QA-OP12 Q23, Q25)'],
 ]);
 
 const FULL_ID = '(?:(?:OP|EB|ST|PRB)\\d{2}-\\d{3}|P-\\d{3})';

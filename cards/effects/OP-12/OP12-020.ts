@@ -17,35 +17,31 @@ export const OP12_020: CardScript = {
       kind: 'activate',
       when: 'activateMain',
       oncePerTurn: true,
-      conditions: [{ donGiven: 3 }],
+      // QA-OP12 Q23, Q25: with no battle with an opponent's Character this turn the effect cannot be
+      // activated, so the "If" is an activation condition (nothing is spent for nothing).
+      conditions: [{ donGiven: 3 }, { battledThisTurn: { with: 'opponentCharacter' } }],
       effect: [
+        { do: { setActive: { from: 'self', owner: 'you' } } },
         {
-          if: { battledThisTurn: { with: 'opponentCharacter' } },
-          then: [
-            { do: { setActive: { from: 'self', owner: 'you' } } },
-            {
-              do: {
-                restrict: {
-                  target: { from: 'self', owner: 'you' },
-                  what: {
-                    cannotAttackTarget: {
-                      all: [{ category: ['Character'] }, { baseCost: { lte: 7 } }],
-                    },
-                  },
-                  duration: 'thisTurn',
+          do: {
+            restrict: {
+              target: { from: 'self', owner: 'you' },
+              what: {
+                cannotAttackTarget: {
+                  all: [{ category: ['Character'] }, { baseCost: { lte: 7 } }],
                 },
               },
+              duration: 'thisTurn',
             },
-          ],
+          },
         },
       ],
     },
   ],
   rulings: [
     'QA-OP12 Q22: attacks the Leader, a [Blocker] Character blocks: that is a battle with a Character (held wave G1, `battledThisTurn`)',
-    'QA-OP12 Q23: a [Blocker] Leader blocks an attack on a Character: a Leader battle, not a Character one (RL-19)',
+    'QA-OP12 Q23: a [Blocker] Leader blocks an attack on a Character: a Leader battle, not a Character one (RL-19); the effect cannot be used',
     'QA-OP12 Q24: DON!! may be given after the battle to reach [DON!! x3]',
-    'QA-OP12 Q25: a Character removed in the Attack, Block or Counter Step was not battled (a battle counts from the Damage Step)',
-    'reading (lead, 2026-12-21, replacing audit R11): the "Then" follows the failed "If" and does not resolve (M4b-5): with no battle the activation does nothing, and [Once Per Turn] is used',
+    'QA-OP12 Q25: a Character removed in the Attack, Block or Counter Step was not battled (a battle counts from the Damage Step); the effect cannot be activated',
   ],
 };
