@@ -3,6 +3,8 @@
  * which your deck becomes 0 cards" (OP15-022 Brook). `rules.deckOutAtEndOfTurn` on the Leader's
  * definition: a deck-out at rule processing, the Leader not negated (QA-OP10 OP10-098), is a loss
  * due at the end of that turn (`State.deckOutDue`), whatever the deck holds then (QA-OP15 Brook).
+ * The Leader negated while the deck is still at 0 loses at once; after a refill it does not, and the
+ * due loss stands (owner, 2026-12-21, walk-through OP-15.1).
  * Planted on a plain Leader; each test but the controls fails with the gap reverted.
  */
 import { describe, expect, it } from 'vitest';
@@ -126,12 +128,25 @@ describe('G3 "you lose at the end of the turn in which your deck becomes 0 cards
     expect(queries.result(g.state)).toEqual({ winner: 'p2', reason: 'deck out' });
   });
 
-  it('R9: the Leader negated after the deck reached 0 does not bring the loss forward', () => {
+  it('owner (2026-12-21): the Leader negated while the deck is at 0: it loses at once', () => {
     const g = mk();
     drawP1(g);
-    negateLeader(g);
-    drawP1(g);
     expect(queries.result(g.state)).toBeNull();
+    negateLeader(g);
+    expect(queries.result(g.state)).toEqual({ winner: 'p2', reason: 'deck out' });
+  });
+
+  it('owner (2026-12-21): a card put back, then the Leader negated: no loss at once, it loses as the turn ends', () => {
+    const g = mk();
+    g.state = withAbilities(g.state, PLAIN_PURPLE, [putBack]);
+    g.state = withRule(g.state, PLAIN_PURPLE);
+    drawP1(g);
+    g.act({ type: 'activate', card: g.leader('p1'), ability: 'back' });
+    if (queries.decision(g.state)?.kind !== 'main') pick(g, [g.zone('p1', 'trash')[0]!.instance]);
+    expect(g.zone('p1', 'deck')).toHaveLength(1);
+    negateLeader(g);
+    expect(queries.result(g.state)).toBeNull();
+    expect(queries.deckOutDue(g.state)).toEqual(['p1']);
     g.act({ type: 'endTurn' });
     expect(queries.result(g.state)).toEqual({ winner: 'p2', reason: 'deck out at end of turn' });
   });

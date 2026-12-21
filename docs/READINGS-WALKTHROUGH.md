@@ -10,6 +10,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** Only at the end of the turn, after End Phase effects, based on what the deck holds then. Negating Brook after the deck reached 0 does not bring the loss forward.
 - **Other answer:** You lose at once when Brook is negated later that turn.
+- **Owner (2026-12-21):** You lose at once when Brook is negated while your deck is at 0 (0 cards is a defeat condition checked at every rule processing, CR 1-2-1-1-2, 9-2-1-2). If cards were put back first, negating Brook brings no loss at once, but the loss due at the end of the turn still happens (OP15/EB04 FAQ, as the owner reports it).
 
 <small>Sources: QA-OP10 (OP10-098) covers only a Leader already negated when the deck empties. Tests: `engine/test/cards/held-wave/g3-deck-out-at-end-of-turn.test.ts`, `engine/test/cards/OP15-022.test.ts`</small>
 

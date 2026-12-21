@@ -31,6 +31,7 @@ export const OP15_022: CardScript = {
     'RL-26, QA-OP15 Brook row 1: the loss comes at the end of the turn the deck reaches 0; cards added back do not cancel it (held wave G3, `rules.deckOutAtEndOfTurn`)',
     'QA-OP15 Brook row 2: with 3 or fewer cards in the deck, all are trashed and a Character may be set active',
     'QA-OP10 OP10-098: a Leader negated when the deck reaches 0 loses at once',
-    "reading (held audit R9): at the end of that turn (the opponent's included), whatever the deck holds then; a Leader negated after the deck reached 0 does not bring the loss forward",
+    "reading (held audit R9): at the end of that turn (the opponent's included), whatever the deck holds then",
+    'owner (2026-12-21, walk-through OP-15.1): negated while the deck is at 0, it loses at once (CR 1-2-1-1-2, 9-2-1-2); with a refilled deck, the loss due at the end of the turn stands',
   ],
 };

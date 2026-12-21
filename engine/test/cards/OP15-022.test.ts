@@ -71,6 +71,15 @@ describe('OP15-022 Brook', () => {
     expect(queries.result(g.state)).toEqual({ winner: 'p2', reason: 'deck out' });
   });
 
+  it('owner (2026-12-21): negated later that turn while the deck is at 0, it loses at once', () => {
+    const g = mk(3);
+    use(g);
+    pick(g, [g.find('p1', 'characters', V.c2)]);
+    expect(queries.result(g.state)).toBeNull();
+    negate(g, 3);
+    expect(queries.result(g.state)).toEqual({ winner: 'p2', reason: 'deck out' });
+  });
+
   it('it defeats the opponent before its turn ends: it wins', () => {
     const g = mk(3, {}, 0);
     use(g);

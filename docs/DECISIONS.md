@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-21 — OP15-022 Brook: negated while the deck is at 0, the player loses at once (owner, OP-15.1)
+
+- **Context:** walk-through item OP-15.1. The engine read audit R9: once the deck reached 0 with Brook's rule, the loss was due at the end of the turn and a later negation of Brook did not bring it forward (rule processing checked deck-out only when an operation touched the deck, and a due loss suppressed it).
+- **Decision:** the owner ruled that Brook's first part is a continuous effect and 0 cards in the deck is a defeat condition checked at every rule processing (CR 1-2-1-1-2, 9-2-1-2). `ruleProcessing` now reads the rule live: a player whose loss is due this turn, whose deck is still at 0 and whose Leader no longer has the rule (negated) loses at once with the plain `deck out` reason; a deck-out loser is held back only while the Leader keeps the rule. The due record does not depend on Brook staying un-negated: cards put back first, then Brook negated, is no loss at once and the end-of-turn loss still happens (the OP15/EB04 FAQ as the owner reports it). The AI's evaluation already scores a due loss as lost; nothing there assumed the old reading.
+- **Versions:** no recorded game changes: the new check runs only when `State.deckOutDue` is set (Brook games only) and changes an outcome only when Brook is negated with the deck at 0. `engine/test/golden` and `engine/test/records` pass unchanged. OP15-022's script gains an owner note (new scripts hash for records holding it, as for any script change). ENGINE_VERSION unchanged (0.5.23).
+- **Rejected:** keeping R9 (the owner's ruling); a loss at once also when the deck was refilled before the negation (the FAQ as reported keeps that to the end of the turn).
+
 ## 2026-12-21 — The nightly's Warlord group 3 tallies run in two shards and a merge
 
 - **Context:** the nightly `plan-warlord (game-plan-g3)` job (40 Warlord-vs-Warlord games, biases on) ran 140 minutes one night and was cancelled at its 150-minute cap the next, on the same commit: hosted-runner noise on a job with no margin. Main's rollouts are about 17% slower than 2026-12-13's (the new `deriveLive` reads in `untapAll` and `beginAttack`, and the larger script pool), with identical games.

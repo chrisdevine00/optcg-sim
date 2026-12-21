@@ -493,6 +493,14 @@ export function ruleProcessing(d: Draft): void {
   if (d.s.result) return;
   const dt = d.deckTouched;
   const dz = d.damagedAtZero;
+  // 0 cards in the deck is a defeat condition checked at every rule processing (CR 1-2-1-1-2,
+  // 9-2-1-2); OP15-022's rule only holds it back while the Leader keeps it. A player whose loss is
+  // due this turn, deck still at 0, whose Leader is now negated loses at once (owner, 2026-12-21).
+  const dueNow = d.s.deckOutDue;
+  if (dueNow)
+    for (const p of [d.s.active, other(d.s.active)])
+      if (dueNow[p] === d.s.turn && d.ro(p).deck.length === 0 && !deckOutAtEndOfTurn(d, p))
+        dt.add(p);
   if (!dt.size && !dz.size) return;
   const losers: { p: PlayerId; reason: string }[] = [];
   for (const p of [d.s.active, other(d.s.active)]) {
@@ -503,14 +511,14 @@ export function ruleProcessing(d: Draft): void {
   dz.clear();
   // "You do not lose when your deck has 0 cards. You lose at the end of the turn in which your deck
   // becomes 0 cards" (held wave G3, OP15-022): a deck-out of a player whose Leader has the rule, not
-  // negated now (QA-OP10 OP10-098), becomes a loss due at the end of this turn (`endPass`). Once due,
-  // a later negation of the Leader that turn does not bring it forward (audit R9).
+  // negated now (QA-OP10 OP10-098), becomes a loss due at the end of this turn (`endPass`). The rule
+  // is read live: negated while the deck is at 0, the player loses now; the due loss stands once set,
+  // a refilled deck or a later negation included (owner, 2026-12-21, walk-through OP-15.1).
   for (const l of losers.slice()) {
     if (l.reason !== 'deck out') continue;
-    const due = d.s.deckOutDue?.[l.p] === d.s.turn;
-    if (!due && !deckOutAtEndOfTurn(d, l.p)) continue;
+    if (!deckOutAtEndOfTurn(d, l.p)) continue;
     losers.splice(losers.indexOf(l), 1);
-    if (!due) d.s.deckOutDue = { ...d.s.deckOutDue, [l.p]: d.s.turn };
+    if (d.s.deckOutDue?.[l.p] !== d.s.turn) d.s.deckOutDue = { ...d.s.deckOutDue, [l.p]: d.s.turn };
   }
   if (losers.length === 0) return;
   // "When your deck is reduced to 0, you win the game instead of losing, according to the rules"
