@@ -57,14 +57,33 @@ import { P_066 } from './P-066.ts';
 import { P_067 } from './P-067.ts';
 import { P_068 } from './P-068.ts';
 import { P_069 } from './P-069.ts';
+import { P_071 } from './P-071.ts';
+import { P_072 } from './P-072.ts';
 import { P_073 } from './P-073.ts';
 import { P_074 } from './P-074.ts';
 import { P_075 } from './P-075.ts';
 import { P_076 } from './P-076.ts';
+import { P_077 } from './P-077.ts';
+import { P_078 } from './P-078.ts';
+import { P_079 } from './P-079.ts';
+import { P_081 } from './P-081.ts';
+import { P_082 } from './P-082.ts';
+import { P_083 } from './P-083.ts';
+import { P_084 } from './P-084.ts';
+import { P_085 } from './P-085.ts';
+import { P_086 } from './P-086.ts';
 import { P_088 } from './P-088.ts';
 import { P_093 } from './P-093.ts';
+import { P_096 } from './P-096.ts';
+import { P_100 } from './P-100.ts';
+import { P_101 } from './P-101.ts';
+import { P_103 } from './P-103.ts';
+import { P_105 } from './P-105.ts';
+import { P_107 } from './P-107.ts';
 import { P_108 } from './P-108.ts';
+import { P_111 } from './P-111.ts';
 import { P_116 } from './P-116.ts';
+import { P_117 } from './P-117.ts';
 import { P_118 } from './P-118.ts';
 import { P_135 } from './P-135.ts';
 import { P_152 } from './P-152.ts';
@@ -131,14 +150,33 @@ const SET: readonly CardScript[] = [
   P_067,
   P_068,
   P_069,
+  P_071,
+  P_072,
   P_073,
   P_074,
   P_075,
   P_076,
+  P_077,
+  P_078,
+  P_079,
+  P_081,
+  P_082,
+  P_083,
+  P_084,
+  P_085,
+  P_086,
   P_088,
   P_093,
+  P_096,
+  P_100,
+  P_101,
+  P_103,
+  P_105,
+  P_107,
   P_108,
+  P_111,
   P_116,
+  P_117,
   P_118,
   P_135,
   P_152,

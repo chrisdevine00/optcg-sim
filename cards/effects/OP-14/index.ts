@@ -17,6 +17,7 @@ import { OP14_016 } from './OP14-016.ts';
 import { OP14_017 } from './OP14-017.ts';
 import { OP14_018 } from './OP14-018.ts';
 import { OP14_019 } from './OP14-019.ts';
+import { OP14_020 } from './OP14-020.ts';
 import { OP14_021 } from './OP14-021.ts';
 import { OP14_022 } from './OP14-022.ts';
 import { OP14_023 } from './OP14-023.ts';
@@ -128,6 +129,7 @@ const SET: readonly CardScript[] = [
   OP14_017,
   OP14_018,
   OP14_019,
+  OP14_020,
   OP14_021,
   OP14_022,
   OP14_023,
