@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-21 — "Your opponent cannot activate [Blocker] during this turn" restricts the player
+
+- **Context:** P-rest audit gap G1, reading R6. P-097 Shanks: "[On Play]/[When Attacking] Your opponent cannot activate [Blocker] during this turn." No QA-PROMO entry names it. The validator refused `cannotActivateBlocker` on a player, so the only scriptable shape was the snapshot one (the opponent's Characters on the field when it resolves, ST01-012's and OP11-013's shape), under which a [Blocker] played later in the turn could block.
+- **Decision:** the text names the player, so it is a player restriction, as "you cannot attack a Leader during this turn" (OP-06 wave G3, QA-OP06 Q12). `restrict { target: 'opponent', what: 'cannotActivateBlocker' }` is accepted (the existing restriction name, no new DSL word) and makes a `playerCannotBlock` modifier on that player's Leader; the `block` check in `actions.ts` refuses every blocker of that player while it lasts (`blockBarredForPlayer`), which also empties the Block Step's offered blockers. Texts that name Characters ("your opponent's Characters ... cannot activate [Blocker]") stay card restrictions. See `docs/research/m6b-wave-prest.md`.
+- **Versions:** no recorded game changes: the modifier is made only by the player form, which the validator refused before and only P-097 uses. ENGINE_VERSION unchanged (0.5.23).
+- **Rejected:** R6, the snapshot of the opponent's Characters (a later [Blocker] could block, against the text). `cannotActivateBlockerAgainstIt` on Shanks alone (it bars only Shanks's attacks, while the text bars every attack that turn). A new DSL name such as `playerCannotActivateBlocker` (the `target` already says it is a player, as for `cannotAttackTarget`).
+
 ## 2026-12-19 — "If you do" after a K.O. needs a card that was actually K.O.'d
 
 - **Context:** ST-01 to ST-09 audit reading R6. ST08-013 Mr.2.Bon.Kurei(Bentham): "you may K.O. the opponent's Character you battled with. If you do, K.O. this Character." The `ko` action set `acted` as soon as targets were chosen and pushed the K.O.s as frames that ran later, and an accepted `may` around it counted whatever happened. So when the opponent's Character "cannot be K.O.'d by effects", when an "instead" replacement took the K.O.'s place, or when the card had already left, Bentham was still K.O.'d. The same class of bug as the Life-to-hand entry below.

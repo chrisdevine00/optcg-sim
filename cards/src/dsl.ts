@@ -876,7 +876,12 @@ export type Restriction =
   | 'cannotBeRested'
   /** "Cannot be rested by your opponent's effects": costs, rule rests and your own effects pass. */
   | { cannotBeRested: { by: 'opponentEffect' } }
-  /** This card cannot activate [Blocker] (the blocking side, G10). */
+  /**
+   * This card cannot activate [Blocker] (the blocking side, G10). On a player too (P-rest wave G1,
+   * P-097 Shanks: "your opponent cannot activate [Blocker] during this turn", `restrict` with
+   * `target: 'opponent'`): none of that player's cards can block, those played after it resolved
+   * included. A modifier on their Leader.
+   */
   | 'cannotActivateBlocker'
   /**
    * "Cannot attack your opponent's Characters with a base cost of 7 or less" (G47): the restricted

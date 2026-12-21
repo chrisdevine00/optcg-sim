@@ -63,6 +63,7 @@ import { P_075 } from './P-075.ts';
 import { P_076 } from './P-076.ts';
 import { P_088 } from './P-088.ts';
 import { P_093 } from './P-093.ts';
+import { P_097 } from './P-097.ts';
 import { P_108 } from './P-108.ts';
 import { P_116 } from './P-116.ts';
 import { P_118 } from './P-118.ts';
@@ -137,6 +138,7 @@ const SET: readonly CardScript[] = [
   P_076,
   P_088,
   P_093,
+  P_097,
   P_108,
   P_116,
   P_118,

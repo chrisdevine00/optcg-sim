@@ -175,6 +175,11 @@ export type ModKind =
    */
   | 'playerCannotAttackTarget'
   /**
+   * On a player's Leader: none of that player's cards can activate [Blocker], those played later
+   * included (P-rest wave G1, P-097).
+   */
+  | 'playerCannotBlock'
+  /**
    * On a player's Leader: `amount` of that player's rested DON!! cards stay rested through their
    * next Refresh Phase (M6b wave 5 G48).
    */
