@@ -21,20 +21,22 @@ export const OP12_020: CardScript = {
       effect: [
         {
           if: { battledThisTurn: { with: 'opponentCharacter' } },
-          then: [{ do: { setActive: { from: 'self', owner: 'you' } } }],
-        },
-        {
-          do: {
-            restrict: {
-              target: { from: 'self', owner: 'you' },
-              what: {
-                cannotAttackTarget: {
-                  all: [{ category: ['Character'] }, { baseCost: { lte: 7 } }],
+          then: [
+            { do: { setActive: { from: 'self', owner: 'you' } } },
+            {
+              do: {
+                restrict: {
+                  target: { from: 'self', owner: 'you' },
+                  what: {
+                    cannotAttackTarget: {
+                      all: [{ category: ['Character'] }, { baseCost: { lte: 7 } }],
+                    },
+                  },
+                  duration: 'thisTurn',
                 },
               },
-              duration: 'thisTurn',
             },
-          },
+          ],
         },
       ],
     },
@@ -44,6 +46,6 @@ export const OP12_020: CardScript = {
     'QA-OP12 Q23: a [Blocker] Leader blocks an attack on a Character: a Leader battle, not a Character one (RL-19)',
     'QA-OP12 Q24: DON!! may be given after the battle to reach [DON!! x3]',
     'QA-OP12 Q25: a Character removed in the Attack, Block or Counter Step was not battled (a battle counts from the Damage Step)',
-    'reading (held audit R11): the "cannot attack" applies whenever the effect resolves, the condition met or not ("Then" is a separate sentence)',
+    'reading (lead, 2026-12-21, replacing audit R11): the "Then" follows the failed "If" and does not resolve (M4b-5): with no battle the activation does nothing, and [Once Per Turn] is used',
   ],
 };

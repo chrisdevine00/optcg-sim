@@ -162,7 +162,7 @@
    "card": "OP12-020",
    "verdict": "tested",
    "about": "Zoro attacked a Character and a [Blocker] Leader blocked: a Leader battle, so Zoro is not set active.",
-   "test": "engine/test/cards/OP12-020.test.ts > QA-OP12 Q23: a [Blocker] Leader blocks an attack on a Character: stays rested; the \"cannot attack\" still applies (R11)"
+   "test": "engine/test/cards/OP12-020.test.ts > QA-OP12 Q23: a [Blocker] Leader blocks an attack on a Character: stays rested, and no \"cannot attack\" (the \"Then\" follows the failed \"If\")"
   },
   {
    "n": 24,

@@ -37,7 +37,7 @@ describe('OP12-020 Roronoa Zoro', () => {
     expect(canUse(g)).toBe(false); // [Once Per Turn]
   });
 
-  it('QA-OP12 Q23: a [Blocker] Leader blocks an attack on a Character: stays rested; the "cannot attack" still applies (R11)', () => {
+  it('QA-OP12 Q23: a [Blocker] Leader blocks an attack on a Character: stays rested, and no "cannot attack" (the "Then" follows the failed "If")', () => {
     const g = mk(3, [{ card: V.c1, rested: true }]);
     g.state = withKeywords(g.state, PLAIN_BLUE, ['Blocker']);
     g.act({ type: 'attack', attacker: g.leader('p1'), target: g.find('p2', 'characters', V.c1) });
@@ -46,10 +46,10 @@ describe('OP12-020 Roronoa Zoro', () => {
     takeDamage(g);
     use(g);
     expect(rested(g)).toBe(true);
-    // The restriction is in place though the condition failed.
+    // A "Then" after a failed "If" does not resolve (M4b-5): no restriction.
     expect(
       g.events.some((e) => e.type === 'ModifierAdded' && e.kind === 'cannotAttackTarget'),
-    ).toBe(true);
+    ).toBe(false);
   });
 
   it('QA-OP12 Q24: 2 DON!! when attacking, a third given after the battle: it can be used', () => {

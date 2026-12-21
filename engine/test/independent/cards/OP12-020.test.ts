@@ -146,15 +146,12 @@ describe('OP12-020 Roronoa Zoro', () => {
     expect(abilities(g, g.leader('p1'))).toEqual([]);
   });
 
-  it.fails(
-    'activating before any battle does nothing: Leader unchanged, and no attack restriction applies',
-    () => {
-      const g = zpos(3, { characters: [RESTED(COST3)] });
-      useEffect(g);
-      expect(isRested(g)).toBe(false);
-      expect(canAttack(g, g.leader('p1'), at(g, 'p2', 'characters', COST3))).toBe(true);
-    },
-  );
+  it('activating before any battle does nothing: Leader unchanged, and no attack restriction applies', () => {
+    const g = zpos(3, { characters: [RESTED(COST3)] });
+    useEffect(g);
+    expect(isRested(g)).toBe(false);
+    expect(canAttack(g, g.leader('p1'), at(g, 'p2', 'characters', COST3))).toBe(true);
+  });
 
   it('activating before any battle uses up [Once Per Turn]: no retry after a later battle', () => {
     const g = zpos(3, { characters: [RESTED(COST8), RESTED(COST8)] });
