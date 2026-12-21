@@ -29,7 +29,7 @@ Goal: every English card released by 2026-12-18 plays fully, in Standard and Ext
 - [ ] Task 16: the 16 held cards
 - [ ] Task 17: Done, and the readings with the owner
 
-**Next: Task 15 (the remaining promos, the 10 unknown-legality promos, the stragglers), step a. Then Task 16 (the 16 held cards), then Task 17 (Done, and the readings walk-through with the owner).** Ledger: `.superpowers/sdd/2026-12-18-every-card/progress.md`.
+**Next: Task 15 step f (ledger and readings running on `cards/P-rest`, then review); Task 16 step d (group A blind tests and the engine wave G1 to G4 running on `cards/held`). Then Task 17.**
 
 ## Design revisions (2026-12-09): slices 3 to 17 done; the owner asked (2026-12-10) for the slices to run without a stop between them
 
