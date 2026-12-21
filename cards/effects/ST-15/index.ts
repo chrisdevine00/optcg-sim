@@ -4,6 +4,7 @@ import { ST15_001 } from './ST15-001.ts';
 import { ST15_002 } from './ST15-002.ts';
 import { ST15_003 } from './ST15-003.ts';
 import { ST15_004 } from './ST15-004.ts';
+import { ST15_005 } from './ST15-005.ts';
 
-const SET: readonly CardScript[] = [ST15_001, ST15_002, ST15_003, ST15_004];
+const SET: readonly CardScript[] = [ST15_001, ST15_002, ST15_003, ST15_004, ST15_005];
 export default SET;

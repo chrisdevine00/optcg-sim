@@ -9,6 +9,7 @@ import { OP10_006 } from './OP10-006.ts';
 import { OP10_007 } from './OP10-007.ts';
 import { OP10_008 } from './OP10-008.ts';
 import { OP10_009 } from './OP10-009.ts';
+import { OP10_010 } from './OP10-010.ts';
 import { OP10_011 } from './OP10-011.ts';
 import { OP10_012 } from './OP10-012.ts';
 import { OP10_015 } from './OP10-015.ts';
@@ -117,6 +118,7 @@ const SET: readonly CardScript[] = [
   OP10_007,
   OP10_008,
   OP10_009,
+  OP10_010,
   OP10_011,
   OP10_012,
   OP10_015,

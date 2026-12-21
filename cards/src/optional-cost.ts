@@ -89,6 +89,9 @@ function unitFor(ab: Ability, units: string[]): string | undefined {
         )) ||
       // "This effect can be activated at the start of your turn." (OP11-040) is the printed form of
       // a start-of-turn auto.
+      // "... and at the start of the game, play up to 1 ..." (OP13-079 Imu) sits in the Leader's
+      // rules sentence, with no tag.
+      (first === 'startOfGame' && /\bat the start of the game\b/.test(u)) ||
       (first === 'startOfYourTurn' &&
         /^(?:\[Once Per Turn\]\s*)?This effect can be activated at the start of your turn/.test(u));
     return units.find((u) => (re !== undefined && re.test(lead(u))) || printedWindow(u));

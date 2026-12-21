@@ -27,6 +27,7 @@ import { EB05_027 } from './EB05-027.ts';
 import { EB05_028 } from './EB05-028.ts';
 import { EB05_029 } from './EB05-029.ts';
 import { EB05_030 } from './EB05-030.ts';
+import { EB05_031 } from './EB05-031.ts';
 import { EB05_033 } from './EB05-033.ts';
 import { EB05_034 } from './EB05-034.ts';
 import { EB05_035 } from './EB05-035.ts';
@@ -83,6 +84,7 @@ const SET: readonly CardScript[] = [
   EB05_028,
   EB05_029,
   EB05_030,
+  EB05_031,
   EB05_033,
   EB05_034,
   EB05_035,

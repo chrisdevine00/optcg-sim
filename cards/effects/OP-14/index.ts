@@ -86,12 +86,14 @@ import { OP14_090 } from './OP14-090.ts';
 import { OP14_091 } from './OP14-091.ts';
 import { OP14_092 } from './OP14-092.ts';
 import { OP14_093 } from './OP14-093.ts';
+import { OP14_094 } from './OP14-094.ts';
 import { OP14_096 } from './OP14-096.ts';
 import { OP14_097 } from './OP14-097.ts';
 import { OP14_098 } from './OP14-098.ts';
 import { OP14_099 } from './OP14-099.ts';
 import { OP14_100 } from './OP14-100.ts';
 import { OP14_102 } from './OP14-102.ts';
+import { OP14_103 } from './OP14-103.ts';
 import { OP14_104 } from './OP14-104.ts';
 import { OP14_105 } from './OP14-105.ts';
 import { OP14_106 } from './OP14-106.ts';
@@ -197,12 +199,14 @@ const SET: readonly CardScript[] = [
   OP14_091,
   OP14_092,
   OP14_093,
+  OP14_094,
   OP14_096,
   OP14_097,
   OP14_098,
   OP14_099,
   OP14_100,
   OP14_102,
+  OP14_103,
   OP14_104,
   OP14_105,
   OP14_106,

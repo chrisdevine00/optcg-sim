@@ -47,6 +47,7 @@ import { EB04_044 } from './EB04-044.ts';
 import { EB04_045 } from './EB04-045.ts';
 import { EB04_046 } from './EB04-046.ts';
 import { EB04_047 } from './EB04-047.ts';
+import { EB04_048 } from './EB04-048.ts';
 import { EB04_049 } from './EB04-049.ts';
 import { EB04_050 } from './EB04-050.ts';
 import { EB04_051 } from './EB04-051.ts';
@@ -109,6 +110,7 @@ const SET: readonly CardScript[] = [
   EB04_045,
   EB04_046,
   EB04_047,
+  EB04_048,
   EB04_049,
   EB04_050,
   EB04_051,

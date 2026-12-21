@@ -68,10 +68,12 @@ import { OP13_075 } from './OP13-075.ts';
 import { OP13_076 } from './OP13-076.ts';
 import { OP13_077 } from './OP13-077.ts';
 import { OP13_078 } from './OP13-078.ts';
+import { OP13_079 } from './OP13-079.ts';
 import { OP13_080 } from './OP13-080.ts';
 import { OP13_081 } from './OP13-081.ts';
 import { OP13_082 } from './OP13-082.ts';
 import { OP13_083 } from './OP13-083.ts';
+import { OP13_084 } from './OP13-084.ts';
 import { OP13_086 } from './OP13-086.ts';
 import { OP13_087 } from './OP13-087.ts';
 import { OP13_089 } from './OP13-089.ts';
@@ -171,10 +173,12 @@ const SET: readonly CardScript[] = [
   OP13_076,
   OP13_077,
   OP13_078,
+  OP13_079,
   OP13_080,
   OP13_081,
   OP13_082,
   OP13_083,
+  OP13_084,
   OP13_086,
   OP13_087,
   OP13_089,
