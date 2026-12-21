@@ -508,6 +508,12 @@ export interface DecisionState {
   replacement?: ReplacementRef;
   /** `choose` over DON!! classes: how many DON!! each candidate class still holds (E-D4). */
   counts?: number[];
+  /**
+   * `choose` over DON!! classes for a cost with costs after it (E-D6, review m6b-P-rest R1): the
+   * complete picks allowed, as counts per candidate, when not every one keeps the later costs
+   * payable. A pick is legal while some vector still holds every pick made with it.
+   */
+  fits?: number[][];
   /** `choose` constraints across picks (OP17-118): a total-cost budget and distinct names. */
   limits?: { total?: number; costs: number[]; names?: string[]; what?: 'power' };
   /** `optional`: accepting is not possible (a cost that cannot be paid; the ask is still shown). */

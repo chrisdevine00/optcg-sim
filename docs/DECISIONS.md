@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-21 — A DON!! return keeps the later costs of its ability payable (E-D6 lookahead)
+
+- **Context:** review m6b-P-rest R1. P-086 Trafalgar Law pays DON!! −3, then places 1 of your Characters with 3000 power or more at the bottom of the deck. The return picker offered a DON!! given to the only qualifying Character, whose return drops it below 3000: the second cost had no candidate, an Anomaly, and the DON!! and Once Per Turn were lost. The E-D6 lookahead (`reserve`) kept only active DON!! for later DON!! costs.
+- **Decision:** when a DON!! return (DON!! −N, `returnDon` N or `{ atLeast }`) has costs after it, the engine lists the ways of returning (counts per DON!! class) and keeps those after which the later costs are payable (`donReturnFits`, `effects/eval.ts`). The choice carries them as `DecisionState.fits` only when some way fails; `checkPick` then allows a pick only while an allowed way is still reachable in canonical order, and one allowed way is taken without asking. `payable` agrees: the ability is not payable when no way fits. General, not tied to P-086 or to power.
+- **Versions:** no recorded game changes: of the 22 scripts with a DON!! return before another cost, only P-086 (new on this branch) has a later cost that reads the field a return changes (the rest are rest/trash this card or trash from hand), so for them every way fits, no `fits` is set and legal-action lists are unchanged. ENGINE_VERSION unchanged (0.5.23).
+- **Rejected:** a cap per given card (wrong when two cards each qualify only with their DON!!: either may give one up, not both). A check in `checkPick` that reads the effect frame (rules data stay on the decision). Leaving the Anomaly (CR 8-3-1-3: a cost is offered only if it can be paid in full).
+
 ## 2026-12-21 — "Your opponent cannot activate [Blocker] during this turn" restricts the player
 
 - **Context:** P-rest audit gap G1, reading R6. P-097 Shanks: "[On Play]/[When Attacking] Your opponent cannot activate [Blocker] during this turn." No QA-PROMO entry names it. The validator refused `cannotActivateBlocker` on a player, so the only scriptable shape was the snapshot one (the opponent's Characters on the field when it resolves, ST01-012's and OP11-013's shape), under which a [Blocker] played later in the turn could block.

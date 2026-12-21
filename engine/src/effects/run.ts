@@ -70,6 +70,8 @@ import {
   pool,
   rel,
   reservedActive,
+  donClasses,
+  donReturnFits,
   type Ctx,
 } from './eval.ts';
 
@@ -431,9 +433,14 @@ function exec(d: Draft, f: EffectFrame, ins: Instr, ab: Ability): Out {
             : []
       ) as Cost[];
       // An alternative's payments carry their own straight list (G19).
-      if (ins.list) return payCost(d, f, ins.cost, reservedActive(ins.list, (ins.at ?? 0) + 1));
+      // The costs still to pay after this one: a DON!! return keeps them payable (E-D6, R1).
+      if (ins.list) {
+        const at = (ins.at ?? 0) + 1;
+        return payCost(d, f, ins.cost, reservedActive(ins.list, at), ins.list.slice(at));
+      }
       const idx = costs.indexOf(ins.cost);
-      return payCost(d, f, ins.cost, reservedActive(costs, idx + 1));
+      const later = idx < 0 ? [] : costs.slice(idx + 1);
+      return payCost(d, f, ins.cost, reservedActive(costs, idx + 1), later);
     }
     case 'alt': {
       // "A or B" (G19): the alternatives that can be paid now; one is taken without asking.
@@ -765,26 +772,24 @@ function describe(sel: Selector, mine: boolean): string {
 // Costs (CR 8-3-1)
 // ---------------------------------------------------------------------------------------------
 
-function payCost(d: Draft, f: EffectFrame, k: Cost, reserve: number): Out {
+function payCost(
+  d: Draft,
+  f: EffectFrame,
+  k: Cost,
+  reserve: number,
+  later: readonly Cost[] = [],
+): Out {
   const c = ctxOf(d, f);
-  if ('donMinus' in k) return returnDon(d, f, k.donMinus, reserve, 'cost');
+  const mine = f.controller;
+  if ('donMinus' in k)
+    return returnDon(d, f, k.donMinus, reserve, 'cost', false, mine, false, false, later);
   if ('returnDon' in k) {
     // The object form returns active cost-area DON!! only (G9).
     if (typeof k.returnDon === 'object' && 'atLeast' in k.returnDon)
-      return returnDon(
-        d,
-        f,
-        k.returnDon.atLeast,
-        reserve,
-        'cost',
-        false,
-        f.controller,
-        false,
-        true,
-      );
+      return returnDon(d, f, k.returnDon.atLeast, reserve, 'cost', false, mine, false, true, later);
     if (typeof k.returnDon !== 'number')
       return returnDon(d, f, k.returnDon.n, reserve, 'cost', true);
-    return returnDon(d, f, k.returnDon, reserve, 'cost');
+    return returnDon(d, f, k.returnDon, reserve, 'cost', false, mine, false, false, later);
   }
   if ('returnGivenDon' in k) return returnGivenDon(d, f, k.returnGivenDon);
   if ('restDon' in k) {
@@ -1386,6 +1391,12 @@ function returnDon(
   asMany = false,
   /** `n` is the least: the player chooses how many to return, up to every DON!! they may (G42). */
   atLeast = false,
+  /**
+   * The costs of the same ability still to pay after this one (E-D6, review m6b-P-rest R1): only
+   * the ways of returning that leave them payable are offered (a given DON!! may be what makes a
+   * Character qualify for the next cost).
+   */
+  later: readonly Cost[] = [],
 ): Out {
   if (n <= 0) return 'next';
   const p = who;
@@ -1423,32 +1434,31 @@ function returnDon(
   if (Array.isArray(g)) {
     picks = g as DonClass[];
   } else {
-    const ps = d.ro(p);
-    const classes: DonClass[] = [];
-    const counts: number[] = [];
-    const add = (cl: DonClass, k: number) => {
-      if (k > 0) {
-        classes.push(cl);
-        counts.push(k);
-      }
-    };
-    add({ from: 'costActive' }, ps.donActive - reserve);
-    if (!activeOnly) {
-      add({ from: 'costRested' }, ps.donRested);
-      for (const id of [ps.leader, ...ps.characters].slice().sort())
-        add({ from: 'given', card: id }, d.card(id).don);
-    }
+    const { classes, counts } = donClasses(d.s, p, reserve, activeOnly);
     const total = counts.reduce((a, b) => a + b, 0);
     if (total < n && !asMany) return anomaly(d, f, 'DON!! −');
     if (total === 0) return 'next';
     const need = Math.min(n, total);
-    if (classes.length === 1 || total === need) {
+    // The ways that keep the later costs payable, when not every way does (`payable` agrees).
+    const fit =
+      role === 'cost' && p === f.controller && later.length > 0 && classes.length > 1
+        ? donReturnFits(ctxOf(d, f), classes, counts, need, later)
+        : null;
+    if (fit && fit.fits.length === 0) return anomaly(d, f, 'DON!! −');
+    const only = fit && !fit.all && fit.fits.length === 1 ? fit.fits[0]! : null;
+    if (only) {
+      picks = [];
+      classes.forEach((cl, i) => {
+        for (let j = 0; j < only[i]!; j++) picks.push(cl);
+      });
+    } else if (classes.length === 1 || total === need) {
       picks = [];
       classes.forEach((cl, i) => {
         for (let j = 0; j < counts[i]! && picks.length < need; j++) picks.push(cl);
       });
     } else {
       return ask(d, f, {
+        ...(fit && !fit.all ? { fits: fit.fits } : {}),
         kind: 'choose',
         player: p,
         prompt: `${nameOf(d, f)}: choose ${need} DON!! to return to your DON!! deck.`,

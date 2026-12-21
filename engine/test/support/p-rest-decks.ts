@@ -67,14 +67,11 @@ const EAST_BLUE = readdirSync(new URL('../../../cards/data/sets/', import.meta.u
 const eastBlue = [...new Map(EAST_BLUE.map((c) => [c.id, c])).values()];
 
 /**
- * The Leaders drawn. P-086 is left out by default while review finding R1 stands (its DON!! -3 can
- * leave its second cost unpayable: an Anomaly, and the property stops at the first failing game);
- * `PREST_LEADERS=all` draws it too, or name the Leaders (comma-separated). Put P-086 back in the
- * default once R1 is fixed.
+ * The Leaders drawn: all of them by default (P-086 again since review finding R1 was fixed), or
+ * name the Leaders with `PREST_LEADERS` (comma-separated).
  */
 const env = process.env.PREST_LEADERS;
-export const DRAWN =
-  env === 'all' ? LEADER_IDS : env ? env.split(',') : LEADER_IDS.filter((id) => id !== 'P-086');
+export const DRAWN = env && env !== 'all' ? env.split(',') : LEADER_IDS;
 
 export function pRestDeck(rng: number): { deck: NamedDeck; rng: number } {
   let li: number;
