@@ -94,6 +94,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 - **Other answer:** The player who takes the first turn goes first, as the OP-13 Q&A entry for Imu says.
 
 <small>Sources: CR 5-2-1-5-1; QA-OP13 (OP13-079); the rules and the Q&A disagree here, so the test is tagged `@ruling-conflict`. Tests: `engine/test/rules/setup.test.ts`, `engine/test/independent/rulings/RL-30.test.ts`</small>
+
 ## OP-08 (23 readings)
 
 **OP-08.1 OP08-043 Edward.Newgate.** After Newgate, the opponent's Characters cannot attack unless the opponent trashes 2 cards each time. Is that trash paid before the attack is declared (so a player with 1 card in hand cannot attack at all), or after, like a [When Attacking] effect?
@@ -258,6 +259,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 - **Other answer:** A limit on the player. In a single battle the two play the same.
 
 <small>Test: `engine/test/cards/OP08-111.test.ts`</small>
+
 ## OP-07 (28 readings)
 
 **OP-07.1 OP07-001 Monkey.D.Dragon.** Dragon moves up to 2 attached DON!! to 1 of your Characters. Can those DON!! come off your Leader, and can the Leader receive them?
@@ -466,6 +468,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 - **Other answer:** A Character played later the same turn may be the one.
 
 <small>Sources: precedent ST04-003. Test: `engine/test/cards/OP11-031.test.ts`</small>
+
 ## OP-01 (38 readings)
 
 **OP-01.1 OP01-063 Arlong.** Arlong puts a card from the opponent's Life on the bottom of their deck. Do you pick which Life card, or is it the top one?
@@ -735,6 +738,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 - **Other answer:** None offered.
 
 <small>Sources: QA Q43. Test: `engine/test/cards/OP01-060.test.ts`</small>
+
 ## OP-05 (27 readings)
 
 **OP-05.1 OP05-018 Emporio Energy Hormone.** "Then, play up to 1 {Revolutionary Army} type Character card." If you chose no target for the power part, can you still play the Character?
@@ -927,6 +931,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 - **Other answer:** Durations count turns, not whose turn it is.
 
 <small>Sources: DECISIONS 2026-12-18. Test: `engine/test/cards/OP05-119.test.ts`</small>
+
 ## OP-06 (30 readings)
 
 **OP-06.1 OP06-020 Hody Jones.** "Rest up to 1 opponent's DON!! or Character with a cost of 3 or less. Then, you cannot add Life cards…" If you rest nothing, are you still blocked from adding Life?
@@ -1140,6 +1145,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 - **Other answer:** None found.
 
 <small>Test: `engine/test/cards/OP06-047.test.ts`</small>
+
 ## OP-04 (37 readings)
 
 **OP-04.1 OP04-001 Nefeltari Vivi, OP04-039 Rebecca.** "This Leader cannot attack." If the Leader's effects are negated, can it attack?
@@ -1402,6 +1408,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 - **Other answer:** None offered.
 
 <small>Test: `engine/test/cards/OP04-086.test.ts`</small>
+
 ## P (promos) (48 readings)
 
 **P.1 P-047 Monkey.D.Luffy.** "[When Attacking] Draw 1 card if you have 3 or less cards in your hand." Is the hand counted when the effect resolves or when you declare the attack?
@@ -1741,6 +1748,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 - **Other answer:** The short names the usual data source gives.
 
 <small>Test: `engine/test/cards/P-147.test.ts`</small>
+
 ## ST-10 (5 readings)
 
 **ST-10.1 ST10-003 Eustass"Captain"Kid.** "[Your Turn] If you have 4 or more Life cards, give this Leader −1000." If you drop to 3 Life during your turn, does the −1000 go away?
@@ -1995,6 +2003,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 - **Other answer:** None offered.
 
 <small>Test: `ST12-012.test.ts`</small>
+
 ## OP-02 (30 readings)
 
 **OP-02.1 OP02-002 Monkey.D.Garp.** "When this Leader or any of your Characters is given a DON!! card." If an effect moves an attached DON!! from one of your cards to another, does that trigger Garp?
@@ -2208,6 +2217,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 - **Other answer:** None offered.
 
 <small>Sources: M6b-Q48. Test: `engine/test/cards/OP02-045.test.ts`</small>
+
 ## OP-03 (37 readings)
 
 **OP-03.1 OP03-001 Portgas.D.Ace.** Ace's Leader acts "when this Leader … is attacked." Does it act before or after you get the chance to block?
@@ -2470,6 +2480,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 - **Other answer:** None offered.
 
 <small>Sources: precedent ST15-003. Test: `engine/test/cards/OP03-015.test.ts`</small>
+
 ## ST-02 (1 reading)
 
 **ST-02.1 ST02-010 Basil Hawkins.** "If this Character battles your opponent's Character, set this card as active." If Hawkins is K.O.'d in that battle, when is he set active?
