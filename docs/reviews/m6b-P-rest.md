@@ -80,3 +80,4 @@
 - R5: `P-rest-scripting-g2.md` names the eight unverified cards.
 - R6: P-112 `pick: { upTo: 1 }`, as P-101 and P-103.
 - R1: engine fix on branch `fix/prest-r1` (DON!! −N picker lookahead), merged separately.
+- R1 fixed on `fix/prest-r1` (8b3b8e2f): the E-D6 lookahead covers DON!! returns followed by other costs (`donReturnFits`, `DecisionState.fits`); the probe is a plain test, P-086 is back in the random games; three new tests, two fail on the old engine. ENGINE_VERSION unchanged (DECISIONS): of 22 scripts with a DON!! return before another cost, only P-086 has a later cost that depends on which DON!! go.
