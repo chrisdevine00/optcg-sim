@@ -71,3 +71,12 @@
 - build pass, Play 210.9 KB gz (cap 217.0).
 - 216 test files: 13,013 pass, 1 skipped, 1 expected fail (R1 probe); the only failure was the property test with P-086 drawn (R1), since narrowed.
 - Random games PREST_GAMES=400 (seed 24301, no P-086): 75,408 actions, 329 damage wins, 54 deck-outs, 17 P-117 rule wins, none capped; 141,079 listed reduced, 590,173 unlisted threw: pass.
+
+## Fix round (lead, 2026-12-21)
+
+- R2: `npx prettier --write` on P-114, P-140, P-148 overrides; all overrides pass `prettier --check`.
+- R3: the "during this battle" guard moved above the player branch of `restrict` in `engine/src/effects/run.ts`; new test in `engine/test/cards/prest-wave/g1-player-cannot-block.test.ts` ("review m6b-P-rest R3 ...") fails on the old code, passes now.
+- R4: DECISIONS 2026-12-21 and `m6b-wave-prest.md` name ST01-012 as the second user of the player form.
+- R5: `P-rest-scripting-g2.md` names the eight unverified cards.
+- R6: P-112 `pick: { upTo: 1 }`, as P-101 and P-103.
+- R1: engine fix on branch `fix/prest-r1` (DON!! −N picker lookahead), merged separately.
