@@ -44,9 +44,21 @@ const BACKLOG = new Set(
   ).backlog.map((c) => c.id),
 );
 /** An unscripted card with effect text and a next card in its set, chosen from the data (M6b
- * scripts cards set by set, so a fixed example goes stale). */
+ * scripts cards set by set, so a fixed example goes stale). Since the every-card project
+ * (2026-12-21) every card plays, so this is null and the steps that need one check the
+ * all-scripted state instead; they come back on their own when a new set arrives unscripted. */
 const UNSCRIPTED = (() => {
-  for (const code of ['OP-16', 'OP-15', 'OP-14', 'OP-13', 'OP-12', 'OP-11', 'OP-10', 'OP-09']) {
+  for (const code of [
+    NEWEST_CODE,
+    'OP-16',
+    'OP-15',
+    'OP-14',
+    'OP-13',
+    'OP-12',
+    'OP-11',
+    'OP-10',
+    'OP-09',
+  ]) {
     const cards = load(code);
     const i = cards.findIndex(
       (c, k) =>
@@ -57,7 +69,7 @@ const UNSCRIPTED = (() => {
     );
     if (i >= 0) return { set: code, card: cards[i]!, next: cards[i + 1]! };
   }
-  throw new Error('no unscripted card left in OP-09 to OP-16');
+  return null;
 })();
 
 // A generated 1x1 PNG stands in for card art: tests never touch the network or Bandai art.
@@ -194,13 +206,18 @@ test.describe('card browser', () => {
     await expect(dialog).toBeHidden();
     await expect(page).toHaveURL(/\/cards\?q=OP17-087$/);
     // A link to a card opens it, and Previous/Next walk the results (M1-15).
-    const { set, card, next } = UNSCRIPTED;
+    // With no unscripted card left, the walk uses OP-17's first two cards and checks no warning.
+    const { set, card, next } = UNSCRIPTED ?? { set: 'OP-17', card: op17[0]!, next: op17[1]! };
     await page.goto(`./cards?set=${set}&card=${card.id}`);
     const unscripted = page.getByRole('dialog', { name: card.name });
     await expect(unscripted).toBeVisible();
-    // An unscripted card with an effect carries the per-card warning.
-    await expect(unscripted.getByText('⚠ Effect not automated', { exact: true })).toBeVisible();
-    await expect(unscripted.getByText(/In a game this card plays for its stats/)).toBeVisible();
+    if (UNSCRIPTED) {
+      // An unscripted card with an effect carries the per-card warning.
+      await expect(unscripted.getByText('⚠ Effect not automated', { exact: true })).toBeVisible();
+      await expect(unscripted.getByText(/In a game this card plays for its stats/)).toBeVisible();
+    } else {
+      await expect(unscripted.getByText('Effect not automated')).toHaveCount(0);
+    }
     await page.keyboard.press('PageDown');
     await expect(page.getByRole('dialog', { name: next.name })).toBeVisible();
     await page.getByRole('button', { name: '◂ Previous' }).click();
@@ -484,11 +501,12 @@ test.describe('card browser', () => {
     }) => {
       await serveArt(page);
       await page.setViewportSize({ width: w, height: h });
-      // A set that still has unscripted cards, so "Automated only" narrows it (OP-17 is fully
-      // scripted since M6b).
-      const scope = load(UNSCRIPTED.set);
-      await page.goto(`./cards?set=${UNSCRIPTED.set}`);
-      await expect(status(page)).toHaveText(`${scope.length} cards in ${UNSCRIPTED.set}`);
+      // A set that still has unscripted cards, so "Automated only" narrows it; with none left
+      // (every card plays since 2026-12-21) OP-17, where the filter keeps every card.
+      const SET = UNSCRIPTED?.set ?? 'OP-17';
+      const scope = load(SET);
+      await page.goto(`./cards?set=${SET}`);
+      await expect(status(page)).toHaveText(`${scope.length} cards in ${SET}`);
       const cov = page.getByTestId('coverage');
       await expect(cov).toContainText(`of ${scope.length} cards here play fully`);
       await expect(cov).toContainText('with a scripted effect');
@@ -505,9 +523,10 @@ test.describe('card browser', () => {
       await expect(
         page.getByRole('button', { name: 'Remove filter Automated only' }),
       ).toBeVisible();
-      await expect(status(page)).not.toHaveText(`${before} cards in ${UNSCRIPTED.set}`);
+      if (UNSCRIPTED) await expect(status(page)).not.toHaveText(`${before} cards in ${SET}`);
       const after = Number((await status(page).innerText()).match(/^(\d+)/)![1]);
-      expect(after).toBeLessThan(before);
+      if (UNSCRIPTED) expect(after).toBeLessThan(before);
+      else expect(after).toBe(before);
       expect(after).toBeGreaterThan(0);
       // With "Automated only" on the readout says what the list shows (M10 WP7).
       await expect(cov).toContainText(`${after} automated of ${before} cards`);
@@ -517,9 +536,9 @@ test.describe('card browser', () => {
       // The URL restores it.
       await page.reload();
       await expect(page.getByRole('checkbox', { name: 'Automated only' })).toBeChecked();
-      await expect(status(page)).toHaveText(`${after} cards in ${UNSCRIPTED.set}`);
+      await expect(status(page)).toHaveText(`${after} cards in ${SET}`);
       await page.getByRole('checkbox', { name: 'Automated only' }).uncheck();
-      await expect(status(page)).toHaveText(`${before} cards in ${UNSCRIPTED.set}`);
+      await expect(status(page)).toHaveText(`${before} cards in ${SET}`);
 
       // A scripted card says so in words; a card with no effect says that instead.
       await page.goto('./cards?q=OP17-039');
