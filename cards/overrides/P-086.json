@@ -1,0 +1,22 @@
+{
+  "id": "P-086",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/one-piece/P/P-086_EN.webp",
+      "date": "2026-12-21",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "place 1 Character with 3000 power",
+      "replace": "place 1 of your Characters with 3000 power",
+      "note": "Limitless prints \"1 of your Characters\"; the card is on no official page (2026-12-21). Only your own Character can go to your deck.",
+      "source": "https://onepiece.limitlesstcg.com/cards/P-086"
+    }
+  ],
+  "note": "Not on the official English card list (2026-12-21: promotion and other product pages, cached lists). Text, stats, block 3 read by hand from the Limitless page the data came from (cached .cache/cards/limitless/P-086.html); the only difference is \"1 of your Characters\" (patched). The printed-card scan was not read (no download made); every other field matches the data. Printed keywords: none."
+}
