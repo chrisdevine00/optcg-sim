@@ -12,6 +12,7 @@ import { deriveLive, isNegated, koProtected, restBlocked } from './derive.ts';
 import {
   allHold,
   costIsSecret,
+  donOnField,
   faceUpLifeToDeckBottom,
   matches,
   onPlayNegated,
@@ -264,7 +265,7 @@ function runTurn(d: Draft, f: Extract<Frame, { f: 'turn' }>): void {
     case 'don': {
       setPhase(d, 'don');
       // "If you have any DON!! cards on your field" (held wave G2, OP13-003) is read before placing.
-      const had = donOnField(d, p) > 0;
+      const had = donOnField(d.s, p) > 0;
       // CR 6-4-1: 2 DON!!, or 1 for the first player's first turn (fewer if the deck is short).
       const placed = placeDon(d, p, s.turn === 1 ? 1 : 2);
       // "1 DON!! card placed during your DON!! Phase is given to your Leader" (QA-OP13 Q4), unless
@@ -358,14 +359,6 @@ function runTurn(d: Draft, f: Extract<Frame, { f: 'turn' }>): void {
       return;
     }
   }
-}
-
-/** DON!! on `p`'s field: the cost area plus those given to the Leader and Characters. */
-function donOnField(d: Draft, p: PlayerId): number {
-  const ps = d.ro(p);
-  let n = ps.donActive + ps.donRested;
-  for (const id of [ps.leader, ...ps.characters]) n += d.card(id).don;
-  return n;
 }
 
 function endsAtEndPhase(s: State, m: Modifier): boolean {

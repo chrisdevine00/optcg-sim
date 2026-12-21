@@ -548,23 +548,45 @@ export function Board({ rootRef, ...b }: BoardProps) {
       ),
     );
     const deckN = z.deck.length;
+    // OP15-022 (review m6b-held H2): a deck-out whose loss waits for the end of the turn. Public.
+    const due = view.deckOutDue?.includes(p) ?? false;
     items.push(
-      <button
-        key="deck"
-        type="button"
-        className="z deck"
-        data-zid={mine ? 'deck' : undefined}
-        style={rect(R.deck)}
-        {...item(zk, i++)}
-      >
-        <span className="sr-only">{`${W} deck, ${n(deckN, 'card')}${deckN <= 5 ? ', running low' : ''}`}</span>
-        <span className="vis" aria-hidden="true">
-          <CardBack style={{ inset: 0 }} />
-          <span className={`plate count ${deckN <= 5 ? 'warn' : ''}`} aria-hidden="true">
-            {deckN} <small>{deckN <= 5 ? '⚠ Deck' : 'Deck'}</small>
+      due ? (
+        // Drawn like 0 Life ("next hit loses"): the slot and a plate in the warning colour.
+        <button
+          key="deck"
+          type="button"
+          className="z slot empty warn"
+          data-zid={mine ? 'deck' : undefined}
+          data-testid="deck-out-due"
+          style={rect(R.deck)}
+          {...item(zk, i++)}
+        >
+          <span className="sr-only">{deckName(W, deckN, true)}</span>
+          <span className="vis" aria-hidden="true">
+            <span className="plate warn static">
+              ⚠ {deckN} <small>{DECK_OUT_DUE_PLATE}</small>
+            </span>
           </span>
-        </span>
-      </button>,
+        </button>
+      ) : (
+        <button
+          key="deck"
+          type="button"
+          className="z deck"
+          data-zid={mine ? 'deck' : undefined}
+          style={rect(R.deck)}
+          {...item(zk, i++)}
+        >
+          <span className="sr-only">{deckName(W, deckN, false)}</span>
+          <span className="vis" aria-hidden="true">
+            <CardBack style={{ inset: 0 }} />
+            <span className={`plate count ${deckN <= 5 ? 'warn' : ''}`} aria-hidden="true">
+              {deckN} <small>{deckN <= 5 ? '⚠ Deck' : 'Deck'}</small>
+            </span>
+          </span>
+        </button>
+      ),
     );
     const trashDef = trashTop?.card ? b.cards.get(trashTop.card) : undefined;
     items.push(
@@ -1052,6 +1074,16 @@ function TrashFace({ def, stacked }: { def: Card; stacked: boolean }) {
 }
 
 /** "Your Life, 3 cards, 1 face-up: Nami" (board.md §3.2): face-up Life cards are public. */
+/** The deck plate's words while a deck-out loss is due at the end of the turn (OP15-022). */
+export const DECK_OUT_DUE_PLATE = 'Deck · loses at end of turn';
+
+/** The deck's accessible name: its count, running low, or a loss due at the end of the turn. */
+export function deckName(who: string, count: number, due: boolean): string {
+  const base = `${who} deck, ${n(count, 'card')}`;
+  if (due) return `${base}, loses at the end of this turn (OP15-022)`;
+  return count <= 5 ? `${base}, running low` : base;
+}
+
 export function lifeName(
   who: string,
   life: readonly ViewCard[],

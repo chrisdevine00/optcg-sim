@@ -12,24 +12,40 @@ import type { Draft } from './draft.ts';
 import type { History, State } from './state.ts';
 
 const memo = new WeakMap<object, boolean>();
+const battledMemo = new WeakMap<object, boolean>();
 
-/** Does any card definition in this game read the per-turn history? */
-export function tracksHistory(s: State): boolean {
-  let v = memo.get(s.defs);
+/** Does any card definition in `s.defs` mention one of `keys` (memoised per set of definitions)? */
+function anyDefReads(s: State, cache: WeakMap<object, boolean>, keys: readonly string[]): boolean {
+  let v = cache.get(s.defs);
   if (v === undefined) {
     v = Object.values(s.defs).some((def) => {
       if (def.abilities.length === 0) return false;
       const text = JSON.stringify(def.abilities);
-      return (
-        text.includes('"koedThisTurn"') ||
-        text.includes('"eventsActivatedThisTurn"') ||
-        text.includes('"handTrashedThisTurn"') ||
-        text.includes('"battledThisTurn"')
-      );
+      return keys.some((k) => text.includes(`"${k}"`));
     });
-    memo.set(s.defs, v);
+    cache.set(s.defs, v);
   }
   return v;
+}
+
+/** Does any card definition in this game read the per-turn history? */
+export function tracksHistory(s: State): boolean {
+  return anyDefReads(s, memo, [
+    'koedThisTurn',
+    'eventsActivatedThisTurn',
+    'handTrashedThisTurn',
+    'battledThisTurn',
+  ]);
+}
+
+/**
+ * Does any card definition in this game read `battledThisTurn` (OP12-020)? The battled list is kept
+ * only then (review m6b-held H1): a game whose only history readers are older cards (OP15-002,
+ * ST33-004, OP16-100) keeps the history, state and hash it had before the list existed, so its
+ * saved records still replay under the same ENGINE_VERSION.
+ */
+export function tracksBattles(s: State): boolean {
+  return anyDefReads(s, battledMemo, ['battledThisTurn']);
 }
 
 /** This turn's history (empty on a turn it has no record of). */
@@ -68,7 +84,7 @@ export function recordHandTrashed(d: Draft, owner: PlayerId, n: number): void {
  * before the Damage Step is none). The two cards of a battle are never of the same player.
  */
 export function recordBattle(d: Draft, a: InstanceId, b: InstanceId): void {
-  if (!tracksHistory(d.s)) return;
+  if (!tracksBattles(d.s)) return;
   const add = [
     ...(d.s.cards[b]?.zone === 'characters' ? [a] : []),
     ...(d.s.cards[a]?.zone === 'characters' ? [b] : []),

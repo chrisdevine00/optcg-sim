@@ -581,6 +581,9 @@ export function resultReason(reason: string | undefined, winner: PlayerId, names
   switch (reason) {
     case 'deck out':
       return `${who} deck ran out (CR 9-2-1-2).`;
+    case 'deck out at end of turn':
+      // OP15-022: the deck ran out earlier in the turn; the loss waited for the turn's end.
+      return `${who} deck ran out, and the loss came at the end of the turn (OP15-022).`;
     case 'concede':
       return names.hotseat
         ? `${names.player[loser]} conceded.`

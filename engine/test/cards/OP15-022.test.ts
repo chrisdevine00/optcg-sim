@@ -53,7 +53,7 @@ describe('OP15-022 Brook', () => {
     use(g);
     pick(g, [g.find('p1', 'characters', V.c2)]);
     g.act({ type: 'endTurn' });
-    expect(queries.result(g.state)).toEqual({ winner: 'p2', reason: 'deck out' });
+    expect(queries.result(g.state)).toEqual({ winner: 'p2', reason: 'deck out at end of turn' });
   });
 
   it("its deck reaches 0 on the opponent's turn: it loses at the end of that turn (R9)", () => {
@@ -61,7 +61,7 @@ describe('OP15-022 Brook', () => {
     g.state = applyOp(g.state, { op: 'draw', player: 'p1', n: 1 }).state;
     expect(queries.result(g.state)).toBeNull();
     g.act({ type: 'endTurn' });
-    expect(queries.result(g.state)).toEqual({ winner: 'p2', reason: 'deck out' });
+    expect(queries.result(g.state)).toEqual({ winner: 'p2', reason: 'deck out at end of turn' });
   });
 
   it('QA-OP10 OP10-098: negated when the deck reaches 0, it loses at once', () => {

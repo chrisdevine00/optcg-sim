@@ -138,6 +138,12 @@ export function zoneIds(s: State, p: PlayerId, zone: ZoneName): InstanceId[] {
   }
 }
 
+/** Held wave G3 (OP15-022): the players whose deck-out loss is due at the end of this turn. */
+export function deckOutDueOf(s: State): PlayerId[] {
+  const due = s.deckOutDue;
+  return due ? (['p1', 'p2'] as const).filter((p) => due[p] === s.turn) : [];
+}
+
 export const queries: Queries = {
   decision: (g) => publicDecision(st(g)),
   result: (g) => st(g).result,
@@ -172,9 +178,5 @@ export const queries: Queries = {
       const i = k.indexOf('/');
       return { card: k.slice(0, i), ability: k.slice(i + 1) };
     }),
-  deckOutDue: (g) => {
-    const s = st(g);
-    const due = s.deckOutDue;
-    return due ? (['p1', 'p2'] as const).filter((p) => due[p] === s.turn) : [];
-  },
+  deckOutDue: (g) => deckOutDueOf(st(g)),
 };
