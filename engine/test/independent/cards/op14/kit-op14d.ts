@@ -95,7 +95,7 @@ export const BW = {
   croc8: 'OP04-060',
   /** OP04-072 Mr.5: Purple, cost 7, 8000, no Counter, {Baroque Works}. */
   mr5c7: 'OP04-072',
-  /** P-147 Miss.Valentine: Black, cost 3, 3000, Counter +1000, {Baroque Works}. Different name from [Miss.Valentine(Mikita)]. */
+  /** P-147 Miss.Valentine(Mikita) (Live Action promo): Black, cost 3, 3000, Counter +1000, {Baroque Works}. Same name as OP14-087 since Task 15. */
   valentine: 'P-147',
   /** OP14-087 Miss.Valentine(Mikita): Black, cost 1, 2000, Counter +1000, {Baroque Works}. */
   mikita: 'OP14-087',

@@ -1,0 +1,22 @@
+{
+  "id": "P-142",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-142",
+      "date": "2026-12-21",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "If your {Straw Hat Crew} type Character with 8000 base If your Straw Hat Crew power or less would be K.O.'d, you may trash this Stage instead.",
+      "replace": "If your {Straw Hat Crew} type Character with 8000 base power or less would be K.O.'d, you may trash this Stage instead.",
+      "note": "Garbled upstream (a pasted fragment); rebuilt from the Japanese official list.",
+      "source": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-142"
+    }
+  ],
+  "note": "Not on the official English list; the optcgapi text is garbled. Read by hand from the official Japanese card list (P-142): 'If your {Straw Hat Crew} type Character with an original power of 8000 or less would be K.O.'d, you may place this Stage in the trash instead'. English wording rebuilt from the Japanese in the pattern of OP09-012; Bandai's English print has not been read."
+}
