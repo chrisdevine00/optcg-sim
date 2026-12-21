@@ -200,8 +200,8 @@
     {
      "field": "effectText",
      "kind": "override",
-     "from": "If you have any DON!! cards on your field, 1 DON!! card placed during your DON!! Phase is given to your Leader.\nIf you have 9 or less DON!! cards on your field, give this Leader 2000 power.",
-     "to": "If you have any DON!! cards on your field, 1 DON!! card placed during your DON!! Phase is given to your Leader.\nIf you have 9 or less DON!! cards on your field, give this Leader −2000 power.",
+     "from": "give this Leader 2000 power.",
+     "to": "give this Leader −2000 power.",
      "source": "https://onepiece.limitlesstcg.com/cards/OP13-003"
     }
    ],
