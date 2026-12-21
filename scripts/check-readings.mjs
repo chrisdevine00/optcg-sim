@@ -36,6 +36,33 @@ const NEAR = 0.2;
 
 const SETS = [
   {
+    set: 'P-rest',
+    setNames: ['P', 'OP-14'],
+    notes: /^P-rest-scripting-g\d+\.md$/,
+    audit: 'P-rest.md',
+    wave: 'm6b-wave-prest.md',
+  },
+  {
+    set: 'held',
+    setNames: [
+      'OP-09',
+      'OP-10',
+      'OP-11',
+      'OP-12',
+      'OP-13',
+      'OP-14',
+      'OP-15',
+      'PRB-02',
+      'EB-03',
+      'EB-04',
+      'EB-05',
+      'ST-15',
+    ],
+    notes: /^held-scripting-g[A-Z]\.md$/,
+    audit: 'held.md',
+    wave: 'm6b-wave-held.md',
+  },
+  {
     set: 'OP-08',
     notes: /^OP-08-scripting-g\d+\.md$/,
     audit: 'OP-08.md',
