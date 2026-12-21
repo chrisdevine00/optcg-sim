@@ -13,7 +13,7 @@ import type {
   Selector,
   Zone as SZone,
 } from '@optcg/cards';
-import type { InstanceId, PlayerId } from '../api.ts';
+import type { DonClass, InstanceId, PlayerId } from '../api.ts';
 import type { Ability } from '../abilities.ts';
 import {
   derive,
@@ -602,7 +602,8 @@ export function payable(c: Ctx, costs: readonly Cost[] | undefined, o: PayOption
     if (cands.length < n) return false;
     for (const id of cands.slice(0, n)) used.add(id);
   }
-  return true;
+  // Which DON!! a return takes can decide whether the costs after it can be paid (R1).
+  return donReturnsFit(c, costs, active);
 }
 
 /** Does paying these costs depend on cards hidden from the opponent (a cost paid from hand)? */
@@ -628,6 +629,125 @@ export function reservedActive(costs: readonly Cost[], from: number): number {
       n += k.returnDon.n;
   }
   return n;
+}
+
+/**
+ * The classes `p` may return DON!! from (E-D4), with how many each holds: active cost-area DON!!
+ * less `reserve` (kept for later costs), then rested ones, then each given card in id order.
+ * `activeOnly`: "return N of your active DON!!" (G9).
+ */
+export function donClasses(
+  s: State,
+  p: PlayerId,
+  reserve: number,
+  activeOnly = false,
+): { classes: DonClass[]; counts: number[] } {
+  const ps = s.players[p];
+  const classes: DonClass[] = [];
+  const counts: number[] = [];
+  const add = (cl: DonClass, k: number) => {
+    if (k > 0) {
+      classes.push(cl);
+      counts.push(k);
+    }
+  };
+  add({ from: 'costActive' }, ps.donActive - reserve);
+  if (!activeOnly) {
+    add({ from: 'costRested' }, ps.donRested);
+    for (const id of [ps.leader, ...ps.characters].slice().sort())
+      add({ from: 'given', card: id }, s.cards[id]!.don);
+  }
+  return { classes, counts };
+}
+
+/** The state after `p` returns `v[i]` DON!! from each class `classes[i]` to the DON!! deck. */
+function afterReturn(s: State, p: PlayerId, classes: readonly DonClass[], v: number[]): State {
+  const ps = s.players[p];
+  let active = ps.donActive;
+  let rested = ps.donRested;
+  let total = 0;
+  const cards = { ...s.cards };
+  classes.forEach((cl, i) => {
+    const k = v[i]!;
+    if (k === 0) return;
+    total += k;
+    if (cl.from === 'costActive') active -= k;
+    else if (cl.from === 'costRested') rested -= k;
+    else cards[cl.card] = { ...cards[cl.card]!, don: cards[cl.card]!.don - k };
+  });
+  return {
+    ...s,
+    cards,
+    players: {
+      ...s.players,
+      [p]: { ...ps, donActive: active, donRested: rested, donDeck: ps.donDeck + total },
+    },
+  };
+}
+
+/**
+ * The lookahead of E-D6 for a DON!! return paid before other costs of the same ability (review
+ * m6b-P-rest R1, P-086: DON!! −3, then a Character with 3000 power or more): which DON!! go
+ * changes the field the later costs read (a given DON!! adds power), so only the ways that leave
+ * `later` payable may be picked. Returns the count vectors over `classes` (summing to `n`, at most
+ * `counts[i]` each) that do, most cost-area DON!! first, stopping after `limit` of them; `all` is
+ * whether every way does (then nothing needs narrowing).
+ */
+export function donReturnFits(
+  c: Ctx,
+  classes: readonly DonClass[],
+  counts: readonly number[],
+  n: number,
+  later: readonly Cost[],
+  limit = Infinity,
+): { fits: number[][]; all: boolean } {
+  const fits: number[][] = [];
+  let all = true;
+  const v = classes.map(() => 0);
+  const rest = counts.map((_, i) => counts.slice(i).reduce((a, b) => a + b, 0));
+  const walk = (i: number, left: number): boolean => {
+    if (left === 0) {
+      if (payable({ ...c, s: afterReturn(c.s, c.you, classes, v) }, later)) fits.push([...v]);
+      else all = false;
+      return fits.length < limit;
+    }
+    if (i >= classes.length || rest[i]! < left) return true;
+    for (let k = Math.min(counts[i]!, left); k >= 0; k--) {
+      v[i] = k;
+      const go = walk(i + 1, left - k);
+      v[i] = 0;
+      if (!go) return false;
+    }
+    return true;
+  };
+  walk(0, n);
+  return { fits, all };
+}
+
+/**
+ * Can each DON!! return among `costs` be paid so that the costs after
+ * it stay payable (E-D6, review m6b-P-rest R1)? `active` is the active cost-area DON!! left once a
+ * play cost is paid. The costs before the return are not applied (no script has one there).
+ */
+function donReturnsFit(c: Ctx, costs: readonly Cost[], active: number): boolean {
+  for (let i = 0; i < costs.length - 1; i++) {
+    const k = costs[i]!;
+    let n: number;
+    if ('donMinus' in k) n = k.donMinus;
+    else if ('returnDon' in k && typeof k.returnDon === 'number') n = k.returnDon;
+    else if ('returnDon' in k && typeof k.returnDon === 'object' && 'atLeast' in k.returnDon)
+      n = k.returnDon.atLeast;
+    else continue;
+    const ps = c.s.players[c.you];
+    const s =
+      active === ps.donActive
+        ? c.s
+        : { ...c.s, players: { ...c.s.players, [c.you]: { ...ps, donActive: active } } };
+    const { classes, counts } = donClasses(s, c.you, reservedActive(costs, i + 1));
+    if (donReturnFits({ ...c, s }, classes, counts, n, costs.slice(i + 1), 1).fits.length === 0)
+      return false;
+  }
+  return true;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -768,7 +888,8 @@ function leaderMods(
     | 'cannotSetDon'
     | 'cannotLifeToHand'
     | 'playerCannotAttackTarget'
-    | 'onPlayNegated',
+    | 'onPlayNegated'
+    | 'playerCannotBlock',
 ) {
   const leader = s.players[p].leader;
   return s.mods.filter((m) => m.kind === kind && m.target === leader);
@@ -792,6 +913,10 @@ export const attackBarredForPlayer = (
   leaderMods(s, p, 'playerCannotAttackTarget').some(
     (m) => !!m.filter && matches({ s, you: p, self: attacker, live: false }, target, m.filter),
   );
+
+/** "Your opponent cannot activate [Blocker] during this turn" is in force for `p` (P-rest wave G1). */
+export const blockBarredForPlayer = (s: State, p: PlayerId): boolean =>
+  leaderMods(s, p, 'playerCannotBlock').length > 0;
 
 export const cannotSetDonByCharacter = (s: State, p: PlayerId): boolean =>
   leaderMods(s, p, 'cannotSetDon').length > 0;

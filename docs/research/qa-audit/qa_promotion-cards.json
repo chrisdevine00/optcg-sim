@@ -208,12 +208,16 @@
   {
    "n": 30,
    "card": "P-104",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "With 10 DON!! against the opponent's 9, paying EB01-039 Ragnaraku's DON!! -1 first makes it 9 and 9, so the cost 8 or less Shanks can be K.O.'d.",
+   "test": "engine/test/cards/P-104.test.ts > QA-PROMO Q30: the opponent's DON!! −1 that brings the count from 10 to 9 lets the same effect K.O. it"
   },
   {
    "n": 31,
    "card": "P-106",
-   "verdict": "not-scripted"
+   "verdict": "tested",
+   "about": "The End of Your Turn effect cannot be used when the top Life card is already face-up.",
+   "test": "engine/test/cards/P-106.test.ts > QA-PROMO Q31: not usable when the top Life card is already face-up"
   }
  ]
 }

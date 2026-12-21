@@ -1,5 +1,6 @@
 /** EB03-041 Kujyaku. */
 import { describe, expect, it } from 'vitest';
+import { withAbilities } from '../../src/testing.ts';
 import { accept, BLUE, decline, expectDecision, hand, pick, play, trash, V } from './helpers.ts';
 import { canPick, mk, NAVY, SWORD6, SWORD8 } from './helpers-eb03g2.ts';
 
@@ -18,6 +19,8 @@ describe('EB03-041 Kujyaku', () => {
 
   it('boundary: cost 6 gets it, cost 7 and 8 do not', () => {
     const g = mk({ characters: [ID, SWORD6, SWORD7, SWORD8] }, {}, opp);
+    // P-092 has its own [Opponent's Turn] -3000 since Task 15: strip it, the test is about Kujyaku's +2000.
+    g.state = withAbilities(g.state, SWORD7, []);
     expect(g.power(g.find('p1', 'characters', SWORD6))).toBe(9000);
     expect(g.power(g.find('p1', 'characters', SWORD7))).toBe(7000);
     expect(g.power(g.find('p1', 'characters', SWORD8))).toBe(9000);

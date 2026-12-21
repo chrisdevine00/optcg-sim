@@ -1,0 +1,18 @@
+{
+  "id": "P-079",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+      "date": "2026-10-28",
+      "use": "cross-check"
+    },
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569302",
+      "date": "2026-10-28",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": ["Blocker"],
+  "note": "Fix from the every-card remaining promos audit (2026-12-21, docs/research/m6b-audit/P-rest.md section 5); read by hand against the official list (series 569901 and the PRB-02 reprints in 569302, cached 2026-10-28). Every field matches the data; upstream left the printed [Blocker] out of the keywords."
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P-114",
+  "verified": false,
+  "sources": [
+    {
+      "url": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-114",
+      "date": "2026-12-21",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": ["Blocker"],
+  "note": "Not on the official English list. Text, stats and block read by hand from the official Japanese card list (P-114, block icon 4; [Blocker] and [End of Your Turn] set active if you have active DON!!), and from the Limitless page the data came from (block 4). Matches the data. Unverified (ADR 0007 exception, DECISIONS 2026-12-21): no English official source; text from the official Japanese list and/or Limitless. The English print has not been read."
+}

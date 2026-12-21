@@ -1,0 +1,13 @@
+{
+  "id": "P-090",
+  "verified": true,
+  "sources": [
+    {
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+      "date": "2026-10-28",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "note": "Read by hand against the official English list (series 569901, cached 2026-10-28 in .cache/track-b/official/569901.json); text, stats and block match the data. No printed keyword (every-card Task 15, group 2)."
+}

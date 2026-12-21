@@ -11,6 +11,7 @@ import { attackCostOf, derive } from './derive.ts';
 import {
   allHold,
   attackBarredForPlayer,
+  blockBarredForPlayer,
   attackLock,
   counterOf,
   matches,
@@ -246,6 +247,8 @@ export function check(s: State, player: PlayerId, a: Intent | null): Reason | nu
         return r('An effect says this card cannot be rested, so it cannot block.', 'QA-GR');
       if (derive(s, a.blocker).cannotBlock)
         return r('An effect says this card cannot activate [Blocker].', 'CR 1-3-3');
+      if (blockBarredForPlayer(s, player))
+        return r('An effect says you cannot activate [Blocker] during this turn.', 'CR 1-3-3');
       if (derive(s, b.attacker).keywords.includes('Unblockable'))
         return r('This attacker has [Unblockable]: [Blocker] cannot be activated.', 'CR 10-1-7-1');
       if (derive(s, b.attacker).noBlocker)
@@ -461,6 +464,18 @@ function checkPick(s: State, choice: Choice): Reason | null {
         return r(`Their total ${lim.what ?? 'cost'} must be ${lim.total} or less.`);
     }
   }
+  // A DON!! whose return would leave a later cost of the ability unpayable (E-D6, R1): some allowed
+  // vector must still be reachable in canonical order (the classes before this one are done).
+  if (
+    dec.fits &&
+    !dec.fits.some((v) =>
+      v.every((x, j) => {
+        const n = pickedOf(j) + (j === i ? 1 : 0);
+        return j < i ? x === n : x >= n;
+      }),
+    )
+  )
+    return r('That DON!! is needed to pay a later cost of this effect.', 'CR 8-3-1-3');
   // Completability lookahead: enough candidates must remain to reach the minimum.
   const need = (dec.min ?? 0) - picked.length - 1;
   let room = counts ? counts[i]! - pickedOf(i) - 1 : 0;

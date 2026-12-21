@@ -21,11 +21,7 @@ export const ST01_012: CardScript = {
       effect: [
         {
           do: {
-            restrict: {
-              target: { from: 'characters', owner: 'opponent', filter: { keyword: 'Blocker' } },
-              what: 'cannotActivateBlocker',
-              duration: 'battle',
-            },
+            restrict: { target: 'opponent', what: 'cannotActivateBlocker', duration: 'battle' },
           },
         },
       ],

@@ -5453,8 +5453,14 @@
    "effectText": "[On K.O.] You may add this Character card to your hand.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -5503,7 +5509,7 @@
     "Slash"
    ],
    "types": [
-    "Monsters"
+    "MONSTERS"
    ],
    "rarity": "PR",
    "set": "P",
@@ -5511,9 +5517,23 @@
    "effectText": "[On Play]/[On K.O.] Rest up to 1 of your opponent's Characters with a cost of 4 or less.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569801",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "types",
+     "kind": "override",
+     "from": "[\"Monsters\"]",
+     "to": "[\"MONSTERS\"]",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569801"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "P-072",
@@ -5910,8 +5930,14 @@
    "effectText": "[Once Per Turn] When 2 or more DON!! cards on your field are returned to your DON!! deck, add up to 1 DON!! card from your DON!! deck and rest it. Then, set up to 1 of your purple Stages as active.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -5980,8 +6006,14 @@
    "effectText": "If you have 2 or more rested \"ODYSSEY\" type Characters, this Character gains +1000 power.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569302",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -6112,9 +6144,22 @@
    "block": 3,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[End of Your Turn] If you have 2 or more rested \"ODYSSEY\" type Characters, set this Character as active.",
    "triggerText": null,
-   "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "keywords": [
+    "Blocker"
+   ],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    },
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569302",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -6254,8 +6299,14 @@
    "effectText": "[Activate:Main] You may return this Character to the owner's hand: If you have 3 or more blue \"Cross Guild\" type Characters, play up to 1 \"Cross Guild\" type Character card with a cost of 5 from your hand.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569302",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -6335,8 +6386,14 @@
    "effectText": "[Your Turn] [On Play] If your Leader has the {Cross Guild} type or a type including \"Baroque Works\", place up to 1 of your opponent's Characters with 2000 power or less at the bottom of the owner's deck.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569302",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -6414,8 +6471,14 @@
    "effectText": "[DON!!x1] [When Attacking] You may trash 1 Character card from your hand: Give up to 1 of your opponent's Characters −1000 power during this turn. Then, draw 1 card.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569302",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -6503,8 +6566,14 @@
    "effectText": "This Character cannot attack.\nIf your Leader is [Buggy], all Characters with a cost of 3 or 4 cannot attack.\n[On Play] Play up to 1 \"Cross Guild\" type Character card with a cost of 6 or less from your hand.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569117",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -6571,8 +6640,14 @@
    "effectText": "[On Play] If your Leader has the \"Supernovas\" type and the number of your Life cards is equal to or less than the number of your opponent's Life cards, add up to 1 of your opponent's Characters with a cost of 4 or less to the top or bottom of the owner's Life cards face-up.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569302",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -6706,12 +6781,20 @@
    "rarity": "PR",
    "set": "P",
    "block": 3,
-   "effectText": "[Activate:Main] [Once Per Turn] DON!!-3, You may place 1 Character with 3000 power or more at the bottom of your deck: Play up to 1 \"Heart Pirates\" type Character card with a cost of 4 or less from your hand.",
+   "effectText": "[Activate:Main] [Once Per Turn] DON!!-3, You may place 1 of your Characters with 3000 power or more at the bottom of your deck: Play up to 1 \"Heart Pirates\" type Character card with a cost of 4 or less from your hand.",
    "triggerText": null,
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "place 1 Character with 3000 power",
+     "to": "place 1 of your Characters with 3000 power",
+     "source": "https://onepiece.limitlesstcg.com/cards/P-086"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "P-086",
@@ -6961,8 +7044,14 @@
    "effectText": "[Opponent's Turn] [On K.O.] DON!! −1: Play up to 1 \"Big Mom Pirates\" type Character card with a cost equal to or less than the number of DON!! cards on your opponent's field other than [Charlotte Smoothie] from your hand.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -7018,12 +7107,26 @@
    "rarity": "PR",
    "set": "P",
    "block": 3,
-   "effectText": "[On Play] Play-up to 1 \"Neptunian\" or \"Fish-Man Island\" type Character card with a cost of 5 or less from your hand.\n[Activate: Main] You may rest this Character: Up to 1 of your \"Neptunian\" type Characters can attack Characters on the turn in which it is played.",
+   "effectText": "[On Play] Play up to 1 \"Neptunian\" or \"Fish-Man Island\" type Character card with a cost of 5 or less from your hand.\n[Activate: Main] You may rest this Character: Up to 1 of your \"Neptunian\" type Characters can attack Characters on the turn in which it is played.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "[On Play] Play-up to 1",
+     "to": "[On Play] Play up to 1",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569901"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "P-091",
@@ -7082,8 +7185,14 @@
    "effectText": "[Opponent's Turn] Give this Character −3000 power.\n[When Attacking] If your Leader has the \"Navy\" type, your Leader's base power becomes 7000 until the end of your opponent's next turn.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -7223,8 +7332,14 @@
    "effectText": "[On Play] Draw 1 card and trash 1 card from your hand.\n[Activate:Main] [Once Per Turn] Give up to 1 rested DON!! card to 1 of your [Nami] cards",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -7284,8 +7399,14 @@
    "effectText": "[On Play]/[When Attacking] Your opponent cannot activate [Blocker] during this turn.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -7344,9 +7465,17 @@
    "block": 3,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] If you do not have 5 Characters with a cost of 5 or more, place this Character at the bottom of the owner's deck.",
    "triggerText": null,
-   "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "keywords": [
+    "Blocker"
+   ],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -7403,12 +7532,26 @@
    "rarity": "PR",
    "set": "P",
    "block": 3,
-   "effectText": "[When Attacking] DON!! −10 (You may return the specified number of DON!! cards from your field to your DON!! deck.): Set this character as active.",
+   "effectText": "[When Attacking] DON!! −10 (You may return the specified number of DON!! cards from your field to your DON!! deck.): Set this Character as active.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "Set this character as active.",
+     "to": "Set this Character as active.",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569901"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "P-099",
@@ -7477,8 +7620,14 @@
    "effectText": "[When Attacking] Negate the effects of your opponent's Leader and all of their Characters during this turn.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -7547,9 +7696,17 @@
    "block": 4,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] Give up to 1 rested DON!! card to your Leader.",
    "triggerText": null,
-   "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "keywords": [
+    "Blocker"
+   ],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -7628,8 +7785,14 @@
    "effectText": "[On Play] If your Leader has the {Straw Hat Crew} type, set up to 2 of your DON!! cards as active.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -7708,8 +7871,14 @@
    "effectText": "[On Play] Draw 2 cards and place 2 cards from your hand at the top or bottom of your deck in any order. Then, give up to 1 rested DON!! card to your Leader.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -7790,8 +7959,14 @@
    "effectText": "If either you or your opponent has 10 DON!! cards on the field, this Character cannot be removed from the field by your opponent's effects.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -7868,8 +8043,14 @@
    "effectText": "If your Leader has the {Revolutionary Army} type, this Character gains [Blocker] and +4 cost.\n[On Play] You may add 1 card from the top or bottom of your Life cards to your hand: Give up to 1 rested DON!! card to your Leader or 1 of your Characters.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569115",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -7959,8 +8140,14 @@
    "effectText": "[End of Your Turn] You may turn 1 card from the top of your Life cards face-up: Set up to 1 of your {Egghead} type Characters as active.",
    "triggerText": "Draw 1 card and K.O. up to 1 of your opponent's Characters with a cost of 2 or less.",
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -8040,8 +8227,14 @@
    "effectText": "[On Play] If either you or your opponent has 10 DON!! cards on the field, your Leader gains +2000 power until the end of your opponent's next End Phase.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569117",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -8227,8 +8420,14 @@
    "effectText": "[Once Per Turn] If your {Straw Hat Crew} type Character would be removed from the field by your opponent's effect, you may rest 1 of your DON!! cards instead.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -8287,8 +8486,14 @@
    "effectText": "[On Play] If your Leader is [Nami], give up to 1 rested DON!! card to your Leader. Then, play up to 1 Character card with a cost of 2 or less from your hand.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -8345,11 +8550,25 @@
    "set": "P",
    "block": 4,
    "effectText": "[DON!!x2] [Opponent's Turn] This Character gains [Blocker] and +2000 power.",
-   "triggerText": "K.O up to 1 of your opponent's Characters with a cost of 3 or less.",
+   "triggerText": "K.O. up to 1 of your opponent's Characters with a cost of 3 or less.",
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "triggerText",
+     "kind": "override",
+     "from": "K.O up to 1",
+     "to": "K.O. up to 1",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569901"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "P-113",
@@ -8407,7 +8626,9 @@
    "block": 4,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[End of Your Turn] If you have any active DON!! cards, set this Character as active.",
    "triggerText": null,
-   "keywords": [],
+   "keywords": [
+    "Blocker"
+   ],
    "verified": false,
    "verifiedBy": [],
    "textFixes": [],
@@ -8455,12 +8676,26 @@
    "rarity": "PR",
    "set": "P",
    "block": 4,
-   "effectText": "[On Play] Give up to 1-rested DON!! card to your Leader or 1 of your Characters.",
+   "effectText": "[On Play] Give up to 1 rested DON!! card to your Leader or 1 of your Characters.",
    "triggerText": "Play up to 1 yellow Character card with 5000 power or less and a [Trigger] from your hand.",
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
-   "textFixes": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-10-28",
+     "use": "cross-check"
+    }
+   ],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "Give up to 1-rested DON!!",
+     "to": "Give up to 1 rested DON!!",
+     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569901"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "P-115",
@@ -8577,8 +8812,14 @@
    "effectText": "Under the rules of this game, you can only include \"East Blue\" type cards in your deck and when your deck is reduced to 0, you win the game instead of losing.\n[DON!! x1] When this Leader's attack deals damage to your opponent's Life, you may trash 1 card from the top of your deck.",
    "triggerText": null,
    "keywords": [],
-   "verified": false,
-   "verifiedBy": [],
+   "verified": true,
+   "verifiedBy": [
+    {
+     "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
+     "date": "2026-12-21",
+     "use": "cross-check"
+    }
+   ],
    "textFixes": [],
    "artworks": [
     {
@@ -8798,12 +9039,20 @@
    "rarity": "PR",
    "set": "P",
    "block": null,
-   "effectText": "[Activate:Main] Give up to 1 rested DON!! card to 1 of your {Land of Wano} type Leader or Character cards.",
+   "effectText": "[Activate: Main] You may rest this Character: Give up to 1 rested DON!! card to your {Straw Hat Crew} type Leader or 1 of your {Straw Hat Crew} type Characters.",
    "triggerText": null,
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "[Activate:Main] Give up to 1 rested DON!! card to 1 of your {Land of Wano} type Leader or Character cards.",
+     "to": "[Activate: Main] You may rest this Character: Give up to 1 rested DON!! card to your {Straw Hat Crew} type Leader or 1 of your {Straw Hat Crew} type Characters.",
+     "source": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-136"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "P-136",
@@ -8897,12 +9146,20 @@
    "rarity": "PR",
    "set": "P",
    "block": null,
-   "effectText": "[On Play] Give up to 1 rested DON!! card to your Leader or 1 of your Characters.\n[DON!!×1] [When Attacking] Draw 1 card.",
+   "effectText": "[On Play] Give up to 1 rested DON!! card to your Leader or 1 of your Characters.\n[DON!! x1] [When Attacking] Draw 1 card.",
    "triggerText": null,
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "[DON!!×1]",
+     "to": "[DON!! x1]",
+     "source": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-139"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "P-139",
@@ -8949,7 +9206,9 @@
    "block": null,
    "effectText": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] Give up to 2 rested DON!! cards to your Leader or 1 of your Characters.",
    "triggerText": null,
-   "keywords": [],
+   "keywords": [
+    "Blocker"
+   ],
    "verified": false,
    "verifiedBy": [],
    "textFixes": [],
@@ -8995,12 +9254,20 @@
    "rarity": "PR",
    "set": "P",
    "block": null,
-   "effectText": "If your {Straw Hat Crew} type Character with 8000 base If your Straw Hat Crew power or less would be K.O.'d, you may trash this Stage instead.",
+   "effectText": "If your {Straw Hat Crew} type Character with 8000 base power or less would be K.O.'d, you may trash this Stage instead.",
    "triggerText": null,
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "If your {Straw Hat Crew} type Character with 8000 base If your Straw Hat Crew power or less would be K.O.'d, you may trash this Stage instead.",
+     "to": "If your {Straw Hat Crew} type Character with 8000 base power or less would be K.O.'d, you may trash this Stage instead.",
+     "source": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-142"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "P-142",
@@ -9025,7 +9292,7 @@
   },
   {
    "id": "P-147",
-   "name": "Miss.Valentine",
+   "name": "Miss.Valentine(Mikita)",
    "category": "Character",
    "colors": [
     "Black"
@@ -9043,12 +9310,27 @@
    "rarity": "PR",
    "set": "P",
    "block": null,
-   "effectText": "If there is a Character with a cost of 0 or with a cost of 8 or more, this Character-gains +2000 power.\n[On K.O.] Add up to 1 Character card with a type including \"Baroque Works\" from your trash to your hand.",
+   "effectText": "If there is a Character with a cost of 0 or with a cost of 8 or more, this Character gains +2000 power.\n[On K.O.] Add up to 1 Character card with a type including \"Baroque Works\" from your trash to your hand.",
    "triggerText": null,
    "keywords": [],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Miss.Valentine",
+     "to": "Miss.Valentine(Mikita)",
+     "source": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-147"
+    },
+    {
+     "field": "effectText",
+     "kind": "override",
+     "from": "this Character-gains +2000 power",
+     "to": "this Character gains +2000 power",
+     "source": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-147"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "P-147",
@@ -9075,7 +9357,7 @@
   },
   {
    "id": "P-148",
-   "name": "Mr.3",
+   "name": "Mr.3(Galdino)",
    "category": "Character",
    "colors": [
     "Black"
@@ -9095,10 +9377,20 @@
    "block": null,
    "effectText": "[Blocker]\n[Activate:Main] [Once Per Turn] If there is a Character with a cost of 0 or with a cost of 8 or more, give up to 1 rested DON!! card to your Leader or 1 of your Characters.",
    "triggerText": null,
-   "keywords": [],
+   "keywords": [
+    "Blocker"
+   ],
    "verified": false,
    "verifiedBy": [],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "name",
+     "kind": "override",
+     "from": "Mr.3",
+     "to": "Mr.3(Galdino)",
+     "source": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-148"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "P-148",

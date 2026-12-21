@@ -6,6 +6,7 @@ import { validateCard } from '../src/validate.ts';
 import { loadScriptIndex } from '../scripts/diff.ts';
 import { loadOverrides } from '../scripts/overrides.ts';
 import { metaIds } from '../scripts/verify-meta.ts';
+import { UNVERIFIED_SCRIPTED } from './unverified-scripted.ts';
 
 const root = new URL('../', import.meta.url);
 const json = <T>(p: string) => JSON.parse(readFileSync(new URL(p, root), 'utf8')) as T;
@@ -133,9 +134,16 @@ describe('meta-list cards (PLAN M1 done criteria)', () => {
     // Reads every override file: slow under heavy machine load (timed out at 5 s with six agents running).
   }, 30_000);
 
-  it('every scripted card is verified (none scripted yet)', () => {
+  it('every scripted card is verified, apart from the listed ADR 0007 exceptions', () => {
     const scripted = loadScriptIndex(new URL('effects/', root).pathname);
-    expect([...scripted].filter((id) => !cards.get(id)?.verified)).toEqual([]);
+    expect(
+      [...scripted].filter((id) => !cards.get(id)?.verified && !UNVERIFIED_SCRIPTED.has(id)),
+    ).toEqual([]);
+    // Each exception is scripted and really unverified, so the list cannot go stale.
+    for (const id of UNVERIFIED_SCRIPTED) {
+      expect(scripted.has(id), id).toBe(true);
+      expect(cards.get(id)?.verified, id).toBe(false);
+    }
   });
 });
 

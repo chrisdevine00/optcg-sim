@@ -43,6 +43,8 @@ export const DECK_RULES: Readonly<Record<CardId, RulesClause[]>> = {
   'OP01-075': [{ anyNumberInDeck: true }],
   // OP13-079 Imu: "you cannot include Events with a cost of 2 or more in your deck".
   'OP13-079': [{ deckRestriction: { all: [{ category: ['Event'] }, { cost: { gte: 2 } }] } }],
+  // P-117 Nami: "you can only include "East Blue" type cards in your deck".
+  'P-117': [{ deckRestriction: { not: { type: 'East Blue' } } }],
 };
 
 /**

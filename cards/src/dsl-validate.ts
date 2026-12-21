@@ -183,6 +183,8 @@ export const IMPLEMENTED = {
     'attackCost',
     // Held wave G4: "your [On Play] effects are negated", on a player (OP09-081).
     'onPlayNegated',
+    // P-rest wave G1: "your opponent cannot activate [Blocker] during this turn" on a player (P-097).
+    'playerCannotActivateBlocker',
   ],
   nums: [
     'count',
@@ -1619,6 +1621,7 @@ function action(c: Ctx, path: string, v: unknown): void {
           w !== 'cannotDrawByOwnEffects' &&
           w !== 'cannotAddLifeToHandByOwnEffects' &&
           w !== 'onPlayNegated' &&
+          w !== 'cannotActivateBlocker' &&
           !(
             isObj(w) &&
             ('cannotPlay' in w || 'cannotSetDonActive' in w || 'cannotAttackTarget' in w)
@@ -1627,8 +1630,14 @@ function action(c: Ctx, path: string, v: unknown): void {
           err(
             c,
             `${p}.what`,
-            'a restriction on a player is cannotDrawByOwnEffects, cannotAddLifeToHandByOwnEffects, onPlayNegated, cannotPlay, cannotSetDonActive or cannotAttackTarget',
+            'a restriction on a player is cannotDrawByOwnEffects, cannotAddLifeToHandByOwnEffects, onPlayNegated, cannotActivateBlocker, cannotPlay, cannotSetDonActive or cannotAttackTarget',
           );
+        // P-rest wave G1: none of that player's cards may block, those played later included.
+        if (
+          w === 'cannotActivateBlocker' &&
+          !has(IMPLEMENTED.restrictions, 'playerCannotActivateBlocker')
+        )
+          err(c, `${p}.what`, 'cannotActivateBlocker on a player is not implemented yet');
         // Your own effects (G60): only you can be barred from your own effects' Life moves.
         if (w === 'cannotAddLifeToHandByOwnEffects' && x.target !== 'you')
           err(c, `${p}.target`, 'cannotAddLifeToHandByOwnEffects restricts you');

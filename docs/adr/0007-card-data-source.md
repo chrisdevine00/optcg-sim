@@ -26,3 +26,6 @@ A scheduled bulk fetch is allowed: `update.yml` may call the optcgapi.com bulk e
 
 ## Addendum, 2026-11-27 (ADR 0015)
 A product optcgapi.com does not have yet may be read from its Limitless card pages (`LIMITLESS_PRODUCTS` in `cards/scripts/sources.ts`; OP-18 first), through the same normalizer. optcgapi stays the primary source and wins per card as soon as it has the card. Those cards record `dataSource: "limitless"` and have no image until optcgapi has them.
+
+## Addendum, 2026-12-21 (DECISIONS 2026-12-21)
+Nine promos with no English official source (P-086, P-114, P-136, P-138, P-139, P-140, P-142, P-147, P-148) are scripted with `verified: false`, read from the official Japanese card list and/or Limitless. They are listed by ID in `cards/test/unverified-scripted.ts`, the only exception to "CI requires every scripted card to be verified". A card leaves the list when its English print is read.

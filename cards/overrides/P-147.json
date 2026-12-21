@@ -1,0 +1,29 @@
+{
+  "id": "P-147",
+  "verified": false,
+  "sources": [
+    {
+      "url": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-147",
+      "date": "2026-12-21",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": [],
+  "fields": {
+    "name": {
+      "value": "Miss.Valentine(Mikita)",
+      "upstream": "Miss.Valentine",
+      "source": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-147"
+    }
+  },
+  "textPatches": [
+    {
+      "field": "effectText",
+      "find": "this Character-gains +2000 power",
+      "replace": "this Character gains +2000 power",
+      "note": "Stray hyphen upstream.",
+      "source": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-147"
+    }
+  ],
+  "note": "Not on the official English list; text read by hand from the official Japanese card list (P-147: Miss.Valentine(Mikita), cost 3, 3000, B.W type). Name has the parenthesis the other printings carry; stray hyphen in the first sentence removed. Unverified (ADR 0007 exception, DECISIONS 2026-12-21): no English official source; text from the official Japanese list and/or Limitless. The English print has not been read."
+}

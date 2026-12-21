@@ -1,0 +1,20 @@
+{
+  "id": "P-148",
+  "verified": false,
+  "sources": [
+    {
+      "url": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-148",
+      "date": "2026-12-21",
+      "use": "cross-check"
+    }
+  ],
+  "keywords": ["Blocker"],
+  "fields": {
+    "name": {
+      "value": "Mr.3(Galdino)",
+      "upstream": "Mr.3",
+      "source": "https://www.onepiece-cardgame.com/cardlist/?freewords=P-148"
+    }
+  },
+  "note": "Not on the official English list; text read by hand from the official Japanese card list (P-148: Mr.3(Galdino), [Blocker], [Activate: Main] [Once Per Turn] if a cost 0 or 8+ Character exists, give up to 1 rested DON!!). Name has the parenthesis; keyword added. Unverified (ADR 0007 exception, DECISIONS 2026-12-21): no English official source; text from the official Japanese list and/or Limitless. The English print has not been read."
+}
