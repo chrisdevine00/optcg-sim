@@ -2,7 +2,7 @@
 
 A reading is a card text with no official ruling, where we picked the meaning best supported by the rules, the Q&A and similar cards. Each item below asks one question. The **Default** is what the game does now; answer "keep", or give the other answer (or your own). A different answer becomes a script change with a test, recorded against the row in `docs/OPEN-QUESTIONS.md`.
 
-There are 377 items: all 376 rows of "Readings taken (every-card project)" in `docs/OPEN-QUESTIONS.md`, plus open question Q-T1 (OP-13). Sets run from most played to least, by total play weight in `cards/data/play-frequency.json` (the weights `cards/scripts/coverage-report.ts` uses); sets with no weight come last, newest first. In each set, items that change ordinary play come first; those under "Less likely to matter" are nearly settled by an official ruling or only matter in rare board states (89 items in all). One row covers both EB-05 and OP-11 cards and sits under EB-05.
+**Walked through with the owner on 2026-12-21:** every item with no "Owner" line was kept as the default (the owner answered the open ones and confirmed the principles; the rest were checked against them). There are 377 items: all 376 rows of "Readings taken (every-card project)" in `docs/OPEN-QUESTIONS.md`, plus open question Q-T1 (OP-13). Sets run from most played to least, by total play weight in `cards/data/play-frequency.json` (the weights `cards/scripts/coverage-report.ts` uses); sets with no weight come last, newest first. In each set, items that change ordinary play come first; those under "Less likely to matter" are nearly settled by an official ruling or only matter in rare board states (89 items in all). One row covers both EB-05 and OP-11 cards and sits under EB-05.
 
 ## OP-15 (1 reading)
 

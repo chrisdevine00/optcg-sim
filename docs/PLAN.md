@@ -33,7 +33,7 @@ Phases 3 and 4 still come before any engine or UI code beyond scaffolding.
 | 15 | M4b Effects breadth: the other 10 archetypes (about 147 cards), DSL additions | breadth | 14 | 85 |
 | 16 | M5b AI breadth: Warlord, Emperor, 12 playbooks with assertions, nightly strength CI | breadth | 15 | 60 |
 | 17 | M6 Deck builder | breadth | 8, 15 | 14 |
-| 17b | **M6b Card pool and live updates:** every Standard-legal card scripted and tested in set batches, `meta:update`, a scheduled update workflow that opens PRs, app update prompt, AI default playbook for any leader | breadth | 16, 17 | 1,000–1,100 |
+| 17b | **M6b Card pool and live updates:** every Standard-legal card scripted and tested in set batches, `meta:update`, a scheduled update workflow that opens PRs, app update prompt, AI default playbook for any leader. **Card pool done 2026-12-22** (every English card released by 2026-12-18 plays fully; Amendment A2; STATUS "Every-card project") | breadth | 16, 17 | 1,000–1,100 |
 | 18 | M7 Tutorial and the rest of the coach (hint as a line, why, blunder warning, tempo meter); owner usability session 2 | breadth | 16 | 40 |
 | 19 | M8 Review breadth: every flag category, timeline, restore and replay, local save, analysis time cap | breadth | 16 | 30 |
 | 20 | M9 Meta explorer, matchup grid, four drills (puzzles drawn from real review flags), rules reference, progress with "what to work on next" | breadth | G, 16, 17 | 40 |

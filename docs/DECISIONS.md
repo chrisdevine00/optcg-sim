@@ -2,6 +2,12 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-22 — The every-card project is done
+
+- **Context:** PLAN Amendment A2 (2026-12-18): every English card released by 2026-12-18 must play fully, in Standard and Extra Regulation, so friends can bring the decks they own.
+- **Decision:** the project is closed. `cards:report` shows 100% of the 3,024 English cards playing (the 10 unknown-legality cards are not counted; the nine promos with no English source play from the Japanese text under the ADR 0007 addendum). The nightly is green. The owner went through the readings on 2026-12-21: 4 readings changed directly, about 20 more changed by the principles the owner confirmed (entries above), and every other row is marked "owner: kept" in `docs/OPEN-QUESTIONS.md`.
+- **Rejected:** keeping the project open until the nine promos are verified from an English source (they play, and their rows say so); asking all 377 readings one at a time (the owner asked to be asked only the open ones).
+
 ## 2026-12-21 — Owner's readings, batch A: costs are not effects, and "If X, A. Then, B." (owner)
 
 - **Context:** walk-through items OP-08.10 Shakuyaku, OP-08.14 Moby Dick, OP-07.2 Hancock, OP-06.24 Aramaki (with OP06-102, -111, -114), OP-05.8, OP-04.30 and OP-13.5 (Q-T1). The engine treated a cost as part of the effect for removal (RL-16, G29, OP-06 wave G1, audit R4): a removal paid as a cost triggered "removed by your effect" watchers, an opponent's cost was blocked by "cannot be removed by your opponent's effects" and offered to their "if this would be removed by your opponent's effect" replacements.
