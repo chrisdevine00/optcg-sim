@@ -101,21 +101,31 @@ export class GameRoom extends DurableObject<Env> {
     return new Response('Not found', { status: 404 });
   }
 
+  /**
+   * Over RPC, from the group: is there an unfinished game of exactly these seats here? It changes
+   * nothing, and does not count as somebody being here.
+   */
+  async isPlayedBy(seats: RoomInit['seats']): Promise<boolean> {
+    const mine = this.store.read('seats');
+    return !this.isOver() && SEATS.every((seat) => mine?.[seat].token === seats[seat].token);
+  }
+
   override async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer): Promise<void> {
     const msg = readGameMessage(raw);
     if (msg === null) return;
     if (typeof msg === 'string') return this.refuse(ws, msg);
     const lookup = await ready;
+    let wasOver = false;
     try {
+      wasOver = this.isOver();
       this.receive(ws, msg, lookup);
       this.settle();
     } catch {
-      const line = 'GameRoom: a message failed';
-      // A `hello` never changes the game, so nobody else missed anything. Closing the other player too
-      // would start their wait again each time, and a seat that always fails could keep them from
-      // ever ending the game.
-      if (msg.t === 'hello') this.failed(line, [ws]);
-      else this.failed(line, [ws, ...this.players()]);
+      // The one thing a `hello` can change is that a game this build cannot play on ends. But for
+      // that, nobody else missed anything. Closing the other player too would start their wait again
+      // each time, and a seat that always fails could keep them from ever ending the game.
+      const alone = msg.t === 'hello' && this.isOver() === wasOver;
+      this.failed('GameRoom: a message failed', alone ? [ws] : [ws, ...this.players()]);
     }
   }
 
@@ -184,6 +194,10 @@ export class GameRoom extends DurableObject<Env> {
       case 'saved':
         return this.saved(ws, seat);
     }
+  }
+
+  private isOver(): boolean {
+    return this.store.read('over') !== undefined;
   }
 
   /** The link was reset since this game was made. Its players are gone from the group there is now. */

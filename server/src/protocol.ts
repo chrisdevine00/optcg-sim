@@ -35,7 +35,9 @@ export interface Member {
 
 /**
  * Why the server said no. `busy`: the challenged member is offline, playing or not in the group, or
- * the sender is playing. `limit`: the group is full, or a game could not be made just now.
+ * the sender is playing. `limit`: the group is full, or a game could not be made just now (then it
+ * follows `answered` with `accept: false`). `bad-link`, from a game room: the game belongs to an old
+ * link. That is its answer to every message.
  */
 export type RefusalCode =
   | 'bad-link'
@@ -93,7 +95,8 @@ export type GroupServerMsg =
   /**
    * The end of a challenge, to every device of both. `accept: false`: declined, withdrawn, replaced,
    * expired after 2 minutes, or one of the two is now in another game. `game`: only to the two devices
-   * that hold a seat in it, the one that challenged and the one that accepted.
+   * that hold a seat in it, the one that challenged and the one that accepted. It can come twice, or
+   * name a challenge the client does not know (any more): then there is nothing to do.
    */
   | { t: 'answered'; challenge: string; accept: boolean; game?: string }
   | Refused;

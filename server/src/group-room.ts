@@ -24,11 +24,19 @@ import { randomHex } from './random.ts';
 import { refusal } from './refusals.ts';
 import { SEATS, type RoomInit } from './room-store.ts';
 import { acceptSocket, answerPings, isUpgrade, send, sendText } from './sockets.ts';
-import { CHALLENGE_MS, groupDueTimes, MAKING_MS, REMEMBER_MS, SILENT_MS } from './timing.ts';
+import {
+  CHALLENGE_MS,
+  groupDueTimes,
+  KEPT_MS,
+  MAKING_MS,
+  REMEMBER_MS,
+  SILENT_MS,
+} from './timing.ts';
 import { within } from './within.ts';
 
 /** The pause after a failure in what the group does unasked. */
 const ALARM_RETRY_MS = 60_000;
+const ROOM_AWAY = 'GroupRoom: a call to a game room failed';
 
 type Message<T extends GroupClientMsg['t']> = Extract<GroupClientMsg, { t: T }>;
 
@@ -105,7 +113,7 @@ export class GroupRoom extends DurableObject<Env> implements GameGroup {
     try {
       attach(ws, { ...attached(ws), at: Date.now() });
       this.tidy();
-      // This may have been the last moment of an old group.
+      // Sent before it heard that it was closed, maybe by an old group that has just deleted itself.
       if (ws.readyState !== WebSocket.OPEN) return;
       if (typeof msg === 'string') this.refuse(ws, msg);
       else await this.receive(ws, msg);
@@ -125,9 +133,10 @@ export class GroupRoom extends DurableObject<Env> implements GameGroup {
     this.settle(ws);
   }
 
-  override alarm(): void {
+  override async alarm(): Promise<void> {
     this.alarmAt = undefined;
     try {
+      if (groupDueTimes(this.store, []).check <= Date.now()) await this.check();
       this.settle();
     } catch {
       // Not passed on: the runtime tries a failing alarm only a few times.
@@ -171,15 +180,11 @@ export class GroupRoom extends DurableObject<Env> implements GameGroup {
     void this.ctx.storage.setAlarm(at);
   }
 
-  /** Everything whose time has come. */
+  /** Everything whose time has come, but for the weekly check: that one waits for others (`alarm`). */
   private tidy(gone?: WebSocket): void {
     const { store } = this;
     const now = Date.now();
     const due = groupDueTimes(store, this.heard(gone));
-    if (due.check <= now) {
-      if (!this.isCurrent()) return this.wipe();
-      store.write({ checked: now });
-    }
     if (due.silent <= now)
       for (const ws of this.open(gone))
         if (this.heardFrom(ws) + SILENT_MS <= now) ws.close(1001, 'Silent');
@@ -200,6 +205,37 @@ export class GroupRoom extends DurableObject<Env> implements GameGroup {
 
   private isCurrent(): boolean {
     return this.hash !== null && this.ctx.id.equals(this.env.GROUP.idFromName(this.hash));
+  }
+
+  /** Once a week: is this still the current group, and are its older games still played? */
+  private async check(): Promise<void> {
+    // First, so that what happens during the wait does not start it again.
+    this.store.write({ checked: Date.now() });
+    // No secret at all is a mistake in the setup, not a reset: nothing is deleted over it.
+    if (this.hash === null) return;
+    if (!this.isCurrent()) return this.wipe();
+    await this.dropEnded();
+  }
+
+  /**
+   * A room says when its game is over, but not for ever: it gives up after 7 days, and says nothing
+   * while the secret is another one. So the room of each game that old is asked. One that does not
+   * answer is asked again at the next check.
+   */
+  private async dropEnded(): Promise<void> {
+    const old = Object.entries(this.store.read('games') ?? {}).filter(
+      ([, game]) => game.at + KEPT_MS <= Date.now(),
+    );
+    await Promise.all(
+      old.map(async ([id, { seats }]) => {
+        const played = await within(
+          () => this.env.GAME.get(this.env.GAME.idFromString(id)).isPlayedBy(seats),
+          ROOM_AWAY,
+        );
+        // `forget` reads what is saved by now.
+        if (played === false) this.forget(id);
+      }),
+    );
   }
 
   /** The link was reset, and this is the group of the old one: nobody can come back to it. */
@@ -473,7 +509,7 @@ export class GroupRoom extends DurableObject<Env> implements GameGroup {
       const room = this.env.GAME.get(this.env.GAME.idFromString(id));
       const body = JSON.stringify(init);
       return (await room.fetch('https://game/init', { method: 'POST', body })).status;
-    }, 'GroupRoom: a call to a game room failed');
+    }, ROOM_AWAY);
     // 409: it was made before, and only the answer was lost.
     const ok = status === 204 || status === 409;
     const games = store.read('games') ?? {};

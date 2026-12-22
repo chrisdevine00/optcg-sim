@@ -11,6 +11,11 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GroupRoom", "GameRoom"] }],
   "vars": { "DATA_VERSION": "dev" },
-  // No invocation logs: they hold each request's address, and the group's secret is in it.
-  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
+  // The group's secret is in the query of a request's address: no invocation logs, which hold the
+  // address, and no query in anything else that does.
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": { "enabled": true, "invocation_logs": false },
+  },
 }

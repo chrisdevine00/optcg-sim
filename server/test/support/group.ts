@@ -1,7 +1,8 @@
 /** Test support: the group, and fake members on real WebSockets. */
 import { listDurableObjectIds, runInDurableObject } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
-import { expect } from 'vitest';
+import { expect, vi } from 'vitest';
+import { GameRoom } from '../../src/game-room.ts';
 import { groupHash } from '../../src/group-secret.ts';
 import type { GroupStored } from '../../src/group-store.ts';
 import type {
@@ -18,6 +19,18 @@ export async function newGames(): Promise<() => Promise<string[]>> {
   const all = async () => (await listDurableObjectIds(env.GAME)).map(String);
   const before = new Set(await all());
   return async () => (await all()).filter((id) => !before.has(id)).sort();
+}
+
+/** From now on every game room waits before it is made, until the function given is called. */
+export function holdRooms(): () => void {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  const real = GameRoom.prototype.fetch;
+  vi.spyOn(GameRoom.prototype, 'fetch').mockImplementation(async function (this: GameRoom, req) {
+    await held;
+    return real.call(this, req);
+  });
+  return release;
 }
 
 export type GroupMsg<T extends GroupServerMsg['t']> = Extract<GroupServerMsg, { t: T }>;

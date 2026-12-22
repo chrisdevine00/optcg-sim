@@ -31,6 +31,8 @@ const key = (name: string): string =>
   name
     .normalize('NFKC')
     .replace(/\p{Default_Ignorable_Code_Point}/gu, '')
+    // Again: a letter and its accent may have been apart only by what is gone now.
+    .normalize('NFKC')
     .trim()
     .toLowerCase();
 

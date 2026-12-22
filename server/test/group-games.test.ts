@@ -5,8 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameRoom } from '../src/game-room.ts';
 import type { NewGame } from '../src/group-link.ts';
 import { groupHash } from '../src/group-secret.ts';
-import { KEPT_MS, REMEMBER_MS } from '../src/timing.ts';
-import { Friend, groupOf, kept, newGames } from './support/group.ts';
+import { CHECK_MS, KEPT_MS, REMEMBER_MS } from '../src/timing.ts';
+import { Friend, groupAlarm, groupOf, holdRooms, kept, newGames } from './support/group.ts';
 import {
   actOf,
   Client,
@@ -97,6 +97,37 @@ describe('newGame and gameDone', () => {
     const other = await askFor(ana, ben, ask.game);
     other.init.seats.p2.token = 'not a token of theirs';
     expect(await group.newGame(other)).toEqual({ ok: false, code: 'bad-link' });
+    expect(await playing(cat)).toEqual([]);
+  });
+
+  it('refuse with busy while an accepted challenge of one of them is being made', async () => {
+    const [ana, ben, cat] = await three();
+    ana.challenge('Ben');
+    const { challenge } = await ben.get('challenged');
+    const release = holdRooms();
+    ben.answer(challenge);
+    await vi.waitFor(async () => expect(await kept('games')).toBeDefined());
+    const answer = await Promise.race([
+      (await groupOf()).newGame(await askFor(ana, cat, newId())),
+      new Promise((resolve) => setTimeout(resolve, 2000, 'it is making the room')),
+    ]);
+    expect(answer).toEqual({ ok: false, code: 'busy' });
+    release();
+    const { game } = await ben.get('answered');
+    expect(Object.keys((await kept('games'))!)).toEqual([game]);
+  });
+
+  it('a game that is over before its room has answered does not come back', async () => {
+    const [ana, ben, cat] = await three();
+    const ask = await askFor(ana, ben, newId());
+    const group = await groupOf();
+    const release = holdRooms();
+    const answer = group.newGame(ask);
+    await vi.waitFor(async () => expect(await kept('games')).toHaveProperty(ask.game));
+    await group.gameDone({ game: ask.game, how: 'cancelled' });
+    release();
+    expect(await answer).toEqual({ ok: true });
+    expect(await kept('games')).toEqual({});
     expect(await playing(cat)).toEqual([]);
   });
 
@@ -231,6 +262,92 @@ describe('a challenge, a game and a rematch, with nothing faked', () => {
     await p2.get('cancelled');
     await vi.waitFor(async () => expect(await playing(cat)).toEqual([]));
     await play(ana, ben);
+  });
+});
+
+describe('a game nobody said the end of', () => {
+  const five = async () =>
+    [...(await three()), await Friend.join('Dan'), await Friend.join('Eve')] as const;
+  const change = (id: string, to: (kv: SyncKvStorage) => void) =>
+    runInDurableObject(room(id).stub, (_r, s) => to(s.storage.kv));
+  const weekly = async () => runDurableObjectAlarm(await groupOf());
+  const left = async () => Object.keys((await kept('games')) ?? {}).sort();
+
+  it('is dropped by the weekly check if its room has no such game; a game still going stays', async () => {
+    const [ana, ben, cat, dan] = await five();
+    const gone = await play(ana, ben);
+    const going = await play(cat, dan);
+    await runInDurableObject(room(gone).stub, (_r, s) => s.storage.deleteAll());
+    const before = await everything(room(going));
+    const alarm = () => runInDurableObject(room(going).stub, (_r, s) => s.storage.getAlarm());
+    const at = await alarm();
+    pass(CHECK_MS + 60_000);
+    await weekly();
+    expect(await left()).toEqual([going]);
+    // Asking left no trace in the room: it is still deleted when it would have been.
+    expect(await everything(room(going))).toEqual(before);
+    expect(await alarm()).toBe(at);
+  });
+
+  it('is dropped if it is finished, or is a game of other seats', async () => {
+    const [ana, ben, cat, dan] = await five();
+    const finished = await play(ana, ben);
+    const others = await play(cat, dan);
+    await change(finished, (kv) => kv.put('over', { reason: 'rules', at: 0 }));
+    await change(others, (kv) => {
+      const seats = kv.get<NewGame['init']['seats']>('seats')!;
+      kv.put('seats', { ...seats, p2: { ...seats.p2, token: 'of someone else' } });
+    });
+    pass(CHECK_MS + 60_000);
+    await weekly();
+    expect(await left()).toEqual([]);
+  });
+
+  it('stays while its room does not answer, and is asked for again a week later', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const [ana, ben] = await three();
+    const id = await play(ana, ben);
+    await runInDurableObject(room(id).stub, (_r, s) => s.storage.deleteAll());
+    const ask = vi.spyOn(GameRoom.prototype, 'isPlayedBy').mockRejectedValue(new Error('$secret'));
+    pass(CHECK_MS + 60_000);
+    await weekly();
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(await left()).toEqual([id]);
+    expect(log.mock.calls).toEqual([['GroupRoom: a call to a game room failed']]);
+    expect(await groupAlarm()).toBe((await kept('checked'))! + CHECK_MS);
+    ask.mockRestore();
+    pass(CHECK_MS);
+    await weekly();
+    expect(await left()).toEqual([]);
+  });
+
+  it('is not asked about before it is 7 days old', async () => {
+    const [ana, ben] = await three();
+    pass(CHECK_MS - 60_000);
+    const [a, b] = [await Friend.join('Ana', ana.token), await Friend.join('Ben', ben.token)];
+    const id = await play(a, b);
+    const ask = vi.spyOn(GameRoom.prototype, 'isPlayedBy');
+    pass(60_000);
+    await weekly();
+    expect(ask).not.toHaveBeenCalled();
+    expect(await left()).toEqual([id]);
+  });
+
+  it('what changes while the rooms are asked is kept', async () => {
+    const [ana, ben] = await three();
+    const id = await play(ana, ben);
+    await runInDurableObject(room(id).stub, (_r, s) => s.storage.deleteAll());
+    let release = () => {};
+    const held = new Promise<boolean>((resolve) => (release = () => resolve(false)));
+    const ask = vi.spyOn(GameRoom.prototype, 'isPlayedBy').mockReturnValue(held);
+    pass(CHECK_MS + 60_000);
+    const check = weekly();
+    await vi.waitFor(() => expect(ask).toHaveBeenCalled());
+    const next = await play(await Friend.join('Cat'), await Friend.join('Dan'));
+    release();
+    await check;
+    await vi.waitFor(async () => expect(await left()).toEqual([next]));
+    expect((await kept('members'))!.map((m) => m.name)).toEqual(['Ana', 'Ben', 'Cat', 'Dan']);
   });
 });
 

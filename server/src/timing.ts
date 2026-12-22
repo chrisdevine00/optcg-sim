@@ -62,12 +62,12 @@ export const CHALLENGE_MS = 120_000;
 export const MAKING_MS = CALL_MS + 5_000;
 /** How long the group remembers a rematch it made: longer than a room asks for one (`KEPT_MS`). */
 export const REMEMBER_MS = 8 * 24 * 60 * 60 * 1000;
-/** How often a group looks whether it is still the current one. */
+/** How often a group looks whether it is still the current one, and its older games still played. */
 export const CHECK_MS = 7 * 24 * 60 * 60 * 1000;
 
 /**
  * When a socket has been silent too long (`heard`: when each open one last sent anything), a challenge
- * expires, a game is given up, a rematch is forgotten, and the group checks that it is still current.
+ * expires, a game is given up, a rematch is forgotten, and the weekly check is made.
  */
 export function groupDueTimes(
   store: Pick<GroupStore, 'read'>,

@@ -38,7 +38,7 @@ export interface GroupStored {
   made: Record<string, number>;
   /** The member list as it was last sent. */
   shown: Member[];
-  /** When this was last seen to be the current group. */
+  /** When the weekly check was last made. */
   checked: number;
 }
 

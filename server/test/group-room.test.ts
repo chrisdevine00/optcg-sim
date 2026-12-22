@@ -10,14 +10,22 @@ import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import config from '../wrangler.jsonc?raw';
 import { GameRoom } from '../src/game-room.ts';
-import { groupHash } from '../src/group-secret.ts';
+import { currentGroup, groupHash } from '../src/group-secret.ts';
 import type { GroupStored } from '../src/group-store.ts';
 import worker, { type Env } from '../src/index.ts';
 import { MAX_MEMBERS, MAX_TOKENS } from '../src/members.ts';
 import type { GroupServerMsg } from '../src/protocol.ts';
 import { REFUSALS } from '../src/refusals.ts';
 import { CALL_MS, CHALLENGE_MS, CHECK_MS, MAKING_MS, SILENT_MS } from '../src/timing.ts';
-import { allKept, Friend, groupAlarm, groupOf, kept, newGames } from './support/group.ts';
+import {
+  allKept,
+  Friend,
+  groupAlarm,
+  groupOf,
+  holdRooms,
+  kept,
+  newGames,
+} from './support/group.ts';
 import { pass, stored } from './support/room.ts';
 
 let games: () => Promise<string[]>;
@@ -87,6 +95,23 @@ describe('the group link', () => {
     expect(await listDurableObjectIds(env.GROUP)).toEqual([]);
   });
 
+  it('whitespace around the secret locks nobody out, and is no secret by itself', async () => {
+    for (const secret of [' a secret\n', 'a secret'])
+      for (const k of ['a secret', '%20a secret%0A']) {
+        expect((await withSecret(secret, `/group?k=${k}`)).status).toBe(426);
+        const f = new Friend((await withSecret(secret, `/group?k=${k}`, upgrade)).webSocket!);
+        await f.joinAs('Ana');
+      }
+    // All of them are one group.
+    expect(await kept('members', await groupOf('a secret'))).toHaveLength(1);
+    expect(await currentGroup({ ...env, GROUP_SECRET: 'a secret\n' })).toBe(
+      await groupHash('a secret'),
+    );
+    expect(await currentGroup({ ...env, GROUP_SECRET: ' \n\t' })).toBeNull();
+    for (const k of ['%20%0A%09', '%20', ''])
+      expect((await withSecret(' \n\t', `/group?k=${k}`)).status).toBe(403);
+  });
+
   it('a plain request is told whether the secret is right, and nothing else', async () => {
     const right = `/group?k=${env.GROUP_SECRET}`;
     expect((await withSecret(env.GROUP_SECRET, right)).status).toBe(426);
@@ -120,7 +145,9 @@ describe('the group link', () => {
 
   it('no request is logged by the platform, since the secret is in the address', () => {
     expect(config).toMatch(/"logs": \{[^}]*"invocation_logs": false/);
-    expect(config).not.toMatch(/"traces"/);
+    expect(config).toMatch(/"redact_query_string": true/);
+    // Traces hold the address too: not there, or explicitly off.
+    expect(config).not.toMatch(/"traces"(?!: \{[^}]*"enabled": false)/);
   });
 });
 
@@ -158,6 +185,13 @@ describe('joining', () => {
     await ana.quiet();
     expect(ana.raw.join()).not.toMatch(new RegExp(`${ipad.token}|${phone.token}`));
     expect(ana.lists).toBe(0);
+  });
+
+  it('knows a name through invisible characters, also between a letter and its accent', async () => {
+    const first = await Friend.join('René');
+    for (const name of ['Rene\u200D\u0301', 'RENE\u0301', 'R\u200Bené'])
+      expect((await Friend.join(name)).me).toBe(first.me);
+    expect(await kept('members')).toHaveLength(1);
   });
 
   it('a join repeated on one socket is the same device', async () => {
@@ -594,18 +628,6 @@ describe('challenges', () => {
 
 describe('making a game', () => {
   const init = () => vi.spyOn(GameRoom.prototype, 'fetch');
-  /** Every game room waits here before it is made. */
-  function hold(): () => void {
-    let release = () => {};
-    const held = new Promise<void>((resolve) => (release = resolve));
-    const real = GameRoom.prototype.fetch;
-    init().mockImplementation(async function (this: GameRoom, request) {
-      await held;
-      return real.call(this, request);
-    });
-    return release;
-  }
-
   it('counts both as playing from the first moment, so nobody gets two games', async () => {
     const [ana, ben, cat] = [
       await Friend.join('Ana'),
@@ -616,7 +638,7 @@ describe('making a game', () => {
     const toBen = await challenged(ana, ben);
     await benIpad.get('challenged');
     const toCat = await challenged(ana, cat);
-    const release = hold();
+    const release = holdRooms();
     ben.answer(toBen);
     ben.answer(toBen);
     await vi.waitFor(async () => expect(await kept('challenges')).toHaveLength(1));
@@ -654,6 +676,29 @@ describe('making a game', () => {
       accept: true,
       game,
     });
+  });
+
+  it('two pairs at once make two games, and both are kept', async () => {
+    const [ana, ben, cat, dan] = [
+      await Friend.join('Ana'),
+      await Friend.join('Ben'),
+      await Friend.join('Cat'),
+      await Friend.join('Dan'),
+    ];
+    const one = await challenged(ana, ben);
+    const two = await challenged(cat, dan);
+    const release = holdRooms();
+    ben.answer(one);
+    dan.answer(two);
+    await vi.waitFor(async () => expect(Object.keys((await kept('games'))!)).toHaveLength(2));
+    release();
+    const first = (await ben.get('answered')).game!;
+    const second = (await dan.get('answered')).game!;
+    await ben.quiet();
+    await dan.quiet();
+    const saved = (await kept('games'))!;
+    expect(Object.keys(saved).sort()).toEqual([first, second].sort());
+    expect(Object.values(saved).some((g) => g.making)).toBe(false);
   });
 
   it.each(['answers 500', 'throws', 'does not answer'])(
@@ -796,10 +841,10 @@ describe('a group that is no longer the current one', () => {
     // Kept open by someone who still speaks.
     f.sendRaw('{"t":"join"}');
     await runDurableObjectAlarm(old);
-    for (const s of [f, idle]) {
-      await vi.waitFor(() => expect(s.closed).toBe(true));
-      expect(s.raw.at(-1)).toContain('bad-link');
-    }
+    await vi.waitFor(() => expect(f.closed).toBe(true));
+    expect(f.raw.at(-1)).toContain('bad-link');
+    // It may have been closed for its silence first.
+    await vi.waitFor(() => expect(idle.closed).toBe(true));
     expect(await allKept(old)).toEqual({});
     expect(await groupAlarm(old)).toBeNull();
   });
@@ -814,6 +859,21 @@ describe('a group that is no longer the current one', () => {
     ben.answer(challenge);
     await ben.refused('bad-link');
     expect(await games()).toHaveLength(0);
+  });
+
+  it('with no secret set nothing is deleted: that is a mistake, not a reset', async () => {
+    const ana = await Friend.join('Ana');
+    const ben = await Friend.join('Ben');
+    await inGame(ana, ben);
+    const { members, games: playing } = (await allKept()) as Partial<GroupStored>;
+    await runInDurableObject(await groupOf(), (g) => {
+      (g as unknown as { hash: string | null }).hash = null;
+    });
+    pass(CHECK_MS + 60_000);
+    await runAlarm();
+    expect(await allKept()).toMatchObject({ members, games: playing });
+    // It looks again, and by then the secret may be back.
+    expect(await groupAlarm()).toBe((await kept('checked'))! + CHECK_MS);
   });
 
   it('the current one keeps everything, and looks again a week later', async () => {

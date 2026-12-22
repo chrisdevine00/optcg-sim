@@ -609,6 +609,31 @@ describe('GameRoom: sleeping and waking', () => {
     expect(await stored(t, 'here')).toEqual(here);
     expect(log.mock.calls).toEqual(Array(2).fill(['GameRoom: a message failed']));
   });
+
+  it('a hello that ends the game and then fails brings everyone back to the end', async () => {
+    const t = await startGame();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    // Another build now, with both players still connected.
+    await evictDurableObject(t.stub);
+    const versions = (await stored<object>(t, 'versions'))!;
+    const fail = () =>
+      runInDurableObject(t.stub, (room, s) => {
+        s.storage.kv.put('versions', { ...versions, engine: '0.0.1' });
+        vi.spyOn(room as unknown as { overMsg(): void }, 'overMsg').mockImplementationOnce(() => {
+          throw new Error('broke on $secret');
+        });
+      });
+    await fail();
+    const device = await Client.join(t.id, 'p1');
+    for (const c of [device, t.p1, t.p2]) await vi.waitFor(() => expect(c.closed).toBe(true));
+    const back = await Client.join(t.id, 'p2');
+    expect(await back.get('over')).toMatchObject({ reason: 'updated' });
+    // From then on a hello that fails concerns nobody else again.
+    await fail();
+    const again = await Client.join(t.id, 'p1');
+    await vi.waitFor(() => expect(again.closed).toBe(true));
+    await back.quiet();
+  });
 });
 
 describe('GameRoom: automatic answers', () => {
