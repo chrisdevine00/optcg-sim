@@ -288,3 +288,39 @@ describe('the mat, upright', () => {
       }
   });
 });
+
+describe('computeLayout with the mat option', () => {
+  it('lays out the mat, inside the insets it is given', () => {
+    const L = computeLayout(1180, 820, { mat: true });
+    expect(L).toEqual(computeMat(1180, 820));
+    expect(L.arrangement).toBe('playmat');
+    expect(L.mat).toBeDefined();
+    expect(L.matFallback).toBeUndefined();
+    expect(computeLayout(1194, 834, { mat: IPAD })).toEqual(computeMat(1194, 834, IPAD));
+    expect(computeLayout(1024, 1473, { mat: true }).peek).toBe(false);
+  });
+
+  it('falls back to the normal layout where the mat does not fit but the board does', () => {
+    // The largest such window at a height the mat is too short for.
+    const H = 600;
+    let W = 2000;
+    while (W > 0 && !(computeMat(W, H) === null && computeLayout(W, H).supported)) W--;
+    expect(W).toBeGreaterThan(0);
+    const { matFallback, ...L } = computeLayout(W, H, { mat: true });
+    expect(matFallback).toBe(true);
+    expect(L).toEqual(computeLayout(W, H));
+    expect(L.mat).toBeUndefined();
+  });
+
+  it('without the option nothing changes', () => {
+    for (const [W, H] of [
+      [1280, 720],
+      [1024, 1473],
+    ] as const) {
+      const L = computeLayout(W, H);
+      expect(computeLayout(W, H, {})).toEqual(L);
+      for (const k of ['mat', 'matFallback', 'restScale']) expect(L).not.toHaveProperty(k);
+      expect(L.rail.w).toBeGreaterThan(0);
+    }
+  });
+});

@@ -13,7 +13,7 @@
  * At 1280×720 and 1920×1080 `computeLayout` reproduces the tables in board.md §3.1 and §3.2
  * (`app/test/layout.test.ts`).
  */
-import type { MatRects } from './matLayout.ts';
+import { computeMat, type MatRects, type Safe } from './matLayout.ts';
 
 export interface Rect {
   x: number;
@@ -543,7 +543,19 @@ export function computeStacked(W: number, H: number): Layout | null {
   };
 }
 
-export function computeLayout(W: number, H: number): Layout {
+/**
+ * The layout for a window. With `mat` (playmat mode, and the screen's insets) it is the mat; where
+ * that does not fit, the normal layout with `matFallback` set, so the menu can say why.
+ */
+export function computeLayout(
+  W: number,
+  H: number,
+  opts?: { mat?: Safe | true },
+): Layout & { matFallback?: boolean } {
+  if (opts?.mat) {
+    const mat = computeMat(W, H, opts.mat === true ? undefined : opts.mat);
+    return mat ?? { ...computeLayout(W, H), matFallback: true };
+  }
   if (H > W && W < 1600) {
     const stacked = computeStacked(W, H);
     if (stacked) return stacked;
