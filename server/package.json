@@ -8,8 +8,8 @@
     "pretest": "npm run gen:cards",
     "test": "vitest run",
     "predeploy": "npm run gen:cards",
-    "deploy": "wrangler deploy --var DATA_VERSION:$(tsx ../scripts/data-version.ts)",
-    "dev": "npm run gen:cards && wrangler dev"
+    "deploy": "V=$(tsx ../scripts/data-version.ts) && wrangler deploy --var DATA_VERSION:${V:?}",
+    "dev": "npm run gen:cards && V=$(tsx ../scripts/data-version.ts) && wrangler dev --var DATA_VERSION:${V:?}"
   },
   "dependencies": {
     "@optcg/cards": "0.0.0",

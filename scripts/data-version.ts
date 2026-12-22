@@ -20,7 +20,10 @@ function filesUnder(root: string, dir: string, ext: string, deep: boolean): stri
   });
 }
 
-/** The first 16 hex digits of a SHA-256 over every set file's and effect script's path and text. */
+/**
+ * The first 16 hex digits of a SHA-256 over every set file's and effect script's path and text,
+ * with CRLF read as LF so a Windows checkout agrees with the others.
+ */
 export function dataVersion(root: string = REPO): string {
   const files = [
     ...filesUnder(root, 'cards/data/sets', '.json', false),
@@ -28,9 +31,9 @@ export function dataVersion(root: string = REPO): string {
   ].sort();
   const hash = createHash('sha256');
   for (const path of files) {
-    const bytes = readFileSync(join(root, path));
+    const text = readFileSync(join(root, path), 'utf8').replaceAll('\r\n', '\n');
     // The length keeps one file's text from running into the next file's path.
-    hash.update(`${path}\0${bytes.length}\0`).update(bytes);
+    hash.update(`${path}\0${Buffer.byteLength(text)}\0`).update(text);
   }
   return hash.digest('hex').slice(0, 16);
 }

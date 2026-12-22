@@ -1,10 +1,18 @@
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadConfigFromFile } from 'vite';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { dataVersion } from '../../scripts/data-version.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -61,6 +69,21 @@ describe('the data version', () => {
     expect(dataVersion(fixture(more))).toBe(dataVersion(fixture(BASE)));
   });
 
+  it('is the same for a checkout with CRLF line endings', () => {
+    const lf = {
+      'cards/data/sets/OP-01.json': '{\n"cards":[]\n}\n',
+      'cards/effects/OP-01/OP01-001.ts': 'const a = 1;\nexport default a;\n',
+    };
+    const crlf = Object.fromEntries(
+      Object.entries(lf).map(([path, text]) => [path, text.replaceAll('\n', '\r\n')]),
+    );
+    expect(dataVersion(fixture(crlf))).toBe(dataVersion(fixture(lf)));
+  });
+
+  it('is what the root test run defines', () => {
+    expect(__DATA_VERSION__).toBe(dataVersion());
+  });
+
   it('is what Vite builds into the app', async () => {
     const loaded = await loadConfigFromFile(
       { command: 'build', mode: 'production' },
@@ -69,18 +92,69 @@ describe('the data version', () => {
     expect(loaded?.config.define?.__DATA_VERSION__).toBe(JSON.stringify(dataVersion()));
   });
 
-  it('is what the deploy script hands the server', () => {
-    const { scripts } = JSON.parse(readFileSync(join(root, 'server/package.json'), 'utf8')) as {
-      scripts: Record<string, string>;
-    };
-    expect(scripts.deploy).toBe(
-      'wrangler deploy --var DATA_VERSION:$(tsx ../scripts/data-version.ts)',
-    );
+  it('is what the script the server runs prints', () => {
     const printed = execFileSync(
       join(root, 'node_modules/.bin/tsx'),
       ['../scripts/data-version.ts'],
       { cwd: join(root, 'server'), encoding: 'utf8' },
     );
     expect(printed).toBe(dataVersion() + '\n');
+  });
+});
+
+/**
+ * The server's package scripts run as npm would run them, with stand-ins for every command they
+ * name. The PATH holds only the stand-ins and the system folders, so the real Wrangler cannot be
+ * reached.
+ */
+let bin: string;
+beforeAll(() => {
+  bin = mkdtempSync(join(tmpdir(), 'data-version-bin-'));
+  const stubs = {
+    wrangler: 'echo "wrangler $*" >> "$CALLS"',
+    tsx: 'echo "tsx $*" >> "$CALLS"\neval "$HELPER"',
+    npm: ':',
+  };
+  for (const [command, body] of Object.entries(stubs)) {
+    writeFileSync(join(bin, command), `#!/bin/sh\n${body}\n`);
+    chmodSync(join(bin, command), 0o755);
+  }
+});
+afterAll(() => rmSync(bin, { recursive: true, force: true }));
+
+function runScript(name: 'deploy' | 'dev', helper: string) {
+  const { scripts } = JSON.parse(readFileSync(join(root, 'server/package.json'), 'utf8')) as {
+    scripts: Record<string, string>;
+  };
+  const calls = join(bin, 'calls');
+  rmSync(calls, { force: true });
+  const { status } = spawnSync('/bin/sh', ['-c', scripts[name]!], {
+    cwd: join(root, 'server'),
+    env: { PATH: `${bin}:/usr/bin:/bin`, CALLS: calls, HELPER: helper },
+  });
+  return {
+    status,
+    calls: existsSync(calls) ? readFileSync(calls, 'utf8').trim().split('\n') : [],
+  };
+}
+
+describe.each(['deploy', 'dev'] as const)('the server %s script', (name) => {
+  const HELPER = 'tsx ../scripts/data-version.ts';
+
+  it('hands Wrangler the stamp', () => {
+    expect(runScript(name, 'echo 0123456789abcdef')).toEqual({
+      status: 0,
+      calls: [HELPER, `wrangler ${name} --var DATA_VERSION:0123456789abcdef`],
+    });
+  });
+
+  it.each([
+    ['fails', 'exit 1'],
+    ['fails after printing', 'echo 0123456789abcdef; exit 1'],
+    ['prints nothing', 'exit 0'],
+  ])('stops before Wrangler when the helper %s', (_, helper) => {
+    const run = runScript(name, helper);
+    expect(run.status).not.toBe(0);
+    expect(run.calls).toEqual([HELPER]);
   });
 });
