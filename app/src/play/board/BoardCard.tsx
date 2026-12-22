@@ -50,6 +50,8 @@ export interface BoardCardProps {
   roomy: boolean;
   label: string;
   zone: 'leader' | 'characters' | 'stage' | 'hand' | 'trash' | 'mulligan' | 'life';
+  /** The mat, upright: a rested card is drawn this much smaller, to stay in its column. */
+  restScale?: number | undefined;
   /** Drawn landscape (a Life stack card) without being rested: no "Rested" chip. */
   turned?: boolean;
   className?: string;
@@ -92,8 +94,9 @@ export function BoardCard(p: BoardCardProps) {
     p.zone !== 'mulligan' &&
     p.zone !== 'life';
   const turned = rested || !!p.turned;
-  const bw = turned ? size.h : size.w;
-  const bh = turned ? size.w : size.h;
+  const k = rested ? (p.restScale ?? 1) : 1;
+  const bw = turned ? size.h * k : size.w;
+  const bh = turned ? size.w * k : size.h;
   const x = box.x + (box.w - bw) / 2;
   const y = box.y + (box.h - bh) / 2;
   const basePower = def?.power ?? null;
@@ -146,6 +149,7 @@ export function BoardCard(p: BoardCardProps) {
     ['--card-h' as string]: `${size.h}px`,
     ['--face-x' as string]: `${(bw - size.w) / 2}px`,
     ['--face-y' as string]: `${(bh - size.h) / 2}px`,
+    ...(k === 1 ? {} : { ['--rest-scale' as string]: k }),
   };
   const cls = [
     'bc',

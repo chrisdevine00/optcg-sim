@@ -270,6 +270,8 @@ describe('the mat, upright', () => {
   it('nothing goes under the status bar or the home indicator', () => {
     check(computeMat(1024, 1473, IPAD), 1024, 1473, IPAD);
     check(computeMat(1024, 1366, IPAD), 1024, 1366, IPAD);
+    const sides = { top: 24, right: 30, bottom: 20, left: 30 };
+    check(computeMat(1024, 1473, sides), 1024, 1473, sides);
   });
 
   it('an 11-inch iPad at its own width gets it, where the normal layout does not fit', () => {

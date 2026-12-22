@@ -33,7 +33,10 @@ export interface SideRects {
   chars: Rect[];
   /** Playmat: the outline round the five Character slots. */
   charArea?: Rect;
-  /** Playmat: the card size of this side's DON!! deck and Trash (the opponent's are smaller). */
+  /**
+   * Playmat: the card size of this side's DON!! deck and Trash (the opponent's are smaller). On the
+   * mat it is the Trash's only: the DON!! deck has its own size (`don.deck`).
+   */
   pile?: { w: number; h: number };
   /** The mat: its DON!! deck and the DON!! cards in its cost area have sizes of their own. */
   don?: { deck: { w: number; h: number }; token: { w: number; h: number } };

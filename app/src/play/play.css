@@ -2997,3 +2997,41 @@ span.dock-move[data-off] {
 .actionbar {
   max-width: 480px;
 }
+
+/* ---------- Playmat mode: the board with no rail (matLayout.ts) ---------- */
+/* Upright, a rested card turns and shrinks to its column's width, with the DON!! under it. */
+.board.upright .bc.rested > :is(.bc-face, .don-under) {
+  transform: rotate(90deg) scale(var(--rest-scale, 1));
+}
+/* Upright columns are a card and a narrow gutter wide, and the next card would cover a longer tag:
+   tags end at the gutter's far edge and grow back over the art, clear of the printed power. */
+.board.upright .bc:not(.rested) > .tags.side {
+  left: auto;
+  right: calc(-2px - var(--tag-gutter));
+  top: 24%;
+  align-items: flex-end;
+}
+/* The Deck is beside the Trash, so each count sits on its own pile's foot. */
+.board.mat .z.trash .plate.count.tl {
+  top: auto;
+  bottom: 4px;
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.costarea.pm.narrow .dl.given {
+  display: block;
+}
+/* The hand touches your cost row, so its marks are inside the cards. */
+.board.mat.upright .bc[data-zone='hand'] > .tags.above {
+  bottom: auto;
+  top: 6px;
+}
+/* The mat's button is narrow: the key stays in its shortcut, and upright the words take two lines. */
+.board.mat .hand-out kbd {
+  display: none;
+}
+.board.mat.upright .hand-out {
+  white-space: normal;
+}
