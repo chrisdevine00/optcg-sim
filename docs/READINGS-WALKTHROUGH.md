@@ -94,6 +94,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** The player who chose turn order goes first, as the Comprehensive Rules say.
 - **Other answer:** The player who takes the first turn goes first, as the OP-13 Q&A entry for Imu says.
+- **Owner (2026-12-21):** The CR: the player who chose turn order resolves first, also when going second. The English OP-13 PDF was a translation slip; the Asia-English Q&A matches the CR. The test is no longer tagged `@ruling-conflict`, and Q-T1 is closed.
 
 <small>Sources: CR 5-2-1-5-1; QA-OP13 (OP13-079); the rules and the Q&A disagree here, so the test is tagged `@ruling-conflict`. Tests: `engine/test/rules/setup.test.ts`, `engine/test/independent/rulings/RL-30.test.ts`</small>
 
@@ -167,6 +168,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** Either player's Character counts, and paying a cost counts as an effect. The "rest this Character" only happens when the opponent has 5 or more cards.
 - **Other answer:** Only the opponent's Characters count, and she rests whatever the hand size.
+- **Owner (2026-12-21):** Either player's Character still counts, but removal paid as a cost does not trigger her (a cost is not an effect; a K.O. paid as a cost is a K.O. by effects). With the opponent at 4 or fewer cards nothing happens: she does not rest and her Once Per Turn is not used. With 5 or more it is mandatory: the opponent bottom-decks 1, then she rests (also when already rested).
 
 <small>Test: `engine/test/cards/OP08-046.test.ts`</small>
 
@@ -195,6 +197,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** Yes, any effect of either player, a cost included; a Stage played over it by a [Trigger] counts.
 - **Other answer:** Only the opponent's effects.
+- **Owner (2026-12-21):** An effect of either player counts, but a cost is not an effect: removal paid as a cost does not trigger it. A K.O. paid as a cost is a K.O. by effects, so it does.
 
 <small>Test: `engine/test/cards/OP08-056.test.ts`</small>
 
@@ -276,6 +279,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** No. The hand size decides whether the ability activates at all, so Once Per Turn is saved for later. Either player's Character counts, and paying a cost counts as an effect.
 - **Other answer:** The hand check is inside the effect: Once Per Turn is spent and nothing is drawn.
+- **Owner (2026-12-21):** Keep the hand-size gating (with 6 or more cards Once Per Turn is not spent). A cost is not an effect: removal paid as a cost does not trigger her; a K.O. paid as a cost is a K.O. by effects, so it does.
 
 <small>Test: `OP07-038.test.ts`</small>
 
@@ -797,6 +801,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** Yes. The return does not depend on the draw's condition.
 - **Other answer:** Return only with a multicolored Leader.
+- **Owner (2026-12-21):** No. "If X, A. Then, B.": when X is false, B does not happen either (CR 4-10-2, 8-3-3). With a single-color Leader nothing happens; with a multicolored one the return happens even if the draw does not.
 
 <small>Test: `engine/test/cards/OP05-059.test.ts`</small>
 
@@ -1102,6 +1107,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** Yes to both. The cost counts as part of the effect, so a protected card cannot be chosen (with only such cards, the ability is not offered), and their watchers and replacements see it.
 - **Other answer:** A cost is not an effect, so protection, watchers and replacements ignore it.
+- **Owner (2026-12-21):** A cost is not an effect. The cost ignores the opponent's "cannot be removed by your opponent's effects" (a protected card may be chosen), does not trigger their "removed by your opponent's effect" watchers, and cannot be replaced by "if this would be removed by your opponent's effect". Unqualified "leaves the field" triggers still fire. The ability still needs a legal card to bottom-deck. The same applies to OP04-055 Plague Rounds and to the Life form of OP09-101 Kuzan.
 
 <small>Sources: QA Q19, Q48, Q52, Q53; RL-16; OP09-101's Life version keeps M6b-Q78. Tests: `engine/test/cards/op06-wave/g1-move-cost-either-owner.test.ts`, `OP06-043.test.ts`</small>
 
@@ -1360,6 +1366,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** Yes, the revealed card's printed power; the card goes to the bottom whatever it is.
 - **Other answer:** None offered.
+- **Owner (2026-12-21):** Printed power, as before; but a card that does not qualify stays on top (QA-EB01 Q12, CR 4-10-2): only a Character with 6000 power or more goes to the bottom.
 
 <small>Test: `engine/test/cards/OP04-011.test.ts`</small>
 
