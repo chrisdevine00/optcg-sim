@@ -40,13 +40,15 @@ export interface RoomInit {
 }
 
 /**
- * An applied act: a resend repeats both. The actions of one move share the id, so the id alone would
+ * An applied act: a resend repeats all of it. The actions of one move share the id, so the id alone would
  * take the second of them for a resend. A rewind (Task 4) must drop those at or after the point it
  * goes back to, since `at` counts from there again.
  */
 interface AppliedIntent {
   id: string;
   at: number;
+  /** As the client sent it: something else under the same id and `at` is not a resend. */
+  action: Action;
 }
 
 /** The storage keys. `decks` exists only until the game starts; the keys after it only from then. */
@@ -221,8 +223,9 @@ export class GameRoom extends DurableObject<Env> {
     if (!session) return this.refuse(ws, 'over');
     const intents = this.read('intents')!;
     // First of all: a resend of an applied act has an old `at`, and may have ended the game.
-    if (intents[seat].some((x) => x.id === intentId && x.at === at))
-      return this.show(ws, seat, lookup);
+    // Anything else under that id and `at` goes on, and is stale.
+    const applied = intents[seat].find((x) => x.id === intentId && x.at === at);
+    if (applied && sameAction(applied.action, action)) return this.show(ws, seat, lookup);
     const decider = session.decider();
     if (!decider) return this.refuse(ws, 'over');
     if (at !== session.actionCount) {
@@ -231,12 +234,17 @@ export class GameRoom extends DurableObject<Env> {
     }
     // Either player may concede at any time; the engine allows it.
     if (seat !== decider && action.type !== 'concede') return this.refuse(ws, 'not-your-decision');
-    if (!session.apply(seat, action, intentId).ok) return this.refuse(ws, 'illegal');
+    if (!session.apply(seat, action, intentId).ok) {
+      // Nothing changed either way, but a move this seat was offered should have worked.
+      if (session.view(seat).actions.some((a) => sameAction(a, action)))
+        console.error('GameRoom: the engine failed on a move it offered');
+      return this.refuse(ws, 'illegal');
+    }
     answerForced(session);
     this.save(session, {
       intents: {
         ...intents,
-        [seat]: [...intents[seat], { id: intentId, at }].slice(-INTENTS_KEPT),
+        [seat]: [...intents[seat], { id: intentId, at, action }].slice(-INTENTS_KEPT),
       },
     });
     this.showAll(session);
@@ -247,26 +255,37 @@ export class GameRoom extends DurableObject<Env> {
   // -------------------------------------------------------------------------------------------
 
   /**
-   * The running game, rebuilt from storage after a sleep. Null when this build plays it differently
-   * from the one that started it (Task 4 ends such a game with its reason).
+   * The running game, rebuilt from storage after a sleep. Null when this build cannot play it on:
+   * its versions are not the ones it was started under, or it does not replay (Task 4 ends such a
+   * game with its reason). A failed storage read is not that: it throws, and the client can retry.
    */
   private game(lookup: CardLookup): GameSession | null {
     if (this.session) return this.session;
     const versions = this.read('versions')!;
+    const setup = this.read('setup')!;
+    const actions = [...this.read('actions')!];
+    const rewinds = this.read('rewinds')!;
+    const auto = [...this.read('auto')!];
     if (versions.engine !== ENGINE_VERSION) return null;
-    const session = GameSession.fromRecord(lookup, {
-      versions,
-      start: { setup: this.read('setup')! },
-      actions: [...this.read('actions')!],
-      snapshots: [],
-      seats: HUMANS,
-      rewinds: this.read('rewinds')!,
-      auto: [...this.read('auto')!],
-    });
-    const { cards, scripts } = session.versions;
-    if (cards !== versions.cards || scripts !== versions.scripts) return null;
-    this.session = session;
-    return session;
+    try {
+      // The start alone gives the cards and scripts versions. They come first: under other scripts a
+      // saved move may no longer apply, or may do something else.
+      const { cards, scripts } = new GameSession(lookup, { setup }, HUMANS).versions;
+      if (cards !== versions.cards || scripts !== versions.scripts) return null;
+      this.session = GameSession.fromRecord(lookup, {
+        versions,
+        start: { setup },
+        actions,
+        snapshots: [],
+        seats: HUMANS,
+        rewinds,
+        auto,
+      });
+      return this.session;
+    } catch {
+      console.error('GameRoom: a saved game does not replay');
+      return null;
+    }
   }
 
   /** Save the game's moves, and whatever changed with them, in one transaction. */
@@ -325,6 +344,17 @@ export class GameRoom extends DurableObject<Env> {
  */
 function answerForced(session: GameSession): void {
   while (session.autoSkip(true));
+}
+
+/** The same move, whatever the order of its fields. Who and which intent are not part of it. */
+function sameAction(a: Action, b: Action): boolean {
+  const key = ({ player: _p, intentId: _i, ...move }: Action): string =>
+    JSON.stringify(move, (_k, v: unknown) =>
+      v !== null && typeof v === 'object' && !Array.isArray(v)
+        ? Object.fromEntries(Object.entries(v).sort(([x], [y]) => (x < y ? -1 : 1)))
+        : v,
+    );
+  return key(a) === key(b);
 }
 
 /** The seat a socket proved with its token, kept on the socket through hibernation. */
