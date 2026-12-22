@@ -54,6 +54,18 @@ export const OP06_095: CardScript = {
         },
         {
           do: {
+            ko: {
+              from: 'characters',
+              owner: 'you',
+              filter: {
+                ref: 'koed',
+              },
+            },
+          },
+          label: 'kod',
+        },
+        {
+          do: {
             power: {
               target: {
                 from: 'leader',
@@ -62,23 +74,12 @@ export const OP06_095: CardScript = {
               amount: {
                 mul: [
                   {
-                    refCount: 'koed',
+                    didCount: 'kod',
                   },
                   1000,
                 ],
               },
               duration: 'thisTurn',
-            },
-          },
-        },
-        {
-          do: {
-            ko: {
-              from: 'characters',
-              owner: 'you',
-              filter: {
-                ref: 'koed',
-              },
             },
           },
         },
@@ -107,5 +108,8 @@ export const OP06_095: CardScript = {
         },
       ],
     },
+  ],
+  rulings: [
+    "Owner (OP-06.19, 2026-12-21): only the Characters actually K.O.'d count (`didCount`); one saved by protection or a replacement adds nothing",
   ],
 };

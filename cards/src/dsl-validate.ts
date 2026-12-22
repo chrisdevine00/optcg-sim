@@ -211,6 +211,8 @@ export const IMPLEMENTED = {
     'totalCost',
     // OP-04 wave G3: the attacking card's power.
     'attackerPower',
+    // Owner, 2026-12-21 (OP06-095, P-059): the cards a labelled `ko` or `move` really moved.
+    'didCount',
   ],
 } as const;
 
@@ -219,6 +221,8 @@ interface Ctx {
   errors: string[];
   bound: Set<string>;
   labels: Set<string>;
+  /** Labels of earlier `ko` and `move` steps, whose count `{ didCount }` reads. */
+  counted?: Set<string>;
   inCost: boolean;
   /** Inside a replacement's `instead`: no alternative costs (G19). */
   noAlt?: boolean;
@@ -379,6 +383,7 @@ function num(c: Ctx, path: string, v: unknown): void {
       'statOf',
       'totalCost',
       'attackerPower',
+      'didCount',
     ],
     { donOnField: ['state'], refStat: ['stat'], count: ['distinctNames'], statOf: ['stat'] },
   );
@@ -406,6 +411,11 @@ function num(c: Ctx, path: string, v: unknown): void {
       return;
     case 'refCount':
       return ref(c, `${path}.refCount`, o.refCount);
+    case 'didCount':
+      str(c, `${path}.didCount`, o.didCount);
+      if (typeof o.didCount === 'string' && !c.counted?.has(o.didCount))
+        err(c, `${path}.didCount`, `no earlier ko or move step is labeled "${o.didCount}"`);
+      return;
     case 'chosen':
       // The number a `chooseNumber` bound (G44).
       str(c, `${path}.chosen`, o.chosen);
@@ -1113,6 +1123,8 @@ function step(c: Ctx, path: string, v: unknown): void {
       if (o.label !== undefined) {
         str(c, `${path}.label`, o.label);
         if (typeof o.label === 'string') c.labels.add(o.label);
+        if (typeof o.label === 'string' && isObj(o.do) && ('ko' in o.do || 'move' in o.do))
+          (c.counted ??= new Set()).add(o.label);
       }
       return action(c, `${path}.do`, o.do);
     case 'if':
@@ -2510,6 +2522,7 @@ function ability(c: Ctx, path: string, v: unknown, ids: Set<string>): void {
   if (!isObj(v)) return err(c, path, 'expected an object');
   c.bound = new Set();
   c.labels = new Set();
+  c.counted = new Set();
   c.chosen = new Set();
   c.revealed = new Set();
   c.abKind = typeof v.kind === 'string' ? v.kind : undefined;

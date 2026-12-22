@@ -932,9 +932,12 @@ export function pushRemove(
   rank?: number,
   /** A Character placed into its owner's Life (G61): face-up, or face-down (the default). */
   faceUp?: boolean,
+  /** A counted `move` waits on it (owner, 2026-12-21): a removal that happens marks its frame. */
+  tok?: number,
 ): void {
   const f: Frame = { f: 'remove', card, dest, cause, considered: [] };
   if (faceUp !== undefined) f.faceUp = faceUp;
+  if (tok !== undefined) f.tok = tok;
   if (position) f.position = position;
   if (group !== undefined) f.group = group;
   if (rank !== undefined) f.rank = rank;
@@ -1062,7 +1065,12 @@ function runKo(d: Draft, f: Extract<Frame, { f: 'ko' }>): void {
   if (f.tok !== undefined) {
     const waiting = d.stack()[f.tok];
     if (waiting?.f === 'effect' && waiting.tmp?.koTok === f.tok)
-      waiting.tmp = { ...waiting.tmp, koed: true };
+      waiting.tmp = {
+        ...waiting.tmp,
+        koed: true,
+        // A `{ didCount }` reads how many (owner, 2026-12-21).
+        ...(waiting.tmp.cnt !== undefined ? { cnt: waiting.tmp.cnt + 1 } : {}),
+      };
   }
   // [On K.O.] activates on the field and resolves from the trash, following the rename
   // (CR 10-2-17-1/-2). A negated card's [On K.O.] does not activate (CR 8-2-1-1; E-Q1). The cause
@@ -1132,6 +1140,12 @@ function runRemove(d: Draft, f: Extract<Frame, { f: 'remove' }>): void {
   // A Character placed face-down in Life is hidden from then on, but both players saw it come from
   // the field: they still know which card it is (G61).
   if (f.dest === 'life' && f.faceUp !== true) markKnown(d, nid, ['p1', 'p2']);
+  // A counted `move` learns that this card left (owner, 2026-12-21).
+  if (f.tok !== undefined) {
+    const waiting = d.stack()[f.tok];
+    if (waiting?.f === 'effect' && waiting.tmp?.cntTok === f.tok && waiting.tmp.cnt !== undefined)
+      waiting.tmp = { ...waiting.tmp, cnt: waiting.tmp.cnt + 1 };
+  }
   if (f.rank !== undefined && f.group !== undefined) {
     // Tell the rest of the group where this one went, so each lands above the ones owed below it.
     for (const o of d.stack())

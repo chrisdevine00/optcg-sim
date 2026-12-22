@@ -350,11 +350,19 @@ export type Num =
    * field (CR 3-1-6), so after a move from a hand, trash or deck the moved cards still count
    * ("draw cards equal to the number you returned to your deck", OP04-048, OP-04 wave G4). TRAP:
    * after a move off the field (a K.O., a return to hand or deck) they have new ids and count 0:
-   * bind with `select`, read the count (`refCount`, `refStat`, `ref`), then `move`/`ko` last
-   * (P-059, OP06-095), or bind what is left on the field. `sameColorsAs` reads follow
+   * bind with `select`, read the count (`refCount`, `refStat`, `ref`), then `move`/`ko` last,
+   * or bind what is left on the field; to count what a `move`/`ko` really moved, label it and read
+   * `{ didCount }` (P-059, OP06-095). `sameColorsAs` reads follow
    * `s.renames`. Pinned by `engine/test/cards/review-p2/P-059-refcount.test.ts`.
    */
   | { refCount: Name }
+  /**
+   * How many cards the labelled `ko` or `move` step (`{ do, label }`, earlier in the same effect)
+   * actually K.O.'d or moved off the field to its destination (owner, 2026-12-21: OP06-095 "for
+   * every Character K.O.'d", P-059 "for every returned Character"). A chosen card saved by
+   * protection or a replacement, or one sent elsewhere instead, adds nothing.
+   */
+  | { didCount: Label }
   /** The number a `chooseNumber` action bound (G44). */
   | { chosen: Name }
   | { refStat: Name; stat: 'cost' | 'power' | 'basePower' | 'donGiven' }

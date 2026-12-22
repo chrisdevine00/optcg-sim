@@ -460,6 +460,8 @@ export type Frame =
       placed?: number[];
       /** Every removal of its group has been offered its replacements; it now happens (G-rep). */
       ready?: true;
+      /** A counted `move` waits on it (`tmp.cntTok`): a removal that happens marks that frame. */
+      tok?: number;
     }
   | { f: 'loop' };
 
@@ -490,6 +492,12 @@ export interface Scratch {
   /** `ko`: this frame's stack index, given to the K.O. frames it pushed; set once one happened. */
   koTok?: number;
   koed?: true;
+  /**
+   * A labelled `ko` or `move` a `{ didCount }` reads (owner, 2026-12-21): how many cards it really
+   * K.O.'d or moved; `cntTok` is a counted move's stack index, given to its removal frames.
+   */
+  cnt?: number;
+  cntTok?: number;
 }
 
 /** An auto effect that has activated and waits to resolve (CR 8-6). */

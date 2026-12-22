@@ -489,9 +489,13 @@ function exec(d: Draft, f: EffectFrame, ins: Instr, ab: Ability): Out {
       runInternal(d, f, ins.a);
       return 'next';
     case 'do': {
+      // A count a `{ didCount }` reads (owner, 2026-12-21): the K.O. and removal frames this
+      // action pushes mark each card they really move (`tmp.cnt`).
+      if (ins.count && f.tmp?.cnt === undefined) f.tmp = { ...f.tmp, cnt: 0 };
       const out = action(d, f, ins.a);
       // "If you do" after an action (not a "you may"): the action did something (OP08-098).
       if (out === 'next' && ins.label && f.acted) f.did = [...(f.did ?? []), ins.label];
+      if (out === 'next' && ins.count) f.n = { ...f.n, [`#${ins.label!}`]: f.tmp?.cnt ?? 0 };
       return out;
     }
     case 'jf':
@@ -1060,6 +1064,8 @@ function onFieldZones(sel: Selector): boolean {
 const FIELD_COST_PUSHED = 90;
 /** The `ph` marker of a `ko` action whose K.O. frames have been pushed (see `action`). */
 const KO_PUSHED = 91;
+/** The `ph` marker of a counted `move` whose removal frames have been pushed (see `move`). */
+const MOVE_PUSHED = 92;
 
 /**
  * A cost that takes one of your own Characters or Stage off the field: trash, return to hand, the
@@ -2618,6 +2624,8 @@ function move(
   what: Selector,
   to: { zone: string; position?: string; faceUp?: boolean },
 ): Out {
+  // A counted move's removals have run (owner, 2026-12-21): `tmp.cnt` holds how many left.
+  if (f.ph === MOVE_PUSHED) return 'next';
   const zones = Array.isArray(what.from) ? what.from : [what.from];
   const you = f.controller;
   if (zones.length === 1 && zones[0] === 'self') {
@@ -2894,6 +2902,8 @@ function move(
     if (o === WAIT) return WAIT;
     ranks = o;
   }
+  // A counted move (`{ didCount }`, owner 2026-12-21) waits for its removals, which mark it.
+  const tok = f.tmp?.cnt !== undefined ? d.stack().indexOf(f) : undefined;
   for (const id of ids.slice().reverse()) {
     if (!FIELD.has(d.card(id).zone)) continue;
     pushRemove(
@@ -2904,7 +2914,14 @@ function move(
       dest === 'deck' ? (to.position === 'top' ? 'top' : 'bottom') : undefined,
       group,
       ranks?.get(id),
+      undefined,
+      tok,
     );
+  }
+  if (tok !== undefined) {
+    f.ph = MOVE_PUSHED;
+    f.tmp = { ...f.tmp, cntTok: tok };
+    return 'jump';
   }
   return 'next';
 }

@@ -36,10 +36,27 @@ export const P_059: CardScript = {
               },
             },
             {
+              do: {
+                move: {
+                  what: {
+                    from: 'characters',
+                    owner: 'you',
+                    filter: {
+                      ref: 'returned',
+                    },
+                  },
+                  to: {
+                    zone: 'hand',
+                  },
+                },
+              },
+              label: 'back',
+            },
+            {
               if: {
                 cmp: [
                   {
-                    refCount: 'returned',
+                    didCount: 'back',
                   },
                   '>=',
                   1,
@@ -52,11 +69,6 @@ export const P_059: CardScript = {
                       target: {
                         from: ['leader', 'characters'],
                         owner: 'you',
-                        filter: {
-                          not: {
-                            ref: 'returned',
-                          },
-                        },
                         pick: {
                           upTo: 1,
                         },
@@ -64,28 +76,12 @@ export const P_059: CardScript = {
                       amount: {
                         mul: [
                           {
-                            refCount: 'returned',
+                            didCount: 'back',
                           },
                           2000,
                         ],
                       },
                       duration: 'battle',
-                    },
-                  },
-                },
-                {
-                  do: {
-                    move: {
-                      what: {
-                        from: 'characters',
-                        owner: 'you',
-                        filter: {
-                          ref: 'returned',
-                        },
-                      },
-                      to: {
-                        zone: 'hand',
-                      },
                     },
                   },
                 },
@@ -97,7 +93,8 @@ export const P_059: CardScript = {
     },
   ],
   rulings: [
-    'reading: "you may return any number" is the pick itself (choosing none is the decline); the bonus is +2000 times the Characters chosen to return, and a Character chosen to return cannot be the one that receives it (the choice is bound first, then counted, because a returned card has a new instance and no longer counts); if the return is replaced the bonus still counts',
+    'reading: "you may return any number" is the pick itself (choosing none is the decline); the Characters return first, then the bonus goes to up to 1 of your Leader or Characters on the field',
+    'Owner (P.8, 2026-12-21): the bonus is +2000 for every Character actually returned (`didCount`); one that stays (protected or replaced) adds nothing',
     'reading: returning the attacked Character ends the battle, so the bonus then does nothing',
   ],
 };

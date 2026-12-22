@@ -331,6 +331,8 @@ function numOf(c: Ctx, n: Num): number {
   }
   // The number a `chooseNumber` action bound (G44).
   if ('chosen' in n) return c.n?.[n.chosen] ?? 0;
+  // How many cards a labelled `ko` or `move` really moved (owner, 2026-12-21), kept as `#label`.
+  if ('didCount' in n) return c.n?.[`#${n.didCount}`] ?? 0;
   if ('refCount' in n)
     return c.n?.[n.refCount] ?? (c.b?.[n.refCount] ?? []).filter((id) => s.cards[id]).length;
   if ('refStat' in n) {
