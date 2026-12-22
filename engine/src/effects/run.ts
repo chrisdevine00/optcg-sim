@@ -368,6 +368,17 @@ export function costText(costs: readonly Cost[] | undefined): string {
         zs.every((z) => z === 'characters' || z === 'stage')
       )
         return `place 1 ${k.move.owner === 'opponent' ? "of your opponent's " : ''}${zs.includes('stage') ? (zs.includes('characters') ? 'Character or Stage' : 'Stage') : 'Character'}${k.move.owner === 'opponent' ? 's' : ''} at the ${k.to.position === 'top' ? 'top' : 'bottom'} of the owner's deck`;
+      // A card from your hand to your deck (EB01-030, owner 2026-12-21: the order is an option).
+      if (
+        zs.length === 1 &&
+        zs[0] === 'hand' &&
+        k.to.zone === 'deck' &&
+        k.move.pick &&
+        'exactly' in k.move.pick
+      ) {
+        const n = k.move.pick.exactly;
+        return `place ${n} card${n === 1 ? '' : 's'} from your hand at the ${k.to.position === 'top' ? 'top' : 'bottom'} of your deck`;
+      }
       return 'move cards';
     }
     if ('oneOf' in k) return k.oneOf.map((a) => costText(a)).join(' or ');
@@ -380,7 +391,16 @@ export function costText(costs: readonly Cost[] | undefined): string {
 function altText(list: readonly Cost[], ab: Ability): string {
   const all = ab.kind === 'auto' || ab.kind === 'activate' || ab.kind === 'trigger' ? ab.cost : [];
   const common = (all ?? []).filter((k) => !('oneOf' in k));
-  return costText(list.filter((k) => !common.includes(k)));
+  const own = list.filter((k) => !common.includes(k));
+  // Alternatives that are the same costs in another order ("in any order", EB01-030, owner
+  // 2026-12-21) differ only in the order: say it.
+  const same = (a: readonly Cost[]) =>
+    a.length === own.length &&
+    a.every((k) => own.some((o) => JSON.stringify(o) === JSON.stringify(k)));
+  const others = (all ?? []).flatMap((k) => ('oneOf' in k ? k.oneOf : [])).filter((a) => a !== own);
+  if (own.length > 1 && others.some((a) => same(a.filter((k) => !common.includes(k)))))
+    return `first ${own.map((k) => costText([k])).join(', then ')}`;
+  return costText(own);
 }
 
 /** An optional auto, or an auto with a cost (CR 8-1-2, 8-3-1-4): ask before anything else. */
