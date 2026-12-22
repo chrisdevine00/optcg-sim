@@ -84,7 +84,7 @@ describe('the rulings', () => {
       expect(r.sources.length, r.id).toBeGreaterThan(0);
       expect(r.section, r.id).toBeTruthy();
     }
-    expect(rulings.find((r) => r.id === 'RL-30')!.confidence).toBe('unresolved');
+    expect(rulings.find((r) => r.id === 'RL-30')!.confidence).toBe('official explicit');
     expect(rulings.find((r) => r.id === 'RL-04')!.confidence).toBe('official by inference');
     // A confidence line that says more than its label keeps the whole line.
     expect(rulings.find((r) => r.id === 'RL-44')!.confidenceNote).toContain('reveal handling');

@@ -136,7 +136,7 @@ describe('OP13-079 Imu: start of the game', () => {
     expect(kind(g)).toBe('mulligan');
   });
 
-  it.fails('Q&A: if the other player goes first, that player resolves it first', () => {
+  it('CR 5-2-1-5-1 (owner 2026-12-21, Q-T1): the player who chose resolves first, also when going second', () => {
     const g = start(BASE);
     act(g, { type: 'chooseFirst', goFirst: false });
     const firstToResolve = g.decider;
@@ -145,9 +145,11 @@ describe('OP13-079 Imu: start of the game', () => {
     search(g);
     choose(g, [at(g, g.decider, 'deck', STAGE)]);
     while (decision(g)?.kind === 'mulligan') act(g, { type: 'mulligan', redraw: false });
-    // p1 chose to go second, so p2 plays the first turn and resolves Imu first.
+    // p1 chose to go second: p2 plays the first turn, but p1 (the chooser) resolved Imu first.
     expect(g.decider).toBe('p2');
-    expect(firstToResolve).toBe('p2');
+    expect(firstToResolve).toBe('p1');
+    expect(g.zone('p1', 'stage').map((c) => c.card)).toEqual([STAGE]);
+    expect(g.zone('p2', 'stage').map((c) => c.card)).toEqual([STAGE]);
   });
 
   it('Q&A: the Stage is played before the opening hand is drawn (hand is 5 after a kept hand)', () => {

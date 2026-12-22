@@ -506,10 +506,12 @@ Summary of the expiry points, in game order. CR numbers are the exact sub-steps;
   - QA-OP13 (2026-02-06), card OP13-079 Imu, "If both of us use this Leader, who plays their Stage first?": the player **going first**.
 
   The two agree when the chooser goes first, which is the usual choice, and disagree when the chooser goes second. The CR is newer and is the document that governs rules. Best answer: follow the CR, and log the conflict.
-- **Confidence:** unresolved (conflict between official documents).
+
+  **Owner (2026-12-21):** settled for the CR: the chooser resolves first. The English OP-13 PDF's answer was a translation slip; the Asia-English Q&A matches the CR.
+- **Confidence:** official explicit (CR 5-2-1-5-1; the conflict settled by the owner, 2026-12-21).
 - **Sources:** CR 5-2-1-5-1; QA-OP13 OP13-079.
 - **Closes:** none. New open question (see "Open questions" at the end).
-- **Engine test:** Spec: both Leaders are OP13-079 Imu; P2 wins the choice and chooses to go second. Expect (CR reading): P2's start-of-game Stage search happens before P1's. A second test with P2 choosing first has both readings agree. Flag the first test `@ruling-conflict` so it is easy to flip.
+- **Engine test:** Spec: both Leaders are OP13-079 Imu; P2 wins the choice and chooses to go second. Expect (CR reading): P2's start-of-game Stage search happens before P1's. A second test with P2 choosing first has both readings agree.
 
 ---
 
@@ -830,7 +832,7 @@ Leader text below is the official card list's (`/cardlist/?series=…`, fetched 
 
 ## L. Open questions (new)
 
-- **Q-T1. "At the start of the game" order.** CR 5-2-1-5-1 (2026-08-28) says the player who chose first or second processes first. QA-OP13 OP13-079 (2026-02-06) says the player going first. Best answer: follow the CR (newer, governing document) and tag the test `@ruling-conflict` (RL-30).
+- **Q-T1. "At the start of the game" order.** CR 5-2-1-5-1 (2026-08-28) says the player who chose first or second processes first. QA-OP13 OP13-079 (2026-02-06) says the player going first. Best answer: follow the CR (newer, governing document) (RL-30). **Closed (owner, 2026-12-21):** the CR; the English OP-13 PDF was a translation slip, and the Asia-English Q&A matches the CR.
 - **Q-T2. OP13-001 Luffy's +2000s.** Is there one recipient for all the +2000s, or a choice per rested DON!!? No Q&A. Best answer: one recipient, chosen once (RL-46).
 - **Q-T3. Effect damage of 2 or more.** No card and no ruling. Best answer: each point is a separate damage event, and a point taken at 0 Life defeats (RL-22). Revisit when a card does it.
 - **Q-T4. Which turn is "your second turn" (OP15-058 Enel)?** Best answer: the owner's own second turn (game turn 3 going first, 4 going second). The Q&A only covers "the first turn" (RL-40).

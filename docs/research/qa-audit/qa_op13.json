@@ -181,10 +181,10 @@
   {
    "n": 26,
    "card": "OP13-079",
-   "verdict": "engine-gap",
+   "verdict": "not-applicable",
    "about": "With both players using Imu, the player going first plays their Stage first, then the player going second.",
-   "test": "engine/test/independent/cards/OP13-079.test.ts > Q&A: if the other player goes first, that player resolves it first",
-   "note": "Ruling conflict, not a script bug: CR 5-2-1-5-1 has the player who chose first or second resolve first, and the engine follows the CR (rulings.md RL-30, OPEN-QUESTIONS Q-T1, the owner's walk-through list). The it.fails records the Q&A order and passes if the owner chooses it. The case where the chooser goes first (both agree) is tested in engine/test/cards/OP13-079.test.ts, 'QA-OP13 Q26 (chooser goes first, both players agree)'; the conflict itself is marked @ruling-conflict RL-30 in engine/test/rules/setup.test.ts."
+   "test": "engine/test/independent/cards/OP13-079.test.ts > CR 5-2-1-5-1 (owner 2026-12-21, Q-T1): the player who chose resolves first, also when going second",
+   "note": "Owner (2026-12-21, OPEN-QUESTIONS Q-T1, rulings.md RL-30): the English OP-13 PDF's answer is a translation slip; the Asia-English Q&A matches CR 5-2-1-5-1, so the player who chose first or second resolves first, which the engine does (the cited test). The case where the chooser goes first (both agree) is tested in engine/test/cards/OP13-079.test.ts, 'QA-OP13 Q26 (chooser goes first, both players agree)'."
   },
   {
    "n": 27,

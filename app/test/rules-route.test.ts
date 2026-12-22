@@ -90,7 +90,10 @@ describe('a ruling', () => {
   });
 
   it('an unresolved ruling says it is a best reading', () => {
-    const rl30 = html(createElement(EntryView, { data, entry: entry('RL-30') }));
+    // No ruling is unresolved since the owner settled RL-30 (2026-12-21): render it as it was.
+    const rl30 = html(
+      createElement(EntryView, { data, entry: { ...entry('RL-30'), confidence: 'unresolved' } }),
+    );
     expect(rl30).toContain('Unresolved.');
     expect(rl30).toContain('our best reading');
   });

@@ -125,7 +125,7 @@ describe('pre-game procedure (CR 5-2-1)', () => {
     ]);
     const ev = g.act({ type: 'chooseFirst', goFirst: false }); // p2 chooses, goes second
     const labels = ev.filter((e) => e.type === 'EffectResolved').map((e) => e.label);
-    // @ruling-conflict RL-30: the CR says the chooser (p2) first; QA-OP13 says the first player.
+    // RL-30, Q-T1 (owner, 2026-12-21): the CR's order, the chooser (p2) first.
     expect(labels).toEqual(['p2-start', 'p1-start']);
     const firstDraw = ev.findIndex((e) => e.type === 'CardMoved' && e.reason === 'draw');
     const lastEffect = ev.findLastIndex((e) => e.type === 'EffectResolved');
