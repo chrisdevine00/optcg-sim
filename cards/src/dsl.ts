@@ -350,7 +350,7 @@ export type Num =
    * ("draw cards equal to the number you returned to your deck", OP04-048, OP-04 wave G4). TRAP:
    * after a move off the field (a K.O., a return to hand or deck) they have new ids and count 0:
    * bind with `select`, read the count (`refCount`, `refStat`, `ref`), then `move`/`ko` last
-   * (P-059, OP06-095), or bind what is left on the field. `sharesColorWith` reads follow
+   * (P-059, OP06-095), or bind what is left on the field. `sameColorsAs` reads follow
    * `s.renames`. Pinned by `engine/test/cards/review-p2/P-059-refcount.test.ts`.
    */
   | { refCount: Name }
@@ -511,11 +511,13 @@ export type Filter =
   /** "With the same card name as" the card a selector bound (G54); a card that is gone matches nothing. */
   | { sameNameAs: Name }
   /**
-   * "The same color as" a card a selector bound (EB-01 wave G2): the card has one of its printed
-   * colors. A bound card that moved in this step is followed to where it is (a Character returned to
-   * hand); one that is gone matches nothing. "A different color than" is `{ not: { sharesColorWith } }`.
+   * The same color as a card a selector bound, as a whole (owner, 2026-12-21, OP01-002 and
+   * EB01-020): the card's printed color set equals the bound card's, in any order. A bound card that
+   * moved in this step is followed to where it is (a Character returned to hand); one that is gone
+   * matches nothing. "A different color than" is `{ not: { sameColorsAs } }`: after a red/green
+   * card, red/blue, mono-red and mono-green are all different; only red/green is not.
    */
-  | { sharesColorWith: Name }
+  | { sameColorsAs: Name }
   | { all: Filter[] }
   | { any: Filter[] }
   | { not: Filter };

@@ -246,13 +246,20 @@ function matchesOf(c: Ctx, id: InstanceId, f: Filter): boolean {
       return !!bc && names(c.s.defs[bc.card]!).some((n) => mine.includes(n));
     });
   }
-  if ('sharesColorWith' in f) {
-    // A printed color shared with a bound card (EB-01 wave G2), followed if it moved this step.
-    return (c.b?.[f.sharesColorWith] ?? []).some((bid) => {
+  if ('sameColorsAs' in f) {
+    // The printed color set of a bound card, as a whole (owner, 2026-12-21), followed if it moved
+    // this step.
+    return (c.b?.[f.sameColorsAs] ?? []).some((bid) => {
       let now = bid;
       for (const [o, n] of c.s.renames) if (o === now) now = n;
       const bc = c.s.cards[now];
-      return !!bc && c.s.defs[bc.card]!.colors.some((k) => def.colors.includes(k));
+      if (!bc) return false;
+      const theirs = c.s.defs[bc.card]!.colors;
+      return (
+        theirs.length === def.colors.length &&
+        theirs.every((k) => def.colors.includes(k)) &&
+        def.colors.every((k) => theirs.includes(k))
+      );
     });
   }
   if ('all' in f) return f.all.every((g) => matches(c, id, g));

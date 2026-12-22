@@ -524,7 +524,7 @@ function filter(c: Ctx, path: string, v: unknown): void {
     'donGiven',
     'ref',
     'sameNameAs',
-    'sharesColorWith',
+    'sameColorsAs',
     'all',
     'any',
     'not',
@@ -536,7 +536,7 @@ function filter(c: Ctx, path: string, v: unknown): void {
     case 'hasTiming':
       return enumOf(c, p, x, PRINTED_TIMINGS);
     case 'sameNameAs':
-    case 'sharesColorWith':
+    case 'sameColorsAs':
       // The name or colors of a card an earlier selector bound (G54; EB-01 wave G2).
       return ref(c, p, x);
     case 'donGiven':
