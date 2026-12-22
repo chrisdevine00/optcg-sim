@@ -9,5 +9,12 @@
     }
   ],
   "keywords": [],
-  "note": "Text, stats and keywords read against the Limitless page (2026-12-19); the card is on no cached official list and the official site's search did not find it. Types are left as the data has them ({Heart Pirates}, {Dressrosa}; Limitless prints {Heart Pirates} only): open, logged in docs/research/ST-01-09-scripting-g7.md."
+  "fields": {
+    "types": {
+      "value": ["Heart Pirates", "Dressrosa"],
+      "upstream": ["Heart Pirates", "Dressrosa"],
+      "source": "official errata page / English print, as reported by the owner (2026-12-21)"
+    }
+  },
+  "note": "Text, stats and keywords read against the Limitless page (2026-12-19); the card is on no cached official list and the official site's search did not find it. Types: the owner reports the English print has both {Heart Pirates} and {Dressrosa} (P.43, 2026-12-21; Limitless prints {Heart Pirates} only)."
 }
