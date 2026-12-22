@@ -122,7 +122,7 @@ disclaimer the rail shows lives here as its last line (C15 needs it visible some
 
 - **Which screens.** Playmat mode applies to games: Play (vs the AI), hotseat, watch and friend
   play. The tutorial, the study/review screen, drills, lines and Show me keep the rail, because
-  their teaching text and actions live there. *Waiting on the owner's confirmation.*
+  their teaching text and actions live there. *Confirmed by the owner, 2026-12-22 ("Games only").*
 - **Keyboard and screen readers.** Hold is the touch path only. Hover, focus, `I`/Enter, the kept
   card dialog and the decision list keep working; the list stays in the DOM, visually hidden, so
   screen readers and the keyboard keep their order and live region. The e2e checks the rail is
