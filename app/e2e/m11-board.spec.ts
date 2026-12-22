@@ -10,22 +10,26 @@ import { serveArt, startGame } from './game-support.ts';
 
 const LATE = 'scenario=late&seed=7&speed=step';
 const box = async (page: Page, sel: string) => (await page.locator(sel).first().boundingBox())!;
+/**
+ * Every card lands with fx-card-in (play/fx.css, 320 ms on --ease-pop): it scales and overshoots, so
+ * a Leader is up to 1.5 px off its place before it settles. Read boxes once the cards have landed.
+ */
+const landed = (page: Page) =>
+  page.locator('.board').evaluate((board) =>
+    Promise.allSettled(
+      board
+        .getAnimations({ subtree: true })
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished),
+    ),
+  );
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 test.describe('M11 board', () => {
   test('the playmat arrangement: zones where the playsheet puts them', async ({ page }) => {
     await startGame(page, LATE);
     await expect(page.locator('.board.playmat')).toBeVisible();
-    // Every card lands with fx-card-in (play/fx.css, 320 ms on --ease-pop): it overshoots, so the
-    // Leader dips up to 1.5 px below its place before it settles. Read the boxes once it has landed.
-    await page.locator('.board.playmat').evaluate((board) =>
-      Promise.allSettled(
-        board
-          .getAnimations({ subtree: true })
-          .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-          .map((a) => a.finished),
-      ),
-    );
+    await landed(page);
     const vw = page.viewportSize()!;
     const life = await box(page, '[data-zid="life"]');
     const leader = await box(page, '[data-zone="my-row"].bc-leader');
@@ -73,6 +77,7 @@ test.describe('M11 board', () => {
           .evaluateAll((els) => els.filter((e) => getComputedStyle(e).display !== 'none').length),
       ).toBe(0);
     // The scan covers the whole face.
+    await landed(page);
     const face = await box(page, '[data-zone="my-row"].bc-leader .face');
     const img = await box(page, '[data-zone="my-row"].bc-leader .face img');
     expect(Math.round(img.width)).toBe(Math.round(face.width));
