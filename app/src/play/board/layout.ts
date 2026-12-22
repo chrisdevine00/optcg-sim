@@ -102,6 +102,8 @@ export interface Layout {
   dock: Rect;
   /** Playmat mode (no rail): where the mat's own pieces sit. */
   mat?: MatRects;
+  /** Playmat mode was asked for and does not fit: this is the normal layout. */
+  matFallback?: boolean;
   /** The scale of a rested Leader, Character or Stage card, so it stays in its column; absent is 1. */
   restScale?: number;
 }
@@ -550,11 +552,7 @@ export function computeStacked(W: number, H: number): Layout | null {
  * The layout for a window. With `mat` (playmat mode, and the screen's insets) it is the mat; where
  * that does not fit, the normal layout with `matFallback` set, so the menu can say why.
  */
-export function computeLayout(
-  W: number,
-  H: number,
-  opts?: { mat?: Safe | true },
-): Layout & { matFallback?: boolean } {
+export function computeLayout(W: number, H: number, opts?: { mat?: Safe | true }): Layout {
   if (opts?.mat) {
     const mat = computeMat(W, H, opts.mat === true ? undefined : opts.mat);
     return mat ?? { ...computeLayout(W, H), matFallback: true };

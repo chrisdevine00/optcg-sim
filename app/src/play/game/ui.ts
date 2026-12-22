@@ -67,6 +67,9 @@ export interface G {
   whyText: (text: string | null) => void;
   openInspector: (handle: string) => void;
   onNewGame: () => void;
+  onHome: () => void;
+  /** This screen can use playmat mode, so its menu has the switch. */
+  matSwitch: boolean;
   onRematch: () => void;
   /** After a game: open its review (a puzzle: go back to the review it came from). */
   onReview?: (() => void) | undefined;

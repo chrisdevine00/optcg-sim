@@ -13,6 +13,11 @@ export const DISCLAIMER =
   DISCLAIMER_SHORT +
   ' One Piece and all card names, text and art belong to their respective owners.';
 
+export function toggleFullscreen() {
+  if (document.fullscreenElement) void document.exitFullscreen();
+  else void document.documentElement.requestFullscreen?.().catch(() => undefined);
+}
+
 /** The game's chips: rewound, and a practice puzzle's state. */
 export function GameChips({
   rewound,
@@ -53,7 +58,6 @@ export function RailHeader({
   myTurn,
   onMenu,
   menuOpen,
-  onFullscreen,
   onHome,
   rewound,
   puzzle,
@@ -65,7 +69,6 @@ export function RailHeader({
   myTurn: boolean;
   onMenu: () => void;
   menuOpen: boolean;
-  onFullscreen: () => void;
   onHome: () => void;
   rewound: boolean;
   puzzle?: string | null;
@@ -92,7 +95,7 @@ export function RailHeader({
           className="iconbtn"
           aria-label="Fullscreen"
           title="Fullscreen"
-          onClick={onFullscreen}
+          onClick={toggleFullscreen}
         >
           ⤢
         </button>

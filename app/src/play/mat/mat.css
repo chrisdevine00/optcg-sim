@@ -123,3 +123,18 @@
   border: 1px solid var(--color-accent);
   box-shadow: var(--elev-3);
 }
+/* The corner menu's button: a plate of its own, so it shows on the mat. */
+.iconbtn.mat-menu {
+  position: absolute;
+  border-color: var(--color-line-strong);
+  border-radius: 50%;
+  background: var(--color-surface-2);
+  font-size: 20px;
+}
+/* Upright the last move's row is 26 px high: a finger may also land on the turn plate over it, which
+   has no action of its own (44 px in all). */
+.board.upright ~ .mat-plate .mat-last::after {
+  content: '';
+  position: absolute;
+  inset: -18px 0 0;
+}

@@ -4,9 +4,11 @@
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { SCENARIOS } from '../src/play/setup/scenarios.ts';
-import { chooseAttack, nextDecision, startGame } from './game-support.ts';
+import { chooseAttack, nextDecision, serveArt, startGame } from './game-support.ts';
 import { settledBox } from './support/drag.ts';
 
+const DISCLAIMER =
+  'Unofficial fan tool. Not affiliated with or endorsed by Bandai, Shueisha or Toei Animation. One Piece and all card names, text and art belong to their respective owners.';
 const LATE = 'scenario=late&seed=7&speed=step';
 const SIDEWAYS = { width: 1180, height: 820 };
 const UPRIGHT = { width: 1024, height: 1473 };
@@ -460,6 +462,32 @@ for (const [name, size] of [
     await expect(page.locator(`[data-zone="my-chars"].bc[data-card="${name}"]`)).toHaveCount(1);
   });
 
+test('upright: a defense on a Character leaves the last move to be tapped', async ({ page }) => {
+  const s = structuredClone(SCENARIOS['defend']!);
+  s.p1.leader = 'OP17-039';
+  s.p1.hand = ['OP17-055', 'OP17-056'];
+  s.p1.characters = [{ card: 'OP17-040', rested: true }];
+  await matGame(
+    page,
+    `scenario=json:${Buffer.from(JSON.stringify(s)).toString('base64url')}&speed=4`,
+    UPRIGHT,
+  );
+  expect(await nextDecision(page)).toBe('main');
+  await page.locator('[data-zone="my-row"].bc-leader').click();
+  await chooseAttack(page);
+  await page.locator('[data-zone="opp-chars"].bc.rested').click();
+  await page.locator('#confirm-attack').click();
+  expect(await nextDecision(page)).toMatch(/block|counter/);
+  // (The bar shows only with the hand: held open here.)
+  await page.keyboard.down('r');
+  const bar = page.locator('.actionbar.defence');
+  await expect(bar).toBeVisible();
+  await page.waitForTimeout(700);
+  for (const over of [bar, page.locator('#decision')])
+    for (const k of ['.mat-last-row', '.mat-end', '.mat-rewind', '.mat-menu'])
+      expect(hit(await box(over), await box(page.locator(k))), k).toBe(false);
+});
+
 test('the page covers the whole screen only while the mat is on', async ({ page }) => {
   const meta = () => page.locator('meta[name="viewport"]').getAttribute('content');
   await page.setViewportSize(SIDEWAYS);
@@ -481,4 +509,378 @@ test('screens that need the rail keep it', async ({ page }) => {
   await page.goto('./watch?start=1&seed=3');
   await expect(page.getByTestId('watch-panel')).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('.mat-plate')).toHaveCount(0);
+});
+
+const menuButton = (page: Page) => page.getByRole('button', { name: 'Game menu' });
+const openMenu = async (page: Page) => {
+  await menuButton(page).click();
+  await expect(page.getByRole('menu', { name: 'Game menu' })).toBeVisible();
+};
+const matSwitch = (page: Page) => page.getByRole('switch', { name: 'Playmat mode' });
+/** One DON!! to your Leader, by keyboard: a move for the log. */
+const giveDon = async (page: Page) => {
+  await page.locator('[data-zone="my-row"].bc-leader').focus();
+  await page.keyboard.press('+');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('spinbutton')).toHaveCount(0);
+};
+
+for (const [name, size] of [
+  ['sideways', SIDEWAYS],
+  ['upright', UPRIGHT],
+  ['short', { width: 1024, height: 768 }],
+] as const)
+  test(`${name}: the menu has the rail’s jobs, once each, on the screen`, async ({ page }) => {
+    await matGame(page, LATE, size);
+    const window = { x: 0, y: 0, ...size };
+    const b = await box(menuButton(page));
+    expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44);
+    expect(b.x + b.y).toBeLessThan(40);
+    await openMenu(page);
+    const menu = page.locator('.game-menu');
+    const panel = await box(menu);
+    expect(inside(panel, window)).toBe(true);
+    expect(hit(panel, await box(page.getByTestId('end-turn')))).toBe(false);
+    const words = await menu.getByRole('menuitem').allTextContents();
+    expect(new Set(words).size).toBe(words.length);
+    for (const w of [
+      'Event log…',
+      'Rewind list…',
+      'Fullscreen',
+      'Settings…',
+      'Concede…',
+      'Leave the game (Home)',
+    ])
+      expect(words).toContain(w);
+    await expect(matSwitch(page)).toHaveAttribute('aria-checked', 'true');
+    for (const c of await menu.locator('button').all())
+      expect((await box(c)).height).toBeGreaterThanOrEqual(44);
+    expect((await menu.innerText()).trim().endsWith(DISCLAIMER)).toBe(true);
+    await expect(menu).not.toContainText('bigger window');
+    // The arrows reach the switch too, and the last line scrolls into the menu.
+    await page.keyboard.press('ArrowUp');
+    await expect(matSwitch(page)).toBeFocused();
+    await menu.getByText(DISCLAIMER).scrollIntoViewIfNeeded();
+    expect(inside(await box(menu.getByText(DISCLAIMER)), panel)).toBe(true);
+    // A tap outside, or Escape, puts it away and gives the focus back.
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+    await expect(menuButton(page)).toBeFocused();
+    await openMenu(page);
+    await page.mouse.click(size.width - 20, size.height - 20);
+    await expect(menu).toHaveCount(0);
+  });
+
+test('the switch lays the board out again and keeps the game and the selection', async ({
+  page,
+}) => {
+  await matGame(page, LATE);
+  await giveDon(page);
+  const state = async () => [
+    await page.locator('main.play').getAttribute('data-ai-turns'),
+    await page.locator('.log-ol').innerHTML(),
+    await page.locator('[data-handle]').evaluateAll((e) => e.map((x) => x.outerHTML.length > 0)),
+    page.url(),
+  ];
+  await page.locator('[data-zone="my-row"].bc-leader').click();
+  await expect(page.getByRole('menuitem', { name: /^Attack/ })).toBeVisible();
+  const before = await state();
+  await openMenu(page);
+  await matSwitch(page).click();
+  await expect(page.locator('.rail')).not.toHaveClass(/mat-rail/);
+  await expect(page.locator('.mat-plate')).toHaveCount(0);
+  await expect(page.locator('.game-menu')).toHaveCount(0);
+  await expect(menuButton(page)).toBeFocused();
+  // The card is still selected.
+  await expect(page.getByRole('menuitem', { name: /^Attack/ })).toBeVisible();
+  // (The rail's log has "Why?" for the AI's moves; this game has none yet.)
+  expect(await state()).toEqual(before);
+  // And on again, from the normal layout's menu, which has none of the mat's own items.
+  await openMenu(page);
+  await expect(page.getByRole('menuitem', { name: 'Event log…' })).toHaveCount(0);
+  await expect(matSwitch(page)).toHaveAttribute('aria-checked', 'false');
+  await matSwitch(page).click();
+  await expect(page.locator('.mat-plate')).toHaveCount(1);
+  await expect(page.getByRole('menuitem', { name: /^Attack/ })).toBeVisible();
+  expect(await state()).toEqual(before);
+});
+
+test('the switch keeps an open prompt, which leaves the menu button clear', async ({ page }) => {
+  await matGame(page, 'scenario=defend&speed=4');
+  expect(await nextDecision(page)).toBe('main');
+  await page.locator('[data-zone="my-row"].bc-leader').click();
+  await chooseAttack(page);
+  await page.locator('[data-zone="opp-row"].bc-leader').click();
+  const both = async () => {
+    const title = await page.locator('#decision-title').textContent();
+    for (const plates of [0, 1]) {
+      await openMenu(page);
+      await matSwitch(page).click();
+      await expect(page.locator('.mat-plate')).toHaveCount(plates);
+      await expect(page.locator('#decision')).toHaveClass(/floating/);
+      await expect(page.locator('#decision-title')).toHaveText(title!);
+    }
+  };
+  await expect(page.locator('#confirm-attack')).toBeVisible();
+  await both();
+  await page.locator('#confirm-attack').click();
+  expect(await nextDecision(page)).toBe('block');
+  await both();
+});
+
+for (const [name, size] of [
+  ['sideways', SIDEWAYS],
+  ['upright', UPRIGHT],
+] as const)
+  test(`${name}: the last move opens the log at the newest line, back to the first`, async ({
+    page,
+  }) => {
+    await matGame(page, 'scenario=late&seed=7&speed=4', size);
+    for (let i = 0; i < 7; i++) await giveDon(page);
+    await page.getByTestId('end-turn').click();
+    await expect(page.locator('.mid-turn')).toContainText('Opponent’s turn');
+    await nextDecision(page);
+    const lines = await page.locator('.mat-rail .log-ol li').count();
+    const first = await page.locator('.mat-rail .log-ol li').first().textContent();
+    // The whole height a finger needs, and nothing else is under it.
+    const last = page.getByTestId('mat-last');
+    const b = await box(last);
+    const high = await page.evaluate(
+      ([x, y]) => {
+        let n = 0;
+        for (let k = y! - 60; k < y! + 60; k++)
+          if (document.elementFromPoint(x!, k)?.closest('[data-testid="mat-last"]')) n++;
+        return n;
+      },
+      [b.x + b.width / 2, b.y + b.height / 2],
+    );
+    expect(high).toBeGreaterThanOrEqual(44);
+    await last.click();
+    const log = page.getByRole('dialog', { name: 'Event log' });
+    await expect(log).toBeVisible();
+    const panel = await box(log);
+    expect(inside(panel, { x: 0, y: 0, ...size })).toBe(true);
+    expect(hit(panel, await box(page.getByTestId('end-turn')))).toBe(false);
+    const rows = log.locator('.log-ol li');
+    await expect(rows).toHaveCount(lines);
+    const list = await box(log.locator('.log-list'));
+    expect(inside(await box(rows.last()), list)).toBe(true);
+    await log.locator('.log-list').evaluate((e) => (e.scrollTop = 0));
+    expect(await rows.first().textContent()).toBe(first);
+    expect(inside(await box(rows.first()), list)).toBe(true);
+    // "Why?" is the coach's: off here, in the hidden log too.
+    await expect(page.locator('.log-why')).toHaveCount(0);
+    for (const r of await log.locator('.log-rw').all()) {
+      const k = await box(r);
+      expect(Math.min(k.width, k.height)).toBeGreaterThanOrEqual(44);
+    }
+    // A tap outside closes it, and does nothing else; so does Escape. The focus goes back.
+    await page.mouse.click(size.width - 30, 200);
+    await expect(log).toHaveCount(0);
+    await expect(last).toBeFocused();
+    await last.click();
+    await page.keyboard.press('Escape');
+    await expect(log).toHaveCount(0);
+    await expect(last).toBeFocused();
+    // Rewind to before a move, from its line.
+    await last.click();
+    await log.locator('.log-rw').first().click();
+    await expect(log).toHaveCount(0);
+    await expect(page.locator('[data-zone="my-row"].bc-leader .don-under i')).toHaveCount(0);
+    await expect(page.locator('.mat-last-row')).toContainText('Rewound');
+  });
+
+test('Settings opens over the game and has the same switch', async ({ page }) => {
+  await matGame(page, LATE);
+  await giveDon(page);
+  await openMenu(page);
+  await page.getByRole('menuitem', { name: 'Settings…' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Settings' });
+  await expect(sheet.getByRole('heading', { name: 'Look' })).toBeVisible();
+  // Nothing in it leaves the game.
+  await expect(sheet.getByRole('link')).toHaveCount(0);
+  await expect(page.locator('main')).toHaveCount(1);
+  await sheet.getByRole('group', { name: 'Hint outlines' }).getByLabel('Off').check();
+  await expect(page.locator('main.play')).toHaveClass(/no-hints/);
+  await sheet.getByRole('group', { name: 'Playmat mode' }).getByLabel('Off').check();
+  await expect(page.locator('.mat-plate')).toHaveCount(0);
+  await sheet.getByRole('group', { name: 'Playmat mode' }).getByLabel('On').check();
+  await expect(page.locator('.mat-plate')).toHaveCount(1);
+  // The game takes a coach setting changed here, and does not save its old copy over it.
+  await expect(page.locator('[data-blunder]')).toHaveCount(0);
+  await sheet.getByLabel('Blunder warning').check();
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  await expect(menuButton(page)).toBeFocused();
+  await expect(page.locator('[data-zone="my-row"].bc-leader .don-under i')).toHaveCount(1);
+  await expect(page.locator('[data-blunder]')).toHaveCount(1);
+  const saved = await page.evaluate(() => window.localStorage.getItem('optcg.coach.v1'));
+  expect(JSON.parse(saved!)).toMatchObject({ blunder: true });
+});
+
+test('the Settings page has the switch, and a game follows it', async ({ page }) => {
+  await page.setViewportSize(SIDEWAYS);
+  await serveArt(page);
+  await page.goto('./settings');
+  const group = page.getByRole('group', { name: 'Playmat mode' });
+  await expect(group.getByLabel('Off')).toBeChecked();
+  await group.getByLabel('On').check();
+  await startGame(page, LATE);
+  await expect(page.locator('.mat-plate')).toHaveCount(1);
+  await page.goto('./settings');
+  await group.getByLabel('Off').check();
+  await startGame(page, LATE);
+  await expect(page.locator('.mat-plate')).toHaveCount(0);
+});
+
+test('too small for the mat: the normal layout, and the menu says why', async ({ page }) => {
+  await matGame(page, LATE);
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await expect(page.locator('.mat-plate')).toHaveCount(0);
+  await openMenu(page);
+  const menu = page.locator('.game-menu');
+  await expect(menu).toContainText('Playmat mode needs a bigger window');
+  await expect(matSwitch(page)).toHaveAttribute('aria-checked', 'true');
+  expect(inside(await box(menu), { x: 0, y: 0, width: 1280, height: 600 })).toBe(true);
+  // Turned on here, it stays open to say so.
+  await matSwitch(page).click();
+  await expect(menu).not.toContainText('bigger window');
+  await matSwitch(page).click();
+  await expect(menu).toContainText('Playmat mode needs a bigger window');
+});
+
+test('the coach is off: no controls, no keys, nothing said', async ({ page }) => {
+  await matGame(page, LATE, SIDEWAYS, {
+    'optcg.coach.v1': JSON.stringify({ alwaysOn: 2, alerts: true, donMath: true, expanded: true }),
+  });
+  for (const name of [/^Hint/, /^Why/, /^Lethal/, /^Math/, /^Tempo/, /^Combos/])
+    await expect(
+      page.getByRole('button', { name }).or(page.getByRole('tab', { name })),
+    ).toHaveCount(0);
+  await expect(page.locator('main.play')).not.toHaveClass(/no-hints/);
+  const said = async () => (await page.locator('#announce-polite').textContent()) ?? '';
+  // (A background check would have spoken by now.)
+  await page.waitForTimeout(2500);
+  const before = await said();
+  await page.locator('[data-zone="my-row"].bc-leader').focus();
+  for (const key of ['l', 'c', 'h', 'w']) await page.keyboard.press(key);
+  await page.waitForTimeout(2500);
+  expect(await said()).toBe(before);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('.tg.pick')).toHaveCount(0);
+  // The sheet lists only keys that do something here.
+  await page.keyboard.press('?');
+  const sheet = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+  await expect(sheet).toContainText('End turn');
+  await expect(sheet).not.toContainText('Why?');
+});
+
+for (const [name, size] of [
+  ['sideways', SIDEWAYS],
+  ['upright', UPRIGHT],
+] as const)
+  test(`${name}: the Trash and the concede question are on the mat, clear of End turn`, async ({
+    page,
+  }) => {
+    await matGame(page, rested(), size);
+    const window = { x: 0, y: 0, ...size };
+    const end = await box(page.getByTestId('end-turn'));
+    for (const i of [0, 1]) {
+      const pile = page.locator('.board .z.trash').nth(i);
+      await pile.click();
+      const trash = page.getByRole('dialog', { name: /trash ·/ });
+      const panel = await box(trash);
+      expect(inside(panel, window)).toBe(true);
+      expect(panel.height).toBeGreaterThan(200);
+      expect(hit(panel, end)).toBe(false);
+      // A card's details open beside the list, not under it.
+      await trash.locator('.trash-list button').first().click();
+      const dock = page.locator('.dock.pinned');
+      const d = await box(dock);
+      expect(hit(d, panel)).toBe(false);
+      expect(
+        await dock.evaluate(
+          (e, [x, y]) => e.contains(document.elementFromPoint(x!, y!)),
+          [d.x + d.width / 2, d.y + d.height / 2],
+        ),
+      ).toBe(true);
+      await dock.getByRole('button', { name: /^Close/ }).click();
+      await expect(dock).toHaveCount(0);
+      await expect(trash).toBeVisible();
+      await page.mouse.click(size.width / 2, size.height - 20);
+      await expect(trash).toHaveCount(0);
+    }
+    await openMenu(page);
+    await page.getByRole('menuitem', { name: 'Concede…' }).click();
+    const ask = page.getByRole('dialog', { name: 'Concede this game?' });
+    expect(inside(await box(ask), window)).toBe(true);
+    for (const b of await ask.locator('button').all())
+      expect((await box(b)).height).toBeGreaterThanOrEqual(44);
+    await ask.getByRole('button', { name: 'Keep playing' }).click();
+    await expect(ask).toHaveCount(0);
+    await expect(menuButton(page)).toBeFocused();
+  });
+
+for (const [name, size] of [
+  ['sideways', SIDEWAYS],
+  ['upright', UPRIGHT],
+] as const)
+  test(`${name}, hotseat: the curtain covers the mat, and a veiled hand stays hidden`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await page.addInitScript(() => window.localStorage.setItem('optcg.playmat.v1', 'on'));
+    await startGame(page, 'scenario=leak&speed=4');
+    const curtain = page.locator('.curtain');
+    const exposed = () =>
+      page.evaluate(() =>
+        [
+          document.body.textContent,
+          ...[...document.body.querySelectorAll('*')].flatMap((e) =>
+            [...e.attributes].map((a) => a.value),
+          ),
+        ].join(' '),
+      );
+    await expect(curtain).toBeVisible();
+    await expect(page.locator('.mat-plate')).toHaveCount(1);
+    for (const sel of ['.mat-menu', '.mat-end', '.mat-rewind', '.mat-last-row']) {
+      const b = await box(page.locator(sel));
+      expect(
+        await page.evaluate(
+          ([x, y]) => !!document.elementFromPoint(x!, y!)?.closest('.curtain'),
+          [b.x + b.width / 2, b.y + b.height / 2],
+        ),
+        sel,
+      ).toBe(true);
+    }
+    for (const n of ['Hajrudin', 'Vergo', 'Urashima', 'Babanuki'])
+      expect(await exposed()).not.toContain(n);
+    await curtain.locator('button').click();
+    await page.locator('[data-zone="my-row"].bc-leader').click();
+    await chooseAttack(page);
+    await page.locator('[data-zone="opp-row"].bc-leader').click();
+    await page.locator('#confirm-attack').click();
+    expect(await nextDecision(page)).toBe('block');
+    await expect(page.locator('.hand-veil')).toBeVisible();
+    // Nor through the menu or the log, and nothing can be rewound past the veil.
+    await page.getByTestId('mat-last').click();
+    await expect(page.getByRole('dialog', { name: 'Event log' })).toBeVisible();
+    await expect(page.locator('.log-rw')).toHaveCount(0);
+    for (const n of ['Hajrudin', 'Vergo', 'Urashima', 'Babanuki'])
+      expect(await exposed()).not.toContain(n);
+    await page.keyboard.press('Escape');
+    await openMenu(page);
+    await expect(page.getByRole('menuitem', { name: 'Rewind list…' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+  });
+
+test('screens that keep their rail do not offer the switch', async ({ page }) => {
+  await page.setViewportSize(SIDEWAYS);
+  await serveArt(page);
+  await page.goto('./watch?start=1&seed=3');
+  await expect(page.getByTestId('watch-panel')).toBeVisible({ timeout: 30_000 });
+  await openMenu(page);
+  await expect(matSwitch(page)).toHaveCount(0);
 });

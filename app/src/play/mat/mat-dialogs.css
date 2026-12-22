@@ -1,0 +1,105 @@
+/* Playmat mode's menu, log and dialogs: loaded with them, and sized for a finger. */
+/* Over the preview of a selected card, which hid the end of the menu. */
+.popmenu.game-menu {
+  z-index: calc(var(--z-dialog) + 2);
+}
+.mat-switch {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--color-line);
+}
+.mat-switch p {
+  margin: 0;
+  padding: 0 6px 4px;
+  color: var(--color-warning-text);
+}
+.popmenu .mat-knob {
+  margin-left: auto;
+  padding: 0 10px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
+}
+.popmenu [aria-checked='true'] > .mat-knob {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: var(--weight-semibold);
+}
+@media (pointer: coarse) {
+  .popmenu .mat-switch .mi {
+    min-height: 44px;
+  }
+}
+.game-menu.on-mat {
+  width: 300px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.game-menu.on-mat .mi {
+  min-height: 44px;
+  font-size: var(--text-md);
+}
+.game-menu .menu-notice {
+  margin: 4px 0 0;
+  padding: 8px 6px 2px;
+  border-top: 1px solid var(--color-line);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-muted);
+}
+
+.modal.mat-log {
+  box-sizing: border-box;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+}
+.modal.mat-log::backdrop {
+  background: transparent;
+}
+.mat-log .modal-head {
+  box-sizing: border-box;
+  height: 48px;
+  padding: 0 2px 0 12px;
+}
+.mat-log .modal-body {
+  position: relative;
+  padding: 0;
+}
+/* The popover's own title says it. */
+.mat-log .log-head {
+  display: none;
+}
+.mat-log .log {
+  border-bottom: 0;
+}
+.mat-log .log-rw {
+  min-width: 44px;
+  height: 44px;
+  font-size: 16px;
+}
+
+.modal.game-settings {
+  max-height: 86dvh;
+}
+.game-settings .modal-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-surface-2);
+}
+
+/* A finger's sizes in every dialog opened over the mat. */
+.board.mat ~ :is(.modal, .trash-viewer) :is(.btn, .iconbtn, .opt) {
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+.board.mat ~ .modal .rewind-opt {
+  justify-content: flex-start;
+}
+.board.mat ~ .trash-viewer .trash-list .linkbtn {
+  min-height: 44px;
+  padding-right: 12px;
+}
