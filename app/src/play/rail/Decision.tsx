@@ -43,7 +43,7 @@ export function isTall(g: G): boolean {
   return false;
 }
 
-interface FootBtn {
+export interface FootBtn {
   label: string;
   sub?: string | undefined;
   key?: string;
@@ -92,6 +92,7 @@ export function DecisionPanel({
   commitDescribedBy,
   onCommitIntent,
   tutorial = false,
+  plate = false,
   tutorialSlot,
   float,
   rest,
@@ -124,12 +125,24 @@ export function DecisionPanel({
    * "New game / Rematch" at the end (the completion screen follows).
    */
   tutorial?: boolean;
+  /** Playmat mode: End turn and Rewind are on the midline plate, so the panel has neither. */
+  plate?: boolean;
   /** M7 WP6: the tutorial's step card, above the decision body. */
   tutorialSlot?: ReactNode;
 }) {
   const headRef = useRef<HTMLHeadingElement>(null);
   const firstRef = useRef<HTMLDivElement>(null);
-  const base0 = contentFor(g);
+  const base00 = contentFor(g);
+  const base0: Content = plate
+    ? {
+        ...base00,
+        foot: {
+          ...base00.foot,
+          ...(base00.foot.secondary?.id === 'rewind-btn' ? { secondary: undefined } : {}),
+          ...(base00.foot.primary?.id === 'endturn-btn' ? { primary: undefined } : {}),
+        },
+      }
+    : base00;
   const base: Content = tutorial
     ? {
         ...base0,
@@ -146,17 +159,7 @@ export function DecisionPanel({
           ...base,
           foot: {
             ...base.foot,
-            primary: {
-              ...base.foot.primary,
-              ...(commitLabel !== undefined ? { label: commitLabel } : {}),
-              ...(commitDescribedBy !== undefined
-                ? {
-                    describedBy: [base.foot.primary.describedBy, commitDescribedBy]
-                      .filter(Boolean)
-                      .join(' '),
-                  }
-                : {}),
-            },
+            primary: withCommit(base.foot.primary, commitLabel, commitDescribedBy),
           },
         }
       : base;
@@ -185,8 +188,8 @@ export function DecisionPanel({
     `${kindKey}|${float?.anchor ?? ''}`,
     `${content.title}|${g.staging.blocker ?? ''}|${g.staging.counters.length}|${g.picks.length}`,
     { w: g.L.boardW, h: g.L.H },
-    // Never over a card's own bar.
-    float?.avoid ? `.actionbar, ${float.avoid}` : '.actionbar',
+    // Never over a card's own bar, nor End turn and Rewind where they are on the board.
+    ['.actionbar', plate && '.mat-btn', float?.avoid].filter(Boolean).join(', '),
     true,
   );
   if (rest)
@@ -212,13 +215,15 @@ export function DecisionPanel({
               : 'Answer on the board, beside the card it is about.'}
           </p>
         </div>
-        <div className="dec-foot" style={{ height: fh }}>
-          <span className="grow" />
-          <button type="button" className="btn big primary" aria-disabled="true">
-            <span className="lbl2">End turn</span>
-            <span className="sub">{rest.title ? 'after these steps' : 'after this choice'}</span>
-          </button>
-        </div>
+        {!plate && (
+          <div className="dec-foot" style={{ height: fh }}>
+            <span className="grow" />
+            <button type="button" className="btn big primary" aria-disabled="true">
+              <span className="lbl2">End turn</span>
+              <span className="sub">{rest.title ? 'after these steps' : 'after this choice'}</span>
+            </button>
+          </div>
+        )}
       </section>
     );
   return (
@@ -322,12 +327,36 @@ export function DecisionPanel({
   );
 }
 
-function FootButton({ b, primary }: { b: FootBtn; primary: boolean }) {
+/** The commit button with the blunder warning's label and description, when there is a warning. */
+function withCommit(
+  b: FootBtn,
+  label: string | undefined,
+  describedBy: string | undefined,
+): FootBtn {
+  return {
+    ...b,
+    ...(label !== undefined ? { label } : {}),
+    ...(describedBy !== undefined
+      ? { describedBy: [b.describedBy, describedBy].filter(Boolean).join(' ') }
+      : {}),
+  };
+}
+
+export function FootButton({
+  b,
+  primary,
+  testId,
+}: {
+  b: FootBtn;
+  primary: boolean;
+  testId?: string;
+}) {
   const disabled = b.disabled ?? false;
   return (
     <button
       type="button"
       id={b.id}
+      data-testid={testId}
       data-autofocus={b.autoFocus ? '' : undefined}
       className={`btn big ${(primary && b.tone !== 'quiet') || b.tone === 'primary' ? 'primary' : ''} ${b.tone === 'warn' ? 'warn' : ''}`}
       aria-disabled={disabled || undefined}
@@ -382,17 +411,74 @@ function contentFor(g: G): Content {
   };
 }
 
-function contentInner(g: G): Content {
-  const { view, ctl, legal, names } = g;
-  const tall = isTall(g);
-  const kind = view.decision?.kind;
-  const rewind = {
+function rewindButton(g: G): FootBtn {
+  return {
     label: '⟲ Rewind',
     key: 'U',
     onClick: g.onRewind,
     disabled: g.ctl.session.actionCount === 0,
     id: 'rewind-btn',
   };
+}
+
+/** End turn in your Main phase: what it leaves unused, and what holds it. */
+function endTurnButton(g: G): FootBtn {
+  const { legal, ctl } = g;
+  const held = legal.endTurn ? undefined : ctl.config.tutorial?.endTurnHeld;
+  return {
+    // M9 WP4: a drill's board says "Submit turn" (learning-ui §7.1); the key and the action are End turn's.
+    label: ctl.puzzle?.submitLabel ?? 'End turn',
+    key: 'E',
+    sub: `${legal.attacks.size} can attack · ${g.view.don[g.me].active} DON!! unused`,
+    onClick: () => {
+      if (legal.endTurn) g.act(legal.endTurn);
+      else if (ctl.config.tutorial) ctl.config.tutorial.onStray?.(null);
+    },
+    id: 'endturn-btn',
+    disabled: !!held,
+    reason: held,
+  };
+}
+
+/**
+ * Playmat mode: the panel's End turn and Rewind for the midline plate. They stay in place all game:
+ * End turn waits, and says for what, whenever your Main phase is not what is owed. `steps`: by-hand
+ * steps are pending.
+ */
+export function plateButtons(
+  g: G,
+  steps: boolean,
+  commitLabel: string | undefined,
+  commitDescribedBy: string | undefined,
+): { endTurn: FootBtn; rewind: FootBtn } {
+  const { view, ctl } = g;
+  const wait = view.result
+    ? 'the game is over'
+    : steps
+      ? 'after these steps'
+      : g.mine && (g.floating || view.decision?.kind !== 'main')
+        ? 'after this choice'
+        : g.mine
+          ? null
+          : view.turn.activePlayer === g.me
+            ? 'after their choice'
+            : 'on your turn';
+  const end = endTurnButton(g);
+  const rewind = rewindButton(g);
+  return {
+    endTurn:
+      wait === null
+        ? withCommit(end, commitLabel, commitDescribedBy)
+        : { ...end, disabled: true, reason: wait },
+    rewind: { ...rewind, disabled: rewind.disabled || !ctl.canRewind() },
+  };
+}
+
+function contentInner(g: G): Content {
+  const { view, ctl, legal, names } = g;
+  const tall = isTall(g);
+  const kind = view.decision?.kind;
+  const rewind = rewindButton(g);
 
   // Game over (flows F15).
   if (view.result) {
@@ -838,26 +924,9 @@ function battleTitle(g: G): string {
 function mainContent(g: G, rewind: NonNullable<Foot['secondary']>): Content {
   const { view, legal, ui } = g;
   const me = g.me;
-  const endTurn = () => {
-    if (legal.endTurn) g.act(legal.endTurn);
-    else if (g.ctl.config.tutorial) g.ctl.config.tutorial.onStray?.(null);
-  };
   const canAttack = [...legal.attacks.keys()];
   const playable = [...legal.play.keys()];
   const active = view.don[me].active;
-  const sub = `${canAttack.length} can attack · ${active} DON!! unused`;
-  // M9 WP4: a drill's board says "Submit turn" (learning-ui §7.1); the key and the action are End turn's.
-  const endLabel = g.ctl.puzzle?.submitLabel ?? 'End turn';
-  const held = legal.endTurn ? undefined : g.ctl.config.tutorial?.endTurnHeld;
-  const endBtn = {
-    label: endLabel,
-    key: 'E',
-    sub,
-    onClick: endTurn,
-    id: 'endturn-btn',
-    disabled: !!held,
-    reason: held,
-  };
 
   if (ui.kind === 'confirm') return confirmContent(g, ui.attacker, ui.target);
 
@@ -1051,7 +1120,7 @@ function mainContent(g: G, rewind: NonNullable<Foot['secondary']>): Content {
         )}
       </div>
     ),
-    foot: { secondary: rewind, primary: endBtn },
+    foot: { secondary: rewind, primary: endTurnButton(g) },
   };
 }
 

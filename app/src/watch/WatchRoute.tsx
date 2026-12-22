@@ -237,6 +237,7 @@ export default function WatchRoute() {
       <Game
         key={`${seed}:${side}`}
         ctl={ctl}
+        playmat
         onHome={() => {
           ctl.dispose();
           setCtl(null);

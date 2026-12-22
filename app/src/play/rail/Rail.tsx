@@ -13,6 +13,38 @@ export const DISCLAIMER =
   DISCLAIMER_SHORT +
   ' One Piece and all card names, text and art belong to their respective owners.';
 
+/** The game's chips: rewound, and a practice puzzle's state. */
+export function GameChips({
+  rewound,
+  puzzle,
+}: {
+  rewound: boolean;
+  /** A lethal puzzle from a review flag: its chip text ("Practice", "Solved"). */
+  puzzle?: string | null | undefined;
+}) {
+  return (
+    <>
+      {rewound && (
+        <span
+          className="chip outline"
+          title="This game was rewound: it won’t count in your win rate"
+        >
+          Rewound
+        </span>
+      )}
+      {puzzle && (
+        <span
+          className="chip outline"
+          data-testid="puzzle-chip"
+          title="A lethal puzzle cut from your game: win this turn. Home goes back to the review."
+        >
+          {puzzle}
+        </span>
+      )}
+    </>
+  );
+}
+
 export function RailHeader({
   top,
   height,
@@ -36,30 +68,13 @@ export function RailHeader({
   onFullscreen: () => void;
   onHome: () => void;
   rewound: boolean;
-  /** A lethal puzzle from a review flag: its chip text ("Practice", "Solved"). */
   puzzle?: string | null;
 }) {
   return (
     <div className="rail-top" style={{ top, height: height + noticeH }}>
       <div className="rail-head" style={{ height }}>
         <span className={`chip turn-chip ${myTurn ? 'you' : 'opp'}`}>{turnChip}</span>
-        {rewound && (
-          <span
-            className="chip outline"
-            title="This game was rewound: it won’t count in your win rate"
-          >
-            Rewound
-          </span>
-        )}
-        {puzzle && (
-          <span
-            className="chip outline"
-            data-testid="puzzle-chip"
-            title="A lethal puzzle cut from your game: win this turn. Home goes back to the review."
-          >
-            {puzzle}
-          </span>
-        )}
+        <GameChips rewound={rewound} puzzle={puzzle} />
         <span className="spacer" />
         <button
           type="button"

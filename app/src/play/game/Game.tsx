@@ -24,7 +24,7 @@ import {
   type ZoneKey,
 } from '../board/Board.tsx';
 import { FILL_ORDER } from '../../session/slots.ts';
-import { computeLayout, type Layout, type Rect } from '../board/layout.ts';
+import { computeLayout, type Rect } from '../board/layout.ts';
 import {
   DecisionPanel,
   commitDefence,
@@ -35,13 +35,18 @@ import {
   donIntent,
   giveOne,
   isTall,
+  plateButtons,
   pickState,
   type FloatAt,
   resetDonIntent,
   stagedActions,
   toggleCounter,
 } from '../rail/Decision.tsx';
-import { GameLog, RailHeader } from '../rail/Rail.tsx';
+import { GameChips, GameLog, RailHeader } from '../rail/Rail.tsx';
+import { MatPlate } from '../mat/MatPlate.tsx';
+import { useInputKind, useInsetProbe, useSafeInsets } from '../mat/viewport.ts';
+import type { MatRects } from '../board/matLayout.ts';
+import { usePlaymatMode } from '../../art/playmatMode.ts';
 import { CoachPanel, STRIP_H, type CoachMode } from '../coach/Coach.tsx';
 import { BLUNDER_NOTE_ID, BlunderNote, blunderCommitLabel } from '../coach/BlunderNote.tsx';
 import { HintBody, StagedNote } from '../coach/HintSection.tsx';
@@ -93,7 +98,8 @@ function LazyDialogs(props: Parameters<typeof DialogsImpl>[0]) {
   );
 }
 
-function useTabletPortraitFit() {
+/** `cover`: playmat mode draws to the screen's edges and keeps its controls inside the insets. */
+function useTabletPortraitFit(cover: boolean) {
   useEffect(() => {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
     if (!meta) return;
@@ -103,7 +109,8 @@ function useTabletPortraitFit() {
     const touch = navigator.maxTouchPoints > 0;
     const apply = () => {
       const short = Math.min(window.screen.width, window.screen.height);
-      const next = touch && mq.matches && short >= 700 && short < 968 ? 'width=1024' : base;
+      const fit = touch && mq.matches && short >= 700 && short < 968 ? 'width=1024' : base;
+      const next = cover ? `${fit}, viewport-fit=cover` : fit;
       if (meta.content !== next) meta.content = next;
     };
     apply();
@@ -112,7 +119,7 @@ function useTabletPortraitFit() {
       mq.removeEventListener('change', apply);
       meta.content = base;
     };
-  }, []);
+  }, [cover]);
 }
 
 function useViewport() {
@@ -192,6 +199,7 @@ export function Game({
   midCaption,
   tutorialSlot,
   drillSlot,
+  playmat = false,
 }: {
   ctl: GameController;
   onNewGame: () => void;
@@ -219,12 +227,27 @@ export function Game({
    * lethal"), shown above the decision like the tutorial's step card, without the tutorial's limits.
    */
   drillSlot?: React.ReactNode;
+  /** This screen may use playmat mode (a game: not a lesson, a review or a drill). */
+  playmat?: boolean;
 }) {
   useSyncExternalStore(ctl.subscribe, ctl.getVersion);
   useFocusRescue();
-  useTabletPortraitFit();
   const vp = useViewport();
-  const L: Layout = useMemo(() => computeLayout(vp.w, vp.h), [vp.w, vp.h]);
+  // The tutorial's step card needs the room, so its panel always has the tall geometry (WP6).
+  const tutorialOn = !!ctl.config.tutorial;
+  // Playmat mode: no rail. A panel that lives in the rail (a study panel, a lesson, a drill) keeps
+  // it, and so does a window too small for the mat (`L.matFallback`).
+  const matMode = usePlaymatMode();
+  const matWanted = playmat && matMode && !studyRail && !tutorialOn && !drillSlot;
+  const { safe, store } = useSafeInsets(vp.w, vp.h);
+  const L = useMemo(
+    () => computeLayout(vp.w, vp.h, matWanted ? { mat: safe } : undefined),
+    [vp.w, vp.h, matWanted, safe],
+  );
+  const matOn = !!L.mat;
+  useTabletPortraitFit(matOn);
+  useInsetProbe(matOn, store);
+  const input = useInputKind(matOn);
   const view = ctl.view();
   const me = ctl.me;
   const opp = other(me);
@@ -422,7 +445,8 @@ export function Game({
         ? ui.attacker
         : null;
   const keptLive = !!kept0 && faceUp(kept0.handle) && (!kept0.sel || barHandle === kept0.handle);
-  const kept = keptLive ? kept0.handle : null;
+  // On the mat a selected card shows its actions only: with no rail, its preview would cover cards.
+  const kept = keptLive && !(matOn && kept0.sel) ? kept0.handle : null;
   // The preview always follows the selection (owner, 2026-12-10): however a card comes to be
   // selected, the preview that stays becomes that card's, whatever was asked for before it, and
   // a passing preview of another card ends (one left by keyboard focus used to stay over it).
@@ -1548,8 +1572,9 @@ export function Game({
               : undefined;
         // (The Leader's rect gives the size; a rested Leader is turned, so its sides swap.)
         const lr = rectOf(view.zones[me].leader[0]?.handle ?? '');
-        const fw = lr ? Math.min(lr.w, lr.h) : 0;
-        const fh = lr ? Math.max(lr.w, lr.h) : 0;
+        // The mat, upright, draws a rested card smaller, so there the size is the layout's.
+        const fw = L.restScale ? L.card.w : lr ? Math.min(lr.w, lr.h) : 0;
+        const fh = L.restScale ? L.card.h : lr ? Math.max(lr.w, lr.h) : 0;
         const land =
           slot && lr
             ? { x: slot.x + slot.w / 2 - fw / 2, y: slot.y + slot.h / 2 - fh / 2, w: fw, h: fh }
@@ -1830,6 +1855,8 @@ export function Game({
       return;
     }
     if (!index.get(h)?.view.card) return;
+    // On the mat a tap (which hovers and focuses the card) must not open a preview over the board.
+    if (matOn && (how === 'hover' ? input.touch.current : !input.keys)) return;
     hoverTimer.current = setTimeout(
       () => setDock((d) => (d.pinned ? d : { handle: h, pinned: false, how })),
       how === 'hover' ? 250 : 400,
@@ -1847,7 +1874,8 @@ export function Game({
       className={`mid-turn ${view.turn.activePlayer === me ? 'you' : 'opp'}`}
       data-zone="mid"
       data-item={0}
-      tabIndex={(roving['mid'] ?? 0) === 0 ? 0 : -1}
+      // (The mat's midline has this one item.)
+      tabIndex={matOn || (roving['mid'] ?? 0) === 0 ? 0 : -1}
       onFocus={() => setRoving((r) => ({ ...r, mid: 0 }))}
     >
       <span className="sr-only">{`${turnWords}, ${view.battle ? `battle, ${view.turn.battleStep} step` : `${view.turn.phase} phase`}`}</span>
@@ -1899,6 +1927,8 @@ export function Game({
               ? ''
               : 'Waiting for the opponent';
 
+  const thinkingWords = `${names.player[opp]} is thinking…${ctl.tierOf(opp) === 'emperor' ? ' The Emperor thinks longer.' : ''}`;
+
   // ---------------- Arrow ----------------
   let arrow: { from: string; to: string; dashed: boolean; label?: string } | null = null;
   if (ui.kind === 'confirm') arrow = { from: ui.attacker, to: ui.target, dashed: true };
@@ -1924,8 +1954,6 @@ export function Game({
   const slots = { p1: ctl.characterSlots('p1'), p2: ctl.characterSlots('p2') };
 
   const rail = L.rail;
-  // The tutorial's step card needs the room, so its panel always has the tall geometry (WP6).
-  const tutorialOn = !!ctl.config.tutorial;
   const geomTall = tall || tutorialOn;
   const decTop0 = geomTall ? rail.tall.top : rail.decision.top;
   const parts0 = geomTall ? rail.tall.parts : rail.decision.parts;
@@ -1937,7 +1965,13 @@ export function Game({
   // narrow or short (tablet, hand peek) there is no coach and the L key speaks its answer only.
   const coach = ctl.coach;
   const coachRoom =
-    L.supported && rail.logW >= 320 && !L.short && !ctl.hotseat && !ctl.readOnly && !tutorialOn;
+    !matOn &&
+    L.supported &&
+    rail.logW >= 320 &&
+    !L.short &&
+    !ctl.hotseat &&
+    !ctl.readOnly &&
+    !tutorialOn;
   const idleMain =
     mine && kind === 'main' && ui.kind === 'idle' && !view.battle && !view.result && !owed;
   const cmode: CoachMode =
@@ -2119,8 +2153,9 @@ export function Game({
             }
           : null;
 
-  // The preview's one place is in the rail, never over the board (layout.ts `dock`).
-  const dockRect = shown ? L.dock : null;
+  // The preview's one place is in the rail, never over the board (layout.ts `dock`). With no rail
+  // it is over the opponent's side, at the end away from its card.
+  const dockRect = !shown ? null : L.mat ? matDock(L.mat, anchorOf(shown)) : L.dock;
 
   // WCAG 1.4.13 hoverable (M10 W5-1): a hover preview stays open while the pointer is inside its box, so
   // the pointer can travel from the card onto it. The dock itself takes no pointer events (it sits over
@@ -2243,6 +2278,20 @@ export function Game({
         : kind === 'trigger'
           ? '[data-zid="life"]'
           : (onBoardSel(view.decision?.source?.handle) ?? '.zone.midline');
+  const noted = !tutorialOn && !ctl.hotseat && !ctl.readOnly;
+  const commitLabel = noted ? blunderCommitLabel(g) : undefined;
+  const commitDescribedBy = noted && ctl.blunder.note ? BLUNDER_NOTE_ID : undefined;
+  const onCommitIntent = noted ? () => ctl.blunder.prime() : undefined;
+  const puzzleChip = ctl.puzzle
+    ? ctl.puzzleState() === 'solved'
+      ? 'Practice · solved'
+      : ctl.puzzleState() === 'failed'
+        ? 'Practice · not this time'
+        : 'Practice'
+    : ctl.config.restore && !ctl.readOnly
+      ? 'From review'
+      : null;
+  const lastMove = lines.filter((l) => l.kind === 'move').at(-1);
   const decisionPanel = (float: FloatAt | undefined, rest?: { title?: string }) => (
     <DecisionPanel
       float={float}
@@ -2252,23 +2301,26 @@ export function Game({
       parts={parts}
       focusSignal={focusSignal}
       bodyHidden={cmode === 'tall' && !rail.stacked}
-      {...(!tutorialOn && !ctl.hotseat && !ctl.readOnly
+      plate={matOn}
+      {...(noted
         ? {
-            ...(blunderCommitLabel(g) !== undefined ? { commitLabel: blunderCommitLabel(g)! } : {}),
-            ...(ctl.blunder.note ? { commitDescribedBy: BLUNDER_NOTE_ID } : {}),
-            onCommitIntent: () => ctl.blunder.prime(),
-            noteSlot: (
-              <>
-                <BlunderNote g={g} />
-                <StagedNote g={g} />
-                {/* The decision panel owns the rail (a defence, a choice): the hint shows here. */}
-                {coachRoom && cmode === 'strip' && owed && coach.hint.status !== 'idle' && (
-                  <div className="hint-in-decision">
-                    <HintBody g={g} />
-                  </div>
-                )}
-              </>
-            ),
+            ...(commitLabel !== undefined ? { commitLabel } : {}),
+            ...(commitDescribedBy !== undefined ? { commitDescribedBy } : {}),
+            onCommitIntent: onCommitIntent!,
+            // (On the mat the Main phase's warning is at End turn, on the plate.)
+            noteSlot:
+              matOn && !float ? null : (
+                <>
+                  <BlunderNote g={g} />
+                  <StagedNote g={g} />
+                  {/* The decision panel owns the rail (a defence, a choice): the hint shows here. */}
+                  {coachRoom && cmode === 'strip' && owed && coach.hint.status !== 'idle' && (
+                    <div className="hint-in-decision">
+                      <HintBody g={g} />
+                    </div>
+                  )}
+                </>
+              ),
           }
         : {})}
       {...(tutorialOn ? { tutorial: true } : {})}
@@ -2281,7 +2333,7 @@ export function Game({
   return (
     <ArtChoiceContext.Provider value={ctl.config.art ?? null}>
       <main
-        className={`play ${L.density} ${L.rail.decW < 320 ? 'narrow-rail' : ''}${hintsOn ? '' : ' no-hints'}`}
+        className={`play ${L.density} ${!matOn && L.rail.decW < 320 ? 'narrow-rail' : ''}${hintsOn ? '' : ' no-hints'}`}
         style={style}
         data-me={me}
         // Measured AI turns (flows F21), for the pacing check: "turn:ms@speed/moves/thinkMs", then (M10
@@ -2419,7 +2471,7 @@ export function Game({
                     ? cap.move
                     : view.turn.activePlayer !== me
                       ? ctl.thinking
-                        ? `${names.player[opp]} is thinking…${ctl.tierOf(opp) === 'emperor' ? ' The Emperor thinks longer.' : ''}`
+                        ? thinkingWords
                         : ctl.activity
                       : ''
                 }
@@ -2431,15 +2483,40 @@ export function Game({
                 rootRef={setBoardEl}
                 overlay={drag.overlay}
               />
+              {L.mat && (
+                <MatPlate
+                  rect={L.mat}
+                  last={
+                    lastMove
+                      ? `${lastMove.actor ? `${names.player[lastMove.actor]}: ` : ''}${lastMove.text}`
+                      : null
+                  }
+                  thinking={ctl.thinking ? thinkingWords : null}
+                  chips={<GameChips rewound={ctl.session.rewound} puzzle={puzzleChip} />}
+                  {...plateButtons(g, choring, commitLabel, commitDescribedBy)}
+                  onCommitIntent={onCommitIntent}
+                  note={noted && !floatDec ? <BlunderNote g={g} /> : null}
+                />
+              )}
               <div
-                className={rail.stacked ? 'rail stacked' : 'rail'}
-                style={{
-                  left: rail.x,
-                  top: rail.y,
-                  width: rail.w,
-                  height: rail.h,
-                  ['--dec-w' as string]: `${rail.decW}px`,
-                }}
+                className={
+                  matOn
+                    ? `rail mat-rail${input.keys ? ' keys' : ''}`
+                    : rail.stacked
+                      ? 'rail stacked'
+                      : 'rail'
+                }
+                style={
+                  matOn
+                    ? undefined
+                    : {
+                        left: rail.x,
+                        top: rail.y,
+                        width: rail.w,
+                        height: rail.h,
+                        ['--dec-w' as string]: `${rail.decW}px`,
+                      }
+                }
               >
                 {studyRail ? (
                   <div
@@ -2542,18 +2619,9 @@ export function Game({
                     else void document.documentElement.requestFullscreen?.().catch(() => undefined);
                   }}
                   onHome={onHome}
-                  rewound={ctl.session.rewound}
-                  puzzle={
-                    ctl.puzzle
-                      ? ctl.puzzleState() === 'solved'
-                        ? 'Practice · solved'
-                        : ctl.puzzleState() === 'failed'
-                          ? 'Practice · not this time'
-                          : 'Practice'
-                      : ctl.config.restore && !ctl.readOnly
-                        ? 'From review'
-                        : null
-                  }
+                  // (The mat's plate has the chips.)
+                  rewound={!matOn && ctl.session.rewound}
+                  puzzle={matOn ? null : puzzleChip}
                 />
               </div>
               {shown && dockRect && (keptShown || !drag.dragging) && (
@@ -2747,6 +2815,15 @@ function anchorOf(handle: string): DOMRect | null {
   return document.querySelector(`[data-handle="${handle}"]`)?.getBoundingClientRect() ?? null;
 }
 
+/** The mat's preview: over the opponent's side, at the end away from the card it shows. */
+function matDock(mat: MatRects, card: DOMRect | null): Rect {
+  const { hold, menu, plate } = mat;
+  const w = 320;
+  const y = menu.y + menu.h + 4;
+  const right = !card || card.x + card.width / 2 < hold.x + hold.w / 2;
+  return { x: right ? hold.x + hold.w - w : hold.x, y, w, h: plate.y - 4 - y };
+}
+
 function placeBeside(
   r: DOMRect | null,
   w: number,
@@ -2922,6 +2999,8 @@ function ActionBar({
     `${mode}|${handle}`,
     stateKey,
     { w: g.L.boardW, h: g.L.H },
+    // Never over End turn or Rewind, which the mat has on the board.
+    g.L.mat ? '.mat-btn' : '',
   );
   // The first action takes focus when the bar opens or changes state, as the action menu did.
   useEffect(() => {

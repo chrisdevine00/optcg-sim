@@ -342,6 +342,7 @@ export default function PlayRoute() {
       <Game
         key={ctl.session.seed + ':' + String(ctl.config.mode)}
         ctl={ctl}
+        playmat
         {...(ctl.config.mode === 'ai' ? { onReview: () => openReview(ctl) } : {})}
         onHome={goHome}
         onNewGame={() => {

@@ -1,0 +1,125 @@
+/* Playmat mode's own pieces (matLayout.ts gives their places). */
+.mat-plate {
+  display: contents;
+}
+.mat-last-row,
+.mat-btn,
+.mat-note {
+  position: absolute;
+}
+.mat-last-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+}
+.mat-last-row .chip {
+  flex: none;
+}
+.mat-last {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  padding: 0;
+  background: none;
+  text-align: left;
+  font-size: var(--text-sm);
+  line-height: 1.15;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.mat-last .think-dot {
+  flex: none;
+}
+.mat-last-text {
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+/* Upright, the line is under the turn plate and one row high. */
+.board.upright ~ .mat-plate .mat-last {
+  justify-content: center;
+}
+.board.upright ~ .mat-plate .mat-last-text {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+.play .mat-btn .btn.big {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 2px 4px;
+  border-radius: 10px;
+}
+/* One line each: "10 can attack · 10 DON!! unused" fits at 12 px, on a tablet too. */
+.play .mat-btn .btn.big :is(.lbl2, .sub) {
+  white-space: nowrap;
+}
+.play .mat-btn .btn.big .sub {
+  font-size: 12px;
+  letter-spacing: -0.01em;
+}
+/* No room for the key's letter; the button still names its shortcut. */
+.play .mat-rewind kbd {
+  display: none;
+}
+/* A finger has no use for it either. */
+@media (hover: none) {
+  .play .mat-btn kbd {
+    display: none;
+  }
+}
+.mat-note {
+  width: 340px;
+  transform: translate(-100%, -100%);
+  z-index: var(--z-popover);
+}
+.mat-note .blunder-note {
+  margin: 0;
+  box-shadow: var(--elev-3);
+}
+
+/* The rail stays in the page for the keyboard and screen readers, out of sight. */
+.rail.mat-rail {
+  left: auto;
+  right: 0;
+  width: 1px;
+  height: 1px;
+  border: 0;
+  clip-path: inset(50%);
+}
+/* Its panels are as wide hidden as shown: squeezed, their bodies would scroll, and so be Tab stops
+   that vanish as they open. */
+.rail.mat-rail > * {
+  box-sizing: border-box;
+  width: 340px;
+}
+/* While the keyboard is in one of its panels, that panel shows over the mat (WCAG 2.4.7). A tap
+   anywhere hides it again, and touch play never opens it. */
+.rail.mat-rail.keys:focus-within {
+  width: 340px;
+  height: 100%;
+  clip-path: none;
+  background: none;
+  pointer-events: none;
+  z-index: var(--z-popover);
+}
+.mat-rail.keys:focus-within > :not(:focus-within) {
+  /* (Not hidden: Tab still goes on into them.) */
+  opacity: 0;
+}
+.mat-rail.keys > :focus-within {
+  pointer-events: auto;
+}
+.mat-rail.keys :is(.decision, .log, .rail-top) {
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-accent);
+  box-shadow: var(--elev-3);
+}
