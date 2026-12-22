@@ -4,23 +4,17 @@
  * or the saved game. Whether a move is legal is the engine's question, not this file's.
  */
 import type { Action, CardId } from '@optcg/engine';
+import { bool, fieldsOf, isObject, text, type Fields } from './message.ts';
 import type { GameClientMsg, RefusalCode } from './protocol.ts';
 
-/** Longer than any real message: a sealed deck with its whole pool is about 2 KB. */
-const MAX_MESSAGE = 16_384;
 /**
  * An `intentId` is shown to the other player (it names a move in the log), so it is short and plain.
  * The app's `newIntentId` makes about a dozen letters and digits.
  */
 const INTENT_ID = /^[A-Za-z0-9_-]{1,40}$/;
 
-type Fields = Record<string, unknown>;
-const isObject = (v: unknown): v is Fields =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
-const text = (v: unknown, max: number): v is string => typeof v === 'string' && v.length <= max;
 /** A handle, or `<handle>#<ability>`. */
 const ref = (v: unknown): v is string => text(v, 200);
-const bool = (v: unknown): v is boolean => typeof v === 'boolean';
 
 type ActionType = Action['type'];
 /** Each action's own fields, or null when one is missing or of the wrong type. */
@@ -71,14 +65,8 @@ const cardIds = (v: unknown, max: number): v is CardId[] =>
  * not right; or null for anything else, which gets no answer.
  */
 export function readGameMessage(raw: string | ArrayBuffer): GameClientMsg | RefusalCode | null {
-  if (typeof raw !== 'string' || raw.length > MAX_MESSAGE) return null;
-  let m: unknown;
-  try {
-    m = JSON.parse(raw);
-  } catch {
-    return null;
-  }
-  if (!isObject(m)) return null;
+  const m = fieldsOf(raw);
+  if (!m) return null;
   switch (m.t) {
     case 'hello': {
       if (!text(m.token, 200)) return 'not-a-player';

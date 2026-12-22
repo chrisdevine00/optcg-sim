@@ -2,6 +2,23 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-22 — One device per player in a friend game (owner)
+
+- **Context:** a seat in a friend game is bound to one member token, so to one device, while a member may have several devices in the group.
+- **Decision (owner, passed on by the session that leads this work: "one device is fine"):** in the first version, a friend game is played on one device per player, the one that sent or accepted the challenge. A member's other devices can be in the group but cannot open that game.
+
+## 2026-12-22 — How the private group works (friend play)
+
+- **The link is the only gate.** The group's object is named by the SHA-256 of `GROUP_SECRET`, so a new secret is a new, empty group. The secret given is compared by its hash, in constant time, before any Durable Object is touched; with no secret set nobody comes in. A browser cannot read why a WebSocket failed to open, so a wrong secret still gets a socket, which says `bad-link` and closes.
+- **After a reset:** a game room of an old link refuses its players with `bad-link`, says nothing to the old group, and is deleted 7 days after it was last used (or, if finished, after its end). A group looks once a week whether it is still the current one; if not, it deletes its names and tokens and closes its sockets.
+- **The secret stays out of the logs.** It is in the address of the WebSocket (browsers can send it no other way), so Workers invocation logs are off (`observability.logs.invocation_logs: false`), the Worker logs nothing and lets no error through on that path (the platform puts the address beside both), and the group gets a request without it.
+- **Names** are 1 to 20 characters, compared without casing, compatibility forms or invisible characters, and kept as first written. Control characters, line breaks and characters that turn the text direction are refused. At most 100 members, and 20 devices per name: one more device takes the place of the one that joined longest ago, but never of one that is connected, holds a seat or has an open challenge.
+- **Online** is worked out from the sockets, not saved: open, and heard from in the last 75 seconds. Clients ping every 25 seconds and the runtime answers without waking the group. While anyone is connected the group's alarm wakes it about once a minute to look for silent sockets (at most some 1,700 of the 100,000 free requests a day); with nobody connected only the weekly check is set.
+- **A seat belongs to one device:** the one that challenged and the one that accepted. Only those two are told the game's id, in `answered` and, when they come back, in `welcome`, since the room lets in no other.
+- **One open challenge per pair.** A second one to the same person replaces the first; one that crosses it accepts it if the format is the same and is `busy` if not. `challenged` goes to the challenger's devices too, with `to` added, because withdrawing needs its id. Both sides hear the end of each. A challenge may be accepted while the challenger is briefly away: the game waits for them.
+- **Making a game** waits for its room, so both players are saved as playing first and what is saved is read again after. If the room fails, that is undone and both are told `limit` ("Friend play isn't available right now. Try again later."). If the group itself was restarted meanwhile, its alarm does the same after 15 seconds. A rematch that fails is instead asked for again by its room. Rematch ids are remembered for 8 days, a day longer than a room asks.
+- **Rejected:** app-level heartbeats (each would wake the group); saving who is online (it would be wrong after a crash); giving every device of a member the game's id (the room would refuse it); making a game's room first and saving the players as playing after (a second accept could slip in between).
+
 ## 2026-12-22 — Waiting, rewind, ending and rematch in a friend game's room (friend play)
 
 - **One end per game:** `over` is saved in the same transaction as the move that ends the game, and nothing changes the game afterwards. An `ended` or `updated` game has no winner: its result is `{ draw: 'bothLost' }` in form only, and the reason says it is unfinished. The turn snapshots and the final position are saved with the end, so a player who comes back after a later deploy gets the same record. A game an update made unplayable sends what was stored, without snapshots, and is never replayed.

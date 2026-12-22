@@ -4,6 +4,7 @@ import type { Action, GameSetup } from '@optcg/engine';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameSession, type SessionRecord } from '../../app/src/session/index.ts';
 import { ready } from '../src/cards.ts';
+import { groupHash } from '../src/group-secret.ts';
 import type { GameClientMsg } from '../src/protocol.ts';
 import { REFUSALS } from '../src/refusals.ts';
 import { snapshotFor } from '../src/snapshot.ts';
@@ -60,7 +61,7 @@ describe('GameRoom: starting', () => {
     const session = await fromStorage(room);
     expect(a).toEqual({ t: 'state', seat: 'p1', snapshot: snapshotFor(session, 'p1', NAMES) });
     expect(b).toEqual({ t: 'state', seat: 'p2', snapshot: snapshotFor(session, 'p2', NAMES) });
-    expect(await stored(room, 'group')).toBe('group-hash');
+    expect(await stored(room, 'group')).toBe(await groupHash(env.GROUP_SECRET));
     expect(await stored(room, 'createdAt')).toBeTypeOf('number');
   });
 

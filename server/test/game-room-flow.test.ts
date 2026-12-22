@@ -13,13 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameSession, type Move, type SessionRecord } from '../../app/src/session/index.ts';
 import { ready } from '../src/cards.ts';
 import type { GameClientMsg } from '../src/protocol.ts';
-import {
-  GROUP_CALL_MS,
-  IDLE_MS,
-  KEPT_MS,
-  REMATCH_HOLD_MS,
-  WAIT_BEFORE_END_MS,
-} from '../src/timing.ts';
+import { CALL_MS, IDLE_MS, KEPT_MS, REMATCH_HOLD_MS, WAIT_BEFORE_END_MS } from '../src/timing.ts';
 import {
   actOf,
   Client,
@@ -854,7 +848,7 @@ describe('rematch', () => {
     const hurried = vi
       .spyOn(globalThis, 'setTimeout')
       .mockImplementation(((fn: () => void, ms?: number) =>
-        wait(fn, ms === GROUP_CALL_MS ? 0 : ms)) as typeof setTimeout);
+        wait(fn, ms === CALL_MS ? 0 : ms)) as typeof setTimeout);
     group.held = new Promise(() => {});
     t.p1.send(ask);
     t.p2.send(ask);

@@ -1,6 +1,10 @@
 /**
  * Friend play's messages, both ways, as JSON over the two WebSockets (the group room and the game
  * room). Types only: the app imports this file with `import type`, so nothing here may be a value.
+ *
+ * On both sockets a client sends the bare text `ping` every 25 seconds, and the runtime answers `pong`
+ * without waking the room. A group socket that is silent for 75 seconds is closed and its member counts
+ * as gone from it (a sleeping iPad never closes its own); the client then opens a new one.
  */
 import type {
   Action,
@@ -29,7 +33,10 @@ export interface Member {
   playing: boolean;
 }
 
-/** Why the server said no. `busy`: the challenged member is offline or playing. */
+/**
+ * Why the server said no. `busy`: the challenged member is offline, playing or not in the group, or
+ * the sender is playing. `limit`: the group is full, or a game could not be made just now.
+ */
 export type RefusalCode =
   | 'bad-link'
   | 'bad-name'
@@ -51,16 +58,43 @@ export interface Refused {
   message: string;
 }
 
+/**
+ * To `/group?k=<secret>`. A wrong secret still gets a socket, which says `refused` `bad-link` and
+ * closes: a browser cannot read why a WebSocket failed to open.
+ */
 export type GroupClientMsg =
+  /**
+   * First of all; nothing else is taken before it. `name`: 1 to 20 characters after trimming. A name
+   * the group has already, in any casing, is that member on one more device. `token`: what the last
+   * `welcome` gave this device, or it is taken for a new one.
+   */
   | { t: 'join'; name: string; token?: string }
+  /**
+   * Replaces this member's open challenge to the same person. If that person has challenged this one
+   * to the same format, it accepts theirs; to another format, it is `busy` and theirs stays open.
+   */
   | { t: 'challenge'; to: string; format: ChallengeFormat }
+  /** Only by the challenged member. The device that accepts is the one that plays. */
   | { t: 'answer'; challenge: string; accept: boolean }
+  /** Only by the challenger, from any device. */
   | { t: 'withdraw'; challenge: string };
 
 export type GroupServerMsg =
-  | { t: 'welcome'; token: string; me: string; members: Member[] }
+  /**
+   * `me`: the name as the group has it, which may differ in casing. `token`: to be kept, and sent with
+   * the next `join`. `game`: the unfinished game this device has a seat in. Then comes a `challenged`
+   * for each challenge still open to or from this member.
+   */
+  | { t: 'welcome'; token: string; me: string; members: Member[]; game?: string }
+  /** Everyone in the group, whenever something about them changed. */
   | { t: 'members'; members: Member[] }
-  | { t: 'challenged'; challenge: string; from: string; format: ChallengeFormat }
+  /** To every device of both: `from` is the reader's own name for the challenge they made. */
+  | { t: 'challenged'; challenge: string; from: string; to: string; format: ChallengeFormat }
+  /**
+   * The end of a challenge, to every device of both. `accept: false`: declined, withdrawn, replaced,
+   * expired after 2 minutes, or one of the two is now in another game. `game`: only to the two devices
+   * that hold a seat in it, the one that challenged and the one that accepted.
+   */
   | { t: 'answered'; challenge: string; accept: boolean; game?: string }
   | Refused;
 

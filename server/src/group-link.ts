@@ -9,7 +9,10 @@ import type { Env } from './index.ts';
 import type { GameServerMsg } from './protocol.ts';
 import { refusal } from './refusals.ts';
 import type { RoomInit, RoomStore, SeatDeck } from './room-store.ts';
-import { GROUP_CALL_MS, KEPT_MS, retryAfter } from './timing.ts';
+import { KEPT_MS, retryAfter } from './timing.ts';
+import { within } from './within.ts';
+
+const AWAY = 'GameRoom: a call to the group failed';
 
 export interface NewGame {
   /** The id of the finished game. Asking also says that it is over (its `gameDone` may still be to come). */
@@ -47,8 +50,7 @@ export interface GameGroup {
 
 /** The way to a group from its hash. An object, so that a test can put a fake in its place. */
 export const groups = {
-  of: (env: Env, hash: string): GameGroup =>
-    env.GROUP.get(env.GROUP.idFromName(hash)) as unknown as GameGroup,
+  of: (env: Env, hash: string): GameGroup => env.GROUP.get(env.GROUP.idFromName(hash)),
 };
 
 /**
@@ -72,7 +74,7 @@ export async function callGroup(
   if (asked?.game && !asked.ready) {
     const { game } = asked;
     const init = rematchOf(store);
-    const answer = await within(() => group.newGame({ from, game, init }));
+    const answer = await within(() => group.newGame({ from, game, init }), AWAY);
     const now = store.read('rematch');
     if (answer && now?.game === game && !now.ready) {
       if (answer.ok) {
@@ -89,7 +91,7 @@ export async function callGroup(
   const notice = store.read('notice');
   if (notice) {
     const { how } = notice;
-    const told = await within(() => group.gameDone({ game: from, how }).then(() => true));
+    const told = await within(() => group.gameDone({ game: from, how }).then(() => true), AWAY);
     if (told || Date.now() >= notice.at + KEPT_MS) {
       store.write({}, ['notice']);
       // It was all that was left of a deleted room.
@@ -99,6 +101,14 @@ export async function callGroup(
 
   const left = store.read('rematch');
   if (!store.read('notice') && !(left?.game && !left.ready)) store.write({}, ['retry']);
+}
+
+/** The room's group is an old one, whose link was reset: there is nobody to tell anything any more. */
+export function dropGroup(store: RoomStore): void {
+  // The notice was all that was left of a deleted room.
+  if (!store.read('seats')) return store.clear();
+  const asked = store.read('rematch');
+  store.write({}, ['notice', 'retry', ...(asked?.ready ? [] : (['rematch'] as const))]);
 }
 
 /** The same players, format and decks. The new room draws a seed and entropy of its own. */
@@ -115,22 +125,4 @@ function rematchOf(store: RoomStore): RoomInit {
     format: store.read('format')!,
     decks: { p1: deck('p1'), p2: deck('p2') },
   };
-}
-
-/** What a call gives, or null if it fails or takes too long. */
-async function within<T>(call: () => Promise<T>): Promise<T | null> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  try {
-    return await Promise.race([
-      call(),
-      new Promise<null>((resolve) => {
-        timer = setTimeout(() => resolve(null), GROUP_CALL_MS);
-      }),
-    ]);
-  } catch {
-    console.error('GameRoom: a call to the group failed');
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
 }

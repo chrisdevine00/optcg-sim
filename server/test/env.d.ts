@@ -13,3 +13,8 @@ declare namespace Cloudflare {
     DATA_VERSION: string;
   }
 }
+
+declare module '*?raw' {
+  const text: string;
+  export default text;
+}

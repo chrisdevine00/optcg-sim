@@ -1,10 +1,11 @@
 /** Test support: a game room with two seats, and a fake client on a real WebSocket. */
 import { runInDurableObject } from 'cloudflare:test';
-import { env, exports } from 'cloudflare:workers';
+import { env } from 'cloudflare:workers';
 import { ENGINE_VERSION, type Action, type DeckSpec, type PlayerId } from '@optcg/engine';
 import { expect, vi } from 'vitest';
 import meta from '../../../ai/test/fixtures/meta-lists.pinned.json';
 import type { GameRoom } from '../../src/game-room.ts';
+import { groupHash } from '../../src/group-secret.ts';
 import { groups, type GameGroup, type NewGame } from '../../src/group-link.ts';
 import type {
   BuildStamp,
@@ -14,6 +15,7 @@ import type {
   SeatSnapshot,
 } from '../../src/protocol.ts';
 import type { RoomInit } from '../../src/room-store.ts';
+import { openSocket, TestSocket } from './socket.ts';
 
 export const TOKENS = { p1: 'token-of-ana', p2: 'token-of-ben' } as const;
 export const NAMES = { p1: 'Ana', p2: 'Ben' } as const;
@@ -41,7 +43,7 @@ export async function newRoom(over: Partial<RoomInit> = {}): Promise<Room> {
       p1: { token: TOKENS.p1, name: NAMES.p1 },
       p2: { token: TOKENS.p2, name: NAMES.p2 },
     },
-    group: 'group-hash',
+    group: await groupHash(env.GROUP_SECRET),
     format: 'standard',
     ...over,
   };
@@ -108,63 +110,15 @@ export function pass(ms: number): void {
 
 export type Msg<T extends GameServerMsg['t']> = Extract<GameServerMsg, { t: T }>;
 
-export class Client {
-  /** Every message received, as sent. */
-  readonly raw: string[] = [];
-  private read = 0;
-  private wake: (() => void) | undefined;
-  closed = false;
-
-  constructor(private readonly ws: WebSocket) {
-    ws.addEventListener('message', (e) => {
-      this.raw.push(String(e.data));
-      this.wake?.();
-    });
-    ws.addEventListener('close', () => {
-      this.closed = true;
-      this.wake?.();
-    });
-    ws.accept();
-  }
-
+export class Client extends TestSocket<GameClientMsg, GameServerMsg> {
   static async open(id: string): Promise<Client> {
-    const res = await exports.default.fetch(`https://friends.test/game/${id}`, {
-      headers: { Upgrade: 'websocket' },
-    });
-    expect(res.status).toBe(101);
-    return new Client(res.webSocket!);
+    return new Client(await openSocket(`/game/${id}`));
   }
 
-  static async join(id: string, seat: PlayerId): Promise<Client> {
+  static async join(id: string, seat: PlayerId, token: string = TOKENS[seat]): Promise<Client> {
     const c = await Client.open(id);
-    c.send({ t: 'hello', token: TOKENS[seat], stamp: stamp() });
+    c.send({ t: 'hello', token, stamp: stamp() });
     return c;
-  }
-
-  send(msg: GameClientMsg): void {
-    this.ws.send(JSON.stringify(msg));
-  }
-
-  sendRaw(data: string | ArrayBuffer): void {
-    this.ws.send(data);
-  }
-
-  close(): void {
-    this.ws.close(1000);
-  }
-
-  /** The next message not read yet. */
-  async next(): Promise<GameServerMsg> {
-    const until = Date.now() + 5000;
-    while (this.read >= this.raw.length) {
-      if (this.closed) throw new Error('the socket closed');
-      if (Date.now() > until) throw new Error('no message came');
-      await new Promise<void>((resolve) => {
-        this.wake = resolve;
-        setTimeout(resolve, 200);
-      });
-    }
-    return JSON.parse(this.raw[this.read++]!) as GameServerMsg;
   }
 
   /** The next message, which must be a `t`. A `waiting` comes at its own time: it is passed over. */

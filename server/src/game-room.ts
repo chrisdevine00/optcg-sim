@@ -29,13 +29,16 @@ import {
 import { GameSession } from '../../app/src/session/index.ts';
 import { ready } from './cards.ts';
 import { readGameMessage } from './game-message.ts';
-import { callGroup } from './group-link.ts';
+import { callGroup, dropGroup } from './group-link.ts';
+import { currentGroup } from './group-secret.ts';
 import type { Env } from './index.ts';
 import type { ChallengeFormat, GameClientMsg, GameServerMsg, RefusalCode } from './protocol.ts';
+import { randomHex } from './random.ts';
 import { refusal } from './refusals.ts';
 import {
   HUMANS,
   RoomStore,
+  SEATS,
   type AppliedIntent,
   type Over,
   type RoomInit,
@@ -43,21 +46,15 @@ import {
   type Stored,
 } from './room-store.ts';
 import { snapshotFor } from './snapshot.ts';
+import { acceptSocket, answerPings, isUpgrade, send, sendText } from './sockets.ts';
 import { dueTimes, IDLE_MS, WAIT_BEFORE_END_MS } from './timing.ts';
 
 /** Applied acts remembered per seat, to know a resend, and as many that a rewind undid. */
 const INTENTS_KEPT = 50;
-const SEATS = ['p1', 'p2'] as const;
 /** The pause after a failure in what the room does unasked. */
 const ALARM_RETRY_MS = 60_000;
 
 type Message<T extends GameClientMsg['t']> = Extract<GameClientMsg, { t: T }>;
-
-/** 128 bits for `GameSetup.entropy`, as it wants them. */
-const newEntropy = (): string =>
-  [...crypto.getRandomValues(new Uint8Array(16))]
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
 
 /**
  * The public way into a game: a WebSocket to the room `id`, which must be an id this server made
@@ -65,8 +62,7 @@ const newEntropy = (): string =>
  * Worker can reach the room's `/init`.
  */
 export async function openGame(env: Env, id: string, request: Request): Promise<Response> {
-  if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket')
-    return new Response('Expected a WebSocket', { status: 426 });
+  if (!isUpgrade(request)) return new Response('Expected a WebSocket', { status: 426 });
   let room: DurableObjectId;
   try {
     room = env.GAME.idFromString(id);
@@ -80,14 +76,18 @@ export class GameRoom extends DurableObject<Env> {
   /** The game, while this instance lives. Read it through `game()`. */
   private session: GameSession | undefined;
   private readonly store: RoomStore;
+  /** The hash of the group there is now: a room of another is a room of an old link. */
+  private group: string | null = null;
   /** When the alarm is set for, if this instance set it. */
   private alarmAt: number | undefined;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.store = new RoomStore(ctx.storage);
-    // Answered by the runtime: a client can check its connection without waking the room.
-    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+    answerPings(ctx);
+    void ctx.blockConcurrencyWhile(async () => {
+      this.group = await currentGroup(env);
+    });
   }
 
   /** From inside the Worker only: `POST /init` (GroupRoom) and `/socket` (`openGame`). */
@@ -97,11 +97,7 @@ export class GameRoom extends DurableObject<Env> {
       return this.init((await request.json()) as RoomInit);
     // Also where there is no game: a room that was cancelled or deleted keeps nothing, not even that
     // it was, and `receive` tells its players that the game is over.
-    if (pathname === '/socket') {
-      const { 0: client, 1: server } = new WebSocketPair();
-      this.ctx.acceptWebSocket(server);
-      return new Response(null, { status: 101, webSocket: client });
-    }
+    if (pathname === '/socket') return acceptSocket(this.ctx).response;
     return new Response('Not found', { status: 404 });
   }
 
@@ -151,8 +147,10 @@ export class GameRoom extends DurableObject<Env> {
   override async alarm(): Promise<void> {
     this.alarmAt = undefined;
     try {
-      if ((this.store.read('retry')?.at ?? Infinity) <= Date.now())
-        await callGroup(this.env, this.ctx.id.toString(), this.store, (msg) => this.tell(msg));
+      if ((this.store.read('retry')?.at ?? Infinity) <= Date.now()) {
+        if (this.isOld()) dropGroup(this.store);
+        else await callGroup(this.env, this.ctx.id.toString(), this.store, (msg) => this.tell(msg));
+      }
       this.settle();
     } catch {
       // Not passed on: the runtime tries a failing alarm only a few times, and then the room would
@@ -164,6 +162,8 @@ export class GameRoom extends DurableObject<Env> {
 
   private receive(ws: WebSocket, msg: GameClientMsg, lookup: CardLookup): void {
     if (!this.store.read('seats')) return this.refuse(ws, 'over');
+    // Not even noted as seen: nobody plays here any more, and 7 days later it is deleted.
+    if (this.isOld()) return this.refuse(ws, 'bad-link');
     if (msg.t === 'hello') return this.hello(ws, msg, lookup);
     const seat = seatOf(ws);
     if (!seat) return this.refuse(ws, 'not-a-player');
@@ -184,6 +184,11 @@ export class GameRoom extends DurableObject<Env> {
       case 'saved':
         return this.saved(ws, seat);
     }
+  }
+
+  /** The link was reset since this game was made. Its players are gone from the group there is now. */
+  private isOld(): boolean {
+    return this.store.read('group') !== this.group;
   }
 
   /**
@@ -281,7 +286,7 @@ export class GameRoom extends DurableObject<Env> {
     const setup: Stored['setup'] = {
       // Unused beside `entropy`, which every random draw comes from; a setup must have one.
       seed: crypto.getRandomValues(new Uint32Array(1))[0]!,
-      entropy: newEntropy(),
+      entropy: randomHex(),
       decks,
       ...(format === 'sealed' ? { format } : {}),
     };
@@ -513,7 +518,7 @@ export class GameRoom extends DurableObject<Env> {
     const retry = store.read('retry') ?? { tries: 0, at };
     this.session = undefined;
     this.alarmAt = undefined;
-    if (notice) store.clearTo({ group, notice, retry });
+    if (notice && !this.isOld()) store.clearTo({ group, notice, retry });
     else store.clear();
   }
 
@@ -674,13 +679,3 @@ function sameAction(a: Action, b: Action): boolean {
 /** The seat a socket proved with its token, kept on the socket through hibernation. */
 const seatOf = (ws: WebSocket): PlayerId | null =>
   (ws.deserializeAttachment() as { seat: PlayerId } | null)?.seat ?? null;
-
-const send = (ws: WebSocket, msg: GameServerMsg): void => sendText(ws, JSON.stringify(msg));
-
-function sendText(ws: WebSocket, text: string): void {
-  try {
-    ws.send(text);
-  } catch {
-    // It closed meanwhile. The player gets the state again when they come back.
-  }
-}

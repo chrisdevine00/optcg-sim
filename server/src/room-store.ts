@@ -1,11 +1,12 @@
 /**
- * What a game room saves, over the synchronous key-value storage. Everything the room needs after a
- * sleep is here: whose decision it is and since when, a rewind that was asked, how the game ended,
- * who saved it, a rematch on its way, and what the group has still to be told.
+ * What a game room saves. Everything the room needs after a sleep is here: whose decision it is and
+ * since when, a rewind that was asked, how the game ended, who saved it, a rematch on its way, and
+ * what the group has still to be told.
  */
 import type { Action, CardId, DeckSpec, GameResult, GameSetup, PlayerId } from '@optcg/engine';
 import type { GameSession, SessionRecord } from '../../app/src/session/index.ts';
 import type { GameDone } from './group-link.ts';
+import { KvStore } from './kv-store.ts';
 import type { ChallengeFormat, GameServerMsg } from './protocol.ts';
 
 export interface SeatDeck {
@@ -97,25 +98,12 @@ export interface Stored extends Omit<RoomInit, 'decks'> {
   retry: { tries: number; at: number };
 }
 
+export const SEATS = ['p1', 'p2'] as const;
 export const HUMANS = { p1: 'human', p2: 'human' } as const;
 /** One key per turn: together they could pass the 2 MB a value may have. */
 const SNAPSHOT = 'snapshot:';
 
-export class RoomStore {
-  constructor(private readonly storage: DurableObjectStorage) {}
-
-  read<K extends keyof Stored>(key: K): Stored[K] | undefined {
-    return this.storage.kv.get<Stored[K]>(key);
-  }
-
-  /** Every change together, or none. */
-  write(values: Partial<Stored>, remove: readonly (keyof Stored)[] = []): void {
-    this.storage.transactionSync(() => {
-      for (const [key, value] of Object.entries(values)) this.storage.kv.put(key, value);
-      for (const key of remove) this.storage.kv.delete(key);
-    });
-  }
-
+export class RoomStore extends KvStore<Stored> {
   /** `write`, and what only the session's own record holds of a finished game, if there is one. */
   writeOver(values: Partial<Stored>, remove: readonly (keyof Stored)[], s?: GameSession): void {
     if (!s) return this.write(values, remove);
@@ -154,12 +142,5 @@ export class RoomStore {
       for (const key of [...this.storage.kv.list()].map(([k]) => k)) this.storage.kv.delete(key);
       this.write(keep);
     });
-  }
-
-  /** Delete everything, the alarm too: nothing is left to do or say. */
-  clear(): void {
-    // Not awaited: storage does it now, and nothing is sent until it is safe.
-    void this.storage.deleteAlarm();
-    void this.storage.deleteAll();
   }
 }

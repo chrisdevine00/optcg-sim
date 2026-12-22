@@ -1,8 +1,10 @@
 /**
- * When a game room has something to do though nobody sends it anything. A Durable Object has one
- * alarm, so everything timed is worked out here from what is saved, and the room sets the alarm to
- * the earliest. An alarm that comes early does nothing but set itself again.
+ * When a room has something to do though nobody sends it anything: a game room (`dueTimes`) and the
+ * group (`groupDueTimes`). A Durable Object has one alarm, so everything timed is worked out here
+ * from what is saved, and the room sets the alarm to the earliest. An alarm that comes early does
+ * nothing but set itself again.
  */
+import type { GroupStore } from './group-store.ts';
 import type { RoomStore } from './room-store.ts';
 
 /** The decider has not acted for this long: the other player is told. */
@@ -16,8 +18,8 @@ export const KEPT_MS = 7 * 24 * 60 * 60 * 1000;
  * player who dropped just then to come back and learn the new game's id.
  */
 export const REMATCH_HOLD_MS = 10 * 60 * 1000;
-/** How long one call to the group may take. */
-export const GROUP_CALL_MS = 10_000;
+/** How long one call between a game room and the group may take. */
+export const CALL_MS = 10_000;
 
 /** The pause after the `tries`th call to the group: 15 s, doubling to an hour. */
 export const retryAfter = (tries: number): number =>
@@ -43,5 +45,49 @@ export function dueTimes(
     idle: clock && clock.told === undefined ? clock.since + IDLE_MS : Infinity,
     remove,
     group: store.read('retry')?.at ?? Infinity,
+  };
+}
+
+/**
+ * A group socket nothing was heard from for this long is taken for gone: three of a client's pings,
+ * which come every 25 seconds (protocol.ts).
+ */
+export const SILENT_MS = 75_000;
+/** A challenge nobody answered is over after this long. */
+export const CHALLENGE_MS = 120_000;
+/**
+ * A game still being made after this long never will be: the group was restarted while it waited for
+ * the room, which it does for `CALL_MS` at most.
+ */
+export const MAKING_MS = CALL_MS + 5_000;
+/** How long the group remembers a rematch it made: longer than a room asks for one (`KEPT_MS`). */
+export const REMEMBER_MS = 8 * 24 * 60 * 60 * 1000;
+/** How often a group looks whether it is still the current one. */
+export const CHECK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * When a socket has been silent too long (`heard`: when each open one last sent anything), a challenge
+ * expires, a game is given up, a rematch is forgotten, and the group checks that it is still current.
+ */
+export function groupDueTimes(
+  store: Pick<GroupStore, 'read'>,
+  heard: readonly number[],
+): Record<'silent' | 'challenge' | 'making' | 'forget' | 'check', number> {
+  // With no times at all the earliest is Infinity: there is nothing to wait for.
+  const first = (times: readonly number[], after: number) => Math.min(...times) + after;
+  const challenges = store.read('challenges') ?? [];
+  const games = Object.values(store.read('games') ?? {});
+  return {
+    silent: first(heard, SILENT_MS),
+    challenge: first(
+      challenges.map((c) => c.at),
+      CHALLENGE_MS,
+    ),
+    making: first(
+      games.filter((g) => g.making).map((g) => g.at),
+      MAKING_MS,
+    ),
+    forget: first(Object.values(store.read('made') ?? {}), REMEMBER_MS),
+    check: (store.read('checked') ?? Infinity) + CHECK_MS,
   };
 }
