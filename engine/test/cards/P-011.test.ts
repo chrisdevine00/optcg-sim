@@ -47,10 +47,11 @@ describe('P-011 Uta (Leader)', () => {
   });
 
   it('QA-PROMO Q10: a Character with only a Counter value and no card text is a target', () => {
-    // Every vanilla here prints a Counter (V.c2 is Counter +1000) and no text; a keyword-only one is too.
+    // Every vanilla here prints a Counter (V.c2 is Counter +1000) and no text. A keyword-only one
+    // has a base effect (owner, OP-02.6, 2026-12-21), so it is not a target.
     const g = start([V.c2, KEYWORD_ONLY]);
     go(g);
-    expect(pickableCards(g).sort()).toEqual([V.c2, KEYWORD_ONLY].sort());
+    expect(pickableCards(g).sort()).toEqual([V.c2]);
   });
 
   it('QA-PROMO Q11: a Character already powered by another effect still has no base effect', () => {

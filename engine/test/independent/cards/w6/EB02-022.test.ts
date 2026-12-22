@@ -5,7 +5,7 @@
  * Character card with 6000 power or less and no base effect from your hand."
  *
  * Rules: CR 8-1-3-1-2 (a condition is checked as the effect resolves; Usopp is already on the field,
- * so he counts himself: 5000), CR 4-8-1 ("up to"), CR 2-8-4/5 (a card with only keywords has no
+ * so he counts himself: 5000), CR 4-8-1 ("up to"), CR 2-8-4/5 (owner, OP-02.6, 2026-12-21: a card with only keywords has a
  * base effect, M6b-Q29, settled).
  * Open M6b-Q70 (a [Trigger]-only card has a base effect?) is not asserted.
  */
@@ -118,10 +118,10 @@ describe('EB02-022 Usopp: [On Play] with 2 or less Characters of 5000+: play up 
     expect(offeredCards(g)).toEqual([SC6.c6k]);
   });
 
-  it('filter: a Character with a base effect is not offered, a keyword-only Blocker is (M6b-Q29)', () => {
+  it('filter: a Character with a base effect, keyword-only [Blocker] included, is not offered (owner, OP-02.6, 2026-12-21)', () => {
     const g = start([SC6.zala, SC6.blenheim, SC6.c4k]);
     put(g, ID);
-    expect(offeredCards(g)).toEqual([SC6.blenheim, SC6.c4k].sort());
+    expect(offeredCards(g)).toEqual([SC6.c4k]);
   });
 
   it('filter: an Event in hand is not offered', () => {

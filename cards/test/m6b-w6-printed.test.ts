@@ -23,21 +23,23 @@ describe('printed text', () => {
     expect(hasBaseEffectText('-', null)).toBe(false);
   });
 
-  it('keywords and their reminder text are not a base effect (M6b-Q29)', () => {
-    expect(base('EB01-017')).toBe(false); // [Blocker]
-    expect(base('OP01-025')).toBe(false); // [Rush]
+  it('owner (OP-02.6, 2026-12-21): keywords are card text, so a keyword-only card has a base effect (CR 2-8-5)', () => {
+    expect(base('EB01-017')).toBe(true); // [Blocker]
+    expect(base('OP01-025')).toBe(true); // [Rush]
     expect(
       hasBaseEffectText(
         '[Double Attack] (This card deals 2 damage.)\n[Banish] (When this card deals damage, the target card is trashed without activating its Trigger.)',
         null,
       ),
-    ).toBe(false);
+    ).toBe(true);
     expect(
       hasBaseEffectText(
         '[Rush: Character] (This card can attack Characters on the turn it is played.)',
         null,
       ),
-    ).toBe(false);
+    ).toBe(true);
+    // Reminder text alone is not card text.
+    expect(hasBaseEffectText('(This is reminder text.)', null)).toBe(false);
   });
 
   it('any other text, or a [Trigger], is a base effect (M6b-Q70)', () => {

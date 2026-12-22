@@ -7,7 +7,7 @@
  *
  * Rules: CR 2-4-3 ("has the {X} type": exact type, one of several is enough), CR 8-1-3-1-2
  * (condition at resolution), M4b-5 (a "Then" after a failed "If" does not resolve), CR 4-8-1 ("up
- * to"), M6b-Q29 (keyword-only text is no base effect). A card trashed by this effect is in the
+ * to"), owner OP-02.6, 2026-12-21 (keyword-only text is a base effect; it replaced M6b-Q29). A card trashed by this effect is in the
  * trash when the "Then" part looks at it.
  *
  * Scenery (printed): ST04-001 Kaido (Purple Leader, {Animal Kingdom Pirates}/{The Four Emperors}),
@@ -127,7 +127,7 @@ describe('EB03-039 Ulti: [On Play] with an {Animal Kingdom Pirates} Leader: draw
     expect(ofZone(g, 'p1', 'characters')).toEqual([SC6.c5k, ID].sort());
   });
 
-  it('trash filter: 6000 and a keyword-only Blocker are offered; 7000, a base effect and an Event are not', () => {
+  it('trash filter: 6000 is offered; 7000, a base effect (a keyword-only Blocker too: owner, OP-02.6) and an Event are not', () => {
     const g = start({
       hand: [SC6.c3k],
       top: [FIL],
@@ -138,7 +138,7 @@ describe('EB03-039 Ulti: [On Play] with an {Animal Kingdom Pirates} Leader: draw
     pickCards(g, [SC6.c3k]);
     need(g, 'choose', 'p1');
     // The trashed Komachiyo (vanilla 3000) is eligible too.
-    expect(offeredCards(g)).toEqual([SC6.c6k, SC6.blenheim, SC6.c3k].sort());
+    expect(offeredCards(g)).toEqual([SC6.c6k, SC6.c3k].sort());
   });
 
   it('"up to 1": the play may be skipped; the draw and the trash have happened', () => {

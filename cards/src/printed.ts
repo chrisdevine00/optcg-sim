@@ -5,9 +5,10 @@
  * abilities, which would wrongly read as "no effect").
  *
  * Rules (rules-digest 32, CR 2-8-4, 2-8-5): text in parentheses is explanation and has no game
- * effect; "no base effect" is a card with no text. The audit's reading (M6b-Q29, settled) is that a
- * card whose only text is keywords ([Blocker], [Rush], ...) has no base effect; a [Trigger] is
- * printed text and an effect (M6b-Q70).
+ * effect; "no base effect" is a card with no text (CR 2-8-5). Keywords ([Blocker], [Rush], ...) are
+ * effects in the card text (CR 2-8-1, 4-1-2), so a keyword-only card has a base effect (owner,
+ * OP-02.6, 2026-12-21; it replaces the audit's M6b-Q29 reading). A [Trigger] is printed text and an
+ * effect (M6b-Q70).
  */
 
 /** The printed timings a filter can ask for (`{ hasTiming }`), in the DSL's own names. */
@@ -41,7 +42,6 @@ const MARKERS: Readonly<Record<string, PrintedTiming>> = {
  * PRB01-001).
  */
 const BRACKET = /\[[^\]]*\](?!\s*(?:effects?|abilit(?:y|ies))\b)/g;
-const KEYWORD_TOKEN = /\[(?:Blocker|Rush(?::\s*Character)?|Double Attack|Banish|Unblockable)\]/gi;
 
 /** The timings printed in an effect text ([On Play], [When Attacking], ...), once each. */
 export function printedTimings(effectText: string | null): PrintedTiming[] {
@@ -55,14 +55,11 @@ export function printedTimings(effectText: string | null): PrintedTiming[] {
 }
 
 /**
- * Does the card have a base effect? Its effect text counts once the reminder text in parentheses
- * and the keyword tokens are taken away, and a [Trigger] text always counts.
+ * Does the card have a base effect? Its effect text counts once the reminder text in parentheses is
+ * taken away (a keyword counts: owner, OP-02.6, 2026-12-21), and a [Trigger] text always counts.
  */
 export function hasBaseEffectText(effectText: string | null, triggerText: string | null): boolean {
   if (triggerText !== null && triggerText.trim() !== '') return true;
-  const rest = (effectText ?? '')
-    .replace(/\([^)]*\)/g, ' ')
-    .replace(KEYWORD_TOKEN, ' ')
-    .replace(/\s+/g, '');
+  const rest = (effectText ?? '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, '');
   return rest !== '' && rest !== '-' && rest.toUpperCase() !== 'NULL';
 }

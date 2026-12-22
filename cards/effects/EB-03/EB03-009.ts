@@ -35,6 +35,6 @@ export const EB03_009: CardScript = {
     },
   ],
   rulings: [
-    'reading: Makino has a base effect herself, so she can never be the target; the pick is "up to 1" over the Characters whose printed text is empty or only keywords',
+    'reading: Makino has a base effect herself, so she can never be the target; the pick is "up to 1" over the Characters whose printed text is empty (keywords are a base effect: owner, OP-02.6, 2026-12-21)',
   ],
 };

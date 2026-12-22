@@ -504,8 +504,8 @@ export type Filter =
   | { hasTrigger: boolean }
   /**
    * Printed text (G49), read from the card's verified text, not its script: `hasBaseEffect: false`
-   * is "with no base effect" (a card with only keywords has none; a [Trigger] is an effect,
-   * M6b-Q70); `hasTiming` is "with an [On Play] effect" ("without": `{ not: { hasTiming } }`).
+   * is "with no base effect" (a card with no card text: keywords are a base effect, owner OP-02.6
+   * 2026-12-21; a [Trigger] is an effect, M6b-Q70); `hasTiming` is "with an [On Play] effect" ("without": `{ not: { hasTiming } }`).
    */
   | { hasBaseEffect: boolean }
   | { hasTiming: PrintedTiming }
