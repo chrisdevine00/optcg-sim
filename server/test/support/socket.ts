@@ -45,6 +45,11 @@ export class TestSocket<In extends object, Out extends object> {
     this.ws.close(1000);
   }
 
+  /** How many messages were read. */
+  get heard(): number {
+    return this.read;
+  }
+
   /** The next message not read yet. */
   async next(): Promise<Out> {
     const until = Date.now() + 5000;

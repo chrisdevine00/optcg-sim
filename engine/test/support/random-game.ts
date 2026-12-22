@@ -22,6 +22,9 @@ import {
 } from '../../src/index.ts';
 import { cards } from '../fixtures/index.ts';
 import { extraDecksFor, metaDecks, standardDecksFor } from './decks.ts';
+import { pickAction, type Policy } from './pick-action.ts';
+
+export { pickAction, type Policy };
 
 export const ACTION_CAP = 2000;
 
@@ -46,39 +49,6 @@ export interface RandomGameOptions {
   /** Keep every intermediate state (default false). */
   keepStates?: boolean;
   onStep?: (before: GameState, action: Action, after: GameState, legal: Action[]) => void;
-}
-
-/** `passive` rarely attacks and always ends the turn quickly, so games reach deck-out. */
-export type Policy = 'random' | 'passive';
-
-export function pickAction(
-  legal: Action[],
-  rng: number,
-  policy: Policy = 'random',
-): [Action, number] {
-  const options = legal.filter((a) => a.type !== 'concede');
-  const weights = options.map((a): number =>
-    policy === 'passive'
-      ? a.type === 'endTurn'
-        ? 20
-        : a.type === 'attack'
-          ? 0
-          : 4
-      : a.type === 'endTurn'
-        ? 1
-        : a.type === 'giveDon'
-          ? 2
-          : 4,
-  );
-  const total = weights.reduce((x, y) => x + y, 0);
-  if (total === 0) return [options[0]!, rng];
-  let v: number;
-  [v, rng] = nextInt(rng, total);
-  for (let i = 0; i < options.length; i++) {
-    v -= weights[i]!;
-    if (v < 0) return [options[i]!, rng];
-  }
-  return [options.at(-1)!, rng];
 }
 
 export function playRandomGame(opts: RandomGameOptions): RandomGame {

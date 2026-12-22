@@ -20,6 +20,9 @@ import { openSocket, TestSocket } from './socket.ts';
 export const TOKENS = { p1: 'token-of-ana', p2: 'token-of-ben' } as const;
 export const NAMES = { p1: 'Ana', p2: 'Ben' } as const;
 
+/** How many tournament decks `metaDeck` has. */
+export const ARCHETYPES = meta.archetypes.length;
+
 export const metaDeck = (archetype: number): DeckSpec => {
   const list = meta.archetypes[archetype]!.lists[0]!;
   return {

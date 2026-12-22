@@ -37,14 +37,14 @@ import {
 } from '../../src/index.ts';
 import { CARD_FIELDS, INSTANCE_ID_ANYWHERE } from '../../src/draft.ts';
 import type { ZoneName } from '../../src/api.ts';
-import { canSee, viewOrder } from '../../src/project.ts';
+import { viewOrder } from '../../src/project.ts';
 import { internals, withAbilities } from '../../src/testing.ts';
-import type { State } from '../../src/state.ts';
 import { cards } from '../fixtures/index.ts';
 import { metaDecks, standardDecksFor } from '../support/decks.ts';
 import { playFrom, type RandomGame } from '../support/random-game.ts';
 import { LinkTracker } from '../support/link-tracker.ts';
 import { checkForeignDecision } from '../support/foreign-decision.ts';
+import { permuted } from '../support/hidden.ts';
 import { BASE_SEED, entropyFor, propertySeed } from '../support/seed.ts';
 
 const RUNS = Math.max(30, Math.ceil(Number(process.env.ENGINE_GAMES ?? 500) / 15));
@@ -58,7 +58,7 @@ function stubTriggers(state: GameState, main: string[], rng: number): [GameState
     if (v !== 0) continue;
     // A stub [Trigger] puts damage decisions in every game, but never replaces a real script: it
     // is added only to cards with no [Trigger] of their own (review M4b-09).
-    const real = (state as unknown as State).defs[id]?.abilities ?? [];
+    const real = internals(state).defs[id]?.abilities ?? [];
     if (real.some((ab) => ab.kind === 'trigger')) continue;
     state = withAbilities(state, id, [
       ...(real as Parameters<typeof withAbilities>[2]),
@@ -164,30 +164,6 @@ export function leakGame(
     actions: [],
   };
   return playFrom(state, record, rng, { seed, keepStates, invariants: false, onEvents });
-}
-
-/** Ids `viewer` cannot see. A Life card on a damage decision is hidden from the non-owner only. */
-function hiddenFrom(s: State, viewer: PlayerId): string[] {
-  // A damage frame at any depth (an effect frame can sit on it, as with `damageDealt`): its owner
-  // has seen the Life card being checked (as `determinize.ts` does).
-  const pending = new Set<string>();
-  for (const f of s.stack) if (f.f === 'damage' && f.pending) pending.add(f.pending);
-  return Object.keys(s.cards).filter(
-    (id) => !canSee(s, id, viewer) && !(pending.has(id) && s.cards[id]!.owner === viewer),
-  );
-}
-
-function permuted(s: State, viewer: PlayerId, order: number[]): State {
-  const cardsCopy = { ...s.cards };
-  for (const owner of PLAYERS) {
-    const ids = hiddenFrom(s, viewer).filter((id) => s.cards[id]!.owner === owner);
-    const printed = ids.map((id) => s.cards[id]!.card);
-    const perm = ids
-      .map((_, i) => i)
-      .sort((x, y) => (order[x % order.length] ?? 0) - (order[y % order.length] ?? 0) || x - y);
-    ids.forEach((id, i) => (cardsCopy[id] = { ...cardsCopy[id]!, card: printed[perm[i]!]! }));
-  }
-  return { ...s, cards: cardsCopy };
 }
 
 /** Does this projected event show the viewer a card that was hidden from them? */
