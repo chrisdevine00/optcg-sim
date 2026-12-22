@@ -221,6 +221,26 @@ describe('the wide streams', () => {
     expect(JSON.stringify(rng)).toBe(before);
   });
 
+  // Pinned: a saved server game replays only while these draws stay the same. The numbers come from
+  // a separate ChaCha20 (Python); 20 draws cross from the first block into the second.
+  it('the first draws of each stream of one key are fixed', () => {
+    const { rng, idRng } = seedStreams(0, A);
+    const draw = (r: typeof rng): number[] =>
+      Array.from({ length: 20 }, () => {
+        let v: number;
+        [v, r] = gameInt(r, 1_000_000);
+        return v;
+      });
+    expect(draw(rng)).toEqual([
+      510569, 90925, 383227, 791298, 810761, 337490, 900308, 987197, 468879, 221695, 132087, 896176,
+      908950, 595455, 457225, 917450, 637347, 119468, 580797, 14570,
+    ]);
+    expect(draw(idRng)).toEqual([
+      345233, 297743, 175930, 217356, 951901, 552283, 351489, 737148, 991156, 139049, 130481, 77564,
+      495708, 653083, 573076, 234368, 909320, 823166, 481378, 842313,
+    ]);
+  });
+
   it('keeps the whole key, never a digest of it', () => {
     expect(JSON.stringify(seedStreams(0, A).rng)).toContain(A);
   });

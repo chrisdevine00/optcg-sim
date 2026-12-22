@@ -82,7 +82,12 @@ export interface SeatSnapshot {
 export type GameClientMsg =
   | { t: 'hello'; token: string; stamp: BuildStamp }
   | { t: 'deck'; deck: DeckSpec; pool?: CardId[] }
-  /** `at`: the action count the client acted on. */
+  /**
+   * `at`: the action count the client acted on. The actions of one move share an `intentId` (1 to 40
+   * letters, digits, `-` or `_`), each sent with the count of the state that answered the last. To
+   * send an unanswered act again, repeat it exactly, `at` included: the pair is how the server knows
+   * it. An act already applied is answered with a fresh `state`.
+   */
   | { t: 'act'; action: Action; intentId: string; at: number }
   | { t: 'rewind-ask' }
   | { t: 'rewind-answer'; accept: boolean }

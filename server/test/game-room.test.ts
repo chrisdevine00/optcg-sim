@@ -1,0 +1,545 @@
+import { evictDurableObject, runInDurableObject } from 'cloudflare:test';
+import { env, exports } from 'cloudflare:workers';
+import type { Action, GameSetup } from '@optcg/engine';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { GameSession, type SessionRecord } from '../../app/src/session/index.ts';
+import { ready } from '../src/cards.ts';
+import type { GameClientMsg } from '../src/protocol.ts';
+import { REFUSALS } from '../src/refusals.ts';
+import { snapshotFor } from '../src/snapshot.ts';
+import {
+  actOf,
+  Client,
+  intent,
+  metaDeck,
+  NAMES,
+  newRoom,
+  stamp,
+  startGame,
+  step,
+  TOKENS,
+  type Room,
+  type Table,
+} from './support/room.ts';
+
+afterEach(() => vi.restoreAllMocks());
+
+const other = (p: 'p1' | 'p2') => (p === 'p1' ? 'p2' : 'p1');
+const stored = <T>(room: Room, key: string): Promise<T | undefined> =>
+  runInDurableObject(room.stub, (_room, state) => state.storage.get<T>(key));
+
+/** The session a rebuild from storage gives, built here apart from the room. */
+async function fromStorage(room: Room): Promise<GameSession> {
+  const get = async <T>(k: string) => (await stored<T>(room, k))!;
+  return GameSession.fromRecord(await ready, {
+    versions: await get('versions'),
+    start: { setup: await get('setup') },
+    actions: await get('actions'),
+    snapshots: [],
+    seats: { p1: 'human', p2: 'human' },
+    rewinds: await get('rewinds'),
+    auto: await get('auto'),
+  } as SessionRecord);
+}
+
+/** Random legal play that rarely concedes the turn away and never the game. */
+let rng = 1;
+const random = (actions: Action[]): Action => {
+  const options = actions.filter((a) => a.type !== 'concede');
+  rng = (Math.imul(rng, 1103515245) + 12345) >>> 0;
+  return options[(rng >>> 8) % options.length]!;
+};
+async function playOn(t: Table, moves: number): Promise<void> {
+  for (let i = 0; i < moves && t.now.p1.decider; i++) await step(t, random);
+}
+
+describe('GameRoom: starting', () => {
+  it('starts once both decks are legal and sends each seat its own snapshot', async () => {
+    const room = await newRoom();
+    const p1 = await Client.join(room.id, 'p1');
+    const p2 = await Client.join(room.id, 'p2');
+    p1.send({ t: 'deck', deck: metaDeck(0) });
+    await p1.quiet();
+    await p2.quiet();
+    p2.send({ t: 'deck', deck: metaDeck(1) });
+    const [a, b] = [await p1.next(), await p2.next()];
+    expect(a).toMatchObject({ t: 'state', seat: 'p1' });
+    expect(b).toMatchObject({ t: 'state', seat: 'p2' });
+    const session = await fromStorage(room);
+    expect(a).toEqual({ t: 'state', seat: 'p1', snapshot: snapshotFor(session, 'p1', NAMES) });
+    expect(b).toEqual({ t: 'state', seat: 'p2', snapshot: snapshotFor(session, 'p2', NAMES) });
+    expect(await stored(room, 'group')).toBe('group-hash');
+    expect(await stored(room, 'createdAt')).toBeTypeOf('number');
+  });
+
+  it('refuses a deck that is not legal in the format, and takes a legal one after it', async () => {
+    const room = await newRoom();
+    const p1 = await Client.join(room.id, 'p1');
+    const p2 = await Client.join(room.id, 'p2');
+    p2.send({ t: 'deck', deck: metaDeck(1) });
+    const good = metaDeck(0);
+    const bad = [
+      { ...good, main: good.main.slice(1) },
+      { ...good, main: [...good.main.slice(1), 'OP99-999'] },
+      { ...good, leader: 'nobody' },
+      { leader: 7, main: good.main },
+      { ...good, main: [...good.main.slice(1), { id: 1 }] },
+      { ...good, main: 'all of them' },
+      null,
+    ];
+    for (const deck of bad) {
+      p1.sendRaw(JSON.stringify({ t: 'deck', deck }));
+      expect(await p1.refused('bad-deck')).toBe(REFUSALS['bad-deck']);
+    }
+    expect(await stored(room, 'setup')).toBeUndefined();
+    p1.send({ t: 'deck', deck: good });
+    await p1.state();
+    await p2.state();
+  });
+
+  it('checks a sealed game by the sealed rules', async () => {
+    const room = await newRoom({ format: 'sealed' });
+    const p1 = await Client.join(room.id, 'p1');
+    p1.send({ t: 'deck', deck: metaDeck(0) });
+    await p1.refused('bad-deck');
+  });
+
+  it('a deck sent once the game runs changes nothing and answers the state', async () => {
+    const t = await startGame();
+    const setup = await stored(t, 'setup');
+    t.p1.send({ t: 'deck', deck: metaDeck(2) });
+    expect(await t.p1.state()).toEqual(t.now.p1);
+    expect(await stored(t, 'setup')).toEqual(setup);
+    await t.p2.quiet();
+  });
+
+  it('keeps a deck sent before the room slept', async () => {
+    const room = await newRoom();
+    const p1 = await Client.join(room.id, 'p1');
+    p1.send({ t: 'deck', deck: metaDeck(0) });
+    await p1.quiet();
+    await evictDurableObject(room.stub);
+    const p2 = await Client.join(room.id, 'p2');
+    p2.send({ t: 'deck', deck: metaDeck(1) });
+    await p2.state();
+    await p1.state();
+  });
+
+  it('gives every game its own 128-bit entropy', async () => {
+    const setups = [];
+    for (let i = 0; i < 2; i++) setups.push((await stored<GameSetup>(await startGame(), 'setup'))!);
+    for (const s of setups) expect(s.entropy).toMatch(/^[0-9a-f]{32}$/);
+    expect(setups[0]!.entropy).not.toBe(setups[1]!.entropy);
+    expect(setups[0]!.seed).not.toBe(setups[1]!.seed);
+  });
+});
+
+describe('GameRoom: who may speak', () => {
+  it('refuses a token that holds no seat', async () => {
+    const t = await startGame();
+    const c = await Client.open(t.id);
+    c.send({ t: 'hello', token: 'someone-else', stamp: stamp() });
+    expect(await c.refused('not-a-player')).toBe(REFUSALS['not-a-player']);
+    c.sendRaw(JSON.stringify({ t: 'hello', stamp: stamp() }));
+    await c.refused('not-a-player');
+    // Still nobody: neither moves nor decks, and no state when the players move on.
+    c.send(actOf({ type: 'concede', player: 'p1' }, t.now.p1.actionCount));
+    await c.refused('not-a-player');
+    c.send({ t: 'deck', deck: metaDeck(0) });
+    await c.refused('not-a-player');
+    await step(t);
+    await c.quiet();
+  });
+
+  it('refuses another build before showing it anything', async () => {
+    const t = await startGame();
+    for (const s of [{ ...stamp(), engine: '0.0.1' }, { ...stamp(), data: 'old' }, null]) {
+      const c = await Client.open(t.id);
+      c.sendRaw(JSON.stringify({ t: 'hello', token: TOKENS.p1, stamp: s }));
+      expect(await c.refused('update-required')).toBe(REFUSALS['update-required']);
+      c.send(actOf({ type: 'concede', player: 'p1' }, t.now.p1.actionCount));
+      await c.refused('not-a-player');
+    }
+  });
+
+  it('sends every device of a seat that seat’s state', async () => {
+    const t = await startGame();
+    const ipad = await Client.join(t.id, 'p1');
+    expect(await ipad.state()).toEqual(t.now.p1);
+    await step(t);
+    expect(await ipad.state()).toEqual(t.now.p1);
+  });
+
+  it('cannot be initialized, or made, from outside the Worker', async () => {
+    const t = await startGame();
+    const at = (path: string, init?: RequestInit) =>
+      exports.default.fetch(`https://friends.test${path}`, init);
+    const body = JSON.stringify({ seats: {}, group: 'x', format: 'standard' });
+    const upgrade = { headers: { Upgrade: 'websocket' } };
+    for (const path of [
+      '/init',
+      `/game/${t.id}/init`,
+      `/game/${t.id}/../init`,
+      `/game/${t.id}%2Finit`,
+      '/game/init',
+    ]) {
+      const res = await at(path, { method: 'POST', body });
+      expect(res.status, path).toBeGreaterThanOrEqual(400);
+      expect((await at(path, { method: 'POST', body, ...upgrade })).status, path).toBe(404);
+    }
+    expect((await at(`/game/${t.id}`)).status).toBe(426);
+    expect((await at(`/game/${t.id}`, { method: 'POST', body })).status).toBe(404);
+    expect((await at('/game/anything', upgrade)).status).toBe(404);
+    // A well-formed id the server never gave out.
+    expect((await at(`/game/${'0'.repeat(64)}`, upgrade)).status).toBe(404);
+    expect((await at(`/game/${env.GAME.newUniqueId().toString()}`, upgrade)).status).toBe(404);
+    // And a second init, even from inside, never replaces the seats.
+    const again = await t.stub.fetch('https://game/init', { method: 'POST', body });
+    expect(again.status).toBe(409);
+    expect(await stored(t, 'seats')).toMatchObject({ p1: { name: 'Ana' }, p2: { name: 'Ben' } });
+  });
+});
+
+describe('GameRoom: playing', () => {
+  it('applies a legal act and sends both seats new snapshots', async () => {
+    const t = await startGame();
+    const before = t.now.p1.actionCount;
+    const { seat, msg } = await step(t);
+    for (const p of ['p1', 'p2'] as const) {
+      expect(t.now[p].actionCount).toBeGreaterThan(before);
+      expect(t.now[p].log.moves[0]).toMatchObject({
+        player: seat,
+        intentId: (msg as { intentId: string }).intentId,
+      });
+      expect(t.now[p]).toEqual(snapshotFor(await fromStorage(t), p, NAMES));
+    }
+  });
+
+  it('refuses an act from the seat that is not deciding', async () => {
+    const t = await startGame();
+    const waiting = other(t.now.p1.decider!);
+    const actions = await stored(t, 'actions');
+    t[waiting].send(
+      actOf({ type: 'mulligan', redraw: true, player: waiting }, t.now.p1.actionCount),
+    );
+    expect(await t[waiting].refused('not-your-decision')).toBe(REFUSALS['not-your-decision']);
+    // Nor by claiming to be the other player.
+    const theirs = t.now[other(waiting)].view.actions[0]!;
+    t[waiting].send(actOf(theirs, t.now.p1.actionCount));
+    await t[waiting].refused('not-your-decision');
+    expect(await stored(t, 'actions')).toEqual(actions);
+    await t.p1.quiet();
+    await t.p2.quiet();
+  });
+
+  it('refuses an act whose at is behind actionCount', async () => {
+    const t = await startGame();
+    await playOn(t, 3);
+    const seat = t.now.p1.decider!;
+    const { view, actionCount } = t.now[seat];
+    for (const at of [actionCount - 1, actionCount + 1]) {
+      t[seat].send(actOf(view.actions[0]!, at));
+      expect(await t[seat].refused('stale')).toBe(REFUSALS.stale);
+      expect(await t[seat].state()).toEqual(t.now[seat]);
+    }
+    await t[other(seat)].quiet();
+  });
+
+  it('ignores an intentId it already applied', async () => {
+    const t = await startGame();
+    const { seat, msg } = await step(t);
+    // The same message again (a resend after a lost connection): applied once, answered in sync.
+    t[seat].send(msg);
+    expect(await t[seat].state()).toEqual(t.now[seat]);
+    await t[other(seat)].quiet();
+    // Also after the room slept, and after the game moved on.
+    await playOn(t, 3);
+    await evictDurableObject(t.stub);
+    t[seat].send(msg);
+    expect(await t[seat].state()).toEqual(t.now[seat]);
+    await t[other(seat)].quiet();
+  });
+
+  it('two copies in the same breath apply once', async () => {
+    const t = await startGame();
+    const seat = t.now.p1.decider!;
+    const msg = actOf(t.now[seat].view.actions[0]!, t.now[seat].actionCount);
+    t[seat].send(msg);
+    t[seat].send(msg);
+    const first = await t[seat].state();
+    expect(await t[seat].state()).toEqual(first);
+    expect(first.log.moves.filter((m) => !m.auto)).toHaveLength(1);
+  });
+
+  it('applies every action of a move that spans several, under one intentId', async () => {
+    const t = await startGame();
+    // On to a Main Phase with DON!! to give twice.
+    const gives = () => {
+      const p = t.now.p1.decider;
+      if (!p || t.now[p].view.decision?.kind !== 'main') return [];
+      return t.now[p].view.don[p].active >= 2
+        ? t.now[p].view.actions.filter((a) => a.type === 'giveDon')
+        : [];
+    };
+    for (let i = 0; i < 200 && gives().length === 0; i++)
+      await step(t, (a) => a.find((x) => x.type === 'endTurn') ?? a[0]!);
+    const target = gives()[0] as Extract<Action, { type: 'giveDon' }>;
+    const id = intent();
+    const same = (a: Action[]) =>
+      a.find((x) => x.type === 'giveDon' && x.target === target.target)!;
+    const { seat } = await step(t, same, id);
+    await step(t, same, id);
+    const last = t.now[seat].log.moves.at(-1)!;
+    expect(last).toMatchObject({ player: seat, intentId: id });
+    expect(last.end - last.start).toBe(2);
+  });
+
+  it('one seat’s intentId means nothing to the other seat', async () => {
+    const t = await startGame();
+    // Each seat's first own moves, all under the same id.
+    const seats: string[] = [];
+    for (let i = 0; i < 40 && new Set(seats).size < 2; i++)
+      seats.push((await step(t, (a) => a[0]!, 'same')).seat);
+    expect(new Set(seats).size).toBe(2);
+    const { moves } = t.now.p1.log;
+    for (const m of moves)
+      for (let i = m.start; i < m.end; i++)
+        expect((await stored<Action[]>(t, 'actions'))![i]!.player).toBe(m.player);
+    // A resend by one seat of what the other seat applied is not taken for a duplicate.
+    const actions = (await stored<Action[]>(t, 'actions'))!;
+    const at = actions.findLastIndex((a) => a.intentId === 'same');
+    const thief = other(actions[at]!.player);
+    t[thief].send(actOf({ type: 'endTurn', player: thief }, at, 'same'));
+    await t[thief].refused('stale');
+    await t[thief].state();
+  });
+
+  it('remembers the last 50 applied intents of each seat', async () => {
+    const t = await startGame();
+    await playOn(t, 140);
+    const intents = (await stored<Record<'p1' | 'p2', unknown[]>>(t, 'intents'))!;
+    expect(intents.p1.length).toBeLessThanOrEqual(50);
+    expect(intents.p2.length).toBeLessThanOrEqual(50);
+    expect(Math.max(intents.p1.length, intents.p2.length)).toBe(50);
+  });
+
+  it('refuses an illegal act in fixed words, and changes nothing', async () => {
+    const t = await startGame();
+    const seat = t.now.p1.decider!;
+    const at = t.now[seat].actionCount;
+    const legal = t.now[seat].view.actions[0]!;
+    const bad: unknown[] = [
+      { type: 'playCard', card: 'h000000000000', player: seat },
+      { type: 'playCard', card: { toString: 'x' }, player: seat },
+      { type: 'nonsense' },
+      { type: '__proto__' },
+      { type: 'constructor' },
+      { type: 'pick', choice: { from: 'given', card: 'x'.repeat(5000) } },
+      { type: 'pick', choice: null },
+      'endTurn',
+      null,
+      [],
+    ];
+    for (const action of bad) {
+      t[seat].sendRaw(JSON.stringify({ t: 'act', action, intentId: intent(), at }));
+      expect(await t[seat].refused('illegal'), JSON.stringify(action)).toBe(REFUSALS.illegal);
+    }
+    for (const intentId of ['', 'x'.repeat(41), 'a b', '<b>', 7, null, undefined]) {
+      t[seat].sendRaw(JSON.stringify({ t: 'act', action: legal, intentId, at }));
+      await t[seat].refused('illegal');
+    }
+    for (const badAt of [-1, 0.5, '0', null]) {
+      t[seat].sendRaw(JSON.stringify({ t: 'act', action: legal, intentId: intent(), at: badAt }));
+      await t[seat].refused('illegal');
+    }
+    expect(await stored(t, 'actions')).toHaveLength(at);
+    await step(t);
+  });
+
+  it('records only the fields an action has', async () => {
+    const t = await startGame();
+    const at = t.now.p1.actionCount;
+    await step(t, (a) => ({ ...a[0]!, note: 'hello', player: 'p9' }) as unknown as Action, 'clean');
+    const saved = (await stored<Record<string, unknown>[]>(t, 'actions'))![at]!;
+    expect(saved).not.toHaveProperty('note');
+    expect(saved).toMatchObject({ intentId: 'clean' });
+    expect(['p1', 'p2']).toContain(saved.player);
+  });
+
+  it('ignores what is not a message, and what is too long, and plays on', async () => {
+    const t = await startGame();
+    for (const raw of [
+      '',
+      'not json',
+      'null',
+      '[]',
+      '7',
+      '{}',
+      '{"t":"over"}',
+      '{"t":["act"]}',
+      '['.repeat(9000),
+      JSON.stringify({ t: 'hello', token: 'x'.repeat(100_000), stamp: stamp() }),
+    ])
+      t.p1.sendRaw(raw);
+    t.p1.sendRaw(new ArrayBuffer(64));
+    await t.p1.quiet();
+    await step(t);
+  });
+
+  it('a player may concede out of turn; then the game is over', async () => {
+    const t = await startGame();
+    const quitter = other(t.now.p1.decider!);
+    t[quitter].send(actOf({ type: 'concede', player: quitter }, t.now.p1.actionCount));
+    t.now = { p1: await t.p1.state(), p2: await t.p2.state() };
+    for (const p of ['p1', 'p2'] as const) {
+      expect(t.now[p].decider).toBeNull();
+      expect(t.now[p].view.result).toEqual({ winner: other(quitter), reason: 'concede' });
+    }
+    t.p1.send(actOf({ type: 'endTurn', player: 'p1' }, t.now.p1.actionCount));
+    expect(await t.p1.refused('over')).toBe(REFUSALS.over);
+  });
+});
+
+describe('GameRoom: sleeping and waking', () => {
+  it('rebuilds after eviction', async () => {
+    const t = await startGame();
+    await playOn(t, 60);
+    await evictDurableObject(t.stub, { webSockets: 'close' });
+    const [a, b] = [await Client.join(t.id, 'p1'), await Client.join(t.id, 'p2')];
+    expect(await a.state()).toEqual(t.now.p1);
+    expect(await b.state()).toEqual(t.now.p2);
+    // And the game goes on from there.
+    await step({ ...t, p1: a, p2: b });
+  });
+
+  it('a sleeping room’s open sockets keep their seats', async () => {
+    const t = await startGame();
+    await playOn(t, 10);
+    await evictDurableObject(t.stub);
+    await step(t);
+    expect(t.now.p1).toEqual(snapshotFor(await fromStorage(t), 'p1', NAMES));
+  });
+
+  it('does not play on from a record this build plays differently', async () => {
+    const t = await startGame();
+    await evictDurableObject(t.stub);
+    await runInDurableObject(t.stub, async (_r, state) => {
+      const v = (await state.storage.get<{ scripts: string }>('versions'))!;
+      await state.storage.put('versions', { ...v, scripts: 'scripts-of-another-build' });
+    });
+    const c = await Client.join(t.id, 'p1');
+    expect(await c.refused('over')).toBe(REFUSALS.over);
+  });
+
+  it('a move that could not be saved is not shown, and not kept', async () => {
+    const t = await startGame();
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const seat = t.now.p1.decider!;
+    const msg = actOf(t.now[seat].view.actions[0]!, t.now[seat].actionCount);
+    const saved = await stored(t, 'actions');
+    await runInDurableObject(t.stub, (room) => {
+      vi.spyOn(room as unknown as { save(): void }, 'save').mockImplementationOnce(() => {
+        throw new Error('disk full: $secret');
+      });
+    });
+    t[seat].send(msg);
+    await vi.waitFor(() => expect(t[seat].closed).toBe(true));
+    await t[other(seat)].quiet();
+    expect(await stored(t, 'actions')).toEqual(saved);
+    // What is logged says nothing of the error, which may hold a hidden card's id.
+    expect(JSON.stringify(log.mock.calls)).not.toContain('secret');
+    // The player comes back, sends it again, and it applies once.
+    const back = await Client.join(t.id, seat);
+    expect(await back.state()).toEqual(t.now[seat]);
+    back.send(msg);
+    expect((await back.state()).log.moves.filter((m) => !m.auto)).toHaveLength(1);
+  });
+});
+
+describe('GameRoom: automatic answers', () => {
+  /** Plays until something was skipped automatically. */
+  async function untilSkipped(t: Table): Promise<void> {
+    for (let i = 0; i < 400 && t.now.p1.decider; i++) {
+      await step(t, random);
+      if (t.now.p1.log.moves.some((m) => m.auto)) return;
+    }
+    throw new Error('nothing was skipped');
+  }
+
+  it('skips what hotseat skips, so no window with one public answer is ever asked', async () => {
+    const t = await startGame();
+    await untilSkipped(t);
+    for (let i = 0; i < 60 && t.now.p1.decider; i++) {
+      const s = await fromStorage(t);
+      expect(s.autoSkip(true)).toBeNull();
+      await step(t, random);
+    }
+  });
+
+  it('still asks where skipping would tell the other player something hidden', async () => {
+    const t = await startGame();
+    let asked = 0;
+    for (let i = 0; i < 400 && t.now.p1.decider && asked < 3; i++) {
+      // Alone at the device this would be skipped (no Counter in hand, no [Trigger] to use); here the
+      // room must wait for the player, whose opponent sees only that they are deciding.
+      if ((await fromStorage(t)).autoSkip(false)) {
+        asked++;
+        const { decider } = t.now.p1;
+        expect(t.now[decider!].view.actions.length).toBeGreaterThan(0);
+        expect(t.now[other(decider!)].view.actions).toEqual([]);
+      }
+      await step(t, random);
+    }
+    expect(asked).toBe(3);
+  });
+
+  it('keeps them, marked, through a rebuild', async () => {
+    const t = await startGame();
+    await untilSkipped(t);
+    const auto = (await stored<number[]>(t, 'auto'))!;
+    const marked = t.now.p1.log.moves.filter((m) => m.auto).map((m) => m.start);
+    expect(auto).toEqual(marked);
+    expect((await fromStorage(t)).exportRecord().auto).toEqual(auto);
+    await evictDurableObject(t.stub, { webSockets: 'close' });
+    expect(await (await Client.join(t.id, 'p2')).state()).toEqual(t.now.p2);
+  });
+
+  it('saves a move together with the skips after it', async () => {
+    const t = await startGame();
+    await untilSkipped(t);
+    expect(await stored(t, 'actions')).toHaveLength(t.now.p1.actionCount);
+  });
+});
+
+describe('GameRoom: secrets', () => {
+  it('sends and logs no entropy, state, record, hash, token or engine id during a game', async () => {
+    const logs = (['log', 'info', 'warn', 'error', 'debug'] as const).map((k) =>
+      vi.spyOn(console, k),
+    );
+    const t = await startGame();
+    for (let i = 0; i < 60 && t.now.p1.decider; i++) {
+      await step(t, random);
+      const seat = t.now.p1.decider;
+      if (!seat || i % 10) continue;
+      // Refusals too: each kind along the way.
+      const at = t.now[seat].actionCount;
+      const none: GameClientMsg = actOf({ type: 'playCard', card: 'h0', player: seat }, at);
+      t[seat].send(none);
+      await t[seat].refused('illegal');
+      t[other(seat)].send(none);
+      await t[other(seat)].refused('not-your-decision');
+    }
+    const setup = (await stored<GameSetup>(t, 'setup'))!;
+    const ids = await runInDurableObject(t.stub, (room) => {
+      const { state } = (room as unknown as { session: { state: { cards: object } } }).session;
+      return Object.keys(state.cards);
+    });
+    expect(ids.length).toBeGreaterThan(90);
+    const record = (await fromStorage(t)).exportRecord();
+    const hashes = [record.final!.hash, ...record.snapshots.map((s) => s.hash)];
+    const text = [...t.p1.raw, ...t.p2.raw, JSON.stringify(logs.map((l) => l.mock.calls))].join();
+    for (const secret of [setup.entropy!, TOKENS.p1, TOKENS.p2, ...hashes, ...ids])
+      expect(text.includes(secret), secret).toBe(false);
+    expect(text).not.toMatch(/"(entropy|record|versions|seed)":/);
+  });
+});

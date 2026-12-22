@@ -230,6 +230,16 @@ export class GameSession {
     return this.record.actions.slice(n);
   }
 
+  /** The indexes of the actions auto-skip applied, for a server that saves the record in parts. */
+  get autoSkipped(): readonly number[] {
+    return this.record.auto;
+  }
+
+  /** What the game was started under: a record replays only where these are the same. */
+  get versions(): SessionRecord['versions'] {
+    return this.record.versions;
+  }
+
   get rewound(): boolean {
     return this.record.rewinds.length > 0;
   }
@@ -400,7 +410,10 @@ export class GameSession {
         last &&
         a.intentId !== undefined &&
         last.intentId === a.intentId &&
-        last.player === a.player
+        last.player === a.player &&
+        // A client names its own moves (friend play): reusing the id of an automatic answer must not
+        // pass the move off as one.
+        last.auto === auto
       )
         last.end = i + 1;
       else
@@ -653,19 +666,17 @@ export class GameSession {
     return out;
   }
 
-  /** The game's turns in order, with whose each was (the review timeline's columns). */
+  /**
+   * The game's turns in order, with whose each was (the review timeline's columns): the turn the
+   * game started in (a scenario starts inside one), then every start the engine announced. Nothing
+   * is replayed: a server asks for this once per seat after every move.
+   */
   turns(): { turn: number; player: PlayerId }[] {
-    const out: { turn: number; player: PlayerId }[] = [];
-    let s = this.initial;
-    const note = () => {
-      const t = queries.turn(s);
-      if (t.number > 0 && out.at(-1)?.turn !== t.number)
-        out.push({ turn: t.number, player: t.activePlayer });
-    };
-    note();
-    for (const a of this.record.actions) {
-      s = reduce(s, a).state;
-      note();
+    const start = queries.turn(this.initial);
+    const out = start.number > 0 ? [{ turn: start.number, player: start.activePlayer }] : [];
+    for (const events of this.eventsByAction) {
+      const e = events.findLast((x) => x.type === 'TurnStarted');
+      if (e) out.push({ turn: e.turn as number, player: e.player as PlayerId });
     }
     return out;
   }

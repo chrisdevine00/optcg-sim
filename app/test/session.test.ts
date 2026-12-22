@@ -74,6 +74,31 @@ describe('session store (ARCHITECTURE §5)', () => {
     expect(s.verify()).toBe(true);
   });
 
+  it('a move that reuses the id of an auto-skip is a move of its own, not an automatic one', () => {
+    const s = newSession(3);
+    for (let i = 0; i < 400; i++) {
+      const p = s.decider();
+      if (!p) break;
+      const skipped = s.actionCount;
+      if (s.autoSkip(false)) {
+        const again = s.decider();
+        const auto = s.moves().at(-1)!;
+        const mine = again && s.view(again).actions.find((a) => a.type !== 'concede');
+        if (again === auto.player && mine) {
+          expect(s.apply(again, mine, auto.intentId).ok).toBe(true);
+          expect(s.moves().slice(-2)).toEqual([
+            { ...auto, start: skipped, end: skipped + 1, auto: true },
+            { ...auto, start: skipped + 1, end: skipped + 2, auto: false },
+          ]);
+          return;
+        }
+        continue;
+      }
+      s.apply(p, rookie(s.view(p), { seed: i * 31 + 7, counterOf }).action);
+    }
+    throw new Error('no player acted straight after their own auto-skip');
+  });
+
   it('rewinds by player-level move: three DON!! given in one move undo together', () => {
     const s = newSession(3);
     // Play until p1 owes a Main Phase decision with DON!! to give.

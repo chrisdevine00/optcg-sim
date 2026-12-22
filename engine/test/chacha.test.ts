@@ -60,8 +60,17 @@ describe('ChaCha20', () => {
     );
   });
 
-  it('the block counter carries past 32 bits', () => {
+  // Expected bytes from a separate implementation (Python, checked against TC1), since the published
+  // vectors stop at small counters.
+  it('the block counter carries past 32 bits: blocks 2^32 - 1 and 2^32', () => {
     const key = '0'.repeat(32);
-    expect(hex(chacha20Block(key, 0, 0, 2 ** 32))).not.toBe(hex(chacha20Block(key, 0, 0, 0)));
+    expect(hex(chacha20Block(key, 0, 0, 2 ** 32 - 1))).toBe(
+      '38773e29d34dcde961172017bb452db2f2d52daf325dd115b598d02418429d89' +
+        'd1c3d453bf5bb544dfd31ce15206df328b554c3ccaaadfc2d89dcf0f474d6f3d',
+    );
+    expect(hex(chacha20Block(key, 0, 0, 2 ** 32))).toBe(
+      '02578457bb1fe5d5973121661dd2ff4cca9b06e2f24ec409904ea18b9a7adadf' +
+        '7615efa4711ed67593cdaebe1519151766975c5d82db8ff33d2cca13636d810c',
+    );
   });
 });

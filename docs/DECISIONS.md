@@ -2,6 +2,16 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-22 — How a friend game's room works (friend play)
+
+- **Automatic answers:** after the start and after every move, the server gives each forced answer the engine allows with another person watching (`GameSession.autoSkip(true)`, the hotseat rule), so a remote game flows like hotseat. A Counter window with cards in hand and a damage decision are always asked, even with nothing to choose, because skipping them would tell the other player so. The skips are saved with the move they follow and marked (`auto`), so a rebuilt game is the same.
+- **A resent move** is known by its seat, its `intentId` and its `at` together. The `intentId` alone is not enough: the actions of one move (several DON!! to one card, a whole defense) share it on purpose. A client resends an act exactly as it was. The room keeps the last 50 per seat, so one seat's ids mean nothing for the other's, and answers a resend with the current state.
+- **Saved before shown:** the room uses the Durable Object's synchronous storage, so a move, its skips and its intent are written in one transaction before any state is sent, and two messages never interleave. If anything fails, the room forgets its memory, logs only that a message failed, and closes the socket; the client comes back to what was saved.
+- **Game ids** are the Durable Object ids the server makes (`newUniqueId`), not names, so nobody can create a room by asking for one. `/init` is reachable only from inside the Worker.
+- **A deck with a card of unknown legality is refused** (`deckIssues` must be empty, as the plan says), though local Setup only warns about it.
+- **`GameSession.turns()`** reads the turn starts from the events it holds instead of replaying the game; the results are the same in every mode. A server asks for them for each seat after every move.
+- **Rejected:** `autoSkip(false)` (faster, but leaks); a server-made id for each move (the client could not match its own moves); one storage row per action (a wake would read hundreds of rows, against one).
+
 ## 2026-12-22 — Server games draw from a 128-bit secret, not the 32-bit seed (friend play)
 
 - **Context:** a friend game's client receives card handles, which hash instance ids drawn from a stream seeded only by the 32-bit game seed, and sees its own opening hand. A reviewer showed the seed can be found offline in about 87 minutes; with the deck lists it gives the deck order, Life and hands. The friend-play spec counts that as a failure. mulberry32 has 32 bits of state, so salting the handles alone would not help.
