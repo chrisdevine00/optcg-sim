@@ -1,0 +1,252 @@
+/**
+ * Playmat mode (spec 2026-12-22): the playmat over the whole window, with no rail. Its jobs move to
+ * the mat's own pieces (`MatRects`): the midline plate, End turn, Rewind and the menu button.
+ *
+ * Sideways, height sets the card size, so your cost area and DON!! deck leave the bottom row for a
+ * column at the left; the row they free makes every card bigger.
+ */
+import {
+  computeRows,
+  MIN_CARD_W,
+  PLAYMAT_HAND_PEEK,
+  r,
+  RATIO,
+  type Layout,
+  type Rect,
+  type SideRects,
+} from './layout.ts';
+
+/** The mat's own pieces, in window coordinates. */
+export interface MatRects {
+  /** The turn plate and the last move: the midline without its buttons. */
+  plate: Rect;
+  /** The last move, inside the plate. */
+  last: Rect;
+  endTurn: Rect;
+  rewind: Rect;
+  menu: Rect;
+  /** Where a prompt with no card to sit beside floats: over the midline and the opponent's side. */
+  centre: Rect;
+  /** The bottom sheet: from just under the plate to the bottom edge, full width. */
+  sheet: Rect;
+  /** The full-size card view. */
+  hold: Rect;
+}
+
+/** The screen's insets: status bar, home indicator, rounded corners. */
+export interface Safe {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
+const NO_INSETS: Safe = { top: 0, right: 0, bottom: 0, left: 0 };
+
+/** The menu button is square, and no button is lower than this. */
+const TOUCH = 44;
+/** Rewind's width. */
+const REWIND_W = 88;
+/** The least width of the last move's line. */
+const LAST_W = 180;
+/** The least gutter that still holds a card's tags; narrower only when nothing else fits. */
+const TAG_MIN = 16;
+
+const sizeOf = (h: number) => ({ w: Math.round(h / RATIO), h: Math.round(h) });
+const heightOf = (w: number) => Math.round(w * RATIO);
+
+/** The biggest card, then the widest gutter for its tags, that `fits`; null under `MIN_CARD_W`. */
+function biggest(
+  from: number,
+  gutterMax: number,
+  fits: (w: number, h: number, tg: number) => boolean,
+): { w: number; h: number; tg: number } | null {
+  for (const least of [TAG_MIN, 0])
+    for (let w = from; w >= MIN_CARD_W; w--)
+      for (let tg = gutterMax; tg >= least; tg--)
+        if (fits(w, heightOf(w), tg)) return { w, h: heightOf(w), tg };
+  return null;
+}
+
+/** What both arrangements share once their zones are placed: the mat's pieces and the rail's end. */
+function finish(
+  W: number,
+  H: number,
+  safe: Safe,
+  base: Layout,
+  zones: Pick<Layout, 'tagGutter' | 'peek' | 'card' | 'gap' | 'margin' | 'axis'> &
+    Pick<Layout, 'oppId' | 'oppHand' | 'opp' | 'me' | 'hand' | 'restScale'>,
+  at: {
+    mid: Rect;
+    midCentre: Rect;
+    slot: number;
+    mat: Pick<MatRects, 'plate' | 'last' | 'endTurn' | 'rewind' | 'menu'>;
+  },
+): Layout {
+  const { axis, margin, opp, me, card } = zones;
+  const { mid, mat } = at;
+  const page = r(safe.left, safe.top, W - safe.left - safe.right, H - safe.top - safe.bottom);
+  // The prompt is centred on the plate and as wide as the buttons at its ends allow.
+  const half = Math.min(280, axis - mat.plate.x, mat.plate.x + mat.plate.w - axis);
+  const top = opp.leader.y;
+  const sheetY = mid.y + mid.h + 4;
+  const hold = r(page.x + margin, page.y + margin, page.w - 2 * margin, page.h - 2 * margin);
+  return {
+    ...base,
+    ...zones,
+    supported: true,
+    arrangement: 'playmat',
+    slot: at.slot,
+    token: card,
+    boardW: W,
+    stacked: false,
+    mid,
+    midCentre: at.midCentre,
+    // The cards are already big: the opening hand is dealt over the Character slots at their size.
+    mulligan: { card, y: me.chars[0]!.y },
+    rail: { ...base.rail, x: W, y: 0, w: 0, h: 0, stacked: false },
+    dock: hold,
+    mat: {
+      ...mat,
+      centre: r(axis - half, top, 2 * half, mid.y + mid.h - top),
+      sheet: r(page.x, sheetY, page.w, page.y + page.h - sheetY),
+      hold,
+    },
+  };
+}
+
+function sideways(W: number, H: number, safe: Safe): Layout | null {
+  const base = computeRows(W, H);
+  const roomy = base.density === 'roomy';
+  const P = roomy
+    ? { strip: 40, g: 10, mid: 52, bottom: 8, margin: 24, gutter: 44, endTurn: 200 }
+    : { strip: 28, g: 6, mid: TOUCH, bottom: 3, margin: 12, gutter: 30, endTurn: 180 };
+  const g = P.g;
+  // Rows from the top: strip, their cost row, Leader, Characters, plate, your Characters, Leader,
+  // and the hand's peek. The opponent keeps a thin cost row.
+  const E = 0.4;
+  const fixed = P.strip + 7 * g + P.mid + P.bottom;
+  const availH = H - safe.top - safe.bottom;
+  const total = (h: number) =>
+    fixed + 4 * h + Math.round(E * h) + Math.round(PLAYMAT_HAND_PEEK * h);
+  const left = safe.left + P.margin;
+  const right = W - safe.right - P.margin;
+  const costMin = (w: number) => Math.round(1.2 * w);
+  // The Leader's axis has room between your cost area at the left and, at the right, your Leader
+  // row out to Rewind. Null when that leaves none.
+  const axisFor = (w: number, h: number, tg: number): number | null => {
+    const pitch = h + g + tg;
+    const chars = 2 * pitch + h / 2 + 3;
+    const lo = left + costMin(w) + g + chars;
+    const row = pitch + h / 2 + tg + 2 * (g + w) + g + REWIND_W;
+    const hi = right - Math.max(row, chars + tg);
+    return lo <= hi ? Math.round(Math.min(Math.max((left + right) / 2, lo), hi)) : null;
+  };
+  const w0 = Math.floor((availH - fixed) / (4 + E + PLAYMAT_HAND_PEEK) / RATIO) + 1;
+  const fit = biggest(w0, P.gutter, (w, h, tg) => total(h) <= availH && axisFor(w, h, tg) !== null);
+  if (!fit) return null;
+  const { w, h, tg } = fit;
+  const axis = axisFor(w, h, tg)!;
+  const pitch = h + g + tg;
+  const e = Math.round(E * h);
+  // Height the width would not let the cards use opens up round the plate.
+  const spare = Math.floor((availH - total(h)) / 2);
+
+  const yStrip = safe.top;
+  const yOppE = yStrip + P.strip + g;
+  const yOppL = yOppE + e + g;
+  const yOppC = yOppL + h + g;
+  const yMid = yOppC + h + g + spare;
+  const yMyC = yMid + P.mid + g + spare;
+  const yMyL = yMyC + h + g;
+  const yHand = yMyL + h + g;
+
+  const menu = r(left, safe.top + 4, TOUCH, TOUCH);
+  const areaX = axis - 2 * pitch - h / 2 - 3;
+  const lifeCard = sizeOf(0.72 * h);
+  const lifeW = lifeCard.w + 8;
+  const colW = w + 8;
+  // Their DON!! deck hangs from the strip into the cost row, as in the normal playmat.
+  const oppDon = sizeOf(P.strip + g + e);
+  const oppCostX = Math.max(menu.x + menu.w + g, areaX);
+  const lx = axis - h / 2;
+
+  const common = (dir: 1 | -1, yL: number, yC: number) => ({
+    leader: r(lx, yL, h, h),
+    stage: r(lx + dir * pitch, yL, h, h),
+    chars: [-2, -1, 0, 1, 2].map((k) => r(axis + dir * k * pitch - h / 2, yC, h, h)),
+    charArea: r(areaX, yC - 4, 4 * pitch + h + tg + 6, h + 8),
+    pile: { w, h },
+    lifeCard,
+  });
+  const deckX = lx + pitch + h + tg + g;
+  const me: SideRects = {
+    ...common(1, yMyL, yMyC),
+    donDeck: r(left + 4, yMyL, w, h),
+    cost: r(left, yMyC, areaX - g - left, h),
+    life: r(left + colW + g, yMyL, lifeW, h),
+    deck: r(deckX, yMyL, w, h),
+    trash: r(deckX + w + g, yMyL, w, h),
+    // Active cards stand over rested ones in the cost area, so both rows fit its height.
+    don: { deck: { w, h }, token: sizeOf(0.45 * h) },
+  };
+  // Theirs is yours seen from across the table (D3, 2026-12-10): positions only.
+  const oppStageX = lx - pitch;
+  const opp: SideRects = {
+    ...common(-1, yOppL, yOppC),
+    donDeck: r(right - oppDon.w, yStrip, oppDon.w, oppDon.h),
+    cost: r(oppCostX, yOppE, right - oppDon.w - g - oppCostX, e),
+    life: r(right - lifeW, yOppL, lifeW, h),
+    deck: r(oppStageX - g - w, yOppL, w, h),
+    trash: r(oppStageX - 2 * (g + w), yOppL, w, h),
+    don: { deck: oppDon, token: sizeOf(e - 6) },
+  };
+
+  const mid = r(left, yMid, right - left, P.mid);
+  const endTurn = r(right - P.endTurn, yMid, P.endTurn, P.mid);
+  const plate = r(left, yMid, endTurn.x - g - left, P.mid);
+  // The turn plate gives way first, so the last move keeps room for a line of text.
+  const turnHalf = Math.min(260, axis - g - LAST_W - left, plate.x + plate.w - axis);
+  const idX = menu.x + menu.w + g;
+  const oppHandX = axis - 1.5 * w;
+  const handX = left + colW + g;
+  return finish(
+    W,
+    H,
+    safe,
+    base,
+    {
+      tagGutter: tg,
+      peek: true,
+      card: { w, h },
+      gap: g,
+      margin: P.margin,
+      axis,
+      oppId: r(idX, yStrip, oppHandX - g - idX, P.strip),
+      oppHand: r(oppHandX, yStrip, opp.donDeck.x - g - oppHandX, P.strip),
+      opp,
+      me,
+      hand: r(handX, yHand, right - handX, Math.round(PLAYMAT_HAND_PEEK * h)),
+    },
+    {
+      mid,
+      midCentre: r(axis - turnHalf, yMid, 2 * turnHalf, P.mid),
+      slot: h,
+      mat: {
+        plate,
+        last: r(left, yMid, axis - turnHalf - g - left, P.mid),
+        endTurn,
+        rewind: r(right - REWIND_W, yMyL + (h - TOUCH) / 2, REWIND_W, TOUCH),
+        menu,
+      },
+    },
+  );
+}
+
+/**
+ * The mat for a `W` × `H` window whose insets are `safe`, or null where it cannot keep cards at
+ * `MIN_CARD_W`; the normal layout is then used.
+ */
+export function computeMat(W: number, H: number, safe: Safe = NO_INSETS): Layout | null {
+  return H > W ? null : sideways(W, H, safe);
+}
