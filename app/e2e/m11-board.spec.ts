@@ -574,6 +574,9 @@ test.describe('M11 board', () => {
     await startGame(page, 'p1=saved:m11-art&p2=OP17-058&seed=7&speed=step');
     const img = page.locator('[data-zone="my-row"].bc-leader .face img');
     await expect(img).toHaveAttribute('src', /OP17-039_p1_/);
+    // Keep the opening hand first: once dealt, it lies over the Leader and takes the click.
+    await page.locator('#keep-btn').click({ timeout: 30_000 });
+    await expect(page.locator('.spread.opening')).toHaveCount(0);
     // The kept preview shows the same printing.
     await page.locator('[data-zone="my-row"].bc-leader').click();
     await expect(page.locator('.dock.pinned .dock-art img')).toHaveAttribute('src', /OP17-039_p1_/);
