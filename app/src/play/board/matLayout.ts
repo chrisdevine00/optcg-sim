@@ -48,6 +48,10 @@ const NO_INSETS: Safe = { top: 0, right: 0, bottom: 0, left: 0 };
 const TOUCH = 44;
 /** Rewind's width. */
 const REWIND_W = 88;
+/** The room above your hand for its cards' marks (▶ Play), which are never over a card. */
+const HAND_GAP = { compact: 20, roomy: 24 };
+/** The least space under a hand that shows whole. */
+const HAND_FOOT = 8;
 /** The least width of the turn plate. */
 const TURN_MIN = 320;
 /** The least width of the last move's line. */
@@ -128,7 +132,8 @@ function sideways(W: number, H: number, safe: Safe): Layout | null {
   // Rows from the top: strip, their cost row, Leader, Characters, plate, your Characters, Leader,
   // and the hand's peek. The opponent keeps a thin cost row.
   const E = 0.4;
-  const fixed = P.strip + 7 * g + P.mid + P.bottom;
+  const handGap = HAND_GAP[base.density];
+  const fixed = P.strip + 6 * g + handGap + P.mid + P.bottom;
   const availH = H - safe.top - safe.bottom;
   const total = (h: number) =>
     fixed + 4 * h + Math.round(E * h) + Math.round(PLAYMAT_HAND_PEEK * h);
@@ -162,7 +167,7 @@ function sideways(W: number, H: number, safe: Safe): Layout | null {
   const yMid = yOppC + h + g + spare;
   const yMyC = yMid + P.mid + g + spare;
   const yMyL = yMyC + h + g;
-  const yHand = yMyL + h + g;
+  const yHand = yMyL + h + handGap;
 
   const menu = r(left, safe.top + 4, TOUCH, TOUCH);
   const areaX = axis - 2 * pitch - h / 2 - 3;
@@ -248,13 +253,14 @@ function sideways(W: number, H: number, safe: Safe): Layout | null {
 
 function upright(W: number, H: number, safe: Safe): Layout | null {
   const base = computeRows(W, H);
-  const P = { strip: 48, g: 6, mid: 60, bottom: 4, margin: 12, gutter: 44, endTurn: 180 };
+  const P = { strip: 48, g: 6, mid: 60, margin: 12, gutter: 44, endTurn: 180 };
   const g = P.g;
   // Rows from the top: strip, their thin cost row, Leader, Characters, plate, your Characters,
   // Leader, thin cost row, and the hand at its full height.
   const costH = (h: number) => Math.max(42, Math.round(0.27 * h));
-  const fixed = P.strip + 8 * g + P.mid + P.bottom;
-  const availH = H - safe.top - safe.bottom;
+  const handGap = HAND_GAP[base.density];
+  const fixed = P.strip + 7 * g + handGap + P.mid;
+  const availH = H - safe.top - Math.max(HAND_FOOT, safe.bottom);
   const total = (h: number) => fixed + 5 * h + 2 * costH(h);
   const left = safe.left + P.margin;
   const right = W - safe.right - P.margin;
@@ -281,7 +287,7 @@ function upright(W: number, H: number, safe: Safe): Layout | null {
   const yMyC = yMid + P.mid + g + spare;
   const yMyL = yMyC + h + g;
   const yMyE = yMyL + h + g;
-  const yHand = yMyE + c + g;
+  const yHand = yMyE + c + handGap;
 
   const pile = sizeOf(c);
   // Wider than its cards, for the "DON!! deck" label and the count.
@@ -333,7 +339,8 @@ function upright(W: number, H: number, safe: Safe): Layout | null {
       margin: P.margin,
       axis,
       // A column is narrower than a card is high, so a rested card is drawn to the column's width.
-      restScale: Math.min(1, (pitch - g - tg) / h),
+      // Its tags are below it, so it uses its own gutter too.
+      restScale: Math.min(1, (pitch - g) / h),
       oppId: r(idX, yStrip, axis - g - idX, P.strip),
       oppHand: r(axis, yStrip, right - axis, P.strip),
       opp,

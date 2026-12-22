@@ -3003,13 +3003,77 @@ span.dock-move[data-off] {
 .board.upright .bc.rested > :is(.bc-face, .don-under) {
   transform: rotate(90deg) scale(var(--rest-scale, 1));
 }
-/* Upright columns are a card and a narrow gutter wide, and the next card would cover a longer tag:
-   tags end at the gutter's far edge and grow back over the art, clear of the printed power. */
-.board.upright .bc:not(.rested) > .tags.side {
-  left: auto;
-  right: calc(-2px - var(--tag-gutter));
-  top: 24%;
-  align-items: flex-end;
+/* Nothing is laid over a card (board.md §2.6), and the mat's cards are close together. Beside a card,
+   tags stand on their side in the gutter; numbers lie flat where it is wide enough. */
+.board.mat .tags.side {
+  left: calc(100% + 2px);
+}
+.board.mat .tags.side .tg:not(.act) {
+  writing-mode: vertical-rl;
+  width: 18px;
+  height: auto;
+  padding: 4px 0;
+  font-size: 13px;
+}
+.board.mat .tags.side .tg.act {
+  width: 18px;
+  height: 18px;
+  font-size: 13px;
+}
+.board.mat .tags.side .tg.don {
+  writing-mode: horizontal-tb;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 12px;
+}
+.board.mat.wide-tags .tags.side .tg.pow {
+  writing-mode: horizontal-tb;
+  width: auto;
+  height: 18px;
+  padding: 0 1px;
+  font-size: var(--tag-size);
+  gap: 0;
+}
+.board.mat.wide-tags .tags.side .tg.don {
+  flex-direction: row;
+  width: auto;
+  height: 18px;
+  padding: 0 3px;
+}
+/* Under a rested card: one row sideways, two upright, and never on to the next card. */
+.board.mat .tags.below {
+  max-width: calc(100% + var(--tag-room) - 2px);
+  overflow: clip;
+}
+.board.mat .tags.below .tg {
+  flex: none;
+  height: 18px;
+  padding: 0 4px;
+  font-size: 12px;
+}
+.board.mat .tags.below .tg.act {
+  width: 18px;
+  padding: 0;
+}
+.board.mat:not(.upright) .tags.below .tg.rest:not(:only-child) .rw {
+  display: none;
+}
+.board.mat.upright .tags.below {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+/* Above a hand card: in the room the layout keeps for them. */
+.board.mat .hand .tags.above {
+  bottom: calc(100% + 2px);
+}
+.board.mat .hand .tags.above .tg {
+  height: 16px;
+  padding: 0 4px;
+  font-size: 12px;
+}
+.board.mat .hand .tags.above .tg.act {
+  width: 16px;
+  padding: 0;
 }
 /* The Deck is beside the Trash, so each count sits on its own pile's foot. */
 .board.mat .z.trash .plate.count.tl {
@@ -3023,10 +3087,33 @@ span.dock-move[data-off] {
 .costarea.pm.narrow .dl.given {
   display: block;
 }
-/* The hand touches your cost row, so its marks are inside the cards. */
-.board.mat.upright .bc[data-zone='hand'] > .tags.above {
-  bottom: auto;
-  top: 6px;
+/* The turn plate fits between the last move and End turn: a battle shows its four steps alone, a
+   narrower plate the step it is at. */
+.board.mat .mid-centre {
+  container-type: inline-size;
+}
+.board.mat .mid-turn {
+  max-width: 100%;
+}
+.board.mat .mid-turn > .vis-inline,
+.board.mat .turn-plate {
+  flex: none;
+}
+.board.mat .turn-words {
+  min-width: 0;
+}
+.board.mat .turn-no {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.board.mat .stepper:has(> .lbl) > :nth-child(-n + 3) {
+  display: none;
+}
+@container (max-width: 515px) {
+  .board.mat .stepper > li:not(.cur) {
+    display: none;
+  }
 }
 /* The mat's button is narrow: the key stays in its shortcut, and upright the words take two lines. */
 .board.mat .hand-out kbd {

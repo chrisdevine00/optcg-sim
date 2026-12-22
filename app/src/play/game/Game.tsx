@@ -35,6 +35,7 @@ import {
   donIntent,
   giveOne,
   isTall,
+  endTurnWaits,
   plateButtons,
   pickState,
   type FloatAt,
@@ -43,7 +44,7 @@ import {
   toggleCounter,
 } from '../rail/Decision.tsx';
 import { GameChips, GameLog, RailHeader } from '../rail/Rail.tsx';
-import { MatPlate } from '../mat/MatPlate.tsx';
+import '../mat/mat.css';
 import { useInputKind, useInsetProbe, useSafeInsets } from '../mat/viewport.ts';
 import type { MatRects } from '../board/matLayout.ts';
 import { usePlaymatMode } from '../../art/playmatMode.ts';
@@ -97,6 +98,9 @@ function LazyDialogs(props: Parameters<typeof DialogsImpl>[0]) {
     </Suspense>
   );
 }
+
+/** Playmat mode's plate, loaded when the mode is on, so other players' page does not carry it. */
+const MatPlate = lazy(() => import('../mat/MatPlate.tsx').then((m) => ({ default: m.MatPlate })));
 
 /** `cover`: playmat mode draws to the screen's edges and keeps its controls inside the insets. */
 function useTabletPortraitFit(cover: boolean) {
@@ -1147,6 +1151,8 @@ export function Game({
         return;
       case 'e':
       case 'E':
+        // The key waits when the mat's button does.
+        if (matOn && endTurnWaits(g, choring) !== null) return;
         if (mine && kind === 'main' && legal.endTurn) {
           e.preventDefault();
           act(legal.endTurn);
@@ -2484,19 +2490,21 @@ export function Game({
                 overlay={drag.overlay}
               />
               {L.mat && (
-                <MatPlate
-                  rect={L.mat}
-                  last={
-                    lastMove
-                      ? `${lastMove.actor ? `${names.player[lastMove.actor]}: ` : ''}${lastMove.text}`
-                      : null
-                  }
-                  thinking={ctl.thinking ? thinkingWords : null}
-                  chips={<GameChips rewound={ctl.session.rewound} puzzle={puzzleChip} />}
-                  {...plateButtons(g, choring, commitLabel, commitDescribedBy)}
-                  onCommitIntent={onCommitIntent}
-                  note={noted && !floatDec ? <BlunderNote g={g} /> : null}
-                />
+                <Suspense fallback={null}>
+                  <MatPlate
+                    rect={L.mat}
+                    last={
+                      lastMove
+                        ? `${lastMove.actor ? `${names.player[lastMove.actor]}: ` : ''}${lastMove.text}`
+                        : null
+                    }
+                    thinking={ctl.thinking ? thinkingWords : null}
+                    chips={<GameChips rewound={ctl.session.rewound} puzzle={puzzleChip} />}
+                    {...plateButtons(g, choring, commitLabel, commitDescribedBy)}
+                    onCommitIntent={onCommitIntent}
+                    note={noted && !floatDec ? <BlunderNote g={g} /> : null}
+                  />
+                </Suspense>
               )}
               <div
                 className={

@@ -7,7 +7,6 @@ import type { Rect } from '../board/layout.ts';
 import type { MatRects } from '../board/matLayout.ts';
 import { Arrows } from '../arrows.tsx';
 import { FootButton, type FootBtn } from '../rail/Decision.tsx';
-import './mat.css';
 
 const at = (r: Rect) => ({ left: r.x, top: r.y, width: r.w, height: r.h });
 

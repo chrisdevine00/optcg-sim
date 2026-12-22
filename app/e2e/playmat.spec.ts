@@ -5,6 +5,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { SCENARIOS } from '../src/play/setup/scenarios.ts';
 import { chooseAttack, nextDecision, startGame } from './game-support.ts';
+import { settledBox } from './support/drag.ts';
 
 const LATE = 'scenario=late&seed=7&speed=step';
 const SIDEWAYS = { width: 1180, height: 820 };
@@ -106,21 +107,30 @@ test('upright: the whole hand, rested cards in their columns, counts on their ow
   await expect(hand).toHaveCount(5);
   for (let i = 0; i < 5; i++) {
     expect(inside(await box(hand.nth(i)), window)).toBe(true);
-    expect(await hand.nth(i).evaluate((e) => getComputedStyle(e).transform)).toBe('none');
+    await expect(hand.nth(i)).toHaveCSS('transform', 'none');
   }
   await expect(page.locator('.hand-out')).toHaveCount(0);
-  // Its marks are on the cards, not over the cost row above.
+  // Its marks are above the cards, clear of the cost row, and it ends short of the window.
+  expect(
+    UPRIGHT.height - ((await box(hand.first())).y + (await box(hand.first())).height),
+  ).toBeGreaterThanOrEqual(8);
   const row = await box(page.locator('[data-zid="costArea"]'));
   for (const g of await page.locator('[data-zone="hand"] > :is(.glyph, .tags)').all())
     if (await g.isVisible()) expect(hit(await box(g), row)).toBe(false);
-  // A rested card is turned and no wider than its column's slot.
-  const slot = (await box(page.locator('.slot.outline').first())).width;
+  // A rested card is turned, and stops before the next column.
+  const slots = page.locator('[data-zone="my-chars"].bc, .slot.outline');
+  const xs = [
+    ...new Set(
+      await slots.evaluateAll((e) => e.map((s) => Math.round(s.getBoundingClientRect().x))),
+    ),
+  ].sort((a, b) => a - b);
+  const slot = Math.min(...xs.slice(1).map((x, i) => x - xs[i]!));
   const turned = page.locator('.bc.rested > .bc-face');
   await expect(turned).toHaveCount(3);
   for (let i = 0; i < 3; i++) {
     const b = await box(turned.nth(i));
     expect(b.width).toBeGreaterThan(b.height);
-    expect(b.width).toBeLessThanOrEqual(slot + 1);
+    expect(b.width).toBeLessThan(slot);
   }
   // Its given DON!! turn and shrink with it.
   const mine = page.locator('[data-zone="my-chars"].bc.rested');
@@ -210,6 +220,173 @@ test('a decision that is not the Main phase: End turn waits, and the prompt leav
     await expect(end).toContainText('after this choice');
     await clear();
   }
+});
+
+test('the turn plate stays clear of the last move and End turn, whatever it says', async ({
+  page,
+}) => {
+  // What is drawn, not the boxes it is drawn in: words may run out of theirs.
+  const drawn = (sel: string) =>
+    page.locator(sel).evaluate((e) => {
+      const rs = [e, ...e.querySelectorAll('*')]
+        .filter((x) => !x.closest('.sr-only'))
+        .map((x) => x.getBoundingClientRect())
+        .filter((r) => r.width > 0);
+      const x = Math.min(...rs.map((r) => r.left));
+      const y = Math.min(...rs.map((r) => r.top));
+      return {
+        x,
+        y,
+        width: Math.max(...rs.map((r) => r.right)) - x,
+        height: Math.max(...rs.map((r) => r.bottom)) - y,
+      };
+    });
+  const clear = async (at: string) => {
+    for (const words of ['Turn 12', 'Turn 12 (extra turn)']) {
+      await page
+        .locator('.turn-plate')
+        .evaluate((e) => (e.firstChild!.nodeValue = 'Opponent’s turn'));
+      await page.locator('.turn-no').evaluate((e, w) => {
+        e.firstChild!.nodeValue = w.slice(0, 5);
+        e.lastChild!.nodeValue = w.slice(5);
+      }, words);
+      const turn = await drawn('.mid-turn');
+      for (const other of ['.mat-last-row', '.mat-end', '.mat-rewind'])
+        expect(hit(turn, await box(page.locator(other))), `${at}, ${words}: ${other}`).toBe(false);
+      // The step or phase now is always there, whole.
+      const now = await box(page.locator('.stepper .cur'));
+      expect(inside(now, turn), at).toBe(true);
+    }
+    // Real words are never cut short.
+    const cut = await page.locator('.turn-no').evaluate((e) => {
+      e.lastChild!.nodeValue = '12';
+      return e.scrollWidth > e.clientWidth;
+    });
+    expect(cut, at).toBe(false);
+  };
+  // (Read only once the board has been laid out again for the new window.)
+  const resize = async (size: { width: number; height: number }) => {
+    await page.setViewportSize(size);
+    await expect.poll(() => box(page.locator('.board'))).toMatchObject(size);
+    await settledBox(page.locator('.mid-turn'));
+  };
+  const sizes = [SIDEWAYS, UPRIGHT, { width: 1024, height: 768 }, { width: 834, height: 1194 }];
+  await matGame(page, 'scenario=defend&speed=4');
+  expect(await nextDecision(page)).toBe('main');
+  for (const size of sizes) {
+    await resize(size);
+    await clear(`Main phase ${size.width}×${size.height}`);
+  }
+  await page.setViewportSize(SIDEWAYS);
+  await page.locator('[data-zone="my-row"].bc-leader').click();
+  await chooseAttack(page);
+  await page.locator('[data-zone="opp-row"].bc-leader').click();
+  await page.locator('#confirm-attack').click();
+  expect(await nextDecision(page)).toBe('block');
+  for (const size of sizes) {
+    await resize(size);
+    await expect(page.locator('.stepper .cur')).toContainText('Block');
+    await clear(`battle ${size.width}×${size.height}`);
+  }
+});
+
+for (const [name, size] of [
+  ['sideways', SIDEWAYS],
+  ['upright', UPRIGHT],
+  ['upright, shorter', { width: 1024, height: 1366 }],
+] as const)
+  test(`${name}: no tag or mark is laid over a card`, async ({ page }) => {
+    await matGame(page, rested(), size);
+    await expect(page.locator('.tags:visible').first()).toBeVisible();
+    const over = await page.evaluate(() => {
+      const tg = (cls: string, text: string) => `<span class="tg ${cls}">${text}</span>`;
+      const don = tg('don', '<span class="d">◆</span>10');
+      const power = tg('pow buff', '12000▲');
+      const out: string[] = [];
+      const read = (words: Record<string, string>, round: string) => {
+        const cards = [...document.querySelectorAll<HTMLElement>('.board .bc')].filter((c) =>
+          c.querySelector('.tags'),
+        );
+        // (Upright marks and faces are compared: a tilted card's bounding box is bigger than it.)
+        for (const c of cards) {
+          c.style.transition = c.style.animation = 'none';
+          if (c.matches('.bc-hand')) c.style.transform = 'none';
+        }
+        for (const c of cards) {
+          const t = c.querySelector<HTMLElement>('.tags')!;
+          const kind = ['side', 'below', 'above'].find((k) => t.classList.contains(k))!;
+          t.innerHTML = words[kind]!;
+        }
+        for (const c of cards)
+          for (const t of c.querySelectorAll('.tags > .tg')) {
+            const a = t.getBoundingClientRect();
+            const clip = t.parentElement!.getBoundingClientRect();
+            // (Tags past a rested card's room are clipped.)
+            const right = c.querySelector('.tags.below') ? Math.min(a.right, clip.right) : a.right;
+            if (parseFloat(getComputedStyle(t).fontSize) < 11) out.push(`${t.textContent} is tiny`);
+            for (const f of document.querySelectorAll('.board .bc > .bc-face')) {
+              const b = f.getBoundingClientRect();
+              const x = Math.min(right, b.right) - Math.max(a.left, b.left);
+              const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+              if (x > 1 && y > 1)
+                out.push(
+                  `${round}: "${t.textContent}" of ${c.dataset.card} is ${Math.round(Math.min(x, y))} px over ${(f.parentElement as HTMLElement).dataset.card}`,
+                );
+            }
+          }
+      };
+      const mark = tg('act', '▶');
+      read(
+        {
+          side: mark + power + don,
+          below:
+            power +
+            don +
+            tg('rest', '⟳ <span class="rw">Rested</span>') +
+            tg('attack', '⚔ attacking'),
+          above: mark,
+        },
+        'numbers',
+      );
+      read(
+        {
+          side: tg('pow buff', '+4000') + tg('kw', 'Unblockable'),
+          below: mark + tg('kw', 'Unblockable'),
+          above: tg('cost buff', 'cost 2▼'),
+        },
+        'words',
+      );
+      read(
+        {
+          side: tg('cost debuff', 'cost 10▲') + tg('you', '✓ Selected'),
+          below: tg('', 'New'),
+          above: mark,
+        },
+        'states',
+      );
+      return out;
+    });
+    expect(over).toEqual([]);
+  });
+
+test('End turn, and its key, wait while an attack is being aimed', async ({ page }) => {
+  await matGame(page, LATE);
+  const end = page.getByTestId('end-turn');
+  await page.locator('[data-zone="my-row"].bc-leader').click();
+  await chooseAttack(page);
+  await expect(page.locator('[data-glyph="target"]').first()).toBeVisible();
+  await expect(end).toBeDisabled();
+  await expect(end).toContainText('after this choice');
+  await end.click({ force: true });
+  await page.keyboard.press('e');
+  await page.waitForTimeout(300);
+  await expect(page.locator('.mid-turn')).toContainText('Your turn');
+  await expect(page.locator('[data-glyph="target"]').first()).toBeVisible();
+  // Called off, both work again.
+  await page.keyboard.press('Escape');
+  await expect(end).toBeEnabled();
+  await page.keyboard.press('e');
+  await expect(page.locator('.mid-turn')).toContainText('Opponent’s turn');
 });
 
 test('the hidden panels show only while the keyboard is in them', async ({ page }) => {

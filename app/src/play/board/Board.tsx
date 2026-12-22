@@ -141,9 +141,14 @@ export function Board({ rootRef, ...b }: BoardProps) {
   const whoseWord = (p: PlayerId, cap = true) =>
     b.names.hotseat ? `${b.names.player[p]}’s` : p === me ? (cap ? 'Your' : 'your') : 'Opponent’s';
 
+  // Between a card and the next one, which may be rested and so fill its slot: a narrow gutter turns
+  // the numbers beside a card on their side; a wider one has them in the size that fits.
+  const tagRoom = (L.slot - L.card.w) / 2 + L.gap + L.tagGutter;
+  const tagSize = Math.min(14, Math.floor(tagRoom / 4) - 1);
+
   const card = (
     c: ViewCard,
-    box: Rect,
+    slot: Rect,
     zone: 'leader' | 'characters' | 'stage' | 'hand',
     owner: PlayerId,
     zk: ZoneKey,
@@ -164,6 +169,8 @@ export function Board({ rootRef, ...b }: BoardProps) {
       extra,
     });
     const k = L.restScale ?? 1;
+    // The mat, upright: a rested card starts at its slot's left and fills its own gutter.
+    const box = L.restScale && c.rested && zone !== 'hand' ? { ...slot, w: size.h * k } : slot;
     const bw = c.rested && zone !== 'hand' ? size.h * k : size.w;
     const bh = c.rested && zone !== 'hand' ? size.w * k : size.h;
     pos.set(c.handle, { x: box.x + (box.w - bw) / 2, y: box.y + (box.h - bh) / 2, w: bw, h: bh });
@@ -799,7 +806,7 @@ export function Board({ rootRef, ...b }: BoardProps) {
   return (
     <div
       ref={rootRef}
-      className={`board ${roomy ? 'roomy' : 'compact'} ${pm ? 'playmat' : 'rows'}${mat ? ' mat' : ''}${L.restScale ? ' upright' : ''}${L.rail.stacked ? ' stacked' : ''}`}
+      className={`board ${roomy ? 'roomy' : 'compact'} ${pm ? 'playmat' : 'rows'}${mat ? ' mat' : ''}${mat && tagSize >= 11 ? ' wide-tags' : ''}${L.restScale ? ' upright' : ''}${L.rail.stacked ? ' stacked' : ''}`}
       role="application"
       aria-roledescription="game board"
       aria-label={b.label}
@@ -807,7 +814,9 @@ export function Board({ rootRef, ...b }: BoardProps) {
       style={{
         width: L.boardW,
         height: L.H,
-        ...(L.restScale ? { ['--tag-gutter' as string]: `${L.tagGutter}px` } : {}),
+        ...(mat
+          ? { ['--tag-size' as string]: `${tagSize}px`, ['--tag-room' as string]: `${tagRoom}px` }
+          : {}),
       }}
     >
       {!view.result && (
@@ -904,7 +913,8 @@ export function Board({ rootRef, ...b }: BoardProps) {
           style={{
             left: L.midCentre.x - L.mid.x,
             width: L.midCentre.w,
-            ...(mat ? { bottom: 'auto', height: L.midCentre.h } : {}),
+            // (Less the band's border, or it would run 1 px into the last move under it.)
+            ...(mat ? { bottom: 'auto', height: L.midCentre.h - 1 } : {}),
           }}
         >
           {b.midline}

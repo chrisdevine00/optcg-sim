@@ -188,8 +188,8 @@ export function DecisionPanel({
     `${kindKey}|${float?.anchor ?? ''}`,
     `${content.title}|${g.staging.blocker ?? ''}|${g.staging.counters.length}|${g.picks.length}`,
     { w: g.L.boardW, h: g.L.H },
-    // Never over a card's own bar, nor End turn and Rewind where they are on the board.
-    ['.actionbar', plate && '.mat-btn', float?.avoid].filter(Boolean).join(', '),
+    // Never over a card's own bar, nor the midline's last move and buttons where they are on the board.
+    ['.actionbar', plate && '.mat-btn, .mat-last-row', float?.avoid].filter(Boolean).join(', '),
     true,
   );
   if (rest)
@@ -441,9 +441,24 @@ function endTurnButton(g: G): FootBtn {
 }
 
 /**
- * Playmat mode: the panel's End turn and Rewind for the midline plate. They stay in place all game:
- * End turn waits, and says for what, whenever your Main phase is not what is owed. `steps`: by-hand
+ * Playmat mode: what End turn (the plate's button and its key) waits for, or null when it is live.
+ * An attack being aimed counts: a tap meant for a target must not end the turn. `steps`: by-hand
  * steps are pending.
+ */
+export function endTurnWaits(g: G, steps: boolean): string | null {
+  const { view } = g;
+  if (view.result) return 'the game is over';
+  if (steps) return 'after these steps';
+  if (g.mine)
+    return g.floating || g.ui.kind === 'target' || view.decision?.kind !== 'main'
+      ? 'after this choice'
+      : null;
+  return view.turn.activePlayer === g.me ? 'after their choice' : 'on your turn';
+}
+
+/**
+ * Playmat mode: the panel's End turn and Rewind for the midline plate. They stay in place all game,
+ * and End turn says what it waits for.
  */
 export function plateButtons(
   g: G,
@@ -451,18 +466,7 @@ export function plateButtons(
   commitLabel: string | undefined,
   commitDescribedBy: string | undefined,
 ): { endTurn: FootBtn; rewind: FootBtn } {
-  const { view, ctl } = g;
-  const wait = view.result
-    ? 'the game is over'
-    : steps
-      ? 'after these steps'
-      : g.mine && (g.floating || view.decision?.kind !== 'main')
-        ? 'after this choice'
-        : g.mine
-          ? null
-          : view.turn.activePlayer === g.me
-            ? 'after their choice'
-            : 'on your turn';
+  const wait = endTurnWaits(g, steps);
   const end = endTurnButton(g);
   const rewind = rewindButton(g);
   return {
@@ -470,7 +474,7 @@ export function plateButtons(
       wait === null
         ? withCommit(end, commitLabel, commitDescribedBy)
         : { ...end, disabled: true, reason: wait },
-    rewind: { ...rewind, disabled: rewind.disabled || !ctl.canRewind() },
+    rewind: { ...rewind, disabled: rewind.disabled || !g.ctl.canRewind() },
   };
 }
 

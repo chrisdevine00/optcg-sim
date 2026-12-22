@@ -73,14 +73,15 @@ function check(L: Layout | null, W: number, H: number, safe = NO_INSETS): assert
       .forEach(([bn, b]) => expect(hit(a, b), `${at} ${an} and ${bn} overlap`).toBe(false)),
   );
 
-  // A rested card, turned and scaled, stays in its slot, clear of the tags beside it.
+  // A rested card, turned and scaled, stays in its slot. Upright it has its tags below it, so it
+  // uses its own gutter too, up to the gap before the next card.
   const restedW = L.card.h * (L.restScale ?? 1);
   for (const S of [L.opp, L.me]) {
     expect(S.chars, at).toHaveLength(5);
     for (const z of [...S.chars, S.leader, S.stage]) {
       expect(z.w, at).toBeGreaterThanOrEqual(L.card.w);
       expect(z.h, at).toBeGreaterThanOrEqual(L.card.h);
-      expect(restedW, at).toBeLessThanOrEqual(z.w + 0.001);
+      expect(restedW, at).toBeLessThanOrEqual(z.w + (L.restScale ? L.tagGutter : 0) + 0.001);
     }
     const slots = [...S.chars].sort((a, b) => a.x - b.x);
     slots.forEach((z, i) => {
@@ -94,6 +95,12 @@ function check(L: Layout | null, W: number, H: number, safe = NO_INSETS): assert
     expect(S.don!.deck.w, at).toBeLessThanOrEqual(S.donDeck.w);
     expect(S.don!.deck.h, at).toBeLessThanOrEqual(S.donDeck.h);
   }
+
+  // The marks above the hand's cards have room of their own, under every card and DON!!.
+  const above = Math.max(bottom(L.me.leader), L.peek ? 0 : bottom(L.me.cost));
+  expect(L.hand.y - above, at).toBeGreaterThanOrEqual(20);
+  // A hand that shows whole stops short of the window's edge.
+  if (!L.peek) expect(H - bottom(L.hand), at).toBeGreaterThanOrEqual(Math.max(8, safe.bottom));
 
   const m = L.mat!;
   for (const k of ['menu', 'endTurn', 'rewind'] as const)
@@ -234,11 +241,10 @@ describe('the mat, upright', () => {
       expect(xs(me.life, me.stage, me.leader, me.deck, me.trash)).toEqual(columns);
       expect(xs(opp.trash, opp.deck, opp.leader, opp.stage, opp.life)).toEqual(columns);
       expect(xs(...opp.chars)).toEqual([...columns].reverse());
-      // The scale is ruling 2's: a rested card fills its column but for the gap and the gutter.
+      // The scale is ruling 2's: a rested card fills its column but for the gap.
       const pitch = columns[1]! - columns[0]!;
       expect(L.restScale!).toBeLessThan(1);
-      expect(L.restScale! * L.card.h).toBeLessThanOrEqual(pitch - L.gap - L.tagGutter + 1);
-      expect(L.restScale! * L.card.h).toBeGreaterThan(0.95 * L.card.w);
+      expect(L.restScale! * L.card.h).toBeCloseTo(pitch - L.gap, 5);
 
       // Rows, top to bottom.
       const rows = [
