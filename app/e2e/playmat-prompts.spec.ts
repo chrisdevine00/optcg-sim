@@ -4,6 +4,7 @@
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { chooseAttack, nextDecision, startGame } from './game-support.ts';
+import { SCENARIOS } from '../src/play/setup/scenarios.ts';
 import { BOTH, box, hit, inside, matGame, openMat, SIDEWAYS } from './support/mat.ts';
 
 const json = (s: unknown) =>
@@ -84,6 +85,30 @@ async function touch(l: Locator) {
   await l.tap({ position: { x: b.width / 2, y: 14 } });
 }
 
+/** Its buttons that are too small for a finger, or not all in sight. */
+const cut = (p: Locator) =>
+  p.evaluate((panel) => {
+    const body = panel.querySelector('.dec-body')!;
+    const scrolls = body.scrollHeight > body.clientHeight + 1;
+    return [...panel.querySelectorAll('button')]
+      .filter((b) => {
+        // (Left for the keyboard and screen readers: the lit cards are these choices.)
+        if (b.closest('.sr-only') || getComputedStyle(b).clipPath !== 'none') return false;
+        const r = b.getBoundingClientRect();
+        if (!r.width) return false;
+        if (r.height < 43.5) return true;
+        if (scrolls && body.contains(b)) return false;
+        return [
+          [r.x + r.width / 2, r.y + r.height / 2],
+          [r.x + r.width / 2, r.y + 2],
+          [r.x + r.width / 2, r.bottom - 2],
+          [r.x + 12, r.y + r.height / 2],
+          [r.right - 12, r.y + r.height / 2],
+        ].some(([x, y]) => !b.contains(document.elementFromPoint(x!, y!)));
+      })
+      .map((b) => b.textContent);
+  });
+
 /** The panel is all on the board, there once, clear of the plate's buttons and the cards' own bars. */
 async function onMat(page: Page, cards: Locator[] = []) {
   const p = prompt(page);
@@ -97,7 +122,7 @@ async function onMat(page: Page, cards: Locator[] = []) {
       if (!inside(b, await box(page.locator('.board')))) wrong.push('not all on the board');
       const clear = [
         ...(await page
-          .locator('.mat-btn, .mat-last-row, .actionbar, .mat-menu, .spread-back')
+          .locator('.mat-btn, .mat-last-row, .actionbar, .mat-menu, .spread-back, .hand-out')
           .all()),
         ...cards,
       ];
@@ -107,26 +132,17 @@ async function onMat(page: Page, cards: Locator[] = []) {
       return wrong;
     })
     .toEqual([]);
-  // Each of its buttons is a finger's size; those that answer are in sight, whatever scrolls.
-  await expect
-    .poll(() =>
-      p.locator('button:visible').evaluateAll((all) =>
-        all
-          .filter((b) => {
-            const r = b.getBoundingClientRect();
-            const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-            return r.height < 43.5 || (!b.closest('.dec-body') && !b.contains(top));
-          })
-          .map((b) => b.textContent),
-      ),
-    )
-    .toEqual([]);
+  // Each of its buttons is a finger's size and all in sight; only a list that scrolls may cut its own.
+  await expect.poll(() => cut(p)).toEqual([]);
   // No prompt is waiting next to a live End turn.
   await expect(
     page.locator('[data-testid="end-turn"]:not([aria-disabled="true"], :disabled)'),
   ).toHaveCount(0);
   // The hidden copy has none of the answers.
-  await expect(page.locator('.mat-rail .decision-rest button, .mat-rail #decision')).toHaveCount(0);
+  await expect(page.locator('.mat-rail .rail-rest')).toHaveCount(1);
+  await expect(page.locator('.mat-rail .rail-rest button, .mat-rail #decision')).toHaveCount(0);
+  // Nor has a bar on a card. (An Event [Counter] has its own: the panel does not start it.)
+  await expect(page.locator('.actionbar:not(.event)')).toHaveCount(0);
   const ids = await page.locator('[id]').evaluateAll((els) => els.map((e) => e.id));
   expect(ids.length).toBe(new Set(ids).size);
 }
@@ -181,6 +197,8 @@ for (const [name, size] of BOTH) {
     await expect(page.getByTestId('end-turn')).toHaveCount(0);
     await expect(plate(page).locator('#cancel-btn')).toBeEnabled();
     await expect(prompt(page)).toHaveCount(0);
+    await expect(page.locator('button:visible', { hasText: 'Cancel' })).toHaveCount(1);
+    await expect(page.getByTestId('mat-last')).toContainText('Tap a lit card to attack it');
     await theirs.tap();
     await onMat(page, [mine, theirs]);
     await page.locator('#confirm-attack').tap();
@@ -276,6 +294,26 @@ for (const [name, size] of BOTH) {
     await expect(page.locator('#choose-done')).toHaveCount(0);
   });
 
+  test(`${name}: an effect of your own card asks once, beside it`, async ({ page }) => {
+    await matGame(page, 'scenario=kaido&speed=4', size);
+    const kaido = page.locator(MY_LEADER);
+    await kaido.tap();
+    await chooseAttack(page);
+    await page.locator(OPP_LEADER).tap();
+    await page.locator('#confirm-attack').tap();
+    expect(await nextDecision(page)).toBe('optional');
+    await onMat(page, [kaido]);
+    await page.locator('#use-btn').tap();
+    expect(await nextDecision(page)).toBe('choose');
+    const target = page.locator('[data-card="OP01-107"][data-glyph="target"]');
+    await onMat(page, [kaido, target]);
+    await expect(prompt(page)).toContainText('0 of up to 1');
+    await target.tap();
+    await expect(prompt(page)).toContainText('1 of up to 1');
+    await page.locator('#choose-done').tap();
+    await expect(page.locator('#choose-done')).toHaveCount(0);
+  });
+
   test(`${name}: choosing what to trash for a sixth Character leaves them to be tapped`, async ({
     page,
   }) => {
@@ -338,7 +376,10 @@ for (const [name, size] of BOTH) {
     // (An attack may ask you first: declined, or taken.)
     await expect(async () => {
       const no = prompt(page).locator('#skip-btn, #take-hit, #trigger-hand');
-      if (await no.count()) await no.first().tap();
+      if (await no.count()) {
+        await onMat(page);
+        await no.first().tap();
+      }
       await expect(waits).toBeVisible({ timeout: 500 });
       // (Between two questions of one attack it is there for a moment.)
       await page.waitForTimeout(800);
@@ -393,8 +434,23 @@ for (const [name, size] of BOTH) {
       .getByRole('button', { name: /^Concede/ })
       .tap();
     await expect(page.locator('#decision')).toHaveAttribute('data-kind', 'over');
+    // The panel says it: no big words behind it, or over your cards.
+    await expect(page.locator('.fx-loss')).toHaveCount(1);
+    await expect(page.locator('.fx-loss')).toHaveCSS('display', 'none');
     await onMat(page);
     await centred(page);
+    // What is opened after the game is over the result.
+    const z = (l: Locator) => l.evaluate((e) => Number(getComputedStyle(e).zIndex));
+    const under = await z(prompt(page));
+    await page.locator('[data-zone="hand"].bc').first().focus();
+    await page.keyboard.press('i');
+    const card = page.getByRole('dialog', { name: /^Card details/ });
+    expect(await z(card)).toBeGreaterThan(under);
+    await card.getByRole('button', { name: /^Close/ }).tap();
+    await page.locator('[data-zid="trash"]').tap();
+    const trash = page.locator('.trash-viewer');
+    expect(await z(trash)).toBeGreaterThan(under);
+    await trash.getByRole('button', { name: /Close/ }).first().tap();
     for (const id of ['#rematch-btn', '#newgame-btn', '#home-btn']) {
       const b = await box(page.locator(id));
       expect(
@@ -411,9 +467,7 @@ for (const [name, size] of BOTH) {
   });
 }
 
-test('a won game: the result is over the victory’s words, and Rematch deals again', async ({
-  page,
-}) => {
+test('a won game: the result is over the confetti, and Rematch deals again', async ({ page }) => {
   await matGame(page, 'scenario=lethal&speed=4');
   await page.locator(MY_LEADER).tap();
   await chooseAttack(page);
@@ -422,6 +476,9 @@ test('a won game: the result is over the victory’s words, and Rematch deals ag
   expect(await nextDecision(page)).toBe('over');
   await onMat(page);
   await expect(prompt(page)).toContainText(/You win/i);
+  const z = (sel: string) => page.locator(sel).evaluate((e) => Number(getComputedStyle(e).zIndex));
+  expect(await z('#decision')).toBeGreaterThan(await z('.fx-layer'));
+  await expect(page.locator('.fx-win')).toHaveCSS('display', 'none');
   await centred(page);
   await page.locator('#rematch-btn').tap();
   await expect(page.locator('#decision')).not.toHaveAttribute('data-kind', 'over');
@@ -460,6 +517,9 @@ test('by keyboard: the focus is on the plate’s Next move, and its key works th
   await page.keyboard.press('Enter');
   const next = plate(page).locator('#next-btn:not([aria-disabled="true"])');
   await expect(next).toBeFocused({ timeout: 20_000 });
+  // (NVDA passes the key to the page only inside it.)
+  await expect(page.locator('[role="application"] #next-btn')).toHaveCount(1);
+  await expect(page.locator('[role="application"] #skip-btn')).toHaveCount(1);
   const lines = page.locator('.log-row');
   const before = await lines.count();
   await page.keyboard.press('.');
@@ -492,4 +552,108 @@ test('the mat arriving takes over the focus from the rail', async ({ page }) => 
   });
   await expect(plate(page)).toHaveCount(1);
   await expect(page.locator('.mat-end button')).toBeFocused();
+});
+
+/** Player 2 attacks; Player 1 has a hand of Counters, an Event among them, and so many Blockers. */
+const siege = (blockers: number) => {
+  const s = structuredClone(SCENARIOS['defend']!);
+  s.p1.leader = 'OP17-039';
+  s.p1.hand = ['OP01-010', 'ST01-003', 'OP01-012', 'OP01-023', 'OP01-010', 'OP17-055', 'OP17-056'];
+  s.p1.characters = many('OP09-072', blockers);
+  return json(s);
+};
+
+for (const [name, size] of [
+  ...BOTH,
+  ['sideways, 11 inches', { width: 1194, height: 834 }],
+] as const)
+  for (const [step, blockers] of [
+    ['block', 1],
+    ['block', 2],
+    ['block', 5],
+    ['counter', 0],
+  ] as const)
+    test(`${name}: every control of the defense is in sight (${step} step, ${blockers} to block)`, async ({
+      page,
+    }) => {
+      await openMat(page, `${siege(blockers)}&speed=4`, size);
+      expect(await nextDecision(page)).toBe('main');
+      await page.locator(MY_LEADER).tap();
+      await chooseAttack(page);
+      await page.locator(OPP_LEADER).tap();
+      await page.locator('#confirm-attack').tap();
+      expect(await nextDecision(page)).toBe(step);
+      await touch(page.locator('.hand-veil'));
+      const p = prompt(page);
+      const lit = page.locator('[data-zone="hand"][data-glyph="play"]');
+      const whole = async () => {
+        // Nothing to scroll for.
+        await expect
+          .poll(() => p.locator('.dec-body').evaluate((e) => e.scrollHeight - e.clientHeight))
+          .toBeLessThanOrEqual(1);
+        await expect(p.locator('#hide-hand')).toBeVisible();
+        await expect.poll(() => cut(p)).toEqual([]);
+        await onMat(page, [
+          page.locator(MY_LEADER),
+          page.locator(OPP_LEADER),
+          ...(await page.locator('[data-zone="hand"].bc.legal').all()),
+        ]);
+      };
+      await whole();
+      await expect(p).toContainText(/tap (the )?lit cards/i);
+      // Every Counter is there by name too, for the keyboard; one that has the focus shows.
+      const names = p.getByRole('group', { name: 'Counter', exact: true }).getByRole('button');
+      await expect(names).toHaveCount(5);
+      await names.last().focus();
+      expect((await box(names.last())).width).toBeGreaterThan(60);
+      await expect
+        .poll(async () => inside(await box(names.last()), await box(p.locator('.dec-body'))))
+        .toBe(true);
+      await page.keyboard.press('Space');
+      await expect(names.last()).toHaveAttribute('aria-pressed', 'true');
+      await expect(p).toContainText('more stops it: tap another lit card');
+      await whole();
+      await touch(lit.first());
+      await whole();
+      if (step === 'block') {
+        // A Blocker, and the way back that keeps the Counters.
+        const blocker = page.locator('[data-zone="my-chars"].bc').first();
+        await blocker.tap();
+        await expect(p.locator('#commit-defence')).toContainText('Block with');
+        await whole();
+        await p.getByRole('button', { name: 'No block' }).tap();
+        await expect(p.getByRole('button', { name: 'No block' })).toHaveAttribute(
+          'aria-pressed',
+          'true',
+        );
+        await expect(p.getByRole('button', { name: /^Block with/ })).toHaveCount(0);
+        await expect(names.and(page.locator('[aria-pressed="true"]'))).toHaveCount(2);
+      }
+      await p.getByRole('button', { name: /^Clear/ }).tap();
+      await expect(p.locator('[aria-pressed="true"]')).toHaveCount(step === 'block' ? 1 : 0);
+      await p.locator('#hide-hand').tap();
+      await expect(page.locator('.hand-veil')).toBeVisible();
+    });
+
+test('an error put away shows again when it happens again', async ({ page }) => {
+  await matGame(page, LATE);
+  /** (No legal tap makes one: the game's own controller says it.) */
+  const say = (error: string | null) =>
+    page.locator('.mat-plate').evaluate((el, text) => {
+      type Fiber = { memoizedProps?: { g?: { ctl: unknown } }; return: Fiber | null };
+      const key = Object.keys(el).find((k) => k.startsWith('__reactFiber'))!;
+      let f: Fiber | null = (el as unknown as Record<string, Fiber>)[key]!;
+      while (f && !f.memoizedProps?.g) f = f.return;
+      const ctl = f!.memoizedProps!.g!.ctl as { error: string | null; bump(): void };
+      ctl.error = text;
+      ctl.bump();
+    }, error);
+  const note = page.locator('.mat-toast.error');
+  await say('That move couldn’t be applied.');
+  await expect(note).toBeVisible();
+  await note.getByRole('button', { name: 'Close this note' }).tap();
+  await expect(note).toHaveCount(0);
+  await say(null);
+  await say('That move couldn’t be applied.');
+  await expect(note).toBeVisible();
 });

@@ -68,7 +68,7 @@ const cover = (a: Rect, b: Rect, pad = 0) =>
 
 /**
  * The clear spot nearest to `at`: off every card that can be tapped, and never over a card of the
- * battle, a bar or the plate's buttons. Lower only when that brings it much nearer. `over`: at the
+ * battle, a bar or the plate's buttons. Lower only when it fits nowhere whole. `over`: at the
  * midline, for what has no card to sit beside: above it, over the opponent's side.
  */
 const finder =
@@ -127,8 +127,6 @@ const finder =
               ? 0.3 * Math.abs(x + w / 2 - cx) + (y + height > at.y ? 400 : 0)
               : 0.05 * Math.hypot(x + w / 2 - cx, y + height / 2 - cy)) +
             0.002 * soft.reduce((n, s) => n + cover(b, s), 0) +
-            // (Every line it loses has to be scrolled to.)
-            3 * (h - height) +
             extra;
           if (score < least) {
             least = score;
@@ -139,6 +137,7 @@ const finder =
     for (const k of [1, 0.9, 0.8, 0.7, 0.55]) {
       const height = k === 1 ? h : Math.max(Math.min(h, LEAST), Math.round(h * k));
       look(height, (b) => (clear(b, never) && clear(b, busy) ? 0 : null));
+      if (pick) break;
     }
     // Nowhere clear: over as little as can be of the cards, still never over the rest.
     if (!pick)

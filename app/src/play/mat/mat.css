@@ -164,14 +164,19 @@
 .board.mat ~ .decision .lane .opt {
   padding: 0 10px;
 }
-/* After the game: over the victory's words, which are drawn above everything else. */
+/* After the game the panel says how it ended: the big words are left out, the confetti falls behind it,
+   and what is opened then (a card, a trash) is over it. */
 .board.mat ~ .decision[data-kind='over'] {
-  z-index: calc(var(--z-toast) + 1);
+  z-index: calc(var(--z-dock) - 3);
 }
-.after-game {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.board.mat ~ .fx-layer:has(.fx-win, .fx-loss) {
+  z-index: calc(var(--z-dock) - 4);
+}
+.board.mat ~ .fx-layer :is(.fx-win, .fx-loss) {
+  display: none;
+}
+.board.mat ~ .decision[data-kind='over'] .dec-head {
+  padding-block: 4px;
 }
 /* The menu stays in reach over the dimmed board of the opening hand. */
 .mat-menu {
@@ -272,11 +277,92 @@
 .board.mat ~ .dock:not(.pinned) {
   z-index: calc(var(--z-dock) - 2);
 }
-/* The defense. Sideways there is little height, and its Block and Counter choices are the lit cards
-   themselves: the list of their names is left out. */
-.board.mat:not(.upright) ~ .decision.floating .lane:has(.opt),
-.board.mat ~ .decision.floating .lanehd > :is(.subtle, [aria-disabled='true']) {
+/* The defense: every control in sight without scrolling, with any hand. The lit cards are the choices;
+   their names are shown while they fit (one Blocker; upright, up to four Counters). The others stay for
+   the keyboard and screen readers, and one shows while it has the focus. */
+.board.mat ~ .decision[data-kind='counter'] .lanehd > [aria-disabled='true'],
+.board.mat ~ .decision[data-kind='block'] .lanehd > [aria-disabled='true'] {
   display: none;
+}
+.board.mat ~ .decision .defend .opts.col .opt:not(:focus),
+.board.mat ~ .decision .opts[aria-label='Block']:has(:nth-child(3)) .opt:not(:first-child, :focus),
+.board.mat:not(.upright) ~ .decision .opts[aria-label='Counter'] .opt:not(:focus),
+.board.mat ~ .decision .opts[aria-label='Counter']:has(:nth-child(5)) .opt:not(:focus) {
+  position: absolute;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+.board.mat:not(.upright) ~ .decision .lane:has(.opts[aria-label='Counter'] > .opt),
+.board.mat ~ .decision .lane:has(.opts[aria-label='Counter'] > :nth-child(5)) {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+}
+.board.mat:not(.upright) ~ .decision .lane:has(.opt) .ln,
+.board.mat ~ .decision .lane:has(.opts[aria-label='Counter'] > :nth-child(5)) .ln {
+  display: none;
+}
+.board.mat:not(.upright) ~ .decision .lane:has(.opt) {
+  grid-template-columns: 1fr;
+}
+/* (The coach's words are off on the mat; the warning says what the next tap does.) */
+.board.mat ~ .decision .defend > :is(.bx, .bx-note),
+.board.mat ~ .decision .defend:has(.warnline) .lanehd > .subtle {
+  display: none;
+}
+/* Sideways it is wide and low: both cards in one row, and the buttons in another. */
+.board.mat:not(.upright) ~ .decision.floating:is([data-kind='block'], [data-kind='counter']) {
+  width: 500px;
+}
+.board.mat:not(.upright) ~ .decision .defend .battle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 20px;
+}
+.board.mat:not(.upright) ~ .decision .defend .bn {
+  grid-template-columns: 1fr auto;
+}
+.board.mat:not(.upright) ~ .decision .defend .bn-role {
+  grid-column: 1 / -1;
+  line-height: 14px;
+}
+.board.mat:not(.upright) ~ .decision .defend .bn-num {
+  align-self: start;
+}
+.board.mat:not(.upright) ~ .decision .defend .lanes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 6px;
+}
+.board.mat:not(.upright) ~ .decision .defend .lane:is(:first-child, :has(.subtle)) {
+  margin-right: auto;
+}
+.board.mat:not(.upright) ~ .decision .defend .lane {
+  border: 0;
+}
+.board.mat:not(.upright) ~ .decision .defend .lanehd {
+  display: contents;
+}
+.board.mat:not(.upright) ~ .decision .defend .lanehd > .subtle {
+  order: -1;
+}
+.board.mat:not(.upright) ~ .decision .defend #hide-hand {
+  margin: 0;
+}
+/* (Hotseat: at the end of the line that tells the other player to look away.) */
+.board.mat:not(.upright) ~ .decision .defend .lookaway ~ .lanes .lanehd > .subtle {
+  margin-top: -24px;
+  text-align: right;
+}
+.board.mat:not(.upright) ~ .decision .defend .wide-only,
+.board.mat:not(.upright) ~ .decision .defend .lanehd kbd {
+  display: none;
+}
+.board.mat ~ .decision .lanehd > .subtle {
+  flex-basis: 100%;
 }
 .board.mat ~ .decision.floating .lanehd {
   justify-content: flex-start;

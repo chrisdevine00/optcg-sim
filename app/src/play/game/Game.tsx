@@ -2254,7 +2254,13 @@ export function Game({
     const c = h ? index.get(h) : undefined;
     return !!c && c.owner === me && ['leader', 'characters', 'stage'].includes(c.zone);
   };
-  const barOpen = mine && !dialog && !ctl.readOnly;
+  // On the mat a floating prompt and the plate have the answers: the bar is for a selected card (its
+  // actions, or an Event [Counter]).
+  const barOpen =
+    mine &&
+    !dialog &&
+    !ctl.readOnly &&
+    (!matOn || (ui.kind === 'selected' && (kind === 'main' || kind === 'counter')));
   const bar: { mode: BarMode; handle: string; anchor?: string; label: string } | null = !barOpen
     ? null
     : kind === 'main'
@@ -2272,25 +2278,23 @@ export function Game({
                   ? { mode: 'defence' as const, handle: h, label: `Defense for ${nameOf(h)}` }
                   : null;
               })()
-            : place === 'sheet'
-              ? null // the sheet is over your side, and has the buttons
-              : kind === 'choose' &&
-                  !view.decision?.options?.length &&
-                  legal.picks.size > 0 &&
-                  onMyBoard(view.decision?.source?.handle)
+            : kind === 'choose' &&
+                !view.decision?.options?.length &&
+                legal.picks.size > 0 &&
+                onMyBoard(view.decision?.source?.handle)
+              ? {
+                  mode: 'choose',
+                  handle: view.decision.source.handle,
+                  label: `Choice for ${nameOf(view.decision.source.handle)}`,
+                }
+              : kind === 'trigger'
                 ? {
-                    mode: 'choose',
-                    handle: view.decision.source.handle,
-                    label: `Choice for ${nameOf(view.decision.source.handle)}`,
+                    mode: 'trigger',
+                    handle: '',
+                    anchor: '[data-zid="life"]',
+                    label: 'Your Life card',
                   }
-                : kind === 'trigger'
-                  ? {
-                      mode: 'trigger',
-                      handle: '',
-                      anchor: '[data-zid="life"]',
-                      label: 'Your Life card',
-                    }
-                  : null;
+                : null;
 
   // A by-hand step's prompt is beside the pile or the card it concerns (owner, 2026-12-09).
   const choreFloat = choring && !L.rail.stacked && !studyRail;

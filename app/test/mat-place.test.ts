@@ -158,6 +158,19 @@ describe('a spot for a floating box', () => {
     expect(over(s, busy[0]!)).toBe(false);
   });
 
+  it('is whole a little further away before it gets lower beside the card', () => {
+    // Left of the card there is room for 230; whole, only at the far edge.
+    const far = { x: 800, y: 500, w: 100, h: 140 };
+    const busy = [
+      { x: 320, y: 0, w: 680, h: 450 },
+      { x: 320, y: 680, w: 680, h: 120 },
+      { x: 320, y: 450, w: 130, h: 230 },
+    ];
+    const s = beside({ ...base, at: far, h: 240, busy });
+    expect(s.maxH).toBeUndefined();
+    expect(s.left + base.w).toBeLessThanOrEqual(320);
+  });
+
   it('keeps its place, unless it now covers what it must not', () => {
     const keep = { left: 10, top: 10 };
     expect(beside({ ...base, keep })).toBe(keep);

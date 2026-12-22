@@ -45,6 +45,12 @@ function matchInMat(): string | null {
   return '.mat-end button';
 }
 
+/**
+ * As in the decision panel's footer: focus mode here lets NVDA pass the buttons' single-key shortcuts
+ * (`.`, `S`, `E`) to the page.
+ */
+const KEYS = { role: 'application', 'aria-roledescription': 'decision actions' };
+
 const at = (r: Rect) => ({ left: r.x, top: r.y, width: r.w, height: r.h });
 
 export function MatPlate({
@@ -97,7 +103,9 @@ export function MatPlate({
       ? 'Paused'
       : g.ui.kind === 'don'
         ? 'Tap a lit card to give it 1 DON!!'
-        : null;
+        : g.ui.kind === 'target'
+          ? 'Tap a lit card to attack it'
+          : null;
   const isEnd = right.id === 'endturn-btn';
   return (
     <div className="mat-plate" role="group" aria-label="Turn controls">
@@ -132,6 +140,8 @@ export function MatPlate({
       </div>
       <div
         className="mat-btn mat-rewind"
+        {...KEYS}
+        aria-label={left.id === 'skip-btn' ? 'Skip' : 'Rewind'}
         style={at(rect.rewind)}
         onClick={() => side.title && onWhy(side.title)}
       >
@@ -147,6 +157,8 @@ export function MatPlate({
       </div>
       <div
         className="mat-btn mat-end"
+        {...KEYS}
+        aria-label="Decision actions"
         style={at(rect.endTurn)}
         onPointerEnter={isEnd ? onCommitIntent : undefined}
         onFocusCapture={isEnd ? onCommitIntent : undefined}

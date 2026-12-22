@@ -153,7 +153,16 @@ export function matFloat(
     const sheet = { left: x, width: w, maxHeight: H - y, paddingBottom: H - y - h };
     return { sheet, away, ...(g.looked.length > 0 ? { cards } : {}) };
   }
-  if (g.view.result) return { find: resultSpot };
+  if (g.view.result)
+    return {
+      find: resultSpot,
+      // (The rail has its own way home.)
+      away: (
+        <button type="button" className="btn" id="home-btn" onClick={g.onHome}>
+          Home
+        </button>
+      ),
+    };
   const { battle, decision } = g.view;
   return {
     find: anchor === MIDLINE ? centreSpot : besideSpot,

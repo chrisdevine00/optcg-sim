@@ -24,6 +24,8 @@ export function MatNotes({
   const { ctl } = g;
   // Put away with ✕; a new one is another value, and shows.
   const [gone, setGone] = useState<unknown[]>([]);
+  // (Forgotten when it ends: the same words may come again.)
+  if (gone.some((x) => x !== ctl.error && x !== ctl.recap)) setGone([]);
   // A prompt that floats has these in it (Decision.tsx).
   const error = g.floating || gone.includes(ctl.error) ? null : ctl.error;
   const recap = g.floating || !g.mine || gone.includes(ctl.recap) ? null : ctl.recap;
@@ -34,7 +36,7 @@ export function MatNotes({
       type="button"
       className="iconbtn"
       aria-label="Close this note"
-      onClick={() => setGone([ctl.error, ctl.recap].filter((x) => gone.includes(x) || x === what))}
+      onClick={() => setGone([...gone, what])}
     >
       ✕
     </button>

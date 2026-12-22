@@ -64,6 +64,7 @@ export function useBeside(
   const last = useRef<Spot | null>(null);
   useLayoutEffect(() => {
     let t0 = performance.now();
+    const before = side.current?.subject === subject ? last.current : null;
     const place = () => {
       const el = ref.current;
       const at = board?.querySelector<HTMLElement>(anchor);
@@ -116,7 +117,8 @@ export function useBeside(
       let i = side.current?.subject === subject ? side.current.i : -1;
       let pick: Spot | null = null;
       if (find) {
-        const keep = side.current?.subject === subject ? last.current : null;
+        // (Not a place it only had while the hand was still sliding in.)
+        const keep = settling ? before : last.current;
         const [busy, soft] = [rects(BUSY), rects(`${SOFT}, .bc`)];
         pick = find({ w, h, board: o, at: r, hard, busy, soft, bounds, keep });
         side.current = { subject, i: -1 };

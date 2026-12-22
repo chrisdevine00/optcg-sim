@@ -444,8 +444,6 @@ for (const [name, size] of [
     await expect(page.locator(`[data-zone="my-chars"].bc[data-card="${name}"]`)).toHaveCount(1);
   });
 
-// A guard, not a proof: the bar was once seen over the last move (a failed screenshot run), but this
-// position also passes without the rule that keeps it off (`.mat-last-row` in Game.tsx).
 test('upright: a defense on a Character leaves the last move to be tapped', async ({ page }) => {
   const s = structuredClone(SCENARIOS['defend']!);
   s.p1.leader = 'OP17-039';
@@ -462,14 +460,14 @@ test('upright: a defense on a Character leaves the last move to be tapped', asyn
   await page.locator('[data-zone="opp-chars"].bc.rested').click();
   await page.locator('#confirm-attack').click();
   expect(await nextDecision(page)).toMatch(/block|counter/);
-  // (The bar shows only with the hand: held open here.)
+  // (With the hand, held open here, the panel has all its choices; no bar repeats them.)
   await page.keyboard.down('r');
-  const bar = page.locator('.actionbar.defence');
-  await expect(bar).toBeVisible();
+  const panel = page.locator('#decision');
+  await expect(panel.getByRole('group', { name: 'Counter', exact: true })).toBeVisible();
   await page.waitForTimeout(700);
-  for (const over of [bar, page.locator('#decision')])
-    for (const k of ['.mat-last-row', '.mat-end', '.mat-rewind', '.mat-menu'])
-      expect(hit(await box(over), await box(page.locator(k))), k).toBe(false);
+  await expect(page.locator('.actionbar')).toHaveCount(0);
+  for (const k of ['.mat-last-row', '.mat-end', '.mat-rewind', '.mat-menu'])
+    expect(hit(await box(panel), await box(page.locator(k))), k).toBe(false);
 });
 
 test('the page covers the whole screen only while the mat is on', async ({ page }) => {

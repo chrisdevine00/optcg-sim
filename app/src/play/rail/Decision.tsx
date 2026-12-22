@@ -88,7 +88,7 @@ export interface FloatAt {
   sheet?: CSSProperties;
   /** In a sheet: the cards to choose from, in place of a list of their names. */
   cards?: ReactNode;
-  /** In a sheet's title row: the button that puts it away. */
+  /** In the title row: the button that puts a sheet away, or the result's way home. */
   away?: ReactNode;
 }
 
@@ -215,7 +215,7 @@ export function DecisionPanel({
     `${content.title}|${g.staging.blocker ?? ''}|${g.staging.counters.length}|${g.picks.length}`,
     { w: g.L.boardW, h: g.L.H },
     // Never over a card's own bar, nor the midline's last move and buttons where they are on the board.
-    ['.actionbar', plate && '.mat-btn, .mat-last-row, .spread-back', float?.avoid]
+    ['.actionbar', plate && '.mat-btn, .mat-last-row, .spread-back, .hand-out', float?.avoid]
       .filter(Boolean)
       .join(', '),
     true,
@@ -554,19 +554,11 @@ function contentInner(g: G): Content {
               ✓ Solved: you won on the turn it was cut from.
             </p>
           )}
-          {(g.onReview || g.L.mat) && (
-            <p className="after-game">
-              {g.onReview && (
-                <button type="button" className="btn small" id="review-btn" onClick={g.onReview}>
-                  {g.reviewLabel ?? 'Review this game'}
-                </button>
-              )}
-              {/* (The rail has its own way home.) */}
-              {g.L.mat && (
-                <button type="button" className="btn small" id="home-btn" onClick={g.onHome}>
-                  Home
-                </button>
-              )}
+          {g.onReview && (
+            <p>
+              <button type="button" className="btn small" id="review-btn" onClick={g.onReview}>
+                {g.reviewLabel ?? 'Review this game'}
+              </button>
             </p>
           )}
         </div>
@@ -1700,7 +1692,10 @@ function defenceContent(g: G): Content {
         {staged && hits && !hidden && (
           <p className="warnline">
             <span aria-hidden="true">⚠</span> {num(tp)} vs {num(ap)} still{' '}
-            {s.blocker ? 'K.O.s the Blocker' : 'hits'}. Add {num(need)} more, or keep your cards.
+            {s.blocker ? 'K.O.s the Blocker' : 'hits'}.{' '}
+            {g.L.mat
+              ? `+${num(need)} more stops it: tap another lit card.`
+              : `Add ${num(need)} more, or keep your cards.`}
           </p>
         )}
         {!hidden && !g.ctl.hotseat && !compact(g) && (
@@ -1792,7 +1787,7 @@ function defenceContent(g: G): Content {
           </div>
           <div className="lanehd">
             <span className="subtle">
-              Select lit hand cards to stage
+              {g.L.mat ? 'Tap lit cards to use them' : 'Select lit hand cards to stage'}
               <span className="wide-only"> · ties go to the attacker</span>
             </span>
             {g.ctl.revealSticky && (
