@@ -17,7 +17,7 @@ export const OP01_067: CardScript = {
       conditions: [{ donGiven: 1 }],
       apply: [
         {
-          playCost: {
+          cost: {
             target: {
               from: 'hand',
               owner: 'you',
@@ -31,6 +31,6 @@ export const OP01_067: CardScript = {
   ],
   rulings: [
     'QA-OP01 Q54: the cost never goes below 0, however many Crocodiles',
-    'reading R13: the cost to activate those Events is 1 less (`playCost`)',
+    "Owner (OP-01.17, 2026-12-21): the Event's cost really becomes 1 lower while in hand (`cost`), for any effect that reads it and for its activation, floor 0",
   ],
 };

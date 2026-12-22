@@ -2244,9 +2244,15 @@ function continuous(c: Ctx, path: string, v: unknown): void {
         c,
         `${p}.target`,
         x.target,
-        FIELD_ZONES,
-        'a permanent changes cards on the field (or this card)',
+        // "Give blue Events in your hand −1 cost" (owner, OP-01.17, 2026-12-21, OP01-067): the cost
+        // of cards in your hand really changes, for every effect that reads it.
+        k === 'cost' ? [...FIELD_ZONES, 'hand'] : FIELD_ZONES,
+        k === 'cost'
+          ? 'a permanent cost change is on cards on the field, in your hand, or this card'
+          : 'a permanent changes cards on the field (or this card)',
       );
+      if (k === 'cost' && isObj(x.target) && x.target.from === 'hand' && x.target.owner !== 'you')
+        err(c, `${p}.target.owner`, 'a cost change in a hand is on your own hand');
       return num(c, `${p}.amount`, x.amount);
     case 'setBasePower':
       fields(c, p, x, ['target', 'value']);
