@@ -8,7 +8,7 @@ const NFP = 'OP06-020'; // {New Fish-Man Pirates} Leader
 const FISH2 = 'ST03-006'; // {Fish-Man}, cost 2
 const FISH4 = 'OP07-027'; // {Fish-Man}, cost 4
 const FISH5 = 'OP14-055'; // {Fish-Man}, cost 5
-const HYOUZOU = 'OP06-034'; // {Fish-Man}, cost 4
+const HYOUZOU = 'OP06-034'; // {Merfolk} by the official erratum (owner, 2026-12-21), cost 4
 
 const start = (h: string[], leader = NFP) => {
   const g = mk({ leader, hand: [ID, ...h], life: [V.c1, V.c2, V.c3] });
@@ -38,7 +38,7 @@ describe('OP06-024 Ikaros Much', () => {
     expect(canPick(g, g.find('p1', 'hand', V.c1))).toBe(false);
   });
 
-  it('[Hyouzou] cannot be played by this effect (QA-OP06 Q10)', () => {
+  it('[Hyouzou] cannot be played by this effect: he is {Merfolk}, not {Fish-Man} (QA-OP06 Q10, erratum)', () => {
     const g = start([HYOUZOU, FISH2]);
     expect(canPick(g, g.find('p1', 'hand', HYOUZOU))).toBe(false);
     expect(canPick(g, g.find('p1', 'hand', FISH2))).toBe(true);
