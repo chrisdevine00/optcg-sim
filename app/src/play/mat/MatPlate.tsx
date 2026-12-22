@@ -1,14 +1,49 @@
+/* What the game takes from this chunk besides the plate (Game.tsx, `Mat`). */
+export { besideSpot, matAnchor, matDock, placeFor } from './place.ts';
+export { endTurnWaits, plateButtons } from './plate.ts';
+export { matFloat, SheetCards } from './MatSheet.tsx';
+export { MatNotes } from './MatNotes.tsx';
+
 /**
  * The rail's jobs in playmat mode: the menu button in the corner and, on the midline, the last move
  * (which opens the log), End turn and Rewind. The turn and its phases are the board's own midline,
  * drawn in the same band.
  */
-import type { ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import type { Rect } from '../board/layout.ts';
 import type { MatRects } from '../board/matLayout.ts';
 import { Arrows } from '../arrows.tsx';
 import { FootButton, type FootBtn } from '../rail/Decision.tsx';
+import type { G } from '../game/ui.ts';
 import { MatMenuButton } from './MatMenuButton.tsx';
+
+/** How long End turn and Rewind wait after they take another button's place. */
+const SWAP_MS = 800;
+
+/**
+ * End turn or Rewind where the last tap was for another button (Next move, Skip, Cancel): a second tap
+ * on that one must not end the turn, so it waits a moment.
+ */
+function useSwapGuard(b: FootBtn): FootBtn {
+  const [now, setNow] = useState({ id: b.id, waits: false });
+  if (now.id !== b.id) setNow({ id: b.id, waits: b.id === 'endturn-btn' || b.id === 'rewind-btn' });
+  useEffect(() => {
+    if (!now.waits) return;
+    const t = setTimeout(() => setNow((n) => ({ ...n, waits: false })), SWAP_MS);
+    return () => clearTimeout(t);
+  }, [now]);
+  return now.waits && !b.disabled ? { ...b, disabled: true } : b;
+}
+
+/** The mat's control that does what the rail's focused one did, as the rail goes out of sight. */
+function matchInMat(): string | null {
+  const a = document.activeElement;
+  if (!a?.closest('.rail')) return null;
+  if (a.closest('.rail-top')) return '.mat-menu';
+  if (a.closest('.log')) return '.mat-last';
+  if (a.id === 'rewind-btn' || a.id === 'skip-btn') return '.mat-rewind button';
+  return '.mat-end button';
+}
 
 const at = (r: Rect) => ({ left: r.x, top: r.y, width: r.w, height: r.h });
 
@@ -16,33 +51,54 @@ export function MatPlate({
   rect,
   last,
   thinking,
+  g,
   onLog,
   menuOpen,
   onMenu,
   chips,
-  endTurn,
+  right,
   onCommitIntent,
-  rewind,
+  left,
+  onWhy,
   note,
 }: {
   rect: MatRects;
   /** The newest move, in a line; null before the first. */
   last: string | null;
-  /** "Kaido is thinking…", while it is: shown in the last move's place. */
+  /** "Kaido is thinking…", or considering, while it is: shown in the last move's place. */
   thinking: string | null;
+  g: G;
   /** (Both pass the button: Safari does not focus one that is tapped.) */
   onLog: (button: HTMLElement) => void;
   menuOpen: boolean;
   onMenu: (button: HTMLElement) => void;
   /** Rewound, or a puzzle's state. */
   chips: ReactNode;
-  endTurn: FootBtn;
+  /** End turn, or what is there for a moment (plate.ts). */
+  right: FootBtn;
   /** The pointer or focus reached End turn (the blunder guard primes). */
   onCommitIntent?: (() => void) | undefined;
-  rewind: FootBtn;
+  /** Rewind, or Skip in the opponent's turn. */
+  left: FootBtn;
+  /** A tap on it while it is disabled asks why. */
+  onWhy: (text: string) => void;
   /** The warning about ending the turn, above the button it is about. */
   note?: ReactNode;
 }) {
+  const main = useSwapGuard(right);
+  const side = useSwapGuard(left);
+  const [from] = useState(matchInMat);
+  useLayoutEffect(() => {
+    if (from) document.querySelector<HTMLElement>(from)?.focus();
+  }, [from]);
+  // Also in the last move's place: what the next tap is for, and that the game is paused.
+  const status =
+    g.ctl.paused && !g.mine
+      ? 'Paused'
+      : g.ui.kind === 'don'
+        ? 'Tap a lit card to give it 1 DON!!'
+        : null;
+  const isEnd = right.id === 'endturn-btn';
   return (
     <div className="mat-plate" role="group" aria-label="Turn controls">
       <MatMenuButton rect={rect.menu} open={menuOpen} onOpen={onMenu} />
@@ -61,6 +117,8 @@ export function MatPlate({
               <span className="think-dot" aria-hidden="true" />
               <span className="mat-last-text">{thinking}</span>
             </>
+          ) : status ? (
+            <span className="mat-last-text">{status}</span>
           ) : (
             <>
               <span aria-hidden="true">▸</span>
@@ -72,16 +130,28 @@ export function MatPlate({
           )}
         </button>
       </div>
-      <div className="mat-btn mat-rewind" style={at(rect.rewind)}>
-        <FootButton b={rewind} primary={false} />
+      <div
+        className="mat-btn mat-rewind"
+        style={at(rect.rewind)}
+        onClick={() => side.title && onWhy(side.title)}
+      >
+        <FootButton
+          b={side.title ? { ...side, describedBy: 'rewind-why' } : side}
+          primary={false}
+        />
+        {side.title && (
+          <span id="rewind-why" className="sr-only">
+            {side.title}
+          </span>
+        )}
       </div>
       <div
         className="mat-btn mat-end"
         style={at(rect.endTurn)}
-        onPointerEnter={onCommitIntent}
-        onFocusCapture={onCommitIntent}
+        onPointerEnter={isEnd ? onCommitIntent : undefined}
+        onFocusCapture={isEnd ? onCommitIntent : undefined}
       >
-        <FootButton b={endTurn} primary testId="end-turn" />
+        <FootButton b={main} primary {...(isEnd ? { testId: 'end-turn' } : {})} />
       </div>
       {note && (
         <div

@@ -2,16 +2,15 @@
  * Playmat mode (spec 2026-12-22): the game with no rail. The board takes the whole window, and the
  * midline plate has the last move, End turn and Rewind.
  */
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { SCENARIOS } from '../src/play/setup/scenarios.ts';
 import { chooseAttack, nextDecision, serveArt, startGame } from './game-support.ts';
 import { settledBox } from './support/drag.ts';
+import { box, hit, inside, matGame, SIDEWAYS, UPRIGHT, type Box } from './support/mat.ts';
 
 const DISCLAIMER =
   'Unofficial fan tool. Not affiliated with or endorsed by Bandai, Shueisha or Toei Animation. One Piece and all card names, text and art belong to their respective owners.';
 const LATE = 'scenario=late&seed=7&speed=step';
-const SIDEWAYS = { width: 1180, height: 820 };
-const UPRIGHT = { width: 1024, height: 1473 };
 
 /** Rested cards, given DON!! and a filled Trash on both sides. */
 const rested = () => {
@@ -29,30 +28,6 @@ const rested = () => {
 test.beforeEach(({ page: _page }, info) => {
   test.skip(info.project.name !== '720p', 'sets its own sizes: one run is enough');
 });
-
-async function matGame(page: Page, query: string, size = SIDEWAYS, store = {}) {
-  await page.setViewportSize(size);
-  await page.addInitScript((more) => {
-    window.localStorage.setItem('optcg.playmat.v1', 'on');
-    for (const [k, v] of Object.entries(more as Record<string, string>))
-      window.localStorage.setItem(k, v);
-  }, store);
-  await startGame(page, query);
-  await expect(page.locator('.mat-plate').getByTestId('end-turn')).toBeVisible();
-}
-
-const box = async (l: Locator) => (await l.boundingBox())!;
-type Box = Awaited<ReturnType<typeof box>>;
-const hit = (a: Box, b: Box) =>
-  a.x < b.x + b.width - 0.5 &&
-  b.x < a.x + a.width - 0.5 &&
-  a.y < b.y + b.height - 0.5 &&
-  b.y < a.y + a.height - 0.5;
-const inside = (a: Box, b: Box) =>
-  a.x >= b.x - 0.5 &&
-  a.y >= b.y - 0.5 &&
-  a.x + a.width <= b.x + b.width + 0.5 &&
-  a.y + a.height <= b.y + b.height + 0.5;
 
 for (const [name, size] of [
   ['sideways', SIDEWAYS],
@@ -305,6 +280,7 @@ for (const [name, size] of [
       const don = tg('don', '<span class="d">◆</span>10');
       const power = tg('pow buff', '12000▲');
       const out: string[] = [];
+      const seen = new Set<string>();
       const read = (words: Record<string, string>, round: string) => {
         const cards = [...document.querySelectorAll<HTMLElement>('.board .bc')].filter((c) =>
           c.querySelector('.tags'),
@@ -322,13 +298,14 @@ for (const [name, size] of [
         for (const c of cards)
           for (const t of c.querySelectorAll('.tags > .tg')) {
             const a = t.getBoundingClientRect();
-            const clip = t.parentElement!.getBoundingClientRect();
-            // (Tags past a rested card's room are clipped.)
-            const right = c.querySelector('.tags.below') ? Math.min(a.right, clip.right) : a.right;
+            // (Each kind was there to be measured, and all of its words are.)
+            if (a.width > 0 && a.height > 0) seen.add(t.parentElement!.className);
+            if (getComputedStyle(t.parentElement!).overflow !== 'visible')
+              out.push(`${t.textContent} may be cut off`);
             if (parseFloat(getComputedStyle(t).fontSize) < 11) out.push(`${t.textContent} is tiny`);
             for (const f of document.querySelectorAll('.board .bc > .bc-face')) {
               const b = f.getBoundingClientRect();
-              const x = Math.min(right, b.right) - Math.max(a.left, b.left);
+              const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
               const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
               if (x > 1 && y > 1)
                 out.push(
@@ -366,26 +343,31 @@ for (const [name, size] of [
         },
         'states',
       );
-      return out;
+      return { out, seen: [...seen].sort() };
     });
-    expect(over).toEqual([]);
+    expect(over.out).toEqual([]);
+    expect(over.seen).toEqual(['tags above', 'tags below', 'tags side']);
   });
 
-test('End turn, and its key, wait while an attack is being aimed', async ({ page }) => {
+test('while an attack is being aimed the plate has Cancel, and no key ends the turn', async ({
+  page,
+}) => {
   await matGame(page, LATE);
   const end = page.getByTestId('end-turn');
+  const cancel = page.locator('.mat-end').getByRole('button', { name: 'Cancel' });
   await page.locator('[data-zone="my-row"].bc-leader').click();
   await chooseAttack(page);
   await expect(page.locator('[data-glyph="target"]').first()).toBeVisible();
-  await expect(end).toBeDisabled();
-  await expect(end).toContainText('after this choice');
-  await end.click({ force: true });
+  await expect(end).toHaveCount(0);
+  await expect(cancel).toBeEnabled();
   await page.keyboard.press('e');
   await page.waitForTimeout(300);
   await expect(page.locator('.mid-turn')).toContainText('Your turn');
   await expect(page.locator('[data-glyph="target"]').first()).toBeVisible();
-  // Called off, both work again.
-  await page.keyboard.press('Escape');
+  // Called off, End turn is back; a second tap on Cancel is not one on it.
+  await cancel.dblclick();
+  await expect(page.locator('[data-glyph="target"]')).toHaveCount(0);
+  await expect(page.locator('.mid-turn')).toContainText('Your turn');
   await expect(end).toBeEnabled();
   await page.keyboard.press('e');
   await expect(page.locator('.mid-turn')).toContainText('Opponent’s turn');

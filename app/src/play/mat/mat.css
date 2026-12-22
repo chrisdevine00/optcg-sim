@@ -145,3 +145,146 @@
   min-width: 44px;
   min-height: 44px;
 }
+
+/* ---------- What the player is asked, on the mat (place.ts) ---------- */
+.board.mat ~ .decision.floating {
+  width: 380px;
+}
+.board.mat ~ .decision.chores.floating {
+  width: 320px;
+}
+/* A finger's sizes. */
+.board.mat ~ .decision :is(.btn, .opts.col .opt, .lane .opt),
+.board.mat ~ .popmenu.count .btn,
+.board.mat .spread-foot .btn,
+.board.mat > .spread-back {
+  min-width: 44px;
+  min-height: 44px;
+}
+.board.mat ~ .decision .lane .opt {
+  padding: 0 10px;
+}
+/* After the game: over the victory's words, which are drawn above everything else. */
+.board.mat ~ .decision[data-kind='over'] {
+  z-index: calc(var(--z-toast) + 1);
+}
+.after-game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* The menu stays in reach over the dimmed board of the opening hand. */
+.mat-menu {
+  z-index: calc(var(--z-dock) - 2);
+}
+
+/* The sheet: from the bottom edge, its title and buttons always in sight. */
+.board.mat ~ .decision.floating.sheet {
+  top: auto;
+  bottom: 0;
+  box-sizing: border-box;
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+}
+.decision.sheet .dec-head {
+  padding-block: 4px;
+}
+.decision.sheet .dec-body {
+  padding: 8px 16px;
+  overscroll-behavior: contain;
+}
+.decision.sheet .dec-foot > .btn.big {
+  flex: 0 1 320px;
+}
+.decision.sheet .dec-foot {
+  justify-content: center;
+}
+.decision.sheet .dec-foot > .grow {
+  display: none;
+}
+.decision.sheet .life-reveal {
+  max-width: 760px;
+  margin: 0 auto;
+}
+.mat-sheet-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 28px 12px;
+  /* Room for the marks above the first row. */
+  padding: 24px 0 8px;
+}
+.mat-sheet-card {
+  position: relative;
+  flex: none;
+}
+/* (A drag here scrolls: there is nowhere to take a card.) */
+.mat-sheet-card .bc {
+  touch-action: pan-y;
+}
+.mat-sheet-card .bc.off .bc-face {
+  filter: saturate(0.35) brightness(0.6);
+}
+.mat-sheet-card .spread-off {
+  left: 0;
+  right: 0;
+  bottom: 8px;
+}
+
+/* Passing notes at the midline. */
+.mat-notes {
+  position: absolute;
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: max-content;
+  max-width: 440px;
+  pointer-events: none;
+}
+.mat-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-3);
+  background: var(--color-surface-3);
+  box-shadow: var(--elev-2);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+.mat-toast p {
+  margin: 0;
+}
+.mat-toast:is(.why, .error) {
+  border-color: var(--color-warning-text);
+}
+.mat-toast button {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  pointer-events: auto;
+}
+
+/* A preview under the pointer is only read: a prompt it reaches stays on top, with its buttons. */
+.board.mat ~ .dock:not(.pinned) {
+  z-index: calc(var(--z-dock) - 2);
+}
+/* The defense. Sideways there is little height, and its Block and Counter choices are the lit cards
+   themselves: the list of their names is left out. */
+.board.mat:not(.upright) ~ .decision.floating .lane:has(.opt),
+.board.mat ~ .decision.floating .lanehd > :is(.subtle, [aria-disabled='true']) {
+  display: none;
+}
+.board.mat ~ .decision.floating .lanehd {
+  justify-content: flex-start;
+}
+.board.mat ~ .decision .lanehd {
+  flex-wrap: wrap;
+}
+.board.mat ~ .decision .lanehd .btn {
+  flex: none;
+  padding-inline: 14px;
+}

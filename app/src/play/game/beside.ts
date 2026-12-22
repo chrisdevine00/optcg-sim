@@ -16,6 +16,23 @@ export interface Spot {
   maxH?: number;
 }
 
+/** Playmat mode's own way to find a place (mat/place.ts). Rectangles are on the page. */
+export type FindSpot = (c: {
+  w: number;
+  h: number;
+  board: DOMRect;
+  at: DOMRect;
+  /** Never covered. */
+  hard: DOMRect[];
+  /** Covered only when nothing else fits. */
+  busy: DOMRect[];
+  /** Every card: better left clear. */
+  soft: DOMRect[];
+  bounds: { w: number; h: number };
+  /** Where the box is, when it is still about the same thing. */
+  keep: Spot | null;
+}) => Spot;
+
 /** Cards the box must not cover: lit, selected, or laid out to be read and chosen from. */
 const BUSY =
   '.bc.legal, .bc.selected, .bc.mull, .spread .bc, .bc[data-zone="hand"], .hand-veil, .spread-foot';
@@ -40,6 +57,7 @@ export function useBeside(
   avoid = '',
   /** The box may be made shorter to stay clear (it has a body that scrolls). */
   shrinks = false,
+  find?: FindSpot,
 ): Spot | null {
   const [pos, setPos] = useState<Spot | null>(null);
   const side = useRef<{ subject: string; i: number } | null>(null);
@@ -97,7 +115,12 @@ export function useBeside(
       const settling = performance.now() - t0 < 600;
       let i = side.current?.subject === subject ? side.current.i : -1;
       let pick: Spot | null = null;
-      if (
+      if (find) {
+        const keep = side.current?.subject === subject ? last.current : null;
+        const [busy, soft] = [rects(BUSY), rects(`${SOFT}, .bc`)];
+        pick = find({ w, h, board: o, at: r, hard, busy, soft, bounds, keep });
+        side.current = { subject, i: -1 };
+      } else if (
         i >= 0 &&
         fits(spots[i]!) &&
         over(hard, spots[i]!) === 0 &&
@@ -175,6 +198,6 @@ export function useBeside(
       board?.removeEventListener('animationend', place);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [anchor, subject, sizeKey, board, bounds.w, bounds.h, avoid, shrinks]);
+  }, [anchor, subject, sizeKey, board, bounds.w, bounds.h, avoid, shrinks, find]);
   return pos;
 }

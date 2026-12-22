@@ -4,6 +4,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { startGame } from './game-support.ts';
+import { mid, settledBox } from './support/drag.ts';
 
 const LATE = 'scenario=late&seed=7&speed=step';
 const TABLET = { width: 1180, height: 820 };
@@ -100,9 +101,26 @@ test('the mat’s controls: the normal layout, never a board without End turn', 
   await playing(page);
   await matSwitch(page).click();
   await unblock(page, 'MatPlate');
+  // A retry that works says nothing of a failure (once what was said before has been read out).
+  await page.waitForTimeout(3000);
+  await page.evaluate(() => {
+    const said: string[] = [];
+    Object.assign(window, { said });
+    new MutationObserver(() =>
+      said.push(document.getElementById('announce-polite')!.textContent ?? ''),
+    ).observe(document.getElementById('announce-polite')!, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+    });
+  });
   await matSwitch(page).click();
   await expect(page.locator('.mat-plate')).toHaveCount(1);
   await playing(page);
+  await page.waitForTimeout(700);
+  expect(
+    await page.evaluate(() => (window as unknown as { said: string[] }).said.join('|')),
+  ).not.toContain('did not load');
 });
 
 test('slow controls: the normal layout until they are here', async ({ page }) => {
@@ -117,8 +135,19 @@ test('slow controls: the normal layout until they are here', async ({ page }) =>
   await startGame(page, LATE);
   await playing(page);
   await expect(page.locator('.mat-plate')).toHaveCount(0);
+  // A card being dragged as they arrive is let go: every zone has moved under it.
+  const card = mid(await settledBox(page.locator('[data-zone="hand"][data-glyph="play"]').first()));
+  await page.mouse.move(card.x, card.y);
+  await page.mouse.down();
+  await page.mouse.move(card.x, card.y - 150, { steps: 8 });
+  await expect(page.locator('.drag-ghost')).toHaveCount(1);
   go();
   await expect(page.locator('.mat-plate')).toHaveCount(1);
+  await expect(page.locator('.board[data-dragging]')).toHaveCount(0);
+  const hand = await page.locator('[data-zone="hand"].bc').count();
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  await expect(page.locator('[data-zone="hand"].bc')).toHaveCount(hand);
   await playing(page);
 });
 

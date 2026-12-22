@@ -11,6 +11,7 @@ import { LoadFailed, Modal } from '../game/Modal.tsx';
 import type { LogLine } from '../game/text.ts';
 import type { G } from '../game/ui.ts';
 import { lazyPiece } from '../piece.tsx';
+import { FootButton, pauseButton, SpeedPicker } from '../rail/Decision.tsx';
 import { GameLog } from '../rail/Rail.tsx';
 import './mat-dialogs.css';
 
@@ -68,6 +69,17 @@ export function MatSwitch({ g, onClose }: { g: G; onClose: () => void }) {
         </span>
       </button>
       {why && <p id="mat-why">{why}</p>}
+    </div>
+  );
+}
+
+/** The AI's pace, which the rail's panel has during its turn. */
+export function MatPace({ g }: { g: G }) {
+  return (
+    <div className="mat-pace">
+      <p>AI speed</p>
+      <SpeedPicker g={g} />
+      <FootButton b={{ ...pauseButton(g), id: undefined }} primary={false} />
     </div>
   );
 }

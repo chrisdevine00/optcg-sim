@@ -17,6 +17,7 @@ import {
   GameSettings,
   loadSettings,
   MatLog,
+  MatPace,
   MatSwitch,
   menuPlace,
   panelPlace,
@@ -440,6 +441,7 @@ function GameMenu({
             </button>
           ))}
         </div>
+        {mat && g.ctl.config.mode === 'ai' && <MatPace g={g} />}
         {g.matSwitch && <MatSwitch g={g} onClose={onClose} />}
         {mat && <p className="menu-notice">{DISCLAIMER}</p>}
       </div>

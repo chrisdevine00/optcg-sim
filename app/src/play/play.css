@@ -3040,10 +3040,16 @@ span.dock-move[data-off] {
   height: 18px;
   padding: 0 3px;
 }
-/* Under a rested card: one row sideways, two upright, and never on to the next card. */
+/* Under a rested card, and never on to the next card: two rows upright. Sideways one row under it, and
+   what does not fit there in the strip over it, which is in its own slot too. */
 .board.mat .tags.below {
   max-width: calc(100% + var(--tag-room) - 2px);
-  overflow: clip;
+}
+.board.mat:not(.upright) .tags.below {
+  top: -20px;
+  bottom: -20px;
+  flex-wrap: wrap-reverse;
+  align-content: space-between;
 }
 .board.mat .tags.below .tg {
   flex: none;

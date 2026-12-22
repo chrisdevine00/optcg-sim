@@ -1110,7 +1110,8 @@ export function Board({ rootRef, ...b }: BoardProps) {
         <button
           type="button"
           className="spread-back btn primary"
-          style={{ left: L.axis, top: L.mid.y + L.mid.h + 8 }}
+          // (On the mat, over the opponent's side: yours has its card bars there.)
+          style={{ left: L.axis, top: mat ? L.mid.y - 52 : L.mid.y + L.mid.h + 8 }}
           onClick={b.spreadBack.onClick}
         >
           {b.spreadBack.label}

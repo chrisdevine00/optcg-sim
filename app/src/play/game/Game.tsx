@@ -34,8 +34,7 @@ import {
   donIntent,
   giveOne,
   isTall,
-  endTurnWaits,
-  plateButtons,
+  consideringWords,
   pickState,
   type FloatAt,
   resetDonIntent,
@@ -45,7 +44,6 @@ import {
 import { GameChips, GameLog, RailHeader } from '../rail/Rail.tsx';
 import '../mat/mat.css';
 import { useInputKind, useInsetProbe, useSafeInsets } from '../mat/viewport.ts';
-import type { MatRects } from '../board/matLayout.ts';
 import { usePlaymatMode } from '../../art/playmatMode.ts';
 import { CoachPanel, STRIP_H, type CoachMode } from '../coach/Coach.tsx';
 import { BLUNDER_NOTE_ID, BlunderNote, blunderCommitLabel } from '../coach/BlunderNote.tsx';
@@ -258,9 +256,14 @@ export function Game({
   useEffect(() => {
     if (matWanted) loadMat();
   }, [matWanted]);
+  // Said when a load fails, not when the mode is turned on again after one: that tries once more.
+  const controlsWere = useRef(matControls);
   useEffect(() => {
-    if (matMissing) ctl.announce('Playmat mode did not load. The normal layout stays.');
-  }, [ctl, matMissing]);
+    const was = controlsWere.current;
+    controlsWere.current = matControls;
+    if (matMissing && was !== 'failed')
+      ctl.announce('Playmat mode did not load. The normal layout stays.');
+  }, [ctl, matMissing, matControls]);
   const { safe, store } = useSafeInsets(vp.w, vp.h);
   const L = useMemo(
     () => computeLayout(vp.w, vp.h, matWanted && Mat ? { mat: safe } : undefined),
@@ -412,6 +415,29 @@ export function Game({
     setKeptFocus(true);
   };
 
+  // Cards an effect is showing this player (a search of the deck's top cards, a choice from a
+  // trash).
+  const offBoardPicks =
+    mine && legal.kind === 'choose'
+      ? [...legal.picks.keys()].filter((h) => {
+          const z = index.get(h)?.zone;
+          return z === 'trash' || z === 'deck';
+        })
+      : [];
+  const lookCards = mine
+    ? [
+        ...(view.looking ?? []).filter((c) => c.card),
+        ...offBoardPicks
+          .filter((h) => !(view.looking ?? []).some((c) => c.handle === h))
+          .map((h) => index.get(h)!.view),
+      ]
+    : [];
+  const lookOn =
+    lookCards.length > 0 &&
+    !view.result &&
+    !view.decision?.options?.length &&
+    (legal.kind === 'choose' || legal.kind === 'order' || legal.kind === 'optional');
+
   const g: G = {
     ctl,
     view,
@@ -428,6 +454,7 @@ export function Game({
     setStaging,
     picks,
     setPicks,
+    looked: lookOn ? lookCards : [],
     act,
     cardOf,
     nameOf,
@@ -447,13 +474,18 @@ export function Game({
 
   // Prompts are on the board, beside the card or zone they concern; the rail keeps the log and
   // End turn (owner, 2026-12-09; D2). A tablet in portrait keeps its panel beside the log.
-  const floatDec =
-    !L.rail.stacked &&
-    !studyRail &&
-    !view.result &&
-    !choring &&
-    // The new hand after a redraw floats where Keep and Redraw did (owner, 2026-12-14).
-    (ctl.newHand || (g.mine && (g.ui.kind === 'confirm' || FLOAT_KINDS.has(g.legal.kind ?? ''))));
+  // On the mat every decision that is not on the plate floats (mat/place.ts), and so does the
+  // result; a sheet can be put away to see what it covers.
+  const place = matOn && Mat ? Mat.placeFor(g) : null;
+  const sheetAway = place === 'sheet' && lookAway === decisionKey;
+  const floatDec = place
+    ? place !== 'plate' && !choring && !sheetAway
+    : !L.rail.stacked &&
+      !studyRail &&
+      !view.result &&
+      !choring &&
+      // The new hand after a redraw floats where Keep and Redraw did (owner, 2026-12-14).
+      (ctl.newHand || (g.mine && (g.ui.kind === 'confirm' || FLOAT_KINDS.has(g.legal.kind ?? ''))));
   g.floating = floatDec;
   // Only the stacked rail still has a tall panel.
   const tall = L.rail.stacked && isTall(g);
@@ -947,8 +979,9 @@ export function Game({
       ctl.showHand();
       return;
     }
-    const inBoard = !!t?.closest('.board');
-    const inDecision = !!t?.closest('#decision, .rail-rest');
+    const inBoard = !!t?.closest('.board, .mat-sheet-cards');
+    // (The mat's plate has some of the decision's buttons.)
+    const inDecision = !!t?.closest('#decision, .rail-rest, .mat-plate');
     const scoped = inBoard || inDecision || t === document.body || !t;
     const zoneEl = t?.closest<HTMLElement>('[data-zone]');
     const zone = (t?.dataset.zone ?? zoneEl?.dataset.zone) as ZoneKey | undefined;
@@ -1184,7 +1217,7 @@ export function Game({
       case 'e':
       case 'E':
         // The key waits when the mat's button does.
-        if (matOn && endTurnWaits(g, choring) !== null) return;
+        if (matOn && Mat && Mat.endTurnWaits(g, choring) !== null) return;
         if (mine && kind === 'main' && legal.endTurn) {
           e.preventDefault();
           act(legal.endTurn);
@@ -1706,7 +1739,7 @@ export function Game({
     boardEl,
     dragSourceOf,
     !ctl.readOnly,
-    `${decisionKey}|${ctl.handHidden()}`,
+    `${decisionKey}|${ctl.handHidden()}|${matOn}`,
   );
 
   // ---------------- Hands-on table: clicks, sweeps and the lit zones ----------------
@@ -1818,6 +1851,8 @@ export function Game({
   useEffect(() => {
     const board = boardEl;
     if (!board) return;
+    // (The mat's sheet of cards is beside the board, not in it.)
+    const area = board.parentElement ?? board;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let press: { x: number; y: number; id: number } | null = null;
     let fired = false;
@@ -1862,18 +1897,18 @@ export function Game({
     const menu = (e: Event) => {
       if (fired || press) e.preventDefault();
     };
-    board.addEventListener('pointerdown', down);
+    area.addEventListener('pointerdown', down);
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', stop);
-    board.addEventListener('contextmenu', menu);
+    area.addEventListener('contextmenu', menu);
     return () => {
       stop();
-      board.removeEventListener('pointerdown', down);
+      area.removeEventListener('pointerdown', down);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', stop);
-      board.removeEventListener('contextmenu', menu);
+      area.removeEventListener('contextmenu', menu);
     };
   }, [boardEl]);
 
@@ -2058,28 +2093,8 @@ export function Game({
 
   // The dock avoids the focused element, the battle's cards and every lit card (UX-V11).
   // ---------------- The spread ----------------
-  // Cards an effect is showing this player (a search of the deck's top cards, a choice from a
-  // trash): every one, large, in the middle of the board, so each can be read before choosing.
-  const offBoardPicks =
-    mine && kind === 'choose'
-      ? [...legal.picks.keys()].filter((h) => {
-          const z = index.get(h)?.zone;
-          return z === 'trash' || z === 'deck';
-        })
-      : [];
-  const lookCards = mine
-    ? [
-        ...(view.looking ?? []).filter((c) => c.card),
-        ...offBoardPicks
-          .filter((h) => !(view.looking ?? []).some((c) => c.handle === h))
-          .map((h) => index.get(h)!.view),
-      ]
-    : [];
-  const lookOn =
-    lookCards.length > 0 &&
-    !view.result &&
-    !view.decision?.options?.length &&
-    (kind === 'choose' || kind === 'order' || kind === 'optional');
+  // The looked-at cards: every one, large, in the middle of the board, so each can be read before
+  // choosing.
   const handOut =
     handOut0 && !lookOn && !ctl.handHidden() && !view.result && view.zones[me].hand.length > 0;
   const lookPick = lookOn && kind === 'choose' ? pickState(g) : null;
@@ -2099,7 +2114,8 @@ export function Game({
     if (a) g.act(a);
   };
   const spread: Spread | null =
-    lookOn && lookAway !== decisionKey
+    // (The mat has them in its sheet, with the question.)
+    lookOn && !matOn && lookAway !== decisionKey
       ? {
           kind: 'look',
           title: lookPick ? 'Choose from these cards' : 'The cards you are looking at',
@@ -2143,7 +2159,7 @@ export function Game({
             prompt: ctl.newHand
               ? 'These are the five cards you start with. The game starts when you press Play.'
               : 'Keep this hand, or redraw all five? Redrawing shuffles these back; Life is placed after both players decide.',
-            count: 'Point at a card to read it.',
+            count: `${matOn ? 'Tap' : 'Point at'} a card to read it.`,
             cards: view.zones[me].hand,
             off: new Set(),
             buttons: [
@@ -2181,7 +2197,9 @@ export function Game({
           ? {
               kind: 'hand',
               title: `${names.hotseat ? `${names.player[me]}’s` : 'Your'} hand`,
-              count: 'Point at a card to read it. Click one to pick it up.',
+              count: matOn
+                ? 'Tap a card to pick it up.'
+                : 'Point at a card to read it. Click one to pick it up.',
               cards: view.zones[me].hand,
               off: new Set(),
               buttons: [
@@ -2193,7 +2211,7 @@ export function Game({
 
   // The preview's one place is in the rail, never over the board (layout.ts `dock`). With no rail
   // it is over the opponent's side, at the end away from its card.
-  const dockRect = !shown ? null : L.mat ? matDock(L.mat, anchorOf(shown)) : L.dock;
+  const dockRect = !shown ? null : L.mat && Mat ? Mat.matDock(L.mat, anchorOf(shown)) : L.dock;
 
   // WCAG 1.4.13 hoverable (M10 W5-1): a hover preview stays open while the pointer is inside its box, so
   // the pointer can travel from the card onto it. The dock itself takes no pointer events (it sits over
@@ -2254,23 +2272,25 @@ export function Game({
                   ? { mode: 'defence' as const, handle: h, label: `Defense for ${nameOf(h)}` }
                   : null;
               })()
-            : kind === 'choose' &&
-                !view.decision?.options?.length &&
-                legal.picks.size > 0 &&
-                onMyBoard(view.decision?.source?.handle)
-              ? {
-                  mode: 'choose',
-                  handle: view.decision.source.handle,
-                  label: `Choice for ${nameOf(view.decision.source.handle)}`,
-                }
-              : kind === 'trigger'
+            : place === 'sheet'
+              ? null // the sheet is over your side, and has the buttons
+              : kind === 'choose' &&
+                  !view.decision?.options?.length &&
+                  legal.picks.size > 0 &&
+                  onMyBoard(view.decision?.source?.handle)
                 ? {
-                    mode: 'trigger',
-                    handle: '',
-                    anchor: '[data-zid="life"]',
-                    label: 'Your Life card',
+                    mode: 'choose',
+                    handle: view.decision.source.handle,
+                    label: `Choice for ${nameOf(view.decision.source.handle)}`,
                   }
-                : null;
+                : kind === 'trigger'
+                  ? {
+                      mode: 'trigger',
+                      handle: '',
+                      anchor: '[data-zid="life"]',
+                      label: 'Your Life card',
+                    }
+                  : null;
 
   // A by-hand step's prompt is beside the pile or the card it concerns (owner, 2026-12-09).
   const choreFloat = choring && !L.rail.stacked && !studyRail;
@@ -2288,7 +2308,7 @@ export function Game({
     const zid = choreZoneKey.split(' ')[0];
     return h ? `[data-handle="${h}"]` : zid ? `[data-zid="${zid}"]` : '.zone.midline';
   })();
-  const choreBar = (float: { board: HTMLElement | null; anchor: string } | undefined) => (
+  const choreBar = (float: ComponentProps<typeof ChoreBar>['float']) => (
     <ChoreBar
       float={float}
       bounds={{ w: L.boardW, h: L.H }}
@@ -2309,13 +2329,15 @@ export function Game({
       : null;
   const floatAnchor = !floatDec
     ? ''
-    : ui.kind === 'confirm'
-      ? (onBoardSel(ui.target) ?? '.zone.midline')
-      : (kind === 'block' || kind === 'counter') && view.battle
-        ? (onBoardSel(staging.blocker ?? view.battle.target) ?? '.zone.midline')
-        : kind === 'trigger'
-          ? '[data-zid="life"]'
-          : (onBoardSel(view.decision?.source?.handle) ?? '.zone.midline');
+    : place
+      ? Mat!.matAnchor(g, place)
+      : ui.kind === 'confirm'
+        ? (onBoardSel(ui.target) ?? '.zone.midline')
+        : (kind === 'block' || kind === 'counter') && view.battle
+          ? (onBoardSel(staging.blocker ?? view.battle.target) ?? '.zone.midline')
+          : kind === 'trigger'
+            ? '[data-zid="life"]'
+            : (onBoardSel(view.decision?.source?.handle) ?? '.zone.midline');
   const noted = !tutorialOn && !ctl.hotseat && !ctl.readOnly;
   const commitLabel = noted ? blunderCommitLabel(g) : undefined;
   const commitDescribedBy = noted && ctl.blunder.note ? BLUNDER_NOTE_ID : undefined;
@@ -2330,7 +2352,28 @@ export function Game({
       ? 'From review'
       : null;
   const lastMove = lines.filter((l) => l.kind === 'move').at(-1);
-  const decisionPanel = (float: FloatAt | undefined, rest?: { title?: string }) => (
+  const plate = matOn && Mat ? Mat.plateButtons(g, choring, commitLabel, commitDescribedBy) : null;
+  // What the mat's prompt has besides its place on the board.
+  const matFloat: Partial<FloatAt> =
+    !Mat || !place
+      ? {}
+      : Mat.matFloat(
+          g,
+          place,
+          floatAnchor,
+          <button type="button" className="btn" onClick={() => setLookAway(decisionKey)}>
+            See the board
+          </button>,
+          <Mat.SheetCards
+            g={g}
+            deco={deco}
+            focused={roving['spread'] ?? 0}
+            onFocusAt={(i) => setRoving((r) => ({ ...r, spread: i }))}
+            onCard={(h, e) => activate(h, e.detail === 0)}
+            onPreview={onPreview}
+          />,
+        );
+  const decisionPanel = (float: FloatAt | undefined, rest?: { title?: string; text?: string }) => (
     <DecisionPanel
       float={float}
       rest={rest}
@@ -2339,7 +2382,7 @@ export function Game({
       parts={parts}
       focusSignal={focusSignal}
       bodyHidden={cmode === 'tall' && !rail.stacked}
-      plate={matOn}
+      plate={plate ? [plate.left.id, plate.right.id, 'rewind-btn', 'endturn-btn'] : undefined}
       {...(noted
         ? {
             ...(commitLabel !== undefined ? { commitLabel } : {}),
@@ -2442,9 +2485,9 @@ export function Game({
                 }}
                 spread={spread}
                 spreadBack={
-                  lookOn && lookAway === decisionKey
+                  (lookOn || place === 'sheet') && lookAway === decisionKey
                     ? {
-                        label: `Show the ${lookCards.length === 1 ? 'card' : `${lookCards.length} cards`}`,
+                        label: `Show the ${lookCards.length <= 1 ? 'card' : `${lookCards.length} cards`}`,
                         onClick: () => setLookAway(null),
                       }
                     : openingOn && !openingShown
@@ -2531,15 +2574,18 @@ export function Game({
                         ? `${lastMove.actor ? `${names.player[lastMove.actor]}: ` : ''}${lastMove.text}`
                         : null
                     }
-                    thinking={ctl.thinking ? thinkingWords : null}
+                    thinking={consideringWords(g) ?? (ctl.thinking ? thinkingWords : null)}
+                    g={g}
                     chips={<GameChips rewound={ctl.session.rewound} puzzle={puzzleChip} />}
-                    {...plateButtons(g, choring, commitLabel, commitDescribedBy)}
+                    {...plate!}
+                    onWhy={(text) => setWhy({ text, at: null })}
                     onCommitIntent={onCommitIntent}
                     menuOpen={dialog?.kind === 'menu'}
                     onMenu={(b) => openDialog('menu', b)}
                     onLog={(b) => openDialog('matlog', b)}
                     note={noted && !floatDec ? <BlunderNote g={g} /> : null}
                   />
+                  <Mat.MatNotes g={g} why={why?.text ?? null} board={boardEl} />
                 </PieceBoundary>
               )}
               <div
@@ -2578,9 +2624,13 @@ export function Game({
                         ? decisionPanel(undefined, { title: 'By hand' })
                         : choreBar(undefined)
                       : floatDec && !openingShown
-                        ? decisionPanel(undefined, {})
+                        ? decisionPanel(
+                            undefined,
+                            matOn && (view.result || !mine) ? { text: 'It is on the board.' } : {},
+                          )
                         : decisionPanel(undefined)}
-                    {ctl.toast && (
+                    {/* (On the mat, at the midline: MatNotes.) */}
+                    {ctl.toast && !matOn && (
                       <p
                         className="toast"
                         style={{ top: (rail.stacked ? (coachH ? coachTop : rail.h) : decTop) - 34 }}
@@ -2716,14 +2766,20 @@ export function Game({
                   (names.hotseat || view.result.winner === me)
                 }
               />
-              {choreFloat && choreBar({ board: boardEl, anchor: choreAnchor })}
+              {choreFloat &&
+                choreBar({
+                  board: boardEl,
+                  anchor: choreAnchor,
+                  ...(matOn && Mat ? { find: Mat.besideSpot } : {}),
+                })}
               {floatDec &&
                 !openingShown &&
                 decisionPanel({
                   board: boardEl,
                   anchor: floatAnchor,
+                  ...matFloat,
                   // A battle's prompt covers neither of its two cards.
-                  ...(view.battle
+                  ...(view.battle && !view.result
                     ? {
                         avoid: `[data-handle="${view.battle.attacker}"], [data-handle="${view.battle.target}"]`,
                       }
@@ -2744,7 +2800,7 @@ export function Game({
                   onDetails={(h) => openInspector(h)}
                 />
               )}
-              {why && (
+              {why && !matOn && (
                 <div
                   className="whynot"
                   role="status"
@@ -2857,15 +2913,6 @@ function primaryEnterId(g: G): string | null {
 
 function anchorOf(handle: string): DOMRect | null {
   return document.querySelector(`[data-handle="${handle}"]`)?.getBoundingClientRect() ?? null;
-}
-
-/** The mat's preview: over the opponent's side, at the end away from the card it shows. */
-function matDock(mat: MatRects, card: DOMRect | null): Rect {
-  const { hold, menu, plate } = mat;
-  const w = 320;
-  const y = menu.y + menu.h + 4;
-  const right = !card || card.x + card.width / 2 < hold.x + hold.w / 2;
-  return { x: right ? hold.x + hold.w - w : hold.x, y, w, h: plate.y - 4 - y };
 }
 
 function placeBeside(

@@ -4,8 +4,8 @@
  * during a battle); the footer holds a secondary button and the primary at fixed coordinates.
  * It goes tall for Block, Counter, Trigger, the attack confirm, a battle in progress and picks.
  */
-import { useEffect, useRef, type ReactNode } from 'react';
-import { useBeside } from '../game/beside.ts';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useBeside, type FindSpot } from '../game/beside.ts';
 import type { Action, PlayerId } from '@optcg/engine';
 import { CardFace } from '../../art/index.ts';
 import { Arrows } from '../arrows.tsx';
@@ -51,11 +51,15 @@ export interface FootBtn {
   disabled?: boolean;
   reason?: string | undefined;
   tone?: string;
-  id?: string;
+  id?: string | undefined;
   /** Focus lands here when the decision arrives (accessibility §3.2). */
   autoFocus?: boolean;
   /** Id of an element whose text is this button's accessible description. */
   describedBy?: string;
+  /** More of the name, read and not shown (a short button on the mat). */
+  more?: string;
+  /** Why it is disabled, where there is no room for `reason`: a title and a description. */
+  title?: string | undefined;
   /** The sub-label repeats what the description says: show it, do not read it (L-SR23). */
   subSilent?: boolean;
 }
@@ -76,6 +80,16 @@ export interface FloatAt {
   anchor: string;
   /** CSS selector of what it must not cover, besides the lit cards. */
   avoid?: string;
+  /** Playmat mode: how it finds its place. */
+  find?: FindSpot;
+  /** Playmat mode: said before the question. */
+  lead?: ReactNode;
+  /** Playmat mode: a sheet from the bottom edge instead, placed so. */
+  sheet?: CSSProperties;
+  /** In a sheet: the cards to choose from, in place of a list of their names. */
+  cards?: ReactNode;
+  /** In a sheet's title row: the button that puts it away. */
+  away?: ReactNode;
 }
 
 /** The current decision's title, for the rail while its prompt is on the board. */
@@ -92,7 +106,7 @@ export function DecisionPanel({
   commitDescribedBy,
   onCommitIntent,
   tutorial = false,
-  plate = false,
+  plate,
   tutorialSlot,
   float,
   rest,
@@ -103,7 +117,7 @@ export function DecisionPanel({
    * keeps its state: this is the same component in the same place as the rail's own panel.
    * `title` replaces the decision's (a by-hand step).
    */
-  rest?: { title?: string } | undefined;
+  rest?: { title?: string; text?: string } | undefined;
   /** The prompt is on the board, beside what it concerns; absent, the panel is in the rail. */
   float?: FloatAt | undefined;
   g: G;
@@ -125,21 +139,22 @@ export function DecisionPanel({
    * "New game / Rematch" at the end (the completion screen follows).
    */
   tutorial?: boolean;
-  /** Playmat mode: End turn and Rewind are on the midline plate, so the panel has neither. */
-  plate?: boolean;
+  /** Playmat mode: the ids of the buttons the midline plate has now, so the panel has none of them. */
+  plate?: readonly (string | undefined)[] | undefined;
   /** M7 WP6: the tutorial's step card, above the decision body. */
   tutorialSlot?: ReactNode;
 }) {
   const headRef = useRef<HTMLHeadingElement>(null);
   const firstRef = useRef<HTMLDivElement>(null);
   const base00 = contentFor(g);
+  const onPlate = (b: FootBtn | undefined) => !!b?.id && !!plate?.includes(b.id);
   const base0: Content = plate
     ? {
         ...base00,
         foot: {
           ...base00.foot,
-          ...(base00.foot.secondary?.id === 'rewind-btn' ? { secondary: undefined } : {}),
-          ...(base00.foot.primary?.id === 'endturn-btn' ? { primary: undefined } : {}),
+          ...(onPlate(base00.foot.secondary) ? { secondary: undefined } : {}),
+          ...(onPlate(base00.foot.primary) ? { primary: undefined } : {}),
         },
       }
     : base00;
@@ -165,6 +180,8 @@ export function DecisionPanel({
       : base;
   useEffect(() => {
     if (focusSignal === 0 || rest) return;
+    // (The mat's battle numbers come up while the other side decides: nothing to answer.)
+    if (float && g.view.battle && !g.mine && !g.view.result) return;
     // Focus the first choice when there is one (accessibility §3.2), else the heading.
     const t = setTimeout(() => {
       const root = headRef.current?.closest('section');
@@ -173,24 +190,36 @@ export function DecisionPanel({
         ? document.querySelector<HTMLElement>('#keep-btn, #play-hand-btn')
         : null;
       const first = root?.querySelector<HTMLElement>('[data-autofocus]');
-      (spread ?? first ?? headRef.current)?.focus();
+      // The mat's plate has the button the opponent's turn waits for at Step pace.
+      const next = plate && !first ? document.getElementById('next-btn') : null;
+      (spread ?? first ?? next ?? headRef.current)?.focus();
     }, 30);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusSignal]);
   const [hh, bh, fh] = parts;
+  const sheet = float?.sheet;
   const boxRef = useRef<HTMLElement>(null);
-  const kindKey = `${g.view.decision?.kind ?? ''}|${g.ui.kind}`;
+  const battle = g.view.battle;
+  // On the mat the battle's panel is one box from the attack to the damage (for each seat its own:
+  // hotseat turns the board round).
+  const kindKey =
+    plate && battle
+      ? `${battle.attacker}|${battle.target}|${g.me}`
+      : `${g.view.decision?.kind ?? ''}|${g.ui.kind}`;
   const spot = useBeside(
     boxRef,
-    float?.board ?? null,
+    float?.sheet ? null : (float?.board ?? null),
     float?.anchor ?? '',
     `${kindKey}|${float?.anchor ?? ''}`,
     `${content.title}|${g.staging.blocker ?? ''}|${g.staging.counters.length}|${g.picks.length}`,
     { w: g.L.boardW, h: g.L.H },
     // Never over a card's own bar, nor the midline's last move and buttons where they are on the board.
-    ['.actionbar', plate && '.mat-btn, .mat-last-row', float?.avoid].filter(Boolean).join(', '),
+    ['.actionbar', plate && '.mat-btn, .mat-last-row, .spread-back', float?.avoid]
+      .filter(Boolean)
+      .join(', '),
     true,
+    float?.find,
   );
   if (rest)
     return (
@@ -210,9 +239,11 @@ export function DecisionPanel({
           {null}
           {tutorialSlot}
           <p className="subtle">
-            {rest.title
-              ? 'Do it on the board, at the pile or card it is about.'
-              : 'Answer on the board, beside the card it is about.'}
+            {rest.text
+              ? rest.text
+              : rest.title
+                ? 'Do it on the board, at the pile or card it is about.'
+                : 'Answer on the board, beside the card it is about.'}
           </p>
         </div>
         {!plate && (
@@ -230,13 +261,14 @@ export function DecisionPanel({
     <section
       id="decision"
       ref={boxRef}
-      className={`decision ${float ? 'floating' : content.tall ? 'tall' : ''}`}
+      className={`decision ${float ? 'floating' : content.tall ? 'tall' : ''}${sheet ? ' sheet' : ''}`}
       style={
-        float
+        sheet ??
+        (float
           ? spot
             ? { left: spot.left, top: spot.top, ...(spot.maxH ? { maxHeight: spot.maxH } : {}) }
             : { left: 0, top: 0, opacity: 0 }
-          : { top, height: hh + bh + fh }
+          : { top, height: hh + bh + fh })
       }
       aria-labelledby="decision-title"
       data-kind={
@@ -276,6 +308,7 @@ export function DecisionPanel({
         >
           <Arrows text={content.title} />
         </h2>
+        {float?.away}
       </div>
       <div
         className="dec-body"
@@ -283,7 +316,8 @@ export function DecisionPanel({
         ref={firstRef}
         hidden={bodyHidden}
       >
-        {g.ctl.error && (
+        {/* (On the mat a note at the midline says it when no prompt floats.) */}
+        {g.ctl.error && !(plate && !float) && (
           <p className="dec-error" role="alert">
             {g.ctl.error}
           </p>
@@ -300,35 +334,42 @@ export function DecisionPanel({
           </div>
         )}
         {tutorialSlot}
-        {content.body}
+        {float?.lead}
+        {!(float?.cards && content.pickList) && content.body}
+        {float?.cards}
         {noteSlot}
       </div>
-      <div
-        className={`dec-foot ${content.foot.equal ? 'equal' : ''}`}
-        style={float ? undefined : { height: fh }}
-        onPointerEnter={onCommitIntent}
-        onFocusCapture={onCommitIntent}
-        // Buttons only: focus mode here lets NVDA pass single-key shortcuts (`.`, `E`, `S`) to the
-        // page instead of reading them as browse-mode keys (M3 pass F2; DECISIONS 2026-11-05).
-        role={content.foot.primary || content.foot.secondary ? 'application' : undefined}
-        aria-roledescription={
-          content.foot.primary || content.foot.secondary ? 'decision actions' : undefined
-        }
-        aria-label={content.foot.primary || content.foot.secondary ? 'Decision actions' : undefined}
-      >
-        {content.foot.secondary ? (
-          <FootButton b={content.foot.secondary} primary={false} />
-        ) : (
-          <span className="grow" />
-        )}
-        {content.foot.primary && <FootButton b={content.foot.primary} primary />}
-      </div>
+      {/* (The mat's plate may have all of them.) */}
+      {!(plate && !content.foot.primary && !content.foot.secondary) && (
+        <div
+          className={`dec-foot ${content.foot.equal ? 'equal' : ''}`}
+          style={float ? undefined : { height: fh }}
+          onPointerEnter={onCommitIntent}
+          onFocusCapture={onCommitIntent}
+          // Buttons only: focus mode here lets NVDA pass single-key shortcuts (`.`, `E`, `S`) to the
+          // page instead of reading them as browse-mode keys (M3 pass F2; DECISIONS 2026-11-05).
+          role={content.foot.primary || content.foot.secondary ? 'application' : undefined}
+          aria-roledescription={
+            content.foot.primary || content.foot.secondary ? 'decision actions' : undefined
+          }
+          aria-label={
+            content.foot.primary || content.foot.secondary ? 'Decision actions' : undefined
+          }
+        >
+          {content.foot.secondary ? (
+            <FootButton b={content.foot.secondary} primary={false} />
+          ) : (
+            <span className="grow" />
+          )}
+          {content.foot.primary && <FootButton b={content.foot.primary} primary />}
+        </div>
+      )}
     </section>
   );
 }
 
 /** The commit button with the blunder warning's label and description, when there is a warning. */
-function withCommit(
+export function withCommit(
   b: FootBtn,
   label: string | undefined,
   describedBy: string | undefined,
@@ -361,13 +402,16 @@ export function FootButton({
       className={`btn big ${(primary && b.tone !== 'quiet') || b.tone === 'primary' ? 'primary' : ''} ${b.tone === 'warn' ? 'warn' : ''}`}
       aria-disabled={disabled || undefined}
       aria-describedby={b.describedBy}
+      title={b.title}
       aria-keyshortcuts={b.key && b.key.length === 1 ? b.key : undefined}
       onClick={() => {
         if (!disabled) b.onClick?.();
       }}
     >
       <span className="lbl2">
-        {b.label} {b.key && <kbd aria-hidden="true">{b.key}</kbd>}
+        {b.label}
+        {b.more && <span className="sr-only">{b.more}</span>}{' '}
+        {b.key && <kbd aria-hidden="true">{b.key}</kbd>}
       </span>
       {(b.sub || (disabled && b.reason)) && (
         <span className="sub" aria-hidden={b.subSilent && !disabled ? 'true' : undefined}>
@@ -385,6 +429,8 @@ interface Content {
   body: ReactNode;
   foot: Foot;
   tall: boolean;
+  /** The body is a list of the cards to choose from: a sheet that shows them has no use for it. */
+  pickList?: boolean;
 }
 
 /**
@@ -411,7 +457,7 @@ function contentFor(g: G): Content {
   };
 }
 
-function rewindButton(g: G): FootBtn {
+export function rewindButton(g: G): FootBtn {
   return {
     label: '⟲ Rewind',
     key: 'U',
@@ -422,7 +468,7 @@ function rewindButton(g: G): FootBtn {
 }
 
 /** End turn in your Main phase: what it leaves unused, and what holds it. */
-function endTurnButton(g: G): FootBtn {
+export function endTurnButton(g: G): FootBtn {
   const { legal, ctl } = g;
   const held = legal.endTurn ? undefined : ctl.config.tutorial?.endTurnHeld;
   return {
@@ -440,43 +486,44 @@ function endTurnButton(g: G): FootBtn {
   };
 }
 
-/**
- * Playmat mode: what End turn (the plate's button and its key) waits for, or null when it is live.
- * An attack being aimed counts: a tap meant for a target must not end the turn. `steps`: by-hand
- * steps are pending.
- */
-export function endTurnWaits(g: G, steps: boolean): string | null {
-  const { view } = g;
-  if (view.result) return 'the game is over';
-  if (steps) return 'after these steps';
-  if (g.mine)
-    return g.floating || g.ui.kind === 'target' || view.decision?.kind !== 'main'
-      ? 'after this choice'
-      : null;
-  return view.turn.activePlayer === g.me ? 'after their choice' : 'on your turn';
-}
-
-/**
- * Playmat mode: the panel's End turn and Rewind for the midline plate. They stay in place all game,
- * and End turn says what it waits for.
- */
-export function plateButtons(
-  g: G,
-  steps: boolean,
-  commitLabel: string | undefined,
-  commitDescribedBy: string | undefined,
-): { endTurn: FootBtn; rewind: FootBtn } {
-  const wait = endTurnWaits(g, steps);
-  const end = endTurnButton(g);
-  const rewind = rewindButton(g);
-  return {
-    endTurn:
-      wait === null
-        ? withCommit(end, commitLabel, commitDescribedBy)
-        : { ...end, disabled: true, reason: wait },
-    rewind: { ...rewind, disabled: rewind.disabled || !g.ctl.canRewind() },
-  };
-}
+export const cancelAim = (g: G): FootBtn => ({
+  label: 'Cancel',
+  key: 'Esc',
+  onClick: () => g.setUi({ kind: 'idle' }),
+  id: 'cancel-btn',
+});
+export const donDone = (g: G): FootBtn => ({
+  label: 'Done',
+  key: 'Esc',
+  sub: `${g.view.don[g.me].active} DON!! left to give`,
+  onClick: () => g.setUi({ kind: 'idle' }),
+  id: 'don-done',
+});
+/** Step pace: the primary is "Next move" (board.md §5.3, M3-19). */
+export const nextButton = ({ ctl }: G): FootBtn => ({
+  label: 'Next move',
+  key: '.',
+  sub: ctl.stepWaiting ? 'the AI waits for you' : 'the AI is moving',
+  onClick: () => ctl.nextMove(),
+  disabled: !ctl.stepWaiting,
+  id: 'next-btn',
+  // Focus lands here, inside the footer's role="application", so NVDA passes
+  // `.` through; on the heading browse mode takes it (M3 re-run F15).
+  autoFocus: true,
+});
+export const skipButton = ({ ctl }: G): FootBtn => ({
+  label: 'Skip to my decision',
+  key: 'S',
+  onClick: () => ctl.skip(),
+  disabled: ctl.skipping,
+  id: 'skip-btn',
+});
+export const pauseButton = ({ ctl }: G): FootBtn => ({
+  label: ctl.paused ? 'Resume' : 'Pause',
+  key: 'K',
+  onClick: () => ctl.togglePause(),
+  id: 'pause-btn',
+});
 
 function contentInner(g: G): Content {
   const { view, ctl, legal, names } = g;
@@ -507,11 +554,19 @@ function contentInner(g: G): Content {
               ✓ Solved: you won on the turn it was cut from.
             </p>
           )}
-          {g.onReview && (
-            <p>
-              <button type="button" className="btn small" id="review-btn" onClick={g.onReview}>
-                {g.reviewLabel ?? 'Review this game'}
-              </button>
+          {(g.onReview || g.L.mat) && (
+            <p className="after-game">
+              {g.onReview && (
+                <button type="button" className="btn small" id="review-btn" onClick={g.onReview}>
+                  {g.reviewLabel ?? 'Review this game'}
+                </button>
+              )}
+              {/* (The rail has its own way home.) */}
+              {g.L.mat && (
+                <button type="button" className="btn small" id="home-btn" onClick={g.onHome}>
+                  Home
+                </button>
+              )}
             </p>
           )}
         </div>
@@ -730,6 +785,7 @@ function contentInner(g: G): Content {
       const keep = () =>
         g.ctl.actSequence(legal.order.slice(0, -1).map((a) => ({ ...a }) as Action));
       return {
+        pickList: cardsToPlace,
         title: cardsToPlace ? 'Order the cards' : 'Choose what resolves first',
         tall,
         body: (
@@ -794,34 +850,21 @@ function mull(g: G, redraw: boolean) {
 // Waiting: the opponent's turn and the AI's decisions (board.md §5.3, flows F21)
 // ---------------------------------------------------------------------------------------------
 
+/** The AI's beat before a decision on your turn, in words; null when it is not in one. */
+export function consideringWords({ ctl, view, names }: G): string | null {
+  const c = ctl.considering;
+  if (!c || !view.decision) return null;
+  return `${names.player[view.decision.player]} is considering${c === 'block' ? ' a block' : c === 'counter' ? ' Counters' : c === 'trigger' ? ' its Life card' : ''}…`;
+}
+
 function waitingContent(g: G, tall: boolean, rewind: NonNullable<Foot['secondary']>): Content {
   const { ctl, view, names } = g;
   const d = view.decision;
   const who = d ? names.player[d.player] : '';
   const aiTurn = view.turn.activePlayer !== g.me;
-  const status = ctl.considering
-    ? `${who} is considering${ctl.considering === 'block' ? ' a block' : ctl.considering === 'counter' ? ' Counters' : ctl.considering === 'trigger' ? ' its Life card' : ''}…`
-    : ctl.thinking
-      ? `${who} is thinking…`
-      : d
-        ? waitingWords(d.kind, who)
-        : '';
-  const speed = (
-    <div className="speed" role="radiogroup" aria-label="AI speed">
-      {SPEEDS.map((s) => (
-        <button
-          key={String(s)}
-          type="button"
-          role="radio"
-          aria-checked={ctl.speed === s}
-          className="seg"
-          onClick={() => ctl.setSpeed(s)}
-        >
-          {speedLabel(s)}
-        </button>
-      ))}
-    </div>
-  );
+  const status =
+    consideringWords(g) ??
+    (ctl.thinking ? `${who} is thinking…` : d ? waitingWords(d.kind, who) : '');
   const battle = view.battle ? <BattleNumbers g={g} sim={null} perspective="watch" /> : null;
   return {
     title: ctl.curtainFor
@@ -843,52 +886,41 @@ function waitingContent(g: G, tall: boolean, rewind: NonNullable<Foot['secondary
         {ctl.activity && !view.battle && !ctl.thinking && (
           <p className="subtle">Last: {ctl.activity}</p>
         )}
-        {aiTurn && !names.hotseat && speed}
+        {/* (On the mat, the menu has it.) */}
+        {aiTurn && !names.hotseat && !(g.L.mat && view.battle) && <SpeedPicker g={g} />}
       </div>
     ),
     foot:
       aiTurn && !names.hotseat
         ? {
             ...(ctl.speed === 'step'
-              ? {
-                  // Step pace: the primary is "Next move" (board.md §5.3, M3-19).
-                  secondary: {
-                    label: 'Skip to my decision',
-                    key: 'S',
-                    onClick: () => ctl.skip(),
-                    disabled: ctl.skipping,
-                    id: 'skip-btn',
-                  },
-                  primary: {
-                    label: 'Next move',
-                    key: '.',
-                    sub: ctl.stepWaiting ? 'the AI waits for you' : 'the AI is moving',
-                    onClick: () => ctl.nextMove(),
-                    disabled: !ctl.stepWaiting,
-                    id: 'next-btn',
-                    // Focus lands here, inside the footer's role="application", so NVDA passes
-                    // `.` through; on the heading browse mode takes it (M3 re-run F15).
-                    autoFocus: true,
-                  },
-                }
+              ? { secondary: skipButton(g), primary: nextButton(g) }
               : {
-                  secondary: {
-                    label: ctl.paused ? 'Resume' : 'Pause',
-                    key: 'K',
-                    onClick: () => ctl.togglePause(),
-                  },
-                  primary: {
-                    label: 'Skip to my decision',
-                    key: 'S',
-                    sub: 'stops when you have a choice',
-                    onClick: () => ctl.skip(),
-                    disabled: ctl.skipping,
-                    id: 'skip-btn',
-                  },
+                  secondary: pauseButton(g),
+                  primary: { ...skipButton(g), sub: 'stops when you have a choice' },
                 }),
           }
         : { secondary: rewind },
   };
+}
+
+export function SpeedPicker({ g: { ctl } }: { g: G }) {
+  return (
+    <div className="speed" role="radiogroup" aria-label="AI speed">
+      {SPEEDS.map((s) => (
+        <button
+          key={String(s)}
+          type="button"
+          role="radio"
+          aria-checked={ctl.speed === s}
+          className="seg"
+          onClick={() => ctl.setSpeed(s)}
+        >
+          {speedLabel(s)}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 function waitingWords(kind: string, who: string): string {
@@ -963,7 +995,7 @@ function mainContent(g: G, rewind: NonNullable<Foot['secondary']>): Content {
         </div>
       ),
       foot: {
-        secondary: { label: 'Cancel', key: 'Esc', onClick: () => g.setUi({ kind: 'idle' }) },
+        secondary: cancelAim(g),
       },
     };
   }
@@ -1001,13 +1033,7 @@ function mainContent(g: G, rewind: NonNullable<Foot['secondary']>): Content {
       ),
       foot: {
         secondary: rewind,
-        primary: {
-          label: 'Done',
-          key: 'Esc',
-          sub: `${active} DON!! left to give`,
-          onClick: () => g.setUi({ kind: 'idle' }),
-          id: 'don-done',
-        },
+        primary: donDone(g),
       },
     };
   }
@@ -1158,7 +1184,7 @@ function targetWords(g: G, handle: string): string {
 // Battle panel (board.md §3.10)
 // ---------------------------------------------------------------------------------------------
 
-function BattleNumbers({
+export function BattleNumbers({
   g,
   sim,
   perspective,
@@ -1232,7 +1258,7 @@ function breakdown(base: number, don: number, now: number, ownersTurn: boolean):
 }
 const MINUS = '−';
 
-function findCard(g: G, handle: string) {
+export function findCard(g: G, handle: string) {
   for (const p of ['p1', 'p2'] as PlayerId[])
     for (const z of Object.values(g.view.zones[p])) {
       const c = z.find((x) => x.handle === handle);
@@ -2050,6 +2076,7 @@ function chooseContent(g: G): Content {
   const ready = chosen.length >= min && chosen.length <= max;
   const commit = () => commitPicks(g);
   return {
+    pickList: true,
     title: makingRoom ? `Make room for ${playing ?? 'the new Character'}` : 'Choose',
     tall: true,
     body: (

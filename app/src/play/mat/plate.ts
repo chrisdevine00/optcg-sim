@@ -1,0 +1,69 @@
+/** What the midline plate's two buttons are now (MatPlate.tsx draws them). */
+import type { G } from '../game/ui.ts';
+import {
+  cancelAim,
+  donDone,
+  endTurnButton,
+  nextButton,
+  pauseButton,
+  rewindButton,
+  skipButton,
+  withCommit,
+  type FootBtn,
+} from '../rail/Decision.tsx';
+
+/**
+ * What End turn (the plate's button and its key) waits for, or null when it is live.
+ * An attack being aimed or DON!! being given counts: a tap meant for a card must not end the turn.
+ * `steps`: by-hand steps are pending.
+ */
+export function endTurnWaits(g: G, steps: boolean): string | null {
+  const { view } = g;
+  if (view.result) return 'the game is over';
+  if (steps) return 'after these steps';
+  if (g.mine)
+    return g.floating || aiming(g) || view.decision?.kind !== 'main' ? 'after this choice' : null;
+  return view.turn.activePlayer === g.me ? 'after their choice' : 'on your turn';
+}
+
+/** Aiming an attack or giving DON!!: what the next tap is for. */
+const aiming = (g: G) => ['target', 'don', 'count'].includes(g.ui.kind);
+
+/**
+ * They are the panel's own when what they do has no
+ * card to sit beside: Next move and Skip in the opponent's turn, Done or Cancel while aiming. Else
+ * End turn, which says what it waits for, and Rewind, which says why it is off.
+ */
+export function plateButtons(
+  g: G,
+  steps: boolean,
+  commitLabel: string | undefined,
+  commitDescribedBy: string | undefined,
+): { right: FootBtn; left: FootBtn } {
+  const { ctl, view } = g;
+  const wait = endTurnWaits(g, steps);
+  const end = endTurnButton(g);
+  const rewind = rewindButton(g);
+  const watching = !g.mine && !steps && !view.result && !ctl.hotseat && !ctl.newHand;
+  const theirTurn = watching && view.turn.activePlayer !== g.me;
+  const noRewind = rewind.disabled
+    ? 'Nothing to rewind yet.'
+    : ctl.canRewind()
+      ? undefined
+      : 'Rewind is unavailable while a hand is hidden.';
+  const right = (): FootBtn => {
+    if (g.mine && !steps && view.decision?.kind === 'main' && aiming(g))
+      return g.ui.kind === 'don' ? donDone(g) : cancelAim(g);
+    if (watching && ctl.paused) return { ...pauseButton(g), sub: 'the game is paused' };
+    if (theirTurn && ctl.speed === 'step') return nextButton(g);
+    return wait === null
+      ? withCommit(end, commitLabel, commitDescribedBy)
+      : { ...end, disabled: true, reason: wait };
+  };
+  return {
+    right: right(),
+    left: theirTurn
+      ? { ...skipButton(g), label: 'Skip', more: ' to my decision' }
+      : { ...rewind, disabled: !!noRewind, title: noRewind },
+  };
+}

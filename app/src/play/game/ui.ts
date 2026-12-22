@@ -1,7 +1,7 @@
 /** Board interaction modes (board.md §4.2, accessibility.md §3.2). */
 import type { ComboNow } from '../../train/combos.ts';
 import type { Card } from '@optcg/cards';
-import type { Action, PlayerId, ProjectedView } from '@optcg/engine';
+import type { Action, PlayerId, ProjectedView, ViewCard } from '@optcg/engine';
 import type { Layout } from '../board/layout.ts';
 import type { GameController } from './controller.ts';
 import type { Legal } from './legal.ts';
@@ -62,6 +62,11 @@ export interface G {
    * keeps the log and End turn (owner, 2026-12-09; D2). Its body is then the compact one.
    */
   floating?: boolean;
+  /**
+   * The cards an effect shows this player to choose from, put in order or just read (a search, a
+   * trash).
+   */
+  looked: readonly ViewCard[];
   /** The opening hand (or the new hand) is a spread on the board with its answers under it. */
   openingSpread?: boolean;
   whyText: (text: string | null) => void;
