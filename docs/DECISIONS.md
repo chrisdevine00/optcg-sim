@@ -2,6 +2,15 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-22 — Waiting, rewind, ending and rematch in a friend game's room (friend play)
+
+- **One end per game:** `over` is saved in the same transaction as the move that ends the game, and nothing changes the game afterwards. An `ended` or `updated` game has no winner: its result is `{ draw: 'bothLost' }` in form only, and the reason says it is unfinished. The turn snapshots and the final position are saved with the end, so a player who comes back after a later deploy gets the same record. A game an update made unplayable sends what was stored, without snapshots, and is never replayed.
+- **Waiting** is counted from when the decision began (the last move, rewind or start), by the server's clock, whether or not either player was connected. `waiting` carries the server's `now`, so a client with a wrong clock can still count the 3 minutes. Counting only while the waiting player is connected was rejected: every short Wi-Fi drop would start their 3 minutes again, and an ended game is only unfinished, not lost.
+- **Rewind:** one ask at a time; any applied move, by either seat, cancels it; it survives both players leaving. The remembered acts at or past the point gone back to are dropped, because the action count repeats from there.
+- **Nothing is left of a deleted room**, not even a mark that it existed, so a socket to a room with no game is accepted and answered with `over` (a browser cannot read an HTTP status on a WebSocket). A game id cannot be made up: the runtime checks it.
+- **The group** is called only from the room's alarm, one call at a time, 10 seconds at most, so it can never delay a player. A failed call is made again after 15 seconds, doubling to an hour, for 7 days. For a rematch the room makes the new game's id itself and saves it before it asks; every repeat names the same id, so there can be only one new game. Letting the group make the id was rejected: an answer lost on the way would make a second game unless the group kept a memory of every rematch.
+- **`saved` from both seats deletes the room**, so a client says it when its player leaves the result screen, not when the save finishes; otherwise Rematch would be gone before anyone could press it. A rematch that was asked for or made keeps the room 10 minutes more, and one still being made keeps it until it is made; 7 days after the end is the limit for all.
+
 ## 2026-12-22 — How a friend game's room works (friend play)
 
 - **Automatic answers:** after the start and after every move, the server gives each forced answer the engine allows with another person watching (`GameSession.autoSkip(true)`, the hotseat rule), so a remote game flows like hotseat. A Counter window with cards in hand and a damage decision are always asked, even with nothing to choose, because skipping them would tell the other player so. The skips are saved with the move they follow and marked (`auto`), so a rebuilt game is the same.

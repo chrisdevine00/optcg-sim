@@ -41,6 +41,8 @@ export type RefusalCode =
   | 'busy'
   | 'update-required'
   | 'limit'
+  | 'not-yet'
+  | 'no-rewind'
   | 'over';
 
 export interface Refused {
@@ -89,18 +91,37 @@ export type GameClientMsg =
    * it. An act already applied is answered with a fresh `state`.
    */
   | { t: 'act'; action: Action; intentId: string; at: number }
+  /** Back to the asker's own last decision. The other seat answers; any move meanwhile cancels it. */
   | { t: 'rewind-ask' }
   | { t: 'rewind-answer'; accept: boolean }
+  /** Before the start: cancel the game, at any time. After it: only after waiting 3 minutes. */
   | { t: 'end' }
+  /** After `over`. The new game is made once both seats asked. */
   | { t: 'rematch' }
+  /**
+   * This seat has the record and is done with the room: after both seats said so the room is deleted,
+   * and a rematch can no longer be asked for. So not before the player leaves the result screen.
+   */
   | { t: 'saved' };
 
 export type GameServerMsg =
   | { t: 'state'; seat: PlayerId; snapshot: SeatSnapshot }
-  | { t: 'waiting'; for: string; connected: boolean; since: number }
+  /**
+   * To the seat that is not deciding: the decider is away, or has not acted for 10 seconds. It holds
+   * until a `state` with another `actionCount`, or `over`. `since` is when the decision began and
+   * `now` when this was sent, both by the server's clock, which decides when `end` is allowed.
+   */
+  | { t: 'waiting'; for: string; connected: boolean; since: number; now: number }
+  /** To the seat that must answer. Also repeated to either seat that comes back or asks meanwhile. */
   | { t: 'rewind-asked'; by: string }
+  /** To both seats. After `accept: true` comes the new `state`. */
   | { t: 'rewind-answered'; accept: boolean }
-  /** The full record: sent only once the game is over. */
+  /** The game was ended before it started: there is no record, and the room is gone. */
+  | { t: 'cancelled' }
+  /**
+   * The full record: sent only once the game is over, and again to a seat that comes back. With
+   * `ended` and `updated` nobody won: the result is a draw in form only, and the game is unfinished.
+   */
   | { t: 'over'; result: GameResult; reason: 'rules' | 'ended' | 'updated'; record: SessionRecord }
   | { t: 'rematch-ready'; game: string }
   | Refused;

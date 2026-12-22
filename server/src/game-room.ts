@@ -11,7 +11,11 @@
  *   write is safe. No player ever sees a move the room could forget.
  *
  * Secret until the game is over: `setup.entropy`, the session, its record and any state hash. They are
- * never sent, and nothing about a failure is logged but that there was one.
+ * never sent before `over`, and nothing about a failure is logged but that there was one.
+ *
+ * A game ends once: `over` is saved with the move that ends it, and nothing changes the game after
+ * that. What the room does unasked (timing.ts) and all it says to its group (group-link.ts) happens
+ * in `alarm()`, so a slow group never holds up a player.
  */
 import { DurableObject } from 'cloudflare:workers';
 import {
@@ -20,55 +24,31 @@ import {
   type Action,
   type CardLookup,
   type DeckSpec,
-  type GameSetup,
   type PlayerId,
 } from '@optcg/engine';
-import { GameSession, type SessionRecord } from '../../app/src/session/index.ts';
+import { GameSession } from '../../app/src/session/index.ts';
 import { ready } from './cards.ts';
 import { readGameMessage } from './game-message.ts';
+import { callGroup } from './group-link.ts';
 import type { Env } from './index.ts';
 import type { ChallengeFormat, GameClientMsg, GameServerMsg, RefusalCode } from './protocol.ts';
 import { refusal } from './refusals.ts';
+import {
+  HUMANS,
+  RoomStore,
+  type Over,
+  type RoomInit,
+  type SeatDeck,
+  type Stored,
+} from './room-store.ts';
 import { snapshotFor } from './snapshot.ts';
-
-/** What `GroupRoom` posts to `/init` when a challenge is accepted. */
-export interface RoomInit {
-  seats: Record<PlayerId, { token: string; name: string }>;
-  /** The group's hash. */
-  group: string;
-  format: ChallengeFormat;
-}
-
-/**
- * An applied act: a resend repeats all of it. The actions of one move share the id, so the id alone would
- * take the second of them for a resend. A rewind (Task 4) must drop those at or after the point it
- * goes back to, since `at` counts from there again.
- */
-interface AppliedIntent {
-  id: string;
-  at: number;
-  /** As the client sent it: something else under the same id and `at` is not a resend. */
-  action: Action;
-}
-
-/** The storage keys. `decks` exists only until the game starts; the keys after it only from then. */
-interface Stored extends RoomInit {
-  createdAt: number;
-  decks: Partial<Record<PlayerId, DeckSpec>>;
-  setup: Omit<GameSetup, 'cards'>;
-  /** The engine, cards and scripts the game was started under. */
-  versions: SessionRecord['versions'];
-  actions: readonly Action[];
-  /** Indexes in `actions` that were automatic answers. */
-  auto: readonly number[];
-  rewinds: SessionRecord['rewinds'];
-  intents: Record<PlayerId, AppliedIntent[]>;
-}
+import { dueTimes, IDLE_MS, WAIT_BEFORE_END_MS } from './timing.ts';
 
 /** Applied acts remembered per seat, to know a resend. */
 const INTENTS_KEPT = 50;
-const HUMANS = { p1: 'human', p2: 'human' } as const;
 const SEATS = ['p1', 'p2'] as const;
+/** The pause after a failure in what the room does unasked. */
+const ALARM_RETRY_MS = 60_000;
 
 type Message<T extends GameClientMsg['t']> = Extract<GameClientMsg, { t: T }>;
 
@@ -98,9 +78,13 @@ export async function openGame(env: Env, id: string, request: Request): Promise<
 export class GameRoom extends DurableObject<Env> {
   /** The game, while this instance lives. Read it through `game()`. */
   private session: GameSession | undefined;
+  private readonly store: RoomStore;
+  /** When the alarm is set for, if this instance set it. */
+  private alarmAt: number | undefined;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
+    this.store = new RoomStore(ctx.storage);
     // Answered by the runtime: a client can check its connection without waking the room.
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
@@ -110,7 +94,9 @@ export class GameRoom extends DurableObject<Env> {
     const { pathname } = new URL(request.url);
     if (pathname === '/init' && request.method === 'POST')
       return this.init((await request.json()) as RoomInit);
-    if (pathname === '/socket' && this.read('seats')) {
+    // Also where there is no game: a room that was cancelled or deleted keeps nothing, not even that
+    // it was, and `receive` tells its players that the game is over.
+    if (pathname === '/socket') {
       const { 0: client, 1: server } = new WebSocketPair();
       this.ctx.acceptWebSocket(server);
       return new Response(null, { status: 101, webSocket: client });
@@ -125,6 +111,7 @@ export class GameRoom extends DurableObject<Env> {
     const lookup = await ready;
     try {
       this.receive(ws, msg, lookup);
+      this.settle();
     } catch {
       // Memory may be ahead of storage: forget it, and let the client come back to what was saved.
       // The error itself may name hidden cards.
@@ -134,41 +121,108 @@ export class GameRoom extends DurableObject<Env> {
     }
   }
 
+  override webSocketClose(ws: WebSocket): void {
+    this.settle(ws);
+  }
+
+  override webSocketError(ws: WebSocket): void {
+    this.settle(ws);
+  }
+
+  /** Does whatever is due. It may come early, late or twice, but never while it still runs. */
+  override async alarm(): Promise<void> {
+    this.alarmAt = undefined;
+    try {
+      if ((this.store.read('retry')?.at ?? Infinity) <= Date.now())
+        await callGroup(this.env, this.ctx.id.toString(), this.store, (msg) => this.tell(msg));
+      this.settle();
+    } catch {
+      // Not passed on: the runtime tries a failing alarm only a few times, and then the room would
+      // never be deleted.
+      this.session = undefined;
+      console.error('GameRoom: an alarm failed');
+      await this.ctx.storage.setAlarm(Date.now() + ALARM_RETRY_MS);
+    }
+  }
+
   private receive(ws: WebSocket, msg: GameClientMsg, lookup: CardLookup): void {
+    if (!this.store.read('seats')) return this.refuse(ws, 'over');
     if (msg.t === 'hello') return this.hello(ws, msg, lookup);
     const seat = seatOf(ws);
     if (!seat) return this.refuse(ws, 'not-a-player');
+    this.store.write({ seen: Date.now() });
     switch (msg.t) {
       case 'deck':
         return this.deck(ws, seat, msg, lookup);
       case 'act':
         return this.act(ws, seat, msg, lookup);
-      default:
-        // Rewind, ending, rematch and saving: Task 4.
-        return;
+      case 'rewind-ask':
+        return this.askRewind(ws, seat, lookup);
+      case 'rewind-answer':
+        return this.answerRewind(ws, seat, msg.accept, lookup);
+      case 'end':
+        return this.end(ws, seat, lookup);
+      case 'rematch':
+        return this.rematch(ws, seat);
+      case 'saved':
+        return this.saved(ws, seat);
     }
   }
 
+  /**
+   * After everything that happens: deletes the room if it is time, tells the waiting player what is
+   * new (`gone` is a socket that is closing), and sets the alarm for what comes next.
+   */
+  private settle(gone?: WebSocket): void {
+    if (dueTimes(this.store).remove <= Date.now()) this.remove();
+    this.tellWaiting(gone);
+    const next = Math.min(...Object.values(dueTimes(this.store)));
+    if (next === this.alarmAt || next === Infinity) return;
+    this.alarmAt = next;
+    // Not awaited: the runtime holds everything sent until the write is safe.
+    void this.ctx.storage.setAlarm(next);
+  }
+
   // -------------------------------------------------------------------------------------------
-  // Messages
+  // Starting
   // -------------------------------------------------------------------------------------------
 
-  private init(init: RoomInit): Response {
-    if (this.read('seats')) return new Response('Already made', { status: 409 });
-    const { seats, group, format } = init;
-    this.write({ seats, group, format, createdAt: Date.now() });
+  private async init({ seats, group, format, decks }: RoomInit): Promise<Response> {
+    const lookup = await ready;
+    if (this.store.read('seats')) return new Response('Already made', { status: 409 });
+    const now = Date.now();
+    try {
+      // The seats go in with the start: a room that failed half way would answer 409 from then on.
+      this.ctx.storage.transactionSync(() => {
+        this.store.write({ seats, group, format, createdAt: now, seen: now });
+        // A deck this build no longer allows is left out, and its player sends one as for any game.
+        for (const seat of SEATS)
+          if (decks && legal(decks[seat], format, lookup)) this.addDeck(seat, decks[seat], lookup);
+      });
+    } catch {
+      this.session = undefined;
+      console.error('GameRoom: a game could not be made');
+      return new Response('Not made', { status: 500 });
+    }
+    this.settle();
     return new Response(null, { status: 204 });
   }
 
   private hello(ws: WebSocket, { token, stamp }: Message<'hello'>, lookup: CardLookup): void {
-    const seats = this.read('seats');
+    const seats = this.store.read('seats');
     const seat = SEATS.find((p) => seats?.[p].token === token);
     if (!seat) return this.refuse(ws, 'not-a-player');
+    this.store.write({ seen: Date.now() });
     if (stamp.engine !== ENGINE_VERSION || stamp.data !== this.env.DATA_VERSION)
       return this.refuse(ws, 'update-required');
     ws.serializeAttachment({ seat });
     // Before both decks are in there is nothing to show yet.
-    if (this.read('setup')) this.show(ws, seat, lookup);
+    if (!this.store.read('setup')) return;
+    this.show(ws, seat, lookup);
+    const asker = this.store.read('ask');
+    if (asker) send(ws, this.askedBy(asker));
+    // What the seat was told before goes to this socket too, unless there is news for all of them.
+    if (this.store.read('clock')?.told !== undefined && !this.tellWaiting()) this.sendWaiting([ws]);
   }
 
   private deck(
@@ -177,14 +231,22 @@ export class GameRoom extends DurableObject<Env> {
     { deck, pool }: Message<'deck'>,
     lookup: CardLookup,
   ): void {
-    if (this.read('setup')) return this.show(ws, seat, lookup);
-    const format = this.read('format')!;
-    const opened = format === 'sealed' ? pool : undefined;
-    if (deckIssues(deck, lookup, format, undefined, opened).length > 0)
+    if (this.store.read('setup')) return this.show(ws, seat, lookup);
+    if (!legal({ deck, pool }, this.store.read('format')!, lookup))
       return this.refuse(ws, 'bad-deck');
-    const decks = { ...this.read('decks'), [seat]: deck };
+    this.addDeck(seat, { deck, pool }, lookup);
+    if (this.session) this.showAll(this.session);
+  }
+
+  /** Save a seat's legal deck, and start the game if it is the second. */
+  private addDeck(seat: PlayerId, { deck, pool }: SeatDeck, lookup: CardLookup): void {
+    const format = this.store.read('format')!;
+    const decks = { ...this.store.read('decks'), [seat]: deck };
+    this.store.write({
+      decks,
+      ...(format === 'sealed' ? { pools: { ...this.store.read('pools'), [seat]: pool } } : {}),
+    });
     if (decks.p1 && decks.p2) this.start({ p1: decks.p1, p2: decks.p2 }, format, lookup);
-    else this.write({ decks });
   }
 
   private start(
@@ -202,15 +264,16 @@ export class GameRoom extends DurableObject<Env> {
     const session = new GameSession(lookup, { setup }, HUMANS);
     this.session = session;
     answerForced(session);
-    this.save(session, {
-      setup,
-      versions: session.versions,
-      rewinds: [],
-      intents: { p1: [], p2: [] },
-    });
-    this.ctx.storage.kv.delete('decks');
-    this.showAll(session);
+    this.save(
+      session,
+      { setup, versions: session.versions, rewinds: [], intents: { p1: [], p2: [] } },
+      ['decks'],
+    );
   }
+
+  // -------------------------------------------------------------------------------------------
+  // Playing
+  // -------------------------------------------------------------------------------------------
 
   private act(
     ws: WebSocket,
@@ -218,22 +281,21 @@ export class GameRoom extends DurableObject<Env> {
     { action, intentId, at }: Message<'act'>,
     lookup: CardLookup,
   ): void {
-    if (!this.read('setup')) return this.refuse(ws, 'not-your-decision');
-    const session = this.game(lookup);
-    if (!session) return this.refuse(ws, 'over');
-    const intents = this.read('intents')!;
+    if (!this.store.read('setup')) return this.refuse(ws, 'not-your-decision');
+    const intents = this.store.read('intents')!;
     // First of all: a resend of an applied act has an old `at`, and may have ended the game.
     // Anything else under that id and `at` goes on, and is stale.
     const applied = intents[seat].find((x) => x.id === intentId && x.at === at);
     if (applied && sameAction(applied.action, action)) return this.show(ws, seat, lookup);
-    const decider = session.decider();
-    if (!decider) return this.refuse(ws, 'over');
+    const session = this.running(ws, lookup);
+    if (!session) return;
     if (at !== session.actionCount) {
       this.refuse(ws, 'stale');
       return this.show(ws, seat, lookup);
     }
     // Either player may concede at any time; the engine allows it.
-    if (seat !== decider && action.type !== 'concede') return this.refuse(ws, 'not-your-decision');
+    if (seat !== session.decider() && action.type !== 'concede')
+      return this.refuse(ws, 'not-your-decision');
     if (!session.apply(seat, action, intentId).ok) {
       // Nothing changed either way, but a move this seat was offered should have worked.
       if (session.view(seat).actions.some((a) => sameAction(a, action)))
@@ -241,31 +303,191 @@ export class GameRoom extends DurableObject<Env> {
       return this.refuse(ws, 'illegal');
     }
     answerForced(session);
+    const asker = this.store.read('ask');
     this.save(session, {
       intents: {
         ...intents,
         [seat]: [...intents[seat], { id: intentId, at, action }].slice(-INTENTS_KEPT),
       },
     });
+    if (asker) this.tell({ t: 'rewind-answered', accept: false });
     this.showAll(session);
+    if (this.store.read('over')) this.tell(this.overMsg());
+  }
+
+  private askRewind(ws: WebSocket, seat: PlayerId, lookup: CardLookup): void {
+    const session = this.running(ws, lookup);
+    if (!session) return;
+    const pending = this.store.read('ask');
+    // One at a time, whoever asks: a second player who asks is shown the first one's, to answer it.
+    if (pending) return send(ws, this.askedBy(pending));
+    if (!session.moves().some((m) => m.player === seat && !m.auto))
+      return this.refuse(ws, 'no-rewind');
+    this.store.write({ ask: seat });
+    this.tell(this.askedBy(seat), other(seat));
+  }
+
+  private answerRewind(ws: WebSocket, seat: PlayerId, accept: boolean, lookup: CardLookup): void {
+    const session = this.running(ws, lookup);
+    if (!session) return;
+    const asker = this.store.read('ask');
+    if (!asker) {
+      // A move, or this seat's other device, was first.
+      this.refuse(ws, 'stale');
+      return this.show(ws, seat, lookup);
+    }
+    if (seat === asker) return this.refuse(ws, 'not-your-decision');
+    if (!accept) {
+      this.store.write({}, ['ask']);
+      return this.tell({ t: 'rewind-answered', accept });
+    }
+    // No move came since the ask (it would have ended it), so this is still the point meant then.
+    session.backToLastDecision(asker);
+    const { p1, p2 } = this.store.read('intents')!;
+    const kept = (x: { at: number }) => x.at < session.actionCount;
+    this.save(session, {
+      rewinds: session.rewinds,
+      intents: { p1: p1.filter(kept), p2: p2.filter(kept) },
+    });
+    this.tell({ t: 'rewind-answered', accept });
+    this.showAll(session);
+  }
+
+  private askedBy(seat: PlayerId): GameServerMsg {
+    return { t: 'rewind-asked', by: this.store.read('seats')![seat].name };
+  }
+
+  // -------------------------------------------------------------------------------------------
+  // Waiting and ending
+  // -------------------------------------------------------------------------------------------
+
+  /**
+   * Tells the seat that is not deciding that the decider left, came back, or has been idle: only what
+   * differs from what it was last told. Says whether anything did.
+   */
+  private tellWaiting(gone?: WebSocket): boolean {
+    const clock = this.store.read('clock');
+    if (!clock) return false;
+    const connected = this.socketsOf(clock.decider).some((ws) => ws !== gone);
+    if (connected === clock.told) return false;
+    if (connected && clock.told === undefined && Date.now() < clock.since + IDLE_MS) return false;
+    this.store.write({ clock: { ...clock, told: connected } });
+    this.sendWaiting(this.socketsOf(other(clock.decider)));
+    return true;
+  }
+
+  /** What `clock` says was told, to those of `sockets` that are the waiting seat's. */
+  private sendWaiting(sockets: WebSocket[]): void {
+    const { decider, since, told } = this.store.read('clock')!;
+    const { name } = this.store.read('seats')![decider];
+    for (const ws of sockets)
+      if (seatOf(ws) === other(decider))
+        send(ws, { t: 'waiting', for: name, connected: told!, since, now: Date.now() });
+  }
+
+  private end(ws: WebSocket, seat: PlayerId, lookup: CardLookup): void {
+    if (!this.store.read('setup')) {
+      this.wipe('cancelled');
+      return this.tell({ t: 'cancelled' });
+    }
+    if (this.store.read('over')) return send(ws, this.overMsg());
+    const session = this.running(ws, lookup);
+    if (!session) return;
+    const { decider, since } = this.store.read('clock')!;
+    if (seat === decider || Date.now() < since + WAIT_BEFORE_END_MS)
+      return this.refuse(ws, 'not-yet');
+    this.finish('ended', session);
+  }
+
+  /** End a game that the rules did not end: nobody won it. (`save` ends one by the rules.) */
+  private finish(reason: 'ended' | 'updated', session?: GameSession): void {
+    const over: Over = { result: { draw: 'bothLost' }, reason, at: Date.now() };
+    this.store.writeOver(ending(over), ['clock', 'ask'], session);
+    this.tell(this.overMsg());
+  }
+
+  private overMsg(): GameServerMsg {
+    const { result, reason } = this.store.read('over')!;
+    return { t: 'over', result, reason, record: this.store.record() };
+  }
+
+  // -------------------------------------------------------------------------------------------
+  // After the game
+  // -------------------------------------------------------------------------------------------
+
+  private saved(ws: WebSocket, seat: PlayerId): void {
+    if (!this.store.read('over')) return this.refuse(ws, 'not-yet');
+    // `settle` deletes the room once both are in.
+    this.store.write({ saved: { ...this.store.read('saved'), [seat]: true } });
+  }
+
+  private rematch(ws: WebSocket, seat: PlayerId): void {
+    if (!this.store.read('over')) return this.refuse(ws, 'not-yet');
+    const before = this.store.read('rematch');
+    if (before?.game) {
+      // Until it is ready the group is being asked, and both will hear.
+      if (before.ready) send(ws, { t: 'rematch-ready', game: before.game });
+      return;
+    }
+    const at = Date.now();
+    const asked = { ...before?.asked, [seat]: true as const };
+    if (!asked.p1 || !asked.p2) return this.store.write({ rematch: { asked, at } });
+    // One id, saved before the group hears of it: however often the group is asked, one game.
+    const game = this.env.GAME.newUniqueId().toString();
+    this.store.write({ rematch: { asked, at, game }, retry: { tries: 0, at } });
+  }
+
+  /** Delete the room because its time is up. Whoever is still here for something is told. */
+  private remove(): void {
+    const over = this.store.read('over');
+    const rematch = this.store.read('rematch');
+    this.wipe('deleted');
+    if (!over || (rematch && !rematch.ready)) this.tell(refusal('over'));
+  }
+
+  /**
+   * Delete everything at once, but for what the group has still to hear: that nobody is playing here
+   * any more. Of a finished game it was told at the end, or that notice is still on its way.
+   */
+  private wipe(how: 'cancelled' | 'deleted'): void {
+    const { store } = this;
+    const at = Date.now();
+    const notice = store.read('notice') ?? (store.read('over') ? undefined : { how, at });
+    const group = store.read('group')!;
+    const retry = store.read('retry') ?? { tries: 0, at };
+    this.session = undefined;
+    this.alarmAt = undefined;
+    store.clear(notice && { group, notice, retry });
   }
 
   // -------------------------------------------------------------------------------------------
   // The game
   // -------------------------------------------------------------------------------------------
 
+  /** The game, for a request that needs it running. If it is not, its sender is told why. */
+  private running(ws: WebSocket, lookup: CardLookup): GameSession | null {
+    if (!this.store.read('setup')) this.refuse(ws, 'not-yet');
+    else if (this.store.read('over')) this.refuse(ws, 'over');
+    else {
+      const session = this.game(lookup);
+      if (session) return session;
+      this.finish('updated');
+    }
+    return null;
+  }
+
   /**
    * The running game, rebuilt from storage after a sleep. Null when this build cannot play it on:
-   * its versions are not the ones it was started under, or it does not replay (Task 4 ends such a
-   * game with its reason). A failed storage read is not that: it throws, and the client can retry.
+   * its versions are not the ones it was started under, or it does not replay (such a game
+   * ends as `updated`). A failed storage read is not that: it throws, and the client can retry.
    */
   private game(lookup: CardLookup): GameSession | null {
     if (this.session) return this.session;
-    const versions = this.read('versions')!;
-    const setup = this.read('setup')!;
-    const actions = [...this.read('actions')!];
-    const rewinds = this.read('rewinds')!;
-    const auto = [...this.read('auto')!];
+    const versions = this.store.read('versions')!;
+    const setup = this.store.read('setup')!;
+    const actions = [...this.store.read('actions')!];
+    const rewinds = this.store.read('rewinds')!;
+    const auto = [...this.store.read('auto')!];
     if (versions.engine !== ENGINE_VERSION) return null;
     try {
       // The start alone gives the cards and scripts versions. They come first: under other scripts a
@@ -288,53 +510,88 @@ export class GameRoom extends DurableObject<Env> {
     }
   }
 
-  /** Save the game's moves, and whatever changed with them, in one transaction. */
-  private save(session: GameSession, also: Partial<Stored>): void {
-    this.write({ ...also, actions: session.actionsSince(0), auto: session.autoSkipped });
+  /**
+   * Save where the game stands, and what changed with it, in one transaction. The decision is a new
+   * one: its time starts now, and a rewind that was asked is off. If the rules ended the game, its
+   * end is saved with the move.
+   */
+  private save(
+    session: GameSession,
+    also: Partial<Stored>,
+    remove: readonly (keyof Stored)[] = [],
+  ): void {
+    const at = Date.now();
+    const values = { ...also, actions: session.actionsSince(0), auto: session.autoSkipped };
+    const decider = session.decider();
+    if (decider) {
+      this.store.write({ ...values, clock: { decider, since: at } }, [...remove, 'ask']);
+      return;
+    }
+    const over: Over = { result: session.view('p1').result!, reason: 'rules', at };
+    this.store.writeOver({ ...values, ...ending(over) }, [...remove, 'clock', 'ask'], session);
   }
 
   // -------------------------------------------------------------------------------------------
-  // Storage and sockets
+  // Sockets
   // -------------------------------------------------------------------------------------------
-
-  private read<K extends keyof Stored>(key: K): Stored[K] | undefined {
-    return this.ctx.storage.kv.get<Stored[K]>(key);
-  }
-
-  private write(values: Partial<Stored>): void {
-    this.ctx.storage.transactionSync(() => {
-      for (const [key, value] of Object.entries(values)) this.ctx.storage.kv.put(key, value);
-    });
-  }
 
   private refuse(ws: WebSocket, code: RefusalCode): void {
     send(ws, refusal(code));
   }
 
-  /** The state, to one socket of `seat`. */
+  /**
+   * Where the game stands, to one socket of `seat`: its state, and once it is over how it ended and
+   * the rematch. A game this build cannot play on has no state to show.
+   */
   private show(ws: WebSocket, seat: PlayerId, lookup: CardLookup): void {
-    const session = this.game(lookup);
+    const over = this.store.read('over');
+    const session = over?.reason === 'updated' ? null : this.game(lookup);
+    if (!session && !over) return this.finish('updated');
     if (session) send(ws, this.stateOf(session, seat));
-    else this.refuse(ws, 'over');
+    if (!over) return;
+    send(ws, this.overMsg());
+    const rematch = this.store.read('rematch');
+    if (rematch?.ready) send(ws, { t: 'rematch-ready', game: rematch.game! });
   }
 
   /** Each connected seat's own state, to every device it has open. */
   private showAll(session: GameSession): void {
-    const sockets = this.ctx.getWebSockets();
-    for (const seat of SEATS) {
-      const mine = sockets.filter((ws) => seatOf(ws) === seat);
-      if (mine.length === 0) continue;
-      const text = JSON.stringify(this.stateOf(session, seat));
-      for (const ws of mine) sendText(ws, text);
-    }
+    for (const seat of SEATS)
+      if (this.socketsOf(seat).length > 0) this.tell(this.stateOf(session, seat), seat);
+  }
+
+  /** To every open device of one seat, or of both. */
+  private tell(msg: GameServerMsg, seat?: PlayerId): void {
+    const text = JSON.stringify(msg);
+    for (const p of seat ? [seat] : SEATS) for (const ws of this.socketsOf(p)) sendText(ws, text);
+  }
+
+  private socketsOf(seat: PlayerId): WebSocket[] {
+    return this.ctx
+      .getWebSockets()
+      .filter((ws) => ws.readyState === WebSocket.OPEN && seatOf(ws) === seat);
   }
 
   private stateOf(session: GameSession, seat: PlayerId): GameServerMsg {
-    const { p1, p2 } = this.read('seats')!;
+    const { p1, p2 } = this.store.read('seats')!;
     const names = { p1: p1.name, p2: p2.name };
     return { t: 'state', seat, snapshot: snapshotFor(session, seat, names) };
   }
 }
+
+const other = (seat: PlayerId): PlayerId => (seat === 'p1' ? 'p2' : 'p1');
+
+function legal({ deck, pool }: SeatDeck, format: ChallengeFormat, lookup: CardLookup): boolean {
+  const opened = format === 'sealed' ? pool : undefined;
+  return deckIssues(deck, lookup, format, undefined, opened).length === 0;
+}
+
+/** What is saved with the end of a game: how it ended, and that the group is to be told. */
+const ending = (over: Over): Partial<Stored> => ({
+  over,
+  notice: { how: 'over', at: over.at },
+  retry: { tries: 0, at: over.at },
+});
 
 /**
  * Give every automatic answer the game is waiting for, as hotseat does: `true` says another person is

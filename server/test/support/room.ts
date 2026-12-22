@@ -1,9 +1,11 @@
 /** Test support: a game room with two seats, and a fake client on a real WebSocket. */
+import { runInDurableObject } from 'cloudflare:test';
 import { env, exports } from 'cloudflare:workers';
 import { ENGINE_VERSION, type Action, type DeckSpec, type PlayerId } from '@optcg/engine';
-import { expect } from 'vitest';
+import { expect, vi } from 'vitest';
 import meta from '../../../ai/test/fixtures/meta-lists.pinned.json';
-import type { GameRoom, RoomInit } from '../../src/game-room.ts';
+import type { GameRoom } from '../../src/game-room.ts';
+import { groups, type GameGroup, type NewGame } from '../../src/group-link.ts';
 import type {
   BuildStamp,
   GameClientMsg,
@@ -11,6 +13,7 @@ import type {
   RefusalCode,
   SeatSnapshot,
 } from '../../src/protocol.ts';
+import type { RoomInit } from '../../src/room-store.ts';
 
 export const TOKENS = { p1: 'token-of-ana', p2: 'token-of-ben' } as const;
 export const NAMES = { p1: 'Ana', p2: 'Ben' } as const;
@@ -47,7 +50,60 @@ export async function newRoom(over: Partial<RoomInit> = {}): Promise<Room> {
   return { id: stub.id.toString(), stub };
 }
 
-export type StateMsg = Extract<GameServerMsg, { t: 'state' }>;
+/**
+ * A group in place of `GroupRoom`, keeping its side of group-link.ts. `failing` calls reject, and
+ * while `held` is set they wait for it.
+ */
+export class FakeGroup implements GameGroup {
+  readonly asked: NewGame[] = [];
+  readonly done: Parameters<GameGroup['gameDone']>[0][] = [];
+  failing = 0;
+  held: Promise<void> | undefined;
+  answer: Awaited<ReturnType<GameGroup['newGame']>> = { ok: true };
+
+  /** Every room made from now on talks to this group. */
+  static install(): FakeGroup {
+    const group = new FakeGroup();
+    vi.spyOn(groups, 'of').mockReturnValue(group);
+    return group;
+  }
+
+  private async meet(): Promise<void> {
+    if (this.held) await this.held;
+    if (this.failing > 0) {
+      this.failing--;
+      throw new Error('the group is away');
+    }
+  }
+
+  async newGame(ask: NewGame): ReturnType<GameGroup['newGame']> {
+    this.asked.push(ask);
+    await this.meet();
+    if (!this.answer.ok) return this.answer;
+    const room = env.GAME.get(env.GAME.idFromString(ask.game));
+    const res = await room.fetch('https://game/init', {
+      method: 'POST',
+      body: JSON.stringify(ask.init),
+    });
+    expect([204, 409]).toContain(res.status);
+    return { ok: true };
+  }
+
+  async gameDone(done: Parameters<GameGroup['gameDone']>[0]): Promise<void> {
+    this.done.push(done);
+    await this.meet();
+  }
+}
+
+/** Moves the room's clock, and the test's, forward. Alarms then come when a test runs them. */
+export function pass(ms: number): void {
+  const now = Date.now;
+  const from = now();
+  const real = performance.now();
+  vi.spyOn(Date, 'now').mockImplementation(() => from + ms + (performance.now() - real));
+}
+
+export type Msg<T extends GameServerMsg['t']> = Extract<GameServerMsg, { t: T }>;
 
 export class Client {
   /** Every message received, as sent. */
@@ -108,16 +164,22 @@ export class Client {
     return JSON.parse(this.raw[this.read++]!) as GameServerMsg;
   }
 
+  /** The next message, which must be a `t`. A `waiting` comes at its own time: it is passed over. */
+  async get<T extends GameServerMsg['t']>(t: T): Promise<Msg<T>> {
+    let m = await this.next();
+    while (m.t === 'waiting' && t !== 'waiting') m = await this.next();
+    expect(m.t, JSON.stringify(m).slice(0, 200)).toBe(t);
+    return m as Msg<T>;
+  }
+
   async state(): Promise<SeatSnapshot> {
-    const m = await this.next();
-    expect(m.t, JSON.stringify(m).slice(0, 200)).toBe('state');
-    return (m as StateMsg).snapshot;
+    return (await this.get('state')).snapshot;
   }
 
   async refused(code: RefusalCode): Promise<string> {
-    const m = await this.next();
-    expect(m).toMatchObject({ t: 'refused', code });
-    return (m as Extract<GameServerMsg, { t: 'refused' }>).message;
+    const m = await this.get('refused');
+    expect(m).toMatchObject({ code });
+    return m.message;
   }
 
   /**
@@ -135,6 +197,8 @@ export interface Table extends Room {
   p2: Client;
   /** The latest snapshot of each seat. */
   now: Record<PlayerId, SeatSnapshot>;
+  /** How it ended, as each seat was told, once `step` played the last move. */
+  over?: Record<PlayerId, Msg<'over'>>;
 }
 
 /** Both players seated and the game started. */
@@ -168,5 +232,29 @@ export async function step(
   const msg = actOf(pick(view.actions), actionCount, intentId);
   t[seat].send(msg);
   t.now = { p1: await t.p1.state(), p2: await t.p2.state() };
+  if (!t.now.p1.decider) t.over = { p1: await t.p1.get('over'), p2: await t.p2.get('over') };
   return { seat, msg };
+}
+
+export const other = (p: PlayerId): PlayerId => (p === 'p1' ? 'p2' : 'p1');
+
+export const stored = <T>(room: Room, key: string): Promise<T | undefined> =>
+  runInDurableObject(room.stub, (_room, state) => state.storage.get<T>(key));
+
+/** Everything the room keeps. */
+export const everything = (room: Room): Promise<Record<string, unknown>> =>
+  runInDurableObject(room.stub, async (_r, state) =>
+    Object.fromEntries(await state.storage.list()),
+  );
+
+let rng = 1;
+/** Random legal play that never concedes. */
+export const random = (actions: Action[]): Action => {
+  const options = actions.filter((a) => a.type !== 'concede');
+  rng = (Math.imul(rng, 1103515245) + 12345) >>> 0;
+  return options[(rng >>> 8) % options.length]!;
+};
+
+export async function playOn(t: Table, moves: number): Promise<void> {
+  for (let i = 0; i < moves && t.now.p1.decider; i++) await step(t, random);
 }

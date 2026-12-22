@@ -1,0 +1,912 @@
+/** What a game room does around the moves: waiting, rewind, ending, rematch, and its own end. */
+import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
+import { env } from 'cloudflare:workers';
+import { ENGINE_VERSION, verifyReplay, type Action, type GameSetup } from '@optcg/engine';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { GameSession, type Move, type SessionRecord } from '../../app/src/session/index.ts';
+import { ready } from '../src/cards.ts';
+import type { GameClientMsg } from '../src/protocol.ts';
+import {
+  GROUP_CALL_MS,
+  IDLE_MS,
+  KEPT_MS,
+  REMATCH_HOLD_MS,
+  WAIT_BEFORE_END_MS,
+} from '../src/timing.ts';
+import {
+  actOf,
+  Client,
+  everything,
+  FakeGroup,
+  metaDeck,
+  newRoom,
+  other,
+  pass,
+  playOn,
+  random,
+  startGame,
+  step,
+  stored,
+  type Room,
+  type Table,
+} from './support/room.ts';
+
+let group: FakeGroup;
+beforeEach(() => {
+  group = FakeGroup.install();
+});
+afterEach(() => vi.restoreAllMocks());
+
+type Seat = 'p1' | 'p2';
+const NAME = { p1: 'Ana', p2: 'Ben' };
+const alarmOf = (room: Room) => runInDurableObject(room.stub, (_r, s) => s.storage.getAlarm());
+
+/** The decider and the player waiting for them. */
+const roles = (t: Table): { a: Seat; b: Seat } => {
+  const a = t.now.p1.decider!;
+  return { a, b: other(a) };
+};
+
+/** Reads both seats' next state into `t.now`. */
+async function states(t: Table): Promise<void> {
+  t.now = { p1: await t.p1.state(), p2: await t.p2.state() };
+}
+
+/** Ends the game by a concession; both seats have read `over`. */
+async function concede(t: Table, seat: Seat = 'p1'): Promise<void> {
+  t[seat].send(actOf({ type: 'concede', player: seat }, t.now.p1.actionCount));
+  await states(t);
+  t.over = { p1: await t.p1.get('over'), p2: await t.p2.get('over') };
+}
+
+/** Both seats asleep: their sockets are gone, and so is the room's memory. */
+const sleep = (t: Room) => evictDurableObject(t.stub, { webSockets: 'close' });
+
+/** Until the room has deleted all it kept. Its alarm is run by hand: `pass` may have put it far off. */
+const gone = (room: Room) =>
+  vi.waitFor(async () => {
+    await runDurableObjectAlarm(room.stub);
+    expect(await everything(room)).toEqual({});
+  });
+
+/** The last move of `seat`'s own. */
+const own = (t: Table, seat: Seat): Move | undefined =>
+  t.now[seat].log.moves.findLast((m) => m.player === seat && !m.auto);
+
+async function playUntil(t: Table, done: () => boolean): Promise<void> {
+  for (let i = 0; i < 400 && !done(); i++) {
+    if (!t.now.p1.decider) throw new Error('the game ended first');
+    await step(t, random);
+  }
+  expect(done()).toBe(true);
+}
+
+/** A started game in which both seats have made a move. */
+async function midGame(): Promise<Table> {
+  const t = await startGame();
+  await playUntil(t, () => !!own(t, 'p1') && !!own(t, 'p2'));
+  return t;
+}
+
+describe('waiting', () => {
+  it('says so when the decider leaves, and when they come back', async () => {
+    const t = await startGame();
+    const { a, b } = roles(t);
+    const since = (await stored<{ since: number }>(t, 'clock'))!.since;
+    t[a].close();
+    const left = await t[b].get('waiting');
+    expect(left).toEqual({
+      t: 'waiting',
+      for: NAME[a],
+      connected: false,
+      since,
+      now: expect.any(Number) as number,
+    });
+    t[a] = await Client.join(t.id, a);
+    expect(await t[b].get('waiting')).toMatchObject({ connected: true, since });
+    // The decider is not told they are waited for.
+    await t[a].state();
+    await t[a].quiet();
+    expect(t[a].raw.join()).not.toContain('"waiting"');
+  });
+
+  it('a second device keeps the decider connected', async () => {
+    const t = await startGame();
+    const { a, b } = roles(t);
+    const ipad = await Client.join(t.id, a);
+    await ipad.state();
+    t[a].close();
+    await ipad.quiet();
+    await t[b].quiet();
+    expect(t[b].raw.join()).not.toContain('"waiting"');
+    ipad.close();
+    await t[b].get('waiting');
+  });
+
+  it('nothing is said when the player who is not deciding leaves; they are told on return', async () => {
+    const t = await startGame();
+    const { a, b } = roles(t);
+    t[b].close();
+    await t[a].quiet();
+    pass(IDLE_MS);
+    await runDurableObjectAlarm(t.stub);
+    await t[a].quiet();
+    const back = await Client.join(t.id, b);
+    await back.get('state');
+    expect(await back.get('waiting')).toMatchObject({ for: NAME[a], connected: true });
+    expect(t[a].raw.join()).not.toContain('"waiting"');
+  });
+
+  it('says so once when the decider has not acted for 10 seconds, also after a sleep', async () => {
+    const t = await startGame();
+    const { b } = roles(t);
+    const { since } = (await stored<{ since: number }>(t, 'clock'))!;
+    expect(await alarmOf(t)).toBe(since + IDLE_MS);
+    // Early: nothing but the alarm set again.
+    await runDurableObjectAlarm(t.stub);
+    await t[b].quiet();
+    expect(await alarmOf(t)).toBe(since + IDLE_MS);
+    await evictDurableObject(t.stub);
+    pass(IDLE_MS);
+    expect(await runDurableObjectAlarm(t.stub)).toBe(true);
+    expect(await t[b].get('waiting')).toMatchObject({ connected: true, since });
+    await evictDurableObject(t.stub);
+    await runDurableObjectAlarm(t.stub);
+    await t[b].quiet();
+    expect(t[b].raw.filter((m) => m.includes('"waiting"'))).toHaveLength(1);
+    // The next decision has its own ten seconds.
+    await step(t);
+    const next = (await stored<{ since: number; told?: boolean }>(t, 'clock'))!;
+    expect(next.since).toBeGreaterThanOrEqual(since + IDLE_MS);
+    expect(next.told).toBeUndefined();
+    expect(await alarmOf(t)).toBe(next.since + IDLE_MS);
+  });
+
+  it('a deploy that dropped both sockets is noticed when the waiting player is back', async () => {
+    const t = await startGame();
+    const { a, b } = roles(t);
+    await sleep(t);
+    const back = await Client.join(t.id, b);
+    await back.get('state');
+    expect(await back.get('waiting')).toMatchObject({ connected: false });
+    await (await Client.join(t.id, a)).state();
+    expect(await back.get('waiting')).toMatchObject({ connected: true });
+    await back.quiet();
+  });
+
+  it('says only whose decision it is, whether they are connected, and the time', async () => {
+    const t = await startGame();
+    const { a, b } = roles(t);
+    t[a].close();
+    expect(Object.keys(await t[b].get('waiting')).sort()).toEqual(
+      ['connected', 'for', 'now', 'since', 't'].sort(),
+    );
+  });
+});
+
+describe('ending a game', () => {
+  it('is refused before 3 minutes and to the player deciding, and then ends it unfinished', async () => {
+    const t = await midGame();
+    const { a, b } = roles(t);
+    t[b].send({ t: 'end' });
+    await t[b].refused('not-yet');
+    pass(WAIT_BEFORE_END_MS - 60_000);
+    t[b].send({ t: 'end' });
+    await t[b].refused('not-yet');
+    pass(60_000);
+    t[a].send({ t: 'end' });
+    await t[a].refused('not-yet');
+    // By the server's clock alone, whatever it kept in memory.
+    await evictDurableObject(t.stub);
+    t[b].send({ t: 'end' });
+    for (const p of ['p1', 'p2'] as const) {
+      const over = await t[p].get('over');
+      expect(over).toMatchObject({ reason: 'ended', result: { draw: 'bothLost' } });
+      expect(over.record.final).toMatchObject({ result: null });
+      expect(over.record.actions).toHaveLength(t.now.p1.actionCount);
+      expect(verifyReplay(over.record, await ready)).toMatchObject({ ok: true });
+    }
+  });
+
+  it('counts from the last move', async () => {
+    const t = await startGame();
+    pass(WAIT_BEFORE_END_MS);
+    await step(t);
+    const { b } = roles(t);
+    t[b].send({ t: 'end' });
+    await t[b].refused('not-yet');
+  });
+
+  it.each(['end first', 'move first'])(
+    'an end that crosses another way to end gives one outcome: %s',
+    async (order) => {
+      const t = await midGame();
+      const { a, b } = roles(t);
+      pass(WAIT_BEFORE_END_MS);
+      const end = () => t[b].send({ t: 'end' });
+      const quit = () =>
+        t[a].send(actOf({ type: 'concede', player: a }, t.now[a].actionCount, 'quit'));
+      if (order === 'end first') {
+        end();
+        // Sent before `over` could arrive; another socket, so wait only until the room has it.
+        await t[b].get('over');
+        quit();
+        expect(await t[a].get('over')).toMatchObject({ reason: 'ended' });
+        await t[a].refused('over');
+      } else {
+        quit();
+        await t[b].state();
+        await t[b].get('over');
+        end();
+        expect(await t[b].get('over')).toMatchObject({ reason: 'rules', result: { winner: b } });
+        await t[a].state();
+        expect(await t[a].get('over')).toMatchObject({ reason: 'rules' });
+      }
+      await t[a].quiet();
+      await t[b].quiet();
+      const kinds = [...t.p1.raw, ...t.p2.raw]
+        .filter((m) => m.startsWith('{"t":"over"'))
+        .map((m) => (JSON.parse(m) as { reason: string }).reason);
+      expect(new Set(kinds).size).toBe(1);
+    },
+  );
+
+  it('sends both seats a record that replays to the final state, and repeats it to who returns', async () => {
+    const t = await startGame();
+    await playOn(t, 2000);
+    const { p1, p2 } = t.over!;
+    expect(p1).toEqual(p2);
+    expect(p1).toMatchObject({ reason: 'rules', result: t.now.p1.view.result });
+    expect(p1.record.start).toEqual({ setup: await stored(t, 'setup') });
+    expect(verifyReplay(p1.record, await ready)).toMatchObject({ ok: true, finalChecked: true });
+    const again = GameSession.fromRecord(await ready, p1.record);
+    for (const p of ['p1', 'p2'] as const) expect(again.view(p)).toEqual(t.now[p].view);
+    // The stored parts make the record the session itself would export.
+    expect(again.exportRecord()).toEqual(p1.record);
+
+    await sleep(t);
+    const back = await Client.join(t.id, 'p2');
+    expect(await back.state()).toEqual(t.now.p2);
+    expect(await back.get('over')).toEqual(p2);
+  });
+
+  it('a resend of the move that ended the game is answered with its end', async () => {
+    const t = await startGame();
+    const quit = actOf({ type: 'concede', player: 'p2' }, t.now.p2.actionCount);
+    t.p2.send(quit);
+    await states(t);
+    const over = await t.p2.get('over');
+    t.p2.send(quit);
+    expect(await t.p2.state()).toEqual(t.now.p2);
+    expect(await t.p2.get('over')).toEqual(over);
+  });
+
+  it('keeps the same record when a later build cannot play the game', async () => {
+    const t = await midGame();
+    await concede(t);
+    await sleep(t);
+    const versions = (await stored<SessionRecord['versions']>(t, 'versions'))!;
+    await runInDurableObject(t.stub, (_r, s) =>
+      s.storage.put('versions', { ...versions, engine: '0.0.1' }),
+    );
+    const back = await Client.join(t.id, 'p1');
+    const over = await back.get('over');
+    expect(over).toEqual({
+      ...t.over!.p1,
+      record: { ...t.over!.p1.record, versions: { ...versions, engine: '0.0.1' } },
+    });
+  });
+});
+
+describe('a game an update ended', () => {
+  it('ends as updated for both seats, with the record as it was stored', async () => {
+    const t = await midGame();
+    const { b } = roles(t);
+    await sleep(t);
+    const old = { ...(await stored<SessionRecord['versions']>(t, 'versions'))!, engine: '0.0.1' };
+    await runInDurableObject(t.stub, (_r, s) => s.storage.put('versions', old));
+    const kept = await everything(t);
+    const replayed = vi.spyOn(GameSession, 'fromRecord');
+    const back = await Client.join(t.id, b);
+    const over = await back.get('over');
+    expect(over).toEqual({
+      t: 'over',
+      result: { draw: 'bothLost' },
+      reason: 'updated',
+      record: {
+        versions: old,
+        start: { setup: kept.setup },
+        actions: kept.actions,
+        snapshots: [],
+        seats: { p1: 'human', p2: 'human' },
+        rewinds: [],
+        auto: kept.auto,
+      },
+    });
+    expect(old.engine).not.toBe(ENGINE_VERSION);
+    expect(replayed).not.toHaveBeenCalled();
+    await back.quiet();
+    const second = await Client.join(t.id, other(b));
+    expect(await second.get('over')).toEqual(over);
+    // For good: also if a build that can play it comes back.
+    await sleep(t);
+    await runInDurableObject(t.stub, (_r, s) =>
+      s.storage.put('versions', { ...old, engine: ENGINE_VERSION }),
+    );
+    const third = await Client.join(t.id, b);
+    expect(await third.get('over')).toMatchObject({ reason: 'updated' });
+    third.send(actOf(t.now[b].view.actions[0] ?? { type: 'endTurn', player: b }, 0));
+    await third.refused('over');
+    await vi.waitFor(() => expect(group.done).toEqual([{ game: t.id, how: 'over' }]));
+  });
+});
+
+describe('rewind', () => {
+  it('goes back to the asker’s own last decision when the other accepts', async () => {
+    const t = await midGame();
+    await playUntil(t, () => own(t, 'p1')!.start < own(t, 'p2')!.start);
+    const move = own(t, 'p1')!;
+    const before = (await stored<Action[]>(t, 'actions'))!;
+    t.p1.send({ t: 'rewind-ask' });
+    expect(await t.p2.get('rewind-asked')).toEqual({ t: 'rewind-asked', by: 'Ana' });
+    await t.p1.quiet();
+    pass(5000);
+    t.p2.send({ t: 'rewind-answer', accept: true });
+    for (const p of ['p1', 'p2'] as const)
+      expect(await t[p].get('rewind-answered')).toEqual({ t: 'rewind-answered', accept: true });
+    await states(t);
+    expect(t.now.p1).toMatchObject({ actionCount: move.start, decider: 'p1', rewound: true });
+    const intents = (await stored<Record<Seat, { at: number }[]>>(t, 'intents'))!;
+    for (const x of [...intents.p1, ...intents.p2]) expect(x.at).toBeLessThan(move.start);
+    // A new decision, with its own time.
+    expect(await stored<object>(t, 'clock')).toMatchObject({ decider: 'p1' });
+
+    // Marked, also through a sleep, and played on from there.
+    await evictDurableObject(t.stub);
+    await step(t, random);
+    const [mark] = (await stored<SessionRecord['rewinds']>(t, 'rewinds'))!;
+    expect(mark).toEqual({
+      from: before.length,
+      to: move.start,
+      undone: before.slice(move.start),
+    });
+    if (t.now.p1.decider) await concede(t);
+    expect(t.over!.p1.record.rewinds).toEqual([mark]);
+    expect(verifyReplay(t.over!.p1.record, await ready)).toMatchObject({ ok: true });
+  });
+
+  it('the undone move can be made again, under any id', async () => {
+    const t = await startGame();
+    const { seat, msg } = await step(t);
+    t[seat].send({ t: 'rewind-ask' });
+    await t[other(seat)].get('rewind-asked');
+    t[other(seat)].send({ t: 'rewind-answer', accept: true });
+    await t.p1.get('rewind-answered');
+    await t.p2.get('rewind-answered');
+    await states(t);
+    const at = t.now[seat].actionCount;
+    // Not taken for a resend of the move that was undone.
+    t[seat].send(msg);
+    await states(t);
+    expect(t.now[seat].actionCount).toBeGreaterThan(at);
+  });
+
+  it('declined: nothing changes, and it can be asked again', async () => {
+    const t = await midGame();
+    t.p2.send({ t: 'rewind-ask' });
+    await t.p1.get('rewind-asked');
+    t.p1.send({ t: 'rewind-answer', accept: false });
+    for (const p of ['p1', 'p2'] as const)
+      expect(await t[p].get('rewind-answered')).toMatchObject({ accept: false });
+    await t.p1.quiet();
+    expect(await stored(t, 'actions')).toHaveLength(t.now.p1.actionCount);
+    expect(await stored(t, 'rewinds')).toEqual([]);
+    t.p2.send({ t: 'rewind-ask' });
+    await t.p1.get('rewind-asked');
+  });
+
+  it.each(['p1', 'p2'] as const)(
+    'a move by either seat cancels one that %s asked',
+    async (asker) => {
+      const t = await midGame();
+      t[asker].send({ t: 'rewind-ask' });
+      await t[other(asker)].get('rewind-asked');
+      const seat = t.now.p1.decider!;
+      // A refused move is not a move.
+      t[seat].send(actOf({ type: 'playCard', card: 'h0', player: seat }, t.now[seat].actionCount));
+      await t[seat].refused('illegal');
+      expect(await stored(t, 'ask')).toBe(asker);
+      t[seat].send(actOf(random(t.now[seat].view.actions), t.now[seat].actionCount));
+      for (const p of ['p1', 'p2'] as const)
+        expect(await t[p].get('rewind-answered')).toMatchObject({ accept: false });
+      await states(t);
+      expect(await stored(t, 'ask')).toBeUndefined();
+      if (!t.now.p1.decider) return;
+      // The answer that crossed with the move comes too late.
+      t[other(asker)].send({ t: 'rewind-answer', accept: true });
+      await t[other(asker)].refused('stale');
+      expect(await t[other(asker)].state()).toEqual(t.now[other(asker)]);
+      await t[asker].quiet();
+    },
+  );
+
+  it('is refused with nothing to go back to, also when the seat only had automatic answers', async () => {
+    const t = await startGame();
+    const { a, b } = roles(t);
+    for (const p of [a, b]) {
+      t[p].send({ t: 'rewind-ask' });
+      await t[p].refused('no-rewind');
+    }
+    await step(t);
+    t[b].send({ t: 'rewind-ask' });
+    await t[b].refused('no-rewind');
+    await t[a].quiet();
+    // As if the one move of `a` had been an automatic answer.
+    await runInDurableObject(t.stub, (_r, s) => s.storage.put('auto', [0]));
+    await evictDurableObject(t.stub);
+    t[a].send({ t: 'rewind-ask' });
+    await t[a].refused('no-rewind');
+    expect(await stored(t, 'ask')).toBeUndefined();
+  });
+
+  it('one at a time: whoever asks while one is pending is shown that one', async () => {
+    const t = await midGame();
+    t.p1.send({ t: 'rewind-ask' });
+    await t.p2.get('rewind-asked');
+    for (const p of ['p1', 'p2'] as const) {
+      t[p].send({ t: 'rewind-ask' });
+      expect(await t[p].get('rewind-asked')).toMatchObject({ by: 'Ana' });
+    }
+    await t.p1.quiet();
+    await t.p2.quiet();
+    expect(await stored(t, 'ask')).toBe('p1');
+  });
+
+  it('only the other seat can answer, and only while one is pending', async () => {
+    const t = await midGame();
+    const actions = await stored(t, 'actions');
+    t.p2.send({ t: 'rewind-answer', accept: true });
+    await t.p2.refused('stale');
+    expect(await t.p2.state()).toEqual(t.now.p2);
+    t.p1.send({ t: 'rewind-ask' });
+    await t.p2.get('rewind-asked');
+    t.p1.send({ t: 'rewind-answer', accept: true });
+    await t.p1.refused('not-your-decision');
+    expect(await stored(t, 'actions')).toEqual(actions);
+    expect(await stored(t, 'ask')).toBe('p1');
+  });
+
+  it('survives the asker leaving and the room sleeping', async () => {
+    const t = await midGame();
+    const move = own(t, 'p1')!;
+    t.p1.send({ t: 'rewind-ask' });
+    await t.p2.get('rewind-asked');
+    await sleep(t);
+    // Whoever comes back is told, asker or not.
+    const p2 = await Client.join(t.id, 'p2');
+    await p2.state();
+    expect(await p2.get('rewind-asked')).toMatchObject({ by: 'Ana' });
+    p2.send({ t: 'rewind-answer', accept: true });
+    await p2.get('rewind-answered');
+    expect((await p2.state()).actionCount).toBe(move.start);
+    const p1 = await Client.join(t.id, 'p1');
+    expect((await p1.state()).actionCount).toBe(move.start);
+    // It was answered: nothing is pending for them.
+    await p1.quiet();
+  });
+
+  it('steps over an automatic answer between the two decisions', async () => {
+    let tries = 0;
+    for (;;) {
+      const t = await startGame();
+      // The asker's last own move, then an automatic answer of theirs after it.
+      const found = () =>
+        (['p1', 'p2'] as const).find((p) => {
+          const { moves } = t.now[p].log;
+          const auto = moves.findLastIndex((m) => m.auto && m.player === p);
+          const mine = moves.findLastIndex((m) => !m.auto && m.player === p);
+          return mine >= 0 && auto > mine;
+        });
+      for (let i = 0; i < 300 && t.now.p1.decider && !found(); i++) await step(t, random);
+      const seat = found();
+      if (!seat || !t.now.p1.decider) {
+        expect(++tries).toBeLessThan(10);
+        continue;
+      }
+      const move = own(t, seat)!;
+      t[seat].send({ t: 'rewind-ask' });
+      await t[other(seat)].get('rewind-asked');
+      t[other(seat)].send({ t: 'rewind-answer', accept: true });
+      await t.p1.get('rewind-answered');
+      await t.p2.get('rewind-answered');
+      await states(t);
+      expect(t.now[seat]).toMatchObject({ actionCount: move.start, decider: seat });
+      const auto = (await stored<number[]>(t, 'auto'))!;
+      expect(auto.every((i) => i < move.start)).toBe(true);
+      return;
+    }
+  });
+
+  it('is refused once the game is over, and before it starts', async () => {
+    const room = await newRoom();
+    const early = await Client.join(room.id, 'p1');
+    early.send({ t: 'rewind-ask' });
+    await early.refused('not-yet');
+    const t = await midGame();
+    t.p1.send({ t: 'rewind-ask' });
+    await t.p2.get('rewind-asked');
+    t.p2.send(actOf({ type: 'concede', player: 'p2' }, t.now.p2.actionCount));
+    for (const p of ['p1', 'p2'] as const) {
+      expect(await t[p].get('rewind-answered')).toMatchObject({ accept: false });
+      await t[p].get('state');
+      await t[p].get('over');
+      t[p].send({ t: 'rewind-answer', accept: true });
+      await t[p].refused('over');
+      t[p].send({ t: 'rewind-ask' });
+      await t[p].refused('over');
+    }
+  });
+});
+
+describe('cancelling before the start', () => {
+  it.each(['p1', 'p2'] as const)('%s can, at any time, and both are told', async (seat) => {
+    const room = await newRoom();
+    const c = { p1: await Client.join(room.id, 'p1'), p2: await Client.join(room.id, 'p2') };
+    c.p1.send({ t: 'deck', deck: metaDeck(0) });
+    await c.p1.quiet();
+    c[seat].send({ t: 'end' });
+    for (const p of ['p1', 'p2'] as const)
+      expect(await c[p].get('cancelled')).toEqual({ t: 'cancelled' });
+    await gone(room);
+    expect(await alarmOf(room)).toBeNull();
+    expect(group.done).toEqual([{ game: room.id, how: 'cancelled' }]);
+    // Anyone still there, or back later, gets a plain refusal.
+    c.p2.send({ t: 'deck', deck: metaDeck(1) });
+    await c.p2.refused('over');
+    await (await Client.join(room.id, 'p1')).refused('over');
+    expect(await everything(room)).toEqual({});
+  });
+
+  it('a stranger cannot', async () => {
+    const room = await newRoom();
+    const c = await Client.open(room.id);
+    c.send({ t: 'end' });
+    await c.refused('not-a-player');
+    expect(await stored(room, 'seats')).toBeDefined();
+  });
+
+  it('keeps nothing but the notice while the group is away, and says it until it is heard', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    group.failing = 1;
+    const room = await newRoom();
+    const c = await Client.join(room.id, 'p1');
+    c.send({ t: 'end' });
+    await c.get('cancelled');
+    await vi.waitFor(async () => expect(await stored(room, 'retry')).toMatchObject({ tries: 1 }));
+    expect(Object.keys(await everything(room)).sort()).toEqual(['group', 'notice', 'retry']);
+    await vi.waitFor(async () => expect(await alarmOf(room)).toBeGreaterThan(Date.now() + 5000));
+    await evictDurableObject(room.stub);
+    pass(60_000);
+    await runDurableObjectAlarm(room.stub);
+    expect(group.done).toHaveLength(2);
+    await gone(room);
+  });
+
+  it('gives up on a group that never answers after 7 days', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    group.failing = Infinity;
+    const room = await newRoom();
+    const c = await Client.join(room.id, 'p1');
+    c.send({ t: 'end' });
+    await c.get('cancelled');
+    await vi.waitFor(async () => expect(await stored(room, 'retry')).toMatchObject({ tries: 1 }));
+    pass(KEPT_MS);
+    await runDurableObjectAlarm(room.stub);
+    await gone(room);
+  });
+});
+
+describe('rematch', () => {
+  const finished = async () => {
+    const t = await midGame();
+    await concede(t);
+    return t;
+  };
+  const ask: GameClientMsg = { t: 'rematch' };
+
+  it('both asking in the same breath makes one game, ready to play, with the same id for both', async () => {
+    const t = await finished();
+    t.p1.send(ask);
+    t.p2.send(ask);
+    t.p1.send(ask);
+    const { game } = await t.p1.get('rematch-ready');
+    expect(await t.p2.get('rematch-ready')).toEqual({ t: 'rematch-ready', game });
+    await t.p1.quiet();
+    await t.p2.quiet();
+    expect(new Set(group.asked.map((x) => x.game))).toEqual(new Set([game]));
+    expect(game).not.toBe(t.id);
+    // Asked again, it is the same one.
+    t.p2.send(ask);
+    expect(await t.p2.get('rematch-ready')).toMatchObject({ game });
+
+    const p1 = await Client.join(game, 'p1');
+    expect(await p1.state()).toMatchObject({ names: NAME });
+    await (await Client.join(game, 'p2')).state();
+    const next: Room = { id: game, stub: env.GAME.get(env.GAME.idFromString(game)) };
+    const [a, b] = [
+      (await stored<GameSetup>(t, 'setup'))!,
+      (await stored<GameSetup>(next, 'setup'))!,
+    ];
+    expect(b.decks).toEqual(a.decks);
+    expect(b.entropy).toMatch(/^[0-9a-f]{32}$/);
+    expect(b.entropy).not.toBe(a.entropy);
+    expect(b.seed).not.toBe(a.seed);
+    for (const key of ['format', 'group', 'seats'])
+      expect(await stored(next, key)).toEqual(await stored(t, key));
+  });
+
+  it('one player asking makes nothing, also twice', async () => {
+    const t = await finished();
+    t.p1.send(ask);
+    t.p1.send(ask);
+    await t.p1.quiet();
+    await t.p2.quiet();
+    expect(group.asked).toEqual([]);
+    expect(await stored<object>(t, 'rematch')).toMatchObject({ asked: { p1: true } });
+  });
+
+  it('is refused before the game is over', async () => {
+    const t = await startGame();
+    t.p1.send(ask);
+    await t.p1.refused('not-yet');
+  });
+
+  it('a group call that fails is made again with the same id', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const t = await finished();
+    await vi.waitFor(async () => expect(await stored(t, 'notice')).toBeUndefined());
+    group.failing = 1;
+    t.p1.send(ask);
+    t.p2.send(ask);
+    await vi.waitFor(async () => {
+      expect(group.asked).toHaveLength(1);
+      expect(await stored(t, 'retry')).toMatchObject({ tries: 1 });
+    });
+    await evictDurableObject(t.stub);
+    pass(60_000);
+    await runDurableObjectAlarm(t.stub);
+    const { game } = await t.p1.get('rematch-ready');
+    expect(await t.p2.get('rematch-ready')).toMatchObject({ game });
+    expect(group.asked.map((x) => x.game)).toEqual([game, game]);
+    expect(await stored(t, 'retry')).toBeUndefined();
+  });
+
+  it('a slow group holds up nobody, and an answer that comes late still makes one game', async () => {
+    let release = () => {};
+    group.held = new Promise((resolve) => (release = resolve));
+    const t = await midGame();
+    // The group is told of the end, and hangs; both still hear the end at once.
+    await concede(t);
+    await vi.waitFor(() => expect(group.done).toHaveLength(1));
+    t.p1.send(ask);
+    t.p2.send(ask);
+    t.p2.send({ t: 'saved' });
+    await t.p1.quiet();
+    await t.p2.quiet();
+    t.p2.close();
+    release();
+    group.held = undefined;
+    const { game } = await t.p1.get('rematch-ready');
+    expect(group.asked.map((x) => x.game)).toEqual([game]);
+    // The one who dropped learns of it on return.
+    const back = await Client.join(t.id, 'p2');
+    await back.state();
+    await back.get('over');
+    expect(await back.get('rematch-ready')).toMatchObject({ game });
+  });
+
+  it('a call that never comes back is given up after 10 seconds, and made again', async () => {
+    const t = await finished();
+    await vi.waitFor(async () => expect(await stored(t, 'notice')).toBeUndefined());
+    const wait = globalThis.setTimeout;
+    const hurried = vi
+      .spyOn(globalThis, 'setTimeout')
+      .mockImplementation(((fn: () => void, ms?: number) =>
+        wait(fn, ms === GROUP_CALL_MS ? 0 : ms)) as typeof setTimeout);
+    group.held = new Promise(() => {});
+    t.p1.send(ask);
+    t.p2.send(ask);
+    await vi.waitFor(async () => expect(await stored(t, 'retry')).toMatchObject({ tries: 1 }));
+    group.held = undefined;
+    hurried.mockRestore();
+    pass(60_000);
+    await vi.waitFor(async () => {
+      await runDurableObjectAlarm(t.stub);
+      expect(group.asked).toHaveLength(2);
+    });
+    const { game } = await t.p1.get('rematch-ready');
+    expect(group.asked.map((x) => x.game)).toEqual([game, game]);
+  });
+
+  it('a group that says no: both are told, and may ask again', async () => {
+    const t = await finished();
+    group.answer = { ok: false, code: 'busy' };
+    t.p1.send(ask);
+    t.p2.send(ask);
+    await t.p1.refused('busy');
+    await t.p2.refused('busy');
+    expect(await stored(t, 'rematch')).toBeUndefined();
+    group.answer = { ok: true };
+    t.p1.send(ask);
+    t.p2.send(ask);
+    const { game } = await t.p1.get('rematch-ready');
+    expect(await t.p2.get('rematch-ready')).toMatchObject({ game });
+  });
+
+  it('a room made with both decks starts at once; a deck no longer legal is asked for again', async () => {
+    const good = metaDeck(0);
+    const seats = { p1: { deck: good }, p2: { deck: { ...good, main: good.main.slice(1) } } };
+    const room = await newRoom({ decks: seats });
+    const p1 = await Client.join(room.id, 'p1');
+    const p2 = await Client.join(room.id, 'p2');
+    await p1.quiet();
+    p2.send({ t: 'deck', deck: metaDeck(1) });
+    await p1.state();
+    await p2.state();
+  });
+
+  it('carries a sealed deck and its pool over', async () => {
+    const t = await finished();
+    const pools = { p1: ['OP01-001'], p2: ['OP01-002'] };
+    await runInDurableObject(t.stub, (_r, s) => s.storage.put('pools', pools));
+    group.answer = { ok: false, code: 'bad-link' };
+    t.p1.send(ask);
+    t.p2.send(ask);
+    await t.p1.refused('bad-link');
+    const { decks } = (await stored<GameSetup>(t, 'setup'))!;
+    expect(group.asked[0]!.init).toMatchObject({
+      format: 'standard',
+      decks: {
+        p1: { deck: decks.p1, pool: pools.p1 },
+        p2: { deck: decks.p2, pool: pools.p2 },
+      },
+    });
+  });
+});
+
+describe('deleting a room', () => {
+  const both = async (t: Table) => {
+    t.p1.send({ t: 'saved' });
+    t.p2.send({ t: 'saved' });
+  };
+
+  it('once both seats saved, and not when one says so twice', async () => {
+    const t = await midGame();
+    t.p1.send({ t: 'saved' });
+    await t.p1.refused('not-yet');
+    await concede(t);
+    await vi.waitFor(async () => expect(await stored(t, 'retry')).toBeUndefined());
+    t.p1.send({ t: 'saved' });
+    t.p1.send({ t: 'saved' });
+    await t.p1.quiet();
+    await evictDurableObject(t.stub);
+    t.p1.send({ t: 'saved' });
+    await t.p1.quiet();
+    expect(await stored(t, 'saved')).toEqual({ p1: true });
+    t.p2.send({ t: 'saved' });
+    await gone(t);
+    expect(await alarmOf(t)).toBeNull();
+    // Its end was announced; that it is deleted is no news.
+    expect(group.done).toEqual([{ game: t.id, how: 'over' }]);
+    t.p1.send({ t: 'rematch' });
+    await t.p1.refused('over');
+    await (await Client.join(t.id, 'p2')).refused('over');
+  });
+
+  it('still tells the group of the end if that is outstanding', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    group.failing = 1;
+    const t = await midGame();
+    await concede(t);
+    await vi.waitFor(async () => expect(await stored(t, 'retry')).toMatchObject({ tries: 1 }));
+    await both(t);
+    await vi.waitFor(async () => expect(await stored(t, 'setup')).toBeUndefined());
+    expect(Object.keys(await everything(t)).sort()).toEqual(['group', 'notice', 'retry']);
+    pass(60_000);
+    await runDurableObjectAlarm(t.stub);
+    expect(group.done.at(-1)).toEqual({ game: t.id, how: 'over' });
+    await gone(t);
+  });
+
+  it('waits for a rematch one of them asked for, but not for ever', async () => {
+    const t = await midGame();
+    await concede(t);
+    t.p1.send({ t: 'rematch' });
+    await both(t);
+    await t.p1.quiet();
+    await t.p2.quiet();
+    expect(await stored(t, 'setup')).toBeDefined();
+    pass(REMATCH_HOLD_MS);
+    await runDurableObjectAlarm(t.stub);
+    await t.p1.refused('over');
+    await gone(t);
+  });
+
+  it('waits until a rematch both asked for is made, and for a dropped player to hear of it', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const t = await midGame();
+    await concede(t);
+    await vi.waitFor(async () => expect(await stored(t, 'retry')).toBeUndefined());
+    group.failing = 1;
+    t.p1.send({ t: 'rematch' });
+    t.p2.send({ t: 'rematch' });
+    await both(t);
+    await vi.waitFor(async () => expect(await stored(t, 'retry')).toMatchObject({ tries: 1 }));
+    await t.p2.quiet();
+    t.p2.close();
+    pass(2 * REMATCH_HOLD_MS);
+    await runDurableObjectAlarm(t.stub);
+    const { game } = await t.p1.get('rematch-ready');
+    const back = await Client.join(t.id, 'p2');
+    await back.state();
+    await back.get('over');
+    expect(await back.get('rematch-ready')).toMatchObject({ game });
+    pass(REMATCH_HOLD_MS);
+    await runDurableObjectAlarm(t.stub);
+    await gone(t);
+  });
+
+  it('7 days after the end, whoever still comes by', async () => {
+    const t = await midGame();
+    await concede(t);
+    await vi.waitFor(async () => expect(await stored(t, 'retry')).toBeUndefined());
+    const { at } = (await stored<{ at: number }>(t, 'over'))!;
+    expect(await alarmOf(t)).toBe(at + KEPT_MS);
+    pass(KEPT_MS - 60_000);
+    await runDurableObjectAlarm(t.stub);
+    expect(await stored(t, 'setup')).toBeDefined();
+    t.p1.send({ t: 'saved' });
+    await t.p1.quiet();
+    expect(await alarmOf(t)).toBe(at + KEPT_MS);
+    pass(60_000);
+    await runDurableObjectAlarm(t.stub);
+    await gone(t);
+  });
+
+  it.each([true, false])(
+    '7 days after anyone came near an unfinished one (started: %s)',
+    async (on) => {
+      const t: Room = on ? await midGame() : await newRoom();
+      await sleep(t);
+      pass(KEPT_MS - 60_000);
+      // Coming back is enough to keep it.
+      const c = await Client.join(t.id, 'p1');
+      await c.quiet().catch(() => {});
+      c.close();
+      pass(60_000);
+      await runDurableObjectAlarm(t.stub);
+      expect(await stored(t, 'seats')).toBeDefined();
+      pass(KEPT_MS);
+      await runDurableObjectAlarm(t.stub);
+      await gone(t);
+      expect(group.done).toEqual([{ game: t.id, how: 'deleted' }]);
+      await (await Client.join(t.id, 'p1')).refused('over');
+    },
+  );
+
+  it('an alarm that fails is tried again', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const t = await startGame();
+    await runInDurableObject(t.stub, (room) => {
+      vi.spyOn(room as unknown as { settle(): void }, 'settle').mockImplementationOnce(() => {
+        throw new Error('no: $secret');
+      });
+    });
+    await runDurableObjectAlarm(t.stub);
+    expect(log.mock.calls).toEqual([['GameRoom: an alarm failed']]);
+    expect(await alarmOf(t)).toBeGreaterThan(Date.now());
+    pass(KEPT_MS);
+    await runDurableObjectAlarm(t.stub);
+    await gone(t);
+  });
+});

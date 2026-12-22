@@ -15,6 +15,8 @@ export const REFUSALS: Record<RefusalCode, string> = {
   busy: "They can't play right now.",
   'update-required': 'Update to play.',
   limit: "Friend play isn't available right now. Try again later.",
+  'not-yet': "You can't do that yet.",
+  'no-rewind': "You haven't made a decision to go back to.",
   over: 'This game is over.',
 };
 

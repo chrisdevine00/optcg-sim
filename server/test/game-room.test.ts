@@ -1,7 +1,7 @@
 import { evictDurableObject, runInDurableObject } from 'cloudflare:test';
 import { env, exports } from 'cloudflare:workers';
 import type { Action, GameSetup } from '@optcg/engine';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameSession, type SessionRecord } from '../../app/src/session/index.ts';
 import { ready } from '../src/cards.ts';
 import type { GameClientMsg } from '../src/protocol.ts';
@@ -10,23 +10,26 @@ import { snapshotFor } from '../src/snapshot.ts';
 import {
   actOf,
   Client,
+  everything,
+  FakeGroup,
   intent,
   metaDeck,
   NAMES,
   newRoom,
+  other,
+  playOn,
+  random,
   stamp,
   startGame,
   step,
+  stored,
   TOKENS,
   type Room,
   type Table,
 } from './support/room.ts';
 
+beforeEach(() => void FakeGroup.install());
 afterEach(() => vi.restoreAllMocks());
-
-const other = (p: 'p1' | 'p2') => (p === 'p1' ? 'p2' : 'p1');
-const stored = <T>(room: Room, key: string): Promise<T | undefined> =>
-  runInDurableObject(room.stub, (_room, state) => state.storage.get<T>(key));
 
 /** The session a rebuild from storage gives, built here apart from the room. */
 async function fromStorage(room: Room): Promise<GameSession> {
@@ -40,17 +43,6 @@ async function fromStorage(room: Room): Promise<GameSession> {
     rewinds: await get('rewinds'),
     auto: await get('auto'),
   } as SessionRecord);
-}
-
-/** Random legal play that rarely concedes the turn away and never the game. */
-let rng = 1;
-const random = (actions: Action[]): Action => {
-  const options = actions.filter((a) => a.type !== 'concede');
-  rng = (Math.imul(rng, 1103515245) + 12345) >>> 0;
-  return options[(rng >>> 8) % options.length]!;
-};
-async function playOn(t: Table, moves: number): Promise<void> {
-  for (let i = 0; i < moves && t.now.p1.decider; i++) await step(t, random);
 }
 
 describe('GameRoom: starting', () => {
@@ -190,9 +182,9 @@ describe('GameRoom: who may speak', () => {
     expect((await at(`/game/${t.id}`)).status).toBe(426);
     expect((await at(`/game/${t.id}`, { method: 'POST', body })).status).toBe(404);
     expect((await at('/game/anything', upgrade)).status).toBe(404);
-    // A well-formed id the server never gave out.
+    // Only the server can make an id. A room with no game, as a deleted one is, says it is over.
     expect((await at(`/game/${'0'.repeat(64)}`, upgrade)).status).toBe(404);
-    expect((await at(`/game/${env.GAME.newUniqueId().toString()}`, upgrade)).status).toBe(404);
+    await (await Client.join(env.GAME.newUniqueId().toString(), 'p1')).refused('over');
     // And a second init, even from inside, never replaces the seats.
     const again = await t.stub.fetch('https://game/init', { method: 'POST', body });
     expect(again.status).toBe(409);
@@ -434,6 +426,10 @@ describe('GameRoom: playing', () => {
     for (const p of ['p1', 'p2'] as const) {
       expect(t.now[p].decider).toBeNull();
       expect(t.now[p].view.result).toEqual({ winner: other(quitter), reason: 'concede' });
+      expect(await t[p].get('over')).toMatchObject({
+        reason: 'rules',
+        result: { winner: other(quitter), reason: 'concede' },
+      });
     }
     t.p1.send(actOf({ type: 'endTurn', player: 'p1' }, t.now.p1.actionCount));
     expect(await t.p1.refused('over')).toBe(REFUSALS.over);
@@ -465,10 +461,10 @@ describe('GameRoom: sleeping and waking', () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     await evictDurableObject(t.stub, { webSockets: 'close' });
     await runInDurableObject(t.stub, (_r, state) => change(state.storage));
-    // Every return gets the same plain answer on a socket that stays open.
+    // Every return gets the same answer on a socket that stays open. Only the first looks into it.
     for (let i = 0; i < 2; i++) {
       const c = await Client.join(t.id, 'p1');
-      expect(await c.refused('over')).toBe(REFUSALS.over);
+      expect(await c.get('over')).toMatchObject({ reason: 'updated' });
       await c.quiet();
     }
     return log.mock.calls;
@@ -498,7 +494,7 @@ describe('GameRoom: sleeping and waking', () => {
   it('a game that does not replay under its own versions is over, not a dropped socket', async () => {
     const t = await startGame();
     await playOn(t, 5);
-    expect(await wakeWith(t, breakAnAction)).toEqual([UNPLAYABLE, UNPLAYABLE]);
+    expect(await wakeWith(t, breakAnAction)).toEqual([UNPLAYABLE]);
   });
 
   it('a game whose deck no longer validates is over, not a dropped socket', async () => {
@@ -508,7 +504,7 @@ describe('GameRoom: sleeping and waking', () => {
       const p1 = { ...setup.decks.p1, main: setup.decks.p1.main.slice(1) };
       await s.put('setup', { ...setup, decks: { ...setup.decks, p1 } });
     });
-    expect(logged).toEqual([UNPLAYABLE, UNPLAYABLE]);
+    expect(logged).toEqual([UNPLAYABLE]);
   });
 
   it('a failed storage read is not taken for an unplayable game: the player can retry', async () => {
@@ -516,8 +512,8 @@ describe('GameRoom: sleeping and waking', () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     await evictDurableObject(t.stub, { webSockets: 'close' });
     await runInDurableObject(t.stub, (room) => {
-      const r = room as unknown as { read(key: string): unknown };
-      const read = r.read.bind(room);
+      const r = (room as unknown as { store: { read(key: string): unknown } }).store;
+      const read = r.read.bind(r);
       let failed = false;
       vi.spyOn(r, 'read').mockImplementation((key) => {
         if (key !== 'actions' || failed) return read(key);
@@ -537,24 +533,28 @@ describe('GameRoom: sleeping and waking', () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     const seat = t.now.p1.decider!;
     const msg = actOf(t.now[seat].view.actions[0]!, t.now[seat].actionCount);
-    const everything = () =>
-      runInDurableObject(t.stub, async (_r, state) => [...(await state.storage.list())]);
-    const saved = await everything();
-    // The second write of the move's transaction fails, after the first went in.
-    let puts = 0;
+    const game = async () => {
+      // Not part of the game: when a player was last here, and what the other was told of that.
+      const { seen: _s, clock: _c, ...rest } = await everything(t);
+      return rest;
+    };
+    const saved = await game();
+    // A write in the middle of the move's transaction fails, after others went in.
+    const puts: string[] = [];
     await runInDurableObject(t.stub, (_r, state) => {
       const proto = Object.getPrototypeOf(state.storage.kv) as SyncKvStorage;
       const put = proto.put;
       vi.spyOn(proto, 'put').mockImplementation(function (this: SyncKvStorage, key, value) {
-        if (++puts === 2) throw new Error('disk full: $secret');
+        puts.push(key);
+        if (key === 'auto' && puts.length === 4) throw new Error('disk full: $secret');
         put.call(this, key, value);
       });
     });
     t[seat].send(msg);
     await vi.waitFor(() => expect(t[seat].closed).toBe(true));
-    expect(puts).toBe(2);
+    expect(puts.slice(0, 4)).toEqual(['seen', 'intents', 'actions', 'auto']);
     await t[other(seat)].quiet();
-    expect(await everything()).toEqual(saved);
+    expect(await game()).toEqual(saved);
     // The line is fixed: the error may hold a hidden card's id.
     expect(log.mock.calls).toEqual([['GameRoom: a message failed']]);
     // The player comes back to the position before it, sends it again, and it applies once.
@@ -626,7 +626,7 @@ describe('GameRoom: secrets', () => {
       vi.spyOn(console, k),
     );
     const t = await startGame();
-    // Ids and hashes of every position on the way: a card gets a new id each time it moves.
+    // Ids and hashes of every position on the way: some moves give a card a new id.
     const ids = new Set<string>();
     const hashes = new Set<string>();
     const collect = async () => {
@@ -642,7 +642,7 @@ describe('GameRoom: secrets', () => {
       hashes.add(now.hash);
     };
     await collect();
-    const dealt = ids.size;
+    expect(ids.size).toBeGreaterThan(90);
     for (let i = 0; i < 60 && t.now.p1.decider; i++) {
       await step(t, random);
       await collect();
@@ -657,10 +657,10 @@ describe('GameRoom: secrets', () => {
       await t[other(seat)].refused('not-your-decision');
     }
     const setup = (await stored<GameSetup>(t, 'setup'))!;
-    expect(dealt).toBeGreaterThan(90);
-    expect(ids.size).toBeGreaterThan(dealt);
     for (const s of (await fromStorage(t)).exportRecord().snapshots) hashes.add(s.hash);
-    const text = [...t.p1.raw, ...t.p2.raw, JSON.stringify(logs.map((l) => l.mock.calls))].join();
+    // `over`, should the game have ended, is the one message that holds the record.
+    const during = [...t.p1.raw, ...t.p2.raw].filter((m) => !m.startsWith('{"t":"over"'));
+    const text = [...during, JSON.stringify(logs.map((l) => l.mock.calls))].join();
     for (const secret of [setup.entropy!, TOKENS.p1, TOKENS.p2, ...hashes, ...ids])
       expect(text.includes(secret), secret).toBe(false);
     expect(text).not.toMatch(/"(entropy|record|versions|seed)":/);

@@ -240,6 +240,11 @@ export class GameSession {
     return this.record.versions;
   }
 
+  /** The rewinds so far, for a server that saves the record in parts. */
+  get rewinds(): SessionRecord['rewinds'] {
+    return this.record.rewinds;
+  }
+
   get rewound(): boolean {
     return this.record.rewinds.length > 0;
   }
