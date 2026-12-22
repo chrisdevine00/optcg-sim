@@ -26,8 +26,8 @@ export interface RoomInit {
 
 /**
  * An applied act: a resend repeats all of it. The actions of one move share the id, so the id alone would
- * take the second of them for a resend. A rewind drops those at or after the point it goes back to,
- * since `at` counts from there again.
+ * take the second of them for a resend. A rewind moves those at or after the point it goes back to
+ * to `undone`, since `at` counts from there again.
  */
 export interface AppliedIntent {
   id: string;
@@ -82,6 +82,8 @@ export interface Stored extends Omit<RoomInit, 'decks'> {
   auto: readonly number[];
   rewinds: SessionRecord['rewinds'];
   intents: Record<PlayerId, AppliedIntent[]>;
+  /** The ids of acts that rewinds undid: sent again, they are stale. */
+  undone: Record<PlayerId, string[]>;
   clock: Clock;
   /** The seat whose rewind the other has not answered. */
   ask: PlayerId;
@@ -146,11 +148,18 @@ export class RoomStore {
     };
   }
 
-  /** Delete everything, the alarm too, except `keep`. */
-  clear(keep: Partial<Stored> = {}): void {
+  /** Delete everything but `keep`, together with writing it: all of it happens, or none. */
+  clearTo(keep: Partial<Stored>): void {
+    this.storage.transactionSync(() => {
+      for (const key of [...this.storage.kv.list()].map(([k]) => k)) this.storage.kv.delete(key);
+      this.write(keep);
+    });
+  }
+
+  /** Delete everything, the alarm too: nothing is left to do or say. */
+  clear(): void {
     // Not awaited: storage does it now, and nothing is sent until it is safe.
     void this.storage.deleteAlarm();
     void this.storage.deleteAll();
-    this.write(keep);
   }
 }

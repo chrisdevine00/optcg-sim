@@ -12,8 +12,8 @@ export const WAIT_BEFORE_END_MS = 180_000;
 /** A finished game is deleted this long after its end, any other after nobody came near it. */
 export const KEPT_MS = 7 * 24 * 60 * 60 * 1000;
 /**
- * A game both players saved stays this long after a rematch was asked for or made: time for the other
- * to answer, and for a player who dropped just then to come back and learn the new game's id.
+ * A game both players left stays this long after their rematch was made (and until it is): time for a
+ * player who dropped just then to come back and learn the new game's id.
  */
 export const REMATCH_HOLD_MS = 10 * 60 * 1000;
 /** How long one call to the group may take. */
@@ -37,7 +37,7 @@ export function dueTimes(
     const rematch = store.read('rematch');
     const making = rematch?.game !== undefined && !rematch.ready;
     if (saved?.p1 && saved.p2 && !making)
-      remove = Math.min(remove, rematch ? rematch.at + REMATCH_HOLD_MS : over.at);
+      remove = Math.min(remove, rematch?.ready ? rematch.at + REMATCH_HOLD_MS : over.at);
   } else if (seen !== undefined) remove = seen + KEPT_MS;
   return {
     idle: clock && clock.told === undefined ? clock.since + IDLE_MS : Infinity,

@@ -36,6 +36,7 @@ import { refusal } from './refusals.ts';
 import {
   HUMANS,
   RoomStore,
+  type AppliedIntent,
   type Over,
   type RoomInit,
   type SeatDeck,
@@ -44,7 +45,7 @@ import {
 import { snapshotFor } from './snapshot.ts';
 import { dueTimes, IDLE_MS, WAIT_BEFORE_END_MS } from './timing.ts';
 
-/** Applied acts remembered per seat, to know a resend. */
+/** Applied acts remembered per seat, to know a resend, and as many that a rewind undid. */
 const INTENTS_KEPT = 50;
 const SEATS = ['p1', 'p2'] as const;
 /** The pause after a failure in what the room does unasked. */
@@ -113,12 +114,20 @@ export class GameRoom extends DurableObject<Env> {
       this.receive(ws, msg, lookup);
       this.settle();
     } catch {
-      // Memory may be ahead of storage: forget it, and let the client come back to what was saved.
-      // The error itself may name hidden cards.
-      this.session = undefined;
-      console.error('GameRoom: a message failed');
-      ws.close(1011, 'Try again');
+      this.failed('GameRoom: a message failed', ws);
     }
+  }
+
+  /**
+   * Memory may be ahead of storage, or storage of what the players were told: forget the one, and
+   * close every player's socket, so that each comes back to what was saved. Only a fixed line is
+   * logged: the error itself may name hidden cards.
+   */
+  private failed(line: string, sender?: WebSocket): void {
+    this.session = undefined;
+    console.error(line);
+    const players = SEATS.flatMap((seat) => this.socketsOf(seat));
+    for (const ws of new Set(sender ? [sender, ...players] : players)) ws.close(1011, 'Try again');
   }
 
   override webSocketClose(ws: WebSocket): void {
@@ -139,9 +148,8 @@ export class GameRoom extends DurableObject<Env> {
     } catch {
       // Not passed on: the runtime tries a failing alarm only a few times, and then the room would
       // never be deleted.
-      this.session = undefined;
-      console.error('GameRoom: an alarm failed');
-      await this.ctx.storage.setAlarm(Date.now() + ALARM_RETRY_MS);
+      this.failed('GameRoom: an alarm failed');
+      this.setAlarm(Date.now() + ALARM_RETRY_MS);
     }
   }
 
@@ -177,10 +185,13 @@ export class GameRoom extends DurableObject<Env> {
     if (dueTimes(this.store).remove <= Date.now()) this.remove();
     this.tellWaiting(gone);
     const next = Math.min(...Object.values(dueTimes(this.store)));
-    if (next === this.alarmAt || next === Infinity) return;
-    this.alarmAt = next;
+    if (next !== this.alarmAt && next !== Infinity) this.setAlarm(next);
+  }
+
+  private setAlarm(at: number): void {
+    this.alarmAt = at;
     // Not awaited: the runtime holds everything sent until the write is safe.
-    void this.ctx.storage.setAlarm(next);
+    void this.ctx.storage.setAlarm(at);
   }
 
   // -------------------------------------------------------------------------------------------
@@ -270,7 +281,13 @@ export class GameRoom extends DurableObject<Env> {
     answerForced(session);
     this.save(
       session,
-      { setup, versions: session.versions, rewinds: [], intents: { p1: [], p2: [] } },
+      {
+        setup,
+        versions: session.versions,
+        rewinds: [],
+        intents: { p1: [], p2: [] },
+        undone: { p1: [], p2: [] },
+      },
       ['decks'],
     );
   }
@@ -293,7 +310,8 @@ export class GameRoom extends DurableObject<Env> {
     if (applied && sameAction(applied.action, action)) return this.show(ws, seat, lookup);
     const session = this.running(ws, lookup);
     if (!session) return;
-    if (at !== session.actionCount) {
+    // The action count repeats after a rewind, so an undone act sent again late could fit once more.
+    if (at !== session.actionCount || this.store.read('undone')![seat].includes(intentId)) {
       this.refuse(ws, 'stale');
       return this.show(ws, seat, lookup);
     }
@@ -347,11 +365,17 @@ export class GameRoom extends DurableObject<Env> {
     }
     // No move came since the ask (it would have ended it), so this is still the point meant then.
     session.backToLastDecision(asker);
-    const { p1, p2 } = this.store.read('intents')!;
-    const kept = (x: { at: number }) => x.at < session.actionCount;
+    const intents = this.store.read('intents')!;
+    const undone = this.store.read('undone')!;
+    const kept = (x: AppliedIntent) => x.at < session.actionCount;
+    const after = (p: PlayerId) => {
+      const ids = intents[p].filter((x) => !kept(x)).map((x) => x.id);
+      return [...new Set([...undone[p], ...ids])].slice(-INTENTS_KEPT);
+    };
     this.save(session, {
       rewinds: session.rewinds,
-      intents: { p1: p1.filter(kept), p2: p2.filter(kept) },
+      intents: { p1: intents.p1.filter(kept), p2: intents.p2.filter(kept) },
+      undone: { p1: after('p1'), p2: after('p2') },
     });
     this.tell({ t: 'rewind-answered', accept });
     this.showAll(session);
@@ -432,17 +456,26 @@ export class GameRoom extends DurableObject<Env> {
   private saved(ws: WebSocket, seat: PlayerId): void {
     if (!this.store.read('over')) return this.refuse(ws, 'not-yet');
     // `settle` deletes the room once both are in.
-    this.store.write({ saved: { ...this.store.read('saved'), [seat]: true } });
+    const saved = { ...this.store.read('saved'), [seat]: true as const };
+    const rematch = this.store.read('rematch');
+    if (rematch?.game) return this.store.write({ saved });
+    // This player left the result screen: a rematch only one of them asked for is off.
+    this.store.write({ saved }, ['rematch']);
+    if (rematch?.asked[other(seat)]) this.tell(refusal('busy'), other(seat));
   }
 
   private rematch(ws: WebSocket, seat: PlayerId): void {
     if (!this.store.read('over')) return this.refuse(ws, 'not-yet');
+    // Whoever asks is here (again).
+    const left = this.store.read('saved')?.[other(seat)];
+    this.store.write({ saved: left ? { [other(seat)]: left } : {} });
     const before = this.store.read('rematch');
     if (before?.game) {
       // Until it is ready the group is being asked, and both will hear.
       if (before.ready) send(ws, { t: 'rematch-ready', game: before.game });
       return;
     }
+    if (left) return this.refuse(ws, 'busy');
     const at = Date.now();
     const asked = { ...before?.asked, [seat]: true as const };
     if (!asked.p1 || !asked.p2) return this.store.write({ rematch: { asked, at } });
@@ -471,7 +504,8 @@ export class GameRoom extends DurableObject<Env> {
     const retry = store.read('retry') ?? { tries: 0, at };
     this.session = undefined;
     this.alarmAt = undefined;
-    store.clear(notice && { group, notice, retry });
+    if (notice) store.clearTo({ group, notice, retry });
+    else store.clear();
   }
 
   // -------------------------------------------------------------------------------------------

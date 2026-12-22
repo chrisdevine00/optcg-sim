@@ -88,7 +88,8 @@ export type GameClientMsg =
    * `at`: the action count the client acted on. The actions of one move share an `intentId` (1 to 40
    * letters, digits, `-` or `_`), each sent with the count of the state that answered the last. To
    * send an unanswered act again, repeat it exactly, `at` included: that is how the server knows
-   * it. An act already applied is answered with a fresh `state`.
+   * it. An act already applied is answered with a fresh `state`; one that a rewind undid is
+   * `stale`, so making that move again takes a new `intentId`.
    */
   | { t: 'act'; action: Action; intentId: string; at: number }
   /** Back to the asker's own last decision. The other seat answers; any move meanwhile cancels it. */
@@ -96,11 +97,15 @@ export type GameClientMsg =
   | { t: 'rewind-answer'; accept: boolean }
   /** Before the start: cancel the game, at any time. After it: only after waiting 3 minutes. */
   | { t: 'end' }
-  /** After `over`. The new game is made once both seats asked. */
+  /**
+   * After `over`. The new game is made once both seats asked. `busy`: the other player has left the
+   * result screen, before this or while the ask was open; or the group says one of them is playing.
+   */
   | { t: 'rematch' }
   /**
-   * This seat has the record and is done with the room: after both seats said so the room is deleted,
-   * and a rematch can no longer be asked for. So not before the player leaves the result screen.
+   * This seat has the record, and its player has left the result screen: not to be sent before that.
+   * It withdraws their `rematch`, if the new game is not being made yet; asking again takes it back.
+   * After both seats said so the room is deleted.
    */
   | { t: 'saved' };
 

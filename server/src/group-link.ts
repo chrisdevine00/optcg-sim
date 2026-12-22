@@ -16,8 +16,10 @@ export interface NewGame {
   from: string;
   /**
    * The id for the new room. The asking room makes it once and saves it before it asks, so however
-   * often this is asked there is one new game: a room that exists already (`/init` answers 409) is
-   * this same rematch, and the answer is `ok` again, though both players are by then playing in it.
+   * often this is asked there must be one new game. `GroupRoom` must remember the ids it has made, and
+   * answer `ok` to one of them without posting to `/init` again, though both players are by then
+   * playing in it. `/init` alone cannot tell: it answers 409 while the room exists, but a room that
+   * was cancelled or deleted keeps nothing, and would answer 204 and start the game anew.
    */
   game: string;
   /** What to post to the new room's `/init` as it is: both decks are in it, so the game starts there. */

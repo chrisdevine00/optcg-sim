@@ -1,7 +1,14 @@
 /** What a game room does around the moves: waiting, rewind, ending, rematch, and its own end. */
 import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
-import { ENGINE_VERSION, verifyReplay, type Action, type GameSetup } from '@optcg/engine';
+import {
+  ENGINE_VERSION,
+  SEALED_DECK_SIZE,
+  SEALED_LEADER,
+  verifyReplay,
+  type Action,
+  type GameSetup,
+} from '@optcg/engine';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameSession, type Move, type SessionRecord } from '../../app/src/session/index.ts';
 import { ready } from '../src/cards.ts';
@@ -476,20 +483,54 @@ describe('rewind', () => {
     expect(verifyReplay(t.over!.p1.record, await ready)).toMatchObject({ ok: true });
   });
 
-  it('the undone move can be made again, under any id', async () => {
+  it('an undone move sent again late is stale; made again, under a new id, it applies', async () => {
     const t = await startGame();
-    const { seat, msg } = await step(t);
+    type Act = Extract<GameClientMsg, { t: 'act' }>;
+    const first = await step(t);
+    const { seat } = first;
+    let mine = first.msg as Act;
+    // On to the other seat's first move, which the rewind undoes too.
+    while (t.now.p1.decider === seat) mine = (await step(t)).msg as Act;
+    const theirs = (await step(t)).msg as Act;
     t[seat].send({ t: 'rewind-ask' });
     await t[other(seat)].get('rewind-asked');
     t[other(seat)].send({ t: 'rewind-answer', accept: true });
     await t.p1.get('rewind-answered');
     await t.p2.get('rewind-answered');
     await states(t);
-    const at = t.now[seat].actionCount;
-    // Not taken for a resend of the move that was undone.
-    t[seat].send(msg);
+    expect(t.now[seat]).toMatchObject({ actionCount: mine.at, decider: seat });
+
+    await evictDurableObject(t.stub);
+    const late = async (p: Seat, msg: Act) => {
+      t[p].send(msg);
+      await t[p].refused('stale');
+      expect(await t[p].state()).toEqual(t.now[p]);
+      await t[other(p)].quiet();
+    };
+    await late(seat, mine);
+    // The same choice again leads to the same place, where the other's old move would fit.
+    t[seat].send(actOf(mine.action, mine.at));
     await states(t);
-    expect(t.now[seat].actionCount).toBeGreaterThan(at);
+    expect(t.now[seat]).toMatchObject({ actionCount: theirs.at, decider: other(seat) });
+    await late(other(seat), theirs);
+    t[other(seat)].send(actOf(theirs.action, theirs.at));
+    await states(t);
+    expect(t.now[seat].actionCount).toBeGreaterThan(theirs.at);
+  });
+
+  it('remembers the last 50 undone acts of each seat', async () => {
+    const t = await midGame();
+    const old = Array.from({ length: 50 }, (_, i) => `old${i}`);
+    await runInDurableObject(t.stub, (_r, s) => s.storage.put('undone', { p1: old, p2: [] }));
+    const id = own(t, 'p1')!.intentId;
+    t.p1.send({ t: 'rewind-ask' });
+    await t.p2.get('rewind-asked');
+    t.p2.send({ t: 'rewind-answer', accept: true });
+    await t.p1.get('rewind-answered');
+    const undone = (await stored<Record<Seat, string[]>>(t, 'undone'))!;
+    expect(undone.p1).toHaveLength(50);
+    expect(undone.p1.at(-1)).toBe(id);
+    expect(undone.p1).not.toContain('old0');
   });
 
   it('declined: nothing changes, and it can be asked again', async () => {
@@ -856,22 +897,101 @@ describe('rematch', () => {
     await p2.state();
   });
 
-  it('carries a sealed deck and its pool over', async () => {
-    const t = await finished();
-    const pools = { p1: ['OP01-001'], p2: ['OP01-002'] };
-    await runInDurableObject(t.stub, (_r, s) => s.storage.put('pools', pools));
-    group.answer = { ok: false, code: 'bad-link' };
+  it('of a sealed game: the same decks and pools, and nobody sends a deck again', async () => {
+    const sealed = (n: number) => {
+      const main = metaDeck(n).main.slice(0, SEALED_DECK_SIZE);
+      return { deck: { leader: SEALED_LEADER, main }, pool: [...main, ...main.slice(0, 5)] };
+    };
+    const decks = { p1: sealed(0), p2: sealed(1) };
+    const room = await newRoom({ format: 'sealed' });
+    const p1 = await Client.join(room.id, 'p1');
+    const p2 = await Client.join(room.id, 'p2');
+    // The pool is really checked.
+    p1.send({ t: 'deck', deck: decks.p1.deck, pool: decks.p1.pool.slice(10) });
+    await p1.refused('bad-deck');
+    p1.send({ t: 'deck', ...decks.p1 });
+    p2.send({ t: 'deck', ...decks.p2 });
+    const t: Table = { ...room, p1, p2, now: { p1: await p1.state(), p2: await p2.state() } };
+    await concede(t);
     t.p1.send(ask);
     t.p2.send(ask);
-    await t.p1.refused('bad-link');
-    const { decks } = (await stored<GameSetup>(t, 'setup'))!;
-    expect(group.asked[0]!.init).toMatchObject({
-      format: 'standard',
-      decks: {
-        p1: { deck: decks.p1, pool: pools.p1 },
-        p2: { deck: decks.p2, pool: pools.p2 },
-      },
+    const { game } = await t.p1.get('rematch-ready');
+    expect(group.asked[0]!.init).toMatchObject({ format: 'sealed', decks });
+    const next: Room = { id: game, stub: env.GAME.get(env.GAME.idFromString(game)) };
+    for (const p of ['p1', 'p2'] as const) await (await Client.join(game, p)).state();
+    expect(await stored(next, 'pools')).toEqual({ p1: decks.p1.pool, p2: decks.p2.pool });
+    expect(await stored(next, 'setup')).toMatchObject({
+      format: 'sealed',
+      decks: { p1: decks.p1.deck, p2: decks.p2.deck },
     });
+  });
+
+  it('leaving withdraws an ask: the other cannot start a game alone', async () => {
+    const t = await finished();
+    t.p1.send(ask);
+    t.p1.send({ t: 'saved' });
+    await t.p1.quiet();
+    expect(await stored(t, 'rematch')).toBeUndefined();
+    t.p1.close();
+    pass(5 * 60_000);
+    t.p2.send(ask);
+    await t.p2.refused('busy');
+    expect(await stored(t, 'rematch')).toBeUndefined();
+    expect(group.asked).toEqual([]);
+  });
+
+  it('leaving while the other’s ask is open tells them, and clears it', async () => {
+    const t = await finished();
+    t.p2.send(ask);
+    await t.p2.quiet();
+    t.p1.send({ t: 'saved' });
+    await t.p2.refused('busy');
+    await t.p1.quiet();
+    expect(await stored(t, 'rematch')).toBeUndefined();
+    expect(await stored(t, 'saved')).toEqual({ p1: true });
+    // Each time they ask they get an answer.
+    t.p2.send(ask);
+    await t.p2.refused('busy');
+    expect(group.asked).toEqual([]);
+  });
+
+  it('a player who left can come back and ask', async () => {
+    const t = await finished();
+    t.p1.send({ t: 'saved' });
+    await t.p1.quiet();
+    t.p1.close();
+    t.p2.send(ask);
+    await t.p2.refused('busy');
+    t.p1 = await Client.join(t.id, 'p1');
+    await t.p1.state();
+    await t.p1.get('over');
+    t.p1.send(ask);
+    await t.p1.quiet();
+    expect(await stored(t, 'saved')).toEqual({});
+    t.p2.send(ask);
+    const { game } = await t.p1.get('rematch-ready');
+    expect(await t.p2.get('rematch-ready')).toMatchObject({ game });
+  });
+
+  it('both leaving while the group is asked still make one game, and both can learn of it', async () => {
+    const t = await finished();
+    await vi.waitFor(async () => expect(await stored(t, 'retry')).toBeUndefined());
+    let release = () => {};
+    group.held = new Promise((resolve) => (release = resolve));
+    t.p1.send(ask);
+    t.p2.send(ask);
+    await vi.waitFor(() => expect(group.asked).toHaveLength(1));
+    t.p1.send({ t: 'saved' });
+    t.p2.send({ t: 'saved' });
+    await t.p1.quiet();
+    await t.p2.quiet();
+    expect(await stored(t, 'setup')).toBeDefined();
+    release();
+    const { game } = await t.p1.get('rematch-ready');
+    expect(await t.p2.get('rematch-ready')).toMatchObject({ game });
+    expect(group.asked).toHaveLength(1);
+    pass(REMATCH_HOLD_MS);
+    await gone(t);
   });
 });
 
@@ -919,18 +1039,57 @@ describe('deleting a room', () => {
     await gone(t);
   });
 
-  it('waits for a rematch one of them asked for, but not for ever', async () => {
+  it('at once when both left, also if one had asked for a rematch', async () => {
     const t = await midGame();
     await concede(t);
+    await vi.waitFor(async () => expect(await stored(t, 'retry')).toBeUndefined());
     t.p1.send({ t: 'rematch' });
     await both(t);
-    await t.p1.quiet();
-    await t.p2.quiet();
-    expect(await stored(t, 'setup')).toBeDefined();
-    pass(REMATCH_HOLD_MS);
-    await runDurableObjectAlarm(t.stub);
-    await t.p1.refused('over');
-    await gone(t);
+    await vi.waitFor(async () => expect(await everything(t)).toEqual({}));
+  });
+
+  it('when both leave while the group is still being told of the end', async () => {
+    let release = () => {};
+    group.held = new Promise((resolve) => (release = resolve));
+    const t = await midGame();
+    await concede(t);
+    await vi.waitFor(() => expect(group.done).toHaveLength(1));
+    await both(t);
+    await vi.waitFor(async () =>
+      expect(Object.keys(await everything(t)).sort()).toEqual(['group', 'notice', 'retry']),
+    );
+    release();
+    group.held = undefined;
+    await vi.waitFor(async () => expect(await everything(t)).toEqual({}));
+    expect(group.done).toEqual([{ game: t.id, how: 'over' }]);
+  });
+
+  it('keeps all or only the notice: a failure half way loses neither', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const room = await newRoom();
+    const c = await Client.join(room.id, 'p1');
+    await c.quiet();
+    const seats = await stored(room, 'seats');
+    await runInDurableObject(room.stub, (_r, state) => {
+      const proto = Object.getPrototypeOf(state.storage.kv) as SyncKvStorage;
+      const put = proto.put;
+      let failed = false;
+      vi.spyOn(proto, 'put').mockImplementation(function (this: SyncKvStorage, key, value) {
+        if (key === 'notice' && !failed) {
+          failed = true;
+          throw new Error('disk full');
+        }
+        put.call(this, key, value);
+      });
+    });
+    c.send({ t: 'end' });
+    await vi.waitFor(() => expect(c.closed).toBe(true));
+    expect(await stored(room, 'seats')).toEqual(seats);
+    const back = await Client.join(room.id, 'p1');
+    back.send({ t: 'end' });
+    await back.get('cancelled');
+    await vi.waitFor(() => expect(group.done).toEqual([{ game: room.id, how: 'cancelled' }]));
+    await gone(room);
   });
 
   it('waits until a rematch both asked for is made, and for a dropped player to hear of it', async () => {
@@ -1009,5 +1168,55 @@ describe('deleting a room', () => {
     pass(KEPT_MS);
     await runDurableObjectAlarm(t.stub);
     await gone(t);
+  });
+
+  it('after an alarm that failed, an earlier time is still set', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    let release = () => {};
+    group.held = new Promise((resolve) => (release = resolve));
+    group.failing = 1;
+    const t = await midGame();
+    await concede(t);
+    await vi.waitFor(() => expect(group.done).toHaveLength(1));
+    // Handled while the alarm waits for the group: it sets the alarm for the next try.
+    t.p1.send({ t: 'saved' });
+    await t.p1.quiet();
+    const retry = (await stored<{ at: number }>(t, 'retry'))!.at;
+    expect(await alarmOf(t)).toBe(retry);
+    await runInDurableObject(t.stub, (room) => {
+      vi.spyOn(room as unknown as { settle(): void }, 'settle').mockImplementationOnce(() => {
+        throw new Error('no');
+      });
+    });
+    release();
+    group.held = undefined;
+    // The failure put it off by a minute; whatever happens next sets it right.
+    await vi.waitFor(() => expect(t.p1.closed).toBe(true));
+    await (await Client.join(t.id, 'p1')).state();
+    await vi.waitFor(async () => expect(await alarmOf(t)).toBe(retry));
+  });
+
+  it('an alarm that fails brings both players back to what was saved', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const t = await midGame();
+    await concede(t);
+    await vi.waitFor(async () => expect(await stored(t, 'retry')).toBeUndefined());
+    await runInDurableObject(t.stub, (room) => {
+      const r = room as unknown as { tell(m: { t: string }): void };
+      const tell = r.tell.bind(room);
+      vi.spyOn(r, 'tell').mockImplementation((m) => {
+        if (m.t === 'rematch-ready') throw new Error('no');
+        tell(m);
+      });
+    });
+    t.p1.send({ t: 'rematch' });
+    t.p2.send({ t: 'rematch' });
+    for (const p of ['p1', 'p2'] as const) {
+      await vi.waitFor(() => expect(t[p].closed).toBe(true));
+      const back = await Client.join(t.id, p);
+      await back.state();
+      await back.get('over');
+      await back.get('rematch-ready');
+    }
   });
 });

@@ -551,9 +551,9 @@ describe('GameRoom: sleeping and waking', () => {
       });
     });
     t[seat].send(msg);
-    await vi.waitFor(() => expect(t[seat].closed).toBe(true));
+    for (const p of ['p1', 'p2'] as const) await vi.waitFor(() => expect(t[p].closed).toBe(true));
     expect(puts.slice(0, 4)).toEqual(['seen', 'intents', 'actions', 'auto']);
-    await t[other(seat)].quiet();
+    expect(t[other(seat)].raw.filter((m) => m.startsWith('{"t":"state"'))).toHaveLength(1);
     expect(await game()).toEqual(saved);
     // The line is fixed: the error may hold a hidden card's id.
     expect(log.mock.calls).toEqual([['GameRoom: a message failed']]);
@@ -562,6 +562,26 @@ describe('GameRoom: sleeping and waking', () => {
     expect(await back.state()).toEqual(t.now[seat]);
     back.send(msg);
     expect((await back.state()).log.moves.filter((m) => !m.auto)).toHaveLength(1);
+  });
+
+  it('a failure after a move was saved brings both players back, to the end if it ended the game', async () => {
+    const t = await startGame();
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const stranger = await Client.open(t.id);
+    await runInDurableObject(t.stub, (room) => {
+      vi.spyOn(room as unknown as { showAll(): void }, 'showAll').mockImplementationOnce(() => {
+        throw new Error('broke on $secret');
+      });
+    });
+    t.p1.send(actOf({ type: 'concede', player: 'p1' }, t.now.p1.actionCount));
+    for (const p of ['p1', 'p2'] as const) {
+      await vi.waitFor(() => expect(t[p].closed).toBe(true));
+      const back = await Client.join(t.id, p);
+      expect((await back.state()).view.result).toEqual({ winner: 'p2', reason: 'concede' });
+      expect(await back.get('over')).toMatchObject({ reason: 'rules' });
+    }
+    expect(log.mock.calls).toEqual([['GameRoom: a message failed']]);
+    await stranger.quiet();
   });
 });
 
@@ -586,9 +606,11 @@ describe('GameRoom: automatic answers', () => {
   });
 
   it('still asks where skipping would tell the other player something hidden', async () => {
-    const t = await startGame();
+    let t = await startGame();
     let asked = 0;
-    for (let i = 0; i < 400 && t.now.p1.decider && asked < 3; i++) {
+    for (let i = 0; i < 1000 && asked < 3; i++) {
+      // A game may end before it has three such windows: go on in another.
+      if (!t.now.p1.decider) t = await startGame();
       // Alone at the device this would be skipped (no Counter in hand, no [Trigger] to use); here the
       // room must wait for the player, whose opponent sees only that they are deciding.
       if ((await fromStorage(t)).autoSkip(false)) {

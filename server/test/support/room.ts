@@ -60,6 +60,7 @@ export class FakeGroup implements GameGroup {
   failing = 0;
   held: Promise<void> | undefined;
   answer: Awaited<ReturnType<GameGroup['newGame']>> = { ok: true };
+  private readonly made = new Set<string>();
 
   /** Every room made from now on talks to this group. */
   static install(): FakeGroup {
@@ -79,13 +80,15 @@ export class FakeGroup implements GameGroup {
   async newGame(ask: NewGame): ReturnType<GameGroup['newGame']> {
     this.asked.push(ask);
     await this.meet();
+    if (this.made.has(ask.game)) return { ok: true };
     if (!this.answer.ok) return this.answer;
     const room = env.GAME.get(env.GAME.idFromString(ask.game));
     const res = await room.fetch('https://game/init', {
       method: 'POST',
       body: JSON.stringify(ask.init),
     });
-    expect([204, 409]).toContain(res.status);
+    expect(res.status).toBe(204);
+    this.made.add(ask.game);
     return { ok: true };
   }
 
