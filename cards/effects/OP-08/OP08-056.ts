@@ -81,7 +81,7 @@ export const OP08_056: CardScript = {
     },
   ],
   rulings: [
-    'R14: an effect of either player (a cost included) removing your Whitebeard Pirates Character on your turn; the Trigger plays the Stage over an existing Stage (the old one is trashed)',
+    'R14: an effect of either player removing your Whitebeard Pirates Character on your turn (owner, 2026-12-21: a removal paid as a cost is not by an effect and does not count; a K.O. paid as a cost is a K.O. by effects and does); the Trigger plays the Stage over an existing Stage (the old one is trashed)',
     'the card placed is exactly 1 and may be the one just drawn; the player chooses the end',
   ],
 };

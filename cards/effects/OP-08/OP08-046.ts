@@ -33,55 +33,40 @@ export const OP08_046: CardScript = {
           cause: 'yourEffect',
         },
       ],
-      conditions: [
-        {
-          yourTurn: true,
-        },
-      ],
+      // The hand size is a condition of the ability (owner, 2026-12-21): with 4 or fewer cards
+      // nothing happens, she does not rest and Once Per Turn is not used.
+      conditions: [{ yourTurn: true }, { cmp: [{ hand: 'opponent' }, '>=', 5] }],
       effect: [
         {
-          if: {
-            cmp: [
-              {
-                hand: 'opponent',
+          do: {
+            move: {
+              what: {
+                from: 'hand',
+                owner: 'opponent',
+                chooser: 'opponent',
+                pick: {
+                  exactly: 1,
+                },
               },
-              '>=',
-              5,
-            ],
+              to: {
+                zone: 'deck',
+                position: 'bottom',
+              },
+            },
           },
-          then: [
-            {
-              do: {
-                move: {
-                  what: {
-                    from: 'hand',
-                    owner: 'opponent',
-                    chooser: 'opponent',
-                    pick: {
-                      exactly: 1,
-                    },
-                  },
-                  to: {
-                    zone: 'deck',
-                    position: 'bottom',
-                  },
-                },
-              },
+        },
+        {
+          do: {
+            rest: {
+              from: 'self',
+              owner: 'you',
             },
-            {
-              do: {
-                rest: {
-                  from: 'self',
-                  owner: 'you',
-                },
-              },
-            },
-          ],
+          },
         },
       ],
     },
   ],
   rulings: [
-    "reading R2: either player's Character; a cost counts as an effect; the rest is inside the hand-size condition; usable when already rested (QA-OP08 Q13)",
+    "owner (2026-12-21): either player's Character; removal paid as a cost is not by an effect (a K.O. paid as a cost is a K.O. by effects); the hand size is a condition of the ability, so with 4 or fewer cards she does not rest and Once Per Turn is not used; with 5 or more it is mandatory and she rests, also when already rested (QA-OP08 Q13)",
   ],
 };

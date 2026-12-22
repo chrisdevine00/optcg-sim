@@ -120,6 +120,24 @@ export function plant(g: TestGame, player: 'p1' | 'p2', action: Record<string, u
   g.act({ type: 'activate', card: leader, ability: 'planted' });
 }
 
+/**
+ * Give `player`'s Leader an [Activate: Main] that pays `cost` (DSL cost steps) for `effect` (default:
+ * none), and activate it: for "a cost is not an effect" (owner, 2026-12-21).
+ */
+export function payCost(
+  g: TestGame,
+  player: 'p1' | 'p2',
+  cost: Record<string, unknown>[],
+  effect: Record<string, unknown>[] = [],
+  /** The card that gets the ability (default: the Leader, whose own abilities it replaces). */
+  on: InstanceId = g.leader(player),
+): void {
+  g.state = withAbilities(g.state, g.card(on).card, [
+    { id: 'costly', kind: 'activate', when: 'activateMain', cost, effect } as unknown as Ability,
+  ]);
+  g.act({ type: 'activate', card: on, ability: 'costly' });
+}
+
 /** Instance ids in a zone, by card id. */
 export const idsOf = (
   g: TestGame,

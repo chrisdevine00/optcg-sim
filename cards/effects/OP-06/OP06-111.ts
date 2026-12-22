@@ -49,5 +49,6 @@ export const OP06_111: CardScript = {
   ],
   rulings: [
     "QA-OP06 Q52: the opponent's Stage with a cost of 1 may be placed at the bottom of their deck (OP-06 wave G1)",
+    'owner (2026-12-21): a cost is not an effect, so an opponent\'s card that cannot be removed by your opponent\'s effects may pay, and their "removed by your opponent\'s effect" watchers and replacements ignore it; an unqualified "leaves the field" watcher still sees it',
   ],
 };

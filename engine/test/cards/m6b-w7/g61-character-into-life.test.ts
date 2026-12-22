@@ -189,7 +189,7 @@ describe('G61 a Character into a Life area', () => {
     expect(offered(none)).toBe(false);
   });
 
-  it('a Character that cannot be removed by your opponent’s effects cannot pay it: the effect does not resolve', () => {
+  it('owner (2026-12-21): a Character that cannot be removed by your opponent’s effects still pays it (a cost is not an effect)', () => {
     const cost = [
       {
         move: {
@@ -219,9 +219,9 @@ describe('G61 a Character into a Life area', () => {
     g.act({ type: 'activate', card: g.find('p1', 'characters', PURPLE), ability: 'g' });
     const before = hand(g, 'p1').length;
     run(g);
-    expect(g.zone('p2', 'characters').map((c) => c.card)).toEqual([V.c1]);
-    expect(hand(g, 'p1')).toHaveLength(before);
-    expect(g.life('p2')).toBe(3);
+    expect(g.zone('p2', 'characters')).toEqual([]);
+    expect(hand(g, 'p1')).toHaveLength(before + 1);
+    expect(g.life('p2')).toBe(4);
   });
 
   it('a replacement payload: "add it to the top of your Life cards face-down instead" (OP11-101)', () => {

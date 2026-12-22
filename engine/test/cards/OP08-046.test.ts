@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { BLUE, dec, hand, pick, times, V } from './helpers.ts';
 import { M1, mk, RED, rested } from './helpers-op08g2.ts';
-import { plant } from './helpers-op15g2.ts';
+import { payCost, plant } from './helpers-op15g2.ts';
 
 const ID = 'OP08-046';
 const KO = { ko: { from: 'characters', owner: 'opponent', pick: { exactly: 1 } } };
@@ -54,6 +54,32 @@ describe('OP08-046 Shakuyaku', () => {
     expect(dec(g)?.player).toBe('p2');
     pick(g, [g.find('p2', 'hand', BLUE)]);
     expect(hand(g, 'p1')).toEqual([M1]);
+    expect(shakuRested(g)).toBe(true);
+  });
+
+  it('owner (2026-12-21): a Character removed as a cost does not trigger her (a cost is not an effect)', () => {
+    const g = board(5);
+    payCost(g, 'p1', [{ move: BOUNCE_OWN.move.what, to: BOUNCE_OWN.move.to }]);
+    if (dec(g)?.kind === 'choose' && dec(g)?.player === 'p1')
+      pick(g, [g.find('p1', 'characters', M1)]);
+    expect(hand(g, 'p1')).toContain(M1); // the cost was paid
+    expect(dec(g)?.kind).toBe('main');
+    expect(g.zone('p2', 'hand')).toHaveLength(5);
+    expect(shakuRested(g)).toBe(false);
+  });
+
+  it('owner (2026-12-21): with 4 or fewer cards nothing happens and Once Per Turn is not used; a later removal with 5 still triggers her', () => {
+    const g = board(4);
+    plant(g, 'p1', KO);
+    pick(g, [g.find('p2', 'characters', V.c1)]);
+    expect(dec(g)?.kind).toBe('main');
+    plant(g, 'p1', { draw: 1, player: 'opponent' });
+    expect(g.zone('p2', 'hand')).toHaveLength(5);
+    plant(g, 'p1', KO); // the lone candidate is K.O.'d without a prompt
+    expect(g.zone('p2', 'characters')).toHaveLength(0);
+    expect(dec(g)?.player).toBe('p2');
+    pick(g, [g.find('p2', 'hand', BLUE)]);
+    expect(g.zone('p2', 'hand')).toHaveLength(4);
     expect(shakuRested(g)).toBe(true);
   });
 

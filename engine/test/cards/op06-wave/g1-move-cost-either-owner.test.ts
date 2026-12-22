@@ -2,10 +2,11 @@
  * OP-06 wave, G1: a move cost that takes either player's Character or Stage to its owner's deck
  * (OP06-043 Aramaki, OP06-102 Kamakiri, OP06-111 Braham, OP06-114 Wyper: "place 1 Stage with a
  * cost of 1 at the bottom of the owner's deck:"). The opponent's card may pay (QA-OP06 Q48, Q52,
- * Q53); with none on either field the ability is not legal (Q19). The cost is part of the effect
- * (RL-16, audit R4): an opponent's card that "cannot be removed by your opponent's effects" cannot
- * be chosen, and the owner's "removed by your opponent's effect" watcher sees the move.
- * Planted on vanilla cards; each test but the controls fails with the gap reverted.
+ * Q53); with none on either field the ability is not legal (Q19). A cost is not an effect (owner,
+ * 2026-12-21; CR 1-3-9-2, 8-3): an opponent's card that "cannot be removed by your opponent's
+ * effects" still pays, the owner's "removed by your opponent's effect" watchers and "if this would
+ * be removed by your opponent's effect" replacements ignore the move, and an unqualified "leaves
+ * the field" watcher still sees it. Planted on vanilla cards.
  */
 import { describe, expect, it } from 'vitest';
 import { withAbilities, type Ability } from '../../../src/testing.ts';
@@ -81,7 +82,7 @@ describe('G1 a move cost on either player’s card', () => {
     expect(offered(mk({ stage: STAGE2 }, { stage: STAGE2 }))).toBe(false);
   });
 
-  it('an opponent’s Stage that cannot be removed by your opponent’s effects cannot pay', () => {
+  it('owner (2026-12-21): an opponent’s Stage that cannot be removed by your opponent’s effects still pays (a cost is not an effect)', () => {
     const guard = {
       id: 'g',
       kind: 'permanent',
@@ -96,24 +97,52 @@ describe('G1 a move cost on either player’s card', () => {
     } as unknown as Ability;
     const g = mk({}, { stage: STAGE1 });
     g.state = withAbilities(g.state, STAGE1, [guard]);
-    expect(offered(g)).toBe(false);
-    // The same protection does not stop its owner paying with it (control).
+    expect(offered(g)).toBe(true);
+    run(g);
+    expect(g.zone('p2', 'stage')).toEqual([]);
+    expect(deckIds(g, 'p2').at(-1)).toBe(STAGE1);
+    // Its owner pays with it too (control).
     const own = mk({ stage: STAGE1 });
     own.state = withAbilities(own.state, STAGE1, [guard]);
     expect(offered(own)).toBe(true);
   });
 
-  it('the owner’s "removed from the field by your opponent’s effect" watcher sees the cost', () => {
-    const watcher = {
-      id: 'w',
-      kind: 'auto',
-      when: [{ event: 'removed', owner: 'you', cause: 'opponentEffect' }],
-      effect: [{ do: { draw: 1 } }],
-    } as unknown as Ability;
-    expectValid([watcher]);
+  it('owner (2026-12-21): the owner’s "removed from the field by your opponent’s effect" watcher ignores the cost; "leaves the field" sees it', () => {
+    const watcher = (event: string, cause?: string) =>
+      ({
+        id: 'w',
+        kind: 'auto',
+        when: [{ event, owner: 'you', ...(cause ? { cause } : {}) }],
+        effect: [{ do: { draw: 1 } }],
+      }) as unknown as Ability;
+    expectValid([watcher('removed', 'opponentEffect')]);
+    expectValid([watcher('leftField')]);
     const g = mk({}, { stage: STAGE1, hand: [V.c1] });
-    g.state = withAbilities(g.state, PLAIN_BLUE, [watcher]);
+    g.state = withAbilities(g.state, PLAIN_BLUE, [watcher('removed', 'opponentEffect')]);
     run(g);
-    expect(hand(g, 'p2')).toHaveLength(2);
+    expect(g.zone('p2', 'stage')).toEqual([]);
+    expect(hand(g, 'p2')).toHaveLength(1);
+    const h = mk({}, { stage: STAGE1, hand: [V.c1] });
+    h.state = withAbilities(h.state, PLAIN_BLUE, [watcher('leftField')]);
+    run(h);
+    expect(hand(h, 'p2')).toHaveLength(2);
+  });
+
+  it('owner (2026-12-21): an "if this would be removed by your opponent’s effect" replacement is not offered against the cost', () => {
+    const repl = {
+      id: 'r',
+      kind: 'replacement',
+      replaces: { leaveField: { from: 'self', owner: 'you' }, cause: 'opponentEffect' },
+      optional: true,
+      instead: [{ trash: { from: 'hand', owner: 'you', pick: { exactly: 1 } } }],
+    } as unknown as Ability;
+    expectValid([repl]);
+    const g = mk({}, { stage: STAGE1, hand: [V.c1] });
+    g.state = withAbilities(g.state, STAGE1, [repl]);
+    run(g);
+    expect(g.zone('p2', 'stage')).toEqual([]);
+    expect(deckIds(g, 'p2').at(-1)).toBe(STAGE1);
+    expect(hand(g, 'p2')).toEqual([V.c1]);
+    expect(dec(g)?.kind).toBe('main');
   });
 });

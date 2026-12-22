@@ -34,7 +34,7 @@ export const hooks: {
   /** A Character or Stage left the field; `card` is its new object (G29). */
   removed?: (
     d: Draft,
-    info: { card: InstanceId; owner: PlayerId; to: Zone; cause: Cause; lki: Lki },
+    info: { card: InstanceId; owner: PlayerId; to: Zone; cause: Cause; lki: Lki; ko?: boolean },
   ) => void;
   /** `n` DON!! cards were given to `target`, a Leader or Character (OP-02 wave G1). */
   donGiven?: (d: Draft, target: InstanceId, n: number) => void;
@@ -109,6 +109,8 @@ export interface MoveOptions {
   faceUp?: boolean;
   /** Why the card leaves the field; required when it does. */
   cause?: Cause;
+  /** It leaves the field by a K.O. (a K.O. paid as a cost is a K.O. by effects, owner 2026-12-21). */
+  ko?: boolean;
   /** The card was revealed (a search, a [Trigger] reveal). */
   revealed?: boolean;
   /** Extra fields for the CardMoved event. */
@@ -207,7 +209,15 @@ export function moveCard(d: Draft, id: InstanceId, to: Zone, opts: MoveOptions =
   d.emit(e);
   if (from === 'deck') touchDeck(d, owner);
   if (from === 'life') hooks.lifeRemoved?.(d, owner, to);
-  if (lki) hooks.removed?.(d, { card: nid, owner, to, cause: lki.cause, lki });
+  if (lki)
+    hooks.removed?.(d, {
+      card: nid,
+      owner,
+      to,
+      cause: lki.cause,
+      lki,
+      ...(opts.ko ? { ko: true } : {}),
+    });
   return nid;
 }
 

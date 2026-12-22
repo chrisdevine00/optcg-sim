@@ -449,7 +449,7 @@ describe('G29 removed / leftField', () => {
     expect(drew(g, 'p1', before)).toBe(0);
   });
 
-  it('a cost is removed by your effect (part of the effect); a rule move is no effect', () => {
+  it('a cost is not an effect (owner, 2026-12-21), but a K.O. paid as a cost is; a rule move is no effect', () => {
     const cost = (when: object): number => {
       const g = game({ leader: PLAIN_PURPLE, characters: [BLUE, V.c1] }, { leader: PLAIN_BLUE });
       g.state = withAbilities(g.state, PLAIN_PURPLE, [draws(when)]);
@@ -460,9 +460,31 @@ describe('G29 removed / leftField', () => {
       act(g, 'p1', V.c1);
       return drew(g, 'p1', before);
     };
-    expect(cost(gone({ cause: 'yourEffect' }))).toBe(1);
-    expect(cost(gone({ cause: 'effect' }))).toBe(1);
+    expect(cost(gone({ cause: 'yourEffect' }))).toBe(0);
+    expect(cost(gone({ cause: 'effect' }))).toBe(0);
     expect(cost(gone({ cause: 'opponentEffect' }))).toBe(0);
+    // An unqualified "removed from the field" and "leaves the field" see the cost.
+    expect(cost(gone({}))).toBe(1);
+    expect(cost(gone({}, 'leftField'))).toBe(1);
+    // A K.O. paid as a cost is a K.O. by effects (OP08-029 Pekoms).
+    const koCost = (when: object): number => {
+      const g = game({ leader: PLAIN_PURPLE, characters: [BLUE, V.c1] }, { leader: PLAIN_BLUE });
+      g.state = withAbilities(g.state, PLAIN_PURPLE, [draws(when)]);
+      g.state = withAbilities(g.state, BLUE, [
+        activate(
+          [{ do: { draw: 0 } }],
+          [{ ko: { from: 'characters', owner: 'you', pick: { exactly: 1 } } }],
+        ),
+      ]);
+      const before = hand(g, 'p1').length;
+      act(g, 'p1', BLUE);
+      pick(g, [g.find('p1', 'characters', V.c1)]);
+      expect(g.zone('p1', 'characters').map((c) => c.card)).toEqual([BLUE]);
+      return drew(g, 'p1', before);
+    };
+    expect(koCost(gone({ cause: 'yourEffect' }))).toBe(1);
+    expect(koCost(gone({ cause: 'effect' }))).toBe(1);
+    expect(koCost(gone({ cause: 'opponentEffect' }))).toBe(0);
     // The Character area is full: one is trashed to make room (a rule, CR 3-7-6-1).
     const full = (when: object): number => {
       const g = game(

@@ -65,11 +65,11 @@ describe('G52 place this card at the bottom of the deck as a cost', () => {
     expect(g.eventsOfType('Anomaly')).toHaveLength(0);
   });
 
-  it('is a removal with the cause cost: its DON!! return and a removal watcher fires', () => {
+  it('is a removal with the cause cost: its DON!! return and a removal watcher fires (not one for "by your effect", owner 2026-12-21)', () => {
     const watcher = {
       id: 'w',
       kind: 'auto',
-      when: [{ event: 'removed', owner: 'you', cause: 'yourEffect', to: 'deck' }],
+      when: [{ event: 'removed', owner: 'you', to: 'deck' }],
       effect: [{ do: { draw: 1 } }],
     } as Ability;
     // A second Character carries the watcher.
@@ -86,6 +86,18 @@ describe('G52 place this card at the bottom of the deck as a cost', () => {
     expect(hand(g2, 'p1')).toHaveLength(handBefore + 2);
     const moved = g2.eventsOfType('CardMoved').find((e) => e.card === BLUE && e.to === 'deck')!;
     expect(moved.cause).toEqual({ kind: 'cost', by: 'p1' });
+    // "Removed from the field by your effect" does not see a cost.
+    const g3 = game(
+      { leader: PLAIN_PURPLE, characters: [BLUE, PURPLE], costArea: { active: 3, rested: 0 } },
+      { leader: PLAIN_BLUE },
+    );
+    g3.state = withAbilities(g3.state, BLUE, [main([draw] as never, [placeSelf()] as never)]);
+    g3.state = withAbilities(g3.state, PURPLE, [
+      { ...watcher, when: [{ event: 'removed', owner: 'you', cause: 'yourEffect', to: 'deck' }] },
+    ] as Ability[]);
+    const before3 = hand(g3, 'p1').length;
+    run(g3);
+    expect(hand(g3, 'p1')).toHaveLength(before3 + 1);
   });
 
   it('a Stage pays with itself too (OP12-080 Baratie)', () => {

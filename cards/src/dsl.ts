@@ -267,8 +267,9 @@ export type AutoTiming =
   /**
    * "When your Character is removed from the field" (G29): a Character or Stage of `owner` leaves
    * the field by any move (a K.O., trashed, returned to hand or deck; battle, effect, cost or rule).
-   * `cause` limits it to an effect: any (`effect`, a cost included), the watcher's (`yourEffect`)
-   * or the other player's (`opponentEffect`); `to`: where it went. `filter` reads the card where it
+   * `cause` limits it to an effect: any (`effect`), the watcher's (`yourEffect`) or the other
+   * player's (`opponentEffect`); a removal paid as a cost is not by an effect, except a K.O. paid
+   * as a cost (owner, 2026-12-21); `to`: where it went. `filter` reads the card where it
    * now is (printed values, M6b-Q20). `leftField` is the same event.
    */
   | {
@@ -298,7 +299,7 @@ export type Condition =
   /**
    * `[On K.O.]` and "when this Character is K.O.'d" qualified by the cause (G28): `opponentEffect`
    * is an effect of the K.O.'d card's controller's opponent, `effect` an effect of either player
-   * (a cost included, as `cause: 'effect'` of a replacement). False when the ability did not
+   * (a K.O. paid as a cost included, as `cause: 'effect'` of a replacement). False when the ability did not
    * resolve from a K.O.
    */
   | { koCause: 'opponentEffect' | 'effect' }

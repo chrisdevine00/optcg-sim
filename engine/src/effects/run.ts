@@ -50,7 +50,7 @@ import {
   type Frame,
   type Got,
 } from '../state.ts';
-import { moveCostBlocked, restBlocked, restCostBlocked } from '../derive.ts';
+import { restBlocked, restCostBlocked } from '../derive.ts';
 import { program, type Instr } from './compile.ts';
 import { restrictionMod } from './layers.ts';
 import {
@@ -1079,15 +1079,9 @@ function fieldCost(d: Draft, f: EffectFrame, sel: Selector, how: FieldCostHow): 
   if (!ids) {
     const picked = select(d, f, sel, {
       role: 'cost',
+      // A cost is not an effect (owner, 2026-12-21): an opponent's card that "cannot be removed by
+      // your opponent's effects" may pay a move to its owner's deck or Life.
       verb: 'ko' in how ? 'K.O.' : 'move',
-      // An opponent's card that "cannot be removed by your opponent's effects" cannot pay a move
-      // to its owner's deck (OP-06 wave G1; `payable` agrees).
-      ...(!('ko' in how) && how.remove === 'deck'
-        ? {
-            restrict: (id: InstanceId) =>
-              !moveCostBlocked(dvOf(ctxOf(d, f), id), d.card(id).owner, f.controller),
-          }
-        : {}),
     });
     if (picked === WAIT) return WAIT;
     ids = picked;

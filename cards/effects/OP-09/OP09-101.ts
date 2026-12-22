@@ -41,7 +41,7 @@ export const OP09_101: CardScript = {
     },
   ],
   rulings: [
-    'reading (R1, W57 review): the text before the colon is a cost, so the [On Play] may be declined (official general-rules Q&A: "if the effect has a cost, you can choose not to pay that cost and play the card without activating the effect", rules-digest 112); the engine asks to pay it, and an unpayable cost (no Character of cost 3 or less, or its removal stopped by "cannot be removed by your opponent\'s effects") means the effect does not resolve, so the opponent trashes nothing',
+    'reading (R1, W57 review): the text before the colon is a cost, so the [On Play] may be declined (official general-rules Q&A: "if the effect has a cost, you can choose not to pay that cost and play the card without activating the effect", rules-digest 112); the engine asks to pay it, and an unpayable cost (no Character of cost 3 or less) means the effect does not resolve, so the opponent trashes nothing; a cost is not an effect, so "cannot be removed by your opponent\'s effects" does not stop it (owner, 2026-12-21)',
     'reading: the opponent chooses the card to trash (exactly 1); with an empty hand nothing is trashed',
   ],
 };

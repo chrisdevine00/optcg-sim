@@ -82,7 +82,7 @@ describe('OP09-101 Kuzan', () => {
     expect(four.life('p2')).toBe(3);
   });
 
-  it("a Character that cannot be removed by your opponent's effects is not placed: the opponent trashes nothing", () => {
+  it("owner (2026-12-21): a Character that cannot be removed by your opponent's effects is still placed (a cost is not an effect); the opponent trashes 1", () => {
     const guard = {
       id: 'g',
       kind: 'permanent',
@@ -99,16 +99,15 @@ describe('OP09-101 Kuzan', () => {
     const g = mk({}, { characters: [PURPLE] });
     g.state = withAbilities(g.state, PURPLE, [guard]);
     play(g);
-    // The cost is asked and the end is asked before the removal is tried; the protection then stops it: the cost is not paid, so the effect does not resolve.
     option(g, 'top');
-    expect(atMain(g)).toBe(true);
-    expect(ids(g, 'p2', 'characters')).toEqual([PURPLE]);
-    expect(g.life('p2')).toBe(3);
-    expect(ids(g, 'p2', 'hand')).toEqual([V.c1, V.c2]);
-    expect(ids(g, 'p2', 'trash')).toEqual([]);
+    expect(ids(g, 'p2', 'characters')).toEqual([]);
+    expect(g.life('p2')).toBe(4);
+    expectDecision(g, 'choose', 'p2');
+    pick(g, [g.find('p2', 'hand', V.c2)]);
+    expect(ids(g, 'p2', 'trash')).toEqual([V.c2]);
   });
 
-  it('review m6b-OP-06 R6: the placement is the opponent\'s effect for their replacement: "instead, rest this Character" keeps it, so the cost is not paid', () => {
+  it('owner (2026-12-21): their "if this would be removed by your opponent\'s effect" replacement ignores the cost: the Character is placed', () => {
     const shield = {
       id: 's',
       kind: 'replacement',
@@ -133,13 +132,11 @@ describe('OP09-101 Kuzan', () => {
     g.state = withAbilities(g.state, PURPLE, [shield]);
     play(g);
     option(g, 'top');
-    // The Character stayed (rested by its own replacement); the cost was not paid, so nothing else happens.
-    expect(ids(g, 'p2', 'characters')).toEqual([PURPLE]);
-    expect(g.card(g.find('p2', 'characters', PURPLE)).rested).toBe(true);
-    expect(g.life('p2')).toBe(3);
-    expect(ids(g, 'p2', 'hand')).toEqual([V.c1, V.c2]);
-    expect(ids(g, 'p2', 'trash')).toEqual([]);
-    expect(g.eventsOfType('Anomaly')).toHaveLength(0);
+    expect(ids(g, 'p2', 'characters')).toEqual([]);
+    expect(g.life('p2')).toBe(4);
+    expectDecision(g, 'choose', 'p2');
+    pick(g, [g.find('p2', 'hand', V.c2)]);
+    expect(ids(g, 'p2', 'trash')).toEqual([V.c2]);
   });
 
   it('with an empty hand the Character is still placed and nothing is trashed', () => {

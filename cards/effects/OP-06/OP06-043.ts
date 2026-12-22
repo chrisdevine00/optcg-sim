@@ -44,6 +44,6 @@ export const OP06_043: CardScript = {
   ],
   rulings: [
     "QA-OP06 Q19: not usable when neither field has a Character with a cost of 2 or less (either player's Character may pay, OP-06 wave G1)",
-    "reading (audit R4): an opponent's Character that cannot be removed by your opponent's effects cannot be chosen",
+    'owner (2026-12-21): a cost is not an effect, so an opponent\'s card that cannot be removed by your opponent\'s effects may pay, and their "removed by your opponent\'s effect" watchers and replacements ignore it; an unqualified "leaves the field" watcher still sees it',
   ],
 };

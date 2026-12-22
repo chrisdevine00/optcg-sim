@@ -1031,7 +1031,7 @@ function runKo(d: Draft, f: Extract<Frame, { f: 'ko' }>): void {
     );
   if (
     koProtected(dv, f.cause, c.owner, source) ||
-    (dv.removalProof && byOpponentEffect(f.cause, c.owner))
+    (dv.removalProof && byOpponentEffect(f.cause, c.owner, true))
   ) {
     d.emit({ type: 'KOPrevented', instance: f.card, card: c.card });
     pop(d);
@@ -1053,7 +1053,7 @@ function runKo(d: Draft, f: Extract<Frame, { f: 'ko' }>): void {
   d.emit({ type: 'KO', instance: f.card, card: c.card, owner, cause: f.cause });
   if (d.s.defs[c.card]!.category === 'Character') recordKo(d, owner);
   const lki = lastKnown(d, f.card, f.cause);
-  const nid = leaveField(d, f.card, 'trash', f.cause);
+  const nid = leaveField(d, f.card, 'trash', f.cause, { ko: true });
   pop(d);
   // The `ko` action that pushed this K.O. learns that it happened, for its "If you do".
   if (f.tok !== undefined) {
@@ -1100,10 +1100,20 @@ function runKo(d: Draft, f: Extract<Frame, { f: 'ko' }>): void {
   );
 }
 
+/**
+ * Is this removal by an effect (owner, 2026-12-21)? A cost is not an effect (CR 1-3-9-2, 8-3): a
+ * card trashed, returned or placed in a deck as a cost was not removed "by an effect", so "removed
+ * by your (opponent's) effect" watchers, "if this would be removed by your opponent's effect"
+ * replacements and "cannot be removed by your opponent's effects" ignore it. The exception is a
+ * K.O. (`ko`): a K.O. paid as a cost is a K.O. by effects (OP08-029 Pekoms, owner).
+ */
+export function removedByEffect(cause: Cause, ko: boolean): boolean {
+  return cause.kind === 'effect' || (ko && cause.kind === 'cost');
+}
+
 /** Is this removal an effect of the card's owner's opponent (a protected card ignores it)? */
-function byOpponentEffect(cause: Cause, owner: PlayerId): boolean {
-  // A cost is part of the effect (RL-16): the opponent's cost that moves your card is their effect's.
-  return (cause.kind === 'effect' || cause.kind === 'cost') && cause.by !== owner;
+function byOpponentEffect(cause: Cause, owner: PlayerId, ko = false): boolean {
+  return removedByEffect(cause, ko) && cause.by !== owner;
 }
 
 function runRemove(d: Draft, f: Extract<Frame, { f: 'remove' }>): void {
@@ -1184,8 +1194,9 @@ export function collectReplacements(
       if (event === 'rest') return false;
       // "removed from the field by your opponent's effect" (`opponentEffect`), or by anything
       // that takes it off the field, a battle K.O. and your own effects too (`any`, G14).
-      // A cost of the opponent's that moves the card is their effect's (RL-16, OP-06 wave G1).
-      if (rp.cause === 'opponentEffect' && !byOpponentEffect(cause, p)) return false;
+      // An opponent's cost that moves the card is not their effect; a K.O. paid as one is (owner).
+      if (rp.cause === 'opponentEffect' && !byOpponentEffect(cause, p, event === 'ko'))
+        return false;
       return pool(c, rp.leaveField).includes(card);
     }
     if ('rest' in rp) {
@@ -1240,8 +1251,8 @@ export function collectReplacements(
 
 /**
  * Does the K.O. cause match a `ko` replacement's `cause`? `effect`: an effect of either player, a
- * cost included (it is part of the effect, RL-16); `opponentEffect`: an effect of the K.O.'d
- * card's owner's opponent (RL-14); `battle`.
+ * K.O. paid as a cost included (a K.O. by effects, owner: Pekoms); `opponentEffect`: an effect of
+ * the K.O.'d card's owner's opponent (RL-14); `battle`.
  */
 function causeMatches(
   want: 'opponentEffect' | 'effect' | 'battle',
@@ -1249,8 +1260,8 @@ function causeMatches(
   owner: PlayerId,
 ): boolean {
   if (want === 'battle') return cause.kind === 'battle';
-  if (want === 'opponentEffect') return byOpponentEffect(cause, owner);
-  return cause.kind === 'effect' || cause.kind === 'cost';
+  if (want === 'opponentEffect') return byOpponentEffect(cause, owner, true);
+  return removedByEffect(cause, true);
 }
 
 /**
@@ -1722,10 +1733,10 @@ hooks.removed = (d, info) => {
       if (w.to && w.to !== info.to) return false;
       if (w.cause) {
         const c = info.cause;
-        // An effect, or a cost (part of the effect, RL-16); a rule move or a battle is neither.
-        if (c.kind !== 'effect' && c.kind !== 'cost') return false;
+        // An effect; a cost is not one, except a K.O. paid as a cost (owner, 2026-12-21). A rule
+        // move or a battle is neither. Unqualified watchers (`leftField`) see every removal.
+        if (!removedByEffect(c, info.ko === true)) return false;
         if (w.cause === 'yourEffect' && c.by !== p) return false;
-        // The opponent's cost that moves your card is their effect's (RL-16, OP-06 wave G1).
         if (w.cause === 'opponentEffect' && c.by === p) return false;
       }
       return (

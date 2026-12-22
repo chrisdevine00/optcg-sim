@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { dec, hand, option, pick, play } from './helpers.ts';
 import { koBy } from './helpers-w3s.ts';
 import { damageWith } from './triggers.ts';
+import { payCost } from './helpers-op15g2.ts';
 import { deckOf, idsOf, mk, V, WB3, WB4, WB_LEADER } from './helpers-op08g3.ts';
 
 const ID = 'OP08-056';
@@ -28,6 +29,28 @@ describe('OP08-056 Moby Dick', () => {
     expect(hand(g, 'p1')).toEqual([V.c3]);
     expect(idsOf(g, 'p1', 'deck').at(-1)).toBe(V.c2);
     expect(dec(g)?.kind).toBe('main');
+  });
+
+  it('owner (2026-12-21): a Whitebeard Pirates Character removed as a cost does not trigger it (a cost is not an effect)', () => {
+    const g = withMoby();
+    payCost(g, 'p1', [
+      {
+        move: { from: 'characters', owner: 'you', filter: { name: 'Atmos' }, pick: { exactly: 1 } },
+        to: { zone: 'trash' },
+      },
+    ]);
+    expect(idsOf(g, 'p1', 'trash')).toContain(WB4);
+    expect(dec(g)?.kind).toBe('main');
+    expect(hand(g, 'p1')).toEqual([V.c2]);
+  });
+
+  it('owner (2026-12-21): a K.O. paid as a cost is a K.O. by effects, so it triggers it', () => {
+    const g = withMoby();
+    payCost(g, 'p1', [
+      { ko: { from: 'characters', owner: 'you', filter: { name: 'Atmos' }, pick: { exactly: 1 } } },
+    ]);
+    expect(idsOf(g, 'p1', 'trash')).toContain(WB4);
+    expect(hand(g, 'p1').sort()).toEqual([V.c2, V.c3].sort());
   });
 
   it('the card placed may be the drawn one, at the top', () => {

@@ -36,6 +36,6 @@ export const OP07_038: CardScript = {
   ],
   rulings: [
     'QA-OP07 Q14: the effect may be declined and used on a later removal; the Once Per Turn is spent only when it resolves',
-    "Reading R3: either player's Character counts, a cost included; the hand size is a condition of the ability (read when a Character is removed), so with 6 or more cards it does not activate and Once Per Turn is not spent",
+    "Reading R3: either player's Character counts (owner, 2026-12-21: a removal paid as a cost is not by your effect and does not count; a K.O. paid as a cost is a K.O. by effects and does); the hand size is a condition of the ability (read when a Character is removed), so with 6 or more cards it does not activate and Once Per Turn is not spent",
   ],
 };

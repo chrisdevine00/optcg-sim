@@ -22,7 +22,6 @@ import {
   isNegated,
   LAST_STAGE,
   newMemo,
-  moveCostBlocked,
   restBlocked,
   restCostBlocked,
   type Derived,
@@ -398,8 +397,10 @@ function holdsOf(c: Ctx, k: Condition): boolean {
     // The K.O. that triggered this ability (G28): its cause, read for the K.O.'d card's controller.
     const cause = c.ev?.cause;
     if (!cause) return false;
-    if (k.koCause === 'opponentEffect') return cause.kind === 'effect' && cause.by !== c.you;
-    return cause.kind === 'effect' || cause.kind === 'cost';
+    // A K.O. paid as a cost is a K.O. by effects (owner, 2026-12-21: OP08-029 Pekoms).
+    const byEffect = cause.kind === 'effect' || cause.kind === 'cost';
+    if (k.koCause === 'opponentEffect') return byEffect && cause.by !== c.you;
+    return byEffect;
   }
   if ('koedThisTurn' in k) return historyOf(s).koed[rel(c, k.koedThisTurn)] > 0;
   if ('attackerIs' in k) return !!s.battle && matches(c, s.battle.attacker, k.attackerIs);
@@ -553,18 +554,9 @@ export function payable(c: Ctx, costs: readonly Cost[] | undefined, o: PayOption
       });
     else if ('move' in k) {
       const n = k.move.pick && 'exactly' in k.move.pick ? k.move.pick.exactly : 1;
-      // An opponent's card that cannot be removed by your effects cannot pay a move to its
-      // owner's deck (OP-06 wave G1, audit R4). The Life form (G61, OP09-101) keeps its reading:
-      // the card may be chosen and the removal then fails (M6b-Q78).
-      const cands =
-        k.to.zone === 'deck'
-          ? pool(c, k.move).filter(
-              (id) =>
-                !ON_FIELD.has(s.cards[id]!.zone) ||
-                !moveCostBlocked(dvOf(c, id), s.cards[id]!.owner, c.you),
-            )
-          : pool(c, k.move);
-      if (cands.length < n) return false;
+      // A cost is not an effect (owner, 2026-12-21): "cannot be removed by your opponent's
+      // effects" does not keep an opponent's card from paying a move to its owner's deck or Life.
+      if (pool(c, k.move).length < n) return false;
       // "Place this Character or Stage at the bottom of the deck" (G52): it must be on the field.
       const zs = Array.isArray(k.move.from) ? k.move.from : [k.move.from];
       if (zs.includes('self')) {

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { accept, BLUE, dec, decline, expectDecision, hand, pick, times } from './helpers.ts';
 import { activate, game, PLAIN_BLUE, plantOn, V } from './helpers-op07g1.ts';
-import { plant } from './helpers-op15g2.ts';
+import { payCost, plant } from './helpers-op15g2.ts';
 
 const ID = 'OP07-038';
 const KO = { ko: { from: 'characters', owner: 'opponent', pick: { exactly: 1 } } };
@@ -31,12 +31,40 @@ describe('OP07-038 Boa Hancock (Leader)', () => {
     expect(hand(g, 'p1')).toEqual([V.c5, BLUE]);
   });
 
-  it('a Character of yours removed by your own effect counts too ("a Character", a cost included)', () => {
+  it('a Character of yours removed by your own effect counts too ("a Character")', () => {
     const g = start();
     removeBy(g, BOUNCE_OWN);
     expectDecision(g, 'optional', 'p1');
     accept(g);
     expect(hand(g, 'p1')).toEqual([V.c5, V.c1, BLUE]);
+  });
+
+  it('owner (2026-12-21): a Character removed as a cost does not count (a cost is not an effect)', () => {
+    const g = start();
+    payCost(
+      g,
+      'p1',
+      [{ move: BOUNCE_OWN.move.what, to: BOUNCE_OWN.move.to }],
+      [],
+      g.find('p1', 'characters', V.c1),
+    );
+    expect(hand(g, 'p1')).toEqual([V.c5, V.c1]);
+    expect(dec(g)?.kind).toBe('main');
+  });
+
+  it('owner (2026-12-21): a K.O. paid as a cost is a K.O. by effects, so it counts', () => {
+    const g = start();
+    payCost(
+      g,
+      'p1',
+      [{ ko: { from: 'characters', owner: 'you', pick: { exactly: 1 } } }],
+      [],
+      g.find('p1', 'characters', V.c1),
+    );
+    expect(g.zone('p1', 'characters')).toHaveLength(0);
+    expectDecision(g, 'optional', 'p1');
+    accept(g);
+    expect(hand(g, 'p1')).toEqual([V.c5, BLUE]);
   });
 
   it('QA-OP07 Q14: it may be declined, and is then still available for a later removal', () => {
