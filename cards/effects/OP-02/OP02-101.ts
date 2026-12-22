@@ -23,12 +23,8 @@ export const OP02_101: CardScript = {
             {
               do: {
                 restrict: {
-                  target: {
-                    from: 'characters',
-                    owner: 'opponent',
-                    filter: { all: [{ keyword: 'Blocker' }, { cost: { lte: 5 } }] },
-                  },
-                  what: 'cannotActivateBlocker',
+                  target: 'opponent',
+                  what: { cannotActivateBlocker: { cost: { lte: 5 } } },
                   duration: 'battle',
                 },
               },
@@ -39,7 +35,7 @@ export const OP02_101: CardScript = {
     },
   ],
   rulings: [
-    'R11 (M6b-Q12): the cost bound is read when [When Attacking] resolves; a Character whose cost rises later this battle stays barred',
+    "Owner (Q-BLOCK, 2026-12-21): a player-level restriction judged live when the opponent tries to block, by the blocker's current cost; a block already made stands if it changes later",
     'colon-less "If" (DECISIONS 2026-11-24): an effect if, either side\'s Character with a cost of 0',
   ],
 };

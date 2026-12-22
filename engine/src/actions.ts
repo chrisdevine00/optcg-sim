@@ -247,7 +247,7 @@ export function check(s: State, player: PlayerId, a: Intent | null): Reason | nu
         return r('An effect says this card cannot be rested, so it cannot block.', 'QA-GR');
       if (derive(s, a.blocker).cannotBlock)
         return r('An effect says this card cannot activate [Blocker].', 'CR 1-3-3');
-      if (blockBarredForPlayer(s, player))
+      if (blockBarredForPlayer(s, player, a.blocker))
         return r('An effect says you cannot activate [Blocker] during this turn.', 'CR 1-3-3');
       if (derive(s, b.attacker).keywords.includes('Unblockable'))
         return r('This attacker has [Unblockable]: [Blocker] cannot be activated.', 'CR 10-1-7-1');

@@ -914,6 +914,14 @@ export type Restriction =
    */
   | 'cannotActivateBlocker'
   /**
+   * "Your opponent cannot activate a [Blocker] Character that has 5000 or more power during this
+   * battle" (Q-BLOCK, owner 2026-12-21: ST01-002, OP01-120, OP02-061, OP02-101, OP03-002): on a
+   * player only. A player-level restriction judged live when that player tries to block: the
+   * blocker's current power or cost then, not when the effect resolved. A block already made
+   * stands. The filter reads the blocker. A modifier on their Leader.
+   */
+  | { cannotActivateBlocker: Filter }
+  /**
    * "Cannot attack your opponent's Characters with a base cost of 7 or less" (G47): the restricted
    * Leader or Character cannot attack a card matching the filter. The filter reads the target:
    * printed and current values, keywords and rested state, nothing relative to the attacker.

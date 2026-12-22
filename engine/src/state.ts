@@ -188,7 +188,8 @@ export type ModKind =
   | 'playerCannotAttackTarget'
   /**
    * On a player's Leader: none of that player's cards can activate [Blocker], those played later
-   * included (P-rest wave G1, P-097).
+   * included (P-rest wave G1, P-097). With `filter`, only blockers matching it as they block
+   * (Q-BLOCK, owner 2026-12-21).
    */
   | 'playerCannotBlock'
   /**
@@ -217,7 +218,10 @@ export interface Modifier {
   keyword?: string;
   /** For `grantAttribute`: the attribute (G59). */
   attribute?: string;
-  /** For `cannotPlay`, `playCost`, `cannotAttackTarget` and `playerCannotAttackTarget`: which cards. */
+  /**
+   * For `cannotPlay`, `playCost`, `cannotAttackTarget`, `playerCannotAttackTarget` and
+   * `playerCannotBlock`: which cards.
+   */
   filter?: Filter;
   /**
    * For `replacement`: the replacement ability, whose id is `mod-<id>` (D6). For `attackCost`: an

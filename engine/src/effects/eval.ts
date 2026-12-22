@@ -914,9 +914,15 @@ export const attackBarredForPlayer = (
     (m) => !!m.filter && matches({ s, you: p, self: attacker, live: false }, target, m.filter),
   );
 
-/** "Your opponent cannot activate [Blocker] during this turn" is in force for `p` (P-rest wave G1). */
-export const blockBarredForPlayer = (s: State, p: PlayerId): boolean =>
-  leaderMods(s, p, 'playerCannotBlock').length > 0;
+/**
+ * "Your opponent cannot activate [Blocker] during this turn" stops `p`'s `blocker` (P-rest wave G1).
+ * A lock with a filter ("a [Blocker] Character that has 5000 or more power", Q-BLOCK, owner
+ * 2026-12-21) is judged live, by the blocker's current power or cost as it tries to block.
+ */
+export const blockBarredForPlayer = (s: State, p: PlayerId, blocker: InstanceId): boolean =>
+  leaderMods(s, p, 'playerCannotBlock').some(
+    (m) => !m.filter || matches({ s, you: p, self: blocker, live: false }, blocker, m.filter),
+  );
 
 export const cannotSetDonByCharacter = (s: State, p: PlayerId): boolean =>
   leaderMods(s, p, 'cannotSetDon').length > 0;

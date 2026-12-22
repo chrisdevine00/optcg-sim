@@ -21,12 +21,8 @@ export const ST01_002: CardScript = {
         {
           do: {
             restrict: {
-              target: {
-                from: 'characters',
-                owner: 'opponent',
-                filter: { all: [{ keyword: 'Blocker' }, { power: { gte: 5000 } }] },
-              },
-              what: 'cannotActivateBlocker',
+              target: 'opponent',
+              what: { cannotActivateBlocker: { power: { gte: 5000 } } },
               duration: 'battle',
             },
           },
@@ -41,6 +37,6 @@ export const ST01_002: CardScript = {
     },
   ],
   rulings: [
-    'Reading (as OP01-120, M6b-Q12): the 5000 power is read when [When Attacking] resolves; a Blocker pumped later in the battle stays free. QA-ST1-4 Q3: a block already made stays',
+    "Owner (Q-BLOCK, 2026-12-21): a player-level restriction judged live when the opponent tries to block, by the blocker's current power; a block already made stands if it changes later (QA-ST1-4 Q3)",
   ],
 };

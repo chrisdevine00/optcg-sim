@@ -1624,7 +1624,10 @@ function action(c: Ctx, path: string, v: unknown): void {
           w !== 'cannotActivateBlocker' &&
           !(
             isObj(w) &&
-            ('cannotPlay' in w || 'cannotSetDonActive' in w || 'cannotAttackTarget' in w)
+            ('cannotPlay' in w ||
+              'cannotSetDonActive' in w ||
+              'cannotAttackTarget' in w ||
+              'cannotActivateBlocker' in w)
           )
         )
           err(
@@ -1634,7 +1637,7 @@ function action(c: Ctx, path: string, v: unknown): void {
           );
         // P-rest wave G1: none of that player's cards may block, those played later included.
         if (
-          w === 'cannotActivateBlocker' &&
+          (w === 'cannotActivateBlocker' || (isObj(w) && 'cannotActivateBlocker' in w)) &&
           !has(IMPLEMENTED.restrictions, 'playerCannotActivateBlocker')
         )
           err(c, `${p}.what`, 'cannotActivateBlocker on a player is not implemented yet');
@@ -1648,7 +1651,10 @@ function action(c: Ctx, path: string, v: unknown): void {
           x.what === 'cannotDrawByOwnEffects' ||
           x.what === 'cannotAddLifeToHandByOwnEffects' ||
           x.what === 'onPlayNegated' ||
-          (isObj(x.what) && ('cannotPlay' in x.what || 'cannotSetDonActive' in x.what))
+          (isObj(x.what) &&
+            ('cannotPlay' in x.what ||
+              'cannotSetDonActive' in x.what ||
+              'cannotActivateBlocker' in x.what))
         )
           err(c, `${p}.what`, 'that restriction applies to a player, not to cards');
         // A card in a hand is barred by its own permanent, never by an effect for a while (G63).
@@ -2024,6 +2030,7 @@ function restriction(c: Ctx, path: string, v: unknown): void {
       'cannotSetDonActive',
       'cannotAttackTarget',
       'attackCost',
+      'cannotActivateBlocker',
     ],
     { cannotPlay: ['from'] },
   );
@@ -2071,6 +2078,15 @@ function restriction(c: Ctx, path: string, v: unknown): void {
       v.cannotAttackTarget,
       SOURCE_FILTER_KEYS,
       'a target filter reads only the card that would be attacked',
+    );
+  } else if (k === 'cannotActivateBlocker') {
+    // Q-BLOCK (owner, 2026-12-21): a player's blockers matching the filter, read live at the block.
+    deckFilter(
+      c,
+      `${path}.cannotActivateBlocker`,
+      v.cannotActivateBlocker,
+      SOURCE_FILTER_KEYS,
+      'a blocker filter reads only the card that would block',
     );
   } else if (k === 'cannotSetDonActive') {
     // A player restriction (G21): only "using Character effects" is implemented.

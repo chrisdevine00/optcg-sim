@@ -2120,6 +2120,15 @@ function action(d: Draft, f: EffectFrame, a: EffectAction): Out {
         // "Your opponent cannot activate [Blocker] during this turn" (P-rest wave G1, P-097): every
         // card of that player, the ones played later included, read in `check` for a block.
         addModifier(d, { ...base, kind: 'playerCannotBlock', amount: 0 });
+      else if (typeof what === 'object' && 'cannotActivateBlocker' in what)
+        // "Your opponent cannot activate a [Blocker] Character that has 5000 or more power" (Q-BLOCK,
+        // owner 2026-12-21): the same player lock, for blockers matching the filter when they block.
+        addModifier(d, {
+          ...base,
+          kind: 'playerCannotBlock',
+          amount: 0,
+          filter: what.cannotActivateBlocker,
+        });
       else if (typeof what === 'object' && 'cannotSetDonActive' in what)
         addModifier(d, { ...base, kind: 'cannotSetDon', amount: 0 });
       else if (typeof what === 'object' && 'cannotAttackTarget' in what)

@@ -21,12 +21,8 @@ export const OP03_002: CardScript = {
         {
           do: {
             restrict: {
-              target: {
-                from: 'characters',
-                owner: 'opponent',
-                filter: { all: [{ keyword: 'Blocker' }, { power: { lte: 2000 } }] },
-              },
-              what: 'cannotActivateBlocker',
+              target: 'opponent',
+              what: { cannotActivateBlocker: { power: { lte: 2000 } } },
               duration: 'battle',
             },
           },
@@ -35,6 +31,6 @@ export const OP03_002: CardScript = {
     },
   ],
   rulings: [
-    'Reading (M6b-Q12, as OP01-120): the filter (a [Blocker] with 2000 or less power) is read when [When Attacking] resolves, current power',
+    "Owner (Q-BLOCK, 2026-12-21): a player-level restriction judged live when the opponent tries to block, by the blocker's current power; a block already made stands if it changes later",
   ],
 };
