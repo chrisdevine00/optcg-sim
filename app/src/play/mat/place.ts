@@ -61,6 +61,17 @@ const EDGE = 4;
 const STEP = 12;
 /** A box is not made shorter than this to fit. */
 const LEAST = 200;
+/** How far the marks of a hand card go up when it is tapped. */
+const RISE = 36;
+
+/** Kept clear where a clear place exists: first the marks on the hand (what each card does, what a
+ *  staged one adds), then who blocks, the opponent's Life count and the turn (your own Life is in
+ *  the panel). The cards themselves come before both. */
+export const MARKS = '.bc[data-zone="hand"]:not(:hover, :focus-visible) :is(.tg, .glyph, .cchip)';
+export const SIGNS = '.arrow-label, .life-count.top, .mid-turn';
+
+/** A hand card under the finger (or with the focus) comes up for that long. */
+export const LIFTED = '.bc[data-zone="hand"]:is(:hover, :focus-visible)';
 
 const cover = (a: Rect, b: Rect, pad = 0) =>
   Math.max(0, Math.min(a.x + a.w, b.x + b.w + pad) - Math.max(a.x, b.x - pad)) *
@@ -73,7 +84,7 @@ const cover = (a: Rect, b: Rect, pad = 0) =>
  */
 const finder =
   (over: boolean): FindSpot =>
-  ({ w, h, board, bounds, keep, ...page }) => {
+  ({ w, h, board, bounds, keep, rects, settling, ...page }) => {
     const local = (b: DOMRect) => ({
       x: b.x - board.x,
       y: b.y - board.y,
@@ -88,14 +99,27 @@ const finder =
     ];
     const never = over ? hard : [...hard, at];
     const clear = (b: Rect, of: Rect[]) => of.every((x) => cover(b, x, 3) === 0);
+    const [marks, signs] = [rects(MARKS).map(local), rects(SIGNS).map(local)];
+    /** More than any distance, for each one covered; a mark is worth more than all the signs. */
+    const hides = (b: Rect, still = true) =>
+      (still ? 1e6 : 0) * marks.filter((x) => cover(b, x) > 0).length +
+      1e4 * signs.filter((x) => cover(b, x) > 0).length;
+    /** Better with room for a tapped card to rise: it need not move then. */
+    const tight = (b: Rect) =>
+      40 * marks.filter((x) => cover(b, { ...x, y: x.y - RISE, h: RISE }) > 0).length;
     const inside = (b: Rect) =>
       b.x >= EDGE && b.y >= EDGE && b.x + w <= bounds.w - EDGE && b.y + b.h <= bounds.h - EDGE;
-    // It holds still, unless it would now cover what it must not, or a card to be tapped (a hand
-    // that has just been shown).
+    // It holds still, unless it would now cover what it must not, a card to be tapped (a hand that
+    // has just been shown), or a mark that another place leaves clear. What only passes by does not
+    // move it: the card under the finger, and a mark on its way up.
+    let least = Infinity;
     if (keep) {
+      const up = rects(LIFTED).map(local);
+      const rest = busy.filter((x) => !up.some((u) => u.x === x.x && u.y === x.y));
       const b = { x: keep.left, y: keep.top, w, h: Math.min(h, keep.maxH ?? h) };
       const grown = keep.maxH !== undefined || inside(b);
-      if (grown && clear(b, never) && clear(b, busy)) return keep;
+      if (grown && clear(b, never) && clear(b, rest)) least = hides(b, !settling);
+      if (least === 0) return keep;
     }
     const cx = at.x + at.w / 2;
     const cy = at.y + at.h / 2;
@@ -106,13 +130,15 @@ const finder =
       return out;
     };
     let pick: Spot | null = null;
-    let least = Infinity;
     const look = (height: number, cost: (b: Rect) => number | null) => {
       for (const x of [at.x + at.w + GAP, at.x - w - GAP, cx - w / 2, ...range(w, bounds.w)])
         for (const y of [
           at.y - height - GAP,
           at.y + at.h + GAP,
           cy - height / 2,
+          // (Just clear of these: there may be no more room than that.)
+          ...signs.flatMap((s) => [s.y - height, s.y + s.h]),
+          ...hard.flatMap((s) => [s.y - height - 3, s.y + s.h + 3]),
           ...range(height, bounds.h),
         ]) {
           const b = { x, y, w, h: height };
@@ -136,8 +162,10 @@ const finder =
     };
     for (const k of [1, 0.9, 0.8, 0.7, 0.55]) {
       const height = k === 1 ? h : Math.max(Math.min(h, LEAST), Math.round(h * k));
-      look(height, (b) => (clear(b, never) && clear(b, busy) ? 0 : null));
+      look(height, (b) => (clear(b, never) && clear(b, busy) ? hides(b) + tight(b) : null));
       if (pick) break;
+      // (Nowhere better than where it is.)
+      if (least < Infinity) return keep!;
     }
     // Nowhere clear: over as little as can be of the cards, still never over the rest.
     if (!pick)
@@ -148,7 +176,8 @@ const finder =
 export const besideSpot = finder(false);
 export const centreSpot = finder(true);
 /** The result: nothing on the board is left to tap, so it is in the middle, whatever is there. */
-export const resultSpot: FindSpot = (c) => centreSpot({ ...c, busy: [], soft: [], keep: null });
+export const resultSpot: FindSpot = (c) =>
+  centreSpot({ ...c, busy: [], soft: [], rects: () => [], keep: null });
 
 /** The mat's preview: over the opponent's side, at the end away from the card it shows. */
 export function matDock(mat: MatRects, card: DOMRect | null): Rect {

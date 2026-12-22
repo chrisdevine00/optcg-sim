@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-22 — The Play route's cap goes to 221 KB, for true words in the playmat's defense
+
+- **Context:** playmat mode took the Play route to 220.0 KB of its 220 KB cap. A review found the defense panel saying "No Counter cards in hand" on the mat while an Event [Counter] was lit, because the mat does not show the Events' rows.
+- **Decision:** the panel and the card's bar say it on the mat: whether an Event [Counter] can be used, and that its cost cannot be paid. These words are in the decision panel and the action bar, which are part of the route. It measures 220.1 KB gzip, and the cap is 221 KB, which leaves room for GitHub's build (about 0.2 KB larger).
+- **What stays out of the route:** finding a place that leaves the marks on the cards, the Blocker's name and the opponent's Life count clear is in the playmat's own chunk (`app/src/play/mat/place.ts`).
+- **Rejected:** showing the Events' rows on the mat again (the panel then scrolls, or covers cards); a cap of 222 KB (nothing needs it yet).
+
 ## 2026-12-22 — The Play route's cap goes to 220 KB, and a part that does not load never costs the game
 
 - **Context:** playmat mode took the Play route to its 217 KB cap. To stay under it, the hands-on bar and the "bigger screen" page had been moved into chunks of their own. A review blocked those chunks and lost the running game: the route's error page took the board's place, also with playmat mode off, and an unfinished game cannot be resumed.

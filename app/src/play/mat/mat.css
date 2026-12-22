@@ -308,12 +308,13 @@
 }
 /* (The coach's words are off on the mat; the warning says what the next tap does.) */
 .board.mat ~ .decision .defend > :is(.bx, .bx-note),
-.board.mat ~ .decision .defend:has(.warnline) .lanehd > .subtle {
+.board.mat ~ .decision .defend:has(> .warnline) .lanehd > .subtle {
   display: none;
 }
 /* Sideways it is wide and low: both cards in one row, and the buttons in another. */
 .board.mat:not(.upright) ~ .decision.floating:is([data-kind='block'], [data-kind='counter']) {
-  width: 500px;
+  /* (No wider: it fits beside a Leader in the middle of the mat.) */
+  width: 496px;
 }
 .board.mat:not(.upright) ~ .decision .defend .battle {
   display: grid;

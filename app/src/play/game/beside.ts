@@ -28,9 +28,13 @@ export type FindSpot = (c: {
   busy: DOMRect[];
   /** Every card: better left clear. */
   soft: DOMRect[];
+  /** Whatever else is on the board and shown. */
+  rects: (selector: string) => DOMRect[];
   bounds: { w: number; h: number };
   /** Where the box is, when it is still about the same thing. */
   keep: Spot | null;
+  /** Cards may still be on their way (the hand slides, one is raised). */
+  settling: boolean;
 }) => Spot;
 
 /** Cards the box must not cover: lit, selected, or laid out to be read and chosen from. */
@@ -64,7 +68,7 @@ export function useBeside(
   const last = useRef<Spot | null>(null);
   useLayoutEffect(() => {
     let t0 = performance.now();
-    const before = side.current?.subject === subject ? last.current : null;
+    let before = side.current?.subject === subject ? last.current : null;
     const place = () => {
       const el = ref.current;
       const at = board?.querySelector<HTMLElement>(anchor);
@@ -120,7 +124,9 @@ export function useBeside(
         // (Not a place it only had while the hand was still sliding in.)
         const keep = settling ? before : last.current;
         const [busy, soft] = [rects(BUSY), rects(`${SOFT}, .bc`)];
-        pick = find({ w, h, board: o, at: r, hard, busy, soft, bounds, keep });
+        pick = find({ w, h, board: o, at: r, hard, busy, soft, rects, bounds, keep, settling });
+        // (Moved out of the way of a card that rises: it stays there, however the card swings.)
+        before &&= pick;
         side.current = { subject, i: -1 };
       } else if (
         i >= 0 &&

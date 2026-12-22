@@ -201,6 +201,11 @@ for (const [name, size] of BOTH) {
     await expect(page.getByTestId('mat-last')).toContainText('Tap a lit card to attack it');
     await theirs.tap();
     await onMat(page, [mine, theirs]);
+    // The keys are for screen readers only: nobody presses them here.
+    await expect(page.locator('#confirm-spoken')).toContainText('Enter to attack');
+    await expect(
+      prompt(page).locator('p:not(.sr-only)', { hasText: 'Enter attacks' }),
+    ).toBeHidden();
     await page.locator('#confirm-attack').tap();
     expect(await nextDecision(page)).toBe('block');
     // Now the other player looks at the board: the attacked Leader is theirs.
@@ -554,13 +559,37 @@ test('the mat arriving takes over the focus from the rail', async ({ page }) => 
   await expect(page.locator('.mat-end button')).toBeFocused();
 });
 
+const COUNTERS = ['OP01-010', 'ST01-003', 'OP01-012', 'OP01-023', 'OP01-010'];
 /** Player 2 attacks; Player 1 has a hand of Counters, an Event among them, and so many Blockers. */
-const siege = (blockers: number) => {
+const siege = (blockers: number, hand = [...COUNTERS, 'OP17-055', 'OP17-056'], don = 3) => {
   const s = structuredClone(SCENARIOS['defend']!);
   s.p1.leader = 'OP17-039';
-  s.p1.hand = ['OP01-010', 'ST01-003', 'OP01-012', 'OP01-023', 'OP01-010', 'OP17-055', 'OP17-056'];
+  s.p1.hand = hand;
   s.p1.characters = many('OP09-072', blockers);
+  s.p1.costArea = { active: don, rested: 0 };
   return json(s);
+};
+/** Their Leader attacks yours, and your hand is shown. */
+async function besieged(page: Page, query: string, size: { width: number; height: number }) {
+  await openMat(page, `${query}&speed=4`, size);
+  expect(await nextDecision(page)).toBe('main');
+  await page.locator(MY_LEADER).tap();
+  await chooseAttack(page);
+  await page.locator(OPP_LEADER).tap();
+  await page.locator('#confirm-attack').tap();
+  const step = await nextDecision(page);
+  await touch(page.locator('.hand-veil'));
+  return step;
+}
+
+/** What the player reads on the cards that the panel is over: marks of the hand, then the rest. */
+const covered = async (page: Page) => {
+  const b = await box(prompt(page));
+  const out: string[] = [];
+  for (const sel of ['.bc[data-zone="hand"] .tg', '.arrow-label', '.life-count.top'])
+    for (const l of await page.locator(`.board ${sel} >> visible=true`).all())
+      if (hit(b, await box(l))) out.push(`${sel} ${await l.textContent()}`);
+  return out;
 };
 
 for (const [name, size] of [
@@ -576,14 +605,7 @@ for (const [name, size] of [
     test(`${name}: every control of the defense is in sight (${step} step, ${blockers} to block)`, async ({
       page,
     }) => {
-      await openMat(page, `${siege(blockers)}&speed=4`, size);
-      expect(await nextDecision(page)).toBe('main');
-      await page.locator(MY_LEADER).tap();
-      await chooseAttack(page);
-      await page.locator(OPP_LEADER).tap();
-      await page.locator('#confirm-attack').tap();
-      expect(await nextDecision(page)).toBe(step);
-      await touch(page.locator('.hand-veil'));
+      expect(await besieged(page, siege(blockers), size)).toBe(step);
       const p = prompt(page);
       const lit = page.locator('[data-zone="hand"][data-glyph="play"]');
       const whole = async () => {
@@ -598,6 +620,7 @@ for (const [name, size] of [
           page.locator(OPP_LEADER),
           ...(await page.locator('[data-zone="hand"].bc.legal').all()),
         ]);
+        await expect.poll(() => covered(page)).toEqual([]);
       };
       await whole();
       await expect(p).toContainText(/tap (the )?lit cards/i);
@@ -634,6 +657,63 @@ for (const [name, size] of [
       await p.locator('#hide-hand').tap();
       await expect(page.locator('.hand-veil')).toBeVisible();
     });
+
+for (const [name, size] of BOTH) {
+  test(`${name}: the defense leaves the marks on the cards, the Blocker’s name and Life in sight`, async ({
+    page,
+  }) => {
+    expect(await besieged(page, siege(2, COUNTERS), size)).toBe('block');
+    const clear = () => expect.poll(() => covered(page)).toEqual([]);
+    await clear();
+    await touch(page.locator('[data-zone="hand"].bc').first());
+    await expect(page.locator('.board [data-zone="hand"] .tg.you')).toHaveText('+1000 ✓');
+    await clear();
+    await page.locator('[data-zone="my-chars"].bc').first().tap();
+    await expect(page.locator('.board .arrow-label')).toContainText('Blocked by');
+    await clear();
+    await onMat(page, [
+      page.locator(MY_LEADER),
+      page.locator(OPP_LEADER),
+      ...(await page.locator('.bc.legal').all()),
+    ]);
+  });
+
+  for (const [what, hand, don, blockers, says] of [
+    ['only an Event', ['OP17-055', 'OP01-025'], 3, 0, 'Event Counters: tap a lit card'],
+    ['an Event it cannot pay for', ['OP17-076'], 3, 0, 'Event Counters: tap a lit card'],
+    ['an Event and a block to decide', ['OP17-055'], 3, 1, 'Event Counters: after the block'],
+    ['an Event without the DON!!', ['OP07-076'], 0, 0, 'Event Counters: none you can use now'],
+    ['no Counter at all', ['OP01-025'], 3, 0, 'No Counter cards in hand'],
+  ] as const)
+    test(`${name}: the Counter line is true with ${what}`, async ({ page }) => {
+      await besieged(page, siege(blockers, [...hand], don), size);
+      const p = prompt(page);
+      const line = p.getByRole('group', { name: 'Counter', exact: true });
+      await expect(line).toBeVisible();
+      await expect(line).toHaveText(says);
+      // Nor does the button ask for a card that is not there to stage.
+      await expect(p.locator('.dec-foot .btn').first()).toHaveText(/no Counter cards/i);
+      // The hint does not go with a row that is not shown.
+      const hint = p.locator('.lanehd > .subtle');
+      await expect(hint).toBeVisible();
+      await expect(hint).toContainText('Tap lit cards to use them');
+      await expect
+        .poll(() => p.locator('.dec-body').evaluate((e) => e.scrollHeight - e.clientHeight))
+        .toBeLessThanOrEqual(1);
+      const lit = page.locator('[data-zone="hand"][data-glyph="play"]');
+      await expect(lit).toHaveCount(says.includes('tap') ? 1 : 0);
+      await onMat(page, [page.locator(MY_LEADER), page.locator(OPP_LEADER), ...(await lit.all())]);
+      if (hand[0] !== 'OP17-076') return;
+      // Tapped, it says so before it is wasted, and again when it is activated.
+      await touch(lit);
+      const bar = page.locator('.actionbar.event');
+      await expect(bar).toContainText('can’t pay its cost now');
+      await bar.locator('#bar-event').tap();
+      await expect(page.locator('.mat-toast.why')).toContainText('its cost can’t be paid');
+      await expect(lit).toHaveCount(1);
+      expect(await nextDecision(page)).toBe('counter');
+    });
+}
 
 test('an error put away shows again when it happens again', async ({ page }) => {
   await matGame(page, LATE);

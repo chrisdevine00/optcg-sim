@@ -1,6 +1,14 @@
 /** Where the mat puts each question (src/play/mat/place.ts): every kind has a place. */
 import { describe, expect, it } from 'vitest';
-import { besideSpot, centreSpot, placeFor, resultSpot } from '../src/play/mat/place.ts';
+import {
+  besideSpot,
+  centreSpot,
+  LIFTED,
+  MARKS,
+  placeFor,
+  resultSpot,
+  SIGNS,
+} from '../src/play/mat/place.ts';
 import type { G } from '../src/play/game/ui.ts';
 
 type Kind =
@@ -95,8 +103,16 @@ describe('placeFor', () => {
 
 describe('a spot for a floating box', () => {
   type Box = { x: number; y: number; w: number; h: number };
-  type Q = Omit<Parameters<typeof besideSpot>[0], 'at' | 'hard' | 'busy' | 'soft' | 'board'> & {
+  type Q = Omit<
+    Parameters<typeof besideSpot>[0],
+    'at' | 'hard' | 'busy' | 'soft' | 'board' | 'rects'
+  > & {
     at: Box;
+    /** On the cards of the hand, and elsewhere on the board. */
+    marks?: Box[];
+    signs?: Box[];
+    /** The hand card under the finger: also one of the busy. */
+    lifted?: Box[];
     hard: Box[];
     busy: Box[];
     soft: Box[];
@@ -105,9 +121,11 @@ describe('a spot for a floating box', () => {
   const page = (b: Box) => ({ x: b.x + 30, y: b.y + 20, width: b.w, height: b.h }) as DOMRect;
   const on =
     (find: typeof besideSpot) =>
-    ({ at, hard, busy, soft, ...q }: Q) =>
+    ({ at, hard, busy, soft, marks = [], signs = [], lifted = [], ...q }: Q) =>
       find({
         ...q,
+        rects: (sel) =>
+          (sel === MARKS ? marks : sel === SIGNS ? signs : sel === LIFTED ? lifted : []).map(page),
         board: page({ x: 0, y: 0, w: 1000, h: 800 }),
         at: page(at),
         hard: hard.map(page),
@@ -127,6 +145,7 @@ describe('a spot for a floating box', () => {
     soft: [],
     bounds: { w: 1000, h: 800 },
     keep: null,
+    settling: false,
   };
   const over = (s: { left: number; top: number; maxH?: number } | null, b: Box) =>
     s!.left < b.x + b.w &&
@@ -176,6 +195,58 @@ describe('a spot for a floating box', () => {
     expect(beside({ ...base, keep })).toBe(keep);
     const hard = [{ x: 0, y: 0, w: 50, h: 50 }];
     expect(beside({ ...base, keep, hard })).not.toBe(keep);
+  });
+
+  /** Where it goes with nothing to avoid, and a mark there. */
+  const usual = beside(base);
+  const mark = { x: usual.left + 20, y: usual.top + 20, w: 30, h: 14 };
+
+  it('avoids a mark on a card, or a sign on the board, while a clear place exists', () => {
+    expect(over(beside({ ...base, marks: [mark] }), mark)).toBe(false);
+    expect(over(beside({ ...base, signs: [mark] }), mark)).toBe(false);
+  });
+
+  it('keeps the marks clear when it cannot also leave the signs clear', () => {
+    // Room at the left, over the sign, or at the right, over the marks.
+    const busy = [{ x: 330, y: 0, w: 340, h: 800 }];
+    const signs = [{ x: 0, y: 0, w: 330, h: 800 }];
+    const marks = [{ x: 670, y: 0, w: 330, h: 800 }];
+    expect(over(beside({ ...base, busy, signs, marks }), marks[0]!)).toBe(false);
+    expect(over(beside({ ...base, busy, signs: marks, marks: signs }), signs[0]!)).toBe(false);
+  });
+
+  it('covers a mark before it covers a card or gets lower', () => {
+    // Whole, it fits only over the marks.
+    const busy = [{ x: 0, y: 214, w: 1000, h: 586 }];
+    const marks = [{ x: 0, y: 200, w: 1000, h: 14 }];
+    const s = beside({ ...base, busy, marks });
+    expect(s.maxH).toBeUndefined();
+    expect(over(s, busy[0]!)).toBe(false);
+  });
+
+  it('leaves room for a card of the hand to rise, where there is room', () => {
+    const marks = [{ x: 0, y: 600, w: 1000, h: 14 }];
+    const low = { ...base, at: { x: 400, y: 380, w: 100, h: 200 } };
+    const s = beside({ ...low, marks });
+    expect(s.top + base.h).toBeLessThanOrEqual(600 - 36);
+  });
+
+  it('leaves its place for a clear one when a mark comes up under it, else holds still', () => {
+    const keep = { left: 10, top: 10 };
+    const under = { x: 100, y: 100, w: 30, h: 14 };
+    expect(over(beside({ ...base, keep, marks: [under] }), under)).toBe(false);
+    // A card on its way up passes under it: it does not jump there and back.
+    expect(beside({ ...base, keep, marks: [under], settling: true })).toBe(keep);
+    const everywhere = [{ x: 0, y: 0, w: 1000, h: 800 }];
+    expect(beside({ ...base, keep, marks: everywhere })).toBe(keep);
+  });
+
+  it('holds still while the card under the finger is lifted into it, not when one stays there', () => {
+    const keep = { left: 10, top: 10 };
+    const card = { x: 100, y: 180, w: 80, h: 120 };
+    expect(beside({ ...base, keep, busy: [card], lifted: [card] })).toBe(keep);
+    expect(over(beside({ ...base, keep, busy: [card] }), card)).toBe(false);
+    expect(over(beside({ ...base, busy: [card], lifted: [card] }), card)).toBe(false);
   });
 
   it('at the midline: over the opponent’s side when there is room', () => {

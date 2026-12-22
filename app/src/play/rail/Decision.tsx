@@ -1392,7 +1392,9 @@ function confirmContent(g: G, attacker: string, target: string): Content {
         {findCard(g, attacker)?.keywords.includes('Banish') && (
           <p>Banish: Life card is trashed, no Trigger.</p>
         )}
-        <p className="subtle">Enter attacks (focus is on Confirm attack). Esc goes back.</p>
+        {!g.L.mat && (
+          <p className="subtle">Enter attacks (focus is on Confirm attack). Esc goes back.</p>
+        )}
       </div>
     ),
     foot: {
@@ -1580,7 +1582,11 @@ function defenceContent(g: G): Content {
       secondary: {
         label: 'Counter',
         disabled: true,
-        reason: hidden ? 'reveal your hand first' : 'Stage a lit hand card',
+        reason: hidden
+          ? 'reveal your hand first'
+          : g.L.mat && options.size === 0
+            ? 'no Counter cards'
+            : 'Stage a lit hand card',
         onClick: commit,
       },
       // After an Event [Counter] the attack may already fail: say so (M4a-09).
@@ -1635,6 +1641,11 @@ function defenceContent(g: G): Content {
       },
     ];
   });
+  // (The mat does not show the Events' rows: this line says what they are for.)
+  const noCards =
+    g.L.mat && eventCounters.length > 0
+      ? `Event Counters: ${eventCounters.some((e) => e.action) ? 'tap a lit card' : inBlock ? 'after the block' : 'none you can use now'}`
+      : 'No Counter cards in hand';
   const base = g.cardOf(targetH)?.power ?? 0;
   return {
     title: `Defend ${targetWord} · ${g.nameOf(b.attacker)} attacks`,
@@ -1765,7 +1776,7 @@ function defenceContent(g: G): Content {
                   {g.names.player[me]}: tap your hand area, or hold R, to see it.
                 </span>
               ) : counterCards.length === 0 ? (
-                <span className="subtle">No Counter cards in hand</span>
+                <span className="subtle">{noCards}</span>
               ) : (
                 counterCards.map((c) => {
                   const on = s.counters.some((x) => x.card === c.handle);

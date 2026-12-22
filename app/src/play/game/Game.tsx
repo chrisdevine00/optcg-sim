@@ -59,7 +59,7 @@ import '../fx.css';
 import { legalOf } from './legal.ts';
 import { cardName, num, other, statusSummary, winnerWords } from './text.ts';
 import { NO_STAGING, type G, type Staging, type UiMode } from './ui.ts';
-import { confirmWaste } from './unpayable.ts';
+import { confirmWaste, unpayable, UNPAYABLE_NOTE } from './unpayable.ts';
 import { CardDock, type DockState } from './Dock.tsx';
 import { BoardFx } from './Fx.tsx';
 import { useBoardDrag, type DragSource, type DropSpot } from './drag.tsx';
@@ -3023,6 +3023,8 @@ function ActionBar({
     // An Event [Counter] in hand: select it, then activate it from its own bar.
     const a = g.legal.activate.get(handle)?.[0];
     note = `[Counter] · rest ${c?.playCost ?? c?.card?.cost ?? 0} DON!!`;
+    // (On the mat the panel's row, which says this, is not shown.)
+    if (g.L.mat && unpayable(g, handle, a)) note += ` · ⚠ ${UNPAYABLE_NOTE}`;
     if (a)
       items.push({
         label: 'Activate Counter',
