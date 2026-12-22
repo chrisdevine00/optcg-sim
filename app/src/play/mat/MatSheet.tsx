@@ -16,10 +16,13 @@ const GAP = 12;
 /** The sheet's title, question and buttons, and the marks above the cards. */
 const REST = 210;
 
+/** The line under a card that cannot be chosen: nothing is laid over a card (board.md 2.6). */
+const LABEL = 22;
+
 /** The cards as large as fit in one row; smaller than this they wrap, and the sheet scrolls. */
-function cardWidth({ mat, card }: Layout, n: number): number {
+function cardWidth({ mat, card }: Layout, n: number, label: number): number {
   const { w, h } = mat!.sheet;
-  const row = Math.min((h - REST) / RATIO, (w - 32 - (n - 1) * GAP) / n, card.w * 1.6);
+  const row = Math.min((h - REST - label) / RATIO, (w - 32 - (n - 1) * GAP) / n, card.w * 1.6);
   return Math.round(Math.max(row, card.w * 0.9));
 }
 
@@ -48,7 +51,10 @@ export function SheetCards({
       g.looked.some((c) => c.handle === h) ? [] : (findCard(g, h) ?? []),
     ),
   ];
-  const w = cardWidth(g.L, cards.length);
+  const isOff = (h: string) => !!pick && !g.legal.picks.has(h);
+  // Every card has the line's room if one needs it, so that they stand in a row.
+  const label = cards.some((c) => isOff(c.handle)) ? LABEL : 0;
+  const w = cardWidth(g.L, cards.length, label);
   const size = { w, h: Math.round(w * RATIO) };
   return (
     <>
@@ -62,7 +68,7 @@ export function SheetCards({
       <div className="mat-sheet-cards" role="group" aria-label="Cards shown to you">
         {cards.map((c, i) => {
           const d = deco(c.handle);
-          const off = !!pick && !g.legal.picks.has(c.handle);
+          const off = isOff(c.handle);
           const at = pick ? pick.chosen.indexOf(c.handle) : -1;
           const extra = off
             ? ['can’t be chosen for this effect']
@@ -79,7 +85,7 @@ export function SheetCards({
             <div
               key={c.handle}
               className="mat-sheet-card"
-              style={{ width: size.w, height: size.h }}
+              style={{ width: size.w, height: size.h + label }}
             >
               <BoardCard
                 view={c}

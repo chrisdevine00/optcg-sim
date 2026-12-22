@@ -257,6 +257,22 @@ for (const [name, size] of BOTH) {
       await expect(page.locator('.zone.spread')).toHaveCount(0);
       await expect(prompt(page).locator('.opts')).toHaveCount(0);
       await expect(prompt(page).locator('.bc.off')).toHaveCount(off);
+      // "Can't be chosen" is under its card, whole and over none, and the sheet still fits.
+      const labels = await prompt(page).locator('.spread-off').all();
+      expect(labels).toHaveLength(off);
+      for (const l of labels) {
+        const b = await box(l);
+        const own = await box(l.locator('xpath=..').locator('.bc'));
+        expect(b.y).toBeGreaterThanOrEqual(own.y + own.height);
+        expect(b.y - own.y - own.height).toBeLessThan(8);
+        for (const c of await cards.all()) expect(hit(b, await box(c))).toBe(false);
+        for (const o of labels) if (o !== l) expect(hit(b, await box(o))).toBe(false);
+      }
+      expect(
+        await prompt(page)
+          .locator('.dec-body')
+          .evaluate((e) => e.scrollHeight - e.clientHeight),
+      ).toBeLessThanOrEqual(1);
       // Put away and brought back.
       await prompt(page).getByRole('button', { name: 'See the board' }).tap();
       await expect(prompt(page)).toHaveCount(0);

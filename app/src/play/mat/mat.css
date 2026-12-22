@@ -224,10 +224,13 @@
 .mat-sheet-card .bc.off .bc-face {
   filter: saturate(0.35) brightness(0.6);
 }
+/* (A small card's words may use the gap beside it.) */
 .mat-sheet-card .spread-off {
-  left: 0;
-  right: 0;
-  bottom: 8px;
+  left: -6px;
+  right: -6px;
+  bottom: 0;
+  background: none;
+  white-space: nowrap;
 }
 
 /* Passing notes at the midline. */
