@@ -583,6 +583,31 @@ describe('GameRoom: sleeping and waking', () => {
     expect(log.mock.calls).toEqual([['GameRoom: a message failed']]);
     await stranger.quiet();
   });
+
+  it('a hello that fails closes only its own socket, so the other’s wait goes on', async () => {
+    const t = await startGame();
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const seat = t.now.p1.decider!;
+    const waiting = other(seat);
+    const here = await stored(t, 'here');
+    await runInDurableObject(t.stub, (room) => {
+      const r = room as unknown as { show(ws: WebSocket, seat: string): void };
+      const show = r.show.bind(room);
+      vi.spyOn(r, 'show').mockImplementation((ws, p) => {
+        if (p === seat) throw new Error('broke on $secret');
+        show(ws, p);
+      });
+    });
+    for (let i = 0; i < 2; i++) {
+      const back = await Client.join(t.id, seat);
+      await vi.waitFor(() => expect(back.closed).toBe(true));
+    }
+    // Neither the other player nor this one's other device missed anything.
+    await t[waiting].quiet();
+    await t[seat].quiet();
+    expect(await stored(t, 'here')).toEqual(here);
+    expect(log.mock.calls).toEqual(Array(2).fill(['GameRoom: a message failed']));
+  });
 });
 
 describe('GameRoom: automatic answers', () => {

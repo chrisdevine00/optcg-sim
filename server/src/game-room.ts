@@ -114,20 +114,29 @@ export class GameRoom extends DurableObject<Env> {
       this.receive(ws, msg, lookup);
       this.settle();
     } catch {
-      this.failed('GameRoom: a message failed', ws);
+      const line = 'GameRoom: a message failed';
+      // A `hello` never changes the game, so nobody else missed anything. Closing the other player too
+      // would start their wait again each time, and a seat that always fails could keep them from
+      // ever ending the game.
+      if (msg.t === 'hello') this.failed(line, [ws]);
+      else this.failed(line, [ws, ...this.players()]);
     }
   }
 
   /**
    * Memory may be ahead of storage, or storage of what the players were told: forget the one, and
-   * close every player's socket, so that each comes back to what was saved. Only a fixed line is
-   * logged: the error itself may name hidden cards.
+   * close the sockets that may have missed something, so that each comes back to what was saved. Only
+   * a fixed line is logged: the error itself may name hidden cards.
    */
-  private failed(line: string, sender?: WebSocket): void {
+  private failed(line: string, missed: WebSocket[]): void {
     this.session = undefined;
     console.error(line);
-    const players = SEATS.flatMap((seat) => this.socketsOf(seat));
-    for (const ws of new Set(sender ? [sender, ...players] : players)) ws.close(1011, 'Try again');
+    for (const ws of new Set(missed)) ws.close(1011, 'Try again');
+  }
+
+  /** Every open socket that holds a seat. */
+  private players(): WebSocket[] {
+    return SEATS.flatMap((seat) => this.socketsOf(seat));
   }
 
   override webSocketClose(ws: WebSocket): void {
@@ -148,7 +157,7 @@ export class GameRoom extends DurableObject<Env> {
     } catch {
       // Not passed on: the runtime tries a failing alarm only a few times, and then the room would
       // never be deleted.
-      this.failed('GameRoom: an alarm failed');
+      this.failed('GameRoom: an alarm failed', this.players());
       this.setAlarm(Date.now() + ALARM_RETRY_MS);
     }
   }
