@@ -38,11 +38,12 @@ describe('OP05-059 Let Us Begin the World of Violence!!!', () => {
     expect(charIds(g)).toEqual([]);
   });
 
-  it('mono-coloured Leader: no draw, the return still happens', () => {
+  it('mono-coloured Leader: no draw and no return (owner 2026-12-21, CR 4-10-2: "Then" follows the failed "if")', () => {
     const g = cast(LD.blue, { characters: [SC.c3] });
     playCard(g, ME);
-    choose(g, [g.find('p1', 'characters', SC.c3)]);
-    expect(handIds(g)).toEqual([SC.c3]);
+    expect(decision(g)?.kind).toBe('main');
+    expect(handIds(g)).toEqual([]);
+    expect(charIds(g)).toEqual([SC.c3]);
     expect(g.zone('p1', 'deck')).toHaveLength(15);
   });
 

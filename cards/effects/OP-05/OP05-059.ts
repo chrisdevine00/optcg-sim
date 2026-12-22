@@ -12,23 +12,29 @@ export const OP05_059: CardScript = {
     {
       id: 'main',
       label:
-        "If your Leader is multicolored, draw 1; then return up to 1 Character with cost 5 or less to the owner's hand",
+        "If your Leader is multicolored, draw 1, then return up to 1 Character with cost 5 or less to the owner's hand",
       kind: 'activate',
       when: 'main',
+      // "If X, A. Then, B." (owner, 2026-12-21; CR 4-10-2, 8-3-3): B is inside the condition.
       effect: [
-        { if: { leader: { multicolor: true } }, then: [{ do: { draw: 1 } }] },
         {
-          do: {
-            move: {
-              what: {
-                from: 'characters',
-                owner: 'any',
-                filter: { cost: { lte: 5 } },
-                pick: { upTo: 1 },
+          if: { leader: { multicolor: true } },
+          then: [
+            { do: { draw: 1 } },
+            {
+              do: {
+                move: {
+                  what: {
+                    from: 'characters',
+                    owner: 'any',
+                    filter: { cost: { lte: 5 } },
+                    pick: { upTo: 1 },
+                  },
+                  to: { zone: 'hand' },
+                },
               },
-              to: { zone: 'hand' },
             },
-          },
+          ],
         },
       ],
     },
@@ -40,6 +46,6 @@ export const OP05_059: CardScript = {
     },
   ],
   rulings: [
-    'Reading: "Then, return up to 1 Character" is not inside the multicolor condition (as OP05-115): the return happens whether or not the draw did',
+    'owner (2026-12-21; CR 4-10-2, 8-3-3, QA-OP08 Q19, QA-EB01 Q12): "Then, return up to 1 Character" follows the multicolor condition: with a single-color Leader nothing happens; with a multicolored one the return happens even if the draw does not',
   ],
 };

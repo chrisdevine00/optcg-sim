@@ -47,16 +47,16 @@ describe('OP04-011 Nami: [When Attacking] reveal the top card; a Character with 
     expect(g.power(nami(g))).toBe(6000);
   });
 
-  it('a 5000-power Character does not give the bonus but is still placed at the bottom', () => {
+  it('a 5000-power Character does not give the bonus and stays on top (owner 2026-12-21, QA-EB01 Q12: "Then" follows the failed "if")', () => {
     const g = game([SC.c3, SC.c1, SC.c2]);
     expect(g.power(nami(g))).toBe(3000);
-    expect(deckOf(g, 'p1')).toEqual([SC.c1, SC.c2, SC.c3]);
+    expect(deckOf(g, 'p1')).toEqual([SC.c3, SC.c1, SC.c2]);
   });
 
-  it('a non-Character (Event) on top gives no bonus and goes to the bottom', () => {
+  it('a non-Character (Event) on top gives no bonus and stays on top', () => {
     const g = game([EVENT, SC.c1, SC.c2]);
     expect(g.power(nami(g))).toBe(3000);
-    expect(deckOf(g, 'p1')).toEqual([SC.c1, SC.c2, EVENT]);
+    expect(deckOf(g, 'p1')).toEqual([EVENT, SC.c1, SC.c2]);
   });
 
   it('the revealed card is placed at the bottom, never trashed or added to hand', () => {

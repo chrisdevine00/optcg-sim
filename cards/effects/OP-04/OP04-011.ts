@@ -12,7 +12,7 @@ export const OP04_011: CardScript = {
     {
       id: 'when-attacking',
       label:
-        'Reveal the top card; if it is a Character with 6000 power or more, +3000 power this turn; then place it at the bottom of your deck',
+        'Reveal the top card; if it is a Character with 6000 power or more, +3000 power this turn, then place it at the bottom of your deck',
       kind: 'auto',
       when: ['whenAttacking'],
       effect: [
@@ -32,14 +32,16 @@ export const OP04_011: CardScript = {
                 },
               },
             },
+            // "Then, place the revealed card at the bottom" follows the "if" (owner, 2026-12-21;
+            // QA-EB01 Q12, CR 4-10-2): a card that does not qualify stays on top.
+            { do: { lookAtTop: { n: 1, take: [], rest: 'bottomAnyOrder' } } },
           ],
         },
-        { do: { lookAtTop: { n: 1, take: [], rest: 'bottomAnyOrder' } } },
       ],
     },
   ],
   rulings: [
     'QA-OP04 Q8: the reveal is mandatory',
-    'R8: printed power of the revealed card; it goes to the bottom whatever it is (as EB01-029)',
+    'R8: printed power of the revealed card; owner (2026-12-21; QA-EB01 Q12, CR 4-10-2): it goes to the bottom only if it qualifies, otherwise it stays on top',
   ],
 };

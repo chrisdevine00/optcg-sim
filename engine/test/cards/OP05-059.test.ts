@@ -1,5 +1,6 @@
 /** OP05-059 Let Us Begin the World of Violence!!! */
 import { describe, expect, it } from 'vitest';
+import { dec } from './helpers.ts';
 import { canPick, damageWithP2, hand, mk, pick, play, V } from './helpers-op05g3.ts';
 
 const ID = 'OP05-059';
@@ -23,12 +24,13 @@ describe('OP05-059 Let Us Begin the World of Violence!!!', () => {
     pick(g, [g.find('p1', 'characters', V.c3)]);
     expect(hand(g, 'p1')).toContain(V.c3);
   });
-  it('with a single-color Leader: no draw, but the return still happens', () => {
+  it('owner (2026-12-21): with a single-color Leader nothing happens: no draw and no return (CR 4-10-2)', () => {
     const g = mk({ leader: MONO, hand: [ID], deck }, { characters: [V.c5] });
     play(g, ID);
-    pick(g, [g.find('p2', 'characters', V.c5)]);
+    expect(dec(g)?.kind).toBe('main');
     expect(hand(g, 'p1')).toEqual([]);
-    expect(hand(g, 'p2')).toEqual([V.c5]);
+    expect(hand(g, 'p2')).toEqual([]);
+    expect(g.zone('p2', 'characters').map((c) => c.card)).toEqual([V.c5]);
   });
   it('[Trigger] with a multicolored Leader: draws 2', () => {
     const g = damageWithP2(ID, { leader: MULTI, deck });

@@ -25,16 +25,16 @@ describe('OP04-011 Nami', () => {
     expect(nami(g)).toBe(6000);
   });
 
-  it('a Character with less than 6000 power gives nothing, but the card still goes to the bottom', () => {
+  it('owner (2026-12-21): a Character with less than 6000 power gives nothing and stays on top (QA-EB01 Q12, CR 4-10-2)', () => {
     const g = start([V.c3, V.c1, V.c2]);
     expect(nami(g)).toBe(3000);
-    expect(deck(g)).toEqual([V.c1, V.c2, V.c3]);
+    expect(deck(g)).toEqual([V.c3, V.c1, V.c2]);
   });
 
-  it('a non-Character card (an Event) gives nothing and goes to the bottom', () => {
+  it('owner (2026-12-21): a non-Character card (an Event) gives nothing and stays on top', () => {
     const g = start([EVENT, V.c1]);
     expect(nami(g)).toBe(3000);
-    expect(deck(g)).toEqual([V.c1, EVENT]);
+    expect(deck(g)).toEqual([EVENT, V.c1]);
   });
 
   it('QA-OP04 Q8: the reveal is mandatory (no prompt to decline it)', () => {
