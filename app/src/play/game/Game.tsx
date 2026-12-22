@@ -43,6 +43,7 @@ import {
 } from '../rail/Decision.tsx';
 import { GameChips, GameLog, RailHeader } from '../rail/Rail.tsx';
 import '../mat/mat.css';
+import './keyHints.ts';
 import { useInputKind, useInsetProbe, useSafeInsets } from '../mat/viewport.ts';
 import { usePlaymatMode } from '../../art/playmatMode.ts';
 import { CoachPanel, STRIP_H, type CoachMode } from '../coach/Coach.tsx';

@@ -1405,6 +1405,15 @@ body:has(.play) {
   font: var(--weight-semibold) 12px/16px var(--font-ui);
   text-align: center;
 }
+/* A finger has no use for a key's hint (game/keyHints.ts). It stays in the button's name. The shortcut
+   sheet is about the keys, so it keeps them. */
+[data-key-hints] :is(.play, .vs) kbd:not(.keys-table kbd) {
+  opacity: 0;
+}
+[data-key-hints='off'] :is(.play, .vs) kbd:not(.keys-table kbd) {
+  position: absolute;
+  clip-path: inset(50%);
+}
 .opts {
   display: flex;
   flex-wrap: wrap;

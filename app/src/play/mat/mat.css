@@ -70,12 +70,6 @@
 .play .mat-rewind kbd {
   display: none;
 }
-/* A finger has no use for it either. */
-@media (hover: none) {
-  .play .mat-btn kbd {
-    display: none;
-  }
-}
 .mat-note {
   width: 340px;
   transform: translate(-100%, -100%);
