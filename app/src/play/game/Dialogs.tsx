@@ -30,6 +30,8 @@ export type DialogState =
   | { kind: 'shortcuts' }
   | { kind: 'menu' }
   | { kind: 'concede' }
+  /** "Leave this game?" (`LeaveQuestion` in Game.tsx, so that it never waits for this file). */
+  | { kind: 'leave'; go: () => void }
   /** Playmat mode: the event log, and the settings over the game. */
   | { kind: 'matlog' }
   | { kind: 'settings' }
@@ -51,7 +53,7 @@ export function Dialogs({
   onClose: () => void;
   setDialog: (d: DialogState) => void;
 }) {
-  if (!dialog) return null;
+  if (!dialog || dialog.kind === 'leave') return null;
   switch (dialog.kind) {
     case 'trash':
       return <TrashViewer g={g} player={dialog.player} onClose={onClose} />;
@@ -397,7 +399,7 @@ function GameMenu({
         ] as [string, () => void][])
       : []),
     ['Concede…', () => setDialog({ kind: 'concede' }), !!g.view.result],
-    ['New game', () => (onClose(), g.onNewGame())],
+    ['New game', g.onNewGame],
     ...(mat ? [['Leave the game (Home)', g.onHome] as [string, () => void]] : []),
   ];
   return (

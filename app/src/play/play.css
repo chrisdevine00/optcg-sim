@@ -1836,6 +1836,11 @@ span.dock-move[data-off] {
   gap: 8px;
   margin-top: 12px;
 }
+/* A finger's sizes: also over the mat, and over the page that says the window is too small. */
+.modal.leave :is(.btn, .iconbtn) {
+  min-width: 44px;
+  min-height: 44px;
+}
 .rewind-list {
   padding: 0;
   margin: 8px 0;

@@ -71,6 +71,8 @@ import { activateAbilities, cardMoves, mainMoves } from './moves.ts';
 import { choreZones, clickDoes, type Chore } from './chores.ts';
 import { useHandsOn } from '../handsOn.ts';
 import { lazyPiece, PieceBoundary } from '../piece.tsx';
+import { guardLinks } from '../../router.tsx';
+import { leaveWords, type LeaveWords } from './leave.ts';
 import { loadMat, matFailed, useMatControls } from '../mat/loadMat.ts';
 import type { Dialogs } from './Dialogs.tsx';
 import { LoadFailed, Modal } from './Modal.tsx';
@@ -95,7 +97,7 @@ function LazyDialogs(props: ComponentProps<typeof Dialogs>) {
     const t = window.setTimeout(() => void loadDialogs().catch(() => undefined), 2000);
     return () => window.clearTimeout(t);
   }, []);
-  if (!props.dialog) return null;
+  if (!props.dialog || props.dialog.kind === 'leave') return null;
   return (
     <DialogsPiece
       props={props}
@@ -105,6 +107,34 @@ function LazyDialogs(props: ComponentProps<typeof Dialogs>) {
         </Modal>
       )}
     />
+  );
+}
+
+/**
+ * "Leave this game?". Here, not with the other dialogs: leaving must not wait for a file, or fail
+ * with it.
+ */
+function LeaveQuestion({
+  words,
+  go,
+  onClose,
+}: {
+  words: LeaveWords;
+  go: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <Modal title={words.title} className="leave" onClose={onClose}>
+      <p>{words.body}</p>
+      <div className="row end">
+        <button type="button" className="btn" onClick={go}>
+          {words.go}
+        </button>
+        <button type="button" className="btn primary" data-autofocus onClick={onClose}>
+          {words.stay}
+        </button>
+      </div>
+    </Modal>
   );
 }
 
@@ -325,6 +355,17 @@ export function Game({
   const [kept0, setKept0] = useState<{ handle: string; sel: boolean } | null>(null);
   const [keptFocus, setKeptFocus] = useState(false);
   const [dialog, setDialog] = useState<DialogState>(null);
+  // (The games that may use the mat are the ones played for themselves: not a lesson or a drill.)
+  const leaving = matSwitch ? leaveWords(ctl.config.mode, view) : null;
+  /** Every way out of the game: a running one cannot be resumed, so it asks first (leave.ts). */
+  const leave = (go: () => void) => {
+    if (!leaving) return go();
+    if (!dialog) rememberFocus();
+    setDialog({ kind: 'leave', go });
+  };
+  useEffect(() => (leaving ? guardLinks(leave) : undefined));
+  // The game ended while it asked: there is nothing left to lose.
+  if (dialog?.kind === 'leave' && !leaving) setDialog(null);
   const [why, setWhy] = useState<{ text: string; at: Rect | null } | null>(null);
   const [goto, setGotoState] = useState(false);
   // The key handler is re-subscribed after a render, so a fast "G then H" can arrive before it sees the
@@ -460,8 +501,8 @@ export function Game({
     nameOf,
     whyText: (t) => setWhy(t ? { text: t, at: null } : null),
     openInspector,
-    onNewGame,
-    onHome,
+    onNewGame: () => leave(onNewGame),
+    onHome: () => leave(onHome),
     matSwitch,
     matFailed: matMissing,
     onRematch,
@@ -552,6 +593,19 @@ export function Game({
     }
     run();
   }
+  const closeDialog = () => {
+    setDialog(null);
+    const back = focusMemory.el;
+    // After the dialog unmounts: a native dialog's close() moves focus itself (M3-25).
+    requestAnimationFrame(() => {
+      // Changing the layout from the menu replaced its button.
+      const to = back?.isConnected
+        ? back
+        : back?.title === 'Game menu' && document.querySelector<HTMLElement>('[title="Game menu"]');
+      if (to) to.focus();
+      else focusDecision();
+    });
+  };
   function openDialog(kind: 'menu' | 'matlog', button: HTMLElement) {
     rememberFocus(button);
     // The menu has the switch: what it needs is fetched ahead.
@@ -2433,7 +2487,7 @@ export function Game({
           .join(' ')}
       >
         {!L.supported ? (
-          <SmallScreen onHome={onHome} w={vp.w} h={vp.h} />
+          <SmallScreen onHome={g.onHome} w={vp.w} h={vp.h} />
         ) : (
           <>
             {/* Under the hotseat curtain nothing behind it is reachable or read (review M3-01, M3-07). */}
@@ -2711,7 +2765,7 @@ export function Game({
                     myTurn={view.turn.activePlayer === me}
                     menuOpen={dialog?.kind === 'menu'}
                     onMenu={(b) => openDialog('menu', b)}
-                    onHome={onHome}
+                    onHome={g.onHome}
                     rewound={ctl.session.rewound}
                     puzzle={puzzleChip}
                   />
@@ -2841,20 +2895,7 @@ export function Game({
                 g={g}
                 dialog={dialog}
                 lines={lines}
-                onClose={() => {
-                  setDialog(null);
-                  const back = focusMemory.el;
-                  // After the dialog unmounts: a native dialog's close() moves focus itself (M3-25).
-                  requestAnimationFrame(() => {
-                    // Changing the layout from the menu replaced its button.
-                    const to = back?.isConnected
-                      ? back
-                      : back?.title === 'Game menu' &&
-                        document.querySelector<HTMLElement>('[title="Game menu"]');
-                    if (to) to.focus();
-                    else focusDecision();
-                  });
-                }}
+                onClose={closeDialog}
                 setDialog={setDialog}
               />
             </div>
@@ -2883,6 +2924,10 @@ export function Game({
               </div>
             )}
           </>
+        )}
+        {/* (Not in the stage: a window too small for it asks too.) */}
+        {dialog?.kind === 'leave' && leaving && (
+          <LeaveQuestion words={leaving} go={dialog.go} onClose={closeDialog} />
         )}
         <Announcer polite={ctl.polite} assertive={ctl.assertive} />
       </main>

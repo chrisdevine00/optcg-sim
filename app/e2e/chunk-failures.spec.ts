@@ -81,6 +81,20 @@ test('the dialogs: the menu button says so, and tries again', async ({ page }) =
   await expect(said).toHaveCount(0);
 });
 
+test('the dialogs missing: leaving still asks, and still leaves', async ({ page }) => {
+  await block(page, 'Dialogs');
+  await startGame(page, LATE);
+  const home = page.getByRole('button', { name: 'Leave the game (Home)' });
+  await home.click();
+  const asks = page.getByRole('dialog', { name: 'Leave this game?' });
+  await asks.getByRole('button', { name: 'Keep playing' }).click();
+  await expect(asks).toHaveCount(0);
+  await playing(page);
+  await home.click();
+  await asks.getByRole('button', { name: 'Leave game' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'OPTCG Sim' })).toBeVisible();
+});
+
 test('the mat’s controls: the normal layout, never a board without End turn', async ({ page }) => {
   await page.setViewportSize(TABLET);
   await mat(page);

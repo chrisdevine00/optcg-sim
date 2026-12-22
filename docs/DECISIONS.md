@@ -2,6 +2,14 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-22 — A running game asks before it is left (owner)
+
+- **Context:** Home and New game left a running game at once, and nothing resumes an unfinished one. On an iPad both are one tap away in the playmat's menu, beside items used all the time.
+- **Decision (owner, 2026-12-22: "yes ask before leaving"):** every way out of a running game against the AI or in hotseat asks "Leave this game?" and says "You can't come back to it.", in playmat mode and in the normal layout: Home and New game in the menu, Home in the rail, "Back to Home" on the page that says the window is too small, and any link on the page (`guardLinks` in `router.tsx`; today only the storage notice's). "Keep playing" has the focus, and Escape and the ✕ stay too.
+- **Not asked:** when the game is over (also when it ends while the question is open), before an opening hand is dealt, and where there is nothing to lose: the tutorial, study and practice from a review, drills, lines, Show me and Watch. The words are one table by game type (`app/src/play/game/leave.ts`); a type that is not in it does not ask.
+- **Where it is:** in the Play route, not with the other dialogs that load on demand. Leaving must not wait for a file, or fail because one did not load.
+- **Rejected:** a browser `beforeunload` prompt, or holding the browser's Back button (a reload, a closed tab and Back still lose the game without a question); asking after the game too.
+
 ## 2026-12-22 — The Play route's cap goes to 221 KB, for true words in the playmat's defense
 
 - **Context:** playmat mode took the Play route to 220.0 KB of its 220 KB cap. A review found the defense panel saying "No Counter cards in hand" on the mat while an Event [Counter] was lit, because the mat does not show the Events' rows.
