@@ -3,7 +3,8 @@
  * the mat's own pieces (`MatRects`): the midline plate, End turn, Rewind and the menu button.
  *
  * Sideways, height sets the card size, so your cost area and DON!! deck leave the bottom row for a
- * column at the left; the row they free makes every card bigger.
+ * column at the left; the row they free makes every card bigger. Upright, everything lines up in five
+ * columns, a card and its tags wide, and the whole hand shows.
  */
 import {
   computeRows,
@@ -47,6 +48,8 @@ const NO_INSETS: Safe = { top: 0, right: 0, bottom: 0, left: 0 };
 const TOUCH = 44;
 /** Rewind's width. */
 const REWIND_W = 88;
+/** The least width of the turn plate. */
+const TURN_MIN = 320;
 /** The least width of the last move's line. */
 const LAST_W = 180;
 /** The least gutter that still holds a card's tags; narrower only when nothing else fits. */
@@ -243,10 +246,120 @@ function sideways(W: number, H: number, safe: Safe): Layout | null {
   );
 }
 
+function upright(W: number, H: number, safe: Safe): Layout | null {
+  const base = computeRows(W, H);
+  const P = { strip: 48, g: 6, mid: 60, bottom: 4, margin: 12, gutter: 44, endTurn: 180 };
+  const g = P.g;
+  // Rows from the top: strip, their thin cost row, Leader, Characters, plate, your Characters,
+  // Leader, thin cost row, and the hand at its full height.
+  const costH = (h: number) => Math.max(42, Math.round(0.27 * h));
+  const fixed = P.strip + 8 * g + P.mid + P.bottom;
+  const availH = H - safe.top - safe.bottom;
+  const total = (h: number) => fixed + 5 * h + 2 * costH(h);
+  const left = safe.left + P.margin;
+  const right = W - safe.right - P.margin;
+  const gridW = (w: number, tg: number) => 5 * (w + g + tg) - g;
+  const fit = biggest(
+    Math.floor((availH - fixed) / 5 / RATIO) + 1,
+    P.gutter,
+    (w, h, tg) => total(h) <= availH && gridW(w, tg) <= right - left,
+  );
+  if (!fit) return null;
+  const { w, h, tg } = fit;
+  const pitch = w + g + tg;
+  const c = costH(h);
+  const gridX = Math.round((left + right - gridW(w, tg)) / 2);
+  const gridR = gridX + gridW(w, tg);
+  // Height the columns would not let the cards use opens up round the plate.
+  const spare = Math.floor((availH - total(h)) / 2);
+
+  const yStrip = safe.top;
+  const yOppE = yStrip + P.strip + g;
+  const yOppL = yOppE + c + g;
+  const yOppC = yOppL + h + g;
+  const yMid = yOppC + h + g + spare;
+  const yMyC = yMid + P.mid + g + spare;
+  const yMyL = yMyC + h + g;
+  const yMyE = yMyL + h + g;
+  const yHand = yMyE + c + g;
+
+  const pile = sizeOf(c);
+  // Wider than its cards, for the "DON!! deck" label and the count.
+  const donW = Math.max(76, pile.w);
+  const side = (mine: boolean): SideRects => {
+    const yL = mine ? yMyL : yOppL;
+    const yC = mine ? yMyC : yOppC;
+    const yE = mine ? yMyE : yOppE;
+    // Mirrored for the opponent, as sideways: yours reads left to right, theirs right to left.
+    const cell = (k: number, y: number) => r(gridX + (mine ? k : 4 - k) * pitch, y, w, h);
+    return {
+      life: cell(0, yL),
+      stage: cell(1, yL),
+      leader: cell(2, yL),
+      deck: cell(3, yL),
+      trash: cell(4, yL),
+      chars: [0, 1, 2, 3, 4].map((k) => cell(k, yC)),
+      charArea: r(gridX - 3, yC - 4, gridW(w, tg) + 6, h + 8),
+      donDeck: r(mine ? gridX : gridR - donW, yE, donW, c),
+      cost: r(mine ? gridX + donW + g : gridX, yE, gridR - gridX - donW - g, c),
+      pile: { w, h },
+      don: { deck: pile, token: sizeOf(c - 6) },
+      lifeCard: sizeOf(0.72 * h),
+    };
+  };
+  const opp = side(false);
+  const me = side(true);
+
+  const axis = gridX + 2 * pitch + Math.round(w / 2);
+  const button = (x: number, bw: number) => r(x, yMid + 6, bw, P.mid - 12);
+  const rewind = button(left, REWIND_W);
+  const endTurn = button(right - P.endTurn, P.endTurn);
+  const plate = r(left + REWIND_W + g, yMid, endTurn.x - left - REWIND_W - 2 * g, P.mid);
+  const turnHalf = Math.min(260, axis - plate.x, plate.x + plate.w - axis);
+  // A phone's width: the turn plate would not fit between Rewind and End turn.
+  if (turnHalf < TURN_MIN / 2) return null;
+  const menu = r(left, safe.top + 2, TOUCH, TOUCH);
+  const idX = menu.x + menu.w + g;
+  return finish(
+    W,
+    H,
+    safe,
+    base,
+    {
+      tagGutter: tg,
+      peek: false,
+      card: { w, h },
+      gap: g,
+      margin: P.margin,
+      axis,
+      // A column is narrower than a card is high, so a rested card is drawn to the column's width.
+      restScale: Math.min(1, (pitch - g - tg) / h),
+      oppId: r(idX, yStrip, axis - g - idX, P.strip),
+      oppHand: r(axis, yStrip, right - axis, P.strip),
+      opp,
+      me,
+      hand: r(left, yHand, right - left, h),
+    },
+    {
+      mid: r(left, yMid, right - left, P.mid),
+      midCentre: r(axis - turnHalf, yMid, 2 * turnHalf, 34),
+      slot: w,
+      mat: {
+        plate,
+        // Under the turn plate: the row has no room beside it.
+        last: r(axis - turnHalf, yMid + 34, 2 * turnHalf, P.mid - 34),
+        endTurn,
+        rewind,
+        menu,
+      },
+    },
+  );
+}
+
 /**
  * The mat for a `W` × `H` window whose insets are `safe`, or null where it cannot keep cards at
  * `MIN_CARD_W`; the normal layout is then used.
  */
 export function computeMat(W: number, H: number, safe: Safe = NO_INSETS): Layout | null {
-  return H > W ? null : sideways(W, H, safe);
+  return H > W ? upright(W, H, safe) : sideways(W, H, safe);
 }

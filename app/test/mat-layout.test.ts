@@ -215,3 +215,76 @@ describe('the mat, sideways', () => {
       }
   });
 });
+
+describe('the mat, upright', () => {
+  // The normal layout's cards are 94 px at both sizes; the shorter one is limited by its height.
+  for (const [W, H, least] of [
+    [1024, 1473, 1.6],
+    [1024, 1366, 1.4],
+  ] as const) {
+    it(`${W}×${H}: five columns, both cost rows thin, the whole hand showing`, () => {
+      const L = computeMat(W, H);
+      check(L, W, H);
+      expect(record(L, W, H)).toBeGreaterThanOrEqual(least);
+      expect(L.tagGutter).toBeGreaterThanOrEqual(16);
+      const { opp, me } = L;
+      const columns = me.chars.map((c) => c.x);
+      expect(columns).toEqual([...columns].sort((a, b) => a - b));
+      const xs = (...zs: Rect[]) => zs.map((z) => z.x);
+      expect(xs(me.life, me.stage, me.leader, me.deck, me.trash)).toEqual(columns);
+      expect(xs(opp.trash, opp.deck, opp.leader, opp.stage, opp.life)).toEqual(columns);
+      expect(xs(...opp.chars)).toEqual([...columns].reverse());
+      // The scale is ruling 2's: a rested card fills its column but for the gap and the gutter.
+      const pitch = columns[1]! - columns[0]!;
+      expect(L.restScale!).toBeLessThan(1);
+      expect(L.restScale! * L.card.h).toBeLessThanOrEqual(pitch - L.gap - L.tagGutter + 1);
+      expect(L.restScale! * L.card.h).toBeGreaterThan(0.95 * L.card.w);
+
+      // Rows, top to bottom.
+      const rows = [
+        opp.cost,
+        opp.leader,
+        opp.chars[0]!,
+        L.mid,
+        me.chars[0]!,
+        me.leader,
+        me.cost,
+        L.hand,
+      ];
+      rows.slice(1).forEach((z, i) => expect(z.y).toBeGreaterThanOrEqual(bottom(rows[i]!)));
+      for (const S of [opp, me]) {
+        expect(S.cost.h).toBeLessThan(0.4 * L.card.h);
+        expect(S.donDeck.y).toBe(S.cost.y);
+        // Wide enough for the "DON!! deck" label and its count.
+        expect(S.donDeck.w).toBeGreaterThanOrEqual(76);
+      }
+      // The whole hand, not a peek.
+      expect(L.peek).toBe(false);
+      expect(L.hand.h).toBeGreaterThanOrEqual(L.card.h);
+      expect(L.hand.w).toBeGreaterThanOrEqual(5 * L.card.w);
+      expect(right(L.mat!.rewind)).toBeLessThan(L.midCentre.x);
+      expect(L.mat!.last.y).toBeGreaterThanOrEqual(bottom(L.midCentre));
+    });
+  }
+
+  it('nothing goes under the status bar or the home indicator', () => {
+    check(computeMat(1024, 1473, IPAD), 1024, 1473, IPAD);
+    check(computeMat(1024, 1366, IPAD), 1024, 1366, IPAD);
+  });
+
+  it('an 11-inch iPad at its own width gets it, where the normal layout does not fit', () => {
+    const L = computeMat(834, 1194);
+    check(L, 834, 1194);
+    record(L, 834, 1194);
+    expect(L.tagGutter).toBeGreaterThanOrEqual(16);
+  });
+
+  it('every other size is sound or null', () => {
+    expect(computeMat(400, 800)).toBeNull();
+    for (let W = 480; W <= 1800; W += 60)
+      for (let H = W + 40; H <= 2400; H += 120) {
+        const L = computeMat(W, H, IPAD);
+        if (L) check(L, W, H, IPAD);
+      }
+  });
+});
