@@ -8,7 +8,7 @@
     "pretest": "npm run gen:cards",
     "test": "vitest run",
     "predeploy": "npm run gen:cards",
-    "deploy": "wrangler deploy",
+    "deploy": "wrangler deploy --var DATA_VERSION:$(tsx ../scripts/data-version.ts)",
     "dev": "npm run gen:cards && wrangler dev"
   },
   "dependencies": {

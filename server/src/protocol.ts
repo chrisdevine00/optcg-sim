@@ -1,0 +1,101 @@
+/**
+ * Friend play's messages, both ways, as JSON over the two WebSockets (the group room and the game
+ * room). Types only: the app imports this file with `import type`, so nothing here may be a value.
+ */
+import type {
+  Action,
+  CardId,
+  DeckSpec,
+  GameEvent,
+  GameResult,
+  PlayerId,
+  ProjectedView,
+  SearchView,
+} from '@optcg/engine';
+import type { Move, SessionRecord } from '../../app/src/session/index.ts';
+
+/** What a build was made from: the engine's version and `dataVersion()` (scripts/data-version.ts). */
+export interface BuildStamp {
+  engine: string;
+  data: string;
+}
+
+export type ChallengeFormat = 'standard' | 'extra' | 'sealed';
+
+/** One person in the group, as everyone in it sees them. */
+export interface Member {
+  name: string;
+  online: boolean;
+  playing: boolean;
+}
+
+/** Why the server said no. `busy`: the challenged member is offline or playing. */
+export type RefusalCode =
+  | 'bad-link'
+  | 'bad-name'
+  | 'not-a-player'
+  | 'not-your-decision'
+  | 'stale'
+  | 'illegal'
+  | 'bad-deck'
+  | 'busy'
+  | 'update-required'
+  | 'limit'
+  | 'over';
+
+export interface Refused {
+  t: 'refused';
+  code: RefusalCode;
+  message: string;
+}
+
+export type GroupClientMsg =
+  | { t: 'join'; name: string; token?: string }
+  | { t: 'challenge'; to: string; format: ChallengeFormat }
+  | { t: 'answer'; challenge: string; accept: boolean }
+  | { t: 'withdraw'; challenge: string };
+
+export type GroupServerMsg =
+  | { t: 'welcome'; token: string; me: string; members: Member[] }
+  | { t: 'members'; members: Member[] }
+  | { t: 'challenged'; challenge: string; from: string; format: ChallengeFormat }
+  | { t: 'answered'; challenge: string; accept: boolean; game?: string }
+  | Refused;
+
+/**
+ * Everything one seat is shown: only that seat's projections from the server's `GameSession`
+ * (snapshot.ts). Never the game state, which holds the other player's hidden cards.
+ */
+export interface SeatSnapshot {
+  view: ProjectedView;
+  search: SearchView;
+  actionCount: number;
+  decider: PlayerId | null;
+  log: { moves: Move[]; events: GameEvent[][]; start: GameEvent[] };
+  /** Board slot of each Character, for both sides. */
+  slots: Record<PlayerId, number[]>;
+  rewound: boolean;
+  names: Record<PlayerId, string>;
+  turns: { turn: number; player: PlayerId }[];
+}
+
+export type GameClientMsg =
+  | { t: 'hello'; token: string; stamp: BuildStamp }
+  | { t: 'deck'; deck: DeckSpec; pool?: CardId[] }
+  /** `at`: the action count the client acted on. */
+  | { t: 'act'; action: Action; intentId: string; at: number }
+  | { t: 'rewind-ask' }
+  | { t: 'rewind-answer'; accept: boolean }
+  | { t: 'end' }
+  | { t: 'rematch' }
+  | { t: 'saved' };
+
+export type GameServerMsg =
+  | { t: 'state'; seat: PlayerId; snapshot: SeatSnapshot }
+  | { t: 'waiting'; for: string; connected: boolean; since: number }
+  | { t: 'rewind-asked'; by: string }
+  | { t: 'rewind-answered'; accept: boolean }
+  /** The full record: sent only once the game is over. */
+  | { t: 'over'; result: GameResult; reason: 'rules' | 'ended' | 'updated'; record: SessionRecord }
+  | { t: 'rematch-ready'; game: string }
+  | Refused;

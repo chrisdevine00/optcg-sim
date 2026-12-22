@@ -5,6 +5,7 @@ import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { dataVersion } from '../scripts/data-version.ts';
 import { slimmerFor } from '../scripts/slim-data.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -126,6 +127,8 @@ function slimData(): Plugin {
 // GitHub Pages serves the site under /<repo>/.
 export default defineConfig({
   base: '/optcg-sim/',
+  // Friend play's build stamp: the server is deployed with the same value (scripts/data-version.ts).
+  define: { __DATA_VERSION__: JSON.stringify(dataVersion()) },
   // The e2e build (PINNED_META=1, playwright.config.ts) uses the pinned meta, as the unit tests do,
   // so a weekly meta PR does not move what the e2e tests expect (M6b-0).
   ...(process.env.PINNED_META
