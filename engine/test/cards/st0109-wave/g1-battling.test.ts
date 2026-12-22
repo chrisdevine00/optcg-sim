@@ -1,9 +1,9 @@
 /**
  * ST-01-09 wave, G1: "When this Character battles <Strike> attribute Characters, this Character
- * gains +3000 power during this turn" (ST05-010 Zephyr). `battling` fires once per battle at the
- * end of the Block Step, the battle's two cards final, for the attacker and the target (the blocker
- * after a block) when the other card is a Character matching `with`. Planted on vanilla cards; each
- * test but the controls fails with the gap reverted.
+ * gains +3000 power during this turn" (ST05-010 Zephyr). Owner's ruling (ST-05.1, 2026-12-21):
+ * `battling` fires for the attacker at the [When Attacking] timing, on the declared target, and for
+ * the target (the blocker after a block) at the end of the Block Step, before Counters, when the
+ * other card is a Character matching `with`. Planted on vanilla cards.
  */
 import { describe, expect, it } from 'vitest';
 import { withAbilities, type Ability } from '../../../src/testing.ts';
@@ -51,14 +51,15 @@ describe('G1 "when this Character battles <Strike> attribute Characters"', () =>
     ).not.toEqual([]);
   });
 
-  it('the attacker against a <Strike> Character: fires once, before the Counter Step', () => {
+  it('the attacker against a <Strike> Character: fires once, at the [When Attacking] timing', () => {
     const g = mine([STRIKE]);
     g.act({
       type: 'attack',
       attacker: g.find('p1', 'characters', W),
       target: g.find('p2', 'characters', STRIKE),
     });
-    expect(power(g, 'p1')).toBe(3000); // not at the declaration
+    expectDecision(g, 'block', 'p2');
+    expect(power(g, 'p1')).toBe(6000);
     passBlock(g);
     expectDecision(g, 'counter', 'p2');
     expect(power(g, 'p1')).toBe(6000);
@@ -83,11 +84,11 @@ describe('G1 "when this Character battles <Strike> attribute Characters"', () =>
     expect(power(h, 'p1')).toBe(3000);
   });
 
-  it('the blocker is the card battled: attacking the Leader, a <Strike> blocker blocks', () => {
+  it('the attacker reads the declared target: attacking the Leader, a <Strike> blocker blocks: nothing', () => {
     const g = mine([], [STRIKE_BLOCKER]);
     g.act({ type: 'attack', attacker: g.find('p1', 'characters', W), target: g.leader('p2') });
     g.act({ type: 'block', blocker: g.find('p2', 'characters', STRIKE_BLOCKER) });
-    expect(power(g, 'p1')).toBe(6000);
+    expect(power(g, 'p1')).toBe(3000);
   });
 
   it('the watcher as the target, attacked twice by <Strike> Characters: fires per battle', () => {
@@ -109,9 +110,15 @@ describe('G1 "when this Character battles <Strike> attribute Characters"', () =>
     expect(power(g, 'p1')).toBe(9000);
   });
 
-  it('a battle that ends before the Block Step is over does not fire', () => {
-    const g = mine([STRIKE]);
-    g.state = withAbilities(g.state, PLAIN_BLUE, [
+  it('the target side: a battle that ends before the Block Step is over does not fire', () => {
+    const g = game(
+      { leader: PLAIN_PURPLE, characters: [{ card: W, rested: true }] },
+      { leader: PLAIN_BLUE, characters: [STRIKE] },
+      { turn: 4, activePlayer: 'p2' },
+    );
+    g.state = withAbilities(g.state, W, [watcher()]);
+    // p1's Leader returns the attacking Character to its owner's hand on the attack.
+    g.state = withAbilities(g.state, PLAIN_PURPLE, [
       {
         id: 'bounce',
         kind: 'auto',
@@ -120,7 +127,7 @@ describe('G1 "when this Character battles <Strike> attribute Characters"', () =>
           {
             do: {
               move: {
-                what: { from: 'characters', owner: 'you', pick: { exactly: 1 } },
+                what: { from: 'characters', owner: 'opponent', pick: { exactly: 1 } },
                 to: { zone: 'hand' },
               },
             },
@@ -130,11 +137,12 @@ describe('G1 "when this Character battles <Strike> attribute Characters"', () =>
     ]);
     g.act({
       type: 'attack',
-      attacker: g.find('p1', 'characters', W),
-      target: g.find('p2', 'characters', STRIKE),
+      attacker: g.find('p2', 'characters', STRIKE),
+      target: g.find('p1', 'characters', W),
     });
     while (dec(g)?.kind === 'choose') g.act(g.legal().find((a) => a.type === 'pick')!);
-    expect(dec(g)).toMatchObject({ kind: 'main', player: 'p1' });
+    expect(g.zone('p2', 'characters')).toEqual([]);
+    expect(dec(g)).toMatchObject({ kind: 'main', player: 'p2' });
     expect(power(g, 'p1')).toBe(3000);
   });
 });

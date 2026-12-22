@@ -613,7 +613,10 @@ function runBattle(d: Draft): void {
         (w, card, p) =>
           p === b.attackerOwner
             ? (w === 'whenAttacking' && card === b.attacker) ||
-              attackMatch(s, w, card, p, 'attacker')
+              attackMatch(s, w, card, p, 'attacker') ||
+              // "When this Character battles <Strike> Characters" as the attacker (owner, ST-05.1,
+              // 2026-12-21): at the [When Attacking] timing, read on the declared target.
+              (card === b.attacker && battlingWith(s, w, card, p, b.target))
             : w === 'onOpponentAttack' || attackMatch(s, w, card, p, 'target'),
         'attack',
       );
@@ -1514,29 +1517,44 @@ function fireBattleEnded(d: Draft, attacker: InstanceId, target: InstanceId): vo
 }
 
 /**
- * "When this Character battles <Strike> attribute Characters" (ST-01-09 wave G1, ST05-010): at the
- * end of the Block Step, the battle's two cards final, the attacker and the target (the blocker
- * after a block) watch for each other. The other card must be a Character matching `with` now.
- * Not fired when a card of the battle has left the field (the battle ends, CR 7-1-2-3). Nothing is
- * fired, and nothing in the state changes, when neither card has such a timing.
+ * Does a "when this Character battles <Strike> attribute Characters" timing (`battling`, ST05-010)
+ * of `card` see `otherId`? The other card must be a Character matching `with` now.
+ */
+function battlingWith(
+  s: State,
+  w: AutoTiming,
+  card: InstanceId,
+  p: PlayerId,
+  otherId: InstanceId,
+): boolean {
+  if (typeof w !== 'object' || w.event !== 'battling') return false;
+  const o = s.cards[otherId];
+  return (
+    !!o &&
+    o.zone === 'characters' &&
+    matches({ s, you: p, self: card, live: true }, otherId, w.with)
+  );
+}
+
+/**
+ * "When this Character battles <Strike> attribute Characters" (ST05-010), owner's ruling (ST-05.1,
+ * 2026-12-21): the attacker's side fires at the [When Attacking] timing, on the declared target
+ * (kept if a blocker then blocks; nothing if a <Strike> blocker blocks another attack). The target's
+ * side fires here, at the end of the Block Step, before Counters: only the card still the target
+ * (the blocker after a block) watches the attacker. Not fired when a card of the battle has left the
+ * field (the battle ends, CR 7-1-2-3). Nothing is fired, and nothing in the state changes, when the
+ * target has no such timing.
  */
 export function fireBattling(d: Draft): void {
   if (!d.s.battle || moved(d)) return;
   const { attacker, target } = d.s.battle;
-  const otherOf = (id: InstanceId) => (id === attacker ? target : attacker);
+  const q = d.s.cards[target]?.owner;
+  if (!q) return;
   fire(
     d,
-    [d.s.active, other(d.s.active)],
-    (q) => [attacker, target].filter((id) => d.s.cards[id]?.owner === q),
-    (w, card, p) => {
-      if (typeof w !== 'object' || w.event !== 'battling') return false;
-      const o = d.s.cards[otherOf(card)];
-      return (
-        !!o &&
-        o.zone === 'characters' &&
-        matches({ s: d.s, you: p, self: card, live: true }, otherOf(card), w.with)
-      );
-    },
+    [q],
+    () => [target],
+    (w, card, p) => battlingWith(d.s, w, card, p, attacker),
     'battling',
   );
 }

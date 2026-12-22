@@ -227,11 +227,12 @@ export type AutoTiming =
    */
   | { event: 'battleEnded'; battledWith: Filter }
   /**
-   * "When this Character battles <Strike> attribute Characters" (ST-01-09 wave G1, ST05-010): once
-   * per battle, when its two cards are final, at the end of the Block Step (after any block, when
-   * the battle goes on to the Counter Step). The watcher is the attacker or the attack target (a
-   * blocker included), and the other card is a Character matching `with`, read then (current
-   * attributes, a granted one included). A Leader is not a Character.
+   * "When this Character battles <Strike> attribute Characters" (ST-01-09 wave G1, ST05-010; owner,
+   * ST-05.1, 2026-12-21): once per battle. As the attacker, at the [When Attacking] timing, read on
+   * the declared target (kept if a blocker then blocks; a blocker is never seen). As the target, at
+   * the end of the Block Step, before Counters, only if it is still the target (a blocker included).
+   * The other card is a Character matching `with`, read then (current attributes, a granted one
+   * included). A Leader is not a Character.
    */
   | { event: 'battling'; with: Filter }
   /**
