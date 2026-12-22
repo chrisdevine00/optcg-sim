@@ -9,7 +9,8 @@
  * Rules: the power changes last until the end of the opponent's next turn, so they are still on
  * during that turn and gone after it (CR 8-?? duration); "up to" (CR 8-4-4-1); the K.O. reads power
  * when it resolves, so a Character just reduced to 3000 or less is a legal target. QA-OP08 Q25: the
- * three Characters (-3000, -2000, K.O.) may all be different cards.
+ * three Characters (-3000, -2000, K.O.) may all be different cards. Owner (2026-12-21): a single
+ * selected Character always gets -3000; selecting none for -3000 skips the -2000.
  */
 import { describe, expect, it } from 'vitest';
 import { endTurn, play } from '../helpers.ts';
@@ -59,6 +60,24 @@ describe('OP08-118 Silvers Rayleigh: [On Play] -3000 and -2000 until the end of 
     choose(g, [opp(g, SC.thatch)]);
     chooseNone(g);
     chooseNone(g);
+  });
+
+  it('owner (2026-12-21): selecting 0 for the -3000 skips the -2000; the K.O. is still offered', () => {
+    const g = game();
+    chooseNone(g);
+    // the next prompt is the K.O. (only Komachiyo is at 3000 or less), not a -2000 selection
+    expect(choiceCards(g)).toEqual([SC.komachiyo]);
+    choose(g, [opp(g, SC.komachiyo)]);
+    expect(trash(g, 'p2')).toEqual([SC.komachiyo]);
+    expect(pw(g, SC.thatch)).toBe(8000);
+    expect(pw(g, SC.marco)).toBe(5000);
+  });
+
+  it('owner (2026-12-21): a lone opposing Character can only get -3000', () => {
+    const g = game({ characters: [SC.marco] });
+    chooseNone(g);
+    expect(kind(g)).toBe('main');
+    expect(pw(g, SC.marco)).toBe(5000);
   });
 
   it('the same Character cannot get both: the second selection does not offer the first', () => {

@@ -26,18 +26,25 @@ export const OP08_118: CardScript = {
           },
         },
         {
-          do: {
-            power: {
-              target: {
-                from: 'characters',
-                owner: 'opponent',
-                filter: { not: { ref: 'big' } },
-                pick: { upTo: 1 },
+          // owner (2026-12-21): only a second selected Character gets -2000; with none chosen for
+          // -3000 there is no "other", so the -2000 is skipped.
+          if: { cmp: [{ refCount: 'big' }, '>=', 1] },
+          then: [
+            {
+              do: {
+                power: {
+                  target: {
+                    from: 'characters',
+                    owner: 'opponent',
+                    filter: { not: { ref: 'big' } },
+                    pick: { upTo: 1 },
+                  },
+                  amount: -2000,
+                  duration: 'untilEndOfOpponentsNextTurn',
+                },
               },
-              amount: -2000,
-              duration: 'untilEndOfOpponentsNextTurn',
             },
-          },
+          ],
         },
         {
           do: {
@@ -53,7 +60,7 @@ export const OP08_118: CardScript = {
     },
   ],
   rulings: [
-    'QA-OP08 Q25: the -3000, the -2000 and the K.O. may all be different cards; reading R8: with only one Character selected you choose which amount it gets (the -3000 target is asked first)',
+    'QA-OP08 Q25: the -3000, the -2000 and the K.O. may all be different cards; owner (2026-12-21, reading R8): the -3000 target is asked first and the -2000 one only if a -3000 target was chosen, so a single selected Character always gets -3000; with two the player chooses which gets -3000',
     'reading: the K.O. clause reads current power after the minus, so a Character just lowered to 3000 or less is a candidate',
   ],
 };

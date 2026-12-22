@@ -117,6 +117,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** No. These are two separate picks (the −3000 target first, then a different card for −2000), so with one Character you choose which amount it gets.
 - **Other answer:** A single selected Character always gets −3000.
+- **Owner (2026-12-21):** A single selected Character always gets −3000; the −2000 is skipped, since there is no "other". You may still select none and go on to the K.O., whose target is independent of the reduced Characters. With two selected you choose which gets −3000.
 
 <small>Test: `engine/test/cards/OP08-118.test.ts`</small>
 

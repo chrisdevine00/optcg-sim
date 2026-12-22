@@ -24,6 +24,13 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 - **Versions:** the change is in one script, so a record holding Imu carries a new scripts hash, as for every script change, and opens read-only; no golden or `engine/test/records` game holds Imu. RNG use differs only when the player declines (no shuffle). ENGINE_VERSION unchanged (0.5.23).
 - **Rejected:** `optional: true` on the auto ability (the same yes/no, but a labelled `may` keeps the ability's own body explicit and leaves room for an "If you do"); shuffling only when a Stage was played (the old "other answer": the FAQ ties the shuffle to the search, not to the play); an engine special case for start-of-game searches (rules for one card stay in its script).
 
+## 2026-12-21 — OP08-118 Silvers Rayleigh: a single selected Character always gets −3000 (owner)
+
+- **Context:** walk-through item OP-08.3 (reading R8). "Select up to 2 of your opponent's Characters, and give 1 Character −3000 power and the other −2000 power." The script asked two separate "up to 1" picks, so with one Character selected the player could skip the −3000 and give it −2000.
+- **Decision (owner, 2026-12-21):** with one Character selected (by choice or because only one exists) it takes the −3000 and the −2000 is skipped, since there is no "other". The script still asks the −3000 target first (so with two selected the player chooses which gets −3000), and the −2000 step now runs only if a −3000 target was chosen (`if: { cmp: [{ refCount: 'big' }, '>=', 1] }`, no new DSL). Selecting none still goes on to the K.O., whose target is independent of the reduced Characters (QA-OP08 Q25). textHash unchanged.
+- **Versions:** script-only change; `engine/test/golden` and `engine/test/records` pass unchanged. A record holding Rayleigh carries a new scripts hash, as for any script change. ENGINE_VERSION unchanged.
+- **Rejected:** the old reading (the player picks which amount a lone Character gets); one "up to 2" pick followed by an assignment prompt (same outcomes as asking the −3000 target first, with one more prompt).
+
 ## 2026-12-21 — The nightly's Warlord group 3 tallies run in two shards and a merge
 
 - **Context:** the nightly `plan-warlord (game-plan-g3)` job (40 Warlord-vs-Warlord games, biases on) ran 140 minutes one night and was cancelled at its 150-minute cap the next, on the same commit: hosted-runner noise on a job with no margin. Main's rollouts are about 17% slower than 2026-12-13's (the new `deriveLive` reads in `untapAll` and `beginAttack`, and the larger script pool), with identical games.

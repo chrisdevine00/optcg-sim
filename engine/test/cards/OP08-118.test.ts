@@ -41,11 +41,40 @@ describe('OP08-118 Silvers Rayleigh', () => {
     expect(g.power(big)).toBe(5000); // still lowered during the opponent's turn
   });
 
+  it('owner (2026-12-21): with two selected, the player chooses which one gets -3000', () => {
+    const g = start([V.c6, V.c4]);
+    play(g, ID);
+    const big = g.find('p2', 'characters', V.c6);
+    const mid = g.find('p2', 'characters', V.c4);
+    pick(g, [mid]);
+    pick(g, [big]);
+    expect(g.power(mid)).toBe(6000 - 3000);
+    expect(g.power(big)).toBe(8000 - 2000);
+  });
+
+  it('owner (2026-12-21): a single selected Character always gets -3000; with none for -3000 there is no -2000', () => {
+    const g = start([V.c6, V.c1]); // 8000, 3000
+    play(g, ID);
+    const big = g.find('p2', 'characters', V.c6);
+    none(g); // select 0 for the -3000: the -2000 is skipped, straight to the K.O.
+    expect(canPick(g, big)).toBe(false); // no -2000 offer: only the 3000-power Character (K.O.)
+    pick(g, [g.find('p2', 'characters', V.c1)]);
+    expect(g.power(big)).toBe(8000);
+    expect(ids(g, 'p2', 'characters')).toEqual([V.c6]);
+  });
+
+  it('owner (2026-12-21): with one opposing Character, it can only get -3000 (no -2000 option)', () => {
+    const g = start([V.c4]); // 6000
+    play(g, ID);
+    none(g); // decline the -3000: no -2000 prompt follows, and nothing is at 3000 or less
+    expectDecision(g, 'main', 'p1');
+    expect(g.power(g.find('p2', 'characters', V.c4))).toBe(6000);
+  });
+
   it('"up to": every part may be declined; a Character above 3000 is not K.O.\'d', () => {
     const g = start([V.c6]);
     play(g, ID);
-    none(g);
-    none(g);
+    none(g); // declining the -3000 also skips the -2000 (owner, 2026-12-21)
     // no Character is at 3000 or less, so there is nothing to K.O.
     expectDecision(g, 'main', 'p1');
     expect(ids(g, 'p2', 'characters')).toEqual([V.c6]);
