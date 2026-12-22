@@ -5,7 +5,8 @@
  * Character that can be rested the replacement is not offered (QA-OP07 Q12), and a Character that
  * cannot be rested cannot be chosen (Q33). The rest is an effect of the payer (reading R2 of the
  * OP-07 audit): "cannot be rested by your opponent's effects" protects a Character, and a "rested by
- * your opponent's effect" watcher sees it.
+ * your opponent's effect" watcher sees it. The opponent's own "would be rested" replacement is
+ * offered against it (owner, OP-07.21, 2026-12-21).
  * Planted on vanilla cards; each test fails with the gap reverted.
  */
 import { describe, expect, it } from 'vitest';
@@ -121,7 +122,7 @@ describe('G3 a replacement that rests an opponent’s Character', () => {
     expect(onField(two, 'p1', BLUE)).toBe(true);
   });
 
-  it('the rest is a price paid in full: the opponent’s "rested by your opponent’s Character’s effect" replacement is not offered', () => {
+  it('owner (OP-07.21, 2026-12-21): the opponent’s own "would be rested" replacement is offered against the rest; the probe stays saved', () => {
     const g = mk([V.c2, V.c3]);
     g.state = withAbilities(g.state, V.c2, [
       {
@@ -148,9 +149,13 @@ describe('G3 a replacement that rests an opponent’s Character', () => {
     accept(g);
     expect(dec(g)).toMatchObject({ kind: 'choose', player: 'p1' });
     g.act({ type: 'pick', choice: g.find('p2', 'characters', V.c2) });
+    // p2 is offered V.c2's replacement and rests V.c3 instead (the only other active Character).
+    expect(dec(g)).toMatchObject({ kind: 'optional', player: 'p2' });
+    accept(g);
     expect(dec(g)).toMatchObject({ kind: 'main', player: 'p1' });
-    expect(g.card(g.find('p2', 'characters', V.c2)).rested).toBe(true);
-    expect(g.card(g.find('p2', 'characters', V.c3)).rested).toBe(false);
+    expect(g.card(g.find('p2', 'characters', V.c2)).rested).toBe(false);
+    expect(g.card(g.find('p2', 'characters', V.c3)).rested).toBe(true);
+    // The probe's replacement was applied: it stays.
     expect(onField(g, 'p1', BLUE)).toBe(true);
   });
 

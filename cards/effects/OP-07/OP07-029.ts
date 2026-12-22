@@ -39,5 +39,6 @@ export const OP07_029: CardScript = {
     'QA-OP07 Q12: with no active opponent Character the replacement cannot be used',
     'QA-OP07 Q33: a Character that cannot be rested cannot be chosen',
     'Reading R2 (OP-07 audit): the rest is an effect of Hawkins\'s controller, so "cannot be rested by your opponent\'s effects" protects a Character and "rested by your opponent\'s effect" watchers see it',
+    'Owner (OP-07.21, 2026-12-21): the opponent\'s own "would be rested" replacement (PRB02-006) is offered against the rest; Hawkins stays saved (his replacement was applied)',
   ],
 };

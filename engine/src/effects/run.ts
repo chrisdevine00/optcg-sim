@@ -992,10 +992,20 @@ function payCost(
     if (got === WAIT) return WAIT;
     // Your own card pays as a cost; an opponent's Character (a replacement's payload, OP-07 wave
     // G3, OP07-029) is rested by your effect: "cannot be rested by your opponent's effects"
-    // protects it and the watchers see a rest by your effect.
+    // protects it and the watchers see a rest by your effect. Its owner's own "would be rested"
+    // replacement (PRB02-006) is offered against it, through a `rest` frame (owner, OP-07.21,
+    // 2026-12-21); the replacement that asked for this payload stays applied either way.
+    const held: InstanceId[] = [];
     for (const id of got.ids)
       if (d.card(id).owner === f.controller) rest(d, id, 'cost', f.controller, f.card);
+      else if (
+        collectReplacements(d.s, id, 'rest', { kind: 'effect', by: f.controller }, [], f.card)
+          .length > 0
+      )
+        held.push(id);
       else if (!rest(d, id, 'effect', f.controller, f.card)) return anomaly(d, f, 'rest');
+    for (const id of held.slice().reverse())
+      push(d, { f: 'rest', card: id, by: f.controller, source: f.card, considered: [] });
     if (got.don > 0) payDon(d, f.controller, got.don);
     return 'next';
   }

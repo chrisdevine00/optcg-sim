@@ -66,6 +66,34 @@ describe('OP07-029 Basil Hawkins', () => {
     expect(g.events.some((e) => e.type === 'Rested' && e.reason === 'effect')).toBe(true);
   });
 
+  it('owner (OP-07.21, 2026-12-21): PRB02-006 Zoro’s own "would be rested" replacement is offered; Hawkins stays saved', () => {
+    const ZORO = 'PRB02-006';
+    const g = setup({ p2Chars: [ZORO, V.c3] });
+    koBy(g, 'p2');
+    accept(g);
+    expect(dec(g)).toMatchObject({ kind: 'choose', player: 'p1' });
+    g.act({ type: 'pick', choice: g.find('p2', 'characters', ZORO) });
+    expect(dec(g)).toMatchObject({ kind: 'optional', player: 'p2' });
+    accept(g);
+    if (dec(g)?.kind === 'choose')
+      g.act({ type: 'pick', choice: g.find('p2', 'characters', V.c3) });
+    expect(g.card(g.find('p2', 'characters', ZORO)).rested).toBe(false);
+    expect(g.card(g.find('p2', 'characters', V.c3)).rested).toBe(true);
+    expect(onField(g)).toBe(true);
+  });
+
+  it('owner (OP-07.21): PRB02-006 Zoro declines his replacement: he is rested', () => {
+    const ZORO = 'PRB02-006';
+    const g = setup({ p2Chars: [ZORO, V.c3] });
+    koBy(g, 'p2');
+    accept(g);
+    g.act({ type: 'pick', choice: g.find('p2', 'characters', ZORO) });
+    decline(g);
+    expect(g.card(g.find('p2', 'characters', ZORO)).rested).toBe(true);
+    expect(g.card(g.find('p2', 'characters', V.c3)).rested).toBe(false);
+    expect(onField(g)).toBe(true);
+  });
+
   it('the controller chooses which opponent Character to rest; declining lets it go', () => {
     const g = setup({ p2Chars: [V.c2, V.c3] });
     koBy(g, 'p2');
