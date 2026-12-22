@@ -2,6 +2,24 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-21 — Owner card-reading rulings, batch B (Q-BLOCK, colors, redirect, Zephyr, errata, counts, order, base effect, Hawkins)
+
+- **Context:** the owner answered the remaining walk-through items and the triage's CHANGE-SURE list (side-session notes `owner-rulings-2026-12-21.md`, `readings-triage-2026-12-21.md`). Each reading below replaced the default the game played.
+- **Decision:**
+  - Q-BLOCK (ST01-002, OP01-120, OP02-061, OP02-101, OP03-002): a player-level restriction `{ cannotActivateBlocker: Filter }`, judged live at the block by the Character's current power or cost; a block made stands. Unfiltered locks and Character-level locks are unchanged.
+  - OP-01.3, EB-01.11 (OP01-002, EB01-020): "different color" is `{ not: { sameColorsAs } }`: only the exact same color set is barred (the filter `sharesColorWith` became `sameColorsAs`).
+  - EB-01.12 (EB01-038): the redirect also changes the target after a block; the blocker stays rested and the new target cannot block. The app labels "Blocked by" only while the blocker is the target.
+  - ST-05.1 (ST05-010): the attacker side fires at [When Attacking] against the declared target; the attacked side fires at the end of the Block Step only for the card still targeted.
+  - OP-06.26, P.43: overrides set OP06-034 Hyouzou to {Merfolk} (OP06-024 drops its name exclusion) and pin P-038's {Dressrosa}.
+  - OP-07.21 (OP07-029): Hawkins's rest of an opponent's Character goes through a `rest` frame, so PRB02-006's replacement is offered.
+  - OP-01.17 (OP01-067): a permanent `cost` change of hand Events (validator allows `cost` on the own hand).
+  - OP-06.19, P.8 (OP06-095, P-059): a new Num `{ didCount: label }` counts what a labelled `ko` or `move` really moved; the K.O. and removal frames mark the waiting effect only when a `didCount` reads it.
+  - EB-01.18 (EB01-030): the cost is two `oneOf` alternatives (Stage first, or hand card first); the choice names the order. M6b-Q73 stays for the two Kin'emon cards.
+  - OP-02.6 (OP02-026): a keyword-only card has a base effect (CR 2-8-5), replacing M6b-Q29 for every `hasBaseEffect` reader (EB02-022, EB03-003/007/009/039, P-011, OP02-045/046, OP03-091).
+  - ST-02.1 (ST02-010): `battleEnded` gains `orKOd`; Hawkins drops his `koed` timing, so he is set active at the end of the battle after a K.O. too (QA-ST01-04 Q27).
+- **Versions:** `engine/test/golden` and `engine/test/records` pass unchanged. Every engine change is reached only through a script that changed with it (the new restriction, `didCount`, `orKOd`; the post-block redirect only EB01-038 uses; the rest frame only OP07-029's payload reaches; `battling` only ST05-010 uses), so the per-game scripts hash already marks every affected record; the base-effect change is hashed by `cardsVersionOf` for games with a text-reading script. ENGINE_VERSION unchanged (0.5.23).
+- **Rejected:** the earlier defaults (the owner's rulings); for the counts, binding the moved cards by name (a card that leaves the field gets a new id, so `refCount` reads 0) and recording a count on every `ko`/`move` (it would change the state of games that never read it).
+
 ## 2026-12-21 — OP15-022 Brook: negated while the deck is at 0, the player loses at once (owner, OP-15.1)
 
 - **Context:** walk-through item OP-15.1. The engine read audit R9: once the deck reached 0 with Brook's rule, the loss was due at the end of the turn and a later negation of Brook did not bring it forward (rule processing checked deck-out only when an operation touched the deck, and a due loss suppressed it).

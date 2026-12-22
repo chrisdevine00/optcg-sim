@@ -1,8 +1,9 @@
 /**
  * EB-01 wave, G2: a filter "a different color than the returned Character" (EB01-020 Chambres):
- * `{ not: { sharesColorWith: 'R' } }`, R bound to the Character returned to hand by the step before.
- * The bound card is followed to the hand it moved to, and its printed colors are read there; a
- * multicolor card bars each of its colors (audit reading R5). Planted on vanilla cards; each test
+ * `{ not: { sameColorsAs: 'R' } }`, R bound to the Character returned to hand by the step before.
+ * The bound card is followed to the hand it moved to, and its printed colors are read there; only
+ * a card with exactly the same color set is barred (owner, OP-01.3 / EB-01.11, 2026-12-21; it
+ * replaced audit reading R5, under which a multicolor card barred each of its colors). Planted on vanilla cards; each test
  * but the controls fails with the gap reverted.
  */
 import { describe, expect, it } from 'vitest';
@@ -44,7 +45,7 @@ const probe = {
                   all: [
                     { category: ['Character'] },
                     { cost: { lte: 2 } },
-                    { not: { sharesColorWith: 'R' } },
+                    { not: { sameColorsAs: 'R' } },
                   ],
                 },
                 pick: { upTo: 1 },
@@ -84,7 +85,7 @@ const recolor = (s: GameState, card: string, colors: string[]): GameState => {
   } as unknown as GameState;
 };
 
-describe('G2 "a different color than the returned Character" (sharesColorWith)', () => {
+describe('G2 "a different color than the returned Character" (sameColorsAs)', () => {
   it('validates with a bound name, and refuses an unbound one', () => {
     expect(errorsOf(probe)).toEqual([]);
     expect(
@@ -94,7 +95,7 @@ describe('G2 "a different color than the returned Character" (sharesColorWith)',
           {
             do: {
               play: {
-                what: { from: 'hand', owner: 'you', filter: { sharesColorWith: 'R' } },
+                what: { from: 'hand', owner: 'you', filter: { sameColorsAs: 'R' } },
               },
             },
           },
@@ -114,11 +115,11 @@ describe('G2 "a different color than the returned Character" (sharesColorWith)',
     expect(g.zone('p1', 'hand').map((c) => c.card)).toContain(RED_FIELD);
   });
 
-  it('a red and green Character returned bars both colors', () => {
+  it('owner (2026-12-21): a red and green Character returned bars only a red and green one; red and green alone may be played', () => {
     const g = mk([RED_FIELD]);
     g.state = recolor(g.state, RED_FIELD, ['Red', 'Green']);
     run(g);
-    expect(cands(g)).toEqual([PURPLE_HAND]);
+    expect(cands(g)).toEqual([GREEN_3, GREEN_HAND, PURPLE_HAND, RED_HAND].sort());
   });
 
   it('with two Characters the chosen one sets the color', () => {

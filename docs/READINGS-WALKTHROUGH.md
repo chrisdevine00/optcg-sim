@@ -409,6 +409,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** The rest is an effect of Hawkins's player: protection stops it and "rested by your opponent's effect" watchers see it. Because it is the price of the replacement, it is paid in full, so the opponent's own replacement is not offered.
 - **Other answer:** It is a cost that "by effect" cards ignore, or a rest the opponent's replacement can stop.
+- **Owner (2026-12-21):** PRB02-006's replacement is offered against Hawkins's rest of it; Hawkins stays saved either way.
 
 <small>Sources: QA-OP07 Q33. Tests: `engine/test/cards/OP07-029.test.ts`, `engine/test/cards/op07-wave/g3-rest-opponent-instead.test.ts`</small>
 
@@ -492,6 +493,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** No. "Different color" means sharing no color with the returned card. You need exactly 5 Characters when it resolves, and the return is mandatory.
 - **Other answer:** "Different" just means not the identical set of colors.
+- **Owner (2026-12-21):** "different color" compares the whole color set: only a Character with exactly the same colors is barred.
 
 <small>Test: `engine/test/cards/OP01-002.test.ts`</small>
 
@@ -590,6 +592,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** Only what you pay: the Event costs 1 less to activate, never below 0.
 - **Other answer:** The card's cost really changes while in hand.
+- **Owner (2026-12-21):** a real cost change of the hand Events, floored at 0.
 
 <small>Test: `engine/test/cards/OP01-067.test.ts`</small>
 
@@ -1067,6 +1070,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** Yes. It counts the Characters chosen to be K.O.'d.
 - **Other answer:** Count only the Characters actually K.O.'d (this needs new engine support).
+- **Owner (2026-12-21):** count only the Characters actually K.O.'d; one saved by protection or a replacement adds nothing.
 
 <small>Test: `engine/test/cards/OP06-095.test.ts`</small>
 
@@ -1118,6 +1122,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** No. The game follows the Q&A and excludes cards named Hyouzou.
 - **Other answer:** Hyouzou is playable, following the current card text.
+- **Owner (2026-12-21):** Hyouzou OP06-034 is {Merfolk} by the official erratum (override), so the name exclusion is removed.
 
 <small>Sources: QA Q10. Test: `engine/test/cards/OP06-024.test.ts`</small>
 
@@ -1467,6 +1472,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** Yes, it counts the Characters chosen. The bonus cannot go to a chosen Character, and returning the attacked Character ends that battle.
 - **Other answer:** Only cards that reached the hand count.
+- **Owner (2026-12-21):** count only the Characters actually returned; the bonus then goes to a card still on the field.
 
 <small>Test: `engine/test/cards/P-059.test.ts`</small>
 
@@ -1714,6 +1720,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** Both types are kept. No card checks {Dressrosa} against him today.
 - **Other answer:** {Heart Pirates} only.
+- **Owner (2026-12-21):** {Dressrosa} is printed on the English card; the types are pinned by override. Many cards read {Dressrosa}; none plays differently.
 
 <small>Test: `engine/test/cards/P-038.test.ts`</small>
 
@@ -1797,6 +1804,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** Yes. Power is checked when [When Attacking] resolves, so a blocker pumped later stays free.
 - **Other answer:** Power is checked at the block.
+- **Owner (2026-12-21):** the lock is judged live at the block, by the Character's power then; a block already made stands.
 
 <small>Sources: precedent OP01-120, M6b-Q12. Test: `engine/test/cards/ST01-002.test.ts`</small>
 
@@ -1887,6 +1895,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** No. It must share no color with the returned card. The return is mandatory with a {Supernovas} Leader.
 - **Other answer:** Any card whose set of colors is not identical.
+- **Owner (2026-12-21):** "different color" compares the whole color set: only the exact same set is barred.
 
 <small>Test: `engine/test/cards/EB01-020.test.ts`</small>
 
@@ -1894,6 +1903,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** No, the block stands. The Character may be chosen in any state.
 - **Other answer:** The block is undone and the selected Character becomes the target.
+- **Owner (2026-12-21):** after a block the target still changes; the blocker stays rested, the new target cannot block, and the chosen Character may be active or rested.
 
 <small>Sources: QA Q13. Test: `engine/test/cards/EB01-038.test.ts`</small>
 
@@ -1938,6 +1948,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** No. They go in the order written, this Stage first.
 - **Other answer:** You choose which goes last.
+- **Owner (2026-12-21):** the player chooses the order.
 
 <small>Sources: M6b-Q73. Test: `engine/test/cards/EB01-030.test.ts`</small>
 
@@ -2048,6 +2059,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** Any play from hand counts, normal or by an effect. A Character with only keywords has no base effect.
 - **Other answer:** Only a normal play counts.
+- **Owner (2026-12-21):** a Character whose only text is keywords has a base effect (CR 2-8-5), so it does not count; this changes every "no base effect" card (EB02-022, EB03-003/007/009/039, P-011, OP02-045).
 
 <small>Test: `engine/test/cards/OP02-026.test.ts`</small>
 
@@ -2111,6 +2123,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** No change: cost is checked when [When Attacking] resolves.
 - **Other answer:** Cost is checked at the block.
+- **Owner (2026-12-21):** the lock is judged live at the block, by the Character's cost then; a block already made stands.
 
 <small>Sources: M6b-Q12. Test: `engine/test/cards/OP02-061.test.ts`</small>
 
@@ -2153,6 +2166,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** Yes. Cost is checked when [When Attacking] resolves.
 - **Other answer:** Cost is checked at the block.
+- **Owner (2026-12-21):** the lock is judged live at the block, by the Character's cost then; a block already made stands.
 
 <small>Sources: M6b-Q12. Test: `engine/test/cards/OP02-101.test.ts`</small>
 
@@ -2234,6 +2248,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** The power when [When Attacking] resolves.
 - **Other answer:** The power when the block is declared.
+- **Owner (2026-12-21):** the lock is judged live at the block, by the Character's power then; a block already made stands.
 
 <small>Sources: M6b-Q12. Test: `engine/test/cards/OP03-002.test.ts`</small>
 
@@ -2490,6 +2505,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** Hawkins is handled two ways under one Once Per Turn: if he survives, at the end of the battle; if he is K.O.'d, at the moment of the K.O., not at the end of the battle.
 - **Other answer:** A single end-of-battle check that also fires after a K.O.
+- **Owner (2026-12-21):** the second timing is the opponent's Character K.O.'d in the battle; Hawkins is then set active at the end of the battle, not at the K.O. (QA-ST01-04 Q27).
 
 <small>Test: `engine/test/cards/ST02-010.test.ts`</small>
 
@@ -2683,6 +2699,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** Once per battle, at the end of the Block Step, when both battling cards are final and before Counters. Zephyr may be attacking or attacked (a blocker counts). Only Characters count (not a \<Strike> Leader), by current attributes.
 - **Other answer:** At the attack, using the declared target; or only in the Damage Step after power is compared, as the Basil Hawkins rulings and QA-OP12 Q25 read "battles."
+- **Owner (2026-12-21):** attacker side: +3000 at [When Attacking] from the declared target (kept if a non-Strike blocker blocks; none if Zephyr attacked something else and a Strike blocker blocks). Attacked side: after the Block Step, before Counters, only if still the target (also when Zephyr blocks). It lasts the turn and stacks.
 
 <small>Sources: QA-ST05 Q4 (settles only the count); QA-ST01-04 (ST02-010) rulings; QA-OP12 Q25. Test: `engine/test/cards/ST05-010.test.ts`</small>
 

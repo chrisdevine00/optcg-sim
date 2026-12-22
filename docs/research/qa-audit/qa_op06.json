@@ -70,7 +70,7 @@
    "card": "OP06-024",
    "verdict": "tested",
    "about": "Ikaros Much cannot play OP06-034 Hyouzou with its [On Play].",
-   "test": "engine/test/cards/OP06-024.test.ts > [Hyouzou] cannot be played by this effect (QA-OP06 Q10)"
+   "test": "engine/test/cards/OP06-024.test.ts > [Hyouzou] cannot be played by this effect: he is {Merfolk}, not {Fish-Man} (QA-OP06 Q10, erratum)"
   },
   {
    "n": 11,
