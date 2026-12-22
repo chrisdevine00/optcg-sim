@@ -2370,6 +2370,7 @@ function timing(c: Ctx, path: string, v: unknown): void {
       'outsideDrawPhase',
       'inBattleWith',
       'battledWith',
+      'orKOd',
       'with',
     ],
   );
@@ -2403,6 +2404,7 @@ function timing(c: Ctx, path: string, v: unknown): void {
     'outsideDrawPhase',
     'inBattleWith',
     'battledWith',
+    'orKOd',
     'with',
   ])
     if (k in v && !(own[String(v.event)] ?? []).includes(k))
