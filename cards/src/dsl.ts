@@ -858,8 +858,9 @@ export type Action =
    * Block Step, the target becomes the card `to` chooses among your Leader and Characters, active or
    * rested. [When Attacking] and [On Your Opponent's Attack] do not fire again; a Blocker may still
    * be declared against the new target (but not by it). Also from a [Counter] (EB-01 wave G4,
-   * EB01-038): the Block Step is over, so the new target cannot block (QA-EB01 Q14), and with a
-   * blocker already declared the target does not change.
+   * EB01-038): the Block Step is over, so the new target cannot block (QA-EB01 Q14). With a
+   * blocker already declared the target still changes; the blocker stays rested (owner, EB-01.12,
+   * 2026-12-21).
    */
   | { redirectAttack: { to: Selector } }
   | { select: Selector };

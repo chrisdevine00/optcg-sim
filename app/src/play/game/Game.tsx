@@ -1906,8 +1906,10 @@ export function Game({
     const target =
       mine && kind === 'block' && staging.blocker ? staging.blocker : view.battle.target;
     arrow = { from: view.battle.attacker, to: target, dashed: false };
-    if (view.battle.blocker || (mine && staging.blocker))
-      arrow.label = `Blocked by ${nameOf(view.battle.blocker ?? staging.blocker!)}`;
+    // A target changed after the block (EB01-038, owner 2026-12-21) is no longer the blocker.
+    const blocked = view.battle.blocker && view.battle.blocker === view.battle.target;
+    if (blocked || (mine && staging.blocker))
+      arrow.label = `Blocked by ${nameOf(blocked ? view.battle.blocker! : staging.blocker!)}`;
   }
 
   const result = view.result;

@@ -2369,7 +2369,9 @@ function action(d: Draft, f: EffectFrame, a: EffectAction): Out {
   if ('redirectAttack' in a) {
     // "Change the attack target to the selected card" (D3): an opponent's attack, before the Damage
     // Step. The new target is chosen among your Leader and Characters, whatever their state (QA-EB01
-    // EB01-029); an effect may redirect an [Unblockable] attack (QA-ST29 ST29-016).
+    // EB01-029); an effect may redirect an [Unblockable] attack (QA-ST29 ST29-016). After a block
+    // the target still changes (owner, EB-01.12, 2026-12-21): the blocker stays rested and the
+    // block stays made (`blocker`), and the new target cannot block (the Block Step has passed).
     const b = d.s.battle;
     if (
       !b ||
@@ -2387,7 +2389,7 @@ function action(d: Draft, f: EffectFrame, a: EffectAction): Out {
     if (ids === WAIT) return WAIT;
     const id = ids[0];
     const now = d.s.battle;
-    if (id === undefined || !now || id === now.target || now.blocker !== null) return 'next';
+    if (id === undefined || !now || id === now.target) return 'next';
     d.s.battle = { ...now, target: id, keys: { ...now.keys, target: d.card(id).key } };
     f.acted = true;
     d.emit({

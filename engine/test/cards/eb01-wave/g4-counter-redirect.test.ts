@@ -2,8 +2,8 @@
  * EB-01 wave, G4: "change the attack target to the selected Character" from a [Counter] Event
  * (EB01-038 Oh Come My Way). The runtime (`redirectAttack`, D3) already reads the battle; the
  * validator now accepts it in an `activate` on `counter`. QA-EB01 Q13: an active Character may be
- * chosen; Q14: the new target cannot block, the Block Step is over. Audit reading R7: with a
- * blocker already declared the target stays. Planted on an Event whose text is replaced; every test validates
+ * chosen; Q14: the new target cannot block, the Block Step is over. Owner (EB-01.12, 2026-12-21):
+ * after a block the target still changes; the blocker stays rested. Planted on an Event whose text is replaced; every test validates
  * the planted ability first, so all 4 fail with the gap (the validator) reverted.
  */
 import { describe, expect, it } from 'vitest';
@@ -78,12 +78,15 @@ describe('G4 redirect the attack from a [Counter]', () => {
     expect(g.zone('p1', 'life')).toHaveLength(3);
   });
 
-  it('control: with a blocker already declared the target stays (R7)', () => {
+  it('owner (EB-01.12, 2026-12-21): after a block the target still changes; the blocker stays rested', () => {
     const g = mk(V.c2);
     useCounter(g);
-    if (dec(g)?.kind === 'choose') pick(g, [g.find('p1', 'characters', V.c3)]);
-    expect(g.eventsOfType('AttackRedirected')).toHaveLength(0);
+    pick(g, [g.find('p1', 'characters', V.c3)]);
+    expect(g.eventsOfType('AttackRedirected')).toHaveLength(1);
+    expect(g.card(g.find('p1', 'characters', V.c2)).rested).toBe(true);
     endCounter(g);
-    expect(chars(g)).toEqual([V.c3]);
+    // The 7000 attacker K.O.s the new 5000 target; the 4000 blocker survives, rested.
+    expect(chars(g)).toEqual([V.c2]);
+    expect(g.zone('p1', 'life')).toHaveLength(3);
   });
 });
