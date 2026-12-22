@@ -4,6 +4,7 @@
  * (the system setting or <html data-motion="reduced">) it does not pulse and the ring is thicker.
  */
 .tut-card {
+  position: relative;
   border: 1px solid var(--color-line-strong);
   border-left: 4px solid var(--color-warning);
   border-radius: var(--radius-2);
@@ -15,6 +16,23 @@
   margin: 0 0 4px;
   font: var(--weight-semibold) var(--text-sm) / 18px var(--font-ui);
   color: var(--color-warning-text);
+}
+.tut-card > .sec-btn {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 1;
+}
+.tut-card > .tut-steps,
+.tut-card h3 {
+  margin-right: 28px;
+}
+/* Card details need the room (rail/stack.ts), or the player minimized the step: the explanation
+   folds; "Do this" and the buttons stay. */
+.step-fold .tut-card [data-fold],
+.tut-card[data-min] [data-fold],
+.tut-card[data-min] .tut-zones {
+  display: none;
 }
 .tut-text:focus-visible {
   outline: 3px solid var(--color-focus);

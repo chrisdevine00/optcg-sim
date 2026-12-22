@@ -2,6 +2,15 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-22 — The side panel is a stack, with sections to minimize or remove (owner)
+
+- **Context:** the owner could not read the tutorial's steps with a card's details open. The preview had one fixed place in the rail (D2, 2026-12-10), chosen for the event log; the tutorial's step card, the Study and Watch panels and the open coach use the same place, and nothing checked for them.
+- **Decision (owner, 2026-12-22: "I approve the stack ... There needs to be a way to minimize and/or remove things"):** one function, `railStack` (`app/src/play/rail/stack.ts`), gives card details, the log, the coach and the main panel their places, one under the other. The log gives way first, keeping one line while the details still have 200 px, then the open coach (to 132 px), then the step's explanation, then the details' picture and their text, which scrolls. "Do this", the step's buttons and the decision never give way. In portrait, Study and Watch move beside the details. Design: `docs/superpowers/specs/2026-12-22-rail-stack-design.md`.
+- **Sections** (`rail/sections.ts`, `optcg.rail.v1`): details and log minimize or go; the coach keeps its own chevron and goes from the menu; Study, Watch and the tutorial's step minimize only, and a minimized step opens at the next step. "Show: ..." in the game menu brings a section back; so do Details, `I` and press and hold for the details, and `C` for the coach. The decision panel has no minimize: it holds End turn, and most prompts are on the board.
+- **Also:** the game menu is drawn over an open card's details (it was under them); Study's two buttons wrap in a narrow rail (the second ran off an iPad's screen).
+- **Test:** `app/e2e/rail-stack.spec.ts` asks the browser what is on top at points across every instruction and button, on every tutorial step, with the coach open, defending, and in Study and Watch, at four sizes. 36 of its 48 overlap checks failed on the build before this change. The menu check fails without its layer rule.
+- **Rejected:** details over the board (undoes D2); moving only the tutorial's text (leaves Study, Watch and the coach covered).
+
 ## 2026-12-22 — The every-card project is done
 
 - **Context:** PLAN Amendment A2 (2026-12-18): every English card released by 2026-12-18 must play fully, in Standard and Extra Regulation, so friends can bring the decks they own.

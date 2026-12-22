@@ -19,8 +19,9 @@ title, its explanation and the start of "Do this".
   the tutorial step's explanation folds; card details lose their picture, then their text scrolls.
 - What never gives way: "Do this", the step's buttons, a decision and its buttons.
 - Every section can be minimized to its title bar. The log, the coach and card details can also be
-  removed; the game menu lists them, ticked when shown, to bring them back. The step, a decision, and
-  the Study and Watch panels can be minimized but not removed.
+  removed; the game menu lists them, ticked when shown, to bring them back. The tutorial's step and
+  the Study and Watch panels can be minimized but not removed. The decision panel stays: it holds
+  End turn, and most prompts are on the board.
 - Minimized and removed sections are remembered on this device. A minimized tutorial step opens
   again at the next step. Asking for a card's details (Details, `I`, press and hold) brings the
   section back if it was removed or minimized.

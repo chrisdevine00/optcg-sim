@@ -5,6 +5,10 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
+## The side panel is a stack (2026-12-22, branch `claude/rail-stack`)
+
+Built, not pushed. Design: `docs/superpowers/specs/2026-12-22-rail-stack-design.md`. It touches `Game.tsx`, `Decision.tsx`, `Rail.tsx` and `Dialogs.tsx`, which the playmat branch also changes: whichever merges second takes both sides (playmat mode has no rail, so `railStack` runs only without `L.mat`).
+
 ## Every-card project (started 2026-12-18)
 
 Goal: every English card released by 2026-12-18 plays fully, in Standard and Extra Regulation (PLAN Amendment A2; plan `docs/superpowers/plans/2026-12-18-every-card.md`; design `docs/superpowers/specs/2026-12-18-every-card-design.md`). Standing approval: each set is pushed once reviewed and through the local gate. Readings with no ruling go to OPEN-QUESTIONS "Readings taken (every-card project)" and wait for the owner until Task 17. `cards:report` "All English cards": 3,024 cards, 1,171 unscripted at the start (counts below are unscripted cards on the 2026-12-15 data; Task 4 may change them).
