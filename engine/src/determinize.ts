@@ -30,8 +30,8 @@ import {
   viewOrder,
   type ProjectedView,
 } from './project.ts';
-import { seedRng } from './rng.ts';
-import { other, PLAYERS, type State } from './state.ts';
+import { seedStreams } from './rng.ts';
+import { other, PLAYERS, type History, type State } from './state.ts';
 
 export interface Skeleton {
   /** The state with canonical ids and hidden identities removed. Opaque: pass it to `determinize`. */
@@ -230,7 +230,8 @@ export function skeletonOf(s: State, viewer: PlayerId): Skeleton {
       State,
       'battle' | 'stack' | 'decision' | 'mods' | 'pending' | 'oncePerTurn' | 'delayed'
     >),
-    ...(s.hist ? { hist: s.hist } : {}),
+    // `battled` names cards (OP12-020), so it is renamed like every other reference.
+    ...(s.hist ? { hist: walk(s.hist) as History } : {}),
     ...(s.extra ? { extra: s.extra } : {}),
     ...(s.deckOutDue ? { deckOutDue: s.deckOutDue } : {}),
     v: s.v,
@@ -257,9 +258,6 @@ export function skeletonOf(s: State, viewer: PlayerId): Skeleton {
 export function projectForSearch(s: State, viewer: PlayerId): SearchView {
   return { ...project(s, viewer), skeleton: skeletonOf(s, viewer) };
 }
-
-/** A second, independent stream for instance ids, as `createGame` derives it. */
-const idSeed = (seed: number): number => (Math.imul(seed >>> 0, 2654435761) ^ 0x5bd1e995) >>> 0;
 
 /**
  * A full state that agrees with `view`, with `fill` naming every hidden card (keyed by positional
@@ -291,8 +289,7 @@ export function determinize(
     throw new CannotDeterminize(e instanceof Error ? e.message : String(e));
   }
   s.defs = defs.defs;
-  s.rng = seedRng(seed);
-  s.idRng = idSeed(seed);
+  Object.assign(s, seedStreams(seed));
   return s as unknown as GameState;
 }
 

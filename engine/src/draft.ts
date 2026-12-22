@@ -4,7 +4,7 @@
  * the state it produces is plain JSON.
  */
 import type { GameEvent, InstanceId, PlayerId } from './api.ts';
-import { nextInt, type RngState } from './rng.ts';
+import { gameInt, nextInt, type GameRng } from './rng.ts';
 import type { CardInst, PlayerState, State } from './state.ts';
 import { drafting } from './derive.ts';
 
@@ -145,11 +145,11 @@ export class Draft {
 
   rand(n: number): number {
     let v: number;
-    [v, this.s.rng] = nextInt(this.s.rng, n);
+    [v, this.s.rng] = gameInt(this.s.rng, n);
     return v;
   }
 
-  setRng(r: RngState): void {
+  setRng(r: GameRng): void {
     this.s.rng = r;
   }
 
@@ -172,9 +172,20 @@ export class Draft {
   private randomChars(n: number): string {
     let out = '';
     let r = this.s.idRng;
+    if (typeof r === 'number') {
+      // Number-typed all the way: every reduce that re-keys a card comes through here (rng.ts).
+      let plain = r;
+      for (let i = 0; i < n; i++) {
+        let v: number;
+        [v, plain] = nextInt(plain, 36);
+        out += ID_CHARS[v];
+      }
+      this.s.idRng = plain;
+      return out;
+    }
     for (let i = 0; i < n; i++) {
       let v: number;
-      [v, r] = nextInt(r, 36);
+      [v, r] = gameInt(r, 36);
       out += ID_CHARS[v];
     }
     this.s.idRng = r;

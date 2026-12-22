@@ -4,6 +4,7 @@
  * it to test-results/property-seed.json.
  * Reproduce a nightly failure with PROPERTY_SEED=<logged seed>.
  */
+import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 const fromEnv = process.env.PROPERTY_SEED;
@@ -31,3 +32,7 @@ export function propertySeed(offset: number): number {
   }
   return (BASE_SEED + offset) | 0;
 }
+
+/** A made-up `GameSetup.entropy` for a test seed (tests only: a real one is from a CSPRNG). */
+export const entropyFor = (seed: number): string =>
+  createHash('sha256').update(`entropy ${seed}`).digest('hex').slice(0, 32);

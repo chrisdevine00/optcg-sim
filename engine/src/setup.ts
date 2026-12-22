@@ -19,7 +19,7 @@ import { Draft } from './draft.ts';
 import { advance, MAX_CHARACTERS } from './flow.ts';
 import { checkInvariants } from './invariants.ts';
 import { shuffleDeck } from './ops/index.ts';
-import { nextInt, seedRng, shuffle } from './rng.ts';
+import { ENTROPY, gameInt, gameShuffle, seedStreams } from './rng.ts';
 import {
   other,
   PLAYERS,
@@ -34,11 +34,6 @@ export class InvalidSetup extends Error {
     super(message);
     this.name = 'InvalidSetup';
   }
-}
-
-/** A second, independent stream for instance ids (see `State.idRng`). */
-function idSeed(seed: number): number {
-  return (Math.imul(seed >>> 0, 2654435761) ^ 0x5bd1e995) >>> 0;
 }
 
 function emptyPlayer(): PlayerState {
@@ -56,11 +51,10 @@ function emptyPlayer(): PlayerState {
   };
 }
 
-function baseState(seed: number, defs: DefTable): State {
+function baseState(seed: number, defs: DefTable, entropy?: string): State {
   return {
     v: 1,
-    rng: seedRng(seed),
-    idRng: idSeed(seed),
+    ...seedStreams(seed, entropy),
     turn: 0,
     active: 'p1',
     first: 'p1',
@@ -116,6 +110,10 @@ export function validateDeck(deck: DeckSpec, defs: DefTable, format?: 'sealed'):
 // ---------------------------------------------------------------------------------------------
 
 export function createGame(setup: GameSetup): Step {
+  const { entropy } = setup;
+  // The message never repeats the value: it is the game's secret.
+  if (entropy !== undefined && (typeof entropy !== 'string' || !ENTROPY.test(entropy)))
+    throw new InvalidSetup('entropy must be exactly 32 lowercase hex digits');
   const defs = new DefTable(setup.cards);
   for (const p of PLAYERS) {
     const errors = validateDeck(setup.decks[p], defs, setup.format);
@@ -123,7 +121,7 @@ export function createGame(setup: GameSetup): Step {
     // Copy every definition the deck uses into state (ARCHITECTURE §2.1).
     for (const id of [setup.decks[p].leader, ...setup.decks[p].main]) defs.get(id);
   }
-  const s = baseState(setup.seed, defs);
+  const s = baseState(setup.seed, defs, entropy);
   const d = new Draft(s);
   for (const p of PLAYERS) {
     const spec = setup.decks[p];
@@ -153,7 +151,7 @@ export function createGame(setup: GameSetup): Step {
   let chooser = setup.chooser;
   if (!chooser) {
     let v: number;
-    [v, d.s.rng] = nextInt(d.s.rng, 2);
+    [v, d.s.rng] = gameInt(d.s.rng, 2);
     chooser = v === 0 ? 'p1' : 'p2';
   }
   d.s.setup = { ...d.s.setup, chooser };
@@ -270,7 +268,7 @@ export function createFromScenario(spec: ScenarioSpec): Step {
         if (i >= 0) rest.splice(i, 1);
       }
       let order: CardId[];
-      [order, d.s.rng] = shuffle(rest, d.s.rng);
+      [order, d.s.rng] = gameShuffle(rest, d.s.rng);
       for (const c of order) ps.deck.push(mk({ card: c }, 'deck', false));
     }
 

@@ -16,6 +16,7 @@ import {
   determinize,
   legalActions,
   projectForSearch,
+  reduce,
   CannotDeterminize,
   type Action,
   type GameState,
@@ -23,6 +24,7 @@ import {
   type SearchView,
 } from '../../src/index.ts';
 import { internals } from '../../src/testing.ts';
+import { endCounter, game, passBlock, PLAIN_BLUE, V } from '../cards/helpers.ts';
 import { cards } from '../fixtures/index.ts';
 import { metaDecks } from '../support/decks.ts';
 import { playRandomGame } from '../support/random-game.ts';
@@ -156,5 +158,64 @@ describe('projectForSearch and determinize (M5a)', () => {
     Reflect.deleteProperty(fill, Object.keys(fill)[0]!);
     expect(() => determinize(view, fill, cards(), 1)).toThrow(CannotDeterminize);
     expect(decks.length).toBeGreaterThan(1);
+  });
+});
+
+describe('what battled this turn survives determinization (OP12-020 Zoro)', () => {
+  const ZORO = 'OP12-020';
+  /** p1's Zoro with 3 DON!! has attacked `target` (a rested Character, or the Leader). */
+  const after = (target: 'character' | 'leader') => {
+    const g = game(
+      { leader: { card: ZORO, don: 3 } },
+      { leader: PLAIN_BLUE, characters: [{ card: V.c1, rested: true }] },
+    );
+    g.act({
+      type: 'attack',
+      attacker: g.leader('p1'),
+      target: target === 'leader' ? g.leader('p2') : g.find('p2', 'characters', V.c1),
+    });
+    passBlock(g);
+    endCounter(g);
+    while (g.decider === 'p2') g.act({ type: 'trigger', activate: false });
+    return g.state;
+  };
+  const resets = (g: GameState) => legalActions(g).filter((a) => a.type === 'activate');
+
+  it.each([
+    ['character', 1],
+    ['leader', 0],
+  ] as const)('after battling a %s, the effect is offered as in the real state', (target, n) => {
+    const real = after(target);
+    expect(resets(real)).toHaveLength(n);
+    const view = projectForSearch(real, 'p1');
+    expect(view.skeleton.opaque).toBe(false);
+    const det = determinize(view, trueFill(real, view), cards(), 1);
+    expect(resets(det)).toHaveLength(n);
+    if (n) {
+      const s = internals(reduce(det, resets(det)[0]!).state);
+      expect(s.cards[s.players.p1.leader]!.rested).toBe(false);
+    }
+  });
+
+  it('the skeleton holds no engine id, for either player, though a battled card has left', () => {
+    const g = game(
+      { leader: ZORO, characters: [V.c7] },
+      { leader: PLAIN_BLUE, characters: [{ card: V.c1, rested: true }] },
+    );
+    const target = g.find('p2', 'characters', V.c1);
+    g.act({ type: 'attack', attacker: g.find('p1', 'characters', V.c7), target });
+    passBlock(g);
+    endCounter(g);
+    const s = internals(g.state);
+    // Both Characters battled; the K.O.'d one's old id is held by no card now.
+    expect(s.hist?.battled).toHaveLength(2);
+    expect(s.hist?.battled).toContain(target);
+    expect(target in s.cards).toBe(false);
+    for (const p of PLAYERS) {
+      const view = projectForSearch(g.state, p);
+      expect(view.skeleton.opaque).toBe(false);
+      const text = JSON.stringify(view.skeleton);
+      for (const id of [target, ...Object.keys(s.cards)]) expect(text).not.toContain(id);
+    }
   });
 });

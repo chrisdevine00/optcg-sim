@@ -15,7 +15,7 @@ import type {
   PlayerId,
   ZoneName,
 } from './api.ts';
-import type { RngState } from './rng.ts';
+import type { GameRng } from './rng.ts';
 import type { Ability } from './abilities.ts';
 import type { Filter } from '@optcg/cards';
 
@@ -598,13 +598,16 @@ export interface SetupFacts {
 export interface State {
   readonly __brand?: 'GameState';
   v: 1;
-  /** Game randomness: shuffles and random choices. Part of the summary hash. */
-  rng: RngState;
+  /**
+   * Game randomness: shuffles and random choices. Part of the summary hash, so in a game with
+   * `GameSetup.entropy` that hash covers the secret and is not shown before the game is over.
+   */
+  rng: GameRng;
   /**
    * Instance-id allocation (ARCHITECTURE §2.2). A separate stream, so how ids are drawn never
    * changes shuffles or the summary hash.
    */
-  idRng: RngState;
+  idRng: GameRng;
   turn: number;
   active: PlayerId;
   first: PlayerId;

@@ -45,6 +45,35 @@ describe('session store (ARCHITECTURE §5)', () => {
     expect(s.rewound).toBe(true);
   });
 
+  it('a server game (entropy) round-trips through its record, its checkpoints and rewind', () => {
+    const decks = metaDecks();
+    const server = (seed: number) =>
+      new GameSession(
+        lookup,
+        {
+          setup: {
+            seed,
+            entropy: '00112233445566778899aabbccddeeff',
+            decks: { p1: decks[0]!, p2: decks[4]! },
+          },
+        },
+        { p1: 'human', p2: 'human' },
+      );
+    const s = server(0);
+    // The seed plays no part.
+    expect(play(server(5), 20)).toEqual(play(server(0), 20));
+    const views = play(s, 70);
+    const saved = JSON.parse(JSON.stringify(s.exportRecord())) as SessionRecord;
+    const back = GameSession.fromRecord(lookup, saved);
+    expect(back.exportRecord()).toEqual(s.exportRecord());
+    expect(back.exportRecord().final!.hash).toBe(s.exportRecord().final!.hash);
+    expect(back.verify()).toBe(true);
+    expect(verifyReplay(saved, lookup)).toMatchObject({ ok: true, finalChecked: true });
+    s.rewindTo(41);
+    expect(JSON.stringify([s.view('p1'), s.view('p2')])).toBe(views[40]);
+    expect(s.verify()).toBe(true);
+  });
+
   it('rewinds by player-level move: three DON!! given in one move undo together', () => {
     const s = newSession(3);
     // Play until p1 owes a Main Phase decision with DON!! to give.
