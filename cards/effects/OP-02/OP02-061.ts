@@ -23,12 +23,8 @@ export const OP02_061: CardScript = {
             {
               do: {
                 restrict: {
-                  target: {
-                    from: 'characters',
-                    owner: 'opponent',
-                    filter: { all: [{ keyword: 'Blocker' }, { cost: { lte: 5 } }] },
-                  },
-                  what: 'cannotActivateBlocker',
+                  target: 'opponent',
+                  what: { cannotActivateBlocker: { cost: { lte: 5 } } },
                   duration: 'battle',
                 },
               },
@@ -37,5 +33,8 @@ export const OP02_061: CardScript = {
         },
       ],
     },
+  ],
+  rulings: [
+    "Owner (Q-BLOCK, 2026-12-21): a player-level restriction judged live when the opponent tries to block, by the blocker's current cost; a block already made stands if it changes later",
   ],
 };

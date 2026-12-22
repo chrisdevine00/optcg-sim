@@ -45,10 +45,10 @@ describe('G49 filters on printed effects', () => {
     expect(bad({ hasTiming: ['onPlay'] })).not.toEqual([]);
   });
 
-  it('"no base effect": a card with no text, or only keywords, has none', () => {
+  it('"no base effect": a card with no text has none; keywords are a base effect (owner, OP-02.6, 2026-12-21)', () => {
     // The probe card (BLUE) is itself a vanilla Character of the board.
-    expect(drawn([VANILLA, BLOCKER, RUSH], { hasBaseEffect: false })).toBe(4);
-    expect(drawn([VANILLA, BLOCKER, RUSH], { hasBaseEffect: true })).toBe(0);
+    expect(drawn([VANILLA, BLOCKER, RUSH], { hasBaseEffect: false })).toBe(2);
+    expect(drawn([VANILLA, BLOCKER, RUSH], { hasBaseEffect: true })).toBe(2);
   });
 
   it('a [Trigger] or any other text is a base effect (M6b-Q70)', () => {

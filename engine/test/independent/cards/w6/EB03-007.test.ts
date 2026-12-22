@@ -6,7 +6,7 @@
  *
  * Rules: CR 10-1-4 ([Blocker]: only an active, rested-by-blocking Character blocks), CR 10-2-?
  * ([On K.O.] fires when this Character is K.O.'d, in battle or by an effect), CR 4-8-1 ("up to"),
- * M6b-Q29 (keyword-only text is no base effect). Convention: an "up to" pick over the hand with a
+ * owner OP-02.6, 2026-12-21 (keyword-only text is a base effect; it replaced M6b-Q29). Convention: an "up to" pick over the hand with a
  * filter is asked (max 0 when nothing matches) so the prompt does not tell the opponent anything.
  *
  * Scenery (printed): OP02-020 LittleOars Jr. 9000 (attacker), OP01-010 Komachiyo 3000.
@@ -94,10 +94,10 @@ describe('EB03-007 Baccarat: [Blocker]; [On K.O.] play up to 1 vanilla 6000-or-l
     expect(ofZone(g, 'p1', 'characters')).toEqual([SC6.c4k]);
   });
 
-  it('filter: 6000 and a keyword-only Blocker are offered; 7000, a base effect and an Event are not', () => {
+  it('filter: 6000 is offered; 7000, a base effect (a keyword-only Blocker too: owner, OP-02.6) and an Event are not', () => {
     const g = theirs({ hand: [SC6.c6k, SC6.blenheim, SC6.c7k, SC6.zala, 'OP02-022', SC6.raizo] });
     blockWithBaccarat(g);
-    expect(offeredCards(g)).toEqual([SC6.c6k, SC6.blenheim].sort());
+    expect(offeredCards(g)).toEqual([SC6.c6k]);
   });
 
   it('"up to 1": the pick may be ended with nothing and the hand is unchanged', () => {

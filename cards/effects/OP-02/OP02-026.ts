@@ -33,6 +33,6 @@ export const OP02_026: CardScript = {
   ],
   rulings: [
     "QA-OP02 Q23 to Q25: the Character just played counts toward the 3; mandatory; also on your opponent's turn (a play from hand by an effect)",
-    'reading (R4): any play from hand, by the rules or by an effect; a Character with only keywords has no base effect (M6b-Q70)',
+    'reading (R4): any play from hand, by the rules or by an effect; owner (OP-02.6, 2026-12-21): a Character with only keywords ([Blocker], [Rush]) has a base effect, so it does not count (CR 2-8-5)',
   ],
 };

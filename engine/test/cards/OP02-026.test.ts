@@ -1,6 +1,6 @@
 /** OP02-026 Sanji (Leader). */
 import { describe, expect, it } from 'vitest';
-import { don, game, PLAIN_BLUE, pick, play, setMost, V } from './helpers.ts';
+import { don, expectDecision, game, PLAIN_BLUE, pick, play, setMost, V } from './helpers.ts';
 import { withAbilities, type Ability } from '../../src/testing.ts';
 import { activate } from './helpers-w3s.ts';
 
@@ -49,6 +49,13 @@ describe('OP02-026 Sanji', () => {
     play(g, FX);
     // the [On Play] prompt (if any) is irrelevant: DON!! were not set active
     expect(don(g, 'p1').rested).toBe(4 + 3);
+  });
+
+  it('owner (OP-02.6, 2026-12-21): a Character whose only text is [Blocker] has a base effect, so it does not count', () => {
+    const g = start([], ['EB01-017']);
+    play(g, 'EB01-017');
+    expectDecision(g, 'main', 'p1');
+    expect(don(g, 'p1').rested).toBe(4 + 2);
   });
 
   it('[Once Per Turn]: the second qualifying play sets nothing', () => {

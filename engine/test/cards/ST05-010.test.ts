@@ -1,6 +1,6 @@
 /** ST05-010 Zephyr. */
 import { describe, expect, it } from 'vitest';
-import { withAbilities, type Ability } from '../../src/testing.ts';
+import { withAbilities, withKeywords, type Ability } from '../../src/testing.ts';
 import {
   dec,
   endCounter,
@@ -49,9 +49,12 @@ const attack = (g: G, p: 'p1' | 'p2', attacker: string, target: string | null) =
 };
 
 describe('ST05-010 Zephyr', () => {
-  it('attacks a <Strike> Character: +3000 before the Counter Step, for the turn', () => {
+  it('owner (ST-05.1): attacks a <Strike> Character: +3000 at the [When Attacking] timing, for the turn', () => {
     const g = attacking([STRIKE]);
     attack(g, 'p1', ID, STRIKE);
+    // Already before the Block Step.
+    expectDecision(g, 'block', 'p2');
+    expect(zephyr(g)).toBe(11000);
     passBlock(g);
     expectDecision(g, 'counter', 'p2');
     expect(zephyr(g)).toBe(11000);
@@ -80,17 +83,55 @@ describe('ST05-010 Zephyr', () => {
     expect(zephyr(g)).toBe(8000);
   });
 
-  it('attacks the Leader and a <Strike> [Blocker] blocks: +3000; a <Slash> one: nothing', () => {
+  it('owner (ST-05.1): attacks the Leader and a <Strike> [Blocker] blocks: nothing', () => {
     const g = attacking([], [STRIKE_BLOCKER]);
     attack(g, 'p1', ID, null);
     g.act({ type: 'block', blocker: g.find('p2', 'characters', STRIKE_BLOCKER) });
-    expect(zephyr(g)).toBe(11000);
+    expectDecision(g, 'counter', 'p2');
+    expect(zephyr(g)).toBe(8000);
+  });
 
+  it('owner (ST-05.1): attacks a <Strike> Character and a <Slash> [Blocker] blocks: the +3000 stays', () => {
     const h = attacking([STRIKE], [SLASH_BLOCKER]);
     attack(h, 'p1', ID, STRIKE);
     h.act({ type: 'block', blocker: h.find('p2', 'characters', SLASH_BLOCKER) });
     expectDecision(h, 'counter');
-    expect(zephyr(h)).toBe(8000);
+    expect(zephyr(h)).toBe(11000);
+  });
+
+  it('owner (ST-05.1): attacked by a <Strike> Character: +3000 after the Block Step, before Counters', () => {
+    const g = attacked([STRIKE2]);
+    attack(g, 'p2', STRIKE2, ID);
+    expectDecision(g, 'block', 'p1');
+    expect(zephyr(g)).toBe(8000);
+    passBlock(g);
+    expectDecision(g, 'counter', 'p1');
+    expect(zephyr(g)).toBe(11000);
+  });
+
+  it('owner (ST-05.1): attacked by a <Strike> Character, another card blocks: nothing', () => {
+    const g = game(
+      { leader: PLAIN_PURPLE, characters: [{ card: ID, rested: true }, SLASH_BLOCKER] },
+      { leader: PLAIN_BLUE, characters: [STRIKE2] },
+      { turn: 4, activePlayer: 'p2' },
+    );
+    attack(g, 'p2', STRIKE2, ID);
+    g.act({ type: 'block', blocker: g.find('p1', 'characters', SLASH_BLOCKER) });
+    expectDecision(g, 'counter', 'p1');
+    expect(zephyr(g)).toBe(8000);
+  });
+
+  it('owner (ST-05.1): Zephyr blocks a <Strike> attacker: +3000 before Counters', () => {
+    const g = game(
+      { leader: PLAIN_PURPLE, characters: [ID] },
+      { leader: PLAIN_BLUE, characters: [STRIKE2] },
+      { turn: 4, activePlayer: 'p2' },
+    );
+    g.state = withKeywords(g.state, ID, ['Blocker']);
+    attack(g, 'p2', STRIKE2, null);
+    g.act({ type: 'block', blocker: g.find('p1', 'characters', ID) });
+    expectDecision(g, 'counter', 'p1');
+    expect(zephyr(g)).toBe(11000);
   });
 
   it('a <Strike> Leader is not a Character: attacking it or attacked by it, nothing (R4)', () => {
@@ -110,7 +151,7 @@ describe('ST05-010 Zephyr', () => {
     expect(zephyr(h)).toBe(8000);
   });
 
-  it('a <Strike> Character that leaves the battle before the Block Step ends: nothing', () => {
+  it('owner (ST-05.1): the attacked <Strike> Character leaves the battle at the attack: the +3000 from [When Attacking] stays', () => {
     const g = attacking([STRIKE]);
     // p2's Leader returns its attacked Character to hand on the attack: the battle ends.
     g.state = withAbilities(g.state, PLAIN_BLUE, [
@@ -134,7 +175,7 @@ describe('ST05-010 Zephyr', () => {
     while (dec(g)?.kind === 'choose') g.act(g.legal().find((a) => a.type === 'pick')!);
     expect(g.zone('p2', 'characters')).toEqual([]);
     expect(dec(g)).toMatchObject({ kind: 'main', player: 'p1' });
-    expect(zephyr(g)).toBe(8000);
+    expect(zephyr(g)).toBe(11000);
   });
 
   it('[Activate: Main] [Once Per Turn] DON!! -1: +2000 during this turn, once', () => {

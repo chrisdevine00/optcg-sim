@@ -223,15 +223,17 @@ export type AutoTiming =
    * or the attack target (a blocker included), and the other card of the battle is an opponent's
    * Character still on the field that matches `battledWith`, read then. That card is the event's
    * subject (`lki: 'subject'`, D9); a Character K.O.'d in the battle is already in the trash and
-   * does not match (QA-OP04 Q34).
+   * does not match (QA-OP04 Q34). `orKOd`: the attacker's opponent's Character K.O.'d by this
+   * battle matches too, read in the trash (ST02-010; owner ST-02.1, 2026-12-21, QA-ST01-04 Q27).
    */
-  | { event: 'battleEnded'; battledWith: Filter }
+  | { event: 'battleEnded'; battledWith: Filter; orKOd?: true }
   /**
-   * "When this Character battles <Strike> attribute Characters" (ST-01-09 wave G1, ST05-010): once
-   * per battle, when its two cards are final, at the end of the Block Step (after any block, when
-   * the battle goes on to the Counter Step). The watcher is the attacker or the attack target (a
-   * blocker included), and the other card is a Character matching `with`, read then (current
-   * attributes, a granted one included). A Leader is not a Character.
+   * "When this Character battles <Strike> attribute Characters" (ST-01-09 wave G1, ST05-010; owner,
+   * ST-05.1, 2026-12-21): once per battle. As the attacker, at the [When Attacking] timing, read on
+   * the declared target (kept if a blocker then blocks; a blocker is never seen). As the target, at
+   * the end of the Block Step, before Counters, only if it is still the target (a blocker included).
+   * The other card is a Character matching `with`, read then (current attributes, a granted one
+   * included). A Leader is not a Character.
    */
   | { event: 'battling'; with: Filter }
   /**
@@ -350,11 +352,19 @@ export type Num =
    * field (CR 3-1-6), so after a move from a hand, trash or deck the moved cards still count
    * ("draw cards equal to the number you returned to your deck", OP04-048, OP-04 wave G4). TRAP:
    * after a move off the field (a K.O., a return to hand or deck) they have new ids and count 0:
-   * bind with `select`, read the count (`refCount`, `refStat`, `ref`), then `move`/`ko` last
-   * (P-059, OP06-095), or bind what is left on the field. `sharesColorWith` reads follow
+   * bind with `select`, read the count (`refCount`, `refStat`, `ref`), then `move`/`ko` last,
+   * or bind what is left on the field; to count what a `move`/`ko` really moved, label it and read
+   * `{ didCount }` (P-059, OP06-095). `sameColorsAs` reads follow
    * `s.renames`. Pinned by `engine/test/cards/review-p2/P-059-refcount.test.ts`.
    */
   | { refCount: Name }
+  /**
+   * How many cards the labelled `ko` or `move` step (`{ do, label }`, earlier in the same effect)
+   * actually K.O.'d or moved off the field to its destination (owner, 2026-12-21: OP06-095 "for
+   * every Character K.O.'d", P-059 "for every returned Character"). A chosen card saved by
+   * protection or a replacement, or one sent elsewhere instead, adds nothing.
+   */
+  | { didCount: Label }
   /** The number a `chooseNumber` action bound (G44). */
   | { chosen: Name }
   | { refStat: Name; stat: 'cost' | 'power' | 'basePower' | 'donGiven' }
@@ -496,8 +506,8 @@ export type Filter =
   | { hasTrigger: boolean }
   /**
    * Printed text (G49), read from the card's verified text, not its script: `hasBaseEffect: false`
-   * is "with no base effect" (a card with only keywords has none; a [Trigger] is an effect,
-   * M6b-Q70); `hasTiming` is "with an [On Play] effect" ("without": `{ not: { hasTiming } }`).
+   * is "with no base effect" (a card with no card text: keywords are a base effect, owner OP-02.6
+   * 2026-12-21; a [Trigger] is an effect, M6b-Q70); `hasTiming` is "with an [On Play] effect" ("without": `{ not: { hasTiming } }`).
    */
   | { hasBaseEffect: boolean }
   | { hasTiming: PrintedTiming }
@@ -512,11 +522,13 @@ export type Filter =
   /** "With the same card name as" the card a selector bound (G54); a card that is gone matches nothing. */
   | { sameNameAs: Name }
   /**
-   * "The same color as" a card a selector bound (EB-01 wave G2): the card has one of its printed
-   * colors. A bound card that moved in this step is followed to where it is (a Character returned to
-   * hand); one that is gone matches nothing. "A different color than" is `{ not: { sharesColorWith } }`.
+   * The same color as a card a selector bound, as a whole (owner, 2026-12-21, OP01-002 and
+   * EB01-020): the card's printed color set equals the bound card's, in any order. A bound card that
+   * moved in this step is followed to where it is (a Character returned to hand); one that is gone
+   * matches nothing. "A different color than" is `{ not: { sameColorsAs } }`: after a red/green
+   * card, red/blue, mono-red and mono-green are all different; only red/green is not.
    */
-  | { sharesColorWith: Name }
+  | { sameColorsAs: Name }
   | { all: Filter[] }
   | { any: Filter[] }
   | { not: Filter };
@@ -857,8 +869,9 @@ export type Action =
    * Block Step, the target becomes the card `to` chooses among your Leader and Characters, active or
    * rested. [When Attacking] and [On Your Opponent's Attack] do not fire again; a Blocker may still
    * be declared against the new target (but not by it). Also from a [Counter] (EB-01 wave G4,
-   * EB01-038): the Block Step is over, so the new target cannot block (QA-EB01 Q14), and with a
-   * blocker already declared the target does not change.
+   * EB01-038): the Block Step is over, so the new target cannot block (QA-EB01 Q14). With a
+   * blocker already declared the target still changes; the blocker stays rested (owner, EB-01.12,
+   * 2026-12-21).
    */
   | { redirectAttack: { to: Selector } }
   | { select: Selector };
@@ -914,6 +927,14 @@ export type Restriction =
    * included. A modifier on their Leader.
    */
   | 'cannotActivateBlocker'
+  /**
+   * "Your opponent cannot activate a [Blocker] Character that has 5000 or more power during this
+   * battle" (Q-BLOCK, owner 2026-12-21: ST01-002, OP01-120, OP02-061, OP02-101, OP03-002): on a
+   * player only. A player-level restriction judged live when that player tries to block: the
+   * blocker's current power or cost then, not when the effect resolved. A block already made
+   * stands. The filter reads the blocker. A modifier on their Leader.
+   */
+  | { cannotActivateBlocker: Filter }
   /**
    * "Cannot attack your opponent's Characters with a base cost of 7 or less" (G47): the restricted
    * Leader or Character cannot attack a card matching the filter. The filter reads the target:

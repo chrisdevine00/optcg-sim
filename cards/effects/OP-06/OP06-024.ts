@@ -42,11 +42,6 @@ export const OP06_024: CardScript = {
                             lte: 4,
                           },
                         },
-                        {
-                          not: {
-                            name: 'Hyouzou',
-                          },
-                        },
                       ],
                     },
                     pick: {
@@ -78,7 +73,7 @@ export const OP06_024: CardScript = {
     },
   ],
   rulings: [
-    'QA-OP06 Q10: OP06-034 Hyouzou cannot be played by this effect (excluded by name)',
+    'QA-OP06 Q10: OP06-034 Hyouzou cannot be played by this effect: he is {Merfolk} by the official erratum (owner, OP-06.26, 2026-12-21; cards/overrides/OP06-034.json), not {Fish-Man}',
     'QA-OP06 Q11: the Life card is added even when nothing was played',
   ],
 };

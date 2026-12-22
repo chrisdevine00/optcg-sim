@@ -43,7 +43,7 @@ export const OP01_002: CardScript = {
                           all: [
                             { category: ['Character'] },
                             { cost: { lte: 5 } },
-                            { not: { sharesColorWith: 'R' } },
+                            { not: { sameColorsAs: 'R' } },
                           ],
                         },
                         pick: { upTo: 1 },
@@ -59,6 +59,7 @@ export const OP01_002: CardScript = {
     },
   ],
   rulings: [
-    'reading (audit R1): exactly 5 Characters, read at resolution; the return is mandatory; "different color" shares no color with the returned card',
+    'reading (audit R1): exactly 5 Characters, read at resolution; the return is mandatory',
+    'Owner (OP-01.3, 2026-12-21): "a different color" compares the color set as a whole; after a red/green Character, red/blue, mono-red and mono-green are legal, only red/green is not',
   ],
 };

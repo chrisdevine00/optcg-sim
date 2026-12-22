@@ -5,7 +5,8 @@
  * counts only the bound ids still in `s.cards` (engine/src/effects/eval.ts). So a name bound by a
  * `move` of Characters off the field counts 0 once they moved: the audit's shape for P-059 ("move
  * any number, bind, +2000 x refCount") would never give the bonus. The script binds with `select`,
- * gives the power, then moves (OP06-095's order). These tests pin the hazard and the script.
+ * moves, then reads `{ didCount }` of the move (owner, P.8, 2026-12-21: only the Characters actually
+ * returned count). These tests pin the hazard and the script.
  */
 import { describe, expect, it } from 'vitest';
 import { withAbilities, type Ability } from '../../../src/testing.ts';
@@ -50,7 +51,7 @@ describe('review P2: refCount after a move off the field (P-059)', () => {
     expect(h.power(h.leader('p1'))).toBe(5000);
   });
 
-  it('the script (select, power, then move) gives +2000 per returned Character', () => {
+  it('the script (select, move, then power by didCount) gives +2000 per returned Character', () => {
     const g = counterWith(ID, { leader: UTA, characters: [V.c1, V.c2, V.c3] });
     pick(g, [char(g, 'p1', V.c1), char(g, 'p1', V.c2)]);
     pick(g, [g.leader('p1')]);

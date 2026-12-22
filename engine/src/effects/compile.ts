@@ -18,8 +18,11 @@ export type Instr =
   | { k: 'alt'; alts: Cost[][]; to: number[] }
   /** Costs are paid: the effect proper starts here (CR 8-4-1 (4)). */
   | { k: 'paid' }
-  /** `label`: "if you do" can read whether this action did something (OP08-098). */
-  | { k: 'do'; a: EffectAction; label?: string }
+  /**
+   * `label`: "if you do" can read whether this action did something (OP08-098). `count`: a
+   * `{ didCount }` reads how many cards this `ko` or `move` really moved (owner, 2026-12-21).
+   */
+  | { k: 'do'; a: EffectAction; label?: string; count?: true }
   | { k: 'op'; a: InternalStep }
   /** Jump to `to` unless the condition holds. */
   | { k: 'jf'; c: Condition; to: number }
@@ -49,8 +52,12 @@ export function program(ab: Ability, part: 'effect' | 'instead'): Instr[] {
   return prog;
 }
 
+/** The labels a `{ didCount }` of the ability being built reads (set by `build`). */
+let counted: ReadonlySet<string> = new Set();
+
 function build(ab: Ability, part: 'effect' | 'instead'): Instr[] {
   const out: Instr[] = [];
+  counted = new Set([...JSON.stringify(ab).matchAll(/"didCount":"([^"]*)"/g)].map((m) => m[1]!));
   if (part === 'instead') {
     if (ab.kind !== 'replacement') return [{ k: 'end' }];
     const list = ab.instead as unknown[];
@@ -101,6 +108,7 @@ function step(out: Instr[], st: EStep): void {
   if ('do' in st && !('forEach' in st) && !('delayed' in st)) {
     const i: Instr = { k: 'do', a: st.do };
     if ('label' in st && st.label) i.label = st.label;
+    if (i.label && ('ko' in st.do || 'move' in st.do) && counted.has(i.label)) i.count = true;
     out.push(i);
     return;
   }

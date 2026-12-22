@@ -8,5 +8,13 @@
       "use": "cross-check"
     }
   ],
-  "keywords": []
+  "keywords": [],
+  "fields": {
+    "types": {
+      "value": ["Merfolk"],
+      "upstream": ["Fish-Man"],
+      "source": "official errata page / English print, as reported by the owner (2026-12-21)"
+    }
+  },
+  "note": "Owner's ruling OP-06.26 (2026-12-21): an official erratum changes Hyouzou's type from {Fish-Man} to {Merfolk}."
 }

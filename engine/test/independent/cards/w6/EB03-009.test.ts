@@ -5,7 +5,7 @@
  * effect gains +2000 power during this turn."
  *
  * Rules: CR 8-3-1 (a cost before the colon; choosing to activate is choosing to pay it), CR 4-8-1
- * ("up to"), M6b-Q29 (keyword-only text is no base effect), CR 8-1-3-2 ("during this turn" ends at
+ * ("up to"), owner OP-02.6, 2026-12-21 (keyword-only text is a base effect; it replaced M6b-Q29), CR 8-1-3-2 ("during this turn" ends at
  * the end of the turn). Makino has a base effect herself, so she is not a legal target.
  *
  * Scenery (printed): OP01-023 Marco 5000 vanilla, OP01-018 Hajrudin 6000 vanilla, OP02-012 Blenheim
@@ -53,11 +53,11 @@ describe('EB03-009 Makino: [Activate: Main] rest this Character: up to 1 Charact
     expect(g.power(marco)).toBe(7000);
   });
 
-  it('targets: vanilla and keyword-only Characters are offered; Makino herself, a Character with a base effect and the Leader are not', () => {
+  it('targets: vanilla Characters are offered; Makino herself, a Character with a base effect (keyword-only too: owner, OP-02.6) and the Leader are not', () => {
     const g = start([ID, SC6.c5k, SC6.blenheim, SC6.zala, SC6.raizo]);
     useAbility(g, g.find('p1', 'characters', ID));
     need(g, 'choose', 'p1');
-    expect(offeredCards(g)).toEqual([SC6.c5k, SC6.blenheim].sort());
+    expect(offeredCards(g)).toEqual([SC6.c5k]);
   });
 
   it("only my own Characters can be chosen, never the opponent's", () => {

@@ -42,6 +42,6 @@ export const EB01_038: CardScript = {
   rulings: [
     'QA-EB01 EB01-038 Q13: an active Character may be the new target',
     'QA-EB01 EB01-038 Q14: a [Blocker] made the new target cannot block',
-    'reading (R7): with a blocker already declared, the target does not change',
+    'Owner (EB-01.12, 2026-12-21): played after a block, the target still changes to the chosen Character (active or rested); the blocker stays rested; the new target cannot block',
   ],
 };

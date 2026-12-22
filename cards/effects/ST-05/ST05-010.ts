@@ -43,6 +43,7 @@ export const ST05_010: CardScript = {
   ],
   rulings: [
     'QA-ST05 Q4: attacked twice by <Strike> Characters in a turn, it gains +6000',
-    'reading (audit R4): once per battle, at the end of the Block Step when the battle goes on (the +3000 is in place for the Counter Step); attacking or attacked, a blocker included; only Characters, current attributes (ST-01-09 wave G1)',
+    'Owner (ST-05.1, 2026-12-21): attacking a <Strike> Character, the +3000 comes at the [When Attacking] timing from the declared target (kept if a non-<Strike> blocker blocks; none if a <Strike> blocker blocks another attack); attacked by a <Strike> Character, it comes after the Block Step, before Counters, only if Zephyr is still the target (also when Zephyr blocks); it lasts the turn and stacks',
+    'reading (audit R4): only Characters, current attributes (ST-01-09 wave G1)',
   ],
 };

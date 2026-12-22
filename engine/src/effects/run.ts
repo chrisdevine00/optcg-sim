@@ -368,6 +368,17 @@ export function costText(costs: readonly Cost[] | undefined): string {
         zs.every((z) => z === 'characters' || z === 'stage')
       )
         return `place 1 ${k.move.owner === 'opponent' ? "of your opponent's " : ''}${zs.includes('stage') ? (zs.includes('characters') ? 'Character or Stage' : 'Stage') : 'Character'}${k.move.owner === 'opponent' ? 's' : ''} at the ${k.to.position === 'top' ? 'top' : 'bottom'} of the owner's deck`;
+      // A card from your hand to your deck (EB01-030, owner 2026-12-21: the order is an option).
+      if (
+        zs.length === 1 &&
+        zs[0] === 'hand' &&
+        k.to.zone === 'deck' &&
+        k.move.pick &&
+        'exactly' in k.move.pick
+      ) {
+        const n = k.move.pick.exactly;
+        return `place ${n} card${n === 1 ? '' : 's'} from your hand at the ${k.to.position === 'top' ? 'top' : 'bottom'} of your deck`;
+      }
       return 'move cards';
     }
     if ('oneOf' in k) return k.oneOf.map((a) => costText(a)).join(' or ');
@@ -380,7 +391,16 @@ export function costText(costs: readonly Cost[] | undefined): string {
 function altText(list: readonly Cost[], ab: Ability): string {
   const all = ab.kind === 'auto' || ab.kind === 'activate' || ab.kind === 'trigger' ? ab.cost : [];
   const common = (all ?? []).filter((k) => !('oneOf' in k));
-  return costText(list.filter((k) => !common.includes(k)));
+  const own = list.filter((k) => !common.includes(k));
+  // Alternatives that are the same costs in another order ("in any order", EB01-030, owner
+  // 2026-12-21) differ only in the order: say it.
+  const same = (a: readonly Cost[]) =>
+    a.length === own.length &&
+    a.every((k) => own.some((o) => JSON.stringify(o) === JSON.stringify(k)));
+  const others = (all ?? []).flatMap((k) => ('oneOf' in k ? k.oneOf : [])).filter((a) => a !== own);
+  if (own.length > 1 && others.some((a) => same(a.filter((k) => !common.includes(k)))))
+    return `first ${own.map((k) => costText([k])).join(', then ')}`;
+  return costText(own);
 }
 
 /** An optional auto, or an auto with a cost (CR 8-1-2, 8-3-1-4): ask before anything else. */
@@ -489,9 +509,13 @@ function exec(d: Draft, f: EffectFrame, ins: Instr, ab: Ability): Out {
       runInternal(d, f, ins.a);
       return 'next';
     case 'do': {
+      // A count a `{ didCount }` reads (owner, 2026-12-21): the K.O. and removal frames this
+      // action pushes mark each card they really move (`tmp.cnt`).
+      if (ins.count && f.tmp?.cnt === undefined) f.tmp = { ...f.tmp, cnt: 0 };
       const out = action(d, f, ins.a);
       // "If you do" after an action (not a "you may"): the action did something (OP08-098).
       if (out === 'next' && ins.label && f.acted) f.did = [...(f.did ?? []), ins.label];
+      if (out === 'next' && ins.count) f.n = { ...f.n, [`#${ins.label!}`]: f.tmp?.cnt ?? 0 };
       return out;
     }
     case 'jf':
@@ -992,10 +1016,20 @@ function payCost(
     if (got === WAIT) return WAIT;
     // Your own card pays as a cost; an opponent's Character (a replacement's payload, OP-07 wave
     // G3, OP07-029) is rested by your effect: "cannot be rested by your opponent's effects"
-    // protects it and the watchers see a rest by your effect.
+    // protects it and the watchers see a rest by your effect. Its owner's own "would be rested"
+    // replacement (PRB02-006) is offered against it, through a `rest` frame (owner, OP-07.21,
+    // 2026-12-21); the replacement that asked for this payload stays applied either way.
+    const held: InstanceId[] = [];
     for (const id of got.ids)
       if (d.card(id).owner === f.controller) rest(d, id, 'cost', f.controller, f.card);
+      else if (
+        collectReplacements(d.s, id, 'rest', { kind: 'effect', by: f.controller }, [], f.card)
+          .length > 0
+      )
+        held.push(id);
       else if (!rest(d, id, 'effect', f.controller, f.card)) return anomaly(d, f, 'rest');
+    for (const id of held.slice().reverse())
+      push(d, { f: 'rest', card: id, by: f.controller, source: f.card, considered: [] });
     if (got.don > 0) payDon(d, f.controller, got.don);
     return 'next';
   }
@@ -1050,6 +1084,8 @@ function onFieldZones(sel: Selector): boolean {
 const FIELD_COST_PUSHED = 90;
 /** The `ph` marker of a `ko` action whose K.O. frames have been pushed (see `action`). */
 const KO_PUSHED = 91;
+/** The `ph` marker of a counted `move` whose removal frames have been pushed (see `move`). */
+const MOVE_PUSHED = 92;
 
 /**
  * A cost that takes one of your own Characters or Stage off the field: trash, return to hand, the
@@ -2114,6 +2150,15 @@ function action(d: Draft, f: EffectFrame, a: EffectAction): Out {
         // "Your opponent cannot activate [Blocker] during this turn" (P-rest wave G1, P-097): every
         // card of that player, the ones played later included, read in `check` for a block.
         addModifier(d, { ...base, kind: 'playerCannotBlock', amount: 0 });
+      else if (typeof what === 'object' && 'cannotActivateBlocker' in what)
+        // "Your opponent cannot activate a [Blocker] Character that has 5000 or more power" (Q-BLOCK,
+        // owner 2026-12-21): the same player lock, for blockers matching the filter when they block.
+        addModifier(d, {
+          ...base,
+          kind: 'playerCannotBlock',
+          amount: 0,
+          filter: what.cannotActivateBlocker,
+        });
       else if (typeof what === 'object' && 'cannotSetDonActive' in what)
         addModifier(d, { ...base, kind: 'cannotSetDon', amount: 0 });
       else if (typeof what === 'object' && 'cannotAttackTarget' in what)
@@ -2354,7 +2399,9 @@ function action(d: Draft, f: EffectFrame, a: EffectAction): Out {
   if ('redirectAttack' in a) {
     // "Change the attack target to the selected card" (D3): an opponent's attack, before the Damage
     // Step. The new target is chosen among your Leader and Characters, whatever their state (QA-EB01
-    // EB01-029); an effect may redirect an [Unblockable] attack (QA-ST29 ST29-016).
+    // EB01-029); an effect may redirect an [Unblockable] attack (QA-ST29 ST29-016). After a block
+    // the target still changes (owner, EB-01.12, 2026-12-21): the blocker stays rested and the
+    // block stays made (`blocker`), and the new target cannot block (the Block Step has passed).
     const b = d.s.battle;
     if (
       !b ||
@@ -2372,7 +2419,7 @@ function action(d: Draft, f: EffectFrame, a: EffectAction): Out {
     if (ids === WAIT) return WAIT;
     const id = ids[0];
     const now = d.s.battle;
-    if (id === undefined || !now || id === now.target || now.blocker !== null) return 'next';
+    if (id === undefined || !now || id === now.target) return 'next';
     d.s.battle = { ...now, target: id, keys: { ...now.keys, target: d.card(id).key } };
     f.acted = true;
     d.emit({
@@ -2591,6 +2638,8 @@ function move(
   what: Selector,
   to: { zone: string; position?: string; faceUp?: boolean },
 ): Out {
+  // A counted move's removals have run (owner, 2026-12-21): `tmp.cnt` holds how many left.
+  if (f.ph === MOVE_PUSHED) return 'next';
   const zones = Array.isArray(what.from) ? what.from : [what.from];
   const you = f.controller;
   if (zones.length === 1 && zones[0] === 'self') {
@@ -2867,6 +2916,8 @@ function move(
     if (o === WAIT) return WAIT;
     ranks = o;
   }
+  // A counted move (`{ didCount }`, owner 2026-12-21) waits for its removals, which mark it.
+  const tok = f.tmp?.cnt !== undefined ? d.stack().indexOf(f) : undefined;
   for (const id of ids.slice().reverse()) {
     if (!FIELD.has(d.card(id).zone)) continue;
     pushRemove(
@@ -2877,7 +2928,14 @@ function move(
       dest === 'deck' ? (to.position === 'top' ? 'top' : 'bottom') : undefined,
       group,
       ranks?.get(id),
+      undefined,
+      tok,
     );
+  }
+  if (tok !== undefined) {
+    f.ph = MOVE_PUSHED;
+    f.tmp = { ...f.tmp, cntTok: tok };
+    return 'jump';
   }
   return 'next';
 }

@@ -85,12 +85,12 @@ describe('EB01-038 Oh Come My Way', () => {
     expect(dec(g)?.kind).toBe('counter');
   });
 
-  it('reading R7: with a blocker already declared, the target does not change', () => {
+  const blocked = () => {
     const g = game(
       {
         leader: BW_LEADER,
         hand: [ID],
-        characters: [V.c3, V.c2],
+        characters: [V.c3, V.c2, { card: V.c1, rested: true }],
         costArea: { active: 3, rested: 0 },
       },
       { leader: PLAIN_BLUE, characters: [V.c7] },
@@ -99,13 +99,37 @@ describe('EB01-038 Oh Come My Way', () => {
     g.state = withKeywords(g.state, V.c2, ['Blocker']);
     g.act({ type: 'attack', attacker: g.find('p2', 'characters', V.c7), target: g.leader('p1') });
     g.act({ type: 'block', blocker: g.find('p1', 'characters', V.c2) });
+    return g;
+  };
+
+  it('owner (EB-01.12, 2026-12-21): played after a block, the target still changes; the blocker stays rested', () => {
+    const g = blocked();
     useCounter(g, ID);
     accept(g);
     payDon(g);
-    if (dec(g)?.kind === 'choose') pick(g, [g.find('p1', 'characters', V.c3)]);
-    expect(g.eventsOfType('AttackRedirected')).toHaveLength(0);
+    expectDecision(g, 'choose', 'p1');
+    pick(g, [g.find('p1', 'characters', V.c3)]);
+    expect(g.eventsOfType('AttackRedirected')).toHaveLength(1);
+    expect(g.card(g.find('p1', 'characters', V.c2)).rested).toBe(true);
+    // The Block Step has passed: no block is offered again.
+    expect(g.legal().some((a) => a.type === 'block')).toBe(false);
     endCounter(g);
-    expect(chars(g)).toEqual([V.c3]);
+    // The 9000 attacker K.O.s the new target (5000); the blocker (4000) survives.
+    expect(chars(g)).toEqual([V.c2, V.c1]);
+    expect(g.zone('p1', 'life')).toHaveLength(3);
+  });
+
+  it('owner (EB-01.12): after a block a rested Character may be chosen, even the blocker itself', () => {
+    const g = blocked();
+    useCounter(g, ID);
+    accept(g);
+    payDon(g);
+    // Every Character of yours is offered, active or rested (the blocker included).
+    expect(g.legal().filter((a) => a.type === 'pick')).toHaveLength(3);
+    pick(g, [g.find('p1', 'characters', V.c1)]);
+    expect(g.eventsOfType('AttackRedirected')).toHaveLength(1);
+    endCounter(g);
+    expect(chars(g)).toEqual([V.c3, V.c2]);
   });
 
   it('[Trigger] DON!! -1: draw 2 cards', () => {

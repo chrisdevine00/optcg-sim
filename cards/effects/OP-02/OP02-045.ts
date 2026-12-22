@@ -84,6 +84,6 @@ export const OP02_045: CardScript = {
     },
   ],
   rulings: [
-    'M6b-Q48 (R9): the opposing Leader is eligible for the [Trigger]; "Then" is its own sentence, so the play happens even when no card was chosen for the power; a Character with only keywords has no base effect (M6b-Q70)',
+    'M6b-Q48 (R9): the opposing Leader is eligible for the [Trigger]; "Then" is its own sentence, so the play happens even when no card was chosen for the power; a Character with only keywords has a base effect (owner, OP-02.6, 2026-12-21)',
   ],
 };

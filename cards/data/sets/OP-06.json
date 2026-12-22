@@ -2164,7 +2164,7 @@
     "Slash"
    ],
    "types": [
-    "Fish-Man"
+    "Merfolk"
    ],
    "rarity": "UC",
    "set": "OP-06",
@@ -2180,7 +2180,15 @@
      "use": "cross-check"
     }
    ],
-   "textFixes": [],
+   "textFixes": [
+    {
+     "field": "types",
+     "kind": "override",
+     "from": "[\"Fish-Man\"]",
+     "to": "[\"Merfolk\"]",
+     "source": "official errata page / English print, as reported by the owner (2026-12-21)"
+    }
+   ],
    "artworks": [
     {
      "artworkId": "OP06-034",

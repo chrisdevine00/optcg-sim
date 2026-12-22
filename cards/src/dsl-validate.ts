@@ -211,6 +211,8 @@ export const IMPLEMENTED = {
     'totalCost',
     // OP-04 wave G3: the attacking card's power.
     'attackerPower',
+    // Owner, 2026-12-21 (OP06-095, P-059): the cards a labelled `ko` or `move` really moved.
+    'didCount',
   ],
 } as const;
 
@@ -219,6 +221,8 @@ interface Ctx {
   errors: string[];
   bound: Set<string>;
   labels: Set<string>;
+  /** Labels of earlier `ko` and `move` steps, whose count `{ didCount }` reads. */
+  counted?: Set<string>;
   inCost: boolean;
   /** Inside a replacement's `instead`: no alternative costs (G19). */
   noAlt?: boolean;
@@ -379,6 +383,7 @@ function num(c: Ctx, path: string, v: unknown): void {
       'statOf',
       'totalCost',
       'attackerPower',
+      'didCount',
     ],
     { donOnField: ['state'], refStat: ['stat'], count: ['distinctNames'], statOf: ['stat'] },
   );
@@ -406,6 +411,11 @@ function num(c: Ctx, path: string, v: unknown): void {
       return;
     case 'refCount':
       return ref(c, `${path}.refCount`, o.refCount);
+    case 'didCount':
+      str(c, `${path}.didCount`, o.didCount);
+      if (typeof o.didCount === 'string' && !c.counted?.has(o.didCount))
+        err(c, `${path}.didCount`, `no earlier ko or move step is labeled "${o.didCount}"`);
+      return;
     case 'chosen':
       // The number a `chooseNumber` bound (G44).
       str(c, `${path}.chosen`, o.chosen);
@@ -524,7 +534,7 @@ function filter(c: Ctx, path: string, v: unknown): void {
     'donGiven',
     'ref',
     'sameNameAs',
-    'sharesColorWith',
+    'sameColorsAs',
     'all',
     'any',
     'not',
@@ -536,7 +546,7 @@ function filter(c: Ctx, path: string, v: unknown): void {
     case 'hasTiming':
       return enumOf(c, p, x, PRINTED_TIMINGS);
     case 'sameNameAs':
-    case 'sharesColorWith':
+    case 'sameColorsAs':
       // The name or colors of a card an earlier selector bound (G54; EB-01 wave G2).
       return ref(c, p, x);
     case 'donGiven':
@@ -1113,6 +1123,8 @@ function step(c: Ctx, path: string, v: unknown): void {
       if (o.label !== undefined) {
         str(c, `${path}.label`, o.label);
         if (typeof o.label === 'string') c.labels.add(o.label);
+        if (typeof o.label === 'string' && isObj(o.do) && ('ko' in o.do || 'move' in o.do))
+          (c.counted ??= new Set()).add(o.label);
       }
       return action(c, `${path}.do`, o.do);
     case 'if':
@@ -1624,7 +1636,10 @@ function action(c: Ctx, path: string, v: unknown): void {
           w !== 'cannotActivateBlocker' &&
           !(
             isObj(w) &&
-            ('cannotPlay' in w || 'cannotSetDonActive' in w || 'cannotAttackTarget' in w)
+            ('cannotPlay' in w ||
+              'cannotSetDonActive' in w ||
+              'cannotAttackTarget' in w ||
+              'cannotActivateBlocker' in w)
           )
         )
           err(
@@ -1634,7 +1649,7 @@ function action(c: Ctx, path: string, v: unknown): void {
           );
         // P-rest wave G1: none of that player's cards may block, those played later included.
         if (
-          w === 'cannotActivateBlocker' &&
+          (w === 'cannotActivateBlocker' || (isObj(w) && 'cannotActivateBlocker' in w)) &&
           !has(IMPLEMENTED.restrictions, 'playerCannotActivateBlocker')
         )
           err(c, `${p}.what`, 'cannotActivateBlocker on a player is not implemented yet');
@@ -1648,7 +1663,10 @@ function action(c: Ctx, path: string, v: unknown): void {
           x.what === 'cannotDrawByOwnEffects' ||
           x.what === 'cannotAddLifeToHandByOwnEffects' ||
           x.what === 'onPlayNegated' ||
-          (isObj(x.what) && ('cannotPlay' in x.what || 'cannotSetDonActive' in x.what))
+          (isObj(x.what) &&
+            ('cannotPlay' in x.what ||
+              'cannotSetDonActive' in x.what ||
+              'cannotActivateBlocker' in x.what))
         )
           err(c, `${p}.what`, 'that restriction applies to a player, not to cards');
         // A card in a hand is barred by its own permanent, never by an effect for a while (G63).
@@ -2024,6 +2042,7 @@ function restriction(c: Ctx, path: string, v: unknown): void {
       'cannotSetDonActive',
       'cannotAttackTarget',
       'attackCost',
+      'cannotActivateBlocker',
     ],
     { cannotPlay: ['from'] },
   );
@@ -2071,6 +2090,15 @@ function restriction(c: Ctx, path: string, v: unknown): void {
       v.cannotAttackTarget,
       SOURCE_FILTER_KEYS,
       'a target filter reads only the card that would be attacked',
+    );
+  } else if (k === 'cannotActivateBlocker') {
+    // Q-BLOCK (owner, 2026-12-21): a player's blockers matching the filter, read live at the block.
+    deckFilter(
+      c,
+      `${path}.cannotActivateBlocker`,
+      v.cannotActivateBlocker,
+      SOURCE_FILTER_KEYS,
+      'a blocker filter reads only the card that would block',
     );
   } else if (k === 'cannotSetDonActive') {
     // A player restriction (G21): only "using Character effects" is implemented.
@@ -2228,9 +2256,15 @@ function continuous(c: Ctx, path: string, v: unknown): void {
         c,
         `${p}.target`,
         x.target,
-        FIELD_ZONES,
-        'a permanent changes cards on the field (or this card)',
+        // "Give blue Events in your hand −1 cost" (owner, OP-01.17, 2026-12-21, OP01-067): the cost
+        // of cards in your hand really changes, for every effect that reads it.
+        k === 'cost' ? [...FIELD_ZONES, 'hand'] : FIELD_ZONES,
+        k === 'cost'
+          ? 'a permanent cost change is on cards on the field, in your hand, or this card'
+          : 'a permanent changes cards on the field (or this card)',
       );
+      if (k === 'cost' && isObj(x.target) && x.target.from === 'hand' && x.target.owner !== 'you')
+        err(c, `${p}.target.owner`, 'a cost change in a hand is on your own hand');
       return num(c, `${p}.amount`, x.amount);
     case 'setBasePower':
       fields(c, p, x, ['target', 'value']);
@@ -2336,6 +2370,7 @@ function timing(c: Ctx, path: string, v: unknown): void {
       'outsideDrawPhase',
       'inBattleWith',
       'battledWith',
+      'orKOd',
       'with',
     ],
   );
@@ -2354,7 +2389,7 @@ function timing(c: Ctx, path: string, v: unknown): void {
     drawn: ['outsideDrawPhase'],
     lifeRemoved: ['to'],
     koed: ['inBattleWith'],
-    battleEnded: ['battledWith'],
+    battleEnded: ['battledWith', 'orKOd'],
     battling: ['with'],
     donGiven: ['to'],
   };
@@ -2369,6 +2404,7 @@ function timing(c: Ctx, path: string, v: unknown): void {
     'outsideDrawPhase',
     'inBattleWith',
     'battledWith',
+    'orKOd',
     'with',
   ])
     if (k in v && !(own[String(v.event)] ?? []).includes(k))
@@ -2437,6 +2473,7 @@ function timing(c: Ctx, path: string, v: unknown): void {
     // OP-04 wave G1: the opponent's Character this card battled, read at the end of the battle.
     if (v.battledWith === undefined) err(c, path, 'a battleEnded event needs battledWith');
     else filter(c, `${path}.battledWith`, v.battledWith);
+    if (v.orKOd !== undefined && v.orKOd !== true) err(c, `${path}.orKOd`, 'orKOd must be true');
   } else if (v.event === 'battling') {
     // ST-01-09 wave G1: the other card of this card's battle, read at the end of the Block Step.
     if (v.with === undefined) err(c, path, 'a battling event needs "with"');
@@ -2488,6 +2525,7 @@ function ability(c: Ctx, path: string, v: unknown, ids: Set<string>): void {
   if (!isObj(v)) return err(c, path, 'expected an object');
   c.bound = new Set();
   c.labels = new Set();
+  c.counted = new Set();
   c.chosen = new Set();
   c.revealed = new Set();
   c.abKind = typeof v.kind === 'string' ? v.kind : undefined;

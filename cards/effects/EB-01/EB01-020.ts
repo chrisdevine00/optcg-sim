@@ -42,8 +42,8 @@ export const EB01_020: CardScript = {
                           all: [
                             { category: ['Character'] },
                             { cost: { lte: 2 } },
-                            // EB-01 wave G2: shares no color with the returned Character (R5).
-                            { not: { sharesColorWith: 'R' } },
+                            // Owner (2026-12-21): not exactly the returned Character's color set.
+                            { not: { sameColorsAs: 'R' } },
                           ],
                         },
                         pick: { upTo: 1 },
@@ -66,6 +66,6 @@ export const EB01_020: CardScript = {
   ],
   rulings: [
     'QA-EB01 EB01-020 Q6: with no Character to return, no Character is played',
-    'reading (R5): "a different color" shares no color with the returned Character',
+    'Owner (EB-01.11, 2026-12-21): "a different color" compares the color set as a whole; after a red/green Character, red/blue, mono-red and mono-green are legal, only red/green is not',
   ],
 };

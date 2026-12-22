@@ -188,7 +188,8 @@ export type ModKind =
   | 'playerCannotAttackTarget'
   /**
    * On a player's Leader: none of that player's cards can activate [Blocker], those played later
-   * included (P-rest wave G1, P-097).
+   * included (P-rest wave G1, P-097). With `filter`, only blockers matching it as they block
+   * (Q-BLOCK, owner 2026-12-21).
    */
   | 'playerCannotBlock'
   /**
@@ -217,7 +218,10 @@ export interface Modifier {
   keyword?: string;
   /** For `grantAttribute`: the attribute (G59). */
   attribute?: string;
-  /** For `cannotPlay`, `playCost`, `cannotAttackTarget` and `playerCannotAttackTarget`: which cards. */
+  /**
+   * For `cannotPlay`, `playCost`, `cannotAttackTarget`, `playerCannotAttackTarget` and
+   * `playerCannotBlock`: which cards.
+   */
   filter?: Filter;
   /**
    * For `replacement`: the replacement ability, whose id is `mod-<id>` (D6). For `attackCost`: an
@@ -456,6 +460,8 @@ export type Frame =
       placed?: number[];
       /** Every removal of its group has been offered its replacements; it now happens (G-rep). */
       ready?: true;
+      /** A counted `move` waits on it (`tmp.cntTok`): a removal that happens marks that frame. */
+      tok?: number;
     }
   | { f: 'loop' };
 
@@ -486,6 +492,12 @@ export interface Scratch {
   /** `ko`: this frame's stack index, given to the K.O. frames it pushed; set once one happened. */
   koTok?: number;
   koed?: true;
+  /**
+   * A labelled `ko` or `move` a `{ didCount }` reads (owner, 2026-12-21): how many cards it really
+   * K.O.'d or moved; `cntTok` is a counted move's stack index, given to its removal frames.
+   */
+  cnt?: number;
+  cntTok?: number;
 }
 
 /** An auto effect that has activated and waits to resolve (CR 8-6). */
@@ -563,6 +575,8 @@ export interface Battle {
   blocker: InstanceId | null;
   /** Did the attacker win the Damage Step (for "if this battles" checks later). */
   attackerWon: boolean | null;
+  /** The target Character K.O.'d by this battle, by its new id in the trash (`battleEnded.orKOd`). */
+  targetKOd?: InstanceId;
   /**
    * Projection keys of the attacker and the current target, taken while they were on the field, so
    * `BattleEnded` maps to the handles the players saw even after a K.O. made a new object (M2-17).

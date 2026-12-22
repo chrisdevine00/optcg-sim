@@ -6,7 +6,7 @@
  *
  * Rules: CR 8-1-3-1-2 (condition at resolution; "Leader is [Uta]" is a card-name check on the
  * Leader), M4b-5 (a "Then" after a failed "If" does not resolve), CR 4-8-1 ("up to"), CR 2-8-4/5
- * and M6b-Q29 (keyword-only text is no base effect).
+ * and owner OP-02.6, 2026-12-21 (keyword-only text is a base effect; it replaced M6b-Q29).
  *
  * Scenery (printed): ST11-001 Uta (Green Leader), P-011 Uta (Red Leader), OP06-001 Uta (Purple/Red
  * Leader); ST01-001 Monkey.D.Luffy (not Uta).
@@ -109,10 +109,10 @@ describe('EB03-003 Uta: [On Play] with an [Uta] Leader: draw 2, then play up to 
     expect(offeredCards(g)).toEqual([SC6.c6k]);
   });
 
-  it('filter: a Character with a base effect and an Event are not offered; a keyword-only Blocker is', () => {
+  it('filter: a Character with a base effect (a keyword-only Blocker too: owner, OP-02.6) and an Event are not offered', () => {
     const g = start({ hand: [SC6.zala, SC6.blenheim, 'OP02-022', SC6.raizo] });
     put(g, ID);
-    expect(offeredCards(g)).toEqual([SC6.blenheim]);
+    expect(offeredCards(g)).toEqual([]);
   });
 
   it('"up to 1": the pick may end with nothing; the 2 cards are still drawn', () => {

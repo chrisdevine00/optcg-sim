@@ -33,10 +33,10 @@ describe('EB03-009 Makino', () => {
     expect(g.card(g.find('p1', 'characters', KEYWORD_ONLY)).power).toBe(2000);
   });
 
-  it('a Character with only a keyword has no base effect; one with an [On Play], a [Trigger], or Makino herself does', () => {
+  it('owner (OP-02.6, 2026-12-21): a Character with only a keyword, an [On Play], a [Trigger], or Makino herself has a base effect', () => {
     const g = mk([V.c2, KEYWORD_ONLY, WITH_ON_PLAY, TRIGGER_ONLY]);
     go(g);
-    expect(pickableCards(g).sort()).toEqual([V.c2, KEYWORD_ONLY].sort());
+    expect(pickableCards(g).sort()).toEqual([V.c2]);
     expect(canPick(g, g.find('p1', 'characters', ID))).toBe(false);
   });
 

@@ -613,7 +613,10 @@ function runBattle(d: Draft): void {
         (w, card, p) =>
           p === b.attackerOwner
             ? (w === 'whenAttacking' && card === b.attacker) ||
-              attackMatch(s, w, card, p, 'attacker')
+              attackMatch(s, w, card, p, 'attacker') ||
+              // "When this Character battles <Strike> Characters" as the attacker (owner, ST-05.1,
+              // 2026-12-21): at the [When Attacking] timing, read on the declared target.
+              (card === b.attacker && battlingWith(s, w, card, p, b.target))
             : w === 'onOpponentAttack' || attackMatch(s, w, card, p, 'target'),
         'attack',
       );
@@ -929,9 +932,12 @@ export function pushRemove(
   rank?: number,
   /** A Character placed into its owner's Life (G61): face-up, or face-down (the default). */
   faceUp?: boolean,
+  /** A counted `move` waits on it (owner, 2026-12-21): a removal that happens marks its frame. */
+  tok?: number,
 ): void {
   const f: Frame = { f: 'remove', card, dest, cause, considered: [] };
   if (faceUp !== undefined) f.faceUp = faceUp;
+  if (tok !== undefined) f.tok = tok;
   if (position) f.position = position;
   if (group !== undefined) f.group = group;
   if (rank !== undefined) f.rank = rank;
@@ -1054,12 +1060,19 @@ function runKo(d: Draft, f: Extract<Frame, { f: 'ko' }>): void {
   if (d.s.defs[c.card]!.category === 'Character') recordKo(d, owner);
   const lki = lastKnown(d, f.card, f.cause);
   const nid = leaveField(d, f.card, 'trash', f.cause, { ko: true });
+  // The battle remembers its target K.O.'d by the battle (`battleEnded.orKOd`, owner ST-02.1).
+  if (f.cause.kind === 'battle' && d.s.battle?.target === f.card) d.s.battle.targetKOd = nid;
   pop(d);
   // The `ko` action that pushed this K.O. learns that it happened, for its "If you do".
   if (f.tok !== undefined) {
     const waiting = d.stack()[f.tok];
     if (waiting?.f === 'effect' && waiting.tmp?.koTok === f.tok)
-      waiting.tmp = { ...waiting.tmp, koed: true };
+      waiting.tmp = {
+        ...waiting.tmp,
+        koed: true,
+        // A `{ didCount }` reads how many (owner, 2026-12-21).
+        ...(waiting.tmp.cnt !== undefined ? { cnt: waiting.tmp.cnt + 1 } : {}),
+      };
   }
   // [On K.O.] activates on the field and resolves from the trash, following the rename
   // (CR 10-2-17-1/-2). A negated card's [On K.O.] does not activate (CR 8-2-1-1; E-Q1). The cause
@@ -1139,6 +1152,12 @@ function runRemove(d: Draft, f: Extract<Frame, { f: 'remove' }>): void {
   // A Character placed face-down in Life is hidden from then on, but both players saw it come from
   // the field: they still know which card it is (G61).
   if (f.dest === 'life' && f.faceUp !== true) markKnown(d, nid, ['p1', 'p2']);
+  // A counted `move` learns that this card left (owner, 2026-12-21).
+  if (f.tok !== undefined) {
+    const waiting = d.stack()[f.tok];
+    if (waiting?.f === 'effect' && waiting.tmp?.cntTok === f.tok && waiting.tmp.cnt !== undefined)
+      waiting.tmp = { ...waiting.tmp, cnt: waiting.tmp.cnt + 1 };
+  }
   if (f.rank !== undefined && f.group !== undefined) {
     // Tell the rest of the group where this one went, so each lands above the ones owed below it.
     for (const o of d.stack())
@@ -1499,7 +1518,9 @@ type TimingMatch = (when: AutoTiming, card: InstanceId, controller: PlayerId) =>
  * Nothing is fired, and nothing in the state changes, when neither card has such a timing.
  */
 function fireBattleEnded(d: Draft, attacker: InstanceId, target: InstanceId): void {
-  const otherOf = (id: InstanceId) => (id === attacker ? target : attacker);
+  // A target K.O.'d by the battle is read in the trash, by `orKOd` timings only (owner, ST-02.1).
+  const kod = d.s.battle?.targetKOd;
+  const otherOf = (id: InstanceId) => (id === attacker ? (kod ?? target) : attacker);
   fire(
     d,
     [d.s.active, other(d.s.active)],
@@ -1510,6 +1531,13 @@ function fireBattleEnded(d: Draft, attacker: InstanceId, target: InstanceId): vo
     (w, card, p) => {
       if (typeof w !== 'object' || w.event !== 'battleEnded') return false;
       const o = d.s.cards[otherOf(card)];
+      if (card === attacker && kod !== undefined)
+        return (
+          w.orKOd === true &&
+          !!o &&
+          o.owner !== p &&
+          matches({ s: d.s, you: p, self: card, live: true }, kod, w.battledWith)
+        );
       return (
         !!o &&
         o.zone === 'characters' &&
@@ -1525,29 +1553,44 @@ function fireBattleEnded(d: Draft, attacker: InstanceId, target: InstanceId): vo
 }
 
 /**
- * "When this Character battles <Strike> attribute Characters" (ST-01-09 wave G1, ST05-010): at the
- * end of the Block Step, the battle's two cards final, the attacker and the target (the blocker
- * after a block) watch for each other. The other card must be a Character matching `with` now.
- * Not fired when a card of the battle has left the field (the battle ends, CR 7-1-2-3). Nothing is
- * fired, and nothing in the state changes, when neither card has such a timing.
+ * Does a "when this Character battles <Strike> attribute Characters" timing (`battling`, ST05-010)
+ * of `card` see `otherId`? The other card must be a Character matching `with` now.
+ */
+function battlingWith(
+  s: State,
+  w: AutoTiming,
+  card: InstanceId,
+  p: PlayerId,
+  otherId: InstanceId,
+): boolean {
+  if (typeof w !== 'object' || w.event !== 'battling') return false;
+  const o = s.cards[otherId];
+  return (
+    !!o &&
+    o.zone === 'characters' &&
+    matches({ s, you: p, self: card, live: true }, otherId, w.with)
+  );
+}
+
+/**
+ * "When this Character battles <Strike> attribute Characters" (ST05-010), owner's ruling (ST-05.1,
+ * 2026-12-21): the attacker's side fires at the [When Attacking] timing, on the declared target
+ * (kept if a blocker then blocks; nothing if a <Strike> blocker blocks another attack). The target's
+ * side fires here, at the end of the Block Step, before Counters: only the card still the target
+ * (the blocker after a block) watches the attacker. Not fired when a card of the battle has left the
+ * field (the battle ends, CR 7-1-2-3). Nothing is fired, and nothing in the state changes, when the
+ * target has no such timing.
  */
 export function fireBattling(d: Draft): void {
   if (!d.s.battle || moved(d)) return;
   const { attacker, target } = d.s.battle;
-  const otherOf = (id: InstanceId) => (id === attacker ? target : attacker);
+  const q = d.s.cards[target]?.owner;
+  if (!q) return;
   fire(
     d,
-    [d.s.active, other(d.s.active)],
-    (q) => [attacker, target].filter((id) => d.s.cards[id]?.owner === q),
-    (w, card, p) => {
-      if (typeof w !== 'object' || w.event !== 'battling') return false;
-      const o = d.s.cards[otherOf(card)];
-      return (
-        !!o &&
-        o.zone === 'characters' &&
-        matches({ s: d.s, you: p, self: card, live: true }, otherOf(card), w.with)
-      );
-    },
+    [q],
+    () => [target],
+    (w, card, p) => battlingWith(d.s, w, card, p, attacker),
     'battling',
   );
 }
