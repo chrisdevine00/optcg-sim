@@ -11,6 +11,7 @@ import type { Ability, InternalStep } from '../abilities.ts';
 import { hasTiming, optionalCost } from '../abilities.ts';
 import type { Draft } from '../draft.ts';
 import { recordHandTrashed } from '../history.ts';
+import { isServerGame } from '../rng.ts';
 import {
   abilityOf,
   collectReplacements,
@@ -749,6 +750,9 @@ function selectCards(
   const zones = Array.isArray(sel.from) ? sel.from : [sel.from];
   if (secret && !sel.filter && zones.length === 1 && zones[0] === 'hand' && !o.restrict)
     dec.publicCount = true;
+  // "Any number of" has no limit of its own.
+  if (secret && !exact && !dec.publicCount && isServerGame(d.s))
+    if (!('upTo' in pk) || n > cands.length) dec.asksOn = true;
   if ('upTo' in pk && pk.totalPower) {
     // "A total power of 4000 or less" (G55): the chosen cards' current power adds up; a
     // negative power counts as it is (official Q&A, OP09-018: -2000 and 6000 make 4000).
@@ -3152,6 +3156,7 @@ function lookAtTop(
       picked: [],
       role: 'target',
       secret: true,
+      ...(n > cands.length && isServerGame(d.s) ? { asksOn: true } : {}),
     });
   }
   if (spec.rest === 'stay') {

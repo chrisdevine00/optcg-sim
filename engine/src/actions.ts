@@ -717,7 +717,7 @@ export function apply(d: Draft, a: Action): void {
       break;
     case 'pick': {
       const picked = [...(dec.picked ?? []), a.choice];
-      if (picked.length >= (dec.max ?? 1)) completeChoice(d, dec.purpose, picked);
+      if (picked.length >= (dec.max ?? 1) && !dec.asksOn) completeChoice(d, dec.purpose, picked);
       else s.decision = { ...dec, picked };
       break;
     }

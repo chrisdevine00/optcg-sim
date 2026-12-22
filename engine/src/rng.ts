@@ -62,6 +62,9 @@ export interface WideRng {
 
 export type GameRng = RngState | WideRng;
 
+/** Is this a server game (`GameSetup.entropy`), whose players must not learn hidden cards at all? */
+export const isServerGame = (s: { readonly rng: GameRng }): boolean => typeof s.rng !== 'number';
+
 /** What `GameSetup.entropy` must look like: 128 bits as lowercase hex. */
 export const ENTROPY = /^[0-9a-f]{32}$/;
 

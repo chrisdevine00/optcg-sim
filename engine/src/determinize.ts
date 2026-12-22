@@ -30,6 +30,7 @@ import {
   viewOrder,
   type ProjectedView,
 } from './project.ts';
+import { historyFor } from './history.ts';
 import { seedStreams } from './rng.ts';
 import { other, PLAYERS, type History, type State } from './state.ts';
 
@@ -205,6 +206,11 @@ export function skeletonOf(s: State, viewer: PlayerId): Skeleton {
       .filter((id) => seen.has(id) && ids.has(id))
       .map((id) => ids.get(id)!),
   } as State['known'];
+  // A player knows what is in their own deck, if not where.
+  const hist = historyFor(
+    s,
+    [...ids.keys()].filter((id) => seen.has(id) || s.cards[id]!.owner === viewer),
+  );
   const blankKeys = <T extends { key: string }>(x: T): T => ({ ...x, key: '' });
   const out: State = {
     ...(walk({
@@ -231,7 +237,7 @@ export function skeletonOf(s: State, viewer: PlayerId): Skeleton {
       'battle' | 'stack' | 'decision' | 'mods' | 'pending' | 'oncePerTurn' | 'delayed'
     >),
     // `battled` names cards (OP12-020), so it is renamed like every other reference.
-    ...(s.hist ? { hist: walk(s.hist) as History } : {}),
+    ...(hist ? { hist: walk(hist) as History } : {}),
     ...(s.extra ? { extra: s.extra } : {}),
     ...(s.deckOutDue ? { deckOutDue: s.deckOutDue } : {}),
     v: s.v,

@@ -2,6 +2,14 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-22 — Two leaks the server's leak property found, closed for server games only (friend play)
+
+- **Context:** the engine's leak property swaps the hidden cards of a finished position. The server's (`server/test/leaks.test.ts`) plays the whole game again from other deck lists, so whatever the engine works out from hidden cards on the way is worked out anew. That showed two things a friend with developer tools could have read:
+  1. **A card in the other deck.** The search view held the turn's history (`hist`: K.O.s, Events, cards trashed from hand) exactly when some card in either deck reads it (OP16-100 and ST33-004 in a main deck, two Leaders). So its presence said that the other player's deck holds such a card before they had shown one.
+  2. **Whether they had more to choose from.** After "look at 5, add up to 2", the engine ended the choice by itself once every eligible card was picked, and asked for `done` when one was left. The number of actions told the other player which.
+- **Decision:** both are closed in `engine/`, but only in a game with `GameSetup.entropy` (`isServerGame`). The history goes to a player only if a card that reads it is one they can see or is in their own deck (`historyFor`). A choice of hidden cards with fewer candidates than its limit, or with no limit, waits for `done` (`DecisionState.asksOn`), so the player presses it once more. All other games play, hash and replay as before, so `ENGINE_VERSION` stays: no game with entropy has been played outside tests.
+- **Rejected:** doing it for every game (it would change saved games and the AI's play); removing `hist` in the server (the server sends projections and does not edit them); an exemption in the test (both are real).
+
 ## 2026-12-22 — One device per player in a friend game (owner)
 
 - **Context:** a seat in a friend game is bound to one member token, so to one device, while a member may have several devices in the group.

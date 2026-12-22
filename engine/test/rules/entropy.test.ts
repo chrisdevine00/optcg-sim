@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   appendAction,
+  autoSkip,
   createGame,
   determinize,
   IllegalAction,
@@ -25,10 +26,11 @@ import {
   type GameState,
   type PlayerId,
 } from '../../src/index.ts';
+import { canSee } from '../../src/project.ts';
 import { gameInt, seedStreams } from '../../src/rng.ts';
 import { internals } from '../../src/testing.ts';
 import { cards } from '../fixtures/index.ts';
-import { metaDecks } from '../support/decks.ts';
+import { metaDecks, standardDecksFor } from '../support/decks.ts';
 import { pickAction } from '../support/random-game.ts';
 import { entropyFor } from '../support/seed.ts';
 
@@ -256,5 +258,80 @@ describe('the wide streams', () => {
     }
     // Chi-squared, 35 degrees of freedom: 80 is far past p = 0.0001. The draws are fixed.
     expect(counts.reduce((x, c) => x + (c - 1000) ** 2 / 1000, 0)).toBeLessThan(80);
+  });
+});
+
+// Found by the server's leak property (server/test/leaks.test.ts), which plays each game against a
+// twin with other hidden cards. Other games keep what they did: the goldens and saved records.
+describe('what a server game must not tell', () => {
+  type Decks = GameSetup['decks'];
+  /** Server games between these decks: every step of random play. */
+  function* steps(decks: Decks, seeds: number) {
+    for (let seed = 1; seed <= seeds; seed++) {
+      let g = createGame({ seed, entropy: entropyFor(seed), decks, cards: cards() }).state;
+      let rng = seedRng(seed);
+      for (;;) {
+        const legal = legalActions(g);
+        if (legal.every((a) => a.type === 'concede')) break;
+        let action: Action;
+        [action, rng] = pickAction(legal, rng);
+        const before = g;
+        g = reduce(g, action).state;
+        yield { before, action, after: g };
+      }
+    }
+  }
+
+  it('that every eligible card was picked: an "up to N" choice of hidden cards then waits for `done`', () => {
+    const all = metaDecks();
+    const decks = { p1: all[0]!, p2: all.find((x) => x.main.includes('OP15-101'))! };
+    let met = 0;
+    for (const { before, action, after } of steps(decks, 120)) {
+      const dec = internals(after).decision;
+      if (!dec?.asksOn || dec.picked?.length || !dec.candidates?.length) continue;
+      met++;
+      const pickAll = (g: GameState): GameState =>
+        dec.candidates!.reduce(
+          (s, choice) => reduce(s, { type: 'pick', choice, player: dec.player }).state,
+          g,
+        );
+      const done = pickAll(after);
+      expect(internals(done).decision).toMatchObject({ kind: 'choose', player: dec.player });
+      const left = legalActions(done).filter((a) => a.type !== 'concede');
+      expect(left).toEqual([{ type: 'done', player: dec.player }]);
+      expect(autoSkip(done, { observedByOtherHuman: true })).toBeNull();
+      // In any other game the last pick still ends it.
+      const plain = { ...internals(before), rng: 1, idRng: 1 } as unknown as GameState;
+      const asked = reduce(plain, action).state;
+      expect(internals(asked).decision).not.toHaveProperty('asksOn');
+      expect(internals(pickAll(asked)).decision).not.toMatchObject({ role: dec.role });
+    }
+    expect(met).toBeGreaterThan(2);
+  });
+
+  it('that a deck holds a card that reads the turn’s history, until the player knows of one', () => {
+    const READERS = ['OP16-100', 'ST33-004'];
+    const reads = (deck: { main: string[] }) => deck.main.some((id) => READERS.includes(id));
+    // The first random Standard deck with such a card, against a tournament deck, which has none.
+    let p2;
+    for (let seed = 1; !p2; seed++) p2 = standardDecksFor(seed).find(reads);
+    const decks = { p1: metaDecks()[0]!, p2 };
+    expect(reads(decks.p1)).toBe(false);
+    const met = { withheld: 0, shown: 0 };
+    for (const { after } of steps(decks, 20)) {
+      const s = internals(after);
+      if (!s.hist) continue;
+      const hist = (p: PlayerId) =>
+        (projectForSearch(after, p).skeleton.state as { hist?: unknown }).hist;
+      const seen = Object.keys(s.cards).some(
+        (id) => READERS.includes(s.cards[id]!.card) && canSee(s, id, 'p1'),
+      );
+      expect(hist('p1') !== undefined).toBe(seen);
+      // It is their own deck.
+      expect(hist('p2')).toBeDefined();
+      met[seen ? 'shown' : 'withheld']++;
+    }
+    expect(met.withheld).toBeGreaterThan(10);
+    expect(met.shown).toBeGreaterThan(10);
   });
 });
