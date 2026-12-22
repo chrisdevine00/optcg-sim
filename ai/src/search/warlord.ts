@@ -30,6 +30,7 @@ import {
   otherBias,
   play,
   same,
+  setupAccept,
   simContext,
   toView,
   whyContext,
@@ -513,7 +514,14 @@ export function decide(
   const queued = takeQueue(view, options, mem, setup, seed);
   if (queued) return queued;
   // Mulligan, who goes first, forced moves and the searchless baseline: one rule for every tier.
-  if (kind === 'mulligan' || kind === 'chooseFirst' || setup.searchless || options.length === 1) {
+  // Its own start-of-game "you may" (OP13-079 Imu's search) is taken too (`setupAccept`).
+  if (
+    kind === 'mulligan' ||
+    kind === 'chooseFirst' ||
+    setupAccept(view, options) ||
+    setup.searchless ||
+    options.length === 1
+  ) {
     const d = pirateDecide(
       view,
       { plan: null, defence: null },

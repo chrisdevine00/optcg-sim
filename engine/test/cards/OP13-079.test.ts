@@ -5,7 +5,7 @@ import type { SetFile } from '@optcg/cards';
 import { createGame, queries, validateDeck, type DeckSpec } from '../../src/index.ts';
 import { DefTable } from '../../src/defs.ts';
 import { cards, TestGame } from '../fixtures/index.ts';
-import { dec, expectDecision, hand, none, pick, times, V } from './helpers.ts';
+import { accept, dec, decline, expectDecision, hand, none, pick, times, V } from './helpers.ts';
 import { activate, canPick, game, offeredAb, PLAIN_BLUE } from './helpers-op07g1.ts';
 
 const ID = 'OP13-079';
@@ -89,6 +89,7 @@ describe('OP13-079 Imu: start of the game', () => {
   it('QA-OP13 Q25: after choosing who goes first and before the opening hand, plays up to 1 {Mary Geoise} Stage from the deck, then shuffles', () => {
     const g = newGame([STAGE, STAGE, OTHER_STAGE, NON_MG_STAGE]);
     g.act({ type: 'chooseFirst', goFirst: true });
+    accept(g); // owner 2026-12-21: the player first chooses to search
     expectDecision(g, 'choose', 'p1');
     expect(g.zone('p1', 'hand')).toHaveLength(0); // before the opening hand
     const stageA = g.zone('p1', 'deck').find((c) => c.card === STAGE)!.instance;
@@ -104,17 +105,49 @@ describe('OP13-079 Imu: start of the game', () => {
     expect(g.zone('p1', 'hand')).toHaveLength(5);
   });
 
-  it('"up to 1": the Stage may be left in the deck', () => {
+  const shuffledP1 = (g: TestGame, from: number): number =>
+    g.events.slice(from).filter((e) => e.type === 'Shuffled' && e.player === 'p1').length;
+
+  it('owner 2026-12-21 (OP-13 FAQ): declining to search leaves the deck untouched: no search, no shuffle', () => {
     const g = newGame([STAGE, STAGE]);
     g.act({ type: 'chooseFirst', goFirst: true });
+    expectDecision(g, 'optional', 'p1');
+    const before = g.zone('p1', 'deck').map((c) => c.instance);
+    const mark = g.events.length;
+    decline(g);
+    expect(shuffledP1(g, mark)).toBe(0);
+    expect(g.zone('p1', 'stage')).toHaveLength(0);
+    // nothing was searched: the next decision is the mulligan, not a pick from the deck
+    expect(queries.decision(g.state)).toMatchObject({ kind: 'mulligan' });
+    // the opening hand is the top 5 of the unshuffled deck
+    expect(g.zone('p1', 'hand').map((c) => c.instance)).toEqual(before.slice(0, 5));
+  });
+
+  it('owner 2026-12-21: searching and taking none ("up to 1") still shuffles the deck', () => {
+    const g = newGame([STAGE, STAGE]);
+    g.act({ type: 'chooseFirst', goFirst: true });
+    accept(g);
+    const mark = g.events.length;
     none(g);
     expect(g.zone('p1', 'stage')).toHaveLength(0);
+    expect(shuffledP1(g, mark)).toBe(1);
     expect(queries.decision(g.state)).toMatchObject({ kind: 'mulligan' });
+  });
+
+  it('owner 2026-12-21: searching and playing a Stage shuffles the deck', () => {
+    const g = newGame([STAGE, STAGE]);
+    g.act({ type: 'chooseFirst', goFirst: true });
+    accept(g);
+    const mark = g.events.length;
+    pick(g, [g.zone('p1', 'deck').find((c) => c.card === STAGE)!.instance]);
+    expect(g.zone('p1', 'stage').map((c) => c.card)).toEqual([STAGE]);
+    expect(shuffledP1(g, mark)).toBe(1);
   });
 
   it('with no {Mary Geoise} Stage in the deck nothing is played (the choice is asked on public facts only)', () => {
     const g = newGame([]);
     g.act({ type: 'chooseFirst', goFirst: true });
+    if (dec(g)?.kind === 'optional') accept(g);
     if (dec(g)?.kind === 'choose') none(g);
     expect(g.zone('p1', 'stage')).toHaveLength(0);
     expect(queries.decision(g.state)).toMatchObject({ kind: 'mulligan' });
@@ -129,9 +162,11 @@ describe('OP13-079 Imu: start of the game', () => {
     });
     const g = new TestGame(step.state, step.events);
     g.act({ type: 'chooseFirst', goFirst: true });
-    expectDecision(g, 'choose', 'p1');
+    expectDecision(g, 'optional', 'p1');
+    accept(g);
     pick(g, [g.zone('p1', 'deck').find((c) => c.card === STAGE)!.instance]);
-    expectDecision(g, 'choose', 'p2');
+    expectDecision(g, 'optional', 'p2');
+    accept(g);
     pick(g, [g.zone('p2', 'deck').find((c) => c.card === STAGE)!.instance]);
     expect(g.zone('p1', 'stage')).toHaveLength(1);
     expect(g.zone('p2', 'stage')).toHaveLength(1);

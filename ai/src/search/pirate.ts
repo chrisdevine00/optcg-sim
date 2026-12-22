@@ -1333,6 +1333,16 @@ export function handCounter(s: GameState, me: PlayerId, setup: PirateSetup): num
   return t;
 }
 
+/**
+ * Before the game (`setup` phase), an `optional` decision of the AI's own start-of-game effect is
+ * accepted: OP13-079 Imu's "search your deck?" (owner 2026-12-21). Null otherwise.
+ */
+export function setupAccept(view: SearchView, options: Action[]): Action | null {
+  if (view.turn.phase !== 'setup' || view.decision?.kind !== 'optional') return null;
+  if (view.decision.player !== view.player) return null;
+  return options.find((a) => a.type === 'optional' && a.accept) ?? null;
+}
+
 /** One decision (ARCHITECTURE §4.1 `decide`): follow the turn plan while it holds; search otherwise. */
 export function decide(
   view: SearchView,
@@ -1371,6 +1381,16 @@ export function decide(
       stats: none,
     };
   }
+  // A "you may" of its own start-of-game effect (OP13-079 Imu's search, owner 2026-12-21): always
+  // taken. Before the opening hand there is nothing for a search to weigh it against.
+  const setupMay = setupAccept(view, options);
+  if (setupMay)
+    return {
+      action: setupMay,
+      explanation: explainViewAction(view, setupMay, setup, seed),
+      alternatives: [],
+      stats: none,
+    };
   const battle = (view as ProjectedView).battle;
   const key = battle ? `${view.turn.number}|${battle.attacker}|${battle.target}` : '';
   if (setup.searchless) {

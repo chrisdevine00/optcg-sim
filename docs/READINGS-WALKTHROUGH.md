@@ -63,6 +63,7 @@ There are 377 items: all 376 rows of "Readings taken (every-card project)" in `d
 
 - **Default (what the game does now):** Yes, the deck is shuffled either way. A Stage played this way resolves its own [On Play] before you draw your opening hand.
 - **Other answer:** Shuffle only when a Stage was played.
+- **Owner (2026-12-21):** It depends on whether you searched. Per the OP-13 official FAQ, after turn order is decided you choose whether to search your deck. If you choose not to, nothing is searched and the deck is not shuffled. If you search, you may play none ("up to 1"), and the deck is shuffled whether or not a Stage was played. The game now asks first whether to search.
 
 <small>Sources: QA-OP13 Q25; precedent OP18-117. Test: `engine/test/cards/OP13-079.test.ts`</small>
 

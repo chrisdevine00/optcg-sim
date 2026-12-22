@@ -79,10 +79,17 @@ describe('OP13-079 Imu: deck rule', () => {
 describe('OP13-079 Imu: start of the game', () => {
   const start = (p1Main: string[], p2Main = BASE) =>
     newGame({ p1Leader: IMU, p1Main, p2Leader: IMU, p2Main });
+  /** Owner 2026-12-21 (walk-through OP-13.1): the player first chooses to search the deck. */
+  const search = (g: ReturnType<typeof start>): void => {
+    expect(kind(g)).toBe('optional');
+    act(g, { type: 'optional', accept: true });
+  };
 
   it('after choosing who goes first, the Imu player may play a {Mary Geoise} Stage from the deck', () => {
     const g = start(BASE);
     act(g, { type: 'chooseFirst', goFirst: true });
+    expect(g.decider).toBe('p1');
+    search(g);
     expect(kind(g)).toBe('choose');
     expect(g.decider).toBe('p1');
     // Only the two {Mary Geoise} Stages in the deck are offered, not the Characters.
@@ -95,16 +102,32 @@ describe('OP13-079 Imu: start of the game', () => {
   it('"up to 1": the player may choose nothing and no Stage is played', () => {
     const g = start(BASE);
     act(g, { type: 'chooseFirst', goFirst: true });
+    search(g);
     act(g, { type: 'done' });
     expect(g.zone('p1', 'stage')).toHaveLength(0);
     expect(deck(g, 'p1')).toHaveLength(50);
+  });
+
+  it('owner 2026-12-21: the player may decline to search; no Stage is played and nothing is picked', () => {
+    const g = start(BASE);
+    act(g, { type: 'chooseFirst', goFirst: true });
+    expect(kind(g)).toBe('optional');
+    expect(g.decider).toBe('p1');
+    act(g, { type: 'optional', accept: false });
+    expect(g.zone('p1', 'stage')).toHaveLength(0);
+    // the other Imu player is asked next, not a pick from p1's deck
+    expect(kind(g)).toBe('optional');
+    expect(g.decider).toBe('p2');
   });
 
   it('Q&A: when both players use Imu, the player going first resolves it first, then the other', () => {
     const g = start(BASE);
     act(g, { type: 'chooseFirst', goFirst: true });
     expect(g.decider).toBe('p1');
+    search(g);
     choose(g, [at(g, 'p1', 'deck', STAGE)]);
+    expect(g.decider).toBe('p2');
+    search(g);
     expect(kind(g)).toBe('choose');
     expect(g.decider).toBe('p2');
     choose(g, [at(g, 'p2', 'deck', THRONE)]);
@@ -116,9 +139,10 @@ describe('OP13-079 Imu: start of the game', () => {
   it.fails('Q&A: if the other player goes first, that player resolves it first', () => {
     const g = start(BASE);
     act(g, { type: 'chooseFirst', goFirst: false });
-    expect(kind(g)).toBe('choose');
     const firstToResolve = g.decider;
+    search(g);
     choose(g, [at(g, firstToResolve, 'deck', STAGE)]);
+    search(g);
     choose(g, [at(g, g.decider, 'deck', STAGE)]);
     while (decision(g)?.kind === 'mulligan') act(g, { type: 'mulligan', redraw: false });
     // p1 chose to go second, so p2 plays the first turn and resolves Imu first.
@@ -129,7 +153,9 @@ describe('OP13-079 Imu: start of the game', () => {
   it('Q&A: the Stage is played before the opening hand is drawn (hand is 5 after a kept hand)', () => {
     const g = start(BASE);
     act(g, { type: 'chooseFirst', goFirst: true });
+    search(g);
     choose(g, [at(g, 'p1', 'deck', STAGE)]);
+    search(g);
     choose(g, [at(g, 'p2', 'deck', STAGE)]);
     while (decision(g)?.kind === 'mulligan') act(g, { type: 'mulligan', redraw: false });
     expect(hand(g, 'p1')).toHaveLength(5);
@@ -142,7 +168,8 @@ describe('OP13-079 Imu: start of the game', () => {
     const g = start(NO_STAGE, NO_STAGE);
     act(g, { type: 'chooseFirst', goFirst: true });
     // The engine may ask an empty "up to 1" (nothing to pick) or skip it: either way, nothing is played.
-    while (kind(g) === 'choose') act(g, { type: 'done' });
+    while (kind(g) === 'optional' || kind(g) === 'choose')
+      act(g, kind(g) === 'optional' ? { type: 'optional', accept: true } : { type: 'done' });
     expect(kind(g)).toBe('mulligan');
     expect(g.zone('p1', 'stage')).toHaveLength(0);
   });
