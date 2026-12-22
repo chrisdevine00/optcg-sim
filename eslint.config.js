@@ -217,7 +217,7 @@ export default tseslint.config(
             { group: ['@optcg/ai', '@optcg/ai/*'], message: 'The server does not use ai/.' },
             enginePublicOnly,
             {
-              group: ['**/app/src/**', '!**/app/src/session/**'],
+              group: ['**/app/src/**', '!**/app/src/session', '!**/app/src/session/**'],
               message: 'The server may import only app/src/session/ from the app.',
             },
           ],
