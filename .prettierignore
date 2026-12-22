@@ -10,3 +10,5 @@ PROMPT.md
 package-lock.json
 .claude
 .cache
+server/src/cards.gen.ts
+server/.wrangler

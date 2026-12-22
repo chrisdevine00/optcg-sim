@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "optcg-friends",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-17",
+  "durable_objects": {
+    "bindings": [
+      { "name": "GROUP", "class_name": "GroupRoom" },
+      { "name": "GAME", "class_name": "GameRoom" },
+    ],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GroupRoom", "GameRoom"] }],
+  "vars": { "DATA_VERSION": "dev" },
+  "observability": { "enabled": true },
+}

@@ -22,3 +22,7 @@ app/a11y/results/
 local/
 /rule_manual.pdf
 
+
+# Friend-play server (server/): the generated card bundle input and wrangler's local state
+server/src/cards.gen.ts
+server/.wrangler/
