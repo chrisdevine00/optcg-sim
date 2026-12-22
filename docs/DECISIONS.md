@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-22 — The Play route's cap goes to 220 KB, and a part that does not load never costs the game
+
+- **Context:** playmat mode took the Play route to its 217 KB cap. To stay under it, the hands-on bar and the "bigger screen" page had been moved into chunks of their own. A review blocked those chunks and lost the running game: the route's error page took the board's place, also with playmat mode off, and an unfinished game cannot be resumed.
+- **Decision:** both are back in the main chunk. The route measures 218.1 KB gzip; the 1.2 KB over the last measurement (216.9) is these two, the game's modal, a local error boundary and the playmat mode loader. The cap is 220 KB, which leaves room for the rest of playmat mode and for GitHub's build (about 0.2 KB larger).
+- **What still loads on demand in a game** (the dialogs, Settings over the game, the playmat controls, the coach's sections) has a boundary of its own (`app/src/play/piece.tsx`) that says so and tries again. The board is laid out as a playmat only once its controls are here; until then, and if they fail, it is the normal layout, so there is always an End turn. Vite does not preload these four files (`app/vite.config.ts`): WebKit answers later imports of a file from its failed preload, so trying again could not work on an iPad.
+- **Rejected:** keeping the two lazy behind a boundary (each stands where the player must act: a hands-on game cannot go on without the bar, and nothing can be shown in place of a page that says why there is no board, all for about 1 KB); fetching the files ahead by hand (`fetch` is barred outside the art loader, and preload links fail the same way).
+
 ## 2026-12-22 — The every-card project is done
 
 - **Context:** PLAN Amendment A2 (2026-12-18): every English card released by 2026-12-18 must play fully, in Standard and Extra Regulation, so friends can bring the decks they own.

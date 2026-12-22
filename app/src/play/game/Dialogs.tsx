@@ -4,15 +4,23 @@
  * playmat mode there is no rail: mat/MatDialogs.tsx gives them their places. Opening one moves focus
  * into it; closing returns focus to the element that opened it.
  */
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { certaintyLabel } from '@optcg/ai';
 import type { PlayerId } from '@optcg/engine';
 import type { LogLine } from './text.ts';
 import type { G } from './ui.ts';
 import { TABLE_MODES, getHandsOn, setHandsOn, tableModeOf, withTableMode } from '../handsOn.ts';
 import { lessonName } from '../coach/ExplanationView.tsx';
+import { Modal } from './Modal.tsx';
 import { DISCLAIMER, toggleFullscreen } from '../rail/Rail.tsx';
-import { GameSettings, MatLog, MatSwitch, menuPlace, panelPlace } from '../mat/MatDialogs.tsx';
+import {
+  GameSettings,
+  loadSettings,
+  MatLog,
+  MatSwitch,
+  menuPlace,
+  panelPlace,
+} from '../mat/MatDialogs.tsx';
 
 export type DialogState =
   | null
@@ -106,56 +114,6 @@ export function Dialogs({
       );
     }
   }
-}
-
-export function Modal({
-  title,
-  children,
-  onClose,
-  wide = false,
-  className = '',
-  style,
-  tapAway = false,
-}: {
-  title: string;
-  children: ReactNode;
-  onClose: () => void;
-  wide?: boolean;
-  className?: string;
-  style?: CSSProperties;
-  /** A tap outside closes it. */
-  tapAway?: boolean;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = ref.current;
-    if (d && !d.open) d.showModal();
-    // showModal focuses the first control (the ✕); the dialog's intended button takes focus.
-    d?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
-    return () => d?.close();
-  }, []);
-  return (
-    <dialog
-      ref={ref}
-      className={`modal ${wide ? 'wide' : ''} ${className}`}
-      style={style}
-      aria-labelledby="modal-title"
-      // (Its contents fill it, so a press on the dialog itself is one on the backdrop.)
-      onClick={tapAway ? (e) => e.target === e.currentTarget && onClose() : undefined}
-      onCancel={(e) => {
-        e.preventDefault();
-        onClose();
-      }}
-    >
-      <div className="modal-head">
-        <h2 id="modal-title">{title}</h2>
-        <button type="button" className="iconbtn" aria-label="Close (Escape)" onClick={onClose}>
-          ✕
-        </button>
-      </div>
-      <div className="modal-body">{children}</div>
-    </dialog>
-  );
 }
 
 function TrashViewer({ g, player, onClose }: { g: G; player: PlayerId; onClose: () => void }) {
@@ -403,6 +361,10 @@ function GameMenu({
     ref.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
   }, []);
   const mat = g.L.mat;
+  const onMat = !!mat;
+  useEffect(() => {
+    if (onMat) void loadSettings().catch(() => undefined);
+  }, [onMat]);
   const items: [string, () => void, boolean?][] = [
     ...(mat ? [['Event log…', () => setDialog({ kind: 'matlog' })] as [string, () => void]] : []),
     ['Rewind list…', () => setDialog({ kind: 'rewind' }), !g.ctl.canRewind()],

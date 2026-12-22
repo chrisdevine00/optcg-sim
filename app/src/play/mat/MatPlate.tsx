@@ -1,6 +1,7 @@
 /**
  * The rail's jobs in playmat mode: the menu button in the corner and, on the midline, the last move
- * (which opens the log), End turn and Rewind. The turn and its phases are the board's own midline, drawn in the same band.
+ * (which opens the log), End turn and Rewind. The turn and its phases are the board's own midline,
+ * drawn in the same band.
  */
 import type { ReactNode } from 'react';
 import type { Rect } from '../board/layout.ts';
@@ -29,9 +30,10 @@ export function MatPlate({
   last: string | null;
   /** "Kaido is thinking…", while it is: shown in the last move's place. */
   thinking: string | null;
-  onLog: () => void;
+  /** (Both pass the button: Safari does not focus one that is tapped.) */
+  onLog: (button: HTMLElement) => void;
   menuOpen: boolean;
-  onMenu: () => void;
+  onMenu: (button: HTMLElement) => void;
   /** Rewound, or a puzzle's state. */
   chips: ReactNode;
   endTurn: FootBtn;
@@ -52,7 +54,7 @@ export function MatPlate({
           data-testid="mat-last"
           title="Open the event log"
           aria-haspopup="dialog"
-          onClick={onLog}
+          onClick={(e) => onLog(e.currentTarget)}
         >
           {thinking ? (
             <>

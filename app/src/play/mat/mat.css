@@ -138,3 +138,10 @@
   position: absolute;
   inset: -18px 0 0;
 }
+
+/* A finger's sizes in every dialog opened over the mat, and in the one that says they did not load. */
+.board.mat ~ :is(.modal, .trash-viewer) :is(.btn, .iconbtn, .opt) {
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+}

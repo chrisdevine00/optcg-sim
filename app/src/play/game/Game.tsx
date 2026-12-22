@@ -3,14 +3,13 @@
  * and the keyboard model (board.md, flows.md, accessibility.md).
  */
 import {
-  lazy,
-  Suspense,
   useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
+  type ComponentProps,
   type KeyboardEvent as RKeyboardEvent,
   type MouseEvent as RMouseEvent,
 } from 'react';
@@ -47,7 +46,7 @@ import { GameChips, GameLog, RailHeader } from '../rail/Rail.tsx';
 import '../mat/mat.css';
 import { useInputKind, useInsetProbe, useSafeInsets } from '../mat/viewport.ts';
 import type { MatRects } from '../board/matLayout.ts';
-import { getPlaymatMode, usePlaymatMode } from '../../art/playmatMode.ts';
+import { usePlaymatMode } from '../../art/playmatMode.ts';
 import { CoachPanel, STRIP_H, type CoachMode } from '../coach/Coach.tsx';
 import { BLUNDER_NOTE_ID, BlunderNote, blunderCommitLabel } from '../coach/BlunderNote.tsx';
 import { HintBody, StagedNote } from '../coach/HintSection.tsx';
@@ -73,6 +72,12 @@ import { comboChip, combosFor, combosNow, ownTurn, turnPlan } from '../../train/
 import { activateAbilities, cardMoves, mainMoves } from './moves.ts';
 import { choreZones, clickDoes, type Chore } from './chores.ts';
 import { useHandsOn } from '../handsOn.ts';
+import { lazyPiece, PieceBoundary } from '../piece.tsx';
+import { loadMat, matFailed, useMatControls } from '../mat/loadMat.ts';
+import type { Dialogs } from './Dialogs.tsx';
+import { LoadFailed, Modal } from './Modal.tsx';
+import { ChoreBar } from './ChoreBar.tsx';
+import { SmallScreen } from './SmallScreen.tsx';
 
 /**
  * A tablet in portrait narrower than the board (an 11-inch iPad is 834 px, a mini 744): while a
@@ -84,33 +89,26 @@ import { useHandsOn } from '../handsOn.ts';
 // code loads on the first request and is fetched ahead once the board is idle (bundle headroom,
 // 2026-12-10). Nothing is loaded or rendered while no dialog is open.
 const loadDialogs = () => import('./Dialogs.tsx');
-const DialogsImpl = lazy(() => loadDialogs().then((m) => ({ default: m.Dialogs })));
-function LazyDialogs(props: Parameters<typeof DialogsImpl>[0]) {
+const DialogsPiece = lazyPiece<ComponentProps<typeof Dialogs>>(() =>
+  loadDialogs().then((m) => ({ default: m.Dialogs })),
+);
+function LazyDialogs(props: ComponentProps<typeof Dialogs>) {
   useEffect(() => {
     const t = window.setTimeout(() => void loadDialogs().catch(() => undefined), 2000);
     return () => window.clearTimeout(t);
   }, []);
   if (!props.dialog) return null;
   return (
-    <Suspense fallback={null}>
-      <DialogsImpl {...props} />
-    </Suspense>
+    <DialogsPiece
+      props={props}
+      failed={(again) => (
+        <Modal title="This did not load" onClose={props.onClose}>
+          <LoadFailed text="Your game is still here." onAgain={again} onClose={props.onClose} />
+        </Modal>
+      )}
+    />
   );
 }
-
-/**
- * Playmat mode's plate and menu button, in a chunk other players' page does not carry. With the
- * mode on it loads beside the game, so the controls are there from the first board.
- */
-const loadMat = () => import('../mat/MatPlate.tsx');
-if (getPlaymatMode()) void loadMat().catch(() => undefined);
-const MatPlate = lazy(() => loadMat().then((m) => ({ default: m.MatPlate })));
-
-const SmallScreen = lazy(() => import('./SmallScreen.tsx'));
-
-/** The hands-on table's bar, fetched when a game starts with the hands-on table on. */
-const loadChoreBar = () => import('./ChoreBar.tsx');
-const ChoreBar = lazy(loadChoreBar);
 
 /** `cover`: playmat mode draws to the screen's edges and keeps its controls inside the insets. */
 function useTabletPortraitFit(cover: boolean) {
@@ -254,16 +252,27 @@ export function Game({
   const matMode = usePlaymatMode();
   const matSwitch = playmat && !studyRail && !tutorialOn && !drillSlot;
   const matWanted = matSwitch && matMode;
+  const matControls = useMatControls();
+  const Mat = typeof matControls === 'object' ? matControls : null;
+  const matMissing = matWanted && matControls === 'failed';
+  useEffect(() => {
+    if (matWanted) loadMat();
+  }, [matWanted]);
+  useEffect(() => {
+    if (matMissing) ctl.announce('Playmat mode did not load. The normal layout stays.');
+  }, [ctl, matMissing]);
   const { safe, store } = useSafeInsets(vp.w, vp.h);
   const L = useMemo(
-    () => computeLayout(vp.w, vp.h, matWanted ? { mat: safe } : undefined),
-    [vp.w, vp.h, matWanted, safe],
+    () => computeLayout(vp.w, vp.h, matWanted && Mat ? { mat: safe } : undefined),
+    [vp.w, vp.h, matWanted, Mat, safe],
   );
   const matOn = !!L.mat;
   useTabletPortraitFit(matOn);
   useInsetProbe(matOn, store);
   const input = useInputKind(matOn);
-  useEffect(() => ctl.coach.setOff(matOn), [ctl, matOn]);
+  // (Off from the start: not until the mat's controls are here.)
+  const coachOff = matOn || (matWanted && !Mat && !matMissing);
+  useEffect(() => ctl.coach.setOff(coachOff), [ctl, coachOff]);
   const view = ctl.view();
   const me = ctl.me;
   const opp = other(me);
@@ -279,7 +288,6 @@ export function Game({
   // decision, and the chore bar takes the decision panel's place.
   const handsOn = useHandsOn();
   useEffect(() => {
-    if (handsOn.on) void loadChoreBar().catch(() => undefined);
     ctl.handsOnChanged();
   }, [ctl, handsOn]);
   const choreRun: Chore[] = ctl.choreRun();
@@ -428,6 +436,7 @@ export function Game({
     onNewGame,
     onHome,
     matSwitch,
+    matFailed: matMissing,
     onRematch,
     onReview,
     reviewLabel,
@@ -511,8 +520,10 @@ export function Game({
     }
     run();
   }
-  function openDialog(kind: 'menu' | 'matlog') {
-    rememberFocus();
+  function openDialog(kind: 'menu' | 'matlog', button: HTMLElement) {
+    rememberFocus(button);
+    // The menu has the switch: what it needs is fetched ahead.
+    if (kind === 'menu' && matSwitch && !matWanted) loadMat();
     setDialog({ kind });
   }
   function openRewindList() {
@@ -2278,20 +2289,18 @@ export function Game({
     return h ? `[data-handle="${h}"]` : zid ? `[data-zid="${zid}"]` : '.zone.midline';
   })();
   const choreBar = (float: { board: HTMLElement | null; anchor: string } | undefined) => (
-    <Suspense fallback={null}>
-      <ChoreBar
-        float={float}
-        bounds={{ w: L.boardW, h: L.H }}
-        run={choreRun}
-        left={ctl.pendingChores().length}
-        name={nameOf}
-        top={decTop}
-        height={parts[0] + parts[1] + parts[2]}
-        nudge={choreNudge}
-        onOne={() => ctl.doChore()}
-        onAll={() => ctl.doAllChores()}
-      />
-    </Suspense>
+    <ChoreBar
+      float={float}
+      bounds={{ w: L.boardW, h: L.H }}
+      run={choreRun}
+      left={ctl.pendingChores().length}
+      name={nameOf}
+      top={decTop}
+      height={parts[0] + parts[1] + parts[2]}
+      nudge={choreNudge}
+      onOne={() => ctl.doChore()}
+      onAll={() => ctl.doAllChores()}
+    />
   );
   // Where the prompt sits on the board: beside the card or zone it concerns.
   const onBoardSel = (h: string | undefined | null): string | null =>
@@ -2377,9 +2386,7 @@ export function Game({
           .join(' ')}
       >
         {!L.supported ? (
-          <Suspense fallback={null}>
-            <SmallScreen onHome={onHome} w={vp.w} h={vp.h} />
-          </Suspense>
+          <SmallScreen onHome={onHome} w={vp.w} h={vp.h} />
         ) : (
           <>
             {/* Under the hotseat curtain nothing behind it is reachable or read (review M3-01, M3-07). */}
@@ -2514,9 +2521,10 @@ export function Game({
                 rootRef={setBoardEl}
                 overlay={drag.overlay}
               />
-              {L.mat && (
-                <Suspense fallback={null}>
-                  <MatPlate
+              {Mat && L.mat && (
+                // (Broken, it is as if it had not loaded: the normal layout.)
+                <PieceBoundary failed={() => null} onFail={matFailed}>
+                  <Mat.MatPlate
                     rect={L.mat}
                     last={
                       lastMove
@@ -2528,11 +2536,11 @@ export function Game({
                     {...plateButtons(g, choring, commitLabel, commitDescribedBy)}
                     onCommitIntent={onCommitIntent}
                     menuOpen={dialog?.kind === 'menu'}
-                    onMenu={() => openDialog('menu')}
-                    onLog={() => openDialog('matlog')}
+                    onMenu={(b) => openDialog('menu', b)}
+                    onLog={(b) => openDialog('matlog', b)}
                     note={noted && !floatDec ? <BlunderNote g={g} /> : null}
                   />
-                </Suspense>
+                </PieceBoundary>
               )}
               <div
                 className={
@@ -2648,7 +2656,7 @@ export function Game({
                     }
                     myTurn={view.turn.activePlayer === me}
                     menuOpen={dialog?.kind === 'menu'}
-                    onMenu={() => openDialog('menu')}
+                    onMenu={(b) => openDialog('menu', b)}
                     onHome={onHome}
                     rewound={ctl.session.rewound}
                     puzzle={puzzleChip}

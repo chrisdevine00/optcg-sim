@@ -8,7 +8,7 @@ export function MatMenuButton({
 }: {
   rect: Rect;
   open: boolean;
-  onOpen: () => void;
+  onOpen: (button: HTMLElement) => void;
 }) {
   return (
     <button
@@ -20,7 +20,7 @@ export function MatMenuButton({
       title="Game menu"
       aria-haspopup="menu"
       aria-expanded={open}
-      onClick={onOpen}
+      onClick={(e) => onOpen(e.currentTarget)}
     >
       ≡
     </button>

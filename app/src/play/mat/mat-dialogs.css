@@ -79,9 +79,19 @@
   height: 44px;
   font-size: 16px;
 }
+.mat-log .log-new {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 16px;
+}
 
 .modal.game-settings {
+  /* As wide as its text (68ch), so no strip is left beside it. */
+  width: min(600px, 92vw);
   max-height: 86dvh;
+}
+.game-settings .settings section {
+  max-width: none;
 }
 .game-settings .modal-head {
   position: sticky;
@@ -90,16 +100,36 @@
   background: var(--color-surface-2);
 }
 
-/* A finger's sizes in every dialog opened over the mat. */
-.board.mat ~ :is(.modal, .trash-viewer) :is(.btn, .iconbtn, .opt) {
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-}
 .board.mat ~ .modal .rewind-opt {
   justify-content: flex-start;
 }
 .board.mat ~ .trash-viewer .trash-list .linkbtn {
   min-height: 44px;
   padding-right: 12px;
+}
+.board.mat ~ .game-settings :is(.set-seg label, .set-check label, select, input[type='file']) {
+  min-height: 44px;
+}
+/* (`.input` sets its own height.) */
+.board.mat ~ .game-settings select.input,
+.board.mat ~ .game-settings input[type='file']::file-selector-button {
+  height: 44px;
+}
+.board.mat ~ .game-settings summary {
+  min-height: 44px;
+  line-height: 44px;
+}
+.board.mat ~ .game-settings .set-check label {
+  display: flex;
+  align-items: center;
+}
+/* The mark keeps its size; the finger gets 44 px around it, in line with its label. */
+.board.mat ~ .game-settings .set-check input {
+  position: relative;
+  margin: 12px 4px 0 12px;
+}
+.board.mat ~ .game-settings .set-check input::after {
+  content: '';
+  position: absolute;
+  inset: -14px;
 }

@@ -3,17 +3,20 @@
  * settings over the game, and a place for the panels that otherwise dock in the rail. Loaded with
  * the dialogs (Dialogs.tsx).
  */
-import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { setPlaymatMode, usePlaymatMode } from '../../art/playmatMode.ts';
 import type { MatRects } from '../board/matLayout.ts';
 import { loadProfile, type CoachProfile } from '../coach/profile.ts';
-import { Modal } from '../game/Dialogs.tsx';
+import { LoadFailed, Modal } from '../game/Modal.tsx';
 import type { LogLine } from '../game/text.ts';
 import type { G } from '../game/ui.ts';
+import { lazyPiece } from '../piece.tsx';
 import { GameLog } from '../rail/Rail.tsx';
 import './mat-dialogs.css';
 
-const SettingsRoute = lazy(() => import('../../settings/SettingsRoute.tsx'));
+/** Fetched as the menu opens on the mat, before it can be asked for. */
+export const loadSettings = () => import('../../settings/SettingsRoute.tsx');
+const SettingsBody = lazyPiece(loadSettings);
 
 const GAP = 4;
 
@@ -32,11 +35,16 @@ export function panelPlace({ menu, hold, plate }: MatRects): CSSProperties {
   return { left: hold.x, top, width: 380, height: plate.y - GAP - top };
 }
 
-/** "Playmat mode", and why it is not showing when the window is too small for it. */
+/** "Playmat mode", and why it is on but not showing. */
 export function MatSwitch({ g, onClose }: { g: G; onClose: () => void }) {
   const on = usePlaymatMode();
   const mat = !!g.L.mat;
   const was = useRef(mat);
+  const why = g.L.matFallback
+    ? 'Playmat mode needs a bigger window'
+    : g.matFailed
+      ? 'Playmat mode did not load. Turn it off and on to try again.'
+      : null;
   // The board was laid out again: the menu would now be somewhere else, so it goes.
   useEffect(() => {
     if (mat !== was.current) onClose();
@@ -48,7 +56,7 @@ export function MatSwitch({ g, onClose }: { g: G; onClose: () => void }) {
         role="switch"
         className="mi"
         aria-checked={on}
-        aria-describedby={g.L.matFallback ? 'mat-small' : undefined}
+        aria-describedby={why ? 'mat-why' : undefined}
         onClick={() => {
           setPlaymatMode(!on);
           g.ctl.announce(`Playmat mode ${on ? 'off' : 'on'}.`);
@@ -59,7 +67,7 @@ export function MatSwitch({ g, onClose }: { g: G; onClose: () => void }) {
           {on ? 'On' : 'Off'}
         </span>
       </button>
-      {g.L.matFallback && <p id="mat-small">Playmat mode needs a bigger window</p>}
+      {why && <p id="mat-why">{why}</p>}
     </div>
   );
 }
@@ -132,9 +140,12 @@ export function GameSettings({ g, onClose }: { g: G; onClose: () => void }) {
   };
   return (
     <Modal title="Settings" className="game-settings" wide onClose={close}>
-      <Suspense fallback={null}>
-        <SettingsRoute inGame />
-      </Suspense>
+      <SettingsBody
+        props={{ inGame: true }}
+        failed={(again) => (
+          <LoadFailed text="Settings did not load." onAgain={again} onClose={close} />
+        )}
+      />
     </Modal>
   );
 }

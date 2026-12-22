@@ -70,6 +70,8 @@ export interface G {
   onHome: () => void;
   /** This screen can use playmat mode, so its menu has the switch. */
   matSwitch: boolean;
+  /** It is on, but its controls did not load. */
+  matFailed: boolean;
   onRematch: () => void;
   /** After a game: open its review (a puzzle: go back to the review it came from). */
   onReview?: (() => void) | undefined;

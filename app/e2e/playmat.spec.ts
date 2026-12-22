@@ -462,6 +462,8 @@ for (const [name, size] of [
     await expect(page.locator(`[data-zone="my-chars"].bc[data-card="${name}"]`)).toHaveCount(1);
   });
 
+// A guard, not a proof: the bar was once seen over the last move (a failed screenshot run), but this
+// position also passes without the rule that keeps it off (`.mat-last-row` in Game.tsx).
 test('upright: a defense on a Character leaves the last move to be tapped', async ({ page }) => {
   const s = structuredClone(SCENARIOS['defend']!);
   s.p1.leader = 'OP17-039';
@@ -716,6 +718,126 @@ test('Settings opens over the game and has the same switch', async ({ page }) =>
   await expect(page.locator('[data-blunder]')).toHaveCount(1);
   const saved = await page.evaluate(() => window.localStorage.getItem('optcg.coach.v1'));
   expect(JSON.parse(saved!)).toMatchObject({ blunder: true });
+});
+
+/** The settings, opened over the game. */
+const openSettings = async (page: Page) => {
+  await openMenu(page);
+  await page.getByRole('menuitem', { name: 'Settings…' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Settings' });
+  await expect(sheet.getByRole('heading', { name: 'Look' })).toBeVisible();
+  return sheet;
+};
+
+test('Settings over the game: what is meant for something in it does not close it', async ({
+  page,
+}) => {
+  await matGame(page, LATE);
+  const sheet = await openSettings(page);
+  // Escape in the deck preview closes the preview.
+  const open = sheet.getByTestId('deck-preview-open');
+  await open.click();
+  const preview = page.locator('dialog.pv');
+  await expect(preview).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(preview).toHaveCount(0);
+  await expect(sheet).toBeVisible();
+  await expect(open).toBeFocused();
+  // A file picker put away without a file sends `cancel` up from the input.
+  for (const input of await sheet.locator('input[type="file"]').all())
+    await input.dispatchEvent('cancel', { bubbles: true });
+  await expect(sheet).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+});
+
+for (const [name, size] of [
+  ['sideways', SIDEWAYS],
+  ['upright', UPRIGHT],
+] as const)
+  test(`${name}: Settings over the game is sized for a finger, and fills its dialog`, async ({
+    page,
+  }) => {
+    await matGame(page, LATE, size, {
+      'optcg.handson.v1': JSON.stringify({ on: true }),
+      'optcg.coach.v1': JSON.stringify({ muted: ['lethal'] }),
+    });
+    const sheet = await openSettings(page);
+    await sheet.getByRole('button', { name: 'Customize' }).click();
+    await expect(sheet.locator('.set-handson-groups')).toBeVisible();
+    // What a finger can land on for each control: its own box, its label's, or its hit area.
+    const small = await sheet.evaluate((root) => {
+      const out: string[] = [];
+      const controls = root.querySelectorAll<HTMLElement>(
+        'button, a, summary, select, input:not([type="radio"]), .set-seg label, .set-check label',
+      );
+      for (const el of controls) {
+        el.scrollIntoView({ block: 'center' });
+        const r = el.getBoundingClientRect();
+        const x = r.left + Math.min(r.width / 2, 20);
+        const y = r.top + r.height / 2;
+        const mine = (px: number, py: number) => {
+          const at = document.elementFromPoint(px, py);
+          return !!at && (at === el || el.contains(at));
+        };
+        let high = 0;
+        for (let d = -40; d <= 40; d++) if (mine(x, y + d)) high++;
+        let wide = 0;
+        if (r.width >= 44) wide = 44;
+        else for (let d = -40; d <= 40; d++) if (mine(x + d, y)) wide++;
+        // (Counted in whole pixels, so an edge between two may lose one.)
+        if (high < 43 || wide < 43)
+          out.push(`${el.tagName} ${el.id || el.textContent?.slice(0, 30)}: ${wide} x ${high}`);
+      }
+      return [controls.length, out] as const;
+    });
+    expect(small[0]).toBeGreaterThan(20);
+    expect(small[1]).toEqual([]);
+    // No empty strip beside the sections.
+    const body = await box(sheet.locator('.modal-body'));
+    const section = await box(sheet.locator('section').first());
+    expect(body.x + body.width - (section.x + section.width)).toBeLessThan(24);
+  });
+
+test('the focus goes back to a control that was tapped in Safari, which does not focus it', async ({
+  page,
+}) => {
+  await matGame(page, LATE);
+  // As WebKit does: a press on a button leaves the focus where it was.
+  await page.evaluate(() =>
+    document.addEventListener('mousedown', (e) => {
+      if ((e.target as Element).closest('button')) e.preventDefault();
+    }),
+  );
+  await page.getByTestId('mat-last').click();
+  await expect(page.getByRole('dialog', { name: 'Event log' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('mat-last')).toBeFocused();
+  await openMenu(page);
+  await page.keyboard.press('Escape');
+  await expect(menuButton(page)).toBeFocused();
+  await openSettings(page);
+  await page.keyboard.press('Escape');
+  await expect(menuButton(page)).toBeFocused();
+});
+
+test('new lines while the log is scrolled back: the button to them is sized for a finger', async ({
+  page,
+}) => {
+  await matGame(page, 'scenario=late&seed=7&speed=1');
+  for (let i = 0; i < 7; i++) await giveDon(page);
+  await page.getByTestId('end-turn').click();
+  await expect(page.locator('.mid-turn')).toContainText('Opponent’s turn');
+  await page.getByTestId('mat-last').click();
+  const log = page.getByRole('dialog', { name: 'Event log' });
+  await log.locator('.log-list').evaluate((e) => (e.scrollTop = 0));
+  const fresh = log.locator('.log-new');
+  await expect(fresh).toBeVisible();
+  const b = await box(fresh);
+  expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44);
+  expect(inside(b, await box(log))).toBe(true);
+  await fresh.click();
+  await expect(fresh).toHaveCount(0);
 });
 
 test('the Settings page has the switch, and a game follows it', async ({ page }) => {

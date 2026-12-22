@@ -7,7 +7,7 @@ import { describeRun, type Chore } from './chores.ts';
  * The hands-on table's bar (owner, 2026-12-07): the step in hand, how to do it on the board, and
  * the keyboard path (WCAG 2.5.7): "Do it" does one step, "Do the rest" every step left.
  */
-export default function ChoreBar({
+export function ChoreBar({
   run,
   left,
   name,

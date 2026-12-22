@@ -67,7 +67,7 @@ export function RailHeader({
   noticeH: number;
   turnChip: string;
   myTurn: boolean;
-  onMenu: () => void;
+  onMenu: (button: HTMLElement) => void;
   menuOpen: boolean;
   onHome: () => void;
   rewound: boolean;
@@ -86,7 +86,7 @@ export function RailHeader({
           title="Game menu"
           aria-haspopup="menu"
           aria-expanded={menuOpen}
-          onClick={onMenu}
+          onClick={(e) => onMenu(e.currentTarget)}
         >
           ≡
         </button>
