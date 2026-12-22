@@ -23,7 +23,7 @@
 - Preference: localStorage, pattern of `app/src/art/hintOutlines.ts`. Default on iff `navigator.maxTouchPoints > 0` and short screen side ≥ 700 px; once set it is stored and wins.
 - Safe areas: `viewport-fit=cover`; End turn, Rewind and ≡ inside `env(safe-area-inset-*)`.
 - Copy: American English, plain words. Fallback note text is exactly "Playmat mode needs a bigger window". Menu switch label "Playmat mode".
-- Commit trailer: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Stage named paths only. Do not change the git email. Never touch `claude-code-prompt-design-revisions-2026-12-09.md`.
+- Commit trailer: `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`. Stage named paths only. Do not change the git email. Never touch `claude-code-prompt-design-revisions-2026-12-09.md`.
 - Browser tests use a `reviewN.localhost` host (`review14` is next free), never `localhost:5173` (the owner's saved sealed event).
 - Run `npm ci` in this worktree before anything (do not symlink `node_modules`).
 
@@ -38,6 +38,22 @@ Failure modes the spec implies that no feature task would otherwise test, most l
 5. **Hold on hidden things** (face-down Life, opponent's hand, either Deck, a face-down reveal) shows nothing and still allows a drag/tap (Task 9).
 
 Each has its test inside the named task.
+
+---
+
+## Rulings from the pre-flight scan (these win over the task text below)
+
+1. **`matOn` is not circular.** `matWanted` = `playmat` prop ∧ `usePlaymatMode()` ∧ not study, tutorial or drill. `L = computeLayout(w, h, matWanted ? { mat: safe } : undefined)`. `matOn = !!L.mat`. The fallback is `L.matFallback`.
+2. **Upright, a rested card would overlap its neighbor.** The approved mockup has 158 × 221 cards in columns about 200 px apart, and a rested card is drawn 221 px wide. So `Layout` gets `restScale?: number` (absent = 1): upright, a rested card is drawn turned **and** scaled to fit its column with the tag gutter kept, `min(1, (pitch - gap - tagGutter) / h)`. Upright slots are column-wide, not `h × h`; `Board` centers or left-aligns the card in the slot so the tags beside it fit in a gutter of at least 16 px. Sideways keeps today's `h`-wide slots, gutter and full-size rested cards, which fit.
+3. **Upright size targets.** Today's upright card is 94 px at both sizes. Test: at least 1.6 times at 1024 × 1473 (aim 158 px), at least 1.4 times at 1024 × 1366. Sideways today is 83, 84 and 97 px at 1180 × 820, 1194 × 834 and 1366 × 1024; aim for 1.2 times, assert larger, record the real numbers.
+4. **Sideways geometry.** Your left column holds the cost area (beside your Characters), the DON!! deck and your Life (beside your Leader row). "Under your Life" in the spec means this column; exact order is the builder's. The opponent's side stays mirrored (owner's D3, 2026-12-10): their Life on the right, their Deck and Trash on the left.
+5. **`viewport-fit=cover` is set at run time, only while the mat is on**, by the hook that sets `width=1024`, and removed when it goes off or the game unmounts. `app/index.html` is not changed, so every other screen stays as it is.
+6. **The `playmat` prop** is passed by `PlayRoute` (AI and hotseat) and `WatchRoute`. Friend play gets it when its route lands; its session is told by note, and its files are not edited here.
+7. **Browser tests** use the Playwright config's own server and fresh contexts, which never touch the owner's saved event. The `review14.localhost` host is for hand-driven checks only.
+8. **Baselines** need a push (they are made by a CI workflow), so Task 12 commits the visual specs only; the baselines wait for the owner's OK to push.
+9. **Review Focus tasks:** rotation is Task 10; result, Task 7; hotseat veil, Task 6; opponent's turn, Task 5; hold on hidden cards, Task 8.
+10. **Commit trailer** names the current model: `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
+11. Dialogs that place themselves by the rail (game menu, trash viewer, Why, rewind list, drag layer) must place themselves on the mat when `L.mat` is set. Task 6 owns this.
 
 ---
 
