@@ -215,6 +215,10 @@ export class GameRoom extends DurableObject<Env> {
     this.store.write({ seen: Date.now() });
     if (stamp.engine !== ENGINE_VERSION || stamp.data !== this.env.DATA_VERSION)
       return this.refuse(ws, 'update-required');
+    // Its first connection, so the seat was away until now. Another device, or this one saying hello
+    // again, changes nothing.
+    if (this.socketsOf(seat).length === 0)
+      this.store.write({ here: { ...this.store.read('here'), [seat]: Date.now() } });
     ws.serializeAttachment({ seat });
     // Before both decks are in there is nothing to show yet.
     if (!this.store.read('setup')) return;
@@ -378,11 +382,21 @@ export class GameRoom extends DurableObject<Env> {
 
   /** What `clock` says was told, to those of `sockets` that are the waiting seat's. */
   private sendWaiting(sockets: WebSocket[]): void {
-    const { decider, since, told } = this.store.read('clock')!;
+    const { decider, told } = this.store.read('clock')!;
+    const since = this.waitingSince();
     const { name } = this.store.read('seats')![decider];
     for (const ws of sockets)
       if (seatOf(ws) === other(decider))
         send(ws, { t: 'waiting', for: name, connected: told!, since, now: Date.now() });
+  }
+
+  /**
+   * When the wait of the seat that is not deciding began: with the decision, or when that seat came
+   * back, if that was later. Time a player was away is not time they waited.
+   */
+  private waitingSince(): number {
+    const { decider, since } = this.store.read('clock')!;
+    return Math.max(since, this.store.read('here')?.[other(decider)] ?? since);
   }
 
   private end(ws: WebSocket, seat: PlayerId, lookup: CardLookup): void {
@@ -393,8 +407,8 @@ export class GameRoom extends DurableObject<Env> {
     if (this.store.read('over')) return send(ws, this.overMsg());
     const session = this.running(ws, lookup);
     if (!session) return;
-    const { decider, since } = this.store.read('clock')!;
-    if (seat === decider || Date.now() < since + WAIT_BEFORE_END_MS)
+    const { decider } = this.store.read('clock')!;
+    if (seat === decider || Date.now() < this.waitingSince() + WAIT_BEFORE_END_MS)
       return this.refuse(ws, 'not-yet');
     this.finish('ended', session);
   }

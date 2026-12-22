@@ -7,7 +7,7 @@ import type { RoomStore } from './room-store.ts';
 
 /** The decider has not acted for this long: the other player is told. */
 export const IDLE_MS = 10_000;
-/** A player who has waited this long for the other may end the game. */
+/** A player who was here for this long while the other had to decide may end the game. */
 export const WAIT_BEFORE_END_MS = 180_000;
 /** A finished game is deleted this long after its end, any other after nobody came near it. */
 export const KEPT_MS = 7 * 24 * 60 * 60 * 1000;

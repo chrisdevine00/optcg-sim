@@ -24,9 +24,11 @@ import {
   pass,
   playOn,
   random,
+  stamp,
   startGame,
   step,
   stored,
+  TOKENS,
   type Room,
   type Table,
 } from './support/room.ts';
@@ -215,6 +217,105 @@ describe('ending a game', () => {
     const { b } = roles(t);
     t[b].send({ t: 'end' });
     await t[b].refused('not-yet');
+  });
+
+  /** `b` is refused now and until 3 minutes after `since`, which is what they are told; then not. */
+  async function endsAfter(t: Table, b: Seat, since: number): Promise<void> {
+    t[b].send({ t: 'end' });
+    await t[b].refused('not-yet');
+    // A second before, and then the moment itself.
+    pass(since + WAIT_BEFORE_END_MS - 1000 - Date.now());
+    t[b].send({ t: 'end' });
+    await t[b].refused('not-yet');
+    pass(since + WAIT_BEFORE_END_MS - Date.now());
+    t[b].send({ t: 'end' });
+    expect(await t[b].get('over')).toMatchObject({ reason: 'ended' });
+  }
+
+  it('both leave: the first back is told at once, and has 3 minutes of their own to wait', async () => {
+    const t = await startGame();
+    const { a, b } = roles(t);
+    const began = (await stored<{ since: number }>(t, 'clock'))!.since;
+    await sleep(t);
+    pass(2 * WAIT_BEFORE_END_MS);
+    const back = Date.now();
+    t[b] = await Client.join(t.id, b);
+    const told = await t[b].get('state').then(() => t[b].get('waiting'));
+    expect(told).toMatchObject({ for: NAME[a], connected: false });
+    expect(told.since).toBeGreaterThanOrEqual(back);
+    expect(told.since).toBeGreaterThan(began);
+    expect(told.now - told.since).toBeLessThan(5000);
+    await endsAfter(t, b, told.since);
+  });
+
+  it('the waiting player drops and returns while the decider stays: their wait starts again', async () => {
+    const t = await startGame();
+    const { a, b } = roles(t);
+    pass(WAIT_BEFORE_END_MS - 60_000);
+    await runDurableObjectAlarm(t.stub);
+    const before = await t[b].get('waiting');
+    t[b].close();
+    await vi.waitFor(async () =>
+      expect(
+        await runInDurableObject(
+          t.stub,
+          (_r, s) => s.getWebSockets().filter((ws) => ws.readyState === WebSocket.OPEN).length,
+        ),
+      ).toBe(1),
+    );
+    pass(60_000);
+    const back = Date.now();
+    t[b] = await Client.join(t.id, b);
+    await t[b].get('state');
+    // The decider was idle from the start of the decision, so this comes at once.
+    const told = await t[b].get('waiting');
+    expect(told).toMatchObject({ for: NAME[a], connected: true });
+    expect(told.since).toBeGreaterThanOrEqual(back);
+    expect(told.since).toBeGreaterThan(before.since);
+    await endsAfter(t, b, told.since);
+  });
+
+  it('a second tab, an eviction and a repeated hello do not start the wait again', async () => {
+    const t = await startGame();
+    const { b } = roles(t);
+    const { since } = (await stored<{ since: number }>(t, 'clock'))!;
+    pass(60_000);
+    await runDurableObjectAlarm(t.stub);
+    expect(await t[b].get('waiting')).toMatchObject({ since });
+    // One tab opens beside the first, which then closes; the room wakes with the second attached.
+    const tab = await Client.join(t.id, b);
+    await tab.get('state');
+    expect(await tab.get('waiting')).toMatchObject({ since });
+    t[b].close();
+    await tab.quiet();
+    await evictDurableObject(t.stub);
+    pass(60_000);
+    tab.send({ t: 'hello', token: TOKENS[b], stamp: stamp() });
+    await tab.get('state');
+    expect(await tab.get('waiting')).toMatchObject({ since });
+    t[b] = tab;
+    await endsAfter(t, b, since);
+  });
+
+  it('a wait that began on return is over with the decision', async () => {
+    const t = await startGame();
+    const { a, b } = roles(t);
+    t[b].close();
+    await t[a].quiet();
+    pass(60_000);
+    t[b] = await Client.join(t.id, b);
+    await t[b].get('state');
+    const { since: returned } = await t[b].get('waiting');
+    pass(60_000);
+    for (let i = 0; i < 40 && t.now.p1.decider !== b; i++) await step(t);
+    expect(t.now.p1.decider).toBe(b);
+    // The other seat waits now, from the start of this decision.
+    const { since } = (await stored<{ since: number }>(t, 'clock'))!;
+    expect(since).toBeGreaterThanOrEqual(returned + 60_000);
+    pass(IDLE_MS);
+    await runDurableObjectAlarm(t.stub);
+    expect(await t[a].get('waiting')).toMatchObject({ for: NAME[b], since });
+    await endsAfter(t, a, since);
   });
 
   it.each(['end first', 'move first'])(

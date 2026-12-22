@@ -65,6 +65,11 @@ export interface Stored extends Omit<RoomInit, 'decks'> {
   createdAt: number;
   /** When a player last connected or sent anything. */
   seen: number;
+  /**
+   * When each seat last came back from having no connection. Kept after it leaves, and through a
+   * sleep: a room that wakes with the socket still there has not lost its player.
+   */
+  here: Partial<Record<PlayerId, number>>;
   decks: Partial<Record<PlayerId, DeckSpec>>;
   /** Sealed: kept for a rematch. */
   pools: Partial<Record<PlayerId, CardId[]>>;

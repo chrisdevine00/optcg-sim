@@ -108,8 +108,9 @@ export type GameServerMsg =
   | { t: 'state'; seat: PlayerId; snapshot: SeatSnapshot }
   /**
    * To the seat that is not deciding: the decider is away, or has not acted for 10 seconds. It holds
-   * until a `state` with another `actionCount`, or `over`. `since` is when the decision began and
-   * `now` when this was sent, both by the server's clock, which decides when `end` is allowed.
+   * until a `state` with another `actionCount`, or `over`. `since` is when this seat's wait began:
+   * with the decision, or when the seat last came back from having no connection, if that was later.
+   * `now` is when this was sent. Both are the server's clock: `end` is allowed 3 minutes after `since`.
    */
   | { t: 'waiting'; for: string; connected: boolean; since: number; now: number }
   /** To the seat that must answer. Also repeated to either seat that comes back or asks meanwhile. */
