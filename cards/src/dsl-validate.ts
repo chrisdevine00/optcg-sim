@@ -2388,7 +2388,7 @@ function timing(c: Ctx, path: string, v: unknown): void {
     drawn: ['outsideDrawPhase'],
     lifeRemoved: ['to'],
     koed: ['inBattleWith'],
-    battleEnded: ['battledWith'],
+    battleEnded: ['battledWith', 'orKOd'],
     battling: ['with'],
     donGiven: ['to'],
   };
@@ -2471,6 +2471,7 @@ function timing(c: Ctx, path: string, v: unknown): void {
     // OP-04 wave G1: the opponent's Character this card battled, read at the end of the battle.
     if (v.battledWith === undefined) err(c, path, 'a battleEnded event needs battledWith');
     else filter(c, `${path}.battledWith`, v.battledWith);
+    if (v.orKOd !== undefined && v.orKOd !== true) err(c, `${path}.orKOd`, 'orKOd must be true');
   } else if (v.event === 'battling') {
     // ST-01-09 wave G1: the other card of this card's battle, read at the end of the Block Step.
     if (v.with === undefined) err(c, path, 'a battling event needs "with"');

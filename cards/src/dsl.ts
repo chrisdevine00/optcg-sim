@@ -223,9 +223,10 @@ export type AutoTiming =
    * or the attack target (a blocker included), and the other card of the battle is an opponent's
    * Character still on the field that matches `battledWith`, read then. That card is the event's
    * subject (`lki: 'subject'`, D9); a Character K.O.'d in the battle is already in the trash and
-   * does not match (QA-OP04 Q34).
+   * does not match (QA-OP04 Q34). `orKOd`: the attacker's opponent's Character K.O.'d by this
+   * battle matches too, read in the trash (ST02-010; owner ST-02.1, 2026-12-21, QA-ST01-04 Q27).
    */
-  | { event: 'battleEnded'; battledWith: Filter }
+  | { event: 'battleEnded'; battledWith: Filter; orKOd?: true }
   /**
    * "When this Character battles <Strike> attribute Characters" (ST-01-09 wave G1, ST05-010; owner,
    * ST-05.1, 2026-12-21): once per battle. As the attacker, at the [When Attacking] timing, read on

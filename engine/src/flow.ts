@@ -1060,6 +1060,8 @@ function runKo(d: Draft, f: Extract<Frame, { f: 'ko' }>): void {
   if (d.s.defs[c.card]!.category === 'Character') recordKo(d, owner);
   const lki = lastKnown(d, f.card, f.cause);
   const nid = leaveField(d, f.card, 'trash', f.cause);
+  // The battle remembers its target K.O.'d by the battle (`battleEnded.orKOd`, owner ST-02.1).
+  if (f.cause.kind === 'battle' && d.s.battle?.target === f.card) d.s.battle.targetKOd = nid;
   pop(d);
   // The `ko` action that pushed this K.O. learns that it happened, for its "If you do".
   if (f.tok !== undefined) {
@@ -1505,7 +1507,9 @@ type TimingMatch = (when: AutoTiming, card: InstanceId, controller: PlayerId) =>
  * Nothing is fired, and nothing in the state changes, when neither card has such a timing.
  */
 function fireBattleEnded(d: Draft, attacker: InstanceId, target: InstanceId): void {
-  const otherOf = (id: InstanceId) => (id === attacker ? target : attacker);
+  // A target K.O.'d by the battle is read in the trash, by `orKOd` timings only (owner, ST-02.1).
+  const kod = d.s.battle?.targetKOd;
+  const otherOf = (id: InstanceId) => (id === attacker ? (kod ?? target) : attacker);
   fire(
     d,
     [d.s.active, other(d.s.active)],
@@ -1516,6 +1520,13 @@ function fireBattleEnded(d: Draft, attacker: InstanceId, target: InstanceId): vo
     (w, card, p) => {
       if (typeof w !== 'object' || w.event !== 'battleEnded') return false;
       const o = d.s.cards[otherOf(card)];
+      if (card === attacker && kod !== undefined)
+        return (
+          w.orKOd === true &&
+          !!o &&
+          o.owner !== p &&
+          matches({ s: d.s, you: p, self: card, live: true }, kod, w.battledWith)
+        );
       return (
         !!o &&
         o.zone === 'characters' &&

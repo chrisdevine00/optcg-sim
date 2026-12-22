@@ -575,6 +575,8 @@ export interface Battle {
   blocker: InstanceId | null;
   /** Did the attacker win the Damage Step (for "if this battles" checks later). */
   attackerWon: boolean | null;
+  /** The target Character K.O.'d by this battle, by its new id in the trash (`battleEnded.orKOd`). */
+  targetKOd?: InstanceId;
   /**
    * Projection keys of the attacker and the current target, taken while they were on the field, so
    * `BattleEnded` maps to the handles the players saw even after a K.O. made a new object (M2-17).
