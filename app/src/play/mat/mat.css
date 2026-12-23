@@ -156,6 +156,7 @@
 }
 /* A finger's sizes. */
 .board.mat ~ .decision :is(.btn, .opts.col .opt, .lane .opt),
+.board.mat ~ .actionbar .mi,
 .board.mat ~ .popmenu.count .btn,
 .board.mat .spread-foot .btn,
 .board.mat > .spread-back {

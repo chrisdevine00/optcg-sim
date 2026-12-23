@@ -5,6 +5,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { chooseAttack, nextDecision, startGame } from './game-support.ts';
 import { SCENARIOS } from '../src/play/setup/scenarios.ts';
+import { settledBox } from './support/drag.ts';
 import { BOTH, box, hit, inside, matGame, openMat, SIDEWAYS } from './support/mat.ts';
 
 const json = (s: unknown) =>
@@ -727,6 +728,9 @@ for (const [name, size] of BOTH) {
       // Tapped, it says so before it is wasted, and again when it is activated.
       await touch(lit);
       const bar = page.locator('.actionbar.event');
+      await settledBox(bar);
+      for (const m of await bar.getByRole('menuitem').all())
+        expect((await box(m)).height).toBeGreaterThan(43.5);
       await expect(bar).toContainText('can’t pay its cost now');
       await bar.locator('#bar-event').tap();
       await expect(page.locator('.mat-toast.why')).toContainText('its cost can’t be paid');

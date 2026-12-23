@@ -6,6 +6,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { SCENARIOS } from '../src/play/setup/scenarios.ts';
 import { chooseAttack, nextDecision, serveArt, startGame } from './game-support.ts';
 import { settledBox } from './support/drag.ts';
+import { spotOn } from './support/finger.ts';
 import { box, hit, inside, matGame, SIDEWAYS, UPRIGHT, type Box } from './support/mat.ts';
 
 const DISCLAIMER =
@@ -1040,4 +1041,54 @@ for (const size of [
     // It takes its own press.
     await page.mouse.click(b.x + b.width / 2, b.y + 2);
     await expect(page.locator('.bc.bc-spread').first()).toBeVisible();
+  });
+
+for (const size of [
+  SIDEWAYS,
+  UPRIGHT,
+  { width: 1133, height: 744 },
+  { width: 1024, height: 768 },
+  { width: 834, height: 1112 },
+])
+  test(`${size.width}x${size.height}: a card’s bar is sized for a finger, off its card and the plate`, async ({
+    page,
+  }) => {
+    const s = structuredClone(SCENARIOS['late']!);
+    // A Leader with an ability of its own, so with the most buttons.
+    s.p1.leader = 'OP12-081';
+    s.p1.characters = ['OP17-040', 'OP17-044', 'OP17-040', 'OP17-044', 'OP17-040'];
+    await matGame(
+      page,
+      `scenario=json:${Buffer.from(JSON.stringify(s)).toString('base64url')}&seed=7&speed=step`,
+      size,
+    );
+    const bar = page.locator('.actionbar');
+    const plate = page.locator('.mat-btn, .mat-last-row, .mat-menu');
+    for (const [zone, n] of [
+      ['my-row', 1],
+      ['my-chars', 5],
+      ['hand', 5],
+    ] as const) {
+      const cards = page.locator(`[data-zone="${zone}"]:is(.bc-leader, .bc-characters, .bc-hand)`);
+      await expect(cards).toHaveCount(n);
+      for (let i = 0; i < n; i++) {
+        const card = cards.nth(i);
+        // (Where the card itself is on top: the one beside it may be raised over it.)
+        const at = await spotOn(card);
+        await page.mouse.click(at.x, at.y);
+        await expect(card).toHaveClass(/selected/);
+        await settledBox(bar);
+        const b = await box(bar);
+        const what = `${zone} ${i}`;
+        expect(inside(b, { x: 0, y: 0, ...size }), what).toBe(true);
+        for (const c of [card, ...(await plate.all())])
+          expect(hit(b, await box(c)), `${what} over ${await c.getAttribute('class')}`).toBe(false);
+        for (const m of await bar.getByRole('menuitem').all()) {
+          const { width, height } = await box(m);
+          expect(Math.min(width, height), `${what}: ${await m.innerText()}`).toBeGreaterThan(43.5);
+        }
+        await page.keyboard.press('Escape');
+        await expect(bar).toHaveCount(0);
+      }
+    }
   });
