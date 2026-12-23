@@ -60,7 +60,7 @@ export async function turn(page: Page, to: Size) {
 
 /**
  * What is wrong with the layout: a control or a panel that is cut off, or under the status bar or the
- * home indicator; a prompt over a card it is about, over a card to be tapped, or over the plate.
+ * home indicator; a prompt over a face-up card on the board or over the plate.
  */
 export const wrong = (page: Page) =>
   page.evaluate((safe) => {
@@ -90,10 +90,13 @@ export const wrong = (page: Page) =>
       out.push('the page scrolls');
     const hit = (a: DOMRect, b: DOMRect) =>
       a.x < b.right - 0.5 && b.x < a.right - 0.5 && a.y < b.bottom - 0.5 && b.y < a.bottom - 0.5;
+    // What a prompt may be over, by name:
+    // - the bottom sheet, your side of the board: it is where the cards to choose from are;
+    // - a page under 1024 px wide, a card that cannot be tapped and is not in the battle. No iPad's page
+    //   is: upright, one that narrow is laid out 1024 px wide.
+    const cards = W < 1024 ? '.bc.legal, .bc.selected, .bc.battle' : '.bc';
     for (const p of shown('#decision.floating:not(.sheet)'))
-      for (const c of shown(
-        '.mat-btn, .mat-last-row, .mat-menu, .actionbar, .bc.legal, .bc.selected, .bc.battle, .hand-veil',
-      ))
+      for (const c of shown(`.mat-btn, .mat-last-row, .mat-menu, .actionbar, .hand-veil, ${cards}`))
         if (!p.contains(c) && hit(box(p), box(c))) out.push(`the prompt is over ${name(c)}`);
     return out;
   }, INSETS);

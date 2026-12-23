@@ -94,7 +94,13 @@ export function MatHold({ g }: { g: G }) {
     const down = (e: PointerEvent) => {
       // The click of the last lift has come by now, or never will.
       noSwallow();
-      if (gone || e.pointerType !== 'touch') return;
+      if (gone) {
+        // The held finger has lifted, and its end never came: nothing is left to wait for.
+        if (e.isPrimary) spent = null;
+        stopIfDone();
+        return;
+      }
+      if (e.pointerType !== 'touch') return;
       end();
       if (!e.isPrimary) return;
       spent = null;

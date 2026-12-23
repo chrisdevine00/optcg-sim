@@ -119,6 +119,7 @@ describe('a spot for a floating box', () => {
     hard: Box[];
     busy: Box[];
     soft: Box[];
+    shrinks: boolean;
   };
   // The board is not at the page's corner.
   const page = (b: Box) => ({ x: b.x + 30, y: b.y + 20, width: b.w, height: b.h }) as DOMRect;
@@ -149,6 +150,7 @@ describe('a spot for a floating box', () => {
     bounds: { w: 1000, h: 800 },
     keep: null,
     settling: false,
+    shrinks: true,
   };
   const over = (s: { left: number; top: number; maxH?: number } | null, b: Box) =>
     s!.left < b.x + b.w &&
@@ -193,6 +195,33 @@ describe('a spot for a floating box', () => {
     // When there is no such gap at all it is as it was, whole at the top.
     const none = beside({ ...base, h: 260, hard: busy, busy });
     expect(none).toEqual({ left: 350, top: 4 });
+  });
+
+  it.each([
+    ['beside', beside],
+    ['over the midline', centre],
+  ])('is whole, or over a card, when it cannot be made lower: %s', (_, find) => {
+    // 210 high is the most room there is above the cards; with buttons too, there is none.
+    const busy = [{ x: 0, y: 214, w: 1000, h: 586 }];
+    const hard = [
+      { x: 0, y: 0, w: 1000, h: 100 },
+      { x: 0, y: 330, w: 1000, h: 470 },
+    ];
+    for (const q of [{ busy }, { busy: [{ x: 0, y: 0, w: 1000, h: 800 }], hard }]) {
+      expect(find({ ...base, ...q, h: 260 }).maxH).toBeDefined();
+      expect(find({ ...base, ...q, h: 260, shrinks: false }).maxH).toBeUndefined();
+    }
+  });
+
+  it('over the midline, moves aside for a face-up card nobody taps', () => {
+    // The opponent's Leader, with the midline under it: 150 between them, and the box is 200 high.
+    const mid = { x: 0, y: 400, w: 1000, h: 40 };
+    const leader = { x: 450, y: 110, w: 100, h: 140 };
+    const s = centre({ ...base, at: mid, soft: [leader] });
+    expect(over(s, leader)).toBe(false);
+    expect(s.top + base.h).toBeLessThanOrEqual(mid.y);
+    // No further than it must.
+    expect(Math.abs(s.left + base.w / 2 - 500)).toBeLessThan(base.w / 2 + 50 + 16);
   });
 
   it('gets lower before it covers a card', () => {

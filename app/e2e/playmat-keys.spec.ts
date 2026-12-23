@@ -5,12 +5,30 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { SCENARIOS } from '../src/play/setup/scenarios.ts';
-import { nextDecision, skipByKeyboard } from './game-support.ts';
+import { nextDecision, serveArt, skipByKeyboard } from './game-support.ts';
 import { BOTH, matGame, openMat, SIDEWAYS, UPRIGHT } from './support/mat.ts';
-import { state, turn, turned } from './support/turn.ts';
+import { state, turn } from './support/turn.ts';
 
 const json = (s: unknown) =>
   `scenario=json:${Buffer.from(JSON.stringify(s)).toString('base64url')}`;
+const FILLER = 'ST05-007';
+const many = (id: string, n: number) => Array.from({ length: n }, () => id);
+/** Saul's search of the deck: a choice in the bottom sheet. */
+const SEARCH = json({
+  mode: 'ai',
+  seed: 9,
+  turn: 3,
+  activePlayer: 'p1',
+  firstPlayer: 'p1',
+  p1: {
+    leader: 'OP17-058',
+    life: many(FILLER, 3),
+    hand: ['OP17-089', FILLER, 'OP17-094', FILLER],
+    costArea: { active: 6, rested: 2 },
+    deck: [FILLER, 'OP17-094', FILLER, ...many(FILLER, 10)],
+  },
+  p2: { leader: 'ST04-001', life: many(FILLER, 2), hand: [], deck: many('OP01-012', 10) },
+});
 const LATE = 'scenario=late&seed=7&speed=step';
 const MY_LEADER = '[data-zone="my-row"].bc-leader';
 const OPP_LEADER = '[data-zone="opp-row"].bc-leader';
@@ -136,9 +154,8 @@ for (const [name, size] of BOTH) {
   });
 }
 
-test('a decision is said once, and a turn of the iPad does not say it again', async ({ page }) => {
-  await matGame(page, 'scenario=a11y-m3&speed=step&seed=9');
-  await nextDecision(page);
+/** Everything the live regions say from now on. */
+async function hear(page: Page) {
   await page.evaluate(() => {
     const w = window as unknown as { said: string[] };
     w.said = [];
@@ -156,38 +173,74 @@ test('a decision is said once, and a turn of the iPad does not say it again', as
         subtree: true,
       });
   });
-  const said = () => page.evaluate(() => (window as unknown as { said: string[] }).said);
-  await page.locator(MY_LEADER).focus();
-  await page.keyboard.press('e');
-  for (let i = 0; i < 100; i++) {
-    const kind = await page.locator('#decision').getAttribute('data-kind');
-    if (kind === 'block' || kind === 'counter') break;
-    if (kind === 'optional') await skipByKeyboard(page);
-    if (await page.locator('.mat-plate #next-btn:not([aria-disabled="true"])').count())
-      await page.keyboard.press('.');
-    await page.waitForTimeout(100);
-  }
-  const panel = page.locator('#decision');
-  await expect(panel).toHaveAttribute('data-kind', /block|counter/);
-  await page.waitForTimeout(600);
-  const all = await said();
-  expect(all.filter((t) => /attacks your Leader\. /.test(t))).toHaveLength(1);
-  // Nor is anything else said twice.
-  expect(all.filter((t, i) => all.indexOf(t) !== i)).toEqual([]);
-  // The panel is there once, a region named for the question, and the focus is in it.
-  await expect(panel).toHaveCount(1);
-  await expect(
-    page.getByRole('region', { name: (await page.locator('#decision-title').textContent())! }),
-  ).toHaveCount(1);
-  await expect(page.locator('#decision :focus')).toHaveCount(1);
-  // Both live regions are from the load of the page, outside what the mat replaces.
-  await expect(page.locator('#announce-polite[aria-live="polite"]')).toHaveCount(1);
-  await expect(page.locator('#announce-assertive[aria-live="assertive"]')).toHaveCount(1);
-  const count = (await said()).length;
-  await turn(page, turned(SIDEWAYS));
-  await turn(page, SIDEWAYS);
-  expect((await said()).slice(count)).toEqual([]);
-});
+  return () => page.evaluate(() => (window as unknown as { said: string[] }).said);
+}
+const twice = (all: string[]) => all.filter((t, i) => all.indexOf(t) !== i);
+
+for (const [name, size] of BOTH) {
+  const other = size === SIDEWAYS ? UPRIGHT : SIDEWAYS;
+  test(`${name}: a decision is said once, and a turn of the iPad does not say it again`, async ({
+    page,
+  }) => {
+    await matGame(page, 'scenario=a11y-m3&speed=step&seed=9', size);
+    await nextDecision(page);
+    const said = await hear(page);
+    await page.locator(MY_LEADER).focus();
+    await page.keyboard.press('e');
+    for (let i = 0; i < 100; i++) {
+      const kind = await page.locator('#decision').getAttribute('data-kind');
+      if (kind === 'block' || kind === 'counter') break;
+      if (kind === 'optional') await skipByKeyboard(page);
+      if (await page.locator('.mat-plate #next-btn:not([aria-disabled="true"])').count())
+        await page.keyboard.press('.');
+      await page.waitForTimeout(100);
+    }
+    const panel = page.locator('#decision');
+    await expect(panel).toHaveAttribute('data-kind', /block|counter/);
+    await page.waitForTimeout(600);
+    const all = await said();
+    expect(all.filter((t) => /attacks your Leader\. /.test(t))).toHaveLength(1);
+    // Nor is anything else said twice.
+    expect(twice(all)).toEqual([]);
+    // The panel is there once, a region named for the question, and the focus is in it.
+    await expect(panel).toHaveCount(1);
+    await expect(
+      page.getByRole('region', { name: (await page.locator('#decision-title').textContent())! }),
+    ).toHaveCount(1);
+    await expect(page.locator('#decision :focus')).toHaveCount(1);
+    // Both live regions are from the load of the page, outside what the mat replaces.
+    await expect(page.locator('#announce-polite[aria-live="polite"]')).toHaveCount(1);
+    await expect(page.locator('#announce-assertive[aria-live="assertive"]')).toHaveCount(1);
+    const count = (await said()).length;
+    await turn(page, other);
+    await turn(page, size);
+    expect((await said()).slice(count)).toEqual([]);
+  });
+
+  test(`${name}: a choice in the sheet is said once, and so is a turn of the iPad`, async ({
+    page,
+  }) => {
+    await matGame(page, `${SEARCH}&speed=4`, size);
+    const said = await hear(page);
+    await page.locator(`${HAND}[data-card="OP17-089"]`).focus();
+    await page.keyboard.press('Enter');
+    await page.getByRole('menuitem', { name: /^Play/ }).press('Enter');
+    if ((await nextDecision(page)) === 'optional') await page.locator('#use-btn').press('Enter');
+    const sheet = page.locator('#decision.sheet');
+    await expect(sheet).toHaveAttribute('data-kind', 'choose');
+    await page.waitForTimeout(900);
+    const all = await said();
+    const title = (await page.locator('#decision-title').textContent())!;
+    // (One sentence has the play, the effect and what is asked.)
+    expect(all.filter((t) => /add up to 1 \{Elbaph\} card/.test(t))).toHaveLength(1);
+    expect(twice(all)).toEqual([]);
+    await expect(page.getByRole('region', { name: title })).toHaveCount(1);
+    await expect(page.locator('#decision :focus, .mat-sheet-cards :focus')).toHaveCount(1);
+    await turn(page, other);
+    await turn(page, size);
+    expect((await said()).slice(all.length)).toEqual([]);
+  });
+}
 
 const dock = (page: Page) => page.getByRole('dialog', { name: /^Card details: / });
 
@@ -269,3 +322,131 @@ for (const [name, size] of BOTH)
     await expect(staged).toHaveCount(0);
     await expect(page.locator('#decision')).toHaveAttribute('data-kind', 'counter');
   });
+
+/** What passes by, not kept: it has no close button and is not a dialog. */
+const passing = (page: Page) => page.locator('.dock:not(.pinned)');
+const STAGED = '.board [data-zone="hand"] .tg.you';
+
+for (const [name, size] of BOTH) {
+  /** One Counter staged, and the preview its focus opened closed again. */
+  const staged = async (page: Page) => {
+    await defending(page, size);
+    const card = page.locator(`${HAND}[data-glyph="play"]`).first();
+    await card.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator(STAGED)).toHaveCount(1);
+    await expect(passing(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(passing(page)).toHaveCount(0);
+    await expect(page.locator(STAGED)).toHaveCount(1);
+    return card;
+  };
+
+  test(`${name}: Escape closes the preview the focus opened before it takes back what is staged`, async ({
+    page,
+  }) => {
+    const card = await staged(page);
+    await page.locator(OPP_LEADER).focus();
+    await expect(passing(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(passing(page)).toHaveCount(0);
+    await expect(page.locator(STAGED)).toHaveCount(1);
+    await expect(page.locator(OPP_LEADER)).toBeFocused();
+    // It does not come back by itself.
+    await page.waitForTimeout(600);
+    await expect(passing(page)).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(page.locator(STAGED)).toHaveCount(0);
+    await expect(card).toBeVisible();
+  });
+
+  test(`${name}: a preview under the mouse costs no extra Escape`, async ({ page }) => {
+    await staged(page);
+    await page.mouse.move(size.width / 2, 2);
+    const at = (await page.locator(OPP_LEADER).boundingBox())!;
+    await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2, { steps: 3 });
+    await expect(passing(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator(STAGED)).toHaveCount(0);
+  });
+
+  test(`${name}: Escape closes the trash viewer, the spread hand, and only that`, async ({
+    page,
+  }) => {
+    await staged(page);
+    await page.locator('[data-zid="trash"]').press('Enter');
+    const viewer = page.locator('.trash-viewer');
+    await expect(viewer).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(viewer).toHaveCount(0);
+    await expect(page.locator(STAGED)).toHaveCount(1);
+    // (V spreads the hand both ways up, though only sideways has a button for it.)
+    await page.locator('[data-zid="trash"]').focus();
+    await page.keyboard.press('v');
+    const spread = page.locator('.zone.spread');
+    await expect(spread).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(spread).toHaveCount(0);
+    await expect(page.locator('.tg.you')).toHaveCount(1);
+  });
+
+  test(`${name}: Escape closes the trash viewer and the spread hand before a card’s bar`, async ({
+    page,
+  }) => {
+    await matGame(page, LATE, size);
+    await page.locator(MY_LEADER).focus();
+    await page.keyboard.press('Enter');
+    const bar = page.getByRole('menuitem', { name: /^Attack/ });
+    await expect(bar).toBeVisible();
+    await page.locator('[data-zid="trash"]').press('Enter');
+    await expect(page.locator('.trash-viewer')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.trash-viewer')).toHaveCount(0);
+    await expect(bar).toBeVisible();
+    await page.locator('[data-zid="trash"]').focus();
+    await page.keyboard.press('v');
+    await expect(page.locator('.zone.spread')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.zone.spread')).toHaveCount(0);
+    await expect(bar).toBeVisible();
+  });
+
+  test(`${name}: Escape closes Watch’s drawer, or the card’s dialog over it, one at a time`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await page.addInitScript(() => window.localStorage.setItem('optcg.playmat.v1', 'on'));
+    await serveArt(page);
+    await page.goto(
+      './watch?a=training%3Afranky-base&b=training%3Afranky-gp&ta=rookie&tb=rookie&seed=7&start=1',
+    );
+    await expect(page.locator('.mat-plate')).toHaveCount(1, { timeout: 30_000 });
+    await page.locator('.mat-plate #next-btn').press('Enter');
+    await expect(page.getByTestId('watch-status')).toHaveText('Stopped before the next move.', {
+      timeout: 30_000,
+    });
+    const drawer = page.getByRole('dialog', { name: 'Reasons and notes' });
+    const open = async () => {
+      await page.getByRole('button', { name: 'Reasons', exact: true }).press('Enter');
+      await expect(drawer).toBeVisible();
+    };
+    const card = page.locator(MY_LEADER);
+    // A dialog over the open drawer, with the focus back on the board: the dialog is the topmost.
+    await open();
+    await card.focus();
+    await page.keyboard.press('i');
+    await expect(dock(page)).toBeVisible();
+    await page.locator(OPP_LEADER).focus();
+    await page.keyboard.press('Escape');
+    await expect(dock(page)).toHaveCount(0);
+    await expect(drawer).toBeVisible();
+    // So is what the focus opened.
+    await card.focus();
+    await expect(passing(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(passing(page)).toHaveCount(0);
+    await expect(drawer).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(drawer).toHaveCount(0);
+  });
+}

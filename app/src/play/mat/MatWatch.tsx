@@ -39,6 +39,7 @@ export function DrawerHead({
   open,
   over,
   busy,
+  closeCard,
   onClose,
 }: {
   open: boolean;
@@ -46,12 +47,16 @@ export function DrawerHead({
   over: boolean;
   /** A dialog is open, and has the keys and the taps. */
   busy: boolean;
+  /** Closes the card shown over the drawer, if there is one: Escape closes that first. */
+  closeCard: (() => void) | null;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
   const close = useRef(onClose);
+  const card = useRef(closeCard);
   useEffect(() => {
     close.current = onClose;
+    card.current = closeCard;
   });
   // Only as the user opens it: the mat can also come back with the drawer still open.
   const wasOpen = useRef(open);
@@ -73,7 +78,7 @@ export function DrawerHead({
       if (e.key !== 'Escape' || (e.target as Element | null)?.closest?.('.dock')) return;
       e.preventDefault();
       e.stopPropagation();
-      close.current();
+      (card.current ?? close.current)();
     };
     // A tap on the mat only closes it. (A key's click has no `detail`.)
     const tap = (e: MouseEvent) => {

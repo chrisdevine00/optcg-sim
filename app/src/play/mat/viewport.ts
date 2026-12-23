@@ -83,10 +83,16 @@ export function usePreviewClears(
     read();
     board.addEventListener(MOVED, read);
     const size = new ResizeObserver(read);
-    if (prompt) size.observe(prompt);
+    // (MOVED is sent as the prompt's new place is worked out: it is not there yet.)
+    const place = new MutationObserver(read);
+    if (prompt) {
+      size.observe(prompt);
+      place.observe(prompt, { attributeFilter: ['style'] });
+    }
     return () => {
       board.removeEventListener(MOVED, read);
       size.disconnect();
+      place.disconnect();
     };
   });
   return at;

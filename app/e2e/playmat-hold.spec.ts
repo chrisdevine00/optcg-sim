@@ -443,6 +443,29 @@ test('the mat goes off while a card is held, and no click comes: a later one is 
   await expect(page.getByRole('menuitem', { name: /^Attack/ })).toBeVisible();
 });
 
+test('the mat goes off while a card is held, and its end never comes: the next press ends it', async ({
+  page,
+}) => {
+  await matGame(page, table());
+  // (By hand: nothing more is sent for this finger.)
+  await press(page, await spotOn(page.locator(MY_LEADER)), 'safari');
+  await expect(hold(page)).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await expect(page.locator('.mat-plate')).toHaveCount(0);
+  const scrolls = () =>
+    page
+      .locator('.log-list')
+      .evaluate((e) =>
+        e.dispatchEvent(new Event('touchmove', { bubbles: true, cancelable: true })),
+      );
+  // (Still held, as far as anyone knows.)
+  expect(await scrolls()).toBe(false);
+  const next = await press(page, await spotOn(page.locator(OPP_LEADER)), 'safari');
+  expect(await scrolls()).toBe(true);
+  await next.up();
+  expect(await scrolls()).toBe(true);
+});
+
 test('a second finger before it opens: nothing opens', async ({ page }) => {
   await matGame(page, table());
   const f = await press(page, await spotOn(page.locator(MY_LEADER)));
@@ -762,7 +785,9 @@ for (const [name, size] of BOTH) {
       const now = await box(prompt);
       expect([now.x, now.y]).toEqual([at.x, at.y]);
       expect(hit(now, d)).toBe(true);
-      await expect.poll(async () => hit(await box(dock(page)), await box(prompt))).toBe(false);
+      // (The prompt may then move itself: it is where they end that counts.)
+      await page.waitForTimeout(1000);
+      expect(hit(await box(dock(page)), await box(prompt))).toBe(false);
     });
 }
 

@@ -90,6 +90,7 @@ for (const [device, use, sideways] of [
     { hasTouch: true, isMobile: true, screen: { width: 820, height: 1180 } },
     { width: 1180, height: 820 },
   ],
+  ['1366x1024', { hasTouch: true }, { width: 1366, height: 1024 }],
 ] as const)
   for (const [first, start] of [
     ['sideways first', sideways],

@@ -45,6 +45,8 @@ export type FindSpot = (c: {
   keep: Spot | null;
   /** Cards may still be on their way (the hand slides, one is raised). */
   settling: boolean;
+  /** It may be made lower (`maxH`): its body scrolls. */
+  shrinks: boolean;
 }) => Spot;
 
 /** Cards the box must not cover: lit, selected, or laid out to be read and chosen from. */
@@ -143,7 +145,9 @@ export function useBeside(
         // (Not a place it only had while the hand was still sliding in.)
         const keep = settling ? before : last.current;
         const [busy, soft] = [rects(BUSY), rects(`${SOFT}, .bc`)];
-        pick = find({ w, h, board: o, at: r, hard, busy, soft, rects, bounds, keep, settling });
+        const at = r;
+        const c = { w, h, board: o, at, hard, busy, soft, rects, bounds, keep, settling, shrinks };
+        pick = find(c);
         // (Moved out of the way of a card that rises: it stays there, however the card swings.)
         before &&= pick;
         side.current = { subject, i: -1 };

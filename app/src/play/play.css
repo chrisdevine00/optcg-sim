@@ -3165,6 +3165,17 @@ span.dock-move[data-off] {
   max-width: 100%;
   flex-wrap: wrap;
 }
+/* A staged card does not rise: what it adds would go up over the row above the hand. */
+.board.mat .hand:not(.fan) .bc-hand.raised {
+  transform: none;
+}
+.board.mat .hand.fan .bc-hand.raised:not(:hover):not(:focus-visible) {
+  transform: translateY(var(--fan-dy, 0)) rotate(var(--fan-rot, 0deg));
+}
+/* What a staged card adds has its own ✓: without a second one it is no wider than ten cards allow. */
+.board.mat .hand .tags.above .tg.g-pick:has(~ .tg.you) {
+  display: none;
+}
 /* Above a hand card: in the room the layout keeps for them. */
 .board.mat .hand .tags.above {
   bottom: calc(100% + 2px);

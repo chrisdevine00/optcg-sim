@@ -600,6 +600,15 @@ export function Game({
         ? dock.handle
         : kept;
   const keptShown = shown !== null && shown === kept;
+  /** The mat: Escape closes a card kept open, or shown by the focus, before what is under it. One
+   *  under the mouse goes as the mouse does. */
+  const closeCard =
+    matOn && (kept !== null || (shown !== null && dock.how === 'focus'))
+      ? () => {
+          setDock({ handle: null, pinned: false, how: 'hover' });
+          setKept0(null);
+        }
+      : null;
   useEffect(() => {
     if (takeVeilFocus()) document.querySelector<HTMLElement>('.hand-veil')?.focus();
   });
@@ -1179,9 +1188,8 @@ export function Game({
       if (why) setWhy(null);
       // On the mat the note and the preview lie over the board: one thing at a time, the topmost first.
       if (matOn && why) return;
-      if (matOn && kept) {
-        setDock({ handle: null, pinned: false, how: 'hover' });
-        setKept0(null);
+      if (closeCard) {
+        closeCard();
         return;
       }
       if (handOut0) {
@@ -2810,6 +2818,7 @@ export function Game({
                       open={drawer.open}
                       over={!!view.result}
                       busy={!!dialog}
+                      closeCard={closeCard}
                       onClose={() => openDrawer(false)}
                     />
                   </PieceBoundary>

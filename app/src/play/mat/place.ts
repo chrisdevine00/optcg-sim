@@ -84,7 +84,7 @@ const cover = (a: Rect, b: Rect, pad = 0) =>
  */
 const finder =
   (over: boolean): FindSpot =>
-  ({ w, h, board, bounds, keep, rects, settling, ...page }) => {
+  ({ w, h, board, bounds, keep, rects, settling, shrinks, ...page }) => {
     const local = (b: DOMRect) => ({
       x: b.x - board.x,
       y: b.y - board.y,
@@ -153,7 +153,8 @@ const finder =
             (over
               ? 0.3 * Math.abs(x + w / 2 - cx) + (y + height > at.y ? 400 : 0)
               : 0.05 * Math.hypot(x + w / 2 - cx, y + height / 2 - cy)) +
-            0.002 * soft.reduce((n, s) => n + cover(b, s), 0) +
+            // (About no card, it moves aside for each: the board can be read behind the question.)
+            soft.reduce((n, s) => n + (over ? 300 * +!clear(b, [s]) : 0.002 * cover(b, s)), 0) +
             extra;
           if (score < least) {
             least = score;
@@ -161,7 +162,7 @@ const finder =
           }
         }
     };
-    const heights = [1, 0.9, 0.8, 0.7, 0.55].map((k) =>
+    const heights = (shrinks ? [1, 0.9, 0.8, 0.7, 0.55] : [1]).map((k) =>
       k === 1 ? h : Math.max(Math.min(h, LEAST), Math.round(h * k)),
     );
     for (const height of heights) {
