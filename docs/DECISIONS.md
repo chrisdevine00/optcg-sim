@@ -108,6 +108,14 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 - **Where it is:** in the Play route, not with the other dialogs that load on demand. Leaving must not wait for a file, or fail because one did not load.
 - **Rejected:** a browser `beforeunload` prompt, or holding the browser's Back button (a reload, a closed tab and Back still lose the game without a question); asking after the game too.
 
+## 2026-12-23 — Three fixes go live ahead of playmat mode and friend play (owner)
+
+- **Decision (owner, 2026-12-23: "yes to all three"):** put these on `main` now instead of waiting for the two open branches.
+- **Deploy never builds a fork's code.** `deploy.yml` asked only that CI passed on a branch called `main`, and a fork's branch can have that name too. It now also asks that the run's head repository is this one. Found by the friend play review; nobody has shown that GitHub would let it through, and no pull request has ever come from a fork. The condition is the friend play branch's, word for word.
+- **Step pace:** the opponent stayed held after its own turn, waiting for a Next move that the player's turn does not have, so an attack was never answered. Step now holds it on its own turn only (from the playmat branch, `f723e4ee`).
+- **Watch:** since the side panel became a stack (2026-12-22), its panel scrolls, and following the newest decision with `scrollIntoView` scrolled the panel too, buttons and all. Only the list moves now. `rail-stack.spec.ts` plays six moves with a card open; it failed at three of four sizes before the fix.
+- **Study's reference pictures** are remade: the stack changed that screen, and the nightly comparison of 2026-12-23 failed on it.
+
 ## 2026-12-22 — The side panel is a stack, with sections to minimize or remove (owner)
 
 - **Context:** the owner could not read the tutorial's steps with a card's details open. The preview had one fixed place in the rail (D2, 2026-12-10), chosen for the event log; the tutorial's step card, the Study and Watch panels and the open coach use the same place, and nothing checked for them.

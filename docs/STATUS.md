@@ -7,7 +7,7 @@
 
 ## Playmat mode (2026-12-23, built, PR open)
 
-A game screen with no side panel, for touch play on an iPad (DECISIONS 2026-12-22 and 2026-12-23; board.md §6.5). Design: `docs/superpowers/specs/2026-12-22-playmat-mode-design.md`; plan: `docs/superpowers/plans/2026-12-22-playmat-mode.md`. It is on branch `claude/playmat-mode-d46683`, with `main` up to `b571a04b` (the side panel's stack) merged in. It is pushed, with a PR open (chrisdevine00/optcg-sim#1), and not merged.
+A game screen with no side panel, for touch play on an iPad (DECISIONS 2026-12-22 and 2026-12-23; board.md §6.5). Design: `docs/superpowers/specs/2026-12-22-playmat-mode-design.md`; plan: `docs/superpowers/plans/2026-12-22-playmat-mode.md`. It is on branch `claude/playmat-mode-d46683`, with `main` up to `cef27821` (the three live fixes) merged in. It is pushed, with a PR open (chrisdevine00/optcg-sim#1), and not merged.
 
 **Built:** the mat sideways and upright, the plate, the ≡ menu, the log, floating prompts and the sheet, press and hold, Watch with its drawer, turning the iPad during a game, and the default for touch tablets. Cards are 104 px wide at 1180 × 820 (83 in the normal layout) and 167 px at 1024 × 1473 (94). Some changes reach the normal layout as well: a running game asks before it is left, key hints follow the last input (a touch hides them), and at Step pace the AI answers your attack.
 
@@ -32,6 +32,10 @@ A game screen with no side panel, for touch play on an iPad (DECISIONS 2026-12-2
 - Both layouts: the browser's Back, a reload and a closed tab leave a running game without a question. So does leaving a "Play from here" game from a review.
 - Normal layout: in Watch stopped move by move, flagging a decision pauses it, and Next move, Play and `.` then do nothing until `K` or Resume.
 - The mat: a card's action bar is 12 px taller, for a finger, and covers a little more of its neighbors. A board full of Characters was not tried with every prompt.
+
+## Live fixes (2026-12-23)
+
+Three fixes and new Study reference pictures, on `main` ahead of the playmat branch (PR 1) and the friend play branch: the deploy's fork check, Step pace, Watch's panel. See `docs/DECISIONS.md`. Both branches merge `main` in; they already hold the same Step pace fix and the same deploy condition.
 
 ## The side panel is a stack (2026-12-22, live)
 

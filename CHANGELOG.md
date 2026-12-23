@@ -134,6 +134,8 @@ here and released as patch versions.
 
 ### Fixed
 
+- At Step pace the opponent answers when you attack after its turn; the game used to wait forever.
+- Watch: new moves no longer scroll the panel's buttons out of sight.
 - 27 rules the engine got wrong, found by checking every card against Bandai's Q&A: a negated
   Character no longer counts as having a [Trigger] or an [On Play]; a Character that leaves the field
   before its effect resolves no longer resolves it; effects that activate together resolve the turn
