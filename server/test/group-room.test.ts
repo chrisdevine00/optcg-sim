@@ -15,7 +15,7 @@ import type { GroupStored } from '../src/group-store.ts';
 import worker, { type Env } from '../src/index.ts';
 import { MAX_MEMBERS, MAX_TOKENS } from '../src/members.ts';
 import type { GroupServerMsg } from '../src/protocol.ts';
-import { REFUSALS } from '../src/refusals.ts';
+import { REFUSALS, refusal } from '../src/refusals.ts';
 import { CALL_MS, CHALLENGE_MS, CHECK_MS, MAKING_MS, SILENT_MS } from '../src/timing.ts';
 import {
   allKept,
@@ -45,6 +45,18 @@ const withSecret = (GROUP_SECRET: string | undefined, path: string, init?: Reque
 
 /** Runs what is due in the group, as its alarm would. */
 const runAlarm = async () => runDurableObjectAlarm(await groupOf());
+
+/** What the group of `of` finds when it wakes: this is the secret now. */
+const secretIs = async (secret: string | undefined, of = secret) =>
+  runInDurableObject(await groupOf(of), async (g) => {
+    (g as unknown as { hash: string | null }).hash = secret ? await groupHash(secret) : null;
+  });
+/** A connection to the group of another link, while that is the current one. */
+async function openWith(secret: string): Promise<Friend> {
+  await secretIs(secret);
+  const path = `/group?k=${encodeURIComponent(secret)}`;
+  return new Friend((await withSecret(secret, path, upgrade)).webSocket!);
+}
 
 /** `a` challenges `b`, and both have heard. */
 async function challenged(a: Friend, b: Friend, format = 'standard' as const): Promise<string> {
@@ -96,6 +108,7 @@ describe('the group link', () => {
   });
 
   it('whitespace around the secret locks nobody out, and is no secret by itself', async () => {
+    await secretIs('a secret');
     for (const secret of [' a secret\n', 'a secret'])
       for (const k of ['a secret', '%20a secret%0A']) {
         expect((await withSecret(secret, `/group?k=${k}`)).status).toBe(426);
@@ -122,9 +135,7 @@ describe('the group link', () => {
 
   it('another secret is another, empty group', async () => {
     await Friend.join('Ana');
-    const f = new Friend(
-      (await withSecret('a new secret', '/group?k=a new secret', upgrade)).webSocket!,
-    );
+    const f = await openWith('a new secret');
     expect((await f.joinAs('Ben')).members).toEqual([line('Ben')]);
   });
 
@@ -828,18 +839,13 @@ describe('when something fails', () => {
 
 describe('a group that is no longer the current one', () => {
   it('deletes its names and tokens within a week, and closes what is still open', async () => {
-    const f = new Friend(
-      (await withSecret('an old secret', '/group?k=an old secret', upgrade)).webSocket!,
-    );
+    const f = await openWith('an old secret');
     await f.joinAs('Ana');
-    const idle = new Friend(
-      (await withSecret('an old secret', '/group?k=an old secret', upgrade)).webSocket!,
-    );
+    const idle = await openWith('an old secret');
     const old = await groupOf('an old secret');
     expect((await kept('members', old))![0]!.name).toBe('Ana');
+    await secretIs(env.GROUP_SECRET, 'an old secret');
     pass(CHECK_MS);
-    // Kept open by someone who still speaks.
-    f.sendRaw('{"t":"join"}');
     await runDurableObjectAlarm(old);
     await vi.waitFor(() => expect(f.closed).toBe(true));
     expect(f.raw.at(-1)).toContain('bad-link');
@@ -849,16 +855,68 @@ describe('a group that is no longer the current one', () => {
     expect(await groupAlarm(old)).toBeNull();
   });
 
-  it('makes no games', async () => {
-    const open = async () =>
-      new Friend((await withSecret('an old secret', '/group?k=an old secret', upgrade)).webSocket!);
-    const [ana, ben] = [await open(), await open()];
-    await ana.joinAs('Ana');
-    await ben.joinAs('Ben');
-    const challenge = await challenged(ana, ben);
-    ben.answer(challenge);
-    await ben.refused('bad-link');
-    expect(await games()).toHaveLength(0);
+  it('turns every open page away as soon as anything happens there, and tells it nothing else', async () => {
+    const whatHappens: Record<string, (ana: Friend, challenge: string) => unknown> = {
+      'an answer': (ana, challenge) => ana.answer(challenge),
+      'a new challenge': (ana) => ana.challenge('Ben', 'standard'),
+      'someone joins again': (ana) => ana.send({ t: 'join', name: 'Cleo' }),
+      'what is not a message': (ana) => ana.sendRaw('nonsense'),
+      'someone leaves': (ana) => ana.close(),
+      // Nobody touches a page: the group wakes to see who has gone silent (`SILENT_MS`).
+      'nothing at all': async () => runDurableObjectAlarm(await groupOf('an old secret')),
+      // What was due meanwhile is done, but not told.
+      'a challenge runs out': async () => {
+        pass(CHALLENGE_MS);
+        await runDurableObjectAlarm(await groupOf('an old secret'));
+      },
+    };
+    for (const [what, happen] of Object.entries(whatHappens)) {
+      await reset();
+      const [ana, ben, idle] = [
+        await openWith('an old secret'),
+        await openWith('an old secret'),
+        await openWith('an old secret'),
+      ];
+      await ana.joinAs('Ana');
+      await ben.joinAs('Ben');
+      const challenge = await challenged(ben, ana);
+      const heard = [ana, ben, idle].map((f) => f.raw.length);
+      await secretIs(env.GROUP_SECRET, 'an old secret');
+      await happen(ana, challenge);
+      const all = what === 'someone leaves' ? [ben, idle] : [ana, ben, idle];
+      for (const f of all) {
+        await vi.waitFor(() => expect(f.closed, what).toBe(true));
+        expect(f.code, what).toBe(1008);
+        const since = f.raw.slice(heard[[ana, ben, idle].indexOf(f)]);
+        expect(since, what).toEqual([JSON.stringify(refusal('bad-link'))]);
+      }
+      expect(await games(), what).toHaveLength(0);
+      // Its names wait for the weekly check, and nothing wakes it before.
+      const old = await groupOf('an old secret');
+      expect(await kept('members', old), what).toHaveLength(2);
+      await vi.waitFor(async () =>
+        expect(await groupAlarm(old), what).toBeGreaterThan(Date.now() + SILENT_MS),
+      );
+      vi.restoreAllMocks();
+    }
+  });
+
+  it('lets nobody in: they try again, since it may be this group that is behind', async () => {
+    const f = await openWith('an old secret');
+    await f.joinAs('Ana');
+    await secretIs(env.GROUP_SECRET, 'an old secret');
+    // The Worker takes the link for right: for a moment after a reset the two can differ, either way.
+    const res = await withSecret('an old secret', '/group?k=an old secret', upgrade);
+    expect(res.status).toBe(503);
+    await f.refused('bad-link');
+  });
+
+  it('with no secret set the open pages stay: that is a mistake, not a reset', async () => {
+    const ana = await Friend.join('Ana');
+    await secretIs(undefined, env.GROUP_SECRET);
+    await ana.quiet();
+    await runAlarm();
+    await ana.quiet();
   });
 
   it('with no secret set nothing is deleted: that is a mistake, not a reset', async () => {
@@ -866,9 +924,7 @@ describe('a group that is no longer the current one', () => {
     const ben = await Friend.join('Ben');
     await inGame(ana, ben);
     const { members, games: playing } = (await allKept()) as Partial<GroupStored>;
-    await runInDurableObject(await groupOf(), (g) => {
-      (g as unknown as { hash: string | null }).hash = null;
-    });
+    await secretIs(undefined, env.GROUP_SECRET);
     pass(CHECK_MS + 60_000);
     await runAlarm();
     expect(await allKept()).toMatchObject({ members, games: playing });

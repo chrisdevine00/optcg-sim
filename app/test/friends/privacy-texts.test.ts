@@ -79,6 +79,10 @@ describe('a build with one', () => {
     expect(page).toContain('within a week after that');
     expect(data(URL_)).toContain('for up to 7 days after it ends');
   });
+  it('says that devices are told apart, and that whoever runs the server can read it', () => {
+    expect(page).toContain('a random code for each device you join from');
+    expect(page).toContain('Whoever runs the server can read what it keeps.');
+  });
   it('says what deleting does not reach, and whose deck an export holds', () => {
     expect(page).toContain('That does not reach the friends server');
     expect(data(URL_)).toContain('your friend’s name and deck');
@@ -92,6 +96,9 @@ describe('the texts that are the same in every build', () => {
     expect(readme).toContain('VITE_FRIENDS_URL');
     expect(readme).toContain('Nothing is sent to it unless you join a friends group.');
     for (const p of FRIENDS_PRIVACY) expect(readme).toContain(p.replaceAll('’', "'"));
+  });
+  it('PRODUCT.md knows of the server', () => {
+    expect(read('../../../PRODUCT.md')).not.toMatch(/No server/i);
   });
   it('index.html promises nothing about the app as a whole', () => {
     const html = read('../../index.html');

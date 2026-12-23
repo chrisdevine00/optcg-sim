@@ -9,8 +9,10 @@ permissions:
   contents: read
   pages: write
   id-token: write
+# A CI run that failed starts this too, and every job is then skipped. Such a run stays out of the group:
+# in it, it would cancel a deploy that is under way.
 concurrency:
-  group: pages
+  group: ${{ (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') && 'pages' || format('skipped-{0}', github.run_id) }}
   cancel-in-progress: true
 jobs:
   # Build and deploy are separate jobs (GitHub's Pages template): deploy-pages in the same job as the
@@ -113,6 +115,9 @@ jobs:
   # secrets exist, every step but the first is skipped and the job is green.
   server:
     needs: verify
+    # Never a fork's code: this job holds the token. (`branches` above asks only for the branch's name.)
+    # A `verify` that failed or was skipped still holds it back.
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

@@ -161,7 +161,7 @@ export const PRIVACY: readonly string[] = [
 export const FRIENDS_PRIVACY: readonly string[] = [
   'Once you join a group, and only while a Friends page is open, the friends server gets the code in your group’s link, your name, your challenges, the deck you pick for a game (in Sealed, the cards you opened too) and your moves. It runs at Cloudflare, which sees your address, as any website would.',
   'Everyone in the group sees your name, and when you are online or in a game. The friend you play sees your moves and, once the game is over, the whole game with your deck.',
-  'The friends server deletes a finished game soon after both players have saved it and left, or else 7 days after it ended. It deletes an unfinished game 7 days after a player was last there. It keeps your name until the group gets a new link, and deletes it within a week after that. Cloudflare can hold backups for up to 30 days more.',
+  'The friends server deletes a finished game soon after both players have saved it and left, or else 7 days after it ended. It deletes an unfinished game 7 days after a player was last there. It keeps your name, and a random code for each device you join from, until the group gets a new link, and deletes them within a week after that. Whoever runs the server can read what it keeps. Cloudflare can hold backups for up to 30 days more.',
 ];
 
 const WITH_FRIENDS: readonly string[] = [

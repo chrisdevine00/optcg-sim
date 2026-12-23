@@ -26,6 +26,7 @@ interface Step {
   id?: string;
 }
 interface Job {
+  if?: string;
   needs?: string | string[];
   permissions?: Record<string, string>;
   steps?: Step[];
@@ -90,6 +91,43 @@ describe('deploy.yml deploys the friends server after the site', () => {
       jobs[job]!.steps!.find((s) => s.uses?.startsWith('actions/checkout'))!.with!.ref;
     expect(ref('server')).toBe(ref('build'));
     expect(steps.map((s) => s.run)).toContain('npm ci');
+  });
+
+  /** What GitHub makes of an expression for an event. A property of nothing is nothing there. */
+  const value = (expression: string, github: object): unknown =>
+    new Function(
+      'github',
+      'format',
+      `return ${expression.replace(/^\$\{\{|\}\}$/g, '').replaceAll('workflow_run.', 'workflow_run?.')}`,
+    )(github, (text: string, x: unknown) => text.replace('{0}', String(x)));
+  const HERE = 'owner/optcg-sim';
+  const after = (conclusion: string, from = HERE) => ({
+    event_name: 'workflow_run',
+    repository: HERE,
+    run_id: 7,
+    event: { workflow_run: { conclusion, head_repository: { full_name: from } } },
+  });
+  const byHand = { event_name: 'workflow_dispatch', repository: HERE, run_id: 7, event: {} };
+
+  it('never for a fork, whose code would get the token; by hand and after CI here it runs', () => {
+    const runs = (github: object) => value(jobs.server!.if!, github);
+    expect(runs(byHand)).toBe(true);
+    expect(runs(after('success'))).toBe(true);
+    expect(runs(after('success', 'someone/optcg-sim'))).toBe(false);
+    // With one of these a job runs though what it needs failed or was skipped.
+    expect(jobs.server!.if).not.toMatch(/always|failure|cancelled|success\(/);
+  });
+
+  it('a run that deploys nothing cancels none that does', () => {
+    const { group, 'cancel-in-progress': cancel } = parse(text).concurrency;
+    expect(cancel).toBe(true);
+    expect(value(group, byHand)).toBe('pages');
+    expect(value(group, after('success'))).toBe('pages');
+    for (const ended of ['failure', 'cancelled', 'timed_out'])
+      expect(value(group, after(ended)), ended).toBe('skipped-7');
+    // The same question as the build's: whatever deploys is in the group.
+    for (const github of [byHand, after('success'), after('failure')])
+      expect(value(group, github) === 'pages').toBe(value(jobs.build!.if!, github));
   });
 
   it('with a token that can only read here', () => {

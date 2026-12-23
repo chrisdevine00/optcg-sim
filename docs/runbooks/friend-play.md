@@ -19,6 +19,8 @@ You will handle four values. This file names them and never shows one. Do not wr
 
 ## Turn it on
 
+**About copying:** your Mac remembers only the last thing you copied. So type the names below by hand, and copy a value only right before you paste it.
+
 Plan about 45 minutes, most of it waiting. Do the steps in this order. The server comes first, because the site needs its address.
 
 ### Step 1. Check that nothing changed yet
@@ -37,8 +39,8 @@ Do this once the friend-play work is on `main`, before you set anything up.
 
 1. Sign in at https://dash.cloudflare.com and open **Workers & Pages**.
 2. Find **Your subdomain**. It looks like `something.workers.dev`. If there is none yet, the page asks you to choose one. Any name will do. Everyone who uses the site can see it, so do not use anything private.
-3. Your server's address will be `https://optcg-friends.something.workers.dev`, with your own subdomain in place of `something`. Keep it for steps 5 and 7.
-4. Under **Account details**, click the copy button next to **Account ID**. You need it in step 4.
+3. Your server's address will be `https://optcg-friends.something.workers.dev`, with your own subdomain in place of `something`. Write it down for steps 5 and 7.
+4. Under **Account details**, find **Account ID**. Leave this page open, and do not copy it yet: you will copy it in step 4.
 
 **You should see** the plan "Free" for Workers. Stay on it: on the free plan there is no bill.
 
@@ -46,7 +48,7 @@ If the list still shows `optcg-friend-play-trial`, that is the old test from Dec
 
 ### Step 3. Make the token
 
-1. In Cloudflare, open https://dash.cloudflare.com/?to=/:account/api-tokens (**Account API tokens**) and click **Create Token**.
+1. In a new browser tab, open https://dash.cloudflare.com/?to=/:account/api-tokens (**Account API tokens**) and click **Create Token**.
 2. Give it a name you will know later, such as "GitHub deploys the friends server".
 3. Choose the template **Edit Cloudflare Workers**. In the list of permissions it may be under **Custom**.
 4. If it asks for an account, choose only yours. If it asks for zones or websites, leave what is there.
@@ -58,8 +60,8 @@ If the list still shows `optcg-friend-play-trial`, that is the old test from Dec
 ### Step 4. Give GitHub the token and the account ID
 
 1. In the repository on GitHub, open **Settings**, then **Secrets and variables**, then **Actions**.
-2. On the **Secrets** tab, click **New repository secret**. Name: `CLOUDFLARE_API_TOKEN`. Paste the token as the secret. Click **Add secret**.
-3. Do the same again with the name `CLOUDFLARE_ACCOUNT_ID` and the account ID from step 2.
+2. On the **Secrets** tab, click **New repository secret**. Type the name: `CLOUDFLARE_API_TOKEN`. Copy the token from the page of step 3, paste it as the secret, and click **Add secret**.
+3. Click **New repository secret** again. Type the name: `CLOUDFLARE_ACCOUNT_ID`. Copy the account ID from the page of step 2 with the button next to it, paste it as the secret, and click **Add secret**.
 
 **You should see** both names in the list, without their values. The names must match letter for letter.
 
@@ -93,10 +95,10 @@ The secret is a long random text. Your own Mac makes it, so it is sent nowhere.
    openssl rand -hex 32 | pbcopy
    ```
 
-   **You should see** nothing at all. The secret is now on your clipboard, 64 letters and digits.
-2. Paste it into your password manager, as a new entry named "OPTCG friends group".
+   **You should see** nothing at all. The secret is now on your clipboard, in place of the line you copied.
+2. Paste it into your password manager, as a new entry named "OPTCG friends group", and save. **You should see** 64 letters and digits. If you see the line itself, press Return in Terminal first, then paste again.
 3. In Cloudflare, open **Workers & Pages**, click **optcg-friends**, then **Settings**.
-4. Under **Variables and Secrets**, click **Add**. Type: **Secret**, not Text. Name: `GROUP_SECRET`. Value: paste the secret. Click **Deploy**.
+4. Under **Variables and Secrets**, click **Add**. Type: **Secret**, not Text. Type the name: `GROUP_SECRET`. For the value, copy the secret from your password manager and paste it. Click **Deploy**.
 
 **You should see** `GROUP_SECRET` in the list, with its value hidden. Later deploys keep it.
 
@@ -107,7 +109,7 @@ The secret is a long random text. Your own Mac makes it, so it is sent nowhere.
 ### Step 7. Tell the site where the server is
 
 1. On GitHub, open **Settings**, **Secrets and variables**, **Actions**, and this time the **Variables** tab.
-2. Click **New repository variable**. Name: `VITE_FRIENDS_URL`. Value: the server's address, with `https://` in front and nothing after `.workers.dev`.
+2. Click **New repository variable**. Type the name: `VITE_FRIENDS_URL`. Value: the server's address, with `https://` in front and nothing after `.workers.dev`.
 3. Run **Deploy** once more, as in step 5.
 
 **You should see** all four jobs green. On the site, **Settings** now has a section called **Friends**. If it is not there, reload the page. If the site offers an update, accept it.
@@ -116,19 +118,20 @@ The secret is a long random text. Your own Mac makes it, so it is sent nowhere.
 
 ### Step 8. Make the link and try it
 
-1. Copy the secret from your password manager. In Terminal, paste this line and press Return:
+1. In Terminal, paste this line and press Return. It asks for the secret.
 
    ```
-   echo "https://chrisdevine00.github.io/optcg-sim/friends#k=$(pbpaste)" | pbcopy
+   read -rs "k?Paste the secret, then press Return: "; echo; if [[ $k =~ '^[0-9a-f]{64}$' ]]; then echo "https://chrisdevine00.github.io/optcg-sim/friends#k=$k" | pbcopy; echo "The link is on your clipboard."; else echo "That was not the secret. Nothing was copied."; fi; unset k
    ```
 
-   The whole link is now on your clipboard. Save it in the same password manager entry.
-2. Open the link on your computer. **You should see** a page that asks for your name. The secret disappears from the address bar at once. That is meant to be so.
-3. Type a name and click **Join**. **You should see** "You're in the group as" and your name.
-4. Open the same link on your iPad and join under another name. Each device should now show the other one as **Online**.
-5. Challenge yourself, accept, pick a deck on each device, and play a few turns.
+2. Now copy the secret from your password manager, paste it in Terminal and press Return. Nothing shows while you paste. **You should see** "The link is on your clipboard." If it says "That was not the secret", do point 1 again.
+3. Paste the link into the same entry of your password manager and save. **You should see** a link that ends in `#k=` and then 64 letters and digits. If anything else comes after `#k=`, the link is wrong: do point 1 again.
+4. Open the link on your computer. **You should see** a page that asks for your name. The secret disappears from the address bar at once. That is meant to be so.
+5. Type a name and click **Join**. **You should see** "You're in the group as" and your name.
+6. Open the same link on your iPad and join under another name. Each device should now show the other one as **Online**.
+7. Challenge yourself, accept, pick a deck on each device, and play a few turns.
 
-**If it says "This group link doesn't work",** the secret in the link and the one at Cloudflare differ. Repeat step 6 from point 3 with the value from your password manager. Then try again after a few minutes.
+**If it says "This group link doesn't work",** the secret in the link and the one at Cloudflare differ. First look at the link in your password manager: after `#k=` it must have the same 64 letters and digits as the secret there. If not, repeat this step from point 1. If it has, put the secret into Cloudflare again: step 6, points 3 and 4, with **Edit** in place of **Add**. Then wait 5 minutes and open the link again.
 
 **If it says "Friend play isn't available right now",** open the server's address as in step 5. If it does not answer, look at the last Deploy run.
 
@@ -144,13 +147,16 @@ On an iPad with the app on the Home Screen, a friend copies the link, opens the 
 
 Do this if the link got out, or if someone should no longer be in the group. One person alone cannot be removed.
 
-1. Make a new secret, as in step 6, points 1 and 2.
-2. In Cloudflare, open **optcg-friends**, **Settings**, **Variables and Secrets**. Edit `GROUP_SECRET`, paste the new value and click **Deploy**.
-3. Make the new link as in step 8 and send it to your friends.
+1. Make a new secret, as in step 6, points 1 and 2. Save it over the old one.
+2. In Cloudflare, open **optcg-friends**, **Settings**, **Variables and Secrets**. Edit `GROUP_SECRET`: copy the new secret from your password manager, paste it, and click **Deploy**. Do not just delete the old one: pages that are open would then go on.
+3. Make the new link, as in step 8, points 1 to 3, and send it to your friends.
 
 What happens then:
-- The old link stops working, after 5 minutes at the latest. Everyone has to open the new link and join again. If the site asks, they choose **Join the new group**.
-- Games in progress are over. Nobody can go back to them.
+- Nobody can join with the old link anymore, as soon as Cloudflare has the new secret everywhere. That takes seconds.
+- A Friends page that is open says "This group link doesn't work", usually within 2 minutes and at the latest after about 6. That includes one that nobody touches. Until then it can still show who is online. After that it gets nothing more.
+- A device that is asleep or offline keeps the last list on its screen until it wakes up. It gets nothing new.
+- Games in progress are over. Nobody can go back to one after leaving or reloading its page. On a page that is open the board stays, and after at most about 6 minutes the next move is refused.
+- Everyone has to open the new link and join again. If the site asks, they choose **Join the new group**.
 - The server deletes the old names and games within about a week.
 - Finished games stay in each player's own History.
 
@@ -166,7 +172,21 @@ Every change that reaches `main` goes online by itself: first the site, about 3 
 
 So do not merge anything while friends are playing.
 
-**If "Update to keep playing" stays for more than 15 minutes,** the server did not get its update. Open the newest Deploy run on GitHub. If `server` is red, click **Re-run jobs**, then **Re-run failed jobs**. Do this only in the newest run: an older one would put an older server online. Until it is fixed, friend games do not work. Everything else on the site does.
+**If "Update to keep playing" stays for more than 15 minutes,** the server did not get its update. Until it does, friend games do not work. Everything else on the site does.
+
+1. On GitHub, open **Actions**, then **Deploy**.
+2. Open the newest run that is not skipped as a whole. A run where every job is gray and skipped belongs to a change that failed its tests. Nothing of it went online, so pass over it.
+3. Look at `server` in that run. If it is not green, do this:
+
+| What you see | What to press |
+|---|---|
+| `server` is red | **Re-run jobs**, then **Re-run failed jobs** |
+| `server` is skipped, and `build`, `deploy` or `verify` is red | The same. `server` runs again with them. |
+| `server` or the whole run is canceled | **Re-run jobs**, then **Re-run all jobs** |
+| `server` is green, but says "skipped. Not set: …" | A secret is missing. Repeat step 4, then **Re-run jobs**, **Re-run all jobs**. |
+| Still not green after that | Give Claude the last lines of the job that is red. |
+
+Do this only in that newest run. An older one would put an older site and server online.
 
 ## What the free plan allows
 
@@ -222,4 +242,6 @@ Read on 2026-12-23. Cloudflare and GitHub change their pages now and then, so a 
 - Logs: https://developers.cloudflare.com/workers/observability/logs/workers-logs/ (2026-12-22) and https://developers.cloudflare.com/workers/observability/logs/real-time-logs/ (2026-11-30)
 - Backups of up to 30 days (said on the About page): https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/ (2026-12-22)
 - GitHub secrets, variables and running a workflow: https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets, https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables, https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow
+- Running a job again, with the jobs that wait for it: https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs
+- How soon an open page is turned away after a new link: 5 minutes at most until the server uses the new secret (the page on open games above), and it looks at every open page at least every 75 seconds (`server/src/timing.ts`)
 - How long the server keeps things: `server/src/timing.ts`

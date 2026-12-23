@@ -101,6 +101,12 @@ export class GroupRoom extends DurableObject<Env> implements GameGroup {
 
   /** From `openGroup` only. */
   override fetch(): Response {
+    // The Worker took the link for right. For a moment after a reset it can be behind, or this can:
+    // `bad-link` would be final, so the client tries again.
+    if (this.isOld()) {
+      this.settle();
+      return new Response('Try again later', { status: 503 });
+    }
     const { ws, response } = acceptSocket(this.ctx);
     attach(ws, { at: Date.now() });
     this.settle();
@@ -109,8 +115,9 @@ export class GroupRoom extends DurableObject<Env> implements GameGroup {
 
   override async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer): Promise<void> {
     const msg = readGroupMessage(raw);
-    if (msg === null) return;
     try {
+      if (this.isOld()) return this.settle();
+      if (msg === null) return;
       attach(ws, { ...attached(ws), at: Date.now() });
       this.tidy();
       // Sent before it heard that it was closed, maybe by an old group that has just deleted itself.
@@ -165,9 +172,12 @@ export class GroupRoom extends DurableObject<Env> implements GameGroup {
 
   /**
    * After everything that happens: does what is due, tells the members what changed in the list
-   * (`gone` is a socket that is closing), and sets the alarm for what comes next.
+   * (`gone` is a socket that is closing), and sets the alarm for what comes next. In the group of an old
+   * link everyone is turned away first, so nobody is told anything more. While a page is open this runs
+   * at least every `SILENT_MS`, so that happens to one that nobody touches too.
    */
   private settle(gone?: WebSocket): void {
+    if (this.isOld()) for (const ws of this.open(gone)) turnAway(ws);
     this.tidy(gone);
     this.tellMembers({ gone });
     const next = Math.min(...Object.values(groupDueTimes(this.store, this.heard(gone))));
@@ -207,14 +217,18 @@ export class GroupRoom extends DurableObject<Env> implements GameGroup {
     return this.hash !== null && this.ctx.id.equals(this.env.GROUP.idFromName(this.hash));
   }
 
+  /** The link was reset. No secret at all is a mistake in the setup, not a reset. */
+  private isOld(): boolean {
+    return this.hash !== null && !this.isCurrent();
+  }
+
   /** Once a week: is this still the current group, and are its older games still played? */
   private async check(): Promise<void> {
     // First, so that what happens during the wait does not start it again.
     this.store.write({ checked: Date.now() });
-    // No secret at all is a mistake in the setup, not a reset: nothing is deleted over it.
-    if (this.hash === null) return;
-    if (!this.isCurrent()) return this.wipe();
-    await this.dropEnded();
+    if (this.isOld()) return this.wipe();
+    // With no secret nothing is deleted.
+    if (this.isCurrent()) await this.dropEnded();
   }
 
   /**
