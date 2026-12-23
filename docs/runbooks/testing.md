@@ -111,6 +111,10 @@ push keeps the saved screenshots and axe.
   Bandai art enters an image), the date is fixed, reduced motion is on, fonts are awaited, game screens
   start from fixed scenarios and seeds with the AI on iteration budgets. `npm run test:visual` runs it
   (`VISUAL=1`).
+- **Playmat mode:** `app/e2e/visual/playmat.spec.ts`, 4 screens (screens 16 to 19: the opening and a
+  battle, at 1180x820 and 1024x1473, by touch). It sets its own sizes, so there is one file each, in the
+  `720p` folder. The shipped card backs and DON!! front are aborted there too. Its baselines are not made
+  yet: until the workflow has run, each of the four skips and says so.
 - **Baselines come from Linux only.** Dispatch the "Visual baselines" workflow (`visual-baseline.yml`),
   download the `visual-baselines` artifact (or dispatch with `commit: true` for a PR from the branch
   `visual/baselines`), read every image against `docs/design/principles.md` and the PROMPT's design

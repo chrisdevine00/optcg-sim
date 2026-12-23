@@ -16,11 +16,11 @@ const BASELINES = join(E2E, '__visual__');
 // Screenshots of a dense board are 150 to 500 KB as PNG; 600 KB catches a photo or a card scan.
 const MAX_BYTES = 600 * 1024;
 
-const specNames = [
-  ...readFileSync(join(E2E, 'visual', 'screens.spec.ts'), 'utf8').matchAll(
-    /^\s+name: '(\d\d-[a-z-]+)',$/gm,
+const specNames = ['screens.spec.ts', 'playmat.spec.ts'].flatMap((spec) =>
+  [...readFileSync(join(E2E, 'visual', spec), 'utf8').matchAll(/\bname: '(\d\d-[a-z-]+)',/g)].map(
+    (m) => m[1]!,
   ),
-].map((m) => m[1]!);
+);
 
 describe('every art host is aborted', () => {
   it('routes each IMAGE_SOURCES origin (enabled or not) to an abort', async () => {
@@ -52,6 +52,11 @@ describe('the baseline directory', () => {
       '04-review-timeline',
       '05-meta-tiles',
     ]);
+  });
+
+  it('no two specs write the same file', () => {
+    expect(specNames).toHaveLength(19);
+    expect(new Set(specNames).size).toBe(specNames.length);
   });
 
   it('holds only spec-named PNG files, one folder per project, each under the size cap', () => {
