@@ -188,7 +188,7 @@ export class GameRoom extends DurableObject<Env> {
       case 'rewind-answer':
         return this.answerRewind(ws, seat, msg.accept, lookup);
       case 'end':
-        return this.end(ws, seat, lookup);
+        return this.end(ws, seat, msg, lookup);
       case 'rematch':
         return this.rematch(ws, seat);
       case 'saved':
@@ -452,11 +452,17 @@ export class GameRoom extends DurableObject<Env> {
     return Math.max(since, this.store.read('here')?.[other(decider)] ?? since);
   }
 
-  private end(ws: WebSocket, seat: PlayerId, lookup: CardLookup): void {
+  private end(
+    ws: WebSocket,
+    seat: PlayerId,
+    { unstarted }: Message<'end'>,
+    lookup: CardLookup,
+  ): void {
     if (!this.store.read('setup')) {
       this.wipe('cancelled');
       return this.tell({ t: 'cancelled' });
     }
+    if (unstarted) return;
     if (this.store.read('over')) return send(ws, this.overMsg());
     const session = this.running(ws, lookup);
     if (!session) return;

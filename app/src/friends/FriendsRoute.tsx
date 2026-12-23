@@ -26,6 +26,7 @@ import {
   offered,
   openLink,
   refuseOffered,
+  seatLost,
   subscribeGroup,
   takeLink,
   type Group,
@@ -112,7 +113,8 @@ function FriendsPage({ url, group }: { url: string; group: Group | null }) {
           <h2 id="friends-other">This link is for another group</h2>
           <p>
             You're in a group as {group?.name}. A device can be in one group at a time, so joining
-            the new one takes this device out of the old one. To come back, you need its link.
+            the new one takes this device out of the old one. To come back, you need its link.{' '}
+            {seatLost()}
           </p>
           <p className="friends-btns">
             <button
@@ -253,7 +255,8 @@ export function LobbyView({
       </div>
       {(stage === 'name' || stage === 'in') && !isKept() && (
         <p className="notice warning-notice">
-          This device can't remember the group. Keep the link: you need it each time you come here.
+          This device can't remember the group. Keep the link: you need it each time you come here.{' '}
+          {seatLost()}
         </p>
       )}
       {stage === 'unavailable' && <p className="muted">This page keeps trying.</p>}

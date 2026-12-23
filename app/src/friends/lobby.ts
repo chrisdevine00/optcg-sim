@@ -53,8 +53,6 @@ export class Lobby {
   challenges: readonly Challenge[] = [];
   /** What came of things, oldest first. */
   notices: readonly string[] = [];
-  /** The last challenge that came, while one is open: for those who hear the page. */
-  spoken: string | null = null;
   version = 0;
 
   private readonly socket = new GroupSocket();
@@ -63,7 +61,9 @@ export class Lobby {
   /** The name was refused, or there is none yet. */
   private asking: boolean;
   /** Sent and not answered: who was challenged, in order. */
-  private asked: readonly string[] = [];
+  private asked: readonly { to: string; format: ChallengeFormat }[] = [];
+  /** The last challenge to this player. */
+  private latest: string | null = null;
   private away = false;
   private awayTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -131,6 +131,11 @@ export class Lobby {
       .filter((m) => m.name !== this.me)
       .sort((a, b) => Number(b.online) - Number(a.online) || a.name.localeCompare(b.name));
   }
+  /** The last challenge that came, while it is open: for those who hear the page. */
+  get spoken(): string | null {
+    const c = this.challenges.find((x) => x.id === this.latest);
+    return c ? `${c.who} challenges you to ${aGame(c.format)}.` : null;
+  }
   /** In a game, on this device or another. */
   get playing(): boolean {
     return this.members.some((m) => m.name === this.me && m.playing);
@@ -145,7 +150,7 @@ export class Lobby {
       online &&
       !playing &&
       !this.playing &&
-      !this.asked.includes(name) &&
+      !this.asked.some((a) => a.to === name) &&
       !this.challenges.some((c) => c.who === name)
     );
   }
@@ -191,11 +196,13 @@ export class Lobby {
         const game = kept?.id === msg.game ? kept : msg.game ? { id: msg.game } : undefined;
         keepGroup(this.secret, { token: msg.token, name: msg.me, game });
         this.socket.joinedAs(msg.me, msg.token);
+        this.onMembers();
         break;
       }
       case 'members':
         this.members = msg.members;
         if (!this.playing && this.game) keepGroup(this.secret, { game: undefined });
+        this.onMembers();
         break;
       case 'challenged':
         this.onChallenged(msg);
@@ -207,6 +214,8 @@ export class Lobby {
         if (msg.code === 'busy') this.onBusy();
         else {
           this.challenges = this.challenges.map((c) => ({ ...c, sent: null }));
+          // A game was not made. All that was asked while the server tried is answered by now.
+          if (msg.code === 'limit') this.asked = [];
           // The whole of it: `limit` comes after the challenge itself was called off.
           this.notices = [msg.message];
         }
@@ -214,23 +223,33 @@ export class Lobby {
     }
   }
 
+  /** What was said about a game elsewhere goes with the game. */
+  private onMembers(): void {
+    if (!this.playing) this.notices = this.notices.filter((n) => n !== ELSEWHERE);
+  }
+
   private onChallenged(msg: Extract<GroupServerMsg, { t: 'challenged' }>): void {
     const mine = msg.from === this.me;
     const who = mine ? msg.to : msg.from;
-    if (mine) this.asked = this.asked.filter((name) => name !== who);
+    if (mine) this.answeredBy(who);
     if (this.challenges.some((c) => c.id === msg.challenge)) return;
     const { challenge: id, format } = msg;
     this.challenges = [...this.challenges, { id, who, format, mine, sent: null }];
-    if (!mine) this.spoken = `${who} challenges you to ${aGame(format)}.`;
+    if (!mine) this.latest = id;
   }
 
   private onAnswered(msg: Extract<GroupServerMsg, { t: 'answered' }>): void {
     const c = this.challenges.find((x) => x.id === msg.challenge);
-    if (!c) return;
+    if (!c) {
+      // This device came back while the room was being made: `welcome` could not name the game, and does
+      // not tell the challenge again. The way back to it is shown; the player may be doing something else.
+      if (msg.game !== undefined && this.game?.id !== msg.game)
+        keepGroup(this.secret, { game: { id: msg.game } });
+      return;
+    }
     this.challenges = this.challenges.filter((x) => x !== c);
-    if (!this.challenges.some((x) => !x.mine)) this.spoken = null;
-    // The one that crossed it was answered by accepting this one.
-    if (msg.accept) this.asked = this.asked.filter((name) => name !== c.who);
+    // One that crossed it was taken for a yes to this one, and ends with it.
+    this.answeredBy(c.who);
     if (msg.game !== undefined) {
       keepGroup(this.secret, { game: { id: msg.game, format: c.format, rival: c.who } });
       this.onGame(msg.game);
@@ -242,14 +261,22 @@ export class Lobby {
 
   /** About the oldest challenge that was not answered, or an answer to one that came too late. */
   private onBusy(): void {
-    const [who, ...rest] = this.asked;
-    this.asked = rest;
+    // One that crossed theirs in the same format was a yes: that game is being made, unless no other
+    // question is left that this can be about.
+    const agreed = ({ to, format }: { to: string; format: ChallengeFormat }) =>
+      this.challenges.some((c) => c.who === to && !c.mine && c.format === format);
+    const who = (this.asked.find((a) => !agreed(a)) ?? this.asked[0])?.to;
+    if (who !== undefined) this.answeredBy(who);
     if (who === undefined) {
       this.challenges = this.challenges.map((c) => ({ ...c, sent: null }));
       this.say("They can't play right now.");
     } else if (this.challenges.some((c) => c.who === who && !c.mine))
       this.say(`${who} challenged you too, to another format.`);
     else this.say(`${who} can't play right now.`);
+  }
+
+  private answeredBy(name: string): void {
+    this.asked = this.asked.filter((a) => a.to !== name);
   }
 
   private say(text: string): void {
@@ -273,7 +300,7 @@ export class Lobby {
   }
 
   challenge(to: string, format: ChallengeFormat): void {
-    if (this.send({ t: 'challenge', to, format })) this.asked = [...this.asked, to];
+    if (this.send({ t: 'challenge', to, format })) this.asked = [...this.asked, { to, format }];
     this.changed();
   }
   answer(id: string, accept: boolean): void {

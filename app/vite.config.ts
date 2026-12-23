@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { build, defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { dataVersion } from '../scripts/data-version.ts';
-import { friendsUrl } from '../scripts/friends-url.ts';
+import { friendsUrl, URL_FILE } from '../scripts/friends-url.ts';
 import { slimmerFor } from '../scripts/slim-data.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -125,6 +125,17 @@ function slimData(): Plugin {
   };
 }
 
+/** Writes down which friends server the build was made with, for its policy (scripts/csp.ts). */
+function friendsRecord(url: string): Plugin {
+  return {
+    name: 'optcg-friends-url',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: URL_FILE, source: JSON.stringify(url) });
+    },
+  };
+}
+
 // GitHub Pages serves the site under /<repo>/.
 export default defineConfig(({ mode }) => ({
   base: '/optcg-sim/',
@@ -148,7 +159,7 @@ export default defineConfig(({ mode }) => ({
         },
       }
     : {}),
-  plugins: [slimData(), react(), serviceWorker()],
+  plugins: [slimData(), react(), friendsRecord(friendsUrl(mode)), serviceWorker()],
   worker: { format: 'es', plugins: () => [slimData()] },
   build: {
     target: 'es2022',

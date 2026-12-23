@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GroupServerMsg, Member } from '../../../server/src/protocol.ts';
 import { refusal } from '../../../server/src/refusals.ts';
-import { Lobby } from '../../src/friends/lobby.ts';
+import { ELSEWHERE, Lobby } from '../../src/friends/lobby.ts';
 import { groupNow, keepGroup, openLink, resetGroupForTests } from '../../src/friends/membership.ts';
 import { FakeSocket } from './fake-socket.ts';
 import { fakeWindow } from './fake-window.ts';
@@ -263,10 +263,81 @@ describe('challenges', () => {
 
   it('that are not known (any more) are nothing', () => {
     const { l, ws, onGame } = joined();
-    ws.say({ t: 'answered', challenge: 'x', accept: true, game: 'g' });
+    ws.say({ t: 'answered', challenge: 'x', accept: true });
     ws.say({ t: 'answered', challenge: 'y', accept: false });
     expect(onGame).not.toHaveBeenCalled();
-    expect(l.notices).toEqual([]);
+    expect([l.notices, l.game]).toEqual([[], null]);
+  });
+
+  it('but a game this device has a seat in is kept, and not jumped into', () => {
+    // It came back while the room was being made, so `welcome` could not name the game yet.
+    const both = [member('Ana', { playing: true }), member('Ben', { playing: true })];
+    const { l, ws, onGame } = joined({ members: both });
+    expect(l.game).toBeNull();
+    ws.say({ t: 'answered', challenge: 'c1', accept: true, game: 'g1' });
+    expect(l.game).toEqual({ id: 'g1' });
+    expect(onGame).not.toHaveBeenCalled();
+    // A repeat takes nothing away from what is known.
+    keepGroup(SECRET, { game: { id: 'g1', format: 'extra', rival: 'Ben' } });
+    ws.say({ t: 'answered', challenge: 'c1', accept: true, game: 'g1' });
+    expect(l.game).toEqual({ id: 'g1', format: 'extra', rival: 'Ben' });
+  });
+
+  it.each(['members', 'welcome'] as const)(
+    'the word about another device goes with the game: %s',
+    (how) => {
+      const { l, ws } = joined();
+      ws.say(challenged('c1', 'Ben', 'Ana'));
+      const both = [member('Ana', { playing: true }), member('Ben', { playing: true })];
+      ws.say({ t: 'members', members: both });
+      ws.say({ t: 'answered', challenge: 'c1', accept: true });
+      ws.say({ t: 'members', members: both });
+      expect(l.notices).toEqual([ELSEWHERE]);
+      ws.say(
+        how === 'members'
+          ? { t: 'members', members: MEMBERS }
+          : { t: 'welcome', token: 'old', me: 'Ana', members: MEMBERS },
+      );
+      expect(l.notices).toEqual([]);
+    },
+  );
+
+  it('one that crossed and came to nothing leaves nobody waiting for an answer', () => {
+    const { l, ws } = joined();
+    const free = () => l.others.filter((m) => l.canChallenge(m)).map((m) => m.name);
+    ws.say(challenged('c1', 'Ben', 'Ana'));
+    l.challenge('Ben', 'standard');
+    ws.say({ t: 'answered', challenge: 'c1', accept: false });
+    ws.say(refusal('limit'));
+    expect(free()).toEqual(['Ben', 'Cleo']);
+    l.challenge('Cleo', 'standard');
+    ws.say(refusal('busy'));
+    expect(l.notices).toEqual(["Cleo can't play right now."]);
+    expect(free()).toEqual(['Ben', 'Cleo']);
+  });
+
+  it('while such a game is being made, busy is about the other one asked', () => {
+    const { l, ws } = joined();
+    ws.say(challenged('c1', 'Ben', 'Ana'));
+    l.challenge('Ben', 'standard');
+    l.challenge('Cleo', 'standard');
+    ws.say(refusal('busy'));
+    expect(l.notices).toEqual(["Cleo can't play right now."]);
+    ws.say({ t: 'answered', challenge: 'c1', accept: false });
+    ws.say(refusal('limit'));
+    expect(l.others.every((m) => l.canChallenge(m))).toBe(true);
+  });
+
+  it('are read out only while the one that is named is open', () => {
+    const { l, ws } = joined();
+    ws.say(challenged('c1', 'Ben', 'Ana'));
+    ws.say(challenged('c2', 'Cleo', 'Ana'));
+    ws.say({ t: 'answered', challenge: 'c1', accept: false });
+    expect(l.spoken).toBe('Cleo challenges you to a Standard game.');
+    ws.say(challenged('c3', 'Ben', 'Ana'));
+    ws.say({ t: 'answered', challenge: 'c3', accept: false });
+    expect(l.spoken).toBeNull();
+    expect(l.challenges).toHaveLength(1);
   });
 
   it('busy: says who, also when several were asked', () => {

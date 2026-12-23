@@ -25,7 +25,7 @@ export default function FriendGamePage({
   onLeave: (news?: string) => void;
 }) {
   const game: AgreedGame = group.game?.id === gameId ? group.game : { id: gameId };
-  const { rival } = game;
+  const { rival, format } = game;
   const keep = (next: AgreedGame) => keepGroup(group.secret, { game: next });
   return (
     <FriendGame
@@ -35,9 +35,15 @@ export default function FriendGamePage({
       gameId={gameId}
       rival={rival}
       deck={game.deck}
+      started={game.started}
+      onStarted={() => {
+        // The deck was for the start.
+        const { deck: _deck, ...rest } = game;
+        if (!game.started) keep({ ...rest, started: true });
+      }}
       pick={(link) => (
         <DeckPick
-          format={game.format}
+          format={format}
           rival={rival ?? 'the other player'}
           refused={link.deckRefused}
           onPick={(deck) => {
@@ -47,7 +53,8 @@ export default function FriendGamePage({
         />
       )}
       onRematch={(id) => {
-        keep({ id, ...(rival === undefined ? {} : { rival }) });
+        // The same two, in the same format.
+        keep({ id, ...(rival === undefined ? {} : { rival }), ...(format ? { format } : {}) });
         navigate(`/friends/game/${id}`);
       }}
       onLeave={() => onLeave()}

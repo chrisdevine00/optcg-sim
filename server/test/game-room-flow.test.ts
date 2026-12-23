@@ -726,6 +726,26 @@ describe('cancelling before the start', () => {
     expect(await everything(room)).toEqual({});
   });
 
+  it('one that is meant for before the start never ends a game that has begun', async () => {
+    const t = await midGame();
+    const { b } = roles(t);
+    // Long enough for a plain `end` to be allowed.
+    pass(WAIT_BEFORE_END_MS + 1000);
+    t[b].send({ t: 'end', unstarted: true });
+    await t[b].quiet();
+    expect(await stored(t, 'over')).toBeUndefined();
+    t[b].send({ t: 'end' });
+    expect(await t[b].get('over')).toMatchObject({ reason: 'ended' });
+  });
+
+  it('and before the start it is a plain one', async () => {
+    const room = await newRoom();
+    const c = await Client.join(room.id, 'p1');
+    c.send({ t: 'end', unstarted: true });
+    expect(await c.get('cancelled')).toEqual({ t: 'cancelled' });
+    await gone(room);
+  });
+
   it('a stranger cannot', async () => {
     const room = await newRoom();
     const c = await Client.open(room.id);

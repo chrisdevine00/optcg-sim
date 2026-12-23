@@ -96,7 +96,9 @@ export type GroupServerMsg =
    * The end of a challenge, to every device of both. `accept: false`: declined, withdrawn, replaced,
    * expired after 2 minutes, or one of the two is now in another game. `game`: only to the two devices
    * that hold a seat in it, the one that challenged and the one that accepted. It can come twice, or
-   * name a challenge the client does not know (any more): then there is nothing to do.
+   * name a challenge the client does not know (any more): then there is nothing to do, but for `game`.
+   * A device that came back while the room was being made got a `welcome` without the game, and hears
+   * of it here alone.
    */
   | { t: 'answered'; challenge: string; accept: boolean; game?: string }
   | Refused;
@@ -132,8 +134,12 @@ export type GameClientMsg =
   /** Back to the asker's own last decision. The other seat answers; any move meanwhile cancels it. */
   | { t: 'rewind-ask' }
   | { t: 'rewind-answer'; accept: boolean }
-  /** Before the start: cancel the game, at any time. After it: only after waiting 3 minutes. */
-  | { t: 'end' }
+  /**
+   * Before the start: cancel the game, at any time. After it: only after waiting 3 minutes. `unstarted`:
+   * only the first is meant, so once there is a game it does nothing and gets no answer. A client that
+   * sends it again after a lost connection cannot know that the game has not begun meanwhile.
+   */
+  | { t: 'end'; unstarted?: true }
   /**
    * After `over`. The new game is made once both seats asked. `busy`: the other player has left the
    * result screen, before this or while the ask was open; or the group says one of them is playing.

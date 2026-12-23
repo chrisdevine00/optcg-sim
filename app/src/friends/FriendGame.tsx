@@ -14,12 +14,14 @@ import './friend-game.css';
 
 export interface FriendGameProps extends Pick<
   FriendLinkOptions,
-  'url' | 'token' | 'stamp' | 'gameId' | 'rival' | 'onRematch'
+  'url' | 'token' | 'stamp' | 'gameId' | 'rival' | 'started' | 'onRematch'
 > {
   /** The deck this device sent before, to be sent again. */
   deck?: SentDeck | undefined;
   /** The deck pick, while there is one to make: it calls `link.sendDeck`. */
   pick?: (link: FriendLink) => ReactNode;
+  /** The game is there: from now on it is `started`. */
+  onStarted?: () => void;
   /** One of the two called the game off before it started. */
   onCancelled?: (by: 'me' | 'them') => void;
   /** The player leaves this screen. The game goes on, and `gameId` opens it again. */
@@ -42,17 +44,19 @@ function FriendGameScreen({
   stamp,
   gameId,
   rival,
+  started,
   deck,
   pick,
   onRematch,
+  onStarted,
   onLeave,
   onCancelled,
   onOver,
 }: FriendGameProps) {
   const [height, setHeight] = useState(0);
   const [link] = useState(() => {
-    const made = new FriendLink({ url, token, stamp, gameId, rival, onRematch });
-    if (deck) made.sendDeck(deck.deck, deck.pool);
+    const made = new FriendLink({ url, token, stamp, gameId, rival, started, onRematch });
+    if (deck && !started) made.sendDeck(deck.deck, deck.pool);
     return made;
   });
   // What the page does with it can change between renders; the connection stays.
@@ -74,6 +78,14 @@ function FriendGameScreen({
   useEffect(() => {
     if (over && ctl) overRef.current?.(ctl, link);
   }, [over, ctl, link]);
+
+  const startedRef = useRef(onStarted);
+  useEffect(() => {
+    startedRef.current = onStarted;
+  });
+  useEffect(() => {
+    if (ctl) startedRef.current?.();
+  }, [ctl]);
 
   const cancelledRef = useRef(onCancelled);
   useEffect(() => {

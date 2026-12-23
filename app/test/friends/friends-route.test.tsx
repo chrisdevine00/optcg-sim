@@ -18,6 +18,7 @@ import { keepGroup, openLink, resetGroupForTests, takeLink } from '../../src/fri
 import { Header } from '../../src/Header.tsx';
 import { DECKS, TRAINING_DECKS } from '../../src/play/setup/decks.ts';
 import { DataSection } from '../../src/settings/DataSection.tsx';
+import { FriendsSection } from '../../src/settings/FriendsSection.tsx';
 import type { SealedEvent } from '../../src/sealed/store.ts';
 import { cardMap } from '../support.ts';
 import { FakeSocket } from './fake-socket.ts';
@@ -171,6 +172,17 @@ describe('the group', () => {
     expect(words(view(inGroup(welcome(both, 'g2'))))).toContain('You have a game open.');
   });
 
+  it('says that a seat in an open game is lost with the group, wherever the group can be', () => {
+    const LOST = 'If your game with a friend is still open, this device loses its seat in it.';
+    win.block();
+    openLink(SECRET);
+    const both = [member('Ana', { playing: true }), member('Ben', { playing: true })];
+    expect(words(view(inGroup(welcome(both)))).includes(LOST)).toBe(false);
+    expect(words(view(inGroup(welcome(both, 'g1'))))).toContain(`each time you come here. ${LOST}`);
+    openLink('another');
+    expect(words(page())).toContain(`you need its link. ${LOST}`);
+  });
+
   it.each([
     ['bad-link', "This group link doesn't work. Ask the person who shared it for a new one."],
     ['update-required', 'Update to play'],
@@ -238,6 +250,17 @@ describe('every other page', () => {
       createElement(DataSection, { say: vi.fn(), onChanged: vi.fn() }),
     );
     expect(html).not.toMatch(/friend/i);
+  });
+  it('Settings leads to Friends in a build with a server, joined or not, and only there', () => {
+    const section = (url: string) => renderToStaticMarkup(createElement(FriendsSection, { url }));
+    expect(section('')).toBe('');
+    const before = section(URL_);
+    expect(before).toMatch(/<h2[^>]*>Friends<\/h2>/);
+    expect(before).toContain('/friends"');
+    expect(words(before)).toContain("paste your group's link");
+    openLink(SECRET);
+    keepGroup(SECRET, { token: 't', name: 'Ana' });
+    expect(section(URL_)).toBe(before);
   });
   it('the header marks the page', () => {
     openLink(SECRET);

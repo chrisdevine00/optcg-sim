@@ -33,6 +33,7 @@
     "bench": "vitest bench --run",
     "bench:two-turn": "tsx engine/bench/two-turn.ts",
     "test:e2e": "playwright test",
+    "test:e2e:friends": "playwright test --config playwright.friends.config.ts",
     "cards:update": "tsx cards/scripts/update.ts",
     "meta:update": "tsx scripts/meta-update.ts",
     "meta:builds": "tsx scripts/meta-builds.ts",

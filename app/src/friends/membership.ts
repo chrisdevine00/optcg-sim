@@ -20,6 +20,8 @@ export interface AgreedGame {
   rival?: string;
   /** What this player sent, to be sent again until the game starts. */
   deck?: SentDeck;
+  /** This device has seen the game: it no longer waits for decks. */
+  started?: true;
 }
 export interface SentDeck {
   name: string;
@@ -50,7 +52,7 @@ const FORMATS: readonly unknown[] = ['standard', 'extra', 'sealed'];
 
 function parseGame(x: Partial<AgreedGame> | undefined): AgreedGame | undefined {
   if (!isText(x?.id)) return undefined;
-  const { id, format, rival, deck: sent } = x;
+  const { id, format, rival, deck: sent, started } = x;
   const pool = sent?.pool;
   const whole =
     isText(sent?.name) &&
@@ -62,6 +64,7 @@ function parseGame(x: Partial<AgreedGame> | undefined): AgreedGame | undefined {
     ...(FORMATS.includes(format) ? { format: format! } : {}),
     ...(isText(rival) ? { rival } : {}),
     ...(whole ? { deck: sent } : {}),
+    ...(started === true ? { started } : {}),
   };
 }
 
@@ -111,6 +114,15 @@ const tell = () => listeners.forEach((fn) => fn());
 
 /** Has it joined a group, at any time? Then the header leads to the friends page. */
 export const hasJoined = (): boolean => groupNow()?.name !== undefined;
+
+/**
+ * What else goes with the group: whoever joins again is a new device to the server, and a seat belongs to
+ * one device. '' when this device knows of no game. Such a game may have ended since.
+ */
+export const seatLost = (): string =>
+  groupNow()?.game
+    ? 'If your game with a friend is still open, this device loses its seat in it.'
+    : '';
 
 /** False when storage is blocked or full: the group is forgotten with the page. */
 export const isKept = (): boolean => unkept === undefined;

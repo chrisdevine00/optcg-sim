@@ -1,9 +1,11 @@
 /** Where the friends server is: checked by the build, and allowed by the policy from the same place. */
 import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildCsp } from '../../../scripts/csp.ts';
-import { checkFriendsUrl, friendsUrl } from '../../../scripts/friends-url.ts';
+import { checkFriendsUrl, friendsUrl, URL_FILE } from '../../../scripts/friends-url.ts';
 
 const connect = (csp: string) => csp.split('; ').find((d) => d.startsWith('connect-src'));
 
@@ -65,6 +67,33 @@ describe('VITE_FRIENDS_URL', () => {
 });
 
 describe('the policy', () => {
+  /** Runs the script on a build that has this address, with another one in the environment. */
+  const written = (built: string | null) => {
+    const dist = mkdtempSync(join(tmpdir(), 'csp-'));
+    try {
+      writeFileSync(join(dist, 'index.html'), '<head>\n</head>');
+      if (built !== null) {
+        mkdirSync(join(dist, '.vite'));
+        writeFileSync(join(dist, URL_FILE), JSON.stringify(built));
+      }
+      execFileSync('npx', ['tsx', join(import.meta.dirname, '../../../scripts/csp.ts'), dist], {
+        stdio: 'pipe',
+        env: { ...process.env, VITE_FRIENDS_URL: 'https://another.example.dev' },
+      });
+      return readFileSync(join(dist, 'index.html'), 'utf8');
+    } finally {
+      rmSync(dist, { recursive: true });
+    }
+  };
+  it('goes by what the build recorded, whatever the environment says by then', () => {
+    expect(written('http://localhost:8787')).toContain(
+      "connect-src 'self' http://localhost:8787 ws://localhost:8787;",
+    );
+    expect(written('')).toContain("connect-src 'self';");
+    // Not a build of this app: nothing is guessed.
+    expect(() => written(null)).toThrow(/friends-url/);
+  }, 60_000);
+
   it('stays as it is without a server', () => {
     expect(connect(buildCsp())).toBe("connect-src 'self'");
     expect(connect(buildCsp(undefined, ''))).toBe("connect-src 'self'");

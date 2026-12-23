@@ -260,6 +260,7 @@ export class Room {
       this.asker = null;
       for (const p of SEATS) this.tell(p, { t: 'rewind-answered', accept: false });
     } else if (msg.t === 'end') {
+      if (msg.unstarted) return;
       if (this.isOver()) return this.tell(seat, this.overMsg());
       // The one who decides cannot end it, nor one who has not waited long enough.
       const waited = Date.now() - Math.max(this.since, this.here[seat]);

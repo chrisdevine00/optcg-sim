@@ -1326,4 +1326,76 @@ describe('a deck sent from here', () => {
     room.takeAll('p1');
     expect(link.banner?.text).toBe('This game was canceled.');
   });
+
+  /** Ana calls it off, and the connection is lost before the room hears it. */
+  const lostCancel = () => {
+    const { link, room } = waitingRoom();
+    link.sendDeck(deckOf('p1'));
+    room.join('p1');
+    room.takeAll('p1');
+    link.endGame();
+    room.drop('p1');
+    vi.advanceTimersByTime(1000);
+    return { link, room };
+  };
+
+  it('a cancel lost with the connection is sent again, and no deck that could start the game', () => {
+    const { link, room } = lostCancel();
+    room.join('p1');
+    // Marked, so that the server knows it is not about a game that has begun.
+    expect(FakeSocket.last.messages.slice(1)).toEqual([{ t: 'end', unstarted: true }]);
+    room.takeAll('p1');
+    expect(link.cancelled).toBe('me');
+  });
+
+  it('but it never ends a game that has started meanwhile', () => {
+    const { link, room } = lostCancel();
+    room.receive('p2', { t: 'deck', deck: deckOf('p2') });
+    vi.advanceTimersByTime(10 * MIN);
+    // The next attempt that is still open.
+    while (FakeSocket.last.closed) vi.advanceTimersByTime(1000);
+    room.join('p1');
+    room.takeAll('p1');
+    expect([link.cancelled, link.session?.over ?? null]).toEqual([null, null]);
+    expect(link.ctl?.me).toBe('p1');
+    // It is not meant any more: not on the next connection either.
+    room.drop('p1');
+    vi.advanceTimersByTime(30_000);
+    room.join('p1');
+    expect(FakeSocket.last.messages.map((m) => m.t)).toEqual(['hello']);
+  });
+
+  it('nor is it meant once this player picks a deck after all: a later cancel is the other’s', () => {
+    const { link, room } = lostCancel();
+    link.sendDeck(deckOf('p1'));
+    room.join('p1');
+    room.takeAll('p1');
+    expect(FakeSocket.last.messages.map((m) => m.t)).toEqual(['hello', 'deck']);
+    room.receive('p2', { t: 'end' });
+    expect(link.cancelled).toBe('them');
+  });
+
+  it('one that arrived, though its answer was lost, is this player’s own too', () => {
+    const { link, room } = waitingRoom();
+    room.join('p1');
+    room.takeAll('p1');
+    link.endGame();
+    FakeSocket.last.break();
+    room.takeAll('p1');
+    vi.advanceTimersByTime(1000);
+    room.join('p1');
+    room.takeAll('p1');
+    expect([link.cancelled, link.banner?.text]).toEqual(['me', 'This game was canceled.']);
+  });
+
+  it('a game known to have started is never taken for one that waits for decks', () => {
+    const { link } = linkTo({ started: true, rival: 'Ben' });
+    FakeSocket.last.open();
+    vi.advanceTimersByTime(10 * QUIET_MS);
+    expect([link.waitsForDecks, link.choosing, link.banner?.text]).toEqual([
+      false,
+      false,
+      'Connecting…',
+    ]);
+  });
 });

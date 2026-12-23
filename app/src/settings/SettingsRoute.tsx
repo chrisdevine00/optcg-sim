@@ -51,6 +51,7 @@ import { setHintOutlines, useHintOutlines } from '../art/hintOutlines.ts';
 import { MainDeckSetting } from '../decks/MainDeckControls.tsx';
 import { OfflineLine } from '../shell/OfflineLine.tsx';
 import { DataSection } from './DataSection.tsx';
+import { FriendsSection } from './FriendsSection.tsx';
 import './settings.css';
 
 const VERBOSITY: { v: Verbosity; label: string }[] = [
@@ -393,6 +394,8 @@ export default function SettingsRoute() {
         <h2 id="set-main">Main deck</h2>
         <MainDeckSetting onSaid={setSaid} />
       </section>
+
+      <FriendsSection />
 
       <section aria-labelledby="set-timing">
         <h2 id="set-timing">Tutorial timing</h2>

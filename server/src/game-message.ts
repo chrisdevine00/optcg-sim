@@ -94,8 +94,9 @@ export function readGameMessage(raw: string | ArrayBuffer): GameClientMsg | Refu
     }
     case 'rewind-answer':
       return bool(m.accept) ? { t: 'rewind-answer', accept: m.accept } : null;
-    case 'rewind-ask':
     case 'end':
+      return m.unstarted === true ? { t: 'end', unstarted: true } : { t: 'end' };
+    case 'rewind-ask':
     case 'rematch':
     case 'saved':
       return { t: m.t };

@@ -41,6 +41,8 @@ export interface FriendLinkOptions {
   gameId: string;
   /** The other player, for the time before the game says so itself. */
   rival?: string | undefined;
+  /** This device has seen the game before, so it is not one that waits for decks. */
+  started?: boolean | undefined;
   /** Both players asked for a rematch: the new game's id. */
   onRematch: (gameId: string) => void;
   /** The cards known so far; more are added as the game shows them. */
@@ -84,7 +86,7 @@ export class FriendLink implements FriendHost {
   private answered = false;
   /** The end of a game this device never saw a position of. */
   private over = false;
-  /** This player called it off; the server has not said so yet. */
+  /** This player called it off before the start; the server has not said so yet. */
   private ending = false;
   /** The room did not answer `hello`: there is no game yet. */
   private quiet = false;
@@ -127,12 +129,16 @@ export class FriendLink implements FriendHost {
       status: () => {
         clearTimeout(this.quietTimer);
         if (this.socket.status === 'open') {
-          this.postDeck();
+          // Not both: with this deck the game could start.
+          if (this.ending) this.postCancel();
+          else this.postDeck();
           this.quietTimer = setTimeout(() => {
             this.quiet = true;
             this.changed();
           }, QUIET_MS);
         }
+        // The room is gone, as this player wanted: only the answer was lost.
+        if (this.ending && this.socket.refused?.code === 'over') this.cancelled = 'me';
         this.changed();
       },
     });
@@ -347,6 +353,7 @@ export class FriendLink implements FriendHost {
     session.receive(msg);
     this.session = session;
     this.deck = null;
+    this.ending = false;
     this.ctl = new FriendController(this.cards, session, this, msg.snapshot.names);
     session.subscribe(() => this.changed());
     this.ctl.start();
@@ -395,11 +402,20 @@ export class FriendLink implements FriendHost {
     this.changed();
   }
 
-  /** Before the start it calls the game off; after it, the server allows it after a long wait. */
+  /**
+   * Before the start it calls the game off, and says so again after a reconnect until the server has
+   * heard it. After the start the server allows it after a long wait.
+   */
   endGame(): void {
-    // A room without a game does not answer `hello`, but it listens.
     if (this.session) this.post({ t: 'end' });
-    else if (this.socket.send({ t: 'end' })) this.ending = true;
+    else if (this.postCancel()) this.ending = true;
+  }
+  /**
+   * A room without a game does not answer `hello`, but it listens. `unstarted`: this device cannot know
+   * that the game has not begun, only that it has not heard so. The server does.
+   */
+  private postCancel(): boolean {
+    return this.socket.send({ t: 'end', unstarted: true });
   }
 
   /**
@@ -412,6 +428,8 @@ export class FriendLink implements FriendHost {
     this.deck = { t: 'deck', deck, ...(pool ? { pool } : {}) };
     this.deckSent = false;
     this.deckRefused = null;
+    // A deck after all. A cancel already said on this connection still holds.
+    if (this.socket.status !== 'open') this.ending = false;
     this.postDeck();
     this.changed();
   }
@@ -422,7 +440,8 @@ export class FriendLink implements FriendHost {
   /** There is no game yet: at least one of the two decks is missing. */
   get waitsForDecks(): boolean {
     const { session, over, cancelled, socket } = this;
-    return this.quiet && !session && !over && !cancelled && socket.status !== 'stopped';
+    if (this.options.started || session || over || cancelled) return false;
+    return this.quiet && socket.status !== 'stopped';
   }
   /** This player's deck is missing. One is chosen at a time: not while the server has another. */
   get choosing(): boolean {

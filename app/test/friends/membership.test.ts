@@ -150,6 +150,10 @@ describe('what is kept', () => {
       '{"secret":"s","token":5,"name":{},"game":{"id":"g","format":"chess","deck":{"leader":"A","main":[1]}}}',
     );
     expect(groupNow()).toEqual({ secret: 's', game: { id: 'g' } });
+    win.store.set(KEY, JSON.stringify({ secret: 's', game: { id: 'g', started: true } }));
+    expect(groupNow()).toEqual({ secret: 's', game: { id: 'g', started: true } });
+    win.store.set(KEY, JSON.stringify({ secret: 's', game: { id: 'g', started: 1 } }));
+    expect(groupNow()).toEqual({ secret: 's', game: { id: 'g' } });
   });
 
   it('is not in an exported file', async () => {

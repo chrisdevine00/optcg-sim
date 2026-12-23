@@ -1,7 +1,7 @@
 /**
  * The friends page in a build with no friends server, which is what CI and every fork build: it says
  * so, asks nobody, and a group link still leaves the address bar at once. For everyone who never
- * joined a group, nothing else changes. (Two players against a server: friend play's Task 12.)
+ * joined a group, nothing else changes. (With a server: playwright.friends.config.ts.)
  */
 import { expect, test, type Page } from '@playwright/test';
 import { serveArt } from './game-support.ts';
@@ -25,6 +25,12 @@ test('without a server the page says so, and connects to nothing', async ({ page
     "Friend play isn't available right now. Try again later.",
   );
   expect(sockets).toEqual([]);
+});
+
+test('Settings has no way to a page that could only say no', async ({ page }) => {
+  await page.goto('settings');
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
+  await expect(page.getByRole('main')).not.toContainText(/friend/i);
 });
 
 test('the secret of a group link leaves the address bar and is in no title', async ({ page }) => {

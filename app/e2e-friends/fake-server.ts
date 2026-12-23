@@ -1,0 +1,94 @@
+/**
+ * The friends server, played by the test: it answers a page's WebSockets as the real one does where the
+ * pages depend on it, and says anything else only when the test tells it to. Its rules are tested in
+ * server/test; here it is only the other end.
+ */
+import { readFileSync } from 'node:fs';
+import type { Page, WebSocketRoute } from '@playwright/test';
+import type {
+  GameClientMsg,
+  GameServerMsg,
+  GroupClientMsg,
+  GroupServerMsg,
+  Member,
+} from '../../server/src/protocol.ts';
+import { START_FILE } from './start-file.ts';
+
+export const member = (name: string, more: Partial<Member> = {}): Member => ({
+  name,
+  online: true,
+  playing: false,
+  ...more,
+});
+
+export class FakeServer {
+  /** Every address a page connected to. */
+  readonly addresses: URL[] = [];
+  /** What came in, oldest first, without the pings. */
+  readonly toGroup: GroupClientMsg[] = [];
+  readonly toGame: GameClientMsg[] = [];
+  /** What the next `welcome` says. */
+  members: Member[] = [member('Ana'), member('Ben')];
+  game: string | undefined;
+  /** `waiting`: a room without a game says nothing to `hello`. `silent`: nor does a slow one. */
+  room: 'waiting' | 'playing' | 'silent' = 'waiting';
+  /** Every connection ends at once. */
+  down = false;
+  private group: WebSocketRoute | null = null;
+  private table: WebSocketRoute | null = null;
+
+  static async on(page: Page): Promise<FakeServer> {
+    const server = new FakeServer();
+    await page.routeWebSocket(/^wss:\/\/friends\.test\//, (ws) => server.connect(ws));
+    return server;
+  }
+
+  private connect(ws: WebSocketRoute): void {
+    const url = new URL(ws.url());
+    this.addresses.push(url);
+    if (this.down) return void ws.close();
+    const isGroup = url.pathname === '/group';
+    if (isGroup) this.group = ws;
+    else this.table = ws;
+    ws.onMessage((data) => {
+      if (data === 'ping') return ws.send('pong');
+      const msg = JSON.parse(String(data)) as GroupClientMsg | GameClientMsg;
+      if (isGroup) this.fromGroup(msg as GroupClientMsg);
+      else this.fromTable(msg as GameClientMsg);
+    });
+  }
+  private fromGroup(msg: GroupClientMsg): void {
+    this.toGroup.push(msg);
+    if (msg.t !== 'join') return;
+    const { members, game } = this;
+    this.tellGroup({ t: 'welcome', token: 'tok', me: 'Ana', members, ...(game ? { game } : {}) });
+  }
+  private fromTable(msg: GameClientMsg): void {
+    this.toGame.push(msg);
+    if (msg.t === 'hello' && this.room === 'playing') this.start();
+    if (msg.t === 'end' && this.room === 'waiting') this.cancel();
+  }
+
+  tellGroup(msg: GroupServerMsg): void {
+    this.group!.send(JSON.stringify(msg));
+  }
+  tellGame(msg: GameServerMsg): void {
+    this.table!.send(JSON.stringify(msg));
+  }
+  /** The two are in this game from now on, or in none. */
+  playing(game: string | undefined): void {
+    this.game = game;
+    const more = { playing: game !== undefined };
+    this.members = [member('Ana', more), member('Ben', more)];
+  }
+  /** Both decks are in. */
+  start(): void {
+    this.room = 'playing';
+    this.tellGame(JSON.parse(readFileSync(START_FILE, 'utf8')) as GameServerMsg);
+  }
+  /** One of the two called it off. */
+  cancel(): void {
+    this.playing(undefined);
+    this.tellGame({ t: 'cancelled' });
+  }
+}
