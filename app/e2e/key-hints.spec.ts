@@ -49,7 +49,11 @@ async function settled(page: Page) {
 
 async function open(page: Page, size: { width: number; height: number }, mat: boolean) {
   await page.setViewportSize(size);
-  if (mat) await page.addInitScript(() => window.localStorage.setItem('optcg.playmat.v1', 'on'));
+  // Stored either way: a tablet's default is the mat, and the 'rail' layout is the one without it.
+  await page.addInitScript(
+    (v) => window.localStorage.setItem('optcg.playmat.v1', v),
+    mat ? 'on' : 'off',
+  );
   await startGame(page, LATE);
   await expect(page.locator('.mat-plate')).toHaveCount(mat ? 1 : 0);
 }
@@ -161,6 +165,8 @@ test.describe('a tablet', () => {
   test('watching: the names keep the keys, and typing in a field is not using them', async ({
     page,
   }) => {
+    // Its panel in view from the start, as beside the board; on the mat it is a closed drawer.
+    await page.addInitScript(() => window.localStorage.setItem('optcg.playmat.v1', 'off'));
     await serveArt(page);
     await page.goto(
       './watch?a=training%3Afranky-base&b=training%3Afranky-gp&ta=rookie&tb=rookie&seed=7&start=1',
@@ -186,9 +192,19 @@ test.describe('a computer with a touch screen', () => {
     // (Touch emulation has no mouse: here the mouse is the first pointer, as on a laptop.)
     await page.addInitScript(() => {
       const real = window.matchMedia.bind(window);
-      window.matchMedia = (q) => real(q === '(pointer: coarse)' ? 'not all' : q);
+      window.matchMedia = (q) =>
+        real(
+          q === '(pointer: coarse)'
+            ? 'not all'
+            : q === '(hover: hover) and (pointer: fine)'
+              ? 'all'
+              : q,
+        );
     });
     await startGame(page, LATE);
+    // Its touch screen does not make it a tablet: the side panel is there.
+    await expect(page.locator('.rail #endturn-btn')).toBeVisible();
+    await expect(page.locator('.mat-plate')).toHaveCount(0);
     expect(await seen(page)).toContain('E');
     const before = await settled(page);
     await page.locator('.turn-chip').tap();

@@ -35,9 +35,10 @@ const STOPPED = 'Stopped before the next move.';
 
 async function open(page: Page, size: { width: number; height: number }, mat = true) {
   await page.setViewportSize(size);
+  // Stored either way: a tablet's default is the mat.
   await page.addInitScript(
-    (on) => on && window.localStorage.setItem('optcg.playmat.v1', 'on'),
-    mat,
+    (v) => window.localStorage.setItem('optcg.playmat.v1', v),
+    mat ? 'on' : 'off',
   );
   await serveArt(page);
   await page.goto(GAME);

@@ -6,16 +6,20 @@ import { useSyncExternalStore } from 'react';
  */
 export const PLAYMAT_KEY = 'optcg.playmat.v1';
 
-/** Off until the mode is finished: only a stored 'on' turns it on. */
-export const DEVICE_DEFAULT_ON = false as boolean;
-
-/** On for a touch tablet: an iPad with a trackpad still counts; a phone is under 700 px. */
+/**
+ * On for a touch tablet; a phone is under 700 px. A laptop with a touch screen is played with its
+ * mouse (`mouse`: the main pointer is one), so it is off there. An iPad with a trackpad may answer
+ * the same, and stays on: it says iPad, or Mac as it does by default, and no Mac has a touch screen.
+ */
 export function defaultPlaymatMode(env: {
   touchPoints: number;
   screenW: number;
   screenH: number;
+  mouse: boolean;
+  userAgent: string;
 }): boolean {
-  return env.touchPoints > 0 && Math.min(env.screenW, env.screenH) >= 700;
+  if (!(env.touchPoints > 0) || Math.min(env.screenW, env.screenH) < 700) return false;
+  return !env.mouse || /iPad|Macintosh/.test(env.userAgent);
 }
 
 const parse = (v: string | null): boolean | null =>
@@ -45,13 +49,13 @@ export function playmatIsSet(): boolean {
 
 export function getPlaymatMode(): boolean {
   if (typeof window === 'undefined') return false;
-  byDevice ??=
-    DEVICE_DEFAULT_ON &&
-    defaultPlaymatMode({
-      touchPoints: navigator.maxTouchPoints,
-      screenW: window.screen.width,
-      screenH: window.screen.height,
-    });
+  byDevice ??= defaultPlaymatMode({
+    touchPoints: navigator.maxTouchPoints,
+    screenW: window.screen.width,
+    screenH: window.screen.height,
+    mouse: window.matchMedia('(hover: hover) and (pointer: fine)').matches,
+    userAgent: navigator.userAgent,
+  });
   return chosen() ?? byDevice;
 }
 

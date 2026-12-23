@@ -149,28 +149,35 @@ test.describe('by finger', () => {
     await expect(page.getByRole('menuitem', { name: /^Attack/ })).toBeVisible();
   });
 
-  test('a Counter card dragged by finger onto the defended Leader is added', async ({ page }) => {
-    await startGame(page, 'scenario=defend&speed=4');
-    expect(await nextDecision(page)).toBe('main');
-    await page.locator('[data-zone="my-row"].bc-leader').tap();
-    await page.getByRole('menuitem', { name: /^Attack/ }).tap();
-    await page.locator('[data-zone="opp-row"].bc-leader').tap();
-    await page.locator('#confirm-attack').tap();
-    expect(await nextDecision(page)).toBe('block');
-    await page.locator('.hand-veil').tap();
-    // The hand slides up once shown: take the grip once the card is still.
-    const b = await settledBox(page.locator('[data-zone="hand"][data-glyph="play"]').first());
-    const leader = mid((await page.locator('[data-zone="my-row"].bc-leader').boundingBox())!);
-    const d = await drag(
+  // The count is told in the Defense bar on the board or, on the mat (a tablet's default, with no such
+  // bar), in the prompt beside the card.
+  for (const [where, mode, told] of [
+    ['beside the side panel', 'off', '[role="menu"][aria-label^="Defense for "] .ab-note'],
+    ['on the mat', 'on', '#decision.floating'],
+  ] as const)
+    test(`${where}: a Counter card dragged by finger onto the defended Leader is added`, async ({
       page,
-      { x: b.x + 20, y: b.y + 14 },
-      { x: leader.x, y: leader.y + 72 },
-      { touch: true },
-    );
-    await expect(page.locator('.dspot-label')).toContainText(/Counter \+1000/);
-    await d.up();
-    await expect(
-      page.getByRole('menu', { name: /^Defense for / }).locator('.ab-note'),
-    ).toContainText('6000 vs 7000');
-  });
+    }) => {
+      await page.addInitScript((v) => window.localStorage.setItem('optcg.playmat.v1', v), mode);
+      await startGame(page, 'scenario=defend&speed=4');
+      expect(await nextDecision(page)).toBe('main');
+      await page.locator('[data-zone="my-row"].bc-leader').tap();
+      await page.getByRole('menuitem', { name: /^Attack/ }).tap();
+      await page.locator('[data-zone="opp-row"].bc-leader').tap();
+      await page.locator('#confirm-attack').tap();
+      expect(await nextDecision(page)).toBe('block');
+      await page.locator('.hand-veil').tap();
+      // The hand slides up once shown: take the grip once the card is still.
+      const b = await settledBox(page.locator('[data-zone="hand"][data-glyph="play"]').first());
+      const leader = mid((await page.locator('[data-zone="my-row"].bc-leader').boundingBox())!);
+      const d = await drag(
+        page,
+        { x: b.x + 20, y: b.y + 14 },
+        { x: leader.x, y: leader.y + 72 },
+        { touch: true },
+      );
+      await expect(page.locator('.dspot-label')).toContainText(/Counter \+1000/);
+      await d.up();
+      await expect(page.locator(told)).toContainText('6000 vs 7000');
+    });
 });
