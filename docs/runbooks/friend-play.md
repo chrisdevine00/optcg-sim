@@ -149,7 +149,7 @@ Do this if the link got out, or if someone should no longer be in the group. One
 
 1. Make a new secret, as in step 6, points 1 and 2. Save it over the old one.
 2. In Cloudflare, open **optcg-friends**, **Settings**, **Variables and Secrets**. Edit `GROUP_SECRET`: copy the new secret from your password manager, paste it, and click **Deploy**. Do not just delete the old one: pages that are open would then go on.
-3. Make the new link, as in step 8, points 1 to 3, and send it to your friends.
+3. Make the new link, as in step 8, points 1 to 3. Wait 5 minutes, then send it to your friends: until then the server can still refuse it. If a friend reads "This group link doesn't work." with the new link, they reload the page and open the link again.
 
 What happens then:
 - Nobody can join with the old link anymore, as soon as Cloudflare has the new secret everywhere. That takes seconds.

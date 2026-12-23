@@ -75,8 +75,8 @@ export default function FriendGamePage({
       )}
       onGone={saved.leave}
       onOver={(link) => {
-        saved.save(link);
-        keepGame(group.secret, gameId, { seenEnd: true });
+        // Not before: if the page goes while it is being saved, Friends still leads to the result.
+        void saved.save(link).then(() => keepGame(group.secret, gameId, { seenEnd: true }));
       }}
       onClosed={() => keepGame(group.secret, gameId, null)}
       onReview={saved.id ? () => setReviewing(true) : undefined}
@@ -90,7 +90,7 @@ export default function FriendGamePage({
       }
       onRematch={(id, link) => {
         // It can come with the end itself, when the last game is opened again.
-        saved.save(link);
+        void saved.save(link);
         // The same two, in the same format. An older game tells of its rematch whenever it is opened: what
         // is kept of another game stays.
         if (current || !group.game)

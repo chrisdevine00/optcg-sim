@@ -43,8 +43,11 @@ export function friendSource(link: FriendLink, kept: Kept): SaveSource | null {
 export interface SavedGame {
   /** Its id in the store, once it is there. */
   id: string | null;
-  /** Call it when the game is over, as often as that is heard. */
-  save: (link: FriendLink) => void;
+  /**
+   * Call it when the game is over, as often as that is heard. Done once the game is saved, or a copy of it
+   * is, or there is nothing to save: only then may this device forget that the game ended.
+   */
+  save: (link: FriendLink) => Promise<void>;
   /**
    * The player leaves this screen, by whatever way inside the app. If the game is over the server is told,
    * but only if it is on this device for good: otherwise the server keeps the game for its seven days, and
@@ -61,16 +64,13 @@ export function useSavedGame(gameId: string, kept: Kept): SavedGame {
   const isSaved = now === 'saved' || (now === 'waiting' && !isWaiting(id));
   return {
     id: isSaved || now === 'here' ? id : null,
-    save: (link) => {
+    save: async (link) => {
       const src = friendSource(link, kept);
       if (!src) return;
       // With no database it is here until the page closes, and maybe longer: nothing to rely on.
       const durable = getStore().kind === 'indexeddb';
-      void gameSaver
-        .observe(link, src)
-        .then((saved) =>
-          setNow(saved ? (durable ? 'saved' : 'here') : isWaiting(id) ? 'waiting' : null),
-        );
+      const saved = await gameSaver.observe(link, src);
+      setNow(saved ? (durable ? 'saved' : 'here') : isWaiting(id) ? 'waiting' : null);
     },
     leave: (link) => {
       if (isSaved && getStore().kind === 'indexeddb') link.tellSaved();

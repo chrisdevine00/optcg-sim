@@ -222,6 +222,45 @@ test.describe('a game that started', () => {
     await expect(page.locator('#decision')).toBeVisible();
   });
 
+  for (const width of [1024, 1440])
+    test(`a name of 20 wide letters stays inside its chips, at ${width}`, async ({ page }) => {
+      server.ben = 'W'.repeat(20);
+      await page.setViewportSize({ width, height: 768 });
+      await agreeAndPick(page);
+      server.start();
+      await expect(page.locator('#decision')).toBeVisible();
+      // On Ben's turn every chip names him.
+      server.bensTurn();
+      await expect(page.locator('.turn-chip')).toContainText(server.ben);
+      const boxes = await page.evaluate(() =>
+        [
+          ['.opp-tag', '.oppid'],
+          ['.oppname', '.oppid'],
+          ['.turn-plate', '.midline'],
+          ['.stepper', '.midline'],
+          ['.turn-chip', '.rail-head'],
+          ['.rail-head > :last-child', '.rail-head'],
+          ['.log-row .chip.actor.opp', '.log-row:has(.chip.actor.opp)'],
+        ].map(([inner, outer]) => {
+          const [a, b] = [inner!, outer!].map((q) =>
+            document.querySelector(q)!.getBoundingClientRect(),
+          );
+          return { inner, left: a!.left - b!.left, right: b!.right - a!.right };
+        }),
+      );
+      for (const { inner, left, right } of boxes) {
+        expect(left, `${inner} on the left`).toBeGreaterThanOrEqual(0);
+        expect(right, `${inner} on the right`).toBeGreaterThanOrEqual(0);
+      }
+      for (const q of ['.opp-tag', '.turn-plate', '.turn-chip']) {
+        const chip = page.locator(q).first();
+        expect(await chip.evaluate((el) => getComputedStyle(el).textOverflow), q).toBe('ellipsis');
+      }
+      // All of it, for the pointer and for a screen reader.
+      await expect(page.locator('.opp-tag')).toHaveAttribute('title', server.ben);
+      await expect(page.locator('.oppid .sr-only')).toContainText(server.ben);
+    });
+
   test('a rematch asks for a deck of the same format', async ({ page }) => {
     await agreeAndPick(page, 'extra');
     server.start();
@@ -547,7 +586,8 @@ test.describe('the end of a game', () => {
     await openAtTheEnd(page);
     server.playing('g1');
     server.finish('rules');
-    await expect(over(page)).toBeVisible();
+    // It is saved by then.
+    await expect(review(page)).toBeVisible();
     // Closed, not left. The group is late to hear of it.
     await page.goto('friends');
     await expect(row(page, 'Ben')).toContainText('Playing');
@@ -555,6 +595,31 @@ test.describe('the end of a game', () => {
     await expect(row(page, 'Ben')).toContainText('Online');
     await expect(see(page)).toHaveCount(0);
     expect(await kept(page)).not.toHaveProperty('game');
+  });
+
+  test('counts as seen only once the game is safe, or was found not to be', async ({ page }) => {
+    // A database that never answers: the page is closed before there is even a copy.
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('answers')) return;
+      const get = IDBObjectStore.prototype.get;
+      IDBObjectStore.prototype.get = function (key) {
+        return this.name === 'games' ? ({} as IDBRequest) : get.call(this, key);
+      };
+    });
+    await openAtTheEnd(page);
+    server.finish('rules');
+    await expect(over(page)).toBeVisible();
+    await page.waitForTimeout(300);
+    expect(await kept(page)).toMatchObject({ game: { id: 'g1' } });
+    expect(await kept(page)).not.toHaveProperty('game.seenEnd');
+
+    await page.evaluate(() => sessionStorage.setItem('answers', '1'));
+    await page.goto('friends');
+    await see(page).click();
+    await expect(review(page)).toBeVisible();
+    expect(await kept(page)).toMatchObject({ game: { id: 'g1', seenEnd: true } });
+    await page.goto('reviews');
+    await expect(rows(page)).toHaveCount(1);
   });
 
   test('of a game the server no longer has: says so, once', async ({ page }) => {

@@ -675,7 +675,21 @@ body:has(.play) {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* A player's name can be 20 wide letters. A chip that says it is cut to the room there is; the name is
+   whole for a screen reader. A block: `text-overflow` does nothing for the text of a flex box. */
+.chip.opp-tag,
+.chip.turn-chip,
+.turn-plate {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.oppid .vis {
+  min-width: 0;
+}
 .chip.opp-tag {
+  line-height: 22px;
   background: var(--color-opponent);
   color: var(--color-on-opponent);
 }
@@ -761,6 +775,8 @@ body:has(.play) {
 .turn-plate {
   padding: 2px 6px;
   border-radius: var(--radius-1);
+  /* "Opponent’s turn" always fits. A long name is whole where the band has room beside the steps. */
+  max-width: max(128px, 100vw - 1080px);
   font-size: 14px;
   line-height: 20px;
   font-weight: var(--weight-bold);
@@ -971,6 +987,7 @@ body:has(.play) {
 .turn-chip {
   height: 24px;
   font-size: var(--text-sm);
+  line-height: 24px;
 }
 .turn-chip.you {
   background: var(--color-accent);

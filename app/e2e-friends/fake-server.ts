@@ -12,7 +12,7 @@ import type {
   GroupServerMsg,
   Member,
 } from '../../server/src/protocol.ts';
-import { ENDS_FILE, START_FILE, type Ends } from './start-file.ts';
+import { ENDS_FILE, START_FILE, THEIRS_FILE, type Ends } from './start-file.ts';
 
 export const member = (name: string, more: Partial<Member> = {}): Member => ({
   name,
@@ -36,6 +36,8 @@ export class FakeServer {
    */
   room: 'waiting' | 'playing' | 'silent' | 'over' | 'gone' | 'older' = 'waiting';
   private end: keyof Ends = 'rules';
+  /** What Ben is called at the table. */
+  ben = 'Ben';
   /** Every connection ends at once. */
   down = false;
   private group: WebSocketRoute | null = null;
@@ -82,6 +84,10 @@ export class FakeServer {
     this.group!.send(JSON.stringify(msg));
   }
   tellGame(msg: GameServerMsg): void {
+    if (msg.t === 'state') {
+      const names = { ...msg.snapshot.names, p2: this.ben };
+      msg = { ...msg, snapshot: { ...msg.snapshot, names } };
+    }
     this.table!.send(JSON.stringify(msg));
   }
   /** The two are in this game from now on, or in none. */
@@ -104,6 +110,10 @@ export class FakeServer {
   goOn(): void {
     const ends = JSON.parse(readFileSync(ENDS_FILE, 'utf8')) as Ends;
     this.tellGame(ends.ended[0]!);
+  }
+  /** And now it is Ben's turn. */
+  bensTurn(): void {
+    this.tellGame(JSON.parse(readFileSync(THEIRS_FILE, 'utf8')) as GameServerMsg);
   }
   /** It is over: whoever opens it from now on hears so. */
   endsWith(how: keyof Ends): void {

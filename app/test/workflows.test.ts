@@ -118,6 +118,20 @@ describe('deploy.yml deploys the friends server after the site', () => {
     expect(jobs.server!.if).not.toMatch(/always|failure|cancelled|success\(/);
   });
 
+  it('nor is a fork’s code built for the live site, whatever its branch is called', () => {
+    const runs = (github: object) => value(jobs.build!.if!, github);
+    expect(runs(byHand)).toBe(true);
+    expect(runs(after('success'))).toBe(true);
+    expect(runs(after('success', 'someone/optcg-sim'))).toBe(false);
+    for (const ended of ['failure', 'cancelled', 'timed_out'])
+      expect(runs(after(ended)), ended).toBe(false);
+    // The two after it go only where it went.
+    expect(jobs.deploy).toMatchObject({ needs: 'build' });
+    expect(jobs.verify).toMatchObject({ needs: ['build', 'deploy'] });
+    for (const name of ['build', 'deploy', 'verify'])
+      expect(jobs[name]!.if ?? '', name).not.toMatch(/always|failure\(|cancelled|success\(/);
+  });
+
   it('a run that deploys nothing cancels none that does', () => {
     const { group, 'cancel-in-progress': cancel } = parse(text).concurrency;
     expect(cancel).toBe(true);
@@ -125,8 +139,15 @@ describe('deploy.yml deploys the friends server after the site', () => {
     expect(value(group, after('success'))).toBe('pages');
     for (const ended of ['failure', 'cancelled', 'timed_out'])
       expect(value(group, after(ended)), ended).toBe('skipped-7');
+    expect(value(group, after('success', 'someone/optcg-sim'))).toBe('skipped-7');
     // The same question as the build's: whatever deploys is in the group.
-    for (const github of [byHand, after('success'), after('failure')])
+    for (const github of [
+      byHand,
+      after('success'),
+      after('failure'),
+      after('success', 'someone/optcg-sim'),
+      after('failure', 'someone/optcg-sim'),
+    ])
       expect(value(group, github) === 'pages').toBe(value(jobs.build!.if!, github));
   });
 

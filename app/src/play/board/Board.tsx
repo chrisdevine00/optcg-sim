@@ -804,7 +804,10 @@ export function Board({ rootRef, ...b }: BoardProps) {
         <button type="button" className="oppid" style={rect(L.oppId)} {...item('opp-id', 0)}>
           <span className="sr-only">{`${b.names.hotseat ? b.names.player[op] : `Opponent: ${b.names.player[op]}`}${b.oppThinking ? ', thinking' : ''}`}</span>
           <span className="vis" aria-hidden="true">
-            <span className="chip opp-tag">
+            <span
+              className="chip opp-tag"
+              title={b.names.hotseat || b.names.friend ? b.names.player[op] : undefined}
+            >
               {b.names.hotseat || b.names.friend ? b.names.player[op] : 'Opp'}
             </span>
             <span className="oppname">

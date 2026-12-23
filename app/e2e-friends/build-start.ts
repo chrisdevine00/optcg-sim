@@ -10,7 +10,7 @@ import { snapshotFor } from '../../server/src/snapshot.ts';
 import { GameSession } from '../src/session/index.ts';
 import { lookup, metaDecks } from '../test/support.ts';
 import { playOn } from '../test/friends/support.ts';
-import { ENDS_FILE, START_FILE, type Ends } from './start-file.ts';
+import { ENDS_FILE, START_FILE, THEIRS_FILE, type Ends } from './start-file.ts';
 
 const [p1, p2] = metaDecks();
 const newGame = () =>
@@ -29,6 +29,8 @@ const whole = newGame();
 playOn(whole, 1);
 const left = newGame();
 playOn(left, 1, (g) => g.actionCount >= 40);
+const theirs = newGame();
+playOn(theirs, 1, (g) => g.actionCount >= 40 && g.view('p1').turn.activePlayer === 'p2');
 const none = { draw: 'bothLost' } as const;
 // A build that cannot play the game on has no positions of it to give.
 const { final: _final, ...record } = left.exportRecord();
@@ -47,4 +49,5 @@ const ends: Ends = {
 };
 mkdirSync('.cache/e2e-friends', { recursive: true });
 writeFileSync(START_FILE, JSON.stringify(stateOf(newGame())));
+writeFileSync(THEIRS_FILE, JSON.stringify(stateOf(theirs)));
 writeFileSync(ENDS_FILE, JSON.stringify(ends));
