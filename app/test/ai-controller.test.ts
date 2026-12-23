@@ -12,7 +12,7 @@ import type { Card } from '@optcg/cards';
 import { AiSession, priorCardIds, type GameInfo } from '@optcg/ai';
 import type { Action, PlayerView, ProjectedView, SearchView } from '@optcg/engine';
 import { GameController, type AiPort } from '../src/play/game/controller.ts';
-import { SCENARIOS } from '../src/play/setup/scenarios.ts';
+import { scenarioCardIds, SCENARIOS } from '../src/play/setup/scenarios.ts';
 import { cardMap, metaDecks } from './support.ts';
 
 const settle = (ms = 60) => new Promise((r) => setTimeout(r, ms));
@@ -342,6 +342,60 @@ describe('every AI move is announced (review M5a-03)', () => {
     expect(ai.length).toBeGreaterThan(3);
     const heard = [...said].join(' ');
     for (const l of ai) expect(heard, l.text).toContain(ctl.spoken(l));
+    ctl.dispose();
+  }, 60_000);
+});
+
+describe('Step pace', () => {
+  it('holds the AI on its own turn only: it answers your attack without a Next move', async () => {
+    const { mode: _m, ...full } = SCENARIOS.full!;
+    const spec = { ...full, turn: 4, activePlayer: 'p2' as const };
+    const ctl = new GameController(
+      cardMap(),
+      { scenario: spec },
+      {
+        mode: 'ai',
+        human: 'p1',
+        names: { p1: 'You', p2: 'Kaido' },
+        tier: 'pirate',
+        autoSkip: true,
+        alwaysSkip: false,
+        speed: 'step',
+        aiCardIds: scenarioCardIds({ ...spec, mode: 'ai' }),
+        aiDeck: spec.p2.deck as string[],
+        aiPort: (cards, game) => new PlainAi(cards, game),
+      },
+    );
+    /** Your Main phase, with more than `at` actions done. */
+    const mine = (at: number) =>
+      expect
+        .poll(
+          () => {
+            const v = ctl.view();
+            return (
+              v.turn.activePlayer === 'p1' &&
+              v.decision?.kind === 'main' &&
+              v.decision.player === 'p1' &&
+              ctl.session.actionCount > at
+            );
+          },
+          { timeout: 15_000 },
+        )
+        .toBe(true);
+    ctl.start();
+    // It ends its turn, a move like any other: the pace would wait after it.
+    await mine(0);
+    const attack = ctl.actions().find((a) => a.type === 'attack')!;
+    const at = ctl.session.actionCount;
+    // (Taken once the move before it has been shown.)
+    await expect
+      .poll(() => {
+        if (ctl.session.actionCount === at) ctl.act(attack);
+        return ctl.session.actionCount;
+      })
+      .toBeGreaterThan(at);
+    // Your turn has no Next move to press.
+    await mine(at + 1);
     ctl.dispose();
   }, 60_000);
 });

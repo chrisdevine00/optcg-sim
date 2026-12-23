@@ -975,8 +975,10 @@ export class GameController {
   }
 
   private async gate(): Promise<void> {
-    // Pause (K) and Step pace hold the AI between moves; Skip releases them.
-    while ((this.paused || this.stepWaiting) && !this.skipping) {
+    // Pause (K) and Step pace hold the AI between moves; Skip releases them. Step holds it on its own
+    // turn only: on the player's turn there is no Next move to press, and it only answers.
+    const steps = this.seatOf(this.session.view(this.me).turn.activePlayer) === 'ai';
+    while ((this.paused || (steps && this.stepWaiting)) && !this.skipping) {
       const g = this.gen;
       await new Promise<void>((resolve) => (this.wake = resolve));
       this.wake = null;
