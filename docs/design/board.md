@@ -431,6 +431,8 @@ Counter        [Rocks Pirates +2000 ✓] [Buckin +1000] [No Authority +2000 · 1
 
 ### 3.12 Hover, long-press and focus preview
 
+**Revision of 2026-12-22 (owner): the rail is a stack.** The preview keeps its place at the top of the rail, and the sections under it move down to make room: nothing in the rail is drawn over anything else (`rail/stack.ts`). The log gives way first, then the open coach, then the tutorial step's explanation; under 250 px the preview drops its picture, and under 96 px it is its title bar. The decision, "Do this" and their buttons never give way. The preview and the log can be minimized to a title bar or removed, the coach removed, Study, Watch and the tutorial's step minimized; the game menu brings back what was removed. Where the text below says the preview covers the log or the panel, this paragraph wins.
+
 **Revision of 2026-12-10 (owner's review of 2026-12-09, D2).** The preview has one place, inside the rail, and never covers the board: the placement search over the board, the smaller sizes it fell back to and the drag bar are gone. It is as tall as the card's text needs, up to its place's height. A passing preview's text fades at the bottom edge when it is longer than the box; a click keeps the preview, and its text then scrolls. The preview that stays follows the selection: selecting a card by any means shows that card and ends a passing preview of another. Where the text below says otherwise, this paragraph wins.
 
 The preview shows the card bigger, with our own rendering of its text, so it is legible whatever the image source. It has five parts:

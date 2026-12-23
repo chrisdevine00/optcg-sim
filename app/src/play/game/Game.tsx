@@ -43,7 +43,9 @@ import {
   takeLabel,
   toggleCounter,
 } from '../rail/Decision.tsx';
-import { GameLog, RailHeader } from '../rail/Rail.tsx';
+import { GameLog, RailHeader, SectionButton } from '../rail/Rail.tsx';
+import { setSections, useSections } from '../rail/sections.ts';
+import { BAR_H, railStack } from '../rail/stack.ts';
 import { CoachPanel, STRIP_H, type CoachMode } from '../coach/Coach.tsx';
 import { BLUNDER_NOTE_ID, BlunderNote, blunderCommitLabel } from '../coach/BlunderNote.tsx';
 import { HintBody, StagedNote } from '../coach/HintSection.tsx';
@@ -142,6 +144,11 @@ function useViewport() {
 
 /** Stacked rail: the log rows kept above the coach when it is open or tall (board.md §6.4). */
 const STACKED_TICKER = 76;
+/** What stays of the open coach, and of Study or Watch, while a card's details need the room. */
+const COACH_MIN = 132;
+const STUDY_MIN = 260;
+/** Watch: its controls, and the latest decision with its reason. */
+const WATCH_MIN = 400;
 
 /** The battle whose attack line was last announced (flows F6.1), so it is said once. */
 const lastBattleAnnounced: { key: string | null } = { key: null };
@@ -278,6 +285,11 @@ export function Game({
   // the passing hover or focus preview, which shows over it and gives way to it again.
   const [kept0, setKept0] = useState<{ handle: string; sel: boolean } | null>(null);
   const [keptFocus, setKeptFocus] = useState(false);
+  // The side panel's sections (rail/stack.ts): what the player minimized or removed, the height the
+  // card details want, and how much of the tutorial's step must stay in sight.
+  const sections = useSections();
+  const [detailsWant, setDetailsWant] = useState(0);
+  const [stepNeed, setStepNeed] = useState({ must: 0, fold: 0 });
   const [dialog, setDialog] = useState<DialogState>(null);
   const [why, setWhy] = useState<{ text: string; at: Rect | null } | null>(null);
   const [goto, setGotoState] = useState(false);
@@ -364,6 +376,8 @@ export function Game({
 
   /** Keep a card's preview open and move focus into it (I, Details, a link in a dialog). */
   const openInspector = (h: string) => {
+    // Asked for: the section comes back if it was removed or minimized.
+    if (sections.details !== 'open') setSections({ details: 'open' });
     rememberFocus();
     setKept0({ handle: h, sel: false });
     setKeptFocus(true);
@@ -444,7 +458,12 @@ export function Game({
     setKept0(null);
   }
   /** What the preview shows: the passing card if there is one, else the kept card. */
-  const shown = dock.handle !== null && faceUp(dock.handle) ? dock.handle : kept;
+  const shown =
+    sections.details === 'off'
+      ? null
+      : dock.handle !== null && faceUp(dock.handle)
+        ? dock.handle
+        : kept;
   const keptShown = shown !== null && shown === kept;
   useEffect(() => {
     if (takeVeilFocus()) document.querySelector<HTMLElement>('.hand-veil')?.focus();
@@ -1042,7 +1061,10 @@ export function Game({
         ctl.announce(
           'The coach opens when this decision is done. Finish or cancel it, then press C.',
         );
-      else ctl.coach.toggle();
+      else if (sections.coach === 'off') {
+        setSections({ coach: 'open' });
+        ctl.coach.setProfile({ expanded: true });
+      } else ctl.coach.toggle();
       return;
     }
 
@@ -1950,7 +1972,7 @@ export function Game({
   // decision wins: while the decision panel is tall the coach is its strip. Where the rail is too
   // narrow or short (tablet, hand peek) there is no coach and the L key speaks its answer only.
   const coach = ctl.coach;
-  const coachRoom =
+  const coachFits =
     L.supported &&
     rail.logW >= 320 &&
     !L.short &&
@@ -1958,6 +1980,7 @@ export function Game({
     !ctl.friend &&
     !ctl.readOnly &&
     !tutorialOn;
+  const coachRoom = coachFits && sections.coach === 'open';
   const idleMain =
     mine && kind === 'main' && ui.kind === 'idle' && !view.battle && !view.result && !owed;
   const cmode: CoachMode =
@@ -1967,45 +1990,86 @@ export function Game({
         : 'open'
       : 'strip';
   const tickerH = Math.max(0, rail.ticker - STRIP_H);
-  let decTop = decTop0;
-  let parts = parts0;
-  let coachTop = 0;
-  let coachH = 0;
-  let logH: number;
-  if (rail.stacked) {
-    // Stacked below the board (board.md §6.4): the decision panel has its own column, the whole
-    // height, in every state; the log and the coach share the column beside it.
-    const colH = rail.h - logTop;
-    coachH = !coachRoom
+  const colH = rail.h - logTop;
+  // The coach is tall: the decision is its header and footer.
+  const parts1: [number, number, number] =
+    !rail.stacked && cmode === 'tall' ? [parts0[0], 0, parts0[2]] : parts0;
+  const mainMinimized = !!studyRail && sections.main === 'min';
+  const mainH = studyRail
+    ? mainMinimized
+      ? BAR_H
+      : colH
+    : // Below the board (board.md §6.4) the decision has its own column.
+      rail.stacked
+      ? 0
+      : parts1[0] + parts1[1] + parts1[2];
+  const coachH0 =
+    !coachRoom || studyRail
       ? 0
       : cmode === 'tall'
-        ? colH - STACKED_TICKER
+        ? colH - mainH - (rail.stacked ? STACKED_TICKER : tickerH)
         : cmode === 'open'
-          ? Math.min(244, colH - STACKED_TICKER)
+          ? rail.stacked
+            ? Math.min(244, colH - STACKED_TICKER)
+            : L.density === 'roomy'
+              ? 368
+              : 244
           : STRIP_H;
-    coachTop = rail.h - coachH;
-    logH = coachTop - logTop;
-  } else if (!coachRoom) {
-    logH = geomTall ? (rail.ticker > 0 ? rail.ticker : 0) : decTop0 - logTop;
-  } else if (cmode === 'tall') {
-    parts = [parts0[0], 0, parts0[2]];
-    decTop = L.H - parts0[0] - parts0[2];
-    coachTop = logTop + tickerH;
-    coachH = decTop - coachTop;
-    logH = tickerH;
-  } else if (cmode === 'open') {
-    coachH = L.density === 'roomy' ? 368 : 244;
-    coachTop = decTop0 - coachH;
-    logH = coachTop - logTop;
-  } else {
-    coachH = STRIP_H;
-    coachTop = decTop0 - STRIP_H;
-    logH = tall ? tickerH : coachTop - logTop;
-  }
-  // A friend game's banner takes the foot of the log, never the board or the decision panel.
-  const friendTop = logTop + logH;
+  // Study and Watch below the board move beside the details, so they give up no height.
+  const studyBeside = !!studyRail && rail.stacked && shown !== null;
+  // A friend game has no coach: its banner has the coach's place, between the log and the decision, and
+  // like the decision it never gives way.
   const friendH = friendSlot?.height ?? 0;
-  logH = Math.max(0, logH - friendH);
+  // Every section's place, one under the other: none covers another (owner, 2026-12-22).
+  const stack = railStack({
+    top: logTop,
+    end: rail.h,
+    details: shown === null ? null : sections.details === 'min' ? BAR_H : detailsWant,
+    detailsMax: rail.stacked ? L.dock.h : Math.max(L.dock.h, L.density === 'roomy' ? 644 : 384),
+    log: studyRail ? 'off' : sections.log,
+    coach: friendSlot ? friendH : coachH0,
+    coachMin: friendSlot ? friendH : cmode === 'strip' ? STRIP_H : COACH_MIN,
+    main: studyBeside ? 0 : mainH,
+    mainMin: studyRail
+      ? mainMinimized
+        ? BAR_H
+        : ctl.config.mode === 'watch'
+          ? WATCH_MIN
+          : STUDY_MIN
+      : tutorialOn && stepNeed.must > 0
+        ? parts1[0] + stepNeed.must + parts1[2]
+        : mainH,
+  });
+  const decTop = rail.stacked ? decTop0 : stack.main.top;
+  const parts: [number, number, number] = rail.stacked
+    ? parts1
+    : [parts1[0], stack.main.h - parts1[0] - parts1[2], parts1[2]];
+  const coachTop = stack.coach.top;
+  const coachH = stack.coach.h;
+  const logH = stack.log.h;
+  // The step's explanation folds while card details need its room.
+  const stepFold = tutorialOn && shown !== null && parts[1] < stepNeed.must + stepNeed.fold;
+  // The step's own needs: all of its card but the parts that may fold (tutorial.css).
+  useLayoutEffect(() => {
+    if (!tutorialOn) return;
+    const el = document.querySelector<HTMLElement>('.tut-card');
+    if (!el) return;
+    const measure = () => {
+      let fold = 0;
+      for (const f of el.querySelectorAll<HTMLElement>('[data-fold]'))
+        if (f.offsetHeight > 0)
+          fold += f.offsetHeight + (parseFloat(getComputedStyle(f).marginBottom) || 0);
+      const must = Math.ceil(el.offsetHeight - fold) + 14;
+      setStepNeed((n) => {
+        const next = { must, fold: fold > 0 ? Math.ceil(fold) : n.fold };
+        return next.must === n.must && next.fold === n.fold ? n : next;
+      });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
   const logTicker = rail.stacked ? cmode === 'tall' : geomTall || cmode === 'tall';
 
   // The dock avoids the focused element, the battle's cards and every lit card (UX-V11).
@@ -2144,9 +2208,8 @@ export function Game({
           : null;
 
   // The preview's one place is in the rail, never over the board (layout.ts `dock`).
-  // Above a friend game's banner.
-  const dockH = friendH ? Math.max(160, rail.y + friendTop - friendH - L.dock.y) : L.dock.h;
-  const dockRect = shown ? { ...L.dock, h: Math.min(L.dock.h, dockH) } : null;
+  // `h` is the most it may take; it is as tall as the card's text needs up to that (rail/stack.ts).
+  const dockRect = shown ? { ...L.dock, h: stack.detailsMax } : null;
 
   // WCAG 1.4.13 hoverable (M10 W5-1): a hover preview stays open while the pointer is inside its box, so
   // the pointer can travel from the card onto it. The dock itself takes no pointer events (it sits over
@@ -2276,6 +2339,7 @@ export function Game({
       g={openingShown ? { ...g, openingSpread: true } : g}
       top={decTop}
       parts={parts}
+      stepFold={stepFold}
       focusSignal={focusSignal}
       bodyHidden={cmode === 'tall' && !rail.stacked}
       {...(!tutorialOn && !ctl.hotseat && !ctl.friend && !ctl.readOnly
@@ -2472,9 +2536,25 @@ export function Game({
                     className="study-rail"
                     id="study-rail"
                     tabIndex={-1}
-                    style={{ top: logTop, height: rail.h - logTop }}
+                    style={
+                      studyBeside
+                        ? { top: logTop, height: mainH, left: L.dock.x + L.dock.w + 8 }
+                        : { top: stack.main.top, height: stack.main.h }
+                    }
                   >
-                    {studyRail}
+                    <div
+                      className={`rail-sec-head ${ctl.config.mode === 'watch' && !mainMinimized ? 'over' : ''}`}
+                    >
+                      <h2>{ctl.config.mode === 'watch' ? 'Watch' : 'Study'}</h2>
+                      <SectionButton
+                        name="side panel"
+                        open={!mainMinimized}
+                        onClick={() => setSections({ main: mainMinimized ? 'open' : 'min' })}
+                      />
+                    </div>
+                    <div className="rail-sec-body" hidden={mainMinimized}>
+                      {studyRail}
+                    </div>
                   </div>
                 ) : (
                   <>
@@ -2490,7 +2570,7 @@ export function Game({
                         className="toast"
                         style={{
                           top:
-                            (rail.stacked ? (coachH ? coachTop : rail.h) : decTop) - friendH - 34,
+                            (rail.stacked ? (coachH ? coachTop : rail.h) : decTop - friendH) - 34,
                         }}
                         role="status"
                       >
@@ -2506,8 +2586,13 @@ export function Game({
                       inert={dialog?.kind === 'trash' || dialog?.kind === 'why' ? true : undefined}
                     >
                       <GameLog
-                        top={logTop}
+                        top={stack.log.top}
                         height={logH}
+                        minimized={sections.log === 'min'}
+                        onMinimize={() =>
+                          setSections({ log: sections.log === 'min' ? 'open' : 'min' })
+                        }
+                        onRemove={() => setSections({ log: 'off' })}
                         lines={lines}
                         names={names}
                         ticker={logTicker}
@@ -2522,7 +2607,10 @@ export function Game({
                       />
                     </div>
                     {friendSlot && (
-                      <div className="friend-slot" style={{ top: friendTop, width: rail.logW }}>
+                      <div
+                        className="friend-slot"
+                        style={{ top: coachTop + coachH, width: rail.logW }}
+                      >
                         {friendSlot.node}
                       </div>
                     )}
@@ -2599,6 +2687,11 @@ export function Game({
                   wantFocus={keptFocus}
                   onFocused={() => setKeptFocus(false)}
                   rect={dockRect}
+                  minimized={sections.details === 'min' || stack.detailsMax <= BAR_H}
+                  onMinimize={() =>
+                    setSections({ details: sections.details === 'min' ? 'open' : 'min' })
+                  }
+                  onWant={setDetailsWant}
                   onClose={() => {
                     // Focus goes back to where it was only if it was inside the preview.
                     const inside = !!document.activeElement?.closest('.dock');

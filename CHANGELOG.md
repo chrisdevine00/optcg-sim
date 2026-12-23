@@ -13,6 +13,10 @@ here and released as patch versions.
 
 ### Added
 
+- The side panel makes room instead of covering itself: opening a card's details moves the tutorial
+  step, the coach, Study or Watch down, so instructions and buttons stay readable. Card details and
+  the event log can be minimized or removed, the coach removed, and the tutorial step, Study and
+  Watch minimized. "Show" in the game menu brings a section back.
 - Dragging feels like moving a card: it follows the pointer exactly, leans into the motion, is
   pulled into a spot as it nears it, snaps to the slot it will really take, and lands there in
   place of the real card. A drop off every spot springs home with "Not there". Cards can now be

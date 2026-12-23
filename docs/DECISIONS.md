@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-23 — The Play route's cap goes to 218 KB (friend play and the side panel stack together)
+
+- **Context:** friend play alone took the Play route to 215.4 KB gzip. With `main`'s side panel stack merged in it measures 217.05 KB locally, over the 217 KB cap by 51 bytes, and the build on GitHub has measured about 0.2 KB more than a local one.
+- **Decision:** the cap is 218 KB, about 1 KB over the measurement.
+- **Looked for first:** code that could load later. All of friend play's own code (`app/src/friends/`) already does, with the friends pages. What it adds to the Play route is the friend cases inside `Game.tsx`, `Decision.tsx`, `controller.ts` and the save, and the stack (`stack.ts`, `sections.ts`) places the panel on the first paint. Neither can be split off without a second copy or a panel that jumps.
+- **Rejected:** moving the main thread's copy of the AI to its own chunk now (the step named on 2026-12-18): it touches the controller, the coach and the review, which is too much for a merge. The unmerged playmat branch raises the cap to 222 KB for its own reasons.
+
 ## 2026-12-23 — Two browsers and the real server in one test (friend play)
 
 - **Context:** the server was tested without a page and the pages with a made-up server. Nothing had shown the two together, nor what really goes over the wire.
@@ -46,6 +53,15 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 - **Tests:** the pages have their own Playwright config (`playwright.friends.config.ts`, `npm run test:e2e:friends`), since they need a build with a server and all other tests need one without.
 - **A phone can join and answer, not play:** the board needs a bigger screen, as in every game, so `/friends` says so on a small one.
 - **Rejected:** the address in `localStorage` or on the page (anyone could point the app at another server); the secret in the query (it would reach the host's logs); jumping into an open game by itself (a player may have come to the page for something else); a second list of formats or deck rules in the app.
+
+## 2026-12-22 — The side panel is a stack, with sections to minimize or remove (owner)
+
+- **Context:** the owner could not read the tutorial's steps with a card's details open. The preview had one fixed place in the rail (D2, 2026-12-10), chosen for the event log; the tutorial's step card, the Study and Watch panels and the open coach use the same place, and nothing checked for them.
+- **Decision (owner, 2026-12-22: "I approve the stack ... There needs to be a way to minimize and/or remove things"):** one function, `railStack` (`app/src/play/rail/stack.ts`), gives card details, the log, the coach and the main panel their places, one under the other. The log gives way first, keeping one line while the details still have 200 px, then the open coach (to 132 px), then the step's explanation, then the details' picture and their text, which scrolls. "Do this", the step's buttons and the decision never give way. In portrait, Study and Watch move beside the details. Design: `docs/superpowers/specs/2026-12-22-rail-stack-design.md`.
+- **Sections** (`rail/sections.ts`, `optcg.rail.v1`): details and log minimize or go; the coach keeps its own chevron and goes from the menu; Study, Watch and the tutorial's step minimize only, and a minimized step opens at the next step. "Show: ..." in the game menu brings a section back; so do Details, `I` and press and hold for the details, and `C` for the coach. The decision panel has no minimize: it holds End turn, and most prompts are on the board.
+- **Also:** the game menu is drawn over an open card's details (it was under them); Study's two buttons wrap in a narrow rail (the second ran off an iPad's screen).
+- **Test:** `app/e2e/rail-stack.spec.ts` asks the browser what is on top at points across every instruction and button, on every tutorial step, with the coach open, defending, and in Study and Watch, at four sizes. 36 of its 48 overlap checks failed on the build before this change. The menu check fails without its layer rule.
+- **Rejected:** details over the board (undoes D2); moving only the tutorial's text (leaves Study, Watch and the coach covered).
 
 ## 2026-12-22 — The game screen of a friend game follows the server (friend play)
 

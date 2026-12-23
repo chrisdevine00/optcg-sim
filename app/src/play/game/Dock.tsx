@@ -11,12 +11,18 @@
  * only, board.md PD-9): the same list the bar shows (`moves.ts`). In a passing preview they are
  * words, since it takes no pointer; in one that stays they are buttons.
  */
-import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react';
 import { automation } from '@optcg/cards';
 import { CardFace } from '../../art/index.ts';
 import { SCRIPTED } from '../../cards/scripts.ts';
 import type { Rect } from '../board/layout.ts';
 import type { CardMove } from './moves.ts';
+import { SectionButton } from '../rail/Rail.tsx';
 import { num } from './text.ts';
 import type { G } from './ui.ts';
 
@@ -51,7 +57,15 @@ export function CardDock({
   wantFocus = false,
   onFocused,
   moves = [],
+  minimized,
+  onMinimize,
+  onWant,
 }: {
+  /** The title bar only: the player's choice, or no room for more. */
+  minimized: boolean;
+  onMinimize: () => void;
+  /** The height the card's text needs, so the side panel can make room for it (rail/stack.ts). */
+  onWant: (h: number) => void;
   /** What the player can do with the card now (moves.ts); empty when nothing. */
   moves?: CardMove[];
   g: G;
@@ -73,6 +87,15 @@ export function CardDock({
     if (!pinned || !wantFocus) return;
     ref.current?.querySelector<HTMLElement>('.dock-close')?.focus();
     onFocused?.();
+  });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || minimized) return;
+    const measure = () => onWant(Math.ceil(el.scrollHeight + el.offsetHeight - el.clientHeight));
+    measure();
+    const ro = new ResizeObserver(measure);
+    for (const x of [el, ...el.children]) ro.observe(x);
+    return () => ro.disconnect();
   });
   if (!c?.card) return null;
   const card = c.card;
@@ -202,7 +225,7 @@ export function CardDock({
   return (
     <div
       ref={ref}
-      className={`dock ${pinned ? 'pinned' : ''}`}
+      className={`dock ${pinned ? 'pinned' : ''} ${minimized ? 'min' : rect.h < 250 ? 'tight' : ''}`}
       // As tall as the card's text needs, up to its place's height: a short card covers less.
       style={{ left: rect.x, top: rect.y, width: rect.w, maxHeight: rect.h }}
       // Chrome makes a scrolling box with nothing focusable inside a Tab stop of its own. When the
@@ -235,6 +258,8 @@ export function CardDock({
           // preview that ✕ just closed, and the action bar keeps its focus.
           onMouseDown={(e) => e.preventDefault()}
         >
+          {minimized && <span className="dock-bar-name">{card.name}</span>}
+          <SectionButton name="card details" open={!minimized} onClick={onMinimize} />
           <button
             type="button"
             className="dock-btn dock-x dock-close"
@@ -246,7 +271,12 @@ export function CardDock({
           </button>
         </div>
       )}
-      <div className="dock-body">
+      {minimized && !pinned && (
+        <div className="dock-bar">
+          <span className="dock-bar-name">{card.name}</span>
+        </div>
+      )}
+      <div className="dock-body" hidden={minimized}>
         {face(artW)}
         <div className="dock-info">
           <h2 className="dock-name">{card.name}</h2>
@@ -287,6 +317,7 @@ export function CardDock({
       <div
         className="dock-text"
         id="dock-text"
+        hidden={minimized}
         {...(pinned ? { tabIndex: 0, role: 'group', 'aria-label': 'Card text' } : {})}
       >
         {text}
