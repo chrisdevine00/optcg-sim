@@ -1091,7 +1091,9 @@ export function Game({
     }
     const inBoard = !!t?.closest('.board, .mat-sheet-cards');
     // (The mat's plate has some of the decision's buttons.)
-    const inDecision = !!t?.closest('#decision, .rail-rest, .mat-plate, .mat-drawer');
+    // (≡ is none of them, there as in the rail's header: a letter on it does nothing.)
+    const inDecision =
+      !!t?.closest('#decision, .rail-rest, .mat-plate, .mat-drawer') && !t.closest('.mat-menu');
     const scoped = inBoard || inDecision || t === document.body || !t;
     const zoneEl = t?.closest<HTMLElement>('[data-zone]');
     const zone = (t?.dataset.zone ?? zoneEl?.dataset.zone) as ZoneKey | undefined;

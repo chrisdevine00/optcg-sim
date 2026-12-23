@@ -361,6 +361,8 @@ export class GameController {
   // Feedback.
   toast: string | null = null;
   error: string | null = null;
+  /** Which error it is: the same words again are another one, though the last was put away. */
+  errorN = 0;
   polite: Announcement = { text: '', seq: 0 };
   assertive: Announcement = { text: '', seq: 0 };
   /** The card the screen's player is playing, while its play asks a question (M3-22). */
@@ -1076,6 +1078,7 @@ export class GameController {
     } catch (e) {
       if (!(e instanceof Cancelled)) {
         this.error = e instanceof Error ? e.message : String(e);
+        this.errorN++;
         this.bump();
       }
     } finally {
@@ -1741,6 +1744,7 @@ export class GameController {
     if (!r.ok) {
       this.coach.unnoteAction();
       this.error = `That move couldn’t be applied. Nothing changed. (${r.error ?? 'unknown'})`;
+      this.errorN++;
       this.bump();
       return false;
     }
@@ -1798,6 +1802,7 @@ export class GameController {
       if (!r.ok) {
         this.coach.unnoteAction();
         this.error = `That move couldn’t be applied. Nothing changed. (${r.error ?? 'unknown'})`;
+        this.errorN++;
         break;
       }
       sent++;

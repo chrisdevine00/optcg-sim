@@ -22,12 +22,12 @@ export function MatNotes({
   board: HTMLElement | null;
 }) {
   const { ctl } = g;
-  // Put away with ✕; a new one is another value, and shows.
+  // Put away with ✕; a new one is another number or list, and shows.
   const [gone, setGone] = useState<unknown[]>([]);
-  // (Forgotten when it ends: the same words may come again.)
-  if (gone.some((x) => x !== ctl.error && x !== ctl.recap)) setGone([]);
+  if (gone.some((x) => x !== ctl.errorN && x !== ctl.recap))
+    setGone(gone.filter((x) => x === ctl.errorN || x === ctl.recap));
   // A prompt that floats has these in it (Decision.tsx).
-  const error = g.floating || gone.includes(ctl.error) ? null : ctl.error;
+  const error = g.floating || gone.includes(ctl.errorN) ? null : ctl.error;
   const recap = g.floating || !g.mine || gone.includes(ctl.recap) ? null : ctl.recap;
   const key = [error, recap?.join('|'), why, ctl.toast].map((x) => x ?? '').join('¦');
   if (key === '¦¦¦') return null;
@@ -46,7 +46,7 @@ export function MatNotes({
       {error && (
         <div className="mat-toast error">
           <p role="alert">{error}</p>
-          {close(ctl.error)}
+          {close(ctl.errorN)}
         </div>
       )}
       {recap && (

@@ -43,10 +43,6 @@ function chosen(): boolean | null {
   return choice;
 }
 
-export function playmatIsSet(): boolean {
-  return chosen() !== null;
-}
-
 export function getPlaymatMode(): boolean {
   if (typeof window === 'undefined') return false;
   byDevice ??= defaultPlaymatMode({

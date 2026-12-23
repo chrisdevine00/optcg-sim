@@ -126,6 +126,7 @@ export function MatPlate({
         : g.ui.kind === 'target'
           ? 'Tap a lit card to attack it'
           : null;
+  const opens = watch ? 'Open the reasons and notes' : 'Open the event log';
   const isEnd = right.id === 'endturn-btn';
   return (
     <div className="mat-plate" role="group" aria-label="Turn controls">
@@ -136,22 +137,29 @@ export function MatPlate({
           type="button"
           className="mat-last"
           data-testid="mat-last"
-          title={watch ? 'Open the reasons and notes' : 'Open the event log'}
+          aria-describedby="mat-last-text"
+          title={opens}
           aria-haspopup="dialog"
           aria-expanded={watch?.open}
           onClick={(e) => onLog(e.currentTarget)}
         >
+          {/* Its name stays. What it shows changes and is no label: it is read as the description. */}
+          <span className="sr-only">{opens}</span>
           {thinking ? (
             <>
               <span className="think-dot" aria-hidden="true" />
-              <span className="mat-last-text">{thinking}</span>
+              <span id="mat-last-text" className="mat-last-text" aria-hidden="true">
+                {thinking}
+              </span>
             </>
           ) : status ? (
-            <span className="mat-last-text">{status}</span>
+            <span id="mat-last-text" className="mat-last-text" aria-hidden="true">
+              {status}
+            </span>
           ) : (
             <>
               <span aria-hidden="true">▸</span>
-              <span className="mat-last-text">
+              <span id="mat-last-text" className="mat-last-text" aria-hidden="true">
                 <span className="sr-only">Last move: </span>
                 {last === null ? (
                   'No moves yet'

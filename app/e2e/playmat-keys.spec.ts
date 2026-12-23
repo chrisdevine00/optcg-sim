@@ -5,7 +5,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { SCENARIOS } from '../src/play/setup/scenarios.ts';
-import { nextDecision, serveArt, skipByKeyboard } from './game-support.ts';
+import { nextDecision, serveArt, skipByKeyboard, startGame } from './game-support.ts';
 import { BOTH, matGame, openMat, SIDEWAYS, UPRIGHT } from './support/mat.ts';
 import { state, turn } from './support/turn.ts';
 
@@ -321,6 +321,30 @@ for (const [name, size] of BOTH)
     await page.keyboard.press('Escape');
     await expect(staged).toHaveCount(0);
     await expect(page.locator('#decision')).toHaveAttribute('data-kind', 'counter');
+  });
+
+for (const [name, mat] of [
+  ['the mat', true],
+  ['the side panel', false],
+] as const)
+  test(`${name}: with the focus on ≡, E does not end the turn`, async ({ page }) => {
+    if (mat) await matGame(page, LATE);
+    else {
+      await page.setViewportSize(SIDEWAYS);
+      await startGame(page, LATE);
+    }
+    const end = page.locator('#endturn-btn:visible');
+    await expect(end).toHaveCount(1);
+    const menu = page.getByRole('button', { name: 'Game menu' });
+    await menu.focus();
+    await page.keyboard.press('e');
+    await page.waitForTimeout(400);
+    await expect(page.locator('.mid-turn')).toContainText('Your turn');
+    await expect(menu).toBeFocused();
+    // The key itself works from End turn.
+    await end.focus();
+    await page.keyboard.press('e');
+    await expect(page.locator('.mid-turn')).toContainText('Opponent’s turn');
   });
 
 /** What passes by, not kept: it has no close button and is not a dialog. */

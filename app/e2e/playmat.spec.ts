@@ -170,6 +170,7 @@ test('the opponent’s turn: End turn waits and the plate says who is thinking',
   await expect(end).toBeDisabled();
   await expect(end).toContainText('on your turn');
   await expect(page.getByTestId('mat-last')).toContainText(/is thinking…/, { timeout: 15_000 });
+  await expect(page.getByTestId('mat-last')).toHaveAccessibleName('Open the event log');
 });
 
 test('a decision that is not the Main phase: End turn waits, and the prompt leaves it clear', async ({
@@ -795,6 +796,14 @@ test('the focus goes back to a control that was tapped in Safari, which does not
       if ((e.target as Element).closest('button')) e.preventDefault();
     }),
   );
+  // Its name says what it does, whatever it shows; what it shows is its description.
+  const last = page.getByRole('button', { name: 'Open the event log', exact: true });
+  await expect(last).toHaveAccessibleDescription(/^Last move: ./);
+  await page.locator('[data-zone="my-row"].bc-leader').click();
+  await page.getByRole('menuitem', { name: /^Attack/ }).click();
+  await expect(last).toHaveAccessibleDescription('Tap a lit card to attack it');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
   await page.getByTestId('mat-last').click();
   await expect(page.getByRole('dialog', { name: 'Event log' })).toBeVisible();
   await page.keyboard.press('Escape');

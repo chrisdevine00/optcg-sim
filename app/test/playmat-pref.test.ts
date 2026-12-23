@@ -88,21 +88,18 @@ describe('the playmat mode preference', () => {
     const m = await load(device);
     expect(m.getPlaymatMode()).toBe(on);
     // A default is not a choice: nothing is stored.
-    expect(m.playmatIsSet()).toBe(false);
     expect(store.size).toBe(0);
   });
 
   it('follows the default until the player sets it, and the choice is stored', async () => {
     const m = await load();
     expect(m.getPlaymatMode()).toBe(true);
-    expect(m.playmatIsSet()).toBe(false);
     m.setPlaymatMode(true);
     expect(m.getPlaymatMode()).toBe(true);
     expect(store.get('optcg.playmat.v1')).toBe('on');
     m.setPlaymatMode(false);
     expect(m.getPlaymatMode()).toBe(false);
     expect(store.get('optcg.playmat.v1')).toBe('off');
-    expect(m.playmatIsSet()).toBe(true);
   });
 
   it('a stored choice wins on the next page load, on any device', async () => {
@@ -115,7 +112,6 @@ describe('the playmat mode preference', () => {
       mouse: true,
     });
     expect(desktop.getPlaymatMode()).toBe(true);
-    expect(desktop.playmatIsSet()).toBe(true);
     store.set('optcg.playmat.v1', 'off');
     expect((await load()).getPlaymatMode()).toBe(false);
   });
@@ -128,10 +124,8 @@ describe('the playmat mode preference', () => {
     onStorage.forEach((f) => f({ key: 'optcg.playmat.v1', newValue: 'off' }));
     onStorage.forEach((f) => f({ key: 'something.else', newValue: 'on' }));
     expect(seen).toEqual([true, false]);
-    expect(m.playmatIsSet()).toBe(true);
     // Cleared in the other tab: back to the device's default.
     onStorage.forEach((f) => f({ key: 'optcg.playmat.v1', newValue: null }));
-    expect(m.playmatIsSet()).toBe(false);
     expect(m.getPlaymatMode()).toBe(true);
     stop();
     m.setPlaymatMode(true);
@@ -141,9 +135,7 @@ describe('the playmat mode preference', () => {
   it('with storage blocked the choice lasts for the page', async () => {
     blocked = true;
     const m = await load();
-    expect(m.playmatIsSet()).toBe(false);
     m.setPlaymatMode(true);
     expect(m.getPlaymatMode()).toBe(true);
-    expect(m.playmatIsSet()).toBe(true);
   });
 });

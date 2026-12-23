@@ -739,27 +739,36 @@ for (const [name, size] of BOTH) {
     });
 }
 
-test('an error put away shows again when it happens again', async ({ page }) => {
+test('an error put away stays away, and shows when the same move is refused again', async ({
+  page,
+}) => {
   await matGame(page, LATE);
-  /** (No legal tap makes one: the game's own controller says it.) */
-  const say = (error: string | null) =>
-    page.locator('.mat-plate').evaluate((el, text) => {
+  /** (No legal tap makes one: the game's own controller is asked for a move that is not there.) */
+  const ctl = (what: 'refused' | 'drawn') =>
+    page.locator('.mat-plate').evaluate((el, what) => {
       type Fiber = { memoizedProps?: { g?: { ctl: unknown } }; return: Fiber | null };
       const key = Object.keys(el).find((k) => k.startsWith('__reactFiber'))!;
       let f: Fiber | null = (el as unknown as Record<string, Fiber>)[key]!;
       while (f && !f.memoizedProps?.g) f = f.return;
-      const ctl = f!.memoizedProps!.g!.ctl as { error: string | null; bump(): void };
-      ctl.error = text;
-      ctl.bump();
-    }, error);
+      const ctl = f!.memoizedProps!.g!.ctl as {
+        act(a: { type: 'playCard'; card: string }): boolean;
+        bump(): void;
+      };
+      if (what === 'drawn') ctl.bump();
+      else if (ctl.act({ type: 'playCard', card: 'not-a-card' })) throw new Error('It was played');
+    }, what);
   const note = page.locator('.mat-toast.error');
-  await say('That move couldn’t be applied.');
-  await expect(note).toBeVisible();
+  await ctl('refused');
+  await expect(note).toContainText('That move couldn’t be applied.');
+  const words = await note.locator('p').textContent();
   await note.getByRole('button', { name: 'Close this note' }).tap();
   await expect(note).toHaveCount(0);
-  await say(null);
-  await say('That move couldn’t be applied.');
-  await expect(note).toBeVisible();
+  await ctl('drawn');
+  await page.waitForTimeout(200);
+  await expect(note).toHaveCount(0);
+  // The same mistake, with no good move in between.
+  await ctl('refused');
+  await expect(note.locator('p')).toHaveText(words!);
 });
 
 for (const [width, height] of [
