@@ -53,8 +53,11 @@ export function DrawerHead({
   useEffect(() => {
     close.current = onClose;
   });
+  // Only as the user opens it: the mat can also come back with the drawer still open.
+  const wasOpen = useRef(open);
   useEffect(() => {
-    if (open) ref.current?.focus();
+    if (open && !wasOpen.current) ref.current?.focus();
+    wasOpen.current = open;
   }, [open]);
   // The result is in the middle of the mat, unless a note is being written.
   const was = useRef(over);

@@ -991,3 +991,53 @@ test('screens that keep their rail do not offer the switch', async ({ page }) =>
   await openMenu(page);
   await expect(matSwitch(page)).toHaveCount(0);
 });
+
+for (const size of [
+  SIDEWAYS,
+  UPRIGHT,
+  { width: 1133, height: 744 },
+  { width: 1024, height: 768 },
+  { width: 834, height: 1112 },
+])
+  test(`${size.width}x${size.height}: the board’s own buttons are a finger’s size, and "Spread hand" is clear of the hand`, async ({
+    page,
+  }) => {
+    const s = structuredClone(SCENARIOS['late']!);
+    s.p1.hand = Array.from({ length: 12 }, () => 'OP17-046');
+    await matGame(
+      page,
+      `scenario=json:${Buffer.from(JSON.stringify(s)).toString('base64url')}&seed=7&speed=step`,
+      size,
+    );
+    const spread = page.locator('.hand-out');
+    const b = await box(spread);
+    expect(b.height).toBeGreaterThanOrEqual(44);
+    expect(b.width).toBeGreaterThanOrEqual(44);
+    expect(inside(b, { x: 0, y: 0, ...size })).toBe(true);
+    const hand = page.locator('[data-zone="hand"].bc');
+    await expect(hand).toHaveCount(12);
+    for (const c of await hand.all()) expect(hit(await box(c), b)).toBe(false);
+    for (const m of await page.locator('[data-zone="hand"] > :is(.glyph, .tags)').all())
+      if (await m.isVisible()) expect(hit(await box(m), b)).toBe(false);
+    for (const z of await page.locator('.board .z:not([data-zid="costArea"])').all())
+      expect(hit(await box(z), b), await z.innerText()).toBe(false);
+    for (const n of await page.locator('[data-zid="costArea"] :is(.tok, .given)').all())
+      expect(hit(await box(n), b)).toBe(false);
+    // Cards aside, and what a press does nothing on (names, counts, the turn: there for the keyboard).
+    const small = await page
+      .locator('.board button:not(.bc, .oppid, .opphand, .mid-turn, .dl.given)')
+      .evaluateAll((all) =>
+        all.flatMap((e) => {
+          const r = e.getBoundingClientRect();
+          const after = getComputedStyle(e, '::after');
+          const more = after.content === 'none' ? 0 : Math.min(0, parseFloat(after.top) || 0);
+          return Math.min(r.width, r.height - 2 * more) < 43.5
+            ? [`${e.className}: ${Math.round(r.width)} x ${Math.round(r.height)}`]
+            : [];
+        }),
+      );
+    expect(small).toEqual([]);
+    // It takes its own press.
+    await page.mouse.click(b.x + b.width / 2, b.y + 2);
+    await expect(page.locator('.bc.bc-spread').first()).toBeVisible();
+  });

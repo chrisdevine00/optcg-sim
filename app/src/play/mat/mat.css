@@ -140,6 +140,13 @@
   min-height: 44px;
 }
 
+/* A thin cost row's button is lower than that: what is over and under it counts with it. */
+.board.mat .costarea .rowbtn::after {
+  content: '';
+  position: absolute;
+  inset: -3px 0;
+}
+
 /* ---------- What the player is asked, on the mat (place.ts) ---------- */
 .board.mat ~ .decision.floating {
   width: 380px;

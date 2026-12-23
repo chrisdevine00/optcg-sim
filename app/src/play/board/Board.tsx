@@ -709,6 +709,8 @@ export function Board({ rootRef, ...b }: BoardProps) {
   // A hand that shows whole needs none until its cards overlap; then the button is at the end of
   // your cost row, so it takes no width from the hand.
   const handOver = pm && !L.peek && handZ.length * cw > H.w;
+  // (On the mat a finger's height, up from the window's edge.)
+  const handOutH = Math.max(mat ? 44 : 24, H.h - 4);
   const handOutBtn =
     !!b.onHandOut &&
     (fanned || handOver) &&
@@ -719,9 +721,9 @@ export function Board({ rootRef, ...b }: BoardProps) {
         ? rect(costEnd(L))
         : {
             left: L.me.donDeck.x - (cw + 8 - L.me.donDeck.w) / 2,
-            top: H.y + 2,
+            top: mat ? H.y + H.h - 2 - handOutH : H.y + 2,
             width: cw + 8,
-            height: Math.max(24, H.h - 4),
+            height: handOutH,
           }
       : null;
   // A fanned card turns about its foot by up to 9 degrees, so its top corner reaches left by
@@ -1179,7 +1181,8 @@ const tok = (w: number, h: number) => ({ width: w, height: h });
 /** The end of your thin cost row on the mat: where "Spread hand" goes when the hand overlaps. */
 const costEnd = (L: Layout): Rect => {
   const c = L.me.cost;
-  return { x: c.x + c.w - 92, y: c.y + 4, w: 88, h: c.h - 8 };
+  const h = Math.max(44, c.h - 8);
+  return { x: c.x + c.w - 92, y: c.y + (c.h - h) / 2, w: 88, h };
 };
 const turnbar = (L: Layout, mine: boolean) => {
   const top = mine ? L.mid.y + L.mid.h / 2 : 0;

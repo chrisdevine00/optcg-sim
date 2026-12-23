@@ -66,7 +66,7 @@ async function skipToEnd(page: Page) {
   await expect(result(page)).toBeVisible({ timeout: 90_000 });
 }
 
-/** Every control off the board: a finger's size, in sight, there once; and nothing over the plate. */
+/** Every control but the cards: a finger's size, in sight, there once; and nothing over the plate. */
 async function sound(page: Page) {
   await expect
     .poll(() =>
@@ -79,13 +79,15 @@ async function sound(page: Page) {
           ),
         ].filter(
           (b) =>
-            !b.closest('[inert], .board, .sr-only') &&
+            !b.closest('[inert], .sr-only') &&
+            // The cards, and what can be read by keyboard but does nothing when pressed.
+            !b.matches('.bc, .oppid, .opphand, .mid-turn, .dl.given') &&
             b.checkVisibility({ visibilityProperty: true, opacityProperty: true }) &&
             getComputedStyle(b).clipPath === 'none',
         );
         for (const b of live) {
           const name = b.getAttribute('aria-label') ?? b.textContent!.trim();
-          if (!b.closest('.watch-list')) names.set(name, (names.get(name) ?? 0) + 1);
+          if (!b.closest('.watch-list, .board')) names.set(name, (names.get(name) ?? 0) + 1);
           const r = b.getBoundingClientRect();
           // (The last move's row may be lower: what is over it counts with it.)
           const more = parseFloat(getComputedStyle(b, '::after').top) || 0;
@@ -93,7 +95,8 @@ async function sound(page: Page) {
             wrong.push(`${name}: ${Math.round(r.width)} x ${Math.round(r.height)}`);
           // In a list that scrolls only what is in view can be under a finger.
           const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-          if (!b.closest('.study-rail') && !b.contains(at)) wrong.push(`${name}: covered`);
+          // (The open drawer covers part of the board.)
+          if (!b.closest('.study-rail, .board') && !b.contains(at)) wrong.push(`${name}: covered`);
         }
         for (const [n, k] of names) if (k > 1) wrong.push(`${n}: ${k} times`);
         const ids = [...document.querySelectorAll('[id]')].map((e) => e.id);
@@ -333,6 +336,7 @@ for (const [name, size] of BOTH) {
     await open(page, size);
     await step(page);
     await openDrawer(page);
+    await drawer(page).getByRole('radio', { name: '2×' }).tap();
     const flip = page.getByTestId('watch-flip');
     await expect(flip).toHaveText('Watch from Franky (B)’s side');
     await flip.tap();
@@ -340,6 +344,9 @@ for (const [name, size] of BOTH) {
     await expect(plate(page)).toHaveCount(1);
     await expect(drawer(page)).toBeVisible();
     await expect(page.locator('main.play')).toHaveAttribute('data-me', 'p2');
+    // The pace stays, and the focus where the tap was.
+    await expect(drawer(page).getByRole('radio', { name: '2×' })).toBeChecked();
+    await expect(flip).toBeFocused();
     // Your side's hand is face up, the other's is in the panel.
     await expect(page.locator('[data-zone="hand"].bc').first()).toHaveAttribute('data-card', /\w/);
     await sound(page);
@@ -411,6 +418,30 @@ test('a window too small for the mat has the panel beside the board', async ({ p
   await page.setViewportSize(SIDEWAYS);
   await expect(plate(page)).toHaveCount(1);
   await sound(page);
+});
+
+test('the drawer takes the focus only when it is opened', async ({ page }) => {
+  await open(page, SIDEWAYS);
+  await step(page);
+  await openDrawer(page);
+  await expect(close(page)).toBeFocused();
+  const leader = page.locator('[data-zone="my-row"].bc-leader');
+  await leader.focus();
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await expect(plate(page)).toHaveCount(0);
+  await page.setViewportSize(SIDEWAYS);
+  await expect(drawer(page)).toBeVisible();
+  await page.waitForTimeout(300);
+  await expect(leader).toBeFocused();
+});
+
+test('without the mat, the chosen pace stays as the board turns', async ({ page }) => {
+  await open(page, SIDEWAYS, false);
+  const pace = page.getByTestId('watch-panel').getByRole('radio', { name: '2×' });
+  await pace.tap();
+  await page.getByTestId('watch-flip').tap();
+  await expect(page.locator('main.play')).toHaveAttribute('data-me', 'p2');
+  await expect(pace).toBeChecked();
 });
 
 test('the mat’s controls do not load: Watch as it is without the mode', async ({ page }) => {

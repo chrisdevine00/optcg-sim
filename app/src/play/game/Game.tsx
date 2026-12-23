@@ -283,9 +283,9 @@ export function Game({
   // Playmat mode: no rail. A panel that lives in the rail (a study panel, a lesson, a drill) keeps
   // it, and so does a window too small for the mat (`L.matFallback`). Watch's panel is a drawer there.
   const matMode = usePlaymatMode();
-  const matSwitch = playmat && !tutorialOn && !drillSlot;
   /** A game the player plays for themselves: not a lesson, a review or a drill. Leaving it asks. */
-  const ownGame = matSwitch && !studyRail;
+  const ownGame = playmat && !studyRail && !tutorialOn && !drillSlot;
+  const matSwitch = ownGame || (playmat && !!watch);
   const matWanted = matSwitch && matMode;
   const matControls = useMatControls();
   const Mat = typeof matControls === 'object' ? matControls : null;

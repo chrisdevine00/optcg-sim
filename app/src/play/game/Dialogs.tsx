@@ -368,19 +368,26 @@ function GameMenu({
   useEffect(() => {
     if (onMat) void loadSettings().catch(() => undefined);
   }, [onMat]);
-  const items: [string, () => void, boolean?][] = [
+  type Item = [string, () => void, boolean?];
+  // On the mat; a watched game has no moves of the player's own.
+  const own = !(mat && g.ctl.watching);
+  const items: Item[] = [
     ...(mat ? [['Event log…', () => setDialog({ kind: 'matlog' })] as [string, () => void]] : []),
-    ['Rewind list…', () => setDialog({ kind: 'rewind' }), !g.ctl.canRewind()],
-    [
-      'Back to my last decision',
-      () => (onClose(), g.requestRewind(() => g.ctl.backToMyLastDecision())),
-      !g.ctl.canRewind(),
-    ],
-    [
-      'Forward one move',
-      () => (onClose(), g.requestRewind(() => g.ctl.forward())),
-      !g.ctl.session.canForward || !g.ctl.canRewind(),
-    ],
+    ...(own
+      ? ([
+          ['Rewind list…', () => setDialog({ kind: 'rewind' }), !g.ctl.canRewind()],
+          [
+            'Back to my last decision',
+            () => (onClose(), g.requestRewind(() => g.ctl.backToMyLastDecision())),
+            !g.ctl.canRewind(),
+          ],
+          [
+            'Forward one move',
+            () => (onClose(), g.requestRewind(() => g.ctl.forward())),
+            !g.ctl.session.canForward || !g.ctl.canRewind(),
+          ],
+        ] as Item[])
+      : []),
     ...(g.ctl.config.mode === 'ai' && !g.ctl.config.tutorial && !g.ctl.readOnly
       ? (TABLE_MODES.map((m) => [
           `${tableModeOf(getHandsOn()) === m.v ? '✓ ' : ''}Table: ${m.label}`,
@@ -398,15 +405,10 @@ function GameMenu({
           ['Settings…', () => setDialog({ kind: 'settings' })],
         ] as [string, () => void][])
       : []),
-    ['Concede…', () => setDialog({ kind: 'concede' }), !!g.view.result],
+    ...(own ? [['Concede…', () => setDialog({ kind: 'concede' }), !!g.view.result] as Item] : []),
     ['New game', g.onNewGame],
     ...(mat ? [['Leave the game (Home)', g.onHome] as [string, () => void]] : []),
   ];
-  // (On the mat; a watched game has no moves of the player's own.)
-  const shown =
-    mat && g.ctl.watching
-      ? items.filter(([label]) => !/^(Rewind|Back to|Forward|Concede)/.test(label))
-      : items;
   return (
     <>
       <div className="click-away" onClick={onClose} aria-hidden="true" />
@@ -435,7 +437,7 @@ function GameMenu({
         }}
       >
         <div role="menu" aria-label="Game menu">
-          {shown.map(([label, run, disabled]) => (
+          {items.map(([label, run, disabled]) => (
             <button
               key={label}
               type="button"

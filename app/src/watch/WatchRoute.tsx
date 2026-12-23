@@ -142,6 +142,8 @@ export default function WatchRoute() {
   const [copied, setCopied] = useState(false);
   /** On the mat the panel is a drawer; it stays open as the board turns to the other side. */
   const [open, setOpen] = useState(false);
+  /** What Play runs at; it stays as the board turns, too. */
+  const [pace, setPace] = useState<Pace>(0.5);
   /** The game whose versus intro is on screen; it has not started yet. */
   const [intro, setIntro] = useState<GameController | null>(null);
 
@@ -156,6 +158,7 @@ export default function WatchRoute() {
           return next;
         });
         setSeed(s);
+        if (s !== seed) setPace(0.5);
         setSide('p1');
         setFlags(new Map());
         setOpen(false);
@@ -252,6 +255,8 @@ export default function WatchRoute() {
         ctl={ctl}
         open={open}
         setOpen={setOpen}
+        pace={pace}
+        setPace={setPace}
         onHome={() => {
           ctl.dispose();
           setCtl(null);
@@ -318,6 +323,8 @@ function WatchGame({
   ctl,
   open,
   setOpen,
+  pace,
+  setPace,
   onHome,
   onRematch,
   ...panel
@@ -327,11 +334,21 @@ function WatchGame({
   setOpen: (open: boolean) => void;
   onHome: () => void;
   onRematch: () => void;
-} & Omit<ComponentProps<typeof WatchPanel>, 'playback' | 'pace' | 'setPace'>) {
+} & Omit<ComponentProps<typeof WatchPanel>, 'playback'>) {
   useSyncExternalStore(ctl.subscribe, ctl.getVersion);
   // The pace the game goes back to on Play is the last one chosen.
-  const [pace, setPace] = useState<Pace>(ctl.speed === 'step' ? 0.5 : ctl.speed);
-  if (ctl.speed !== 'step' && ctl.speed !== pace) setPace(ctl.speed);
+  const { speed } = ctl;
+  useEffect(() => {
+    if (speed !== 'step') setPace(speed);
+  }, [speed, setPace]);
+  // New with the drawer open: the board has just turned, by the panel's own button. It keeps the focus.
+  const turned = useRef(open);
+  useEffect(() => {
+    if (turned.current)
+      document
+        .querySelector<HTMLElement>('[data-testid="watch-flip"]')
+        ?.focus({ preventScroll: true });
+  }, []);
   const controls = playback(ctl, pace);
   const { onAgain, onNewSeed, onChange } = panel;
   return (
