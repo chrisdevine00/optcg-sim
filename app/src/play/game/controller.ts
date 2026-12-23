@@ -165,6 +165,8 @@ export interface GameConfig {
   restore?: {
     record: SessionRecord;
     readOnly?: boolean;
+    /** The other seat was a friend's: it goes by `names`, and no AI is spoken of. */
+    friend?: boolean;
     /**
      * `judge` (M8 WP6, additive) says how the puzzle is won: `win-this-turn` (the default: win on
      * `turn`), `survive-turn` (the game is not lost by the end of `turn`) or `no-counter-on-attack`
@@ -875,7 +877,7 @@ export class GameController {
       me: this.me,
       player: this.config.names,
       hotseat: this.hotseat || this.watching,
-      friend: this.friend,
+      friend: this.friend || !!this.config.restore?.friend,
     };
   }
 

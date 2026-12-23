@@ -61,6 +61,8 @@ export default function FriendsRoute({ path, url = FRIENDS_URL }: { path: string
     );
   return (
     <FriendGamePage
+      // Another game is another screen: nothing of the last one may stay.
+      key={gameId}
       url={url}
       group={group}
       token={group.token}

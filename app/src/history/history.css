@@ -26,6 +26,15 @@
 .hist-table th {
   vertical-align: top;
 }
+/* A friend's name can be one long word: it is cut off here, and whole for a screen reader. */
+.hist-friend {
+  display: inline-block;
+  max-width: 16ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
 .hist-table .chip {
   margin-right: 4px;
 }

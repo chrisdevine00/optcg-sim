@@ -2,6 +2,17 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-23 — Friend games in History (friend play)
+
+- **Context:** a finished friend game should be there to replay and review, but every page that reads saved games was written for games against the AI. The server keeps a finished game until both players say that they have it (`saved`), or for seven days.
+- **Decision, the row:** `GameMeta` gets `mode` and `opponentName`, and `tier` is there only for the AI. A row without `mode` is a game against the AI, and such rows are written exactly as before, so old files and new ones read the same. No tier is made up for a friend. A build from before this skips the friend games of a newer file and takes the rest.
+- **Decision, one row per game:** the id is made from the server's id. A game can be opened again days later, so the store is asked first, and a row that is there is left as it is, with its date, tags and review. If the store cannot be read, nothing is written.
+- **Decision, when the server hears of it:** the game is saved the moment it ends. `saved` goes out when the player leaves the result screen (Leave, home, or a rematch that is ready), and only if the game is in IndexedDB. After a failed save, with saving off, or when the page is just closed, it is not sent, so the server keeps the game and opening it again tries once more.
+- **Decision, a game nobody won:** its stored result is "draw", as the server says, with the tag "Unfinished". No page counts it as a draw, and the Draw filter leaves it out. One that an update ended keeps its row, and the review says that it can't be replayed. If this device never saw a position of it, it is not saved: the message names neither the seat nor anything to show.
+- **Decision, what counts:** `againstAi` keeps friend games out of the win rates, the tier table, the Rookie lesson, the training and matchup records and the sealed rounds. Progress says how many it left out. The flags of a reviewed friend game do count in the flag chart, the suggestions and the drills: they are about the player's own play.
+- **Decision, the review:** it opens from the result screen in place of the board, and the connection stays, so a rematch is still possible. On a board that is only looked at the friend goes by name. In "Play from here" and Practice an AI takes the seat, at Pirate.
+- **Rejected:** a separate list of friend games (a second History); a tier like "friend" (every reader would have to know that it is none); sending `saved` at once (the server could then delete the room before a rematch).
+
 ## 2026-12-23 — The friends pages, and where the group's secret goes (friend play)
 
 - **Context:** friends join with a link that carries the group's secret after `#`. The app is built and run by people with no friends server too (CI, forks), and everything outside friend play must stay as it was.

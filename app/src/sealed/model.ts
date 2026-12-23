@@ -11,7 +11,7 @@
 import { alternateKind, openPacks, PACKS, pullArts, type Card, type PackSpec } from '@optcg/cards';
 import type { AiTier } from '@optcg/ai';
 import { nextInt, seedRng, SEALED_LEADER } from '@optcg/engine';
-import type { GameMeta } from '../store/types.ts';
+import { againstAi, type GameMeta } from '../store/types.ts';
 import type { SealedEvent, SealedOpponent } from './store.ts';
 
 export const SEALED_SET = 'OP-18';
@@ -168,7 +168,7 @@ export interface RoundResult {
 
 /**
  * Each round's result, from the saved games: the first finished game played with that round's deck
- * id. A rewound game does not count (its tag says so), as in training records.
+ * id. A rewound game does not count (its tag says so), as in training records, nor one with a friend.
  */
 export function roundResults(
   e: SealedEvent,
@@ -177,7 +177,7 @@ export function roundResults(
   return e.opponents.map((o, i) => {
     const mine = sealedDeckId(e.id, i + 1, 'me');
     const played = games
-      .filter((g) => g.meta.myDeck === mine && g.meta.tags.length === 0)
+      .filter((g) => againstAi(g.meta) && g.meta.myDeck === mine && g.meta.tags.length === 0)
       .sort((a, b) => a.meta.endedAt - b.meta.endedAt)[0];
     return {
       round: i + 1,

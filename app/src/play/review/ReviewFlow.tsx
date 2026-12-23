@@ -18,7 +18,7 @@ import { Footer } from '../../Footer.tsx';
 import { Header } from '../../Header.tsx';
 import { getStore } from '../../store/index.ts';
 import { liveness, readOnlyWord, staleCopyOf, type Liveness } from '../../store/staleness.ts';
-import type { GameMeta } from '../../store/types.ts';
+import { againstAi, type GameMeta } from '../../store/types.ts';
 import type { SessionRecord } from '../../session/index.ts';
 import { ExplanationView } from '../coach/ExplanationView.tsx';
 import { lineRefs } from '../coach/coach.ts';
@@ -46,16 +46,18 @@ import {
   markerCopy,
   finalLife,
   flagName,
+  isUnfinished,
   notableMoves,
   practiceOf,
   practisedWord,
   sortFlags,
   summaryText,
-  tierWord,
+  otherSide,
+  playerWord,
   turnStartIndex,
   turnsOf,
 } from './model.ts';
-import { INERT_AI, leadersOf, restoreConfig } from './restore.ts';
+import { INERT_AI, leadersOf, restoreConfig, tierOf } from './restore.ts';
 import { Sparkline } from './Sparkline.tsx';
 import { FlagShape, LEGEND, Timeline } from './Timeline.tsx';
 import { useReview, type UseReviewInput } from './useReview.ts';
@@ -125,7 +127,7 @@ export function ReviewScreen(props: ReviewScreenProps) {
   }, [gameId, live]);
 
   const turns = useMemo(() => turnsOf(record), [record]);
-  const oppName = cards.get(leadersOf(record)[opp])?.name || 'the AI';
+  const oppName = cards.get(leadersOf(record)[opp])?.name || otherSide(meta);
   const guide = useMemo(() => guideOf(record, me), [record, me]);
   const actors = useMemo(() => actorsOf(turns, me, oppName, guide), [turns, me, oppName, guide]);
 
@@ -246,13 +248,19 @@ export function ReviewScreen(props: ReviewScreenProps) {
     },
   ): GameController => {
     const prefix = prefixOf(record, index);
+    // Only looked at, the other side is still the friend. Played on, an AI has their seat.
+    const friend = !!o.readOnly && !againstAi(meta);
     return new GameController(cards, prefix.start, {
       ...restoreConfig(record, meta, cards),
+      ...(friend
+        ? { names: { [me]: 'You', [opp]: otherSide(meta) } as Record<PlayerId, string> }
+        : {}),
       // A board that is only looked at starts no AI worker.
       ...(o.readOnly ? { aiPort: INERT_AI } : {}),
       restore: {
         record: prefix,
         ...(o.readOnly ? { readOnly: true } : {}),
+        ...(friend ? { friend } : {}),
         ...(o.puzzle ? { puzzle: o.puzzle } : {}),
       },
     });
@@ -299,7 +307,7 @@ export function ReviewScreen(props: ReviewScreenProps) {
             judge: pr.judge,
             gameId,
             cards,
-            tier: meta.tier,
+            tier: tierOf(meta),
             ai,
             request: requester,
           });
@@ -600,7 +608,7 @@ function Overview(p: {
     }
   };
 
-  const result = RESULT[meta.result];
+  const result = isUnfinished(meta) ? 'Unfinished' : RESULT[meta.result];
   const turnInfo = p.turns.find((t) => t.turn === p.turn);
   const detailTurn = p.turn;
   const marker = detailTurn === null ? undefined : data.markers.find((m) => m.turn === detailTurn);
@@ -617,7 +625,7 @@ function Overview(p: {
         </h1>
         <p className="rv-sub">
           {result}
-          {` · turn ${meta.turns} · against ${p.oppName}, ${tierWord(meta.tier)}`}
+          {` · turn ${meta.turns} · against ${p.oppName}, ${playerWord(meta)}`}
           {meta.deckName && ` · ${meta.deckName}`}
           {meta.tags.map((t) => (
             <span key={t} className="chip outline">

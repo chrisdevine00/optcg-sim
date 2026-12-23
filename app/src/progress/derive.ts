@@ -5,7 +5,7 @@
  * Pure: inputs in, words and numbers out; no store, no clock, no React.
  */
 import type { DrillId, FlagKind, ReviewFlag } from '@optcg/ai';
-import type { GameSummary, StoredReview } from '../store/types.ts';
+import { againstAi, type GameSummary, type StoredReview } from '../store/types.ts';
 import type { LessonCredit } from '../tutorial/progress.ts';
 import { drillPassedAt, EXIT, isDrillRule, ruleWords, sessionPasses } from './exit.ts';
 import type { DrillSession, ExitRule, LessonCode, ProgressV1 } from './types.ts';
@@ -36,9 +36,13 @@ export const STATUS_WORD: Record<LessonStatus, string> = {
 // ---------------------------------------------------------------------------------------------
 
 /** Why a game is left out of win rates. */
-export type Exclusion = 'rewound' | 'from-review' | 'tutorial';
+export type Exclusion = 'rewound' | 'from-review' | 'tutorial' | 'friend';
+/** `friend` only when there are any. */
+type Excluded = Record<Exclude<Exclusion, 'friend'>, number> & { friend?: number };
 
 export function exclusionOf(g: GameSummary): Exclusion | null {
+  // The rates are about play against the AI.
+  if (!againstAi(g.meta)) return 'friend';
   const tags = g.meta.tags.map((t) => t.toLowerCase());
   if (tags.includes('rewound')) return 'rewound';
   if (tags.includes('from review')) return 'from-review';
@@ -99,7 +103,7 @@ export interface LessonInfo {
 
 const share = (x: { correct: number; n: number }) => (x.n === 0 ? 0 : x.correct / x.n);
 
-/** Counted Rookie games for L08: tutorial, rewound and from-review games are not. */
+/** Counted Rookie games for L08: tutorial, rewound, from-review and friend games are not. */
 function rookieGames(input: DeriveInput): GameSummary[] {
   return newestFirst(input.games)
     .filter((g) => g.meta.tier === 'rookie' && exclusionOf(g) === null)
@@ -228,7 +232,7 @@ export interface WinRates {
   byArchetype: RateRow[];
   byTier: RateRow[];
   counted: number;
-  excluded: Record<Exclusion, number>;
+  excluded: Excluded;
   /** "3 rewound games not counted", or '' when nothing was left out. */
   excludedNote: string;
 }
@@ -243,7 +247,7 @@ const TIER_ORDER = ['rookie', 'pirate', 'warlord', 'emperor'];
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-export function excludedNote(x: Record<Exclusion, number>): string {
+export function excludedNote(x: Excluded): string {
   const parts: string[] = [];
   if (x.rewound) parts.push(`${plural(x.rewound, 'rewound game')}`);
   if (x['from-review'])
@@ -251,11 +255,12 @@ export function excludedNote(x: Record<Exclusion, number>): string {
       plural(x['from-review'], 'game started from a review', 'games started from a review'),
     );
   if (x.tutorial) parts.push(plural(x.tutorial, 'tutorial game'));
+  if (x.friend) parts.push(plural(x.friend, 'friend game'));
   return parts.length ? `${parts.join(', ')} not counted` : '';
 }
 
 export function winRates(input: DeriveInput): WinRates {
-  const excluded: Record<Exclusion, number> = { rewound: 0, 'from-review': 0, tutorial: 0 };
+  const excluded: Excluded = { rewound: 0, 'from-review': 0, tutorial: 0 };
   const arch = new Map<string, RateRow>();
   const tier = new Map<string, RateRow>();
   let counted = 0;
@@ -276,13 +281,15 @@ export function winRates(input: DeriveInput): WinRates {
   for (const g of newestFirst(input.games)) {
     const why = exclusionOf(g);
     if (why) {
-      excluded[why]++;
+      excluded[why] = (excluded[why] ?? 0) + 1;
       continue;
     }
     counted++;
     const key = g.meta.myLeader || g.meta.deckName;
     add(arch, key, g.meta.deckName || key, g.meta.result);
-    add(tier, g.meta.tier, TIER_WORD[g.meta.tier] ?? g.meta.tier, g.meta.result);
+    // A game against the AI has one: the store takes none without.
+    const t = g.meta.tier ?? '';
+    add(tier, t, TIER_WORD[t] ?? t, g.meta.result);
   }
   const byGames = (a: RateRow, b: RateRow) => b.games - a.games || (a.label < b.label ? -1 : 1);
   return {

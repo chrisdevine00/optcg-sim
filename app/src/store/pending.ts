@@ -106,6 +106,19 @@ export function pruneStash(keep: number, ls: Storage | null = storage()): void {
   for (const { key } of items.slice(keep)) unstashGame(key.slice(PENDING_PREFIX.length), ls);
 }
 
+/** Is this game waiting for the store? */
+export function isWaiting(id: string, ls: Storage | null = storage()): boolean {
+  try {
+    return held.has(id) || !!ls?.getItem(PENDING_PREFIX + id);
+  } catch {
+    return false;
+  }
+}
+
+/** The copy of a game that is waiting for the store. */
+export const waitingGame = (id: string, ls: Storage | null = storage()): StoredGame | null =>
+  readAll(ls).find((x) => x.id === id)?.game ?? null;
+
 /** Every waiting game: this session's own, then any copy another page left in storage. */
 function readAll(ls: Storage | null, withHeld = true): { id: string; game: StoredGame | null }[] {
   const out = new Map<string, StoredGame | null>();

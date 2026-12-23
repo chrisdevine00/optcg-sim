@@ -4,7 +4,7 @@
  * The record holds the start (decks or a scenario) and who sat where, so a game opened from History
  * needs nothing from the live game that produced it.
  */
-import { priorCardIds, PUZZLE_FILLER_CARD } from '@optcg/ai';
+import { priorCardIds, PUZZLE_FILLER_CARD, type AiTier } from '@optcg/ai';
 import type { Card } from '@optcg/cards';
 import type { PlayerId } from '@optcg/engine';
 import type { SessionRecord } from '../../session/index.ts';
@@ -64,6 +64,10 @@ export function deckOf(record: SessionRecord, seat: PlayerId): string[] {
   return list.map((x) => idOf(x) ?? '').filter(Boolean);
 }
 
+/** Who takes a friend's seat in "Play from here" and Practice: the AI that plays each deck's game plan. */
+const STAND_IN: AiTier = 'pirate';
+export const tierOf = (m: Pick<GameMeta, 'tier'>): AiTier => m.tier ?? STAND_IN;
+
 /**
  * The configuration a restored board is built with. The human is the seat that played; the AI is the
  * other, with the same tier it had. `aiCardIds` is the AI's own deck and Leader only: the one card
@@ -99,7 +103,7 @@ export function restoreConfig(
       [me]: 'You',
       [ai]: cards.get(leaders[ai])?.name ?? 'Opponent',
     } as Record<PlayerId, string>,
-    tier: meta.tier,
+    tier: tierOf(meta),
     autoSkip: true,
     alwaysSkip: false,
     speed: 1,

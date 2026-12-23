@@ -152,6 +152,10 @@ describe('what is kept', () => {
     expect(groupNow()).toEqual({ secret: 's', game: { id: 'g' } });
     win.store.set(KEY, JSON.stringify({ secret: 's', game: { id: 'g', started: true } }));
     expect(groupNow()).toEqual({ secret: 's', game: { id: 'g', started: true } });
+    win.store.set(KEY, JSON.stringify({ secret: 's', game: { id: 'g', deckName: 'Mine' } }));
+    expect(groupNow()).toEqual({ secret: 's', game: { id: 'g', deckName: 'Mine' } });
+    win.store.set(KEY, JSON.stringify({ secret: 's', game: { id: 'g', deckName: 7 } }));
+    expect(groupNow()).toEqual({ secret: 's', game: { id: 'g' } });
     win.store.set(KEY, JSON.stringify({ secret: 's', game: { id: 'g', started: 1 } }));
     expect(groupNow()).toEqual({ secret: 's', game: { id: 'g' } });
   });

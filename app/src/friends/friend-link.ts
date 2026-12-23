@@ -144,6 +144,10 @@ export class FriendLink implements FriendHost {
     });
   }
 
+  get gameId(): string {
+    return this.options.gameId;
+  }
+
   /** Connects. After `close` too: what is known of the game is kept. */
   open(): void {
     const { url, gameId, token, stamp } = this.options;
@@ -395,6 +399,11 @@ export class FriendLink implements FriendHost {
     this.rematch = 'asked';
     this.post({ t: 'rematch' });
     this.changed();
+  }
+
+  /** This player leaves the result screen and has the game: the server need not keep it for them. */
+  tellSaved(): void {
+    if (this.session?.over) this.post({ t: 'saved' });
   }
 
   keepWaiting(): void {

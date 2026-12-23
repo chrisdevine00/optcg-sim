@@ -20,17 +20,18 @@ import {
 } from '../store/open.ts';
 import {
   NO_FILTERS,
-  RESULT_WORD,
   flagsText,
   formatDate,
   incomplete,
   practisedText,
+  resultWords,
   rowLabel,
-  tierWord,
   visibleRows,
   type Filters,
   type Row,
 } from './model.ts';
+import { playerWord } from '../play/review/model.ts';
+import { againstAi } from '../store/types.ts';
 import './history.css';
 
 export function History() {
@@ -303,14 +304,17 @@ export function History() {
                         </td>
                       )}
                       <th scope="row">
-                        {RESULT_WORD[r.meta.result]}
-                        {r.meta.result === 'draw'
-                          ? ' with '
-                          : r.meta.result === 'won'
-                            ? ' against '
-                            : ' to '}
-                        {r.meta.opponentLeader || 'the AI'}
-                        <span className="subtle"> · {tierWord(r.meta.tier)}</span>
+                        {resultWords(r.meta)}
+                        {againstAi(r.meta) ? (
+                          <span className="subtle"> · {playerWord(r.meta)}</span>
+                        ) : (
+                          <>
+                            <span className="subtle"> · </span>
+                            <span className="subtle hist-friend" title={r.meta.opponentName}>
+                              {playerWord(r.meta)}
+                            </span>
+                          </>
+                        )}
                       </th>
                       <td>{r.meta.deckName || '—'}</td>
                       <td>{formatDate(r.meta.endedAt)}</td>

@@ -3,8 +3,15 @@
  * review. Pure: sorting, filtering and the words a row says.
  */
 import type { ReviewFlag } from '@optcg/ai';
-import { ANALYSIS_VERSION, collect, severityCounts, tierWord } from '../play/review/model.ts';
-import type { GameSummary, StoredReview } from '../store/types.ts';
+import {
+  ANALYSIS_VERSION,
+  collect,
+  isUnfinished,
+  otherSide,
+  playerWord,
+  severityCounts,
+} from '../play/review/model.ts';
+import type { GameMeta, GameSummary, StoredReview } from '../store/types.ts';
 
 export interface Row {
   id: string;
@@ -14,9 +21,11 @@ export interface Row {
   stale: string | undefined;
 }
 
-export { tierWord };
+const RESULT_WORDS = { won: 'Won against', lost: 'Lost to', draw: 'Draw with' } as const;
 
-export const RESULT_WORD = { won: 'Won', lost: 'Lost', draw: 'Draw' } as const;
+/** "Lost to Kaido": the result and the Leader on the other side. */
+export const resultWords = (m: GameMeta): string =>
+  `${isUnfinished(m) ? 'Unfinished against' : RESULT_WORDS[m.result]} ${m.opponentLeader || otherSide(m)}`;
 
 /** The reviewed seat's flags in a stored review. */
 export function flagsOf(r: Row): ReviewFlag[] {
@@ -52,7 +61,10 @@ export function practisedText(r: Row): string {
 export const flagsText = (r: Row): string =>
   incomplete(r) && !r.review ? 'Not analyzed' : severityCounts(flagsOf(r));
 
-/** "Lost to Kaido, Pirate, 28 October 2026, 13 turns, 1 severe flag. Review." */
+/**
+ * "Lost to Kaido, Pirate, 28 October 2026, 13 turns, 1 severe flag. Review." For a game with a friend
+ * "vs Sam" takes the place of the tier.
+ */
 export function rowLabel(r: Row, timeZone?: string): string {
   const flags = flagsOf(r);
   const severe = flags.filter((f) => f.severity === 'severe').length;
@@ -63,11 +75,7 @@ export function rowLabel(r: Row, timeZone?: string): string {
       : flags.length > 0
         ? `${flags.length} ${flags.length === 1 ? 'flag' : 'flags'}`
         : 'no flags';
-  const verb =
-    r.meta.result === 'draw'
-      ? 'Draw with'
-      : `${RESULT_WORD[r.meta.result]} ${r.meta.result === 'won' ? 'against' : 'to'}`;
-  return `${verb} ${r.meta.opponentLeader || 'the AI'}, ${tierWord(r.meta.tier)}, ${formatDate(r.meta.endedAt, timeZone)}, ${r.meta.turns} ${r.meta.turns === 1 ? 'turn' : 'turns'}, ${tail}. Review.`;
+  return `${resultWords(r.meta)}, ${playerWord(r.meta)}, ${formatDate(r.meta.endedAt, timeZone)}, ${r.meta.turns} ${r.meta.turns === 1 ? 'turn' : 'turns'}, ${tail}. Review.`;
 }
 
 export interface Filters {
@@ -82,7 +90,7 @@ export const NO_FILTERS: Filters = { result: 'all', opponent: 'all', severe: fal
 export function visibleRows(rows: readonly Row[], f: Filters): Row[] {
   const out = rows.filter(
     (r) =>
-      (f.result === 'all' || r.meta.result === f.result) &&
+      (f.result === 'all' || (r.meta.result === f.result && !isUnfinished(r.meta))) &&
       (f.opponent === 'all' || r.meta.opponentLeader === f.opponent) &&
       (!f.severe || severeCount(r) > 0),
   );

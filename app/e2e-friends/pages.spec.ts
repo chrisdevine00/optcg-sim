@@ -269,6 +269,202 @@ test.describe('a game that started', () => {
   });
 });
 
+/** Ana's game with Ben, which started before. */
+const G1 = {
+  id: 'g1',
+  rival: 'Ben',
+  format: 'standard',
+  started: true,
+  deckName: 'Franky · Standard',
+};
+/** Everything `kind` of what the open game has heard. */
+const heard = (kind: string) => kinds(server.toGame).filter((t) => t === kind).length;
+
+test.describe('the end of a game', () => {
+  /** The rows of History that are games with Ben. */
+  const rows = (page: Page) =>
+    page.getByTestId('history-table').locator('tbody tr').filter({ hasText: 'vs Ben' });
+  const over = (page: Page) => page.locator('#decision').getByText('Game over');
+  const review = (page: Page) => page.getByRole('button', { name: 'Review this game' });
+  const leave = (page: Page) => page.getByRole('button', { name: 'Leave', exact: true });
+
+  async function openAtTheEnd(page: Page) {
+    await asAna(page, { game: G1 });
+    server.room = 'playing';
+    await page.goto('friends/game/g1');
+    await expect(page.locator('#decision')).toBeVisible();
+  }
+
+  test('is saved at once, as one row however often it is opened, and the server hears so on leaving', async ({
+    page,
+  }) => {
+    await openAtTheEnd(page);
+    await expect(review(page)).toHaveCount(0);
+    server.finish('rules');
+    await expect(over(page)).toBeVisible();
+    await expect(review(page)).toBeVisible();
+    // Loading another page is not leaving.
+    await page.goto('reviews');
+    await expect(rows(page)).toHaveCount(1);
+    await expect(rows(page)).toContainText('Franky · Standard');
+    await expect(rows(page).getByRole('link', { name: /, vs Ben, .*Review\.$/ })).toBeVisible();
+    const first = await rows(page).innerText();
+    expect(heard('saved')).toBe(0);
+
+    await page.goto('friends/game/g1');
+    await expect(review(page)).toBeVisible();
+    expect(heard('saved')).toBe(0);
+    await leave(page).click();
+    await expect(page).toHaveURL(/\/friends$/);
+    await expect.poll(() => heard('saved')).toBe(1);
+
+    await page.goto('friends/game/g1');
+    await expect(review(page)).toBeVisible();
+    await page.getByRole('button', { name: 'Leave the game (Home)' }).click();
+    await expect.poll(() => heard('saved')).toBe(2);
+    await page.goto('reviews');
+    await expect(rows(page)).toHaveCount(1);
+    expect(await rows(page).innerText()).toBe(first);
+  });
+
+  test('a rematch works after the save, which the server hears of when the new game is ready', async ({
+    page,
+  }) => {
+    await openAtTheEnd(page);
+    server.finish('rules');
+    await expect(review(page)).toBeVisible();
+    await page.locator('#rematch-btn').click();
+    await expect(page.locator('.friend-game')).toContainText('Waiting for Ben…');
+    await expect.poll(() => heard('rematch')).toBe(1);
+    expect(heard('saved')).toBe(0);
+    server.room = 'playing';
+    server.tellGame({ t: 'rematch-ready', game: 'g2' });
+    await expect(page).toHaveURL(/\/friends\/game\/g2$/);
+    await expect(page.locator('#decision')).toBeVisible();
+    expect(heard('saved')).toBe(1);
+    // The server has both decks: this player's is the same one.
+    expect(await kept(page)).toMatchObject({ game: { ...G1, id: 'g2' } });
+  });
+
+  test('one that could not be saved is not told as saved, and goes in when there is room', async ({
+    page,
+  }) => {
+    await openAtTheEnd(page);
+    server.finish('rules');
+    await expect(review(page)).toBeVisible();
+    await page.goto('reviews');
+    // As many games as the store takes, and not this one.
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve, reject) => {
+          const open = indexedDB.open('optcg-sim');
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const tx = open.result.transaction(['games', 'summaries'], 'readwrite');
+            const [games, summaries] = [tx.objectStore('games'), tx.objectStore('summaries')];
+            const all = games.getAll();
+            all.onsuccess = () => {
+              const { id, record, meta } = all.result[0];
+              games.delete(id);
+              summaries.delete(id);
+              const { mode: _m, opponentName: _o, ...rest } = meta;
+              for (let i = 0; i < 200; i++) {
+                const game = { id: `g${i}`, meta: { ...rest, tier: 'rookie', endedAt: i } };
+                games.put({ ...game, record });
+                summaries.put(game);
+              }
+            };
+            tx.oncomplete = () => {
+              open.result.close();
+              resolve();
+            };
+            tx.onerror = () => reject(tx.error);
+          };
+        }),
+    );
+    await page.goto('friends/game/g1');
+    await expect(over(page)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Save this game' })).toBeVisible();
+    await expect(review(page)).toHaveCount(0);
+    await leave(page).click();
+    await expect(page).toHaveURL(/\/friends$/);
+    await page.waitForTimeout(300);
+    expect(heard('saved')).toBe(0);
+
+    await page.goto('reviews?mode=delete');
+    await expect(rows(page)).toHaveCount(0);
+    await page
+      .getByRole('checkbox', { name: /^Select / })
+      .last()
+      .check();
+    await page.getByRole('button', { name: 'Delete selected (1)' }).click();
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await expect(rows(page)).toHaveCount(1);
+  });
+
+  test('can be reviewed from its result screen, which stays connected', async ({ page }) => {
+    await openAtTheEnd(page);
+    server.finish('rules');
+    await review(page).click();
+    await expect(title(page)).toHaveText('Game review');
+    await expect(main(page)).toContainText(', vs Ben');
+    await expect(main(page)).not.toContainText('the AI');
+    // The board as it stood: Ben sat there, no AI.
+    await page
+      .getByRole('button', { name: /^Study/ })
+      .first()
+      .click();
+    await expect(page.locator('.opp-tag')).toHaveText('Ben');
+    await expect(page.locator('.oppname')).not.toContainText('AI');
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Back to the board' }).click();
+    await expect(over(page)).toBeVisible();
+    await expect(page).toHaveTitle('Friend game · OPTCG Sim');
+    expect(heard('hello')).toBe(1);
+    expect(heard('saved')).toBe(0);
+  });
+
+  test('ended by a player it is Unfinished', async ({ page }) => {
+    await openAtTheEnd(page);
+    server.finish('ended');
+    await expect(review(page)).toBeVisible();
+    await leave(page).click();
+    await expect.poll(() => heard('saved')).toBe(1);
+    await page.goto('reviews');
+    await expect(rows(page)).toContainText('Unfinished against');
+    await page.getByLabel('Result').selectOption('draw');
+    await expect(main(page)).toContainText('No games match these filters.');
+  });
+
+  test('ended by an update it is kept if this device saw it, and says that it can’t be replayed', async ({
+    page,
+  }) => {
+    await openAtTheEnd(page);
+    server.finish('updated');
+    await expect(review(page)).toBeVisible();
+    await review(page).click();
+    await expect(main(page)).toContainText(
+      'This game was played on an older version. You can read the review, but not replay it.',
+    );
+  });
+
+  test('ended by an update before this device saw it, there is nothing to save', async ({
+    page,
+  }) => {
+    await asAna(page, { game: G1 });
+    server.room = 'silent';
+    await page.goto('friends/game/g1');
+    await expect.poll(() => heard('hello')).toBe(1);
+    server.finish('updated');
+    await expect(main(page)).toContainText('This game ended because the site was updated.');
+    await leave(page).click();
+    await expect(page).toHaveURL(/\/friends$/);
+    await page.goto('reviews');
+    await expect(page.getByTestId('history-empty')).toBeVisible();
+    expect(heard('saved')).toBe(0);
+  });
+});
+
 test.describe('every other page', () => {
   test('Settings leads to Friends on a device that has not joined', async ({ page }) => {
     await page.goto('settings');

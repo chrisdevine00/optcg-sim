@@ -12,7 +12,7 @@ import type {
   GroupServerMsg,
   Member,
 } from '../../server/src/protocol.ts';
-import { START_FILE } from './start-file.ts';
+import { ENDS_FILE, START_FILE, type Ends } from './start-file.ts';
 
 export const member = (name: string, more: Partial<Member> = {}): Member => ({
   name,
@@ -30,8 +30,12 @@ export class FakeServer {
   /** What the next `welcome` says. */
   members: Member[] = [member('Ana'), member('Ben')];
   game: string | undefined;
-  /** `waiting`: a room without a game says nothing to `hello`. `silent`: nor does a slow one. */
-  room: 'waiting' | 'playing' | 'silent' = 'waiting';
+  /**
+   * `waiting`: a room without a game says nothing to `hello`. `silent`: nor does a slow one. `over`: it
+   * says how it ended.
+   */
+  room: 'waiting' | 'playing' | 'silent' | 'over' = 'waiting';
+  private end: keyof Ends = 'rules';
   /** Every connection ends at once. */
   down = false;
   private group: WebSocketRoute | null = null;
@@ -66,6 +70,7 @@ export class FakeServer {
   private fromTable(msg: GameClientMsg): void {
     this.toGame.push(msg);
     if (msg.t === 'hello' && this.room === 'playing') this.start();
+    if (msg.t === 'hello' && this.room === 'over') this.finish(this.end);
     if (msg.t === 'end' && this.room === 'waiting') this.cancel();
   }
 
@@ -85,6 +90,13 @@ export class FakeServer {
   start(): void {
     this.room = 'playing';
     this.tellGame(JSON.parse(readFileSync(START_FILE, 'utf8')) as GameServerMsg);
+  }
+  /** It is over, and says so whenever it is opened. */
+  finish(how: keyof Ends): void {
+    this.room = 'over';
+    this.end = how;
+    const ends = JSON.parse(readFileSync(ENDS_FILE, 'utf8')) as Ends;
+    for (const msg of ends[how]) this.tellGame(msg);
   }
   /** One of the two called it off. */
   cancel(): void {

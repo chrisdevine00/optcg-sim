@@ -14,7 +14,7 @@ import './friend-game.css';
 
 export interface FriendGameProps extends Pick<
   FriendLinkOptions,
-  'url' | 'token' | 'stamp' | 'gameId' | 'rival' | 'started' | 'onRematch'
+  'url' | 'token' | 'stamp' | 'gameId' | 'rival' | 'started'
 > {
   /** The deck this device sent before, to be sent again. */
   deck?: SentDeck | undefined;
@@ -24,13 +24,19 @@ export interface FriendGameProps extends Pick<
   onStarted?: () => void;
   /** One of the two called the game off before it started. */
   onCancelled?: (by: 'me' | 'them') => void;
+  /** Both players asked for a rematch: the new game's id. */
+  onRematch: (gameId: string, link: FriendLink) => void;
   /** The player leaves this screen. The game goes on, and `gameId` opens it again. */
-  onLeave: () => void;
+  onLeave: (link: FriendLink) => void;
   /**
    * The game is over, for whatever reason: once for each time this screen is opened. The record is
    * `ctl.session.exportRecord()`. Not called for a game this device never saw a position of.
    */
   onOver?: (ctl: FriendController, link: FriendLink) => void;
+  /** "Review this game" on the result screen. */
+  onReview?: (() => void) | undefined;
+  /** The review, in place of the board. The connection stays. */
+  review?: ReactNode;
 }
 
 /** Another game is another screen: nothing of the last one may stay. */
@@ -52,16 +58,26 @@ function FriendGameScreen({
   onLeave,
   onCancelled,
   onOver,
+  onReview,
+  review,
 }: FriendGameProps) {
   const [height, setHeight] = useState(0);
   const [link] = useState(() => {
-    const made = new FriendLink({ url, token, stamp, gameId, rival, started, onRematch });
+    const made: FriendLink = new FriendLink({
+      url,
+      token,
+      stamp,
+      gameId,
+      rival,
+      started,
+      onRematch: (id) => onRematch(id, made),
+    });
     if (deck && !started) made.sendDeck(deck.deck, deck.pool);
     return made;
   });
   // What the page does with it can change between renders; the connection stays.
   useEffect(() => {
-    link.handOnTo(onRematch);
+    link.handOnTo((id) => onRematch(id, link));
   }, [link, onRematch]);
   useEffect(() => {
     link.open();
@@ -103,6 +119,8 @@ function FriendGameScreen({
     chose.current = choosing;
   }, [choosing]);
 
+  const leave = () => onLeave(link);
+  if (review) return review;
   if (!ctl)
     return (
       <main className="friend-wait" id="main" data-choosing={choosing || undefined}>
@@ -121,7 +139,7 @@ function FriendGameScreen({
               Cancel game
             </button>
           )}
-          <button type="button" className="btn" onClick={onLeave}>
+          <button type="button" className="btn" onClick={leave}>
             Leave
           </button>
         </div>
@@ -132,8 +150,9 @@ function FriendGameScreen({
     <div className="friend-game" data-slow={link.slow || undefined}>
       <Game
         ctl={ctl}
-        onHome={onLeave}
-        onNewGame={onLeave}
+        onHome={leave}
+        onNewGame={leave}
+        onReview={onReview}
         onRematch={() => link.askRematch()}
         friendSlot={{ node: <FriendBanner banner={banner} onHeight={setHeight} />, height }}
       />

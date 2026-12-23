@@ -22,6 +22,8 @@ export interface AgreedGame {
   deck?: SentDeck;
   /** This device has seen the game: it no longer waits for decks. */
   started?: true;
+  /** The deck the game started with, for its row in History. */
+  deckName?: string;
 }
 export interface SentDeck {
   name: string;
@@ -52,7 +54,7 @@ const FORMATS: readonly unknown[] = ['standard', 'extra', 'sealed'];
 
 function parseGame(x: Partial<AgreedGame> | undefined): AgreedGame | undefined {
   if (!isText(x?.id)) return undefined;
-  const { id, format, rival, deck: sent, started } = x;
+  const { id, format, rival, deck: sent, started, deckName } = x;
   const pool = sent?.pool;
   const whole =
     isText(sent?.name) &&
@@ -65,6 +67,7 @@ function parseGame(x: Partial<AgreedGame> | undefined): AgreedGame | undefined {
     ...(isText(rival) ? { rival } : {}),
     ...(whole ? { deck: sent } : {}),
     ...(started === true ? { started } : {}),
+    ...(isText(deckName) ? { deckName } : {}),
   };
 }
 

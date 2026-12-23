@@ -35,7 +35,16 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Saved({ id }: { id: string }) {
+/** Also opened by a friend game's result screen, which then says where Back leads. */
+export function Saved({
+  id,
+  backLabel = 'All reviews',
+  onBack = () => navigate('/reviews'),
+}: {
+  id: string;
+  backLabel?: string;
+  onBack?: () => void;
+}) {
   const [s, setS] = useState<Loaded>({ state: 'loading' });
   useEffect(() => {
     let alive = true;
@@ -66,8 +75,8 @@ function Saved({ id }: { id: string }) {
         record={s.game.record}
         meta={s.game.meta}
         cards={s.cards}
-        backLabel="All reviews"
-        onBack={() => navigate('/reviews')}
+        backLabel={backLabel}
+        onBack={onBack}
         onHome={() => navigate('/')}
       />
     );
