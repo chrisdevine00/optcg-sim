@@ -155,7 +155,10 @@ export type GameServerMsg =
    * `now` is when this was sent. Both are the server's clock: `end` is allowed 3 minutes after `since`.
    */
   | { t: 'waiting'; for: string; connected: boolean; since: number; now: number }
-  /** To the seat that must answer. Also repeated to either seat that comes back or asks meanwhile. */
+  /**
+   * A request to go back is open: to both seats, so the asker knows it by this and not by having asked.
+   * The other seat answers it. Repeated to either seat that comes back or asks meanwhile.
+   */
   | { t: 'rewind-asked'; by: string }
   /** To both seats. After `accept: true` comes the new `state`. */
   | { t: 'rewind-answered'; accept: boolean }

@@ -423,8 +423,8 @@ export class RemoteSession implements SessionPort {
     return this.ask && this.names && this.ask.by !== this.names[this.seat] ? this.ask : null;
   }
   /**
-   * This player's own request is open. The server says so only to a player who comes back, or who asks
-   * again, so it is false right after `askRewind`.
+   * This player's own request is open. The server says when it is, so it is false right after
+   * `askRewind`.
    */
   get ownRewindAsk(): boolean {
     return this.ask !== null && this.ask.by === this.names?.[this.seat];

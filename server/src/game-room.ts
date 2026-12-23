@@ -374,7 +374,8 @@ export class GameRoom extends DurableObject<Env> {
     if (!session.moves().some((m) => m.player === seat && !m.auto))
       return this.refuse(ws, 'no-rewind');
     this.store.write({ ask: seat });
-    this.tell(this.askedBy(seat), other(seat));
+    // To the asker too: a move may have come between, and then they have to know that it is still open.
+    this.tell(this.askedBy(seat));
   }
 
   private answerRewind(ws: WebSocket, seat: PlayerId, accept: boolean, lookup: CardLookup): void {

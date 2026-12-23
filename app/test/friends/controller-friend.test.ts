@@ -571,6 +571,71 @@ describe('rewind', () => {
     ]);
   });
 
+  it.each([true, false])(
+    'asked here while a move of theirs was on its way: it stays open (allowed: %s)',
+    (accept) => {
+      // They decide, and this player has a decision of their own to go back to.
+      const mine = (g: GameSession, them: PlayerId) =>
+        main(2, 3)(g, them) && g.moves().some((m) => m.player === other(them) && !m.auto);
+      const { game, seat: them } = at(6, mine);
+      const me = other(them);
+      const { room, ctl, text } = screen(game, me);
+      const asked = `You asked ${NAMES[them]} to rewind to your last decision.`;
+      ctl.rewindMove();
+      // Their move is made first, and the request opens after it.
+      room.act(them);
+      expect(text()).toBe(asked);
+      // It is not asked for twice.
+      ctl.rewindMove();
+      room.takeAll(me);
+      expect(room.sent[me].filter((m) => m.t === 'rewind-ask')).toHaveLength(1);
+      expect(text()).toBe(asked);
+      room.receive(them, { t: 'rewind-answer', accept });
+      expect([text(), ctl.toast]).toEqual([
+        null,
+        accept ? 'Rewound to your last decision.' : `${NAMES[them]} did not agree to the rewind.`,
+      ]);
+    },
+  );
+
+  it.each([true, false])(
+    'asked there while a move made here was on its way: it can be answered (allowed: %s)',
+    (accept) => {
+      const theirs = (g: GameSession, seat: PlayerId) =>
+        main(2, 3)(g, seat) && g.moves().some((m) => m.player === other(seat) && !m.auto);
+      const { game, seat: me } = at(6, theirs);
+      const them = other(me);
+      const { room, ctl, text, press } = screen(game, me);
+      ctl.act(giveOf(ctl));
+      room.takeAll(me);
+      room.receive(them, { t: 'rewind-ask' });
+      expect(text()).toBe(`${NAMES[them]} asks to rewind to their last decision.`);
+      press(accept ? 'Allow' : 'Decline');
+      room.takeAll(me);
+      expect([text(), ctl.toast]).toEqual([
+        null,
+        accept ? `Rewound to ${NAMES[them]}’s last decision.` : null,
+      ]);
+    },
+  );
+
+  it('a request that crossed the other player’s and their move is still this player’s', () => {
+    const mine = (g: GameSession, them: PlayerId) =>
+      main(2, 3)(g, them) && g.moves().some((m) => m.player === other(them) && !m.auto);
+    const { game, seat: them } = at(6, mine);
+    const me = other(them);
+    const { room, ctl, text } = screen(game, me);
+    room.drop(them);
+    ctl.rewindMove();
+    room.receive(them, { t: 'rewind-ask' });
+    // Their own move withdraws theirs; then the server gets to this player's.
+    room.act(them);
+    room.takeAll(me);
+    expect(text()).toBe(`You asked ${NAMES[them]} to rewind to your last decision.`);
+    room.receive(them, { t: 'rewind-answer', accept: false });
+    expect(ctl.toast).toBe(`${NAMES[them]} did not agree to the rewind.`);
+  });
+
   it('asked there: Allow or Decline', () => {
     const { game, seat } = at(6, main(2, 3));
     const them = other(seat);

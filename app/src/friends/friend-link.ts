@@ -69,7 +69,7 @@ export class FriendLink implements FriendHost {
 
   private readonly listeners = new Set<() => void>();
   private onRematch: (gameId: string) => void;
-  /** Set when the screen's own last ask to go back was not answered yet. */
+  /** An ask to go back is on its way. Once it is open, `session.ownRewindAsk` says so. */
   private asked = false;
   /** The other player's ask was answered here; the server has not said so yet. */
   private answered = false;
@@ -246,12 +246,10 @@ export class FriendLink implements FriendHost {
   private before(msg: GameServerMsg): void {
     switch (msg.t) {
       case 'state':
-        // Asking to go back is off once the game moved on.
-        if (this.session && msg.snapshot.actionCount !== this.session.actionCount) {
-          // (After a reconnect, `watchAsk` still has a word about it.)
-          if (!this.askInDoubt) this.asked = false;
+        // Theirs is off once the game moved on. This player's may still be on its way: only the
+        // server knows whether it came before the move or after it, and it says so.
+        if (this.session && msg.snapshot.actionCount !== this.session.actionCount)
           this.answered = false;
-        }
         break;
       case 'waiting':
         this.skew = msg.now - Date.now();
@@ -259,17 +257,15 @@ export class FriendLink implements FriendHost {
       case 'rewind-asked':
         this.answered = false;
         this.askInDoubt = false;
-        // One at a time: if theirs is open, this player's is not.
-        if (msg.by !== this.ownName) this.asked = false;
+        // One at a time: if theirs is open, this player's is not. If it is this player's, it has come.
+        this.asked = false;
         break;
       case 'rewind-answered': {
-        const mine = this.asked || !!this.session?.ownRewindAsk;
+        const mine = !!this.session?.ownRewindAsk;
         this.rewoundBy = msg.accept ? (mine ? 'me' : 'them') : null;
         // A move of one's own withdraws it.
         if (mine && !msg.accept && !this.session?.unanswered)
           this.ctl?.notify(`${this.name} did not agree to the rewind.`);
-        this.asked = false;
-        this.askInDoubt = false;
         this.answered = false;
         break;
       }
@@ -437,9 +433,6 @@ export class FriendLink implements FriendHost {
   // What there is to say
   // -------------------------------------------------------------------------------------------
 
-  private get ownName(): string | undefined {
-    return this.session?.names?.[this.session.seat];
-  }
   /** The other player. */
   get name(): string {
     const { session } = this;

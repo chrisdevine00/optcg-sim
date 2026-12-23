@@ -248,7 +248,7 @@ export class Room {
       if (!this.game.moves().some((m) => m.player === seat && !m.auto))
         return this.tell(seat, refusal('no-rewind'));
       this.asker = seat;
-      this.tell(other(seat), { t: 'rewind-asked', by: NAMES[seat] });
+      for (const p of SEATS) this.tell(p, { t: 'rewind-asked', by: NAMES[seat] });
     } else if (msg.t === 'rewind-answer') {
       if (this.isOver()) return this.tell(seat, refusal('over'));
       if (!this.asker) {

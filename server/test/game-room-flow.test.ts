@@ -72,6 +72,13 @@ const gone = (room: Room) =>
     expect(await everything(room)).toEqual({});
   });
 
+/** `asker` asks for a rewind, and both seats hear that the request is open. */
+async function askRewind(t: Table, asker: Seat): Promise<void> {
+  t[asker].send({ t: 'rewind-ask' });
+  for (const p of ['p1', 'p2'] as const)
+    expect(await t[p].get('rewind-asked')).toEqual({ t: 'rewind-asked', by: NAME[asker] });
+}
+
 /** The last move of `seat`'s own. */
 const own = (t: Table, seat: Seat): Move | undefined =>
   t.now[seat].log.moves.findLast((m) => m.player === seat && !m.auto);
@@ -449,8 +456,7 @@ describe('rewind', () => {
     await playUntil(t, () => own(t, 'p1')!.start < own(t, 'p2')!.start);
     const move = own(t, 'p1')!;
     const before = (await stored<Action[]>(t, 'actions'))!;
-    t.p1.send({ t: 'rewind-ask' });
-    expect(await t.p2.get('rewind-asked')).toEqual({ t: 'rewind-asked', by: 'Ana' });
+    await askRewind(t, 'p1');
     await t.p1.quiet();
     pass(5000);
     t.p2.send({ t: 'rewind-answer', accept: true });
@@ -486,8 +492,7 @@ describe('rewind', () => {
     // On to the other seat's first move, which the rewind undoes too.
     while (t.now.p1.decider === seat) mine = (await step(t)).msg as Act;
     const theirs = (await step(t)).msg as Act;
-    t[seat].send({ t: 'rewind-ask' });
-    await t[other(seat)].get('rewind-asked');
+    await askRewind(t, seat);
     t[other(seat)].send({ t: 'rewind-answer', accept: true });
     await t.p1.get('rewind-answered');
     await t.p2.get('rewind-answered');
@@ -517,8 +522,7 @@ describe('rewind', () => {
     const old = Array.from({ length: 50 }, (_, i) => `old${i}`);
     await runInDurableObject(t.stub, (_r, s) => s.storage.put('undone', { p1: old, p2: [] }));
     const id = own(t, 'p1')!.intentId;
-    t.p1.send({ t: 'rewind-ask' });
-    await t.p2.get('rewind-asked');
+    await askRewind(t, 'p1');
     t.p2.send({ t: 'rewind-answer', accept: true });
     await t.p1.get('rewind-answered');
     const undone = (await stored<Record<Seat, string[]>>(t, 'undone'))!;
@@ -529,24 +533,21 @@ describe('rewind', () => {
 
   it('declined: nothing changes, and it can be asked again', async () => {
     const t = await midGame();
-    t.p2.send({ t: 'rewind-ask' });
-    await t.p1.get('rewind-asked');
+    await askRewind(t, 'p2');
     t.p1.send({ t: 'rewind-answer', accept: false });
     for (const p of ['p1', 'p2'] as const)
       expect(await t[p].get('rewind-answered')).toMatchObject({ accept: false });
     await t.p1.quiet();
     expect(await stored(t, 'actions')).toHaveLength(t.now.p1.actionCount);
     expect(await stored(t, 'rewinds')).toEqual([]);
-    t.p2.send({ t: 'rewind-ask' });
-    await t.p1.get('rewind-asked');
+    await askRewind(t, 'p2');
   });
 
   it.each(['p1', 'p2'] as const)(
     'a move by either seat cancels one that %s asked',
     async (asker) => {
       const t = await midGame();
-      t[asker].send({ t: 'rewind-ask' });
-      await t[other(asker)].get('rewind-asked');
+      await askRewind(t, asker);
       const seat = t.now.p1.decider!;
       // A refused move is not a move.
       t[seat].send(actOf({ type: 'playCard', card: 'h0', player: seat }, t.now[seat].actionCount));
@@ -563,6 +564,33 @@ describe('rewind', () => {
       await t[other(asker)].refused('stale');
       expect(await t[other(asker)].state()).toEqual(t.now[other(asker)]);
       await t[asker].quiet();
+    },
+  );
+
+  it.each([true, false])(
+    'one that crosses a move of the other seat is open after it: its asker hears so (allowed: %s)',
+    async (accept) => {
+      for (const asker of ['p1', 'p2'] as const) {
+        const t = await midGame();
+        const mover = other(asker);
+        await playUntil(t, () => t.now.p1.decider === mover && !!own(t, asker));
+        t[mover].send(actOf(random(t.now[mover].view.actions), t.now[mover].actionCount));
+        // Sent before the move is read. (The mover's answer says that the room has the move.)
+        const moved = { [mover]: await t[mover].state() } as Record<Seat, Table['now'][Seat]>;
+        t[asker].send({ t: 'rewind-ask' });
+        moved[asker] = await t[asker].state();
+        if (!moved[asker].decider) continue;
+        t.now = moved;
+        const { start } = own(t, asker)!;
+        for (const p of ['p1', 'p2'] as const)
+          expect(await t[p].get('rewind-asked')).toEqual({ t: 'rewind-asked', by: NAME[asker] });
+        t[mover].send({ t: 'rewind-answer', accept });
+        for (const p of ['p1', 'p2'] as const)
+          expect(await t[p].get('rewind-answered')).toEqual({ t: 'rewind-answered', accept });
+        if (!accept) continue;
+        await states(t);
+        expect(t.now[asker]).toMatchObject({ actionCount: start, decider: asker });
+      }
     },
   );
 
@@ -587,8 +615,7 @@ describe('rewind', () => {
 
   it('one at a time: whoever asks while one is pending is shown that one', async () => {
     const t = await midGame();
-    t.p1.send({ t: 'rewind-ask' });
-    await t.p2.get('rewind-asked');
+    await askRewind(t, 'p1');
     for (const p of ['p1', 'p2'] as const) {
       t[p].send({ t: 'rewind-ask' });
       expect(await t[p].get('rewind-asked')).toMatchObject({ by: 'Ana' });
@@ -604,8 +631,7 @@ describe('rewind', () => {
     t.p2.send({ t: 'rewind-answer', accept: true });
     await t.p2.refused('stale');
     expect(await t.p2.state()).toEqual(t.now.p2);
-    t.p1.send({ t: 'rewind-ask' });
-    await t.p2.get('rewind-asked');
+    await askRewind(t, 'p1');
     t.p1.send({ t: 'rewind-answer', accept: true });
     await t.p1.refused('not-your-decision');
     expect(await stored(t, 'actions')).toEqual(actions);
@@ -615,8 +641,7 @@ describe('rewind', () => {
   it('survives the asker leaving and the room sleeping', async () => {
     const t = await midGame();
     const move = own(t, 'p1')!;
-    t.p1.send({ t: 'rewind-ask' });
-    await t.p2.get('rewind-asked');
+    await askRewind(t, 'p1');
     await sleep(t);
     // Whoever comes back is told, asker or not.
     const p2 = await Client.join(t.id, 'p2');
@@ -650,8 +675,7 @@ describe('rewind', () => {
         continue;
       }
       const move = own(t, seat)!;
-      t[seat].send({ t: 'rewind-ask' });
-      await t[other(seat)].get('rewind-asked');
+      await askRewind(t, seat);
       t[other(seat)].send({ t: 'rewind-answer', accept: true });
       await t.p1.get('rewind-answered');
       await t.p2.get('rewind-answered');
@@ -669,8 +693,7 @@ describe('rewind', () => {
     early.send({ t: 'rewind-ask' });
     await early.refused('not-yet');
     const t = await midGame();
-    t.p1.send({ t: 'rewind-ask' });
-    await t.p2.get('rewind-asked');
+    await askRewind(t, 'p1');
     t.p2.send(actOf({ type: 'concede', player: 'p2' }, t.now.p2.actionCount));
     for (const p of ['p1', 'p2'] as const) {
       expect(await t[p].get('rewind-answered')).toMatchObject({ accept: false });

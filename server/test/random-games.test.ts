@@ -95,7 +95,8 @@ describe('random games through the room', () => {
       const asker = other(decider()!);
       if (toRewind && i > 40 && now[asker].log.moves.some((m) => m.player === asker && !m.auto)) {
         clients[asker].send({ t: 'rewind-ask' });
-        expect(await clients[other(asker)].get('rewind-asked')).toMatchObject({ by: NAMES[asker] });
+        for (const seat of SEATS)
+          expect(await clients[seat].get('rewind-asked')).toMatchObject({ by: NAMES[asker] });
         clients[other(asker)].send({ t: 'rewind-answer', accept: true });
         for (const seat of SEATS)
           expect(await clients[seat].get('rewind-answered')).toMatchObject({ accept: true });
