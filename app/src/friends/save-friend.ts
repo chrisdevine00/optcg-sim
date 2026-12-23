@@ -3,37 +3,40 @@
  * is what it is given, and when the server hears that this player has the game (`saved`).
  */
 import { useState } from 'react';
-import type { PlayerId } from '@optcg/engine';
 import { friendGameId, gameSaver, type SaveSource } from '../play/save-game.ts';
 import { leadersOf } from '../play/review/restore.ts';
 import { getStore } from '../store/index.ts';
 import { useStoreStatus } from '../store/open.ts';
 import { isWaiting } from '../store/pending.ts';
 import type { FriendLink } from './friend-link.ts';
+import type { AgreedGame } from './membership.ts';
+
+/** What this device kept of the game while it was on. */
+type Kept = Pick<AgreedGame, 'rival' | 'deckName' | 'seat' | 'turn'>;
 
 /**
- * Null while the game is on, and for a game that ended by an update before this device saw a position of
- * it: `over` alone says neither which seat was this player's nor anything that could be shown.
+ * Null while the game is on. A game that an update ended comes without a position: then the seat and the
+ * turn are what this device kept, and null means that it never saw the game.
  */
-export function friendSource(link: FriendLink, deckName?: string): SaveSource | null {
-  const { session, ctl } = link;
-  if (!session?.over || !ctl) return null;
-  const { result, reason } = session.over;
-  const leader = (p: PlayerId) => {
-    const id = leadersOf(session.exportRecord())[p];
-    return link.cards.get(id)?.name ?? id;
-  };
+export function friendSource(link: FriendLink, kept: Kept): SaveSource | null {
+  const { over, session, ctl } = link;
+  const me = session?.seat ?? kept.seat;
+  const turn = ctl?.view().turn.number ?? kept.turn;
+  if (!over || !me || turn === undefined) return null;
+  const { result, reason, record } = over;
+  const leaders = leadersOf(record);
+  const opponentName = session?.names?.[me === 'p1' ? 'p2' : 'p1'] ?? kept.rival;
   return {
     mode: 'friend',
     gameId: link.gameId,
-    opponentName: link.name,
-    me: session.seat,
+    ...(opponentName ? { opponentName } : {}),
+    me,
     result,
     unfinished: reason !== 'rules',
-    record: () => session.exportRecord(),
-    leaderOf: leader,
-    ...(deckName ? { deckName } : {}),
-    turn: () => ctl.view().turn.number,
+    record: () => structuredClone(record),
+    leaderOf: (p) => link.cards.get(leaders[p])?.name ?? leaders[p],
+    ...(kept.deckName ? { deckName: kept.deckName } : {}),
+    turn: () => turn,
   };
 }
 
@@ -43,29 +46,34 @@ export interface SavedGame {
   /** Call it when the game is over, as often as that is heard. */
   save: (link: FriendLink) => void;
   /**
-   * The player leaves the result screen. The server is told only if the game is on this device for good:
-   * otherwise it keeps the game for its seven days, and opening it again tries once more.
+   * The player leaves this screen, by whatever way inside the app. If the game is over the server is told,
+   * but only if it is on this device for good: otherwise the server keeps the game for its seven days, and
+   * opening it again tries once more.
    */
   leave: (link: FriendLink) => void;
 }
 
-export function useSavedGame(gameId: string, deckName: string | undefined): SavedGame {
-  const [now, setNow] = useState<'saved' | 'waiting' | null>(null);
+export function useSavedGame(gameId: string, kept: Kept): SavedGame {
+  const [now, setNow] = useState<'saved' | 'here' | 'waiting' | null>(null);
   // A game that waits for room is saved from elsewhere: "Save this game", or a delete.
   useStoreStatus();
   const id = friendGameId(gameId);
-  const isSaved = () => now === 'saved' || (now === 'waiting' && !isWaiting(id));
+  const isSaved = now === 'saved' || (now === 'waiting' && !isWaiting(id));
   return {
-    id: isSaved() ? id : null,
+    id: isSaved || now === 'here' ? id : null,
     save: (link) => {
-      const src = friendSource(link, deckName);
+      const src = friendSource(link, kept);
       if (!src) return;
+      // With no database it is here until the page closes, and maybe longer: nothing to rely on.
+      const durable = getStore().kind === 'indexeddb';
       void gameSaver
         .observe(link, src)
-        .then((saved) => setNow(saved ? 'saved' : isWaiting(id) ? 'waiting' : null));
+        .then((saved) =>
+          setNow(saved ? (durable ? 'saved' : 'here') : isWaiting(id) ? 'waiting' : null),
+        );
     },
     leave: (link) => {
-      if (isSaved() && getStore().kind === 'indexeddb') link.tellSaved();
+      if (isSaved && getStore().kind === 'indexeddb') link.tellSaved();
     },
   };
 }

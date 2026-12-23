@@ -11,6 +11,7 @@ import { ReviewJob, reviewRecord } from '@optcg/ai/review';
 import * as drillAi from '../../src/drills/ai.ts';
 import { flagBank } from '../../src/drills/intake.ts';
 import { materialise } from '../../src/drills/materialise.ts';
+import type { GameServerMsg } from '../../../server/src/protocol.ts';
 import { friendSource } from '../../src/friends/save-friend.ts';
 import { FriendLink } from '../../src/friends/friend-link.ts';
 import {
@@ -37,7 +38,7 @@ import {
   type GameMeta,
   type ReviewStore,
 } from '../../src/store/index.ts';
-import { resetPendingForTests } from '../../src/store/pending.ts';
+import { flushStashed, isWaiting, resetPendingForTests } from '../../src/store/pending.ts';
 import { liveness, STALE_COPY, staleCopyOf } from '../../src/store/staleness.ts';
 import { parseExport, sanitizeGame } from '../../src/store/validate.ts';
 import { matchupRows, records } from '../../src/train/model.ts';
@@ -63,6 +64,7 @@ function halfway(seed: number, actions = 60): GameSession {
   return game;
 }
 
+type Over = Extract<GameServerMsg, { t: 'over' }>;
 const links: FriendLink[] = [];
 afterEach(() => {
   for (const link of links.splice(0)) link.close();
@@ -70,7 +72,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 /** `seat`'s own device, connected to this game. */
-function deviceOf(seat: PlayerId, room: SocketRoom): FriendLink {
+function deviceOf(
+  seat: PlayerId,
+  room: SocketRoom,
+  change: (over: Over) => Over = (over) => over,
+): FriendLink {
   const link = new FriendLink({
     url: 'https://friends.test',
     token: HELLO.token,
@@ -81,7 +87,9 @@ function deviceOf(seat: PlayerId, room: SocketRoom): FriendLink {
   });
   links.push(link);
   link.open();
-  room.join(seat);
+  const ws = room.join(seat);
+  const say = ws.say.bind(ws);
+  ws.say = (msg) => say(typeof msg === 'object' && msg.t === 'over' ? change(msg) : msg);
   room.takeAll(seat);
   return link;
 }
@@ -89,14 +97,14 @@ function deviceOf(seat: PlayerId, room: SocketRoom): FriendLink {
 function sourceFor(
   game: GameSession,
   seat: PlayerId = 'p1',
-  end?: 'ended' | 'updated',
+  end?: 'ended',
   deckName?: string,
 ): SaveSource {
   FakeSocket.install();
   const room = new SocketRoom(game);
   const link = deviceOf(seat, room);
   if (end) room.finish(end);
-  return friendSource(link, deckName)!;
+  return friendSource(link, { deckName })!;
 }
 
 const saverOn = (
@@ -142,7 +150,7 @@ describe('a finished friend game', () => {
   it('is not there before its end: nothing of it can be asked for', () => {
     FakeSocket.install();
     const link = deviceOf('p1', new SocketRoom(halfway(4)));
-    expect(friendSource(link)).toBeNull();
+    expect(friendSource(link, { seat: 'p1', turn: 3 })).toBeNull();
   });
 
   it('has its id from the game, so a repeat finds it and changes nothing', async () => {
@@ -198,14 +206,46 @@ describe('a finished friend game', () => {
     expect(ls.length).toBe(0);
   });
 
-  it('is not written over a row that could not be looked for', async () => {
-    const store = new MemoryStore();
+  it('a visit while saving is off puts nothing over the row, at the next start or later', async () => {
+    const store = await IdbStore.open(new IDBFactory());
+    const id = (await saverOn(store).observe({}, sourceFor(done)))!;
+    const row = (await store.getGame(id))!;
+    const mine = { ...row, meta: { ...row.meta, deckName: 'Mine', tags: ['Mine'] } };
+    await store.saveGame(mine);
+    // The database took too long to open: the game is not found, and is kept as if it were new.
+    const ls = new FakeStorage();
+    expect(await saverOn(new MemoryStore(), 9000, [], ls).observe({}, sourceFor(done))).toBe(id);
+    expect(ls.length).toBe(1);
+    resetPendingForTests();
+    expect(await flushStashed(store, ls)).toBe(0);
+    expect(await store.getGame(id)).toEqual(mine);
+    expect(ls.length).toBe(0);
+  });
+
+  it('is not written over a row that could not be looked for, but kept until it can be', async () => {
+    const store = await IdbStore.open(new IDBFactory());
     const id = (await saverOn(store, 1000).observe({}, sourceFor(done)))!;
+    const ls = new FakeStorage();
     vi.spyOn(store, 'getGame').mockRejectedValueOnce(new Error('no'));
     const errors: unknown[] = [];
-    expect(await saverOn(store, 9000, errors).observe({}, sourceFor(done))).toBeNull();
+    expect(await saverOn(store, 9000, errors, ls).observe({}, sourceFor(done))).toBeNull();
     expect(errors).toHaveLength(1);
+    expect(isWaiting(id, ls)).toBe(true);
+    expect(ls.length).toBe(1);
+    await flushStashed(store, ls);
     expect((await store.getGame(id))!.meta.endedAt).toBe(1000);
+    expect(ls.length).toBe(0);
+  });
+
+  it('that could not be looked for and is not there goes in later, with its first date', async () => {
+    const store = await IdbStore.open(new IDBFactory());
+    const ls = new FakeStorage();
+    const get = vi.spyOn(store, 'getGame').mockRejectedValue(new Error('no'));
+    for (const at of [1000, 9000])
+      expect(await saverOn(store, at, [], ls).observe({}, sourceFor(done))).toBeNull();
+    get.mockRestore();
+    expect(await flushStashed(store, ls)).toBe(1);
+    expect((await store.listGames()).map((g) => g.meta.endedAt)).toEqual([1000]);
   });
 
   it('says that it went back, and an AI game’s row is made as it always was', () => {
@@ -249,20 +289,51 @@ describe('a friend game that nobody won', () => {
     expect(liveness(record, lookup)).toEqual({ live: true, via: 'versions' });
   });
 
-  it('ended by an update: the row is kept, and says that it cannot be replayed', async () => {
+  /** What a device with the new build is told: how it ended, and no position. */
+  function afterUpdate(game: GameSession): FriendLink {
+    FakeSocket.install();
+    const room = new SocketRoom(game);
+    room.finish('updated');
+    // The server cannot play it, so there are no positions in its record either.
+    const link = deviceOf('p1', room, (over) => {
+      const { final: _final, ...rest } = over.record;
+      return { ...over, record: { ...rest, snapshots: [] } };
+    });
+    expect(link.session).toBeNull();
+    return link;
+  }
+
+  it('ended by an update: the row is made of what this device kept, and cannot be replayed', async () => {
     const store = new MemoryStore();
-    // The server cannot play it, so there are no positions in its record.
-    const src = sourceFor(halfway(4), 'p1', 'updated');
-    const { final: _final, ...rest } = src.record();
-    const bare = { ...rest, snapshots: [] };
-    const id = await saverOn(store).observe({}, { ...src, record: () => bare });
+    const game = halfway(4);
+    const link = afterUpdate(game);
+    const kept = { seat: 'p2', turn: 5, rival: 'Ana', deckName: 'Franky' } as const;
+    const id = await saverOn(store).observe({}, friendSource(link, kept)!);
     const { meta, record } = (await store.getGame(id!))!;
-    expect(meta.tags).toEqual(['Unfinished']);
+    const { start } = game.exportRecord();
+    const leader = (p: PlayerId) =>
+      'setup' in start ? cardMap().get(start.setup.decks[p].leader)!.name : '';
+    expect(meta).toMatchObject({
+      me: 'p2',
+      turns: 5,
+      opponentName: 'Ana',
+      deckName: 'Franky',
+      myLeader: leader('p2'),
+      opponentLeader: leader('p1'),
+      result: 'draw',
+      tags: ['Unfinished'],
+    });
     // It goes through an export as it is.
     expect(sanitizeGame(wire({ id: id!, meta, record }))).toEqual(wire({ id: id!, meta, record }));
     const l = liveness(record, lookup);
     expect(l.live).toBe(false);
     expect(staleCopyOf(l)).toBe(STALE_COPY);
+  });
+
+  it('ended by an update and never seen here: there is nothing to make a row of', () => {
+    const link = afterUpdate(halfway(4));
+    expect(friendSource(link, {})).toBeNull();
+    expect(friendSource(link, { rival: 'Ana', deckName: 'Franky' })).toBeNull();
   });
 });
 
@@ -291,6 +362,30 @@ describe('the record', () => {
     // The seed alone gives another game.
     const { entropy: _entropy, ...seedOnly } = start.setup;
     expect(verifyReplay({ ...back.record, start: { setup: seedOnly } }, lookup).ok).toBe(false);
+  });
+
+  it.each([
+    ['IndexedDB', () => IdbStore.open(new IDBFactory())],
+    ['memory', () => Promise.resolve(new MemoryStore())],
+  ])('"Keep both", again and again, makes rows that a file can hold (%s)', async (_n, make) => {
+    const a = (await make()) as ReviewStore;
+    const id = (await saverOn(a).observe({}, sourceFor(done)))!;
+    for (let games = 1; games < 4; games++) {
+      // Each file has every copy made so far.
+      const file = parseExport(JSON.stringify(await a.exportAll('test')));
+      if (!file.ok) throw new Error(file.error);
+      expect(file.skipped).toEqual([]);
+      const before = (await a.listGames()).length;
+      expect(await a.importAll(file.bundle, 'keep-both')).toMatchObject({ keptBoth: before });
+      expect(await a.listGames()).toHaveLength(2 * before);
+    }
+    const file = parseExport(JSON.stringify(await a.exportAll('test')));
+    if (!file.ok) throw new Error(file.error);
+    expect(file.skipped).toEqual([]);
+    const b = (await make()) as ReviewStore;
+    await b.importAll(file.bundle, 'replace');
+    expect(await b.listGames()).toHaveLength(8);
+    expect((await b.getGame(id))?.id).toBe(id);
   });
 
   it('a file with friend games: a friend needs no tier, an AI does, and neither gets the other’s', () => {

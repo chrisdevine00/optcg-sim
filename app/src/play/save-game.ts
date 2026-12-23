@@ -114,17 +114,22 @@ export class GameSaver {
   private async friendOnce(id: string, src: SaveSource): Promise<string | null> {
     // Now, not when the store has answered.
     const endedAt = this.now();
+    // One that is waiting has its first date.
+    const game = (): StoredGame => {
+      const waiting = waitingGame(id, this.stash);
+      if (waiting) return waiting;
+      const record = src.record();
+      return { id, record, meta: metaFrom(src, record, endedAt) };
+    };
     try {
       if (await this.store().getGame(id)) return id;
     } catch (e) {
-      // It may be there, with a review: it is not written over.
+      // It may be there, with a review: it waits, and goes in later only if it is not.
+      stashGame(game(), this.stash);
       this.onError(e);
       return null;
     }
-    const waiting = waitingGame(id, this.stash);
-    if (waiting) return this.write(waiting);
-    const record = src.record();
-    return this.write({ id, record, meta: metaFrom(src, record, endedAt) });
+    return this.write(game());
   }
 
   private write(game: StoredGame): Promise<string | null> {

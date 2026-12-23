@@ -141,6 +141,7 @@ function readAll(ls: Storage | null, withHeld = true): { id: string; game: Store
 /**
  * Save every waiting game into the store and remove its copy. Returns how many were saved. A failed
  * save keeps the copy and is passed to `onError`; the first failure ends the pass (the store is full).
+ * A friend game can be opened, and so copied, again after it was saved: a row that is there stays as it is.
  */
 export async function flushStashed(
   store: ReviewStore,
@@ -154,8 +155,10 @@ export async function flushStashed(
       continue;
     }
     try {
-      await store.saveGame(game);
-      saved++;
+      if (game.meta.mode !== 'friend' || !(await store.getGame(id))) {
+        await store.saveGame(game);
+        saved++;
+      }
       unstashGame(id, ls);
     } catch (e) {
       onError(e);

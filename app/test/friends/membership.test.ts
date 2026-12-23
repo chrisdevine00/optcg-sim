@@ -154,6 +154,18 @@ describe('what is kept', () => {
     expect(groupNow()).toEqual({ secret: 's', game: { id: 'g', started: true } });
     win.store.set(KEY, JSON.stringify({ secret: 's', game: { id: 'g', deckName: 'Mine' } }));
     expect(groupNow()).toEqual({ secret: 's', game: { id: 'g', deckName: 'Mine' } });
+    const seen = { id: 'g', seat: 'p2', turn: 5 };
+    win.store.set(KEY, JSON.stringify({ secret: 's', game: seen }));
+    expect(groupNow()).toEqual({ secret: 's', game: seen });
+    for (const odd of [
+      { seat: 'p3', turn: 5 },
+      { seat: 'p1' },
+      { seat: 'p1', turn: 'x' },
+      { seat: 'p1', turn: -1 },
+    ]) {
+      win.store.set(KEY, JSON.stringify({ secret: 's', game: { id: 'g', ...odd } }));
+      expect(groupNow()).toEqual({ secret: 's', game: { id: 'g' } });
+    }
     win.store.set(KEY, JSON.stringify({ secret: 's', game: { id: 'g', deckName: 7 } }));
     expect(groupNow()).toEqual({ secret: 's', game: { id: 'g' } });
     win.store.set(KEY, JSON.stringify({ secret: 's', game: { id: 'g', started: 1 } }));

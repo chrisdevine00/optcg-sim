@@ -6,6 +6,7 @@
 import type { Card } from '@optcg/cards';
 import type { CardId, DeckSpec, PlayerId } from '@optcg/engine';
 import type { GameClientMsg, GameServerMsg } from '../../../server/src/protocol.ts';
+import { leadersOf } from '../play/review/restore.ts';
 import { loadCards } from '../play/setup/decks.ts';
 import { FriendController, type FriendHost } from './friend-controller.ts';
 import { GameSocket } from './game-socket.ts';
@@ -75,6 +76,8 @@ export class FriendLink implements FriendHost {
   deckSent = false;
   /** Why the server did not take the deck, in its words. */
   deckRefused: string | null = null;
+  /** How the game ended. It can be all there is: a game that an update ended has no position to show. */
+  over: Extract<GameServerMsg, { t: 'over' }> | null = null;
   /** Who called the game off before it started. */
   cancelled: 'me' | 'them' | null = null;
 
@@ -84,8 +87,6 @@ export class FriendLink implements FriendHost {
   private asked = false;
   /** The other player's ask was answered here; the server has not said so yet. */
   private answered = false;
-  /** The end of a game this device never saw a position of. */
-  private over = false;
   /** This player called it off before the start; the server has not said so yet. */
   private ending = false;
   /** The room did not answer `hello`: there is no game yet. */
@@ -190,16 +191,20 @@ export class FriendLink implements FriendHost {
   // What comes in
   // -------------------------------------------------------------------------------------------
 
-  /** One at a time, in order: a position waits for the data of the cards it names. */
+  /** One at a time, in order: a message waits for the data of the cards it needs. */
   private take(msg: GameServerMsg | 'greeted'): void {
     if (this.queue) {
       this.queue.push(msg);
       return;
     }
-    const missing =
+    const missing = (
       msg !== 'greeted' && msg.t === 'state'
-        ? [MIRROR_FILL, ...cardIds(msg.snapshot)].filter((id) => !this.cards.has(id))
-        : [];
+        ? [MIRROR_FILL, ...cardIds(msg.snapshot)]
+        : // With no position there is only the record, which names the two Leaders.
+          msg !== 'greeted' && msg.t === 'over' && !this.session
+          ? Object.values(leadersOf(msg.record))
+          : []
+    ).filter((id) => !this.cards.has(id));
     if (missing.length === 0) return this.handle(msg);
     const next: (GameServerMsg | 'greeted')[] = [];
     this.queue = next;
@@ -317,7 +322,7 @@ export class FriendLink implements FriendHost {
         else if (msg.code === 'busy') this.rematch = 'busy';
         break;
       case 'over':
-        this.over = true;
+        this.over = msg;
         this.deck = null;
         this.asked = false;
         this.askInDoubt = false;
@@ -403,7 +408,7 @@ export class FriendLink implements FriendHost {
 
   /** This player leaves the result screen and has the game: the server need not keep it for them. */
   tellSaved(): void {
-    if (this.session?.over) this.post({ t: 'saved' });
+    if (this.over) this.post({ t: 'saved' });
   }
 
   keepWaiting(): void {

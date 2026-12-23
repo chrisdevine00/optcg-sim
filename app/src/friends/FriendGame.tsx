@@ -5,10 +5,10 @@
  * not play with friends.
  */
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import type { PlayerId } from '@optcg/engine';
 import { Game } from '../play/game/Game.tsx';
 import { FriendBanner } from './FriendBanner.tsx';
 import { FriendLink, type FriendLinkOptions } from './friend-link.ts';
-import type { FriendController } from './friend-controller.ts';
 import type { SentDeck } from './membership.ts';
 import './friend-game.css';
 
@@ -20,19 +20,18 @@ export interface FriendGameProps extends Pick<
   deck?: SentDeck | undefined;
   /** The deck pick, while there is one to make: it calls `link.sendDeck`. */
   pick?: (link: FriendLink) => ReactNode;
-  /** The game is there: from now on it is `started`. */
-  onStarted?: () => void;
+  /** A position of the game is there: the first one, and the first of each turn after it. */
+  onSeen?: (seat: PlayerId, turn: number) => void;
   /** One of the two called the game off before it started. */
   onCancelled?: (by: 'me' | 'them') => void;
   /** Both players asked for a rematch: the new game's id. */
   onRematch: (gameId: string, link: FriendLink) => void;
   /** The player leaves this screen. The game goes on, and `gameId` opens it again. */
-  onLeave: (link: FriendLink) => void;
-  /**
-   * The game is over, for whatever reason: once for each time this screen is opened. The record is
-   * `ctl.session.exportRecord()`. Not called for a game this device never saw a position of.
-   */
-  onOver?: (ctl: FriendController, link: FriendLink) => void;
+  onLeave: () => void;
+  /** This screen goes, by whatever way inside the app. The connection is still open. */
+  onGone?: (link: FriendLink) => void;
+  /** The game is over, for whatever reason (`link.over`): once for each time this screen is opened. */
+  onOver?: (link: FriendLink) => void;
   /** "Review this game" on the result screen. */
   onReview?: (() => void) | undefined;
   /** The review, in place of the board. The connection stays. */
@@ -54,9 +53,10 @@ function FriendGameScreen({
   deck,
   pick,
   onRematch,
-  onStarted,
+  onSeen,
   onLeave,
   onCancelled,
+  onGone,
   onOver,
   onReview,
   review,
@@ -79,29 +79,38 @@ function FriendGameScreen({
   useEffect(() => {
     link.handOnTo((id) => onRematch(id, link));
   }, [link, onRematch]);
+  const goneRef = useRef(onGone);
+  useEffect(() => {
+    goneRef.current = onGone;
+  });
   useEffect(() => {
     link.open();
-    return () => link.close();
+    return () => {
+      goneRef.current?.(link);
+      link.close();
+    };
   }, [link]);
   useSyncExternalStore(link.subscribe, link.getVersion);
 
   const { ctl, banner, cancelled, choosing } = link;
-  const over = !!link.session?.over;
+  const over = !!link.over;
   const overRef = useRef(onOver);
   useEffect(() => {
     overRef.current = onOver;
   });
   useEffect(() => {
-    if (over && ctl) overRef.current?.(ctl, link);
-  }, [over, ctl, link]);
+    if (over) overRef.current?.(link);
+  }, [over, link]);
 
-  const startedRef = useRef(onStarted);
+  const seenRef = useRef(onSeen);
   useEffect(() => {
-    startedRef.current = onStarted;
+    seenRef.current = onSeen;
   });
+  const seat = link.session?.seat;
+  const turn = ctl?.view().turn.number;
   useEffect(() => {
-    if (ctl) startedRef.current?.();
-  }, [ctl]);
+    if (seat && turn !== undefined) seenRef.current?.(seat, turn);
+  }, [seat, turn]);
 
   const cancelledRef = useRef(onCancelled);
   useEffect(() => {
@@ -119,7 +128,6 @@ function FriendGameScreen({
     chose.current = choosing;
   }, [choosing]);
 
-  const leave = () => onLeave(link);
   if (review) return review;
   if (!ctl)
     return (
@@ -139,9 +147,14 @@ function FriendGameScreen({
               Cancel game
             </button>
           )}
-          <button type="button" className="btn" onClick={leave}>
+          <button type="button" className="btn" onClick={onLeave}>
             Leave
           </button>
+          {onReview && (
+            <button type="button" className="btn" onClick={onReview}>
+              Review this game
+            </button>
+          )}
         </div>
         {choosing && pick?.(link)}
       </main>
@@ -150,8 +163,8 @@ function FriendGameScreen({
     <div className="friend-game" data-slow={link.slow || undefined}>
       <Game
         ctl={ctl}
-        onHome={leave}
-        onNewGame={leave}
+        onHome={onLeave}
+        onNewGame={onLeave}
         onReview={onReview}
         onRematch={() => link.askRematch()}
         friendSlot={{ node: <FriendBanner banner={banner} onHeight={setHeight} />, height }}

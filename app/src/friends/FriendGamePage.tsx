@@ -34,9 +34,9 @@ export default function FriendGamePage({
   /** What is kept is about one game, and this can be an older one: the Back button leads to it. */
   const current = group.game?.id === gameId;
   const game: AgreedGame = current ? group.game! : { id: gameId };
-  const { rival, format, deckName } = game;
+  const { rival, format, deckName, seat, turn } = game;
   const keep = (next: AgreedGame) => keepGroup(group.secret, { game: next });
-  const saved = useSavedGame(gameId, deckName);
+  const saved = useSavedGame(gameId, game);
   const [reviewing, setReviewing] = useState(false);
   // The review has a title of its own.
   useEffect(() => {
@@ -51,11 +51,17 @@ export default function FriendGamePage({
       rival={rival}
       deck={game.deck}
       started={game.started}
-      onStarted={() => {
+      onSeen={(p, n) => {
         // The deck was for the start.
         const { deck, ...rest } = game;
-        if (current && !game.started)
-          keep({ ...rest, started: true, ...(deck ? { deckName: deck.name } : {}) });
+        if (!current || (game.started && seat === p && turn === n)) return;
+        keep({
+          ...rest,
+          started: true,
+          seat: p,
+          turn: n,
+          ...(deck ? { deckName: deck.name } : {}),
+        });
       }}
       pick={(link) => (
         <DeckPick
@@ -68,7 +74,8 @@ export default function FriendGamePage({
           }}
         />
       )}
-      onOver={(_ctl, link) => saved.save(link)}
+      onGone={saved.leave}
+      onOver={saved.save}
       onReview={saved.id ? () => setReviewing(true) : undefined}
       review={
         reviewing &&
@@ -81,9 +88,9 @@ export default function FriendGamePage({
       onRematch={(id, link) => {
         // It can come with the end itself, when the last game is opened again.
         saved.save(link);
-        saved.leave(link);
-        // The same two, in the same format. It is told again whenever the last game is opened.
-        if (group.game?.id !== id)
+        // The same two, in the same format. An older game tells of its rematch whenever it is opened: what
+        // is kept of another game stays.
+        if (current || !group.game)
           keep({
             id,
             ...(rival === undefined ? {} : { rival }),
@@ -93,10 +100,7 @@ export default function FriendGamePage({
           });
         navigate(`/friends/game/${id}`);
       }}
-      onLeave={(link) => {
-        saved.leave(link);
-        onLeave();
-      }}
+      onLeave={() => onLeave()}
       onCancelled={(by) => {
         if (by === 'them') onLeave(`${rival ?? 'The other player'} canceled the game.`);
         else

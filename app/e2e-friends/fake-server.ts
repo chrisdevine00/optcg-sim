@@ -91,10 +91,19 @@ export class FakeServer {
     this.room = 'playing';
     this.tellGame(JSON.parse(readFileSync(START_FILE, 'utf8')) as GameServerMsg);
   }
-  /** It is over, and says so whenever it is opened. */
-  finish(how: keyof Ends): void {
+  /** The game has gone on to turn 6. */
+  goOn(): void {
+    const ends = JSON.parse(readFileSync(ENDS_FILE, 'utf8')) as Ends;
+    this.tellGame(ends.ended[0]!);
+  }
+  /** It is over: whoever opens it from now on hears so. */
+  endsWith(how: keyof Ends): void {
     this.room = 'over';
     this.end = how;
+  }
+  /** And whoever has it open hears it now. */
+  finish(how: keyof Ends): void {
+    this.endsWith(how);
     const ends = JSON.parse(readFileSync(ENDS_FILE, 'utf8')) as Ends;
     for (const msg of ends[how]) this.tellGame(msg);
   }

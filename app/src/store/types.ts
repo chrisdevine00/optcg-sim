@@ -104,6 +104,17 @@ export interface ExportBundle {
   progress: Record<string, unknown>;
 }
 
+/**
+ * A free id for the copy that "Keep both" makes. A copy of a copy is named after the game itself: ids have
+ * a longest length (validate.ts), and a longer one could not be imported again.
+ */
+export function copyId(id: string, taken: (id: string) => boolean): string {
+  const base = `${id.replace(/(-imported(-\d+x*)?)+$/, '')}-imported`;
+  let copy = base;
+  for (let n = 2; taken(copy); n++) copy = `${base}-${n}`;
+  return copy;
+}
+
 /** What to do with an imported game whose id already exists. */
 export type ImportConflict = 'replace' | 'keep-both' | 'cancel';
 

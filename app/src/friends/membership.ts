@@ -6,7 +6,7 @@
  * Part of the first file every page loads (main.tsx takes the link out of the address bar before
  * anything else happens, and the header asks `hasJoined`), so it stays small and imports nothing.
  */
-import type { CardId, DeckSpec } from '@optcg/engine';
+import type { CardId, DeckSpec, PlayerId } from '@optcg/engine';
 import type { ChallengeFormat } from '../../../server/src/protocol.ts';
 
 const KEY = 'optcg.friends';
@@ -24,6 +24,12 @@ export interface AgreedGame {
   started?: true;
   /** The deck the game started with, for its row in History. */
   deckName?: string;
+  /**
+   * This player's seat, and the last turn this device saw. A game that an update ends has no position to
+   * show any more, and says neither.
+   */
+  seat?: PlayerId;
+  turn?: number;
 }
 export interface SentDeck {
   name: string;
@@ -54,7 +60,7 @@ const FORMATS: readonly unknown[] = ['standard', 'extra', 'sealed'];
 
 function parseGame(x: Partial<AgreedGame> | undefined): AgreedGame | undefined {
   if (!isText(x?.id)) return undefined;
-  const { id, format, rival, deck: sent, started, deckName } = x;
+  const { id, format, rival, deck: sent, started, deckName, seat, turn } = x;
   const pool = sent?.pool;
   const whole =
     isText(sent?.name) &&
@@ -68,6 +74,9 @@ function parseGame(x: Partial<AgreedGame> | undefined): AgreedGame | undefined {
     ...(whole ? { deck: sent } : {}),
     ...(started === true ? { started } : {}),
     ...(isText(deckName) ? { deckName } : {}),
+    ...((seat === 'p1' || seat === 'p2') && Number.isInteger(turn) && turn! >= 0
+      ? { seat, turn: turn! }
+      : {}),
   };
 }
 

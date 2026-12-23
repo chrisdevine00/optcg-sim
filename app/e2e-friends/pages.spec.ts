@@ -280,6 +280,18 @@ const G1 = {
 /** Everything `kind` of what the open game has heard. */
 const heard = (kind: string) => kinds(server.toGame).filter((t) => t === kind).length;
 
+test('an old game’s rematch takes nothing of what is kept of a later game', async ({ page }) => {
+  const g3 = { ...G1, id: 'g3' };
+  await asAna(page, { game: g3 });
+  server.endsWith('rules');
+  await page.goto('friends/game/g1');
+  await expect(page.locator('#decision')).toBeVisible();
+  server.room = 'silent';
+  server.tellGame({ t: 'rematch-ready', game: 'g2' });
+  await expect(page).toHaveURL(/\/friends\/game\/g2$/);
+  expect(await kept(page)).toMatchObject({ game: g3 });
+});
+
 test.describe('the end of a game', () => {
   /** The rows of History that are games with Ben. */
   const rows = (page: Page) =>
@@ -440,27 +452,79 @@ test.describe('the end of a game', () => {
     page,
   }) => {
     await openAtTheEnd(page);
-    server.finish('updated');
-    await expect(review(page)).toBeVisible();
+    await expect.poll(() => kept(page)).toMatchObject({ game: { seat: 'p1', turn: 0 } });
+    server.goOn();
+    await expect.poll(() => kept(page)).toMatchObject({ game: { seat: 'p1', turn: 6 } });
+    // The page that was open is of the old build. The new one hears only how it ended.
+    server.endsWith('updated');
+    server.tellGame({ t: 'refused', code: 'update-required', message: 'Update to keep playing.' });
+    await page.getByRole('button', { name: 'Reload' }).click();
+    await expect(main(page)).toContainText('This game ended because the site was updated.');
     await review(page).click();
+    await expect(main(page)).toContainText('Unfinished · turn 6 · against ');
+    await expect(main(page)).toContainText(', vs Ben · Franky · Standard');
     await expect(main(page)).toContainText(
       'This game was played on an older version. You can read the review, but not replay it.',
     );
+    await page.getByRole('button', { name: 'Back to the board' }).click();
+    await leave(page).click();
+    await expect.poll(() => heard('saved')).toBe(1);
+    await page.goto('reviews');
+    await expect(rows(page)).toHaveCount(1);
+    await expect(rows(page)).toContainText('Unfinished against');
   });
 
   test('ended by an update before this device saw it, there is nothing to save', async ({
     page,
   }) => {
-    await asAna(page, { game: G1 });
-    server.room = 'silent';
+    await asAna(page, { game: { id: 'g1', rival: 'Ben', format: 'standard' } });
+    server.endsWith('updated');
     await page.goto('friends/game/g1');
-    await expect.poll(() => heard('hello')).toBe(1);
-    server.finish('updated');
     await expect(main(page)).toContainText('This game ended because the site was updated.');
+    await expect(review(page)).toHaveCount(0);
     await leave(page).click();
     await expect(page).toHaveURL(/\/friends$/);
     await page.goto('reviews');
     await expect(page.getByTestId('history-empty')).toBeVisible();
+    expect(heard('saved')).toBe(0);
+  });
+
+  test('the server hears of it whatever way the player leaves, once', async ({ page }) => {
+    await asAna(page, { game: G1 });
+    server.endsWith('rules');
+    await page.goto('friends');
+    await expect(row(page, 'Ben')).toBeVisible();
+    const open = async () => {
+      await page.evaluate(() => {
+        history.pushState(null, '', '/optcg-sim/friends/game/g1');
+        dispatchEvent(new PopStateEvent('popstate'));
+      });
+      await expect(review(page)).toBeVisible();
+    };
+    await open();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/friends$/);
+    await expect.poll(() => heard('saved')).toBe(1);
+    // A header link in the review.
+    await open();
+    await review(page).click();
+    await page.getByRole('banner').getByRole('link', { name: 'Decks' }).click();
+    await expect(page).toHaveURL(/\/decks$/);
+    await expect.poll(() => heard('saved')).toBe(2);
+    await page.waitForTimeout(300);
+    expect(heard('saved')).toBe(2);
+  });
+
+  test('the server does not hear of one that is only in memory', async ({ page }) => {
+    await page.addInitScript(() =>
+      Object.defineProperty(window, 'indexedDB', { value: undefined }),
+    );
+    await openAtTheEnd(page);
+    server.finish('rules');
+    await expect(review(page)).toBeVisible();
+    await leave(page).click();
+    await expect(page).toHaveURL(/\/friends$/);
+    await page.waitForTimeout(300);
     expect(heard('saved')).toBe(0);
   });
 });
