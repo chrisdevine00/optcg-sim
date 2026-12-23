@@ -162,27 +162,44 @@ test.describe('a tablet', () => {
     expect((await seen(page)).length).toBeGreaterThan(10);
   });
 
-  test('watching: the names keep the keys, and typing in a field is not using them', async ({
-    page,
-  }) => {
-    // Its panel in view from the start, as beside the board; on the mat it is a closed drawer.
-    await page.addInitScript(() => window.localStorage.setItem('optcg.playmat.v1', 'off'));
-    await serveArt(page);
-    await page.goto(
-      './watch?a=training%3Afranky-base&b=training%3Afranky-gp&ta=rookie&tb=rookie&seed=7&start=1',
-    );
-    await expect(page.getByTestId('watch-panel')).toBeVisible({ timeout: 30_000 });
-    // Out of sight, not out of the names.
-    expect(await seen(page)).toEqual([]);
-    await expect(page.getByRole('button', { name: 'Next move .' })).toBeVisible();
-    await page.getByTestId('watch-next').tap();
-    await page.getByTestId('watch-flag').tap();
-    await page.getByTestId('watch-note').pressSequentially('hm');
-    expect(await seen(page)).toEqual([]);
-    await page.getByTestId('watch-note').blur();
-    await page.keyboard.press('q');
-    expect(await seen(page)).toContain('S');
-  });
+  // Beside the board the panel is in view from the start; on the mat it is a closed drawer.
+  for (const [name, mat] of [
+    ['rail', false],
+    ['mat', true],
+  ] as const)
+    test(`${name}, watching: the names keep the keys, and typing in a field is not using them`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(SIDEWAYS);
+      await page.addInitScript(
+        (v) => window.localStorage.setItem('optcg.playmat.v1', v),
+        mat ? 'on' : 'off',
+      );
+      await serveArt(page);
+      await page.goto(
+        './watch?a=training%3Afranky-base&b=training%3Afranky-gp&ta=rookie&tb=rookie&seed=7&start=1',
+      );
+      await expect(page.getByRole('application', { name: /^Game board/ })).toBeVisible({
+        timeout: 30_000,
+      });
+      await expect(page.locator('.mat-plate')).toHaveCount(mat ? 1 : 0);
+      // Out of sight, but still told: in the panel button's name, or as the plate button's shortcut.
+      expect(await seen(page)).toEqual([]);
+      const next = page.getByRole('button', { name: mat ? /^Next move/ : 'Next move .' });
+      await expect(next).toBeVisible();
+      if (mat) await expect(next).toHaveAttribute('aria-keyshortcuts', '.');
+      await next.tap();
+      if (mat) await page.getByRole('button', { name: 'Reasons', exact: true }).tap();
+      await expect(page.getByTestId('watch-panel')).toBeInViewport();
+      await page.getByTestId('watch-flag').tap();
+      const note = page.getByTestId('watch-note');
+      await note.pressSequentially('hm');
+      await expect(note).toHaveValue('hm');
+      expect(await seen(page)).toEqual([]);
+      await note.blur();
+      await page.keyboard.press('q');
+      expect(await seen(page)).toContain('S');
+    });
 });
 
 test.describe('a computer with a touch screen', () => {

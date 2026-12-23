@@ -27,8 +27,33 @@ test.beforeEach(({ page: _page }, info) => {
 
 const stored = (page: Page) => page.evaluate((k) => window.localStorage.getItem(k), KEY);
 
+/**
+ * Waits until the mat's own code (loadMat.ts) is here and the game has drawn again since: a mat that
+ * was going to show is on the screen by now.
+ */
+const matArrived = (page: Page) =>
+  expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const [code, style] = ['js', 'css'].map((ext) =>
+          performance
+            .getEntriesByType('resource')
+            .find((r) => new RegExp(`/MatPlate-[^/]*\\.${ext}$`).test(r.name)),
+        );
+        if (!code || !style) return false;
+        // (The same module, not a second copy: this waits until it has run.)
+        await import(code.name);
+        for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r));
+        return true;
+      }),
+    )
+    .toBe(true);
+
 test('a game opens on the mat; Settings says On; Off there lasts', async ({ page }) => {
   await startGame(page, LATE);
+  // Not waited for: once its code is here, the mat is. (The checks below that it is absent rest on it.)
+  await matArrived(page);
+  expect(await page.locator('.mat-plate').count()).toBe(1);
   await expect(page.locator('.mat-plate').getByTestId('end-turn')).toBeVisible();
   const rail = await box(page.locator('.rail'));
   expect(Math.max(rail.width, rail.height)).toBeLessThanOrEqual(1);
@@ -47,9 +72,11 @@ test('a game opens on the mat; Settings says On; Off there lasts', async ({ page
 
   await startGame(page, LATE);
   await expect(page.locator('.rail #endturn-btn')).toBeVisible();
-  // (Long enough for the mat's own code to come, were it asked for.)
-  await page.waitForTimeout(500);
-  await expect(page.locator('.mat-plate')).toHaveCount(0);
+  // Nothing asks for the mat's code until the menu, with its switch, opens.
+  await page.getByRole('button', { name: 'Game menu' }).tap();
+  await expect(page.getByRole('switch', { name: 'Playmat mode' })).not.toBeChecked();
+  await matArrived(page);
+  expect(await page.locator('.mat-plate').count()).toBe(0);
 });
 
 const TEACHING: [string, (page: Page) => Promise<void>][] = [
@@ -102,11 +129,12 @@ for (const [name, open] of TEACHING)
     await serveArt(page);
     await open(page);
     await expect(page.getByRole('application', { name: /^Game board/ })).toBeVisible();
-    await page.waitForTimeout(500);
+    // (The mode is on, so its code comes with the game's.)
+    await matArrived(page);
     const rail = page.locator('.rail');
     await expect(rail).not.toHaveClass(/mat-rail/);
     expect((await box(rail)).width).toBeGreaterThan(200);
-    await expect(page.locator('.mat-plate')).toHaveCount(0);
+    expect(await page.locator('.mat-plate').count()).toBe(0);
     // It was the screen that kept the panel, not the mode being off.
     expect(await stored(page)).toBeNull();
     await page.getByRole('button', { name: 'Game menu' }).tap();

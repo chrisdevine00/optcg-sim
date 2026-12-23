@@ -174,28 +174,35 @@ test.describe('by finger', () => {
     test.skip(browserName !== 'chromium' || info.project.name !== '720p', 'one touch run');
   });
 
-  test('a sweep of the finger across the cost area pays; a drag from the deck draws', async ({
-    page,
-  }) => {
-    await startGame(page, LATE);
-    const before = await active(page);
-    await page.locator('[data-zone="hand"][data-glyph="play"]').first().tap();
-    await page.getByRole('menuitem', { name: /Play/ }).tap();
-    await expect(step(page)).toHaveText(/^Pay: rest 2 DON!!$/);
-    const ca = (await page.locator('[data-zid="costArea"]').boundingBox())!;
-    const y = ca.y + ca.height / 2;
-    const d = await drag(page, { x: ca.x + 16, y }, { x: ca.x + 16 + 60, y }, { touch: true });
-    await d.up();
-    await expect.poll(() => active(page)).toBe(before - 2);
-    await expect(step(page)).toHaveText('Draw a card');
-    const board = (await page.locator('.board').boundingBox())!;
-    const e = await drag(
+  // The cost area and the Deck are elsewhere on the mat (a tablet's default).
+  for (const [where, mode] of [
+    ['on the mat', 'on'],
+    ['beside the side panel', 'off'],
+  ] as const)
+    test(`${where}: a sweep of the finger across the cost area pays; a drag from the deck draws`, async ({
       page,
-      mid((await page.locator('[data-zid="deck"]').boundingBox())!),
-      { x: board.x + board.width / 2, y: board.y + board.height - 10 },
-      { touch: true },
-    );
-    await e.up();
-    await expect(bar(page)).toHaveCount(0);
-  });
+    }) => {
+      await page.addInitScript((v) => window.localStorage.setItem('optcg.playmat.v1', v), mode);
+      await startGame(page, LATE);
+      await expect(page.locator('.mat-plate')).toHaveCount(mode === 'on' ? 1 : 0);
+      const before = await active(page);
+      await page.locator('[data-zone="hand"][data-glyph="play"]').first().tap();
+      await page.getByRole('menuitem', { name: /Play/ }).tap();
+      await expect(step(page)).toHaveText(/^Pay: rest 2 DON!!$/);
+      const ca = (await page.locator('[data-zid="costArea"]').boundingBox())!;
+      const y = ca.y + ca.height / 2;
+      const d = await drag(page, { x: ca.x + 16, y }, { x: ca.x + 16 + 60, y }, { touch: true });
+      await d.up();
+      await expect.poll(() => active(page)).toBe(before - 2);
+      await expect(step(page)).toHaveText('Draw a card');
+      const board = (await page.locator('.board').boundingBox())!;
+      const e = await drag(
+        page,
+        mid((await page.locator('[data-zid="deck"]').boundingBox())!),
+        { x: board.x + board.width / 2, y: board.y + board.height - 10 },
+        { touch: true },
+      );
+      await e.up();
+      await expect(bar(page)).toHaveCount(0);
+    });
 });
