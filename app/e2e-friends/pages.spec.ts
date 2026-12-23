@@ -618,7 +618,51 @@ test.describe('the end of a game', () => {
   });
 });
 
+test.describe('a site that is newer than the server', () => {
+  // For some minutes after every release: the site goes out first (.github/workflows/deploy.yml).
+  test('says "Update", and never reloads or connects again by itself', async ({ page }) => {
+    let loads = 0;
+    page.on('load', () => loads++);
+    server.room = 'older';
+    await asAna(page, { game: { id: 'g1', rival: 'Ben', format: 'standard', started: true } });
+    await page.goto('friends/game/g1');
+    await expect(main(page)).toContainText('Update to keep playing');
+    // The first pause before a new attempt would be a second, the next one two.
+    await page.waitForTimeout(3500);
+    expect([loads, server.addresses.length]).toEqual([1, 1]);
+    // Pressed too early it is the same page again, once, and the game is not lost.
+    await page.getByRole('button', { name: 'Reload' }).click();
+    await expect.poll(() => server.addresses.length).toBe(2);
+    await expect(main(page)).toContainText('Update to keep playing');
+    await page.waitForTimeout(1500);
+    expect([loads, server.addresses.length]).toEqual([2, 2]);
+    expect(await kept(page)).toMatchObject({ game: { id: 'g1', rival: 'Ben' } });
+    // The server is new too now.
+    server.room = 'playing';
+    await page.getByRole('button', { name: 'Reload' }).click();
+    await expect(page.locator('#decision')).toBeVisible();
+    expect([loads, server.addresses.length]).toEqual([3, 3]);
+  });
+});
+
 test.describe('every other page', () => {
+  test('nothing is sent before joining, and About and Settings say what is after', async ({
+    page,
+  }) => {
+    await page.goto('about');
+    await expect(main(page)).toContainText(
+      'Nothing is sent to it unless you join a friends group.',
+    );
+    await expect(main(page)).not.toContainText('no server of ours');
+    await page.goto('settings');
+    await expect(main(page)).toContainText('is also on the friends server, for up to 7 days');
+    await page.goto(`friends#k=${SECRET}`);
+    await page.getByLabel('Your name').fill('Ana');
+    expect(server.addresses).toEqual([]);
+    await page.getByRole('button', { name: 'Join' }).click();
+    await expect.poll(() => server.addresses.length).toBe(1);
+  });
+
   test('Settings leads to Friends on a device that has not joined', async ({ page }) => {
     await page.goto('settings');
     await expect(page.getByRole('heading', { level: 2, name: 'Friends' })).toBeVisible();

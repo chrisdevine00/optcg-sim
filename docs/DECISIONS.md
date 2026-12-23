@@ -2,6 +2,15 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-23 — How the friends server is deployed, and what the app says about it (friend play)
+
+- **Context:** the site is deployed by `deploy.yml` after every green CI run on `main`. Friend play adds a server at Cloudflare that must be of the same build, and the app said "no server of ours" and "Nothing is sent anywhere".
+- **Decision, the deploy:** a job `server` at the end of `deploy.yml`, from the same commit, after the live site is checked. Nothing waits for it, so a failure is red and never holds the site back. It asks first whether both secrets are there; if not, it skips the rest and is green, which is how `main` and every fork stand today. The token goes to the one step that deploys.
+- **Decision, the minutes between:** the site goes first, so a new page meets an old server for some minutes. After a change of rules or cards the server refuses it, and the page says "Update to keep playing" with a button. It never reloads or connects again by itself (an e2e test holds this), and the game is kept.
+- **Decision, the texts:** a build without a friends server says what it always said. One with a server says that nothing is sent unless you join a group, and then what is sent, to where, who sees it and for how long. A test ties the times to `server/src/timing.ts`. The README covers both builds in the same sentences. `index.html` is one file for both, so it promises only what is true of both.
+- **Decision, CI:** the server's tests run in the checks, the friends pages' in the second of the three e2e shards, which was the shortest on average.
+- **Rejected:** the server first (a failure there would hold back every update of the site for a feature few use); a workflow of its own (it could deploy another commit than the site's); one privacy text for all builds (untrue or vague in one of them).
+
 ## 2026-12-23 — Friend games in History (friend play)
 
 - **Context:** a finished friend game should be there to replay and review, but every page that reads saved games was written for games against the AI. The server keeps a finished game until both players say that they have it (`saved`), or for seven days.

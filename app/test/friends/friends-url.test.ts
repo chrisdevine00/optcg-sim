@@ -54,6 +54,11 @@ describe('VITE_FRIENDS_URL', () => {
     expect(() => friendsUrl('production')).toThrow(/VITE_FRIENDS_URL/);
   });
 
+  it('may be there but empty, as a repository variable that is not set gives it', () => {
+    vi.stubEnv('VITE_FRIENDS_URL', '');
+    expect(friendsUrl('production')).toBe('');
+  });
+
   it('stops the build when it is wrong, and says why', () => {
     const app = join(import.meta.dirname, '../..');
     const build = () =>

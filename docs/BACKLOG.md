@@ -260,3 +260,12 @@ All 29 were fixed on 2026-12-07 (DECISIONS 2026-12-07); for the two where Bandai
 
 - **The board does not show a revealed opponent hand** (review m6b-OP-07 R3, severity 2): OP07-090 Morgans makes the opponent reveal their hand; the engine's view lists the cards in `view.known`, but the app shows them only in the log. Needs Play-route room: the AI-data split (about 43 KB gzip, DECISIONS 2026-12-18 "217 KB") first.
 - **Validator nits** (review m6b-OP-07 R5, R6): a rest cost with `owner: 'any'` passes validation (no script uses it); OP07-029 uses `typeIncludes`; OP07-075 and OP07-076 differ in `costOptional`.
+
+## 32. Friend play carries (2026-12-23)
+
+- **One group, and nobody can be removed alone:** the only way to put someone out is a new link for everyone. Names are not protected either: whoever has the link can join under any name, also one that is taken (that is how a second device joins).
+- **Friend games stop when the server's deploy fails after a rules or card change,** since the new site and the old server do not play together. The runbook says what to do. If it happens more than once: let the site's deploy wait for the server's.
+- **"Reload" during a release can come too early:** for some minutes the page says "Update to keep playing" again. A sentence that says to wait would help.
+- **The names stay on the server after the site stops offering friend play,** until the server is deleted. A group without a visit could delete itself.
+- **Without JavaScript the page looks empty:** the `noscript` line stands under the app's empty, full-height root, one screen down. So since before friend play.
+- **Free limits:** about 40 very long games a day, set by the rows written (`docs/runbooks/friend-play.md`). Fewer rows for each move, if it is ever reached.

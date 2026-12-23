@@ -139,14 +139,41 @@ export const CREDITS: readonly Credit[] = [
 /** Hosts of our own that the credits need not cover (the repository this app is built from). */
 export const OWN_HOSTS: readonly string[] = ['github.com'];
 
-/** The privacy statement, in plain words (the plan's wording; the privacy e2e is the proof). */
+const REQUESTS =
+  'the only network requests are for card images, from the hosts named under Credits, and for the app’s own files and its version check, from GitHub Pages, where the app is hosted. Their operators see your address, as any website would. The page sends no referrer, so an image host is not told which page you were on.';
+
+/**
+ * The privacy statement of a build without a friends server, in plain words (the plan's wording; the
+ * privacy e2e is the proof). `privacy` gives the one for this build.
+ */
 export const PRIVACY: readonly string[] = [
   'There is no account, no server of ours, no analytics and no cookies we set.',
   'Your games, decks, reviews and progress live in this browser’s IndexedDB and localStorage. They leave it only when you use Export.',
-  'After the app has loaded, the only network requests are for card images, from the hosts named under Credits, and for the app’s own files and its version check, from GitHub Pages, where the app is hosted. Their operators see your address, as any website would. The page sends no referrer, so an image host is not told which page you were on.',
+  `After the app has loaded, ${REQUESTS}`,
   'An image address names the card, so the image host can tell which cards you look at, the cards in your decks included.',
   'The service worker keeps the app and the images you have seen so it works offline.',
 ];
+
+/**
+ * What playing with friends sends, to where, and how long it is kept there. The README says the same. The
+ * times are the server's (server/src/timing.ts; a test compares them).
+ */
+export const FRIENDS_PRIVACY: readonly string[] = [
+  'Once you join a group, and only while a Friends page is open, the friends server gets the code in your group’s link, your name, your challenges, the deck you pick for a game (in Sealed, the cards you opened too) and your moves. It runs at Cloudflare, which sees your address, as any website would.',
+  'Everyone in the group sees your name, and when you are online or in a game. The friend you play sees your moves and, once the game is over, the whole game with your deck.',
+  'The friends server deletes a finished game soon after both players have saved it and left, or else 7 days after it ended. It deletes an unfinished game 7 days after a player was last there. It keeps your name until the group gets a new link, and deletes it within a week after that. Cloudflare can hold backups for up to 30 days more.',
+];
+
+const WITH_FRIENDS: readonly string[] = [
+  'There is no account, no analytics and no cookies we set. We have one server, for playing with friends. Nothing is sent to it unless you join a friends group.',
+  'Your games, decks, reviews and progress live in this browser’s IndexedDB and localStorage. They leave it only when you use Export, or as said below when you play with a friend.',
+  `Apart from playing with friends, after the app has loaded ${REQUESTS}`,
+  ...PRIVACY.slice(3),
+  ...FRIENDS_PRIVACY,
+];
+
+/** `friends`: this build has a friends server. */
+export const privacy = (friends: boolean): readonly string[] => (friends ? WITH_FRIENDS : PRIVACY);
 
 /**
  * What the accessibility claim is, word for word (M10-R2). The CHANGELOG and the README say the same

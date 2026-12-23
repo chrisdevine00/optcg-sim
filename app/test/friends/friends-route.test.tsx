@@ -247,7 +247,7 @@ describe('every other page', () => {
     const read = (f: string) => readFileSync(new URL(`../../src/${f}`, import.meta.url), 'utf8');
     for (const f of ['App.tsx', 'Header.tsx', 'main.tsx', 'settings/DataSection.tsx'])
       for (const [, what] of read(f).matchAll(/^import .* from '(\S*friends\/\S*)';$/gm))
-        expect(what, f).toMatch(/\/membership\.ts$/);
+        expect(what, f).toMatch(/\/(membership|config)\.ts$/);
     expect(read('friends/membership.ts')).not.toMatch(/^import (?!type)/m);
     expect(read('App.tsx')).toContain("lazy(() => import('./friends/FriendsRoute.tsx'))");
     // The game and the decks come with a game, not with the list of friends.

@@ -32,9 +32,9 @@ export class FakeServer {
   game: string | undefined;
   /**
    * `waiting`: a room without a game says nothing to `hello`. `silent`: nor does a slow one. `over`: it
-   * says how it ended. `gone`: it was deleted.
+   * says how it ended. `gone`: it was deleted. `older`: the server is of an older build than the page.
    */
-  room: 'waiting' | 'playing' | 'silent' | 'over' | 'gone' = 'waiting';
+  room: 'waiting' | 'playing' | 'silent' | 'over' | 'gone' | 'older' = 'waiting';
   private end: keyof Ends = 'rules';
   /** Every connection ends at once. */
   down = false;
@@ -73,6 +73,8 @@ export class FakeServer {
     if (msg.t === 'hello' && this.room === 'over') this.finish(this.end);
     if (msg.t === 'hello' && this.room === 'gone')
       this.tellGame({ t: 'refused', code: 'over', message: 'This game is over.' });
+    if (msg.t === 'hello' && this.room === 'older')
+      this.tellGame({ t: 'refused', code: 'update-required', message: 'Update to play.' });
     if (msg.t === 'end' && this.room === 'waiting') this.cancel();
   }
 

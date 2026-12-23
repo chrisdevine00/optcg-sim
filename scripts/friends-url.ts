@@ -1,8 +1,9 @@
 /**
  * Where friend play's server is: `VITE_FRIENDS_URL`, from the environment or an `app/.env` file. The
  * build puts it in the app and writes it beside it (app/vite.config.ts), and the policy lets the app reach
- * what was written (scripts/csp.ts): it never asks the environment, which may be another one by then. Without one the build is complete, and `/friends` says
- * that friend play isn't available.
+ * what was written (scripts/csp.ts): it never asks the environment, which may be another one by then.
+ * Without one, or with an empty one, the build is complete, and `/friends` says that friend play isn't
+ * available.
  */
 import { join } from 'node:path';
 import { loadEnv } from 'vite';

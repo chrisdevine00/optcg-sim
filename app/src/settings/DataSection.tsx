@@ -5,6 +5,7 @@
  * Native controls only; every result is spoken politely through `say`. Nothing is sent anywhere.
  */
 import { useEffect, useRef, useState } from 'react';
+import { FRIENDS_URL } from '../friends/config.ts';
 import { forgetGroup, groupNow, seatLost } from '../friends/membership.ts';
 import { importWithProgress } from '../progress/store.ts';
 import { download } from '../tutorial/timing.ts';
@@ -49,9 +50,12 @@ function reportWords(r: ImportReport, skipped: number): string {
 export function DataSection({
   say,
   onChanged,
+  url = FRIENDS_URL,
 }: {
   say: (words: string) => void;
   onChanged: () => void;
+  /** For tests. '': this build has no friends server. */
+  url?: string | undefined;
 }) {
   const status = useStoreStatus();
   const [count, setCount] = useState<number | null>(null);
@@ -194,8 +198,10 @@ export function DataSection({
       <h2 id="set-data">Data</h2>
       <p className="subtle">
         Saved games, their reviews, the tutorial log and your lethal progress live in this browser
-        only. Nothing is sent anywhere. Progress is included in Export and Import. Decks and the
-        settings above are kept separately.
+        {url === ''
+          ? ' only. Nothing is sent anywhere. '
+          : ' and are not sent anywhere. Only a game with a friend is also on the friends server, for up to 7 days after it ends. In an export, such a game has your friend’s name and deck. '}
+        Progress is included in Export and Import. Decks and the settings above are kept separately.
       </p>
       {status.kind === 'memory' && (
         <p className="set-warn" role="note">
