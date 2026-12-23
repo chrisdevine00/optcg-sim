@@ -16,6 +16,7 @@ import {
   useLayoutEffect,
   useRef,
   type KeyboardEvent as ReactKeyboardEvent,
+  type RefObject,
 } from 'react';
 import { automation } from '@optcg/cards';
 import { CardFace } from '../../art/index.ts';
@@ -48,58 +49,26 @@ function rich(text: string) {
   ));
 }
 
-export function CardDock({
+/** What the preview shows: the scan, the live values with their reasons, the moves and the text. */
+export function DockBody({
   g,
   handle,
   pinned,
-  rect,
-  onClose,
-  wantFocus = false,
-  onFocused,
-  moves = [],
-  section,
+  minimized = false,
+  moves,
+  artW,
+  dock: ref,
 }: {
-  /** As a section of the side panel, which the mat does not have. */
-  section: {
-    /** The title bar only: the player's choice, or no room for more. */
-    minimized: boolean;
-    onMinimize: () => void;
-    /** The height the card's text needs, so the side panel can make room for it (rail/stack.ts). */
-    onWant: (h: number) => void;
-  } | null;
-  /** What the player can do with the card now (moves.ts); empty when nothing. */
-  moves?: CardMove[];
   g: G;
   handle: string;
-  /** The preview stays (the card was clicked): it can be read, focused and closed. */
   pinned: boolean;
-  /** Where the preview docks: its place in the rail (layout.ts `dock`). */
-  rect: Rect;
-  onClose: () => void;
-  /** The keyboard asked for the preview (I, Enter on a card): focus moves into it, once. */
-  wantFocus?: boolean;
-  onFocused?: () => void;
+  minimized?: boolean;
+  moves: CardMove[];
+  artW: number;
+  /** The box around it, which has the tilt. */
+  dock?: RefObject<HTMLElement | null>;
 }) {
-  const minimized = !!section?.minimized;
-  const ref = useRef<HTMLDivElement>(null);
   const c = g.cardOf(handle);
-  // A keyboard request moves focus to the close button, so the dialog's name and the card text
-  // are read; a click never moves focus (the action bar or the card keeps it).
-  useEffect(() => {
-    if (!pinned || !wantFocus) return;
-    ref.current?.querySelector<HTMLElement>('.dock-close')?.focus();
-    onFocused?.();
-  });
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el || !section || minimized) return;
-    const measure = () =>
-      section.onWant(Math.ceil(el.scrollHeight + el.offsetHeight - el.clientHeight));
-    measure();
-    const ro = new ResizeObserver(measure);
-    for (const x of [el, ...el.children]) ro.observe(x);
-    return () => ro.disconnect();
-  });
   if (!c?.card) return null;
   const card = c.card;
   const auto = automation(card, SCRIPTED);
@@ -184,7 +153,7 @@ export function CardDock({
         const box = e.currentTarget.getBoundingClientRect();
         const px = (e.clientX - box.x) / box.width;
         const py = (e.clientY - box.y) / box.height;
-        const el = ref.current;
+        const el = ref?.current;
         if (!el) return;
         el.dataset.tilt = '';
         el.style.setProperty('--tilt-y', `${((px - 0.5) * 16).toFixed(1)}deg`);
@@ -193,7 +162,7 @@ export function CardDock({
         el.style.setProperty('--foil-y', `${Math.round(py * 100)}%`);
       }}
       onPointerLeave={() => {
-        const el = ref.current;
+        const el = ref?.current;
         if (!el) return;
         delete el.dataset.tilt;
         for (const v of ['--tilt-x', '--tilt-y', '--foil-x', '--foil-y'])
@@ -222,6 +191,112 @@ export function CardDock({
             ? 'A card you are looking at'
             : `${c.owner === g.me ? 'On your field' : 'On the opponent’s field'}${vc ? ` · ${vc.rested ? 'rested' : 'active'}` : ''}`;
 
+  return (
+    <>
+      <div className="dock-body" hidden={minimized}>
+        {face(artW)}
+        <div className="dock-info">
+          <h2 className="dock-name">{card.name}</h2>
+          <p className="subtle">
+            {card.id} · {card.category} · {card.colors.join(' / ')}
+          </p>
+          {card.types.length > 0 && <p className="subtle">{card.types.join(' / ')}</p>}
+          {stats}
+          {pinned && <p className="subtle dock-where">{where}</p>}
+          {moves.length > 0 && (
+            <div
+              className="dock-moves"
+              data-testid="dock-moves"
+              {...(pinned ? { role: 'group', 'aria-label': 'What you can do with this card' } : {})}
+            >
+              <span className="dock-moves-h">You can</span>
+              {moves.map((m) =>
+                pinned && m.run ? (
+                  <button
+                    key={m.label}
+                    type="button"
+                    className="btn small dock-move"
+                    onClick={() => m.run?.()}
+                  >
+                    {m.label}
+                  </button>
+                ) : (
+                  <span key={m.label} className="dock-move" data-off={m.disabled ? '' : undefined}>
+                    {m.label}
+                    {m.disabled ? `: ${m.disabled}` : ''}
+                  </span>
+                ),
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+      <div
+        className="dock-text"
+        id="dock-text"
+        hidden={minimized}
+        {...(pinned ? { tabIndex: 0, role: 'group', 'aria-label': 'Card text' } : {})}
+      >
+        {text}
+      </div>
+    </>
+  );
+}
+
+export function CardDock({
+  g,
+  handle,
+  pinned,
+  rect,
+  onClose,
+  wantFocus = false,
+  onFocused,
+  moves = [],
+  section,
+}: {
+  /** As a section of the side panel, which the mat does not have. */
+  section: {
+    /** The title bar only: the player's choice, or no room for more. */
+    minimized: boolean;
+    onMinimize: () => void;
+    /** The height the card's text needs, so the side panel can make room for it (rail/stack.ts). */
+    onWant: (h: number) => void;
+  } | null;
+  /** What the player can do with the card now (moves.ts); empty when nothing. */
+  moves?: CardMove[];
+  g: G;
+  handle: string;
+  /** The preview stays (the card was clicked): it can be read, focused and closed. */
+  pinned: boolean;
+  /** Where the preview docks: its place in the rail (layout.ts `dock`). */
+  rect: Rect;
+  onClose: () => void;
+  /** The keyboard asked for the preview (I, Enter on a card): focus moves into it, once. */
+  wantFocus?: boolean;
+  onFocused?: () => void;
+}) {
+  const minimized = !!section?.minimized;
+  const ref = useRef<HTMLDivElement>(null);
+  const c = g.cardOf(handle);
+  // A keyboard request moves focus to the close button, so the dialog's name and the card text
+  // are read; a click never moves focus (the action bar or the card keeps it).
+  useEffect(() => {
+    if (!pinned || !wantFocus) return;
+    ref.current?.querySelector<HTMLElement>('.dock-close')?.focus();
+    onFocused?.();
+  });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !section || minimized) return;
+    const measure = () =>
+      section.onWant(Math.ceil(el.scrollHeight + el.offsetHeight - el.clientHeight));
+    measure();
+    const ro = new ResizeObserver(measure);
+    for (const x of [el, ...el.children]) ro.observe(x);
+    return () => ro.disconnect();
+  });
+  if (!c?.card) return null;
+  const card = c.card;
   // The art keeps 63:88 at every dock size (board.md §3.12, review M3-29).
   // Two fifths of the preview's width, which is the rail's: the facts beside it keep the rest.
   const artW = Math.max(110, Math.min(240, Math.round(rect.w * 0.4)));
@@ -281,52 +356,15 @@ export function CardDock({
           <span className="dock-bar-name">{card.name}</span>
         </div>
       )}
-      <div className="dock-body" hidden={minimized}>
-        {face(artW)}
-        <div className="dock-info">
-          <h2 className="dock-name">{card.name}</h2>
-          <p className="subtle">
-            {card.id} · {card.category} · {card.colors.join(' / ')}
-          </p>
-          {card.types.length > 0 && <p className="subtle">{card.types.join(' / ')}</p>}
-          {stats}
-          {pinned && <p className="subtle dock-where">{where}</p>}
-          {moves.length > 0 && (
-            <div
-              className="dock-moves"
-              data-testid="dock-moves"
-              {...(pinned ? { role: 'group', 'aria-label': 'What you can do with this card' } : {})}
-            >
-              <span className="dock-moves-h">You can</span>
-              {moves.map((m) =>
-                pinned && m.run ? (
-                  <button
-                    key={m.label}
-                    type="button"
-                    className="btn small dock-move"
-                    onClick={() => m.run?.()}
-                  >
-                    {m.label}
-                  </button>
-                ) : (
-                  <span key={m.label} className="dock-move" data-off={m.disabled ? '' : undefined}>
-                    {m.label}
-                    {m.disabled ? `: ${m.disabled}` : ''}
-                  </span>
-                ),
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-      <div
-        className="dock-text"
-        id="dock-text"
-        hidden={minimized}
-        {...(pinned ? { tabIndex: 0, role: 'group', 'aria-label': 'Card text' } : {})}
-      >
-        {text}
-      </div>
+      <DockBody
+        g={g}
+        handle={handle}
+        pinned={pinned}
+        minimized={minimized}
+        moves={moves}
+        artW={artW}
+        dock={ref}
+      />
     </div>
   );
 }
