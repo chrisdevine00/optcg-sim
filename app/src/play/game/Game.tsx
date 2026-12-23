@@ -67,6 +67,7 @@ import { CardDock, type DockState } from './Dock.tsx';
 import { BoardFx } from './Fx.tsx';
 import { useBoardDrag, type DragSource, type DropSpot } from './drag.tsx';
 import { boundsOf, useBeside, type FindSpot } from './beside.ts';
+import { dragDist, LONG_PRESS } from './press.ts';
 import { ArtChoiceContext } from '../../art/index.ts';
 import type { DialogState } from './Dialogs.tsx';
 import { comboChip, combosFor, combosNow, ownTurn, turnPlan } from '../../train/combos.ts';
@@ -1990,13 +1991,13 @@ export function Game({
         press = null;
         fired = true;
         openMenuRef.current(h, false);
-      }, 450);
+      }, LONG_PRESS);
     };
     const move = (e: PointerEvent) => {
       if (
         press &&
         e.pointerId === press.id &&
-        Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8
+        Math.hypot(e.clientX - press.x, e.clientY - press.y) > dragDist(e.pointerType)
       )
         stop();
     };
@@ -2049,7 +2050,11 @@ export function Game({
     // On the mat a tap (which hovers and focuses the card) must not open a preview over the board.
     if (matOn && (how === 'hover' ? input.touch.current : !input.keys)) return;
     hoverTimer.current = setTimeout(
-      () => setDock((d) => (d.pinned ? d : { handle: h, pinned: false, how })),
+      () => {
+        // (A pen that hovered for a moment is on the glass by now: that is a press.)
+        if (matOn && how === 'hover' && input.touch.current) return;
+        setDock((d) => (d.pinned ? d : { handle: h, pinned: false, how }));
+      },
       how === 'hover' ? 250 : 400,
     );
   };

@@ -100,7 +100,7 @@ export function usePreviewClears(
 
 /**
  * `keys`: the keyboard is what the player used last, so what it focuses must be seen. `touch`: the
- * pointer on the screen is a finger, which has no hover. Followed while the mat is on.
+ * pointer is a finger, or a pen on the glass, which does not hover. Followed while the mat is on.
  */
 export function useInputKind(on: boolean): { keys: boolean; touch: RefObject<boolean> } {
   const [keys, setKeys] = useState(false);
@@ -110,11 +110,15 @@ export function useInputKind(on: boolean): { keys: boolean; touch: RefObject<boo
     const key = (e: KeyboardEvent) => {
       if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) setKeys(true);
     };
+    const follow = (e: PointerEvent) => {
+      touch.current = e.pointerType === 'touch' || (e.pointerType === 'pen' && e.buttons !== 0);
+    };
     const over = (e: PointerEvent) => {
-      touch.current = e.pointerType === 'touch';
+      // (Chromium says a mouse came over what is drawn under a pen that is down.)
+      if (e.pointerType !== 'mouse' || e.buttons === 0) follow(e);
     };
     const down = (e: PointerEvent) => {
-      over(e);
+      follow(e);
       // A press inside the panel the keyboard opened must land on it.
       if (!(e.target as Element | null)?.closest?.('.mat-rail')) setKeys(false);
     };

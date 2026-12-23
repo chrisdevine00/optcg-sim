@@ -1,8 +1,9 @@
 /**
  * Press and hold a card to see it full size (owner, 2026-12-22): the scan and its words over the
- * dimmed mat for as long as the finger is down. It listens to the whole page, so it works wherever a
- * card is drawn: `.bc[data-handle]`, or `data-hold` on what only stands for one (a pile, a line in the
- * Trash viewer, a Life card being looked at).
+ * dimmed mat for as long as the finger, or an Apple Pencil, is down. A mouse has the hover preview
+ * instead. It listens to the whole page, so it works wherever a card is drawn: `.bc[data-handle]`, or
+ * `data-hold` on what only stands for one (a pile, a line in the Trash viewer, a Life card being looked
+ * at).
  *
  * What may be seen is not decided here: the card comes from the view the board is drawn from, as the
  * hover preview's does. A keyboard has I for the same card, so nothing here is read out.
@@ -11,12 +12,10 @@ import { useEffect, useRef, useState } from 'react';
 import { RATIO, type Rect } from '../board/layout.ts';
 import { DockBody } from '../game/Dock.tsx';
 import { cardMoves } from '../game/moves.ts';
+import { dragDist, LONG_PRESS } from '../game/press.ts';
 import type { G } from '../game/ui.ts';
 import './mat-hold.css';
 
-const LONG_PRESS = 450;
-/** A move past this is a drag or a scroll (drag.tsx has the same). */
-const SLACK = 8;
 /** A click may come this long after the lift. */
 const CLICK_MS = 500;
 
@@ -70,8 +69,10 @@ export function MatHold({ g }: { g: G }) {
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let press: { id: number; x: number; y: number } | null = null;
-    /** The finger that has held a card, until it lifts: it does nothing else. */
+    /** The finger or pen that has held a card, until it lifts: it does nothing else. */
     let spent: number | null = null;
+    /** What it is: a finger, or the side of the hand, comes down while a pen is still held. */
+    let spentBy = '';
     let swallow: ReturnType<typeof setTimeout> | undefined;
     /** The mat has gone (the window is too small now): only a finger still down is seen to its end. */
     let gone = false;
@@ -100,9 +101,9 @@ export function MatHold({ g }: { g: G }) {
         stopIfDone();
         return;
       }
-      if (e.pointerType !== 'touch') return;
+      if (e.pointerType === 'mouse') return;
       end();
-      if (!e.isPrimary) return;
+      if (!e.isPrimary || (spent !== null && e.pointerType !== spentBy)) return;
       spent = null;
       const t = e.target as Element;
       const el = t.closest<HTMLElement>('.bc[data-handle], [data-hold]');
@@ -112,14 +113,17 @@ export function MatHold({ g }: { g: G }) {
       t.addEventListener('touchend', lost, { once: true });
       t.addEventListener('touchcancel', lost, { once: true });
       timer = setTimeout(() => {
-        if (open.current(id)) spent = e.pointerId;
+        if (!open.current(id)) return;
+        spent = e.pointerId;
+        spentBy = e.pointerType;
       }, LONG_PRESS);
     };
     const move = (e: PointerEvent) => {
       if (e.pointerId === spent) e.stopPropagation();
       else if (
         press?.id === e.pointerId &&
-        Math.hypot(e.clientX - press.x, e.clientY - press.y) > SLACK
+        // Past this it is a drag or a scroll.
+        Math.hypot(e.clientX - press.x, e.clientY - press.y) > dragDist(e.pointerType)
       )
         end();
     };

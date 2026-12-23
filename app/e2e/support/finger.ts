@@ -1,9 +1,10 @@
 /**
- * A finger that presses, waits, moves and lifts (playmat-hold.spec.ts).
+ * A finger, or an Apple Pencil, that presses, waits, moves and lifts (playmat-hold.spec.ts).
  *
  * `real` is the browser's own touch input (Chromium's DevTools protocol), with its scrolling and its
  * long-press rules. `asSafari` sends the events by hand, in any engine, with what Chromium leaves out
- * and Safari does not: a click after every lift, however long the press was.
+ * and Safari does not: a click after every lift, however long the press was. `penPress` is a pen on
+ * the glass, by the DevTools protocol.
  */
 import { expect, type Locator, type Page } from '@playwright/test';
 import type { Pt } from './drag.ts';
@@ -15,6 +16,46 @@ export interface Finger {
   cancel(): Promise<void>;
   /** A second finger, beside it. */
   second(p: Pt): Promise<void>;
+}
+
+/** A pen, or a mouse: near the glass (`mouseMoved` with no button), pressed, moved and lifted. */
+export async function penPress(page: Page, at: Pt, type: 'pen' | 'mouse' = 'pen') {
+  const s = await page.context().newCDPSession(page);
+  const send = (kind: 'mousePressed' | 'mouseMoved' | 'mouseReleased', p: Pt, down: boolean) =>
+    s.send('Input.dispatchMouseEvent', {
+      type: kind,
+      x: p.x,
+      y: p.y,
+      button: down || kind === 'mouseReleased' ? 'left' : 'none',
+      buttons: down ? 1 : 0,
+      clickCount: kind === 'mouseMoved' ? 0 : 1,
+      pointerType: type,
+    });
+  await send('mousePressed', at, true);
+  return {
+    move: async (p: Pt, steps = 8) => {
+      const a = at;
+      for (let i = 1; i <= steps; i++) {
+        at = { x: a.x + ((p.x - a.x) * i) / steps, y: a.y + ((p.y - a.y) * i) / steps };
+        await send('mouseMoved', at, true);
+        await frame(page);
+      }
+    },
+    up: () => send('mouseReleased', at, false).then(() => undefined),
+  };
+}
+/** A pen held over the glass without touching it. */
+export async function penHover(page: Page, at: Pt) {
+  const s = await page.context().newCDPSession(page);
+  for (const x of [at.x - 6, at.x - 3, at.x])
+    await s.send('Input.dispatchMouseEvent', {
+      type: 'mouseMoved',
+      x,
+      y: at.y,
+      button: 'none',
+      buttons: 0,
+      pointerType: 'pen',
+    });
 }
 
 const frame = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(r)));

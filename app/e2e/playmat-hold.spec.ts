@@ -8,7 +8,7 @@ import { SCENARIOS } from '../src/play/setup/scenarios.ts';
 import { chooseAttack, nextDecision, serveArt, startGame } from './game-support.ts';
 import { BOTH, box, hit, inside, matGame, openMat, SIDEWAYS, UPRIGHT } from './support/mat.ts';
 import { settledBox } from './support/drag.ts';
-import { press as pressAs, spotOn } from './support/finger.ts';
+import { penHover, penPress, press as pressAs, spotOn } from './support/finger.ts';
 
 const HOW = process.env.HOLD_SAFARI ? 'safari' : 'real';
 const press = (page: Page, at: { x: number; y: number }, how: 'real' | 'safari' = HOW) =>
@@ -75,6 +75,7 @@ test.beforeEach(({ page: _page }, info) => {
   test.skip(info.project.name !== '720p', 'sets its own sizes: one run is enough');
 });
 
+const LATE_HAND = 'scenario=late&seed=7&speed=step';
 const hold = (page: Page) => page.locator('.mat-hold');
 const MY_LEADER = '[data-zone="my-row"].bc-leader';
 const OPP_LEADER = '[data-zone="opp-row"].bc-leader';
@@ -809,3 +810,88 @@ for (const [name, size] of BOTH)
     await expect(kept).toBeVisible();
     await expect.poll(async () => hit(await box(kept), await box(result))).toBe(false);
   });
+
+test.describe('an Apple Pencil', () => {
+  test.skip(HOW === 'safari', 'a pen needs the browser’s own input');
+  /** What each press said it was: a pen that came through as something else would prove nothing. */
+  const pressed = (page: Page) =>
+    page.evaluate(() => {
+      const seen: string[] = [];
+      Object.assign(window, { seen });
+      window.addEventListener('pointerdown', (e) => seen.push(e.pointerType), true);
+    });
+  const kinds = (page: Page) =>
+    page.evaluate(() => (window as unknown as { seen: string[] }).seen.join());
+
+  test('held on a card shows it, and the lift does nothing else', async ({ page }) => {
+    await matGame(page, table());
+    await pressed(page);
+    for (const [sel, id] of [
+      [MY_LEADER, 'OP17-039'],
+      [`${HAND}[data-card="OP17-055"]`, 'OP17-055'],
+    ] as const) {
+      const before = await state(page);
+      const pen = await penPress(page, await spotOn(page.locator(sel)));
+      // (The passing preview, which opens sooner, stays out of its way.)
+      await expect(hold(page)).toBeVisible();
+      expect(await page.locator('.dock:not(.mat-hold *)').count()).toBe(0);
+      await expect(hold(page).locator('.dock-info')).toContainText(`${id} ·`);
+      await pen.up();
+      await expect(hold(page)).toHaveCount(0);
+      await page.waitForTimeout(600);
+      expect(await state(page)).toEqual(before);
+    }
+    expect(await kinds(page)).toBe('pen,pen');
+    // A tap with it still selects, right after a hold.
+    const tapped = await penPress(page, await spotOn(page.locator(MY_LEADER)));
+    await tapped.up();
+    await expect(page.getByRole('menuitem', { name: /^Attack/ })).toBeVisible();
+  });
+
+  test('moved, it drags as soon as it is past its own distance, and holds nothing', async ({
+    page,
+  }) => {
+    await matGame(page, LATE_HAND);
+    const at = await spotOn(page.locator(`${HAND}[data-glyph="play"]`).first());
+    const pen = await penPress(page, at);
+    // A pen drags after 6 px, a finger after 8.
+    await pen.move({ x: at.x, y: at.y - 7 }, 7);
+    await expect(page.locator('.drag-ghost')).toHaveCount(1);
+    await page.waitForTimeout(700);
+    await expect(hold(page)).toHaveCount(0);
+    await pen.up();
+  });
+
+  test('the side of the hand on the glass does not end what the pen holds', async ({ page }) => {
+    await matGame(page, table());
+    const before = await state(page);
+    const pen = await penPress(page, await spotOn(page.locator(MY_LEADER)));
+    await expect(hold(page)).toBeVisible();
+    const palm = await press(page, { x: SIDEWAYS.width / 2, y: SIDEWAYS.height / 2 }, 'real');
+    await palm.up();
+    await pen.up();
+    await expect(hold(page)).toHaveCount(0);
+    await page.waitForTimeout(600);
+    expect((await state(page)).selected).toBe(before.selected);
+    expect((await state(page)).bars).toBe(before.bars);
+  });
+
+  test('over a card without touching it, and a mouse held on one, hold nothing', async ({
+    page,
+  }) => {
+    await matGame(page, table());
+    await pressed(page);
+    const at = await spotOn(page.locator(MY_LEADER));
+    await penHover(page, at);
+    await page.waitForTimeout(900);
+    await expect(hold(page)).toHaveCount(0);
+    expect(await kinds(page)).toBe('');
+    const mouse = await penPress(page, at, 'mouse');
+    await page.waitForTimeout(900);
+    await expect(hold(page)).toHaveCount(0);
+    expect(await kinds(page)).toBe('mouse');
+    await mouse.up();
+    // (As always with a mouse: its click selects the card.)
+    await expect(page.getByRole('menuitem', { name: /^Attack/ })).toBeVisible();
+  });
+});
