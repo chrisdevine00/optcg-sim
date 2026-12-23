@@ -117,8 +117,7 @@ const finder =
       const up = rects(LIFTED).map(local);
       const rest = busy.filter((x) => !up.some((u) => u.x === x.x && u.y === x.y));
       const b = { x: keep.left, y: keep.top, w, h: Math.min(h, keep.maxH ?? h) };
-      const grown = keep.maxH !== undefined || inside(b);
-      if (grown && clear(b, never) && clear(b, rest)) least = hides(b, !settling);
+      if (inside(b) && clear(b, never) && clear(b, rest)) least = hides(b, !settling);
       if (least === 0) return keep;
     }
     const cx = at.x + at.w / 2;

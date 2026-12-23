@@ -200,6 +200,23 @@ describe('a spot for a floating box', () => {
     expect(beside({ ...base, keep, hard })).not.toBe(keep);
   });
 
+  it('leaves a place that is outside the window since it was turned, a shortened box too', () => {
+    const bounds = { w: 700, h: 800 };
+    for (const keep of [
+      { left: 560, top: 10 },
+      { left: 560, top: 10, maxH: 150 },
+      { left: 10, top: 700, maxH: 150 },
+    ]) {
+      const s = beside({ ...base, bounds, keep });
+      expect(s).not.toBe(keep);
+      expect(s.left + base.w).toBeLessThanOrEqual(bounds.w);
+      expect(s.top + (s.maxH ?? base.h)).toBeLessThanOrEqual(bounds.h);
+    }
+    // Inside, a shortened box holds still.
+    const keep = { left: 10, top: 10, maxH: 150 };
+    expect(beside({ ...base, bounds, keep })).toBe(keep);
+  });
+
   /** Where it goes with nothing to avoid, and a mark there. */
   const usual = beside(base);
   const mark = { x: usual.left + 20, y: usual.top + 20, w: 30, h: 14 };
