@@ -2,6 +2,15 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-23 — The friends pages, and where the group's secret goes (friend play)
+
+- **Context:** friends join with a link that carries the group's secret after `#`. The app is built and run by people with no friends server too (CI, forks), and everything outside friend play must stay as it was.
+- **Decision, the server's address:** `VITE_FRIENDS_URL` is read in one place (`scripts/friends-url.ts`) by both the app and the Content-Security-Policy, so they cannot differ. Not set: the build works, the policy is what it was, and `/friends` says "Friend play isn't available right now. Try again later." without connecting. Set to anything but an `https://` origin (or `http://localhost`, outside a production build): the build fails and says why.
+- **Decision, the secret:** `main.tsx` takes `#k=` out of the address with `replaceState` before the app starts, and keeps it in `localStorage` under `optcg.friends`, with the member token, the name and the game that was agreed. It goes to the group socket and nowhere else. An export does not hold it, and "Delete all saved games" removes it. A link for another group replaces the kept one only after a question.
+- **Decision, the pages:** `/friends` holds one group socket and only while it is open; `/friends/game/:id` holds one game socket from the deck pick to the result. An agreed game's format is kept on the device, since the server does not repeat it; without it the player is asked. The deck is checked with the engine's own check, and the built-in lists are offered after the player's own. The Friends link is in the header only on a device that has joined.
+- **A phone can join and answer, not play:** the board needs a bigger screen, as in every game, so `/friends` says so on a small one.
+- **Rejected:** the address in `localStorage` or on the page (anyone could point the app at another server); the secret in the query (it would reach the host's logs); jumping into an open game by itself (a player may have come to the page for something else); a second list of formats or deck rules in the app.
+
 ## 2026-12-22 — The game screen of a friend game follows the server (friend play)
 
 - **Context:** the game screen has one controller, whose loop acts for the AI, waits and skips. In a friend game the server plays the game and this device only sends one player's moves, over a connection that can drop at any time.

@@ -6,11 +6,11 @@
 import type { Card } from '@optcg/cards';
 import type { CardId, DeckSpec, PlayerId } from '@optcg/engine';
 import type { GameClientMsg, GameServerMsg } from '../../../server/src/protocol.ts';
-import { applyUpdate, waitingUpdate } from '../update/updates.ts';
 import { loadCards } from '../play/setup/decks.ts';
 import { FriendController, type FriendHost } from './friend-controller.ts';
 import { GameSocket } from './game-socket.ts';
 import { MIRROR_FILL } from './mirror.ts';
+import { reload } from './reload.ts';
 import { RemoteSession, type Act } from './remote-session.ts';
 
 /** A player may end the game when the other has let them wait this long (server/src/timing.ts). */
@@ -25,6 +25,11 @@ const LOAD_MS = 5000;
 const STILL_ASKED_MS = 500;
 /** A message is answered by now. */
 const CROSSED_MS = 10_000;
+/**
+ * A room that is still waiting for a deck says nothing to `hello`, and one with a game answers it. This
+ * long without a word means the first. A slow answer still brings the game: it only comes later.
+ */
+export const QUIET_MS = 1000;
 /** Refused with `over` when they cross the end of the game. */
 const OF_THE_GAME: ReadonlySet<string> = new Set(['act', 'rewind-ask', 'rewind-answer']);
 
@@ -34,6 +39,8 @@ export interface FriendLinkOptions {
   token: string;
   stamp: Extract<GameClientMsg, { t: 'hello' }>['stamp'];
   gameId: string;
+  /** The other player, for the time before the game says so itself. */
+  rival?: string | undefined;
   /** Both players asked for a rematch: the new game's id. */
   onRematch: (gameId: string) => void;
   /** The cards known so far; more are added as the game shows them. */
@@ -66,6 +73,8 @@ export class FriendLink implements FriendHost {
   deckSent = false;
   /** Why the server did not take the deck, in its words. */
   deckRefused: string | null = null;
+  /** Who called the game off before it started. */
+  cancelled: 'me' | 'them' | null = null;
 
   private readonly listeners = new Set<() => void>();
   private onRematch: (gameId: string) => void;
@@ -75,7 +84,11 @@ export class FriendLink implements FriendHost {
   private answered = false;
   /** The end of a game this device never saw a position of. */
   private over = false;
-  private cancelled = false;
+  /** This player called it off; the server has not said so yet. */
+  private ending = false;
+  /** The room did not answer `hello`: there is no game yet. */
+  private quiet = false;
+  private quietTimer: ReturnType<typeof setTimeout> | undefined;
   private rematch: 'asked' | 'busy' | null = null;
   /** The new game that was handed on: it is told again after a reconnect. */
   private handedOn: string | null = null;
@@ -112,7 +125,14 @@ export class FriendLink implements FriendHost {
       },
       message: (msg) => this.take(msg),
       status: () => {
-        if (this.socket.status === 'open') this.postDeck();
+        clearTimeout(this.quietTimer);
+        if (this.socket.status === 'open') {
+          this.postDeck();
+          this.quietTimer = setTimeout(() => {
+            this.quiet = true;
+            this.changed();
+          }, QUIET_MS);
+        }
         this.changed();
       },
     });
@@ -127,6 +147,7 @@ export class FriendLink implements FriendHost {
 
   close(): void {
     this.socket.close();
+    clearTimeout(this.quietTimer);
     clearTimeout(this.waitTimer);
     clearTimeout(this.slowTimer);
     clearTimeout(this.askTimer);
@@ -198,8 +219,11 @@ export class FriendLink implements FriendHost {
   }
 
   private handle(msg: GameServerMsg | 'greeted'): void {
-    if (msg === 'greeted') this.onGreeted();
-    else {
+    if (msg === 'greeted') {
+      clearTimeout(this.quietTimer);
+      this.quiet = false;
+      this.onGreeted();
+    } else {
       this.before(msg);
       const landing = this.ctl?.landing;
       if (msg.t === 'state' && !this.session) this.start(msg);
@@ -277,6 +301,7 @@ export class FriendLink implements FriendHost {
           this.deck = null;
           this.deckSent = false;
           this.deckRefused = msg.message;
+          this.quiet = true;
         } else if (msg.code === 'over') this.onRefusedOver(msg);
         else if (msg.code === 'not-yet') this.patientUntil = this.serverNow() + TOO_EARLY_MS;
         else if (msg.code === 'busy') this.rematch = 'busy';
@@ -288,7 +313,7 @@ export class FriendLink implements FriendHost {
         this.askInDoubt = false;
         break;
       case 'cancelled':
-        this.cancelled = true;
+        this.cancelled = this.ending ? 'me' : 'them';
         this.deck = null;
         break;
       case 'rematch-ready':
@@ -374,7 +399,7 @@ export class FriendLink implements FriendHost {
   endGame(): void {
     // A room without a game does not answer `hello`, but it listens.
     if (this.session) this.post({ t: 'end' });
-    else this.socket.send({ t: 'end' });
+    else if (this.socket.send({ t: 'end' })) this.ending = true;
   }
 
   /**
@@ -392,6 +417,16 @@ export class FriendLink implements FriendHost {
   }
   private postDeck(): void {
     if (this.deck && this.socket.send(this.deck)) this.deckSent = true;
+  }
+
+  /** There is no game yet: at least one of the two decks is missing. */
+  get waitsForDecks(): boolean {
+    const { session, over, cancelled, socket } = this;
+    return this.quiet && !session && !over && !cancelled && socket.status !== 'stopped';
+  }
+  /** This player's deck is missing. One is chosen at a time: not while the server has another. */
+  get choosing(): boolean {
+    return this.waitsForDecks && this.deck === null;
   }
 
   // -------------------------------------------------------------------------------------------
@@ -437,7 +472,7 @@ export class FriendLink implements FriendHost {
   get name(): string {
     const { session } = this;
     const other: PlayerId = session?.seat === 'p1' ? 'p2' : 'p1';
-    return session?.names?.[other] ?? 'the other player';
+    return session?.names?.[other] ?? this.options.rival ?? 'the other player';
   }
 
   /** The one line about the two connections that matters most now, and what can be done about it. */
@@ -464,10 +499,10 @@ export class FriendLink implements FriendHost {
         );
       return this.rematch === 'busy' ? say(`${this.name} can’t play right now.`) : null;
     }
+    // The page has the decks to choose from.
+    if (this.choosing) return null;
     if (!session)
-      return say(
-        socket.status === 'open' && !socket.greeted ? 'Waiting for both decks…' : 'Connecting…',
-      );
+      return say(this.waitsForDecks ? `Waiting for ${this.name} to pick a deck…` : 'Connecting…');
     if (session.rewindAsked && !this.answered)
       return say(`${this.name} asks to rewind to their last decision.`, [
         { label: 'Allow', primary: true, run: () => this.answerRewind(true) },
@@ -491,10 +526,4 @@ export class FriendLink implements FriendHost {
     if (asked) return say(`You asked ${this.name} to rewind to your last decision.`);
     return this.slow ? say('Sending your move…') : null;
   }
-}
-
-/** Gets the new build: the one already waiting, or whatever the site has now. */
-function reload(): void {
-  if (waitingUpdate()) applyUpdate();
-  else window.location.reload();
 }

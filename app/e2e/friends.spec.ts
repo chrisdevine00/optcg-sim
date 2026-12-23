@@ -1,0 +1,59 @@
+/**
+ * The friends page in a build with no friends server, which is what CI and every fork build: it says
+ * so, asks nobody, and a group link still leaves the address bar at once. For everyone who never
+ * joined a group, nothing else changes. (Two players against a server: friend play's Task 12.)
+ */
+import { expect, test, type Page } from '@playwright/test';
+import { serveArt } from './game-support.ts';
+import { axe } from './m9-support.ts';
+
+const KEY = 'optcg.friends';
+const kept = (page: Page) => page.evaluate((k) => localStorage.getItem(k), KEY);
+const header = (page: Page) => page.getByRole('navigation').getByRole('link', { name: 'Friends' });
+
+test('without a server the page says so, and connects to nothing', async ({ page }, info) => {
+  const sockets: string[] = [];
+  page.on('websocket', (ws) => sockets.push(ws.url()));
+  await page.goto('friends');
+  await expect(page.getByRole('heading', { level: 1, name: 'Friends' })).toBeVisible();
+  await expect(page.getByRole('main')).toContainText(
+    "Friend play isn't available right now. Try again later.",
+  );
+  await axe(page, info, 'friends-none');
+  await page.goto('friends/game/none');
+  await expect(page.getByRole('main')).toContainText(
+    "Friend play isn't available right now. Try again later.",
+  );
+  expect(sockets).toEqual([]);
+});
+
+test('the secret of a group link leaves the address bar and is in no title', async ({ page }) => {
+  await page.goto('friends#k=made-up-for-this-test');
+  await expect(page.getByRole('heading', { level: 1, name: 'Friends' })).toBeVisible();
+  expect(page.url()).toMatch(/\/friends$/);
+  expect(await page.title()).not.toContain('made-up');
+  await expect(page.locator('body')).not.toContainText('made-up-for-this-test');
+});
+
+test('no Friends link before joining; after it one, until the data is deleted', async ({
+  page,
+}) => {
+  await serveArt(page);
+  await page.goto('decks');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(header(page)).toHaveCount(0);
+
+  await page.evaluate(
+    (k) => localStorage.setItem(k, JSON.stringify({ secret: 's', token: 't', name: 'Ana' })),
+    KEY,
+  );
+  await page.reload();
+  await expect(header(page)).toBeVisible();
+
+  await page.goto('settings');
+  await page.getByRole('button', { name: 'Delete all saved games' }).click();
+  await expect(page.getByRole('main')).toContainText('This device also forgets your friends group');
+  await page.getByRole('button', { name: 'Delete for good' }).click();
+  await expect(header(page)).toHaveCount(0);
+  expect(await kept(page)).toBeNull();
+});

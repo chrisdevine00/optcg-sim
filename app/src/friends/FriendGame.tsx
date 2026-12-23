@@ -1,23 +1,27 @@
 /**
- * A friend game, whole: give it the server, this player's token and the game's id, and it connects,
- * waits, shows the game and its end. Import it with `import()`, so that nothing of it is loaded by anyone
- * who does not play with friends:
- *
- *   const FriendGame = lazy(() => import('./friends/FriendGame.tsx'));
- *   <FriendGame url={FRIENDS_URL} token={token} stamp={{ engine: ENGINE_VERSION, data: __DATA_VERSION__ }}
- *     gameId={id} onRematch={(next) => navigate(`/friends/game/${next}`)} onLeave={() => navigate('/friends')} />
+ * A friend game, whole: give it the server, this player's token and the game's id, and it connects, asks
+ * for a deck if the game has not begun, shows the game and its end. All of it is one connection. Only
+ * `FriendGamePage` imports it, which is loaded with `import()`, so nothing of it reaches anyone who does
+ * not play with friends.
  */
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Game } from '../play/game/Game.tsx';
 import { FriendBanner } from './FriendBanner.tsx';
 import { FriendLink, type FriendLinkOptions } from './friend-link.ts';
 import type { FriendController } from './friend-controller.ts';
+import type { SentDeck } from './membership.ts';
 import './friend-game.css';
 
 export interface FriendGameProps extends Pick<
   FriendLinkOptions,
-  'url' | 'token' | 'stamp' | 'gameId' | 'onRematch'
+  'url' | 'token' | 'stamp' | 'gameId' | 'rival' | 'onRematch'
 > {
+  /** The deck this device sent before, to be sent again. */
+  deck?: SentDeck | undefined;
+  /** The deck pick, while there is one to make: it calls `link.sendDeck`. */
+  pick?: (link: FriendLink) => ReactNode;
+  /** One of the two called the game off before it started. */
+  onCancelled?: (by: 'me' | 'them') => void;
   /** The player leaves this screen. The game goes on, and `gameId` opens it again. */
   onLeave: () => void;
   /**
@@ -37,12 +41,20 @@ function FriendGameScreen({
   token,
   stamp,
   gameId,
+  rival,
+  deck,
+  pick,
   onRematch,
   onLeave,
+  onCancelled,
   onOver,
 }: FriendGameProps) {
   const [height, setHeight] = useState(0);
-  const [link] = useState(() => new FriendLink({ url, token, stamp, gameId, onRematch }));
+  const [link] = useState(() => {
+    const made = new FriendLink({ url, token, stamp, gameId, rival, onRematch });
+    if (deck) made.sendDeck(deck.deck, deck.pool);
+    return made;
+  });
   // What the page does with it can change between renders; the connection stays.
   useEffect(() => {
     link.handOnTo(onRematch);
@@ -53,7 +65,7 @@ function FriendGameScreen({
   }, [link]);
   useSyncExternalStore(link.subscribe, link.getVersion);
 
-  const { ctl, banner } = link;
+  const { ctl, banner, cancelled, choosing } = link;
   const over = !!link.session?.over;
   const overRef = useRef(onOver);
   useEffect(() => {
@@ -63,14 +75,45 @@ function FriendGameScreen({
     if (over && ctl) overRef.current?.(ctl, link);
   }, [over, ctl, link]);
 
+  const cancelledRef = useRef(onCancelled);
+  useEffect(() => {
+    cancelledRef.current = onCancelled;
+  });
+  useEffect(() => {
+    if (cancelled) cancelledRef.current?.(cancelled);
+  }, [cancelled]);
+  // The button that was pressed is gone with the list: the keyboard goes on from the heading.
+  const title = useRef<HTMLHeadingElement>(null);
+  const chose = useRef(false);
+  useEffect(() => {
+    if (chose.current && !choosing && document.activeElement === document.body)
+      title.current?.focus();
+    chose.current = choosing;
+  }, [choosing]);
+
   if (!ctl)
     return (
-      <main className="friend-wait" id="main">
-        <h1>Friend game</h1>
+      <main className="friend-wait" id="main" data-choosing={choosing || undefined}>
+        <h1 id="page-title" tabIndex={-1} ref={title}>
+          Friend game
+        </h1>
         <FriendBanner banner={banner} />
-        <button type="button" className="btn" onClick={onLeave}>
-          Leave
-        </button>
+        <div className="friend-wait-ctl">
+          {link.waitsForDecks && (
+            <button
+              type="button"
+              className="btn"
+              aria-disabled={link.socket.status !== 'open' || undefined}
+              onClick={() => link.endGame()}
+            >
+              Cancel game
+            </button>
+          )}
+          <button type="button" className="btn" onClick={onLeave}>
+            Leave
+          </button>
+        </div>
+        {choosing && pick?.(link)}
       </main>
     );
   return (

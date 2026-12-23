@@ -3,8 +3,9 @@
  * policy is a `<meta http-equiv>` in `app/dist/index.html`, written after the build (`postbuild`).
  * The policy is built from the same list of art hosts the app uses (`IMAGE_SOURCES`), so a new host
  * is allowed in exactly one place. Only enabled sources are allowed: a switched-off host is blocked.
+ * The friends server is allowed if the build has one (scripts/friends-url.ts).
  *
- *   tsx scripts/csp.ts    inserts the policy into app/dist/index.html (idempotent)
+ *   tsx scripts/csp.ts [mode]    inserts the policy into app/dist/index.html (idempotent)
  */
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,8 +13,8 @@ import { IMAGE_SOURCES } from '../app/src/art/sources.ts';
 
 type Source = { base: string; enabled: boolean };
 
-/** The policy text for a set of image sources. */
-export function buildCsp(sources: Record<string, Source> = IMAGE_SOURCES): string {
+/** The policy text for a set of image sources, and the friends server's origin ('' for none). */
+export function buildCsp(sources: Record<string, Source> = IMAGE_SOURCES, friends = ''): string {
   const imgHosts = Object.values(sources)
     .filter((s) => s.enabled)
     .map((s) => new URL(s.base).origin);
@@ -26,7 +27,8 @@ export function buildCsp(sources: Record<string, Source> = IMAGE_SOURCES): strin
     "font-src 'self' data:",
     // The AI runs in module workers from the same origin.
     "worker-src 'self' blob:",
-    "connect-src 'self'",
+    // Named apart: for `connect-src`, not every browser takes an https origin for its WebSockets too.
+    ["connect-src 'self'", ...(friends ? [friends, friends.replace(/^http/, 'ws')] : [])].join(' '),
     "manifest-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
@@ -46,6 +48,9 @@ export function withCsp(html: string, csp: string = buildCsp()): string {
 
 if (process.argv[1] && import.meta.filename === realpathSync(process.argv[1])) {
   const file = join(import.meta.dirname, '../app/dist/index.html');
-  writeFileSync(file, withCsp(readFileSync(file, 'utf8')));
+  // Here and not above: it loads Vite, which the tests that only read a policy do not need.
+  const { friendsUrl } = await import('./friends-url.ts');
+  const csp = buildCsp(IMAGE_SOURCES, friendsUrl(process.argv[2] ?? 'production'));
+  writeFileSync(file, withCsp(readFileSync(file, 'utf8'), csp));
   console.log('csp: wrote the policy into app/dist/index.html');
 }

@@ -50,3 +50,34 @@
   border-radius: var(--radius-3);
   max-width: 420px;
 }
+.friend-wait-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* A list of decks to choose from: from the top left, as on the Decks page. */
+.friend-wait[data-choosing] {
+  place-content: start stretch;
+  justify-items: start;
+  max-width: 1200px;
+  padding: var(--space-8) var(--space-10);
+  text-align: left;
+}
+.friends-pick {
+  width: 100%;
+  min-width: 0;
+}
+.friends-pick > p:empty {
+  display: none;
+}
+.friends-pick .deck-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+@media (max-width: 800px) {
+  .friend-wait[data-choosing] {
+    padding: var(--space-6) var(--space-4);
+  }
+}

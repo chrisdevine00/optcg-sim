@@ -12,6 +12,10 @@ import { initStore } from './store/open.ts';
 import { registerServiceWorker } from './update/updates.ts';
 import { applyCardBacks } from './art/cardBacks.ts';
 import { applyFx } from './art/effects.ts';
+import { takeLink } from './friends/membership.ts';
+
+// Before anything else: a friends group's link is a secret, and leaves the address bar at once.
+takeLink();
 
 // Render at once. The saved-games store (IndexedDB, or the in-memory fallback; never rejects) opens in
 // parallel and marks itself ready; the routes that read saved data wait for it under StoreGate, the

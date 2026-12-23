@@ -1,0 +1,142 @@
+/* /friends (FriendsRoute.tsx): joining a group, who is in it, and challenges. */
+.friends h2 {
+  margin: var(--space-6) 0 var(--space-2);
+}
+.friends .lede {
+  margin: var(--space-2) 0;
+}
+.friends p:empty,
+.friends-small {
+  display: none;
+}
+/* A phone, either way up. A tablet held upright is drawn smaller to fit (Game.tsx). */
+@media (max-width: 699px), (max-height: 499px) {
+  .friends-small {
+    display: block;
+  }
+}
+.friends-notice,
+.friends-card {
+  max-width: 640px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-3);
+  background: var(--color-surface-1);
+}
+.friends-notice {
+  margin: var(--space-2) 0;
+}
+.friends-card {
+  margin: var(--space-4) 0;
+}
+.friends-card h2 {
+  margin-top: 0;
+}
+.friends-card.friends-row {
+  padding: var(--space-3) var(--space-4);
+}
+.friends-card p {
+  margin: 0;
+}
+.friends-card p + p {
+  margin-top: var(--space-4);
+}
+.friends-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-width: 640px;
+  margin: var(--space-4) 0 0;
+}
+.friends-form .field {
+  flex: 1 1 240px;
+}
+/* The button stands beside the field, below the height of its label. */
+.friends-form .btn {
+  margin-top: calc(var(--leading-xs) + 6px);
+}
+.friends-error {
+  margin: var(--space-1) 0 0;
+  color: var(--color-danger-text);
+}
+.friends-privacy {
+  max-width: 68ch;
+  margin-top: var(--space-6);
+}
+.friends-list {
+  max-width: 640px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.friends-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  min-height: 56px;
+}
+.friends-list .friends-row {
+  padding: var(--space-2) 4px;
+  border-top: 1px solid var(--color-mat-rule);
+}
+.friends-who {
+  flex: 1 1 0;
+  min-width: 150px;
+  overflow-wrap: anywhere;
+}
+.friends-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.friends .btn[aria-disabled='true'],
+.friend-wait .btn[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: default;
+}
+.friends-formats {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-4) 0;
+  padding: 0;
+  border: 0;
+}
+.friends-formats legend {
+  margin-bottom: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+.friends-formats label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 40px;
+  cursor: pointer;
+}
+.friends-formats input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.friends-formats .small {
+  display: block;
+}
+.friends-dialog {
+  width: min(420px, 94vw);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-3);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+.friends-dialog::backdrop {
+  background: var(--color-scrim);
+}
+.friends-dialog h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

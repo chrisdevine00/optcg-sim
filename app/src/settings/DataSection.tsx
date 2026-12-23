@@ -5,6 +5,7 @@
  * Native controls only; every result is spoken politely through `say`. Nothing is sent anywhere.
  */
 import { useEffect, useRef, useState } from 'react';
+import { forgetGroup, groupNow } from '../friends/membership.ts';
 import { importWithProgress } from '../progress/store.ts';
 import { download } from '../tutorial/timing.ts';
 import { conflictsOf, exportEverything, exportFileName, readImportFile } from '../store/data.ts';
@@ -174,7 +175,13 @@ export function DataSection({
       await settleStore();
       await getStore().deleteAll();
       await rehydrateStore();
-      say('Deleted every saved game, review and log.');
+      const group = groupNow() !== null;
+      if (group) forgetGroup();
+      say(
+        group
+          ? 'Deleted every saved game, review and log, and forgot your friends group.'
+          : 'Deleted every saved game, review and log.',
+      );
       refresh();
       onChanged();
     } catch {
@@ -321,6 +328,8 @@ export function DataSection({
         <p className="subtle">
           This deletes every saved game, review, tutorial run and lethal progress in this browser.
           It cannot be undone; Export first to keep a copy.
+          {groupNow() &&
+            ' This device also forgets your friends group: you need the group’s link to come back.'}
         </p>
       )}
     </section>

@@ -1,0 +1,61 @@
+/**
+ * `/friends/game/:id`: the deck pick, then the game (`FriendGame`), over one connection. What is agreed and
+ * sent before the start is kept on the device, so a reload comes back to the same place.
+ */
+import { ENGINE_VERSION } from '@optcg/engine';
+import { navigate } from '../router.tsx';
+import { DeckPick } from './DeckPick.tsx';
+import FriendGame from './FriendGame.tsx';
+import { keepGroup, type AgreedGame, type Group } from './membership.ts';
+
+const STAMP = { engine: ENGINE_VERSION, data: __DATA_VERSION__ };
+
+export default function FriendGamePage({
+  url,
+  group,
+  token,
+  gameId,
+  onLeave,
+}: {
+  url: string;
+  group: Group;
+  token: string;
+  gameId: string;
+  /** Back to the lobby, which says `news`. */
+  onLeave: (news?: string) => void;
+}) {
+  const game: AgreedGame = group.game?.id === gameId ? group.game : { id: gameId };
+  const { rival } = game;
+  const keep = (next: AgreedGame) => keepGroup(group.secret, { game: next });
+  return (
+    <FriendGame
+      url={url}
+      token={token}
+      stamp={STAMP}
+      gameId={gameId}
+      rival={rival}
+      deck={game.deck}
+      pick={(link) => (
+        <DeckPick
+          format={game.format}
+          rival={rival ?? 'the other player'}
+          refused={link.deckRefused}
+          onPick={(deck) => {
+            keep({ ...game, deck });
+            link.sendDeck(deck.deck, deck.pool);
+          }}
+        />
+      )}
+      onRematch={(id) => {
+        keep({ id, ...(rival === undefined ? {} : { rival }) });
+        navigate(`/friends/game/${id}`);
+      }}
+      onLeave={() => onLeave()}
+      onCancelled={(by) => {
+        if (by === 'them') onLeave(`${rival ?? 'The other player'} canceled the game.`);
+        else
+          onLeave(`You canceled ${rival === undefined ? 'the game' : `your game with ${rival}`}.`);
+      }}
+    />
+  );
+}

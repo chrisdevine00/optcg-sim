@@ -1,6 +1,6 @@
 /** A `WebSocket` for tests: the test is the other end. */
 import { vi } from 'vitest';
-import type { GameServerMsg } from '../../../server/src/protocol.ts';
+import type { GameServerMsg, GroupServerMsg } from '../../../server/src/protocol.ts';
 
 export class FakeSocket {
   static all: FakeSocket[] = [];
@@ -37,7 +37,7 @@ export class FakeSocket {
   open(): void {
     this.onopen?.();
   }
-  say(msg: GameServerMsg | 'pong'): void {
+  say(msg: GameServerMsg | GroupServerMsg | 'pong'): void {
     this.onmessage?.({ data: msg === 'pong' ? msg : JSON.stringify(msg) });
   }
   /** The other end, or the network, ends it. */

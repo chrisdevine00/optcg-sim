@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { refusal } from '../../../server/src/refusals.ts';
 import type { GameServerMsg, RefusalCode } from '../../../server/src/protocol.ts';
-import { GameSocket, OPEN_MS, PING_MS, PONG_MS } from '../../src/friends/game-socket.ts';
+import { GameSocket } from '../../src/friends/game-socket.ts';
+import { OPEN_MS, PING_MS, PONG_MS } from '../../src/friends/live-socket.ts';
 import { FakeSocket } from './fake-socket.ts';
 
 const STAMP = { engine: 'e', data: 'd' };

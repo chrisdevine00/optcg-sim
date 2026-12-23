@@ -11,7 +11,7 @@ import { seedRng, type Action, type PlayerId } from '@optcg/engine';
 import { pickAction } from '../../../engine/test/support/pick-action.ts';
 import type { GameServerMsg } from '../../../server/src/protocol.ts';
 import { refusal } from '../../../server/src/refusals.ts';
-import { FriendLink } from '../../src/friends/friend-link.ts';
+import { FriendLink, QUIET_MS } from '../../src/friends/friend-link.ts';
 import type { GameSession } from '../../src/session/index.ts';
 import { GameController } from '../../src/play/game/controller.ts';
 import { FriendBanner } from '../../src/friends/FriendBanner.tsx';
@@ -112,13 +112,28 @@ describe('before the game', () => {
     expect(FakeSocket.last.url).toBe('wss://friends.test/game/game-1');
     expect([link.ctl, link.banner]).toEqual([null, { text: 'Connecting…', buttons: [] }]);
     FakeSocket.last.open();
-    // A room with a deck missing does not answer `hello`.
-    expect(link.banner?.text).toBe('Waiting for both decks…');
+    // A room with a deck missing does not answer `hello`. That is known only after a while.
+    expect([link.banner?.text, link.choosing]).toEqual(['Connecting…', false]);
+    vi.advanceTimersByTime(QUIET_MS);
+    expect([link.banner, link.choosing]).toEqual([null, true]);
     const room = new SocketRoom(serverGame(2));
     room.join('p1');
     room.takeAll('p1');
     expect(link.ctl?.me).toBe('p1');
-    expect(link.banner).toBeNull();
+    expect([link.banner, link.choosing, link.waitsForDecks]).toEqual([null, false, false]);
+  });
+
+  it('a game that has begun never asks for a deck', () => {
+    const { link } = linkTo();
+    const room = new SocketRoom(serverGame(2));
+    room.join('p1');
+    const seen: boolean[] = [];
+    link.subscribe(() => seen.push(link.waitsForDecks));
+    vi.advanceTimersByTime(QUIET_MS - 1);
+    room.takeAll('p1');
+    vi.advanceTimersByTime(QUIET_MS);
+    expect(link.ctl).not.toBeNull();
+    expect(seen).not.toContain(true);
   });
 
   it('says so when there is no connection, and when it was cancelled', () => {
@@ -1231,7 +1246,11 @@ describe('a deck sent from here', () => {
     room.takeAll('p1');
     expect(decks()).toEqual(['hello', 'deck']);
     expect(link.deckSent).toBe(true);
-    expect(link.banner?.text).toBe('Waiting for both decks…');
+    vi.advanceTimersByTime(QUIET_MS);
+    expect([link.banner?.text, link.choosing]).toEqual([
+      'Waiting for the other player to pick a deck…',
+      false,
+    ]);
     room.drop('p1');
     vi.advanceTimersByTime(1000);
     room.join('p1');
@@ -1253,8 +1272,13 @@ describe('a deck sent from here', () => {
     room.takeAll('p1');
     expect([link.deckSent, link.deckRefused]).toEqual([false, refusal('bad-deck').message]);
     // That answered the deck, not `hello`: this is still a room without a game.
-    expect(link.banner?.text).toBe('Waiting for both decks…');
+    expect([link.banner, link.choosing]).toEqual([null, true]);
     room.drop('p1');
+    // The connection is gone, and the choice is still there to make.
+    expect([link.banner?.text, link.choosing]).toEqual([
+      'Connection lost. Trying to reconnect…',
+      true,
+    ]);
     vi.advanceTimersByTime(1000);
     room.join('p1');
     room.takeAll('p1');
@@ -1268,12 +1292,33 @@ describe('a deck sent from here', () => {
     });
   });
 
-  it('the game can be called off before it starts', () => {
+  it('names the other player, when the page knows who it is', () => {
+    const { link } = linkTo({ rival: 'Ben' });
+    FakeSocket.last.open();
+    link.sendDeck(deckOf('p1'));
+    vi.advanceTimersByTime(QUIET_MS);
+    expect(link.banner?.text).toBe('Waiting for Ben to pick a deck…');
+  });
+
+  it('the other player calls it off', () => {
     const { link, room } = waitingRoom();
     room.join('p1');
     room.takeAll('p1');
+    vi.advanceTimersByTime(QUIET_MS);
+    room.receive('p2', { t: 'end' });
+    expect([link.cancelled, link.waitsForDecks, link.choosing]).toEqual(['them', false, false]);
+  });
+
+  it('the game can be called off before it starts', () => {
+    const { link, room } = waitingRoom();
+    // Not without a connection: nothing was sent, so nothing was called off.
+    link.endGame();
+    room.join('p1');
+    room.takeAll('p1');
+    expect(link.cancelled).toBeNull();
     link.endGame();
     room.takeAll('p1');
+    expect(link.cancelled).toBe('me');
     expect(link.banner?.text).toBe('This game was canceled.');
     room.drop('p1');
     vi.advanceTimersByTime(1000);

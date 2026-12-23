@@ -204,7 +204,7 @@ export function DeckFinder({
         {head}
         <p className="subtle deck-count" role="status" data-testid="deck-count">
           {shown.length === rows.length
-            ? `${rows.length} decks`
+            ? `${rows.length} ${rows.length === 1 ? 'deck' : 'decks'}`
             : `${shown.length} of ${rows.length} decks`}
         </p>
       </div>
