@@ -5,6 +5,8 @@
  */
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import type { PlayerId } from '@optcg/engine';
 import { seedRng, verifyReplay } from '@optcg/engine';
 import { ReviewJob, reviewRecord } from '@optcg/ai/review';
@@ -12,7 +14,7 @@ import * as drillAi from '../../src/drills/ai.ts';
 import { flagBank } from '../../src/drills/intake.ts';
 import { materialise } from '../../src/drills/materialise.ts';
 import type { GameServerMsg } from '../../../server/src/protocol.ts';
-import { friendSource } from '../../src/friends/save-friend.ts';
+import { friendSource, useSavedGame, type SavedGame } from '../../src/friends/save-friend.ts';
 import { FriendLink } from '../../src/friends/friend-link.ts';
 import {
   resultWords,
@@ -34,6 +36,7 @@ import { exportGame, readImportFile } from '../../src/store/data.ts';
 import { IdbStore } from '../../src/store/idb.ts';
 import {
   MemoryStore,
+  setStore,
   StoreQuotaError,
   type GameMeta,
   type ReviewStore,
@@ -65,6 +68,14 @@ function halfway(seed: number, actions = 60): GameSession {
 }
 
 type Over = Extract<GameServerMsg, { t: 'over' }>;
+const LINK = {
+  url: 'https://friends.test',
+  token: HELLO.token,
+  stamp: HELLO.stamp,
+  gameId: GAME_ID,
+  cards: new Map(cardMap()),
+  onRematch: noop,
+};
 const links: FriendLink[] = [];
 afterEach(() => {
   for (const link of links.splice(0)) link.close();
@@ -77,14 +88,7 @@ function deviceOf(
   room: SocketRoom,
   change: (over: Over) => Over = (over) => over,
 ): FriendLink {
-  const link = new FriendLink({
-    url: 'https://friends.test',
-    token: HELLO.token,
-    stamp: HELLO.stamp,
-    gameId: GAME_ID,
-    cards: new Map(cardMap()),
-    onRematch: noop,
-  });
+  const link = new FriendLink(LINK);
   links.push(link);
   link.open();
   const ws = room.join(seat);
@@ -246,6 +250,55 @@ describe('a finished friend game', () => {
     get.mockRestore();
     expect(await flushStashed(store, ls)).toBe(1);
     expect((await store.listGames()).map((g) => g.meta.endedAt)).toEqual([1000]);
+  });
+
+  describe('is safe, so that this device may forget that it ended', () => {
+    /** What the page's `save` says, with this store and this `localStorage`. */
+    async function safe(store: ReviewStore, ls: Storage, seen = true): Promise<boolean> {
+      setStore(store);
+      vi.stubGlobal('localStorage', ls);
+      FakeSocket.install();
+      const room = new SocketRoom(done);
+      const link = seen ? deviceOf('p1', room) : new FriendLink(LINK);
+      let page: SavedGame;
+      const Page = () => {
+        page = useSavedGame(GAME_ID, {});
+        return null;
+      };
+      renderToStaticMarkup(createElement(Page));
+      return page!.save(link);
+    }
+    const idb = () => IdbStore.open(new IDBFactory());
+    const full = async () => {
+      const store = await idb();
+      vi.spyOn(store, 'saveGame').mockRejectedValue(new StoreQuotaError('browser'));
+      return store;
+    };
+    const refuses = () => {
+      const ls = new FakeStorage();
+      vi.spyOn(ls, 'setItem').mockImplementation(() => {
+        throw new Error('full');
+      });
+      return ls;
+    };
+    afterEach(() => setStore(new MemoryStore()));
+
+    it('in the database, whatever localStorage says', async () => {
+      expect(await safe(await idb(), refuses())).toBe(true);
+    });
+    it('as a copy in localStorage, with the database full or none at all', async () => {
+      expect(await safe(await full(), new FakeStorage())).toBe(true);
+      expect(await safe(new MemoryStore(), new FakeStorage())).toBe(true);
+    });
+    it('not if both refuse: then it is here only until the page closes', async () => {
+      expect(await safe(await full(), refuses())).toBe(false);
+      expect(isWaiting(`f${GAME_ID}`)).toBe(true);
+      resetPendingForTests();
+      expect(await safe(new MemoryStore(), refuses())).toBe(false);
+    });
+    it('or there is nothing to save', async () => {
+      expect(await safe(await full(), refuses(), false)).toBe(true);
+    });
   });
 
   it('says that it went back, and an AI game’s row is made as it always was', () => {

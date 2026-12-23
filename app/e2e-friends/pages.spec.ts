@@ -259,6 +259,15 @@ test.describe('a game that started', () => {
       // All of it, for the pointer and for a screen reader.
       await expect(page.locator('.opp-tag')).toHaveAttribute('title', server.ben);
       await expect(page.locator('.oppid .sr-only')).toContainText(server.ben);
+      // What a game against the AI says there is never cut, with wider text spacing (WCAG 1.4.12) either.
+      await page.addStyleTag({
+        content: '* { letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }',
+      });
+      const cut = await page.locator('.turn-plate').evaluate((el) => {
+        el.textContent = 'Opponent’s turn';
+        return el.scrollWidth - el.clientWidth;
+      });
+      expect(cut).toBe(0);
     });
 
   test('a rematch asks for a deck of the same format', async ({ page }) => {
@@ -620,6 +629,35 @@ test.describe('the end of a game', () => {
     expect(await kept(page)).toMatchObject({ game: { id: 'g1', seenEnd: true } });
     await page.goto('reviews');
     await expect(rows(page)).toHaveCount(1);
+  });
+
+  test('does not count as seen if this device could keep it nowhere', async ({ page }) => {
+    // Neither the database nor localStorage takes a game; the few words about the group go in.
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('room')) return;
+      const { put } = IDBObjectStore.prototype;
+      IDBObjectStore.prototype.put = function (...args) {
+        if (this.name === 'games') throw new DOMException('full', 'QuotaExceededError');
+        return put.apply(this, args);
+      };
+      const { setItem } = Storage.prototype;
+      Storage.prototype.setItem = function (key, value) {
+        if (key.startsWith('optcg-sim.pending-save.'))
+          throw new DOMException('full', 'QuotaExceededError');
+        setItem.call(this, key, value);
+      };
+    });
+    await openAtTheEnd(page);
+    server.finish('rules');
+    await expect(page.getByRole('button', { name: 'Save this game' })).toBeVisible();
+    await page.waitForTimeout(300);
+    expect(await kept(page)).not.toHaveProperty('game.seenEnd');
+
+    await page.evaluate(() => sessionStorage.setItem('room', '1'));
+    await page.goto('friends');
+    await see(page).click();
+    await expect(review(page)).toBeVisible();
+    expect(await kept(page)).toMatchObject({ game: { id: 'g1', seenEnd: true } });
   });
 
   test('of a game the server no longer has: says so, once', async ({ page }) => {

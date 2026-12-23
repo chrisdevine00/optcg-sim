@@ -775,8 +775,9 @@ body:has(.play) {
 .turn-plate {
   padding: 2px 6px;
   border-radius: var(--radius-1);
-  /* "Opponent’s turn" always fits. A long name is whole where the band has room beside the steps. */
-  max-width: max(128px, 100vw - 1080px);
+  /* "Opponent’s turn" always fits, with the wider text spacing of WCAG 1.4.12 too (151px). A long name is
+     whole where the band has room beside the steps. */
+  max-width: max(152px, 100vw - 1080px);
   font-size: 14px;
   line-height: 20px;
   font-weight: var(--weight-bold);

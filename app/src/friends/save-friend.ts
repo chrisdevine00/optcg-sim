@@ -7,7 +7,7 @@ import { friendGameId, gameSaver, type SaveSource } from '../play/save-game.ts';
 import { leadersOf } from '../play/review/restore.ts';
 import { getStore } from '../store/index.ts';
 import { useStoreStatus } from '../store/open.ts';
-import { isWaiting } from '../store/pending.ts';
+import { isStashed, isWaiting } from '../store/pending.ts';
 import type { FriendLink } from './friend-link.ts';
 import type { AgreedGame } from './membership.ts';
 
@@ -44,10 +44,10 @@ export interface SavedGame {
   /** Its id in the store, once it is there. */
   id: string | null;
   /**
-   * Call it when the game is over, as often as that is heard. Done once the game is saved, or a copy of it
-   * is, or there is nothing to save: only then may this device forget that the game ended.
+   * Call it when the game is over, as often as that is heard. True once the game, or a copy of it, is where
+   * it outlives this page, or there is nothing to save: only then may this device forget that the game ended.
    */
-  save: (link: FriendLink) => Promise<void>;
+  save: (link: FriendLink) => Promise<boolean>;
   /**
    * The player leaves this screen, by whatever way inside the app. If the game is over the server is told,
    * but only if it is on this device for good: otherwise the server keeps the game for its seven days, and
@@ -66,11 +66,12 @@ export function useSavedGame(gameId: string, kept: Kept): SavedGame {
     id: isSaved || now === 'here' ? id : null,
     save: async (link) => {
       const src = friendSource(link, kept);
-      if (!src) return;
+      if (!src) return true;
       // With no database it is here until the page closes, and maybe longer: nothing to rely on.
       const durable = getStore().kind === 'indexeddb';
       const saved = await gameSaver.observe(link, src);
       setNow(saved ? (durable ? 'saved' : 'here') : isWaiting(id) ? 'waiting' : null);
+      return (saved !== null && durable) || isStashed(id);
     },
     leave: (link) => {
       if (isSaved && getStore().kind === 'indexeddb') link.tellSaved();

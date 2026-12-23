@@ -75,8 +75,11 @@ export default function FriendGamePage({
       )}
       onGone={saved.leave}
       onOver={(link) => {
-        // Not before: if the page goes while it is being saved, Friends still leads to the result.
-        void saved.save(link).then(() => keepGame(group.secret, gameId, { seenEnd: true }));
+        // Not before, nor if it could be kept nowhere: Friends still leads to the result, while the server
+        // has it.
+        void saved.save(link).then((safe) => {
+          if (safe) keepGame(group.secret, gameId, { seenEnd: true });
+        });
       }}
       onClosed={() => keepGame(group.secret, gameId, null)}
       onReview={saved.id ? () => setReviewing(true) : undefined}

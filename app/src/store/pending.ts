@@ -108,8 +108,13 @@ export function pruneStash(keep: number, ls: Storage | null = storage()): void {
 
 /** Is this game waiting for the store? */
 export function isWaiting(id: string, ls: Storage | null = storage()): boolean {
+  return held.has(id) || isStashed(id, ls);
+}
+
+/** Is there a copy of this game that outlives the page? One can be waiting in memory alone. */
+export function isStashed(id: string, ls: Storage | null = storage()): boolean {
   try {
-    return held.has(id) || !!ls?.getItem(PENDING_PREFIX + id);
+    return !!ls?.getItem(PENDING_PREFIX + id);
   } catch {
     return false;
   }
