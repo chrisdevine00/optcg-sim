@@ -108,7 +108,7 @@ describe('a spot for a floating box', () => {
   type Box = { x: number; y: number; w: number; h: number };
   type Q = Omit<
     Parameters<typeof besideSpot>[0],
-    'at' | 'hard' | 'busy' | 'soft' | 'board' | 'rects'
+    'at' | 'hard' | 'busy' | 'soft' | 'moving' | 'board' | 'rects'
   > & {
     at: Box;
     /** On the cards of the hand, and elsewhere on the board. */
@@ -116,6 +116,8 @@ describe('a spot for a floating box', () => {
     signs?: Box[];
     /** The hand card under the finger: also one of the busy. */
     lifted?: Box[];
+    /** Hand cards on their way up or down: also among the busy. */
+    moving?: Box[];
     hard: Box[];
     busy: Box[];
     soft: Box[];
@@ -125,7 +127,7 @@ describe('a spot for a floating box', () => {
   const page = (b: Box) => ({ x: b.x + 30, y: b.y + 20, width: b.w, height: b.h }) as DOMRect;
   const on =
     (find: typeof besideSpot) =>
-    ({ at, hard, busy, soft, marks = [], signs = [], lifted = [], ...q }: Q) =>
+    ({ at, hard, busy, soft, marks = [], signs = [], lifted = [], moving = [], ...q }: Q) =>
       find({
         ...q,
         rects: (sel) =>
@@ -135,6 +137,7 @@ describe('a spot for a floating box', () => {
         hard: hard.map(page),
         busy: busy.map(page),
         soft: soft.map(page),
+        moving: moving.map(page),
       });
   const beside = on(besideSpot);
   const centre = on(centreSpot);
@@ -340,6 +343,16 @@ describe('a spot for a floating box', () => {
     expect(beside({ ...base, keep, busy: [card], lifted: [card] })).toBe(keep);
     expect(over(beside({ ...base, keep, busy: [card] }), card)).toBe(false);
     expect(over(beside({ ...base, busy: [card], lifted: [card] }), card)).toBe(false);
+  });
+
+  it('holds still while a card the finger has left slides back down through it', () => {
+    const keep = { left: 10, top: 10 };
+    const card = { x: 100, y: 180, w: 80, h: 120 };
+    const mark = { x: 110, y: 165, w: 60, h: 18 };
+    const q = { ...base, keep, busy: [card], marks: [mark] };
+    expect(beside({ ...q, moving: [card] })).toBe(keep);
+    // It stops there: now the box makes way.
+    expect(over(beside(q), card)).toBe(false);
   });
 
   it('at the midline: over the opponent’s side when there is room', () => {

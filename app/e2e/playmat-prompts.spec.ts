@@ -219,7 +219,9 @@ for (const [name, size] of BOTH) {
     await touch(counter);
     await expect(page.getByTestId('battle-result')).toBeVisible();
     await onMat(page, [mine, theirs, counter]);
-    // It is beside the attacked card, not in a corner.
+    // It is beside the attacked card, not in a corner, and stays there as the tapped card, which the
+    // finger has left, slides back down through it (half a second later).
+    await page.waitForTimeout(1200);
     const p = await box(prompt(page));
     const l = await box(mine);
     const gap = Math.hypot(

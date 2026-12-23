@@ -45,6 +45,8 @@ export type FindSpot = (c: {
   keep: Spot | null;
   /** Cards may still be on their way (the hand slides, one is raised). */
   settling: boolean;
+  /** The hand's cards that are on their way up or down now: where they are says nothing yet. */
+  moving: DOMRect[];
   /** It may be made lower (`maxH`): its body scrolls. */
   shrinks: boolean;
 }) => Spot;
@@ -55,6 +57,16 @@ const BUSY =
 /** Kept clear when a full-height place allows it (the turn and phase words), never at the cost of
  *  a shorter box or a covered card. */
 const SOFT = '.mid-turn';
+
+/** Its own move up or down, not what glows on it. (`transitionend` places the box again.) */
+const moves = (card: Element) =>
+  card
+    .getAnimations()
+    .some(
+      (a) =>
+        a.playState === 'running' &&
+        (a as Partial<CSSTransition>).transitionProperty === 'transform',
+    );
 
 /** Sent on the board when a placed box takes or changes its place. */
 export const MOVED = 'beside-moved';
@@ -145,9 +157,13 @@ export function useBeside(
         // (Not a place it only had while the hand was still sliding in.)
         const keep = settling ? before : last.current;
         const [busy, soft] = [rects(BUSY), rects(`${SOFT}, .bc`)];
-        const at = r;
-        const c = { w, h, board: o, at, hard, busy, soft, rects, bounds, keep, settling, shrinks };
-        pick = find(c);
+        const moving = [...board.querySelectorAll('.bc[data-zone="hand"]')]
+          .filter(moves)
+          .map((b) => b.getBoundingClientRect());
+        pick = find({
+          ...{ w, h, board: o, at: r, hard, busy, soft, rects, bounds, keep, settling, shrinks },
+          moving,
+        });
         // (Moved out of the way of a card that rises: it stays there, however the card swings.)
         before &&= pick;
         side.current = { subject, i: -1 };

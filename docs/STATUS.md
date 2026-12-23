@@ -7,19 +7,20 @@
 
 ## Playmat mode (2026-12-23, built, not pushed)
 
-A game screen with no side panel, for touch play on an iPad (DECISIONS 2026-12-22 and 2026-12-23; board.md §6.5). Design: `docs/superpowers/specs/2026-12-22-playmat-mode-design.md`; plan: `docs/superpowers/plans/2026-12-22-playmat-mode.md`. It is on branch `claude/playmat-mode-d46683`, with `main` up to `b571a04b` (the side panel's stack) merged in. Nothing of it is on GitHub.
+A game screen with no side panel, for touch play on an iPad (DECISIONS 2026-12-22 and 2026-12-23; board.md §6.5). Design: `docs/superpowers/specs/2026-12-22-playmat-mode-design.md`; plan: `docs/superpowers/plans/2026-12-22-playmat-mode.md`. It is on branch `claude/playmat-mode-d46683`, with `main` up to `b571a04b` (the side panel's stack) merged in. It is pushed, with a PR open (chrisdevine00/optcg-sim#1), and not merged.
 
 **Built:** the mat sideways and upright, the plate, the ≡ menu, the log, floating prompts and the sheet, press and hold, Watch with its drawer, turning the iPad during a game, and the default for touch tablets. Cards are 104 px wide at 1180 × 820 (83 in the normal layout) and 167 px at 1024 × 1473 (94). Some changes reach the normal layout as well: a running game asks before it is left, key hints follow the last input (a touch hides them), and at Step pace the AI answers your attack.
 
 **Tests** (all local):
 - On `687ae5ad`, the last code commit, after the final review's fixes: 720p browser suite 846 passed, 40 skipped, 0 failed; the `mat-keys` project 10 passed, 1 skipped; Safari's engine (WebKit) on an emulated iPad, 4 passed; every unit test in the repo, 59,413 passed, 0 failed; typecheck, lint and build clean. The Play route is 220.3 KB gzip (cap 222).
 - On `15e9582d`, before those fixes: the full 1080p browser project, 423 passed, 454 skipped, 0 failed. Not run again since.
-- **Not run:** CI, and a real iPad or the iOS Simulator. Safe areas, the Apple Pencil and most touches were emulated in Chromium.
+- After the fix for the prompt that jumped (the PR's first CI failure): the mat's, keyboard and drag specs, 328 passed, 2 skipped; WebKit, 4 passed; unit tests, 59,414 passed; build clean, Play 220.4 KB. CI runs the full browser suite.
+- **Not run:** a real iPad or the iOS Simulator. Safe areas, the Apple Pencil and most touches were emulated in Chromium.
 
 **Open:**
 - [ ] The iPad check in the iOS Simulator. It waits for Xcode's setup on this Mac. To look at: the safe areas, the default (also with a trackpad), press and hold in Safari (by finger and with a Pencil), scrolling a list under a held finger, and prompts that move after a tap.
 - [x] The visual baselines, remade on Linux (run 51368773579) and each changed image read: four new ones (screens 16 to 19) and `14-settings` for the new switch. The other 11 changed images come from work already on main: the side panel stack (01, 03, 07, 08; `08-study` failed the nightly of 2026-12-23), the inspector without its Esc hint and the OP-17 name's apostrophe (02), and the P-055 text (12).
-- [ ] The owner's answer: large Android tablets on (as now), or iPads only.
+- [x] Large Android tablets stay on (owner, 2026-12-23).
 - [x] Pushed, with a PR open (chrisdevine00/optcg-sim#1, 2026-12-23). Not to be merged before the iPad check.
 - [ ] Friend play passes `playmat` when its route lands.
 

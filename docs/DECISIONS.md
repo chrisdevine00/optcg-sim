@@ -2,6 +2,12 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-23 — A prompt on the mat waits for a moving hand card to stop
+
+- **Context:** the PR's first CI failure (`playmat-prompts.spec.ts`, 208 px between the prompt and the Leader). After a tap on a Counter, the card the finger had left slid back down through the defense prompt. The prompt took it for a card in its way and jumped 340 px, about half a second after the tap. The test passed only when it measured before that.
+- **Decision:** while a hand card's own slide is running, neither the card nor its marks move a prompt (`moving` in `app/src/play/game/beside.ts`, read by `app/src/play/mat/place.ts`). The prompt is placed again when the slide ends. The normal layout has its own placement and does not change.
+- **Tests:** a unit test in `app/test/mat-place.test.ts`; the e2e test now measures after the slide.
+
 ## 2026-12-23 — At Step pace the opponent waits only in its own turn
 
 - **Context:** a whole game played on the mat stopped when the player attacked at Step pace. After the AI's own turn it was still held for a "Next move", and the player's turn has no such button, so the AI never answered the attack. The normal layout had the same fault, and `main` has the same code.
@@ -12,13 +18,13 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 
 - **Context:** the visual specs block card art from the network, but the card backs and the DON!! front are shipped with the app, so they would be drawn in a baseline image.
 - **Decision:** `app/e2e/visual/playmat.spec.ts` (screens 16 to 19) blocks `card-backs/` as well, so its baselines will hold no Bandai art. The older baselines do show those images and were left alone.
-- **No baselines yet:** a CI workflow makes them on Linux, so they need a push, and that needs the owner's OK. Until then these specs skip and compare nothing.
+- **The first baselines** were made on Linux and committed on 2026-12-23 (run 51368773579).
 
 ## 2026-12-23 — Playmat mode is on by default on touch tablets, and the keyboard specs run on the mat too
 
 - **Context:** the owner asked for the mode to be on by default on touch iPads. The spec's formula (touch points, and a short screen side of 700 px or more) would also turn it on for a laptop with a touch screen, which is played with its mouse.
 - **Decision:** it is on when the device has touch points, its short screen side is 700 px or more, and its main pointer is not a mouse. An iPad skips the last condition, because one with a trackpad may answer as a mouse does (`defaultPlaymatMode` in `app/src/art/playmatMode.ts`). The default is not stored. Once the player uses the switch, their choice is stored and always wins.
-- **Large Android tablets are on too,** as the spec's formula says. The owner has been asked whether to limit it to iPads and has not answered yet; it is one condition.
+- **Large Android tablets are on too,** as the spec's formula says. The owner was asked whether to limit it to iPads and kept it as it is (2026-12-23, answered in the lead session).
 - **Tests:** a Playwright project, `mat-keys`, runs the keyboard and focus specs once more with the mode on, so CI checks both layouts. Older specs about the side panel store the mode off.
 - **Not checked on a real iPad:** what it reports, also with a trackpad. An iPad whose zoomed screen is under 700 px on its short side gets the side panel.
 - **Rejected:** the spec's formula alone (it turns touch laptops on).

@@ -84,7 +84,7 @@ const cover = (a: Rect, b: Rect, pad = 0) =>
  */
 const finder =
   (over: boolean): FindSpot =>
-  ({ w, h, board, bounds, keep, rects, settling, shrinks, ...page }) => {
+  ({ w, h, board, bounds, keep, rects, settling, moving, shrinks, ...page }) => {
     const local = (b: DOMRect) => ({
       x: b.x - board.x,
       y: b.y - board.y,
@@ -113,13 +113,14 @@ const finder =
       b.x >= x0 + EDGE && b.y >= y0 + EDGE && b.x + w <= right - EDGE && b.y + b.h <= foot - EDGE;
     // It holds still, unless it would now cover what it must not, a card to be tapped (a hand that
     // has just been shown), or a mark that another place leaves clear. What only passes by does not
-    // move it: the card under the finger, and a mark on its way up.
+    // move it: the card under the finger, and a card or a mark on its way up or down.
     let least = Infinity;
     if (keep) {
-      const up = rects(LIFTED).map(local);
+      const up = [...rects(LIFTED), ...moving].map(local);
       const rest = busy.filter((x) => !up.some((u) => u.x === x.x && u.y === x.y));
       const b = { x: keep.left, y: keep.top, w, h: Math.min(h, keep.maxH ?? h) };
-      if (inside(b) && clear(b, never) && clear(b, rest)) least = hides(b, !settling);
+      if (inside(b) && clear(b, never) && clear(b, rest))
+        least = hides(b, !settling && moving.length === 0);
       if (least === 0) return keep;
     }
     const cx = at.x + at.w / 2;
