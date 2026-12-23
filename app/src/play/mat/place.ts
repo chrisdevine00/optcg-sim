@@ -179,11 +179,14 @@ export const centreSpot = finder(true);
 export const resultSpot: FindSpot = (c) =>
   centreSpot({ ...c, busy: [], soft: [], rects: () => [], keep: null });
 
-/** The mat's preview: over the opponent's side, at the end away from the card it shows. */
-export function matDock(mat: MatRects, card: DOMRect | null): Rect {
+/**
+ * The mat's preview: over the opponent's side, at the end away from the card it shows, or from Watch's
+ * open drawer.
+ */
+export function matDock(mat: MatRects, card: DOMRect | null, drawer = false): Rect {
   const { hold, menu, plate } = mat;
   const w = 320;
   const y = menu.y + menu.h + 4;
-  const right = !card || card.x + card.width / 2 < hold.x + hold.w / 2;
+  const right = !drawer && (!card || card.x + card.width / 2 < hold.x + hold.w / 2);
   return { x: right ? hold.x + hold.w - w : hold.x, y, w, h: plate.y - 4 - y };
 }

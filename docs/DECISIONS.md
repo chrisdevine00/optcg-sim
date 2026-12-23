@@ -2,6 +2,15 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-22 — Watch the AI plays on the mat, with its panel as a drawer
+
+- **Context:** the owner's scope for playmat mode is every game: against the AI, hotseat, Watch and friend play. Watch always has its panel in the rail, and a panel in the rail kept the mat off.
+- **Decision:** Watch enters the mode. The plate has Next move and Play while the game is stopped, and Pause while it runs; the last move's row has the move and its reason. The panel is the same one, mounted once: with the mat on its rail is a drawer, 380 px wide, at the right over the opponent's side and above the plate, opened by "Reasons" or by the last move's row. There Next move stays in reach, and an iPad's keyboard, which comes from below, leaves the note in sight. What the plate has (Play, Pause, Next move) is not in the drawer too.
+- **The result** is in the middle, with Watch it again, New game, new seed, Change decks and Home. The drawer closes as the game ends, and while it is open its own buttons stand for the result's.
+- **Not on the mat:** the menu's Rewind, Forward and Concede (a watched game has no moves of the player's own), and the battle's numbers panel (Watch never had it).
+- **If the mat's controls do not load,** or the window is too small, Watch is as it was, panel in the rail.
+- **Rejected:** a second, smaller panel for the mat (two copies of the notes and the picked decision to keep alike); a full-height drawer (it covers the plate's buttons); the drawer in the lower half (the keyboard covers it).
+
 ## 2026-12-22 — A running game asks before it is left (owner)
 
 - **Context:** Home and New game left a running game at once, and nothing resumes an unfinished one. On an iPad both are one tap away in the playmat's menu, beside items used all the time.

@@ -402,6 +402,11 @@ function GameMenu({
     ['New game', g.onNewGame],
     ...(mat ? [['Leave the game (Home)', g.onHome] as [string, () => void]] : []),
   ];
+  // (On the mat; a watched game has no moves of the player's own.)
+  const shown =
+    mat && g.ctl.watching
+      ? items.filter(([label]) => !/^(Rewind|Back to|Forward|Concede)/.test(label))
+      : items;
   return (
     <>
       <div className="click-away" onClick={onClose} aria-hidden="true" />
@@ -430,7 +435,7 @@ function GameMenu({
         }}
       >
         <div role="menu" aria-label="Game menu">
-          {items.map(([label, run, disabled]) => (
+          {shown.map(([label, run, disabled]) => (
             <button
               key={label}
               type="button"

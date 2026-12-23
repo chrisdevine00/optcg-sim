@@ -79,6 +79,7 @@ import type { Dialogs } from './Dialogs.tsx';
 import { LoadFailed, Modal } from './Modal.tsx';
 import { ChoreBar } from './ChoreBar.tsx';
 import { SmallScreen } from './SmallScreen.tsx';
+import type { WatchOnMat } from '../../watch/playback.ts';
 
 /**
  * A tablet in portrait narrower than the board (an 11-inch iPad is 834 px, a mini 744): while a
@@ -241,6 +242,7 @@ export function Game({
   tutorialSlot,
   drillSlot,
   playmat = false,
+  watch,
 }: {
   ctl: GameController;
   onNewGame: () => void;
@@ -270,6 +272,8 @@ export function Game({
   drillSlot?: React.ReactNode;
   /** This screen may use playmat mode (a game: not a lesson, a review or a drill). */
   playmat?: boolean;
+  /** Watch the AI on the mat: its plate, and `studyRail` as a drawer that opens over it. */
+  watch?: WatchOnMat;
 }) {
   useSyncExternalStore(ctl.subscribe, ctl.getVersion);
   useFocusRescue();
@@ -277,11 +281,11 @@ export function Game({
   // The tutorial's step card needs the room, so its panel always has the tall geometry (WP6).
   const tutorialOn = !!ctl.config.tutorial;
   // Playmat mode: no rail. A panel that lives in the rail (a study panel, a lesson, a drill) keeps
-  // it, and so does a window too small for the mat (`L.matFallback`).
+  // it, and so does a window too small for the mat (`L.matFallback`). Watch's panel is a drawer there.
   const matMode = usePlaymatMode();
+  const matSwitch = playmat && !tutorialOn && !drillSlot;
   /** A game the player plays for themselves: not a lesson, a review or a drill. Leaving it asks. */
-  const ownGame = playmat && !studyRail && !tutorialOn && !drillSlot;
-  const matSwitch = ownGame;
+  const ownGame = matSwitch && !studyRail;
   const matWanted = matSwitch && matMode;
   const matControls = useMatControls();
   const Mat = typeof matControls === 'object' ? matControls : null;
@@ -519,7 +523,14 @@ export function Game({
   // End turn (owner, 2026-12-09; D2). A tablet in portrait keeps its panel beside the log.
   // On the mat every decision that is not on the plate floats (mat/place.ts), and so does the
   // result; a sheet can be put away to see what it covers.
-  const place = matOn && Mat ? Mat.placeFor(g) : null;
+  // (Nothing is asked in Watch; its open drawer has the result's buttons.)
+  const place = !(matOn && Mat)
+    ? null
+    : !studyRail
+      ? Mat.placeFor(g)
+      : view.result && !watch?.open
+        ? 'centre'
+        : 'plate';
   const sheetAway = place === 'sheet' && lookAway === decisionKey;
   const floatDec = place
     ? place !== 'plate' && !choring && !sheetAway
@@ -607,6 +618,18 @@ export function Game({
       if (to) to.focus();
       else focusDecision();
     });
+  };
+  /** Watch's panel, over the mat. Closed, it gives the focus back first: a note is then saved. */
+  const drawer = matOn && Mat ? watch : undefined;
+  const MatHead = Mat?.DrawerHead;
+  const openDrawer = (open: boolean, button?: HTMLElement) => {
+    if (open) rememberFocus(button);
+    else if (document.activeElement?.closest('.mat-drawer'))
+      (focusMemory.el?.isConnected
+        ? focusMemory.el
+        : document.querySelector<HTMLElement>('.mat-reasons')
+      )?.focus();
+    drawer?.setOpen(open);
   };
   function openDialog(kind: 'menu' | 'matlog', button: HTMLElement) {
     rememberFocus(button);
@@ -1037,7 +1060,7 @@ export function Game({
     }
     const inBoard = !!t?.closest('.board, .mat-sheet-cards');
     // (The mat's plate has some of the decision's buttons.)
-    const inDecision = !!t?.closest('#decision, .rail-rest, .mat-plate');
+    const inDecision = !!t?.closest('#decision, .rail-rest, .mat-plate, .mat-drawer');
     const scoped = inBoard || inDecision || t === document.body || !t;
     const zoneEl = t?.closest<HTMLElement>('[data-zone]');
     const zone = (t?.dataset.zone ?? zoneEl?.dataset.zone) as ZoneKey | undefined;
@@ -1350,7 +1373,8 @@ export function Game({
       case '.':
         e.preventDefault();
         // Watch the AI: the key works at any pace, like its button (it stops the game at each move).
-        if (ctl.config.mode === 'watch' && ctl.speed !== 'step') ctl.setSpeed('step');
+        if (drawer) Mat!.watchNext(ctl, drawer.playback);
+        else if (ctl.config.mode === 'watch' && ctl.speed !== 'step') ctl.setSpeed('step');
         else ctl.nextMove();
         return;
       case '[':
@@ -2267,7 +2291,11 @@ export function Game({
 
   // The preview's one place is in the rail, never over the board (layout.ts `dock`). With no rail
   // it is over the opponent's side, at the end away from its card.
-  const dockRect = !shown ? null : L.mat && Mat ? Mat.matDock(L.mat, anchorOf(shown)) : L.dock;
+  const dockRect = !shown
+    ? null
+    : L.mat && Mat
+      ? Mat.matDock(L.mat, anchorOf(shown), drawer?.open)
+      : L.dock;
 
   // WCAG 1.4.13 hoverable (M10 W5-1): a hover preview stays open while the pointer is inside its box, so
   // the pointer can travel from the card onto it. The dock itself takes no pointer events (it sits over
@@ -2412,27 +2440,33 @@ export function Game({
       ? 'From review'
       : null;
   const lastMove = lines.filter((l) => l.kind === 'move').at(-1);
-  const plate = matOn && Mat ? Mat.plateButtons(g, choring, commitLabel, commitDescribedBy) : null;
+  const plate = !(matOn && Mat)
+    ? null
+    : drawer
+      ? Mat.watchButtons(g, drawer.playback)
+      : Mat.plateButtons(g, choring, commitLabel, commitDescribedBy);
   // What the mat's prompt has besides its place on the board.
   const matFloat: Partial<FloatAt> =
     !Mat || !place
       ? {}
-      : Mat.matFloat(
-          g,
-          place,
-          floatAnchor,
-          <button type="button" className="btn" onClick={() => setLookAway(decisionKey)}>
-            See the board
-          </button>,
-          <Mat.SheetCards
-            g={g}
-            deco={deco}
-            focused={roving['spread'] ?? 0}
-            onFocusAt={(i) => setRoving((r) => ({ ...r, spread: i }))}
-            onCard={(h, e) => activate(h, e.detail === 0)}
-            onPreview={onPreview}
-          />,
-        );
+      : drawer
+        ? Mat.watchResult(drawer, g.onHome)
+        : Mat.matFloat(
+            g,
+            place,
+            floatAnchor,
+            <button type="button" className="btn" onClick={() => setLookAway(decisionKey)}>
+              See the board
+            </button>,
+            <Mat.SheetCards
+              g={g}
+              deco={deco}
+              focused={roving['spread'] ?? 0}
+              onFocusAt={(i) => setRoving((r) => ({ ...r, spread: i }))}
+              onCard={(h, e) => activate(h, e.detail === 0)}
+              onPreview={onPreview}
+            />,
+          );
   const decisionPanel = (float: FloatAt | undefined, rest?: { title?: string; text?: string }) => (
     <DecisionPanel
       float={float}
@@ -2442,7 +2476,7 @@ export function Game({
       parts={parts}
       focusSignal={focusSignal}
       bodyHidden={cmode === 'tall' && !rail.stacked}
-      plate={plate ? [plate.left.id, plate.right.id, 'rewind-btn', 'endturn-btn'] : undefined}
+      plate={plate ? [plate.left?.id, plate.right.id, 'rewind-btn', 'endturn-btn'] : undefined}
       {...(noted
         ? {
             ...(commitLabel !== undefined ? { commitLabel } : {}),
@@ -2501,7 +2535,8 @@ export function Game({
                   href="#study-rail"
                   onClick={(e) => {
                     e.preventDefault();
-                    document.getElementById('study-rail')?.focus();
+                    if (drawer) openDrawer(true);
+                    else document.getElementById('study-rail')?.focus();
                   }}
                 >
                   Skip to the side panel
@@ -2619,7 +2654,8 @@ export function Game({
                 oppThinking={ctl.thinking}
                 oppTier={ctl.tierOf(opp)[0]!.toUpperCase() + ctl.tierOf(opp).slice(1)}
                 arrow={arrow}
-                banner={banner}
+                // (Over a watched mat's plate it would hide the way back to the reasons.)
+                banner={drawer ? null : banner}
                 label={boardLabel}
                 rootRef={setBoardEl}
                 overlay={drag.overlay}
@@ -2630,11 +2666,15 @@ export function Game({
                   <Mat.MatPlate
                     rect={L.mat}
                     last={
-                      lastMove
-                        ? `${lastMove.actor ? `${names.player[lastMove.actor]}: ` : ''}${lastMove.text}`
-                        : null
+                      drawer
+                        ? (cap?.move ?? null)
+                        : lastMove
+                          ? `${lastMove.actor ? `${names.player[lastMove.actor]}: ` : ''}${lastMove.text}`
+                          : null
                     }
-                    thinking={consideringWords(g) ?? (ctl.thinking ? thinkingWords : null)}
+                    thinking={
+                      drawer ? null : (consideringWords(g) ?? (ctl.thinking ? thinkingWords : null))
+                    }
                     g={g}
                     chips={<GameChips rewound={ctl.session.rewound} puzzle={puzzleChip} />}
                     {...plate!}
@@ -2642,7 +2682,14 @@ export function Game({
                     onCommitIntent={onCommitIntent}
                     menuOpen={dialog?.kind === 'menu'}
                     onMenu={(b) => openDialog('menu', b)}
-                    onLog={(b) => openDialog('matlog', b)}
+                    onLog={(b) => (drawer ? openDrawer(!drawer.open, b) : openDialog('matlog', b))}
+                    watch={
+                      drawer && {
+                        why: cap?.why ?? '',
+                        open: drawer.open,
+                        button: Mat.reasonsPlace(L),
+                      }
+                    }
                     note={noted && !floatDec ? <BlunderNote g={g} /> : null}
                   />
                   <Mat.MatNotes g={g} why={why?.text ?? null} board={boardEl} />
@@ -2650,30 +2697,48 @@ export function Game({
               )}
               <div
                 className={
-                  matOn
-                    ? `rail mat-rail${input.keys ? ' keys' : ''}`
-                    : rail.stacked
-                      ? 'rail stacked'
-                      : 'rail'
+                  drawer
+                    ? 'rail mat-drawer'
+                    : matOn
+                      ? `rail mat-rail${input.keys ? ' keys' : ''}`
+                      : rail.stacked
+                        ? 'rail stacked'
+                        : 'rail'
                 }
+                {...(drawer
+                  ? { role: 'dialog', 'aria-label': 'Reasons and notes', inert: !drawer.open }
+                  : {})}
                 style={
-                  matOn
-                    ? undefined
-                    : {
-                        left: rail.x,
-                        top: rail.y,
-                        width: rail.w,
-                        height: rail.h,
-                        ['--dec-w' as string]: `${rail.decW}px`,
-                      }
+                  drawer
+                    ? Mat!.drawerPlace(L)
+                    : matOn
+                      ? undefined
+                      : {
+                          left: rail.x,
+                          top: rail.y,
+                          width: rail.w,
+                          height: rail.h,
+                          ['--dec-w' as string]: `${rail.decW}px`,
+                        }
                 }
               >
+                {/* (Before the panel, which stays mounted as it moves between the two places.) */}
+                {drawer && MatHead && (
+                  <PieceBoundary failed={() => null} onFail={matFailed}>
+                    <MatHead
+                      open={drawer.open}
+                      over={!!view.result}
+                      busy={!!dialog}
+                      onClose={() => openDrawer(false)}
+                    />
+                  </PieceBoundary>
+                )}
                 {studyRail ? (
                   <div
                     className="study-rail"
                     id="study-rail"
                     tabIndex={-1}
-                    style={{ top: logTop, height: rail.h - logTop }}
+                    style={drawer ? undefined : { top: logTop, height: rail.h - logTop }}
                   >
                     {studyRail}
                   </div>

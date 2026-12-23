@@ -7,7 +7,16 @@
 import { introWanted, leaderFacts, type VersusSide } from '../play/intro/wanted.ts';
 const VersusIntro = lazy(() => import('../play/intro/VersusIntro.tsx'));
 import { More } from '../shell/More.tsx';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ComponentProps,
+} from 'react';
 import type { AiTier } from '@optcg/ai';
 import { priorCardIds } from '@optcg/ai';
 import type { PlayerId } from '@optcg/engine';
@@ -38,6 +47,7 @@ import {
   type WatchChoice,
   type WatchHeader,
 } from './model.ts';
+import { playback, type Pace } from './playback.ts';
 import { actionWords, decisionRows, WatchPanel } from './WatchPanel.tsx';
 import '../play/play.css';
 import '../play/review/review.css';
@@ -130,6 +140,8 @@ export default function WatchRoute() {
   const [error, setError] = useState<string | null>(null);
   const [flags, setFlags] = useState<Map<number, Flag>>(new Map());
   const [copied, setCopied] = useState(false);
+  /** On the mat the panel is a drawer; it stays open as the board turns to the other side. */
+  const [open, setOpen] = useState(false);
   /** The game whose versus intro is on screen; it has not started yet. */
   const [intro, setIntro] = useState<GameController | null>(null);
 
@@ -146,6 +158,7 @@ export default function WatchRoute() {
         setSeed(s);
         setSide('p1');
         setFlags(new Map());
+        setOpen(false);
         // The address names this game, so a reload or a shared link sets it up again.
         // The intro is decided before the address is rewritten (it may carry intro=0).
         const withIntro = introWanted();
@@ -234,68 +247,51 @@ export default function WatchRoute() {
         return next;
       });
     return (
-      <Game
+      <WatchGame
         key={`${seed}:${side}`}
         ctl={ctl}
-        playmat
+        open={open}
+        setOpen={setOpen}
         onHome={() => {
           ctl.dispose();
           setCtl(null);
           navigate('/');
         }}
-        onNewGame={() => {
+        onRematch={() => begin(choice, seedNow())}
+        flags={flags}
+        setFlag={setFlag}
+        copied={copied}
+        onCopy={() => {
+          const text = notesText(header(), decisionRows(ctl), [...flags.values()]);
+          void navigator.clipboard?.writeText(text).then(
+            () => {
+              setCopied(true);
+              setTimeout(() => setCopied(false), 2000);
+            },
+            () => download(`watch-notes-${seed}.md`, text),
+          );
+        }}
+        onDownload={() =>
+          download(
+            `watch-${seed}.json`,
+            JSON.stringify(
+              watchFile(
+                header(),
+                decisionRows(ctl),
+                [...flags.values()],
+                ctl.session.exportRecord(),
+              ),
+              null,
+              1,
+            ),
+          )
+        }
+        onAgain={() => begin(choice, seed!)}
+        onNewSeed={() => begin({ ...choice, seed: undefined }, seedNow())}
+        onChange={() => {
           ctl.dispose();
           setCtl(null);
         }}
-        onRematch={() => begin(choice, seedNow())}
-        midCaption={() => {
-          const r = decisionRows(ctl).at(-1);
-          if (!r) return null;
-          return {
-            move: `${ctl.config.names[r.seat]}: ${r.text || actionWords(r)}`,
-            why: r.explanation?.claim ?? '',
-            mine: r.seat === ctl.me,
-          };
-        }}
-        studyRail={
-          <WatchPanel
-            ctl={ctl}
-            flags={flags}
-            setFlag={setFlag}
-            copied={copied}
-            onCopy={() => {
-              const text = notesText(header(), decisionRows(ctl), [...flags.values()]);
-              void navigator.clipboard?.writeText(text).then(
-                () => {
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 2000);
-                },
-                () => download(`watch-notes-${seed}.md`, text),
-              );
-            }}
-            onDownload={() =>
-              download(
-                `watch-${seed}.json`,
-                JSON.stringify(
-                  watchFile(
-                    header(),
-                    decisionRows(ctl),
-                    [...flags.values()],
-                    ctl.session.exportRecord(),
-                  ),
-                  null,
-                  1,
-                ),
-              )
-            }
-            onAgain={() => begin(choice, seed!)}
-            onNewSeed={() => begin({ ...choice, seed: undefined }, seedNow())}
-            onChange={() => {
-              ctl.dispose();
-              setCtl(null);
-            }}
-          />
-        }
       />
     );
   }
@@ -314,6 +310,51 @@ export default function WatchRoute() {
       />
       <Footer />
     </div>
+  );
+}
+
+/** The game and its panel: in the rail, or over the mat in playmat mode. */
+function WatchGame({
+  ctl,
+  open,
+  setOpen,
+  onHome,
+  onRematch,
+  ...panel
+}: {
+  /** The panel is open over the mat. */
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  onHome: () => void;
+  onRematch: () => void;
+} & Omit<ComponentProps<typeof WatchPanel>, 'playback' | 'pace' | 'setPace'>) {
+  useSyncExternalStore(ctl.subscribe, ctl.getVersion);
+  // The pace the game goes back to on Play is the last one chosen.
+  const [pace, setPace] = useState<Pace>(ctl.speed === 'step' ? 0.5 : ctl.speed);
+  if (ctl.speed !== 'step' && ctl.speed !== pace) setPace(ctl.speed);
+  const controls = playback(ctl, pace);
+  const { onAgain, onNewSeed, onChange } = panel;
+  return (
+    <Game
+      ctl={ctl}
+      playmat
+      onHome={onHome}
+      onNewGame={onChange}
+      onRematch={onRematch}
+      midCaption={() => {
+        const r = decisionRows(ctl).at(-1);
+        if (!r) return null;
+        return {
+          move: `${ctl.config.names[r.seat]}: ${r.text || actionWords(r)}`,
+          why: r.explanation?.claim ?? '',
+          mine: r.seat === ctl.me,
+        };
+      }}
+      watch={{ playback: controls, open, setOpen, onAgain, onNewSeed, onChange }}
+      studyRail={
+        <WatchPanel ctl={ctl} {...panel} playback={controls} pace={pace} setPace={setPace} />
+      }
+    />
   );
 }
 

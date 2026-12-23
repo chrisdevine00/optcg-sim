@@ -488,8 +488,13 @@ test('the page covers the whole screen only while the mat is on', async ({ page 
 test('screens that need the rail keep it', async ({ page }) => {
   await page.addInitScript(() => window.localStorage.setItem('optcg.playmat.v1', 'on'));
   await page.setViewportSize(SIDEWAYS);
-  await page.goto('./watch?start=1&seed=3');
-  await expect(page.getByTestId('watch-panel')).toBeVisible({ timeout: 30_000 });
+  await serveArt(page);
+  await page.goto('./tutorial?restart=1');
+  await expect(page.getByRole('application', { name: /^Game board/ })).toBeVisible({
+    timeout: 30_000,
+  });
+  await page.waitForTimeout(500);
+  await expect(page.locator('.rail')).toBeVisible();
   await expect(page.locator('.mat-plate')).toHaveCount(0);
 });
 
@@ -981,8 +986,8 @@ for (const [name, size] of [
 test('screens that keep their rail do not offer the switch', async ({ page }) => {
   await page.setViewportSize(SIDEWAYS);
   await serveArt(page);
-  await page.goto('./watch?start=1&seed=3');
-  await expect(page.getByTestId('watch-panel')).toBeVisible({ timeout: 30_000 });
+  await page.goto('./tutorial?restart=1');
+  await expect(menuButton(page)).toBeVisible({ timeout: 30_000 });
   await openMenu(page);
   await expect(matSwitch(page)).toHaveCount(0);
 });

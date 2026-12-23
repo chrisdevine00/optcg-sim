@@ -1,8 +1,9 @@
 /* What the game takes from this chunk besides the plate (Game.tsx, `Mat`). */
 export { besideSpot, matAnchor, matDock, placeFor } from './place.ts';
-export { endTurnWaits, plateButtons } from './plate.ts';
+export { endTurnWaits, plateButtons, watchButtons, watchNext } from './plate.ts';
 export { matFloat, SheetCards } from './MatSheet.tsx';
 export { MatNotes } from './MatNotes.tsx';
+export { DrawerHead, drawerPlace, reasonsPlace, watchResult } from './MatWatch.tsx';
 
 /**
  * The rail's jobs in playmat mode: the menu button in the corner and, on the midline, the last move
@@ -22,11 +23,18 @@ const SWAP_MS = 800;
 
 /**
  * End turn or Rewind where the last tap was for another button (Next move, Skip, Cancel): a second tap
- * on that one must not end the turn, so it waits a moment.
+ * on that one must not end the turn, so it waits a moment. So does Next move where Pause was.
  */
 function useSwapGuard(b: FootBtn): FootBtn {
   const [now, setNow] = useState({ id: b.id, waits: false });
-  if (now.id !== b.id) setNow({ id: b.id, waits: b.id === 'endturn-btn' || b.id === 'rewind-btn' });
+  if (now.id !== b.id)
+    setNow({
+      id: b.id,
+      waits:
+        b.id === 'endturn-btn' ||
+        b.id === 'rewind-btn' ||
+        (b.id === 'next-btn' && now.id === 'pause-btn'),
+    });
   useEffect(() => {
     if (!now.waits) return;
     const t = setTimeout(() => setNow((n) => ({ ...n, waits: false })), SWAP_MS);
@@ -51,6 +59,9 @@ function matchInMat(): string | null {
  */
 const KEYS = { role: 'application', 'aria-roledescription': 'decision actions' };
 
+/** (Watch has none at the left while it plays.) */
+const NONE: FootBtn = { label: '' };
+
 const at = (r: Rect) => ({ left: r.x, top: r.y, width: r.w, height: r.h });
 
 export function MatPlate({
@@ -67,6 +78,7 @@ export function MatPlate({
   left,
   onWhy,
   note,
+  watch,
 }: {
   rect: MatRects;
   /** The newest move, in a line; null before the first. */
@@ -85,21 +97,27 @@ export function MatPlate({
   /** The pointer or focus reached End turn (the blunder guard primes). */
   onCommitIntent?: (() => void) | undefined;
   /** Rewind, or Skip in the opponent's turn. */
-  left: FootBtn;
+  left: FootBtn | null;
   /** A tap on it while it is disabled asks why. */
   onWhy: (text: string) => void;
   /** The warning about ending the turn, above the button it is about. */
   note?: ReactNode;
+  /**
+   * Watch the AI: why the last move was made, and where the button is that opens the reasons, as the
+   * last move's row does (`onLog`).
+   */
+  watch?: { why: string; open: boolean; button: Rect } | undefined;
 }) {
   const main = useSwapGuard(right);
-  const side = useSwapGuard(left);
+  const side = useSwapGuard(left ?? NONE);
   const [from] = useState(matchInMat);
   useLayoutEffect(() => {
     if (from) document.querySelector<HTMLElement>(from)?.focus();
   }, [from]);
   // Also in the last move's place: what the next tap is for, and that the game is paused.
-  const status =
-    g.ctl.paused && !g.mine
+  const status = watch
+    ? null
+    : g.ctl.paused && !g.mine
       ? 'Paused'
       : g.ui.kind === 'don'
         ? 'Tap a lit card to give it 1 DON!!'
@@ -116,8 +134,9 @@ export function MatPlate({
           type="button"
           className="mat-last"
           data-testid="mat-last"
-          title="Open the event log"
+          title={watch ? 'Open the reasons and notes' : 'Open the event log'}
           aria-haspopup="dialog"
+          aria-expanded={watch?.open}
           onClick={(e) => onLog(e.currentTarget)}
         >
           {thinking ? (
@@ -132,29 +151,54 @@ export function MatPlate({
               <span aria-hidden="true">▸</span>
               <span className="mat-last-text">
                 <span className="sr-only">Last move: </span>
-                {last === null ? 'No moves yet' : <Arrows text={last} />}
+                {last === null ? (
+                  'No moves yet'
+                ) : watch?.why ? (
+                  <>
+                    <span className="mat-move">
+                      <Arrows text={last} />
+                    </span>{' '}
+                    <span className="mat-why">{watch.why}</span>
+                  </>
+                ) : (
+                  <Arrows text={last} />
+                )}
               </span>
             </>
           )}
         </button>
       </div>
-      <div
-        className="mat-btn mat-rewind"
-        {...KEYS}
-        aria-label={left.id === 'skip-btn' ? 'Skip' : 'Rewind'}
-        style={at(rect.rewind)}
-        onClick={() => side.title && onWhy(side.title)}
-      >
-        <FootButton
-          b={side.title ? { ...side, describedBy: 'rewind-why' } : side}
-          primary={false}
-        />
-        {side.title && (
-          <span id="rewind-why" className="sr-only">
-            {side.title}
-          </span>
-        )}
-      </div>
+      {watch && (
+        <button
+          type="button"
+          className="btn mat-btn mat-reasons"
+          style={at(watch.button)}
+          aria-haspopup="dialog"
+          aria-expanded={watch.open}
+          onClick={(e) => onLog(e.currentTarget)}
+        >
+          Reasons
+        </button>
+      )}
+      {left && (
+        <div
+          className="mat-btn mat-rewind"
+          {...KEYS}
+          aria-label={left.id === 'skip-btn' ? 'Skip' : watch ? 'Play' : 'Rewind'}
+          style={at(rect.rewind)}
+          onClick={() => side.title && onWhy(side.title)}
+        >
+          <FootButton
+            b={side.title ? { ...side, describedBy: 'rewind-why' } : side}
+            primary={false}
+          />
+          {side.title && (
+            <span id="rewind-why" className="sr-only">
+              {side.title}
+            </span>
+          )}
+        </div>
+      )}
       <div
         className="mat-btn mat-end"
         {...KEYS}

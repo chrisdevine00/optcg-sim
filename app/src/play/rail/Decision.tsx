@@ -63,7 +63,7 @@ export interface FootBtn {
   /** The sub-label repeats what the description says: show it, do not read it (L-SR23). */
   subSilent?: boolean;
 }
-interface Foot {
+export interface Foot {
   primary?: FootBtn;
   secondary?: FootBtn;
   /** Two equal buttons (Trigger, mulligan, first or second). */
@@ -90,6 +90,8 @@ export interface FloatAt {
   cards?: ReactNode;
   /** In the title row: the button that puts a sheet away, or the result's way home. */
   away?: ReactNode;
+  /** Other buttons than the decision's own (a watched game's result). */
+  foot?: Foot;
 }
 
 /** The current decision's title, for the rail while its prompt is on the board. */
@@ -146,7 +148,8 @@ export function DecisionPanel({
 }) {
   const headRef = useRef<HTMLHeadingElement>(null);
   const firstRef = useRef<HTMLDivElement>(null);
-  const base00 = contentFor(g);
+  const own = contentFor(g);
+  const base00 = float?.foot ? { ...own, foot: float.foot } : own;
   const onPlate = (b: FootBtn | undefined) => !!b?.id && !!plate?.includes(b.id);
   const base0: Content = plate
     ? {

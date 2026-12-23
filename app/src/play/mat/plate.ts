@@ -1,5 +1,7 @@
 /** What the midline plate's two buttons are now (MatPlate.tsx draws them). */
+import { speedLabel, type GameController } from '../game/controller.ts';
 import type { G } from '../game/ui.ts';
+import type { Playback } from '../../watch/playback.ts';
 import {
   cancelAim,
   donDone,
@@ -65,5 +67,55 @@ export function plateButtons(
     left: theirTurn
       ? { ...skipButton(g), label: 'Skip', more: ' to my decision' }
       : { ...rewind, disabled: !!noRewind, title: noRewind },
+  };
+}
+
+/** The panel's Next move. A flag holds the game also where it had stopped: it goes on from there. */
+export function watchNext(ctl: GameController, { next }: Playback): void {
+  if (ctl.paused) ctl.togglePause();
+  next();
+}
+
+/**
+ * While watching: Next move and Play while the game is stopped, Pause while it runs. Nothing is at the
+ * left that cannot be used.
+ */
+export function watchButtons(g: G, playback: Playback): { right: FootBtn; left: FootBtn | null } {
+  const { ctl, view } = g;
+  const step = ctl.speed === 'step';
+  const next: FootBtn = {
+    ...nextButton(g),
+    sub: 'then it stops again',
+    onClick: () => watchNext(ctl, playback),
+    disabled: false,
+  };
+  const wait = view.result
+    ? 'the game is over'
+    : ctl.skipping
+      ? 'skipping to the end'
+      : step && !ctl.stepWaiting && !ctl.paused
+        ? `the AI is ${ctl.thinking ? 'thinking' : 'moving'}`
+        : null;
+  const right = wait ? { ...next, disabled: true, reason: wait } : next;
+  if (view.result || ctl.skipping) return { right, left: null };
+  if (!step && !ctl.paused)
+    return {
+      right: {
+        ...pauseButton(g),
+        sub: `playing at ${speedLabel(ctl.speed)}`,
+        onClick: playback.pause,
+      },
+      left: null,
+    };
+  return {
+    right,
+    left: {
+      label: 'Play',
+      onClick: () => {
+        if (ctl.paused) ctl.togglePause();
+        if (step) playback.play();
+      },
+      id: 'play-btn',
+    },
   };
 }
