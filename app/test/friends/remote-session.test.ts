@@ -4,7 +4,16 @@
  * to the protocol (server/src/protocol.ts) when it sends moves.
  */
 import { SCRIPTS } from '@optcg/cards';
-import { ENGINE_VERSION, type Action, type Intent, type PlayerId } from '@optcg/engine';
+import {
+  ENGINE_VERSION,
+  type Action,
+  type GameState,
+  type Intent,
+  type PlayerId,
+  type PlayerSpec,
+  type ProjectedView,
+  type ViewCard,
+} from '@optcg/engine';
 import { describe, expect, it, vi } from 'vitest';
 import { internals } from '../../../engine/src/testing.ts';
 import type { GameServerMsg, SeatSnapshot } from '../../../server/src/protocol.ts';
@@ -15,6 +24,7 @@ import type { GameSession } from '../../src/session/index.ts';
 import { cardMap, lookup, metaDecks } from '../support.ts';
 import {
   HELLO,
+  NAMES,
   other,
   playOn,
   positions,
@@ -64,6 +74,78 @@ function tries(game: GameSession, seat: PlayerId): Intent[] {
   }
   return [...out, ...actions.map(({ player: _p, intentId: _i, ...a }) => a as Intent)];
 }
+
+/**
+ * What the simulated view `here` says otherwise than the server's (`there`). It may say that it does not
+ * know: a face-down card, or no decision, answers or looked-at cards. A card that moved on the way has a
+ * new handle in each, so handles not in `before` are only counted as new.
+ */
+function untrue(before: ProjectedView, there: ProjectedView, here: ProjectedView) {
+  const known = new Set(JSON.stringify(before).match(/h[0-9a-f]{12}/g));
+  const named = <T>(x: T): T =>
+    JSON.parse(JSON.stringify(x).replace(/h[0-9a-f]{12}/g, (h) => (known.has(h) ? h : 'new'))) as T;
+  const [a, b] = [named(there), named(here)];
+  const wrong: string[] = [];
+  let unknown = 0;
+  const same = (what: string, x: unknown, y: unknown) => {
+    if (JSON.stringify(x) !== JSON.stringify(y))
+      wrong.push(`${what}: ${JSON.stringify(y)}, not ${JSON.stringify(x)}`);
+  };
+  const cards = (what: string, x: readonly ViewCard[], y: readonly ViewCard[]) => {
+    same(`${what}, how many`, x.length, y.length);
+    x.forEach((c, i) => {
+      const mine = y[i];
+      if (mine?.card === null && c.card !== null) {
+        unknown++;
+        same(`${what} ${i}`, { ...mine, handle: '', card: null }, FACE_DOWN);
+      } else same(`${what} ${i}`, c, mine);
+    });
+  };
+  for (const p of SEATS)
+    for (const z of Object.keys(a.zones[p]) as (keyof ProjectedView['zones']['p1'])[])
+      cards(`${p}.${z}`, a.zones[p][z], b.zones[p][z]);
+  cards('resolving', a.resolving, b.resolving);
+  if (
+    b.decision === null &&
+    a.decision !== null &&
+    !['block', 'counter'].includes(a.decision.kind)
+  ) {
+    unknown++;
+    same('actions', [], b.actions);
+    same('looking', [], b.looking);
+  } else {
+    same('decision', a.decision, b.decision);
+    same('looking', a.looking, b.looking);
+    const offered = new Set(a.actions.map((x) => JSON.stringify(x)));
+    for (const x of b.actions)
+      if (!offered.has(JSON.stringify(x))) wrong.push(`offers ${JSON.stringify(x)}`);
+    // It may miss only what a card it does not know could do.
+    const mine = new Set(b.actions.map((x) => JSON.stringify(x)));
+    for (const x of a.actions)
+      if (!mine.has(JSON.stringify(x)) && !JSON.stringify(x).includes('"new"'))
+        wrong.push(`misses ${JSON.stringify(x)}`);
+  }
+  const rest = ({
+    zones: _z,
+    resolving: _r,
+    decision: _d,
+    actions: _a,
+    looking: _l,
+    ...x
+  }: ProjectedView) => x;
+  same('the rest', rest(a), rest(b));
+  return { wrong, unknown };
+}
+const FACE_DOWN = {
+  handle: '',
+  card: null,
+  rested: false,
+  faceUp: false,
+  don: 0,
+  power: null,
+  cost: null,
+  keywords: [],
+};
 
 // ---------------------------------------------------------------------------------------------
 // What it shows
@@ -260,7 +342,7 @@ describe('questions about the seat’s own moves', () => {
   });
 
   it('simulate agrees with the server about every defense, or says it does not know', () => {
-    const met = { defenses: 0, unknown: 0, damage: 0, ko: 0 };
+    const met = { defenses: 0, unknown: 0, damage: 0, ko: 0, veiled: 0 };
     for (let seed = 0; seed < 30; seed++) {
       const game = serverGame(seed);
       playOn(game, seed + 1, (g) => {
@@ -279,8 +361,9 @@ describe('questions about the seat’s own moves', () => {
           const { view: _v, ...rest } = here;
           const { view, ...expected } = server;
           expect(rest, what).toEqual(expected);
-          for (const z of ['leader', 'characters'] as const)
-            expect(here.view.zones[seat][z], what).toEqual(wire(view.zones[seat][z]));
+          const { wrong, unknown } = untrue(g.view(seat), view, here.view);
+          expect(wrong, what).toEqual([]);
+          met.veiled += unknown;
           if (here.damage) met.damage++;
           met.ko += here.ko.length;
         }
@@ -291,6 +374,7 @@ describe('questions about the seat’s own moves', () => {
     expect(met.unknown).toBeLessThan(met.defenses / 10);
     expect(met.damage).toBeGreaterThan(300);
     expect(met.ko).toBeGreaterThan(5);
+    expect(met.veiled).toBeGreaterThan(20);
   });
 
   it('speaks the server’s handles, which are not the mirror’s own', () => {
@@ -340,17 +424,35 @@ describe('questions about the seat’s own moves', () => {
       ko: [],
       gameOver: false,
     });
-    // While the other player decides on something, the skeleton is opaque and holds no such record.
-    room.show(seat);
-    room.game.apply(seat, attack);
-    room.showAll();
-    const waiting = room.remote[seat];
-    if (room.game.decider() !== seat) {
-      expect(waiting.whyNot(seat, { type: 'endTurn' })).toEqual({
-        text: 'Your opponent is deciding right now.',
-      });
-      expect(waiting.whyNot(seat, { type: 'concede' })).toBeNull();
-    }
+  });
+
+  it('while the other player decides on a card, it says so, and can still concede', () => {
+    // ST01-006 is a Blocker, so p2 is asked about the attack.
+    const [deck, life] = [times(10, 'OP02-060'), times(2, 'OP02-060')];
+    const game = serverPosition({
+      turn: 5,
+      activePlayer: 'p1',
+      firstPlayer: 'p1',
+      p1: { leader: 'ST03-001', deck, life },
+      p2: { leader: 'ST04-001', characters: ['ST01-006'], deck, life },
+    });
+    const { actions, zones } = game.view('p1');
+    const attack = actions.find((a) => a.type === 'attack')!;
+    game.apply('p1', attack);
+    const room = new Room(game);
+    const { p1 } = room.remote;
+    expect(p1.decider()).toBe('p2');
+    expect(game.searchView('p1').skeleton.opaque).toBe(true);
+    const theirs = { text: 'Your opponent is deciding right now.' };
+    expect(p1.whyNot('p1', { type: 'endTurn' })).toEqual(theirs);
+    expect(p1.whyNot('p1', { type: 'giveDon', target: zones.p1.leader[0]!.handle })).toEqual(
+      theirs,
+    );
+    expect(p1.preview('p1', attack)).toBeNull();
+    expect(p1.whyNot('p1', { type: 'concede' })).toBeNull();
+    expect(p1.apply('p1', { type: 'concede', player: 'p1' })).toEqual({ ok: true });
+    room.take('p1');
+    expect(p1.over).toMatchObject({ result: { winner: 'p2' }, reason: 'rules' });
   });
 
   it('what the server offers is legal, whatever the mirror thinks', () => {
@@ -446,6 +548,129 @@ describe('a placeholder is never stated as a card', () => {
       expect(game.simulate(seat, [use]).ok).toBe(true);
       expect(remote.simulate(seat, [use])).toMatchObject({ error: 'Preview unavailable' });
     }
+  });
+
+  /** p1 attacks with its only Character (or its Leader), and p2 is asked for Counters. */
+  const defended = (
+    attacker: string | null,
+    p2: {
+      characters?: PlayerSpec['characters'];
+      hand?: string[];
+      life?: string[];
+      trash?: string[];
+    },
+    at: 'leader' | 'characters' = 'leader',
+    more: { deck?: string[] } = {},
+  ) => {
+    const game = serverPosition({
+      turn: 5,
+      activePlayer: 'p1',
+      firstPlayer: 'p1',
+      p1: { leader: 'ST03-001', characters: attacker ? [attacker] : [], deck, life },
+      p2: { leader: 'ST04-001', hand: [FILL], deck: more.deck ?? deck, life, ...p2 },
+    });
+    const { zones, actions } = game.view('p1');
+    const from = (attacker ? zones.p1.characters : zones.p1.leader)[0]!.handle;
+    const target = zones.p2[at][0]!.handle;
+    const attack = actions.find(
+      (a) => a.type === 'attack' && a.attacker === from && a.target === target,
+    )!;
+    const preview = [game.preview('p1', attack), new Room(game).remote.p1.preview('p1', attack)];
+    expect(preview[1]).toEqual(preview[0]);
+    game.apply('p1', attack);
+    while (game.autoSkip(true));
+    expect(game.view('p2').decision?.kind).toBe('counter');
+    return { game, p2: new Room(game).remote.p2 };
+  };
+  const end: Action = { type: 'endCounter', player: 'p2' };
+
+  it('the Life card about to be taken is not named, nor what it could do', () => {
+    const { game, p2 } = defended(null, { life: [...life, 'OP01-029'] });
+    const [there, here] = [game.simulate('p2', [end]), p2.simulate('p2', [end])];
+    expect(there.view.decision?.kind).toBe('trigger');
+    expect(here).toMatchObject({ ok: true, damage: there.damage, lifeAfter: there.lifeAfter });
+    expect([here.view.decision, here.view.actions]).toEqual([null, []]);
+    expect(JSON.stringify(here)).not.toMatch(/ST01-003|Karoo/);
+  });
+
+  it('a Life card trashed by [Banish] is face down in the trash, and a real one is not', () => {
+    const { game, p2 } = defended('P-045', { trash: [MIRROR_FILL], hand: [MIRROR_FILL] });
+    const { view, lifeAfter } = p2.simulate('p2', [end]);
+    expect(lifeAfter).toEqual(game.simulate('p2', [end]).lifeAfter);
+    const { trash, hand } = view.zones.p2;
+    expect(trash.map((c) => c.card).sort()).toEqual([MIRROR_FILL, null].sort());
+    expect(hand.map((c) => c.card)).toEqual([MIRROR_FILL]);
+  });
+
+  it('a search of the whole deck claims nothing about what is in it', () => {
+    // OP02-030: "[On K.O.] Play up to 1 green {Land of Wano} Character with a cost of 3 from your deck".
+    const { game, p2 } = defended(
+      'OP01-092',
+      { characters: [{ card: 'OP02-030', rested: true }] },
+      'characters',
+      { deck: [...deck, 'OP01-043', 'OP01-043'] },
+    );
+    const [there, here] = [game.simulate('p2', [end]), p2.simulate('p2', [end])];
+    expect(there.view.actions.filter((a) => a.type === 'pick')).toHaveLength(2);
+    expect(here).toMatchObject({ ok: true, ko: there.ko, damage: there.damage });
+    expect([here.view.decision, here.view.actions, here.view.looking]).toEqual([null, [], []]);
+    // The search itself, once it is asked, is the server's own: these cards are shown to the seat.
+    game.apply('p2', end);
+    const asked = new Room(game).remote.p2;
+    expect(asked.view('p2').decision?.kind).toBe('choose');
+    for (const intent of tries(game, 'p2'))
+      expect(asked.whyNot('p2', intent)).toEqual(game.whyNot('p2', intent));
+    for (const a of asked.view('p2').actions) {
+      const preview = asked.preview('p2', a);
+      if (preview) expect(preview).toEqual(game.preview('p2', a));
+      expect(asked.optionalCostPayable('p2', a) ?? true).toBe(true);
+    }
+  });
+
+  it('no question about a card that searches the deck rests on what is in it', () => {
+    // OP01-098: "[On Play] Reveal up to 1 [Artificial Devil Fruit SMILE] from your deck ...".
+    const game = serverPosition({
+      turn: 5,
+      activePlayer: 'p1',
+      firstPlayer: 'p1',
+      p1: {
+        leader: 'OP01-061',
+        hand: ['OP01-098', FILL],
+        deck: [...deck, 'OP01-116', 'OP01-116'],
+        life,
+        costArea: { active: 10, rested: 0 },
+      },
+      p2: { leader: 'ST04-001', deck, life },
+    });
+    let searched = false;
+    for (let i = 0; i < 8; i++) {
+      const { p1 } = new Room(game).remote;
+      const { actions, decision, looking } = game.view('p1');
+      searched ||= looking.length > 0;
+      if (i > 0 && decision?.kind === 'main') break;
+      for (const a of actions) {
+        const preview = p1.preview('p1', a);
+        if (preview) expect(preview).toEqual(game.preview('p1', a));
+        const payable = p1.optionalCostPayable('p1', a);
+        if (payable !== null) expect(payable).toBe(game.optionalCostPayable('p1', a));
+      }
+      for (const intent of tries(game, 'p1'))
+        expect(p1.whyNot('p1', intent)).toEqual(game.whyNot('p1', intent));
+      const next =
+        actions.find((a) => a.type === 'playCard' && i === 0) ??
+        actions.find((a) => a.type === 'pick' || (a.type === 'optional' && a.accept)) ??
+        actions[0]!;
+      game.apply('p1', next);
+    }
+    expect(searched).toBe(true);
+  });
+
+  it('fails loudly if it can no longer tell whether anything was left to chance', () => {
+    const game = serverGame(4);
+    playOn(game, 3, (g) => g.view(g.decider()!).decision?.kind === 'main');
+    const search = wire(game.searchView(game.decider()!));
+    const state = { ...internals(mirrorFrom(search, lookup)!), rng: 7 } as unknown as GameState;
+    expect(() => new Mirror(search, lookup, state).preview(search.actions[0]!)).toThrow('random');
   });
 
   it('a [Banish] attack is still previewed: nothing rests on which Life card goes', () => {
@@ -720,7 +945,7 @@ describe('a defense', () => {
     expect([p2.stopped, p2.unanswered]).toEqual([null, null]);
   });
 
-  it('never answers a later battle', () => {
+  it.each([false, true])('never answers a later battle (another Counter left: %s)', (more) => {
     const room = attacked({ hand: [FILL, FILL, FILL] }, 2);
     const { p2 } = room.remote;
     const counter: Action = {
@@ -729,7 +954,12 @@ describe('a defense', () => {
       target: leaderOf(room),
       player: 'p2',
     };
-    p2.applyMove('p2', [counter, end], 'def');
+    const [, second] = p2.view('p2').zones.p2.hand;
+    p2.applyMove(
+      'p2',
+      more ? [counter, { ...counter, card: second!.handle }, end] : [counter, end],
+      'def',
+    );
     // The connection drops, and by the time it is back another attack waits for Counters.
     const { game } = room;
     game.apply('p2', counter, 'def');
@@ -741,7 +971,8 @@ describe('a defense', () => {
     room.show('p2');
     expect(p2.view('p2').decision?.kind).toBe('counter');
     expect(room.acts('p2')).toHaveLength(1);
-    expect([p2.unanswered, p2.stopped]).toEqual([null, null]);
+    expect([p2.unanswered, p2.lost]).toEqual([null, null]);
+    expect(p2.stopped).toBe(more ? MOVE_STOPPED : null);
   });
 
   it('stops at a Counter that cannot be used any more', () => {
@@ -793,10 +1024,6 @@ describe('the extra done', () => {
     const { room, seat, remote } = asking(1);
     const [pick] = picks(room.game, seat);
     expect(remote.preview(seat, pick!)).toEqual(room.game.preview(seat, pick!));
-    expect(remote.simulate(seat, [pick!]).view.actions).toContainEqual({
-      type: 'done',
-      player: seat,
-    });
   });
 
   it('closes a choice that is still open with nothing left to pick, in the same move', () => {
@@ -1040,17 +1267,36 @@ describe('rewind', () => {
     expect(room.acts(seat)).toHaveLength(2);
   });
 
+  it('voids it when the count came back to the same number by other moves', () => {
+    const { room, seat, remote } = roomAt(6, atMain(3));
+    const give = remote.view(seat).actions.find((a) => a.type === 'giveDon')!;
+    remote.apply(seat, give, 'first');
+    room.take(seat);
+    remote.applyMove(seat, [give, give], 'second');
+    const { at } = remote.unanswered!;
+    room.drop(seat);
+    room.rewind(seat);
+    room.game.apply(seat, give, 'third');
+    expect(room.game.actionCount).toBe(at);
+    room.back(seat);
+    // Sent again, it would be taken as a move on a position its player has not seen.
+    expect(remote.unanswered).toBeNull();
+    expect(remote.lost).toMatchObject({ intentId: 'second', at });
+    expect(room.acts(seat)).toHaveLength(2);
+  });
+
   it('is asked of the other player, and the ask and its answer are shown', () => {
     const { room, seat, remote } = roomAt(6, atMain());
     remote.askRewind();
     expect(room.sent[seat]).toEqual([{ t: 'rewind-ask' }]);
     const them = room.remote[other(seat)];
-    const ask = () => room.tell(other(seat), { t: 'rewind-asked', by: 'Ana' });
+    const by = NAMES[seat];
+    const ask = () => room.tell(other(seat), { t: 'rewind-asked', by });
     ask();
-    expect(them.rewindAsked).toEqual({ by: 'Ana' });
+    expect(them.rewindAsked).toEqual({ by });
     // The same position sent again leaves it open.
     room.show(other(seat));
-    expect(them.rewindAsked).toEqual({ by: 'Ana' });
+    expect(them.rewindAsked).toEqual({ by });
     room.tell(other(seat), { t: 'rewind-answered', accept: false });
     expect([them.rewindAsked, them.rewindAnswered]).toEqual([null, { accept: false }]);
     ask();
@@ -1066,6 +1312,124 @@ describe('rewind', () => {
     expect(remote.rewindAnswered).toEqual({ accept: true });
     remote.askRewind();
     expect(remote.rewindAnswered).toBeNull();
+  });
+});
+
+describe('a lost connection', () => {
+  const giveOf = (remote: RemoteSession, seat: PlayerId) =>
+    remote.view(seat).actions.find((a) => a.type === 'giveDon')!;
+
+  it('an act that never arrived is still there to send again, unchanged, and is applied once', () => {
+    const { room, seat, remote } = roomAt(6, atMain(2));
+    const at = room.game.actionCount;
+    room.drop(seat);
+    remote.applyMove(seat, [giveOf(remote, seat), giveOf(remote, seat)], 'don');
+    room.back(seat);
+    const act = remote.unanswered!;
+    expect(act).toMatchObject({ intentId: 'don', at });
+    room.receive(seat, act);
+    // Twice, if the first came through after all.
+    room.receive(seat, act);
+    while (room.take(seat));
+    expect(room.game.actionCount).toBe(at + 2);
+    expect([remote.unanswered, remote.lost, remote.stopped]).toEqual([null, null, null]);
+  });
+
+  it('an act that was applied is answered by the state that `hello` brings', () => {
+    const { room, seat, remote } = roomAt(6, atMain(1));
+    remote.apply(seat, giveOf(remote, seat), 'don');
+    const act = remote.unanswered!;
+    room.drop(seat);
+    room.receive(seat, act);
+    room.back(seat);
+    expect([remote.unanswered, remote.lost, remote.stopped]).toEqual([null, null, null]);
+  });
+
+  it('a concede that never arrived is not taken for made because the game went on', () => {
+    const { room, seat, remote } = roomAt(6, atMain(1));
+    const waiter = other(seat);
+    const them = room.remote[waiter];
+    room.drop(waiter);
+    them.apply(waiter, { type: 'concede', player: waiter }, 'enough');
+    const act = them.unanswered;
+    remote.apply(seat, giveOf(remote, seat));
+    room.take(seat);
+    room.back(waiter);
+    expect(them.unanswered).toBeNull();
+    expect(them.lost).toEqual(act);
+    expect(them.lost?.action.type).toBe('concede');
+    expect(them.stopped).toBe(MOVE_STOPPED);
+    expect(them.over).toBeNull();
+    // It can be made again where the game stands now.
+    expect(them.apply(waiter, them.lost!.action)).toEqual({ ok: true });
+    expect([them.lost, them.stopped]).toEqual([null, null]);
+    room.take(waiter);
+    expect(them.over).toMatchObject({ result: { winner: seat } });
+  });
+
+  it('nor is a move of one act that others replaced after a rewind', () => {
+    const { room, seat, remote } = roomAt(6, atMain(3));
+    const give = giveOf(remote, seat);
+    remote.apply(seat, give, 'first');
+    room.take(seat);
+    remote.apply(seat, give, 'second');
+    room.drop(seat);
+    room.rewind(seat);
+    for (const id of ['third', 'fourth', 'fifth']) room.game.apply(seat, give, id);
+    room.back(seat);
+    expect(remote.unanswered).toBeNull();
+    expect(remote.lost).toMatchObject({ intentId: 'second' });
+    expect(remote.stopped).toBe(MOVE_STOPPED);
+  });
+
+  it('nor is the second act of a move, for the sake of the first', () => {
+    const { room, seat, remote } = roomAt(6, atMain(3));
+    const give = giveOf(remote, seat);
+    remote.applyMove(seat, [give, give], 'don');
+    room.take(seat);
+    room.drop(seat);
+    room.game.apply(seat, give, 'elsewhere');
+    room.back(seat);
+    expect(remote.lost).toEqual(room.acts(seat)[1]);
+    expect([remote.unanswered, remote.stopped]).toEqual([null, MOVE_STOPPED]);
+  });
+
+  it('a refused act is not in the game either', () => {
+    const { room, seat, remote } = roomAt(6, atMain(1));
+    remote.apply(seat, giveOf(remote, seat), 'late');
+    room.game.apply(seat, giveOf(remote, seat), 'elsewhere');
+    room.take(seat);
+    expect(remote.refusal?.code).toBe('stale');
+    expect(remote.lost).toMatchObject({ intentId: 'late' });
+  });
+
+  it('a player who asked to go back and returns is told of their own request as their own', () => {
+    const { room, seat, remote } = roomAt(6, atMain(1));
+    remote.askRewind();
+    room.take(seat);
+    const them = room.remote[other(seat)];
+    expect(them.rewindAsked).toEqual({ by: NAMES[seat] });
+    expect(them.ownRewindAsk).toBe(false);
+    room.drop(seat);
+    room.back(seat);
+    expect([remote.rewindAsked, remote.ownRewindAsk]).toEqual([null, true]);
+    room.receive(other(seat), { t: 'rewind-answer', accept: false });
+    expect([remote.ownRewindAsk, them.rewindAsked]).toEqual([false, null]);
+    expect(remote.rewindAnswered).toEqual({ accept: false });
+  });
+
+  it('whichever comes first, the names or the request', () => {
+    const { room, seat } = roomAt(6, atMain(1));
+    for (const asker of SEATS) {
+      const fresh = new RemoteSession(lookup, seat, () => undefined, { id: 'g', hello: HELLO });
+      fresh.receive({ t: 'rewind-asked', by: NAMES[asker] });
+      // Whose it is cannot be said yet.
+      expect([fresh.rewindAsked, fresh.ownRewindAsk]).toEqual([null, false]);
+      fresh.receive({ t: 'state', seat, snapshot: wire(snapshotOf(room, seat)) });
+      expect([fresh.rewindAsked, fresh.ownRewindAsk]).toEqual(
+        asker === seat ? [null, true] : [{ by: NAMES[asker] }, false],
+      );
+    }
   });
 });
 

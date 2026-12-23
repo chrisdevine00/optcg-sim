@@ -1,11 +1,12 @@
 /**
  * Test support: a friend game without a network. The game is a real server session (with `entropy`), its
- * snapshots are the server's own, and `take` answers a client's act as `GameRoom.act` does.
+ * snapshots are the server's own, and `Room` answers the clients as `GameRoom` does.
  */
 import {
   ENGINE_VERSION,
   nextInt,
   seedRng,
+  type Action,
   type DeckSpec,
   type GameState,
   type PlayerId,
@@ -25,7 +26,7 @@ import { cardMap, lookup, metaDecks } from '../support.ts';
 export const SEATS = ['p1', 'p2'] as const;
 export const other = (p: PlayerId): PlayerId => (p === 'p1' ? 'p2' : 'p1');
 const HUMANS = { p1: 'human', p2: 'human' } as const;
-const NAMES = { p1: 'Ana', p2: 'Ben' } as const;
+export const NAMES = { p1: 'Ana', p2: 'Ben' } as const;
 export const HELLO = {
   t: 'hello',
   token: 'token-of-ana',
@@ -87,32 +88,72 @@ export function positions(seed: number, n: number, each: (game: GameSession) => 
   });
 }
 
+/** The bare action: who made it and under which intent are not part of it. */
+const keyOf = ({ player: _p, intentId: _i, ...a }: Action) =>
+  JSON.stringify(Object.entries(a).sort());
+
+/**
+ * The server's room as its two clients meet it (`GameRoom` in server/src/game-room.ts: `hello`, `act`,
+ * `askRewind`, `answerRewind`), without storage, clocks or rematches. Nothing a client sends is
+ * answered until `take`. While a seat is `drop`ped nothing reaches it, and what it sends is lost.
+ */
 export class Room {
   readonly game: GameSession;
   /** Everything each client sent, answered or not. */
   readonly sent: Record<PlayerId, GameClientMsg[]> = { p1: [], p2: [] };
   readonly remote: Record<PlayerId, RemoteSession>;
-  private taken: Record<PlayerId, number> = { p1: 0, p2: 0 };
+  private readonly inbox: Record<PlayerId, GameClientMsg[]> = { p1: [], p2: [] };
+  private readonly gone = new Set<PlayerId>();
+  private intents: Record<PlayerId, { id: string; at: number; action: string }[]> = {
+    p1: [],
+    p2: [],
+  };
+  private readonly undone: Record<PlayerId, Set<string>> = { p1: new Set(), p2: new Set() };
+  private asker: PlayerId | null = null;
 
   constructor(game: GameSession | Start) {
     this.game = game instanceof GameSession ? game : new GameSession(lookup, game, HUMANS);
     const client = (seat: PlayerId) =>
-      new RemoteSession(lookup, seat, (m) => this.sent[seat].push(wire(m)), {
-        id: 'game-1',
-        hello: HELLO,
-      });
+      new RemoteSession(
+        lookup,
+        seat,
+        (m) => {
+          this.sent[seat].push(wire(m));
+          if (!this.gone.has(seat)) this.inbox[seat].push(wire(m));
+        },
+        { id: 'game-1', hello: HELLO },
+      );
     this.remote = { p1: client('p1'), p2: client('p2') };
     this.showAll();
   }
 
   tell(seat: PlayerId, msg: GameServerMsg): void {
-    this.remote[seat].receive(wire(msg));
+    if (!this.gone.has(seat)) this.remote[seat].receive(wire(msg));
   }
+  /** Where the game stands: its state, and once it is over how it ended. */
   show(seat: PlayerId): void {
     this.tell(seat, { t: 'state', seat, snapshot: snapshotFor(this.game, seat, NAMES) });
+    if (this.game.decider() === null) this.tell(seat, this.overMsg());
   }
   showAll(): void {
-    for (const seat of SEATS) this.show(seat);
+    for (const seat of SEATS)
+      this.tell(seat, { t: 'state', seat, snapshot: snapshotFor(this.game, seat, NAMES) });
+    if (this.game.decider() === null) for (const seat of SEATS) this.tell(seat, this.overMsg());
+  }
+  private overMsg(): GameServerMsg {
+    const result = this.game.view('p1').result!;
+    return { t: 'over', result, reason: 'rules', record: this.game.exportRecord() };
+  }
+
+  /** The seat's connection is lost, with whatever was on its way. */
+  drop(seat: PlayerId): void {
+    this.gone.add(seat);
+    this.inbox[seat] = [];
+  }
+  /** It is back: the socket says `hello` first. */
+  back(seat: PlayerId): void {
+    this.gone.delete(seat);
+    this.receive(seat, HELLO);
   }
 
   /** The acts of a seat so far. */
@@ -122,29 +163,68 @@ export class Room {
 
   /** Answers the oldest message of `seat` not answered yet. False when there is none. */
   take(seat: PlayerId): boolean {
-    const msg = this.sent[seat][this.taken[seat]];
-    if (!msg) return false;
-    this.taken[seat]++;
-    if (msg.t === 'hello') this.show(seat);
-    if (msg.t !== 'act') return true;
-    if (msg.at !== this.game.actionCount) {
-      this.tell(seat, refusal('stale'));
+    const msg = this.inbox[seat].shift();
+    if (msg) this.receive(seat, msg);
+    return msg !== undefined;
+  }
+
+  /** What the server does with a message from `seat`. */
+  receive(seat: PlayerId, msg: GameClientMsg): void {
+    if (msg.t === 'hello') {
       this.show(seat);
-    } else if (seat !== this.game.decider() && msg.action.type !== 'concede')
-      this.tell(seat, refusal('not-your-decision'));
-    else if (!this.game.apply(seat, msg.action, msg.intentId).ok)
-      this.tell(seat, refusal('illegal'));
-    else {
-      while (this.game.autoSkip(true));
-      this.showAll();
+      if (this.asker) this.tell(seat, { t: 'rewind-asked', by: NAMES[this.asker] });
+    } else if (msg.t === 'act') this.act(seat, msg);
+    else if (msg.t === 'rewind-ask') {
+      if (this.game.decider() === null) return this.tell(seat, refusal('over'));
+      if (this.asker) return this.tell(seat, { t: 'rewind-asked', by: NAMES[this.asker] });
+      if (!this.game.moves().some((m) => m.player === seat && !m.auto))
+        return this.tell(seat, refusal('no-rewind'));
+      this.asker = seat;
+      this.tell(other(seat), { t: 'rewind-asked', by: NAMES[seat] });
+    } else if (msg.t === 'rewind-answer') {
+      if (this.game.decider() === null) return this.tell(seat, refusal('over'));
+      if (!this.asker) {
+        this.tell(seat, refusal('stale'));
+        return this.show(seat);
+      }
+      if (seat === this.asker) return this.tell(seat, refusal('not-your-decision'));
+      if (msg.accept) return this.rewind(this.asker);
+      this.asker = null;
+      for (const p of SEATS) this.tell(p, { t: 'rewind-answered', accept: false });
+    } else throw new Error(`The test room does not take ${msg.t}.`);
+  }
+
+  private act(seat: PlayerId, { action, intentId, at }: Extract<GameClientMsg, { t: 'act' }>) {
+    const { game } = this;
+    // A resend of an applied act.
+    const applied = this.intents[seat].find((x) => x.id === intentId && x.at === at);
+    if (applied?.action === keyOf(action)) return this.show(seat);
+    if (game.decider() === null) return this.tell(seat, refusal('over'));
+    if (at !== game.actionCount || this.undone[seat].has(intentId)) {
+      this.tell(seat, refusal('stale'));
+      return this.show(seat);
     }
-    return true;
+    if (seat !== game.decider() && action.type !== 'concede')
+      return this.tell(seat, refusal('not-your-decision'));
+    if (!game.apply(seat, action, intentId).ok) return this.tell(seat, refusal('illegal'));
+    while (game.autoSkip(true));
+    this.intents[seat].push({ id: intentId, at, action: keyOf(action) });
+    if (this.asker) {
+      this.asker = null;
+      for (const p of SEATS) this.tell(p, { t: 'rewind-answered', accept: false });
+    }
+    this.showAll();
   }
 
   /** Goes back to `seat`'s last decision, as an accepted rewind does. */
   rewind(seat: PlayerId): void {
     this.game.backToLastDecision(seat);
-    for (const p of SEATS) this.tell(p, { t: 'rewind-answered', accept: true });
+    this.asker = null;
+    for (const p of SEATS) {
+      for (const x of this.intents[p]) if (x.at >= this.game.actionCount) this.undone[p].add(x.id);
+      this.intents[p] = this.intents[p].filter((x) => x.at < this.game.actionCount);
+      this.tell(p, { t: 'rewind-answered', accept: true });
+    }
     this.showAll();
   }
 }

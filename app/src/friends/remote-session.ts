@@ -75,14 +75,18 @@ export class RemoteSession implements SessionPort {
   unanswered: Act | null = null;
   /** Why the last move was not sent to its end. Null when it was, and from the next move on. */
   stopped: string | null = null;
+  /**
+   * The last act sent that is not in the server's game, exactly as it was sent: refused, never
+   * received, or undone. To make it again, make it anew (`apply`): this one is void. A lost `concede`
+   * is the one to look for: its player meant it whatever the position. Null from the next move on.
+   */
+  lost: Act | null = null;
   /** The last thing the server refused. Null from the next move on. */
   refusal: Pick<Refused, 'code' | 'message'> | null = null;
   /** The end of the game: its result, why it ended, and its record. */
   over: Server<'over'> | null = null;
   /** The other player is away or taking their time; it holds until the game moves on. */
   waiting: Server<'waiting'> | null = null;
-  /** The other player asks to go back, and this one has not answered. */
-  rewindAsked: { by: string } | null = null;
   /** The answer to the last ask to go back. */
   rewindAnswered: { accept: boolean } | null = null;
   /** The game was ended before it started. */
@@ -95,8 +99,12 @@ export class RemoteSession implements SessionPort {
   private readonly hello: Client<'hello'>;
   private readonly listeners = new Set<() => void>();
   private snapshot: SeatSnapshot | null = null;
+  /** The open request to go back, whoever made it. */
+  private ask: { by: string } | null = null;
   private mirrored: Mirror | null | undefined;
   private move: Sending | null = null;
+  /** The last move in the log when the act on its way was sent. */
+  private sentAfter = '';
   /** The server refused an act, so its game is not the one shown here: nothing is sent until it comes. */
   private behind = false;
 
@@ -137,17 +145,17 @@ export class RemoteSession implements SessionPort {
         this.over = msg;
         this.dropMove();
         this.waiting = null;
-        this.rewindAsked = null;
+        this.ask = null;
         break;
       case 'waiting':
         this.waiting = msg;
         break;
       case 'rewind-asked':
-        this.rewindAsked = { by: msg.by };
+        this.ask = { by: msg.by };
         this.rewindAnswered = null;
         break;
       case 'rewind-answered':
-        this.rewindAsked = null;
+        this.ask = null;
         this.rewindAnswered = { accept: msg.accept };
         break;
       case 'cancelled':
@@ -163,17 +171,30 @@ export class RemoteSession implements SessionPort {
 
   private onState({ seat, snapshot }: Server<'state'>): void {
     if (seat !== this.seat) throw new Error(`A state for seat ${seat} came to seat ${this.seat}.`);
-    if (snapshot.actionCount !== this.snapshot?.actionCount) {
+    // (What came before the first position is about that position.)
+    if (this.snapshot && snapshot.actionCount !== this.snapshot.actionCount) {
       this.waiting = null;
-      this.rewindAsked = null;
+      this.ask = null;
     }
     this.snapshot = snapshot;
     this.mirrored = undefined;
     this.behind = false;
     const act = this.unanswered;
-    if (!act || snapshot.actionCount === act.at) return;
-    // Fewer actions than when it was sent: a rewind, so the act is void.
-    if (snapshot.actionCount < act.at) return this.dropMove();
+    if (!act) return;
+    const { moves } = snapshot.log;
+    // The same position as when it was sent: not the answer yet. The count alone does not tell, since
+    // a rewind and other moves can bring it back.
+    if (snapshot.actionCount === act.at && lastMove(moves) === this.sentAfter) return;
+    // The count can be past it by the other player's moves, or by others made after a rewind.
+    const made = moves.some(
+      (m) => m.player === this.seat && m.intentId === act.intentId && m.end > act.at,
+    );
+    if (!made) {
+      this.dropMove();
+      this.lost = act;
+      this.stopped = MOVE_STOPPED;
+      return;
+    }
     this.unanswered = null;
     this.goOn();
   }
@@ -181,6 +202,7 @@ export class RemoteSession implements SessionPort {
   private onRefused({ code, message }: Refused): void {
     this.refusal = { code, message };
     if (!this.unanswered || NOT_OF_AN_ACT.has(code)) return;
+    this.lost = this.unanswered;
     this.dropMove();
     this.behind = true;
     // After `stale` the server sends the position by itself; after these it does not.
@@ -203,7 +225,11 @@ export class RemoteSession implements SessionPort {
 
   /**
    * Makes one move of one or more actions: sends the first, and each of the others once the server
-   * has answered the last. `ok` means sent. If the move cannot be sent to its end, `stopped` says so.
+   * has answered the last. If the move cannot be sent to its end, `stopped` says so.
+   *
+   * `ok` means that nothing is wrong, not that an answer will come: a move with nothing left to send (a
+   * block step that the server has answered itself) is `ok` too. Wait for one only if `unanswered` is
+   * set.
    */
   applyMove(
     player: PlayerId,
@@ -220,6 +246,7 @@ export class RemoteSession implements SessionPort {
     if ('stop' in next)
       return { ok: false, error: this.whyNot(player, next.stop)?.text ?? NOT_NOW.text };
     this.stopped = null;
+    this.lost = null;
     this.refusal = null;
     this.sendAct(move, next);
     this.changed();
@@ -255,6 +282,7 @@ export class RemoteSession implements SessionPort {
       last: { action: send, at, decision: this.view(this.seat).decision },
     };
     // Before it goes: an answer may come while it is being sent.
+    this.sentAfter = lastMove(this.state().log.moves);
     this.unanswered = { t: 'act', action: action as Action, intentId, at };
     this.send(this.unanswered);
   }
@@ -335,6 +363,18 @@ export class RemoteSession implements SessionPort {
   private mine(player: PlayerId): void {
     if (player !== this.seat)
       throw new Error(`This device has seat ${this.seat}, so it cannot answer for seat ${player}.`);
+  }
+
+  /** The other player asks to go back, and this one has not answered. */
+  get rewindAsked(): { by: string } | null {
+    return this.ask && this.names && this.ask.by !== this.names[this.seat] ? this.ask : null;
+  }
+  /**
+   * This player's own request is open. The server says so only to a player who comes back, or who asks
+   * again, so it is false right after `askRewind`.
+   */
+  get ownRewindAsk(): boolean {
+    return this.ask !== null && this.ask.by === this.names?.[this.seat];
   }
 
   get names(): Record<PlayerId, string> | null {
@@ -473,6 +513,10 @@ export class RemoteSession implements SessionPort {
     return unavailable('actionsSince');
   }
 }
+
+/** The last move, told from any other: one made again after a rewind has another `intentId`. */
+const lastMove = (moves: SeatSnapshot['log']['moves']): string =>
+  JSON.stringify(moves.at(-1) ?? null);
 
 const NOT_NOW: Reason = { text: 'Not available now.' };
 

@@ -24,6 +24,7 @@ import {
   type ProjectedView,
   type Reason,
   type SearchView,
+  type ViewCard,
 } from '@optcg/engine';
 import { GameSession, type Simulation } from '../session/index.ts';
 
@@ -82,8 +83,9 @@ export class Mirror {
   /** Null for a move it cannot follow. An attack it cannot follow to the end is `battleUndecided`. */
   preview(viewAction: Action): Preview | null {
     const action = rename(viewAction, this.ids);
-    // As the engine's `preview`: the other player does nothing at each window.
-    if (!this.follows([action], (d) => d.player !== this.seat)) {
+    // As the engine's `preview`: the other player does nothing at each window. A search of a whole
+    // deck shows no card, but it always asks its player, and there the preview ends.
+    if (!this.follow([action], (d) => d.player !== this.seat).sure) {
       if (action.type !== 'attack') return null;
       const { p1, p2 } = this.search.zones;
       return {
@@ -100,79 +102,68 @@ export class Mirror {
 
   optionalCostPayable(viewAction: Action): boolean | null {
     const action = rename(viewAction, this.ids);
-    return this.follows([action]) ? this.session.optionalCostPayable(this.seat, action) : null;
+    return this.follow([action]).sure ? this.session.optionalCostPayable(this.seat, action) : null;
   }
 
   pendingLifeCard(): string | null {
     return this.session.pendingLifeCard(this.seat);
   }
 
-  /** Null when it cannot be known. A card drawn on the way is face down in the view it gives. */
+  /**
+   * Null when it cannot be known. In the view it gives, every placeholder is face down, and the
+   * decision is there only if it is a block or Counters: any other may be about a hidden card (the
+   * Life card to be taken, what a search of the deck found), so then there is no decision at all.
+   */
   simulate(staged: readonly Action[]): Simulation | null {
     const actions = staged.map((a) => rename(a, this.ids));
     // As `GameSession.simulate`: this player does nothing at each window left in the battle.
     const own = (d: Decision, s: GameState) =>
       d.player === this.seat && queries.turn(s).battleStep !== null;
-    if (!this.follows(actions, own)) return null;
+    const { sure, placeholders } = this.follow(actions, own);
+    if (!sure) return null;
     const sim = rename(this.session.simulate(this.seat, actions), this.handles);
-    return { ...sim, view: this.veil(sim.view) };
-  }
-
-  /** Turns the placeholders in the seat's own hand face down, and takes back what they could do. */
-  private veil(view: ProjectedView): ProjectedView {
-    const known = new Set(this.handles.values());
-    const veiled = new Set<string>();
-    const hand = view.zones[this.seat].hand.map((c, i) => {
-      if (c.card !== MIRROR_FILL || known.has(c.handle)) return c;
-      veiled.add(c.handle);
-      return {
-        handle: `${this.seat}.hand.${i}`,
-        card: null,
-        rested: false,
-        faceUp: false,
-        don: 0,
-        power: null,
-        cost: null,
-        keywords: [],
-      };
-    });
-    if (veiled.size === 0) return view;
-    return {
-      ...view,
-      zones: { ...view.zones, [this.seat]: { ...view.zones[this.seat], hand } },
-      actions: view.actions.filter((a) => !Object.values(a).some((v) => veiled.has(v as string))),
-    };
+    return { ...sim, view: veil(sim.view, placeholders) };
   }
 
   /**
-   * Plays `actions`, then the do-nothing answer while `answers` says so. False when the real game may
-   * go another way: a placeholder was turned up or looked at, or something was left to chance.
+   * Plays `actions`, then the do-nothing answer while `answers` says so. Not `sure` when the real game
+   * may go another way: a placeholder was turned up or looked at, or something was left to chance.
+   * `placeholders`: every handle that a hidden card had on the way, in the seat's view.
    */
-  private follows(
+  private follow(
     actions: readonly Action[],
     answers: (d: Decision, s: GameState) => boolean = () => false,
-  ): boolean {
+  ): { sure: boolean; placeholders: ReadonlySet<string> } {
     const hidden = new Set<unknown>(Object.keys(this.search.skeleton.hidden));
+    const placeholders = new Set([...hidden].map((id) => handleFor(this.seat, id as string, '')));
+    const start = drawsOf(this.state);
     let s = this.state;
     let sure = true;
-    const play = (a: Action): void => {
-      const step = reduce(s, a);
+    /** False when it is not legal: whoever asked is told so by the session's own answer. */
+    const play = (a: Action): boolean => {
+      let step: ReturnType<typeof reduce>;
+      try {
+        step = reduce(s, a);
+      } catch {
+        return false;
+      }
       s = step.state;
-      if (step.events.some((e) => turnsUp(e, hidden)) || drawsOf(s) !== drawsOf(this.state))
-        sure = false;
+      if (step.events.some((e) => turnsUp(e, hidden)) || drawsOf(s) !== start) sure = false;
+      // A card that moves to a hidden zone is given a new handle, but keeps its id.
+      for (const { instance, keys } of step.events) {
+        const key = (keys as { newInstance?: string } | undefined)?.newInstance;
+        if (key !== undefined && hidden.has(instance))
+          placeholders.add(handleFor(this.seat, instance as string, key));
+      }
+      return true;
     };
-    try {
-      for (const a of actions) play({ ...a, player: this.seat });
+    if (actions.every((a) => play({ ...a, player: this.seat })))
       for (let i = 0; i < 64; i++) {
         const d = queries.decision(s);
         const answer = d && answers(d, s) ? doNothing(d) : null;
-        if (!answer) break;
-        play(answer);
+        if (!answer || !play(answer)) break;
       }
-    } catch {
-      // Not legal: whoever asked is told so by the session's own answer.
-    }
-    return sure;
+    return { sure, placeholders };
   }
 }
 
@@ -181,7 +172,7 @@ function turnsUp(e: GameEvent, hidden: ReadonlySet<unknown>): boolean {
   if (e.type === 'CardsLooked') return true;
   if (!hidden.has(e.instance)) return false;
   if (e.type !== 'CardMoved') return e.type === 'CardRevealed' || e.type === 'TriggerRevealed';
-  // [Banish]: that a Life card is trashed is known, and nothing rests on which one it is.
+  // [Banish]: that a Life card is trashed is known; which one it is, only `veil` has to hide.
   return (e.faceUp === true || e.revealed === true) && e.reason !== 'banish';
 }
 
@@ -189,7 +180,46 @@ function turnsUp(e: GameEvent, hidden: ReadonlySet<unknown>): boolean {
  * How far the state's random numbers have been used: a shuffle, or a pick "without looking", which has
  * no event of its own. A state is opaque to the app, and this is all that is read of it.
  */
-const drawsOf = (s: GameState): number => (s as unknown as { rng: { pos: number } }).rng.pos;
+function drawsOf(s: GameState): number {
+  const pos = (s as unknown as { rng?: { pos?: unknown } }).rng?.pos;
+  if (typeof pos !== 'number')
+    throw new Error('The mirror cannot read how far the random stream is.');
+  return pos;
+}
+
+/** `view` as a player may be shown it who does not know what the `placeholders` are. */
+function veil(view: ProjectedView, placeholders: ReadonlySet<string>): ProjectedView {
+  const faceDown = (cards: readonly ViewCard[], where: string): ViewCard[] =>
+    cards.map((c, i) =>
+      placeholders.has(c.handle)
+        ? {
+            handle: `${where}.${i}`,
+            card: null,
+            rested: false,
+            faceUp: false,
+            don: 0,
+            power: null,
+            cost: null,
+            keywords: [],
+          }
+        : c,
+    );
+  const zonesOf = (p: PlayerId) =>
+    Object.fromEntries(
+      Object.entries(view.zones[p]).map(([zone, cards]) => [zone, faceDown(cards, `${p}.${zone}`)]),
+    ) as ProjectedView['zones'][PlayerId];
+  const window = view.decision?.kind === 'block' || view.decision?.kind === 'counter';
+  return {
+    ...view,
+    zones: { p1: zonesOf('p1'), p2: zonesOf('p2') },
+    resolving: faceDown(view.resolving, 'resolving'),
+    decision: window ? view.decision : null,
+    actions: window
+      ? view.actions.filter((a) => !Object.values(a).some((v) => placeholders.has(v as string)))
+      : [],
+    looking: window ? view.looking : [],
+  };
+}
 
 function doNothing({ kind, player }: Decision): Action | null {
   switch (kind) {
