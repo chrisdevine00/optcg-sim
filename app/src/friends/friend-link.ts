@@ -42,6 +42,8 @@ export interface FriendLinkOptions {
   gameId: string;
   /** The other player, for the time before the game says so itself. */
   rival?: string | undefined;
+  /** This player's seat, if this device knows it from before: a finished game may come without a position. */
+  seat?: PlayerId | undefined;
   /** This device has seen the game before, so it is not one that waits for decks. */
   started?: boolean | undefined;
   /** Both players asked for a rematch: the new game's id. */
@@ -76,7 +78,7 @@ export class FriendLink implements FriendHost {
   deckSent = false;
   /** Why the server did not take the deck, in its words. */
   deckRefused: string | null = null;
-  /** How the game ended. It can be all there is: a game that an update ended has no position to show. */
+  /** How the game ended. It can be all there is: after an update the server may have no position to show. */
   over: Extract<GameServerMsg, { t: 'over' }> | null = null;
   /** Who called the game off before it started. */
   cancelled: 'me' | 'them' | null = null;
@@ -514,6 +516,23 @@ export class FriendLink implements FriendHost {
     return status === 'stopped' && refused?.code !== 'update-required';
   }
 
+  /** How a game ended that comes without a position: its board and its result screen can't say it. */
+  private endWords({ reason, result }: Extract<GameServerMsg, { t: 'over' }>): string {
+    if (reason === 'updated') return 'This game ended because the site was updated.';
+    const { seat } = this.options;
+    const how =
+      reason === 'ended'
+        ? 'The game was ended. Nobody won.'
+        : !('winner' in result)
+          ? 'This game was a draw.'
+          : !seat
+            ? 'This game is over.'
+            : result.winner === seat
+              ? `You won this game against ${this.name}.`
+              : `You lost this game to ${this.name}.`;
+    return `${how} The site was updated since, so the final board can’t be shown.`;
+  }
+
   /** The one line about the two connections that matters most now, and what can be done about it. */
   get banner(): Banner | null {
     const { session, socket } = this;
@@ -522,7 +541,9 @@ export class FriendLink implements FriendHost {
     if (socket.status === 'stopped') {
       const { code, message } = socket.refused!;
       if (code === 'update-required')
-        return say('Update to keep playing', [{ label: 'Reload', primary: true, run: reload }]);
+        return say(this.over ? 'Update for a rematch' : 'Update to keep playing', [
+          { label: 'Reload', primary: true, run: reload },
+        ]);
       if (code !== 'over') return say(message);
       if (this.over) return say('This game is closed, so there is no rematch.');
       return say(
@@ -538,7 +559,7 @@ export class FriendLink implements FriendHost {
       const again = { label: 'Rematch', primary: true, run: () => this.askRematch() };
       if (!session)
         return say(
-          `This game ended because the site was updated.${this.rematch === 'busy' ? ' The other player can’t play right now.' : ''}`,
+          `${this.endWords(this.over)}${this.rematch === 'busy' ? ' The other player can’t play right now.' : ''}`,
           [again],
         );
       return this.rematch === 'busy' ? say(`${this.name} can’t play right now.`) : null;

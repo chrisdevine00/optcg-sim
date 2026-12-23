@@ -33,6 +33,7 @@ import { callGroup, dropGroup } from './group-link.ts';
 import { currentGroup } from './group-secret.ts';
 import type { Env } from './index.ts';
 import type { ChallengeFormat, GameClientMsg, GameServerMsg, RefusalCode } from './protocol.ts';
+import { PROTOCOL } from './protocol-number.ts';
 import { randomHex } from './random.ts';
 import { refusal } from './refusals.ts';
 import {
@@ -46,7 +47,20 @@ import {
   type Stored,
 } from './room-store.ts';
 import { snapshotFor } from './snapshot.ts';
-import { acceptSocket, answerPings, isUpgrade, send, sendText } from './sockets.ts';
+import {
+  acceptSocket,
+  answerPings,
+  attach,
+  attached,
+  dropSilent,
+  heard,
+  heardNow,
+  isUpgrade,
+  openSockets,
+  send,
+  sendText,
+  type Attached,
+} from './sockets.ts';
 import { dueTimes, IDLE_MS, WAIT_BEFORE_END_MS } from './timing.ts';
 
 /** Applied acts remembered per seat, to know a resend, and as many that a rewind undid. */
@@ -117,6 +131,11 @@ export class GameRoom extends DurableObject<Env> {
     const lookup = await ready;
     let wasOver = false;
     try {
+      heardNow(ws);
+      // First, so that nothing below takes a silent player for one who is here.
+      dropSilent(this.ctx);
+      // Sent before it heard that it was dropped. It comes back with a `hello`, and its wait starts then.
+      if (ws.readyState !== WebSocket.OPEN) return this.settle();
       wasOver = this.isOver();
       this.receive(ws, msg, lookup);
       this.settle();
@@ -206,13 +225,15 @@ export class GameRoom extends DurableObject<Env> {
   }
 
   /**
-   * After everything that happens: deletes the room if it is time, tells the waiting player what is
-   * new (`gone` is a socket that is closing), and sets the alarm for what comes next.
+   * After everything that happens: closes the sockets that fell silent, deletes the room if it is time,
+   * tells the waiting player what is new (`gone` is a socket that is closing), and sets the alarm for
+   * what comes next.
    */
   private settle(gone?: WebSocket): void {
-    if (dueTimes(this.store).remove <= Date.now()) this.remove();
+    dropSilent(this.ctx, gone);
+    if (dueTimes(this.store, []).remove <= Date.now()) this.remove();
     this.tellWaiting(gone);
-    const next = Math.min(...Object.values(dueTimes(this.store)));
+    const next = Math.min(...Object.values(dueTimes(this.store, heard(this.ctx, gone))));
     if (next !== this.alarmAt && next !== Infinity) this.setAlarm(next);
   }
 
@@ -252,13 +273,17 @@ export class GameRoom extends DurableObject<Env> {
     const seat = SEATS.find((p) => seats?.[p].token === token);
     if (!seat) return this.refuse(ws, 'not-a-player');
     this.store.write({ seen: Date.now() });
-    if (stamp.engine !== ENGINE_VERSION || stamp.data !== this.env.DATA_VERSION)
+    if (
+      stamp.engine !== ENGINE_VERSION ||
+      stamp.data !== this.env.DATA_VERSION ||
+      stamp.protocol !== PROTOCOL
+    )
       return this.refuse(ws, 'update-required');
-    // Its first connection, so the seat was away until now. Another device, or this one saying hello
-    // again, changes nothing.
+    // Its first connection (a silent one is closed by now), so the seat was away until now. Another
+    // device, or this one saying hello again, changes nothing.
     if (this.socketsOf(seat).length === 0)
       this.store.write({ here: { ...this.store.read('here'), [seat]: Date.now() } });
-    ws.serializeAttachment({ seat });
+    attach<Seated>(ws, { ...attached(ws), seat });
     // Before both decks are in there is nothing to show yet.
     if (!this.store.read('setup')) return;
     this.show(ws, seat, lookup);
@@ -650,9 +675,7 @@ export class GameRoom extends DurableObject<Env> {
   }
 
   private socketsOf(seat: PlayerId): WebSocket[] {
-    return this.ctx
-      .getWebSockets()
-      .filter((ws) => ws.readyState === WebSocket.OPEN && seatOf(ws) === seat);
+    return openSockets(this.ctx).filter((ws) => seatOf(ws) === seat);
   }
 
   private stateOf(session: GameSession, seat: PlayerId): GameServerMsg {
@@ -697,6 +720,8 @@ function sameAction(a: Action, b: Action): boolean {
   return key(a) === key(b);
 }
 
-/** The seat a socket proved with its token, kept on the socket through hibernation. */
-const seatOf = (ws: WebSocket): PlayerId | null =>
-  (ws.deserializeAttachment() as { seat: PlayerId } | null)?.seat ?? null;
+/** Kept on a socket through hibernation: the seat it proved with its token. */
+interface Seated extends Attached {
+  seat?: PlayerId;
+}
+const seatOf = (ws: WebSocket): PlayerId | null => attached<Seated>(ws).seat ?? null;

@@ -23,15 +23,21 @@ import type { GroupClientMsg, GroupServerMsg, Member, RefusalCode } from './prot
 import { randomHex } from './random.ts';
 import { refusal } from './refusals.ts';
 import { SEATS, type RoomInit } from './room-store.ts';
-import { acceptSocket, answerPings, isUpgrade, send, sendText } from './sockets.ts';
 import {
-  CHALLENGE_MS,
-  groupDueTimes,
-  KEPT_MS,
-  MAKING_MS,
-  REMEMBER_MS,
-  SILENT_MS,
-} from './timing.ts';
+  acceptSocket,
+  answerPings,
+  attach,
+  attached as attachedTo,
+  dropSilent,
+  heard,
+  heardNow,
+  isUpgrade,
+  openSockets,
+  send,
+  sendText,
+  type Attached as AnyAttached,
+} from './sockets.ts';
+import { CHALLENGE_MS, groupDueTimes, KEPT_MS, MAKING_MS, REMEMBER_MS } from './timing.ts';
 import { within } from './within.ts';
 
 /** The pause after a failure in what the group does unasked. */
@@ -40,9 +46,8 @@ const ROOM_AWAY = 'GroupRoom: a call to a game room failed';
 
 type Message<T extends GroupClientMsg['t']> = Extract<GroupClientMsg, { t: T }>;
 
-/** Kept on a socket through a sleep: when it last sent a message, and who joined on it. */
-interface Attached {
-  at: number;
+/** Kept on a socket: who joined on it. */
+interface Attached extends AnyAttached {
   device?: Device;
 }
 interface Device {
@@ -107,8 +112,7 @@ export class GroupRoom extends DurableObject<Env> implements GameGroup {
       this.settle();
       return new Response('Try again later', { status: 503 });
     }
-    const { ws, response } = acceptSocket(this.ctx);
-    attach(ws, { at: Date.now() });
+    const { response } = acceptSocket(this.ctx);
     this.settle();
     return response;
   }
@@ -118,7 +122,7 @@ export class GroupRoom extends DurableObject<Env> implements GameGroup {
     try {
       if (this.isOld()) return this.settle();
       if (msg === null) return;
-      attach(ws, { ...attached(ws), at: Date.now() });
+      heardNow(ws);
       this.tidy();
       // Sent before it heard that it was closed, maybe by an old group that has just deleted itself.
       if (ws.readyState !== WebSocket.OPEN) return;
@@ -180,7 +184,7 @@ export class GroupRoom extends DurableObject<Env> implements GameGroup {
     if (this.isOld()) for (const ws of this.open(gone)) turnAway(ws);
     this.tidy(gone);
     this.tellMembers({ gone });
-    const next = Math.min(...Object.values(groupDueTimes(this.store, this.heard(gone))));
+    const next = Math.min(...Object.values(groupDueTimes(this.store, heard(this.ctx, gone))));
     if (next !== this.alarmAt && next !== Infinity) this.setAlarm(next);
   }
 
@@ -194,10 +198,8 @@ export class GroupRoom extends DurableObject<Env> implements GameGroup {
   private tidy(gone?: WebSocket): void {
     const { store } = this;
     const now = Date.now();
-    const due = groupDueTimes(store, this.heard(gone));
-    if (due.silent <= now)
-      for (const ws of this.open(gone))
-        if (this.heardFrom(ws) + SILENT_MS <= now) ws.close(1001, 'Silent');
+    const due = groupDueTimes(store, heard(this.ctx, gone));
+    if (due.silent <= now) dropSilent(this.ctx, gone);
     if (due.challenge <= now) {
       const challenges = store.read('challenges')!;
       const open = challenges.filter((c) => now < c.at + CHALLENGE_MS);
@@ -279,7 +281,7 @@ export class GroupRoom extends DurableObject<Env> implements GameGroup {
       checked: store.read('checked') ?? Date.now(),
     });
     const device = { name: joined.name, token: joined.token };
-    attach(ws, { at: Date.now(), device });
+    attach<Attached>(ws, { at: Date.now(), device });
     this.tellMembers({ except: ws });
     const game = this.gameOf(device);
     send(ws, {
@@ -340,19 +342,7 @@ export class GroupRoom extends DurableObject<Env> implements GameGroup {
   // -------------------------------------------------------------------------------------------
 
   private open(gone?: WebSocket): WebSocket[] {
-    return this.ctx.getWebSockets().filter((ws) => ws !== gone && ws.readyState === WebSocket.OPEN);
-  }
-
-  /** The last message, or the last ping, which the runtime answered without waking anyone. */
-  private heardFrom(ws: WebSocket): number {
-    return Math.max(
-      attached(ws).at,
-      this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() ?? 0,
-    );
-  }
-
-  private heard(gone?: WebSocket): number[] {
-    return this.open(gone).map((ws) => this.heardFrom(ws));
+    return openSockets(this.ctx, gone);
   }
 
   /** The sockets someone joined on. The silent ones are not among them: `tidy` closed those. */
@@ -588,6 +578,4 @@ const acceptedMsg = (
   ...(SEATS.some((seat) => seats[seat].token === token) ? { game: id } : {}),
 });
 
-const attach = (ws: WebSocket, a: Attached): void => ws.serializeAttachment(a);
-const attached = (ws: WebSocket): Attached =>
-  (ws.deserializeAttachment() as Attached | null) ?? { at: 0 };
+const attached = (ws: WebSocket) => attachedTo<Attached>(ws);

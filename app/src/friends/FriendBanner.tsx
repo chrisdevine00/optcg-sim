@@ -1,7 +1,8 @@
 /**
  * What the two connections of a friend game have to say, in one line with at most two buttons: who is
  * waited for, that the connection is lost, or that the other player asks to rewind (`FriendLink.banner`).
- * Over the foot of the log on the game screen, so it covers neither the board nor the decision panel.
+ * On the game screen it has the coach's place in the side panel, between the log and the decision, so it
+ * covers neither the board nor the decision panel.
  */
 import { useLayoutEffect, useRef } from 'react';
 import type { Banner } from './friend-link.ts';
@@ -11,7 +12,7 @@ export function FriendBanner({
   onHeight,
 }: {
   banner: Banner | null;
-  /** Its height, when that changes: the log makes room. */
+  /** Its height, when that changes: the side panel makes room. */
   onHeight?: (height: number) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);

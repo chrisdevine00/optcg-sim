@@ -229,7 +229,7 @@ export function Game({
    * lethal"), shown above the decision like the tutorial's step card, without the tutorial's limits.
    */
   drillSlot?: React.ReactNode;
-  /** A friend game's banner (friends/FriendBanner.tsx), at the foot of the log, and its height. */
+  /** A friend game's banner (friends/FriendBanner.tsx), in the coach's place, and its height. */
   friendSlot?: { node: React.ReactNode; height: number };
 }) {
   useSyncExternalStore(ctl.subscribe, ctl.getVersion);

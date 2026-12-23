@@ -32,7 +32,7 @@ export const NAMES = { p1: 'Ana', p2: 'Ben' } as const;
 export const HELLO = {
   t: 'hello',
   token: 'token-of-ana',
-  stamp: { engine: ENGINE_VERSION, data: 'data' },
+  stamp: { engine: ENGINE_VERSION, data: 'data', protocol: 1 },
 } as const;
 
 /** What a client receives is JSON: no `undefined`, no shared objects. */

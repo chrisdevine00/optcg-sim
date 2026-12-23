@@ -17,6 +17,7 @@ import { CALL_MS, IDLE_MS, KEPT_MS, REMATCH_HOLD_MS, WAIT_BEFORE_END_MS } from '
 import {
   actOf,
   Client,
+  clientsPing,
   everything,
   FakeGroup,
   metaDeck,
@@ -37,6 +38,7 @@ import {
 let group: FakeGroup;
 beforeEach(() => {
   group = FakeGroup.install();
+  clientsPing();
 });
 afterEach(() => vi.restoreAllMocks());
 

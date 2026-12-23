@@ -7,7 +7,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Card } from '@optcg/cards';
-import { seedRng, type Action, type PlayerId } from '@optcg/engine';
+import { seedRng, type Action, type GameResult, type PlayerId } from '@optcg/engine';
 import { pickAction } from '../../../engine/test/support/pick-action.ts';
 import type { GameServerMsg } from '../../../server/src/protocol.ts';
 import { refusal } from '../../../server/src/refusals.ts';
@@ -178,6 +178,58 @@ describe('before the game', () => {
     link.banner!.buttons.find((b) => b.label === 'Rematch')!.run();
     FakeSocket.last.say({ t: 'rematch-ready', game: 'game-2' });
     expect(onRematch).toHaveBeenCalledWith('game-2');
+  });
+
+  // The server's own build may not be able to replay a game that ended before an update: no position comes.
+  const NO_BOARD = ' The site was updated since, so the final board can’t be shown.';
+  it.each([
+    ['rules', { winner: 'p1' }, 'p1', `You won this game against Ben.${NO_BOARD}`],
+    ['rules', { winner: 'p1' }, 'p2', `You lost this game to Ben.${NO_BOARD}`],
+    ['rules', { winner: 'p2' }, 'p1', `You lost this game to Ben.${NO_BOARD}`],
+    ['rules', { winner: 'p2' }, 'p2', `You won this game against Ben.${NO_BOARD}`],
+    ['rules', { draw: 'bothLost' }, 'p1', `This game was a draw.${NO_BOARD}`],
+    ['rules', { draw: 'bothLost' }, 'p2', `This game was a draw.${NO_BOARD}`],
+    ['ended', { draw: 'bothLost' }, 'p1', `The game was ended. Nobody won.${NO_BOARD}`],
+    ['ended', { draw: 'bothLost' }, 'p2', `The game was ended. Nobody won.${NO_BOARD}`],
+    ['updated', { draw: 'bothLost' }, 'p1', 'This game ended because the site was updated.'],
+    ['updated', { draw: 'bothLost' }, 'p2', 'This game ended because the site was updated.'],
+    // This device never saw the game, so it cannot tell which seat was its own.
+    ['rules', { winner: 'p1' }, undefined, `This game is over.${NO_BOARD}`],
+  ] as const)(
+    'over with no position, %s %j, says how it ended to %s',
+    (reason, how, seat, words) => {
+      const { link } = linkTo({ rival: 'Ben', seat, started: true });
+      FakeSocket.last.open();
+      const result = ('winner' in how ? { ...how, reason: 'life' } : how) as GameResult;
+      const record = serverGame(2).exportRecord();
+      FakeSocket.last.say({ t: 'over', result, reason, record });
+      expect(link.banner?.text).toBe(words);
+      expect(link.banner?.buttons.map((b) => b.label)).toEqual(['Rematch']);
+    },
+  );
+
+  it('an update on the result screen is for a rematch: the game is over', () => {
+    const { game, seat } = at(6, main());
+    const { room, link, drop } = screen(game, seat);
+    room.finish('ended');
+    drop();
+    vi.advanceTimersByTime(30_000);
+    FakeSocket.last.open();
+    FakeSocket.last.say(refusal('update-required'));
+    expect(link.banner?.text).toBe('Update for a rematch');
+    expect(link.banner?.buttons.map((b) => b.label)).toEqual(['Reload']);
+  });
+
+  it('pings during the other player’s turn and on the result screen, so the room knows it is there', () => {
+    const { game, seat } = at(6, main());
+    const { room } = screen(game, other(seat));
+    const pings = () => FakeSocket.last.sent.filter((x) => x === 'ping').length;
+    vi.advanceTimersByTime(10 * MIN);
+    expect(pings()).toBe(24);
+    room.finish('ended');
+    vi.advanceTimersByTime(10 * MIN);
+    expect(pings()).toBe(48);
+    expect(FakeSocket.all).toHaveLength(1);
   });
 
   it('loads the cards a position names before it shows it, in order', async () => {

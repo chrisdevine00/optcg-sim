@@ -5,6 +5,7 @@
  */
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { ENGINE_VERSION } from '@optcg/engine';
+import { PROTOCOL } from '../../../server/src/protocol-number.ts';
 import { navigate } from '../router.tsx';
 import { DeckPick } from './DeckPick.tsx';
 import FriendGame from './FriendGame.tsx';
@@ -15,7 +16,7 @@ const Saved = lazy(() =>
   import('../play/review/ReviewsRoute.tsx').then((m) => ({ default: m.Saved })),
 );
 
-const STAMP = { engine: ENGINE_VERSION, data: __DATA_VERSION__ };
+const STAMP = { engine: ENGINE_VERSION, data: __DATA_VERSION__, protocol: PROTOCOL };
 
 export default function FriendGamePage({
   url,
@@ -49,6 +50,7 @@ export default function FriendGamePage({
       stamp={STAMP}
       gameId={gameId}
       rival={rival}
+      seat={seat}
       deck={game.deck}
       started={game.started}
       onSeen={(p, n) => {

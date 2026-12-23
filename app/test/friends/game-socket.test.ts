@@ -5,7 +5,7 @@ import { GameSocket } from '../../src/friends/game-socket.ts';
 import { OPEN_MS, PING_MS, PONG_MS } from '../../src/friends/live-socket.ts';
 import { FakeSocket } from './fake-socket.ts';
 
-const STAMP = { engine: 'e', data: 'd' };
+const STAMP = { engine: 'e', data: 'd', protocol: 1 };
 const ANSWER: GameServerMsg = { t: 'cancelled' };
 
 let page: EventTarget & { visibilityState: string };

@@ -146,7 +146,12 @@ describe('GameRoom: who may speak', () => {
 
   it('refuses another build before showing it anything', async () => {
     const t = await startGame();
-    for (const s of [{ ...stamp(), engine: '0.0.1' }, { ...stamp(), data: 'old' }, null]) {
+    for (const s of [
+      { ...stamp(), engine: '0.0.1' },
+      { ...stamp(), data: 'old' },
+      { ...stamp(), protocol: 0 },
+      null,
+    ]) {
       const c = await Client.open(t.id);
       c.sendRaw(JSON.stringify({ t: 'hello', token: TOKENS.p1, stamp: s }));
       expect(await c.refused('update-required')).toBe(REFUSALS['update-required']);

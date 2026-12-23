@@ -168,7 +168,7 @@ Every change that reaches `main` goes online by itself: first the site, about 3 
 
 **If the change touches the rules engine or the cards,** and that includes the weekly card updates:
 - For those few minutes the site is newer than the server. Whoever opens or reloads a game reads "Update to keep playing" with a **Reload** button. Reloading does not help yet, and it does no harm. The page never reloads by itself. Wait a few minutes and press it again.
-- After that, open games end: "This game ended because the site was updated." Nobody wins. Both players can press **Rematch**, and the game is in History as Unfinished.
+- After that, open games may end: "This game ended because the site was updated." A game goes on if neither the rules engine nor a card of its two decks changed. Nobody wins. Both players can press **Rematch**, and the game is in History as Unfinished.
 
 So do not merge anything while friends are playing.
 
@@ -201,6 +201,7 @@ How that is worked out:
 
 - The first line is the real limit. In 8 test games on 2026-12-23 the server saved about 6 values for each move. It saves up to 2 more when a player takes longer than 10 seconds, and about 100 at the end of a game. An ordinary game in the December trial had about 180 moves, which makes about 1,600.
 - For requests, 20 messages count as 1. A slow move costs 1 more.
+- While a game is on, the server also looks about once a minute whether both players are still there. That costs up to 72 requests and 72 saved values an hour (up to 120 with the page in the background).
 - Together, all games may take up 5 GB. That is far more than a week of games needs.
 
 **What happens at the limit:** the server says no until midnight UTC (7 p.m. in New York in winter, 8 p.m. in summer). The Friends page says "Friend play isn't available right now. Try again later." An open game says "Connection lost. Trying to reconnect…" and goes on after the reset. There is no bill on the free plan. The rest of the site is not affected.

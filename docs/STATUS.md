@@ -44,7 +44,8 @@ Goal: two friends play each other over the internet, from one private group link
 - **Tested by hand, the same way:** "End game" after the real 3 minutes; and a new version with changed cards in mid-game (the old page says to update, the new one that the game ended because the site was updated, and each History has one "Unfinished" row).
 - **Never run yet:** the deploy job, the server at Cloudflare, the new step of the nightly, and a game between two real devices. The deploy job's shell was run locally and the server's deploy only as a dry run. Without the two Cloudflare secrets it skips itself and stays green, and without the variable `VITE_FRIENDS_URL` the site is built as before.
 - **`main` merged in (2026-12-23):** with its side panel stack. The banner of a friend game has a place in it that can't be minimized or removed (DECISIONS 2026-12-23). The Play route's cap is 218 KB.
-- **Next here:** the review of the whole branch. Merging and pushing wait for the owner's yes.
+- **Reviewed as a whole (2026-12-23), and its findings fixed** (DECISIONS 2026-12-23 "After the review of the whole branch"): a player whose device sleeps counts as disconnected after 75 seconds, a finished game whose board can't be shown says who won, and the build stamp has a protocol number.
+- **Next here:** the full local gate on the last commit. Merging and pushing wait for the owner's yes.
 - **Only the owner can do, once it is on `main`:** the steps of the runbook (the Cloudflare account and token, the group's secret, the address), then a game between two real devices (Mac and iPad), with one of them asleep for a while.
 
 ## Design revisions (2026-12-09): slices 3 to 17 done; the owner asked (2026-12-10) for the slices to run without a stop between them

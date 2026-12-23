@@ -73,7 +73,12 @@ export function readGameMessage(raw: string | ArrayBuffer): GameClientMsg | Refu
       const s = isObject(m.stamp) ? m.stamp : {};
       // A stamp of another shape is another build's: it matches nothing.
       const part = (v: unknown) => (text(v, 100) ? v : '');
-      return { t: 'hello', token: m.token, stamp: { engine: part(s.engine), data: part(s.data) } };
+      const protocol = Number.isSafeInteger(s.protocol) ? (s.protocol as number) : 0;
+      return {
+        t: 'hello',
+        token: m.token,
+        stamp: { engine: part(s.engine), data: part(s.data), protocol },
+      };
     }
     case 'deck': {
       const d = m.deck;

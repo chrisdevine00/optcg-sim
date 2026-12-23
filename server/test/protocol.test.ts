@@ -2,6 +2,9 @@ import { GameSession } from '../../app/src/session/index.ts';
 import type { DeckSpec } from '@optcg/engine';
 import { beforeAll, describe, expect, it } from 'vitest';
 import meta from '../../ai/test/fixtures/meta-lists.pinned.json';
+import source from '../src/protocol.ts?raw';
+import { PROTOCOL } from '../src/protocol-number.ts';
+import { toHex } from '../src/random.ts';
 import { ready } from '../src/cards.ts';
 import { snapshotFor } from '../src/snapshot.ts';
 
@@ -31,6 +34,29 @@ beforeAll(async () => {
     expect(session.apply(who, action).ok).toBe(true);
   }
   expect(session.actionCount).toBeGreaterThan(0);
+});
+
+/**
+ * Every message format there was, by its number: a hash of protocol.ts without comments and spaces. What
+ * its types import (`Action`, `ProjectedView`, `Move`, ...) is not in it: raise the number for those too.
+ */
+const FORMATS: Record<number, string> = {
+  1: '016dd965fea3839a',
+};
+
+describe('the protocol number', () => {
+  it('is raised with every change of protocol.ts', async () => {
+    const types = source.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '').replace(/\s+/g, '');
+    expect(types).toContain('exporttypeGameServerMsg=');
+    const hash = toHex(
+      new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(types))),
+    ).slice(0, 16);
+    expect(
+      { [PROTOCOL]: hash },
+      'The messages changed: raise PROTOCOL (protocol-number.ts) and add a line to FORMATS here.',
+    ).toEqual({ [PROTOCOL]: FORMATS[PROTOCOL] });
+    expect(Object.keys(FORMATS).at(-1)).toBe(String(PROTOCOL));
+  });
 });
 
 describe('the seat snapshot', () => {

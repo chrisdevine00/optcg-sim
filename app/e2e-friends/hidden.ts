@@ -72,22 +72,22 @@ interface Skeleton {
 function leaksFor(
   { frames, looks, me }: Question,
   { secret, copy, deck, life, name, log, page }: Answer,
-): { kind: string; leak: Leak | null; says: string }[] {
+): { kind: string; leak: Leak | null; says: string[] }[] {
   const them = me === 'p1' ? 'p2' : 'p1';
   const out: ReturnType<typeof leaksFor> = [];
   function inFrame<T extends Spot>(
     kind: string,
     spot: T | null,
-    says: (spot: T) => string,
+    says: (spot: T) => string | string[],
     plant: (snapshot: Snapshot, spot: T) => void,
   ): void {
-    if (!spot) return void out.push({ kind, leak: null, says: '' });
+    if (!spot) return void out.push({ kind, leak: null, says: [] });
     const msg = JSON.parse(frames[spot.frame]!.text) as Extract<GameServerMsg, { t: 'state' }>;
     plant(msg.snapshot, spot);
     out.push({
       kind,
       leak: { frame: spot.frame, text: JSON.stringify(msg) },
-      says: `frame ${spot.frame} (game, state): ${says(spot)}`,
+      says: [says(spot)].flat().map((x) => `frame ${spot.frame} (game, state): ${x}`),
     });
   }
   const turnUp = (card: { card: string | null }, id: string) => {
@@ -146,7 +146,8 @@ function leaksFor(
   inFrame(
     'a name in the question',
     name,
-    (at) => at.name,
+    // Found twice: by the search for names anywhere, and by the rule about questions.
+    (at) => [at.name, `${at.name} in the question`],
     ({ view }, at) => {
       (view as { decision: unknown }).decision = { ...view.decision, prompt: `${at.name}?` };
     },
@@ -166,7 +167,7 @@ function leaksFor(
       out.push({
         kind: `the ${what} on the page`,
         leak: page && { look: page.look, html: `${look!.html}<p>${page[what]}</p>` },
-        says: page ? `the page after frame ${look!.after - 1}: ${page[what]}` : '',
+        says: page ? [`the page after frame ${look!.after - 1}: ${page[what]}`] : [],
       });
     }
   return out;
@@ -186,5 +187,6 @@ export function expectNothingHidden({ name, frames, looks, over }: Player): void
   const planted = leaksFor(question, answer);
   expect(planted.filter(({ leak }) => !leak).map(({ kind }) => kind)).toEqual([]);
   const { found } = ask({ ...question, leaks: planted.map(({ leak }) => leak!) });
-  for (const [i, { kind, says }] of planted.entries()) expect(found[i], kind).toContain(says);
+  for (const [i, { kind, says }] of planted.entries())
+    expect(found[i], kind).toEqual(expect.arrayContaining(says));
 }

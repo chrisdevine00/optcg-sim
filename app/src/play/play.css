@@ -1271,7 +1271,7 @@ body:has(.play) {
   border: 1px solid var(--color-line-strong);
   cursor: pointer;
 }
-/* A friend game's banner: it stands on the foot of the log, above a card's preview. */
+/* A friend game's banner: it has the coach's place, between the log and the decision, above a card's preview. */
 .friend-slot {
   position: absolute;
   left: 0;

@@ -11,6 +11,11 @@ import type { RoomStore } from './room-store.ts';
 export const IDLE_MS = 10_000;
 /** A player who was here for this long while the other had to decide may end the game. */
 export const WAIT_BEFORE_END_MS = 180_000;
+/**
+ * A socket nothing was heard from for this long is taken for gone, in both rooms: three of a client's
+ * pings, which come every 25 seconds (protocol.ts). A page in the background may be held to one a minute.
+ */
+export const SILENT_MS = 75_000;
 /** A finished game is deleted this long after its end, any other after nobody came near it. */
 export const KEPT_MS = 7 * 24 * 60 * 60 * 1000;
 /**
@@ -25,10 +30,18 @@ export const CALL_MS = 10_000;
 export const retryAfter = (tries: number): number =>
   Math.min(15_000 * 2 ** (tries - 1), 60 * 60 * 1000);
 
-/** When to say that the decider is idle, to delete the room, and to call the group. */
+/** The first of `times`, and `after`. With no times it is Infinity: there is nothing to wait for. */
+const first = (times: readonly number[], after: number) => Math.min(...times) + after;
+
+/**
+ * When to say that the decider is idle, to close a socket that has been silent too long (`heard`: when
+ * each open one last sent anything), to delete the room, and to call the group. Who is connected matters
+ * only while somebody decides, so no other room wakes for silence.
+ */
 export function dueTimes(
   store: Pick<RoomStore, 'read'>,
-): Record<'idle' | 'remove' | 'group', number> {
+  heard: readonly number[],
+): Record<'idle' | 'silent' | 'remove' | 'group', number> {
   const seen = store.read('seen');
   const clock = store.read('clock');
   const over = store.read('over');
@@ -43,16 +56,12 @@ export function dueTimes(
   } else if (seen !== undefined) remove = seen + KEPT_MS;
   return {
     idle: clock && clock.told === undefined ? clock.since + IDLE_MS : Infinity,
+    silent: clock ? first(heard, SILENT_MS) : Infinity,
     remove,
     group: store.read('retry')?.at ?? Infinity,
   };
 }
 
-/**
- * A group socket nothing was heard from for this long is taken for gone: three of a client's pings,
- * which come every 25 seconds (protocol.ts).
- */
-export const SILENT_MS = 75_000;
 /** A challenge nobody answered is over after this long. */
 export const CHALLENGE_MS = 120_000;
 /**
@@ -73,8 +82,6 @@ export function groupDueTimes(
   store: Pick<GroupStore, 'read'>,
   heard: readonly number[],
 ): Record<'silent' | 'challenge' | 'making' | 'forget' | 'check', number> {
-  // With no times at all the earliest is Infinity: there is nothing to wait for.
-  const first = (times: readonly number[], after: number) => Math.min(...times) + after;
   const challenges = store.read('challenges') ?? [];
   const games = Object.values(store.read('games') ?? {});
   return {

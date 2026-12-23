@@ -14,7 +14,7 @@ import './friend-game.css';
 
 export interface FriendGameProps extends Pick<
   FriendLinkOptions,
-  'url' | 'token' | 'stamp' | 'gameId' | 'rival' | 'started'
+  'url' | 'token' | 'stamp' | 'gameId' | 'rival' | 'seat' | 'started'
 > {
   /** The deck this device sent before, to be sent again. */
   deck?: SentDeck | undefined;
@@ -51,6 +51,7 @@ function FriendGameScreen({
   stamp,
   gameId,
   rival,
+  seat: knownSeat,
   started,
   deck,
   pick,
@@ -72,6 +73,7 @@ function FriendGameScreen({
       stamp,
       gameId,
       rival,
+      seat: knownSeat,
       started,
       onRematch: (id) => onRematch(id, made),
     });

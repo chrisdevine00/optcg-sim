@@ -15,6 +15,8 @@ import type {
   SeatSnapshot,
 } from '../../src/protocol.ts';
 import type { RoomInit } from '../../src/room-store.ts';
+import { PROTOCOL } from '../../src/protocol-number.ts';
+import { pings } from '../../src/sockets.ts';
 import { openSocket, TestSocket } from './socket.ts';
 
 export const TOKENS = { p1: 'token-of-ana', p2: 'token-of-ben' } as const;
@@ -31,7 +33,11 @@ export const metaDeck = (archetype: number): DeckSpec => {
   };
 };
 
-export const stamp = (): BuildStamp => ({ engine: ENGINE_VERSION, data: env.DATA_VERSION });
+export const stamp = (): BuildStamp => ({
+  engine: ENGINE_VERSION,
+  data: env.DATA_VERSION,
+  protocol: PROTOCOL,
+});
 
 export interface Room {
   id: string;
@@ -109,6 +115,18 @@ export function pass(ms: number): void {
   const from = now();
   const real = performance.now();
   vi.spyOn(Date, 'now').mockImplementation(() => from + ms + (performance.now() - real));
+}
+
+/**
+ * Every client pings, as the app does, but those of the seats in `asleep`: their sockets stay open and
+ * silent. The runtime stamps a real ping with the real time, which `pass` does not move. `last` is when
+ * they pinged last.
+ */
+export function clientsPing(asleep: PlayerId[] = [], last = () => Date.now()): void {
+  vi.spyOn(pings, 'last').mockImplementation((_ctx, ws) => {
+    const { seat } = ws.deserializeAttachment() as { seat?: PlayerId };
+    return seat && asleep.includes(seat) ? 0 : last();
+  });
 }
 
 export type Msg<T extends GameServerMsg['t']> = Extract<GameServerMsg, { t: T }>;

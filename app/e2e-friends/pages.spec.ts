@@ -681,6 +681,18 @@ test.describe('the end of a game', () => {
       await expect(rows(page)).toContainText('Franky · Standard');
     });
 
+  test('that the updated server can’t show any more still says who won', async ({ page }) => {
+    await openAtTheEnd(page);
+    await expect.poll(() => kept(page)).toMatchObject({ game: { seat: 'p1' } });
+    server.noBoard = true;
+    server.endsWith('rules');
+    await page.reload();
+    await expect(main(page)).toContainText(/You (won this game against|lost this game to) Ben\./);
+    await expect(main(page)).toContainText('so the final board can’t be shown.');
+    await expect(main(page)).not.toContainText('ended because');
+    await expect(review(page)).toBeVisible();
+  });
+
   test('that comes while Friends is open is said there, and the keyboard stays where it is', async ({
     page,
   }) => {

@@ -3,8 +3,9 @@
  * room). Types only: the app imports this file with `import type`, so nothing here may be a value.
  *
  * On both sockets a client sends the bare text `ping` every 25 seconds, and the runtime answers `pong`
- * without waking the room. A group socket that is silent for 75 seconds is closed and its member counts
- * as gone from it (a sleeping iPad never closes its own); the client then opens a new one.
+ * without waking the room. A socket that is silent for 75 seconds counts as gone and is closed (a
+ * sleeping iPad never closes its own); the client then opens a new one. In a game room that is noticed
+ * at once only while a game is on.
  */
 import type {
   Action,
@@ -18,10 +19,14 @@ import type {
 } from '@optcg/engine';
 import type { Move, SessionRecord } from '../../app/src/session/index.ts';
 
-/** What a build was made from: the engine's version and `dataVersion()` (scripts/data-version.ts). */
+/**
+ * What a build was made from: the engine's version, `dataVersion()` (scripts/data-version.ts), and the
+ * number of this message format (protocol-number.ts), which every change here raises.
+ */
 export interface BuildStamp {
   engine: string;
   data: string;
+  protocol: number;
 }
 
 export type ChallengeFormat = 'standard' | 'extra' | 'sealed';

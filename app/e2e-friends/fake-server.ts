@@ -36,6 +36,8 @@ export class FakeServer {
    */
   room: 'waiting' | 'playing' | 'silent' | 'over' | 'gone' | 'older' = 'waiting';
   private end: keyof Ends = 'rules';
+  /** The server was updated since a game ended, and can no longer show its board. */
+  noBoard = false;
   /** What Ben is called at the table. */
   ben = 'Ben';
   /** Every connection ends at once. */
@@ -134,7 +136,7 @@ export class FakeServer {
   finish(how: keyof Ends): void {
     this.endsWith(how);
     const ends = JSON.parse(readFileSync(ENDS_FILE, 'utf8')) as Ends;
-    for (const msg of ends[how]) this.tellGame(msg);
+    for (const msg of ends[how]) if (msg.t !== 'state' || !this.noBoard) this.tellGame(msg);
   }
   /** One of the two called it off. */
   cancel(): void {
