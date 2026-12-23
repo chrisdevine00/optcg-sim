@@ -24,7 +24,7 @@ import {
   type SearchView,
 } from '../../src/index.ts';
 import { internals } from '../../src/testing.ts';
-import { endCounter, game, passBlock, PLAIN_BLUE, V } from '../cards/helpers.ts';
+import { accept, dec, endCounter, game, passBlock, PLAIN_BLUE, V } from '../cards/helpers.ts';
 import { cards } from '../fixtures/index.ts';
 import { metaDecks } from '../support/decks.ts';
 import { playRandomGame } from '../support/random-game.ts';
@@ -217,5 +217,42 @@ describe('what battled this turn survives determinization (OP12-020 Zoro)', () =
       const text = JSON.stringify(view.skeleton);
       for (const id of [target, ...Object.keys(s.cards)]) expect(text).not.toContain(id);
     }
+  });
+});
+
+describe('an effect whose card left for a hidden zone as its own cost (OP06-016 Raise Max)', () => {
+  /** p1 has placed Raise Max at the bottom of the deck, and chooses a Character of p2's to give −3000. */
+  const choosing = () => {
+    const g = game(
+      { leader: PLAIN_BLUE, characters: ['OP06-016'] },
+      { leader: PLAIN_BLUE, characters: [V.c1] },
+    );
+    const max = g.find('p1', 'characters', 'OP06-016');
+    g.act({
+      type: 'activate',
+      card: max,
+      ability: internals(g.state).defs['OP06-016']!.abilities[0]!.id,
+    });
+    while (dec(g)?.kind === 'optional') accept(g);
+    expect(dec(g)?.kind).toBe('choose');
+    const view = projectForSearch(g.state, 'p1');
+    return { view, fill: trueFill(g.state, view) };
+  };
+  /** Cards of the guess hold none of it: the guess has another card at the bottom. */
+  const without = (fill: Record<string, string>) =>
+    Object.fromEntries(Object.entries(fill).map(([k, c]) => [k, c === 'OP06-016' ? V.c1 : c]));
+
+  it('is known in a server game’s guess, and not guessed at when its card is unknown', () => {
+    const { view, fill } = choosing();
+    const s = internals(determinize(view, without(fill), cards(), 1, 'k'));
+    expect(s.defs['OP06-016']?.abilities).toHaveLength(1);
+    const but = (id: string) => (id === 'OP06-016' ? undefined : cards()(id));
+    expect(() => determinize(view, without(fill), but, 1, 'k')).toThrow(CannotDeterminize);
+  });
+
+  it('is left as it was for the AI’s search, which gives no entropy', () => {
+    const { view, fill } = choosing();
+    const s = internals(determinize(view, without(fill), cards(), 1));
+    expect(s.defs['OP06-016']).toBeUndefined();
   });
 });

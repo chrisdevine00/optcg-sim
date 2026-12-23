@@ -377,6 +377,34 @@ describe('questions about the seat’s own moves', () => {
     expect(met.veiled).toBeGreaterThan(20);
   });
 
+  it('knows an effect whose card has left for a hidden zone as its own cost', () => {
+    // OP06-016: "You may place this Character at the bottom of the owner's deck: Give up to 1 of your
+    // opponent's Characters −3000 power during this turn."
+    const [deck, life] = [times(10, 'OP02-060'), times(2, 'OP02-060')];
+    const game = serverPosition({
+      turn: 5,
+      activePlayer: 'p1',
+      firstPlayer: 'p1',
+      p1: { leader: 'ST03-001', characters: ['OP06-016'], deck, life },
+      p2: { leader: 'ST04-001', characters: ['OP01-013'], deck, life },
+    });
+    const say = (type: Action['type']) => game.view('p1').actions.find((a) => a.type === type)!;
+    game.apply('p1', say('activate'));
+    while (game.view('p1').decision?.kind === 'optional')
+      game.apply(
+        'p1',
+        game.view('p1').actions.find((a) => a.type === 'optional' && a.accept)!,
+      );
+    const pick = say('pick');
+    const server = game.preview('p1', pick)!;
+    // It does something.
+    expect(Object.keys(server.cards)).toHaveLength(1);
+    expect(new Room(game).remote.p1.preview('p1', pick)).toEqual(server);
+    // Without that card's data the mirror does not say that nothing happens.
+    const search = wire(game.searchView('p1'));
+    expect(Mirror.of(search, (id) => (id === 'OP06-016' ? undefined : lookup(id)))).toBeNull();
+  });
+
   it('speaks the server’s handles, which are not the mirror’s own', () => {
     const game = serverGame(2);
     playOn(game, 5, (g) =>
@@ -1392,6 +1420,43 @@ describe('a lost connection', () => {
     room.back(seat);
     expect(remote.lost).toEqual(room.acts(seat)[1]);
     expect([remote.unanswered, remote.stopped]).toEqual([null, MOVE_STOPPED]);
+  });
+
+  it('an act the server took after all is not lost, whatever a late `stale` was about', () => {
+    const { room, seat, remote } = roomAt(6, atMain(3));
+    const give = giveOf(remote, seat);
+    remote.apply(seat, give, 'one');
+    // Meant for something sent before it.
+    room.tell(seat, refusal('stale'));
+    expect(remote.lost).toMatchObject({ intentId: 'one' });
+    room.take(seat);
+    expect([remote.lost, remote.refusal, remote.stopped]).toEqual([null, null, null]);
+    // Of a move of more acts the rest was not sent, and it says so.
+    remote.applyMove(seat, [give, give], 'two');
+    room.tell(seat, refusal('stale'));
+    room.take(seat);
+    expect([remote.lost, remote.refusal, remote.stopped]).toEqual([null, null, MOVE_STOPPED]);
+    expect(room.acts(seat)).toHaveLength(2);
+  });
+
+  it('a request to go back that was answered while the connection was lost is over', () => {
+    const { room, seat, remote } = roomAt(6, atMain(1));
+    const asked = other(seat);
+    const them = room.remote[asked];
+    remote.askRewind();
+    room.take(seat);
+    expect(them.rewindAsked).toEqual({ by: NAMES[seat] });
+    room.drop(asked);
+    // Its player answered on another device.
+    room.receive(asked, { t: 'rewind-answer', accept: false });
+    room.back(asked);
+    expect(them.rewindAsked).toBeNull();
+    // One that is still open comes again.
+    remote.askRewind();
+    room.take(seat);
+    room.drop(asked);
+    room.back(asked);
+    expect(them.rewindAsked).toEqual({ by: NAMES[seat] });
   });
 
   it('a refused act is not in the game either', () => {

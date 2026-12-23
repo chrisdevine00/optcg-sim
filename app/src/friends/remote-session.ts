@@ -81,6 +81,8 @@ export class RemoteSession implements SessionPort {
    * is the one to look for: its player meant it whatever the position. Null from the next move on.
    */
   lost: Act | null = null;
+  /** The lost act was not the last of its move. */
+  private lostRest = false;
   /** The last thing the server refused. Null from the next move on. */
   refusal: Pick<Refused, 'code' | 'message'> | null = null;
   /** The end of the game: its result, why it ended, and its record. */
@@ -179,6 +181,12 @@ export class RemoteSession implements SessionPort {
     this.snapshot = snapshot;
     this.mirrored = undefined;
     this.behind = false;
+    // A late `stale` can be about something sent before it.
+    if (this.lost && this.isMade(this.lost)) {
+      this.lost = null;
+      this.refusal = null;
+      this.stopped = this.lostRest ? MOVE_STOPPED : null;
+    }
     const act = this.unanswered;
     if (!act) return;
     const { moves } = snapshot.log;
@@ -186,12 +194,8 @@ export class RemoteSession implements SessionPort {
     // a rewind and other moves can bring it back.
     if (snapshot.actionCount === act.at && lastMove(moves) === this.sentAfter) return;
     // The count can be past it by the other player's moves, or by others made after a rewind.
-    const made = moves.some(
-      (m) => m.player === this.seat && m.intentId === act.intentId && m.end > act.at,
-    );
-    if (!made) {
-      this.dropMove();
-      this.lost = act;
+    if (!this.isMade(act)) {
+      this.lose(act);
       this.stopped = MOVE_STOPPED;
       return;
     }
@@ -199,11 +203,33 @@ export class RemoteSession implements SessionPort {
     this.goOn();
   }
 
+  /** Is this act in the server's game? */
+  private isMade(act: Act): boolean {
+    return this.state().log.moves.some(
+      (m) => m.player === this.seat && m.intentId === act.intentId && m.end > act.at,
+    );
+  }
+
+  private lose(act: Act): void {
+    this.lost = act;
+    this.lostRest = !!this.move?.rest.length;
+    this.dropMove();
+  }
+
+  /**
+   * There is a new connection. What the lost one did not bring is not known: the server says again what
+   * still holds once it has answered `hello`, so call this before that answer is given to `receive`.
+   */
+  reconnected(): void {
+    this.ask = null;
+    this.waiting = null;
+    this.changed();
+  }
+
   private onRefused({ code, message }: Refused): void {
     this.refusal = { code, message };
     if (!this.unanswered || NOT_OF_AN_ACT.has(code)) return;
-    this.lost = this.unanswered;
-    this.dropMove();
+    this.lose(this.unanswered);
     this.behind = true;
     // After `stale` the server sends the position by itself; after these it does not.
     if (code === 'illegal' || code === 'not-your-decision' || (code === 'over' && !this.over))

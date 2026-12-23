@@ -153,6 +153,7 @@ export class Room {
   /** It is back: the socket says `hello` first. */
   back(seat: PlayerId): void {
     this.gone.delete(seat);
+    this.remote[seat].reconnected();
     this.receive(seat, HELLO);
   }
 

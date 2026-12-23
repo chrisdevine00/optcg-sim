@@ -292,6 +292,10 @@ export function projectForSearch(s: State, viewer: PlayerId): SearchView {
  *
  * With `entropy` (see `GameSetup.entropy`) the state is a server game too, so it asks what a server
  * game asks. It is a guess like any other: the real game's entropy is not in the view, and any key does.
+ * It then also has the effects under way whose card is in no zone the view names (placed at the bottom of
+ * the deck as its own cost), and throws if one of those cards is unknown: such an effect would do nothing,
+ * and a player who asks what a move does would be told so. The AI's search, which gives no `entropy`,
+ * is left as it was.
  */
 export function determinize(
   view: SearchView,
@@ -315,6 +319,10 @@ export function determinize(
   try {
     for (const c of Object.values(s.cards)) defs.get(c.card);
     for (const p of PLAYERS) defs.get(s.setup.leader[p]);
+    if (entropy !== undefined) {
+      for (const f of s.stack) if (f.f === 'effect') defs.get(f.cardId);
+      for (const e of [...s.pending, ...s.delayed]) defs.get(e.cardId);
+    }
   } catch (e) {
     throw new CannotDeterminize(e instanceof Error ? e.message : String(e));
   }
