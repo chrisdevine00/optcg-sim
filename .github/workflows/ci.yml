@@ -43,6 +43,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --shard=${{ matrix.shard }}/3
       # The friends pages, on a build of their own that has a (made-up) friends server. In the shard that is
-      # done first, so that CI takes no longer.
+      # done first, so that CI takes no longer. Whole games on the real server run nightly.
       - run: npm run test:e2e:friends
         if: matrix.shard == 2
+        env:
+          E2E_FRIENDS: pages

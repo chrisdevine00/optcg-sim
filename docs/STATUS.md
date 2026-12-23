@@ -35,10 +35,12 @@ Goal: every English card released by 2026-12-18 plays fully, in Standard and Ext
 
 Goal: two friends play each other over the internet, from one private group link (spec `docs/superpowers/specs/`, plan `docs/superpowers/plans/2026-12-19-friend-play.md`).
 
-- **Built, on the branch only (Tasks 1 to 11, 2026-12-23):** the server (`server/`, for Cloudflare's free plan), the game screen, the friends pages, friend games in History, the deploy job, both test suites in CI, the privacy texts, and the owner's runbook `docs/runbooks/friend-play.md`.
-- **Never run yet:** the deploy job. Its shell was run locally and the server's deploy only as a dry run. Without the two Cloudflare secrets it skips itself and stays green, and without the variable `VITE_FRIENDS_URL` the site is built as before.
-- **Next here:** Task 12, the test with two browsers and the real server, then the review of the whole branch. Merging and pushing wait for the owner's yes.
-- **Next for the owner, once it is on `main`:** the steps of the runbook, then a game between two real devices.
+- **Built, on the branch only (Tasks 1 to 12, 2026-12-23):** the server (`server/`, for Cloudflare's free plan), the game screen, the friends pages, friend games in History, the deploy job, the tests in CI and in the nightly, the privacy texts, and the owner's runbook `docs/runbooks/friend-play.md`.
+- **Tested with two browsers and the real server program, on this Mac only** (`E2E_FRIENDS=real npm run test:e2e:friends`, about 2 minutes, `wrangler dev`, no login): a whole game played to its end by the rules, a rematch, both Histories; either player closing the browser and coming back to the same decision; the server stopped and started in mid-game; a concede while the other is away; a sealed game; rewinds allowed and declined; "Cancel game" by each side. Over the wire neither player got a card that they had not been shown, and the test finds one that is put there. Every game is dealt anew.
+- **Tested by hand, the same way:** "End game" after the real 3 minutes; and a new version with changed cards in mid-game (the old page says to update, the new one that the game ended because the site was updated, and each History has one "Unfinished" row).
+- **Never run yet:** the deploy job, the server at Cloudflare, the new step of the nightly, and a game between two real devices. The deploy job's shell was run locally and the server's deploy only as a dry run. Without the two Cloudflare secrets it skips itself and stays green, and without the variable `VITE_FRIENDS_URL` the site is built as before.
+- **Next here:** the review of the whole branch. Merging and pushing wait for the owner's yes.
+- **Only the owner can do, once it is on `main`:** the steps of the runbook (the Cloudflare account and token, the group's secret, the address), then a game between two real devices (Mac and iPad), with one of them asleep for a while.
 
 ## Design revisions (2026-12-09): slices 3 to 17 done; the owner asked (2026-12-10) for the slices to run without a stop between them
 

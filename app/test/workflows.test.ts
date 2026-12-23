@@ -215,6 +215,14 @@ describe('ci.yml runs the friend-play tests', () => {
     expect(jobs.checks!.steps!.map((s) => s.run)).toContain('npm run test:server');
     const pages = jobs.e2e!.steps!.filter((s) => s.run === 'npm run test:e2e:friends');
     expect(pages.map((s) => s.if)).toEqual(['matrix.shard == 2']);
+    expect(pages[0]!.env).toEqual({ E2E_FRIENDS: 'pages' });
+  });
+  it('whole games on the real server at night, with no secret', () => {
+    const night = read('../../.github/workflows/nightly.yml');
+    const { jobs } = workflow('../../.github/workflows/nightly.yml');
+    const real = jobs['full-games']!.steps!.filter((s) => s.run === 'npm run test:e2e:friends');
+    expect(real.map((s) => [s.if, s.env])).toEqual([['always()', { E2E_FRIENDS: 'real' }]]);
+    expect(night).not.toContain('CLOUDFLARE');
   });
   it('builds without a friends server for all other tests', () => {
     expect(read('../../.github/workflows/ci.yml')).not.toContain('VITE_FRIENDS_URL');

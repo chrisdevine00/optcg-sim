@@ -2,6 +2,15 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-23 — Two browsers and the real server in one test (friend play)
+
+- **Context:** the server was tested without a page and the pages with a made-up server. Nothing had shown the two together, nor what really goes over the wire.
+- **Decision, how:** a second project, `real`, in `playwright.friends.config.ts`. `wrangler dev` runs the server program on this machine, with an empty storage folder and a group secret made up on every run, so it needs no login. A small program around it lets a test stop the server and start it again. No setting for tests was added to the server.
+- **Decision, how the players play:** by a fixed rule, not "the first legal action", which plays cards and ends turns but need not attack. Play what can be played, give one DON!! to the Leader, attack with everything, then end the turn. A game takes about 100 to 150 moves and ends by the rules. The server draws its own randomness, so no two runs are the same game, and a failure is read from its trace.
+- **Decision, the check for hidden cards:** the test keeps every message each player got, and at the end plays the record again to know where each card was and what each player had been shown. It works that out from the zones and the events by itself, and does not ask the engine what a player may see, since that is what is being checked. In every run it also puts a hidden card into a message and must find it. What it can't tell: a second copy of a card already shown, if it is named only in the log.
+- **Decision, when it runs:** in the nightly, not per push. It takes about 2 minutes on a laptop and likely more than 3 on GitHub's runners, and a rare failure from a game dealt at random should not hold up a deploy. CI runs the pages' tests as before (`E2E_FRIENDS` picks the project and starts only its servers).
+- **Rejected:** a fixed seed for the server (a way to choose the cards does not belong in it); a shorter wait before "End game" for tests (the same; it was checked once by hand).
+
 ## 2026-12-23 — How the friends server is deployed, and what the app says about it (friend play)
 
 - **Context:** the site is deployed by `deploy.yml` after every green CI run on `main`. Friend play adds a server at Cloudflare that must be of the same build, and the app said "no server of ours" and "Nothing is sent anywhere".
