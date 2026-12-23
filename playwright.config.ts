@@ -4,6 +4,22 @@ import { defineConfig, devices } from '@playwright/test';
 // so a run never reuses another copy's build (review M4a, "test-setup trap").
 const PORT = Number(process.env.E2E_PORT ?? 4173);
 
+/** `more`: the player's settings, stored before the page loads. */
+const stored = (more: Record<string, string> = {}) => ({
+  cookies: [],
+  origins: [
+    {
+      origin: `http://localhost:${PORT}`,
+      // Games go straight to the board (the versus intro, slice 16, is three seconds a game);
+      // slice16-versus.spec.ts clears this and tests the intro itself.
+      localStorage: Object.entries({ 'optcg.intro.v1': 'off', ...more }).map(([name, value]) => ({
+        name,
+        value,
+      })),
+    },
+  ],
+});
+
 export default defineConfig({
   testDir: 'app/e2e',
   // The planted games and the 300-decision fixture of the M8 review specs (app/e2e/global-setup.ts).
@@ -21,17 +37,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
     // Image requests must reach page.route; the image service worker is unit-tested separately.
     serviceWorkers: 'block',
-    // Games go straight to the board (the versus intro, slice 16, is three seconds a game);
-    // slice16-versus.spec.ts clears this and tests the intro itself.
-    storageState: {
-      cookies: [],
-      origins: [
-        {
-          origin: `http://localhost:${PORT}`,
-          localStorage: [{ name: 'optcg.intro.v1', value: 'off' }],
-        },
-      ],
-    },
+    storageState: stored(),
   },
   projects: [
     {
@@ -43,6 +49,17 @@ export default defineConfig({
       name: '1080p',
       testIgnore: /ipad-smoke/,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } },
+    },
+    // The keyboard and focus specs once more, on the mat (playmat mode has no side panel): what they
+    // promise a keyboard player holds in both layouts.
+    {
+      name: 'mat-keys',
+      testMatch: /\/(keyboard|a11y-focus)\.spec\.ts$/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 720 },
+        storageState: stored({ 'optcg.playmat.v1': 'on' }),
+      },
     },
     // Safari's engine on an 11-inch iPad, both ways up (2026-12-07): IPAD=1 only (the nightly
     // installs WebKit; per push runs Chromium alone).

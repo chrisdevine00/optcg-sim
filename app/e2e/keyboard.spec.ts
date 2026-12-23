@@ -141,3 +141,12 @@ test('tab order: skip link, one stop per zone, then the decision panel', async (
   const after = await page.evaluate(() => !!document.activeElement?.closest('#decision'));
   expect(after || seq[8] !== 'hand').toBeTruthy();
 });
+
+test('the mat-keys project plays these specs on the mat, the others beside the side panel', async ({
+  page,
+}, info) => {
+  const mat = info.project.name === 'mat-keys';
+  await startGame(page, 'scenario=late&speed=step');
+  await expect(page.locator('.mat-plate')).toHaveCount(mat ? 1 : 0);
+  await expect(page.locator('.rail.mat-rail')).toHaveCount(mat ? 1 : 0);
+});
