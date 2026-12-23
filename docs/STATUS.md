@@ -1,9 +1,34 @@
 # Status
 
 **Phase:** 5 Build, slice pass (ADR 0012), starting at M0. Phases 1–4 gated 2026-10-28.
-**Milestone:** **Every-card project done (2026-12-22): see its section below.** **M11 New ban list, OP-18, Franky and Luffy, playmat board: closed 2026-11-29 as release 1.1.0** (checkpoint 12, below; tag waits on the owner with `v1.0.0`). **M6b Card pool and live updates: in progress** (PLAN §2a, row 17b). Done: M6b-0, M6b-1, M6b-5, M6b-6, M6b-7; M6b-2 engine waves 1 to 4; blocks 5 and 4 scripted, reviewed and on `main` (Standard coverage 48.1%). Blocks 3 to 5 done except 16 cards waiting on the owner or kept stats-only; engine waves 1 to 8 and G68 to G71 done; Standard coverage 74.3%. **M10 Polish and release: built 2026-11-27** (review FAIL, fix round, green; release 1.0.0 deployed, not tagged: waits on the owner's S3 session, screen-reader passes and licence). **M9 Meta, drills, rules, progress: built 2026-11-26** (review FAIL, fix round, green). **M7 Tutorial and coach: built 2026-11-25**; owner's session 2 and screen-reader runs open. **M8 Review breadth: built 2026-11-26** (review FAIL, fix round, green). **M6 Deck builder: done 2026-11-23** (review FAIL, fix round, re-review 1 PASS). **M5b AI breadth: done 2026-11-23 under the time-box, with the Warlord-vs-Pirate target (65%) NOT met:** 123/200 (61.5%) every nightly, no tested change beat noise on fresh seeds (DECISIONS 2026-11-23; carried to docs/BACKLOG.md #1); the nightly asserts a 55% floor. **M4b Effects breadth: done 2026-11-16.** All 182 meta-list cards play fully. L Learning slice done 2026-11-09. M5a done 2026-11-05. M4a done 2026-10-29. M3 done 2026-11-05. M0, M1 and M2 done 2026-10-28.
+**Milestone:** **Playmat mode built on its branch (2026-12-23), not pushed: see its section below.** **Every-card project done (2026-12-22): see its section below.** **M11 New ban list, OP-18, Franky and Luffy, playmat board: closed 2026-11-29 as release 1.1.0** (checkpoint 12, below; tag waits on the owner with `v1.0.0`). **M6b Card pool and live updates: in progress** (PLAN §2a, row 17b). Done: M6b-0, M6b-1, M6b-5, M6b-6, M6b-7; M6b-2 engine waves 1 to 4; blocks 5 and 4 scripted, reviewed and on `main` (Standard coverage 48.1%). Blocks 3 to 5 done except 16 cards waiting on the owner or kept stats-only; engine waves 1 to 8 and G68 to G71 done; Standard coverage 74.3%. **M10 Polish and release: built 2026-11-27** (review FAIL, fix round, green; release 1.0.0 deployed, not tagged: waits on the owner's S3 session, screen-reader passes and licence). **M9 Meta, drills, rules, progress: built 2026-11-26** (review FAIL, fix round, green). **M7 Tutorial and coach: built 2026-11-25**; owner's session 2 and screen-reader runs open. **M8 Review breadth: built 2026-11-26** (review FAIL, fix round, green). **M6 Deck builder: done 2026-11-23** (review FAIL, fix round, re-review 1 PASS). **M5b AI breadth: done 2026-11-23 under the time-box, with the Warlord-vs-Pirate target (65%) NOT met:** 123/200 (61.5%) every nightly, no tested change beat noise on fresh seeds (DECISIONS 2026-11-23; carried to docs/BACKLOG.md #1); the nightly asserts a 55% floor. **M4b Effects breadth: done 2026-11-16.** All 182 meta-list cards play fully. L Learning slice done 2026-11-09. M5a done 2026-11-05. M4a done 2026-10-29. M3 done 2026-11-05. M0, M1 and M2 done 2026-10-28.
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
+
+## Playmat mode (2026-12-23, built, not pushed)
+
+A game screen with no side panel, for touch play on an iPad (DECISIONS 2026-12-22 and 2026-12-23; board.md §6.5). Design: `docs/superpowers/specs/2026-12-22-playmat-mode-design.md`; plan: `docs/superpowers/plans/2026-12-22-playmat-mode.md`. It is on branch `claude/playmat-mode-d46683`, with `main` up to `b571a04b` (the side panel's stack) merged in. Nothing of it is on GitHub.
+
+**Built:** the mat sideways and upright, the plate, the ≡ menu, the log, floating prompts and the sheet, press and hold, Watch with its drawer, turning the iPad during a game, and the default for touch tablets. Cards are 104 px wide at 1180 × 820 (83 in the normal layout) and 167 px at 1024 × 1473 (94). Some changes reach the normal layout as well: a running game asks before it is left, key hints follow the last input (a touch hides them), and at Step pace the AI answers your attack.
+
+**Tests** (local, from the task reports; this docs task ran no app tests):
+- On `ed92f744`: 720p browser suite 836 passed, 40 skipped, 0 failed; the `mat-keys` project 10 passed, 1 skipped; app unit tests 1,379 passed, 1 skipped; typecheck and build clean. The Play route is 220.2 KB gzip (cap 222).
+- Two whole games on the mat, one sideways by mouse and one upright by finger, 6 runs each: 12 passed.
+- On `effe08ca`, before the Step fix: every unit test in the repo, 59,411 passed, 0 failed; Safari's engine (WebKit) on an emulated iPad, 4 passed.
+- **Not run:** the full 1080p project (only the specs that were new or changed), CI, and a real iPad or the iOS Simulator. Safe areas and most touches were emulated in Chromium.
+
+**Open:**
+- [ ] The iPad check in the iOS Simulator. It waits for Xcode's setup on this Mac. To look at: the safe areas, the default (also with a trackpad), press and hold in Safari, scrolling a list under a held finger, and prompts that move after a tap.
+- [ ] The four visual baselines (screens 16 to 19). They need a push.
+- [ ] The owner's answer: large Android tablets on (as now), or iPads only.
+- [ ] The owner's yes to push and open a PR.
+- [ ] Friend play passes `playmat` when its route lands.
+
+**Follow-ups, not fixed:**
+- Both layouts: by finger, a selected card's action bar closes only when something else is tapped. After the last DON!! is given, Rewind goes back into giving DON!!.
+- Both layouts: the browser's Back, a reload and a closed tab leave a running game without a question. So does leaving a "Play from here" game from a review.
+- Normal layout: in Watch stopped move by move, flagging a decision pauses it, and Next move, Play and `.` then do nothing until `K` or Resume.
+- The mat: a card's action bar is 12 px taller, for a finger, and covers a little more of its neighbors. A board full of Characters was not tried with every prompt.
 
 ## The side panel is a stack (2026-12-22, live)
 

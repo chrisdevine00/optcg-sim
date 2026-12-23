@@ -420,6 +420,8 @@ Counter        [Rocks Pirates +2000 ✓] [Buckin +1000] [No Authority +2000 · 1
 
 ### 3.11 Event log (always visible)
 
+**Overridden in playmat mode** (§6.5): the log is one tap away, on the last move or in the ≡ menu.
+
 - **One line per player-level move**, grouped by `intentId` (ARCH §2.3). A chevron expands a line into its engine actions. Turn headers separate turns: "Turn 5 · You".
 - **Rows and targets** (UX-R37). Each line is a row at least 24 px tall. "Why?" is a 24 px chip, and card names are links inside the row's text (the inline exception of WCAG 2.5.8 applies to them; the row and the chip meet the 24 px size on their own).
 - **Never truncated** (UX-R20). A line wraps to a second row instead of ending in an ellipsis, with a hanging indent, so the numbers at its end are always visible. The decision panel's header and the battle panel's breakdown lines wrap the same way.
@@ -430,6 +432,8 @@ Counter        [Rocks Pirates +2000 ✓] [Buckin +1000] [No Authority +2000 · 1
 - **Never fully hidden.** When the coach or the decision panel is tall, the log keeps a ticker of its last 3 rows (76 px at 1280, 80 at 1920). A wrapped line shows whole; older rows drop off the top.
 
 ### 3.12 Hover, long-press and focus preview
+
+**Overridden in playmat mode, see DECISIONS 2026-12-22** (§6.5): press and hold shows the card for as long as the finger is down, and letting go closes it; nothing is pinned. With a mouse or the keyboard the preview still opens and can be kept, over the board and clear of the prompt, because there is no rail. The rest of this section stands for the normal layout.
 
 **Revision of 2026-12-22 (owner): the rail is a stack.** The preview keeps its place at the top of the rail, and the sections under it move down to make room: nothing in the rail is drawn over anything else (`rail/stack.ts`). The log gives way first, then the open coach, then the tutorial step's explanation; under 250 px the preview drops its picture, and under 96 px it is its title bar. The decision, "Do this" and their buttons never give way. The preview and the log can be minimized to a title bar or removed, the coach removed, Study, Watch and the tutorial's step minimized; the game menu brings back what was removed. Where the text below says the preview covers the log or the panel, this paragraph wins.
 
@@ -681,7 +685,7 @@ Every AI decision on your turn (Block, Counter, Trigger, and optional effects an
    - switch the hand to peek mode;
    - **otherwise do not render the board** (§6.4).
 2. Cards never go below 76 × 106.
-3. The rail, the log and the decision panel exist at every supported size.
+3. The rail, the log and the decision panel exist at every supported size (playmat mode has no rail, §6.5).
 
 ### 6.2 Tablet landscape
 
@@ -745,6 +749,46 @@ These reading pages are responsive. (Open question OQ-1, proposed decision PD-5.
 
 **Built 2026-12-07 (checked in iPad Safari in the iOS Simulator):** every iPad in landscape gets the board, in Safari and full screen (mini 1133 × 674 to Pro 13 1376 × 962). A window taller than it is wide no longer fails by growing its cards past its width: they shrink back to fit (`computeRows`), so a 13-inch iPad in portrait (1032 wide) gets the board with the hand below it. A touch tablet in portrait narrower than the floor (an 11-inch iPad is 834, a mini 744) gets the game page laid out 1024 wide and scaled to the screen by the browser (the viewport meta, set while a game is on screen, `useTabletPortraitFit` in `Game.tsx`): the whole board, smaller, never a gate. **The stacked variant, built 2026-12-08** (`computeStacked` in `layout.ts`; DECISIONS 2026-12-08): any window taller than it is wide, under 1600 px wide, where the playmat keeps 76 px cards with a rail of at least 500 px below it. The board takes the whole width and only the height its cards need; the rail below has the header and notice across the full width, then the log and coach on the left and the decision panel on the right (42% of the width, 320 to 440 px) at full height in every state, so "decision tall" changes nothing there and the preview dock keeps its place over the log. The trash viewer and the Why panel take the log's column, and the game menu opens upward from the rail header. The board clips the peeking hand at its bottom edge. Representative sizes: 1024 × 1375 (an 11-inch iPad, laid out 1024 wide): cards 94 × 131, board 862 high, rail 513; 1032 × 1290 (a 13-inch iPad in Safari): cards 84 × 117, board 782, rail 508.
 
+### 6.5 Playmat mode (owner, 2026-12-22)
+
+A game screen with no rail, made for touch on an iPad (DECISIONS 2026-12-22 and 2026-12-23). It is for games: against the AI, hotseat and Watch. Lessons, study, drills, lines and Show me keep the rail. The coach is off. The switch "Playmat mode" is in Settings and in the game's ≡ menu; touch tablets start with it on. The geometry is `layoutOnMat` in `app/src/play/board/matLayout.ts`, and the mat's own parts are in `app/src/play/mat/`.
+
+**Sideways.** The opponent has a strip, a thin cost row, the Leader row and Characters; then the midline; then your Characters, your Leader row and the hand, which peeks at 30%. Your cost area is at the left beside your Characters, with your DON!! deck and Life under it in the Leader row. That frees the bottom cost row, and every card grows. The opponent's side is mirrored: Life on the right, Deck and Trash on the left.
+
+**Upright.** Five columns. Your side, from the midline: Characters; Life, Stage, Leader, Deck, Trash; a thin cost row with the DON!! deck; the whole hand. The opponent's side is mirrored. A rested card is drawn smaller, so that it fits its column.
+
+| Window | Card, normal layout | Card on the mat | Rested card |
+|---|---|---|---|
+| 1180 × 820 | 83 | 104 × 145 | full size |
+| 1194 × 834 | 84 | 107 × 149 | full size |
+| 1366 × 1024 | 97 | 130 × 182 | full size |
+| 1024 × 1473 | 94 | 167 × 233 | 84% |
+| 1024 × 1366 | 94 | 153 × 214 | 91% |
+
+These are without safe-area insets. With insets the cards are a little smaller, and End turn, Rewind and ≡ stay inside them.
+
+**The plate** is on the midline: the turn and its phase, the last move, and End turn at the right. Rewind is at the right end of your Leader row sideways, and at the plate's left upright. A tap on the last move opens the log. End turn is off, with its reason, while something else is being asked. While you aim an attack or give DON!!, its place has Cancel or Done. In the opponent's turn at Step pace it has Next move, and Rewind's place has Skip.
+
+**The ≡ menu** (top left) has the event log, Rewind, Fullscreen, Settings, Concede, Home, the AI's speed and Pause, the Playmat mode switch and the disclaimer.
+
+**Press and hold** (450 ms) any face-up card to see its scan and words large over the dimmed mat. Letting go closes it. A face-down card shows nothing. Moving more than 8 px first starts a drag instead.
+
+**Prompts** have one of three places (`placeFor` in `mat/place.ts`):
+
+| Place | What is asked there |
+|---|---|
+| Beside the card | Attack confirm; Block and Counter, beside the attacked card; an effect's choice or question, when its card is on the board |
+| Center, over the midline and the opponent's side | Who goes first, the opening hand, modes and numbers, a choice with no card on the board, a hidden Life card in hotseat, the result |
+| Sheet from the bottom edge | Looked-at cards (a search, a trash) and a revealed Life card |
+
+A prompt never covers the card it is about, and keeps off the plate's buttons and the cards that can be tapped where there is room. A sheet can be put away to see the board. A staged Counter card shows by its "+1000 ✓" mark and does not rise. Escape closes one thing at a time.
+
+**Watch** has its panel as a drawer over the opponent's side, opened by "Reasons" or the last move. The plate has Next move, Play and Pause.
+
+**When it does not fit.** Where cards would be under 76 px, the normal layout stays and the menu says "Playmat mode needs a bigger window". Sideways windows about 630 to 648 px high can get cards up to 7 px smaller than the normal layout's.
+
+**Not checked on a real iPad yet:** the safe areas, the default and the touch behavior.
+
 ---
 
 ## 7. Performance notes that bind the layout
@@ -767,7 +811,7 @@ These reading pages are responsive. (Open question OQ-1, proposed decision PD-5.
 
 ## Proposed decisions
 
-**PD-1. Two columns: a fixed board and a fixed rail.** *Context:* at 1280 × 720, height is the scarce dimension and width is spare. The log must always be visible, the coach must be a collapsible side panel, and the battle maths must be on screen during battles. *Decision:* the board takes the left column and sizes its cards from height. A right rail (320 px at 1280, 400 at 1920) stacks the log, the coach and the decision panel, and the battle panel lives inside the decision panel. Opening the coach takes height from the log and never reflows the board. *Alternatives rejected:*
+**PD-1. Two columns: a fixed board and a fixed rail.** *Overridden in playmat mode, see DECISIONS 2026-12-22 (§6.5); it stands for the normal layout.* *Context:* at 1280 × 720, height is the scarce dimension and width is spare. The log must always be visible, the coach must be a collapsible side panel, and the battle maths must be on screen during battles. *Decision:* the board takes the left column and sizes its cards from height. A right rail (320 px at 1280, 400 at 1920) stacks the log, the coach and the decision panel, and the battle panel lives inside the decision panel. Opening the coach takes height from the log and never reflows the board. *Alternatives rejected:*
 - the coach as a second column that squeezes the board: at 1280 the Leader row would drop below the minimum card size;
 - a battle panel floating over the centre of the board: it covers the cards it describes;
 - a log drawer: it fails "always visible".

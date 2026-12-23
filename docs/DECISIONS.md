@@ -2,6 +2,65 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-23 — At Step pace the opponent waits only in its own turn
+
+- **Context:** a whole game played on the mat stopped when the player attacked at Step pace. After the AI's own turn it was still held for a "Next move", and the player's turn has no such button, so the AI never answered the attack. The normal layout had the same fault, and `main` has the same code.
+- **Decision:** Step pace holds the AI only while it is the AI's turn (`gate()` in `app/src/play/game/controller.ts`). In your turn it answers without waiting. This changes the normal layout too.
+- **Test:** "Step pace" in `app/test/ai-controller.test.ts` fails without the fix.
+
+## 2026-12-23 — The playmat's visual specs block the shipped card backs too
+
+- **Context:** the visual specs block card art from the network, but the card backs and the DON!! front are shipped with the app, so they would be drawn in a baseline image.
+- **Decision:** `app/e2e/visual/playmat.spec.ts` (screens 16 to 19) blocks `card-backs/` as well, so its baselines will hold no Bandai art. The older baselines do show those images and were left alone.
+- **No baselines yet:** a CI workflow makes them on Linux, so they need a push, and that needs the owner's OK. Until then these specs skip and compare nothing.
+
+## 2026-12-23 — Playmat mode is on by default on touch tablets, and the keyboard specs run on the mat too
+
+- **Context:** the owner asked for the mode to be on by default on touch iPads. The spec's formula (touch points, and a short screen side of 700 px or more) would also turn it on for a laptop with a touch screen, which is played with its mouse.
+- **Decision:** it is on when the device has touch points, its short screen side is 700 px or more, and its main pointer is not a mouse. An iPad skips the last condition, because one with a trackpad may answer as a mouse does (`defaultPlaymatMode` in `app/src/art/playmatMode.ts`). The default is not stored. Once the player uses the switch, their choice is stored and always wins.
+- **Large Android tablets are on too,** as the spec's formula says. The owner has been asked whether to limit it to iPads and has not answered yet; it is one condition.
+- **Tests:** a Playwright project, `mat-keys`, runs the keyboard and focus specs once more with the mode on, so CI checks both layouts. Older specs about the side panel store the mode off.
+- **Not checked on a real iPad:** what it reports, also with a trackpad. An iPad whose zoomed screen is under 700 px on its short side gets the side panel.
+- **Rejected:** the spec's formula alone (it turns touch laptops on).
+
+## 2026-12-22 — On the mat: where prompts sit, what Escape closes, and how a staged Counter shows
+
+- **Context:** the spec put every big decision in a sheet from the bottom edge, multi-card Counter and trash picks included. A sheet covers your hand and lower rows, which are the cards those picks are made from.
+- **Decision (Claude's; the owner may change it):** a sheet is used only for cards that are not on the table: looked-at cards (a search, a trash) and a revealed Life card. Counter and Block sit beside the attacked card. Trashing from the hand and making room for a sixth Character sit beside the card that asks, or in the center. The places are in `placeFor` (`app/src/play/mat/place.ts`).
+- **Escape closes one thing at a time,** the topmost first. A preview that keyboard focus opened closes before staged Counters are taken back. A preview under the mouse costs no extra press.
+- **A staged Counter card does not rise on the mat.** Its "+1000 ✓" mark shows it. Rising put the mark under the row above. The normal layout still raises it.
+- **Key hints follow the last input,** in both layouts: a touch hides them, a key or the mouse shows them (board.md §3.9).
+- **Rejected:** the sheet for every big decision; raising a staged card as well as marking it.
+
+## 2026-12-22 — Playmat mode's cards: 170 px upright, with rested cards at about 82% (owner)
+
+- **Context:** upright, five columns share the width, and a rested card is wider than its column. A bigger card therefore means a smaller rested one.
+- **Decision (owner, 2026-12-22: "170 works for me"):** upright cards of 170 px at 1024 × 1473, with rested ones at about 82% of their size. Built, the card is 167 px and a rested one 84%: the play marks above the hand took 3 px, and the owner was told. Sideways, rested cards keep their full size.
+- **Measured** (a run of `layoutOnMat` and `computeLayout`, card width in px, no safe-area insets):
+
+| Window | Normal layout | On the mat | Gain | Rested |
+|---|---|---|---|---|
+| 1180 × 820 | 83 | 104 | 25% | full size |
+| 1194 × 834 | 84 | 107 | 27% | full size |
+| 1366 × 1024 | 97 | 130 | 34% | full size |
+| 1024 × 1473 | 94 | 167 | 78% | 84% |
+| 1024 × 1366 | 94 | 153 | 63% | 91% |
+
+- **With insets** of 24 px at the top and 20 px at the bottom, the same five are 98, 100, 129, 162 and 149 px. A browser's own bars make the window shorter too: at 1180 × 740 a card is 92 px, against 78 in the normal layout.
+- **Short windows can lose a little.** Sideways windows about 630 to 648 px high can get cards up to 7 px smaller than the normal layout's (1020 × 636: 76 px, not 83). They are never under 76 px; where the mat cannot keep that, the normal layout stays. Accepted.
+- **Rejected (owner):** 158 px with rested cards at 88%; 139 px with rested cards at full size.
+
+## 2026-12-22 — Playmat mode: the whole game on the mat, with no side panel (owner)
+
+- **Context:** the owner wants to play a whole game on an iPad by touch: "Not using the side panel at all. Just the playmat all game." The side panel takes about a quarter of a sideways iPad screen and about 40% of an upright one.
+- **Decision (owner, approach A, mockups approved 2026-12-22):** a game screen with no side panel. The board takes the whole window. The panel's jobs move to a plate on the midline (turn, last move, End turn, Rewind), a ≡ menu, prompts that float on the mat, and press and hold to read a card. Design: `docs/superpowers/specs/2026-12-22-playmat-mode-design.md`; board.md §6.5.
+- **Games only (owner):** against the AI, hotseat and Watch, and friend play when its route lands. The tutorial, study, drills, lines and Show me keep the side panel, because their text and actions live there.
+- **The coach is off in the mode.** A player who wants it turns the mode off in the menu.
+- **Overrides, in this mode only:** board.md PD-1 (the log always visible, in a fixed side panel): the log is one tap away, on the last move or in the menu. board.md §3.12 (a long press keeps the card's details open): press and hold shows the card, and letting go closes it. Both stand for the normal layout.
+- **The hidden panel** stays in the page for the keyboard and screen readers. The mat's layout and controls load in their own chunk, and the side panel's stored sections are neither used nor changed (the entry below on the sections).
+- **When the mat does not fit or does not load,** the normal layout stays and the menu says why.
+- **Rejected:** B, a side panel that slides away (decisions and card details would still need it); C, the whole page scaled down (small text and touch targets, and the panel is still there).
+
 ## 2026-12-22 — The Play route's cap goes to 222 KB, for GitHub's build
 
 - **Context:** with the side panel's stack and playmat mode together the route measures 220.9 KB gzip here, and its cap was 221 KB. GitHub's build measures about 0.2 KB more, so a deploy could fail on a build that passes here.
