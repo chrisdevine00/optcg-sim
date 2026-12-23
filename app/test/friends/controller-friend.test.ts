@@ -156,6 +156,11 @@ describe('before the game', () => {
     link.banner!.buttons.find((b) => b.label === 'Rematch')!.run();
     expect(FakeSocket.last.messages.at(-1)).toEqual({ t: 'rematch' });
     expect(link.banner?.text).toBe('Waiting for the other player…');
+    FakeSocket.last.say(refusal('busy'));
+    expect(link.banner?.text).toBe(
+      'This game ended because the site was updated. The other player can’t play right now.',
+    );
+    link.banner!.buttons.find((b) => b.label === 'Rematch')!.run();
     FakeSocket.last.say({ t: 'rematch-ready', game: 'game-2' });
     expect(onRematch).toHaveBeenCalledWith('game-2');
   });
@@ -192,10 +197,11 @@ describe('before the game', () => {
 
   it('cards that come too late do not bring an old position back', async () => {
     const { game, seat } = at(6, main(2));
+    const all = cardMap();
     const loads: (() => void)[] = [];
-    const load = () =>
+    const load = (ids: string[]) =>
       new Promise<ReadonlyMap<string, Card>>((resolve) =>
-        loads.push(() => resolve(new Map<string, Card>())),
+        loads.push(() => resolve(new Map(ids.map((id) => [id, all.get(id)!])))),
       );
     const { link } = linkTo({ cards: new Map(), load });
     const room = new SocketRoom(game);
@@ -203,14 +209,24 @@ describe('before the game', () => {
     room.takeAll(seat);
     // Shown without its cards, and the next position waits for them in turn.
     await vi.advanceTimersByTimeAsync(5000);
-    const n = link.ctl!.session.actionCount;
+    const { session } = link.ctl!;
+    const n = session.actionCount;
+    const preview = () => session.preview(seat, giveOf(link.ctl!));
+    expect(preview()).toBeNull();
+    expect(link.ctl!.logLines().length).toBeGreaterThan(0);
+    const unnamed = link.ctl!.logLines().map((l) => l.text);
     const receive = vi.spyOn(link.session!, 'receive');
     const action = game.view(seat).actions.find((a) => a.type === 'giveDon')!;
     room.receive(seat, { t: 'act', action, intentId: 'x', at: n });
     expect(loads).toHaveLength(2);
+    const { version } = link;
     loads[0]!();
     await vi.advanceTimersByTimeAsync(0);
     expect(receive).not.toHaveBeenCalled();
+    // But they are shown: the names in the log, and what a move would do.
+    expect(link.version).toBeGreaterThan(version);
+    expect(link.ctl!.logLines().map((l) => l.text)).not.toEqual(unnamed);
+    expect(preview()).not.toBeNull();
     loads[1]!();
     await vi.advanceTimersByTimeAsync(0);
     expect(link.ctl!.session.actionCount).toBe(n + 1);
@@ -417,6 +433,34 @@ describe('own moves', () => {
   });
 });
 
+describe('what the other player did while this device was away', () => {
+  it('one move is one, whatever this player’s own did', () => {
+    const { game, seat } = at(6, main(2, 3));
+    const { room, ctl, said, drop, back } = screen(game, other(seat));
+    // The end of their turn comes together with this player's own act: a second device of theirs.
+    drop();
+    room.act(seat, 'endTurn');
+    room.act(other(seat));
+    said.length = 0;
+    back();
+    expect(said.join(' ')).toContain('1 move while you were away.');
+    expect(said.join(' ')).not.toContain('1 moves');
+    expect(ctl.recap?.every((l) => !l.startsWith('You'))).toBe(true);
+  });
+
+  it('none is not counted, and leaves no empty list', () => {
+    const { game, seat } = at(6, main(2, 3));
+    const { room, ctl, said, drop, back } = screen(game, seat);
+    drop();
+    room.act(seat);
+    room.act(seat);
+    said.length = 0;
+    back();
+    expect(said.join(' ')).not.toContain('while you were away');
+    expect(ctl.recap).toBeNull();
+  });
+});
+
 describe('waiting for the other player', () => {
   const waiting = (connected: boolean, ago = 10_000, skew = 0): GameServerMsg => {
     const now = Date.now() + skew;
@@ -453,13 +497,15 @@ describe('waiting for the other player', () => {
     press('Keep waiting');
     expect(labels()).toEqual([]);
     expect(text()).toContain('is disconnected');
-    vi.advanceTimersByTime(3 * MIN);
+    // The server counts from later, since this player was away: nothing is said, and it can be tried
+    // again.
+    room.act(seat);
+    room.tell(me, waiting(false, 3 * MIN, 120 * MIN));
     press('End game');
-    // The server counts from later: nothing is said, and it can be tried again.
-    room.tell(me, refusal('not-yet'));
+    room.takeAll(me);
     expect([labels(), ctl.error, ctl.toast]).toEqual([[], null, null]);
     expect(text()).toContain('is disconnected');
-    vi.advanceTimersByTime(MIN);
+    vi.advanceTimersByTime(3 * MIN);
     press('End game');
     room.takeAll(me);
     expect(link.session!.over?.reason).toBe('ended');
@@ -569,17 +615,116 @@ describe('rewind', () => {
     drop();
     room.receive(other(seat), { t: 'rewind-answer', accept: false });
     back();
-    expect(text()).toBeNull();
+    vi.advanceTimersByTime(1000);
+    expect([text(), ctl.toast]).toEqual([null, 'Your request to rewind didn’t go through.']);
+    ctl.clearToast();
     // An ask the server never got is not said to be open.
     ctl.rewindMove();
     expect(text()).toBe(asked);
     drop();
     back();
-    expect(text()).toBeNull();
+    vi.advanceTimersByTime(1000);
+    expect([text(), ctl.toast]).toEqual([null, 'Your request to rewind didn’t go through.']);
+  });
+});
+
+describe('an ask to rewind that was allowed while this device was away', () => {
+  it('is not said to have failed', () => {
+    const { game, seat } = at(6, main(2, 3));
+    const { room, ctl, drop, back, text } = screen(game, seat);
+    ctl.act(giveOf(ctl));
+    room.takeAll(seat);
+    ctl.rewindMove();
+    room.takeAll(seat);
+    drop();
+    room.receive(other(seat), { t: 'rewind-answer', accept: true });
+    back();
+    vi.advanceTimersByTime(1000);
+    expect([text(), ctl.toast]).toEqual([null, 'The game went back to an earlier decision.']);
+  });
+});
+
+describe('both ask to rewind', () => {
+  const start = () => {
+    const { game, seat } = at(6, main(2, 3));
+    return { ...screen(game, seat), me: seat, them: other(seat) };
+  };
+
+  it('no ask is sent while the other player’s is open, and the answer is told as theirs', () => {
+    for (const accept of [false, true]) {
+      const { room, ctl, me, them, press, text } = start();
+      room.receive(them, { t: 'rewind-ask' });
+      ctl.rewindMove();
+      expect(room.sent[me].map((m) => m.t)).toEqual(['hello']);
+      expect(text()).toContain('asks to rewind');
+      press(accept ? 'Allow' : 'Decline');
+      room.takeAll(me);
+      expect(ctl.toast).toBe(accept ? `Rewound to ${NAMES[them]}’s last decision.` : null);
+    }
+  });
+
+  it('asked at the same time, theirs first: theirs is the one that counts', () => {
+    for (const accept of [false, true]) {
+      const { room, ctl, me, them, press, labels } = start();
+      ctl.rewindMove();
+      room.receive(them, { t: 'rewind-ask' });
+      expect(labels()).toEqual(['Allow', 'Decline']);
+      // The server answers this player's with theirs.
+      room.takeAll(me);
+      expect(labels()).toEqual(['Allow', 'Decline']);
+      press(accept ? 'Allow' : 'Decline');
+      room.takeAll(me);
+      expect(ctl.toast).toBe(accept ? `Rewound to ${NAMES[them]}’s last decision.` : null);
+    }
+  });
+
+  it('asked at the same time, this player first: their answer is told as an answer', () => {
+    const { room, ctl, me, them, text } = start();
+    ctl.rewindMove();
+    room.takeAll(me);
+    room.receive(them, { t: 'rewind-ask' });
+    expect(text()).toContain('You asked');
+    room.receive(them, { t: 'rewind-answer', accept: false });
+    expect(ctl.toast).toBe(`${NAMES[them]} did not agree to the rewind.`);
+  });
+
+  it('cannot be asked for once the game is over', () => {
+    const { room, ctl } = start();
+    expect(ctl.canRewind()).toBe(true);
+    room.finish('ended');
+    expect(ctl.canRewind()).toBe(false);
   });
 });
 
 describe('concede', () => {
+  it('is not taken for refused because a move before it was', () => {
+    const { game, seat } = at(6, main(1));
+    const { room, ctl } = screen(game, seat);
+    ctl.act(giveOf(ctl));
+    room.refuse(seat, 'illegal');
+    room.takeAll(seat);
+    ctl.concede();
+    room.takeAll(seat);
+    expect(ctl.view().result).toMatchObject({ winner: other(seat), reason: 'concede' });
+  });
+
+  it('refused itself: says so, is not sent for ever, and can be tried again', () => {
+    const { game, seat } = at(6, main(1));
+    const { room, ctl } = screen(game, seat);
+    for (const n of [1, 2]) {
+      ctl.concede();
+      expect(ctl.error).toBeNull();
+      room.refuse(seat, 'illegal');
+      room.takeAll(seat);
+      expect(room.acts(seat)).toHaveLength(n);
+      expect(ctl.error).toBe('Your concede was not accepted. Try again.');
+    }
+    ctl.concede();
+    room.takeAll(seat);
+    expect(ctl.view().result).toMatchObject({ winner: other(seat), reason: 'concede' });
+    expect(ctl.error).toBeNull();
+  });
+
   it('works while the other player decides', () => {
     const { game, seat } = at(6, main());
     const me = other(seat);
@@ -687,6 +832,80 @@ describe('the end', () => {
     back();
     room.receive(other(seat), { t: 'rematch' });
     expect(onRematch).toHaveBeenCalledWith('game-2');
+  });
+
+  it('one is handed on once, however often it is told', () => {
+    const { game, seat } = at(6, main());
+    const { room, link, onRematch, drop, back } = screen(game, seat);
+    room.finish('ended');
+    link.askRematch();
+    room.takeAll(seat);
+    room.receive(other(seat), { t: 'rematch' });
+    drop();
+    back();
+    expect(onRematch).toHaveBeenCalledTimes(1);
+  });
+
+  it('a room deleted while the connection lives ends the wait for a rematch', () => {
+    const { game, seat } = at(6, main());
+    const { room, link, text } = screen(game, seat);
+    room.finish('ended');
+    link.askRematch();
+    room.takeAll(seat);
+    expect(text()).toBe(`Waiting for ${NAMES[other(seat)]}…`);
+    room.remove();
+    expect(text()).toBe('This game is closed, so there is no rematch.');
+    vi.advanceTimersByTime(10 * MIN);
+    expect(FakeSocket.all).toHaveLength(1);
+  });
+
+  it('so does one deleted before anything was asked, or during the game', () => {
+    const { game, seat } = at(6, main());
+    const { room, link, text } = screen(game, seat);
+    room.finish('ended');
+    room.remove();
+    expect(text()).toBeNull();
+    link.askRematch();
+    room.takeAll(seat);
+    expect(text()).toBe('This game is closed, so there is no rematch.');
+    const second = screen(at(6, main()).game, seat);
+    second.room.remove();
+    expect(second.text()).toBe('This game is over.');
+  });
+
+  it('but a move that crossed the end does not close the game', () => {
+    const { game, seat } = at(6, main());
+    const me = other(seat);
+    const { room, ctl, link, text } = screen(game, me);
+    ctl.concede();
+    room.finish('ended');
+    link.askRematch();
+    // The concede is refused with `over`, the rematch is not.
+    room.takeAll(me);
+    expect(link.socket.status).toBe('open');
+    expect(text()).toBe(`Waiting for ${NAMES[seat]}…`);
+  });
+
+  it('nor does a concede that crossed theirs, though the last position comes first', () => {
+    const { game, seat } = at(6, main());
+    const me = other(seat);
+    const { room, ctl, link, text } = screen(game, me);
+    ctl.concede();
+    room.act(seat, 'concede');
+    link.askRematch();
+    room.takeAll(me);
+    expect(link.socket.status).toBe('open');
+    expect(text()).toBe(`Waiting for ${NAMES[seat]}…`);
+  });
+
+  it('is busy when the other player has left the result screen', () => {
+    const { game, seat } = at(6, main());
+    const { room, link, text } = screen(game, seat);
+    room.finish('ended');
+    link.askRematch();
+    room.takeAll(seat);
+    room.receive(other(seat), { t: 'saved' });
+    expect(text()).toBe(`${NAMES[other(seat)]} can’t play right now.`);
   });
 
   it('is not told as a win to anyone who saved it: `saved` is not sent', () => {
@@ -869,5 +1088,132 @@ describe('the banner', () => {
     const asked = html({ text: 'Ben asks.', buttons: [{ label: 'Allow', run }] });
     expect(asked).toContain('<p role="status">Ben asks.</p>');
     expect(asked).toContain('>Allow</button>');
+  });
+});
+
+describe('an act that makes the server fail', () => {
+  it('is sent again after longer and longer pauses, until it is answered', () => {
+    const { game, seat } = at(6, main(1));
+    const { room, ctl } = screen(game, seat);
+    ctl.act(giveOf(ctl));
+    const waits: number[] = [];
+    const fail = () => {
+      const n = FakeSocket.all.length;
+      room.drop(seat);
+      let s = 0;
+      while (FakeSocket.all.length === n) {
+        vi.advanceTimersByTime(1000);
+        s++;
+      }
+      waits.push(s);
+      room.join(seat);
+      // `hello` is answered, and the act goes out again.
+      room.take(seat);
+    };
+    for (let i = 0; i < 6; i++) fail();
+    expect(waits).toEqual([1, 2, 4, 8, 16, 30]);
+    // A server that answers pings is not one that takes the act.
+    vi.advanceTimersByTime(25_000);
+    fail();
+    expect(waits.at(-1)).toBe(30);
+    expect(new Set(room.acts(seat).map((m) => m.intentId)).size).toBe(1);
+    room.takeAll(seat);
+    expect(ctl.session.actionCount).toBe(game.actionCount);
+    fail();
+    expect(waits.at(-1)).toBe(1);
+  });
+});
+
+describe('a move of several acts after a failure', () => {
+  it('has short pauses again once the act that was sent again is answered', () => {
+    const { game, seat } = at(6, main(3));
+    const { room, ctl } = screen(game, seat);
+    const give = giveOf(ctl);
+    ctl.actSequence([give, give, give]);
+    for (let i = 0; i < 4; i++) {
+      room.drop(seat);
+      vi.advanceTimersByTime(30_000);
+      room.join(seat);
+      room.take(seat);
+    }
+    // The first is answered, and the second is on its way.
+    room.take(seat);
+    room.drop(seat);
+    const n = FakeSocket.all.length;
+    vi.advanceTimersByTime(1000);
+    expect(FakeSocket.all).toHaveLength(n + 1);
+  });
+});
+
+describe('a deck sent from here', () => {
+  const deckOf = (seat: PlayerId) => {
+    const start = serverGame(2).exportRecord().start;
+    if (!('setup' in start) || !start.setup) throw new Error('no decks');
+    return start.setup.decks[seat];
+  };
+  const BAD = { leader: 'ST01-001', main: ['ST01-002'] };
+  const waitingRoom = () => {
+    const { link } = linkTo();
+    return { link, room: new SocketRoom({ seed: 2 }) };
+  };
+  const decks = () => FakeSocket.last.messages.map((m) => m.t);
+
+  it('waits for the connection, and goes again after each until the game starts', () => {
+    const { link, room } = waitingRoom();
+    link.sendDeck(deckOf('p1'));
+    expect([link.deckSent, FakeSocket.last.messages]).toEqual([false, []]);
+    room.join('p1');
+    room.takeAll('p1');
+    expect(decks()).toEqual(['hello', 'deck']);
+    expect(link.deckSent).toBe(true);
+    expect(link.banner?.text).toBe('Waiting for both decks…');
+    room.drop('p1');
+    vi.advanceTimersByTime(1000);
+    room.join('p1');
+    room.takeAll('p1');
+    expect(decks()).toEqual(['hello', 'deck']);
+    room.receive('p2', { t: 'deck', deck: deckOf('p2') });
+    expect(link.ctl?.me).toBe('p1');
+    room.drop('p1');
+    vi.advanceTimersByTime(1000);
+    room.join('p1');
+    expect(decks()).toEqual(['hello']);
+  });
+
+  it('one that is not legal: says why, is not sent again, and another can be', () => {
+    const { link, room } = waitingRoom();
+    room.join('p1');
+    room.takeAll('p1');
+    link.sendDeck(BAD);
+    room.takeAll('p1');
+    expect([link.deckSent, link.deckRefused]).toEqual([false, refusal('bad-deck').message]);
+    // That answered the deck, not `hello`: this is still a room without a game.
+    expect(link.banner?.text).toBe('Waiting for both decks…');
+    room.drop('p1');
+    vi.advanceTimersByTime(1000);
+    room.join('p1');
+    room.takeAll('p1');
+    expect(decks()).toEqual(['hello']);
+    link.sendDeck(deckOf('p1'), ['ST01-001']);
+    expect([link.deckSent, link.deckRefused]).toEqual([true, null]);
+    expect(FakeSocket.last.messages.at(-1)).toEqual({
+      t: 'deck',
+      deck: deckOf('p1'),
+      pool: ['ST01-001'],
+    });
+  });
+
+  it('the game can be called off before it starts', () => {
+    const { link, room } = waitingRoom();
+    room.join('p1');
+    room.takeAll('p1');
+    link.endGame();
+    room.takeAll('p1');
+    expect(link.banner?.text).toBe('This game was canceled.');
+    room.drop('p1');
+    vi.advanceTimersByTime(1000);
+    room.join('p1');
+    room.takeAll('p1');
+    expect(link.banner?.text).toBe('This game was canceled.');
   });
 });

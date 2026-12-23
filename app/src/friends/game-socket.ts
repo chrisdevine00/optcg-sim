@@ -38,6 +38,11 @@ export class GameSocket {
   greeted = false;
   /** Why it stopped. */
   refused: Refused | null = null;
+  /**
+   * What is sent on this connection may be what ended the last one, so a good `hello` alone does not
+   * make the pauses short again: `settled` does.
+   */
+  unsettled = false;
 
   private url = '';
   private hello: Hello | null = null;
@@ -57,7 +62,7 @@ export class GameSocket {
     this.close();
     this.url = url;
     this.hello = { t: 'hello', token, stamp };
-    this.tries = 0;
+    this.settled();
     this.refused = null;
     if (typeof window !== 'undefined') window.addEventListener('online', this.check);
     if (typeof document !== 'undefined')
@@ -71,6 +76,18 @@ export class GameSocket {
     if (this.status !== 'open' || !this.ws) return false;
     this.ws.send(JSON.stringify(msg));
     return true;
+  }
+
+  /** This connection does what the last one did not: the next pause is a short one. */
+  settled(): void {
+    this.unsettled = false;
+    this.tries = 0;
+  }
+
+  /** The room is gone, so no connection to it is of use. */
+  stop(refused: Refused): void {
+    this.refused = refused;
+    this.end('stopped');
   }
 
   /** For good, unless `connect` is called again. */
@@ -109,7 +126,7 @@ export class GameSocket {
     clearTimeout(this.silence);
     this.silence = undefined;
     if (data === 'pong') {
-      this.tries = 0;
+      if (!this.unsettled) this.tries = 0;
       return;
     }
     let msg: GameServerMsg;
@@ -119,14 +136,14 @@ export class GameSocket {
       return;
     }
     if (msg.t === 'refused' && (FINAL.has(msg.code) || (msg.code === 'over' && !this.greeted))) {
-      this.refused = msg;
-      this.end('stopped');
+      this.stop(msg);
       return;
     }
-    if (!this.greeted) {
+    // Any other refusal is about something sent after `hello`, in a room that does not answer that yet.
+    if (!this.greeted && msg.t !== 'refused') {
       this.greeted = true;
-      this.tries = 0;
       this.handler?.greeted();
+      if (!this.unsettled) this.tries = 0;
     }
     this.handler?.message(msg);
   }

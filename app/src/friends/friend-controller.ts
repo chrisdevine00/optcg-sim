@@ -11,7 +11,7 @@ import type { Action, PlayerId } from '@optcg/engine';
 import type { Card } from '@optcg/cards';
 import { newIntentId, type Move, type Start } from '../session/index.ts';
 import { GameController } from '../play/game/controller.ts';
-import { MOVE_STOPPED, type RemoteSession } from './remote-session.ts';
+import { MOVE_STOPPED, type Act, type RemoteSession } from './remote-session.ts';
 
 const NOT_MADE = 'The game has moved on. Look again and choose.';
 
@@ -30,6 +30,8 @@ export class FriendController extends GameController {
   private told: unknown = null;
   private words: string | null = null;
   private conceding = false;
+  /** The refused concede its player was told of. */
+  private refusedConcede: Act | null = null;
   private readonly unsubscribe: () => void;
 
   constructor(
@@ -117,18 +119,26 @@ export class FriendController extends GameController {
     this.mark(moves);
     const byHand = fresh.filter((m) => !m.auto);
     if (new Set(byHand.map((m) => m.player + m.intentId)).size > 1)
-      return this.catchUp(fresh[0]!.start);
+      return this.catchUp(fresh[0]!.start, byHand);
     const actor = (byHand[0] ?? fresh[0])!.player;
     // The new acts can belong to a move that was told before: its line has changed.
     this.afterApply(before, actor, byHand.length === 0, Math.min(before, fresh[0]!.start));
   }
 
-  /** Several moves came at once: this device was away. They are summed up, not played one by one. */
-  private catchUp(from: number): void {
-    const lines = this.logLines().filter((l) => l.kind === 'move' && l.index >= from);
-    const spoken = lines.map((l) => this.spoken(l));
-    this.recap = spoken.slice(-6);
-    this.say(`${lines.length} moves while you were away. ${spoken.slice(-3).join(' ')}`);
+  /**
+   * Several moves came at once: this device was away. The other player's are summed up, not played one
+   * by one. This player made their own, so those are not told as news.
+   */
+  private catchUp(from: number, byHand: readonly Move[]): void {
+    const theirs = new Set(byHand.filter((m) => m.player !== this.me).map((m) => m.intentId)).size;
+    const spoken = this.logLines()
+      .filter((l) => l.kind === 'move' && l.index >= from && l.actor !== this.me)
+      .map((l) => this.spoken(l));
+    this.recap = theirs > 0 && spoken.length > 0 ? spoken.slice(-6) : null;
+    if (theirs > 0)
+      this.say(
+        `${theirs} ${theirs === 1 ? 'move' : 'moves'} while you were away. ${spoken.slice(-3).join(' ')}`,
+      );
   }
 
   private mark(moves: readonly Move[]): void {
@@ -216,6 +226,7 @@ export class FriendController extends GameController {
 
   override concede(): void {
     this.conceding = true;
+    this.error = null;
     this.sendConcede();
     this.bump();
   }
@@ -225,11 +236,25 @@ export class FriendController extends GameController {
    * of the other player, and its player means it whatever the position.
    */
   private sendConcede(): void {
-    if (this.remote.over || this.remote.refusal?.code === 'illegal') this.conceding = false;
+    const { lost, over, refusal } = this.remote;
+    if (over) this.conceding = false;
+    // Refused itself, not a move before it: it would be again.
+    if (
+      refusal?.code === 'illegal' &&
+      lost?.action.type === 'concede' &&
+      lost !== this.refusedConcede
+    ) {
+      this.refusedConcede = lost;
+      this.conceding = false;
+      this.error = 'Your concede was not accepted. Try again.';
+    }
     if (this.conceding && !this.remote.busy)
       this.remote.apply(this.me, { type: 'concede', player: this.me });
   }
 
+  override canRewind(): boolean {
+    return super.canRewind() && this.remote.decider() !== null;
+  }
   /** Any rewind here is a question to the other player: may this one go back to their last decision? */
   override rewindMove(): boolean {
     this.host.askRewind();

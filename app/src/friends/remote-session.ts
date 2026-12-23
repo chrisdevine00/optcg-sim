@@ -172,6 +172,12 @@ export class RemoteSession implements SessionPort {
     this.changed();
   }
 
+  /** The data of more cards is there now: what was worked out without it is worked out again. */
+  cardsCame(): void {
+    this.mirrored = undefined;
+    this.changed();
+  }
+
   private onState({ seat, snapshot }: Server<'state'>): void {
     if (seat !== this.seat) throw new Error(`A state for seat ${seat} came to seat ${this.seat}.`);
     // (What came before the first position is about that position.)

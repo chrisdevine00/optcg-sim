@@ -462,8 +462,12 @@ export function Game({
       return;
     }
     if (!ctl.canRewind()) {
-      setWhy({ text: 'Rewind is unavailable while a hand is hidden.', at: null });
-      ctl.announce('Rewind is unavailable while a hand is hidden.');
+      const text =
+        ctl.friend && view.result
+          ? 'The game is over.'
+          : 'Rewind is unavailable while a hand is hidden.';
+      setWhy({ text, at: null });
+      ctl.announce(text);
       return;
     }
     if (ctl.hotseat) {
