@@ -279,7 +279,9 @@ export function Game({
   // Playmat mode: no rail. A panel that lives in the rail (a study panel, a lesson, a drill) keeps
   // it, and so does a window too small for the mat (`L.matFallback`).
   const matMode = usePlaymatMode();
-  const matSwitch = playmat && !studyRail && !tutorialOn && !drillSlot;
+  /** A game the player plays for themselves: not a lesson, a review or a drill. Leaving it asks. */
+  const ownGame = playmat && !studyRail && !tutorialOn && !drillSlot;
+  const matSwitch = ownGame;
   const matWanted = matSwitch && matMode;
   const matControls = useMatControls();
   const Mat = typeof matControls === 'object' ? matControls : null;
@@ -356,8 +358,7 @@ export function Game({
   const [kept0, setKept0] = useState<{ handle: string; sel: boolean } | null>(null);
   const [keptFocus, setKeptFocus] = useState(false);
   const [dialog, setDialog] = useState<DialogState>(null);
-  // (The games that may use the mat are the ones played for themselves: not a lesson or a drill.)
-  const leaving = matSwitch ? leaveWords(ctl.config.mode, view) : null;
+  const leaving = ownGame ? leaveWords(ctl.config.mode, view) : null;
   /** Every way out of the game: a running one cannot be resumed, so it asks first (leave.ts). */
   const leave = (go: () => void) => {
     if (!leaving) return go();

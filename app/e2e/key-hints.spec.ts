@@ -94,6 +94,39 @@ test.describe('a tablet', () => {
       expect(await seen(page)).toEqual([]);
     });
 
+  test('a mouse: its first move shows them, and nothing moves under its press', async ({
+    page,
+  }) => {
+    await open(page, SIDEWAYS, true);
+    await aim(page);
+    const over = async () => {
+      const b = (await page.locator('#confirm-attack').boundingBox())!;
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    };
+    await settled(page);
+    await over();
+    await expect.poll(() => seen(page, '#decision')).toEqual(expect.arrayContaining(['Enter']));
+    const before = await settled(page);
+    await over();
+    await page.mouse.down();
+    expect(await buttons(page)).toEqual(before);
+    await page.mouse.up();
+    await expect(page.locator('#confirm-attack')).toHaveCount(0);
+  });
+
+  test('a mouse pressed before it ever moved: the hints wait', async ({ page }) => {
+    await open(page, SIDEWAYS, true);
+    await aim(page);
+    const before = await settled(page);
+    await page.evaluate(() =>
+      document
+        .getElementById('confirm-attack')!
+        .dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'mouse', bubbles: true })),
+    );
+    expect(await seen(page)).toEqual([]);
+    expect(await buttons(page)).toEqual(before);
+  });
+
   test('buttons as wide as their words do not move either', async ({ page }) => {
     await page.setViewportSize(SIDEWAYS);
     await startGame(page, 'p1=training%3Afranky-base&p2=OP17-039-rocks%231&seed=7&speed=4');

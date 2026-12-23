@@ -17,11 +17,12 @@ if (typeof window !== 'undefined' && window.matchMedia) {
   window.addEventListener(
     'pointerdown',
     (e) => {
-      if (e.pointerType === 'mouse') set(null);
-      else if (!document.documentElement.dataset.keyHints) set('kept');
+      if (e.pointerType !== 'mouse' && !document.documentElement.dataset.keyHints) set('kept');
     },
     true,
   );
+  // As a mouse moves, not as it presses: a button may take another place to make room for its hint.
+  window.addEventListener('pointermove', (e) => e.pointerType === 'mouse' && set(null), true);
   window.addEventListener(
     'keydown',
     (e) => {

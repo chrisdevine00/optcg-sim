@@ -14,10 +14,12 @@ import { besideSpot, centreSpot, MIDLINE, resultSpot, type MatPlace } from './pl
 
 const GAP = 12;
 /** The sheet's title, question and buttons, and the marks above the cards. */
-const REST = 210;
+const REST = 180;
 
 /** The line under a card that cannot be chosen: nothing is laid over a card (board.md 2.6). */
 const LABEL = 22;
+/** Its words' width: a smaller card has this much room, so that two of them do not run together. */
+const LABEL_W = 96;
 
 /** The cards as large as fit in one row; smaller than this they wrap, and the sheet scrolls. */
 function cardWidth({ mat, card }: Layout, n: number, label: number): number {
@@ -56,15 +58,19 @@ export function SheetCards({
   const label = cards.some((c) => isOff(c.handle)) ? LABEL : 0;
   const w = cardWidth(g.L, cards.length, label);
   const size = { w, h: Math.round(w * RATIO) };
+  const slot = label ? Math.max(w, LABEL_W) : w;
   return (
     <>
-      {kind !== 'optional' && <p className="dec-lead">{g.view.decision?.prompt}</p>}
-      {pick && (
-        <p className="count-line" role="status">
-          {pick.chosen.length} of {pick.min === pick.max ? pick.max : `up to ${pick.max}`} chosen
-        </p>
-      )}
-      {kind === 'order' && <p className="subtle">Tap the card that goes next.</p>}
+      {/* (One line: a low window needs the other for the cards.) */}
+      <div className="mat-sheet-ask">
+        {kind !== 'optional' && <p className="dec-lead">{g.view.decision?.prompt}</p>}
+        {pick && (
+          <p className="count-line" role="status">
+            {pick.chosen.length} of {pick.min === pick.max ? pick.max : `up to ${pick.max}`} chosen
+          </p>
+        )}
+        {kind === 'order' && <p className="subtle">Tap the card that goes next.</p>}
+      </div>
       <div className="mat-sheet-cards" role="group" aria-label="Cards shown to you">
         {cards.map((c, i) => {
           const d = deco(c.handle);
@@ -85,12 +91,12 @@ export function SheetCards({
             <div
               key={c.handle}
               className="mat-sheet-card"
-              style={{ width: size.w, height: size.h + label }}
+              style={{ width: slot, height: size.h + label }}
             >
               <BoardCard
                 view={c}
                 def={c.card ? g.cards.get(c.card) : undefined}
-                box={{ x: 0, y: 0, ...size }}
+                box={{ x: (slot - w) / 2, y: 0, ...size }}
                 size={size}
                 className={off ? 'off' : ''}
                 roomy={g.L.density === 'roomy'}

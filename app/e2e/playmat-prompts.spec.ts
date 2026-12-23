@@ -14,21 +14,23 @@ const FILLER = 'ST05-007';
 const many = (id: string, n: number) => Array.from({ length: n }, () => id);
 
 /** Saul searches the top cards of the deck for an {Elbaph} card. */
-const SEARCH = json({
-  mode: 'ai',
-  seed: 9,
-  turn: 3,
-  activePlayer: 'p1',
-  firstPlayer: 'p1',
-  p1: {
-    leader: 'OP17-058',
-    life: many(FILLER, 3),
-    hand: ['OP17-089', FILLER, 'OP17-094', FILLER],
-    costArea: { active: 6, rested: 2 },
-    deck: [FILLER, 'OP17-094', FILLER, ...many(FILLER, 10)],
-  },
-  p2: { leader: 'ST04-001', life: many(FILLER, 2), hand: [], deck: many('OP01-012', 10) },
-});
+const search = (card: string, top: string[]) =>
+  json({
+    mode: 'ai',
+    seed: 9,
+    turn: 3,
+    activePlayer: 'p1',
+    firstPlayer: 'p1',
+    p1: {
+      leader: 'OP17-058',
+      life: many(FILLER, 3),
+      hand: [card, FILLER, 'OP17-094', FILLER],
+      costArea: { active: 6, rested: 2 },
+      deck: [...top, ...many(FILLER, 10)],
+    },
+    p2: { leader: 'ST04-001', life: many(FILLER, 2), hand: [], deck: many('OP01-012', 10) },
+  });
+const SEARCH = search('OP17-089', [FILLER, 'OP17-094', FILLER]);
 /** Pirates Docking Six plays a Character from the trash. */
 const TRASH = json({
   mode: 'ai',
@@ -753,3 +755,38 @@ test('an error put away shows again when it happens again', async ({ page }) => 
   await say('That move couldn’t be applied.');
   await expect(note).toBeVisible();
 });
+
+for (const [width, height] of [
+  [1133, 744], // iPad mini
+  [1180, 750],
+  [1280, 720],
+  [1024, 768],
+] as const)
+  test(`${width}x${height}: a search’s three cards and their words fit without scrolling`, async ({
+    page,
+  }) => {
+    const size = { width, height };
+    await matGame(page, `${search('OP17-032', [FILLER, FILLER, 'OP17-033'])}&speed=4`, size);
+    await page.locator('[data-zone="hand"][data-card="OP17-032"]').tap();
+    await page.getByRole('menuitem', { name: /^Play/ }).tap();
+    if ((await nextDecision(page)) === 'optional') await page.locator('#use-btn').tap();
+    await expect(page.locator('#decision')).toHaveAttribute('data-kind', 'choose');
+    await onMat(page);
+    await sheet(page, size);
+    const body = prompt(page).locator('.dec-body');
+    await expect(body.locator('.bc')).toHaveCount(3);
+    expect(await body.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
+    // Two neighbors that cannot be chosen: each has its own words, whole and apart.
+    const labels = await body.locator('.spread-off').evaluateAll((all) =>
+      all.map((l) => {
+        const range = document.createRange();
+        range.selectNodeContents(l);
+        const { left, right } = range.getBoundingClientRect();
+        return { left, right, size: parseFloat(getComputedStyle(l).fontSize) };
+      }),
+    );
+    expect(labels).toHaveLength(2);
+    labels.sort((a, b) => a.left - b.left);
+    expect(labels[1]!.left - labels[0]!.right).toBeGreaterThanOrEqual(8);
+    for (const l of labels) expect(l.size).toBeGreaterThanOrEqual(12);
+  });
