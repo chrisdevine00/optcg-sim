@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-23 — A friend game's banner is a part of the side panel's stack (friend play)
+
+- **Context:** `main` made the side panel a stack whose sections can be minimized or removed. A friend game's banner (who is waited for, a request to rewind, the connection, "End game", "Update to keep playing") used to take its height from the foot of the log, and the log can now be gone.
+- **Decision:** the banner has the coach's place in `railStack`, between the log and the decision, since a friend game has no coach. It is not a section: it can be neither minimized nor removed, and the log and the card details give way to it. The game menu offers no coach in a friend game.
+- **Also:** a deck-out win (Nami) names the friend ("Ben's deck ran out, and their Leader's effect makes that a win.").
+- **Test:** `app/e2e-friends/pages.spec.ts` shows each of these messages at four sizes with the log and the details open, minimized and removed, and checks that nothing covers them.
+
 ## 2026-12-23 — The Play route's cap goes to 218 KB (friend play and the side panel stack together)
 
 - **Context:** friend play alone took the Play route to 215.4 KB gzip. With `main`'s side panel stack merged in it measures 217.05 KB locally, over the 217 KB cap by 51 bytes, and the build on GitHub has measured about 0.2 KB more than a local one.

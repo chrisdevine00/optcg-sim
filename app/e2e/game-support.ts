@@ -209,3 +209,27 @@ export async function showCards(page: Page) {
   });
   await expect(pack).toHaveAttribute('data-phase', 'cards');
 }
+
+/** Which of these are covered by something else, or outside their panel, at any sampled point. */
+export async function covered(page: Page, selectors: string[]): Promise<string[]> {
+  return page.evaluate((sels) => {
+    const bad: string[] = [];
+    for (const sel of sels)
+      for (const el of document.querySelectorAll<HTMLElement>(sel)) {
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+        for (const fx of [0.05, 0.5, 0.95])
+          for (const fy of [0.1, 0.5, 0.9]) {
+            const x = r.left + r.width * fx;
+            const y = r.top + r.height * fy;
+            // A passing preview takes no pointer, so its box is tested, not the hit.
+            const d = document.querySelector('.dock')?.getBoundingClientRect();
+            const under = !!d && x > d.left && x < d.right && y > d.top && y < d.bottom;
+            const hit = document.elementFromPoint(x, y);
+            if (under || !hit || !(el.contains(hit) || hit.contains(el)))
+              bad.push(`${sel} "${(el.textContent ?? '').trim().slice(0, 30)}" at ${fx},${fy}`);
+          }
+      }
+    return bad;
+  }, selectors);
+}

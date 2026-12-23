@@ -596,8 +596,7 @@ export function resultReason(reason: string | undefined, winner: PlayerId, names
     case 'deck out (rule)': {
       // Nami (OP03-040, P-117): the deck that ran out is the winner's.
       const mine = !names.hotseat && winner === names.me;
-      const whoWon = names.hotseat ? `${names.player[winner]}’s` : mine ? 'Your' : 'Their';
-      return `${whoWon} deck ran out, and ${mine ? 'your' : 'their'} Leader’s effect makes that a win.`;
+      return `${whose(names, winner, true)} deck ran out, and ${mine ? 'your' : 'their'} Leader’s effect makes that a win.`;
     }
     case 'concede':
       return names.hotseat

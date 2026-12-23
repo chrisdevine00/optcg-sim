@@ -115,6 +115,16 @@ export class FakeServer {
   bensTurn(): void {
     this.tellGame(JSON.parse(readFileSync(THEIRS_FILE, 'utf8')) as GameServerMsg);
   }
+  /** Ben is thinking, or away, since so many minutes. */
+  waitsForBen(connected: boolean, minutes = 0): void {
+    const now = Date.now();
+    this.tellGame({ t: 'waiting', for: this.ben, connected, since: now - minutes * 60_000, now });
+  }
+  /** The table's connection ends, and no new one is let in. */
+  dropTable(): void {
+    this.down = true;
+    void this.table!.close();
+  }
   /** It is over: whoever opens it from now on hears so. */
   endsWith(how: keyof Ends): void {
     this.room = 'over';

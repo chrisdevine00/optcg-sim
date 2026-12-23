@@ -3,7 +3,7 @@
  * and to what this device keeps. What each part decides by itself is in app/test/friends.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { nextDecision, serveArt } from '../e2e/game-support.ts';
+import { covered, nextDecision, serveArt } from '../e2e/game-support.ts';
 import type { ChallengeFormat } from '../../server/src/protocol.ts';
 import { FakeServer, member } from './fake-server.ts';
 
@@ -53,6 +53,37 @@ async function agree(page: Page, format: ChallengeFormat = 'standard') {
   server.playing('g1');
   server.tellGroup({ t: 'members', members: server.members });
   server.tellGroup({ t: 'answered', challenge: 'c1', accept: true, game: 'g1' });
+}
+/** As many games as the store takes, and not the one that is in it. */
+async function fillStore(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('optcg-sim');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction(['games', 'summaries'], 'readwrite');
+          const [games, summaries] = [tx.objectStore('games'), tx.objectStore('summaries')];
+          const all = games.getAll();
+          all.onsuccess = () => {
+            const { id, record, meta } = all.result[0];
+            games.delete(id);
+            summaries.delete(id);
+            const { mode: _m, opponentName: _o, ...rest } = meta;
+            for (let i = 0; i < 200; i++) {
+              const game = { id: `g${i}`, meta: { ...rest, tier: 'rookie', endedAt: i } };
+              games.put({ ...game, record });
+              summaries.put(game);
+            }
+          };
+          tx.oncomplete = () => {
+            open.result.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+  );
 }
 /** And picks the first deck there is. */
 async function agreeAndPick(page: Page, format?: ChallengeFormat) {
@@ -270,6 +301,102 @@ test.describe('a game that started', () => {
       expect(cut).toBe(0);
     });
 
+  // The side panel's sections can be minimized or removed (docs/superpowers/specs/2026-12-22-rail-stack-design.md):
+  // what the player must read or answer is not one of them.
+  for (const [width, height] of [
+    [1024, 768],
+    [1180, 820],
+    [1440, 900],
+    [1032, 1376],
+  ] as const)
+    for (const sections of ['open', 'min', 'off'] as const)
+      test(`what the server says stays in sight, at ${width} by ${height}, sections ${sections}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height });
+        await page.addInitScript(
+          (mode) =>
+            localStorage.setItem('optcg.rail.v1', JSON.stringify({ log: mode, details: mode })),
+          sections,
+        );
+        await agreeAndPick(page);
+        server.start();
+        await expect(page.locator('#decision')).toBeVisible();
+        const says = page.locator('.friend-banner p');
+        const inSight = async (text: string, buttons: string[] = []) => {
+          await expect(says).toHaveText(text);
+          await expect(page.locator('.friend-banner button')).toHaveText(buttons);
+          // Once without a card's details, once with them as far as they are shown.
+          for (const card of ['.midline', '.bc-leader[data-zone="my-row"]']) {
+            await page.locator(card).first().hover();
+            if (card !== '.midline')
+              await expect(page.locator('.dock')).toHaveCount(sections === 'off' ? 0 : 1);
+            await expect
+              .poll(() =>
+                covered(page, [
+                  '.turn-chip',
+                  '.friend-banner p',
+                  '.friend-banner button',
+                  '#decision-title',
+                  '#decision .dec-foot button',
+                ]),
+              )
+              .toEqual([]);
+            // The log ends, and the details end, where the banner begins: its last line is in sight too.
+            const over = () =>
+              page.evaluate(() => {
+                const top = document.querySelector('.friend-banner')!.getBoundingClientRect().top;
+                return ['.log', '.dock'].filter(
+                  (q) =>
+                    (document.querySelector(q)?.getBoundingClientRect().bottom ?? 0) > top + 0.5,
+                );
+              });
+            await expect.poll(over).toEqual([]);
+          }
+          await page.mouse.move(2, 2);
+        };
+        server.tellGame({ t: 'rewind-asked', by: 'Ben' });
+        await inSight('Ben asks to rewind to their last decision.', ['Allow', 'Decline']);
+        await page.getByRole('button', { name: 'Decline' }).click();
+        await expect.poll(() => kinds(server.toGame)).toContain('rewind-answer');
+        server.tellGame({ t: 'rewind-answered', accept: false });
+
+        server.bensTurn();
+        await expect(page.locator('.turn-chip')).toHaveText('Ben’s turn');
+        server.waitsForBen(true);
+        await inSight('Waiting for Ben…');
+        server.waitsForBen(false, 4);
+        await inSight('Ben is disconnected. Waiting for them to come back…', [
+          'Keep waiting',
+          'End game',
+        ]);
+        await page.getByRole('button', { name: 'End game' }).click();
+        await expect.poll(() => kinds(server.toGame)).toContain('end');
+        server.dropTable();
+        await inSight('Connection lost. Trying to reconnect…');
+        server.down = false;
+        server.room = 'older';
+        await inSight('Update to keep playing', ['Reload']);
+      });
+
+  test('the menu brings back the log and the card details, and offers no coach', async ({
+    page,
+  }) => {
+    await agreeAndPick(page);
+    server.start();
+    await page.getByRole('button', { name: 'Remove the event log' }).click();
+    await expect(page.locator('.log')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Game menu' }).click();
+    await expect(page.getByRole('menuitem', { name: 'Show:' })).toHaveText([
+      '✓ Show: Card details',
+      'Show: Event log',
+    ]);
+    await page.getByRole('menuitem', { name: 'Show: Event log' }).click();
+    await expect(page.locator('.log')).toBeVisible();
+    await page.keyboard.press('c');
+    await expect(page.locator('.coach')).toHaveCount(0);
+  });
+
   test('a rematch asks for a deck of the same format', async ({ page }) => {
     await agreeAndPick(page, 'extra');
     server.start();
@@ -413,39 +540,18 @@ test.describe('the end of a game', () => {
     server.finish('rules');
     await expect(review(page)).toBeVisible();
     await page.goto('reviews');
-    // As many games as the store takes, and not this one.
-    await page.evaluate(
-      () =>
-        new Promise<void>((resolve, reject) => {
-          const open = indexedDB.open('optcg-sim');
-          open.onerror = () => reject(open.error);
-          open.onsuccess = () => {
-            const tx = open.result.transaction(['games', 'summaries'], 'readwrite');
-            const [games, summaries] = [tx.objectStore('games'), tx.objectStore('summaries')];
-            const all = games.getAll();
-            all.onsuccess = () => {
-              const { id, record, meta } = all.result[0];
-              games.delete(id);
-              summaries.delete(id);
-              const { mode: _m, opponentName: _o, ...rest } = meta;
-              for (let i = 0; i < 200; i++) {
-                const game = { id: `g${i}`, meta: { ...rest, tier: 'rookie', endedAt: i } };
-                games.put({ ...game, record });
-                summaries.put(game);
-              }
-            };
-            tx.oncomplete = () => {
-              open.result.close();
-              resolve();
-            };
-            tx.onerror = () => reject(tx.error);
-          };
-        }),
-    );
+    await fillStore(page);
     await page.goto('friends/game/g1');
     await expect(over(page)).toBeVisible();
     await expect(page.getByRole('button', { name: 'Save this game' })).toBeVisible();
     await expect(review(page)).toHaveCount(0);
+    // Under the board too, where the side panel has the foot of the page.
+    await page.setViewportSize({ width: 1032, height: 1376 });
+    await page.locator('.bc-leader[data-zone="my-row"]').first().hover();
+    await expect(page.locator('.dock')).toBeVisible();
+    await expect
+      .poll(() => covered(page, ['.storage-notice .btn', '#decision-title', '.dec-foot button']))
+      .toEqual([]);
     await leave(page).click();
     await expect(page).toHaveURL(/\/friends$/);
     await page.waitForTimeout(300);

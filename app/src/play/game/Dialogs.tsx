@@ -419,7 +419,7 @@ function GameMenu({
       : [
           ['details', 'Card details'],
           ['log', 'Event log'],
-          ...(g.ctl.hotseat || g.ctl.config.tutorial ? [] : [['coach', 'Coach']]),
+          ...(g.ctl.hotseat || g.ctl.friend || g.ctl.config.tutorial ? [] : [['coach', 'Coach']]),
         ]
     ).map(([k, label]) => {
       const off = getSections()[k as 'log'] === 'off';
