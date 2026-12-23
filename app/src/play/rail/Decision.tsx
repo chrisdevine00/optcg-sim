@@ -112,7 +112,10 @@ export function DecisionPanel({
   tutorialSlot,
   float,
   rest,
+  stepFold = false,
 }: {
+  /** Card details need the room: the tutorial step's explanation is folded (rail/stack.ts). */
+  stepFold?: boolean;
   /**
    * The rail's foot while the prompt is on the board (owner, 2026-12-09; D2): what is being asked,
    * in a line, and End turn, which waits for the answer. The lesson's step card stays here, and
@@ -227,7 +230,7 @@ export function DecisionPanel({
   if (rest)
     return (
       <section
-        className="decision rail-rest"
+        className={`decision rail-rest ${stepFold ? 'step-fold' : ''}`}
         style={{ top, height: hh + bh + fh }}
         aria-label="Turn"
         data-testid="rail-rest"
@@ -264,7 +267,7 @@ export function DecisionPanel({
     <section
       id="decision"
       ref={boxRef}
-      className={`decision ${float ? 'floating' : content.tall ? 'tall' : ''}${sheet ? ' sheet' : ''}`}
+      className={`decision ${float ? 'floating' : content.tall ? 'tall' : ''}${sheet ? ' sheet' : ''} ${stepFold ? 'step-fold' : ''}`}
       style={
         sheet ??
         (float

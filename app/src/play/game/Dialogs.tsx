@@ -10,6 +10,7 @@ import type { PlayerId } from '@optcg/engine';
 import type { LogLine } from './text.ts';
 import type { G } from './ui.ts';
 import { TABLE_MODES, getHandsOn, setHandsOn, tableModeOf, withTableMode } from '../handsOn.ts';
+import { getSections, setSections } from '../rail/sections.ts';
 import { lessonName } from '../coach/ExplanationView.tsx';
 import { Modal } from './Modal.tsx';
 import { DISCLAIMER, toggleFullscreen } from '../rail/Rail.tsx';
@@ -398,6 +399,24 @@ function GameMenu({
           },
         ]) as [string, () => void, boolean?][])
       : []),
+    // What the side panel shows (rail/sections.ts): none on the mat. Study and Watch have no log or
+    // coach.
+    ...((mat
+      ? []
+      : g.ctl.readOnly
+        ? [['details', 'Card details']]
+        : [
+            ['details', 'Card details'],
+            ['log', 'Event log'],
+            ...(g.ctl.hotseat || g.ctl.config.tutorial ? [] : [['coach', 'Coach']]),
+          ]
+    ).map(([k, label]) => {
+      const off = getSections()[k as 'log'] === 'off';
+      return [
+        `${off ? '' : '✓ '}Show: ${label}`,
+        () => (onClose(), setSections({ [k as 'log']: off ? 'open' : 'off' })),
+      ];
+    }) as [string, () => void][]),
     ['Keyboard shortcuts', () => setDialog({ kind: 'shortcuts' })],
     ...(mat
       ? ([

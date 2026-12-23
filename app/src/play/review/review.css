@@ -406,6 +406,8 @@ button.rv-tl-cell:hover {
   padding: 12px;
   border-top: 1px solid var(--color-line);
   background: var(--color-surface-2);
+  /* A narrow rail (iPad) puts the second button under the first instead of off the screen. */
+  flex-wrap: wrap;
 }
 .study-foot .btn {
   flex: 1;

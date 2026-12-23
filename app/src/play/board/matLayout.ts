@@ -7,6 +7,7 @@
  * columns, a card and its tags wide, and the whole hand shows.
  */
 import {
+  computeLayout,
   computeRows,
   MIN_CARD_W,
   PLAYMAT_HAND_PEEK,
@@ -369,4 +370,9 @@ function upright(W: number, H: number, safe: Safe): Layout | null {
  */
 export function computeMat(W: number, H: number, safe: Safe = NO_INSETS): Layout | null {
   return H > W ? upright(W, H, safe) : sideways(W, H, safe);
+}
+
+/** Playmat mode's layout: the mat, or the normal one with `matFallback` set, so the menu can say why. */
+export function layoutOnMat(W: number, H: number, safe?: Safe): Layout {
+  return computeMat(W, H, safe) ?? { ...computeLayout(W, H), matFallback: true };
 }

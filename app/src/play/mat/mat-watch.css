@@ -36,10 +36,13 @@
   border-bottom: 0;
   overflow: hidden auto;
 }
-/* One long page of it, but for the list of decisions. */
-.mat-drawer .watch {
+/* One long page of it, but for the list of decisions: `.study-rail` scrolls, not the panel in it. */
+.mat-drawer .rail-sec-body {
   flex: none;
+}
+.mat-drawer .watch {
   height: auto;
+  overflow: visible;
 }
 .mat-drawer .watch-detail {
   max-height: none;

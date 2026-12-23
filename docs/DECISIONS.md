@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-22 — The side panel's sections stay in the side panel; the mat's layout loads with its controls
+
+- **Context:** the side panel became a stack with sections to minimize or remove while playmat mode, which has no side panel, was built beside it. Merged as they were, a log or card details removed in the normal layout were also gone on the mat, the mat's menu offered to show them, and Watch's drawer had a second scrolling box in it.
+- **Decision:** on the mat the stack is not computed and every section counts as open; what the player stored is neither used nor changed there, and is back with the side panel. The hidden log and the card preview have no minimize or remove buttons, and the menu leaves the "Show: ..." lines out. Watch's drawer has one page that scrolls; only its list of decisions scrolls in it, as before.
+- **Size:** the two together took the Play route to 222.7 KB gzip against its cap of 221 KB. The mat's layout (`matLayout.ts`) was in the route, though it is only used once the mat's own controls are here; it now loads with them (`layoutOnMat`), and the route is 220.9 KB. The cap stays.
+- **Rejected:** the sections on the mat too (they give room to each other in a panel that is not there, and a removed log would be lost to a screen reader); a cap of 223 KB.
+
 ## 2026-12-22 — Watch the AI plays on the mat, with its panel as a drawer
 
 - **Context:** the owner's scope for playmat mode is every game: against the AI, hotseat, Watch and friend play. Watch always has its panel in the rail, and a panel in the rail kept the mat off.
@@ -18,6 +25,15 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 - **Not asked:** when the game is over (also when it ends while the question is open), before an opening hand is dealt, and where there is nothing to lose: the tutorial, study and practice from a review, drills, lines, Show me and Watch. The words are one table by game type (`app/src/play/game/leave.ts`); a type that is not in it does not ask.
 - **Where it is:** in the Play route, not with the other dialogs that load on demand. Leaving must not wait for a file, or fail because one did not load.
 - **Rejected:** a browser `beforeunload` prompt, or holding the browser's Back button (a reload, a closed tab and Back still lose the game without a question); asking after the game too.
+
+## 2026-12-22 — The side panel is a stack, with sections to minimize or remove (owner)
+
+- **Context:** the owner could not read the tutorial's steps with a card's details open. The preview had one fixed place in the rail (D2, 2026-12-10), chosen for the event log; the tutorial's step card, the Study and Watch panels and the open coach use the same place, and nothing checked for them.
+- **Decision (owner, 2026-12-22: "I approve the stack ... There needs to be a way to minimize and/or remove things"):** one function, `railStack` (`app/src/play/rail/stack.ts`), gives card details, the log, the coach and the main panel their places, one under the other. The log gives way first, keeping one line while the details still have 200 px, then the open coach (to 132 px), then the step's explanation, then the details' picture and their text, which scrolls. "Do this", the step's buttons and the decision never give way. In portrait, Study and Watch move beside the details. Design: `docs/superpowers/specs/2026-12-22-rail-stack-design.md`.
+- **Sections** (`rail/sections.ts`, `optcg.rail.v1`): details and log minimize or go; the coach keeps its own chevron and goes from the menu; Study, Watch and the tutorial's step minimize only, and a minimized step opens at the next step. "Show: ..." in the game menu brings a section back; so do Details, `I` and press and hold for the details, and `C` for the coach. The decision panel has no minimize: it holds End turn, and most prompts are on the board.
+- **Also:** the game menu is drawn over an open card's details (it was under them); Study's two buttons wrap in a narrow rail (the second ran off an iPad's screen).
+- **Test:** `app/e2e/rail-stack.spec.ts` asks the browser what is on top at points across every instruction and button, on every tutorial step, with the coach open, defending, and in Study and Watch, at four sizes. 36 of its 48 overlap checks failed on the build before this change. The menu check fails without its layer rule.
+- **Rejected:** details over the board (undoes D2); moving only the tutorial's text (leaves Study, Watch and the coach covered).
 
 ## 2026-12-22 — The Play route's cap goes to 221 KB, for true words in the playmat's defense
 

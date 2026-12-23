@@ -7,7 +7,7 @@ import {
   type Rect,
   type SideRects,
 } from '../src/play/board/layout.ts';
-import { computeMat, type Safe } from '../src/play/board/matLayout.ts';
+import { computeMat, layoutOnMat, type Safe } from '../src/play/board/matLayout.ts';
 
 const NO_INSETS: Safe = { top: 0, right: 0, bottom: 0, left: 0 };
 const hit = (a: Rect, b: Rect) =>
@@ -297,15 +297,15 @@ describe('the mat, upright', () => {
   });
 });
 
-describe('computeLayout with the mat option', () => {
+describe('layoutOnMat', () => {
   it('lays out the mat, inside the insets it is given', () => {
-    const L = computeLayout(1180, 820, { mat: true });
+    const L = layoutOnMat(1180, 820);
     expect(L).toEqual(computeMat(1180, 820));
     expect(L.arrangement).toBe('playmat');
     expect(L.mat).toBeDefined();
     expect(L.matFallback).toBeUndefined();
-    expect(computeLayout(1194, 834, { mat: IPAD })).toEqual(computeMat(1194, 834, IPAD));
-    expect(computeLayout(1024, 1473, { mat: true }).peek).toBe(false);
+    expect(layoutOnMat(1194, 834, IPAD)).toEqual(computeMat(1194, 834, IPAD));
+    expect(layoutOnMat(1024, 1473).peek).toBe(false);
   });
 
   it('falls back to the normal layout where the mat does not fit but the board does', () => {
@@ -314,19 +314,18 @@ describe('computeLayout with the mat option', () => {
     let W = 2000;
     while (W > 0 && !(computeMat(W, H) === null && computeLayout(W, H).supported)) W--;
     expect(W).toBeGreaterThan(0);
-    const { matFallback, ...L } = computeLayout(W, H, { mat: true });
+    const { matFallback, ...L } = layoutOnMat(W, H);
     expect(matFallback).toBe(true);
     expect(L).toEqual(computeLayout(W, H));
     expect(L.mat).toBeUndefined();
   });
 
-  it('without the option nothing changes', () => {
+  it('the normal layout has nothing of the mat', () => {
     for (const [W, H] of [
       [1280, 720],
       [1024, 1473],
     ] as const) {
       const L = computeLayout(W, H);
-      expect(computeLayout(W, H, {})).toEqual(L);
       for (const k of ['mat', 'matFallback', 'restScale']) expect(L).not.toHaveProperty(k);
       expect(L.rail.w).toBeGreaterThan(0);
     }

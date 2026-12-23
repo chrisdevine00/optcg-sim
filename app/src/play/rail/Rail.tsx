@@ -119,9 +119,42 @@ export function RailHeader({
   );
 }
 
+/** Minimizes a section of the side panel to its title bar, or opens it again. */
+export function SectionButton({
+  name,
+  open,
+  onClick,
+}: {
+  name: string;
+  open: boolean;
+  onClick: () => void;
+}) {
+  const words = `${open ? 'Minimize' : 'Open'} the ${name}`;
+  return (
+    <button
+      type="button"
+      className="sec-btn"
+      aria-expanded={open}
+      aria-label={words}
+      title={words}
+      onClick={onClick}
+    >
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+        <path
+          d={open ? 'M3 6l5 5 5-5' : 'M6 3l5 5-5 5'}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        />
+      </svg>
+    </button>
+  );
+}
+
 export function GameLog({
   top,
   height,
+  section = null,
   lines,
   names,
   ticker,
@@ -133,6 +166,8 @@ export function GameLog({
 }: {
   top: number;
   height: number;
+  /** As a section of the side panel, which the mat does not have. `minimized`: its title bar only. */
+  section?: { minimized: boolean; onMinimize: () => void; onRemove: () => void } | null;
   lines: LogLine[];
   names: Names;
   ticker: boolean;
@@ -143,13 +178,14 @@ export function GameLog({
   hasWhy?: (index: number) => boolean;
   onWhy?: (index: number) => void;
 }) {
+  const minimized = !!section?.minimized;
   const ref = useRef<HTMLDivElement>(null);
   const [follow, setFollow] = useState(true);
   const [seen, setSeen] = useState(lines.length);
   useLayoutEffect(() => {
     const el = ref.current;
     if (el && (follow || ticker)) el.scrollTop = el.scrollHeight;
-  }, [lines.length, follow, ticker, height]);
+  }, [lines.length, follow, ticker, height, minimized]);
   const fresh = follow ? 0 : Math.max(0, lines.length - seen);
   if (height <= 0) return null;
   const shown = ticker ? lines.slice(-3) : lines;
@@ -159,14 +195,29 @@ export function GameLog({
       style={{ top, height }}
       aria-label="Event log"
     >
-      {!ticker && (
-        <h2 className="log-head">
-          Event log <span className="subtle">newest at bottom</span>
-        </h2>
+      {(!ticker || minimized) && (
+        <div className="log-head">
+          <h2>Event log {!minimized && <span className="subtle">newest at bottom</span>}</h2>
+          {section && (
+            <>
+              <SectionButton name="event log" open={!minimized} onClick={section.onMinimize} />
+              <button
+                type="button"
+                className="sec-btn"
+                aria-label="Remove the event log"
+                title="Remove the event log (the game menu brings it back)"
+                onClick={section.onRemove}
+              >
+                ✕
+              </button>
+            </>
+          )}
+        </div>
       )}
       <div
         ref={ref}
         className="log-list"
+        hidden={minimized}
         role="log"
         aria-live="off"
         aria-label="Game log"
@@ -234,7 +285,7 @@ export function GameLog({
           })}
         </ol>
       </div>
-      {!follow && fresh > 0 && (
+      {!minimized && !follow && fresh > 0 && (
         <button
           type="button"
           className="chip log-new"

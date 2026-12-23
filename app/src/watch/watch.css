@@ -7,6 +7,11 @@
   padding: 8px 12px;
   gap: 8px;
   font-size: 13px;
+  /* A card's details take room from the foot: the decision keeps its height, the panel scrolls. */
+  overflow: auto;
+}
+.watch > * {
+  flex-shrink: 0;
 }
 .watch-head {
   display: flex;

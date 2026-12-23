@@ -11,6 +11,7 @@ import { Footer } from '../Footer.tsx';
 import { Header } from '../Header.tsx';
 import { navigate } from '../router.tsx';
 import { Game } from '../play/game/Game.tsx';
+import { SectionButton } from '../play/rail/Rail.tsx';
 import { loadCards } from '../play/setup/decks.ts';
 import { loadProfile, saveProfile } from '../play/coach/profile.ts';
 import { ST21_MAIN, ST22_MAIN, ST21_LEADER, ST22_LEADER } from './decks.ts';
@@ -275,6 +276,10 @@ function StepCard({ runner, onLeave }: { runner: TutorialRunner; onLeave: () => 
 
   const keys = runner.keys();
   const visiting = !!step.visit;
+  // Minimized to its title and "Do this"; the next step opens again.
+  const stepKey = `${step.id}|${runner.attempt}`;
+  const [minAt, setMinAt] = useState<string | null>(null);
+  const small = minAt === stepKey && !done;
   return (
     <section
       className="tut-card"
@@ -282,9 +287,15 @@ function StepCard({ runner, onLeave }: { runner: TutorialRunner; onLeave: () => 
       data-testid="tutorial-card"
       data-step={step.id}
       data-done={done ? '' : undefined}
+      data-min={small ? '' : undefined}
     >
+      <SectionButton
+        name="tutorial step"
+        open={!small}
+        onClick={() => setMinAt(small ? null : stepKey)}
+      />
       {/* Where you are in the eight steps (the heading says it in words). */}
-      <ol className="tut-steps" aria-hidden="true">
+      <ol className="tut-steps" aria-hidden="true" data-fold="">
         {Array.from({ length: STEP_COUNT }, (_, i) => (
           <li
             key={i}
@@ -318,7 +329,9 @@ function StepCard({ runner, onLeave }: { runner: TutorialRunner; onLeave: () => 
         <h3 id="tut-title">
           Step {runner.index + 1} of {STEP_COUNT}: {step.title}
         </h3>
-        <p className="tut-intro">{runner.text('intro')}</p>
+        <p className="tut-intro" data-fold="">
+          {runner.text('intro')}
+        </p>
         {done ? (
           <>
             <p className="tut-success" aria-hidden="true">
@@ -356,7 +369,7 @@ function StepCard({ runner, onLeave }: { runner: TutorialRunner; onLeave: () => 
         </p>
       )}
       {runner.rule() && (
-        <p className="tut-rule">
+        <p className="tut-rule" data-fold="">
           <TutorialRule rule={runner.rule()} onOpen={() => runner.explained()} />
         </p>
       )}

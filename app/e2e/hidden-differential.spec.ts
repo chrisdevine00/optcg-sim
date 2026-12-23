@@ -95,6 +95,9 @@ const url = (spec: unknown) =>
 /** Everything a sighted user, a screen reader and the DOM show, with nothing per-run in it. */
 async function snapshot(page: Page): Promise<string> {
   await page.waitForTimeout(250);
+  // A hit shakes the board and draws bursts for a moment (Fx.tsx), so a slow page could be read in
+  // one position mid-effect and in the other after it. Wait them out; nothing is stripped.
+  await expect(page.locator('.fx-shake, .fx-thud, .fx-layer')).toHaveCount(0);
   // The polite region alternates two spans so a repeated message is read again; which span holds
   // the text follows how many messages came before, which is timing, not information (the text is
   // compared below). Compare the region by its text only.

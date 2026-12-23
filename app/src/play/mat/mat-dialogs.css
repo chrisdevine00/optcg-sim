@@ -1,8 +1,4 @@
 /* Playmat mode's menu, log and dialogs: loaded with them, and sized for a finger. */
-/* Over the preview of a selected card, which hid the end of the menu. */
-.popmenu.game-menu {
-  z-index: calc(var(--z-dialog) + 2);
-}
 .mat-switch {
   margin-top: 4px;
   padding-top: 4px;
