@@ -123,7 +123,7 @@ export function MatHold({ g }: { g: G }) {
       else if (
         press?.id === e.pointerId &&
         // Past this it is a drag or a scroll.
-        Math.hypot(e.clientX - press.x, e.clientY - press.y) > dragDist(e.pointerType)
+        Math.hypot(e.clientX - press.x, e.clientY - press.y) >= dragDist(e.pointerType)
       )
         end();
     };

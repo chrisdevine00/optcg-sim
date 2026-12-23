@@ -46,7 +46,13 @@ import { DEFAULT_SECTIONS, setSections, useSections } from '../rail/sections.ts'
 import { BAR_H, railStack } from '../rail/stack.ts';
 import '../mat/mat.css';
 import './keyHints.ts';
-import { useInputKind, useInsetProbe, usePreviewClears, useSafeInsets } from '../mat/viewport.ts';
+import {
+  useCloseCorner,
+  useInputKind,
+  useInsetProbe,
+  usePreviewClears,
+  useSafeInsets,
+} from '../mat/viewport.ts';
 import { usePlaymatMode } from '../../art/playmatMode.ts';
 import { CoachPanel, STRIP_H, type CoachMode } from '../coach/Coach.tsx';
 import { BLUNDER_NOTE_ID, BlunderNote, blunderCommitLabel } from '../coach/BlunderNote.tsx';
@@ -143,8 +149,11 @@ function LeaveQuestion({
   );
 }
 
-/** `cover`: playmat mode draws to the screen's edges and keeps its controls inside the insets. */
-function useTabletPortraitFit(cover: boolean) {
+/**
+ * `cover`: playmat mode draws to the screen's edges and keeps its controls inside the insets. `mat`:
+ * it is asked for, though it may not fit yet.
+ */
+function useTabletFit(cover: boolean, mat: boolean) {
   useEffect(() => {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
     if (!meta) return;
@@ -154,7 +163,13 @@ function useTabletPortraitFit(cover: boolean) {
     const touch = navigator.maxTouchPoints > 0;
     const apply = () => {
       const short = Math.min(window.screen.width, window.screen.height);
-      const fit = touch && mq.matches && short >= 700 && short < 968 ? 'width=1024' : base;
+      const long = Math.max(window.screen.width, window.screen.height);
+      let fit = base;
+      if (touch && mq.matches && short >= 700 && short < 968) fit = 'width=1024';
+      // Sideways, an iPad mini is a little too low for the mat under Safari's bar and its tabs (612 px
+      // of the 625 it takes): laid out this much wider, the page is that much higher too.
+      else if (touch && mat && !mq.matches && short >= 700 && short < 800)
+        fit = `width=${Math.round(long * 1.06)}`;
       const next = cover ? `${fit}, viewport-fit=cover` : fit;
       if (meta.content !== next) meta.content = next;
     };
@@ -164,7 +179,7 @@ function useTabletPortraitFit(cover: boolean) {
       mq.removeEventListener('change', apply);
       meta.content = base;
     };
-  }, [cover]);
+  }, [cover, mat]);
 }
 
 function useViewport() {
@@ -310,12 +325,16 @@ export function Game({
       ctl.announce('Playmat mode did not load. The normal layout stays.');
   }, [ctl, matMissing, matControls]);
   const { safe, store } = useSafeInsets(vp.w, vp.h);
+  const corner = useCloseCorner(vp.w, vp.h);
   const L = useMemo(
-    () => (matWanted && Mat ? Mat.layoutOnMat(vp.w, vp.h, safe) : computeLayout(vp.w, vp.h)),
-    [vp.w, vp.h, matWanted, Mat, safe],
+    () =>
+      matWanted && Mat
+        ? Mat.layoutOnMat(vp.w, vp.h, { ...safe, corner })
+        : computeLayout(vp.w, vp.h),
+    [vp.w, vp.h, matWanted, Mat, safe, corner],
   );
   const matOn = !!L.mat;
-  useTabletPortraitFit(matOn);
+  useTabletFit(matOn, matWanted);
   useInsetProbe(matOn, store);
   const input = useInputKind(matOn);
   // (Off from the start: not until the mat's controls are here.)
@@ -3112,8 +3131,10 @@ export function Game({
                 <div className="curtain-card">
                   <h2 id="curtain-title">Pass to {names.player[ctl.curtainFor]}</h2>
                   <p>
-                    Both hands are hidden. {names.player[ctl.curtainFor]}: press Space when you are
-                    ready.
+                    Both hands are hidden.{' '}
+                    <span className="by-key">
+                      {names.player[ctl.curtainFor]}: press Space when you are ready.
+                    </span>
                   </p>
                   <button
                     type="button"

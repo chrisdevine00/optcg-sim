@@ -238,6 +238,10 @@ export function WatchPanel({
                   setFlag(shown.index, '');
                   setPicked(shown.index);
                   if (!ctl.paused && !result) ctl.togglePause();
+                  // The note is under the reasons: in a low panel it would open out of sight.
+                  requestAnimationFrame(() =>
+                    document.querySelector('.watch-flag')?.scrollIntoView({ block: 'nearest' }),
+                  );
                 }}
                 data-testid="watch-flag"
               >

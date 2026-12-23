@@ -862,7 +862,7 @@ test.describe('an Apple Pencil', () => {
     await pen.up();
   });
 
-  test('the side of the hand on the glass does not end what the pen holds', async ({ page }) => {
+  test('the side of the hand landing while the pen holds a card selects and opens nothing', async ({ page }) => {
     await matGame(page, table());
     const before = await state(page);
     const pen = await penPress(page, await spotOn(page.locator(MY_LEADER)));

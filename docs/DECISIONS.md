@@ -2,6 +2,17 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-23 — What the iPad check in real Safari changed
+
+- **Context:** playmat mode was played in Safari on an 11-inch iPad Pro in the iOS Simulator (iOS 27.3), sideways, upright and in full screen. Most of it worked as emulated. These did not.
+- **The hidden hand (hotseat) could not be shown by a tap,** in either layout. Safari calls the click of a finger's tap a mouse's, and a mouse has to hold. What came down now decides (`veilPress` in `Board.tsx`).
+- **Full screen:** Safari's own ✕ covered the ≡ menu, and a tap there left full screen. On an iPad in full screen the menu now sits beside it (`corner` in `matLayout.ts`, `useCloseCorner` in `viewport.ts`; 80 points, measured). Upright, the top strip is taller too, so their cost row is clear of it.
+- **iPad mini, sideways:** under Safari's bar and its tabs the page is 612 px high, and the mat takes about 625, so the mode fell back to the side panel. The page is now laid out 6% wider there (`useTabletFit`), as upright already is. Worked out from the bars' height on the 11-inch and tested in Chromium; not seen on a mini.
+- **Words that did not fit:** upright, Safari draws small text about a tenth larger, so End turn is 216 px wide there (180 before); "Spread hand" is 12 px as meant; a button's second line is as wide as the button, because Safari broke its last word off.
+- **Words about keys** ("press Space", "or hold R") are left out after a touch, as key hints are.
+- **Watch:** Flag brings the note into view; in the low panel it opened out of sight.
+- **Rejected:** `text-size-adjust: 100%` (Safari on the iPad drew the text the same); moving the ≡ menu for good (the owner chose the top left).
+
 ## 2026-12-23 — A prompt on the mat waits for a moving hand card to stop
 
 - **Context:** the PR's first CI failure (`playmat-prompts.spec.ts`, 208 px between the prompt and the Leader). After a tap on a Counter, the card the finger had left slid back down through the defense prompt. The prompt took it for a card in its way and jumped 340 px, about half a second after the tap. The test passed only when it measured before that.

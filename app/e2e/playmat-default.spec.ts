@@ -173,3 +173,30 @@ for (const [name, open] of TEACHING)
     await page.goto('./settings');
     await expect(page.getByRole('group', { name: 'Playmat mode' }).getByLabel('On')).toBeChecked();
   });
+
+test.describe('an iPad mini on its side, under Safari’s bar and its tabs', () => {
+  test.use({ viewport: { width: 1133, height: 612 }, screen: { width: 1133, height: 744 } });
+
+  test('the page is laid out a little wider, so the mat fits', async ({ page }) => {
+    await startGame(page, 'scenario=late&seed=7');
+    await expect(page.locator('.mat-plate')).toHaveCount(1);
+    expect(await page.evaluate(() => window.innerWidth)).toBe(1201);
+    const spread = page.locator('.hand-out');
+    expect(await spread.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+  });
+});
+
+test('in full screen the menu is beside Safari’s own ✕, and back at the edge after', async ({
+  page,
+}) => {
+  await startGame(page, LATE);
+  const menu = page.getByRole('button', { name: 'Game menu' });
+  await expect.poll(async () => (await box(menu)).x).toBeLessThan(20);
+  await menu.tap();
+  await page.getByRole('menuitem', { name: 'Fullscreen' }).tap();
+  // Safari's button takes 80 points from the corner.
+  await expect.poll(async () => (await box(menu)).x).toBeGreaterThan(80);
+  await menu.tap();
+  await page.getByRole('menuitem', { name: 'Fullscreen' }).tap();
+  await expect.poll(async () => (await box(menu)).x).toBeLessThan(20);
+});

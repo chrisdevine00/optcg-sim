@@ -1,5 +1,13 @@
 /** What playmat mode reads from the window: the screen's insets, and how the player is playing. */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type RefObject,
+} from 'react';
 import type { Safe } from '../board/matLayout.ts';
 import { MOVED } from '../game/beside.ts';
 
@@ -40,6 +48,20 @@ export function useSafeInsets(w: number, h: number): { safe: Safe; store: (s: Sa
     [key],
   );
   return { safe: at.key === key ? at.safe : NONE, store };
+}
+
+/** Safari's ✕ in full screen on an iPad: how far it reaches from the top left, in the screen's points. */
+const CLOSE = 80;
+const onFullscreen = (f: () => void) => {
+  document.addEventListener('fullscreenchange', f);
+  return () => document.removeEventListener('fullscreenchange', f);
+};
+/** That, in the page's pixels (a page laid out wider than the screen is drawn smaller); 0 when not there. */
+export function useCloseCorner(w: number, h: number): number {
+  const full = useSyncExternalStore(onFullscreen, () => !!document.fullscreenElement);
+  if (!full || !navigator.maxTouchPoints || !/iPad|Macintosh/.test(navigator.userAgent)) return 0;
+  const { width, height } = window.screen;
+  return Math.ceil((CLOSE * w) / (h > w ? Math.min(width, height) : Math.max(width, height)));
 }
 
 /** Reads the insets while the mat is on. */

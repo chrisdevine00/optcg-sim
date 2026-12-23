@@ -1779,7 +1779,8 @@ function defenceContent(g: G): Content {
               {hidden ? (
                 <span className="subtle">
                   {staged ? `${s.counters.length} staged. ` : ''}
-                  {g.names.player[me]}: tap your hand area, or hold R, to see it.
+                  {g.names.player[me]}: tap your hand area
+                  <span className="by-key">, or hold R,</span> to see it.
                 </span>
               ) : counterCards.length === 0 ? (
                 <span className="subtle">{noCards}</span>
@@ -1898,8 +1899,8 @@ function triggerContent(g: G): Content {
     body:
       hidden || !card ? (
         <p className="dec-lead">
-          {g.names.player[g.me]}: tap your hand area, or hold R, to see your Life card. Only you
-          should look.
+          {g.names.player[g.me]}: tap your hand area
+          <span className="by-key">, or hold R,</span> to see your Life card. Only you should look.
         </p>
       ) : (
         <div className="life-reveal">

@@ -43,6 +43,8 @@ export interface Safe {
   right: number;
   bottom: number;
   left: number;
+  /** The square at the top left that Safari's own ✕ takes in full screen (0: none). */
+  corner?: number;
 }
 
 const NO_INSETS: Safe = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -126,6 +128,9 @@ function finish(
   };
 }
 
+/** The menu is at the left edge, or beside Safari's ✕. */
+const menuX = (left: number, safe: Safe) => Math.max(left, (safe.corner ?? 0) + 4);
+
 function sideways(W: number, H: number, safe: Safe): Layout | null {
   const base = computeRows(W, H);
   const roomy = base.density === 'roomy';
@@ -173,7 +178,7 @@ function sideways(W: number, H: number, safe: Safe): Layout | null {
   const yMyL = yMyC + h + g;
   const yHand = yMyL + h + handGap;
 
-  const menu = r(left, safe.top + 4, TOUCH, TOUCH);
+  const menu = r(menuX(left, safe), safe.top + 4, TOUCH, TOUCH);
   const areaX = axis - 2 * pitch - h / 2 - 3;
   const lifeCard = sizeOf(0.72 * h);
   const lifeW = lifeCard.w + 8;
@@ -257,8 +262,13 @@ function sideways(W: number, H: number, safe: Safe): Layout | null {
 
 function upright(W: number, H: number, safe: Safe): Layout | null {
   const base = computeRows(W, H);
-  const P = { strip: 48, g: 6, mid: 60, margin: 12, gutter: 44, endTurn: 180 };
-  const g = P.g;
+  // A tablet held upright is laid out 1024 wide and drawn smaller, and Safari then makes small text
+  // a tenth larger: End turn's second line has room for that.
+  const endW = W >= 1000 ? 216 : 180;
+  const g = 6;
+  // Their cost row reaches the left edge, so it is under Safari's ✕, not only beside it.
+  const strip = Math.max(48, (safe.corner ?? 0) - safe.top - g + 2);
+  const P = { strip, g, mid: 60, margin: 12, gutter: 44, endTurn: endW };
   // Rows from the top: strip, their thin cost row, Leader, Characters, plate, your Characters,
   // Leader, thin cost row, and the hand at its full height.
   const costH = (h: number) => Math.max(42, Math.round(0.27 * h));
@@ -328,7 +338,7 @@ function upright(W: number, H: number, safe: Safe): Layout | null {
   const turnHalf = Math.min(260, axis - plate.x, plate.x + plate.w - axis);
   // A phone's width: the turn plate would not fit between Rewind and End turn.
   if (turnHalf < TURN_MIN / 2) return null;
-  const menu = r(left, safe.top + 2, TOUCH, TOUCH);
+  const menu = r(menuX(left, safe), safe.top + 2, TOUCH, TOUCH);
   const idX = menu.x + menu.w + g;
   return finish(
     W,

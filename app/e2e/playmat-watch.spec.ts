@@ -240,6 +240,10 @@ for (const [name, size] of BOTH) {
     await expect(drawer(page).getByText('Decision you picked')).toBeVisible();
     await page.getByTestId('watch-flag').tap();
     await expect(status(page)).toHaveText('Paused.');
+    // The note opens in sight, not under the panel's edge.
+    await expect
+      .poll(async () => inside(await box(note(page)), await box(drawer(page))))
+      .toBe(true);
     await note(page).tap();
     await page.keyboard.type('Keep the block');
     // Above the middle of the screen, where the on-screen keyboard does not reach, and no zoom.

@@ -1448,6 +1448,8 @@ body:has(.play) {
   line-height: 15px;
   text-align: center;
   white-space: normal;
+  /* (As wide as the button: Safari makes it a little narrower than its own words, and breaks them.) */
+  align-self: stretch;
 }
 .btn.primary.big .sub {
   color: var(--color-on-accent);
@@ -1496,6 +1498,10 @@ body:has(.play) {
 [data-key-hints='off'] :is(.play, .vs) kbd:not(.keys-table kbd) {
   position: absolute;
   clip-path: inset(50%);
+}
+/* Words about a key, in a sentence that says it for a finger too. */
+[data-key-hints] .play .by-key {
+  display: none;
 }
 .opts {
   display: flex;
@@ -3230,6 +3236,10 @@ span.dock-move[data-off] {
   }
 }
 /* The mat's button is narrow: the key stays in its shortcut, and upright the words take two lines. */
+.board.mat .hand-out {
+  font-size: 12px;
+  line-height: 14px;
+}
 .board.mat .hand-out kbd {
   display: none;
 }

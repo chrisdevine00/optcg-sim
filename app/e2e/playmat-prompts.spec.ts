@@ -241,6 +241,32 @@ for (const [name, size] of BOTH) {
     await expect(prompt(page)).toHaveCount(0);
   });
 
+  test(`${name}: a tap shows the hidden hand in Safari, which calls its click a mouse’s`, async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const type = Object.getOwnPropertyDescriptor(PointerEvent.prototype, 'pointerType')!;
+      Object.defineProperty(PointerEvent.prototype, 'pointerType', {
+        get(this: PointerEvent) {
+          return this.type === 'click' ? 'mouse' : (type.get!.call(this) as string);
+        },
+      });
+    });
+    await openMat(page, 'scenario=defend&speed=4', size);
+    expect(await nextDecision(page)).toBe('main');
+    await page.locator(MY_LEADER).tap();
+    await chooseAttack(page);
+    await page.locator(OPP_LEADER).tap();
+    await page.locator('#confirm-attack').tap();
+    expect(await nextDecision(page)).toBe('block');
+    const veil = page.locator('.hand-veil');
+    // By finger nothing speaks of a key.
+    await expect(veil.locator('.by-key')).toBeHidden();
+    await touch(veil);
+    await expect(veil).toHaveCount(0);
+    await expect(page.locator('[data-zone="hand"][data-glyph="play"]')).not.toHaveCount(0);
+  });
+
   for (const [what, query, id, take, off] of [
     ['search', SEARCH, 'OP17-089', 'OP17-094', 2],
     ['trash', TRASH, 'OP15-088', 'OP04-007', 0],

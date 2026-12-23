@@ -175,6 +175,23 @@ describe('the mat, sideways', () => {
     });
   }
 
+  it('in full screen everything is clear of Safari’s ✕ at the top left', () => {
+    for (const [W, H, corner] of [
+      [1210, 834, 80],
+      [1201, 789, 85],
+      [1024, 1486, 99],
+      [1376, 1032, 80],
+      [1032, 1376, 80],
+    ] as const) {
+      const safe = { ...IPAD, corner };
+      const L = computeMat(W, H, safe)!;
+      check(L, W, H, safe);
+      const x = { x: 0, y: 0, w: corner, h: corner };
+      for (const z of [L.mat!.menu, L.oppId!, L.opp.cost, L.opp.trash, L.opp.chars[4]!])
+        expect(hit(z, x), `${W}×${H}`).toBe(false);
+    }
+  });
+
   it("the opponent's side is mirrored (D3)", () => {
     const L = computeMat(1180, 820)!;
     const { opp, me } = L;

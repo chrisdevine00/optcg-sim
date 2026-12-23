@@ -3,7 +3,14 @@
  * rectangles from `layout.ts`. One tab stop per zone, in reading order (accessibility.md §3.1); the
  * zones are `role="group"` inside the `role="application"` board.
  */
-import type { CSSProperties, KeyboardEvent, MouseEvent, ReactNode, Ref } from 'react';
+import {
+  useRef,
+  type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import type { Card } from '@optcg/cards';
 import type { PlayerId, ProjectedView, ViewCard } from '@optcg/engine';
 import { CardFace } from '../../art/index.ts';
@@ -698,6 +705,8 @@ export function Board({ rootRef, ...b }: BoardProps) {
   // ---------------- Hands ----------------
   const oppHand = view.zones[op].hand;
   const handZ = view.zones[me].hand;
+  /** What pressed the hidden hand last. */
+  const veilPress = useRef('');
   const H = L.hand;
   const cw = L.card.w;
   // Playmat: the hand is held like a fan (owner, 2026-12-02): cards overlap a little, tilt away from
@@ -961,15 +970,17 @@ export function Board({ rootRef, ...b }: BoardProps) {
                 : b.handHidden === 'hold'
                   ? (e) => {
                       // Touch and pen: a tap shows the hand until "Hide my hand" (M3-32); a
-                      // mouse holds instead (pointerdown below). Keyboard: Enter or Space.
-                      const t = (e.nativeEvent as PointerEvent).pointerType;
-                      if (t !== 'mouse') b.onRevealSticky();
+                      // mouse holds instead (pointerdown below). Keyboard: Enter or Space. What
+                      // came down says which: Safari on an iPad calls the click of a finger's tap
+                      // a mouse's.
+                      if (e.detail === 0 || veilPress.current !== 'mouse') b.onRevealSticky();
                     }
                   : undefined
             }
             onPointerDown={
               b.handHidden === 'hold'
                 ? (e) => {
+                    veilPress.current = e.pointerType;
                     if (e.pointerType !== 'mouse') return;
                     e.preventDefault();
                     b.onRevealStart(e.pointerId);
@@ -979,9 +990,15 @@ export function Board({ rootRef, ...b }: BoardProps) {
             onContextMenu={(e) => e.preventDefault()}
             {...item('hand', 0)}
           >
-            {b.handHidden === 'hold'
-              ? `${b.names.player[me]}’s hand is hidden. ${b.names.player[me]}: tap here to show it (or hold R, or press and hold with a mouse).`
-              : `${b.names.player[me]}’s hand is hidden. ${b.names.player[me]}: press Space or click to show it.`}
+            <span>
+              {b.names.player[me]}’s hand is hidden. {b.names.player[me]}: tap here to show it
+              <span className="by-key">
+                {b.handHidden === 'hold'
+                  ? ' (or hold R, or press and hold with a mouse)'
+                  : ' (or press Space)'}
+              </span>
+              .
+            </span>
           </button>
         ) : b.mulligan ? (
           <button type="button" className="hand-veil plain" style={rect(H)} {...item('hand', 0)}>
