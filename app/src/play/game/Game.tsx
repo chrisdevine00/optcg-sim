@@ -6,7 +6,6 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
-  useReducer,
   useRef,
   useState,
   useSyncExternalStore,
@@ -47,7 +46,7 @@ import { DEFAULT_SECTIONS, setSections, useSections } from '../rail/sections.ts'
 import { BAR_H, railStack } from '../rail/stack.ts';
 import '../mat/mat.css';
 import './keyHints.ts';
-import { useInputKind, useInsetProbe, useSafeInsets } from '../mat/viewport.ts';
+import { useInputKind, useInsetProbe, usePreviewClears, useSafeInsets } from '../mat/viewport.ts';
 import { usePlaymatMode } from '../../art/playmatMode.ts';
 import { CoachPanel, STRIP_H, type CoachMode } from '../coach/Coach.tsx';
 import { BLUNDER_NOTE_ID, BlunderNote, blunderCommitLabel } from '../coach/BlunderNote.tsx';
@@ -67,7 +66,7 @@ import { confirmWaste, unpayable, UNPAYABLE_NOTE } from './unpayable.ts';
 import { CardDock, type DockState } from './Dock.tsx';
 import { BoardFx } from './Fx.tsx';
 import { useBoardDrag, type DragSource, type DropSpot } from './drag.tsx';
-import { MOVED, useBeside } from './beside.ts';
+import { useBeside } from './beside.ts';
 import { ArtChoiceContext } from '../../art/index.ts';
 import type { DialogState } from './Dialogs.tsx';
 import { comboChip, combosFor, combosNow, ownTurn, turnPlan } from '../../train/combos.ts';
@@ -2363,24 +2362,12 @@ export function Game({
   // The preview's one place is in the rail, never over the board (layout.ts `dock`). `h` is the most
   // it may take; it is as tall as the card's text needs up to that (rail/stack.ts). With no rail it
   // is over the opponent's side, at the end away from its card.
+  const clears = usePreviewClears(boardEl, matOn ? shown : null);
   const dockRect = !shown
     ? null
     : stack
       ? { ...L.dock, h: stack.detailsMax }
-      : Mat!.matDock(
-          L.mat!,
-          anchorOf(shown),
-          drawer?.open,
-          document.querySelector('#decision.floating')?.getBoundingClientRect(),
-        );
-  // The prompt finds its place after this is drawn (beside.ts): the preview then makes room for it.
-  const [, promptMoved] = useReducer((n: number) => n + 1, 0);
-  const makesRoom = matOn && shown !== null;
-  useEffect(() => {
-    if (!boardEl || !makesRoom) return;
-    boardEl.addEventListener(MOVED, promptMoved);
-    return () => boardEl.removeEventListener(MOVED, promptMoved);
-  }, [boardEl, makesRoom]);
+      : Mat!.matDock(L.mat!, clears.card, drawer?.open, clears.prompt);
 
   // WCAG 1.4.13 hoverable (M10 W5-1): a hover preview stays open while the pointer is inside its box, so
   // the pointer can travel from the card onto it. The dock itself takes no pointer events (it sits over

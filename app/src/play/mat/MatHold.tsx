@@ -36,8 +36,8 @@ export function holdPlace(hold: Rect): Rect & { art: number } {
 }
 
 /** The card as this player may see it now, or null. `life`: the one a damage decision is about. */
-function seen(g: G, id: string): ReturnType<G['cardOf']> {
-  // (Another viewer has other handles, so a card is lost with its seat; this is for the same one.)
+export function seen(g: G, id: string): ReturnType<G['cardOf']> {
+  // (Another seat has other handles, so its cards are lost anyway; this is for the same one.)
   if (g.ctl.curtainFor) return null;
   if (id !== 'life') {
     const c = g.cardOf(id);
@@ -73,6 +73,8 @@ export function MatHold({ g }: { g: G }) {
     /** The finger that has held a card, until it lifts: it does nothing else. */
     let spent: number | null = null;
     let swallow: ReturnType<typeof setTimeout> | undefined;
+    /** The mat has gone (the window is too small now): only a finger still down is seen to its end. */
+    let gone = false;
     const end = () => {
       clearTimeout(timer);
       press = null;
@@ -81,16 +83,18 @@ export function MatHold({ g }: { g: G }) {
     const noSwallow = () => {
       clearTimeout(swallow);
       swallow = undefined;
+      stopIfDone();
     };
     /** Its element has left the page, and took the end of the touch with it. */
     const lost = () => {
       end();
       spent = null;
+      stopIfDone();
     };
     const down = (e: PointerEvent) => {
       // The click of the last lift has come by now, or never will.
       noSwallow();
-      if (e.pointerType !== 'touch') return;
+      if (gone || e.pointerType !== 'touch') return;
       end();
       if (!e.isPrimary) return;
       spent = null;
@@ -118,6 +122,7 @@ export function MatHold({ g }: { g: G }) {
       if (e.pointerId !== spent) return;
       spent = null;
       if (e.type === 'pointerup') swallow = setTimeout(noSwallow, CLICK_MS);
+      else stopIfDone();
     };
     const click = (e: Event) => {
       if (swallow === undefined) return;
@@ -146,10 +151,14 @@ export function MatHold({ g }: { g: G }) {
       [window, 'resize', end],
     ];
     for (const [on, type, f, o] of all) on.addEventListener(type, f as EventListener, o);
-    return () => {
-      clearTimeout(timer);
-      noSwallow();
+    const stopIfDone = () => {
+      if (!gone || spent !== null || swallow !== undefined) return;
       for (const [on, type, f, o] of all) on.removeEventListener(type, f as EventListener, o);
+    };
+    return () => {
+      gone = true;
+      end();
+      stopIfDone();
     };
   }, []);
 

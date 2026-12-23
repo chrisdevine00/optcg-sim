@@ -7,6 +7,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { SCENARIOS } from '../src/play/setup/scenarios.ts';
 import { chooseAttack, nextDecision, serveArt, startGame } from './game-support.ts';
 import { BOTH, box, hit, inside, matGame, openMat, SIDEWAYS, UPRIGHT } from './support/mat.ts';
+import { settledBox } from './support/drag.ts';
 import { press as pressAs, spotOn } from './support/finger.ts';
 
 const HOW = process.env.HOLD_SAFARI ? 'safari' : 'real';
@@ -400,6 +401,48 @@ test('it never sticks: each way a press can end closes it', async ({ page }) => 
   await shows(page, page.locator(MY_LEADER), 'OP17-039');
 });
 
+for (const how of ['real', 'safari'] as const)
+  test(`the mat goes off while a card is held: the lift does nothing, the next tap works (${how})`, async ({
+    page,
+  }) => {
+    test.skip(HOW === 'safari' && how === 'real', 'the browser’s own touch input is Chromium’s');
+    await matGame(page, table());
+    const leader = page.locator(MY_LEADER);
+    const f = await press(page, await spotOn(leader), how);
+    await expect(hold(page)).toBeVisible();
+    // (Too small for the mat: the normal layout.)
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await expect(page.locator('.mat-plate')).toHaveCount(0);
+    await expect(hold(page)).toHaveCount(0);
+    await f.up();
+    await page.waitForTimeout(100);
+    await expect(page.locator('.actionbar, .dock, .bc.selected')).toHaveCount(0);
+    const g = await press(page, await spotOn(leader), how);
+    await g.up();
+    await expect(page.getByRole('menuitem', { name: /^Attack/ })).toBeVisible();
+    // Nothing of it is left: a long press is the normal layout's again.
+    await page.keyboard.press('Escape');
+    const k = await press(page, await spotOn(leader), how);
+    await expect(page.getByRole('dialog', { name: /^Card details: / })).toBeVisible();
+    await k.up();
+  });
+
+test('the mat goes off while a card is held, and no click comes: a later one is not swallowed', async ({
+  page,
+}) => {
+  test.skip(HOW === 'safari', 'a lift by hand always sends one');
+  await matGame(page, table());
+  const f = await press(page, await spotOn(page.locator(MY_LEADER)));
+  await expect(hold(page)).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await expect(page.locator('.mat-plate')).toHaveCount(0);
+  await f.up();
+  await page.waitForTimeout(700);
+  // (A click with no press before it, as a screen reader sends.)
+  await page.locator(MY_LEADER).evaluate((e: HTMLElement) => e.click());
+  await expect(page.getByRole('menuitem', { name: /^Attack/ })).toBeVisible();
+});
+
 test('a second finger before it opens: nothing opens', async ({ page }) => {
   await matGame(page, table());
   const f = await press(page, await spotOn(page.locator(MY_LEADER)));
@@ -527,9 +570,10 @@ test('no menu, no selection and no magnifier of the browser’s own from a held 
   page,
 }) => {
   await matGame(page, table());
-  await page.locator('.board .z.trash').nth(1).tap();
+  const pile = page.locator('.board .z.trash').nth(1);
+  await pile.tap();
   const row = page.locator('.trash-list li').first();
-  for (const l of [page.locator(MY_LEADER), row, row.locator('button')]) {
+  for (const l of [page.locator(MY_LEADER), pile, row, row.locator('button')]) {
     const css = await l.evaluate((e) => {
       const s = getComputedStyle(e);
       return [s.userSelect || s.webkitUserSelect, s.getPropertyValue('-webkit-touch-callout')];
@@ -657,6 +701,70 @@ for (const [name, size] of BOTH)
     await expect(prompt).toBeVisible();
     await all('attack prompt');
   });
+
+for (const [name, size] of BOTH) {
+  const dock = (page: Page) => page.locator('.dock.pinned');
+  const keep = async (page: Page, card: Locator) => {
+    await card.focus();
+    await page.keyboard.press('i');
+    await expect(dock(page)).toBeVisible();
+  };
+  /** The attack's prompt, and a card whose preview would be where the prompt is. */
+  const asked = async (page: Page) => {
+    await page.locator(MY_LEADER).click();
+    await chooseAttack(page);
+    await page.locator('[data-zone="opp-chars"].bc.rested').click();
+    const prompt = page.locator('#decision.floating');
+    await expect(prompt).toBeVisible();
+    await settledBox(prompt);
+    return prompt;
+  };
+
+  test(`${name}: a kept preview goes back to its place when the prompt leaves`, async ({
+    page,
+  }) => {
+    await matGame(page, table(), size);
+    const card = page.locator(name === 'sideways' ? MY_LEADER : OPP_LEADER);
+    await keep(page, card);
+    const usual = await box(dock(page));
+    await page.locator('.dock-close').click();
+    const prompt = await asked(page);
+    await keep(page, card);
+    // (Else this shows nothing: the prompt is where the preview was.)
+    expect(hit(usual, await box(prompt))).toBe(true);
+    await expect.poll(async () => hit(await box(dock(page)), await box(prompt))).toBe(false);
+    // (Nothing under a pointer: its hover would draw the page once more.)
+    await page.waitForTimeout(700);
+    await prompt
+      .getByRole('button', { name: /^(Cancel|Back)/ })
+      .evaluate((b: HTMLElement) => b.click());
+    await expect(prompt).toHaveCount(0);
+    await expect.poll(async () => (await box(dock(page))).x).toBe(usual.x);
+    expect((await box(dock(page))).y).toBe(usual.y);
+  });
+
+  // (Sideways the prompt is right of the previews, so nothing it grows into is one of them.)
+  if (name === 'upright')
+    test(`${name}: a kept preview makes room for a prompt that grows where it is`, async ({
+      page,
+    }) => {
+      await matGame(page, table(), size);
+      const prompt = await asked(page);
+      // (Nothing under the pointer, whose hover would draw the page once more.)
+      await page.mouse.move(2, 2);
+      await keep(page, page.locator(OPP_LEADER));
+      // (The prompt follows its card for a moment after anything changes.)
+      await page.waitForTimeout(700);
+      const at = await box(prompt);
+      const d = await box(dock(page));
+      // Into the preview.
+      await prompt.evaluate((e, w) => (e.style.width = `${w}px`), d.x + 40 - at.x);
+      const now = await box(prompt);
+      expect([now.x, now.y]).toEqual([at.x, at.y]);
+      expect(hit(now, d)).toBe(true);
+      await expect.poll(async () => hit(await box(dock(page)), await box(prompt))).toBe(false);
+    });
+}
 
 for (const [name, size] of BOTH)
   test(`${name}: a preview kept from before the result makes room for it`, async ({ page }) => {

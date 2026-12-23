@@ -94,7 +94,7 @@
 
 /* A held card is never selected as text, and Safari offers nothing of its own for it. (Its buttons do
    not take this from what they are in.) */
-.board.mat .bc,
+.board.mat :is(.bc, .z.trash),
 .board.mat ~ .trash-viewer .trash-list :is(li, button),
 .board.mat ~ .decision :is(.bc, .life-face) {
   user-select: none;

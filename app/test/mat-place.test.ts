@@ -11,7 +11,7 @@ import {
   SIGNS,
 } from '../src/play/mat/place.ts';
 import { layoutOnMat } from '../src/play/board/matLayout.ts';
-import { holdPlace } from '../src/play/mat/MatHold.tsx';
+import { holdPlace, seen } from '../src/play/mat/MatHold.tsx';
 import type { G } from '../src/play/game/ui.ts';
 
 type Kind =
@@ -309,6 +309,18 @@ describe('the card preview on the mat', () => {
     for (const r of [left, right]) expect(r.y + r.h).toBeLessThan(m.plate.y);
     // Watch's drawer is at the right.
     expect(matDock(m, box(100, 500, 100, 140), true).x).toBe(m.hold.x);
+  });
+});
+
+describe('the card a finger holds', () => {
+  const card = { id: 'OP17-039' };
+  const g = (curtainFor: string | null) =>
+    ({ ctl: { curtainFor }, cardOf: () => ({ card, owner: 'p1', zone: 'hand' }) }) as unknown as G;
+  it('is shown to the seat it is face up for, and to nobody while the curtain is up', () => {
+    expect(seen(g(null), 'h1')?.card).toBe(card);
+    // The same seat and the same handles: only the curtain says no.
+    expect(seen(g('p1'), 'h1')).toBeNull();
+    expect(seen(g('p2'), 'h1')).toBeNull();
   });
 });
 

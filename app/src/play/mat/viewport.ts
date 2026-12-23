@@ -1,6 +1,7 @@
 /** What playmat mode reads from the window: the screen's insets, and how the player is playing. */
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { Safe } from '../board/matLayout.ts';
+import { MOVED } from '../game/beside.ts';
 
 const NONE: Safe = { top: 0, right: 0, bottom: 0, left: 0 };
 const same = (a: Safe, b: Safe) =>
@@ -50,6 +51,45 @@ export function useInsetProbe(on: boolean, store: (s: Safe) => void) {
     const soon = [0, 120, 500].map((ms) => setTimeout(read, ms));
     return () => soon.forEach(clearTimeout);
   }, [on, store]);
+}
+
+const sameBox = (a: DOMRect | null, b: DOMRect | null) =>
+  a === b ||
+  (!!a && !!b && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height);
+
+/**
+ * Where the card `handle` and the floating prompt are, for the preview that keeps clear of both. Read
+ * once they are drawn, not while they are: the prompt may be leaving, or the board turning. Again when
+ * the prompt takes its place (beside.ts) or changes its size.
+ */
+export function usePreviewClears(
+  board: HTMLElement | null,
+  handle: string | null,
+): { card: DOMRect | null; prompt: DOMRect | null } {
+  const [at, setAt] = useState<{ card: DOMRect | null; prompt: DOMRect | null }>({
+    card: null,
+    prompt: null,
+  });
+  useLayoutEffect(() => {
+    if (!board || handle === null) return;
+    const prompt = document.querySelector('#decision.floating');
+    const read = () => {
+      const now = {
+        card: document.querySelector(`[data-handle="${handle}"]`)?.getBoundingClientRect() ?? null,
+        prompt: prompt?.getBoundingClientRect() ?? null,
+      };
+      setAt((old) => (sameBox(old.card, now.card) && sameBox(old.prompt, now.prompt) ? old : now));
+    };
+    read();
+    board.addEventListener(MOVED, read);
+    const size = new ResizeObserver(read);
+    if (prompt) size.observe(prompt);
+    return () => {
+      board.removeEventListener(MOVED, read);
+      size.disconnect();
+    };
+  });
+  return at;
 }
 
 /**
