@@ -27,6 +27,7 @@ import { getMainDeck } from '../decks/mainDeck.ts';
 import { deckTitle } from '../decks/names.ts';
 import { GameController, type GameConfig } from '../play/game/controller.ts';
 import { Game } from '../play/game/Game.tsx';
+import { loadMatAhead } from '../play/mat/loadMat.ts';
 import { SetupFlow } from '../play/setup/SetupFlow.tsx';
 import {
   DeckPicker,
@@ -52,6 +53,8 @@ import { actionWords, decisionRows, WatchPanel } from './WatchPanel.tsx';
 import '../play/play.css';
 import '../play/review/review.css';
 import './watch.css';
+
+loadMatAhead();
 
 const TIER_ABOUT: Record<string, string> = {
   rookie: `random legal moves, but defends lethal and never attacks when it cannot win · ${TURN_TIME_ROOKIE}`,

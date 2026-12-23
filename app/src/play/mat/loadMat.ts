@@ -31,5 +31,10 @@ const subscribe = (l: () => void) => {
 };
 export const useMatControls = () => useSyncExternalStore(subscribe, () => now);
 
-// With the mode on they load beside the game, so the mat is there from the first board.
-if (getPlaymatMode()) loadMat();
+/**
+ * For the routes that have the mat (Play, Watch), as their code runs: with the mode on it loads beside
+ * the game, so the mat is there from the first board.
+ */
+export function loadMatAhead(): void {
+  if (getPlaymatMode()) loadMat();
+}

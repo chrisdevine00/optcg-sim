@@ -15,6 +15,7 @@ import { Header } from '../Header.tsx';
 import { navigate } from '../router.tsx';
 import { GameController, type GameConfig, type Speed } from './game/controller.ts';
 import { Game } from './game/Game.tsx';
+import { loadMatAhead } from './mat/loadMat.ts';
 import { Setup, type SetupChoice } from './setup/Setup.tsx';
 import { trainingDeck } from '../decks/training.ts';
 import { ARCHETYPES, SEALED, TRAINING, deckById, deckByLeader, loadCards } from './setup/decks.ts';
@@ -32,6 +33,8 @@ import './play.css';
 const ReviewScreen = lazy(() =>
   import('./review/ReviewFlow.tsx').then((m) => ({ default: m.ReviewScreen })),
 );
+
+loadMatAhead();
 
 /** A named scenario, or one described in the URL as `json:<base64url of the spec>`. */
 function scenarioFrom(name: string): (typeof SCENARIOS)[string] {

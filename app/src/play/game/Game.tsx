@@ -1220,9 +1220,9 @@ export function Game({
 
     // The coach keys (accessibility §3.12): L reveals the next lethal tier, C opens or closes the
     // coach. They work wherever focus is, except in a text field (handled above). Playmat mode has no
-    // coach.
+    // coach, nor has the moment before its controls are here.
     if (
-      !matOn &&
+      !coachOff &&
       !e.altKey &&
       !e.ctrlKey &&
       !e.metaKey &&
@@ -2161,7 +2161,7 @@ export function Game({
   // narrow or short (tablet, hand peek) there is no coach and the L key speaks its answer only.
   const coach = ctl.coach;
   const coachFits =
-    !matOn &&
+    !coachOff &&
     L.supported &&
     rail.logW >= 320 &&
     !L.short &&

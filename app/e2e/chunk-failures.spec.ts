@@ -165,6 +165,36 @@ test('slow controls: the normal layout until they are here', async ({ page }) =>
   await playing(page);
 });
 
+test('slow controls: the coach, which the mat has not, is not there to be used until then', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 1024 });
+  await mat(page);
+  let go = () => {};
+  const held = new Promise<void>((r) => (go = r));
+  await page.route(chunk('MatPlate'), async (r) => {
+    await held;
+    await r.abort();
+  });
+  await startGame(page, LATE);
+  await playing(page);
+  const coach = page.getByRole('region', { name: 'Coach', exact: true });
+  await expect(coach).toHaveCount(0);
+  const said = () =>
+    page.evaluate(() => [
+      document.getElementById('announce-polite')!.textContent,
+      window.localStorage.getItem('optcg.coach.v1'),
+    ]);
+  const quiet = await said();
+  for (const k of ['h', 'l', 'c']) await page.keyboard.press(k);
+  await page.waitForTimeout(300);
+  expect(await said()).toEqual(quiet);
+  // They never come: the normal layout stays, and its coach is back.
+  go();
+  await expect(coach).toBeVisible();
+  await playing(page);
+});
+
 test('turned on during a game with the controls blocked, the game goes on', async ({ page }) => {
   await page.setViewportSize(TABLET);
   await block(page, 'MatPlate');

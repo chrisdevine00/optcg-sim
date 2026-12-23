@@ -49,6 +49,36 @@ const matArrived = (page: Page) =>
     )
     .toBe(true);
 
+/** The mat's own code has been asked for. */
+const matAsked = (page: Page) =>
+  page.evaluate(() =>
+    performance.getEntriesByType('resource').some((r) => /\/MatPlate-/.test(r.name)),
+  );
+
+test('a first visit never shows the side panel before the mat', async ({ page }) => {
+  // Every frame from the first: what the board's page has on it.
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    Object.assign(window, { seen });
+    const look = () => {
+      const now = document.querySelector('.mat-plate')
+        ? 'mat'
+        : document.querySelector('.rail')
+          ? 'side panel'
+          : 'neither';
+      if (seen.at(-1) !== now) seen.push(now);
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await startGame(page, LATE);
+  await expect(page.locator('.mat-plate')).toHaveCount(1);
+  expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([
+    'neither',
+    'mat',
+  ]);
+});
+
 test('a game opens on the mat; Settings says On; Off there lasts', async ({ page }) => {
   await startGame(page, LATE);
   // Not waited for: once its code is here, the mat is. (The checks below that it is absent rest on it.)
@@ -129,8 +159,6 @@ for (const [name, open] of TEACHING)
     await serveArt(page);
     await open(page);
     await expect(page.getByRole('application', { name: /^Game board/ })).toBeVisible();
-    // (The mode is on, so its code comes with the game's.)
-    await matArrived(page);
     const rail = page.locator('.rail');
     await expect(rail).not.toHaveClass(/mat-rail/);
     expect((await box(rail)).width).toBeGreaterThan(200);
@@ -140,6 +168,8 @@ for (const [name, open] of TEACHING)
     await page.getByRole('button', { name: 'Game menu' }).tap();
     await expect(page.locator('.game-menu')).toBeVisible();
     await expect(page.getByRole('switch', { name: 'Playmat mode' })).toHaveCount(0);
+    // The mat cannot show here, so its code is not fetched.
+    expect(await matAsked(page)).toBe(false);
     await page.goto('./settings');
     await expect(page.getByRole('group', { name: 'Playmat mode' }).getByLabel('On')).toBeChecked();
   });
