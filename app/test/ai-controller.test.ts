@@ -346,10 +346,23 @@ describe('every AI move is announced (review M5a-03)', () => {
   }, 60_000);
 });
 
+/** Gives its DON!! before it ends its turn: two moves. */
+class GivesDon extends PlainAi {
+  override decide(view: PlayerView | SearchView) {
+    const give = view.actions.filter((a) => a.type === 'giveDon');
+    return super.decide(give.length ? { ...view, actions: give } : view);
+  }
+}
+
 describe('Step pace', () => {
-  it('holds the AI on its own turn only: it answers your attack without a Next move', async () => {
+  it('holds the AI after each move of its turn until Next move, and never while you attack', async () => {
     const { mode: _m, ...full } = SCENARIOS.full!;
-    const spec = { ...full, turn: 4, activePlayer: 'p2' as const };
+    const spec = {
+      ...full,
+      turn: 4,
+      activePlayer: 'p2' as const,
+      p2: { ...full.p2, costArea: { active: 1, rested: 3 } },
+    };
     const ctl = new GameController(
       cardMap(),
       { scenario: spec },
@@ -363,7 +376,7 @@ describe('Step pace', () => {
         speed: 'step',
         aiCardIds: scenarioCardIds({ ...spec, mode: 'ai' }),
         aiDeck: spec.p2.deck as string[],
-        aiPort: (cards, game) => new PlainAi(cards, game),
+        aiPort: (cards, game) => new GivesDon(cards, game),
       },
     );
     /** Your Main phase, with more than `at` actions done. */
@@ -383,8 +396,14 @@ describe('Step pace', () => {
         )
         .toBe(true);
     ctl.start();
+    // Its first move is shown, and the next one waits for you, however long you take.
+    await expect.poll(() => ctl.stepWaiting, { timeout: 15_000 }).toBe(true);
+    await settle(2000);
+    expect(ctl.session.actionCount).toBe(1);
+    expect(ctl.view().turn.activePlayer).toBe('p2');
+    ctl.nextMove();
     // It ends its turn, a move like any other: the pace would wait after it.
-    await mine(0);
+    await mine(1);
     const attack = ctl.actions().find((a) => a.type === 'attack')!;
     const at = ctl.session.actionCount;
     // (Taken once the move before it has been shown.)

@@ -3,10 +3,11 @@
  * sees it (a card, its bar, the prompt or the plate), and the side panel never shows.
  *
  * The player here follows rules, not a script: the seed makes a run repeatable, and the game may still
- * change (a new AI, a new list) without the test having to.
+ * change (a new AI, a new list) without the test having to. What such a game shows only by luck, a
+ * Counter and a [Trigger], has a planted position of its own.
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { decisionKind } from './game-support.ts';
+import { decisionKind, nextDecision } from './game-support.ts';
 import { spotOn } from './support/finger.ts';
 import { box, openMat } from './support/mat.ts';
 import { listen } from './support/turn.ts';
@@ -102,7 +103,7 @@ class Player {
     throw new Error('Nothing was asked for a minute');
   }
 
-  private async answer(k: string) {
+  async answer(k: string) {
     const { page } = this;
     switch (k) {
       case 'chooseFirst':
@@ -164,24 +165,26 @@ class Player {
     }
     const row = page.locator('.costarea .rowbtn.legal');
     if (await row.count()) return this.giveDon(row);
-    const attacker = page.locator('[data-glyph="attack"]').first();
-    if (await attacker.count()) {
-      await this.card(attacker);
-      await this.press(page.getByRole('menuitem', { name: /^Attack/ }));
-      const target = page
-        .locator('[data-zone="opp-row"].bc-leader[data-glyph="target"]')
-        .or(page.locator('[data-zone="opp-chars"][data-glyph="target"]'))
-        .first();
-      await this.card(target);
-      await this.press(this.prompt().locator('#confirm-attack'));
-      await expect(page.locator('#confirm-attack')).toHaveCount(0);
-      this.did.add('attack');
-      return;
-    }
+    if (await page.locator('[data-glyph="attack"]').count()) return this.attack();
     await this.press(page.locator('.mat-plate').getByTestId('end-turn'));
     await expect(page.locator('.mid-turn')).toContainText('Opponent’s turn');
     this.passed.clear();
     this.did.add('end turn');
+  }
+
+  /** With the first card that can, on the Leader where it can be attacked. */
+  async attack() {
+    const { page } = this;
+    await this.card(page.locator('[data-glyph="attack"]').first());
+    await this.press(page.getByRole('menuitem', { name: /^Attack/ }));
+    const target = page
+      .locator('[data-zone="opp-row"].bc-leader[data-glyph="target"]')
+      .or(page.locator('[data-zone="opp-chars"][data-glyph="target"]'))
+      .first();
+    await this.card(target);
+    await this.press(this.prompt().locator('#confirm-attack'));
+    await expect(page.locator('#confirm-attack')).toHaveCount(0);
+    this.did.add('attack');
   }
 
   /** The fastest pace, from the ≡ menu. */
@@ -211,7 +214,10 @@ class Player {
     await this.look();
   }
 
-  /** All of it to the Leader, tap by tap. The first time it is taken back with Rewind, and Forward. */
+  /**
+   * All of it to the Leader, tap by tap. The first time it is taken back with Rewind, and given again
+   * with Forward: the menu's, as the toast's goes after 5 s (playmat-prompts.spec.ts presses that one).
+   */
   private async giveDon(row: Locator) {
     const { page } = this;
     const leader = page.locator(MY_LEADER);
@@ -228,13 +234,14 @@ class Player {
     await this.press(this.plate('rewind-btn'));
     await expect.poll(power).toBe(before);
     await this.look();
-    await this.press(page.locator('.toast-note').getByRole('button', { name: /Forward/ }));
+    await this.press(page.locator('.mat-menu'));
+    await this.press(page.getByRole('menuitem', { name: 'Forward one move' }));
     await expect.poll(power).toBe(after);
     this.did.add('rewind');
   }
 
   /** A Counter where one card stops the attack; else the hit is taken. */
-  private async defend() {
+  async defend() {
     const { page } = this;
     const p = this.prompt();
     for (const c of await page.locator(LIT_HAND).all()) {
@@ -286,20 +293,9 @@ class Player {
   }
 }
 
-/** Your deck has [Trigger] and Counter cards enough that a game from turn one shows both. */
 const DEALT =
   'p1=OP14-041-boa-hancock%231&p2=OP17-039-rocks%231&seed=2&first=me&speed=step&aibudget=iterations';
-const EVERYTHING: Did[] = [
-  'keep',
-  'play',
-  'rewind',
-  'attack',
-  'end turn',
-  'next move',
-  'faster',
-  'counter',
-  'trigger',
-];
+const EVERYTHING: Did[] = ['keep', 'play', 'rewind', 'attack', 'end turn', 'next move', 'faster'];
 
 /** Won or lost by play, and every way on from there can be pressed. */
 async function decided(page: Page) {
@@ -322,7 +318,6 @@ test('sideways: a whole game to its result, a rematch, and that one conceded', a
   await openMat(page, DEALT, { width: 1194, height: 834 });
   expect(await me.play()).toBe('over');
   await decided(page);
-  // (Another seed, if this one's game no longer has it all.)
   expect([...me.did]).toEqual(expect.arrayContaining(EVERYTHING));
 
   await me.press(page.locator('#rematch-btn'));
@@ -335,6 +330,62 @@ test('sideways: a whole game to its result, a rematch, and that one conceded', a
   await me.press(page.locator('#home-btn'));
   await expect(page.getByRole('heading', { level: 1, name: 'OPTCG Sim' })).toBeVisible();
   expect(me.errors).toEqual([]);
+});
+
+/** Two attacks of 5000 on Player 1, who holds one Counter that stops one, and has a [Trigger] in their Life. */
+const ATTACKED = {
+  mode: 'hotseat',
+  seed: 7,
+  turn: 4,
+  activePlayer: 'p2',
+  firstPlayer: 'p1',
+  p1: {
+    leader: 'ST01-001',
+    life: ['OP06-078', 'ST01-003'],
+    hand: ['ST01-003'],
+    deck: Array.from({ length: 10 }, () => 'ST01-003'),
+    costArea: { active: 0, rested: 3 },
+  },
+  p2: {
+    leader: 'ST01-001',
+    life: ['ST01-003', 'ST01-003'],
+    hand: ['ST01-003'],
+    characters: [{ card: 'ST01-003', don: 2 }],
+    deck: Array.from({ length: 10 }, () => 'ST01-003'),
+    costArea: { active: 0, rested: 2 },
+  },
+};
+
+test.describe('by finger, on an 11-inch iPad held sideways', () => {
+  const size = { width: 1194, height: 834 };
+  test.use({ hasTouch: true, isMobile: true, viewport: size, screen: size });
+
+  test('a Counter stops one attack, and the next one turns up a [Trigger]', async ({ page }) => {
+    const me = new Player(page, true);
+    const spec = Buffer.from(JSON.stringify(ATTACKED)).toString('base64url');
+    await openMat(page, `scenario=json:${spec}&speed=4`, size);
+    const veil = page.locator('.hand-veil');
+
+    expect(await nextDecision(page)).toBe('main');
+    await me.attack();
+    expect(await nextDecision(page)).toMatch(/block|counter/);
+    await me.press(veil);
+    await expect(page.locator(LIT_HAND)).toHaveCount(1);
+    await me.defend();
+    expect([...me.did]).toContain('counter');
+    await me.look();
+
+    expect(await nextDecision(page)).toBe('main');
+    await me.attack();
+    // (Straight to the hit: with an empty hand there is nothing to answer it with.)
+    expect(await nextDecision(page)).toBe('trigger');
+    await me.press(veil);
+    await me.answer('trigger');
+    expect([...me.did]).toContain('trigger');
+    // It drew its card: that hand was empty. (The board has turned back to Player 2.)
+    await expect(page.getByRole('button', { name: 'Player 1’s hand, 1 card' })).toBeVisible();
+    await me.look();
+  });
 });
 
 test.describe('by finger, on an 11-inch iPad held upright', () => {
