@@ -614,8 +614,26 @@ export function costIsSecret(costs: readonly Cost[] | undefined): boolean {
     (k) =>
       ('trash' in k && hiddenPool(k.trash)) ||
       'reveal' in k ||
+      // A move from the hand is secret only if it takes certain cards: any card will do for those
+      // printed so far (OP01-011), and how many a hand holds is public.
+      ('move' in k && k.move.filter !== undefined && hiddenPool(k.move)) ||
       ('oneOf' in k && k.oneOf.some((a) => costIsSecret(a))),
   );
+}
+
+/** These costs as the opponent sees them: any card of a hidden zone may be one that pays. */
+export function openCosts(costs: readonly Cost[]): Cost[] {
+  const open = (sel: Selector): Selector => {
+    if (!hiddenPool(sel)) return sel;
+    const { filter: _, ...rest } = sel;
+    return rest;
+  };
+  return costs.map((k) => {
+    if ('trash' in k) return { ...k, trash: open(k.trash) };
+    if ('reveal' in k) return { ...k, reveal: open(k.reveal) };
+    if ('move' in k) return { ...k, move: open(k.move) };
+    return k;
+  });
 }
 
 /** Active cost-area DON!! the costs after index `from` will still need to rest. */

@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   appendAction,
   autoSkip,
+  createFromScenario,
   createGame,
   determinize,
   IllegalAction,
@@ -25,6 +26,7 @@ import {
   type GameSetup,
   type GameState,
   type PlayerId,
+  type ScenarioSpec,
 } from '../../src/index.ts';
 import { canSee } from '../../src/project.ts';
 import { gameInt, seedStreams } from '../../src/rng.ts';
@@ -333,5 +335,155 @@ describe('what a server game must not tell', () => {
     }
     expect(met.withheld).toBeGreaterThan(10);
     expect(met.shown).toBeGreaterThan(10);
+  });
+
+  /** A described position as a server game. */
+  const position = (spec: Omit<ScenarioSpec, 'cards' | 'seed'>): GameState =>
+    ({
+      ...internals(createFromScenario({ seed: 1, ...spec, cards: cards() }).state),
+      ...seedStreams(1, A),
+    }) as unknown as GameState;
+  /** The action of this type, on this card if one is named. */
+  const act = (g: GameState, type: Action['type'], card?: string): GameState => {
+    const named = (a: Action) =>
+      Object.values(a).some((v) => internals(g).cards[v as string]?.card === card);
+    const action = legalActions(g).find((a) => a.type === type && (!card || named(a)));
+    if (!action) throw new Error(`no ${type} ${card ?? ''} in ${JSON.stringify(legalActions(g))}`);
+    return reduce(g, action).state;
+  };
+  /** What `viewer` is shown at each point of a line of play, and whether an answer is automatic. */
+  const shown = (line: GameState[], viewer: PlayerId) =>
+    line.map((g) => ({
+      view: projectForSearch(g, viewer),
+      skipped: autoSkip(g, { observedByOtherHuman: true }),
+    }));
+
+  const FILLER = 'OP01-103';
+  const LIFE = [FILLER, FILLER];
+  const fill = (k: number, card: string): string[] =>
+    Array.from({ length: 12 }, (_, i) => (i < k ? card : FILLER));
+
+  it('how many cards of the deck match a search of all of it (OP13-079, before the game starts)', () => {
+    const ids = new Set(metaDecks().flatMap((x) => x.main));
+    const black = [...ids]
+      .map((id) => cards()(id)!)
+      .filter((c) => c.category === 'Character' && c.colors.join() === 'Black')
+      .flatMap((c) => Array<string>(4).fill(c.id));
+    const line = (k: number): GameState[] => {
+      const main = [...Array<string>(k).fill('OP05-097'), ...black].slice(0, 50);
+      const decks = { p1: { leader: 'OP13-079', main }, p2: metaDecks()[0]! };
+      let g = createGame({ seed: 1, entropy: A, decks, cards: cards() }).state;
+      const states = [g];
+      while (internals(g).decision?.kind !== 'choose') {
+        g = reduce(g, legalActions(g)[0]!).state;
+        states.push(g);
+      }
+      expect(internals(g).decision).toMatchObject({ player: 'p1', secret: true });
+      expect(internals(g).decision!.candidates).toHaveLength(k);
+      return states;
+    };
+    const none = shown(line(0), 'p2');
+    for (const k of [1, 4]) expect(shown(line(k), 'p2')).toEqual(none);
+  });
+
+  /** Searches of the whole deck: the card that makes one, a card it finds, and how it comes about. */
+  const SEARCHES = [
+    ['OP01-098', 'OP01-116', 'played'],
+    ['OP01-069', 'OP01-072', 'koed'],
+    ['OP02-030', 'OP01-032', 'koed'],
+    ['OP08-073', 'OP08-071', 'koed'],
+  ] as const;
+  it.each(SEARCHES)(
+    'how many cards of the deck match a search of all of it (%s for %s, %s)',
+    (searcher, match, how) => {
+      const owner = how === 'played' ? 'p1' : 'p2';
+      const line = (k: number): GameState[] => {
+        const mine = { deck: fill(k, match), life: LIFE, costArea: { active: 8, rested: 0 } };
+        const theirs = { deck: fill(0, match), life: LIFE, costArea: { active: 8, rested: 0 } };
+        let g =
+          how === 'played'
+            ? position({
+                turn: 5,
+                activePlayer: 'p1',
+                firstPlayer: 'p1',
+                p1: { leader: 'OP01-061', hand: [searcher], ...mine },
+                p2: { leader: 'OP01-060', ...theirs },
+              })
+            : position({
+                turn: 5,
+                activePlayer: 'p1',
+                firstPlayer: 'p1',
+                p1: { leader: 'OP01-061', characters: ['OP01-096'], ...theirs },
+                p2: { leader: 'OP01-060', characters: [{ card: searcher, rested: true }], ...mine },
+              });
+        const states = [g];
+        if (how === 'played') g = act(g, 'playCard', searcher);
+        else {
+          const { players } = internals(g);
+          const attacker = players.p1.characters[0]!;
+          for (let i = 0; i < 8; i++)
+            g = reduce(g, { type: 'giveDon', target: attacker, player: 'p1' }).state;
+          const target = players.p2.characters[0]!;
+          g = reduce(g, { type: 'attack', attacker, target, player: 'p1' }).state;
+        }
+        states.push(g);
+        // The windows of the battle, and the DON!! cost OP08-073 may pay.
+        while (!internals(g).decision?.secret) {
+          g = reduce(g, legalActions(g).filter((a) => a.type !== 'activate')[0]!).state;
+          states.push(g);
+        }
+        expect(internals(g).decision).toMatchObject({ kind: 'choose', player: owner });
+        expect(internals(g).decision!.candidates).toHaveLength(k);
+        return states;
+      };
+      const viewer = owner === 'p1' ? 'p2' : 'p1';
+      const none = shown(line(0), viewer);
+      for (const k of [1, 4]) expect(shown(line(k), viewer)).toEqual(none);
+    },
+  );
+
+  it('that the hand could pay too: "choose how to pay" is asked when only the other way can be', () => {
+    // OP06-033: trash a {Fish-Man} card from your hand, or [The Ark Noah] from your hand or field.
+    const NOAH = 'OP06-041';
+    const line = (inHand: string, stage?: string, entropy = true) => {
+      const g = position({
+        turn: 5,
+        activePlayer: 'p1',
+        firstPlayer: 'p1',
+        p1: {
+          leader: 'OP06-020',
+          hand: ['OP06-033', inHand],
+          ...(stage ? { stage } : {}),
+          deck: fill(0, FILLER),
+          life: LIFE,
+          costArea: { active: 8, rested: 0 },
+        },
+        p2: {
+          leader: 'OP01-091',
+          characters: [{ card: FILLER, rested: true }],
+          deck: fill(0, FILLER),
+          life: LIFE,
+        },
+      });
+      const from = entropy ? g : ({ ...internals(g), rng: 1, idRng: 1 } as unknown as GameState);
+      const played = act(from, 'playCard', 'OP06-033');
+      return [played, act(played, 'optional')];
+    };
+    const asked = (g: GameState) => internals(g).decision;
+    const [without, both] = [line(FILLER, NOAH), line('OP06-033', NOAH)];
+    expect(shown(without, 'p2')).toEqual(shown(both, 'p2'));
+    // Only what can be paid is offered, and the one way left is not taken by itself.
+    expect(asked(both[1]!)).toMatchObject({ kind: 'choose', role: 'mode', secret: true });
+    expect(asked(both[1]!)!.candidates).toHaveLength(2);
+    expect(asked(without[1]!)).toMatchObject({ kind: 'choose', role: 'mode', secret: true });
+    expect(asked(without[1]!)!.candidates).toEqual([{ option: '1' }]);
+    expect(legalActions(without[1]!).filter((a) => a.type !== 'concede')).toHaveLength(1);
+    // The Stage pays, and the effect goes on.
+    expect(internals(act(without[1]!, 'pick')).players.p1.stage).toEqual([]);
+    // With no Stage in play everyone knows there is one way: nothing to ask.
+    expect(asked(line('OP06-033')[1]!)).not.toMatchObject({ role: 'mode' });
+    // Any other game takes the one way there is.
+    const plain = asked(line(FILLER, NOAH, false)[1]!);
+    expect(plain).not.toMatchObject({ role: 'mode' });
   });
 });

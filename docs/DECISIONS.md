@@ -2,13 +2,20 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
-## 2026-12-22 — Two leaks the server's leak property found, closed for server games only (friend play)
+## 2026-12-22 — `reduce` never writes into the state it is given (engine)
 
-- **Context:** the engine's leak property swaps the hidden cards of a finished position. The server's (`server/test/leaks.test.ts`) plays the whole game again from other deck lists, so whatever the engine works out from hidden cards on the way is worked out anew. That showed two things a friend with developer tools could have read:
+- **Context:** a K.O. in battle wrote `targetKOd` onto the battle object, which the state before may share when a question came in between (a replacement was offered). A checkpoint kept that mark, and so did a live game after a `preview`, while a replay never has it. A friend game is rebuilt from its record after every sleep, so the two could have parted.
+- **Decision:** the mark goes on a copy, and `engine/test/property/pure-reduce.test.ts` plays 500 seeded games on states frozen all the way down. `ENGINE_VERSION` stays: a replay reads each state once, in order, so it never saw the stray mark. 509,000 states of 3,000 games hash the same before and after.
+
+## 2026-12-22 — Four leaks in the engine, closed for server games only (friend play)
+
+- **Context:** the engine's leak property swaps the hidden cards of a finished position. The server's (`server/test/leaks.test.ts`) plays the whole game again from other deck lists, so whatever the engine works out from hidden cards on the way is worked out anew. That showed two things a friend with developer tools could have read, and a review of it two more (3 and 4):
   1. **A card in the other deck.** The search view held the turn's history (`hist`: K.O.s, Events, cards trashed from hand) exactly when some card in either deck reads it (OP16-100 and ST33-004 in a main deck, two Leaders). So its presence said that the other player's deck holds such a card before they had shown one.
   2. **Whether they had more to choose from.** After "look at 5, add up to 2", the engine ended the choice by itself once every eligible card was picked, and asked for `done` when one was left. The number of actions told the other player which.
-- **Decision:** both are closed in `engine/`, but only in a game with `GameSetup.entropy` (`isServerGame`). The history goes to a player only if a card that reads it is one they can see or is in their own deck (`historyFor`). A choice of hidden cards with fewer candidates than its limit, or with no limit, waits for `done` (`DecisionState.asksOn`), so the player presses it once more. All other games play, hash and replay as before, so `ENGINE_VERSION` stays: no game with entropy has been played outside tests.
-- **Rejected:** doing it for every game (it would change saved games and the AI's play); removing `hist` in the server (the server sends projections and does not edit them); an exemption in the test (both are real).
+  3. **How many cards of the deck match a search of all of it.** While a player searches their whole deck (the Leader OP13-079 before the first turn, OP01-098, OP01-069, OP02-030, OP08-073), the effect's frame lists the cards they may take. The other player's search view held that list with each card blanked, so its length was the number.
+  4. **Whether the hand could pay too.** "Choose how to pay" (OP06-033: a card from the hand, or the Stage) was asked only when both ways could be paid, so asking, or not, told what the hand held.
+- **Decision:** all four are closed in `engine/`, but only in a game with `GameSetup.entropy` (`isServerGame`). The history goes to a player only if a card that reads it is one they can see or is in their own deck (`historyFor`). A choice of hidden cards with fewer candidates than its limit, or with no limit, waits for `done` (`DecisionState.asksOn`), so the player presses it once more. A search view marked `opaque` cannot be searched, so it carries no stack, battle, modifiers, pending effects or once-per-turn marks at all: blanking the names in them leaves how many there are. "Choose how to pay" is asked whenever the other player could not rule out a choice from what they see (`openCosts`), is marked secret so it is never answered automatically, and offers only what can be paid, which may be one way. All other games play, hash and replay as before, so `ENGINE_VERSION` stays: no game with entropy has been played outside tests.
+- **Rejected:** doing it for every game (it would change saved games and the AI's play); hiding only the list of the search (the next frame field would be the next leak); removing `hist` in the server (the server sends projections and does not edit them); an exemption in the test (all are real).
 
 ## 2026-12-22 — One device per player in a friend game (owner)
 

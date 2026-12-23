@@ -23,10 +23,20 @@ const BATTLE_KEYS = ['battledThisTurn'];
 const memo = new WeakMap<object, boolean>();
 const battledMemo = new WeakMap<object, boolean>();
 
+/** What `defReads` found, by a definition's abilities (they never change) and the keys asked about. */
+const defMemo = new WeakMap<object, Map<readonly string[], boolean>>();
+
 function defReads(def: State['defs'][string], keys: readonly string[]): boolean {
   if (def.abilities.length === 0) return false;
-  const text = JSON.stringify(def.abilities);
-  return keys.some((k) => text.includes(`"${k}"`));
+  let found = defMemo.get(def.abilities);
+  if (!found) defMemo.set(def.abilities, (found = new Map()));
+  let reads = found.get(keys);
+  if (reads === undefined) {
+    const text = JSON.stringify(def.abilities);
+    reads = keys.some((k) => text.includes(`"${k}"`));
+    found.set(keys, reads);
+  }
+  return reads;
 }
 
 /** Does any card definition in `s.defs` mention one of `keys` (memoised per set of definitions)? */

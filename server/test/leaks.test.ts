@@ -10,7 +10,8 @@
  * - **The twin** (support/twin.ts): the same moves from other deck lists, so everything the engine works
  *   out from hidden cards is worked out anew. The engine's property has exemptions for what follows a
  *   reveal; this needs none, because a card the seat was ever shown is the same in both games. One
- *   thing is kept alike and explained there: a card the other seat could only pick for what it is.
+ *   thing is kept alike and explained there: when the other seat makes a move that other cards would
+ *   not allow, the card it names, or else that seat's whole hand of the moment.
  * - **The engine's own permutation** of a position's hidden cards, put into the server's session. It
  *   also moves cards the seat once saw and lost sight of, which the twin leaves alone.
  *
@@ -20,6 +21,7 @@
  * `over` holds the record on purpose, and `rematch-ready` comes after it: neither is compared.
  */
 import {
+  deckIssues,
   nextInt,
   seedRng,
   type Action,
@@ -39,7 +41,14 @@ import type { GameServerMsg } from '../src/protocol.ts';
 import { HUMANS } from '../src/room-store.ts';
 import { snapshotFor } from '../src/snapshot.ts';
 import { IDLE_MS } from '../src/timing.ts';
-import { decksFor, formatOf, playAtRandom, type Decks, type Kind } from './support/games.ts';
+import {
+  deckAround,
+  decksFor,
+  formatOf,
+  playAtRandom,
+  type Decks,
+  type Kind,
+} from './support/games.ts';
 import { FakeGroup, NAMES, other } from './support/room.ts';
 import { ScriptedRoom, type Step } from './support/scripted-room.ts';
 import { secretFinder } from './support/secrets.ts';
@@ -128,7 +137,7 @@ const stateIn = (s: GameSession) => s as unknown as { state: GameState };
 /**
  * Positions where a leak once was, by game: how many actions in, and to whom. The first four said
  * that a deck held a card which reads the turn's history; the others, whether the other seat had more
- * cards to choose from (DECISIONS 2026-12-22, "Two leaks").
+ * cards to choose from (DECISIONS 2026-12-22, "Four leaks").
  */
 const FOUND = [
   [1019, 'standard', 87, 'p2'],
@@ -141,6 +150,21 @@ const FOUND = [
   [5540, 'meta', 123, 'p1'],
 ] as const;
 
+/**
+ * Games of the effects behind the other two of those leaks: a search of the whole deck told
+ * how many cards in it matched, and "choose how to pay" was asked only if the hand could pay too. The
+ * first deck is built around the cards named; the position is a question to that player.
+ */
+const MADE = [
+  ['the search', 'OP13-079', ['OP05-097'], 7001, 2],
+  ['the search', 'OP01-061', ['OP01-098', 'OP01-116'], 7002, 4],
+  ['the search', 'OP01-060', ['OP01-069', 'OP01-072'], 7012, 73],
+  ['the search', 'OP01-031', ['OP02-030', 'OP01-032'], 7076, 173],
+  ['the search', 'OP01-061', ['OP08-073', 'OP08-071'], 7341, 85],
+  ['how to pay', 'OP06-020', ['OP06-033', 'OP06-041'], 7125, 79],
+  ['how to pay', 'OP06-020', ['OP06-033', 'OP06-041'], 7413, 163],
+] as const;
+
 describe('a snapshot', () => {
   const GAMES = 80;
   const PER_GAME = 5;
@@ -148,7 +172,7 @@ describe('a snapshot', () => {
   it('is the same whatever the hidden cards are, at 400 positions, for both seats', async () => {
     const lookup = await ready;
     const problems: string[] = [];
-    const met = { positions: 0, changed: 0, damage: 0, secret: 0, rewound: 0, skipped: 0 };
+    const met = { positions: 0, changed: 0, damage: 0, secret: 0, rewound: 0, skipped: 0, kept: 0 };
     for (let g = 0; g < GAMES; g++) {
       const { name, kind, seed, setup } = await gameFor(1000 + g, KINDS[g % KINDS.length]!);
       const played = new GameSession(lookup, { setup }, HUMANS);
@@ -188,7 +212,10 @@ describe('a snapshot', () => {
           if (secret) problems.push(`${what}: it holds ${secret}`);
           const twin = againstTwin(lookup, { kind, seed, setup }, here, seat);
           if (typeof twin === 'string') problems.push(`${what}, ${twin}`);
-          else met.changed += twin.changed.p1 + twin.changed.p2;
+          else {
+            met.changed += twin.changed.p1 + twin.changed.p2;
+            met.kept += twin.kept;
+          }
           const order: number[] = [];
           while (order.length < 64) {
             let v: number;
@@ -210,7 +237,10 @@ describe('a snapshot', () => {
     expect(met.secret).toBeGreaterThan(20);
     expect(met.rewound).toBeGreaterThan(60);
     expect(met.skipped).toBeGreaterThan(100);
-  });
+    // About 800 twins, and hardly a card in them kept for the sake of the other seat's own moves (5
+    // when this was written): what that could hide is small.
+    expect(met.kept).toBeLessThan(40);
+  }, 180_000);
 
   it.each(FOUND)(
     'is the same where a leak once was (seed %i, %s, %i actions, %s)',
@@ -222,6 +252,30 @@ describe('a snapshot', () => {
       const here = GameSession.fromRecord(lookup, upTo(played.exportRecord(), at));
       const twin = againstTwin(lookup, { kind, seed, setup }, here, seat);
       expect(typeof twin === 'string' ? twin : '').toBe('');
+    },
+  );
+
+  it.each(MADE)(
+    'is the same during and after %s (Leader %s with %j, seed %i, %i actions)',
+    async (what, leader, cards, seed, at) => {
+      const lookup = await ready;
+      const kind = 'extra';
+      const { setup: drawn } = await gameFor(seed, kind);
+      const p1 = deckAround(leader, cards, lookup, seed);
+      expect(deckIssues(p1, lookup, kind).filter((i) => i.severity === 'error')).toEqual([]);
+      const setup = { ...drawn, decks: { ...drawn.decks, p1 } };
+      const played = new GameSession(lookup, { setup }, HUMANS);
+      playAtRandom(played, seedRng(seed));
+      const record = played.exportRecord();
+      const { decision, stack } = internals(positionsOf(setup, record.actions, lookup)[at]!);
+      expect(decision).toMatchObject({ kind: 'choose', player: 'p1', secret: true });
+      if (what === 'the search') expect(stack.at(-1)).toHaveProperty('look.0');
+      else expect(decision!.prompt).toContain('choose how to pay');
+      for (const n of [at, at + 1, at + 2]) {
+        const here = GameSession.fromRecord(lookup, upTo(record, n));
+        const twin = againstTwin(lookup, { kind, seed, setup }, here, 'p2');
+        expect(typeof twin === 'string' ? `after ${n} actions, ${twin}` : '').toBe('');
+      }
     },
   );
 
@@ -295,8 +349,14 @@ describe('the bytes a socket receives', () => {
   };
   const refusals = new Set<string>();
   beforeEach(() => void FakeGroup.install());
-  afterEach(() => vi.restoreAllMocks());
+  let ran = 0;
+  afterEach(() => {
+    vi.restoreAllMocks();
+    ran++;
+  });
   afterAll(() => {
+    // Totals over the whole suite: they say nothing of one game run by its name.
+    if (ran < KINDS.length + SEATS.length) return;
     for (const [t, n] of Object.entries(compared))
       expect(n, `${t} was never compared`).toBeGreaterThan(0);
     expect([...refusals].sort()).toEqual(
@@ -467,6 +527,7 @@ describe('the bytes a socket receives', () => {
         for (const seat of SEATS) {
           const twin = twinOf(setup, lines, seat, formatOf(kind), lookup, seed + steps);
           expect(twin.changed.p1 + twin.changed.p2).toBeGreaterThan(50);
+          expect(twin.kept).toBeLessThan(8);
           const second = await ScriptedRoom.open(kind, setup);
           const { p1, p2 } = twin.setup.decks;
           await second.start({ p1: { deck: p1 }, p2: { deck: p2 } });

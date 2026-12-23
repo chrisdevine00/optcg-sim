@@ -33,8 +33,14 @@ describe('random games through the room', () => {
   /** What happened on the way, over all games: each kind of trouble must have come up. */
   const met = { moves: 0, resent: 0, returned: 0, evicted: 0, rewound: 0 };
   beforeEach(() => void FakeGroup.install());
-  afterEach(() => vi.restoreAllMocks());
+  let ran = 0;
+  afterEach(() => {
+    vi.restoreAllMocks();
+    ran++;
+  });
   afterAll(() => {
+    // Totals over all the games: they say nothing of one game run by its seed.
+    if (ran < games.length) return;
     for (const [what, n] of Object.entries(met))
       expect(n, what).toBeGreaterThan(what === 'rewound' ? 8 : 20);
   });

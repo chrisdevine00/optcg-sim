@@ -10,7 +10,8 @@
  *   replaced by a canonical id assigned from public structure alone (player, zone, position), the
  *   RNG removed and projection keys blanked. A reference to a hidden card anywhere outside the zones
  *   (a frame local, a modifier) would say which hidden card it is, so it is replaced by a constant
- *   and the skeleton is marked `opaque`; `determinize` refuses an opaque skeleton.
+ *   and the skeleton is marked `opaque`; `determinize` refuses an opaque skeleton. In a server game an
+ *   opaque skeleton holds no effect records at all: how many there are can tell something too.
  * - `determinize(view, fill, cards, seed)` puts a card id on every hidden card (the `fill`, keyed by
  *   the view's positional handles such as `p2.hand.3`), rebuilds the definitions from the card data
  *   and seeds a fresh RNG. Instance ids in the result are the canonical ids; `skeleton.handles` maps
@@ -31,7 +32,7 @@ import {
   type ProjectedView,
 } from './project.ts';
 import { historyFor } from './history.ts';
-import { seedStreams } from './rng.ts';
+import { isServerGame, seedStreams } from './rng.ts';
 import { other, PLAYERS, type History, type State } from './state.ts';
 
 export interface Skeleton {
@@ -212,30 +213,49 @@ export function skeletonOf(s: State, viewer: PlayerId): Skeleton {
     [...ids.keys()].filter((id) => seen.has(id) || s.cards[id]!.owner === viewer),
   );
   const blankKeys = <T extends { key: string }>(x: T): T => ({ ...x, key: '' });
+  const records = walk({
+    battle: s.battle && { ...s.battle, keys: { attacker: '', target: '' } },
+    stack: s.stack,
+    decision,
+    // A modifier keeps the card that made it as `source`. Once that card has gone to a zone the
+    // viewer cannot see (a Character returned to its owner's hand), the reference would name a
+    // hidden card and make the skeleton opaque, though the search never needs it: outside
+    // replacements, `source` only marked the modifier as an effect's when it was made. It becomes
+    // SOURCE_GONE, the same for every hidden card, so nothing is revealed and the opponent's Main
+    // stays searchable (nightly leak property, 2026-11-28). A replacement modifier keeps its
+    // source (it is the replacement's `self`), so a hidden one still makes the skeleton opaque.
+    mods: s.mods.map((m) =>
+      m.kind !== 'replacement' && m.source !== null && ids.has(m.source) && !seen.has(m.source)
+        ? { ...m, source: SOURCE_GONE }
+        : m,
+    ),
+    pending: s.pending.map(blankKeys),
+    oncePerTurn: s.oncePerTurn,
+    delayed: s.delayed.map(blankKeys),
+  }) as Pick<
+    State,
+    'battle' | 'stack' | 'decision' | 'mods' | 'pending' | 'oncePerTurn' | 'delayed'
+  >;
+  // Renaming hides which card a record names, not that there is one: a frame part-way through a
+  // search of the deck lists the cards that match (`look`), so its length says how many the deck
+  // holds. An opaque skeleton is never searched, so in a server game it carries no such record at
+  // all, and nothing that counts them (the numbers of stale ids below, `nextMod`). A decision stays:
+  // it is the viewer's own, or already in its public shape. Other games keep the skeleton they had.
+  const bare = opaque && isServerGame(s);
+  if (bare) {
+    Object.assign(records, {
+      battle: null,
+      stack: [],
+      mods: [],
+      pending: [],
+      oncePerTurn: [],
+      delayed: [],
+    } satisfies Partial<State>);
+    staleIds.clear();
+    stale = 0;
+  }
   const out: State = {
-    ...(walk({
-      battle: s.battle && { ...s.battle, keys: { attacker: '', target: '' } },
-      stack: s.stack,
-      decision,
-      // A modifier keeps the card that made it as `source`. Once that card has gone to a zone the
-      // viewer cannot see (a Character returned to its owner's hand), the reference would name a
-      // hidden card and make the skeleton opaque, though the search never needs it: outside
-      // replacements, `source` only marked the modifier as an effect's when it was made. It becomes
-      // SOURCE_GONE, the same for every hidden card, so nothing is revealed and the opponent's Main
-      // stays searchable (nightly leak property, 2026-11-28). A replacement modifier keeps its
-      // source (it is the replacement's `self`), so a hidden one still makes the skeleton opaque.
-      mods: s.mods.map((m) =>
-        m.kind !== 'replacement' && m.source !== null && ids.has(m.source) && !seen.has(m.source)
-          ? { ...m, source: SOURCE_GONE }
-          : m,
-      ),
-      pending: s.pending.map(blankKeys),
-      oncePerTurn: s.oncePerTurn,
-      delayed: s.delayed.map(blankKeys),
-    }) as Pick<
-      State,
-      'battle' | 'stack' | 'decision' | 'mods' | 'pending' | 'oncePerTurn' | 'delayed'
-    >),
+    ...records,
     // `battled` names cards (OP12-020), so it is renamed like every other reference.
     ...(hist ? { hist: walk(hist) as History } : {}),
     ...(s.extra ? { extra: s.extra } : {}),
@@ -252,7 +272,7 @@ export function skeletonOf(s: State, viewer: PlayerId): Skeleton {
     players,
     resolving: zone(s.resolving),
     result: s.result,
-    nextMod: s.nextMod,
+    nextMod: bare ? 0 : s.nextMod,
     setup: s.setup,
     renames: [],
     known,

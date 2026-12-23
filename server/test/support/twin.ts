@@ -13,6 +13,7 @@ import {
   autoSkip,
   createGame,
   deckIssues,
+  projectForSearch,
   reduce,
   seedRng,
   shuffle,
@@ -26,6 +27,7 @@ import {
 import { zoneVisible } from '../../../engine/src/project.ts';
 import type { Zone } from '../../../engine/src/state.ts';
 import { internals } from '../../../engine/src/testing.ts';
+import { diffPaths } from '../../../engine/test/support/diff.ts';
 import { hiddenFrom } from '../../../engine/test/support/hidden.ts';
 import type { ChallengeFormat } from '../../src/protocol.ts';
 import { strangersFor } from './games.ts';
@@ -127,17 +129,21 @@ export interface Twin {
   setup: Setup;
   /** How many places hold another card than in the game, of each seat's deck. */
   changed: Record<PlayerId, number>;
-  /** Places the other seat's own choices kept (see `twinOf`). */
+  /** Places kept although `viewer` was never shown them (see `twinOf`). */
   kept: number;
 }
 
 /**
  * The twin of a game for `viewer`. One thing besides what they were shown must stay. The other seat
  * may have picked a card for what it is without showing it, or used an effect their hand allowed;
- * with other cards that move would not have been theirs to make. Such a card stays where it is:
- * first those the move names, then that seat's hand of the moment. It only makes the twin more alike,
- * and `kept` says how often. A move of the viewer's own that is no longer legal is a leak, and so is
- * an automatic answer given in one game and not in the other: both throw.
+ * with other cards that move would not have been theirs to make. The cards the move names then stay
+ * where they are, and if that is not enough, the **whole hand** that seat held at the moment. So a
+ * leak about those cards, at that moment or after it, does not show in this twin. Two things keep
+ * that small: up to such a move `viewer` must have been shown the same in both games, or it throws,
+ * and `kept` counts the places, for a test to bound.
+ *
+ * A move of the viewer's own that is no longer legal is a leak, and so is an automatic answer given
+ * in one game and not in the other: both throw.
  */
 export function twinOf(
   setup: Setup,
@@ -168,6 +174,13 @@ export function twinOf(
           throw new Error(`${where}: hidden cards decide whether ${viewer} may do it`, {
             cause: e,
           });
+        const seen = [p, e].map(({ states }) => projectForSearch(states[e.at]!, viewer));
+        const paths = diffPaths(seen[0], seen[1]);
+        if (paths.length)
+          throw new Error(
+            `${where} is not a move in the twin, and ${viewer} is shown something else before it:\n    ${paths.join('\n    ')}`,
+            { cause: e },
+          );
         const named = [...JSON.stringify(action).matchAll(/\$[a-z0-9]{7}/g)].map((m) => m[0]);
         const hand = internals(p.states[e.at]!).players[action.player].hand;
         const next = [named, hand]

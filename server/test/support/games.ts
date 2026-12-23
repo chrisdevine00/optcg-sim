@@ -78,6 +78,22 @@ export function strangersFor(
 }
 
 /**
+ * A legal deck around some cards: four copies of each, and cards from anywhere in the Leader's colors
+ * for the rest. For the games of one effect, which random decks hardly ever hold.
+ */
+export function deckAround(
+  leader: string,
+  cards: readonly string[],
+  lookup: CardLookup,
+  seed: number,
+): DeckSpec {
+  const wanted = Array.from({ length: 13 - cards.length }, (_, i) => `${i}`);
+  const rest = strangersFor({ leader, main: [] }, wanted, new Set(cards), lookup, seedRng(seed));
+  const main = [...cards, ...rest.values()].flatMap((id) => [id, id, id, id]).slice(0, 50);
+  return { leader, main };
+}
+
+/**
  * Play a session at random as the room does: the decider's own view gives the moves, and every
  * automatic answer is given at once. Returns the random state to go on with.
  */

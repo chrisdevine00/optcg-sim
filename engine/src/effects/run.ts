@@ -62,6 +62,7 @@ import {
   costIsSecret,
   dvOf,
   hiddenPool,
+  openCosts,
   holds,
   lifeFaceEnds,
   matches,
@@ -468,6 +469,10 @@ function exec(d: Draft, f: EffectFrame, ins: Instr, ab: Ability): Out {
       // "A or B" (G19): the alternatives that can be paid now; one is taken without asking.
       const c = ctxOf(d, f);
       const ok = ins.alts.map((_, i) => i).filter((i) => payable(c, ins.alts[i]));
+      // In a server game it is asked whenever the other player cannot rule out a choice, so that
+      // asking does not tell what the hand holds (OP06-033 with [The Ark Noah] in play).
+      const open = isServerGame(d.s) ? ins.alts.filter((a) => payable(c, openCosts(a))) : [];
+      const secret = open.length > 1 && open.some((a) => costIsSecret(a));
       if (ok.length === 0) {
         d.emit({
           type: 'EffectDeclined',
@@ -480,7 +485,7 @@ function exec(d: Draft, f: EffectFrame, ins: Instr, ab: Ability): Out {
         return 'stop';
       }
       let pick = ok[0]!;
-      if (ok.length > 1) {
+      if (ok.length > 1 || secret) {
         const g = take(f);
         if (g === undefined || !Array.isArray(g)) {
           const options = ok.map((i) => ({
@@ -497,6 +502,7 @@ function exec(d: Draft, f: EffectFrame, ins: Instr, ab: Ability): Out {
             picked: [],
             role: 'mode',
             options,
+            ...(secret ? { secret: true } : {}),
           });
         }
         pick = Number((g[0] as { option: string }).option);
