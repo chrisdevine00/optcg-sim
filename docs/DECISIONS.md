@@ -2,11 +2,17 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-22 — The Play route's cap goes to 222 KB, for GitHub's build
+
+- **Context:** with the side panel's stack and playmat mode together the route measures 220.9 KB gzip here, and its cap was 221 KB. GitHub's build measures about 0.2 KB more, so a deploy could fail on a build that passes here.
+- **Decision:** the cap is 222 KB. The route gains nothing by it: it is the margin for that difference.
+- **Rejected:** keeping 221 KB and moving more code out of the route first (the parts left are needed where the player must act).
+
 ## 2026-12-22 — The side panel's sections stay in the side panel; the mat's layout loads with its controls
 
 - **Context:** the side panel became a stack with sections to minimize or remove while playmat mode, which has no side panel, was built beside it. Merged as they were, a log or card details removed in the normal layout were also gone on the mat, the mat's menu offered to show them, and Watch's drawer had a second scrolling box in it.
-- **Decision:** on the mat the stack is not computed and every section counts as open; what the player stored is neither used nor changed there, and is back with the side panel. The hidden log and the card preview have no minimize or remove buttons, and the menu leaves the "Show: ..." lines out. Watch's drawer has one page that scrolls; only its list of decisions scrolls in it, as before.
-- **Size:** the two together took the Play route to 222.7 KB gzip against its cap of 221 KB. The mat's layout (`matLayout.ts`) was in the route, though it is only used once the mat's own controls are here; it now loads with them (`layoutOnMat`), and the route is 220.9 KB. The cap stays.
+- **Decision:** on the mat the stack is not computed and every section counts as open; what the player stored is neither used nor changed there, and is back with the side panel. The hidden log and the card preview have no minimize or remove buttons, and the menu leaves the "Show: ..." lines out. Watch's drawer has one page that scrolls; only its list of decisions scrolls in it, as before. In the side panel too, a new decision scrolls only that list: `scrollIntoView` on its last row (as the stack had it) would also scroll the panel, now that it scrolls, and take the controls out of view.
+- **Size:** the two together took the Play route to 222.7 KB gzip against its cap of 221 KB. The mat's layout (`matLayout.ts`) was in the route, though it is only used once the mat's own controls are here; it now loads with them (`layoutOnMat`), and the route is 220.9 KB. (The cap: the entry above.)
 - **Rejected:** the sections on the mat too (they give room to each other in a panel that is not there, and a removed log would be lost to a screen reader); a cap of 223 KB.
 
 ## 2026-12-22 — Watch the AI plays on the mat, with its panel as a drawer

@@ -255,6 +255,8 @@ for (const [name, size] of BOTH) {
       await sheet(page, size);
       const cards = prompt(page).locator('.bc');
       await expect(cards.first()).toBeVisible();
+      // They do not land as on the board: larger for a moment, they made the sheet scroll.
+      for (const c of await cards.all()) await expect(c).toHaveCSS('animation-name', 'none');
       // Once: not also spread over the board, nor as a list of names.
       await expect(page.locator('.zone.spread')).toHaveCount(0);
       await expect(prompt(page).locator('.opts')).toHaveCount(0);

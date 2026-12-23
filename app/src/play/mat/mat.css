@@ -232,6 +232,11 @@
   position: relative;
   flex: none;
 }
+/* They do not land from above, larger (fx.css), as on the board: this box scrolls, so it showed a
+   scrollbar while they did. */
+.fx .mat-sheet-card .bc {
+  animation: none;
+}
 /* (A drag here scrolls: there is nowhere to take a card.) */
 .mat-sheet-card .bc {
   touch-action: pan-y;

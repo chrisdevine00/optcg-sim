@@ -188,6 +188,37 @@ for (const [name, size] of BOTH) {
     await sound();
   });
 
+  test(`${name}: the hidden log stays for screen readers while a decision is asked`, async ({
+    page,
+  }) => {
+    const log = page.getByRole('log', { name: 'Game log', includeHidden: false });
+    const there = async () => {
+      // (In the accessibility tree, with its lines, and silent: the announcer speaks.)
+      await expect(log).toHaveCount(1);
+      await expect(log).toHaveAttribute('aria-live', 'off');
+      expect((await box(log)).height).toBeGreaterThan(100);
+      await expect(page.locator('.mat-rail')).toContainText('Event log');
+    };
+    await matGame(page, 'scenario=defend&speed=4', size);
+    expect(await nextDecision(page)).toBe('main');
+    await page.locator(MY_LEADER).tap();
+    await chooseAttack(page);
+    await page.locator('[data-zone="opp-row"].bc-leader').tap();
+    await expect(page.locator('#confirm-attack')).toBeVisible();
+    await there();
+    await page.locator('#confirm-attack').tap();
+    expect(await nextDecision(page)).toBe('block');
+    await there();
+    await expect(log.locator('.log-row')).not.toHaveCount(0);
+
+    await matGame(page, search(), size);
+    await page.locator('[data-zone="hand"][data-card="OP17-089"]').tap();
+    await page.getByRole('menuitem', { name: /^Play/ }).tap();
+    if ((await nextDecision(page)) === 'optional') await page.locator('#use-btn').tap();
+    await expect(page.locator('#decision.sheet[data-kind="choose"]')).toBeVisible();
+    await there();
+  });
+
   test(`${name}: the menu does not list the side panel's sections`, async ({ page }) => {
     await matGame(page, LATE, size);
     await page.locator('.mat-menu').tap();
