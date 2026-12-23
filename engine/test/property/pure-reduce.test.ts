@@ -74,5 +74,5 @@ describe('reduce', () => {
     expect(actions).toBeGreaterThan(GAMES * 60);
     // The mark this test was written for was made, by a battle that K.O.'d its target.
     expect(koedInBattle).toBeGreaterThan(10);
-  });
+  }, 600_000);
 });

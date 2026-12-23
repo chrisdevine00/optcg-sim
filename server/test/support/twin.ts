@@ -139,7 +139,7 @@ export interface Twin {
  * with other cards that move would not have been theirs to make. The cards the move names then stay
  * where they are, and if that is not enough, the **whole hand** that seat held at the moment. So a
  * leak about those cards, at that moment or after it, does not show in this twin. Two things keep
- * that small: up to such a move `viewer` must have been shown the same in both games, or it throws,
+ * that small: at such a move `viewer` must have been shown the same in both games, or it throws,
  * and `kept` counts the places, for a test to bound.
  *
  * A move of the viewer's own that is no longer legal is a leak, and so is an automatic answer given
