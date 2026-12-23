@@ -97,6 +97,8 @@ const finder =
       Rect[],
       Rect[],
     ];
+    const [x0, y0] = [bounds.x ?? 0, bounds.y ?? 0];
+    const [right, foot] = [x0 + bounds.w, y0 + bounds.h];
     const never = over ? hard : [...hard, at];
     const clear = (b: Rect, of: Rect[]) => of.every((x) => cover(b, x, 3) === 0);
     const [marks, signs] = [rects(MARKS).map(local), rects(SIGNS).map(local)];
@@ -108,7 +110,7 @@ const finder =
     const tight = (b: Rect) =>
       40 * marks.filter((x) => cover(b, { ...x, y: x.y - RISE, h: RISE }) > 0).length;
     const inside = (b: Rect) =>
-      b.x >= EDGE && b.y >= EDGE && b.x + w <= bounds.w - EDGE && b.y + b.h <= bounds.h - EDGE;
+      b.x >= x0 + EDGE && b.y >= y0 + EDGE && b.x + w <= right - EDGE && b.y + b.h <= foot - EDGE;
     // It holds still, unless it would now cover what it must not, a card to be tapped (a hand that
     // has just been shown), or a mark that another place leaves clear. What only passes by does not
     // move it: the card under the finger, and a mark on its way up.
@@ -122,15 +124,15 @@ const finder =
     }
     const cx = at.x + at.w / 2;
     const cy = at.y + at.h / 2;
-    const range = (size: number, max: number) => {
+    const range = (size: number, min: number, max: number) => {
       const out: number[] = [];
-      for (let v = EDGE; v <= max - size - EDGE; v += STEP) out.push(v);
+      for (let v = min + EDGE; v <= max - size - EDGE; v += STEP) out.push(v);
       out.push(max - size - EDGE);
       return out;
     };
     let pick: Spot | null = null;
     const look = (height: number, cost: (b: Rect) => number | null) => {
-      for (const x of [at.x + at.w + GAP, at.x - w - GAP, cx - w / 2, ...range(w, bounds.w)])
+      for (const x of [at.x + at.w + GAP, at.x - w - GAP, cx - w / 2, ...range(w, x0, right)])
         for (const y of [
           at.y - height - GAP,
           at.y + at.h + GAP,
@@ -138,7 +140,7 @@ const finder =
           // (Just clear of these: there may be no more room than that.)
           ...signs.flatMap((s) => [s.y - height, s.y + s.h]),
           ...hard.flatMap((s) => [s.y - height - 3, s.y + s.h + 3]),
-          ...range(height, bounds.h),
+          ...range(height, y0, foot),
         ]) {
           const b = { x, y, w, h: height };
           if (!inside(b)) continue;
@@ -159,17 +161,23 @@ const finder =
           }
         }
     };
-    for (const k of [1, 0.9, 0.8, 0.7, 0.55]) {
-      const height = k === 1 ? h : Math.max(Math.min(h, LEAST), Math.round(h * k));
+    const heights = [1, 0.9, 0.8, 0.7, 0.55].map((k) =>
+      k === 1 ? h : Math.max(Math.min(h, LEAST), Math.round(h * k)),
+    );
+    for (const height of heights) {
       look(height, (b) => (clear(b, never) && clear(b, busy) ? hides(b) + tight(b) : null));
       if (pick) break;
       // (Nowhere better than where it is.)
       if (least < Infinity) return keep!;
     }
-    // Nowhere clear: over as little as can be of the cards, still never over the rest.
+    // Nowhere clear: over as little as can be of the cards, still never over the rest; lower when that
+    // is much nearer.
     if (!pick)
-      look(h, (b) => (clear(b, never) ? 0.05 * busy.reduce((n, x) => n + cover(b, x), 0) : null));
-    return pick ?? { left: (bounds.w - w) / 2, top: EDGE };
+      for (const height of heights)
+        look(height, (b) =>
+          clear(b, never) ? 0.05 * busy.reduce((n, x) => n + cover(b, x), 0) + (h - height) : null,
+        );
+    return pick ?? { left: x0 + (bounds.w - w) / 2, top: y0 + EDGE };
   };
 
 export const besideSpot = finder(false);

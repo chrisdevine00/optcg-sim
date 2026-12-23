@@ -66,7 +66,7 @@ import { confirmWaste, unpayable, UNPAYABLE_NOTE } from './unpayable.ts';
 import { CardDock, type DockState } from './Dock.tsx';
 import { BoardFx } from './Fx.tsx';
 import { useBoardDrag, type DragSource, type DropSpot } from './drag.tsx';
-import { useBeside } from './beside.ts';
+import { boundsOf, useBeside, type FindSpot } from './beside.ts';
 import { ArtChoiceContext } from '../../art/index.ts';
 import type { DialogState } from './Dialogs.tsx';
 import { comboChip, combosFor, combosNow, ownTurn, turnPlan } from '../../train/combos.ts';
@@ -1177,6 +1177,13 @@ export function Game({
       }
       e.preventDefault();
       if (why) setWhy(null);
+      // On the mat the note and the preview lie over the board: one thing at a time, the topmost first.
+      if (matOn && why) return;
+      if (matOn && kept) {
+        setDock({ handle: null, pinned: false, how: 'hover' });
+        setKept0(null);
+        return;
+      }
       if (handOut0) {
         setHandOut(false);
         return;
@@ -2471,7 +2478,7 @@ export function Game({
   const choreBar = (float: ComponentProps<typeof ChoreBar>['float']) => (
     <ChoreBar
       float={float}
-      bounds={{ w: L.boardW, h: L.H }}
+      bounds={boundsOf(L)}
       run={choreRun}
       left={ctl.pendingChores().length}
       name={nameOf}
@@ -2975,6 +2982,8 @@ export function Game({
                   g={g}
                   target={countTarget}
                   n={ui.n}
+                  board={boardEl}
+                  find={matOn && Mat ? Mat.besideSpot : undefined}
                   setN={(n) => setUi({ kind: 'count', target: countTarget, n })}
                   onClose={() => {
                     setUi({ kind: 'idle' });
@@ -3318,7 +3327,7 @@ function ActionBar({
     anchor ?? `[data-handle="${handle}"]`,
     `${mode}|${handle}`,
     stateKey,
-    { w: g.L.boardW, h: g.L.H },
+    boundsOf(g.L),
     // Never over the last move, End turn, Rewind or the menu, which the mat has on the board.
     '.mat-btn, .mat-last-row',
   );
@@ -3428,19 +3437,37 @@ function CountDialog({
   g,
   target,
   n,
+  board,
+  find,
   setN,
   onClose,
 }: {
   g: G;
   target: string;
   n: number;
+  board: HTMLElement | null;
+  /** Playmat mode: how it finds its place. */
+  find: FindSpot | undefined;
   setN: (n: number) => void;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const max = g.view.don[g.me].active;
   const c = g.cardOf(target);
-  const pos = placeBeside(anchorOf(target), 280, 150, g.L.boardW);
+  const spot = useBeside(
+    ref,
+    find ? board : null,
+    `[data-handle="${target}"]`,
+    target,
+    '',
+    boundsOf(g.L),
+    '.mat-btn, .mat-last-row',
+    false,
+    find,
+  );
+  const pos = !find
+    ? placeBeside(anchorOf(target), 280, 150, g.L.boardW)
+    : (spot ?? { left: 0, top: 0, opacity: 0 });
   useLayoutEffect(() => {
     ref.current?.querySelector<HTMLElement>('[role="spinbutton"]')?.focus();
   }, [target, g.L.boardW]);

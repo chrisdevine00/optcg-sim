@@ -5,7 +5,7 @@
  * It goes tall for Block, Counter, Trigger, the attack confirm, a battle in progress and picks.
  */
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { useBeside, type FindSpot } from '../game/beside.ts';
+import { boundsOf, useBeside, type FindSpot } from '../game/beside.ts';
 import type { Action, PlayerId } from '@optcg/engine';
 import { CardFace } from '../../art/index.ts';
 import { Arrows } from '../arrows.tsx';
@@ -219,7 +219,7 @@ export function DecisionPanel({
     float?.anchor ?? '',
     `${kindKey}|${float?.anchor ?? ''}`,
     `${content.title}|${g.staging.blocker ?? ''}|${g.staging.counters.length}|${g.picks.length}`,
-    { w: g.L.boardW, h: g.L.H },
+    boundsOf(g.L),
     // Never over a card's own bar, nor the midline's last move and buttons where they are on the board.
     ['.actionbar', plate && '.mat-btn, .mat-last-row, .spread-back, .hand-out', float?.avoid]
       .filter(Boolean)

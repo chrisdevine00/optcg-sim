@@ -58,6 +58,7 @@ function check(L: Layout | null, W: number, H: number, safe = NO_INSETS): assert
   };
   expect(L, at).toMatchObject({ supported: true, arrangement: 'playmat', W, H, pageH: H });
   expect(L.boardW, at).toBe(W);
+  expect(L.mat!.page, at).toEqual(page);
   expect(L.rail, at).toMatchObject({ x: W, y: 0, w: 0, h: 0, stacked: false });
   expect(L.card.w, at).toBeGreaterThanOrEqual(MIN_CARD_W);
 

@@ -172,6 +172,29 @@ describe('a spot for a floating box', () => {
     expect(over(s, hard[0]!)).toBe(false);
   });
 
+  it('gets lower over the cards before it covers a battle card or a button', () => {
+    // Whole, it fits in no gap between them.
+    const hard = [
+      { x: 0, y: 0, w: 1000, h: 100 },
+      { x: 0, y: 330, w: 1000, h: 470 },
+    ];
+    const busy = [{ x: 0, y: 0, w: 1000, h: 800 }];
+    const s = beside({ ...base, h: 260, hard, busy });
+    expect(s.maxH).toBeGreaterThanOrEqual(200);
+    for (const b of hard) expect(over(s, b)).toBe(false);
+    // Near its card and a little lower, not whole at the far end.
+    const far = [
+      { x: 0, y: 700, w: 1000, h: 100 },
+      { x: 0, y: 260, w: 1000, h: 150 },
+    ];
+    const top = { x: 400, y: 262, w: 100, h: 140 };
+    const near = beside({ ...base, at: top, h: 260, hard: far, busy });
+    expect(near.top + near.maxH!).toBeLessThanOrEqual(260);
+    // When there is no such gap at all it is as it was, whole at the top.
+    const none = beside({ ...base, h: 260, hard: busy, busy });
+    expect(none).toEqual({ left: 350, top: 4 });
+  });
+
   it('gets lower before it covers a card', () => {
     // 210 high is the most room there is above the cards.
     const busy = [{ x: 0, y: 214, w: 1000, h: 586 }];
@@ -215,6 +238,27 @@ describe('a spot for a floating box', () => {
     // Inside, a shortened box holds still.
     const keep = { left: 10, top: 10, maxH: 150 };
     expect(beside({ ...base, bounds, keep })).toBe(keep);
+  });
+
+  it('stays off the status bar and the home indicator, wherever that leaves it', () => {
+    // As a window of 1000 x 800 with 24 px at the top and 20 at the bottom.
+    const bounds = { x: 0, y: 24, w: 1000, h: 756 };
+    const inside = (s: { top: number; maxH?: number }) =>
+      s.top >= 24 && s.top + (s.maxH ?? base.h) <= 780;
+    const high = { x: 400, y: 26, w: 100, h: 140 };
+    const low = { x: 400, y: 640, w: 100, h: 140 };
+    for (const at of [high, low]) {
+      expect(inside(beside({ ...base, at, bounds }))).toBe(true);
+      // Nowhere clear: still inside.
+      const busy = [{ x: 0, y: 0, w: 1000, h: 800 }];
+      expect(inside(beside({ ...base, at, bounds, busy }))).toBe(true);
+      const hard = busy;
+      expect(inside(beside({ ...base, at, bounds, hard }))).toBe(true);
+    }
+    for (const top of [4, 590]) {
+      const keep = { left: 10, top };
+      expect(beside({ ...base, bounds, keep })).not.toBe(keep);
+    }
   });
 
   /** Where it goes with nothing to avoid, and a mark there. */

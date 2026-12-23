@@ -130,6 +130,12 @@ export function MatHold({ g }: { g: G }) {
       e.stopPropagation();
       e.preventDefault();
     };
+    /** The browser presses where the finger was just before it clicks there, which moves the focus. */
+    const mouse = (e: Event) => {
+      if (swallow === undefined) return;
+      e.stopPropagation();
+      e.preventDefault();
+    };
     /** No scroll or pinch from the held finger, though a list under it scrolls. */
     const still = (e: TouchEvent) => {
       if (spent !== null && e.cancelable) e.preventDefault();
@@ -142,6 +148,7 @@ export function MatHold({ g }: { g: G }) {
       [window, 'pointermove', move, { capture: true }],
       [window, 'pointerup', up, { capture: true }],
       [window, 'pointercancel', up, { capture: true }],
+      [window, 'mousedown', mouse, { capture: true }],
       [window, 'click', click, { capture: true }],
       [document, 'touchmove', still, { passive: false }],
       [document, 'contextmenu', mine],

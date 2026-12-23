@@ -20,6 +20,8 @@ import {
 
 /** The mat's own pieces, in window coordinates. */
 export interface MatRects {
+  /** The window without the status bar and the home indicator: what floats stays in it. */
+  page: Rect;
   /** The turn plate and the last move: the midline without its buttons. */
   plate: Rect;
   /** The last move, inside the plate. */
@@ -116,6 +118,7 @@ function finish(
     dock: hold,
     mat: {
       ...mat,
+      page,
       centre: r(axis - half, top, 2 * half, mid.y + mid.h - top),
       sheet: r(page.x, sheetY, page.w, page.y + page.h - sheetY),
       hold,

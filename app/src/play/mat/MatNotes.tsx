@@ -3,7 +3,7 @@
  * midline: over the opponent's side, clear of the prompt, the card bars and the plate's buttons.
  */
 import { useRef, useState } from 'react';
-import { useBeside } from '../game/beside.ts';
+import { boundsOf, useBeside } from '../game/beside.ts';
 import type { G } from '../game/ui.ts';
 import { centreSpot } from './place.ts';
 
@@ -99,7 +99,7 @@ function Notes({
     '.zone.midline',
     'notes',
     size,
-    { w: g.L.boardW, h: g.L.H },
+    boundsOf(g.L),
     CLEAR,
     false,
     centreSpot,

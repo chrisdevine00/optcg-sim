@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { motionReduced } from '../../art/effects.ts';
-import { useBeside, type FindSpot } from './beside.ts';
+import { useBeside, type FindSpot, type Bounds } from './beside.ts';
 import { describeRun, type Chore } from './chores.ts';
 
 /**
@@ -21,7 +21,7 @@ export function ChoreBar({
 }: {
   /** On the board, beside the pile or card the step concerns; absent, in the rail. */
   float?: { board: HTMLElement | null; anchor: string; find?: FindSpot } | undefined;
-  bounds: { w: number; h: number };
+  bounds: Bounds;
   run: Chore[];
   left: number;
   name: (h: string) => string;
