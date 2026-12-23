@@ -45,7 +45,8 @@ Goal: two friends play each other over the internet, from one private group link
 - **Never run yet:** the deploy job, the server at Cloudflare, the new step of the nightly, and a game between two real devices. The deploy job's shell was run locally and the server's deploy only as a dry run. Without the two Cloudflare secrets it skips itself and stays green, and without the variable `VITE_FRIENDS_URL` the site is built as before.
 - **`main` merged in (2026-12-23):** with its side panel stack. The banner of a friend game has a place in it that can't be minimized or removed (DECISIONS 2026-12-23). The Play route's cap is 218 KB.
 - **Reviewed as a whole (2026-12-23), and its findings fixed** (DECISIONS 2026-12-23 "After the review of the whole branch"): a player whose device sleeps counts as disconnected after 75 seconds, a finished game whose board can't be shown says who won, and the build stamp has a protocol number.
-- **Next here:** the full local gate on the last commit. Merging and pushing wait for the owner's yes.
+- **Full local gate on `3ad3a6f3` (2026-12-23), all green:** typecheck, lint, `npm test` 59,700, `test:server` 238, both builds with `check:bundle` (Play 217.1 of 218 KB), `test:e2e:friends` 56, and the main browser suite 937 passed, 161 skipped, 0 failed with `--workers=4` (the default of 7 gives false failures on this Mac under load). Only words in three documents changed after it.
+- **Next here:** merging and pushing wait for the owner's yes.
 - **Only the owner can do, once it is on `main`:** the steps of the runbook (the Cloudflare account and token, the group's secret, the address), then a game between two real devices (Mac and iPad), with one of them asleep for a while.
 
 ## Design revisions (2026-12-09): slices 3 to 17 done; the owner asked (2026-12-10) for the slices to run without a stop between them

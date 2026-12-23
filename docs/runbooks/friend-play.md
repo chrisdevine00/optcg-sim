@@ -168,7 +168,7 @@ Every change that reaches `main` goes online by itself: first the site, about 3 
 
 **If the change touches the rules engine or the cards,** and that includes the weekly card updates:
 - For those few minutes the site is newer than the server. Whoever opens or reloads a game reads "Update to keep playing" with a **Reload** button. Reloading does not help yet, and it does no harm. The page never reloads by itself. Wait a few minutes and press it again.
-- After that, open games may end: "This game ended because the site was updated." A game goes on if neither the rules engine nor a card of its two decks changed. Nobody wins. Both players can press **Rematch**, and the game is in History as Unfinished.
+- After that, open games may end: "This game ended because the site was updated." Nobody wins. Both players can press **Rematch**, and the game is in History as Unfinished. A game goes on if neither the rules engine nor a card of its two decks changed.
 
 So do not merge anything while friends are playing.
 
