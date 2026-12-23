@@ -767,11 +767,11 @@ A game screen with no rail, made for touch on an iPad (DECISIONS 2026-12-22 and 
 
 These are without safe-area insets. With insets the cards are a little smaller, and End turn, Rewind and ≡ stay inside them.
 
-**The plate** is on the midline: the turn and its phase, the last move, and End turn at the right. Rewind is at the right end of your Leader row sideways, and at the plate's left upright. A tap on the last move opens the log. End turn is off, with its reason, while something else is being asked. While you aim an attack or give DON!!, its place has Cancel or Done. In the opponent's turn at Step pace it has Next move, and Rewind's place has Skip.
+**The plate** is on the midline: the turn and its phase, the last move, and End turn at the right. Rewind is at the right end of your Leader row sideways, and at the plate's left upright. A tap on the last move opens the log. To a screen reader that button is always "Open the event log", with the last move as its description. End turn is off, with its reason, while something else is being asked. While you aim an attack or give DON!!, its place has Cancel or Done. In the opponent's turn at Step pace it has Next move, and Rewind's place has Skip.
 
-**The ≡ menu** (top left) has the event log, Rewind, Fullscreen, Settings, Concede, Home, the AI's speed and Pause, the Playmat mode switch and the disclaimer.
+**The ≡ menu** (top left) has the event log, the Rewind list, Back to my last decision, Forward one move, the Table lines (which steps you do by hand), Keyboard shortcuts, Fullscreen, Settings, Concede, New game, Leave the game (Home), the AI's speed and Pause, the Playmat mode switch and the disclaimer. The Table lines, the speed and Pause are there only against the AI. A watched game has no Rewind, Forward or Concede lines. With the focus on ≡ a letter key does nothing, as on the side panel's.
 
-**Press and hold** (450 ms) any face-up card to see its scan and words large over the dimmed mat. Letting go closes it. A face-down card shows nothing. Moving more than 8 px first starts a drag instead.
+**Press and hold** (450 ms) any face-up card to see its scan and words large over the dimmed mat. Letting go closes it. An Apple Pencil on the glass does the same; one that only hovers, and a mouse, have the preview instead. A face-down card shows nothing. Moving more than 8 px first (6 px with a pen) starts a drag instead.
 
 **Prompts** have one of three places (`placeFor` in `mat/place.ts`):
 

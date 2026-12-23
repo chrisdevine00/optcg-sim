@@ -11,15 +11,14 @@ A game screen with no side panel, for touch play on an iPad (DECISIONS 2026-12-2
 
 **Built:** the mat sideways and upright, the plate, the ≡ menu, the log, floating prompts and the sheet, press and hold, Watch with its drawer, turning the iPad during a game, and the default for touch tablets. Cards are 104 px wide at 1180 × 820 (83 in the normal layout) and 167 px at 1024 × 1473 (94). Some changes reach the normal layout as well: a running game asks before it is left, key hints follow the last input (a touch hides them), and at Step pace the AI answers your attack.
 
-**Tests** (local, from the task reports; this docs task ran no app tests):
-- On `ed92f744`: 720p browser suite 836 passed, 40 skipped, 0 failed; the `mat-keys` project 10 passed, 1 skipped; app unit tests 1,379 passed, 1 skipped; typecheck and build clean. The Play route is 220.2 KB gzip (cap 222).
-- Two whole games on the mat, one sideways by mouse and one upright by finger, 6 runs each: 12 passed.
-- On `effe08ca`, before the Step fix: every unit test in the repo, 59,411 passed, 0 failed; Safari's engine (WebKit) on an emulated iPad, 4 passed.
-- **Not run:** the full 1080p project (only the specs that were new or changed), CI, and a real iPad or the iOS Simulator. Safe areas and most touches were emulated in Chromium.
+**Tests** (all local):
+- On `687ae5ad`, the last code commit, after the final review's fixes: 720p browser suite 846 passed, 40 skipped, 0 failed; the `mat-keys` project 10 passed, 1 skipped; Safari's engine (WebKit) on an emulated iPad, 4 passed; every unit test in the repo, 59,413 passed, 0 failed; typecheck, lint and build clean. The Play route is 220.3 KB gzip (cap 222).
+- On `15e9582d`, before those fixes: the full 1080p browser project, 423 passed, 454 skipped, 0 failed. Not run again since.
+- **Not run:** CI, and a real iPad or the iOS Simulator. Safe areas, the Apple Pencil and most touches were emulated in Chromium.
 
 **Open:**
-- [ ] The iPad check in the iOS Simulator. It waits for Xcode's setup on this Mac. To look at: the safe areas, the default (also with a trackpad), press and hold in Safari, scrolling a list under a held finger, and prompts that move after a tap.
-- [ ] The four visual baselines (screens 16 to 19). They need a push.
+- [ ] The iPad check in the iOS Simulator. It waits for Xcode's setup on this Mac. To look at: the safe areas, the default (also with a trackpad), press and hold in Safari (by finger and with a Pencil), scrolling a list under a held finger, and prompts that move after a tap.
+- [ ] The visual baselines: four new ones (screens 16 to 19), and `14-settings`, which is out of date because Settings has the new switch. They need a push; until then the nightly visual job would fail on `14-settings`.
 - [ ] The owner's answer: large Android tablets on (as now), or iPads only.
 - [ ] The owner's yes to push and open a PR.
 - [ ] Friend play passes `playmat` when its route lands.
