@@ -24,7 +24,9 @@ export default function FriendGamePage({
   /** Back to the lobby, which says `news`. */
   onLeave: (news?: string) => void;
 }) {
-  const game: AgreedGame = group.game?.id === gameId ? group.game : { id: gameId };
+  /** What is kept is about one game, and this can be an older one: the Back button leads to it. */
+  const current = group.game?.id === gameId;
+  const game: AgreedGame = current ? group.game! : { id: gameId };
   const { rival, format } = game;
   const keep = (next: AgreedGame) => keepGroup(group.secret, { game: next });
   return (
@@ -39,7 +41,7 @@ export default function FriendGamePage({
       onStarted={() => {
         // The deck was for the start.
         const { deck: _deck, ...rest } = game;
-        if (!game.started) keep({ ...rest, started: true });
+        if (current && !game.started) keep({ ...rest, started: true });
       }}
       pick={(link) => (
         <DeckPick
@@ -53,8 +55,9 @@ export default function FriendGamePage({
         />
       )}
       onRematch={(id) => {
-        // The same two, in the same format.
-        keep({ id, ...(rival === undefined ? {} : { rival }), ...(format ? { format } : {}) });
+        // The same two, in the same format. It is told again whenever the last game is opened.
+        if (group.game?.id !== id)
+          keep({ id, ...(rival === undefined ? {} : { rival }), ...(format ? { format } : {}) });
         navigate(`/friends/game/${id}`);
       }}
       onLeave={() => onLeave()}

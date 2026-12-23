@@ -232,6 +232,41 @@ test.describe('a game that started', () => {
     await expect(main(page)).toContainText('Pick your deck for this Extra Regulation game.');
     await expect(main(page)).not.toContainText("doesn't know which format");
   });
+
+  test('going back to the last game takes nothing of what is kept of the new one', async ({
+    page,
+  }) => {
+    await agreeAndPick(page, 'extra');
+    server.start();
+    await expect(page.locator('#decision')).toBeVisible();
+    server.room = 'waiting';
+    server.tellGame({ t: 'rematch-ready', game: 'g2' });
+    await page
+      .getByRole('button', { name: /^Play this deck/ })
+      .first()
+      .click();
+    await expect(main(page)).toContainText('Waiting for Ben to pick a deck…');
+    const g2 = await kept(page);
+    expect(g2).toMatchObject({ game: { id: 'g2', format: 'extra', rival: 'Ben', deck: {} } });
+
+    server.room = 'playing';
+    await page.goBack();
+    await expect(page.locator('#decision')).toBeVisible();
+    expect(await kept(page)).toEqual(g2);
+    server.room = 'waiting';
+    await page.goForward();
+    await expect(main(page)).toContainText('Waiting for Ben to pick a deck…');
+
+    // The last game tells of the new one every time it is opened.
+    server.room = 'playing';
+    await page.goBack();
+    await expect(page.locator('#decision')).toBeVisible();
+    server.room = 'waiting';
+    server.tellGame({ t: 'rematch-ready', game: 'g2' });
+    await expect(page).toHaveURL(/\/friends\/game\/g2$/);
+    await expect(main(page)).toContainText('Waiting for Ben to pick a deck…');
+    expect(await kept(page)).toEqual(g2);
+  });
 });
 
 test.describe('every other page', () => {
