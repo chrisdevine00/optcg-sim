@@ -228,6 +228,14 @@ export function LobbyView({
 }) {
   useSyncExternalStore(lobby.subscribe, lobby.getVersion, lobby.getVersion);
   const { stage } = lobby;
+  // The form goes when its name is sent, and comes back if it is refused. The keyboard goes along.
+  const before = useRef(stage);
+  useLayoutEffect(() => {
+    const from = before.current;
+    before.current = stage;
+    if (from === stage || document.activeElement !== document.body) return;
+    if (from === 'name') document.getElementById('page-title')?.focus({ preventScroll: true });
+  }, [stage]);
   return (
     <Page>
       {/* Always there, so that a screen reader hears what appears in it. */}
@@ -262,8 +270,13 @@ export function LobbyView({
 }
 
 function NameForm({ lobby, lastName }: { lobby: Lobby; lastName: string }) {
-  const [name, setName] = useState(lastName);
+  const [name, setName] = useState(lobby.typed ?? lastName);
   const id = useId();
+  const field = useRef<HTMLInputElement>(null);
+  useLayoutEffect(() => {
+    // Sent and refused: back to where it was typed.
+    if (lobby.typed !== null) field.current?.focus();
+  }, [lobby]);
   return (
     <>
       <p className="lede">Choose the name your friends will see.</p>
@@ -277,6 +290,7 @@ function NameForm({ lobby, lastName }: { lobby: Lobby; lastName: string }) {
         <div className="field">
           <label htmlFor={id}>Your name</label>
           <input
+            ref={field}
             id={id}
             className="input"
             type="text"

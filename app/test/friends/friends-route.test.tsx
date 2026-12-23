@@ -102,6 +102,7 @@ describe('/friends', () => {
 describe('the group', () => {
   const view = (lobby: Lobby) =>
     renderToStaticMarkup(createElement(LobbyView, { lobby, secret: SECRET, onLink: vi.fn() }));
+
   function inGroup(...then: GroupServerMsg[]) {
     openLink(SECRET);
     const lobby = new Lobby(URL_, SECRET, vi.fn());
@@ -116,6 +117,12 @@ describe('the group', () => {
     me: 'Ana',
     members,
     ...(game ? { game } : {}),
+  });
+
+  it('a refused name comes back in the field, with what is wrong with it', () => {
+    const html = view(inGroup(refusal('limit')));
+    expect(html).toMatch(/<input[^>]* value="Ana"/);
+    expect(words(html)).toContain('This group is full.');
   });
 
   it('is shown after joining: who is there, and whom to challenge', () => {

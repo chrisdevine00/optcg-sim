@@ -48,6 +48,8 @@ export class Lobby {
   /** This player, as the group has them. Null before the first `welcome`. */
   me: string | null = null;
   nameError: string | null = null;
+  /** The name last given on this page: it is asked again when the server refuses it. */
+  typed: string | null = null;
   challenges: readonly Challenge[] = [];
   /** What came of things, oldest first. */
   notices: readonly string[] = [];
@@ -260,6 +262,7 @@ export class Lobby {
 
   join(typed: string): void {
     const name = typed.trim();
+    this.typed = typed;
     if (name === '' || [...name].length > MAX_NAME) this.nameError = 'Use 1 to 20 characters.';
     else {
       this.nameError = null;
