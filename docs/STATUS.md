@@ -5,9 +5,9 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
-## The side panel is a stack (2026-12-22, branch `claude/rail-stack`)
+## The side panel is a stack (2026-12-22, live)
 
-Built, not pushed. Design: `docs/superpowers/specs/2026-12-22-rail-stack-design.md`. It touches `Game.tsx`, `Decision.tsx`, `Rail.tsx` and `Dialogs.tsx`, which the playmat branch also changes: whichever merges second takes both sides (playmat mode has no rail, so `railStack` runs only without `L.mat`).
+Pushed to `main` on 2026-12-22 (owner's yes). Design: `docs/superpowers/specs/2026-12-22-rail-stack-design.md`. It touches `Game.tsx`, `Decision.tsx`, `Rail.tsx` and `Dialogs.tsx`, which the playmat branch also changes: whichever merges second takes both sides (playmat mode has no rail, so `railStack` runs only without `L.mat`).
 
 ## Every-card project (started 2026-12-18)
 
