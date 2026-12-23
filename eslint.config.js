@@ -198,7 +198,8 @@ export default tseslint.config(
     },
   },
   {
-    files: ['app/src/session/**/*.{ts,tsx}'],
+    // Friend play's mirror stands in for a session: it makes a state from the seat's own search view.
+    files: ['app/src/session/**/*.{ts,tsx}', 'app/src/friends/mirror.ts'],
     rules: {
       'no-restricted-imports': ['error', { patterns: [enginePublicOnly] }],
       'no-restricted-syntax': 'off',

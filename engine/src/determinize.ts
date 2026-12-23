@@ -289,12 +289,16 @@ export function projectForSearch(s: State, viewer: PlayerId): SearchView {
  * A full state that agrees with `view`, with `fill` naming every hidden card (keyed by positional
  * handle, as in the view's zones). Throws `CannotDeterminize` for an opaque skeleton or a missing
  * or unknown fill.
+ *
+ * With `entropy` (see `GameSetup.entropy`) the state is a server game too, so it asks what a server
+ * game asks. It is a guess like any other: the real game's entropy is not in the view, and any key does.
  */
 export function determinize(
   view: SearchView,
   fill: Readonly<Record<string, CardId>>,
   cards: CardLookup,
   seed: number,
+  entropy?: string,
 ): GameState {
   const sk = view.skeleton;
   if (sk.opaque)
@@ -315,7 +319,7 @@ export function determinize(
     throw new CannotDeterminize(e instanceof Error ? e.message : String(e));
   }
   s.defs = defs.defs;
-  Object.assign(s, seedStreams(seed));
+  Object.assign(s, seedStreams(seed, entropy));
   return s as unknown as GameState;
 }
 

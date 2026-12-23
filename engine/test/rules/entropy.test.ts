@@ -203,6 +203,10 @@ describe('GameSetup.entropy', () => {
       expect(typeof internals(det).rng).toBe('number');
       expect(typeof internals(det).idRng).toBe('number');
       play(det, 10);
+      // With entropy of its own it is a server game, which asks what a server game asks.
+      const twin = determinize(view, fill, cards(), 7, B);
+      expect(internals(twin)).toEqual({ ...internals(det), ...seedStreams(7, B) });
+      play(twin, 10);
       done++;
     });
     expect(done).toBeGreaterThan(5);

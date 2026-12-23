@@ -27,7 +27,7 @@ import {
   type Tier1,
 } from '@optcg/ai';
 import type { Action, PlayerId, ProjectedView } from '@optcg/engine';
-import type { GameSession } from '../../session/index.ts';
+import type { SessionPort } from '../../session/index.ts';
 import type { CoachPort } from '../game/ai-client.ts';
 import {
   loadProfile,
@@ -56,7 +56,7 @@ export interface CoachHost {
   /** A lethal puzzle from a review flag (no background checks). */
   readonly puzzle: boolean;
   readonly cards: Map<string, Card>;
-  readonly session: GameSession;
+  readonly session: SessionPort;
   myDecision(): boolean;
   announce(text: string): void;
   /** Re-render. Never calls `Coach.sync`. */

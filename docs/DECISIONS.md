@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-22 — The session port, and a mirror that says when it does not know (friend play)
+
+- **Context:** in a friend game the session is on the server, but the game screen asks a session many things at once: why not, what would this attack do, does this defense hold. The seat's search view can be made into a full position on the device, with a guess for each hidden card.
+- **Decision:** the screen now depends on `SessionPort` (`app/src/session/port.ts`), which `GameSession` and `RemoteSession` (`app/src/friends/`) both implement. `RemoteSession` reads everything from the server's last snapshot, and what the server offers is what is legal. Only the questions go to a mirror (`mirror.ts`): the position with one plain Character (`MIRROR_FILL`, ST01-003) for every hidden card. An answer that rests on such a card being turned up or looked at, or on a shuffle or a random pick, is not given: a preview is null (an attack is "undecided"), a simulation "unavailable". A card drawn in a simulation stays face down.
+- **Engine, two small additions:** `determinize` takes an optional `entropy`, so the mirror is a server game and asks what the server asks (a choice of hidden cards waits for `done`, "choose how to pay" with one way). The mirror passes a fixed public key; the real one never leaves the server. `handleFor` is exported, because a skeleton has no projection keys and the mirror's handles must be put back into the server's. No game plays or hashes differently, so `ENGINE_VERSION` stays.
+- **Rejected:** asking the server each question (a round trip for every hover); a mirror without entropy (its previews differed from the server's exactly at those choices); two mirrors with other fills, compared (they can agree and both be wrong).
+
 ## 2026-12-22 — `reduce` never writes into the state it is given (engine)
 
 - **Context:** a K.O. in battle wrote `targetKOd` onto the battle object, which the state before may share when a question came in between (a replacement was offered). A checkpoint kept that mark, and so did a live game after a `preview`, while a replay never has it. A friend game is rebuilt from its record after every sleep, so the two could have parted.

@@ -19,6 +19,7 @@ import {
   GameSession,
   newIntentId,
   type Move,
+  type SessionPort,
   type SessionRecord,
   type Start,
 } from '../../session/index.ts';
@@ -300,7 +301,7 @@ function visibleCardIds(v: ProjectedView): Set<string> {
 }
 
 export class GameController {
-  readonly session: GameSession;
+  readonly session: SessionPort;
   readonly cards: Map<string, Card>;
   readonly config: GameConfig;
   /** A restored board to look at: nothing can be played (review Study). */

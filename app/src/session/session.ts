@@ -40,6 +40,7 @@ import {
   type ScenarioSpec,
   type SearchView,
 } from '@optcg/engine';
+import type { SessionPort } from './port.ts';
 import { assignSlots, type Slots } from './slots.ts';
 
 export const CHECKPOINT_EVERY = 20;
@@ -104,7 +105,7 @@ let intentCounter = 0;
 export const newIntentId = (): string =>
   `i${Date.now().toString(36)}${(intentCounter++).toString(36)}`;
 
-export class GameSession {
+export class GameSession implements SessionPort {
   readonly cards: CardLookup;
   private record: SessionRecord;
   private state: GameState;
@@ -144,6 +145,15 @@ export class GameSession {
     for (const a of rec.actions) s.applyEngine(a, rec.auto.includes(s.record.actions.length));
     s.record = { ...s.record, rewinds: rec.rewinds.slice() };
     return s;
+  }
+
+  /**
+   * A session that holds a position and nothing else: no record, no log, no way to act. Only for
+   * questions about that position (`view`, `whyNot`, `preview`, `simulate`, `optionalCostPayable`,
+   * `pendingLifeCard`), which friend play asks of a stand-in for a game held elsewhere.
+   */
+  static mirror(cards: CardLookup, state: GameState): GameSession {
+    return Object.assign(Object.create(GameSession.prototype) as GameSession, { cards, state });
   }
 
   // -------------------------------------------------------------------------------------------
