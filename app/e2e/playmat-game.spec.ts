@@ -356,35 +356,50 @@ const ATTACKED = {
   },
 };
 
+const IPAD = { width: 1194, height: 834 };
+async function stopAndTrigger(page: Page, finger: boolean) {
+  const me = new Player(page, finger);
+  const spec = Buffer.from(JSON.stringify(ATTACKED)).toString('base64url');
+  await openMat(page, `scenario=json:${spec}&speed=4`, IPAD);
+  // (A tap shows the hand until it is hidden again; with a mouse R is held.)
+  const reveal = async () => {
+    if (finger) return me.press(page.locator('.hand-veil'));
+    await page.keyboard.up('r');
+    await page.keyboard.down('r');
+  };
+
+  expect(await nextDecision(page)).toBe('main');
+  await me.attack();
+  expect(await nextDecision(page)).toMatch(/block|counter/);
+  await reveal();
+  await expect(page.locator(LIT_HAND)).toHaveCount(1);
+  await me.defend();
+  expect([...me.did]).toContain('counter');
+  await me.look();
+
+  expect(await nextDecision(page)).toBe('main');
+  await me.attack();
+  // (Straight to the hit: with an empty hand there is nothing to answer it with.)
+  expect(await nextDecision(page)).toBe('trigger');
+  await reveal();
+  await me.answer('trigger');
+  expect([...me.did]).toContain('trigger');
+  // It drew its card: that hand was empty. (The board has turned back to Player 2.)
+  await expect(page.getByRole('button', { name: 'Player 1’s hand, 1 card' })).toBeVisible();
+  await me.look();
+}
+
+test('by mouse: a Counter stops one attack, and the next one turns up a [Trigger]', async ({
+  page,
+}) => {
+  await stopAndTrigger(page, false);
+});
+
 test.describe('by finger, on an 11-inch iPad held sideways', () => {
-  const size = { width: 1194, height: 834 };
-  test.use({ hasTouch: true, isMobile: true, viewport: size, screen: size });
+  test.use({ hasTouch: true, isMobile: true, viewport: IPAD, screen: IPAD });
 
   test('a Counter stops one attack, and the next one turns up a [Trigger]', async ({ page }) => {
-    const me = new Player(page, true);
-    const spec = Buffer.from(JSON.stringify(ATTACKED)).toString('base64url');
-    await openMat(page, `scenario=json:${spec}&speed=4`, size);
-    const veil = page.locator('.hand-veil');
-
-    expect(await nextDecision(page)).toBe('main');
-    await me.attack();
-    expect(await nextDecision(page)).toMatch(/block|counter/);
-    await me.press(veil);
-    await expect(page.locator(LIT_HAND)).toHaveCount(1);
-    await me.defend();
-    expect([...me.did]).toContain('counter');
-    await me.look();
-
-    expect(await nextDecision(page)).toBe('main');
-    await me.attack();
-    // (Straight to the hit: with an empty hand there is nothing to answer it with.)
-    expect(await nextDecision(page)).toBe('trigger');
-    await me.press(veil);
-    await me.answer('trigger');
-    expect([...me.did]).toContain('trigger');
-    // It drew its card: that hand was empty. (The board has turned back to Player 2.)
-    await expect(page.getByRole('button', { name: 'Player 1’s hand, 1 card' })).toBeVisible();
-    await me.look();
+    await stopAndTrigger(page, true);
   });
 });
 
