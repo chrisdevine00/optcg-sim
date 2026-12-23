@@ -4,7 +4,7 @@
  * first in the DOM so Tab reaches it right after the hand (accessibility.md §3.1).
  */
 import { useLayoutEffect, useRef, useState } from 'react';
-import type { LogLine, Names } from '../game/text.ts';
+import { tag, type LogLine, type Names } from '../game/text.ts';
 import { Arrows, spokenArrows } from '../arrows.tsx';
 
 export const DISCLAIMER_SHORT =
@@ -180,7 +180,7 @@ export function GameLog({
               <li key={i} className={`log-row ${l.auto ? 'auto' : ''}`}>
                 {l.actor && (
                   <span className={`chip actor ${l.actor === names.me ? 'you' : 'opp'}`}>
-                    {names.hotseat ? names.player[l.actor] : l.actor === names.me ? 'You' : 'Opp'}
+                    {tag(names, l.actor)}
                   </span>
                 )}
                 <span

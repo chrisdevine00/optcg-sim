@@ -22,6 +22,7 @@ import { snapshotFor } from '../../../server/src/snapshot.ts';
 import { RemoteSession } from '../../src/friends/remote-session.ts';
 import { GameSession, type Start } from '../../src/session/index.ts';
 import { cardMap, lookup, metaDecks } from '../support.ts';
+import { FakeSocket } from './fake-socket.ts';
 
 export const SEATS = ['p1', 'p2'] as const;
 export const other = (p: PlayerId): PlayerId => (p === 'p1' ? 'p2' : 'p1');
@@ -94,7 +95,7 @@ const keyOf = ({ player: _p, intentId: _i, ...a }: Action) =>
 
 /**
  * The server's room as its two clients meet it (`GameRoom` in server/src/game-room.ts: `hello`, `act`,
- * `askRewind`, `answerRewind`), without storage, clocks or rematches. Nothing a client sends is
+ * `askRewind`, `answerRewind`, `end`, `rematch`), without storage or clocks. Nothing a client sends is
  * answered until `take`. While a seat is `drop`ped nothing reaches it, and what it sends is lost.
  */
 export class Room {
@@ -102,14 +103,17 @@ export class Room {
   /** Everything each client sent, answered or not. */
   readonly sent: Record<PlayerId, GameClientMsg[]> = { p1: [], p2: [] };
   readonly remote: Record<PlayerId, RemoteSession>;
-  private readonly inbox: Record<PlayerId, GameClientMsg[]> = { p1: [], p2: [] };
-  private readonly gone = new Set<PlayerId>();
+  protected readonly inbox: Record<PlayerId, GameClientMsg[]> = { p1: [], p2: [] };
+  protected readonly gone = new Set<PlayerId>();
   private intents: Record<PlayerId, { id: string; at: number; action: string }[]> = {
     p1: [],
     p2: [],
   };
   private readonly undone: Record<PlayerId, Set<string>> = { p1: new Set(), p2: new Set() };
   private asker: PlayerId | null = null;
+  /** How the game ended, if not by its rules. */
+  private ended: GameServerMsg | null = null;
+  private readonly rematch = new Set<PlayerId>();
 
   constructor(game: GameSession | Start) {
     this.game = game instanceof GameSession ? game : new GameSession(lookup, game, HUMANS);
@@ -133,14 +137,28 @@ export class Room {
   /** Where the game stands: its state, and once it is over how it ended. */
   show(seat: PlayerId): void {
     this.tell(seat, { t: 'state', seat, snapshot: snapshotFor(this.game, seat, NAMES) });
-    if (this.game.decider() === null) this.tell(seat, this.overMsg());
+    if (this.isOver()) this.tell(seat, this.overMsg());
   }
   showAll(): void {
     for (const seat of SEATS)
       this.tell(seat, { t: 'state', seat, snapshot: snapshotFor(this.game, seat, NAMES) });
-    if (this.game.decider() === null) for (const seat of SEATS) this.tell(seat, this.overMsg());
+    if (this.isOver()) for (const seat of SEATS) this.tell(seat, this.overMsg());
+  }
+  private isOver(): boolean {
+    return !!this.ended || this.game.decider() === null;
+  }
+  /** Ends it for both: by a player, or since a new build cannot play it on. */
+  finish(reason: 'ended' | 'updated'): void {
+    this.ended = {
+      t: 'over',
+      result: { draw: 'bothLost' },
+      reason,
+      record: this.game.exportRecord(),
+    };
+    for (const seat of SEATS) this.tell(seat, this.ended);
   }
   private overMsg(): GameServerMsg {
+    if (this.ended) return this.ended;
     const result = this.game.view('p1').result!;
     return { t: 'over', result, reason: 'rules', record: this.game.exportRecord() };
   }
@@ -176,14 +194,14 @@ export class Room {
       if (this.asker) this.tell(seat, { t: 'rewind-asked', by: NAMES[this.asker] });
     } else if (msg.t === 'act') this.act(seat, msg);
     else if (msg.t === 'rewind-ask') {
-      if (this.game.decider() === null) return this.tell(seat, refusal('over'));
+      if (this.isOver()) return this.tell(seat, refusal('over'));
       if (this.asker) return this.tell(seat, { t: 'rewind-asked', by: NAMES[this.asker] });
       if (!this.game.moves().some((m) => m.player === seat && !m.auto))
         return this.tell(seat, refusal('no-rewind'));
       this.asker = seat;
       this.tell(other(seat), { t: 'rewind-asked', by: NAMES[seat] });
     } else if (msg.t === 'rewind-answer') {
-      if (this.game.decider() === null) return this.tell(seat, refusal('over'));
+      if (this.isOver()) return this.tell(seat, refusal('over'));
       if (!this.asker) {
         this.tell(seat, refusal('stale'));
         return this.show(seat);
@@ -192,6 +210,11 @@ export class Room {
       if (msg.accept) return this.rewind(this.asker);
       this.asker = null;
       for (const p of SEATS) this.tell(p, { t: 'rewind-answered', accept: false });
+    } else if (msg.t === 'end') this.finish('ended');
+    else if (msg.t === 'rematch') {
+      this.rematch.add(seat);
+      if (this.rematch.size === 2)
+        for (const p of SEATS) this.tell(p, { t: 'rematch-ready', game: 'game-2' });
     } else throw new Error(`The test room does not take ${msg.t}.`);
   }
 
@@ -200,7 +223,7 @@ export class Room {
     // A resend of an applied act.
     const applied = this.intents[seat].find((x) => x.id === intentId && x.at === at);
     if (applied?.action === keyOf(action)) return this.show(seat);
-    if (game.decider() === null) return this.tell(seat, refusal('over'));
+    if (this.isOver()) return this.tell(seat, refusal('over'));
     if (at !== game.actionCount || this.undone[seat].has(intentId)) {
       this.tell(seat, refusal('stale'));
       return this.show(seat);
@@ -227,6 +250,43 @@ export class Room {
       this.tell(p, { t: 'rewind-answered', accept: true });
     }
     this.showAll();
+  }
+}
+
+/**
+ * A room whose clients can also be at the other end of a `FakeSocket`. A seat without one still has its
+ * plain `remote`. As in `Room`, nothing a client sends is answered until `take`.
+ */
+export class SocketRoom extends Room {
+  private readonly sockets: Partial<Record<PlayerId, FakeSocket>> = {};
+
+  /** Takes the last socket opened as `seat`'s: it opens, and its `hello` waits for `take`. */
+  join(seat: PlayerId): FakeSocket {
+    const ws = FakeSocket.last;
+    this.sockets[seat] = ws;
+    this.gone.delete(seat);
+    this.inbox[seat].length = 0;
+    ws.onsend = (data) => {
+      if (data === 'ping') return ws.say('pong');
+      const msg = JSON.parse(data) as GameClientMsg;
+      this.sent[seat].push(msg);
+      this.inbox[seat].push(msg);
+    };
+    ws.open();
+    return ws;
+  }
+  override tell(seat: PlayerId, msg: GameServerMsg): void {
+    // (`Room` shows the game before there is any socket.)
+    const ws = this.sockets?.[seat];
+    if (!ws) super.tell(seat, msg);
+    else if (!this.gone.has(seat)) ws.say(msg);
+  }
+  override drop(seat: PlayerId): void {
+    super.drop(seat);
+    this.sockets[seat]?.break();
+  }
+  takeAll(seat: PlayerId): void {
+    while (this.take(seat));
   }
 }
 

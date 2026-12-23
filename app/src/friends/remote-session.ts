@@ -145,6 +145,7 @@ export class RemoteSession implements SessionPort {
         break;
       case 'over':
         this.over = msg;
+        if (this.snapshot) this.snapshot = ended(this.snapshot, msg);
         this.dropMove();
         this.waiting = null;
         this.ask = null;
@@ -178,7 +179,7 @@ export class RemoteSession implements SessionPort {
       this.waiting = null;
       this.ask = null;
     }
-    this.snapshot = snapshot;
+    this.snapshot = this.over ? ended(snapshot, this.over) : snapshot;
     this.mirrored = undefined;
     this.behind = false;
     // A late `stale` can be about something sent before it.
@@ -264,8 +265,7 @@ export class RemoteSession implements SessionPort {
   ): ApplyResult {
     this.mine(player);
     if (this.over || this.cancelled) return { ok: false, error: 'The game is over.' };
-    if (!this.snapshot || this.unanswered || this.behind)
-      return { ok: false, error: 'Waiting for the server.' };
+    if (this.busy) return { ok: false, error: 'Waiting for the server.' };
     const move: Sending = { intentId, rest: actions, last: null };
     const next = this.nextOf(move);
     if (next === 'end') return { ok: true };
@@ -361,6 +361,27 @@ export class RemoteSession implements SessionPort {
   private passedBy({ intentId, last }: Sending): boolean {
     return this.state().log.moves.some(
       (m) => m.end > last!.at && !m.auto && (m.intentId !== intentId || m.player !== this.seat),
+    );
+  }
+
+  /**
+   * No act can be sent now: one is on its way, or was refused and the position it met is not known yet.
+   */
+  get busy(): boolean {
+    return !this.snapshot || this.unanswered !== null || this.behind;
+  }
+
+  /**
+   * The choice being asked has picks in it already, which are kept: the player made them before a reload.
+   * Only a pick that leaves its choice open has nothing in the log.
+   */
+  get picksKept(): boolean {
+    const { log, view, actionCount } = this.state();
+    return (
+      view.decision?.kind === 'choose' &&
+      view.decision.player === this.seat &&
+      log.moves.at(-1)?.player === this.seat &&
+      log.events[actionCount - 1]?.length === 0
     );
   }
 
@@ -539,6 +560,15 @@ export class RemoteSession implements SessionPort {
     return unavailable('actionsSince');
   }
 }
+
+/**
+ * A game that was ended, by a player or an update, is not over by its rules, so the server's view of it
+ * still asks for a move. Here it has the result and asks nothing.
+ */
+const ended = (snapshot: SeatSnapshot, { result }: Server<'over'>): SeatSnapshot =>
+  snapshot.view.result
+    ? snapshot
+    : { ...snapshot, view: { ...snapshot.view, result, decision: null, actions: [] } };
 
 /** The last move, told from any other: one made again after a rewind has another `intentId`. */
 const lastMove = (moves: SeatSnapshot['log']['moves']): string =>

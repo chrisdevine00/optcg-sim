@@ -1068,6 +1068,24 @@ describe('the extra done', () => {
     }
   });
 
+  it('knows of picks that were made already, also after a reload', () => {
+    for (const [n, left] of [
+      [1, ['done']],
+      [2, ['pick', 'done']],
+    ] as const) {
+      const { room, seat, remote } = asking(n);
+      expect(remote.picksKept).toBe(false);
+      room.game.apply(seat, picks(room.game, seat)[0]!, 'pick');
+      room.show(seat);
+      expect(remote.picksKept).toBe(true);
+      const offered = remote.view(seat).actions.filter((a) => a.type !== 'concede');
+      expect(offered.map((a) => a.type)).toEqual(left);
+      remote.apply(seat, offered.at(-1)!);
+      while (room.take(seat));
+      expect(remote.picksKept).toBe(false);
+    }
+  });
+
   it('does so for one pick alone, and not while more can be picked', () => {
     const one = asking(1);
     one.remote.apply(one.seat, picks(one.room.game, one.seat)[0]!, 'pick');
@@ -1544,6 +1562,42 @@ describe('around the game', () => {
     expect(room.sent[seat]).toHaveLength(1);
     room.tell(seat, { t: 'rematch-ready', game: 'game-2' });
     expect(remote.rematch).toBe('game-2');
+  });
+
+  it('a game that was ended is over in the view too, and asks nothing more', () => {
+    const { room, seat, remote } = roomAt(6, atMain());
+    const over = {
+      t: 'over',
+      result: { draw: 'bothLost' },
+      reason: 'ended',
+      record: room.game.exportRecord(),
+    } as const;
+    room.tell(seat, over);
+    const ended = {
+      ...wire(room.game.view(seat)),
+      result: over.result,
+      decision: null,
+      actions: [],
+    };
+    expect(remote.view(seat)).toEqual(ended);
+    expect(remote.view(seat)).toBe(remote.view(seat));
+    // A player who comes back is sent the state first.
+    room.show(seat);
+    expect(remote.view(seat)).toEqual(ended);
+  });
+
+  it('is busy while an act is on its way, and until the position it was refused at is known', () => {
+    const { room, seat, remote } = roomAt(6, atMain());
+    expect(remote.busy).toBe(false);
+    remote.apply(
+      seat,
+      remote.view(seat).actions.find((a) => a.type === 'giveDon')!,
+    );
+    expect(remote.busy).toBe(true);
+    room.tell(seat, refusal('stale'));
+    expect(remote.busy).toBe(true);
+    room.show(seat);
+    expect(remote.busy).toBe(false);
   });
 
   it('a move that wins the game is not said to have stopped', () => {

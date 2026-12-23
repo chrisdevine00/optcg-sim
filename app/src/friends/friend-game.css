@@ -1,0 +1,52 @@
+/* The friend game's own parts (FriendGame.tsx). They come with it, not with the Play page. */
+.friend-game {
+  display: contents;
+}
+/* A move that takes long: what was pressed waits, and pressing again does nothing. */
+.friend-game[data-slow] :is(.dec-foot, .actionbar) {
+  opacity: 0.55;
+}
+.friend-banner {
+  box-sizing: border-box;
+  padding: 8px 12px;
+  background: var(--color-surface-3);
+  border-top: 2px solid var(--color-opponent);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.friend-banner[data-empty] {
+  padding: 0;
+  border: 0;
+}
+.friend-banner p {
+  margin: 0;
+}
+.friend-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.friend-buttons .btn {
+  flex: 1 1 0;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.friend-wait {
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 16px;
+  text-align: center;
+}
+.friend-wait h1 {
+  margin: 0;
+}
+.friend-wait .friend-banner {
+  border-radius: var(--radius-3);
+  max-width: 420px;
+}

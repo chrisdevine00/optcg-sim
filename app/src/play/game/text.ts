@@ -18,24 +18,31 @@ export interface Names {
   /** Display names; in a game against the AI, the opponent is its Leader's name. */
   player: Record<PlayerId, string>;
   hotseat: boolean;
+  /** A friend game: you are "You", and the other player is called by name. */
+  friend?: boolean;
 }
 
 export const other = (p: PlayerId): PlayerId => (p === 'p1' ? 'p2' : 'p1');
+
+/** The player across the table, at the start of a phrase: their name in a friend game. */
+export const opponent = (names: Names): string =>
+  names.friend ? names.player[other(names.me)] : 'Opponent';
 
 export function cardName(cards: CardMap, id: string | null | undefined): string {
   if (!id) return 'a card';
   return cards.get(id)?.name ?? id;
 }
 
-/** "You" / "Opp" for the actor tag; player names in hotseat. */
+/** "You" / "Opp" for the actor tag; player names in hotseat, and the other player's in a friend game. */
 export function tag(names: Names, p: PlayerId): string {
   if (names.hotseat) return names.player[p];
-  return p === names.me ? 'You' : 'Opp';
+  return p === names.me ? 'You' : names.friend ? names.player[p] : 'Opp';
 }
 
 export function whose(names: Names, p: PlayerId, capital = false): string {
   if (names.hotseat) return `${names.player[p]}’s`;
   if (p === names.me) return capital ? 'Your' : 'your';
+  if (names.friend) return `${names.player[p]}’s`;
   return capital ? 'Their' : 'their';
 }
 
@@ -372,7 +379,7 @@ export function describeMove(
             ? ctx.names.player[lineActor]
             : lineActor === ctx.names.me
               ? 'You'
-              : 'Opponent';
+              : opponent(ctx.names);
           bits.push(`${who} cannot draw with effects`);
         } else if (e.byEffect && typeof e.card === 'string') {
           const what = modifierWords(e);
@@ -579,7 +586,7 @@ export function winnerWords(names: Names, winner: PlayerId): string {
 
 export function resultReason(reason: string | undefined, winner: PlayerId, names: Names): string {
   const loser = other(winner);
-  const who = names.hotseat ? names.player[loser] + '’s' : loser === names.me ? 'Your' : 'Their';
+  const who = whose(names, loser, true);
   switch (reason) {
     case 'deck out':
       return `${who} deck ran out (CR 9-2-1-2).`;
@@ -591,7 +598,7 @@ export function resultReason(reason: string | undefined, winner: PlayerId, names
         ? `${names.player[loser]} conceded.`
         : loser === names.me
           ? 'You conceded.'
-          : 'Your opponent conceded.';
+          : `${names.friend ? names.player[loser] : 'Your opponent'} conceded.`;
     case 'card effect':
       return 'A card effect won the game.';
     default:
@@ -662,6 +669,6 @@ export function statusSummary(view: PlayerView, names: Names, phaseWords: string
     const rested = z.characters.filter((c) => c.rested).length;
     return `${z.life.length} Life, ${z.hand.length} ${z.hand.length === 1 ? 'card' : 'cards'} in hand, ${d.active} of ${d.active + d.rested + d.given} DON!! active, ${z.characters.length} Characters${rested ? `, ${rested} rested` : ''}`;
   };
-  const who = names.hotseat ? names.player[op] : 'Opponent';
+  const who = names.hotseat ? names.player[op] : opponent(names);
   return `Turn ${view.turn.number}, ${phaseWords}. You: ${side(me)}. ${who}: ${side(op)}.`;
 }

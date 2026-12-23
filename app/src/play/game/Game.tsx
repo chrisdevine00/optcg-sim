@@ -35,10 +35,12 @@ import {
   donIntent,
   giveOne,
   isTall,
+  noneLabel,
   pickState,
   type FloatAt,
   resetDonIntent,
   stagedActions,
+  takeLabel,
   toggleCounter,
 } from '../rail/Decision.tsx';
 import { GameLog, RailHeader } from '../rail/Rail.tsx';
@@ -54,7 +56,7 @@ import { Arrows, spokenArrows } from '../arrows.tsx';
 import '../play.css';
 import '../fx.css';
 import { legalOf } from './legal.ts';
-import { cardName, num, other, statusSummary, winnerWords } from './text.ts';
+import { cardName, num, opponent, other, statusSummary, winnerWords } from './text.ts';
 import { NO_STAGING, type G, type Staging, type UiMode } from './ui.ts';
 import { confirmWaste } from './unpayable.ts';
 import { CardDock, type DockState } from './Dock.tsx';
@@ -192,6 +194,7 @@ export function Game({
   midCaption,
   tutorialSlot,
   drillSlot,
+  friendSlot,
 }: {
   ctl: GameController;
   onNewGame: () => void;
@@ -219,6 +222,8 @@ export function Game({
    * lethal"), shown above the decision like the tutorial's step card, without the tutorial's limits.
    */
   drillSlot?: React.ReactNode;
+  /** A friend game's banner (friends/FriendBanner.tsx), at the foot of the log, and its height. */
+  friendSlot?: { node: React.ReactNode; height: number };
 }) {
   useSyncExternalStore(ctl.subscribe, ctl.getVersion);
   useFocusRescue();
@@ -234,7 +239,7 @@ export function Game({
   const legal = legalOf({ ...view, actions: ctl.actions() }, mine);
   const names = ctl.names();
   const cards = ctl.cards;
-  const decisionKey = `${ctl.session.actionCount}|${view.decision?.kind ?? ''}|${view.decision?.player ?? ''}|${me}`;
+  const decisionKey = `${ctl.session.actionCount}|${view.decision?.kind ?? ''}|${view.decision?.player ?? ''}|${me}|${ctl.landing}`;
   // ---------------- Hands-on table (chores.ts; owner, 2026-12-07) ----------------
   // While steps by hand are pending the board shows the table as it was before them, offers no
   // decision, and the chore bar takes the decision panel's place.
@@ -469,6 +474,8 @@ export function Game({
     run();
   }
   function openRewindList() {
+    // A friend is asked to let you go back to your last decision: there is no list to choose from.
+    if (ctl.friend) return requestRewind(() => ctl.rewindMove());
     if (!ctl.canRewind()) return requestRewind(() => undefined);
     rememberFocus();
     setDialog({ kind: 'rewind' });
@@ -514,7 +521,7 @@ export function Game({
       turn: ownTurn(view),
       mine: view.turn.activePlayer === me,
     };
-  const donMathOn = !ctl.hotseat && ctl.coach.profile.donMath;
+  const donMathOn = !ctl.hotseat && !ctl.friend && ctl.coach.profile.donMath;
   const donMathTag = (target: string): string | null => {
     const tp = cardOf(target)?.power ?? 0;
     const need = (attacker: string): number | null => {
@@ -1018,6 +1025,7 @@ export function Game({
       !e.ctrlKey &&
       !e.metaKey &&
       !ctl.hotseat &&
+      !ctl.friend &&
       !ctl.readOnly &&
       !ctl.config.tutorial &&
       (key === 'l' || key === 'L' || key === 'c' || key === 'C' || key === 'h' || key === 'H')
@@ -1110,6 +1118,8 @@ export function Game({
       }
     }
 
+    // A friend game has no AI to skip, pause, pace or explain.
+    if (ctl.friend && 'sSkK.[]wW'.includes(key)) return;
     switch (key) {
       case 'p':
       case 'P':
@@ -1294,7 +1304,7 @@ export function Game({
         : ` You have ${opts.size} Counter ${opts.size === 1 ? 'card' : 'cards'} worth ${worth}.`
       : '';
     ctl.alert(
-      `${nameOf(b.attacker)} attacks ${target}. ${nameOf(b.attacker)} ${n.ap}, ${target} ${n.tp}. ${n.hits ? `You need ${n.need} to stop it.` : 'It fails as things stand.'}${hand} Plan your defense.`,
+      `${nameOf(b.attacker)} attacks ${target}. ${nameOf(b.attacker)} ${n.ap}, ${target} ${n.tp}. ${!n.known ? 'The result can’t be worked out here.' : n.hits ? `You need ${n.need} to stop it.` : 'It fails as things stand.'}${n.known || kind === 'counter' ? hand : ''} Plan your defense.`,
     );
   });
 
@@ -1840,7 +1850,7 @@ export function Game({
   const turnWords =
     view.turn.phase === 'setup'
       ? 'Setup'
-      : `Turn ${view.turn.number} · ${names.hotseat ? `${names.player[view.turn.activePlayer]}’s turn` : view.turn.activePlayer === me ? 'Your turn' : 'Opponent’s turn'}${view.turn.extra ? ' (extra turn)' : ''}`;
+      : `Turn ${view.turn.number} · ${names.hotseat ? `${names.player[view.turn.activePlayer]}’s turn` : view.turn.activePlayer === me ? 'Your turn' : `${opponent(names)}’s turn`}${view.turn.extra ? ' (extra turn)' : ''}`;
   const midline = (
     <button
       type="button"
@@ -1862,7 +1872,7 @@ export function Game({
               ? `${names.player[view.turn.activePlayer]}’s turn`
               : view.turn.activePlayer === me
                 ? 'Your turn'
-                : 'Opponent’s turn'}
+                : `${opponent(names)}’s turn`}
         </span>
         {view.turn.phase !== 'setup' && <span className="turn-no">Turn {view.turn.number}</span>}
       </span>
@@ -1916,7 +1926,7 @@ export function Game({
   const banner = result
     ? 'winner' in result
       ? `${result.winner === me && !names.hotseat ? 'You win' : `${names.player[result.winner]} wins`} · Turn ${view.turn.number}`
-      : `Draw · Turn ${view.turn.number}`
+      : `${ctl.ended ? 'Game ended' : 'Draw'} · Turn ${view.turn.number}`
     : null;
   const cap = midCaption?.() ?? null;
   const boardLabel = `Game board, turn ${view.turn.number}, ${view.turn.activePlayer === me ? 'your' : 'opponent’s'} ${view.turn.phase === 'main' && view.battle ? 'battle' : view.turn.phase} phase${ctl.readOnly ? ', read-only' : ''}`;
@@ -1937,7 +1947,13 @@ export function Game({
   // narrow or short (tablet, hand peek) there is no coach and the L key speaks its answer only.
   const coach = ctl.coach;
   const coachRoom =
-    L.supported && rail.logW >= 320 && !L.short && !ctl.hotseat && !ctl.readOnly && !tutorialOn;
+    L.supported &&
+    rail.logW >= 320 &&
+    !L.short &&
+    !ctl.hotseat &&
+    !ctl.friend &&
+    !ctl.readOnly &&
+    !tutorialOn;
   const idleMain =
     mine && kind === 'main' && ui.kind === 'idle' && !view.battle && !view.result && !owed;
   const cmode: CoachMode =
@@ -1982,6 +1998,10 @@ export function Game({
     coachTop = decTop0 - STRIP_H;
     logH = tall ? tickerH : coachTop - logTop;
   }
+  // A friend game's banner takes the foot of the log, never the board or the decision panel.
+  const friendTop = logTop + logH;
+  const friendH = friendSlot?.height ?? 0;
+  logH = Math.max(0, logH - friendH);
   const logTicker = rail.stacked ? cmode === 'tall' : geomTall || cmode === 'tall';
 
   // The dock avoids the focused element, the battle's cards and every lit card (UX-V11).
@@ -2053,7 +2073,7 @@ export function Game({
                   {
                     label:
                       lookPick.chosen.length === 0 && lookPick.min === 0
-                        ? 'Take none'
+                        ? noneLabel(g, 'Take none')
                         : 'Confirm choice',
                     onClick: () => commitPicks(g),
                     disabled: !lookPick.ready,
@@ -2120,7 +2140,9 @@ export function Game({
           : null;
 
   // The preview's one place is in the rail, never over the board (layout.ts `dock`).
-  const dockRect = shown ? L.dock : null;
+  // Above a friend game's banner.
+  const dockH = friendH ? Math.max(160, rail.y + friendTop - friendH - L.dock.y) : L.dock.h;
+  const dockRect = shown ? { ...L.dock, h: Math.min(L.dock.h, dockH) } : null;
 
   // WCAG 1.4.13 hoverable (M10 W5-1): a hover preview stays open while the pointer is inside its box, so
   // the pointer can travel from the card onto it. The dock itself takes no pointer events (it sits over
@@ -2252,7 +2274,7 @@ export function Game({
       parts={parts}
       focusSignal={focusSignal}
       bodyHidden={cmode === 'tall' && !rail.stacked}
-      {...(!tutorialOn && !ctl.hotseat && !ctl.readOnly
+      {...(!tutorialOn && !ctl.hotseat && !ctl.friend && !ctl.readOnly
         ? {
             ...(blunderCommitLabel(g) !== undefined ? { commitLabel: blunderCommitLabel(g)! } : {}),
             ...(ctl.blunder.note ? { commitDescribedBy: BLUNDER_NOTE_ID } : {}),
@@ -2462,7 +2484,10 @@ export function Game({
                     {ctl.toast && (
                       <p
                         className="toast"
-                        style={{ top: (rail.stacked ? (coachH ? coachTop : rail.h) : decTop) - 34 }}
+                        style={{
+                          top:
+                            (rail.stacked ? (coachH ? coachTop : rail.h) : decTop) - friendH - 34,
+                        }}
                         role="status"
                       >
                         {ctl.toast}
@@ -2484,7 +2509,7 @@ export function Game({
                         ticker={logTicker}
                         onLink={() => undefined}
                         onRewindTo={(i) => requestRewind(() => ctl.rewindTo(i))}
-                        canRewind={!view.result && ctl.canRewind()}
+                        canRewind={!view.result && !ctl.friend && ctl.canRewind()}
                         hasWhy={(i) => ctl.whyAt(i) !== null}
                         onWhy={(i) => {
                           rememberFocus();
@@ -2492,6 +2517,11 @@ export function Game({
                         }}
                       />
                     </div>
+                    {friendSlot && (
+                      <div className="friend-slot" style={{ top: friendTop, width: rail.logW }}>
+                        {friendSlot.node}
+                      </div>
+                    )}
                     {coachRoom && (
                       <div
                         inert={
@@ -2529,7 +2559,7 @@ export function Game({
                           ? `${names.player[view.turn.activePlayer]}’s turn`
                           : view.turn.activePlayer === me
                             ? 'Your turn'
-                            : 'Opponent’s turn'
+                            : `${opponent(names)}’s turn`
                   }
                   myTurn={view.turn.activePlayer === me}
                   menuOpen={dialog?.kind === 'menu'}
@@ -2598,7 +2628,9 @@ export function Game({
                   !view.result
                     ? null
                     : !('winner' in view.result)
-                      ? 'Draw'
+                      ? ctl.ended
+                        ? 'Game ended'
+                        : 'Draw'
                       : !names.hotseat && view.result.winner === me
                         ? 'Victory!'
                         : winnerWords(names, view.result.winner)
@@ -2815,15 +2847,17 @@ function ActionBar({
     const s = g.staging;
     const n = defenceNumbers(g, s);
     const staged = !!s.blocker || s.counters.length > 0;
-    const verdict = !n.hits
-      ? 'the attack fails'
-      : n.ap === n.tp
-        ? 'tied: the attacker wins'
-        : 'still hits';
+    const verdict = !n.known
+      ? 'the result can’t be worked out here'
+      : !n.hits
+        ? 'the attack fails'
+        : n.ap === n.tp
+          ? 'tied: the attacker wins'
+          : 'still hits';
     // Counters that do not stop the attack yet: say how much more it takes and that more cards can
     // be added (owner, 2026-12-05: "Confirm Counter" after one card read as the only way on, and
     // sent a defence that saved nothing). The commit is then last, and says "anyway".
-    const short = staged && n.hits && s.counters.length > 0 && !s.blocker;
+    const short = n.known && staged && n.hits && s.counters.length > 0 && !s.blocker;
     note = short
       ? `${num(n.tp)} vs ${num(n.ap)}: ${verdict} · +${num(n.need)} more stops it: tap another lit card`
       : `${num(n.tp)} vs ${num(n.ap)}: ${verdict}${staged ? '' : ' · tap a lit Blocker or Counter card'}`;
@@ -2835,13 +2869,13 @@ function ActionBar({
           : s.blocker
             ? 'Confirm block'
             : `Confirm Counter +${num(n.total)}`,
-      primary: !n.hits,
+      primary: !n.hits || !n.known,
       id: 'bar-defend',
       run: () => commitDefence(g, s),
     };
     if (staged && !short) items.push(confirm);
     items.push({
-      label: 'Take the hit',
+      label: takeLabel(g, n.known),
       id: 'bar-take-hit',
       run: () => commitDefence(g, NO_STAGING),
     });
@@ -2867,7 +2901,7 @@ function ActionBar({
     const p = pickState(g);
     note = `${g.view.decision?.prompt ?? 'Choose'} · ${p.chosen.length} of ${p.max}`;
     items.push({
-      label: p.chosen.length === 0 && p.min === 0 ? 'Choose none' : 'Confirm choice',
+      label: p.chosen.length === 0 && p.min === 0 ? noneLabel(g, 'Choose none') : 'Confirm choice',
       primary: true,
       id: 'bar-choose',
       ...(p.ready ? { run: () => commitPicks(g) } : { disabled: 'tap a lit card first' }),

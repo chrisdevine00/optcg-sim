@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { certaintyLabel } from '@optcg/ai';
 import type { PlayerId } from '@optcg/engine';
-import type { LogLine } from './text.ts';
+import { opponent, type LogLine } from './text.ts';
 import type { G } from './ui.ts';
 import { TABLE_MODES, getHandsOn, setHandsOn, tableModeOf, withTableMode } from '../handsOn.ts';
 import { lessonName } from '../coach/ExplanationView.tsx';
@@ -43,7 +43,7 @@ export function Dialogs({
     case 'rewind':
       return <RewindList g={g} lines={lines} onClose={onClose} />;
     case 'shortcuts':
-      return <Shortcuts onClose={onClose} />;
+      return <Shortcuts onClose={onClose} friend={g.ctl.friend} />;
     case 'why':
       return <WhyPanel g={g} index={dialog.index} lines={lines} onClose={onClose} />;
     case 'concede':
@@ -167,7 +167,7 @@ function TrashViewer({ g, player, onClose }: { g: G; player: PlayerId; onClose: 
     ? `${g.names.player[player]}’s`
     : player === g.me
       ? 'Your'
-      : 'Opponent’s';
+      : `${opponent(g.names)}’s`;
   const list = trash
     .map((c) => ({ c, card: c.card ? g.cards.get(c.card) : undefined }))
     .filter((x) => filter === 'all' || x.card?.category === filter);
@@ -331,7 +331,10 @@ const KEYS: [string, string][] = [
   ['?', 'This sheet'],
 ];
 
-function Shortcuts({ onClose }: { onClose: () => void }) {
+/** Keys for the AI and for a rewind of one's own: a friend game has neither. */
+const NOT_WITH_FRIENDS = new Set(['S', 'K', 'W', '.', '[ ]', 'R']);
+
+function Shortcuts({ onClose, friend }: { onClose: () => void; friend: boolean }) {
   return (
     <Modal title="Keyboard shortcuts" onClose={onClose} wide>
       <p className="subtle">
@@ -342,12 +345,12 @@ function Shortcuts({ onClose }: { onClose: () => void }) {
       </p>
       <table className="tbl keys-table">
         <tbody>
-          {KEYS.map(([k, d]) => (
+          {KEYS.filter(([k]) => !friend || !NOT_WITH_FRIENDS.has(k)).map(([k, d]) => (
             <tr key={k}>
               <th scope="row">
                 <kbd>{k}</kbd>
               </th>
-              <td>{d}</td>
+              <td>{friend && k.startsWith('U') ? 'Ask to rewind' : d}</td>
             </tr>
           ))}
         </tbody>
@@ -376,17 +379,29 @@ function GameMenu({
     ref.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
   }, []);
   const items: [string, () => void, boolean?][] = [
-    ['Rewind list…', () => setDialog({ kind: 'rewind' }), !g.ctl.canRewind()],
+    ...(g.ctl.friend
+      ? []
+      : [
+          ['Rewind list…', () => setDialog({ kind: 'rewind' }), !g.ctl.canRewind()] as [
+            string,
+            () => void,
+            boolean,
+          ],
+        ]),
     [
-      'Back to my last decision',
+      g.ctl.friend ? 'Ask to rewind' : 'Back to my last decision',
       () => (onClose(), g.requestRewind(() => g.ctl.backToMyLastDecision())),
       !g.ctl.canRewind(),
     ],
-    [
-      'Forward one move',
-      () => (onClose(), g.requestRewind(() => g.ctl.forward())),
-      !g.ctl.session.canForward || !g.ctl.canRewind(),
-    ],
+    ...(g.ctl.friend
+      ? []
+      : [
+          [
+            'Forward one move',
+            () => (onClose(), g.requestRewind(() => g.ctl.forward())),
+            !g.ctl.session.canForward || !g.ctl.canRewind(),
+          ] as [string, () => void, boolean],
+        ]),
     ...(g.ctl.config.mode === 'ai' && !g.ctl.config.tutorial && !g.ctl.readOnly
       ? (TABLE_MODES.map((m) => [
           `${tableModeOf(getHandsOn()) === m.v ? '✓ ' : ''}Table: ${m.label}`,
@@ -399,7 +414,7 @@ function GameMenu({
       : []),
     ['Keyboard shortcuts', () => setDialog({ kind: 'shortcuts' })],
     ['Concede…', () => setDialog({ kind: 'concede' }), !!g.view.result],
-    ['New game', () => (onClose(), g.onNewGame())],
+    [g.ctl.friend ? 'Leave' : 'New game', () => (onClose(), g.onNewGame())],
   ];
   return (
     <>

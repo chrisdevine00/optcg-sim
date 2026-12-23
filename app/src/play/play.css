@@ -1170,6 +1170,13 @@ body:has(.play) {
   border: 1px solid var(--color-line-strong);
   cursor: pointer;
 }
+/* A friend game's banner: it stands on the foot of the log, above a card's preview. */
+.friend-slot {
+  position: absolute;
+  left: 0;
+  transform: translateY(-100%);
+  z-index: var(--z-toast);
+}
 .toast {
   position: absolute;
   left: 8px;
