@@ -97,8 +97,10 @@ export function WatchPanel({
   const [pace, setPace] = useState<Exclude<Speed, 'step'>>(ctl.speed === 'step' ? 0.5 : ctl.speed);
   if (!stepping && ctl.speed !== pace) setPace(ctl.speed as Exclude<Speed, 'step'>);
   useEffect(() => {
-    // Follow the newest decision unless one was picked to read.
-    if (following) listRef.current?.lastElementChild?.scrollIntoView({ block: 'nearest' });
+    // Follow the newest decision unless one was picked to read. The list alone moves: scrollIntoView
+    // would scroll the panel too, and carry its buttons out of sight.
+    const list = listRef.current;
+    if (following && list) list.scrollTop = list.scrollHeight;
   }, [rows.length, following]);
 
   const turn = ctl.session.view('p1').turn;

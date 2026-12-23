@@ -5,6 +5,10 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
+## Live fixes (2026-12-23)
+
+Three fixes and new Study reference pictures, on `main` ahead of the playmat branch (PR 1) and the friend play branch: the deploy's fork check, Step pace, Watch's panel. See `docs/DECISIONS.md`. Both branches merge `main` in; they already hold the same Step pace fix and the same deploy condition.
+
 ## The side panel is a stack (2026-12-22, live)
 
 Pushed to `main` on 2026-12-22 (owner's yes). Design: `docs/superpowers/specs/2026-12-22-rail-stack-design.md`. It touches `Game.tsx`, `Decision.tsx`, `Rail.tsx` and `Dialogs.tsx`, which the playmat branch also changes: whichever merges second takes both sides (playmat mode has no rail, so `railStack` runs only without `L.mat`).
@@ -46,7 +50,8 @@ Goal: two friends play each other over the internet, from one private group link
 - **`main` merged in (2026-12-23):** with its side panel stack. The banner of a friend game has a place in it that can't be minimized or removed (DECISIONS 2026-12-23). The Play route's cap is 218 KB.
 - **Reviewed as a whole (2026-12-23), and its findings fixed** (DECISIONS 2026-12-23 "After the review of the whole branch"): a player whose device sleeps counts as disconnected after 75 seconds, a finished game whose board can't be shown says who won, and the build stamp has a protocol number.
 - **Full local gate on `3ad3a6f3` (2026-12-23), all green:** typecheck, lint, `npm test` 59,700, `test:server` 238, both builds with `check:bundle` (Play 217.1 of 218 KB), `test:e2e:friends` 56, and the main browser suite 937 passed, 161 skipped, 0 failed with `--workers=4` (the default of 7 gives false failures on this Mac under load). Only words in three documents changed after it.
-- **Next here:** merging and pushing wait for the owner's yes.
+- **`main` merged in again (2026-12-23):** the three live fixes (`cef27821`). The Step pace change does not reach a friend game: it has a loop of its own (`FriendController.pump`), with no AI, no Pause and no Step.
+- **Next here:** open as PR 2 (owner's yes, 2026-12-23). Merging it, the Cloudflare setup and any deploy wait for the owner's yes.
 - **Only the owner can do, once it is on `main`:** the steps of the runbook (the Cloudflare account and token, the group's secret, the address), then a game between two real devices (Mac and iPad), with one of them asleep for a while.
 
 ## Design revisions (2026-12-09): slices 3 to 17 done; the owner asked (2026-12-10) for the slices to run without a stop between them

@@ -83,6 +83,30 @@ for (const size of SIZES) {
         .toEqual([]);
     });
 
+    test('Watch: new moves never scroll the buttons away', async ({ page }) => {
+      await serveArt(page);
+      await page.goto(
+        './watch?a=training%3Afranky-base&b=training%3Afranky-gp&ta=rookie&tb=rookie&seed=7&start=1',
+      );
+      const next = page.getByTestId('watch-next');
+      await expect(next).toBeEnabled({ timeout: 30_000 });
+      await readACard(page);
+      for (let i = 0; i < 6; i++) {
+        // By script: a real click would scroll the button back into sight and hide the fault.
+        await next.evaluate((el: HTMLElement) => el.click());
+        await expect(page.locator('.watch-row')).not.toHaveCount(i, { timeout: 30_000 });
+        await expect(next).toBeEnabled({ timeout: 30_000 });
+      }
+      await expect
+        .poll(() => covered(page, ['.watch-title', '.watch-controls button']))
+        .toEqual([]);
+      // The newest decision is still the one in sight in the list.
+      const atEnd = await page
+        .locator('.watch-list')
+        .evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop);
+      expect(atEnd).toBeLessThan(4);
+    });
+
     test('Study: the side panel stays in sight', async ({ page }) => {
       const g = planted()['missed-lethal']!;
       await load(page, [g], `./reviews/${g.id}`);
