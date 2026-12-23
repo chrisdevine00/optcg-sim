@@ -18,9 +18,9 @@ A game screen with no side panel, for touch play on an iPad (DECISIONS 2026-12-2
 
 **Open:**
 - [ ] The iPad check in the iOS Simulator. It waits for Xcode's setup on this Mac. To look at: the safe areas, the default (also with a trackpad), press and hold in Safari (by finger and with a Pencil), scrolling a list under a held finger, and prompts that move after a tap.
-- [ ] The visual baselines: four new ones (screens 16 to 19), and `14-settings`, which is out of date because Settings has the new switch. They need a push; until then the nightly visual job would fail on `14-settings`.
+- [x] The visual baselines, remade on Linux (run 51368773579) and each changed image read: four new ones (screens 16 to 19) and `14-settings` for the new switch. The other 11 changed images come from work already on main: the side panel stack (01, 03, 07, 08; `08-study` failed the nightly of 2026-12-23), the inspector without its Esc hint and the OP-17 name's apostrophe (02), and the P-055 text (12).
 - [ ] The owner's answer: large Android tablets on (as now), or iPads only.
-- [ ] The owner's yes to push and open a PR.
+- [x] Pushed, with a PR open (chrisdevine00/optcg-sim#1, 2026-12-23). Not to be merged before the iPad check.
 - [ ] Friend play passes `playmat` when its route lands.
 
 **Follow-ups, not fixed:**

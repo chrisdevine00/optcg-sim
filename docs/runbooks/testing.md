@@ -113,8 +113,8 @@ push keeps the saved screenshots and axe.
   (`VISUAL=1`).
 - **Playmat mode:** `app/e2e/visual/playmat.spec.ts`, 4 screens (screens 16 to 19: the opening and a
   battle, at 1180x820 and 1024x1473, by touch). It sets its own sizes, so there is one file each, in the
-  `720p` folder. The shipped card backs and DON!! front are aborted there too. Its baselines are not made
-  yet: until the workflow has run, each of the four skips and says so.
+  `720p` folder. The shipped card backs and DON!! front are aborted there too. The first ones
+  are from run 51368773579 (2026-12-23).
 - **Baselines come from Linux only.** Dispatch the "Visual baselines" workflow (`visual-baseline.yml`),
   download the `visual-baselines` artifact (or dispatch with `commit: true` for a PR from the branch
   `visual/baselines`), read every image against `docs/design/principles.md` and the PROMPT's design
