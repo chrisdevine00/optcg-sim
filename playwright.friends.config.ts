@@ -32,8 +32,14 @@ const desktop = (port: number) => ({
 });
 
 const projects = {
-  pages: { name: 'pages', testMatch: /pages\.spec/, use: desktop(PORT) },
-  real: { name: 'real', testMatch: /real\.spec/, use: desktop(REAL_PORT) },
+  pages: {
+    name: 'pages',
+    testMatch: /pages\.spec/,
+    use: desktop(PORT),
+    retries: process.env.CI ? 1 : 0,
+  },
+  // Never again: it would be another game, and what was wrong in the first would pass as flaky.
+  real: { name: 'real', testMatch: /real\.spec/, use: desktop(REAL_PORT), retries: 0 },
 };
 const servers = {
   pages: [site('../.cache/e2e-friends/dist', PORT, 'production', 'https://friends.test')],
@@ -65,7 +71,6 @@ export default defineConfig({
   globalSetup: './app/e2e-friends/global-setup.ts',
   timeout: 60_000,
   fullyParallel: false,
-  retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     trace: 'retain-on-failure',

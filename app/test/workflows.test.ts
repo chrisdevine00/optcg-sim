@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { parse } from 'yaml';
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
@@ -223,6 +223,15 @@ describe('ci.yml runs the friend-play tests', () => {
     const real = jobs['full-games']!.steps!.filter((s) => s.run === 'npm run test:e2e:friends');
     expect(real.map((s) => [s.if, s.env])).toEqual([['always()', { E2E_FRIENDS: 'real' }]]);
     expect(night).not.toContain('CLOUDFLARE');
+  });
+  it('and does not play another game after a failed one', async () => {
+    vi.stubEnv('CI', '1');
+    const { default: config } = await import('../../playwright.friends.config.ts');
+    vi.unstubAllEnvs();
+    expect(config.projects!.map(({ name, retries }) => [name, retries])).toEqual([
+      ['pages', 1],
+      ['real', 0],
+    ]);
   });
   it('builds without a friends server for all other tests', () => {
     expect(read('../../.github/workflows/ci.yml')).not.toContain('VITE_FRIENDS_URL');

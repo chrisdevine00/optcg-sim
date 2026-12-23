@@ -9,15 +9,16 @@
  */
 import { spawn, type ChildProcess } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import { once } from 'node:events';
 import { rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { dataVersion } from '../../scripts/data-version.ts';
-import { CONTROL_PORT, SERVER_PORT } from './ports.ts';
+import { CONTROL_PORT, SERVER_PORT, STATE_FOLDER } from './ports.ts';
 
 const root = resolve(import.meta.dirname, '../..');
-const state = join(root, '.cache/e2e-friends/real-state');
+const state = join(root, STATE_FOLDER);
 const wrangler = join(
   createRequire(import.meta.url).resolve('wrangler/package.json'),
   '../bin/wrangler.js',
@@ -25,6 +26,10 @@ const wrangler = join(
 const secret = `made-up-${randomBytes(16).toString('hex')}`;
 
 let child: ChildProcess | null = null;
+
+/** By itself or by a signal: then it has no exit code. */
+const ended = ({ exitCode, signalCode }: ChildProcess): boolean =>
+  exitCode !== null || signalCode !== null;
 
 const answers = (): Promise<boolean> =>
   fetch(`http://localhost:${SERVER_PORT}/`).then(
@@ -62,7 +67,10 @@ async function start(data = dataVersion()): Promise<void> {
   );
   child = started;
   while (!(await answers())) {
-    if (started.exitCode !== null) throw new Error('wrangler dev has ended');
+    if (ended(started)) {
+      if (child === started) child = null;
+      throw new Error('wrangler dev has ended');
+    }
     await new Promise((done) => setTimeout(done, 100));
   }
 }
@@ -70,7 +78,7 @@ async function start(data = dataVersion()): Promise<void> {
 async function stop(): Promise<void> {
   const stopped = child;
   child = null;
-  if (!stopped || stopped.exitCode !== null) return;
+  if (!stopped || ended(stopped)) return;
   await new Promise((done) => {
     stopped.once('exit', done);
     stopped.kill('SIGTERM');
@@ -79,10 +87,10 @@ async function stop(): Promise<void> {
 
 for (const signal of ['SIGTERM', 'SIGINT'] as const)
   process.on(signal, () => void stop().then(() => process.exit(0)));
+// Whatever else ends this program: wrangler does not stay.
+process.on('exit', () => child?.kill('SIGTERM'));
 
-rmSync(state, { recursive: true, force: true });
-await start();
-createServer((request, response) => {
+const control = createServer((request, response) => {
   const url = new URL(request.url!, 'http://localhost');
   const done =
     url.pathname === '/stop'
@@ -97,4 +105,10 @@ createServer((request, response) => {
       response.end(String(e));
     },
   );
-}).listen(CONTROL_PORT, 'localhost');
+});
+// Before the storage is touched: if another run has one of the ports, this one ends here.
+control.listen(CONTROL_PORT, 'localhost');
+await once(control, 'listening');
+if (await answers()) throw new Error(`Something else answers at port ${SERVER_PORT}`);
+rmSync(state, { recursive: true, force: true });
+await start();
