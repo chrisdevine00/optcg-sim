@@ -8,7 +8,7 @@ import { ENGINE_VERSION } from '@optcg/engine';
 import { navigate } from '../router.tsx';
 import { DeckPick } from './DeckPick.tsx';
 import FriendGame from './FriendGame.tsx';
-import { keepGroup, type AgreedGame, type Group } from './membership.ts';
+import { keepGame, keepGroup, type AgreedGame, type Group } from './membership.ts';
 import { useSavedGame } from './save-friend.ts';
 
 const Saved = lazy(() =>
@@ -52,15 +52,14 @@ export default function FriendGamePage({
       deck={game.deck}
       started={game.started}
       onSeen={(p, n) => {
-        // The deck was for the start.
-        const { deck, ...rest } = game;
-        if (!current || (game.started && seat === p && turn === n)) return;
-        keep({
-          ...rest,
+        if (game.started && seat === p && turn === n) return;
+        const { deck } = game;
+        keepGame(group.secret, gameId, {
           started: true,
           seat: p,
           turn: n,
-          ...(deck ? { deckName: deck.name } : {}),
+          // The deck was for the start.
+          ...(deck ? { deck: undefined, deckName: deck.name } : {}),
         });
       }}
       pick={(link) => (
@@ -75,7 +74,11 @@ export default function FriendGamePage({
         />
       )}
       onGone={saved.leave}
-      onOver={saved.save}
+      onOver={(link) => {
+        saved.save(link);
+        keepGame(group.secret, gameId, { seenEnd: true });
+      }}
+      onClosed={() => keepGame(group.secret, gameId, null)}
       onReview={saved.id ? () => setReviewing(true) : undefined}
       review={
         reviewing &&

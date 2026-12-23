@@ -32,9 +32,9 @@ export class FakeServer {
   game: string | undefined;
   /**
    * `waiting`: a room without a game says nothing to `hello`. `silent`: nor does a slow one. `over`: it
-   * says how it ended.
+   * says how it ended. `gone`: it was deleted.
    */
-  room: 'waiting' | 'playing' | 'silent' | 'over' = 'waiting';
+  room: 'waiting' | 'playing' | 'silent' | 'over' | 'gone' = 'waiting';
   private end: keyof Ends = 'rules';
   /** Every connection ends at once. */
   down = false;
@@ -71,6 +71,8 @@ export class FakeServer {
     this.toGame.push(msg);
     if (msg.t === 'hello' && this.room === 'playing') this.start();
     if (msg.t === 'hello' && this.room === 'over') this.finish(this.end);
+    if (msg.t === 'hello' && this.room === 'gone')
+      this.tellGame({ t: 'refused', code: 'over', message: 'This game is over.' });
     if (msg.t === 'end' && this.room === 'waiting') this.cancel();
   }
 
@@ -85,6 +87,11 @@ export class FakeServer {
     this.game = game;
     const more = { playing: game !== undefined };
     this.members = [member('Ana', more), member('Ben', more)];
+  }
+  /** Its game is over, or called off: the group hears so. */
+  free(): void {
+    this.playing(undefined);
+    this.tellGroup({ t: 'members', members: this.members });
   }
   /** Both decks are in. */
   start(): void {

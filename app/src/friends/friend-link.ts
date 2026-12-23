@@ -508,6 +508,12 @@ export class FriendLink implements FriendHost {
     return session?.names?.[other] ?? this.options.rival ?? 'the other player';
   }
 
+  /** The server has nothing more to say of this game to this device, ever. */
+  get gone(): boolean {
+    const { status, refused } = this.socket;
+    return status === 'stopped' && refused?.code !== 'update-required';
+  }
+
   /** The one line about the two connections that matters most now, and what can be done about it. */
   get banner(): Banner | null {
     const { session, socket } = this;
@@ -518,7 +524,12 @@ export class FriendLink implements FriendHost {
       if (code === 'update-required')
         return say('Update to keep playing', [{ label: 'Reload', primary: true, run: reload }]);
       if (code !== 'over') return say(message);
-      return say(this.over ? 'This game is closed, so there is no rematch.' : 'This game is over.');
+      if (this.over) return say('This game is closed, so there is no rematch.');
+      return say(
+        this.options.started && !session
+          ? 'This game is over, and its result isn’t kept anymore.'
+          : 'This game is over.',
+      );
     }
     if (socket.status === 'lost' || (session && !socket.greeted))
       return say('Connection lost. Trying to reconnect…');

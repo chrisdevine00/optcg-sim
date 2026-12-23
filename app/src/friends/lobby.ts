@@ -30,6 +30,9 @@ export const ELSEWHERE = "You're playing this game on your other device.";
 export const aGame = (format: ChallengeFormat): string =>
   `${format === 'extra' ? 'an' : 'a'} ${FORMATS[format]} game`;
 
+/** It started here, and this device was not shown how it ended. One called off never started. */
+const isUnseen = (game: AgreedGame): boolean => !!game.started && !game.seenEnd;
+
 export interface Challenge {
   id: string;
   /** The other player. */
@@ -55,6 +58,8 @@ export class Lobby {
   notices: readonly string[] = [];
   version = 0;
 
+  /** The unfinished game this device has a seat in, as the group says. */
+  private seatedIn: string | null = null;
   private readonly socket = new GroupSocket();
   private readonly listeners = new Set<() => void>();
   private members: readonly Member[] = [];
@@ -142,7 +147,13 @@ export class Lobby {
   }
   /** The unfinished game this device has a seat in. */
   get game(): AgreedGame | null {
-    return (this.me !== null && groupNow()?.game) || null;
+    const game = groupNow()?.game;
+    return game && game.id === this.seatedIn ? game : null;
+  }
+  /** One that ended while this device was away: it can still be shown how, and save the game. */
+  get ended(): AgreedGame | null {
+    const game = groupNow()?.game;
+    return this.me !== null && game && game.id !== this.seatedIn && isUnseen(game) ? game : null;
   }
   canChallenge({ name, online, playing }: Member): boolean {
     return (
@@ -193,7 +204,15 @@ export class Lobby {
         this.members = msg.members;
         this.challenges = [];
         const kept = groupNow()?.game;
-        const game = kept?.id === msg.game ? kept : msg.game ? { id: msg.game } : undefined;
+        this.seatedIn = msg.game ?? null;
+        const game =
+          msg.game === undefined
+            ? kept && isUnseen(kept)
+              ? kept
+              : undefined
+            : kept?.id === msg.game
+              ? kept
+              : { id: msg.game };
         keepGroup(this.secret, { token: msg.token, name: msg.me, game });
         this.socket.joinedAs(msg.me, msg.token);
         this.onMembers();
@@ -201,7 +220,11 @@ export class Lobby {
       }
       case 'members':
         this.members = msg.members;
-        if (!this.playing && this.game) keepGroup(this.secret, { game: undefined });
+        if (!this.playing) {
+          this.seatedIn = null;
+          const kept = groupNow()?.game;
+          if (kept && !isUnseen(kept)) keepGroup(this.secret, { game: undefined });
+        }
         this.onMembers();
         break;
       case 'challenged':
@@ -243,14 +266,17 @@ export class Lobby {
     if (!c) {
       // This device came back while the room was being made: `welcome` could not name the game, and does
       // not tell the challenge again. The way back to it is shown; the player may be doing something else.
-      if (msg.game !== undefined && this.game?.id !== msg.game)
-        keepGroup(this.secret, { game: { id: msg.game } });
+      if (msg.game !== undefined) {
+        this.seatedIn = msg.game;
+        if (groupNow()?.game?.id !== msg.game) keepGroup(this.secret, { game: { id: msg.game } });
+      }
       return;
     }
     this.challenges = this.challenges.filter((x) => x !== c);
     // One that crossed it was taken for a yes to this one, and ends with it.
     this.answeredBy(c.who);
     if (msg.game !== undefined) {
+      this.seatedIn = msg.game;
       keepGroup(this.secret, { game: { id: msg.game, format: c.format, rival: c.who } });
       this.onGame(msg.game);
     } else if (msg.accept) this.say(ELSEWHERE);

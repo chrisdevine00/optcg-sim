@@ -32,6 +32,8 @@ export interface FriendGameProps extends Pick<
   onGone?: (link: FriendLink) => void;
   /** The game is over, for whatever reason (`link.over`): once for each time this screen is opened. */
   onOver?: (link: FriendLink) => void;
+  /** There is nothing to come back for: the server no longer has the game, or not for this device. */
+  onClosed?: () => void;
   /** "Review this game" on the result screen. */
   onReview?: (() => void) | undefined;
   /** The review, in place of the board. The connection stays. */
@@ -58,6 +60,7 @@ function FriendGameScreen({
   onCancelled,
   onGone,
   onOver,
+  onClosed,
   onReview,
   review,
 }: FriendGameProps) {
@@ -101,6 +104,15 @@ function FriendGameScreen({
   useEffect(() => {
     if (over) overRef.current?.(link);
   }, [over, link]);
+
+  const { gone } = link;
+  const closedRef = useRef(onClosed);
+  useEffect(() => {
+    closedRef.current = onClosed;
+  });
+  useEffect(() => {
+    if (gone) closedRef.current?.();
+  }, [gone]);
 
   const seenRef = useRef(onSeen);
   useEffect(() => {

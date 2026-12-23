@@ -30,6 +30,8 @@ export interface AgreedGame {
    */
   seat?: PlayerId;
   turn?: number;
+  /** This device was shown how it ended: there is nothing left to go back for. */
+  seenEnd?: true;
 }
 export interface SentDeck {
   name: string;
@@ -60,7 +62,7 @@ const FORMATS: readonly unknown[] = ['standard', 'extra', 'sealed'];
 
 function parseGame(x: Partial<AgreedGame> | undefined): AgreedGame | undefined {
   if (!isText(x?.id)) return undefined;
-  const { id, format, rival, deck: sent, started, deckName, seat, turn } = x;
+  const { id, format, rival, deck: sent, started, deckName, seat, turn, seenEnd } = x;
   const pool = sent?.pool;
   const whole =
     isText(sent?.name) &&
@@ -77,6 +79,7 @@ function parseGame(x: Partial<AgreedGame> | undefined): AgreedGame | undefined {
     ...((seat === 'p1' || seat === 'p2') && Number.isInteger(turn) && turn! >= 0
       ? { seat, turn: turn! }
       : {}),
+    ...(seenEnd === true ? { seenEnd } : {}),
   };
 }
 
@@ -147,6 +150,12 @@ export function subscribeGroup(fn: () => void): () => void {
     listeners.delete(fn);
     window.removeEventListener('storage', fn);
   };
+}
+
+/** Changes what is kept of a game, or forgets it, unless another one took its place meanwhile. */
+export function keepGame(secret: string, id: string, change: Partial<AgreedGame> | null): void {
+  const game = groupNow()?.game;
+  if (game?.id === id) keepGroup(secret, { game: change ? { ...game, ...change } : undefined });
 }
 
 /** Changes what is kept of a group, unless another one took its place meanwhile. */

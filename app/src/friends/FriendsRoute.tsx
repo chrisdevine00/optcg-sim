@@ -29,6 +29,7 @@ import {
   seatLost,
   subscribeGroup,
   takeLink,
+  type AgreedGame,
   type Group,
 } from './membership.ts';
 import { reload } from './reload.ts';
@@ -249,6 +250,7 @@ export function LobbyView({
         {stage === 'bad-link' && <p className="lede">{BAD_LINK}</p>}
         {stage === 'update' && <p className="lede">Update to play</p>}
         {stage === 'in' && !lobby.live && <p>Connection lost. Trying to reconnect…</p>}
+        {stage === 'in' && lobby.ended && <p className="sr-only">{endedText(lobby.ended)}</p>}
         {lobby.notices.map((n) => (
           <p key={n} className="friends-notice">
             {n}
@@ -325,8 +327,13 @@ function NameForm({ lobby, lastName }: { lobby: Lobby; lastName: string }) {
   );
 }
 
+const endedText = ({ rival }: AgreedGame): string =>
+  rival ? `Your game with ${rival} has ended.` : 'Your last game has ended.';
+
 function Inside({ lobby }: { lobby: Lobby }) {
-  const { game, challenges, others } = lobby;
+  const { game, ended, challenges, others } = lobby;
+  // One link for both, so that the keyboard stays on it when the game ends.
+  const back = game ?? ended;
   const [asking, setAsking] = useState<string | null>(null);
   /** Something was pressed that may be gone when its answer comes. */
   const pressed = useRef(false);
@@ -351,20 +358,22 @@ function Inside({ lobby }: { lobby: Lobby }) {
       <p className="sr-only" role="status">
         {lobby.spoken}
       </p>
-      {game ? (
+      {back && (
         <div className="friends-card friends-row">
           <p>
-            {game.rival ? `Your game with ${game.rival} is still open.` : 'You have a game open.'}
+            {back === ended
+              ? endedText(back)
+              : back.rival
+                ? `Your game with ${back.rival} is still open.`
+                : 'You have a game open.'}
           </p>
-          <Link className="btn primary" to={`/friends/game/${game.id}`}>
-            Return to game
+          <Link className="btn primary" to={`/friends/game/${back.id}`}>
+            {back === ended ? 'See the result' : 'Return to game'}
           </Link>
         </div>
-      ) : (
-        lobby.playing &&
-        !lobby.notices.includes(ELSEWHERE) && (
-          <p className="friends-card">You're playing a game on your other device.</p>
-        )
+      )}
+      {!game && lobby.playing && !lobby.notices.includes(ELSEWHERE) && (
+        <p className="friends-card">You're playing a game on your other device.</p>
       )}
       {challenges.length > 0 && (
         <section aria-labelledby="friends-challenges">

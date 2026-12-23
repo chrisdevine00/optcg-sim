@@ -172,6 +172,24 @@ describe('the group', () => {
     expect(words(view(inGroup(welcome(both, 'g2'))))).toContain('You have a game open.');
   });
 
+  it('leads to the result of a game that ended without this device, and says so politely', () => {
+    openLink(SECRET);
+    const free = [member('Ana'), member('Ben')];
+    for (const [rival, text] of [
+      ['Ben', 'Your game with Ben has ended.'],
+      [undefined, 'Your last game has ended.'],
+    ] as const) {
+      keepGroup(SECRET, { game: { id: 'g1', started: true, ...(rival ? { rival } : {}) } });
+      const html = view(inGroup(welcome(free)));
+      expect(words(html)).toContain(`${text} See the result`);
+      expect(html).toContain('/friends/game/g1"');
+      expect(html).not.toContain('Return to game');
+      // In the part of the page that is always there.
+      expect(html).toMatch(new RegExp(`<div role="status">.*${text}</p></div>`));
+      expect(html).toContain('aria-label="Challenge Ben"');
+    }
+  });
+
   it('says that a seat in an open game is lost with the group, wherever the group can be', () => {
     const LOST = 'If your game with a friend is still open, this device loses its seat in it.';
     win.block();

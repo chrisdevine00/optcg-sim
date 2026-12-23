@@ -489,6 +489,95 @@ test.describe('the end of a game', () => {
     expect(heard('saved')).toBe(0);
   });
 
+  const ended = (page: Page) => main(page).locator('.friends-card').getByText('has ended.');
+  const see = (page: Page) => page.getByRole('link', { name: 'See the result' });
+
+  for (const how of ['rules', 'ended', 'updated'] as const)
+    test(`that came while this device was away can be seen from Friends, and is saved: ${how}`, async ({
+      page,
+    }) => {
+      // Ana plays on turn 0, and closes the page.
+      await openAtTheEnd(page);
+      await expect.poll(() => kept(page)).toMatchObject({ game: { seat: 'p1' } });
+      await page.goto('settings');
+      server.endsWith(how);
+      server.playing(undefined);
+      await page.goto('friends');
+      await expect(ended(page)).toHaveText('Your game with Ben has ended.');
+      await expect(main(page)).not.toContainText('still open');
+      // Not by itself, and not only once.
+      await page.reload();
+      await expect(ended(page)).toBeVisible();
+      await expect(page).toHaveURL(/\/friends$/);
+
+      await see(page).click();
+      await expect(page).toHaveURL(/\/friends\/game\/g1$/);
+      await expect(review(page)).toBeVisible();
+      if (how === 'updated')
+        await expect(main(page)).toContainText('This game ended because the site was updated.');
+      else await expect(over(page)).toBeVisible();
+      await leave(page).click();
+      await expect(page).toHaveURL(/\/friends$/);
+      await expect(row(page, 'Ben')).toContainText('Online');
+      await expect(see(page)).toHaveCount(0);
+      expect(await kept(page)).not.toHaveProperty('game');
+      await expect.poll(() => heard('saved')).toBe(1);
+      await page.goto('reviews');
+      await expect(rows(page)).toHaveCount(1);
+      await expect(rows(page)).toContainText('Franky · Standard');
+    });
+
+  test('that comes while Friends is open is said there, and the keyboard stays where it is', async ({
+    page,
+  }) => {
+    await openAtTheEnd(page);
+    server.playing('g1');
+    await page.getByRole('button', { name: 'Leave the game (Home)' }).click();
+    const back = page.getByRole('link', { name: 'Return to game' });
+    await back.focus();
+    server.endsWith('ended');
+    server.free();
+    await expect(ended(page)).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'has ended.' })).toHaveCount(1);
+    await expect(see(page)).toBeFocused();
+    await expect(back).toHaveCount(0);
+  });
+
+  test('is not said again to a player who has seen it, however they left', async ({ page }) => {
+    await openAtTheEnd(page);
+    server.playing('g1');
+    server.finish('rules');
+    await expect(over(page)).toBeVisible();
+    // Closed, not left. The group is late to hear of it.
+    await page.goto('friends');
+    await expect(row(page, 'Ben')).toContainText('Playing');
+    server.free();
+    await expect(row(page, 'Ben')).toContainText('Online');
+    await expect(see(page)).toHaveCount(0);
+    expect(await kept(page)).not.toHaveProperty('game');
+  });
+
+  test('of a game the server no longer has: says so, once', async ({ page }) => {
+    await asAna(page, { game: { ...G1, seat: 'p1', turn: 3 } });
+    server.room = 'gone';
+    await page.goto('friends');
+    await see(page).click();
+    await expect(main(page)).toContainText('This game is over, and its result isn’t kept anymore.');
+    await expect(review(page)).toHaveCount(0);
+    await expect.poll(() => kept(page)).not.toHaveProperty('game');
+    await leave(page).click();
+    await expect(row(page, 'Ben')).toContainText('Online');
+    await expect(see(page)).toHaveCount(0);
+  });
+
+  test('of one called off before it started is not said', async ({ page }) => {
+    await asAna(page, { game: { id: 'g1', rival: 'Ben', format: 'standard' } });
+    await page.goto('friends');
+    await expect(row(page, 'Ben')).toContainText('Online');
+    await expect(see(page)).toHaveCount(0);
+    expect(await kept(page)).not.toHaveProperty('game');
+  });
+
   test('the server hears of it whatever way the player leaves, once', async ({ page }) => {
     await asAna(page, { game: G1 });
     server.endsWith('rules');

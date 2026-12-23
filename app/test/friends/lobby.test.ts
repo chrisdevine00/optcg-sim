@@ -428,6 +428,73 @@ describe('the way back', () => {
   });
 });
 
+describe('a game that ended while this device was away', () => {
+  const g1 = { id: 'g1', rival: 'Ben', started: true, seat: 'p1', turn: 4 } as const;
+  const both = [member('Ana', { playing: true }), member('Ben', { playing: true })];
+
+  it('is kept until its end was seen, however often this page is opened', () => {
+    keepGroup(SECRET, { game: g1 });
+    for (let i = 0; i < 2; i++) {
+      const { l, ws, onGame } = joined();
+      expect([l.game, l.ended]).toEqual([null, g1]);
+      ws.say({ t: 'members', members: [...MEMBERS, member('Dan')] });
+      expect([l.game, l.ended]).toEqual([null, g1]);
+      expect(onGame).not.toHaveBeenCalled();
+      l.close();
+    }
+    keepGroup(SECRET, { game: { ...g1, seenEnd: true } });
+    expect(joined().l.ended).toBeNull();
+    expect(groupNow()?.game).toBeUndefined();
+  });
+
+  it('or while this page is open', () => {
+    keepGroup(SECRET, { game: g1 });
+    const { l, ws } = joined({ game: 'g1', members: both });
+    expect([l.game, l.ended]).toEqual([g1, null]);
+    ws.say({ t: 'members', members: MEMBERS });
+    expect([l.game, l.ended]).toEqual([null, g1]);
+  });
+
+  it('is not said before the group has answered', () => {
+    keepGroup(SECRET, { game: g1 });
+    expect(lobby().l.ended).toBeNull();
+  });
+
+  it('is not one that never started here, or whose end was seen', () => {
+    for (const game of [
+      { id: 'g1', rival: 'Ben' },
+      { ...g1, seenEnd: true as const },
+    ]) {
+      keepGroup(SECRET, { game });
+      const { l, ws } = joined({ game: 'g1', members: both });
+      ws.say({ t: 'members', members: MEMBERS });
+      expect([l.game, l.ended, groupNow()?.game]).toEqual([null, null, undefined]);
+    }
+  });
+
+  it('is not taken for the game this player has on another device', () => {
+    keepGroup(SECRET, { game: g1 });
+    const { l, ws } = joined({ members: both });
+    expect([l.playing, l.game, l.ended]).toEqual([true, null, g1]);
+    ws.say({ t: 'members', members: MEMBERS });
+    expect([l.game, l.ended]).toEqual([null, g1]);
+  });
+
+  it('stands in the way of no challenge, and makes room for the next game', () => {
+    keepGroup(SECRET, { game: g1 });
+    const { l, ws, onGame } = joined();
+    expect(l.canChallenge(member('Ben'))).toBe(true);
+    ws.say(challenged('c1', 'Cleo', 'Ana'));
+    l.answer('c1', true);
+    expect(sent()).toEqual([{ t: 'answer', challenge: 'c1', accept: true }]);
+    expect(l.ended).toEqual(g1);
+    ws.say({ t: 'members', members: both });
+    ws.say({ t: 'answered', challenge: 'c1', accept: true, game: 'g2' });
+    expect(onGame).toHaveBeenCalledWith('g2');
+    expect([l.game, l.ended]).toEqual([{ id: 'g2', format: 'standard', rival: 'Cleo' }, null]);
+  });
+});
+
 it('is closed with the page', () => {
   const { l } = joined();
   l.close();
