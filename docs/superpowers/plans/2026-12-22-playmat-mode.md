@@ -54,6 +54,7 @@ Each has its test inside the named task.
 9. **Review Focus tasks:** rotation is Task 10; result, Task 7; hotseat veil, Task 6; opponent's turn, Task 5; hold on hidden cards, Task 8.
 10. **Commit trailer** names the current model: `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
 11. Dialogs that place themselves by the rail (game menu, trash viewer, Why, rewind list, drag layer) must place themselves on the mat when `L.mat` is set. Task 6 owns this.
+12. **After the merge of main (side panel stack, 2026-12-22)** the mat's layout lives in its own lazy chunk: call `layoutOnMat(w, h, safe)` from `matLayout.ts`. Every `computeLayout(..., { mat })` below means that call; `Layout.mat` and `matFallback` are unchanged. The Play route's cap is 222 KB.
 
 ---
 
