@@ -55,6 +55,7 @@ export function DockBody({
   handle,
   pinned,
   minimized = false,
+  held = false,
   moves,
   artW,
   dock: ref,
@@ -63,6 +64,8 @@ export function DockBody({
   handle: string;
   pinned: boolean;
   minimized?: boolean;
+  /** Shown over the mat while the card is held: a kept preview may be there too, and has the ids. */
+  held?: boolean;
   moves: CardMove[];
   artW: number;
   /** The box around it, which has the tilt. */
@@ -128,7 +131,7 @@ export function DockBody({
     </dl>
   );
   const text = (
-    <div id="dock-text-body">
+    <div id={held ? undefined : 'dock-text-body'}>
       {auto === 'not-automated' && <span className="chip warning">Effect not automated</span>}
       {card.effectText ? rich(card.effectText) : <p className="subtle">No effect text.</p>}
       {card.triggerText && (
@@ -233,7 +236,7 @@ export function DockBody({
       </div>
       <div
         className="dock-text"
-        id="dock-text"
+        id={held ? undefined : 'dock-text'}
         hidden={minimized}
         {...(pinned ? { tabIndex: 0, role: 'group', 'aria-label': 'Card text' } : {})}
       >

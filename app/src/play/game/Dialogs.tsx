@@ -219,7 +219,7 @@ function TrashViewer({ g, player, onClose }: { g: G; player: PlayerId; onClose: 
         <ol className="trash-list" aria-label="Newest first">
           {list.length === 0 && <li className="subtle">Nothing here.</li>}
           {list.map(({ c, card }) => (
-            <li key={c.handle}>
+            <li key={c.handle} data-hold={c.handle}>
               <button type="button" className="linkbtn" onClick={() => g.openInspector(c.handle)}>
                 {card?.name ?? 'Card'}
               </button>{' '}

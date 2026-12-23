@@ -5,10 +5,13 @@ import {
   centreSpot,
   LIFTED,
   MARKS,
+  matDock,
   placeFor,
   resultSpot,
   SIGNS,
 } from '../src/play/mat/place.ts';
+import { layoutOnMat } from '../src/play/board/matLayout.ts';
+import { holdPlace } from '../src/play/mat/MatHold.tsx';
 import type { G } from '../src/play/game/ui.ts';
 
 type Kind =
@@ -262,5 +265,72 @@ describe('a spot for a floating box', () => {
     const keep = { left: 10, top: 10 };
     const s = result({ ...base, at: mid, busy: cards, soft: cards, keep });
     expect(Math.abs(s.left + base.w / 2 - 500)).toBeLessThan(12);
+  });
+});
+
+const box = (x: number, y: number, width: number, height: number) =>
+  ({ x, y, width, height, right: x + width, bottom: y + height }) as DOMRect;
+const covers = (a: { x: number; y: number; w: number; h: number }, b: DOMRect) =>
+  a.x < b.right && b.x < a.x + a.w && a.y < b.bottom && b.y < a.y + a.h;
+const NO_EDGE = { top: 0, right: 0, bottom: 0, left: 0 };
+
+describe('the card preview on the mat', () => {
+  const sizes = [
+    [1180, 820],
+    [1024, 1473],
+  ] as const;
+  it.each(sizes)('%i×%i: covers neither the prompt nor its card', (W, H) => {
+    const L = layoutOnMat(W, H, NO_EDGE);
+    const { plate } = L.mat!;
+    const card = box(L.opp.leader.x, L.opp.leader.y, L.card.w, L.card.h);
+    const { w } = matDock(L.mat!, card);
+    // A prompt at either end of the opponent's side, and one across the middle of it.
+    for (const at of [
+      box(W - 390, 120, 380, plate.y - 130),
+      box(10, 120, 380, plate.y - 130),
+      box(W / 2 - 280, 120, 560, plate.y - 130),
+    ]) {
+      const r = matDock(L.mat!, card, false, at);
+      expect(covers(r, at)).toBe(false);
+      expect(covers(r, card)).toBe(false);
+      expect(r.w).toBe(w);
+      expect(r.h).toBeGreaterThan(200);
+      expect(r.y + r.h).toBeLessThanOrEqual(H);
+    }
+  });
+
+  it.each(sizes)('%i×%i: with no prompt it is where it was: over the opponent’s side', (W, H) => {
+    const L = layoutOnMat(W, H, NO_EDGE);
+    const m = L.mat!;
+    const left = matDock(m, box(W - 200, 500, 100, 140));
+    const right = matDock(m, box(100, 500, 100, 140));
+    expect(left.x).toBe(m.hold.x);
+    expect(right.x + right.w).toBe(m.hold.x + m.hold.w);
+    for (const r of [left, right]) expect(r.y + r.h).toBeLessThan(m.plate.y);
+    // Watch's drawer is at the right.
+    expect(matDock(m, box(100, 500, 100, 140), true).x).toBe(m.hold.x);
+  });
+});
+
+describe('the held card', () => {
+  const NOTCHES = { top: 24, right: 40, bottom: 20, left: 40 };
+  it.each([
+    [1180, 820],
+    [1024, 1473],
+    [1366, 1024],
+    [1194, 834],
+  ])('%i×%i: as large as fits, clear of the notch and the home indicator', (W, H) => {
+    for (const safe of [NO_EDGE, NOTCHES]) {
+      const r = holdPlace(layoutOnMat(W, H, safe).mat!.hold);
+      expect(r.x).toBeGreaterThanOrEqual(safe.left);
+      expect(r.y).toBeGreaterThanOrEqual(safe.top);
+      expect(r.x + r.w).toBeLessThanOrEqual(W - safe.right);
+      expect(r.y + r.h).toBeLessThanOrEqual(H - safe.bottom);
+      // Its height fills the window, or its width does, or the scan is at its own size.
+      const tall = r.h > H - safe.top - safe.bottom - 60;
+      const wide = r.w > W - safe.left - safe.right - 60;
+      expect(tall || wide || r.art === 600).toBe(true);
+      expect(r.w - r.art).toBeGreaterThan(330);
+    }
   });
 });

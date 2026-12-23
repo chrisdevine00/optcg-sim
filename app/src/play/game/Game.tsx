@@ -6,6 +6,7 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useReducer,
   useRef,
   useState,
   useSyncExternalStore,
@@ -66,7 +67,7 @@ import { confirmWaste, unpayable, UNPAYABLE_NOTE } from './unpayable.ts';
 import { CardDock, type DockState } from './Dock.tsx';
 import { BoardFx } from './Fx.tsx';
 import { useBoardDrag, type DragSource, type DropSpot } from './drag.tsx';
-import { useBeside } from './beside.ts';
+import { MOVED, useBeside } from './beside.ts';
 import { ArtChoiceContext } from '../../art/index.ts';
 import type { DialogState } from './Dialogs.tsx';
 import { comboChip, combosFor, combosNow, ownTurn, turnPlan } from '../../train/combos.ts';
@@ -1948,15 +1949,14 @@ export function Game({
   // ---------------- Long press by finger (board.md §3.12) ----------------
   // A finger held still on a face-up card for 450 ms opens its preview and keeps it, without
   // selecting the card (a tap selects and shows the action bar; a move of 8 px is a drag instead).
+  // On the mat the card shows full size for as long as it is held (mat/MatHold.tsx).
   const openMenuRef = useRef(openMenu);
   useEffect(() => {
     openMenuRef.current = openMenu;
   });
   useEffect(() => {
     const board = boardEl;
-    if (!board) return;
-    // (The mat's sheet of cards is beside the board, not in it.)
-    const area = board.parentElement ?? board;
+    if (!board || matOn) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let press: { x: number; y: number; id: number } | null = null;
     let fired = false;
@@ -2001,20 +2001,20 @@ export function Game({
     const menu = (e: Event) => {
       if (fired || press) e.preventDefault();
     };
-    area.addEventListener('pointerdown', down);
+    board.addEventListener('pointerdown', down);
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', stop);
-    area.addEventListener('contextmenu', menu);
+    board.addEventListener('contextmenu', menu);
     return () => {
       stop();
-      area.removeEventListener('pointerdown', down);
+      board.removeEventListener('pointerdown', down);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', stop);
-      area.removeEventListener('contextmenu', menu);
+      board.removeEventListener('contextmenu', menu);
     };
-  }, [boardEl]);
+  }, [boardEl, matOn]);
 
   // ---------------- Preview dock timing (board.md §3.12) ----------------
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -2367,7 +2367,20 @@ export function Game({
     ? null
     : stack
       ? { ...L.dock, h: stack.detailsMax }
-      : Mat!.matDock(L.mat!, anchorOf(shown), drawer?.open);
+      : Mat!.matDock(
+          L.mat!,
+          anchorOf(shown),
+          drawer?.open,
+          document.querySelector('#decision.floating')?.getBoundingClientRect(),
+        );
+  // The prompt finds its place after this is drawn (beside.ts): the preview then makes room for it.
+  const [, promptMoved] = useReducer((n: number) => n + 1, 0);
+  const makesRoom = matOn && shown !== null;
+  useEffect(() => {
+    if (!boardEl || !makesRoom) return;
+    boardEl.addEventListener(MOVED, promptMoved);
+    return () => boardEl.removeEventListener(MOVED, promptMoved);
+  }, [boardEl, makesRoom]);
 
   // WCAG 1.4.13 hoverable (M10 W5-1): a hover preview stays open while the pointer is inside its box, so
   // the pointer can travel from the card onto it. The dock itself takes no pointer events (it sits over
@@ -2766,6 +2779,7 @@ export function Game({
                     note={noted && !floatDec ? <BlunderNote g={g} /> : null}
                   />
                   <Mat.MatNotes g={g} why={why?.text ?? null} board={boardEl} />
+                  <Mat.MatHold g={g} />
                 </PieceBoundary>
               )}
               <div

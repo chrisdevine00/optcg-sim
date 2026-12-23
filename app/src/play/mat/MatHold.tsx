@@ -1,0 +1,185 @@
+/**
+ * Press and hold a card to see it full size (owner, 2026-12-22): the scan and its words over the
+ * dimmed mat for as long as the finger is down. It listens to the whole page, so it works wherever a
+ * card is drawn: `.bc[data-handle]`, or `data-hold` on what only stands for one (a pile, a line in the
+ * Trash viewer, a Life card being looked at).
+ *
+ * What may be seen is not decided here: the card comes from the view the board is drawn from, as the
+ * hover preview's does. A keyboard has I for the same card, so nothing here is read out.
+ */
+import { useEffect, useRef, useState } from 'react';
+import { RATIO, type Rect } from '../board/layout.ts';
+import { DockBody } from '../game/Dock.tsx';
+import { cardMoves } from '../game/moves.ts';
+import type { G } from '../game/ui.ts';
+import './mat-hold.css';
+
+const LONG_PRESS = 450;
+/** A move past this is a drag or a scroll (drag.tsx has the same). */
+const SLACK = 8;
+/** A click may come this long after the lift. */
+const CLICK_MS = 500;
+
+const PAD = 16;
+const GAP = 20;
+/** The scans are this wide. */
+const SCAN_W = 600;
+const WORDS = { min: 330, max: 440 };
+
+/** The scan as large as fits, with room for the words beside it; in the middle. */
+export function holdPlace(hold: Rect): Rect & { art: number } {
+  const across = hold.w - 2 * PAD - GAP;
+  const art = Math.floor(Math.min((hold.h - 2 * PAD) / RATIO, across - WORDS.min, SCAN_W));
+  const w = 2 * PAD + GAP + art + Math.min(WORDS.max, across - art);
+  const h = 2 * PAD + Math.round(art * RATIO);
+  return { x: hold.x + (hold.w - w) / 2, y: hold.y + (hold.h - h) / 2, w, h, art };
+}
+
+/** The card as this player may see it now, or null. `life`: the one a damage decision is about. */
+function seen(g: G, id: string): ReturnType<G['cardOf']> {
+  // (Another viewer has other handles, so a card is lost with its seat; this is for the same one.)
+  if (g.ctl.curtainFor) return null;
+  if (id !== 'life') {
+    const c = g.cardOf(id);
+    return c?.card ? c : null;
+  }
+  const card = g.cards.get(g.ctl.pendingLifeCard() ?? '');
+  if (!card) return null;
+  const { cost: playCost, counter, power } = card;
+  return { card, counter, playCost, power, owner: g.me, zone: 'life' };
+}
+const placeOf = (c: NonNullable<ReturnType<typeof seen>>) => `${c.owner} ${c.zone} ${c.card!.id}`;
+
+const NO_MOVES = { onTarget: () => {}, onCount: () => {}, onPick: () => {} };
+
+export function MatHold({ g }: { g: G }) {
+  const [held, setHeld] = useState<{ id: string; place: string } | null>(null);
+  const now = held && seen(g, held.id);
+  // Turned face down, or gone from its place while the game went on: it closes, for good.
+  if (held && (!now || placeOf(now) !== held.place)) setHeld(null);
+
+  const open = useRef<(id: string) => boolean>(() => false);
+  useEffect(() => {
+    open.current = (id) => {
+      const c = seen(g, id);
+      if (c) setHeld({ id, place: placeOf(c) });
+      return !!c;
+    };
+  });
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let press: { id: number; x: number; y: number } | null = null;
+    /** The finger that has held a card, until it lifts: it does nothing else. */
+    let spent: number | null = null;
+    let swallow: ReturnType<typeof setTimeout> | undefined;
+    const end = () => {
+      clearTimeout(timer);
+      press = null;
+      setHeld(null);
+    };
+    const noSwallow = () => {
+      clearTimeout(swallow);
+      swallow = undefined;
+    };
+    /** Its element has left the page, and took the end of the touch with it. */
+    const lost = () => {
+      end();
+      spent = null;
+    };
+    const down = (e: PointerEvent) => {
+      // The click of the last lift has come by now, or never will.
+      noSwallow();
+      if (e.pointerType !== 'touch') return;
+      end();
+      if (!e.isPrimary) return;
+      spent = null;
+      const t = e.target as Element;
+      const el = t.closest<HTMLElement>('.bc[data-handle], [data-hold]');
+      const id = el?.dataset.hold ?? el?.dataset.handle;
+      if (!id) return;
+      press = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      t.addEventListener('touchend', lost, { once: true });
+      t.addEventListener('touchcancel', lost, { once: true });
+      timer = setTimeout(() => {
+        if (open.current(id)) spent = e.pointerId;
+      }, LONG_PRESS);
+    };
+    const move = (e: PointerEvent) => {
+      if (e.pointerId === spent) e.stopPropagation();
+      else if (
+        press?.id === e.pointerId &&
+        Math.hypot(e.clientX - press.x, e.clientY - press.y) > SLACK
+      )
+        end();
+    };
+    const up = (e: PointerEvent) => {
+      if (e.pointerId === press?.id) end();
+      if (e.pointerId !== spent) return;
+      spent = null;
+      if (e.type === 'pointerup') swallow = setTimeout(noSwallow, CLICK_MS);
+    };
+    const click = (e: Event) => {
+      if (swallow === undefined) return;
+      noSwallow();
+      e.stopPropagation();
+      e.preventDefault();
+    };
+    /** No scroll or pinch from the held finger, though a list under it scrolls. */
+    const still = (e: TouchEvent) => {
+      if (spent !== null && e.cancelable) e.preventDefault();
+    };
+    const mine = (e: Event) => {
+      if (press || spent !== null) e.preventDefault();
+    };
+    const all: [EventTarget, string, (e: never) => void, AddEventListenerOptions?][] = [
+      [window, 'pointerdown', down, { capture: true }],
+      [window, 'pointermove', move, { capture: true }],
+      [window, 'pointerup', up, { capture: true }],
+      [window, 'pointercancel', up, { capture: true }],
+      [window, 'click', click, { capture: true }],
+      [document, 'touchmove', still, { passive: false }],
+      [document, 'contextmenu', mine],
+      [document, 'selectstart', mine],
+      [document, 'visibilitychange', end],
+      [window, 'blur', end],
+      [window, 'resize', end],
+    ];
+    for (const [on, type, f, o] of all) on.addEventListener(type, f as EventListener, o);
+    return () => {
+      clearTimeout(timer);
+      noSwallow();
+      for (const [on, type, f, o] of all) on.removeEventListener(type, f as EventListener, o);
+    };
+  }, []);
+
+  if (!held || !now) return null;
+  const { x, y, w, h, art } = holdPlace(g.L.mat!.hold);
+  return (
+    <>
+      <div className="mat-hold-dim" aria-hidden="true" />
+      <div
+        className="mat-hold"
+        aria-hidden="true"
+        style={{
+          left: x,
+          top: y,
+          width: w,
+          height: h,
+          paddingLeft: PAD + art + GAP,
+          ['--hold-pad' as string]: `${PAD}px`,
+        }}
+      >
+        <DockBody
+          g={held.id === 'life' ? { ...g, cardOf: () => now } : g}
+          handle={held.id}
+          pinned={false}
+          held
+          moves={cardMoves(g, held.id, NO_MOVES)}
+          artW={art}
+        />
+        <p className="mat-hold-end">Let go to close</p>
+      </div>
+    </>
+  );
+}

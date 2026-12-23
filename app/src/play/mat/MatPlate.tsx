@@ -3,6 +3,7 @@ export { layoutOnMat } from '../board/matLayout.ts';
 export { besideSpot, matAnchor, matDock, placeFor } from './place.ts';
 export { endTurnWaits, plateButtons, watchButtons, watchNext } from './plate.ts';
 export { matFloat, SheetCards } from './MatSheet.tsx';
+export { MatHold } from './MatHold.tsx';
 export { MatNotes } from './MatNotes.tsx';
 export { DrawerHead, drawerPlace, reasonsPlace, watchResult } from './MatWatch.tsx';
 

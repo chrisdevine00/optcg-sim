@@ -1906,6 +1906,7 @@ function triggerContent(g: G): Content {
           {/* The revealed card renders in the tall body (board.md §3.12), for its owner only. */}
           <div
             className="life-face"
+            data-hold="life"
             style={{ ['--card-w' as string]: '96px', ['--card-h' as string]: '134px' }}
           >
             <CardFace card={card} />

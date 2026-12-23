@@ -181,12 +181,28 @@ export const resultSpot: FindSpot = (c) =>
 
 /**
  * The mat's preview: over the opponent's side, at the end away from the card it shows, or from Watch's
- * open drawer.
+ * open drawer. Where it would cover that card or what the player is asked, it is at the other end, or
+ * under the midline.
  */
-export function matDock(mat: MatRects, card: DOMRect | null, drawer = false): Rect {
-  const { hold, menu, plate } = mat;
+export function matDock(
+  { hold, menu, plate }: MatRects,
+  card: DOMRect | null,
+  drawer = false,
+  prompt: DOMRect | null = null,
+): Rect {
   const w = 320;
-  const y = menu.y + menu.h + 4;
   const right = !drawer && (!card || card.x + card.width / 2 < hold.x + hold.w / 2);
-  return { x: right ? hold.x + hold.w - w : hold.x, y, w, h: plate.y - 4 - y };
+  const top = menu.y + menu.h + 4;
+  const low = plate.y + plate.h + 4;
+  const ends = [right, !right].filter((r) => !r || !drawer);
+  const places = [
+    { y: top, h: plate.y - 4 - top },
+    { y: low, h: hold.y + hold.h - low },
+  ].flatMap((v) => ends.map((r) => ({ x: r ? hold.x + hold.w - w : hold.x, w, ...v })));
+  const hides = (r: Rect) =>
+    [card, prompt].reduce(
+      (n, b) => n + (b ? cover(r, { x: b.x, y: b.y, w: b.width, h: b.height }) : 0),
+      0,
+    );
+  return places.reduce((a, b) => (hides(b) < hides(a) ? b : a));
 }

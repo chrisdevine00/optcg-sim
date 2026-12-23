@@ -626,6 +626,7 @@ export function Board({ rootRef, ...b }: BoardProps) {
         type="button"
         className="z trash"
         data-zid={mine ? 'trash' : undefined}
+        data-hold={mat ? trashTop?.handle : undefined}
         style={rect(R.trash)}
         aria-haspopup="dialog"
         onClick={() => b.onTrash(p)}

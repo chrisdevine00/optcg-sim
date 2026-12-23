@@ -45,7 +45,7 @@ const BUSY =
 const SOFT = '.mid-turn';
 
 /** Sent on the board when a placed box takes or changes its place. */
-const MOVED = 'beside-moved';
+export const MOVED = 'beside-moved';
 
 export function useBeside(
   ref: RefObject<HTMLElement | null>,
