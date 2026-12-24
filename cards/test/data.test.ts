@@ -74,13 +74,18 @@ describe('OP-18 from Limitless card pages (ADR 0015)', () => {
   });
 
   it('records the source per card; every card has a scan (optcgapi has had the set since 2026-12-15)', () => {
+    const overrides = loadOverrides(new URL('overrides/', root).pathname);
     for (const c of op18.cards) {
       // The text stays the one read from Limitless and verified; the scans are optcgapi's.
       expect(c.dataSource, c.id).toBe('limitless');
       expect(c.sourceUrl).toBe(`https://onepiece.limitlesstcg.com/cards/${c.id}`);
       for (const a of c.artworks) {
-        expect(a.source, a.artworkId).toBe('optcgapi');
-        expect(a.imageUrls.full, a.artworkId).toMatch(new RegExp(`^${c.id}`));
+        // Unless optcgapi's file shows another printing's picture, and an override says so.
+        const fixed = overrides.get(c.id)?.artworks?.[a.artworkId];
+        expect(a.source, a.artworkId).toBe(fixed ? 'limitless' : 'optcgapi');
+        expect(a.imageUrls.full, a.artworkId).toMatch(
+          fixed ? /^OP18\/OP18-/ : new RegExp(`^${c.id}`),
+        );
       }
     }
   });
@@ -99,6 +104,35 @@ describe('OP-18 from Limitless card pages (ADR 0015)', () => {
     expect(franky.colors).toEqual(['Green', 'Purple']);
     expect(franky.types).toEqual(['Water Seven', 'The Franky Family', 'Straw Hat Crew']);
     expect(franky.effectText).toContain('DON!! −1: Play up to 1 Stage card');
+  });
+});
+
+describe('printings whose optcgapi file shows another picture (2026-12-23)', () => {
+  it('the two manga printings load their own scan', () => {
+    const image = (id: string, artworkId: string) =>
+      cards.get(id)!.artworks.find((a) => a.artworkId === artworkId);
+    expect(image('OP18-031', 'OP18-031#2')).toMatchObject({
+      label: 'Manga',
+      source: 'limitless',
+      imageUrls: { full: 'OP18/OP18-031_p2_EN.webp' },
+    });
+    expect(image('OP09-078', 'OP09-078_p1')).toMatchObject({
+      label: 'Manga',
+      source: 'limitless',
+      imageUrls: { full: 'OP09/OP09-078_p1_EN.webp' },
+    });
+  });
+
+  it('every image override is in the data, cited, and names its printing', () => {
+    for (const o of loadOverrides(new URL('overrides/', root).pathname).values())
+      for (const [artworkId, f] of Object.entries(o.artworks ?? {})) {
+        const a = cards.get(o.id)!.artworks.find((x) => x.artworkId === artworkId);
+        expect(a, artworkId).toMatchObject({
+          source: 'limitless',
+          imageUrls: { full: f.image },
+        });
+        expect(f.source, artworkId).toMatch(/^https:/);
+      }
   });
 });
 

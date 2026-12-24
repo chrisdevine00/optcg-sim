@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-23 — A printing with the wrong picture gets its Limitless scan from an override
+
+- **Context:** the Manga printings OP18-031#2 and OP09-078_p1 showed ordinary art. optcgapi serves another printing's picture under their file names (byte for byte), so our build copied a correct path to a wrong picture.
+- **Decision:** `artworks` in `cards/overrides/<ID>.json`, by printing id: the right Limitless scan, the wrong upstream file and a source. `withPrintings` applies it after printings are merged, because the merge settles the ids; the snapshot's override is undone first, so the merge still pairs the printing with upstream's row and does not list it twice. A run warns when upstream names another file, and stops when the printing is gone.
+- **Others found, not changed:** 44 more groups where a label implies its own picture, most in EB-05 and OP-17 (`docs/research/identical-printing-art.md`). Their Limitless candidates have not been looked at.
+- **Rejected:** editing `cards/data` by hand (the next run would undo it); a list of exceptions in the app's art module (data belongs in `cards/`); taking Limitless scans for every alternate (optcgapi leads, ADR 0015).
+
 ## 2026-12-23 — What the iPad check in real Safari changed
 
 - **Context:** playmat mode was played in Safari on an 11-inch iPad Pro in the iOS Simulator (iOS 27.3), sideways, upright and in full screen. Most of it worked as emulated. These did not.

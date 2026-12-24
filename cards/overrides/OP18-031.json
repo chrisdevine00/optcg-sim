@@ -18,5 +18,13 @@
     "value": "X",
     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569118"
   },
+  "artworks": {
+    "OP18-031#2": {
+      "image": "OP18/OP18-031_p2_EN.webp",
+      "upstream": "OP18-031_1hK2aIF.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP18-031",
+      "note": "optcgapi's file is byte for byte the base printing's (OP18-031_mFVAJgi.jpg). Compared 2026-12-23."
+    }
+  },
   "note": "The base printing prints block icon X on the official OP-18 series page (read by hand 2026-11-27)."
 }

@@ -53,7 +53,7 @@ Limitless card pages (ADR 0015) ──►  │  .cache/cards/limitless/: only pr
 
 ## Overrides
 
-`overrides/<CARD-ID>.json`: `verified`, `sources[]` (URL, date, use), `keywords`, `fields` (each with the `upstream` value it replaced, so the run warns when upstream starts to agree or changes again), `textPatches` (find/replace with a source), `block`, `artFocus`, `note`. All 182 meta-list cards are verified against Limitless; where Limitless and optcgapi disagreed, that card's entry on the official card list settled it.
+`overrides/<CARD-ID>.json`: `verified`, `sources[]` (URL, date, use), `keywords`, `fields` (each with the `upstream` value it replaced, so the run warns when upstream starts to agree or changes again), `textPatches` (find/replace with a source), `block`, `artFocus`, `artworks`, `note`. `artworks` gives a printing whose optcgapi file shows another printing's picture its Limitless scan, by printing id: `image` (path under the Limitless image base), the wrong `upstream` file, and a `source`. It is applied after printings are merged, so every later run keeps it; the run warns when upstream names another file. All 182 meta-list cards are verified against Limitless; where Limitless and optcgapi disagreed, that card's entry on the official card list settled it.
 
 ## Format data
 
