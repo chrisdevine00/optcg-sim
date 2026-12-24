@@ -8,5 +8,13 @@
       "use": "cross-check"
     }
   ],
-  "keywords": []
+  "keywords": [],
+  "artworks": {
+    "OP09-078_p1": {
+      "image": "OP09/OP09-078_p1_EN.webp",
+      "upstream": "OP09-078_p1_QtJ1DiN.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP09-078",
+      "note": "optcgapi's file is byte for byte the ST-26 reprint's (OP09-078_p1.jpg). Compared 2026-12-23."
+    }
+  }
 }

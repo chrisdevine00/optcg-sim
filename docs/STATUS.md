@@ -34,6 +34,12 @@ A game screen with no side panel, for touch play on an iPad (DECISIONS 2026-12-2
 - Normal layout: in Watch stopped move by move, flagging a decision pauses it, and Next move, Play and `.` then do nothing until `K` or Resume.
 - The mat: a card's action bar is 12 px taller, for a finger, and covers a little more of its neighbors. A board full of Characters was not tried with every prompt.
 
+## Wrong printing pictures (2026-12-23, on `main`)
+
+Merged with chrisdevine00/optcg-sim#3.
+
+- The Manga printings of OP18-031 and OP09-078 load their Limitless scans through a new `artworks` override (DECISIONS 2026-12-23). Open: 44 more groups of printings with identical pictures where a label implies its own art, listed in `docs/research/identical-printing-art.md`; each needs its scan looked at.
+
 ## Live fixes (2026-12-23)
 
 Three fixes and new Study reference pictures, on `main` ahead of the playmat branch (PR 1) and the friend play branch: the deploy's fork check, Step pace, Watch's panel. See `docs/DECISIONS.md`. Both branches merge `main` in; they already hold the same Step pace fix and the same deploy condition.

@@ -6,6 +6,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type {
+  Artwork,
   Block,
   Card,
   CardField,
@@ -32,6 +33,16 @@ export interface TextPatch {
   note?: string;
 }
 
+/** The right picture for a printing whose upstream file shows another one (2026-12-23). */
+export interface ArtworkOverride {
+  /** Path of the right scan below LIMITLESS_IMAGE_BASE. */
+  image: string;
+  /** The optcgapi file with the wrong picture when the override was written. */
+  upstream: string;
+  source: string;
+  note?: string;
+}
+
 export interface Override {
   id: string;
   /** True only when every game field (stats, types, text) was checked against the sources. */
@@ -43,6 +54,8 @@ export interface Override {
   textPatches?: TextPatch[];
   block?: { value: Block; source: string };
   artFocus?: { x: number; y: number };
+  /** By printing id as in cards/data. Applied after the merge that settles those ids (`withPrintings`). */
+  artworks?: Record<string, ArtworkOverride>;
   note?: string;
 }
 
@@ -136,4 +149,41 @@ export function applyOverride(card: Card, o: Override): OverrideResult {
     card.verifiedBy = o.sources;
   }
   return { warnings, fatals, supplies };
+}
+
+/**
+ * A snapshot's printings with their upstream file names back, so that `mergeArtworks` pairs them with a
+ * fresh read as if there were no image override.
+ */
+export function withoutArtOverrides(artworks: readonly Artwork[], o?: Override): Artwork[] {
+  return artworks.map((a) => {
+    const f = o?.artworks?.[a.artworkId];
+    return f && a.imageUrls.full === f.image
+      ? { ...a, imageUrls: { full: f.upstream }, source: 'optcgapi' }
+      : a;
+  });
+}
+
+/** Gives the overridden printings of a merged card their scans, in place. `now`: upstream's printings. */
+export function applyArtOverrides(
+  card: Card,
+  now: readonly Artwork[],
+  o?: Override,
+): { warnings: string[]; fatals: string[] } {
+  const warnings: string[] = [];
+  const fatals: string[] = [];
+  for (const [artworkId, f] of Object.entries(o?.artworks ?? {})) {
+    const a = card.artworks.find((x) => x.artworkId === artworkId);
+    if (!a) {
+      fatals.push(`${card.id}: override: artwork ${artworkId}: no such printing`);
+      continue;
+    }
+    if (!now.some((n) => n.imageUrls.full === f.upstream))
+      warnings.push(
+        `${card.id}: override: artwork ${artworkId}: upstream no longer lists ${f.upstream}; look at its picture again`,
+      );
+    a.imageUrls = { full: f.image };
+    a.source = 'limitless';
+  }
+  return { warnings, fatals };
 }
