@@ -301,3 +301,24 @@ describe('the polite tier 1 line carries the Trigger caveat that fits the certai
     ctl.dispose();
   });
 });
+
+describe('playmat mode has no coach', () => {
+  it('off: no check runs and an answer goes; on again: this position is checked', async () => {
+    const { ctl, port } = game();
+    ctl.coach.setProfile({ alwaysOn: 2 });
+    await ready(ctl);
+    expect(lethalBadge(ctl.coach)).not.toBeNull();
+    const asked = port.requests.length;
+    const said = ctl.polite.seq;
+    ctl.coach.setOff(true);
+    ctl.coach.sync();
+    await sleep(30);
+    expect(port.requests.length).toBe(asked);
+    expect(lethalBadge(ctl.coach)).toBeNull();
+    expect(ctl.polite.seq).toBe(said);
+    ctl.coach.setOff(false);
+    await ready(ctl);
+    expect(port.requests.length).toBe(asked + 1);
+    ctl.dispose();
+  });
+});

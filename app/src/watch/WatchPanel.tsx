@@ -6,9 +6,10 @@
  */
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { PlayerId } from '@optcg/engine';
-import { SPEEDS, speedLabel, type GameController, type Speed } from '../play/game/controller.ts';
+import { SPEEDS, speedLabel, type GameController } from '../play/game/controller.ts';
 import { other } from '../play/game/text.ts';
 import { tierWord, type DecisionRow, type Flag } from './model.ts';
+import type { Pace, Playback } from './playback.ts';
 
 export function decisionRows(ctl: GameController): DecisionRow[] {
   const lines = ctl.logLines();
@@ -65,8 +66,15 @@ export function WatchPanel({
   onNewSeed,
   onChange,
   copied,
+  playback,
+  pace,
+  setPace,
 }: {
   ctl: GameController;
+  playback: Playback;
+  /** What Play runs at. */
+  pace: Pace;
+  setPace: (pace: Pace) => void;
   flags: ReadonlyMap<number, Flag>;
   setFlag: (index: number, note: string | null) => void;
   onCopy: () => void;
@@ -91,14 +99,11 @@ export function WatchPanel({
   const shown = (picked !== null ? rows.find((r) => r.index === picked) : null) ?? latest;
   const following = picked === null;
   const listRef = useRef<HTMLOListElement>(null);
-  // Move by move (D10: "Next move"): the game stops before each main-phase move. The pace it
-  // goes back to on Play is the last one chosen.
+  // Move by move (D10: "Next move"): the game stops before each main-phase move.
   const stepping = ctl.speed === 'step';
-  const [pace, setPace] = useState<Exclude<Speed, 'step'>>(ctl.speed === 'step' ? 0.5 : ctl.speed);
-  if (!stepping && ctl.speed !== pace) setPace(ctl.speed as Exclude<Speed, 'step'>);
   useEffect(() => {
-    // Follow the newest decision unless one was picked to read. The list alone moves: scrollIntoView
-    // would scroll the panel too, and carry its buttons out of sight.
+    // Follow the newest decision unless one was picked to read.
+    // (The list alone: on the mat what it is in scrolls too, and has the reason.)
     const list = listRef.current;
     if (following && list) list.scrollTop = list.scrollHeight;
   }, [rows.length, following]);
@@ -141,16 +146,16 @@ export function WatchPanel({
               {stepping ? (
                 <button
                   type="button"
-                  className="btn small watch-ctl"
-                  onClick={() => ctl.setSpeed(pace)}
+                  className="btn small watch-ctl on-plate"
+                  onClick={playback.play}
                 >
                   <Icon d="M4 2.5v11l9-5.5z" /> Play
                 </button>
               ) : (
                 <button
                   type="button"
-                  className="btn small watch-ctl"
-                  onClick={() => ctl.togglePause()}
+                  className="btn small watch-ctl on-plate"
+                  onClick={playback.pause}
                   aria-keyshortcuts="K"
                 >
                   <Icon d={ctl.paused ? 'M4 2.5v11l9-5.5z' : 'M4 3h3v10H4zM9 3h3v10H9z'} />{' '}
@@ -159,12 +164,8 @@ export function WatchPanel({
               )}
               <button
                 type="button"
-                className="btn small watch-ctl watch-next"
-                onClick={() => {
-                  if (stepping) return ctl.nextMove();
-                  if (ctl.paused) ctl.togglePause();
-                  ctl.setSpeed('step');
-                }}
+                className="btn small watch-ctl watch-next on-plate"
+                onClick={playback.next}
                 disabled={stepping && !ctl.stepWaiting}
                 aria-keyshortcuts="."
                 data-testid="watch-next"
@@ -237,6 +238,10 @@ export function WatchPanel({
                   setFlag(shown.index, '');
                   setPicked(shown.index);
                   if (!ctl.paused && !result) ctl.togglePause();
+                  // The note is under the reasons: in a low panel it would open out of sight.
+                  requestAnimationFrame(() =>
+                    document.querySelector('.watch-flag')?.scrollIntoView({ block: 'nearest' }),
+                  );
                 }}
                 data-testid="watch-flag"
               >

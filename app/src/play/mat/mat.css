@@ -1,0 +1,394 @@
+/* Playmat mode's own pieces (matLayout.ts gives their places). */
+.mat-plate {
+  display: contents;
+}
+.mat-last-row,
+.mat-btn,
+.mat-note {
+  position: absolute;
+}
+.mat-last-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+}
+.mat-last-row .chip {
+  flex: none;
+}
+.mat-last {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  padding: 0;
+  background: none;
+  text-align: left;
+  font-size: var(--text-sm);
+  line-height: 1.15;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.mat-last .think-dot {
+  flex: none;
+}
+.mat-last-text {
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+/* Upright, the line is under the turn plate and one row high. */
+.board.upright ~ .mat-plate .mat-last {
+  justify-content: center;
+}
+.board.upright ~ .mat-plate .mat-last-text {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+.play .mat-btn .btn.big {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 2px 4px;
+  border-radius: 10px;
+}
+/* One line each: "10 can attack · 10 DON!! unused" fits at 12 px, on a tablet too. */
+.play .mat-btn .btn.big :is(.lbl2, .sub) {
+  white-space: nowrap;
+}
+.play .mat-btn .btn.big .sub {
+  font-size: 12px;
+  letter-spacing: -0.01em;
+}
+/* No room for the key's letter; the button still names its shortcut. */
+.play .mat-rewind kbd {
+  display: none;
+}
+.mat-note {
+  width: 340px;
+  transform: translate(-100%, -100%);
+  z-index: var(--z-popover);
+}
+.mat-note .blunder-note {
+  margin: 0;
+  box-shadow: var(--elev-3);
+}
+
+/* The rail stays in the page for the keyboard and screen readers, out of sight. */
+.rail.mat-rail {
+  left: auto;
+  right: 0;
+  width: 1px;
+  height: 1px;
+  border: 0;
+  clip-path: inset(50%);
+}
+/* Its panels are as wide hidden as shown: squeezed, their bodies would scroll, and so be Tab stops
+   that vanish as they open. */
+.rail.mat-rail > * {
+  box-sizing: border-box;
+  width: 340px;
+}
+/* While the keyboard is in one of its panels, that panel shows over the mat (WCAG 2.4.7). A tap
+   anywhere hides it again, and touch play never opens it. */
+.rail.mat-rail.keys:focus-within {
+  width: 340px;
+  height: 100%;
+  clip-path: none;
+  background: none;
+  pointer-events: none;
+  z-index: var(--z-popover);
+}
+.mat-rail.keys:focus-within > :not(:focus-within) {
+  /* (Not hidden: Tab still goes on into them.) */
+  opacity: 0;
+}
+.mat-rail.keys > :focus-within {
+  pointer-events: auto;
+}
+.mat-rail.keys :is(.decision, .log, .rail-top) {
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-accent);
+  box-shadow: var(--elev-3);
+}
+/* The corner menu's button: a plate of its own, so it shows on the mat. */
+.iconbtn.mat-menu {
+  position: absolute;
+  border-color: var(--color-line-strong);
+  border-radius: 50%;
+  background: var(--color-surface-2);
+  font-size: 20px;
+}
+/* Upright the last move's row is 26 px high: a finger may also land on the turn plate over it, which
+   has no action of its own (44 px in all). */
+.board.upright ~ .mat-plate .mat-last::after {
+  content: '';
+  position: absolute;
+  inset: -18px 0 0;
+}
+
+/* A finger's sizes in every dialog opened over the mat, and in the one that says they did not load. */
+.board.mat ~ :is(.modal, .trash-viewer) :is(.btn, .iconbtn, .opt) {
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* A thin cost row's button is lower than that: what is over and under it counts with it. */
+.board.mat .costarea .rowbtn::after {
+  content: '';
+  position: absolute;
+  inset: -3px 0;
+}
+
+/* ---------- What the player is asked, on the mat (place.ts) ---------- */
+.board.mat ~ .decision.floating {
+  width: 380px;
+}
+.board.mat ~ .decision.chores.floating {
+  width: 320px;
+}
+/* A finger's sizes. */
+.board.mat ~ .decision :is(.btn, .opts.col .opt, .lane .opt),
+.board.mat ~ .actionbar .mi,
+.board.mat ~ .popmenu.count .btn,
+.board.mat .spread-foot .btn,
+.board.mat > .spread-back {
+  min-width: 44px;
+  min-height: 44px;
+}
+.board.mat ~ .decision .lane .opt {
+  padding: 0 10px;
+}
+/* After the game the panel says how it ended: the big words are left out, the confetti falls behind it,
+   and what is opened then (a card, a trash) is over it. */
+.board.mat ~ .decision[data-kind='over'] {
+  z-index: calc(var(--z-dock) - 3);
+}
+.board.mat ~ .fx-layer:has(.fx-win, .fx-loss) {
+  z-index: calc(var(--z-dock) - 4);
+}
+.board.mat ~ .fx-layer :is(.fx-win, .fx-loss) {
+  display: none;
+}
+.board.mat ~ .decision[data-kind='over'] .dec-head {
+  padding-block: 4px;
+}
+/* The menu stays in reach over the dimmed board of the opening hand. */
+.mat-menu {
+  z-index: calc(var(--z-dock) - 2);
+}
+
+/* The sheet: from the bottom edge, its title and buttons always in sight. */
+.board.mat ~ .decision.floating.sheet {
+  top: auto;
+  bottom: 0;
+  box-sizing: border-box;
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+}
+.decision.sheet .dec-head {
+  padding-block: 4px;
+}
+.decision.sheet .dec-body {
+  padding: 8px 16px;
+  overscroll-behavior: contain;
+}
+.decision.sheet .dec-foot > .btn.big {
+  flex: 0 1 320px;
+}
+.decision.sheet .dec-foot {
+  justify-content: center;
+}
+.decision.sheet .dec-foot > .grow {
+  display: none;
+}
+.decision.sheet .life-reveal {
+  max-width: 760px;
+  margin: 0 auto;
+}
+.mat-sheet-ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+.mat-sheet-ask p {
+  margin: 0;
+}
+.mat-sheet-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 28px 12px;
+  /* Room for the marks above the first row. */
+  padding: 24px 0 2px;
+}
+.mat-sheet-card {
+  position: relative;
+  flex: none;
+}
+/* They do not land from above, larger (fx.css), as on the board: this box scrolls, so it showed a
+   scrollbar while they did. */
+.fx .mat-sheet-card .bc {
+  animation: none;
+}
+/* (A drag here scrolls: there is nowhere to take a card.) */
+.mat-sheet-card .bc {
+  touch-action: pan-y;
+}
+.mat-sheet-card .bc.off .bc-face {
+  filter: saturate(0.35) brightness(0.6);
+}
+.mat-sheet-card .spread-off {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: none;
+  white-space: nowrap;
+}
+
+/* Passing notes at the midline. */
+.mat-notes {
+  position: absolute;
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: max-content;
+  max-width: 440px;
+  pointer-events: none;
+}
+.mat-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-3);
+  background: var(--color-surface-3);
+  box-shadow: var(--elev-2);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+.mat-toast p {
+  margin: 0;
+}
+.mat-toast:is(.why, .error) {
+  border-color: var(--color-warning-text);
+}
+.mat-toast button {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  pointer-events: auto;
+}
+
+/* A preview under the pointer is only read: a prompt it reaches stays on top, with its buttons. */
+.board.mat ~ .dock:not(.pinned) {
+  z-index: calc(var(--z-dock) - 2);
+}
+/* The defense: every control in sight without scrolling, with any hand. The lit cards are the choices;
+   their names are shown while they fit (one Blocker; upright, up to four Counters). The others stay for
+   the keyboard and screen readers, and one shows while it has the focus. */
+.board.mat ~ .decision[data-kind='counter'] .lanehd > [aria-disabled='true'],
+.board.mat ~ .decision[data-kind='block'] .lanehd > [aria-disabled='true'] {
+  display: none;
+}
+.board.mat ~ .decision .defend .opts.col .opt:not(:focus),
+.board.mat ~ .decision .opts[aria-label='Block']:has(:nth-child(3)) .opt:not(:first-child, :focus),
+.board.mat:not(.upright) ~ .decision .opts[aria-label='Counter'] .opt:not(:focus),
+.board.mat ~ .decision .opts[aria-label='Counter']:has(:nth-child(5)) .opt:not(:focus) {
+  position: absolute;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+.board.mat:not(.upright) ~ .decision .lane:has(.opts[aria-label='Counter'] > .opt),
+.board.mat ~ .decision .lane:has(.opts[aria-label='Counter'] > :nth-child(5)) {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+}
+.board.mat:not(.upright) ~ .decision .lane:has(.opt) .ln,
+.board.mat ~ .decision .lane:has(.opts[aria-label='Counter'] > :nth-child(5)) .ln {
+  display: none;
+}
+.board.mat:not(.upright) ~ .decision .lane:has(.opt) {
+  grid-template-columns: 1fr;
+}
+/* (The coach's words are off on the mat; the warning says what the next tap does.) */
+.board.mat ~ .decision .defend > :is(.bx, .bx-note),
+.board.mat ~ .decision .defend:has(> .warnline) .lanehd > .subtle {
+  display: none;
+}
+/* Sideways it is wide and low: both cards in one row, and the buttons in another. */
+.board.mat:not(.upright) ~ .decision.floating:is([data-kind='block'], [data-kind='counter']) {
+  /* (No wider: it fits beside a Leader in the middle of the mat.) */
+  width: 496px;
+}
+.board.mat:not(.upright) ~ .decision .defend .battle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 20px;
+}
+.board.mat:not(.upright) ~ .decision .defend .bn {
+  grid-template-columns: 1fr auto;
+}
+.board.mat:not(.upright) ~ .decision .defend .bn-role {
+  grid-column: 1 / -1;
+  line-height: 14px;
+}
+.board.mat:not(.upright) ~ .decision .defend .bn-num {
+  align-self: start;
+}
+.board.mat:not(.upright) ~ .decision .defend .lanes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 6px;
+}
+.board.mat:not(.upright) ~ .decision .defend .lane:is(:first-child, :has(.subtle)) {
+  margin-right: auto;
+}
+.board.mat:not(.upright) ~ .decision .defend .lane {
+  border: 0;
+}
+.board.mat:not(.upright) ~ .decision .defend .lanehd {
+  display: contents;
+}
+.board.mat:not(.upright) ~ .decision .defend .lanehd > .subtle {
+  order: -1;
+}
+.board.mat:not(.upright) ~ .decision .defend #hide-hand {
+  margin: 0;
+}
+/* (Hotseat: at the end of the line that tells the other player to look away.) */
+.board.mat:not(.upright) ~ .decision .defend .lookaway ~ .lanes .lanehd > .subtle {
+  margin-top: -24px;
+  text-align: right;
+}
+.board.mat:not(.upright) ~ .decision .defend .wide-only,
+.board.mat:not(.upright) ~ .decision .defend .lanehd kbd {
+  display: none;
+}
+.board.mat ~ .decision .lanehd > .subtle {
+  flex-basis: 100%;
+}
+.board.mat ~ .decision.floating .lanehd {
+  justify-content: flex-start;
+}
+.board.mat ~ .decision .lanehd {
+  flex-wrap: wrap;
+}
+.board.mat ~ .decision .lanehd .btn {
+  flex: none;
+  padding-inline: 14px;
+}

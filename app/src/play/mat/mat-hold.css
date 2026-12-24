@@ -1,0 +1,106 @@
+/* The full-size card (MatHold.tsx). It takes no pointer: the lift is the board's to see. */
+.mat-hold-dim,
+.mat-hold {
+  position: fixed;
+  /* Over the sheet, the Trash viewer, a kept preview and the menu. */
+  z-index: calc(var(--z-dialog) + 3);
+  pointer-events: none;
+}
+.mat-hold-dim {
+  inset: 0;
+  background: var(--c-black-55);
+}
+.mat-hold {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--hold-pad);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 18px;
+  background: var(--color-surface-2);
+  box-shadow: var(--elev-3);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 17px;
+  line-height: 25px;
+}
+/* (Only with effects on and motion not reduced.) */
+.fx .mat-hold {
+  animation: mat-hold-in 120ms ease-out;
+}
+@keyframes mat-hold-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+/* The preview's parts (Dock.tsx), as one column beside the scan: the words, then what it can do. */
+.mat-hold :is(.dock-body, .dock-info) {
+  display: contents;
+}
+.mat-hold .dock-art {
+  position: absolute;
+  left: calc(var(--hold-pad) - 1px);
+  top: calc(var(--hold-pad) - 1px);
+}
+/* (The scan's corners, in proportion to its size.) */
+.mat-hold .dock-art .face {
+  border-radius: 4.5% / 3.2%;
+  overflow: hidden;
+}
+.mat-hold :is(p, .dock-name, .stats) {
+  margin: 0;
+}
+.mat-hold .dock-name {
+  font: var(--weight-semibold) 26px / 32px var(--font-ui);
+}
+.mat-hold .stats {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  font-size: inherit;
+}
+.mat-hold .stats dt {
+  color: var(--color-text-muted);
+}
+.mat-hold .stats dd {
+  margin: 0;
+  font-feature-settings: var(--font-num-features);
+}
+.mat-hold :is(.dock-text, .dock-info, .subtle) {
+  padding: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+.mat-hold .dock-text p + p {
+  margin-top: 8px;
+}
+.mat-hold .dock-moves {
+  order: 1;
+  margin: 0;
+  padding-top: 10px;
+  font-size: 16px;
+  line-height: 22px;
+}
+.mat-hold .chip {
+  font-size: 16px;
+}
+.mat-hold-end {
+  order: 2;
+  color: var(--color-accent-text);
+  font-size: 16px;
+}
+
+/* A held card is never selected as text, and Safari offers nothing of its own for it. (Its buttons do
+   not take this from what they are in.) */
+.board.mat :is(.bc, .z.trash),
+.board.mat ~ .trash-viewer .trash-list :is(li, button),
+.board.mat ~ .decision :is(.bc, .life-face) {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.board.mat ~ .trash-viewer .trash-list {
+  touch-action: pan-y;
+}

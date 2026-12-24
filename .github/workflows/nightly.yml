@@ -92,7 +92,7 @@ jobs:
         with:
           name: nightly-full-games
           path: test-results/
-  # M10 WP8: pixel comparison of 15 screens at 1280x720 and 1920x1080 against the committed Linux
+  # M10 WP8: pixel comparison of 15 screens at 1280x720 and 1920x1080 (and playmat mode) with the Linux
   # baselines (app/e2e/__visual__). Nightly and on dispatch, not per push: renderer noise on a pixel
   # diff is a non-defect failure (DECISIONS 2026-11-27 "M10 plan", lead amendment). Without baselines
   # every spec skips with a message; a diff uploads expected, actual and diff images.

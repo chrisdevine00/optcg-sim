@@ -3,14 +3,13 @@
  * and the keyboard model (board.md, flows.md, accessibility.md).
  */
 import {
-  lazy,
-  Suspense,
   useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
+  type ComponentProps,
   type KeyboardEvent as RKeyboardEvent,
   type MouseEvent as RMouseEvent,
 } from 'react';
@@ -24,7 +23,7 @@ import {
   type ZoneKey,
 } from '../board/Board.tsx';
 import { FILL_ORDER } from '../../session/slots.ts';
-import { computeLayout, type Layout, type Rect } from '../board/layout.ts';
+import { computeLayout, type Rect } from '../board/layout.ts';
 import {
   DecisionPanel,
   commitDefence,
@@ -35,15 +34,26 @@ import {
   donIntent,
   giveOne,
   isTall,
+  consideringWords,
   pickState,
   type FloatAt,
   resetDonIntent,
   stagedActions,
   toggleCounter,
 } from '../rail/Decision.tsx';
-import { GameLog, RailHeader, SectionButton } from '../rail/Rail.tsx';
-import { setSections, useSections } from '../rail/sections.ts';
+import { GameChips, GameLog, RailHeader, SectionButton } from '../rail/Rail.tsx';
+import { DEFAULT_SECTIONS, setSections, useSections } from '../rail/sections.ts';
 import { BAR_H, railStack } from '../rail/stack.ts';
+import '../mat/mat.css';
+import './keyHints.ts';
+import {
+  useCloseCorner,
+  useInputKind,
+  useInsetProbe,
+  usePreviewClears,
+  useSafeInsets,
+} from '../mat/viewport.ts';
+import { usePlaymatMode } from '../../art/playmatMode.ts';
 import { CoachPanel, STRIP_H, type CoachMode } from '../coach/Coach.tsx';
 import { BLUNDER_NOTE_ID, BlunderNote, blunderCommitLabel } from '../coach/BlunderNote.tsx';
 import { HintBody, StagedNote } from '../coach/HintSection.tsx';
@@ -58,18 +68,27 @@ import '../fx.css';
 import { legalOf } from './legal.ts';
 import { cardName, num, other, statusSummary, winnerWords } from './text.ts';
 import { NO_STAGING, type G, type Staging, type UiMode } from './ui.ts';
-import { confirmWaste } from './unpayable.ts';
+import { confirmWaste, unpayable, UNPAYABLE_NOTE } from './unpayable.ts';
 import { CardDock, type DockState } from './Dock.tsx';
 import { BoardFx } from './Fx.tsx';
 import { useBoardDrag, type DragSource, type DropSpot } from './drag.tsx';
-import { useBeside } from './beside.ts';
+import { boundsOf, useBeside, type FindSpot } from './beside.ts';
+import { dragDist, LONG_PRESS } from './press.ts';
 import { ArtChoiceContext } from '../../art/index.ts';
 import type { DialogState } from './Dialogs.tsx';
 import { comboChip, combosFor, combosNow, ownTurn, turnPlan } from '../../train/combos.ts';
 import { activateAbilities, cardMoves, mainMoves } from './moves.ts';
-import { choreZones, clickDoes, describeRun, type Chore } from './chores.ts';
+import { choreZones, clickDoes, type Chore } from './chores.ts';
 import { useHandsOn } from '../handsOn.ts';
-import { motionReduced } from '../../art/effects.ts';
+import { lazyPiece, PieceBoundary } from '../piece.tsx';
+import { guardLinks } from '../../router.tsx';
+import { leaveWords, type LeaveWords } from './leave.ts';
+import { loadMat, matFailed, useMatControls } from '../mat/loadMat.ts';
+import type { Dialogs } from './Dialogs.tsx';
+import { LoadFailed, Modal } from './Modal.tsx';
+import { ChoreBar } from './ChoreBar.tsx';
+import { SmallScreen } from './SmallScreen.tsx';
+import type { WatchOnMat } from '../../watch/playback.ts';
 
 /**
  * A tablet in portrait narrower than the board (an 11-inch iPad is 834 px, a mini 744): while a
@@ -81,21 +100,60 @@ import { motionReduced } from '../../art/effects.ts';
 // code loads on the first request and is fetched ahead once the board is idle (bundle headroom,
 // 2026-12-10). Nothing is loaded or rendered while no dialog is open.
 const loadDialogs = () => import('./Dialogs.tsx');
-const DialogsImpl = lazy(() => loadDialogs().then((m) => ({ default: m.Dialogs })));
-function LazyDialogs(props: Parameters<typeof DialogsImpl>[0]) {
+const DialogsPiece = lazyPiece<ComponentProps<typeof Dialogs>>(() =>
+  loadDialogs().then((m) => ({ default: m.Dialogs })),
+);
+function LazyDialogs(props: ComponentProps<typeof Dialogs>) {
   useEffect(() => {
     const t = window.setTimeout(() => void loadDialogs().catch(() => undefined), 2000);
     return () => window.clearTimeout(t);
   }, []);
-  if (!props.dialog) return null;
+  if (!props.dialog || props.dialog.kind === 'leave') return null;
   return (
-    <Suspense fallback={null}>
-      <DialogsImpl {...props} />
-    </Suspense>
+    <DialogsPiece
+      props={props}
+      failed={(again) => (
+        <Modal title="This did not load" onClose={props.onClose}>
+          <LoadFailed text="Your game is still here." onAgain={again} onClose={props.onClose} />
+        </Modal>
+      )}
+    />
   );
 }
 
-function useTabletPortraitFit() {
+/**
+ * "Leave this game?". Here, not with the other dialogs: leaving must not wait for a file, or fail
+ * with it.
+ */
+function LeaveQuestion({
+  words,
+  go,
+  onClose,
+}: {
+  words: LeaveWords;
+  go: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <Modal title={words.title} className="leave" onClose={onClose}>
+      <p>{words.body}</p>
+      <div className="row end">
+        <button type="button" className="btn" onClick={go}>
+          {words.go}
+        </button>
+        <button type="button" className="btn primary" data-autofocus onClick={onClose}>
+          {words.stay}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+/**
+ * `cover`: playmat mode draws to the screen's edges and keeps its controls inside the insets. `mat`:
+ * it is asked for, though it may not fit yet.
+ */
+function useTabletFit(cover: boolean, mat: boolean) {
   useEffect(() => {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
     if (!meta) return;
@@ -105,7 +163,14 @@ function useTabletPortraitFit() {
     const touch = navigator.maxTouchPoints > 0;
     const apply = () => {
       const short = Math.min(window.screen.width, window.screen.height);
-      const next = touch && mq.matches && short >= 700 && short < 968 ? 'width=1024' : base;
+      const long = Math.max(window.screen.width, window.screen.height);
+      let fit = base;
+      if (touch && mq.matches && short >= 700 && short < 968) fit = 'width=1024';
+      // Sideways, an iPad mini is a little too low for the mat under Safari's bar and its tabs (612 px
+      // of the 625 it takes): laid out this much wider, the page is that much higher too.
+      else if (touch && mat && !mq.matches && short >= 700 && short < 800)
+        fit = `width=${Math.round(long * 1.06)}`;
+      const next = cover ? `${fit}, viewport-fit=cover` : fit;
       if (meta.content !== next) meta.content = next;
     };
     apply();
@@ -114,7 +179,7 @@ function useTabletPortraitFit() {
       mq.removeEventListener('change', apply);
       meta.content = base;
     };
-  }, []);
+  }, [cover, mat]);
 }
 
 function useViewport() {
@@ -199,6 +264,8 @@ export function Game({
   midCaption,
   tutorialSlot,
   drillSlot,
+  playmat = false,
+  watch,
 }: {
   ctl: GameController;
   onNewGame: () => void;
@@ -226,12 +293,53 @@ export function Game({
    * lethal"), shown above the decision like the tutorial's step card, without the tutorial's limits.
    */
   drillSlot?: React.ReactNode;
+  /** This screen may use playmat mode (a game: not a lesson, a review or a drill). */
+  playmat?: boolean;
+  /** Watch the AI on the mat: its plate, and `studyRail` as a drawer that opens over it. */
+  watch?: WatchOnMat;
 }) {
   useSyncExternalStore(ctl.subscribe, ctl.getVersion);
   useFocusRescue();
-  useTabletPortraitFit();
   const vp = useViewport();
-  const L: Layout = useMemo(() => computeLayout(vp.w, vp.h), [vp.w, vp.h]);
+  // The tutorial's step card needs the room, so its panel always has the tall geometry (WP6).
+  const tutorialOn = !!ctl.config.tutorial;
+  // Playmat mode: no rail. A panel that lives in the rail (a study panel, a lesson, a drill) keeps
+  // it, and so does a window too small for the mat (`L.matFallback`). Watch's panel is a drawer there.
+  const matMode = usePlaymatMode();
+  /** A game the player plays for themselves: not a lesson, a review or a drill. Leaving it asks. */
+  const ownGame = playmat && !studyRail && !tutorialOn && !drillSlot;
+  const matSwitch = ownGame || (playmat && !!watch);
+  const matWanted = matSwitch && matMode;
+  const matControls = useMatControls();
+  const Mat = typeof matControls === 'object' ? matControls : null;
+  const matMissing = matWanted && matControls === 'failed';
+  useEffect(() => {
+    if (matWanted) loadMat();
+  }, [matWanted]);
+  // Said when a load fails, not when the mode is turned on again after one: that tries once more.
+  const controlsWere = useRef(matControls);
+  useEffect(() => {
+    const was = controlsWere.current;
+    controlsWere.current = matControls;
+    if (matMissing && was !== 'failed')
+      ctl.announce('Playmat mode did not load. The normal layout stays.');
+  }, [ctl, matMissing, matControls]);
+  const { safe, store } = useSafeInsets(vp.w, vp.h);
+  const corner = useCloseCorner(vp.w, vp.h);
+  const L = useMemo(
+    () =>
+      matWanted && Mat
+        ? Mat.layoutOnMat(vp.w, vp.h, { ...safe, corner })
+        : computeLayout(vp.w, vp.h),
+    [vp.w, vp.h, matWanted, Mat, safe, corner],
+  );
+  const matOn = !!L.mat;
+  useTabletFit(matOn, matWanted);
+  useInsetProbe(matOn, store);
+  const input = useInputKind(matOn);
+  // (Off from the start: not until the mat's controls are here.)
+  const coachOff = matOn || (matWanted && !Mat && !matMissing);
+  useEffect(() => ctl.coach.setOff(coachOff), [ctl, coachOff]);
   const view = ctl.view();
   const me = ctl.me;
   const opp = other(me);
@@ -281,11 +389,23 @@ export function Game({
   const [kept0, setKept0] = useState<{ handle: string; sel: boolean } | null>(null);
   const [keptFocus, setKeptFocus] = useState(false);
   // The side panel's sections (rail/stack.ts): what the player minimized or removed, the height the
-  // card details want, and how much of the tutorial's step must stay in sight.
-  const sections = useSections();
+  // card details want, and how much of the tutorial's step must stay in sight. The mat has no side
+  // panel: what was put away there is whole here, and nothing here changes it.
+  const panelSections = useSections();
+  const sections = matOn ? DEFAULT_SECTIONS : panelSections;
   const [detailsWant, setDetailsWant] = useState(0);
   const [stepNeed, setStepNeed] = useState({ must: 0, fold: 0 });
   const [dialog, setDialog] = useState<DialogState>(null);
+  const leaving = ownGame ? leaveWords(ctl.config.mode, view) : null;
+  /** Every way out of the game: a running one cannot be resumed, so it asks first (leave.ts). */
+  const leave = (go: () => void) => {
+    if (!leaving) return go();
+    if (!dialog) rememberFocus();
+    setDialog({ kind: 'leave', go });
+  };
+  useEffect(() => (leaving ? guardLinks(leave) : undefined));
+  // The game ended while it asked: there is nothing left to lose.
+  if (dialog?.kind === 'leave' && !leaving) setDialog(null);
   const [why, setWhy] = useState<{ text: string; at: Rect | null } | null>(null);
   const [goto, setGotoState] = useState(false);
   // The key handler is re-subscribed after a render, so a fast "G then H" can arrive before it sees the
@@ -378,6 +498,29 @@ export function Game({
     setKeptFocus(true);
   };
 
+  // Cards an effect is showing this player (a search of the deck's top cards, a choice from a
+  // trash).
+  const offBoardPicks =
+    mine && legal.kind === 'choose'
+      ? [...legal.picks.keys()].filter((h) => {
+          const z = index.get(h)?.zone;
+          return z === 'trash' || z === 'deck';
+        })
+      : [];
+  const lookCards = mine
+    ? [
+        ...(view.looking ?? []).filter((c) => c.card),
+        ...offBoardPicks
+          .filter((h) => !(view.looking ?? []).some((c) => c.handle === h))
+          .map((h) => index.get(h)!.view),
+      ]
+    : [];
+  const lookOn =
+    lookCards.length > 0 &&
+    !view.result &&
+    !view.decision?.options?.length &&
+    (legal.kind === 'choose' || legal.kind === 'order' || legal.kind === 'optional');
+
   const g: G = {
     ctl,
     view,
@@ -394,12 +537,16 @@ export function Game({
     setStaging,
     picks,
     setPicks,
+    looked: lookOn ? lookCards : [],
     act,
     cardOf,
     nameOf,
     whyText: (t) => setWhy(t ? { text: t, at: null } : null),
     openInspector,
-    onNewGame,
+    onNewGame: () => leave(onNewGame),
+    onHome: () => leave(onHome),
+    matSwitch,
+    matFailed: matMissing,
     onRematch,
     onReview,
     reviewLabel,
@@ -410,13 +557,25 @@ export function Game({
 
   // Prompts are on the board, beside the card or zone they concern; the rail keeps the log and
   // End turn (owner, 2026-12-09; D2). A tablet in portrait keeps its panel beside the log.
-  const floatDec =
-    !L.rail.stacked &&
-    !studyRail &&
-    !view.result &&
-    !choring &&
-    // The new hand after a redraw floats where Keep and Redraw did (owner, 2026-12-14).
-    (ctl.newHand || (g.mine && (g.ui.kind === 'confirm' || FLOAT_KINDS.has(g.legal.kind ?? ''))));
+  // On the mat every decision that is not on the plate floats (mat/place.ts), and so does the
+  // result; a sheet can be put away to see what it covers.
+  // (Nothing is asked in Watch; its open drawer has the result's buttons.)
+  const place = !(matOn && Mat)
+    ? null
+    : !studyRail
+      ? Mat.placeFor(g)
+      : view.result && !watch?.open
+        ? 'centre'
+        : 'plate';
+  const sheetAway = place === 'sheet' && lookAway === decisionKey;
+  const floatDec = place
+    ? place !== 'plate' && !choring && !sheetAway
+    : !L.rail.stacked &&
+      !studyRail &&
+      !view.result &&
+      !choring &&
+      // The new hand after a redraw floats where Keep and Redraw did (owner, 2026-12-14).
+      (ctl.newHand || (g.mine && (g.ui.kind === 'confirm' || FLOAT_KINDS.has(g.legal.kind ?? ''))));
   g.floating = floatDec;
   // Only the stacked rail still has a tall panel.
   const tall = L.rail.stacked && isTall(g);
@@ -436,7 +595,8 @@ export function Game({
         ? ui.attacker
         : null;
   const keptLive = !!kept0 && faceUp(kept0.handle) && (!kept0.sel || barHandle === kept0.handle);
-  const kept = keptLive ? kept0.handle : null;
+  // On the mat a selected card shows its actions only: with no rail, its preview would cover cards.
+  const kept = keptLive && !(matOn && kept0.sel) ? kept0.handle : null;
   // The preview always follows the selection (owner, 2026-12-10): however a card comes to be
   // selected, the preview that stays becomes that card's, whatever was asked for before it, and
   // a passing preview of another card ends (one left by keyboard focus used to stay over it).
@@ -460,6 +620,15 @@ export function Game({
         ? dock.handle
         : kept;
   const keptShown = shown !== null && shown === kept;
+  /** The mat: Escape closes a card kept open, or shown by the focus, before what is under it. One
+   *  under the mouse goes as the mouse does. */
+  const closeCard =
+    matOn && (kept !== null || (shown !== null && dock.how === 'focus'))
+      ? () => {
+          setDock({ handle: null, pinned: false, how: 'hover' });
+          setKept0(null);
+        }
+      : null;
   useEffect(() => {
     if (takeVeilFocus()) document.querySelector<HTMLElement>('.hand-veil')?.focus();
   });
@@ -486,6 +655,37 @@ export function Game({
       return;
     }
     run();
+  }
+  const closeDialog = () => {
+    setDialog(null);
+    const back = focusMemory.el;
+    // After the dialog unmounts: a native dialog's close() moves focus itself (M3-25).
+    requestAnimationFrame(() => {
+      // Changing the layout from the menu replaced its button.
+      const to = back?.isConnected
+        ? back
+        : back?.title === 'Game menu' && document.querySelector<HTMLElement>('[title="Game menu"]');
+      if (to) to.focus();
+      else focusDecision();
+    });
+  };
+  /** Watch's panel, over the mat. Closed, it gives the focus back first: a note is then saved. */
+  const drawer = matOn && Mat ? watch : undefined;
+  const MatHead = Mat?.DrawerHead;
+  const openDrawer = (open: boolean, button?: HTMLElement) => {
+    if (open) rememberFocus(button);
+    else if (document.activeElement?.closest('.mat-drawer'))
+      (focusMemory.el?.isConnected
+        ? focusMemory.el
+        : document.querySelector<HTMLElement>('.mat-reasons')
+      )?.focus();
+    drawer?.setOpen(open);
+  };
+  function openDialog(kind: 'menu' | 'matlog', button: HTMLElement) {
+    rememberFocus(button);
+    // The menu has the switch: what it needs is fetched ahead.
+    if (kind === 'menu' && matSwitch && !matWanted) loadMat();
+    setDialog({ kind });
   }
   function openRewindList() {
     if (!ctl.canRewind()) return requestRewind(() => undefined);
@@ -533,7 +733,7 @@ export function Game({
       turn: ownTurn(view),
       mine: view.turn.activePlayer === me,
     };
-  const donMathOn = !ctl.hotseat && ctl.coach.profile.donMath;
+  const donMathOn = !matOn && !ctl.hotseat && ctl.coach.profile.donMath;
   const donMathTag = (target: string): string | null => {
     const tp = cardOf(target)?.power ?? 0;
     const need = (attacker: string): number | null => {
@@ -908,8 +1108,11 @@ export function Game({
       ctl.showHand();
       return;
     }
-    const inBoard = !!t?.closest('.board');
-    const inDecision = !!t?.closest('#decision, .rail-rest');
+    const inBoard = !!t?.closest('.board, .mat-sheet-cards');
+    // (The mat's plate has some of the decision's buttons.)
+    // (≡ is none of them, there as in the rail's header: a letter on it does nothing.)
+    const inDecision =
+      !!t?.closest('#decision, .rail-rest, .mat-plate, .mat-drawer') && !t.closest('.mat-menu');
     const scoped = inBoard || inDecision || t === document.body || !t;
     const zoneEl = t?.closest<HTMLElement>('[data-zone]');
     const zone = (t?.dataset.zone ?? zoneEl?.dataset.zone) as ZoneKey | undefined;
@@ -1005,6 +1208,12 @@ export function Game({
       }
       e.preventDefault();
       if (why) setWhy(null);
+      // On the mat the note and the preview lie over the board: one thing at a time, the topmost first.
+      if (matOn && why) return;
+      if (closeCard) {
+        closeCard();
+        return;
+      }
       if (handOut0) {
         setHandOut(false);
         return;
@@ -1031,8 +1240,10 @@ export function Game({
     }
 
     // The coach keys (accessibility §3.12): L reveals the next lethal tier, C opens or closes the
-    // coach. They work wherever focus is, except in a text field (handled above).
+    // coach. They work wherever focus is, except in a text field (handled above). Playmat mode has no
+    // coach, nor has the moment before its controls are here.
     if (
+      !coachOff &&
       !e.altKey &&
       !e.ctrlKey &&
       !e.metaKey &&
@@ -1145,6 +1356,8 @@ export function Game({
         return;
       case 'e':
       case 'E':
+        // The key waits when the mat's button does.
+        if (matOn && Mat && Mat.endTurnWaits(g, choring) !== null) return;
         if (mine && kind === 'main' && legal.endTurn) {
           e.preventDefault();
           act(legal.endTurn);
@@ -1221,7 +1434,8 @@ export function Game({
       case '.':
         e.preventDefault();
         // Watch the AI: the key works at any pace, like its button (it stops the game at each move).
-        if (ctl.config.mode === 'watch' && ctl.speed !== 'step') ctl.setSpeed('step');
+        if (drawer) Mat!.watchNext(ctl, drawer.playback);
+        else if (ctl.config.mode === 'watch' && ctl.speed !== 'step') ctl.setSpeed('step');
         else ctl.nextMove();
         return;
       case '[':
@@ -1254,7 +1468,7 @@ export function Game({
       case 'w':
       case 'W': {
         // "Why?" for the AI's last move with a choice (flows F10).
-        if (ctl.hotseat) return;
+        if (matOn || ctl.hotseat) return;
         e.preventDefault();
         const i = ctl.lastWhy();
         if (i === null) ctl.announce('No AI move to explain yet.');
@@ -1570,8 +1784,9 @@ export function Game({
               : undefined;
         // (The Leader's rect gives the size; a rested Leader is turned, so its sides swap.)
         const lr = rectOf(view.zones[me].leader[0]?.handle ?? '');
-        const fw = lr ? Math.min(lr.w, lr.h) : 0;
-        const fh = lr ? Math.max(lr.w, lr.h) : 0;
+        // The mat, upright, draws a rested card smaller, so there the size is the layout's.
+        const fw = L.restScale ? L.card.w : lr ? Math.min(lr.w, lr.h) : 0;
+        const fh = L.restScale ? L.card.h : lr ? Math.max(lr.w, lr.h) : 0;
         const land =
           slot && lr
             ? { x: slot.x + slot.w / 2 - fw / 2, y: slot.y + slot.h / 2 - fh / 2, w: fw, h: fh }
@@ -1665,7 +1880,7 @@ export function Game({
     boardEl,
     dragSourceOf,
     !ctl.readOnly,
-    `${decisionKey}|${ctl.handHidden()}`,
+    `${decisionKey}|${ctl.handHidden()}|${matOn}`,
   );
 
   // ---------------- Hands-on table: clicks, sweeps and the lit zones ----------------
@@ -1770,13 +1985,14 @@ export function Game({
   // ---------------- Long press by finger (board.md §3.12) ----------------
   // A finger held still on a face-up card for 450 ms opens its preview and keeps it, without
   // selecting the card (a tap selects and shows the action bar; a move of 8 px is a drag instead).
+  // On the mat the card shows full size for as long as it is held (mat/MatHold.tsx).
   const openMenuRef = useRef(openMenu);
   useEffect(() => {
     openMenuRef.current = openMenu;
   });
   useEffect(() => {
     const board = boardEl;
-    if (!board) return;
+    if (!board || matOn) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let press: { x: number; y: number; id: number } | null = null;
     let fired = false;
@@ -1796,13 +2012,13 @@ export function Game({
         press = null;
         fired = true;
         openMenuRef.current(h, false);
-      }, 450);
+      }, LONG_PRESS);
     };
     const move = (e: PointerEvent) => {
       if (
         press &&
         e.pointerId === press.id &&
-        Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8
+        Math.hypot(e.clientX - press.x, e.clientY - press.y) > dragDist(e.pointerType)
       )
         stop();
     };
@@ -1834,7 +2050,7 @@ export function Game({
       window.removeEventListener('pointercancel', stop);
       board.removeEventListener('contextmenu', menu);
     };
-  }, [boardEl]);
+  }, [boardEl, matOn]);
 
   // ---------------- Preview dock timing (board.md §3.12) ----------------
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -1852,8 +2068,14 @@ export function Game({
       return;
     }
     if (!index.get(h)?.view.card) return;
+    // On the mat a tap (which hovers and focuses the card) must not open a preview over the board.
+    if (matOn && (how === 'hover' ? input.touch.current : !input.keys)) return;
     hoverTimer.current = setTimeout(
-      () => setDock((d) => (d.pinned ? d : { handle: h, pinned: false, how })),
+      () => {
+        // (A pen that hovered for a moment is on the glass by now: that is a press.)
+        if (matOn && how === 'hover' && input.touch.current) return;
+        setDock((d) => (d.pinned ? d : { handle: h, pinned: false, how }));
+      },
       how === 'hover' ? 250 : 400,
     );
   };
@@ -1869,7 +2091,8 @@ export function Game({
       className={`mid-turn ${view.turn.activePlayer === me ? 'you' : 'opp'}`}
       data-zone="mid"
       data-item={0}
-      tabIndex={(roving['mid'] ?? 0) === 0 ? 0 : -1}
+      // (The mat's midline has this one item.)
+      tabIndex={matOn || (roving['mid'] ?? 0) === 0 ? 0 : -1}
       onFocus={() => setRoving((r) => ({ ...r, mid: 0 }))}
     >
       <span className="sr-only">{`${turnWords}, ${view.battle ? `battle, ${view.turn.battleStep} step` : `${view.turn.phase} phase`}`}</span>
@@ -1921,6 +2144,8 @@ export function Game({
               ? ''
               : 'Waiting for the opponent';
 
+  const thinkingWords = `${names.player[opp]} is thinking…${ctl.tierOf(opp) === 'emperor' ? ' The Emperor thinks longer.' : ''}`;
+
   // ---------------- Arrow ----------------
   let arrow: { from: string; to: string; dashed: boolean; label?: string } | null = null;
   if (ui.kind === 'confirm') arrow = { from: ui.attacker, to: ui.target, dashed: true };
@@ -1946,8 +2171,6 @@ export function Game({
   const slots = { p1: ctl.characterSlots('p1'), p2: ctl.characterSlots('p2') };
 
   const rail = L.rail;
-  // The tutorial's step card needs the room, so its panel always has the tall geometry (WP6).
-  const tutorialOn = !!ctl.config.tutorial;
   const geomTall = tall || tutorialOn;
   const decTop0 = geomTall ? rail.tall.top : rail.decision.top;
   const parts0 = geomTall ? rail.tall.parts : rail.decision.parts;
@@ -1959,7 +2182,13 @@ export function Game({
   // narrow or short (tablet, hand peek) there is no coach and the L key speaks its answer only.
   const coach = ctl.coach;
   const coachFits =
-    L.supported && rail.logW >= 320 && !L.short && !ctl.hotseat && !ctl.readOnly && !tutorialOn;
+    !coachOff &&
+    L.supported &&
+    rail.logW >= 320 &&
+    !L.short &&
+    !ctl.hotseat &&
+    !ctl.readOnly &&
+    !tutorialOn;
   const coachRoom = coachFits && sections.coach === 'open';
   const idleMain =
     mine && kind === 'main' && ui.kind === 'idle' && !view.battle && !view.result && !owed;
@@ -1998,32 +2227,36 @@ export function Game({
   // Study and Watch below the board move beside the details, so they give up no height.
   const studyBeside = !!studyRail && rail.stacked && shown !== null;
   // Every section's place, one under the other: none covers another (owner, 2026-12-22).
-  const stack = railStack({
-    top: logTop,
-    end: rail.h,
-    details: shown === null ? null : sections.details === 'min' ? BAR_H : detailsWant,
-    detailsMax: rail.stacked ? L.dock.h : Math.max(L.dock.h, L.density === 'roomy' ? 644 : 384),
-    log: studyRail ? 'off' : sections.log,
-    coach: coachH0,
-    coachMin: cmode === 'strip' ? STRIP_H : COACH_MIN,
-    main: studyBeside ? 0 : mainH,
-    mainMin: studyRail
-      ? mainMinimized
-        ? BAR_H
-        : ctl.config.mode === 'watch'
-          ? WATCH_MIN
-          : STUDY_MIN
-      : tutorialOn && stepNeed.must > 0
-        ? parts1[0] + stepNeed.must + parts1[2]
-        : mainH,
-  });
-  const decTop = rail.stacked ? decTop0 : stack.main.top;
-  const parts: [number, number, number] = rail.stacked
-    ? parts1
-    : [parts1[0], stack.main.h - parts1[0] - parts1[2], parts1[2]];
-  const coachTop = stack.coach.top;
-  const coachH = stack.coach.h;
-  const logH = stack.log.h;
+  // (The mat has no side panel to share out.)
+  const stack = matOn
+    ? null
+    : railStack({
+        top: logTop,
+        end: rail.h,
+        details: shown === null ? null : sections.details === 'min' ? BAR_H : detailsWant,
+        detailsMax: rail.stacked ? L.dock.h : Math.max(L.dock.h, L.density === 'roomy' ? 644 : 384),
+        log: studyRail ? 'off' : sections.log,
+        coach: coachH0,
+        coachMin: cmode === 'strip' ? STRIP_H : COACH_MIN,
+        main: studyBeside ? 0 : mainH,
+        mainMin: studyRail
+          ? mainMinimized
+            ? BAR_H
+            : ctl.config.mode === 'watch'
+              ? WATCH_MIN
+              : STUDY_MIN
+          : tutorialOn && stepNeed.must > 0
+            ? parts1[0] + stepNeed.must + parts1[2]
+            : mainH,
+      });
+  const decTop = rail.stacked || !stack ? decTop0 : stack.main.top;
+  const parts: [number, number, number] =
+    rail.stacked || !stack ? parts1 : [parts1[0], stack.main.h - parts1[0] - parts1[2], parts1[2]];
+  const coachTop = stack?.coach.top ?? 0;
+  const coachH = stack?.coach.h ?? 0;
+  // On the mat the hidden log is above the hidden decision, for the keyboard.
+  const logTop1 = stack?.log.top ?? logTop;
+  const logH = stack?.log.h ?? decTop0 - logTop;
   // The step's explanation folds while card details need its room.
   const stepFold = tutorialOn && shown !== null && parts[1] < stepNeed.must + stepNeed.fold;
   // The step's own needs: all of its card but the parts that may fold (tutorial.css).
@@ -2051,28 +2284,8 @@ export function Game({
 
   // The dock avoids the focused element, the battle's cards and every lit card (UX-V11).
   // ---------------- The spread ----------------
-  // Cards an effect is showing this player (a search of the deck's top cards, a choice from a
-  // trash): every one, large, in the middle of the board, so each can be read before choosing.
-  const offBoardPicks =
-    mine && kind === 'choose'
-      ? [...legal.picks.keys()].filter((h) => {
-          const z = index.get(h)?.zone;
-          return z === 'trash' || z === 'deck';
-        })
-      : [];
-  const lookCards = mine
-    ? [
-        ...(view.looking ?? []).filter((c) => c.card),
-        ...offBoardPicks
-          .filter((h) => !(view.looking ?? []).some((c) => c.handle === h))
-          .map((h) => index.get(h)!.view),
-      ]
-    : [];
-  const lookOn =
-    lookCards.length > 0 &&
-    !view.result &&
-    !view.decision?.options?.length &&
-    (kind === 'choose' || kind === 'order' || kind === 'optional');
+  // The looked-at cards: every one, large, in the middle of the board, so each can be read before
+  // choosing.
   const handOut =
     handOut0 && !lookOn && !ctl.handHidden() && !view.result && view.zones[me].hand.length > 0;
   const lookPick = lookOn && kind === 'choose' ? pickState(g) : null;
@@ -2092,7 +2305,8 @@ export function Game({
     if (a) g.act(a);
   };
   const spread: Spread | null =
-    lookOn && lookAway !== decisionKey
+    // (The mat has them in its sheet, with the question.)
+    lookOn && !matOn && lookAway !== decisionKey
       ? {
           kind: 'look',
           title: lookPick ? 'Choose from these cards' : 'The cards you are looking at',
@@ -2136,7 +2350,7 @@ export function Game({
             prompt: ctl.newHand
               ? 'These are the five cards you start with. The game starts when you press Play.'
               : 'Keep this hand, or redraw all five? Redrawing shuffles these back; Life is placed after both players decide.',
-            count: 'Point at a card to read it.',
+            count: `${matOn ? 'Tap' : 'Point at'} a card to read it.`,
             cards: view.zones[me].hand,
             off: new Set(),
             buttons: [
@@ -2174,7 +2388,9 @@ export function Game({
           ? {
               kind: 'hand',
               title: `${names.hotseat ? `${names.player[me]}’s` : 'Your'} hand`,
-              count: 'Point at a card to read it. Click one to pick it up.',
+              count: matOn
+                ? 'Tap a card to pick it up.'
+                : 'Point at a card to read it. Click one to pick it up.',
               cards: view.zones[me].hand,
               off: new Set(),
               buttons: [
@@ -2184,9 +2400,15 @@ export function Game({
             }
           : null;
 
-  // The preview's one place is in the rail, never over the board (layout.ts `dock`).
-  // `h` is the most it may take; it is as tall as the card's text needs up to that (rail/stack.ts).
-  const dockRect = shown ? { ...L.dock, h: stack.detailsMax } : null;
+  // The preview's one place is in the rail, never over the board (layout.ts `dock`). `h` is the most
+  // it may take; it is as tall as the card's text needs up to that (rail/stack.ts). With no rail it
+  // is over the opponent's side, at the end away from its card.
+  const clears = usePreviewClears(boardEl, matOn ? shown : null);
+  const dockRect = !shown
+    ? null
+    : stack
+      ? { ...L.dock, h: stack.detailsMax }
+      : Mat!.matDock(L.mat!, clears.card, drawer?.open, clears.prompt);
 
   // WCAG 1.4.13 hoverable (M10 W5-1): a hover preview stays open while the pointer is inside its box, so
   // the pointer can travel from the card onto it. The dock itself takes no pointer events (it sits over
@@ -2229,7 +2451,13 @@ export function Game({
     const c = h ? index.get(h) : undefined;
     return !!c && c.owner === me && ['leader', 'characters', 'stage'].includes(c.zone);
   };
-  const barOpen = mine && !dialog && !ctl.readOnly;
+  // On the mat a floating prompt and the plate have the answers: the bar is for a selected card (its
+  // actions, or an Event [Counter]).
+  const barOpen =
+    mine &&
+    !dialog &&
+    !ctl.readOnly &&
+    (!matOn || (ui.kind === 'selected' && (kind === 'main' || kind === 'counter')));
   const bar: { mode: BarMode; handle: string; anchor?: string; label: string } | null = !barOpen
     ? null
     : kind === 'main'
@@ -2281,10 +2509,10 @@ export function Game({
     const zid = choreZoneKey.split(' ')[0];
     return h ? `[data-handle="${h}"]` : zid ? `[data-zid="${zid}"]` : '.zone.midline';
   })();
-  const choreBar = (float: { board: HTMLElement | null; anchor: string } | undefined) => (
+  const choreBar = (float: ComponentProps<typeof ChoreBar>['float']) => (
     <ChoreBar
       float={float}
-      bounds={{ w: L.boardW, h: L.H }}
+      bounds={boundsOf(L)}
       run={choreRun}
       left={ctl.pendingChores().length}
       name={nameOf}
@@ -2302,14 +2530,57 @@ export function Game({
       : null;
   const floatAnchor = !floatDec
     ? ''
-    : ui.kind === 'confirm'
-      ? (onBoardSel(ui.target) ?? '.zone.midline')
-      : (kind === 'block' || kind === 'counter') && view.battle
-        ? (onBoardSel(staging.blocker ?? view.battle.target) ?? '.zone.midline')
-        : kind === 'trigger'
-          ? '[data-zid="life"]'
-          : (onBoardSel(view.decision?.source?.handle) ?? '.zone.midline');
-  const decisionPanel = (float: FloatAt | undefined, rest?: { title?: string }) => (
+    : place
+      ? Mat!.matAnchor(g, place)
+      : ui.kind === 'confirm'
+        ? (onBoardSel(ui.target) ?? '.zone.midline')
+        : (kind === 'block' || kind === 'counter') && view.battle
+          ? (onBoardSel(staging.blocker ?? view.battle.target) ?? '.zone.midline')
+          : kind === 'trigger'
+            ? '[data-zid="life"]'
+            : (onBoardSel(view.decision?.source?.handle) ?? '.zone.midline');
+  const noted = !tutorialOn && !ctl.hotseat && !ctl.readOnly;
+  const commitLabel = noted ? blunderCommitLabel(g) : undefined;
+  const commitDescribedBy = noted && ctl.blunder.note ? BLUNDER_NOTE_ID : undefined;
+  const onCommitIntent = noted ? () => ctl.blunder.prime() : undefined;
+  const puzzleChip = ctl.puzzle
+    ? ctl.puzzleState() === 'solved'
+      ? 'Practice · solved'
+      : ctl.puzzleState() === 'failed'
+        ? 'Practice · not this time'
+        : 'Practice'
+    : ctl.config.restore && !ctl.readOnly
+      ? 'From review'
+      : null;
+  const lastMove = lines.filter((l) => l.kind === 'move').at(-1);
+  const plate = !(matOn && Mat)
+    ? null
+    : drawer
+      ? Mat.watchButtons(g, drawer.playback)
+      : Mat.plateButtons(g, choring, commitLabel, commitDescribedBy);
+  // What the mat's prompt has besides its place on the board.
+  const matFloat: Partial<FloatAt> =
+    !Mat || !place
+      ? {}
+      : drawer
+        ? Mat.watchResult(drawer, g.onHome)
+        : Mat.matFloat(
+            g,
+            place,
+            floatAnchor,
+            <button type="button" className="btn" onClick={() => setLookAway(decisionKey)}>
+              See the board
+            </button>,
+            <Mat.SheetCards
+              g={g}
+              deco={deco}
+              focused={roving['spread'] ?? 0}
+              onFocusAt={(i) => setRoving((r) => ({ ...r, spread: i }))}
+              onCard={(h, e) => activate(h, e.detail === 0)}
+              onPreview={onPreview}
+            />,
+          );
+  const decisionPanel = (float: FloatAt | undefined, rest?: { title?: string; text?: string }) => (
     <DecisionPanel
       float={float}
       rest={rest}
@@ -2319,23 +2590,26 @@ export function Game({
       stepFold={stepFold}
       focusSignal={focusSignal}
       bodyHidden={cmode === 'tall' && !rail.stacked}
-      {...(!tutorialOn && !ctl.hotseat && !ctl.readOnly
+      plate={plate ? [plate.left?.id, plate.right.id, 'rewind-btn', 'endturn-btn'] : undefined}
+      {...(noted
         ? {
-            ...(blunderCommitLabel(g) !== undefined ? { commitLabel: blunderCommitLabel(g)! } : {}),
-            ...(ctl.blunder.note ? { commitDescribedBy: BLUNDER_NOTE_ID } : {}),
-            onCommitIntent: () => ctl.blunder.prime(),
-            noteSlot: (
-              <>
-                <BlunderNote g={g} />
-                <StagedNote g={g} />
-                {/* The decision panel owns the rail (a defence, a choice): the hint shows here. */}
-                {coachRoom && cmode === 'strip' && owed && coach.hint.status !== 'idle' && (
-                  <div className="hint-in-decision">
-                    <HintBody g={g} />
-                  </div>
-                )}
-              </>
-            ),
+            ...(commitLabel !== undefined ? { commitLabel } : {}),
+            ...(commitDescribedBy !== undefined ? { commitDescribedBy } : {}),
+            onCommitIntent: onCommitIntent!,
+            // (On the mat the Main phase's warning is at End turn, on the plate.)
+            noteSlot:
+              matOn && !float ? null : (
+                <>
+                  <BlunderNote g={g} />
+                  <StagedNote g={g} />
+                  {/* The decision panel owns the rail (a defence, a choice): the hint shows here. */}
+                  {coachRoom && cmode === 'strip' && owed && coach.hint.status !== 'idle' && (
+                    <div className="hint-in-decision">
+                      <HintBody g={g} />
+                    </div>
+                  )}
+                </>
+              ),
           }
         : {})}
       {...(tutorialOn ? { tutorial: true } : {})}
@@ -2348,7 +2622,7 @@ export function Game({
   return (
     <ArtChoiceContext.Provider value={ctl.config.art ?? null}>
       <main
-        className={`play ${L.density} ${L.rail.decW < 320 ? 'narrow-rail' : ''}${hintsOn ? '' : ' no-hints'}`}
+        className={`play ${L.density} ${!matOn && L.rail.decW < 320 ? 'narrow-rail' : ''}${hintsOn ? '' : ' no-hints'}`}
         style={style}
         data-me={me}
         // Measured AI turns (flows F21), for the pacing check: "turn:ms@speed/moves/thinkMs", then (M10
@@ -2363,7 +2637,7 @@ export function Game({
           .join(' ')}
       >
         {!L.supported ? (
-          <SmallScreen onHome={onHome} w={vp.w} h={vp.h} />
+          <SmallScreen onHome={g.onHome} w={vp.w} h={vp.h} />
         ) : (
           <>
             {/* Under the hotseat curtain nothing behind it is reachable or read (review M3-01, M3-07). */}
@@ -2375,7 +2649,8 @@ export function Game({
                   href="#study-rail"
                   onClick={(e) => {
                     e.preventDefault();
-                    document.getElementById('study-rail')?.focus();
+                    if (drawer) openDrawer(true);
+                    else document.getElementById('study-rail')?.focus();
                   }}
                 >
                   Skip to the side panel
@@ -2419,9 +2694,9 @@ export function Game({
                 }}
                 spread={spread}
                 spreadBack={
-                  lookOn && lookAway === decisionKey
+                  (lookOn || place === 'sheet') && lookAway === decisionKey
                     ? {
-                        label: `Show the ${lookCards.length === 1 ? 'card' : `${lookCards.length} cards`}`,
+                        label: `Show the ${lookCards.length <= 1 ? 'card' : `${lookCards.length} cards`}`,
                         onClick: () => setLookAway(null),
                       }
                     : openingOn && !openingShown
@@ -2486,49 +2761,120 @@ export function Game({
                     ? cap.move
                     : view.turn.activePlayer !== me
                       ? ctl.thinking
-                        ? `${names.player[opp]} is thinking…${ctl.tierOf(opp) === 'emperor' ? ' The Emperor thinks longer.' : ''}`
+                        ? thinkingWords
                         : ctl.activity
                       : ''
                 }
                 oppThinking={ctl.thinking}
                 oppTier={ctl.tierOf(opp)[0]!.toUpperCase() + ctl.tierOf(opp).slice(1)}
                 arrow={arrow}
-                banner={banner}
+                // (Over a watched mat's plate it would hide the way back to the reasons.)
+                banner={drawer ? null : banner}
                 label={boardLabel}
                 rootRef={setBoardEl}
                 overlay={drag.overlay}
               />
+              {Mat && L.mat && (
+                // (Broken, it is as if it had not loaded: the normal layout.)
+                <PieceBoundary failed={() => null} onFail={matFailed}>
+                  <Mat.MatPlate
+                    rect={L.mat}
+                    last={
+                      drawer
+                        ? (cap?.move ?? null)
+                        : lastMove
+                          ? `${lastMove.actor ? `${names.player[lastMove.actor]}: ` : ''}${lastMove.text}`
+                          : null
+                    }
+                    thinking={
+                      drawer ? null : (consideringWords(g) ?? (ctl.thinking ? thinkingWords : null))
+                    }
+                    g={g}
+                    chips={<GameChips rewound={ctl.session.rewound} puzzle={puzzleChip} />}
+                    {...plate!}
+                    onWhy={(text) => setWhy({ text, at: null })}
+                    onCommitIntent={onCommitIntent}
+                    menuOpen={dialog?.kind === 'menu'}
+                    onMenu={(b) => openDialog('menu', b)}
+                    onLog={(b) => (drawer ? openDrawer(!drawer.open, b) : openDialog('matlog', b))}
+                    watch={
+                      drawer && {
+                        why: cap?.why ?? '',
+                        open: drawer.open,
+                        button: Mat.reasonsPlace(L),
+                      }
+                    }
+                    note={noted && !floatDec ? <BlunderNote g={g} /> : null}
+                  />
+                  <Mat.MatNotes g={g} why={why?.text ?? null} board={boardEl} />
+                  <Mat.MatHold g={g} />
+                </PieceBoundary>
+              )}
               <div
-                className={rail.stacked ? 'rail stacked' : 'rail'}
-                style={{
-                  left: rail.x,
-                  top: rail.y,
-                  width: rail.w,
-                  height: rail.h,
-                  ['--dec-w' as string]: `${rail.decW}px`,
-                }}
+                className={
+                  drawer
+                    ? 'rail mat-drawer'
+                    : matOn
+                      ? `rail mat-rail${input.keys ? ' keys' : ''}`
+                      : rail.stacked
+                        ? 'rail stacked'
+                        : 'rail'
+                }
+                {...(drawer
+                  ? { role: 'dialog', 'aria-label': 'Reasons and notes', inert: !drawer.open }
+                  : {})}
+                style={
+                  drawer
+                    ? Mat!.drawerPlace(L)
+                    : matOn
+                      ? undefined
+                      : {
+                          left: rail.x,
+                          top: rail.y,
+                          width: rail.w,
+                          height: rail.h,
+                          ['--dec-w' as string]: `${rail.decW}px`,
+                        }
+                }
               >
+                {/* (Before the panel, which stays mounted as it moves between the two places.) */}
+                {drawer && MatHead && (
+                  <PieceBoundary failed={() => null} onFail={matFailed}>
+                    <MatHead
+                      open={drawer.open}
+                      over={!!view.result}
+                      busy={!!dialog}
+                      closeCard={closeCard}
+                      onClose={() => openDrawer(false)}
+                    />
+                  </PieceBoundary>
+                )}
                 {studyRail ? (
                   <div
                     className="study-rail"
                     id="study-rail"
                     tabIndex={-1}
                     style={
-                      studyBeside
-                        ? { top: logTop, height: mainH, left: L.dock.x + L.dock.w + 8 }
-                        : { top: stack.main.top, height: stack.main.h }
+                      !stack
+                        ? undefined
+                        : studyBeside
+                          ? { top: logTop, height: mainH, left: L.dock.x + L.dock.w + 8 }
+                          : { top: stack.main.top, height: stack.main.h }
                     }
                   >
-                    <div
-                      className={`rail-sec-head ${ctl.config.mode === 'watch' && !mainMinimized ? 'over' : ''}`}
-                    >
-                      <h2>{ctl.config.mode === 'watch' ? 'Watch' : 'Study'}</h2>
-                      <SectionButton
-                        name="side panel"
-                        open={!mainMinimized}
-                        onClick={() => setSections({ main: mainMinimized ? 'open' : 'min' })}
-                      />
-                    </div>
+                    {/* (The drawer has its own title and ✕.) */}
+                    {stack && (
+                      <div
+                        className={`rail-sec-head ${ctl.config.mode === 'watch' && !mainMinimized ? 'over' : ''}`}
+                      >
+                        <h2>{ctl.config.mode === 'watch' ? 'Watch' : 'Study'}</h2>
+                        <SectionButton
+                          name="side panel"
+                          open={!mainMinimized}
+                          onClick={() => setSections({ main: mainMinimized ? 'open' : 'min' })}
+                        />
+                      </div>
+                    )}
                     <div className="rail-sec-body" hidden={mainMinimized}>
                       {studyRail}
                     </div>
@@ -2540,9 +2886,13 @@ export function Game({
                         ? decisionPanel(undefined, { title: 'By hand' })
                         : choreBar(undefined)
                       : floatDec && !openingShown
-                        ? decisionPanel(undefined, {})
+                        ? decisionPanel(
+                            undefined,
+                            matOn && (view.result || !mine) ? { text: 'It is on the board.' } : {},
+                          )
                         : decisionPanel(undefined)}
-                    {ctl.toast && (
+                    {/* (On the mat, at the midline: MatNotes.) */}
+                    {ctl.toast && !matOn && (
                       <p
                         className="toast"
                         style={{ top: (rail.stacked ? (coachH ? coachTop : rail.h) : decTop) - 34 }}
@@ -2560,20 +2910,23 @@ export function Game({
                       inert={dialog?.kind === 'trash' || dialog?.kind === 'why' ? true : undefined}
                     >
                       <GameLog
-                        top={stack.log.top}
+                        top={logTop1}
                         height={logH}
-                        minimized={sections.log === 'min'}
-                        onMinimize={() =>
-                          setSections({ log: sections.log === 'min' ? 'open' : 'min' })
+                        section={
+                          stack && {
+                            minimized: sections.log === 'min',
+                            onMinimize: () =>
+                              setSections({ log: sections.log === 'min' ? 'open' : 'min' }),
+                            onRemove: () => setSections({ log: 'off' }),
+                          }
                         }
-                        onRemove={() => setSections({ log: 'off' })}
                         lines={lines}
                         names={names}
                         ticker={logTicker}
                         onLink={() => undefined}
                         onRewindTo={(i) => requestRewind(() => ctl.rewindTo(i))}
                         canRewind={!view.result && ctl.canRewind()}
-                        hasWhy={(i) => ctl.whyAt(i) !== null}
+                        hasWhy={(i) => !matOn && ctl.whyAt(i) !== null}
                         onWhy={(i) => {
                           rememberFocus();
                           setDialog({ kind: 'why', index: i });
@@ -2604,45 +2957,31 @@ export function Game({
                     )}
                   </>
                 )}
-                <RailHeader
-                  top={0}
-                  height={rail.head}
-                  noticeH={rail.notice}
-                  turnChip={
-                    view.turn.phase === 'setup'
-                      ? 'Setup'
-                      : result
-                        ? 'Game over'
-                        : names.hotseat
-                          ? `${names.player[view.turn.activePlayer]}’s turn`
-                          : view.turn.activePlayer === me
-                            ? 'Your turn'
-                            : 'Opponent’s turn'
-                  }
-                  myTurn={view.turn.activePlayer === me}
-                  menuOpen={dialog?.kind === 'menu'}
-                  onMenu={() => {
-                    rememberFocus();
-                    setDialog({ kind: 'menu' });
-                  }}
-                  onFullscreen={() => {
-                    if (document.fullscreenElement) void document.exitFullscreen();
-                    else void document.documentElement.requestFullscreen?.().catch(() => undefined);
-                  }}
-                  onHome={onHome}
-                  rewound={ctl.session.rewound}
-                  puzzle={
-                    ctl.puzzle
-                      ? ctl.puzzleState() === 'solved'
-                        ? 'Practice · solved'
-                        : ctl.puzzleState() === 'failed'
-                          ? 'Practice · not this time'
-                          : 'Practice'
-                      : ctl.config.restore && !ctl.readOnly
-                        ? 'From review'
-                        : null
-                  }
-                />
+                {/* (On the mat, the menu has all of it.) */}
+                {!matOn && (
+                  <RailHeader
+                    top={0}
+                    height={rail.head}
+                    noticeH={rail.notice}
+                    turnChip={
+                      view.turn.phase === 'setup'
+                        ? 'Setup'
+                        : result
+                          ? 'Game over'
+                          : names.hotseat
+                            ? `${names.player[view.turn.activePlayer]}’s turn`
+                            : view.turn.activePlayer === me
+                              ? 'Your turn'
+                              : 'Opponent’s turn'
+                    }
+                    myTurn={view.turn.activePlayer === me}
+                    menuOpen={dialog?.kind === 'menu'}
+                    onMenu={(b) => openDialog('menu', b)}
+                    onHome={g.onHome}
+                    rewound={ctl.session.rewound}
+                    puzzle={puzzleChip}
+                  />
+                )}
               </div>
               {shown && dockRect && (keptShown || !drag.dragging) && (
                 <CardDock
@@ -2653,11 +2992,14 @@ export function Game({
                   wantFocus={keptFocus}
                   onFocused={() => setKeptFocus(false)}
                   rect={dockRect}
-                  minimized={sections.details === 'min' || stack.detailsMax <= BAR_H}
-                  onMinimize={() =>
-                    setSections({ details: sections.details === 'min' ? 'open' : 'min' })
+                  section={
+                    stack && {
+                      minimized: sections.details === 'min' || stack.detailsMax <= BAR_H,
+                      onMinimize: () =>
+                        setSections({ details: sections.details === 'min' ? 'open' : 'min' }),
+                      onWant: setDetailsWant,
+                    }
                   }
-                  onWant={setDetailsWant}
                   onClose={() => {
                     // Focus goes back to where it was only if it was inside the preview.
                     const inside = !!document.activeElement?.closest('.dock');
@@ -2675,6 +3017,8 @@ export function Game({
                   g={g}
                   target={countTarget}
                   n={ui.n}
+                  board={boardEl}
+                  find={matOn && Mat ? Mat.besideSpot : undefined}
                   setN={(n) => setUi({ kind: 'count', target: countTarget, n })}
                   onClose={() => {
                     setUi({ kind: 'idle' });
@@ -2702,14 +3046,20 @@ export function Game({
                   (names.hotseat || view.result.winner === me)
                 }
               />
-              {choreFloat && choreBar({ board: boardEl, anchor: choreAnchor })}
+              {choreFloat &&
+                choreBar({
+                  board: boardEl,
+                  anchor: choreAnchor,
+                  ...(matOn && Mat ? { find: Mat.besideSpot } : {}),
+                })}
               {floatDec &&
                 !openingShown &&
                 decisionPanel({
                   board: boardEl,
                   anchor: floatAnchor,
+                  ...matFloat,
                   // A battle's prompt covers neither of its two cards.
-                  ...(view.battle
+                  ...(view.battle && !view.result
                     ? {
                         avoid: `[data-handle="${view.battle.attacker}"], [data-handle="${view.battle.target}"]`,
                       }
@@ -2730,7 +3080,7 @@ export function Game({
                   onDetails={(h) => openInspector(h)}
                 />
               )}
-              {why && (
+              {why && !matOn && (
                 <div
                   className="whynot"
                   role="status"
@@ -2767,15 +3117,7 @@ export function Game({
                 g={g}
                 dialog={dialog}
                 lines={lines}
-                onClose={() => {
-                  setDialog(null);
-                  const back = focusMemory.el;
-                  // After the dialog unmounts: a native dialog's close() moves focus itself (M3-25).
-                  requestAnimationFrame(() => {
-                    if (back?.isConnected) back.focus();
-                    else focusDecision();
-                  });
-                }}
+                onClose={closeDialog}
                 setDialog={setDialog}
               />
             </div>
@@ -2789,8 +3131,10 @@ export function Game({
                 <div className="curtain-card">
                   <h2 id="curtain-title">Pass to {names.player[ctl.curtainFor]}</h2>
                   <p>
-                    Both hands are hidden. {names.player[ctl.curtainFor]}: press Space when you are
-                    ready.
+                    Both hands are hidden.{' '}
+                    <span className="by-key">
+                      {names.player[ctl.curtainFor]}: press Space when you are ready.
+                    </span>
                   </p>
                   <button
                     type="button"
@@ -2804,6 +3148,10 @@ export function Game({
               </div>
             )}
           </>
+        )}
+        {/* (Not in the stage: a window too small for it asks too.) */}
+        {dialog?.kind === 'leave' && leaving && (
+          <LeaveQuestion words={leaving} go={dialog.go} onClose={closeDialog} />
         )}
         <Announcer polite={ctl.polite} assertive={ctl.assertive} />
       </main>
@@ -2944,6 +3292,8 @@ function ActionBar({
     // An Event [Counter] in hand: select it, then activate it from its own bar.
     const a = g.legal.activate.get(handle)?.[0];
     note = `[Counter] · rest ${c?.playCost ?? c?.card?.cost ?? 0} DON!!`;
+    // (On the mat the panel's row, which says this, is not shown.)
+    if (g.L.mat && unpayable(g, handle, a)) note += ` · ⚠ ${UNPAYABLE_NOTE}`;
     if (a)
       items.push({
         label: 'Activate Counter',
@@ -3014,7 +3364,9 @@ function ActionBar({
     anchor ?? `[data-handle="${handle}"]`,
     `${mode}|${handle}`,
     stateKey,
-    { w: g.L.boardW, h: g.L.H },
+    boundsOf(g.L),
+    // Never over the last move, End turn, Rewind or the menu, which the mat has on the board.
+    '.mat-btn, .mat-last-row',
   );
   // The first action takes focus when the bar opens or changes state, as the action menu did.
   useEffect(() => {
@@ -3122,19 +3474,37 @@ function CountDialog({
   g,
   target,
   n,
+  board,
+  find,
   setN,
   onClose,
 }: {
   g: G;
   target: string;
   n: number;
+  board: HTMLElement | null;
+  /** Playmat mode: how it finds its place. */
+  find: FindSpot | undefined;
   setN: (n: number) => void;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const max = g.view.don[g.me].active;
   const c = g.cardOf(target);
-  const pos = placeBeside(anchorOf(target), 280, 150, g.L.boardW);
+  const spot = useBeside(
+    ref,
+    find ? board : null,
+    `[data-handle="${target}"]`,
+    target,
+    '',
+    boundsOf(g.L),
+    '.mat-btn, .mat-last-row',
+    false,
+    find,
+  );
+  const pos = !find
+    ? placeBeside(anchorOf(target), 280, 150, g.L.boardW)
+    : (spot ?? { left: 0, top: 0, opacity: 0 });
   useLayoutEffect(() => {
     ref.current?.querySelector<HTMLElement>('[role="spinbutton"]')?.focus();
   }, [target, g.L.boardW]);
@@ -3221,125 +3591,6 @@ function CountDialog({
         </button>
       </div>
     </div>
-  );
-}
-
-/**
- * The hands-on table's bar (owner, 2026-12-07): the step in hand, how to do it on the board, and
- * the keyboard path (WCAG 2.5.7): "Do it" does one step, "Do the rest" every step left.
- */
-function ChoreBar({
-  run,
-  left,
-  name,
-  top,
-  height,
-  nudge,
-  onOne,
-  onAll,
-  float,
-  bounds,
-}: {
-  /** On the board, beside the pile or card the step concerns; absent, in the rail. */
-  float?: { board: HTMLElement | null; anchor: string } | undefined;
-  bounds: { w: number; h: number };
-  run: Chore[];
-  left: number;
-  name: (h: string) => string;
-  top: number;
-  height: number;
-  nudge: number;
-  onOne: () => void;
-  onAll: () => void;
-}) {
-  const { what, how } = describeRun(run, name);
-  const ref = useRef<HTMLButtonElement>(null);
-  const box = useRef<HTMLElement>(null);
-  const spot = useBeside(
-    box,
-    float?.board ?? null,
-    float?.anchor ?? '',
-    float?.anchor ?? '',
-    `${what}|${left}`,
-    bounds,
-    '.actionbar',
-    true,
-  );
-  // A press on the wrong pile shakes the bar once (none with reduced motion).
-  useEffect(() => {
-    if (nudge === 0 || motionReduced()) return;
-    box.current?.animate(
-      [
-        { transform: 'translateX(0)' },
-        { transform: 'translateX(-6px)' },
-        { transform: 'translateX(5px)' },
-        { transform: 'translateX(-3px)' },
-        { transform: 'translateX(0)' },
-      ],
-      { duration: 320, easing: 'ease-out' },
-    );
-  }, [nudge]);
-  // The bar is where the decision would be: the keyboard lands on "Do it" when it appears (as a
-  // new decision's panel takes focus), and stays there from step to step.
-  useEffect(() => {
-    const t = setTimeout(() => ref.current?.focus(), 30);
-    return () => clearTimeout(t);
-  }, []);
-  useEffect(() => {
-    const t = setTimeout(() => {
-      const a = document.activeElement;
-      if (!a || a === document.body || !a.isConnected) ref.current?.focus();
-    }, 30);
-    return () => clearTimeout(t);
-  }, [what]);
-  return (
-    <section
-      id="chores"
-      ref={box}
-      className={`decision chores${float ? ' floating' : ''}`}
-      style={
-        float
-          ? spot
-            ? { left: spot.left, top: spot.top, ...(spot.maxH ? { maxHeight: spot.maxH } : {}) }
-            : { left: 0, top: 0, opacity: 0 }
-          : { top, height }
-      }
-      aria-labelledby="chores-title"
-      data-kind={run[0]?.kind ?? 'none'}
-    >
-      <div className="dec-head">
-        <h2 id="chores-title">By hand</h2>
-        <span className="chores-left">{left === 1 ? 'last step' : `${left} steps left`}</span>
-      </div>
-      <div className="dec-body">
-        <p className="chores-what" aria-live="polite">
-          {what}
-        </p>
-        <p className="chores-how">{how}</p>
-      </div>
-      <div className="dec-foot chores-foot">
-        <button type="button" ref={ref} className="btn primary" id="chore-one" onClick={onOne}>
-          Do it <kbd>Enter</kbd>
-        </button>
-        <button type="button" className="btn" id="chore-all" onClick={onAll}>
-          Do the rest <kbd>D</kbd>
-        </button>
-      </div>
-    </section>
-  );
-}
-
-function SmallScreen({ onHome, w, h }: { onHome: () => void; w: number; h: number }) {
-  return (
-    <main className="small-screen">
-      <h1>The board needs a bigger screen</h1>
-      <p>
-        Games are played on a tablet or computer (at least 968 × 590). This window is {w} × {h}.
-      </p>
-      <button type="button" className="btn primary" onClick={onHome}>
-        Back to Home
-      </button>
-    </main>
   );
 }
 

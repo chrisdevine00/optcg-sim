@@ -13,6 +13,8 @@
  * At 1280×720 and 1920×1080 `computeLayout` reproduces the tables in board.md §3.1 and §3.2
  * (`app/test/layout.test.ts`).
  */
+import type { MatRects } from './matLayout.ts';
+
 export interface Rect {
   x: number;
   y: number;
@@ -31,8 +33,15 @@ export interface SideRects {
   chars: Rect[];
   /** Playmat: the outline round the five Character slots. */
   charArea?: Rect;
-  /** Playmat: the card size of this side's DON!! deck and Trash (the opponent's are smaller). */
+  /**
+   * Playmat: the card size of this side's DON!! deck and Trash (the opponent's are smaller). On the
+   * mat it is the Trash's only: the DON!! deck has its own size (`don.deck`).
+   */
   pile?: { w: number; h: number };
+  /** The mat: its DON!! deck and the DON!! cards in its cost area have sizes of their own. */
+  don?: { deck: { w: number; h: number }; token: { w: number; h: number } };
+  /** The mat: Life is one row high, so its cards are smaller and the stack still shows each one. */
+  lifeCard?: { w: number; h: number };
 }
 
 export interface RailRects {
@@ -91,9 +100,15 @@ export interface Layout {
   mulligan: { card: { w: number; h: number }; y: number };
   rail: RailRects;
   dock: Rect;
+  /** Playmat mode (no rail): where the mat's own pieces sit. */
+  mat?: MatRects;
+  /** Playmat mode was asked for and does not fit: this is the normal layout. */
+  matFallback?: boolean;
+  /** The scale of a rested Leader, Character or Stage card, so it stays in its column; absent is 1. */
+  restScale?: number;
 }
 
-const RATIO = 88 / 63;
+export const RATIO = 88 / 63;
 export const MIN_CARD_W = 76;
 
 interface Profile {
@@ -160,7 +175,8 @@ function profile(W: number, H: number): Profile {
   };
 }
 
-const r = (x: number, y: number, w: number, h: number): Rect => ({
+/** A rectangle on whole pixels. */
+export const r = (x: number, y: number, w: number, h: number): Rect => ({
   x: Math.round(x),
   y: Math.round(y),
   w: Math.round(w),
@@ -532,6 +548,9 @@ export function computeStacked(W: number, H: number): Layout | null {
   };
 }
 
+/**
+ * The layout for a window. (Playmat mode's is `layoutOnMat`, which loads with the mat's controls.)
+ */
 export function computeLayout(W: number, H: number): Layout {
   if (H > W && W < 1600) {
     const stacked = computeStacked(W, H);

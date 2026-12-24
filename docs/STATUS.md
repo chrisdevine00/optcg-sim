@@ -1,9 +1,38 @@
 # Status
 
 **Phase:** 5 Build, slice pass (ADR 0012), starting at M0. Phases 1–4 gated 2026-10-28.
-**Milestone:** **Every-card project done (2026-12-22): see its section below.** **M11 New ban list, OP-18, Franky and Luffy, playmat board: closed 2026-11-29 as release 1.1.0** (checkpoint 12, below; tag waits on the owner with `v1.0.0`). **M6b Card pool and live updates: in progress** (PLAN §2a, row 17b). Done: M6b-0, M6b-1, M6b-5, M6b-6, M6b-7; M6b-2 engine waves 1 to 4; blocks 5 and 4 scripted, reviewed and on `main` (Standard coverage 48.1%). Blocks 3 to 5 done except 16 cards waiting on the owner or kept stats-only; engine waves 1 to 8 and G68 to G71 done; Standard coverage 74.3%. **M10 Polish and release: built 2026-11-27** (review FAIL, fix round, green; release 1.0.0 deployed, not tagged: waits on the owner's S3 session, screen-reader passes and licence). **M9 Meta, drills, rules, progress: built 2026-11-26** (review FAIL, fix round, green). **M7 Tutorial and coach: built 2026-11-25**; owner's session 2 and screen-reader runs open. **M8 Review breadth: built 2026-11-26** (review FAIL, fix round, green). **M6 Deck builder: done 2026-11-23** (review FAIL, fix round, re-review 1 PASS). **M5b AI breadth: done 2026-11-23 under the time-box, with the Warlord-vs-Pirate target (65%) NOT met:** 123/200 (61.5%) every nightly, no tested change beat noise on fresh seeds (DECISIONS 2026-11-23; carried to docs/BACKLOG.md #1); the nightly asserts a 55% floor. **M4b Effects breadth: done 2026-11-16.** All 182 meta-list cards play fully. L Learning slice done 2026-11-09. M5a done 2026-11-05. M4a done 2026-10-29. M3 done 2026-11-05. M0, M1 and M2 done 2026-10-28.
+**Milestone:** **Playmat mode built on its branch, PR open (2026-12-23): see its section below.** **Every-card project done (2026-12-22): see its section below.** **M11 New ban list, OP-18, Franky and Luffy, playmat board: closed 2026-11-29 as release 1.1.0** (checkpoint 12, below; tag waits on the owner with `v1.0.0`). **M6b Card pool and live updates: in progress** (PLAN §2a, row 17b). Done: M6b-0, M6b-1, M6b-5, M6b-6, M6b-7; M6b-2 engine waves 1 to 4; blocks 5 and 4 scripted, reviewed and on `main` (Standard coverage 48.1%). Blocks 3 to 5 done except 16 cards waiting on the owner or kept stats-only; engine waves 1 to 8 and G68 to G71 done; Standard coverage 74.3%. **M10 Polish and release: built 2026-11-27** (review FAIL, fix round, green; release 1.0.0 deployed, not tagged: waits on the owner's S3 session, screen-reader passes and licence). **M9 Meta, drills, rules, progress: built 2026-11-26** (review FAIL, fix round, green). **M7 Tutorial and coach: built 2026-11-25**; owner's session 2 and screen-reader runs open. **M8 Review breadth: built 2026-11-26** (review FAIL, fix round, green). **M6 Deck builder: done 2026-11-23** (review FAIL, fix round, re-review 1 PASS). **M5b AI breadth: done 2026-11-23 under the time-box, with the Warlord-vs-Pirate target (65%) NOT met:** 123/200 (61.5%) every nightly, no tested change beat noise on fresh seeds (DECISIONS 2026-11-23; carried to docs/BACKLOG.md #1); the nightly asserts a 55% floor. **M4b Effects breadth: done 2026-11-16.** All 182 meta-list cards play fully. L Learning slice done 2026-11-09. M5a done 2026-11-05. M4a done 2026-10-29. M3 done 2026-11-05. M0, M1 and M2 done 2026-10-28.
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
+
+## Playmat mode (2026-12-23, built, PR open)
+
+A game screen with no side panel, for touch play on an iPad (DECISIONS 2026-12-22 and 2026-12-23; board.md §6.5). Design: `docs/superpowers/specs/2026-12-22-playmat-mode-design.md`; plan: `docs/superpowers/plans/2026-12-22-playmat-mode.md`. It is on branch `claude/playmat-mode-d46683`, with `main` up to `cef27821` (the three live fixes) merged in. It is pushed, with a PR open (chrisdevine00/optcg-sim#1), and not merged.
+
+**Built:** the mat sideways and upright, the plate, the ≡ menu, the log, floating prompts and the sheet, press and hold, Watch with its drawer, turning the iPad during a game, and the default for touch tablets. Cards are 104 px wide at 1180 × 820 (83 in the normal layout) and 167 px at 1024 × 1473 (94). Some changes reach the normal layout as well: a running game asks before it is left, key hints follow the last input (a touch hides them), and at Step pace the AI answers your attack.
+
+**Tests** (all local):
+- On `687ae5ad`, the last code commit, after the final review's fixes: 720p browser suite 846 passed, 40 skipped, 0 failed; the `mat-keys` project 10 passed, 1 skipped; Safari's engine (WebKit) on an emulated iPad, 4 passed; every unit test in the repo, 59,413 passed, 0 failed; typecheck, lint and build clean. The Play route is 220.3 KB gzip (cap 222).
+- On `15e9582d`, before those fixes: the full 1080p browser project, 423 passed, 454 skipped, 0 failed. Not run again since.
+- After the fix for the prompt that jumped (the PR's first CI failure): the mat's, keyboard and drag specs, 328 passed, 2 skipped; WebKit, 4 passed; unit tests, 59,414 passed; build clean, Play 220.4 KB. CI runs the full browser suite.
+- After the iPad check's fixes and the merge of `main` (`38620e31`): the mat, keyboard, defense, Watch, hotseat, tablet and drag specs, 409 of 412 passed, 2 skipped besides; the 3 that failed ran while the Mac was overloaded and passed 8 of 8 repeats each. App unit tests, 1381 passed; build clean, Play 220.6 KB. CI runs the rest.
+- **iPad check in the iOS Simulator (2026-12-23, iPad Pro 11-inch, iOS 27.3, real Safari):** default on, drag, press and hold, attack, defense with a Counter, prompts, turning mid-attack, hotseat, full screen, the ≡ menu and its switch, scrolling lists, Watch and its note with the on-screen keyboard. What it found is fixed (DECISIONS 2026-12-23, "What the iPad check in real Safari changed").
+- **Not checked:** a real iPad, an Apple Pencil, a trackpad, VoiceOver, the Home Screen app, and the mini and 13-inch sizes in Safari.
+
+**Open:**
+- [x] The iPad check in the iOS Simulator (above).
+- [ ] A few minutes on a real iPad by the owner, with a Pencil if there is one.
+- [x] The visual baselines, remade on Linux (run 51368773579) and each changed image read: four new ones (screens 16 to 19) and `14-settings` for the new switch. The other 11 changed images come from work already on main: the side panel stack (01, 03, 07, 08; `08-study` failed the nightly of 2026-12-23), the inspector without its Esc hint and the OP-17 name's apostrophe (02), and the P-055 text (12). Screens 16 to 19 were remade after the iPad check (run 51461263435): only End turn and "Spread hand" changed.
+- [x] Large Android tablets stay on (owner, 2026-12-23).
+- [x] Pushed, with a PR open (chrisdevine00/optcg-sim#1, 2026-12-23). The merge waits for the owner's yes.
+- [ ] Friend play passes `playmat` when its route lands.
+
+**Follow-ups, not fixed:**
+- Hotseat on the mat, sideways: when the first Counter is staged the defense prompt grows and can change sides, because where it was it would cover the ≡ menu.
+- Both layouts: by finger, a selected card's action bar closes only when something else is tapped. After the last DON!! is given, Rewind goes back into giving DON!!.
+- Both layouts: the browser's Back, a reload and a closed tab leave a running game without a question. So does leaving a "Play from here" game from a review.
+- Normal layout: in Watch stopped move by move, flagging a decision pauses it, and Next move, Play and `.` then do nothing until `K` or Resume.
+- The mat: a card's action bar is 12 px taller, for a finger, and covers a little more of its neighbors. A board full of Characters was not tried with every prompt.
 
 ## Live fixes (2026-12-23)
 

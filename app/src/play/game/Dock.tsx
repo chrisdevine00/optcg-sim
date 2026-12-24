@@ -16,6 +16,7 @@ import {
   useLayoutEffect,
   useRef,
   type KeyboardEvent as ReactKeyboardEvent,
+  type RefObject,
 } from 'react';
 import { automation } from '@optcg/cards';
 import { CardFace } from '../../art/index.ts';
@@ -48,55 +49,29 @@ function rich(text: string) {
   ));
 }
 
-export function CardDock({
+/** What the preview shows: the scan, the live values with their reasons, the moves and the text. */
+export function DockBody({
   g,
   handle,
   pinned,
-  rect,
-  onClose,
-  wantFocus = false,
-  onFocused,
-  moves = [],
-  minimized,
-  onMinimize,
-  onWant,
+  minimized = false,
+  held = false,
+  moves,
+  artW,
+  dock: ref,
 }: {
-  /** The title bar only: the player's choice, or no room for more. */
-  minimized: boolean;
-  onMinimize: () => void;
-  /** The height the card's text needs, so the side panel can make room for it (rail/stack.ts). */
-  onWant: (h: number) => void;
-  /** What the player can do with the card now (moves.ts); empty when nothing. */
-  moves?: CardMove[];
   g: G;
   handle: string;
-  /** The preview stays (the card was clicked): it can be read, focused and closed. */
   pinned: boolean;
-  /** Where the preview docks: its place in the rail (layout.ts `dock`). */
-  rect: Rect;
-  onClose: () => void;
-  /** The keyboard asked for the preview (I, Enter on a card): focus moves into it, once. */
-  wantFocus?: boolean;
-  onFocused?: () => void;
+  minimized?: boolean;
+  /** Shown over the mat while the card is held: a kept preview may be there too, and has the ids. */
+  held?: boolean;
+  moves: CardMove[];
+  artW: number;
+  /** The box around it, which has the tilt. */
+  dock?: RefObject<HTMLElement | null>;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
   const c = g.cardOf(handle);
-  // A keyboard request moves focus to the close button, so the dialog's name and the card text
-  // are read; a click never moves focus (the action bar or the card keeps it).
-  useEffect(() => {
-    if (!pinned || !wantFocus) return;
-    ref.current?.querySelector<HTMLElement>('.dock-close')?.focus();
-    onFocused?.();
-  });
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el || minimized) return;
-    const measure = () => onWant(Math.ceil(el.scrollHeight + el.offsetHeight - el.clientHeight));
-    measure();
-    const ro = new ResizeObserver(measure);
-    for (const x of [el, ...el.children]) ro.observe(x);
-    return () => ro.disconnect();
-  });
   if (!c?.card) return null;
   const card = c.card;
   const auto = automation(card, SCRIPTED);
@@ -156,7 +131,7 @@ export function CardDock({
     </dl>
   );
   const text = (
-    <div id="dock-text-body">
+    <div id={held ? undefined : 'dock-text-body'}>
       {auto === 'not-automated' && <span className="chip warning">Effect not automated</span>}
       {card.effectText ? rich(card.effectText) : <p className="subtle">No effect text.</p>}
       {card.triggerText && (
@@ -181,7 +156,7 @@ export function CardDock({
         const box = e.currentTarget.getBoundingClientRect();
         const px = (e.clientX - box.x) / box.width;
         const py = (e.clientY - box.y) / box.height;
-        const el = ref.current;
+        const el = ref?.current;
         if (!el) return;
         el.dataset.tilt = '';
         el.style.setProperty('--tilt-y', `${((px - 0.5) * 16).toFixed(1)}deg`);
@@ -190,7 +165,7 @@ export function CardDock({
         el.style.setProperty('--foil-y', `${Math.round(py * 100)}%`);
       }}
       onPointerLeave={() => {
-        const el = ref.current;
+        const el = ref?.current;
         if (!el) return;
         delete el.dataset.tilt;
         for (const v of ['--tilt-x', '--tilt-y', '--foil-x', '--foil-y'])
@@ -219,63 +194,8 @@ export function CardDock({
             ? 'A card you are looking at'
             : `${c.owner === g.me ? 'On your field' : 'On the opponent’s field'}${vc ? ` · ${vc.rested ? 'rested' : 'active'}` : ''}`;
 
-  // The art keeps 63:88 at every dock size (board.md §3.12, review M3-29).
-  // Two fifths of the preview's width, which is the rail's: the facts beside it keep the rest.
-  const artW = Math.max(110, Math.min(240, Math.round(rect.w * 0.4)));
   return (
-    <div
-      ref={ref}
-      className={`dock ${pinned ? 'pinned' : ''} ${minimized ? 'min' : rect.h < 250 ? 'tight' : ''}`}
-      // As tall as the card's text needs, up to its place's height: a short card covers less.
-      style={{ left: rect.x, top: rect.y, width: rect.w, maxHeight: rect.h }}
-      // Chrome makes a scrolling box with nothing focusable inside a Tab stop of its own. When the
-      // card text overflows (wider fonts on Linux), the hover preview became one: an aria-hidden Tab
-      // stop the audit found "fully hidden" (2026-11-28, drill-don on CI). -1 keeps it out of the order.
-      tabIndex={-1}
-      // Passing (hover, focus): never a Tab stop (M3-30), nothing focusable inside, and
-      // (pointer-events: none) it never takes a click from what is under it; Game.tsx keeps it open
-      // while the pointer is inside its box (WCAG 1.4.13 hoverable, M10 W5-1). Kept (the card was
-      // clicked): a non-modal dialog; the card's text is its description, so it is read on open.
-      {...(pinned
-        ? {
-            role: 'dialog',
-            'aria-label': `Card details: ${card.name}`,
-            'aria-describedby': 'dock-text-body',
-            onKeyDown: (e: ReactKeyboardEvent) => {
-              if (e.key !== 'Escape') return;
-              e.preventDefault();
-              e.stopPropagation();
-              onClose();
-            },
-          }
-        : { 'aria-hidden': true })}
-    >
-      {/* A preview that stays has a close button; a passing one holds nothing to press (M3-30). */}
-      {pinned && (
-        <div
-          className="dock-bar"
-          // A press here never moves keyboard focus: focus returning to the card would reopen the
-          // preview that ✕ just closed, and the action bar keeps its focus.
-          onMouseDown={(e) => e.preventDefault()}
-        >
-          {minimized && <span className="dock-bar-name">{card.name}</span>}
-          <SectionButton name="card details" open={!minimized} onClick={onMinimize} />
-          <button
-            type="button"
-            className="dock-btn dock-x dock-close"
-            aria-label="Close (Escape)"
-            title="Close"
-            onClick={onClose}
-          >
-            ✕
-          </button>
-        </div>
-      )}
-      {minimized && !pinned && (
-        <div className="dock-bar">
-          <span className="dock-bar-name">{card.name}</span>
-        </div>
-      )}
+    <>
       <div className="dock-body" hidden={minimized}>
         {face(artW)}
         <div className="dock-info">
@@ -316,12 +236,138 @@ export function CardDock({
       </div>
       <div
         className="dock-text"
-        id="dock-text"
+        id={held ? undefined : 'dock-text'}
         hidden={minimized}
         {...(pinned ? { tabIndex: 0, role: 'group', 'aria-label': 'Card text' } : {})}
       >
         {text}
       </div>
+    </>
+  );
+}
+
+export function CardDock({
+  g,
+  handle,
+  pinned,
+  rect,
+  onClose,
+  wantFocus = false,
+  onFocused,
+  moves = [],
+  section,
+}: {
+  /** As a section of the side panel, which the mat does not have. */
+  section: {
+    /** The title bar only: the player's choice, or no room for more. */
+    minimized: boolean;
+    onMinimize: () => void;
+    /** The height the card's text needs, so the side panel can make room for it (rail/stack.ts). */
+    onWant: (h: number) => void;
+  } | null;
+  /** What the player can do with the card now (moves.ts); empty when nothing. */
+  moves?: CardMove[];
+  g: G;
+  handle: string;
+  /** The preview stays (the card was clicked): it can be read, focused and closed. */
+  pinned: boolean;
+  /** Where the preview docks: its place in the rail (layout.ts `dock`). */
+  rect: Rect;
+  onClose: () => void;
+  /** The keyboard asked for the preview (I, Enter on a card): focus moves into it, once. */
+  wantFocus?: boolean;
+  onFocused?: () => void;
+}) {
+  const minimized = !!section?.minimized;
+  const ref = useRef<HTMLDivElement>(null);
+  const c = g.cardOf(handle);
+  // A keyboard request moves focus to the close button, so the dialog's name and the card text
+  // are read; a click never moves focus (the action bar or the card keeps it).
+  useEffect(() => {
+    if (!pinned || !wantFocus) return;
+    ref.current?.querySelector<HTMLElement>('.dock-close')?.focus();
+    onFocused?.();
+  });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !section || minimized) return;
+    const measure = () =>
+      section.onWant(Math.ceil(el.scrollHeight + el.offsetHeight - el.clientHeight));
+    measure();
+    const ro = new ResizeObserver(measure);
+    for (const x of [el, ...el.children]) ro.observe(x);
+    return () => ro.disconnect();
+  });
+  if (!c?.card) return null;
+  const card = c.card;
+  // The art keeps 63:88 at every dock size (board.md §3.12, review M3-29).
+  // Two fifths of the preview's width, which is the rail's: the facts beside it keep the rest.
+  const artW = Math.max(110, Math.min(240, Math.round(rect.w * 0.4)));
+  return (
+    <div
+      ref={ref}
+      className={`dock ${pinned ? 'pinned' : ''} ${minimized ? 'min' : section && rect.h < 250 ? 'tight' : ''}`}
+      // As tall as the card's text needs, up to its place's height: a short card covers less.
+      style={{ left: rect.x, top: rect.y, width: rect.w, maxHeight: rect.h }}
+      // Chrome makes a scrolling box with nothing focusable inside a Tab stop of its own. When the
+      // card text overflows (wider fonts on Linux), the hover preview became one: an aria-hidden Tab
+      // stop the audit found "fully hidden" (2026-11-28, drill-don on CI). -1 keeps it out of the order.
+      tabIndex={-1}
+      // Passing (hover, focus): never a Tab stop (M3-30), nothing focusable inside, and
+      // (pointer-events: none) it never takes a click from what is under it; Game.tsx keeps it open
+      // while the pointer is inside its box (WCAG 1.4.13 hoverable, M10 W5-1). Kept (the card was
+      // clicked): a non-modal dialog; the card's text is its description, so it is read on open.
+      {...(pinned
+        ? {
+            role: 'dialog',
+            'aria-label': `Card details: ${card.name}`,
+            'aria-describedby': 'dock-text-body',
+            onKeyDown: (e: ReactKeyboardEvent) => {
+              if (e.key !== 'Escape') return;
+              e.preventDefault();
+              e.stopPropagation();
+              onClose();
+            },
+          }
+        : { 'aria-hidden': true })}
+    >
+      {/* A preview that stays has a close button; a passing one holds nothing to press (M3-30). */}
+      {pinned && (
+        <div
+          className="dock-bar"
+          // A press here never moves keyboard focus: focus returning to the card would reopen the
+          // preview that ✕ just closed, and the action bar keeps its focus.
+          onMouseDown={(e) => e.preventDefault()}
+        >
+          {minimized && <span className="dock-bar-name">{card.name}</span>}
+          {section && (
+            <SectionButton name="card details" open={!minimized} onClick={section.onMinimize} />
+          )}
+          <button
+            type="button"
+            className="dock-btn dock-x dock-close"
+            aria-label="Close (Escape)"
+            title="Close"
+            onClick={onClose}
+          >
+            ✕
+          </button>
+        </div>
+      )}
+      {minimized && !pinned && (
+        <div className="dock-bar">
+          <span className="dock-bar-name">{card.name}</span>
+        </div>
+      )}
+      <DockBody
+        g={g}
+        handle={handle}
+        pinned={pinned}
+        minimized={minimized}
+        moves={moves}
+        artW={artW}
+        dock={ref}
+      />
     </div>
   );
 }

@@ -22,6 +22,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { getFx, motionReduced } from '../../art/effects.ts';
 import type { Rect } from '../board/layout.ts';
+import { dragDist, LONG_PRESS } from './press.ts';
 import {
   bouncy,
   critical,
@@ -72,11 +73,6 @@ export interface DragSource {
   spots: DropSpot[];
 }
 
-/** Movement before a press becomes a drag: a mouse or pen, and a finger (board.md §6.2). */
-const DIST = 6;
-const DIST_TOUCH = 8;
-/** A finger held still this long is a long press (the pinned preview), never a drag. */
-const LONG_PRESS = 450;
 /** By finger, the card rides this far above the fingertip (its bottom edge), so it stays in view. */
 const TOUCH_GAP = 14;
 /** How near a miss still lands: a pointer, and a finger. */
@@ -663,7 +659,7 @@ export function useBoardDrag(
           d.dead = true;
           return;
         }
-        if (Math.hypot(d.p.x - d.x0, d.p.y - d.y0) < (d.touch ? DIST_TOUCH : DIST)) return;
+        if (Math.hypot(d.p.x - d.x0, d.p.y - d.y0) < dragDist(e.pointerType)) return;
         start(d);
       }
       e.preventDefault();

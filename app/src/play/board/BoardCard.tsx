@@ -50,6 +50,8 @@ export interface BoardCardProps {
   roomy: boolean;
   label: string;
   zone: 'leader' | 'characters' | 'stage' | 'hand' | 'trash' | 'mulligan' | 'life';
+  /** The mat, upright: a rested card is drawn this much smaller, to stay in its column. */
+  restScale?: number | undefined;
   /** Drawn landscape (a Life stack card) without being rested: no "Rested" chip. */
   turned?: boolean;
   className?: string;
@@ -92,8 +94,9 @@ export function BoardCard(p: BoardCardProps) {
     p.zone !== 'mulligan' &&
     p.zone !== 'life';
   const turned = rested || !!p.turned;
-  const bw = turned ? size.h : size.w;
-  const bh = turned ? size.w : size.h;
+  const k = rested ? (p.restScale ?? 1) : 1;
+  const bw = turned ? size.h * k : size.w;
+  const bh = turned ? size.w * k : size.h;
   const x = box.x + (box.w - bw) / 2;
   const y = box.y + (box.h - bh) / 2;
   const basePower = def?.power ?? null;
@@ -146,6 +149,7 @@ export function BoardCard(p: BoardCardProps) {
     ['--card-h' as string]: `${size.h}px`,
     ['--face-x' as string]: `${(bw - size.w) / 2}px`,
     ['--face-y' as string]: `${(bh - size.h) / 2}px`,
+    ...(k === 1 ? {} : { ['--rest-scale' as string]: k }),
   };
   const cls = [
     'bc',
@@ -167,6 +171,9 @@ export function BoardCard(p: BoardCardProps) {
     .filter(Boolean)
     .join(' ');
   const showStats = p.zone !== 'trash';
+  // On the mat, upright, a rested neighbour ends at the gap, so the strips stay in it.
+  const step = Math.max(3, Math.min(12, 34 / Math.max(1, c.don)));
+  const strip = p.restScale && !rested ? Math.min(step, 6 / Math.max(1, c.don)) : step;
   return (
     <button
       type="button"
@@ -192,7 +199,7 @@ export function BoardCard(p: BoardCardProps) {
         // counted by eye as at a table; they turn with the card when it rests (slice 5).
         <span className="don-under" data-n={c.don} aria-hidden="true">
           {Array.from({ length: c.don }, (_, i) => (
-            <i key={i} style={{ left: -(i + 1) * Math.max(3, Math.min(12, 34 / c.don)) }} />
+            <i key={i} style={{ left: -(i + 1) * strip }} />
           ))}
         </span>
       )}
@@ -282,7 +289,11 @@ export function BoardCard(p: BoardCardProps) {
               {KW[k]![1]}
             </span>
           ))}
-          {rested && <span className="tg">⟳ Rested</span>}
+          {rested && (
+            <span className="tg rest">
+              ⟳ <span className="rw">Rested</span>
+            </span>
+          )}
           {chips.map((ch) => (
             <span key={ch.text} className={`tg ${ch.tone ?? ''}`}>
               {ch.text}
