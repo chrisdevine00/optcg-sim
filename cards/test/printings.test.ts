@@ -18,6 +18,7 @@ import {
 } from '../scripts/limitless-prints.ts';
 import { blockValue, withPrintings } from '../scripts/update.ts';
 import { LIMITLESS_IMAGE_BASE } from '../scripts/sources.ts';
+import type { Override } from '../scripts/overrides.ts';
 import op18 from '../data/sets/OP-18.json';
 
 const cards = new Map((op18 as unknown as { cards: Card[] }).cards.map((c) => [c.id, c]));
@@ -148,6 +149,63 @@ describe('bringing printings up to date', () => {
     expect(merged(had, now)).toMatchObject({ verified: true, counter: 1000 });
     // One that was verified already is left as it is.
     expect(merged({ ...had, verified: true }, now)?.counter).toBeNull();
+  });
+});
+
+describe('a printing whose upstream file shows another picture', () => {
+  const fix = {
+    id: 'ST01-012',
+    verified: true,
+    sources: [],
+    artworks: {
+      'ST01-012#2': {
+        image: 'ST01/ST01-012_p2_EN.webp',
+        upstream: 'ST01-012_wrong.jpg',
+        source: 'https://onepiece.limitlesstcg.com/cards/ST01-012',
+      },
+    },
+  };
+  const upstream = (file = 'ST01-012_wrong.jpg', id = 'ST01-012#2') =>
+    card([
+      art('ST01-012', 'ST-01'),
+      art(id, 'ST-01', { label: 'Manga', imageUrls: { full: file } }),
+    ]);
+  const run = (had: Card | null, now: Card, o: Override = fix) =>
+    withPrintings(
+      had && new Map([[had.id, had]]),
+      { cards: new Map([[now.id, now]]), prints: new Map(), overrides: new Map([[o.id, o]]) },
+      false,
+    );
+  const right = {
+    artworkId: 'ST01-012#2',
+    source: 'limitless',
+    imageUrls: { full: 'ST01/ST01-012_p2_EN.webp' },
+    label: 'Manga',
+  };
+
+  it('takes the override, on a first run and on every later one, and is never listed twice', () => {
+    const first = run(upstream(), upstream());
+    const second = run(first.cards.get('ST01-012')!, upstream());
+    // Upstream gives the printing another id: it is still the one we had.
+    const third = run(second.cards.get('ST01-012')!, upstream(undefined, 'ST01-012_p7'));
+    for (const r of [run(null, upstream()), first, second, third]) {
+      expect(r.cards.get('ST01-012')!.artworks).toHaveLength(2);
+      expect(r.cards.get('ST01-012')!.artworks[1]).toMatchObject(right);
+      expect([r.warnings, r.fatals]).toEqual([[], []]);
+    }
+  });
+
+  it('keeps the override and warns when upstream names another file', () => {
+    const had = run(null, upstream()).cards.get('ST01-012')!;
+    const r = run(had, upstream('ST01-012_new.jpg'));
+    expect(r.cards.get('ST01-012')!.artworks).toHaveLength(2);
+    expect(r.cards.get('ST01-012')!.artworks[1]).toMatchObject(right);
+    expect(r.warnings).toEqual([expect.stringMatching(/ST01-012#2.*look at its picture again/)]);
+  });
+
+  it('stops the run when the printing does not exist', () => {
+    const r = run(null, card([art('ST01-012', 'ST-01')]));
+    expect(r.fatals).toEqual([expect.stringMatching(/ST01-012#2.*no such printing/)]);
   });
 });
 

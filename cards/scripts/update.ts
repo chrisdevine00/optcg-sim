@@ -24,7 +24,13 @@ import { compareWithLimitless } from './limitless.ts';
 import { addPrints, mergeArtworks, type LimitlessPrint } from './limitless-prints.ts';
 import { rowProblems } from './normalize.ts';
 import { diffSnapshots, formatDiff, loadScriptIndex } from './diff.ts';
-import { applyOverride, loadOverrides } from './overrides.ts';
+import {
+  applyArtOverrides,
+  applyOverride,
+  loadOverrides,
+  withoutArtOverrides,
+  type Override,
+} from './overrides.ts';
 import {
   API_BASE,
   LIMITLESS_BASE,
@@ -81,6 +87,8 @@ export interface PipelineResult {
   limitless: LimitlessReport[];
   /** Every English printing Limitless lists, by card number. */
   prints: Map<string, LimitlessPrint[]>;
+  /** cards/overrides/, for the image overrides `withPrintings` applies. */
+  overrides: Map<string, Override>;
 }
 
 export interface LimitlessReport {
@@ -234,6 +242,7 @@ export async function pipeline(opts: {
     issues: asm.issues,
     limitless: limitlessReport,
     prints,
+    overrides,
   };
 }
 
@@ -241,29 +250,42 @@ export async function pipeline(opts: {
  * The run's cards with every printing: those we had keep their id and place, upstream's new ones
  * follow, then the ones only Limitless lists. With `printingsOnly`, a card we had keeps everything
  * else as it was too, unless its override has verified it since: its data is then the checked one.
+ * Image overrides go on last, by the ids the merge settled.
  */
 export function withPrintings(
   prev: ReadonlyMap<string, Card> | null,
-  run: Pick<PipelineResult, 'cards' | 'prints'>,
+  run: Pick<PipelineResult, 'cards' | 'prints'> & Partial<Pick<PipelineResult, 'overrides'>>,
   printingsOnly: boolean,
-): { cards: Map<string, Card>; fromLimitless: number; imaged: number } {
+): {
+  cards: Map<string, Card>;
+  fromLimitless: number;
+  imaged: number;
+  warnings: string[];
+  fatals: string[];
+} {
   const cards = new Map<string, Card>();
   let fromLimitless = 0;
   let imaged = 0;
+  const warnings: string[] = [];
+  const fatals: string[] = [];
   for (const [id, now] of run.cards) {
     const had = prev?.get(id);
+    const override = run.overrides?.get(id);
     const card: Card = {
       ...(printingsOnly && had && !newlyVerified(had, now) ? had : now),
       // A block nobody had cited is new information, not a change.
       ...(had?.block === null ? { block: now.block, legality: now.legality } : {}),
-      artworks: mergeArtworks(had?.artworks ?? [], now.artworks),
+      artworks: mergeArtworks(withoutArtOverrides(had?.artworks ?? [], override), now.artworks),
     };
     const r = addPrints(card, run.prints.get(id) ?? []);
     fromLimitless += r.added.length;
     imaged += r.imaged.length;
+    const art = applyArtOverrides(card, now.artworks, override);
+    warnings.push(...art.warnings);
+    fatals.push(...art.fatals);
     cards.set(id, card);
   }
-  return { cards, fromLimitless, imaged };
+  return { cards, fromLimitless, imaged, warnings, fatals };
 }
 
 /** An override has verified the card since the snapshot was written. */
@@ -297,6 +319,7 @@ async function main() {
   const printingsOnly = args.has('--printings');
   const full = withPrintings(prev, run, printingsOnly);
   const { cards } = full;
+  warnings.push(...full.warnings);
   // Printings only: a problem in the fresh text of a card that keeps its own is not this run's.
   const fatals = printingsOnly
     ? run.fatals.filter((f) => {
@@ -306,9 +329,12 @@ async function main() {
         return !had || (!!now && newlyVerified(had, now));
       })
     : run.fatals;
+  fatals.push(...full.fatals);
 
   const byKind = new Map<Issue['kind'], number>();
   for (const i of run.issues) byKind.set(i.kind, (byKind.get(i.kind) ?? 0) + 1);
+  const arts = [...run.overrides.values()].flatMap((o) => Object.keys(o.artworks ?? {})).length;
+  if (arts) summary['override: artwork image'] = arts;
   log('\nRepairs by class:');
   for (const [k, n] of Object.entries(summary).sort()) log(`  ${k}: ${n}`);
   log(`\nWarnings: ${warnings.length} (full list in .cache/cards/report.json)`);
