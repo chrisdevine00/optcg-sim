@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react';
+import { hasJoined, subscribeGroup } from './friends/membership.ts';
 import { Link, usePath } from './router.tsx';
 
 const NAV = [
@@ -19,12 +21,17 @@ const ALSO: Record<string, string[]> = {
   '/play': ['/sealed', '/watch', '/train'],
 };
 
+/** Beside Play, on a device that has joined a friends group. Nobody else sees it. */
+const FRIENDS = { to: '/friends', label: 'Friends' };
+const WITH_FRIENDS = NAV.flatMap((n) => (n.to === '/play' ? [n, FRIENDS] : [n]));
+
 export const navItems = NAV;
 export const isCurrent = (path: string, to: string): boolean =>
   [to, ...(ALSO[to] ?? [])].some((t) => path === t || (t !== '/' && path.startsWith(t + '/')));
 
 export function Header() {
   const path = usePath();
+  const joined = useSyncExternalStore(subscribeGroup, hasJoined, hasJoined);
   return (
     <header className="app-header">
       <Link to="/" className="wordmark">
@@ -32,7 +39,7 @@ export function Header() {
         OPTCG Sim
       </Link>
       <nav aria-label="Main" className="app-nav">
-        {NAV.map((n) => (
+        {(joined ? WITH_FRIENDS : NAV).map((n) => (
           <Link key={n.to} to={n.to} aria-current={isCurrent(path, n.to) ? 'page' : undefined}>
             {n.label}
           </Link>

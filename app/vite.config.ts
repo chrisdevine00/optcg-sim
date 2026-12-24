@@ -5,6 +5,8 @@ import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { dataVersion } from '../scripts/data-version.ts';
+import { friendsUrl, URL_FILE } from '../scripts/friends-url.ts';
 import { slimmerFor } from '../scripts/slim-data.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -123,9 +125,26 @@ function slimData(): Plugin {
   };
 }
 
+/** Writes down which friends server the build was made with, for its policy (scripts/csp.ts). */
+function friendsRecord(url: string): Plugin {
+  return {
+    name: 'optcg-friends-url',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: URL_FILE, source: JSON.stringify(url) });
+    },
+  };
+}
+
 // GitHub Pages serves the site under /<repo>/.
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base: '/optcg-sim/',
+  define: {
+    // Friend play's build stamp: the server is deployed with the same value (scripts/data-version.ts).
+    __DATA_VERSION__: JSON.stringify(dataVersion()),
+    // Where that server is, checked. A wrong value stops the build here.
+    'import.meta.env.VITE_FRIENDS_URL': JSON.stringify(friendsUrl(mode)),
+  },
   // The e2e build (PINNED_META=1, playwright.config.ts) uses the pinned meta, as the unit tests do,
   // so a weekly meta PR does not move what the e2e tests expect (M6b-0).
   ...(process.env.PINNED_META
@@ -140,7 +159,7 @@ export default defineConfig({
         },
       }
     : {}),
-  plugins: [slimData(), react(), serviceWorker()],
+  plugins: [slimData(), react(), friendsRecord(friendsUrl(mode)), serviceWorker()],
   worker: { format: 'es', plugins: () => [slimData()] },
   build: {
     target: 'es2022',
@@ -165,4 +184,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

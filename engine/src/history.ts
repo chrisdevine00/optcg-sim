@@ -9,20 +9,41 @@
  */
 import type { InstanceId, PlayerId } from './api.ts';
 import type { Draft } from './draft.ts';
+import { isServerGame } from './rng.ts';
 import type { History, State } from './state.ts';
+
+const HISTORY_KEYS = [
+  'koedThisTurn',
+  'eventsActivatedThisTurn',
+  'handTrashedThisTurn',
+  'battledThisTurn',
+];
+const BATTLE_KEYS = ['battledThisTurn'];
 
 const memo = new WeakMap<object, boolean>();
 const battledMemo = new WeakMap<object, boolean>();
+
+/** What `defReads` found, by a definition's abilities (they never change) and the keys asked about. */
+const defMemo = new WeakMap<object, Map<readonly string[], boolean>>();
+
+function defReads(def: State['defs'][string], keys: readonly string[]): boolean {
+  if (def.abilities.length === 0) return false;
+  let found = defMemo.get(def.abilities);
+  if (!found) defMemo.set(def.abilities, (found = new Map()));
+  let reads = found.get(keys);
+  if (reads === undefined) {
+    const text = JSON.stringify(def.abilities);
+    reads = keys.some((k) => text.includes(`"${k}"`));
+    found.set(keys, reads);
+  }
+  return reads;
+}
 
 /** Does any card definition in `s.defs` mention one of `keys` (memoised per set of definitions)? */
 function anyDefReads(s: State, cache: WeakMap<object, boolean>, keys: readonly string[]): boolean {
   let v = cache.get(s.defs);
   if (v === undefined) {
-    v = Object.values(s.defs).some((def) => {
-      if (def.abilities.length === 0) return false;
-      const text = JSON.stringify(def.abilities);
-      return keys.some((k) => text.includes(`"${k}"`));
-    });
+    v = Object.values(s.defs).some((def) => defReads(def, keys));
     cache.set(s.defs, v);
   }
   return v;
@@ -30,12 +51,7 @@ function anyDefReads(s: State, cache: WeakMap<object, boolean>, keys: readonly s
 
 /** Does any card definition in this game read the per-turn history? */
 export function tracksHistory(s: State): boolean {
-  return anyDefReads(s, memo, [
-    'koedThisTurn',
-    'eventsActivatedThisTurn',
-    'handTrashedThisTurn',
-    'battledThisTurn',
-  ]);
+  return anyDefReads(s, memo, HISTORY_KEYS);
 }
 
 /**
@@ -45,7 +61,21 @@ export function tracksHistory(s: State): boolean {
  * saved records still replay under the same ENGINE_VERSION.
  */
 export function tracksBattles(s: State): boolean {
-  return anyDefReads(s, battledMemo, ['battledThisTurn']);
+  return anyDefReads(s, battledMemo, BATTLE_KEYS);
+}
+
+/**
+ * The history a player of a server game is shown. That there is one at all says that a card in one of
+ * the two decks reads it, so a player gets it (and its battles) only if such a card is among `known`,
+ * the cards they know to be in the game. Every other game keeps it whole for the AI, as before.
+ */
+export function historyFor(s: State, known: readonly InstanceId[]): History | undefined {
+  if (!s.hist || !isServerGame(s)) return s.hist;
+  const defs = [...new Set(known.map((id) => s.cards[id]!.card))].map((card) => s.defs[card]!);
+  if (!defs.some((def) => defReads(def, HISTORY_KEYS))) return undefined;
+  if (!s.hist.battled || defs.some((def) => defReads(def, BATTLE_KEYS))) return s.hist;
+  const { battled: _, ...rest } = s.hist;
+  return rest;
 }
 
 /** This turn's history (empty on a turn it has no record of). */

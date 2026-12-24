@@ -10,7 +10,8 @@
  *   replaced by a canonical id assigned from public structure alone (player, zone, position), the
  *   RNG removed and projection keys blanked. A reference to a hidden card anywhere outside the zones
  *   (a frame local, a modifier) would say which hidden card it is, so it is replaced by a constant
- *   and the skeleton is marked `opaque`; `determinize` refuses an opaque skeleton.
+ *   and the skeleton is marked `opaque`; `determinize` refuses an opaque skeleton. In a server game an
+ *   opaque skeleton holds no effect records at all: how many there are can tell something too.
  * - `determinize(view, fill, cards, seed)` puts a card id on every hidden card (the `fill`, keyed by
  *   the view's positional handles such as `p2.hand.3`), rebuilds the definitions from the card data
  *   and seeds a fresh RNG. Instance ids in the result are the canonical ids; `skeleton.handles` maps
@@ -30,8 +31,9 @@ import {
   viewOrder,
   type ProjectedView,
 } from './project.ts';
-import { seedRng } from './rng.ts';
-import { other, PLAYERS, type State } from './state.ts';
+import { historyFor } from './history.ts';
+import { isServerGame, seedStreams } from './rng.ts';
+import { other, PLAYERS, type History, type State } from './state.ts';
 
 export interface Skeleton {
   /** The state with canonical ids and hidden identities removed. Opaque: pass it to `determinize`. */
@@ -205,32 +207,57 @@ export function skeletonOf(s: State, viewer: PlayerId): Skeleton {
       .filter((id) => seen.has(id) && ids.has(id))
       .map((id) => ids.get(id)!),
   } as State['known'];
+  // A player knows what is in their own deck, if not where.
+  const hist = historyFor(
+    s,
+    [...ids.keys()].filter((id) => seen.has(id) || s.cards[id]!.owner === viewer),
+  );
   const blankKeys = <T extends { key: string }>(x: T): T => ({ ...x, key: '' });
+  const records = walk({
+    battle: s.battle && { ...s.battle, keys: { attacker: '', target: '' } },
+    stack: s.stack,
+    decision,
+    // A modifier keeps the card that made it as `source`. Once that card has gone to a zone the
+    // viewer cannot see (a Character returned to its owner's hand), the reference would name a
+    // hidden card and make the skeleton opaque, though the search never needs it: outside
+    // replacements, `source` only marked the modifier as an effect's when it was made. It becomes
+    // SOURCE_GONE, the same for every hidden card, so nothing is revealed and the opponent's Main
+    // stays searchable (nightly leak property, 2026-11-28). A replacement modifier keeps its
+    // source (it is the replacement's `self`), so a hidden one still makes the skeleton opaque.
+    mods: s.mods.map((m) =>
+      m.kind !== 'replacement' && m.source !== null && ids.has(m.source) && !seen.has(m.source)
+        ? { ...m, source: SOURCE_GONE }
+        : m,
+    ),
+    pending: s.pending.map(blankKeys),
+    oncePerTurn: s.oncePerTurn,
+    delayed: s.delayed.map(blankKeys),
+  }) as Pick<
+    State,
+    'battle' | 'stack' | 'decision' | 'mods' | 'pending' | 'oncePerTurn' | 'delayed'
+  >;
+  // Renaming hides which card a record names, not that there is one: a frame part-way through a
+  // search of the deck lists the cards that match (`look`), so its length says how many the deck
+  // holds. An opaque skeleton is never searched, so in a server game it carries no such record at
+  // all, and nothing that counts them (the numbers of stale ids below, `nextMod`). A decision stays:
+  // it is the viewer's own, or already in its public shape. Other games keep the skeleton they had.
+  const bare = opaque && isServerGame(s);
+  if (bare) {
+    Object.assign(records, {
+      battle: null,
+      stack: [],
+      mods: [],
+      pending: [],
+      oncePerTurn: [],
+      delayed: [],
+    } satisfies Partial<State>);
+    staleIds.clear();
+    stale = 0;
+  }
   const out: State = {
-    ...(walk({
-      battle: s.battle && { ...s.battle, keys: { attacker: '', target: '' } },
-      stack: s.stack,
-      decision,
-      // A modifier keeps the card that made it as `source`. Once that card has gone to a zone the
-      // viewer cannot see (a Character returned to its owner's hand), the reference would name a
-      // hidden card and make the skeleton opaque, though the search never needs it: outside
-      // replacements, `source` only marked the modifier as an effect's when it was made. It becomes
-      // SOURCE_GONE, the same for every hidden card, so nothing is revealed and the opponent's Main
-      // stays searchable (nightly leak property, 2026-11-28). A replacement modifier keeps its
-      // source (it is the replacement's `self`), so a hidden one still makes the skeleton opaque.
-      mods: s.mods.map((m) =>
-        m.kind !== 'replacement' && m.source !== null && ids.has(m.source) && !seen.has(m.source)
-          ? { ...m, source: SOURCE_GONE }
-          : m,
-      ),
-      pending: s.pending.map(blankKeys),
-      oncePerTurn: s.oncePerTurn,
-      delayed: s.delayed.map(blankKeys),
-    }) as Pick<
-      State,
-      'battle' | 'stack' | 'decision' | 'mods' | 'pending' | 'oncePerTurn' | 'delayed'
-    >),
-    ...(s.hist ? { hist: s.hist } : {}),
+    ...records,
+    // `battled` names cards (OP12-020), so it is renamed like every other reference.
+    ...(hist ? { hist: walk(hist) as History } : {}),
     ...(s.extra ? { extra: s.extra } : {}),
     ...(s.deckOutDue ? { deckOutDue: s.deckOutDue } : {}),
     v: s.v,
@@ -245,7 +272,7 @@ export function skeletonOf(s: State, viewer: PlayerId): Skeleton {
     players,
     resolving: zone(s.resolving),
     result: s.result,
-    nextMod: s.nextMod,
+    nextMod: bare ? 0 : s.nextMod,
     setup: s.setup,
     renames: [],
     known,
@@ -258,19 +285,24 @@ export function projectForSearch(s: State, viewer: PlayerId): SearchView {
   return { ...project(s, viewer), skeleton: skeletonOf(s, viewer) };
 }
 
-/** A second, independent stream for instance ids, as `createGame` derives it. */
-const idSeed = (seed: number): number => (Math.imul(seed >>> 0, 2654435761) ^ 0x5bd1e995) >>> 0;
-
 /**
  * A full state that agrees with `view`, with `fill` naming every hidden card (keyed by positional
  * handle, as in the view's zones). Throws `CannotDeterminize` for an opaque skeleton or a missing
  * or unknown fill.
+ *
+ * With `entropy` (see `GameSetup.entropy`) the state is a server game too, so it asks what a server
+ * game asks. It is a guess like any other: the real game's entropy is not in the view, and any key does.
+ * It then also has the effects under way whose card is in no zone the view names (placed at the bottom of
+ * the deck as its own cost), and throws if one of those cards is unknown: such an effect would do nothing,
+ * and a player who asks what a move does would be told so. The AI's search, which gives no `entropy`,
+ * is left as it was.
  */
 export function determinize(
   view: SearchView,
   fill: Readonly<Record<string, CardId>>,
   cards: CardLookup,
   seed: number,
+  entropy?: string,
 ): GameState {
   const sk = view.skeleton;
   if (sk.opaque)
@@ -287,12 +319,15 @@ export function determinize(
   try {
     for (const c of Object.values(s.cards)) defs.get(c.card);
     for (const p of PLAYERS) defs.get(s.setup.leader[p]);
+    if (entropy !== undefined) {
+      for (const f of s.stack) if (f.f === 'effect') defs.get(f.cardId);
+      for (const e of [...s.pending, ...s.delayed]) defs.get(e.cardId);
+    }
   } catch (e) {
     throw new CannotDeterminize(e instanceof Error ? e.message : String(e));
   }
   s.defs = defs.defs;
-  s.rng = seedRng(seed);
-  s.idRng = idSeed(seed);
+  Object.assign(s, seedStreams(seed, entropy));
   return s as unknown as GameState;
 }
 

@@ -168,8 +168,8 @@ export function matFloat(
   if (g.view.result)
     return {
       find: resultSpot,
-      // (The rail has its own way home.)
-      away: (
+      // (The rail has its own way home. A friend game's Leave is one.)
+      away: g.ctl.friend ? null : (
         <button type="button" className="btn" id="home-btn" onClick={g.onHome}>
           Home
         </button>

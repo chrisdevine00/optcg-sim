@@ -86,6 +86,7 @@ describe('the gate', () => {
       ['/settings', 'Settings'],
       ['/drills/lethal/run', 'Drills'],
       ['/learn/L05', 'Lesson'],
+      ['/friends/game/abc', 'Friend game'],
     ] as const) {
       const html = gate(path);
       expect(html, path).toContain(`<h1 id="page-title" tabindex="-1">${h1}</h1>`);
@@ -153,6 +154,7 @@ describe('storeWanted and the route table', () => {
       '/rules',
       '/rules/cr/7-1-4-1/show',
       '/about',
+      '/friends',
       '/nowhere',
     ])
       expect(storeWanted(p), p).toBe(false);

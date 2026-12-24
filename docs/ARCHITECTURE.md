@@ -59,7 +59,7 @@ type Step = { state: GameState; events: GameEvent[] }
 - **Modifiers:** `{ id, source, target, kind, amount, duration }`. `duration` is `battle | untilEndOfTurn | duringThisTurn | untilStartOfYourNextTurn(p) | untilEndOfOpponentsNextTurn(p) | whileSourceOnField` (the last two added from Track E, `effect-dsl.md` E-D2, and confirmed by Track F, `rulings.md` D-2). `untilEndOfOpponentsNextTurn` ends at step 6-6-1-2 (2) of the opponent's next End Phase. Every modifier records the turn number it was created in, so "until end of turn" created during the opponent's turn expires in that turn. Each expires at its exact CR sub-step (digest items 67, 72, 97).
 - **Effect bookkeeping:** `oncePerTurnUsed`, `pendingTriggers` per player (CR 8-6), `resolution` (2.4), `replacementsApplied` (CR 8-1-3-4-3).
 - **Setup facts:** each player's deck size, DON!! deck size (OP15-058 Enel has 6, CR 5-1-2-4) and leader. The invariants read these; they hard-code nothing.
-- **RNG:** `rng: RngState` (mulberry32, `engine/src/rng.ts`). It drives shuffles, ID allocation and any random choice.
+- **RNG:** two streams (`engine/src/rng.ts`): `rng` drives shuffles and any random choice, `idRng` drives instance ids and projection keys. Both are mulberry32 numbers seeded by `GameSetup.seed`. In a server game (`GameSetup.entropy`, friend play) both are ChaCha20 streams under that 128-bit key and the seed is not used, so nothing a player sees reveals hidden cards. The state then holds the key: a full state, a record or a `summaryHash` is never shown before the game is over.
 - **Result:** `null | { winner } | { draw: 'bothLost' | 'loop' }`.
 
 `reduce` never mutates its input. Internally it copies on write only what it touches.

@@ -17,11 +17,24 @@ import {
 import type { Explanation } from '@optcg/ai';
 import type { PlayerId } from '@optcg/engine';
 import type { SessionRecord } from '../../session/index.ts';
+import { againstAi, UNFINISHED, type GameMeta } from '../../store/types.ts';
 import type { LogLine } from '../game/text.ts';
 
 const TIER = { rookie: 'Rookie', pirate: 'Pirate', warlord: 'Warlord' } as const;
 /** "pirate" as the screens say it. */
 export const tierWord = (t: string): string => TIER[t as keyof typeof TIER] ?? t;
+
+/** Who played the other side: "Pirate", or "vs Sam" for a friend. */
+export const playerWord = (m: Pick<GameMeta, 'mode' | 'tier' | 'opponentName'>): string =>
+  againstAi(m) ? tierWord(m.tier ?? '') : `vs ${m.opponentName || 'a friend'}`;
+
+/** What the other side is called when its Leader's name is not known. */
+export const otherSide = (m: Pick<GameMeta, 'mode' | 'opponentName'>): string =>
+  againstAi(m) ? 'the AI' : m.opponentName || 'your friend';
+
+/** A friend game that was ended before anybody won: its stored result says "draw", which it is not. */
+export const isUnfinished = (m: Pick<GameMeta, 'mode' | 'tags'>): boolean =>
+  !againstAi(m) && m.tags.includes(UNFINISHED);
 
 /** Bump when a detector changes what it reports: older stored reviews are re-run. */
 export const ANALYSIS_VERSION = 1;

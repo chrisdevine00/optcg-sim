@@ -18,6 +18,7 @@ import {
   other,
   resultReason,
   scriptCostText,
+  opponent,
   winnerWords,
 } from '../game/text.ts';
 import type { G, Staging } from '../game/ui.ts';
@@ -331,7 +332,9 @@ export function DecisionPanel({
         {g.mine && g.ctl.recap && (
           // Where Skip stopped (flows F21 step 4); cleared by the next action or a rewind.
           <div className="recap" role="status">
-            <p className="subtle">Stopped here. While you skipped:</p>
+            <p className="subtle">
+              {g.ctl.friend ? 'While you were away:' : 'Stopped here. While you skipped:'}
+            </p>
             <ul className="dec-list">
               {g.ctl.recap.map((t, i) => (
                 <li key={i}>{t}</li>
@@ -540,7 +543,7 @@ function contentInner(g: G): Content {
   // Game over (flows F15).
   if (view.result) {
     const r = view.result;
-    const title = 'winner' in r ? winnerWords(names, r.winner) : 'Draw';
+    const title = ctl.ended ? 'No winner' : 'winner' in r ? winnerWords(names, r.winner) : 'Draw';
     return {
       title: 'Game over',
       tall: false,
@@ -552,9 +555,11 @@ function contentInner(g: G): Content {
           <p>
             {'winner' in r
               ? resultReason(r.reason, r.winner, names)
-              : 'Both players lost at the same time (CR 9-2-1).'}
+              : (ctl.ended ?? 'Both players lost at the same time (CR 9-2-1).')}
           </p>
-          {ctl.session.rewound && <p className="subtle">Rewound: not counted in your win rate.</p>}
+          {ctl.session.rewound && !ctl.friend && (
+            <p className="subtle">Rewound: not counted in your win rate.</p>
+          )}
           {ctl.puzzleState() === 'solved' && (
             <p className="good" data-testid="puzzle-result">
               ✓ Solved: you won on the turn it was cut from.
@@ -570,7 +575,11 @@ function contentInner(g: G): Content {
         </div>
       ),
       foot: {
-        secondary: { label: 'New game', onClick: g.onNewGame, id: 'newgame-btn' },
+        secondary: {
+          label: ctl.friend ? 'Leave' : 'New game',
+          onClick: g.onNewGame,
+          id: 'newgame-btn',
+        },
         primary: { label: 'Rematch', key: 'Enter', onClick: g.onRematch, id: 'rematch-btn' },
       },
     };
@@ -870,7 +879,7 @@ function waitingContent(g: G, tall: boolean, rewind: NonNullable<Foot['secondary
       : view.battle
         ? battleTitle(g)
         : aiTurn
-          ? `${names.hotseat ? names.player[view.turn.activePlayer] + '’s' : 'Opponent’s'} turn`
+          ? `${names.hotseat ? names.player[view.turn.activePlayer] : opponent(names)}’s turn`
           : 'Your turn',
     tall,
     body: (
@@ -885,11 +894,13 @@ function waitingContent(g: G, tall: boolean, rewind: NonNullable<Foot['secondary
           <p className="subtle">Last: {ctl.activity}</p>
         )}
         {/* (On the mat, the menu has it.) */}
-        {aiTurn && !names.hotseat && !(g.L.mat && view.battle) && <SpeedPicker g={g} />}
+        {aiTurn && !names.hotseat && !ctl.friend && !(g.L.mat && view.battle) && (
+          <SpeedPicker g={g} />
+        )}
       </div>
     ),
     foot:
-      aiTurn && !names.hotseat
+      aiTurn && !names.hotseat && !ctl.friend
         ? {
             ...(ctl.speed === 'step'
               ? { secondary: skipButton(g), primary: nextButton(g) }
@@ -1324,6 +1335,9 @@ export function confirmSentence(
   return `${maths}: ${ap >= tp ? 'hits unless they counter' : 'fails unless you gain power'}. ${gap}${need} ${keys}`;
 }
 
+/** A friend game cannot always work a battle out: the server knows cards that this device does not. */
+const UNKNOWN = 'The result can’t be worked out here';
+
 function confirmContent(g: G, attacker: string, target: string): Content {
   const action = (g.legal.attacks.get(attacker) ?? []).find(
     (a) => a.type === 'attack' && a.target === target,
@@ -1341,21 +1355,25 @@ function confirmContent(g: G, attacker: string, target: string): Content {
   const ok = wins || ko || lifeAfter < lifeNow;
   // The preview stops at an attack effect the attacker owes first ([When Attacking]); its Life
   // and K.O. figures then say nothing about the battle (M3 pass F4).
-  const undecided = preview?.battleUndecided ?? false;
-  const result = undecided
-    ? 'Result depends on [When Attacking]'
-    : wins
-      ? '✓ Wins the game if it is not stopped'
-      : ko
-        ? `✓ K.O.s ${g.nameOf(target)}`
-        : lifeAfter < lifeNow
-          ? `✓ Hit lands · their Life ${lifeNow} → ${lifeAfter}`
-          : '✕ Attack fails';
+  // A friend game's preview may not know, and then says nothing (friends/mirror.ts).
+  const unknown = g.ctl.friend && (!preview || !!preview.battleUndecided);
+  const undecided = unknown || (preview?.battleUndecided ?? false);
+  const result = unknown
+    ? UNKNOWN
+    : undecided
+      ? 'Result depends on [When Attacking]'
+      : wins
+        ? '✓ Wins the game if it is not stopped'
+        : ko
+          ? `✓ K.O.s ${g.nameOf(target)}`
+          : lifeAfter < lifeNow
+            ? `✓ Hit lands · their Life ${lifeNow} → ${lifeAfter}`
+            : '✕ Attack fails';
   const need = ap >= tp ? ap - tp + 1000 : 0;
   const hand = g.view.zones[opp].hand.length;
   // The coach's additions (learning-ui §2.7) are for games against the AI, and only where the
   // tall body has room: a short window keeps one line, so a tall body never scrolls (board.md §3.9).
-  const coachOn = !g.ctl.hotseat;
+  const coachOn = !g.ctl.hotseat && !g.ctl.friend;
   const short = compact(g);
   return {
     title: `Attack · ${g.nameOf(attacker)} → ${t?.zone === 'leader' ? 'their Leader' : g.nameOf(target)}`,
@@ -1371,7 +1389,7 @@ function confirmContent(g: G, attacker: string, target: string): Content {
             t?.zone === 'leader' ? 'their Leader' : g.nameOf(target),
             undecided,
             result,
-            { need: ap >= tp ? need : 0, hand },
+            unknown ? undefined : { need: ap >= tp ? need : 0, hand },
           )}
         </p>
         <p className={`result ${undecided ? '' : ok ? 'good' : 'bad'}`} data-testid="battle-result">
@@ -1380,7 +1398,7 @@ function confirmContent(g: G, attacker: string, target: string): Content {
             {ap === tp && <span className="subtle"> · ties go to the attacker</span>}
           </span>
         </p>
-        {need > 0 && (
+        {need > 0 && !unknown && (
           <p>
             They need <b>+{num(need)}</b> to survive · {hand} cards in hand
           </p>
@@ -1475,14 +1493,18 @@ export function defenceNumbers(g: G, s: Staging) {
   // While the hand is veiled, staged Counters stay private: the numbers ignore them (M3-03).
   const shown = g.ctl.revealed() ? s : { ...s, counters: [] };
   const sim = cachedSim(g, shown);
-  const ap = sim.damage?.attackerPower ?? 0;
-  const tp = sim.damage?.targetPower ?? 0;
-  const hits = sim.damage?.attackerWins ?? true;
   const target = defendingTarget(g, s);
   const t = g.cardOf(target);
   const total = shown.counters.reduce((n, c) => n + (g.cardOf(c.card)?.counter ?? 0), 0);
+  // A friend game may not know how it ends. The powers on the board are known all the same.
+  const known = !!sim.damage || !g.ctl.friend;
+  const attacker = known ? null : g.cardOf(g.view.battle?.attacker ?? '');
+  const ap = sim.damage?.attackerPower ?? attacker?.power ?? 0;
+  const tp = sim.damage?.targetPower ?? (known ? 0 : (t?.power ?? 0) + total);
+  const hits = sim.damage?.attackerWins ?? true;
   return {
     sim,
+    known,
     ap,
     tp,
     hits,
@@ -1498,6 +1520,7 @@ export function defenceNumbers(g: G, s: Staging) {
 export function defenceSentence(g: G, s: Staging): string {
   const n = defenceNumbers(g, s);
   const who = n.leader ? 'Your Leader' : g.nameOf(n.target);
+  if (!n.known) return `${who} ${n.tp} against ${n.ap}. ${UNKNOWN}.`;
   const verdict = !n.hits
     ? 'the attack fails'
     : n.ap === n.tp
@@ -1513,7 +1536,7 @@ function defenceContent(g: G): Content {
   const inBlock = view.decision?.kind === 'block';
   const hidden = !g.ctl.revealed();
   const n = defenceNumbers(g, s);
-  const { sim, ap, tp, hits, total, need } = n;
+  const { sim, known, ap, tp, hits, total, need } = n;
   const none = g.ctl.session.simulate(
     me,
     inBlock ? [{ type: 'block', blocker: null, player: me }] : [],
@@ -1521,8 +1544,9 @@ function defenceContent(g: G): Content {
   const targetH = n.target;
   const leaderTarget = n.leader;
   const lifeNow = n.life;
-  const takeSub =
-    g.cardOf(b.target)?.zone === 'leader'
+  const takeSub = !known
+    ? ''
+    : g.cardOf(b.target)?.zone === 'leader'
       ? `Life ${lifeNow} → ${none.lifeAfter[me]}${none.gameOver ? ' · you lose' : ''}`
       : `${g.nameOf(b.target)} K.O.’d`;
   const staged = s.counters.length > 0;
@@ -1533,15 +1557,29 @@ function defenceContent(g: G): Content {
   const blockers = [...g.legal.blocks.keys()];
   // The title names whoever defends now: the Blocker once one is chosen (M3-34).
   const targetWord = leaderTarget ? 'your Leader' : g.nameOf(targetH);
-  const result = hits
-    ? leaderTarget
-      ? `✕ Hit lands · your Life ${lifeNow} → ${sim.lifeAfter[me]}${sim.gameOver ? ' · you lose' : ''}`
-      : `✕ K.O. · ${g.nameOf(targetH)}`
-    : '✓ Attack fails';
+  const result = !known
+    ? UNKNOWN
+    : hits
+      ? leaderTarget
+        ? `✕ Hit lands · your Life ${lifeNow} → ${sim.lifeAfter[me]}${sim.gameOver ? ' · you lose' : ''}`
+        : `✕ K.O. · ${g.nameOf(targetH)}`
+      : '✓ Attack fails';
 
   let foot: Foot;
-  const takeBtn = { label: 'Take the hit', sub: takeSub, onClick: take, id: 'take-hit' };
-  if (hidden && staged) {
+  const takeBtn = { label: takeLabel(g, known), sub: takeSub, onClick: take, id: 'take-hit' };
+  if (!known) {
+    foot =
+      staged || s.blocker
+        ? {
+            secondary: takeBtn,
+            primary: {
+              label: s.blocker ? `Block with ${g.nameOf(s.blocker)}` : `Counter +${num(total)}`,
+              onClick: commit,
+              id: 'commit-defence',
+            },
+          }
+        : { primary: takeBtn };
+  } else if (hidden && staged) {
     // Veiled: no numbers for the staged cards, and nothing Enter can send blind.
     foot = {
       secondary: { ...takeBtn },
@@ -1653,6 +1691,7 @@ function defenceContent(g: G): Content {
       ? `Event Counters: ${eventCounters.some((e) => e.action) ? 'tap a lit card' : inBlock ? 'after the block' : 'none you can use now'}`
       : 'No Counter cards in hand';
   const base = g.cardOf(targetH)?.power ?? 0;
+  const tutor = !g.ctl.hotseat && !g.ctl.friend;
   return {
     title: `Defend ${targetWord} · ${g.nameOf(b.attacker)} attacks`,
     tall: true,
@@ -1702,11 +1741,11 @@ function defenceContent(g: G): Content {
                   : undefined
           }
         />
-        <p className={`result ${hits ? 'bad' : 'good'}`} data-testid="battle-result">
-          <span>{ap === tp && hits ? '✕ Ties go to the attacker' : result}</span>
-          {hits && <span className="need">Need +{num(need)} more</span>}
+        <p className={`result ${!known ? '' : hits ? 'bad' : 'good'}`} data-testid="battle-result">
+          <span>{known && ap === tp && hits ? '✕ Ties go to the attacker' : result}</span>
+          {known && hits && <span className="need">Need +{num(need)} more</span>}
         </p>
-        {staged && hits && !hidden && (
+        {known && staged && hits && !hidden && (
           <p className="warnline">
             <span aria-hidden="true">⚠</span> {num(tp)} vs {num(ap)} still{' '}
             {s.blocker ? 'K.O.s the Blocker' : 'hits'}.{' '}
@@ -1715,7 +1754,7 @@ function defenceContent(g: G): Content {
               : `Add ${num(need)} more, or keep your cards.`}
           </p>
         )}
-        {!hidden && !g.ctl.hotseat && !compact(g) && (
+        {!hidden && tutor && !compact(g) && (
           <WhatYouHave
             counters={counterCards.length}
             worth={counterCards.reduce((t, c) => t + (g.cardOf(c.handle)?.counter ?? 0), 0)}
@@ -1724,8 +1763,8 @@ function defenceContent(g: G): Content {
             staged={s.counters.length}
           />
         )}
-        {!g.ctl.hotseat && ap === tp && <RuleNote kind="ties" compact={compact(g)} />}
-        {!g.ctl.hotseat && staged && !hidden && <RuleNote kind="battle" compact={compact(g)} />}
+        {tutor && ap === tp && <RuleNote kind="ties" compact={compact(g)} />}
+        {tutor && staged && !hidden && <RuleNote kind="battle" compact={compact(g)} />}
         {g.ctl.hotseat && !hidden && (
           // F13b.3: the attacker looks away while the defender's hand shows. A table convention,
           // not security: the line is the same for any hand.
@@ -1760,7 +1799,8 @@ function defenceContent(g: G): Content {
                         aria-pressed={s.blocker === h}
                         onClick={() => setBlocker(g, s.blocker === h ? null : h)}
                       >
-                        {g.nameOf(h)} {num(g.cardOf(h)?.power)} · {dies ? 'K.O.’d' : 'survives'}
+                        {g.nameOf(h)} {num(g.cardOf(h)?.power)}
+                        {!r.damage && g.ctl.friend ? '' : ` · ${dies ? 'K.O.’d' : 'survives'}`}
                       </button>
                     );
                   })}
@@ -1782,6 +1822,8 @@ function defenceContent(g: G): Content {
                   {g.names.player[me]}: tap your hand area
                   <span className="by-key">, or hold R,</span> to see it.
                 </span>
+              ) : !known && inBlock ? (
+                <span className="subtle">after the block decision</span>
               ) : counterCards.length === 0 ? (
                 <span className="subtle">{noCards}</span>
               ) : (
@@ -1868,16 +1910,28 @@ export function toggleCounter(g: G, handle: string) {
   );
 }
 
+/**
+ * A block decision whose Counters are not known yet (a friend game's only) is answered by itself: the
+ * Counters are asked for after it.
+ */
+export const takeLabel = (g: G, known: boolean): string =>
+  !known && g.view.decision?.kind === 'block' ? 'No block' : 'Take the hit';
+
 export function commitDefence(g: G, s: Staging) {
   const me = g.me;
   const seq: Action[] = [];
+  if (g.view.decision?.kind === 'block' && !defenceNumbers(g, s).known) {
+    g.act({ type: 'block', blocker: s.blocker, player: me });
+    return;
+  }
   if (g.view.decision?.kind === 'block')
     seq.push({ type: 'block', blocker: s.blocker, player: me });
   for (const c of resolvedCounters(g, s))
     seq.push({ type: 'counter', card: c.card, target: c.target, player: me });
   seq.push({ type: 'endCounter', player: me });
   g.ctl.actSequence(seq);
-  g.setStaging({ blocker: null, counters: [] });
+  // A friend game shows the staging until the server has answered; it ends with the decision.
+  if (!g.ctl.friend) g.setStaging({ blocker: null, counters: [] });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -2052,8 +2106,11 @@ export function commitPicks(g: G, picked?: string[]) {
   const seq: Action[] = [...order];
   if (needsDone(chosen.length, max)) seq.push({ type: 'done', player: g.me });
   g.ctl.actSequence(seq);
-  g.setPicks([]);
+  if (!g.ctl.friend) g.setPicks([]);
 }
+
+/** Nothing is chosen: what the button that says so says. Picks made before a reload are kept. */
+export const noneLabel = (g: G, none: string): string => (g.ctl.picksKept ? 'Done' : none);
 
 function chooseContent(g: G): Content {
   const options = optionChoice(g);
@@ -2157,13 +2214,13 @@ function chooseContent(g: G): Content {
       secondary: makingRoom
         ? {
             // flows F4b step 3: Cancel drops the whole play (a rewind of it).
-            label: 'Cancel the play',
+            label: g.ctl.friend ? 'Ask to rewind' : 'Cancel the play',
             onClick: () => g.requestRewind(() => g.ctl.rewindMove()),
             id: 'choose-cancel',
           }
         : { label: 'Reset', onClick: () => g.setPicks([]), disabled: chosen.length === 0 },
       primary: {
-        label: chosen.length === 0 && min === 0 ? 'Choose none' : 'Done',
+        label: chosen.length === 0 && min === 0 ? noneLabel(g, 'Choose none') : 'Done',
         key: 'Enter',
         sub: `${chosen.length} of ${max}`,
         onClick: commit,

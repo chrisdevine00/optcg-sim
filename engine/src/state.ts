@@ -15,7 +15,7 @@ import type {
   PlayerId,
   ZoneName,
 } from './api.ts';
-import type { RngState } from './rng.ts';
+import type { GameRng } from './rng.ts';
 import type { Ability } from './abilities.ts';
 import type { Filter } from '@optcg/cards';
 
@@ -561,6 +561,12 @@ export interface DecisionState {
   secret?: boolean;
   /** The candidates are a whole zone whose size is public, so the count alone can force a pick. */
   publicCount?: boolean;
+  /**
+   * `choose` in a server game: the choice does not end when every candidate is picked, only at the
+   * card's own limit or with `done`. Set where there are fewer candidates than that limit and their
+   * number is hidden: ending by itself would tell the other player that there were no more.
+   */
+  asksOn?: true;
   /** Which frame or rule the decision serves, for prompts and `whyNot`. */
   purpose?: 'characterLimit' | 'replacement' | 'ability' | 'effect' | 'pending';
 }
@@ -598,13 +604,16 @@ export interface SetupFacts {
 export interface State {
   readonly __brand?: 'GameState';
   v: 1;
-  /** Game randomness: shuffles and random choices. Part of the summary hash. */
-  rng: RngState;
+  /**
+   * Game randomness: shuffles and random choices. Part of the summary hash, so in a game with
+   * `GameSetup.entropy` that hash covers the secret and is not shown before the game is over.
+   */
+  rng: GameRng;
   /**
    * Instance-id allocation (ARCHITECTURE §2.2). A separate stream, so how ids are drawn never
    * changes shuffles or the summary hash.
    */
-  idRng: RngState;
+  idRng: GameRng;
   turn: number;
   active: PlayerId;
   first: PlayerId;

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { configDefaults, defineConfig } from 'vitest/config';
+import { dataVersion } from './scripts/data-version.ts';
 
 // Tests run against the pinned meta (M6b-0): a weekly meta PR changes docs/research/meta-lists.json, and
 // the AI's opponent model, lethal certainty and explanations read it. Tests that check the live file
@@ -17,6 +18,8 @@ const skip: string[] = process.env.CARD_TESTS_SKIP
 
 export default defineConfig({
   resolve: { alias: [PINNED_META] },
+  // As the app's Vite build defines it (app/vite.config.ts).
+  define: { __DATA_VERSION__: JSON.stringify(dataVersion()) },
   test: {
     include: ['{engine,cards,ai,app}/{src,test}/**/*.test.{ts,tsx}'],
     exclude: [...configDefaults.exclude, ...skip],

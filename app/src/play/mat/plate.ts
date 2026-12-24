@@ -47,12 +47,15 @@ export function plateButtons(
   const end = endTurnButton(g);
   const rewind = rewindButton(g);
   const watching = !g.mine && !steps && !view.result && !ctl.hotseat && !ctl.newHand;
-  const theirTurn = watching && view.turn.activePlayer !== g.me;
+  // (A friend's turn is theirs: nothing of it can be skipped or stepped through.)
+  const theirTurn = watching && !ctl.friend && view.turn.activePlayer !== g.me;
   const noRewind = rewind.disabled
     ? 'Nothing to rewind yet.'
     : ctl.canRewind()
       ? undefined
-      : 'Rewind is unavailable while a hand is hidden.';
+      : ctl.friend
+        ? 'The game is over.'
+        : 'Rewind is unavailable while a hand is hidden.';
   const right = (): FootBtn => {
     if (g.mine && !steps && view.decision?.kind === 'main' && aiming(g))
       return g.ui.kind === 'don' ? donDone(g) : cancelAim(g);

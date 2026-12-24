@@ -4,7 +4,7 @@
  * across every instruction and button.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { chooseAttack, nextDecision, serveArt, startGame } from './game-support.ts';
+import { chooseAttack, covered, nextDecision, serveArt, startGame } from './game-support.ts';
 import { fresh, startAt } from './tutorial-support.ts';
 import { load, planted, status } from './review-m8-support.ts';
 
@@ -14,30 +14,6 @@ const SIZES = [
   { width: 1920, height: 1080 },
   { width: 1032, height: 1376 },
 ];
-
-/** Which of these are covered by something else, or outside their panel, at any sampled point. */
-async function covered(page: Page, selectors: string[]): Promise<string[]> {
-  return page.evaluate((sels) => {
-    const bad: string[] = [];
-    for (const sel of sels)
-      for (const el of document.querySelectorAll<HTMLElement>(sel)) {
-        const r = el.getBoundingClientRect();
-        if (r.width === 0 || r.height === 0) continue;
-        for (const fx of [0.05, 0.5, 0.95])
-          for (const fy of [0.1, 0.5, 0.9]) {
-            const x = r.left + r.width * fx;
-            const y = r.top + r.height * fy;
-            // A passing preview takes no pointer, so its box is tested, not the hit.
-            const d = document.querySelector('.dock')?.getBoundingClientRect();
-            const under = !!d && x > d.left && x < d.right && y > d.top && y < d.bottom;
-            const hit = document.elementFromPoint(x, y);
-            if (under || !hit || !(el.contains(hit) || hit.contains(el)))
-              bad.push(`${sel} "${(el.textContent ?? '').trim().slice(0, 30)}" at ${fx},${fy}`);
-          }
-      }
-    return bad;
-  }, selectors);
-}
 
 const details = (page: Page) => page.locator('.dock');
 

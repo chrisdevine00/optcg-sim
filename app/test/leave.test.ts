@@ -17,6 +17,12 @@ describe('leaveWords', () => {
       body: 'You can’t come back to it.',
     });
   });
+  it('a friend game goes on at the server, and says so', () => {
+    const words = leaveWords('friend', view());
+    expect(words?.title).toBe('Leave this game?');
+    expect(words?.body).toBe('It isn’t over. You can open it again from the Friends page.');
+    expect(leaveWords('friend', view({ result: { draw: 'bothLost' } }))).toBeNull();
+  });
   it('watching has nothing to lose', () => {
     expect(leaveWords('watch', view())).toBeNull();
   });

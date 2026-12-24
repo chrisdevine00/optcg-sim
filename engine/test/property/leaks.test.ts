@@ -17,6 +17,7 @@ import { describe, expect, it } from 'vitest';
 import {
   autoSkip,
   createFromScenario,
+  createGame,
   ENGINE_VERSION,
   cardsVersionOf,
   project,
@@ -36,18 +37,69 @@ import {
 } from '../../src/index.ts';
 import { CARD_FIELDS, INSTANCE_ID_ANYWHERE } from '../../src/draft.ts';
 import type { ZoneName } from '../../src/api.ts';
-import { canSee, viewOrder } from '../../src/project.ts';
+import { viewOrder } from '../../src/project.ts';
 import { internals, withAbilities } from '../../src/testing.ts';
-import type { State } from '../../src/state.ts';
 import { cards } from '../fixtures/index.ts';
 import { metaDecks, standardDecksFor } from '../support/decks.ts';
 import { playFrom, type RandomGame } from '../support/random-game.ts';
 import { LinkTracker } from '../support/link-tracker.ts';
 import { checkForeignDecision } from '../support/foreign-decision.ts';
-import { BASE_SEED, propertySeed } from '../support/seed.ts';
+import { permuted } from '../support/hidden.ts';
+import { BASE_SEED, entropyFor, propertySeed } from '../support/seed.ts';
 
 const RUNS = Math.max(30, Math.ceil(Number(process.env.ENGINE_GAMES ?? 500) / 15));
 const PLAYERS: PlayerId[] = ['p1', 'p2'];
+
+/** Give a third of these cards a stub [Trigger], so damage decisions occur in every game. */
+function stubTriggers(state: GameState, main: string[], rng: number): [GameState, number] {
+  for (const id of [...new Set(main)].sort()) {
+    let v: number;
+    [v, rng] = nextInt(rng, 3);
+    if (v !== 0) continue;
+    // A stub [Trigger] puts damage decisions in every game, but never replaces a real script: it
+    // is added only to cards with no [Trigger] of their own (review M4b-09).
+    const real = internals(state).defs[id]?.abilities ?? [];
+    if (real.some((ab) => ab.kind === 'trigger')) continue;
+    state = withAbilities(state, id, [
+      ...(real as Parameters<typeof withAbilities>[2]),
+      { id: 't', kind: 'trigger', effect: [{ op: 'emit', label: 'trig' }] },
+    ]);
+  }
+  return [state, rng];
+}
+
+/**
+ * A server game (`GameSetup.entropy`) from the first deal, between a first-generation scripted
+ * archetype and any meta list, with the same stub [Trigger]s.
+ */
+function entropyGame(
+  seed: number,
+  keepStates = true,
+  onEvents?: (ev: GameEvent[], after: GameState) => void,
+): RandomGame {
+  const all = metaDecks();
+  const scripted = all.filter((d) => d.leader === 'OP17-039' || d.leader === 'OP17-058');
+  const a = scripted[seed % scripted.length]!;
+  const [i, r0] = nextInt(seedRng(seed), all.length);
+  const b = all[i]!;
+  const setup = {
+    seed,
+    entropy: entropyFor(seed),
+    decks: { p1: { leader: a.leader, main: a.main }, p2: { leader: b.leader, main: b.main } },
+  };
+  const dealt = createGame({ ...setup, cards: cards() }).state;
+  const [state, rng] = stubTriggers(dealt, [...a.main, ...b.main], r0);
+  const record: GameRecord = {
+    versions: {
+      engine: ENGINE_VERSION,
+      cards: cardsVersionOf(state),
+      scripts: scriptsVersionOf(state),
+    },
+    start: { setup },
+    actions: [],
+  };
+  return playFrom(state, record, rng, { seed, keepStates, invariants: false, onEvents });
+}
 
 /** A turn-1 game from two meta decks with scripted [Trigger]s and some face-up Life. */
 export function leakGame(
@@ -101,20 +153,7 @@ export function leakGame(
     p2: spec(b),
   };
   let state = createFromScenario({ ...scenario, cards: cards() }).state;
-  const ids = [...new Set([...all[a]!.main, ...all[b]!.main])].sort();
-  for (const id of ids) {
-    let v: number;
-    [v, rng] = nextInt(rng, 3);
-    if (v !== 0) continue;
-    // A stub [Trigger] puts damage decisions in every game, but never replaces a real script: it
-    // is added only to cards with no [Trigger] of their own (review M4b-09).
-    const real = (state as unknown as State).defs[id]?.abilities ?? [];
-    if (real.some((ab) => ab.kind === 'trigger')) continue;
-    state = withAbilities(state, id, [
-      ...(real as Parameters<typeof withAbilities>[2]),
-      { id: 't', kind: 'trigger', effect: [{ op: 'emit', label: 'trig' }] },
-    ]);
-  }
+  [state, rng] = stubTriggers(state, [...all[a]!.main, ...all[b]!.main], rng);
   const record: GameRecord = {
     versions: {
       engine: ENGINE_VERSION,
@@ -125,30 +164,6 @@ export function leakGame(
     actions: [],
   };
   return playFrom(state, record, rng, { seed, keepStates, invariants: false, onEvents });
-}
-
-/** Ids `viewer` cannot see. A Life card on a damage decision is hidden from the non-owner only. */
-function hiddenFrom(s: State, viewer: PlayerId): string[] {
-  // A damage frame at any depth (an effect frame can sit on it, as with `damageDealt`): its owner
-  // has seen the Life card being checked (as `determinize.ts` does).
-  const pending = new Set<string>();
-  for (const f of s.stack) if (f.f === 'damage' && f.pending) pending.add(f.pending);
-  return Object.keys(s.cards).filter(
-    (id) => !canSee(s, id, viewer) && !(pending.has(id) && s.cards[id]!.owner === viewer),
-  );
-}
-
-function permuted(s: State, viewer: PlayerId, order: number[]): State {
-  const cardsCopy = { ...s.cards };
-  for (const owner of PLAYERS) {
-    const ids = hiddenFrom(s, viewer).filter((id) => s.cards[id]!.owner === owner);
-    const printed = ids.map((id) => s.cards[id]!.card);
-    const perm = ids
-      .map((_, i) => i)
-      .sort((x, y) => (order[x % order.length] ?? 0) - (order[y % order.length] ?? 0) || x - y);
-    ids.forEach((id, i) => (cardsCopy[id] = { ...cardsCopy[id]!, card: printed[perm[i]!]! }));
-  }
-  return { ...s, cards: cardsCopy };
 }
 
 /** Does this projected event show the viewer a card that was hidden from them? */
@@ -177,11 +192,12 @@ function logStandard(seed: number, e: unknown): never {
   throw e;
 }
 
-describe.each([false, true])(
-  'hidden-information leak properties (standard decks: %s)',
-  (standard) => {
+describe.each(['meta', 'standard', 'entropy'] as const)(
+  'hidden-information leak properties (%s games)',
+  (mode) => {
+    const standard = mode === 'standard';
     const game = (seed: number, keep = true, on?: (ev: GameEvent[], after: GameState) => void) =>
-      leakGame(seed, keep, on, standard);
+      mode === 'entropy' ? entropyGame(seed, keep, on) : leakGame(seed, keep, on, standard);
     /** Run a property body; a Standard-deck failure logs the seed and decks first. */
     const guard = (seed: number, body: () => void): void => {
       try {
@@ -269,7 +285,11 @@ describe.each([false, true])(
               });
             }),
         ),
-        { numRuns: RUNS, seed: propertySeed(standard ? 210 : 200), endOnFailure: standard },
+        {
+          numRuns: RUNS,
+          seed: propertySeed({ meta: 200, standard: 210, entropy: 220 }[mode]),
+          endOnFailure: standard,
+        },
       );
       expect(damageStates).toBeGreaterThan(0);
       // Choices over hidden zones were exercised, including observed autoSkip on them (M2-19).
@@ -333,7 +353,7 @@ describe.each([false, true])(
         ),
         {
           numRuns: RUNS,
-          seed: propertySeed(standard ? 310 : 300),
+          seed: propertySeed({ meta: 300, standard: 310, entropy: 320 }[mode]),
           endOnFailure: standard,
           // Pinned: a deck top revealed in place by OP11-073 (G44) and milled later by OP14-081
           // repeats its handle, which the tracker must allow (it is a known card, not a relink).

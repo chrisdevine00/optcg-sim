@@ -16,6 +16,7 @@
  */
 import {
   EXPORT_SCHEMA,
+  copyId,
   MAX_GAMES,
   StoreQuotaError,
   type CurrentGame,
@@ -270,8 +271,7 @@ export class IdbStore implements ReviewStore {
         let outcome: 'added' | 'replaced' | 'keptBoth' = 'added';
         if (have.has(id)) {
           if (conflict === 'keep-both') {
-            id = `${g.id}-imported`;
-            for (let n = 2; have.has(id); n++) id = `${g.id}-imported-${n}`;
+            id = copyId(g.id, (x) => have.has(x));
             outcome = 'keptBoth';
           } else outcome = 'replaced';
         }

@@ -1,6 +1,7 @@
 /** In-memory `ReviewStore`: the test double and the fallback when IndexedDB is unavailable. */
 import {
   EXPORT_SCHEMA,
+  copyId,
   MAX_GAMES,
   StoreQuotaError,
   type CurrentGame,
@@ -127,8 +128,7 @@ export class MemoryStore implements ReviewStore {
       let id = g.id;
       if (this.games.has(id)) {
         if (conflict === 'keep-both') {
-          id = `${g.id}-imported-${this.games.size}`;
-          while (this.games.has(id)) id += 'x';
+          id = copyId(g.id, (x) => this.games.has(x));
           report.keptBoth++;
         } else report.replaced++;
       } else report.added++;

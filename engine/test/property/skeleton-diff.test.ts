@@ -31,24 +31,11 @@ import { internals, withAbilities } from '../../src/testing.ts';
 import { cards } from '../fixtures/index.ts';
 import { metaDecks, standardDecksFor } from '../support/decks.ts';
 import { pickAction } from '../support/random-game.ts';
+import { diffPaths } from '../support/diff.ts';
 import { checkForeignDecision } from '../support/foreign-decision.ts';
 
 const PLAYERS: PlayerId[] = ['p1', 'p2'];
 const SEEDS = Math.max(24, Math.ceil(Number(process.env.ENGINE_GAMES ?? 500) / 12));
-
-/** The first differing paths between two JSON values. */
-function diffPaths(a: unknown, b: unknown, path = '', out: string[] = []): string[] {
-  if (out.length > 4 || JSON.stringify(a) === JSON.stringify(b)) return out;
-  if (a && b && typeof a === 'object' && typeof b === 'object') {
-    const ra = a as Record<string, unknown>;
-    const rb = b as Record<string, unknown>;
-    for (const k of new Set([...Object.keys(ra), ...Object.keys(rb)]))
-      diffPaths(ra[k], rb[k], `${path}.${k}`, out);
-    return out;
-  }
-  out.push(`${path}: ${JSON.stringify(a)?.slice(0, 100)} vs ${JSON.stringify(b)?.slice(0, 100)}`);
-  return out;
-}
 
 type Side = { leader: string; hand: string[]; life: CardPlacement[]; deck: string[] };
 

@@ -11,6 +11,7 @@ import type { Ability, InternalStep } from '../abilities.ts';
 import { hasTiming, optionalCost } from '../abilities.ts';
 import type { Draft } from '../draft.ts';
 import { recordHandTrashed } from '../history.ts';
+import { isServerGame } from '../rng.ts';
 import {
   abilityOf,
   collectReplacements,
@@ -61,6 +62,7 @@ import {
   costIsSecret,
   dvOf,
   hiddenPool,
+  openCosts,
   holds,
   lifeFaceEnds,
   matches,
@@ -467,6 +469,10 @@ function exec(d: Draft, f: EffectFrame, ins: Instr, ab: Ability): Out {
       // "A or B" (G19): the alternatives that can be paid now; one is taken without asking.
       const c = ctxOf(d, f);
       const ok = ins.alts.map((_, i) => i).filter((i) => payable(c, ins.alts[i]));
+      // In a server game it is asked whenever the other player cannot rule out a choice, so that
+      // asking does not tell what the hand holds (OP06-033 with [The Ark Noah] in play).
+      const open = isServerGame(d.s) ? ins.alts.filter((a) => payable(c, openCosts(a))) : [];
+      const secret = open.length > 1 && open.some((a) => costIsSecret(a));
       if (ok.length === 0) {
         d.emit({
           type: 'EffectDeclined',
@@ -479,7 +485,7 @@ function exec(d: Draft, f: EffectFrame, ins: Instr, ab: Ability): Out {
         return 'stop';
       }
       let pick = ok[0]!;
-      if (ok.length > 1) {
+      if (ok.length > 1 || secret) {
         const g = take(f);
         if (g === undefined || !Array.isArray(g)) {
           const options = ok.map((i) => ({
@@ -496,6 +502,7 @@ function exec(d: Draft, f: EffectFrame, ins: Instr, ab: Ability): Out {
             picked: [],
             role: 'mode',
             options,
+            ...(secret ? { secret: true } : {}),
           });
         }
         pick = Number((g[0] as { option: string }).option);
@@ -749,6 +756,9 @@ function selectCards(
   const zones = Array.isArray(sel.from) ? sel.from : [sel.from];
   if (secret && !sel.filter && zones.length === 1 && zones[0] === 'hand' && !o.restrict)
     dec.publicCount = true;
+  // "Any number of" has no limit of its own.
+  if (secret && !exact && !dec.publicCount && isServerGame(d.s))
+    if (!('upTo' in pk) || n > cands.length) dec.asksOn = true;
   if ('upTo' in pk && pk.totalPower) {
     // "A total power of 4000 or less" (G55): the chosen cards' current power adds up; a
     // negative power counts as it is (official Q&A, OP09-018: -2000 and 6000 make 4000).
@@ -3152,6 +3162,7 @@ function lookAtTop(
       picked: [],
       role: 'target',
       secret: true,
+      ...(n > cands.length && isServerGame(d.s) ? { asksOn: true } : {}),
     });
   }
   if (spec.rest === 'stay') {

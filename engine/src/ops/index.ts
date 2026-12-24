@@ -11,7 +11,7 @@ import type { GameEvent, InstanceId, PlayerId } from '../api.ts';
 import { deriveLive, isNegated, mayCarry, restBlocked } from '../derive.ts';
 import type { Draft } from '../draft.ts';
 import { faceUpLifeToDeckBottom } from '../effects/eval.ts';
-import { shuffle } from '../rng.ts';
+import { gameShuffle } from '../rng.ts';
 import { other, type Cause, type Modifier, type PlayerState, type Zone } from '../state.ts';
 
 /**
@@ -281,7 +281,7 @@ export function draw(d: Draft, p: PlayerId, n: number): void {
 /** Shuffle a deck (CR 3-2-4). Every card in it gets a fresh projection key. */
 export function shuffleDeck(d: Draft, p: PlayerId): void {
   const ps = d.pl(p);
-  const [order, rng] = shuffle(ps.deck, d.s.rng);
+  const [order, rng] = gameShuffle(ps.deck, d.s.rng);
   d.setRng(rng);
   ps.deck = order;
   for (const id of order) d.wcard(id).key = d.newKey();

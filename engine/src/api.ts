@@ -33,6 +33,14 @@ export interface DeckSpec {
 
 export interface GameSetup {
   seed: number;
+  /**
+   * A secret for a game whose players must not be able to work out hidden cards (friend play): 128
+   * random bits from a cryptographic source, as exactly 32 lowercase hex digits. All of the game's
+   * randomness then comes from it and none from `seed`. It is saved with the game, so anything that
+   * holds a record or a full state holds the secret: show neither, nor a state hash, to a player
+   * before the game is over. Omitted: the game is played from `seed`, as always.
+   */
+  entropy?: string;
   cards: CardLookup;
   decks: Record<PlayerId, DeckSpec>;
   /**

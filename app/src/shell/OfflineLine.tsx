@@ -4,10 +4,13 @@
  * never changed or repeated, so a screen reader says it once. Nothing is announced when it comes back.
  */
 import { useSyncExternalStore } from 'react';
+import { FRIENDS_URL } from '../friends/config.ts';
 import '../styles/about.css';
 
-export const OFFLINE_TEXT =
-  'You are offline. Everything works; card art you have not seen yet shows as text.';
+/** `friends`: this build has a friends server, and playing with friends needs it. */
+export const offlineText = (friends: boolean): string =>
+  `You are offline. Everything${friends ? ' but playing with friends' : ''} works; card art you have not seen yet shows as text.`;
+export const OFFLINE_TEXT = offlineText(FRIENDS_URL !== '');
 
 export function subscribe(fn: () => void): () => void {
   window.addEventListener('online', fn);

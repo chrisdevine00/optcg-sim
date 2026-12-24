@@ -106,6 +106,24 @@ export function pruneStash(keep: number, ls: Storage | null = storage()): void {
   for (const { key } of items.slice(keep)) unstashGame(key.slice(PENDING_PREFIX.length), ls);
 }
 
+/** Is this game waiting for the store? */
+export function isWaiting(id: string, ls: Storage | null = storage()): boolean {
+  return held.has(id) || isStashed(id, ls);
+}
+
+/** Is there a copy of this game that outlives the page? One can be waiting in memory alone. */
+export function isStashed(id: string, ls: Storage | null = storage()): boolean {
+  try {
+    return !!ls?.getItem(PENDING_PREFIX + id);
+  } catch {
+    return false;
+  }
+}
+
+/** The copy of a game that is waiting for the store. */
+export const waitingGame = (id: string, ls: Storage | null = storage()): StoredGame | null =>
+  readAll(ls).find((x) => x.id === id)?.game ?? null;
+
 /** Every waiting game: this session's own, then any copy another page left in storage. */
 function readAll(ls: Storage | null, withHeld = true): { id: string; game: StoredGame | null }[] {
   const out = new Map<string, StoredGame | null>();
@@ -128,6 +146,7 @@ function readAll(ls: Storage | null, withHeld = true): { id: string; game: Store
 /**
  * Save every waiting game into the store and remove its copy. Returns how many were saved. A failed
  * save keeps the copy and is passed to `onError`; the first failure ends the pass (the store is full).
+ * A friend game can be opened, and so copied, again after it was saved: a row that is there stays as it is.
  */
 export async function flushStashed(
   store: ReviewStore,
@@ -141,8 +160,10 @@ export async function flushStashed(
       continue;
     }
     try {
-      await store.saveGame(game);
-      saved++;
+      if (game.meta.mode !== 'friend' || !(await store.getGame(id))) {
+        await store.saveGame(game);
+        saved++;
+      }
       unstashGame(id, ls);
     } catch (e) {
       onError(e);

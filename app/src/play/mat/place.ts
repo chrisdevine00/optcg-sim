@@ -184,6 +184,8 @@ const finder =
 
 export const besideSpot = finder(false);
 export const centreSpot = finder(true);
+/** A friend game's banner can stay for a whole turn: never over the midline, which says whose it is. */
+export const bannerSpot: FindSpot = (c) => centreSpot({ ...c, hard: [...c.hard, c.at] });
 /** The result: nothing on the board is left to tap, so it is in the middle, whatever is there. */
 export const resultSpot: FindSpot = (c) =>
   centreSpot({ ...c, busy: [], soft: [], rects: () => [], keep: null });

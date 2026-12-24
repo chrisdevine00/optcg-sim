@@ -85,6 +85,12 @@ jobs:
         if: always()
         env:
           E2E_FULL: '1'
+      # Friend play: two browsers and the real server program, which `wrangler dev` runs on this runner
+      # (no login, nothing at Cloudflare). About 2 minutes on a laptop. Each game is dealt anew.
+      - run: npm run test:e2e:friends
+        if: always()
+        env:
+          E2E_FRIENDS: real
       - run: npm run bench -- --outputJson test-results/bench.json
         if: always()
       - uses: actions/upload-artifact@v4

@@ -21,6 +21,7 @@ import { useStoreReady } from '../store/ready.ts';
 import type { GameSummary } from '../store/types.ts';
 import {
   cardIdsIn,
+  counts,
   opponentByLeader,
   planCardsNotInList,
   planSpans,
@@ -129,12 +130,7 @@ export function Matchup({
 
   const rec = records(games ?? [], deck.id).get(opp.archetypeId);
   const recent = (games ?? [])
-    .filter(
-      (g) =>
-        g.meta.myDeck === deck.id &&
-        g.meta.opponentArchetype === opp.archetypeId &&
-        g.meta.tags.length === 0,
-    )
+    .filter((g) => counts(g.meta, deck.id) && g.meta.opponentArchetype === opp.archetypeId)
     .slice(0, 5);
   const theirLists = DECKS.filter((d) => d.archetype === opp.archetypeId);
   const mulligan = guides

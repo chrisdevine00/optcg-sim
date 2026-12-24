@@ -58,8 +58,8 @@ const norm = (p: string) => p.replace(/\/+$/, '') || '/';
 
 /**
  * Whether a route reads or writes saved data and so waits for the store: Play, Tutorial, Decks,
- * Reviews (the list and a saved game), Progress, Settings, Drills (home, start, run) and the Learn
- * lesson pages (they credit lessons). Home, Cards, Meta, Rules, About and the Learn hub paint
+ * Reviews (the list and a saved game), Progress, Settings, Drills (home, start, run), a friend game and
+ * the Learn lesson pages (they credit lessons). Home, Cards, Meta, Rules, About and the Learn hub paint
  * without it (the hub's progress card fills in when the store is ready). `App.tsx` mounts the gate
  * on exactly these; a test keeps the two in step.
  */
@@ -78,6 +78,9 @@ export function storeWanted(rawPath: string): boolean {
       return true;
     case 'learn':
       return seg.length >= 2;
+    // A game with a friend, which is saved like any other. The group's page needs nothing.
+    case 'friends':
+      return seg[1] === 'game';
     default:
       return false;
   }
@@ -103,6 +106,8 @@ export function gateHeading(rawPath: string): string {
       return 'Drills';
     case 'learn':
       return 'Lesson';
+    case 'friends':
+      return 'Friend game';
     default:
       return 'OPTCG Sim';
   }

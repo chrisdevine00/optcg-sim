@@ -19,6 +19,7 @@ import {
   GameSession,
   newIntentId,
   type Move,
+  type SessionPort,
   type SessionRecord,
   type Start,
 } from '../../session/index.ts';
@@ -105,7 +106,9 @@ export interface WatchDecision {
 }
 
 export interface GameConfig {
-  mode: 'ai' | 'hotseat' | 'watch';
+  mode: 'ai' | 'hotseat' | 'watch' | 'friend';
+  /** A friend game (`mode: 'friend'`, friends/friend-controller.ts): the server's game, for this seat. */
+  friend?: { session: SessionPort };
   /** Watch mode: each seat's deck and strength (`mode: 'watch'` only). */
   watch?: WatchSides;
   /** The human's side against the AI. */
@@ -162,6 +165,8 @@ export interface GameConfig {
   restore?: {
     record: SessionRecord;
     readOnly?: boolean;
+    /** The other seat was a friend's: it goes by `names`, and no AI is spoken of. */
+    friend?: boolean;
     /**
      * `judge` (M8 WP6, additive) says how the puzzle is won: `win-this-turn` (the default: win on
      * `turn`), `survive-turn` (the game is not lost by the end of `turn`) or `no-counter-on-attack`
@@ -300,7 +305,7 @@ function visibleCardIds(v: ProjectedView): Set<string> {
 }
 
 export class GameController {
-  readonly session: GameSession;
+  readonly session: SessionPort;
   readonly cards: Map<string, Card>;
   readonly config: GameConfig;
   /** A restored board to look at: nothing can be played (review Study). */
@@ -319,7 +324,7 @@ export class GameController {
   version = 0;
   private gen = 0;
   private pumping = false;
-  private disposed = false;
+  protected disposed = false;
   private aiRequest: number | null = null;
   /** The turn plan being computed, so a rewind can cancel it (review M5a-12). */
   private planRequest: number | null = null;
@@ -384,9 +389,11 @@ export class GameController {
               PlayerId,
               'human' | 'ai'
             >);
-    this.session = config.restore
-      ? GameSession.fromRecord((id) => cards.get(id), config.restore.record)
-      : new GameSession((id) => cards.get(id), start, seats);
+    this.session = config.friend
+      ? config.friend.session
+      : config.restore
+        ? GameSession.fromRecord((id) => cards.get(id), config.restore.record)
+        : new GameSession((id) => cards.get(id), start, seats);
     this.readOnly = config.restore?.readOnly === true;
     this.puzzle = config.restore?.puzzle ?? null;
     this.puzzleFrom = config.restore?.record.actions.length ?? 0;
@@ -628,7 +635,7 @@ export class GameController {
   };
   getVersion = () => this.version * 100000 + this.session.version;
 
-  private bump(): void {
+  protected bump(): void {
     this.coach.sync();
     this.blunder.sync();
     this.checkPuzzle();
@@ -691,6 +698,22 @@ export class GameController {
 
   get hotseat(): boolean {
     return this.config.mode === 'hotseat';
+  }
+
+  /** A friend game: the other player is a person on another device, and every move is the server's. */
+  get friend(): boolean {
+    return this.config.mode === 'friend';
+  }
+  // What only a friend game has (friends/friend-controller.ts).
+  /** How many times the game went back: whatever was picked or staged before is void. */
+  landing = 0;
+  /** Why it ended, if not by its rules: nobody won. */
+  get ended(): string | null {
+    return null;
+  }
+  /** The choice being asked has picks in it from before a reload. */
+  get picksKept(): boolean {
+    return false;
   }
 
   /** Watch mode: the AI plays both seats and the screen only looks. */
@@ -852,7 +875,12 @@ export class GameController {
 
   names(): Names {
     // Watch mode names both sides, as hotseat does: neither of them is "you".
-    return { me: this.me, player: this.config.names, hotseat: this.hotseat || this.watching };
+    return {
+      me: this.me,
+      player: this.config.names,
+      hotseat: this.hotseat || this.watching,
+      friend: this.friend || !!this.config.restore?.friend,
+    };
   }
 
   /** True when the screen's player owes the current decision and may act on it now. */
@@ -1001,9 +1029,9 @@ export class GameController {
    * applying auto-skips (with their short holds), a window it is about to skip is not offered as
    * a decision, so it never flashes up as one (review M3-12; a CI race).
    */
-  private settled = false;
+  protected settled = false;
 
-  private async pump(): Promise<void> {
+  protected async pump(): Promise<void> {
     if (this.pumping || this.disposed) return;
     this.pumping = true;
     this.settled = false;
@@ -1445,7 +1473,7 @@ export class GameController {
   }
 
   /** Log, announce and record what the last action(s) did (accessibility §9.3). */
-  private afterApply(before: number, actor: PlayerId, auto: boolean, from = before): void {
+  protected afterApply(before: number, actor: PlayerId, auto: boolean, from = before): void {
     if (this.handsOnLive() && this.prevView) {
       const steps = choresFrom({
         events: this.session.eventsFrom(before, this.me),
@@ -1535,7 +1563,7 @@ export class GameController {
     this.bump();
   });
 
-  private say(text: string, source: 'game' | 'coach' = 'game'): void {
+  protected say(text: string, source: 'game' | 'coach' = 'game'): void {
     this.onAnnounce?.({ text, kind: 'polite', source });
     this.politeQueue.push(text, source);
   }
@@ -1576,7 +1604,7 @@ export class GameController {
     this.bump();
   }
 
-  private announceDecision(d: PlayerId): void {
+  protected announceDecision(d: PlayerId): void {
     const v = this.session.view(d);
     const key = `${this.session.actionCount}:${v.decision?.kind}`;
     if (key === this.lastDecisionKey) return;
@@ -1585,8 +1613,8 @@ export class GameController {
     if (kind && kind !== 'main') this.focusDecision++;
   }
 
-  private finish(): void {
-    const r = this.session.view('p1').result;
+  protected finish(): void {
+    const r = this.session.view(this.me).result;
     // The game is over: no hand stays revealed on the final board (review M3-36).
     if (r && (this.revealHeld || this.revealSticky)) {
       this.revealHeld = false;
@@ -1595,13 +1623,20 @@ export class GameController {
     // Its own flag: the region may still hold a defence alert (review M3-28).
     if (r && !this.gameOverAnnounced) {
       this.gameOverAnnounced = true;
-      const text =
-        'winner' in r
-          ? `Game over. ${this.hotseat || this.watching ? `${this.config.names[r.winner]} wins` : r.winner === this.me ? 'You win' : 'You lose'} on turn ${this.session.view('p1').turn.number}.`
+      const text = this.ended
+        ? `Game over. ${this.ended}`
+        : 'winner' in r
+          ? `Game over. ${this.hotseat || this.watching ? `${this.config.names[r.winner]} wins` : r.winner === this.me ? 'You win' : 'You lose'} on turn ${this.session.view(this.me).turn.number}.`
           : 'Game over. Draw.';
       this.assertive = { text, seq: this.assertive.seq + 1 };
       // flows F15: then, politely, what can be done next.
-      this.say(this.watching ? 'Watch it again, or a new game.' : 'Rematch, or New game.');
+      this.say(
+        this.watching
+          ? 'Watch it again, or a new game.'
+          : this.friend
+            ? 'Rematch, or Leave.'
+            : 'Rematch, or New game.',
+      );
       this.stopSkipping('end');
       this.focusDecision++;
     }
@@ -1872,7 +1907,7 @@ export class GameController {
   // Rewind (flows F11)
   // -------------------------------------------------------------------------------------------
 
-  private restart(): void {
+  protected restart(): void {
     // A rewind starts from a settled board: no step by hand is left over.
     this.chores = [];
     this.newHand = false;

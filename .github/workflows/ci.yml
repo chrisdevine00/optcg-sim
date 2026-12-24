@@ -19,6 +19,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      # Friend play's server, inside the Workers runtime (server/). The root tests leave it out.
+      - run: npm run test:server
       # Per-card tests of unchanged cards run nightly (M6b-0); the rest of npm test runs here.
       - run: npm run test:ci
         env:
@@ -40,3 +42,9 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --shard=${{ matrix.shard }}/3
+      # The friends pages, on a build of their own that has a (made-up) friends server. In the shard that is
+      # done first, so that CI takes no longer. Whole games on the real server run nightly.
+      - run: npm run test:e2e:friends
+        if: matrix.shard == 2
+        env:
+          E2E_FRIENDS: pages

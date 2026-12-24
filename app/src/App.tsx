@@ -22,6 +22,7 @@ const LessonRoute = lazy(() => import('./learn/LessonRoute.tsx'));
 const AboutRoute = lazy(() => import('./about/AboutRoute.tsx'));
 const SealedRoute = lazy(() => import('./sealed/SealedRoute.tsx'));
 const WatchRoute = lazy(() => import('./watch/WatchRoute.tsx'));
+const FriendsRoute = lazy(() => import('./friends/FriendsRoute.tsx'));
 
 // M9: every new route is its own lazy chunk, so the initial bundle does not grow (WP0).
 const M9_PAGES: Record<M9Page, LazyExoticComponent<(p: { path: string }) => ReactNode>> = {
@@ -58,7 +59,12 @@ export function App() {
     <ErrorBoundary scope="shell">
       <Routes path={path} />
       <StorageNotice
-        onBoard={path === '/play' || path === '/tutorial' || m9Route(path)?.full === true}
+        onBoard={
+          path === '/play' ||
+          path === '/tutorial' ||
+          path.startsWith('/friends/game/') ||
+          m9Route(path)?.full === true
+        }
       />
     </ErrorBoundary>
   );
@@ -123,6 +129,13 @@ function Routes({ path }: { path: string }) {
         <WatchRoute />
       </Guard>
     );
+  if (path.startsWith('/friends/game/'))
+    // A game with a friend is a board too, from the deck pick on.
+    return (
+      <Guard name="friend-game" path={path} gated>
+        <FriendsRoute path={path} />
+      </Guard>
+    );
   if (path.startsWith('/reviews/'))
     // A saved game's review can open the board (Study, Play from here): full-screen like /play.
     return (
@@ -173,6 +186,10 @@ function Routes({ path }: { path: string }) {
       ) : path === '/sealed' ? (
         <Guard name="sealed" path={path} gated>
           <SealedRoute path={path} />
+        </Guard>
+      ) : path === '/friends' ? (
+        <Guard name="friends" path={path}>
+          <FriendsRoute path={path} />
         </Guard>
       ) : path === '/about' ? (
         <Guard name="about" path={path}>

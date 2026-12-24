@@ -279,12 +279,19 @@ export function sanitizeReview(v: unknown): StoredReview {
 function meta(v: unknown): GameMeta {
   const o = obj(v, 'game meta');
   const ver = obj(o.versions, 'versions');
+  const mode =
+    o.mode === undefined ? undefined : oneOf(o.mode, 'a mode', ['ai', 'friend'] as const);
   return {
     result: oneOf(o.result, 'a result', ['won', 'lost', 'draw'] as const),
     me: oneOf(o.me, 'a seat', ['p1', 'p2'] as const),
     myLeader: str(o.myLeader, 'myLeader', 100),
     opponentLeader: str(o.opponentLeader, 'opponentLeader', 100),
-    tier: oneOf(o.tier, 'a tier', STORED_TIERS),
+    ...(mode ? { mode } : {}),
+    ...(mode === 'friend'
+      ? o.opponentName !== undefined
+        ? { opponentName: str(o.opponentName, 'a name', 100) }
+        : {}
+      : { tier: oneOf(o.tier, 'a tier', STORED_TIERS) }),
     deckName: str(o.deckName, 'deckName', 200),
     ...(o.myDeck !== undefined ? { myDeck: str(o.myDeck, 'myDeck', 200) } : {}),
     ...(o.opponentArchetype !== undefined

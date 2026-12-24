@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from 'react';
 import { Link } from '../router.tsx';
+import { FRIENDS_URL } from '../friends/config.ts';
 import { staleness } from '../meta/stale.ts';
 import {
   ACCESSIBILITY_CLAIM,
@@ -12,7 +13,7 @@ import {
   CREDITS,
   LICENCE_LINE,
   NOTICE,
-  PRIVACY,
+  privacy,
   REPORT_URL,
 } from './credits.ts';
 import { dayWords, loadVersion, type VersionInfo } from './version.ts';
@@ -44,9 +45,12 @@ export default function AboutRoute() {
 export function AboutView({
   version,
   today,
+  friendsUrl = FRIENDS_URL,
 }: {
   version: VersionInfo | null | undefined;
   today: Date;
+  /** For tests. '': this build has no friends server. */
+  friendsUrl?: string | undefined;
 }) {
   const base = import.meta.env.BASE_URL;
   const lists = version?.metaAsOf ? staleness([{ date: version.metaAsOf }], today) : null;
@@ -171,12 +175,14 @@ export function AboutView({
       <section aria-labelledby="about-data">
         <h2 id="about-data">Your data</h2>
         <ul>
-          {PRIVACY.map((p) => (
+          {privacy(friendsUrl !== '').map((p) => (
             <li key={p}>{p}</li>
           ))}
         </ul>
         <p>
-          To remove everything, use <Link to="/settings">Settings</Link>, then the Data section.
+          To remove everything{friendsUrl && ' from this browser'}, use{' '}
+          <Link to="/settings">Settings</Link>, then the Data section.
+          {friendsUrl && ' That does not reach the friends server.'}
         </p>
       </section>
 

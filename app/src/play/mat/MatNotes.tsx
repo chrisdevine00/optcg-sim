@@ -1,11 +1,12 @@
 /**
  * What the rail says in passing (a toast, a refused tap, an error, what happened during a skip), at the
- * midline: over the opponent's side, clear of the prompt, the card bars and the plate's buttons.
+ * midline: over the opponent's side, clear of the prompt, the card bars and the plate's buttons. A friend
+ * game's banner is there too, for as long as it has something to say.
  */
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { boundsOf, useBeside } from '../game/beside.ts';
 import type { G } from '../game/ui.ts';
-import { centreSpot } from './place.ts';
+import { bannerSpot, centreSpot } from './place.ts';
 
 /** (`.mat-note` is the warning above End turn.) */
 const CLEAR =
@@ -15,11 +16,13 @@ export function MatNotes({
   g,
   why,
   board,
+  friend,
 }: {
   g: G;
   /** Why a tap did nothing. */
   why: string | null;
   board: HTMLElement | null;
+  friend?: { node: ReactNode; height: number; text: string } | undefined;
 }) {
   const { ctl } = g;
   // Put away with ✕; a new one is another number or list, and shows.
@@ -29,8 +32,10 @@ export function MatNotes({
   // A prompt that floats has these in it (Decision.tsx).
   const error = g.floating || gone.includes(ctl.errorN) ? null : ctl.error;
   const recap = g.floating || !g.mine || gone.includes(ctl.recap) ? null : ctl.recap;
-  const key = [error, recap?.join('|'), why, ctl.toast].map((x) => x ?? '').join('¦');
-  if (key === '¦¦¦') return null;
+  const said = [error, recap?.join('|'), why, ctl.toast];
+  // (The banner stays, empty too: a screen reader hears what appears in it.)
+  if (!friend && !said.some(Boolean)) return null;
+  const key = [...said, friend?.text, friend?.height].map((x) => x ?? '').join('¦');
   const close = (what: unknown) => (
     <button
       type="button"
@@ -43,6 +48,7 @@ export function MatNotes({
   );
   return (
     <Notes g={g} board={board} size={key}>
+      {friend && <div className="mat-toast friend-note">{friend.node}</div>}
       {error && (
         <div className="mat-toast error">
           <p role="alert">{error}</p>
@@ -52,7 +58,7 @@ export function MatNotes({
       {recap && (
         <div className="mat-toast recap-note">
           <div role="status">
-            <p>Stopped here. While you skipped:</p>
+            <p>{ctl.friend ? 'While you were away:' : 'Stopped here. While you skipped:'}</p>
             <ul className="dec-list">
               {recap.map((t, i) => (
                 <li key={i}>{t}</li>
@@ -90,7 +96,7 @@ function Notes({
   g: G;
   board: HTMLElement | null;
   size: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const spot = useBeside(
@@ -102,7 +108,7 @@ function Notes({
     boundsOf(g.L),
     CLEAR,
     false,
-    centreSpot,
+    g.ctl.friend ? bannerSpot : centreSpot,
   );
   return (
     <div

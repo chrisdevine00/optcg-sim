@@ -40,6 +40,7 @@ import {
   type ScenarioSpec,
   type SearchView,
 } from '@optcg/engine';
+import type { SessionPort } from './port.ts';
 import { assignSlots, type Slots } from './slots.ts';
 
 export const CHECKPOINT_EVERY = 20;
@@ -104,7 +105,7 @@ let intentCounter = 0;
 export const newIntentId = (): string =>
   `i${Date.now().toString(36)}${(intentCounter++).toString(36)}`;
 
-export class GameSession {
+export class GameSession implements SessionPort {
   readonly cards: CardLookup;
   private record: SessionRecord;
   private state: GameState;
@@ -144,6 +145,15 @@ export class GameSession {
     for (const a of rec.actions) s.applyEngine(a, rec.auto.includes(s.record.actions.length));
     s.record = { ...s.record, rewinds: rec.rewinds.slice() };
     return s;
+  }
+
+  /**
+   * A session that holds a position and nothing else: no record, no log, no way to act. Only for
+   * questions about that position (`view`, `whyNot`, `preview`, `simulate`, `optionalCostPayable`,
+   * `pendingLifeCard`), which friend play asks of a stand-in for a game held elsewhere.
+   */
+  static mirror(cards: CardLookup, state: GameState): GameSession {
+    return Object.assign(Object.create(GameSession.prototype) as GameSession, { cards, state });
   }
 
   // -------------------------------------------------------------------------------------------
@@ -228,6 +238,21 @@ export class GameSession {
   /** The actions applied since the first `n` (a practice puzzle judges what was played after its cut). */
   actionsSince(n: number): readonly Action[] {
     return this.record.actions.slice(n);
+  }
+
+  /** The indexes of the actions auto-skip applied, for a server that saves the record in parts. */
+  get autoSkipped(): readonly number[] {
+    return this.record.auto;
+  }
+
+  /** What the game was started under: a record replays only where these are the same. */
+  get versions(): SessionRecord['versions'] {
+    return this.record.versions;
+  }
+
+  /** The rewinds so far, for a server that saves the record in parts. */
+  get rewinds(): SessionRecord['rewinds'] {
+    return this.record.rewinds;
   }
 
   get rewound(): boolean {
@@ -400,7 +425,10 @@ export class GameSession {
         last &&
         a.intentId !== undefined &&
         last.intentId === a.intentId &&
-        last.player === a.player
+        last.player === a.player &&
+        // A client names its own moves (friend play): reusing the id of an automatic answer must not
+        // pass the move off as one.
+        last.auto === auto
       )
         last.end = i + 1;
       else
@@ -653,19 +681,17 @@ export class GameSession {
     return out;
   }
 
-  /** The game's turns in order, with whose each was (the review timeline's columns). */
+  /**
+   * The game's turns in order, with whose each was (the review timeline's columns): the turn the
+   * game started in (a scenario starts inside one), then every start the engine announced. Nothing
+   * is replayed: a server asks for this once per seat after every move.
+   */
   turns(): { turn: number; player: PlayerId }[] {
-    const out: { turn: number; player: PlayerId }[] = [];
-    let s = this.initial;
-    const note = () => {
-      const t = queries.turn(s);
-      if (t.number > 0 && out.at(-1)?.turn !== t.number)
-        out.push({ turn: t.number, player: t.activePlayer });
-    };
-    note();
-    for (const a of this.record.actions) {
-      s = reduce(s, a).state;
-      note();
+    const start = queries.turn(this.initial);
+    const out = start.number > 0 ? [{ turn: start.number, player: start.activePlayer }] : [];
+    for (const events of this.eventsByAction) {
+      const e = events.findLast((x) => x.type === 'TurnStarted');
+      if (e) out.push({ turn: e.turn as number, player: e.player as PlayerId });
     }
     return out;
   }

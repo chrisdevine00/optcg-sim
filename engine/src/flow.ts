@@ -1060,8 +1060,10 @@ function runKo(d: Draft, f: Extract<Frame, { f: 'ko' }>): void {
   if (d.s.defs[c.card]!.category === 'Character') recordKo(d, owner);
   const lki = lastKnown(d, f.card, f.cause);
   const nid = leaveField(d, f.card, 'trash', f.cause, { ko: true });
-  // The battle remembers its target K.O.'d by the battle (`battleEnded.orKOd`, owner ST-02.1).
-  if (f.cause.kind === 'battle' && d.s.battle?.target === f.card) d.s.battle.targetKOd = nid;
+  // The battle remembers its target K.O.'d by the battle (`battleEnded.orKOd`, owner ST-02.1). The
+  // battle may be the object of the state before, so the mark goes on a copy.
+  if (f.cause.kind === 'battle' && d.s.battle?.target === f.card)
+    d.s.battle = { ...d.s.battle, targetKOd: nid };
   pop(d);
   // The `ko` action that pushed this K.O. learns that it happened, for its "If you do".
   if (f.tok !== undefined) {

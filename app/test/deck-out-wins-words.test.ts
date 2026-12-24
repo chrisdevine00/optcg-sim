@@ -42,6 +42,19 @@ describe('a deck-out that wins the game (Nami)', () => {
     );
   });
 
+  it('in a friend game each seat reads it from its own side, with the friend’s name', () => {
+    const player = { p1: 'Ana', p2: 'Ben' };
+    const said = (me: 'p1' | 'p2', winner: 'p1' | 'p2') =>
+      resultReason('deck out (rule)', winner, { me, player, hotseat: false, friend: true });
+    expect(said('p1', 'p1')).toBe('Your deck ran out, and your Leader’s effect makes that a win.');
+    expect(said('p2', 'p1')).toBe(
+      'Ana’s deck ran out, and their Leader’s effect makes that a win.',
+    );
+    expect(said('p1', 'p2')).toBe(
+      'Ben’s deck ran out, and their Leader’s effect makes that a win.',
+    );
+  });
+
   it('a hit at 0 Life keeps its words (control)', () => {
     expect(resultReason('damage at 0 Life', 'p2', names)).toBe(
       'Your Leader was hit at 0 Life (CR 9-2-1-1).',

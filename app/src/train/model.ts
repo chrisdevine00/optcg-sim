@@ -10,7 +10,7 @@ import { EXTRA_ARCHETYPES } from '../decks/extra-archetypes.ts';
 import { leaderNames } from '../decks/names.ts';
 import type { TrainingDeck } from '../decks/training.ts';
 import type { Guide, GuideMatchup, Span } from '../meta/types.ts';
-import type { GameMeta } from '../store/types.ts';
+import { againstAi, type GameMeta } from '../store/types.ts';
 import { extraPlan, HARD_MATCHUPS, isHard } from './plans.ts';
 
 interface MetaArchetype {
@@ -85,8 +85,8 @@ export function hardFirst(deck: TrainingDeck, list: readonly Opponent[]): Oppone
 }
 
 /** Games that count: finished against the AI with this deck, not rewound and not replayed from a review. */
-const counts = (m: GameMeta, deckId: string): boolean =>
-  m.myDeck === deckId && !!m.opponentArchetype && m.tags.length === 0;
+export const counts = (m: GameMeta, deckId: string): boolean =>
+  againstAi(m) && m.myDeck === deckId && !!m.opponentArchetype && m.tags.length === 0;
 
 /** This deck's record against each archetype, from the saved games. */
 export function records(

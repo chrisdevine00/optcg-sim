@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { certaintyLabel } from '@optcg/ai';
 import type { PlayerId } from '@optcg/engine';
-import type { LogLine } from './text.ts';
+import { opponent, type LogLine } from './text.ts';
 import type { G } from './ui.ts';
 import { TABLE_MODES, getHandsOn, setHandsOn, tableModeOf, withTableMode } from '../handsOn.ts';
 import { getSections, setSections } from '../rail/sections.ts';
@@ -61,7 +61,7 @@ export function Dialogs({
     case 'rewind':
       return <RewindList g={g} lines={lines} onClose={onClose} />;
     case 'shortcuts':
-      return <Shortcuts mat={!!g.L.mat} onClose={onClose} />;
+      return <Shortcuts mat={!!g.L.mat} friend={g.ctl.friend} onClose={onClose} />;
     case 'matlog':
       return <MatLog g={g} lines={lines} onClose={onClose} />;
     case 'settings':
@@ -149,7 +149,7 @@ function TrashViewer({ g, player, onClose }: { g: G; player: PlayerId; onClose: 
     ? `${g.names.player[player]}’s`
     : player === g.me
       ? 'Your'
-      : 'Opponent’s';
+      : `${opponent(g.names)}’s`;
   const list = trash
     .map((c) => ({ c, card: c.card ? g.cards.get(c.card) : undefined }))
     .filter((x) => filter === 'all' || x.card?.category === filter);
@@ -320,7 +320,18 @@ const KEYS: [string, string][] = [
   ['?', 'This sheet'],
 ];
 
-function Shortcuts({ mat, onClose }: { mat: boolean; onClose: () => void }) {
+/** Keys for the AI and for a rewind of one's own: a friend game has neither. */
+const NOT_WITH_FRIENDS = new Set(['S', 'K', 'W', '.', '[ ]', 'R']);
+
+function Shortcuts({
+  mat,
+  friend,
+  onClose,
+}: {
+  mat: boolean;
+  friend: boolean;
+  onClose: () => void;
+}) {
   return (
     <Modal title="Keyboard shortcuts" onClose={onClose} wide>
       <p className="subtle">
@@ -331,12 +342,14 @@ function Shortcuts({ mat, onClose }: { mat: boolean; onClose: () => void }) {
       </p>
       <table className="tbl keys-table">
         <tbody>
-          {KEYS.filter(([k]) => !(mat && k === WHY_KEY)).map(([k, d]) => (
+          {KEYS.filter(
+            ([k]) => !(mat && k === WHY_KEY) && !(friend && NOT_WITH_FRIENDS.has(k)),
+          ).map(([k, d]) => (
             <tr key={k}>
               <th scope="row">
                 <kbd>{k}</kbd>
               </th>
-              <td>{d}</td>
+              <td>{friend && k.startsWith('U') ? 'Ask to rewind' : d}</td>
             </tr>
           ))}
         </tbody>
@@ -372,22 +385,29 @@ function GameMenu({
   type Item = [string, () => void, boolean?];
   // On the mat; a watched game has no moves of the player's own.
   const own = !(mat && g.ctl.watching);
+  const { friend } = g.ctl;
   const items: Item[] = [
     ...(mat ? [['Event log…', () => setDialog({ kind: 'matlog' })] as [string, () => void]] : []),
+    ...(own && !friend
+      ? [['Rewind list…', () => setDialog({ kind: 'rewind' }), !g.ctl.canRewind()] as Item]
+      : []),
     ...(own
-      ? ([
-          ['Rewind list…', () => setDialog({ kind: 'rewind' }), !g.ctl.canRewind()],
+      ? [
           [
-            'Back to my last decision',
+            friend ? 'Ask to rewind' : 'Back to my last decision',
             () => (onClose(), g.requestRewind(() => g.ctl.backToMyLastDecision())),
             !g.ctl.canRewind(),
-          ],
+          ] as Item,
+        ]
+      : []),
+    ...(own && !friend
+      ? [
           [
             'Forward one move',
             () => (onClose(), g.requestRewind(() => g.ctl.forward())),
             !g.ctl.session.canForward || !g.ctl.canRewind(),
-          ],
-        ] as Item[])
+          ] as Item,
+        ]
       : []),
     ...(g.ctl.config.mode === 'ai' && !g.ctl.config.tutorial && !g.ctl.readOnly
       ? (TABLE_MODES.map((m) => [
@@ -408,7 +428,7 @@ function GameMenu({
         : [
             ['details', 'Card details'],
             ['log', 'Event log'],
-            ...(g.ctl.hotseat || g.ctl.config.tutorial ? [] : [['coach', 'Coach']]),
+            ...(g.ctl.hotseat || friend || g.ctl.config.tutorial ? [] : [['coach', 'Coach']]),
           ]
     ).map(([k, label]) => {
       const off = getSections()[k as 'log'] === 'off';
@@ -425,8 +445,9 @@ function GameMenu({
         ] as [string, () => void][])
       : []),
     ...(own ? [['Concede…', () => setDialog({ kind: 'concede' }), !!g.view.result] as Item] : []),
-    ['New game', g.onNewGame],
-    ...(mat ? [['Leave the game (Home)', g.onHome] as [string, () => void]] : []),
+    [friend ? 'Leave' : 'New game', g.onNewGame],
+    // (With a friend, Leave is the way home.)
+    ...(mat && !friend ? [['Leave the game (Home)', g.onHome] as [string, () => void]] : []),
   ];
   return (
     <>

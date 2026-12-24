@@ -84,6 +84,8 @@ export default tseslint.config(
       'docs/**',
       '.cache/**',
       '.claude/**',
+      'server/src/cards.gen.ts',
+      'server/.wrangler/**',
     ],
   },
   js.configs.recommended,
@@ -196,10 +198,32 @@ export default tseslint.config(
     },
   },
   {
-    files: ['app/src/session/**/*.{ts,tsx}'],
+    // Friend play's mirror stands in for a session: it makes a state from the seat's own search view.
+    files: ['app/src/session/**/*.{ts,tsx}', 'app/src/friends/mirror.ts'],
     rules: {
       'no-restricted-imports': ['error', { patterns: [enginePublicOnly] }],
       'no-restricted-syntax': 'off',
+    },
+  },
+  {
+    // Friend play's server (ADR 0017): it runs the engine, and imports only @optcg/engine,
+    // @optcg/cards and the pure app/src/session/ module. No UI, no AI, no other app code.
+    files: ['server/src/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            ...noUi,
+            { group: ['@optcg/ai', '@optcg/ai/*'], message: 'The server does not use ai/.' },
+            enginePublicOnly,
+            {
+              group: ['**/app/src/**', '!**/app/src/session', '!**/app/src/session/**'],
+              message: 'The server may import only app/src/session/ from the app.',
+            },
+          ],
+        },
+      ],
     },
   },
 );

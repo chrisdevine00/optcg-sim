@@ -14,7 +14,7 @@ import {
 import type { Card } from '@optcg/cards';
 import type { PlayerId, ProjectedView, ViewCard } from '@optcg/engine';
 import { CardFace } from '../../art/index.ts';
-import { cardAccessibleName, num, other, type Names } from '../game/text.ts';
+import { cardAccessibleName, num, opponent, other, type Names } from '../game/text.ts';
 import type { Legal } from '../game/legal.ts';
 import { BoardCard, CardBack, GLYPHS, type Chip, type Glyph } from './BoardCard.tsx';
 import { PLAYMAT_HAND_PEEK, type Layout, type Rect } from './layout.ts';
@@ -146,7 +146,13 @@ export function Board({ rootRef, ...b }: BoardProps) {
   });
 
   const whoseWord = (p: PlayerId, cap = true) =>
-    b.names.hotseat ? `${b.names.player[p]}’s` : p === me ? (cap ? 'Your' : 'your') : 'Opponent’s';
+    b.names.hotseat
+      ? `${b.names.player[p]}’s`
+      : p === me
+        ? cap
+          ? 'Your'
+          : 'your'
+        : `${opponent(b.names)}’s`;
 
   // Between a card and the next one, which may be rested and so fill its slot: a narrow gutter turns
   // the numbers beside a card on their side; a wider one has them in the size that fits.
@@ -863,9 +869,14 @@ export function Board({ rootRef, ...b }: BoardProps) {
         <button type="button" className="oppid" style={rect(L.oppId)} {...item('opp-id', 0)}>
           <span className="sr-only">{`${b.names.hotseat ? b.names.player[op] : `Opponent: ${b.names.player[op]}`}${b.oppThinking ? ', thinking' : ''}`}</span>
           <span className="vis" aria-hidden="true">
-            <span className="chip opp-tag">{b.names.hotseat ? b.names.player[op] : 'Opp'}</span>
+            <span
+              className="chip opp-tag"
+              title={b.names.hotseat || b.names.friend ? b.names.player[op] : undefined}
+            >
+              {b.names.hotseat || b.names.friend ? b.names.player[op] : 'Opp'}
+            </span>
             <span className="oppname">
-              {b.names.hotseat
+              {b.names.hotseat || b.names.friend
                 ? leaderName(view, op, b.cards)
                 : `${b.names.player[op]} · ${b.oppTier ?? 'Rookie'} AI`}
             </span>

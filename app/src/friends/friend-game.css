@@ -1,0 +1,103 @@
+/* The friend game's own parts (FriendGame.tsx). They come with it, not with the Play page. */
+.friend-game {
+  display: contents;
+}
+/* A move that takes long: what was pressed waits, and pressing again does nothing. */
+.friend-game[data-slow] :is(.dec-foot, .actionbar) {
+  opacity: 0.55;
+}
+.friend-game[data-slow] .mat-end {
+  opacity: 0.55;
+}
+/* On the mat: a note at the midline, as wide as its words. Empty, there is nothing to see. */
+.mat-toast.friend-note {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+}
+.friend-note:has(> [data-empty]) {
+  border: 0;
+  box-shadow: none;
+}
+.friend-note .friend-banner {
+  border-top: 0;
+  border-left: 3px solid var(--color-opponent);
+}
+.friend-note .friend-banner[data-empty] {
+  border: 0;
+}
+.friend-banner {
+  box-sizing: border-box;
+  padding: 8px 12px;
+  background: var(--color-surface-3);
+  border-top: 2px solid var(--color-opponent);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.friend-banner[data-empty] {
+  padding: 0;
+  border: 0;
+}
+.friend-banner p {
+  margin: 0;
+}
+.friend-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.friend-buttons .btn {
+  flex: 1 1 0;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.friend-wait {
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 16px;
+  text-align: center;
+}
+.friend-wait h1 {
+  margin: 0;
+}
+.friend-wait .friend-banner {
+  border-radius: var(--radius-3);
+  max-width: 420px;
+}
+.friend-wait-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* A list of decks to choose from: from the top left, as on the Decks page. */
+.friend-wait[data-choosing] {
+  place-content: start stretch;
+  justify-items: start;
+  max-width: 1200px;
+  padding: var(--space-8) var(--space-10);
+  text-align: left;
+}
+.friends-pick {
+  width: 100%;
+  min-width: 0;
+}
+.friends-pick > p:empty {
+  display: none;
+}
+.friends-pick .deck-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+@media (max-width: 800px) {
+  .friend-wait[data-choosing] {
+    padding: var(--space-6) var(--space-4);
+  }
+}

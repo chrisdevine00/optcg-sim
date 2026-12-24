@@ -40,6 +40,9 @@ jobs:
       - run: npm run build
         env:
           BUILD_COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+          # Friend play: the friends server's address. Not set (an empty text here), the site is built
+          # without one, as in CI and in every fork.
+          VITE_FRIENDS_URL: ${{ vars.VITE_FRIENDS_URL }}
       - run: cp app/dist/index.html app/dist/404.html && touch app/dist/.nojekyll
       - id: version
         env:
@@ -109,3 +112,50 @@ jobs:
             if retry "$check"; then echo "ok: $check"; else echo "FAILED: $check"; status=1; fi
           done
           exit "$status"
+  # Friend play: the Cloudflare server, from the same commit as the site (docs/runbooks/friend-play.md).
+  # Last, and nothing needs it: if it fails, the run is red and the site is live all the same. Until both
+  # secrets exist, every step but the first is skipped and the job is green.
+  server:
+    needs: verify
+    # Never a fork's code, as in `build`: this job holds the token.
+    # A `verify` that failed or was skipped still holds it back.
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      # A job's `if` cannot read secrets. These two are only true or false, never the values.
+      - id: cloudflare
+        name: Is Cloudflare set up?
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        run: |
+          missing=""
+          if [ "$TOKEN" != true ]; then missing="$missing CLOUDFLARE_API_TOKEN"; fi
+          if [ "$ACCOUNT" != true ]; then missing="$missing CLOUDFLARE_ACCOUNT_ID"; fi
+          if [ -z "$missing" ]; then
+            echo "set=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "set=false" >> "$GITHUB_OUTPUT"
+            echo "Friends server: skipped. Not set:$missing. See docs/runbooks/friend-play.md." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.cloudflare.outputs.set == 'true'
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-node@v4
+        if: steps.cloudflare.outputs.set == 'true'
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+        if: steps.cloudflare.outputs.set == 'true'
+      # The only step that gets the secrets. It says the server's address when it is done.
+      - name: Deploy the friends server
+        if: steps.cloudflare.outputs.set == 'true'
+        run: npm run deploy -w @optcg/server
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

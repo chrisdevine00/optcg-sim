@@ -126,7 +126,7 @@ export function MatLog({ g, lines, onClose }: { g: G; lines: LogLine[]; onClose:
           onClose();
           g.requestRewind(() => g.ctl.rewindTo(i));
         }}
-        canRewind={!g.view.result && g.ctl.canRewind()}
+        canRewind={!g.view.result && !g.ctl.friend && g.ctl.canRewind()}
       />
     </Modal>
   );

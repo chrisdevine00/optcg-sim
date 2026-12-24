@@ -30,7 +30,12 @@ export interface GameMeta {
   me: PlayerId;
   myLeader: string;
   opponentLeader: string;
-  tier: AiTier;
+  /** Who was on the other side. Games before friend play have none: `againstAi`. */
+  mode?: 'ai' | 'friend';
+  /** The AI's tier. A game with a friend has none. */
+  tier?: AiTier;
+  /** The friend's name in the group, in a game with one. */
+  opponentName?: string;
   deckName: string;
   /** The deck id I played (`training:franky-gp`, `OP18-021-franky#1`, `saved:…`); games before 2026-11-30 have none. */
   myDeck?: string;
@@ -40,10 +45,16 @@ export interface GameMeta {
   turns: number;
   /** Epoch ms. */
   endedAt: number;
-  /** 'Rewound', 'From review', … */
+  /** 'Rewound', 'From review', 'Unfinished' (a friend game that nobody won), … */
   tags: string[];
   versions: { engine: string; cards: string; scripts: string };
 }
+
+/** Not a game with a friend: only these count in what measures play against the AI. */
+export const againstAi = (m: Pick<GameMeta, 'mode'>): boolean => m.mode !== 'friend';
+
+/** The tag of a friend game that was ended before anybody won. Its result is no draw. */
+export const UNFINISHED = 'Unfinished';
 
 export interface StoredGame {
   id: string;
@@ -91,6 +102,17 @@ export interface ExportBundle {
   reviews: StoredReview[];
   timing: Record<string, unknown>;
   progress: Record<string, unknown>;
+}
+
+/**
+ * A free id for the copy that "Keep both" makes. A copy of a copy is named after the game itself: ids have
+ * a longest length (validate.ts), and a longer one could not be imported again.
+ */
+export function copyId(id: string, taken: (id: string) => boolean): string {
+  const base = `${id.replace(/(-imported(-\d+x*)?)+$/, '')}-imported`;
+  let copy = base;
+  for (let n = 2; taken(copy); n++) copy = `${base}-${n}`;
+  return copy;
 }
 
 /** What to do with an imported game whose id already exists. */

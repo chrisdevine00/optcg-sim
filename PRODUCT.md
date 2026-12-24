@@ -26,7 +26,7 @@ The closest product, SeaKing, tells you that you missed lethal; this one teaches
 
 - Real play happens at a table, on the official One Piece playmat, by handling cards: picking them up, tucking DON!! under a card, turning a card sideways. The owner wants play in the app to feel like that.
 - Modes in use: Play against the AI, Train (plans, hard matchups, board lessons, mulligan drill), Hands-on table (the player does the table's bookkeeping by hand), Watch the AI, Sealed, Decks and the deck builder, Meta, Progress, Settings.
-- A static site on GitHub Pages. No server, no accounts; everything is saved in the browser.
+- A static site on GitHub Pages, without accounts; everything is saved in the browser. The one server (`server/`) is for playing with friends, and only a build that has its address uses it.
 
 ## Capabilities and Constraints
 

@@ -10,4 +10,5 @@ export {
   type Simulation,
   type Start,
 } from './session.ts';
+export type { SessionPort } from './port.ts';
 export { FILL_ORDER } from './slots.ts';

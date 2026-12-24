@@ -6,7 +6,8 @@
     "engine",
     "cards",
     "ai",
-    "app"
+    "app",
+    "server"
   ],
   "scripts": {
     "dev": "npm run dev -w @optcg/app",
@@ -14,10 +15,11 @@
     "readings:check": "node scripts/check-readings.mjs",
     "check:contrast": "tsx scripts/contrast.ts",
     "preview": "npm run preview -w @optcg/app",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && npm run gen:cards -w @optcg/server && tsc -p server/tsconfig.json --noEmit",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "test": "vitest run",
+    "test:server": "npm test -w @optcg/server",
     "test:ci": "tsx scripts/test-ci.ts",
     "test:watch": "vitest",
     "test:nightly": "ENGINE_GAMES=10000 vitest run engine/test/property engine/test/golden --reporter=default --reporter=json --outputFile.json=test-results/nightly.json",
@@ -31,6 +33,7 @@
     "bench": "vitest bench --run",
     "bench:two-turn": "tsx engine/bench/two-turn.ts",
     "test:e2e": "playwright test",
+    "test:e2e:friends": "playwright test --config playwright.friends.config.ts",
     "cards:update": "tsx cards/scripts/update.ts",
     "meta:update": "tsx scripts/meta-update.ts",
     "meta:builds": "tsx scripts/meta-builds.ts",

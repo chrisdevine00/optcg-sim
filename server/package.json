@@ -1,0 +1,23 @@
+{
+  "name": "@optcg/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gen:cards": "tsx scripts/gen-cards.ts",
+    "pretest": "npm run gen:cards",
+    "test": "vitest run",
+    "predeploy": "npm run gen:cards",
+    "deploy": "V=$(tsx ../scripts/data-version.ts) && wrangler deploy --var DATA_VERSION:${V:?}",
+    "dev": "npm run gen:cards && V=$(tsx ../scripts/data-version.ts) && wrangler dev --var DATA_VERSION:${V:?}"
+  },
+  "dependencies": {
+    "@optcg/cards": "0.0.0",
+    "@optcg/engine": "0.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "wrangler": "^4.177.0"
+  }
+}

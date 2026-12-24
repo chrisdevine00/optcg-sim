@@ -13,6 +13,7 @@
     "app/src",
     "app/test",
     "app/e2e",
+    "app/e2e-friends",
     "scripts",
     "test-setup",
     "*.config.ts"
