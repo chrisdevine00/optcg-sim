@@ -2,7 +2,8 @@
  * What the two connections of a friend game have to say, in one line with at most two buttons: who is
  * waited for, that the connection is lost, or that the other player asks to rewind (`FriendLink.banner`).
  * On the game screen it has the coach's place in the side panel, between the log and the decision, so it
- * covers neither the board nor the decision panel.
+ * covers neither the board nor the decision panel. In playmat mode, which has no side panel, it floats at
+ * the midline (mat/MatNotes.tsx).
  */
 import { useLayoutEffect, useRef } from 'react';
 import type { Banner } from './friend-link.ts';

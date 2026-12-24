@@ -8,6 +8,7 @@
  * follows its anchor when the anchor itself moves (the hand sliding up under a selected card).
  */
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import type { Layout } from '../board/layout.ts';
 
 export interface Spot {
   left: number;
@@ -16,6 +17,40 @@ export interface Spot {
   maxH?: number;
 }
 
+/** Where a box may be on the board: `x` and `y`, where the screen's insets take some of it. */
+export interface Bounds {
+  x?: number;
+  y?: number;
+  w: number;
+  h: number;
+}
+export const boundsOf = (L: Layout): Bounds => L.mat?.page ?? { w: L.boardW, h: L.H };
+
+/** Playmat mode's own way to find a place (mat/place.ts). Rectangles are on the page. */
+export type FindSpot = (c: {
+  w: number;
+  h: number;
+  board: DOMRect;
+  at: DOMRect;
+  /** Never covered. */
+  hard: DOMRect[];
+  /** Covered only when nothing else fits. */
+  busy: DOMRect[];
+  /** Every card: better left clear. */
+  soft: DOMRect[];
+  /** Whatever else is on the board and shown. */
+  rects: (selector: string) => DOMRect[];
+  bounds: Bounds;
+  /** Where the box is, when it is still about the same thing. */
+  keep: Spot | null;
+  /** Cards may still be on their way (the hand slides, one is raised). */
+  settling: boolean;
+  /** The hand's cards that are on their way up or down now: where they are says nothing yet. */
+  moving: DOMRect[];
+  /** It may be made lower (`maxH`): its body scrolls. */
+  shrinks: boolean;
+}) => Spot;
+
 /** Cards the box must not cover: lit, selected, or laid out to be read and chosen from. */
 const BUSY =
   '.bc.legal, .bc.selected, .bc.mull, .spread .bc, .bc[data-zone="hand"], .hand-veil, .spread-foot';
@@ -23,8 +58,18 @@ const BUSY =
  *  a shorter box or a covered card. */
 const SOFT = '.mid-turn';
 
+/** Its own move up or down, not what glows on it. (`transitionend` places the box again.) */
+const moves = (card: Element) =>
+  card
+    .getAnimations()
+    .some(
+      (a) =>
+        a.playState === 'running' &&
+        (a as Partial<CSSTransition>).transitionProperty === 'transform',
+    );
+
 /** Sent on the board when a placed box takes or changes its place. */
-const MOVED = 'beside-moved';
+export const MOVED = 'beside-moved';
 
 export function useBeside(
   ref: RefObject<HTMLElement | null>,
@@ -35,17 +80,25 @@ export function useBeside(
   subject: string,
   /** Anything that changes the box's size (its buttons, its text). */
   sizeKey: string,
-  bounds: { w: number; h: number },
+  bounds: Bounds,
   /** More that the box must never cover (a card's own bar, the attacker of its battle). */
   avoid = '',
   /** The box may be made shorter to stay clear (it has a body that scrolls). */
   shrinks = false,
+  find?: FindSpot,
 ): Spot | null {
   const [pos, setPos] = useState<Spot | null>(null);
   const side = useRef<{ subject: string; i: number } | null>(null);
   const last = useRef<Spot | null>(null);
+  /** (Read by `find` only: the other places are worked out from the anchor each time.) */
+  const within = useRef('');
   useLayoutEffect(() => {
     let t0 = performance.now();
+    // (A window that was turned has another board: the place it had there means nothing now.)
+    const window = `${bounds.x},${bounds.y},${bounds.w},${bounds.h}`;
+    let before =
+      side.current?.subject === subject && within.current === window ? last.current : null;
+    within.current = window;
     const place = () => {
       const el = ref.current;
       const at = board?.querySelector<HTMLElement>(anchor);
@@ -60,8 +113,10 @@ export function useBeside(
       el.style.maxHeight = was;
       const cx = r.x - o.x + r.width / 2;
       const cy = r.y - o.y + r.height / 2;
-      const clampX = (x: number) => Math.max(4, Math.min(x, bounds.w - w - 4));
-      const clampY = (y: number) => Math.max(4, Math.min(y, bounds.h - h - 4));
+      const [x0, y0] = [bounds.x ?? 0, bounds.y ?? 0];
+      const [right, foot] = [x0 + bounds.w, y0 + bounds.h];
+      const clampX = (x: number) => Math.max(x0 + 4, Math.min(x, right - w - 4));
+      const clampY = (y: number) => Math.max(y0 + 4, Math.min(y, foot - h - 4));
       const spots: Spot[] = [
         { left: clampX(cx - w / 2), top: r.y - o.y - h - 6 },
         { left: clampX(cx - w / 2), top: r.y - o.y + r.height + 6 },
@@ -72,13 +127,14 @@ export function useBeside(
       const near = (a: Spot, b: Spot) =>
         Math.hypot(a.left + w / 2 - cx, a.top + h / 2 - cy) -
         Math.hypot(b.left + w / 2 - cx, b.top + h / 2 - cy);
-      const xs = [4, (bounds.w - w) / 2, bounds.w - w - 4];
+      const xs = [x0 + 4, x0 + (bounds.w - w) / 2, right - w - 4];
       const far: Spot[] = [];
       for (const x of xs)
-        for (const y of [4, (bounds.h - h) / 2, bounds.h - h - 4]) far.push({ left: x, top: y });
+        for (const y of [y0 + 4, y0 + (bounds.h - h) / 2, foot - h - 4])
+          far.push({ left: x, top: y });
       spots.push(...far.sort(near));
       const fits = (p: Spot) =>
-        p.top >= 4 && p.top + h <= bounds.h - 4 && p.left >= 4 && p.left + w <= bounds.w - 4;
+        p.top >= y0 + 4 && p.top + h <= foot - 4 && p.left >= x0 + 4 && p.left + w <= right - 4;
       const rects = (sel: string) =>
         // (Bars and prompts are the board's siblings, in the same wrapper.)
         [...(board.parentElement ?? board).querySelectorAll<HTMLElement>(sel)]
@@ -97,7 +153,21 @@ export function useBeside(
       const settling = performance.now() - t0 < 600;
       let i = side.current?.subject === subject ? side.current.i : -1;
       let pick: Spot | null = null;
-      if (
+      if (find) {
+        // (Not a place it only had while the hand was still sliding in.)
+        const keep = settling ? before : last.current;
+        const [busy, soft] = [rects(BUSY), rects(`${SOFT}, .bc`)];
+        const moving = [...board.querySelectorAll('.bc[data-zone="hand"]')]
+          .filter(moves)
+          .map((b) => b.getBoundingClientRect());
+        pick = find({
+          ...{ w, h, board: o, at: r, hard, busy, soft, rects, bounds, keep, settling, shrinks },
+          moving,
+        });
+        // (Moved out of the way of a card that rises: it stays there, however the card swings.)
+        before &&= pick;
+        side.current = { subject, i: -1 };
+      } else if (
         i >= 0 &&
         fits(spots[i]!) &&
         over(hard, spots[i]!) === 0 &&
@@ -115,11 +185,11 @@ export function useBeside(
           let best: Spot | null = null;
           for (const x of xs) {
             const inX = busy.filter((b) => b.x - o.x < x + w && b.x - o.x + b.width > x);
-            const top = Math.min(bounds.h - 4, ...inX.map((b) => b.y - o.y)) - 6 - 4;
-            const bottom = Math.max(4, ...inX.map((b) => b.y - o.y + b.height)) + 6;
+            const top = Math.min(foot - 4, ...inX.map((b) => b.y - o.y)) - 6 - 4 - y0;
+            const bottom = Math.max(y0 + 4, ...inX.map((b) => b.y - o.y + b.height)) + 6;
             for (const c of [
-              { left: x, top: 4, maxH: top },
-              { left: x, top: bottom, maxH: bounds.h - 4 - bottom },
+              { left: x, top: y0 + 4, maxH: top },
+              { left: x, top: bottom, maxH: foot - 4 - bottom },
             ]) {
               if (c.maxH < 200 || over(busy, c, c.maxH) > 0) continue;
               if (
@@ -175,6 +245,18 @@ export function useBeside(
       board?.removeEventListener('animationend', place);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [anchor, subject, sizeKey, board, bounds.w, bounds.h, avoid, shrinks]);
+  }, [
+    anchor,
+    subject,
+    sizeKey,
+    board,
+    bounds.x,
+    bounds.y,
+    bounds.w,
+    bounds.h,
+    avoid,
+    shrinks,
+    find,
+  ]);
   return pos;
 }

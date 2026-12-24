@@ -7,10 +7,13 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { PlayerId } from '@optcg/engine';
 import { Game } from '../play/game/Game.tsx';
+import { loadMatAhead } from '../play/mat/loadMat.ts';
 import { FriendBanner } from './FriendBanner.tsx';
 import { FriendLink, type FriendLinkOptions } from './friend-link.ts';
 import type { SentDeck } from './membership.ts';
 import './friend-game.css';
+
+loadMatAhead();
 
 export interface FriendGameProps extends Pick<
   FriendLinkOptions,
@@ -181,7 +184,13 @@ function FriendGameScreen({
         onNewGame={onLeave}
         onReview={onReview}
         onRematch={() => link.askRematch()}
-        friendSlot={{ node: <FriendBanner banner={banner} onHeight={setHeight} />, height }}
+        playmat
+        friendSlot={{
+          node: <FriendBanner banner={banner} onHeight={setHeight} />,
+          height,
+          text: banner?.text ?? '',
+          closed: gone,
+        }}
       />
     </div>
   );

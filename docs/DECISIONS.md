@@ -2,6 +2,16 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-23 — Friend games in playmat mode (friend play and playmat mode together)
+
+- **Context:** playmat mode went to `main` first, so friend play took it in. The mat has no side panel, which is where a friend game's banner stood, and its plate and menu have controls that only make sense against the AI.
+- **Decision:** a friend game passes `playmat`, like every other game.
+  - The banner floats just off the midline, never on it: it can stay for a whole turn, and the midline says whose turn it is (`bannerSpot` in `app/src/play/mat/place.ts`). It gives way to prompts and buttons, as the mat's other notes do.
+  - The friend's turn has no Skip and no Next move. The menu has "Ask to rewind" and "Leave"; it has no AI speed, no Forward and no coach. The event log cannot rewind to a move. The result has one way out, "Leave".
+  - "Leave this game?" asks in a friend game too, in both layouts, and says that the game can be opened again from the Friends page. It does not ask before the first hand is dealt, or when the game is over or gone.
+- **The Play route's cap goes to 224 KB:** with both features the route measures 222.9 KB gzip here (playmat mode alone: 220.9), and GitHub's build about 0.2 KB more. What friend play adds to the page is its props, its menu items and its words; the friend game itself loads on its own route.
+- **Rejected:** the banner on the midline, where the mat's short notes go (it covered "Setup" and the turn); a panel only for friend games.
+
 ## 2026-12-23 — After the review of the whole branch: silent players, results without a board, a protocol number (friend play)
 
 - **Context:** the review found that a game's room took any open connection for a present player, though a sleeping iPad never closes its own, and that a finished game whose board an updated server can't show was always told as "ended because the site was updated".
@@ -71,6 +81,112 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 - **Tests:** the pages have their own Playwright config (`playwright.friends.config.ts`, `npm run test:e2e:friends`), since they need a build with a server and all other tests need one without.
 - **A phone can join and answer, not play:** the board needs a bigger screen, as in every game, so `/friends` says so on a small one.
 - **Rejected:** the address in `localStorage` or on the page (anyone could point the app at another server); the secret in the query (it would reach the host's logs); jumping into an open game by itself (a player may have come to the page for something else); a second list of formats or deck rules in the app.
+
+## 2026-12-23 — What the iPad check in real Safari changed
+
+- **Context:** playmat mode was played in Safari on an 11-inch iPad Pro in the iOS Simulator (iOS 27.3), sideways, upright and in full screen. Most of it worked as emulated. These did not.
+- **The hidden hand (hotseat) could not be shown by a tap,** in either layout. Safari calls the click of a finger's tap a mouse's, and a mouse has to hold. What came down now decides (`veilPress` in `Board.tsx`).
+- **Full screen:** Safari's own ✕ covered the ≡ menu, and a tap there left full screen. On an iPad in full screen the menu now sits beside it (`corner` in `matLayout.ts`, `useCloseCorner` in `viewport.ts`; 80 points, measured). Upright, the top strip is taller too, so their cost row is clear of it.
+- **iPad mini, sideways:** under Safari's bar and its tabs the page is 612 px high, and the mat takes about 625, so the mode fell back to the side panel. The page is now laid out 6% wider there (`useTabletFit`), as upright already is. Worked out from the bars' height on the 11-inch and tested in Chromium; not seen on a mini.
+- **Words that did not fit:** upright, Safari draws small text about a tenth larger, so End turn is 216 px wide there (180 before); "Spread hand" is 12 px as meant; a button's second line is as wide as the button, because Safari broke its last word off.
+- **Words about keys** ("press Space", "or hold R") are left out after a touch, as key hints are.
+- **Watch:** Flag brings the note into view; in the low panel it opened out of sight.
+- **Rejected:** `text-size-adjust: 100%` (Safari on the iPad drew the text the same); moving the ≡ menu for good (the owner chose the top left).
+
+## 2026-12-23 — A prompt on the mat waits for a moving hand card to stop
+
+- **Context:** the PR's first CI failure (`playmat-prompts.spec.ts`, 208 px between the prompt and the Leader). After a tap on a Counter, the card the finger had left slid back down through the defense prompt. The prompt took it for a card in its way and jumped 340 px, about half a second after the tap. The test passed only when it measured before that.
+- **Decision:** while a hand card's own slide is running, neither the card nor its marks move a prompt (`moving` in `app/src/play/game/beside.ts`, read by `app/src/play/mat/place.ts`). The prompt is placed again when the slide ends. The normal layout has its own placement and does not change.
+- **Tests:** a unit test in `app/test/mat-place.test.ts`; the e2e test now measures after the slide.
+
+## 2026-12-23 — At Step pace the opponent waits only in its own turn
+
+- **Context:** a whole game played on the mat stopped when the player attacked at Step pace. After the AI's own turn it was still held for a "Next move", and the player's turn has no such button, so the AI never answered the attack. The normal layout had the same fault, and `main` has the same code.
+- **Decision:** Step pace holds the AI only while it is the AI's turn (`gate()` in `app/src/play/game/controller.ts`). In your turn it answers without waiting. This changes the normal layout too.
+- **Test:** "Step pace" in `app/test/ai-controller.test.ts` fails without the fix.
+
+## 2026-12-23 — The playmat's visual specs block the shipped card backs too
+
+- **Context:** the visual specs block card art from the network, but the card backs and the DON!! front are shipped with the app, so they would be drawn in a baseline image.
+- **Decision:** `app/e2e/visual/playmat.spec.ts` (screens 16 to 19) blocks `card-backs/` as well, so its baselines will hold no Bandai art. The older baselines do show those images and were left alone.
+- **The first baselines** were made on Linux and committed on 2026-12-23 (run 51368773579).
+
+## 2026-12-23 — Playmat mode is on by default on touch tablets, and the keyboard specs run on the mat too
+
+- **Context:** the owner asked for the mode to be on by default on touch iPads. The spec's formula (touch points, and a short screen side of 700 px or more) would also turn it on for a laptop with a touch screen, which is played with its mouse.
+- **Decision:** it is on when the device has touch points, its short screen side is 700 px or more, and its main pointer is not a mouse. An iPad skips the last condition, because one with a trackpad may answer as a mouse does (`defaultPlaymatMode` in `app/src/art/playmatMode.ts`). The default is not stored. Once the player uses the switch, their choice is stored and always wins.
+- **Large Android tablets are on too,** as the spec's formula says. The owner was asked whether to limit it to iPads and kept it as it is (2026-12-23, answered in the lead session).
+- **Tests:** a Playwright project, `mat-keys`, runs the keyboard and focus specs once more with the mode on, so CI checks both layouts. Older specs about the side panel store the mode off.
+- **Not checked on a real iPad:** what it reports, also with a trackpad. An iPad whose zoomed screen is under 700 px on its short side gets the side panel.
+- **Rejected:** the spec's formula alone (it turns touch laptops on).
+
+## 2026-12-22 — On the mat: where prompts sit, what Escape closes, and how a staged Counter shows
+
+- **Context:** the spec put every big decision in a sheet from the bottom edge, multi-card Counter and trash picks included. A sheet covers your hand and lower rows, which are the cards those picks are made from.
+- **Decision (Claude's; the owner may change it):** a sheet is used only for cards that are not on the table: looked-at cards (a search, a trash) and a revealed Life card. Counter and Block sit beside the attacked card. Trashing from the hand and making room for a sixth Character sit beside the card that asks, or in the center. The places are in `placeFor` (`app/src/play/mat/place.ts`).
+- **Escape closes one thing at a time,** the topmost first. A preview that keyboard focus opened closes before staged Counters are taken back. A preview under the mouse costs no extra press.
+- **A staged Counter card does not rise on the mat.** Its "+1000 ✓" mark shows it. Rising put the mark under the row above. The normal layout still raises it.
+- **Key hints follow the last input,** in both layouts: a touch hides them, a key or the mouse shows them (board.md §3.9).
+- **Rejected:** the sheet for every big decision; raising a staged card as well as marking it.
+
+## 2026-12-22 — Playmat mode's cards: 170 px upright, with rested cards at about 82% (owner)
+
+- **Context:** upright, five columns share the width, and a rested card is wider than its column. A bigger card therefore means a smaller rested one.
+- **Decision (owner, 2026-12-22: "170 works for me"):** upright cards of 170 px at 1024 × 1473, with rested ones at about 82% of their size. Built, the card is 167 px and a rested one 84%: the play marks above the hand took 3 px, and the owner was told. Sideways, rested cards keep their full size.
+- **Measured** (a run of `layoutOnMat` and `computeLayout`, card width in px, no safe-area insets):
+
+| Window | Normal layout | On the mat | Gain | Rested |
+|---|---|---|---|---|
+| 1180 × 820 | 83 | 104 | 25% | full size |
+| 1194 × 834 | 84 | 107 | 27% | full size |
+| 1366 × 1024 | 97 | 130 | 34% | full size |
+| 1024 × 1473 | 94 | 167 | 78% | 84% |
+| 1024 × 1366 | 94 | 153 | 63% | 91% |
+
+- **With insets** of 24 px at the top and 20 px at the bottom, the same five are 98, 100, 129, 162 and 149 px. A browser's own bars make the window shorter too: at 1180 × 740 a card is 92 px, against 78 in the normal layout.
+- **Short windows can lose a little.** Sideways windows about 630 to 648 px high can get cards up to 7 px smaller than the normal layout's (1020 × 636: 76 px, not 83). They are never under 76 px; where the mat cannot keep that, the normal layout stays. Accepted.
+- **Rejected (owner):** 158 px with rested cards at 88%; 139 px with rested cards at full size.
+
+## 2026-12-22 — Playmat mode: the whole game on the mat, with no side panel (owner)
+
+- **Context:** the owner wants to play a whole game on an iPad by touch: "Not using the side panel at all. Just the playmat all game." The side panel takes about a quarter of a sideways iPad screen and about 40% of an upright one.
+- **Decision (owner, approach A, mockups approved 2026-12-22):** a game screen with no side panel. The board takes the whole window. The panel's jobs move to a plate on the midline (turn, last move, End turn, Rewind), a ≡ menu, prompts that float on the mat, and press and hold to read a card. Design: `docs/superpowers/specs/2026-12-22-playmat-mode-design.md`; board.md §6.5.
+- **Games only (owner):** against the AI, hotseat and Watch, and friend play when its route lands. The tutorial, study, drills, lines and Show me keep the side panel, because their text and actions live there.
+- **The coach is off in the mode.** A player who wants it turns the mode off in the menu.
+- **Overrides, in this mode only:** board.md PD-1 (the log always visible, in a fixed side panel): the log is one tap away, on the last move or in the menu. board.md §3.12 (a long press keeps the card's details open): press and hold shows the card, and letting go closes it. Both stand for the normal layout.
+- **The hidden panel** stays in the page for the keyboard and screen readers. The mat's layout and controls load in their own chunk, and the side panel's stored sections are neither used nor changed (the entry below on the sections).
+- **When the mat does not fit or does not load,** the normal layout stays and the menu says why.
+- **Rejected:** B, a side panel that slides away (decisions and card details would still need it); C, the whole page scaled down (small text and touch targets, and the panel is still there).
+
+## 2026-12-22 — The Play route's cap goes to 222 KB, for GitHub's build
+
+- **Context:** with the side panel's stack and playmat mode together the route measures 220.9 KB gzip here, and its cap was 221 KB. GitHub's build measures about 0.2 KB more, so a deploy could fail on a build that passes here.
+- **Decision:** the cap is 222 KB. The route gains nothing by it: it is the margin for that difference.
+- **Rejected:** keeping 221 KB and moving more code out of the route first (the parts left are needed where the player must act).
+
+## 2026-12-22 — The side panel's sections stay in the side panel; the mat's layout loads with its controls
+
+- **Context:** the side panel became a stack with sections to minimize or remove while playmat mode, which has no side panel, was built beside it. Merged as they were, a log or card details removed in the normal layout were also gone on the mat, the mat's menu offered to show them, and Watch's drawer had a second scrolling box in it.
+- **Decision:** on the mat the stack is not computed and every section counts as open; what the player stored is neither used nor changed there, and is back with the side panel. The hidden log and the card preview have no minimize or remove buttons, and the menu leaves the "Show: ..." lines out. Watch's drawer has one page that scrolls; only its list of decisions scrolls in it, as before. In the side panel too, a new decision scrolls only that list: `scrollIntoView` on its last row (as the stack had it) would also scroll the panel, now that it scrolls, and take the controls out of view.
+- **Size:** the two together took the Play route to 222.7 KB gzip against its cap of 221 KB. The mat's layout (`matLayout.ts`) was in the route, though it is only used once the mat's own controls are here; it now loads with them (`layoutOnMat`), and the route is 220.9 KB. (The cap: the entry above.)
+- **Rejected:** the sections on the mat too (they give room to each other in a panel that is not there, and a removed log would be lost to a screen reader); a cap of 223 KB.
+
+## 2026-12-22 — Watch the AI plays on the mat, with its panel as a drawer
+
+- **Context:** the owner's scope for playmat mode is every game: against the AI, hotseat, Watch and friend play. Watch always has its panel in the rail, and a panel in the rail kept the mat off.
+- **Decision:** Watch enters the mode. The plate has Next move and Play while the game is stopped, and Pause while it runs; the last move's row has the move and its reason. The panel is the same one, mounted once: with the mat on its rail is a drawer, 380 px wide, at the right over the opponent's side and above the plate, opened by "Reasons" or by the last move's row. There Next move stays in reach, and an iPad's keyboard, which comes from below, leaves the note in sight. What the plate has (Play, Pause, Next move) is not in the drawer too.
+- **The result** is in the middle, with Watch it again, New game, new seed, Change decks and Home. The drawer closes as the game ends, and while it is open its own buttons stand for the result's.
+- **Not on the mat:** the menu's Rewind, Forward and Concede (a watched game has no moves of the player's own), and the battle's numbers panel (Watch never had it).
+- **If the mat's controls do not load,** or the window is too small, Watch is as it was, panel in the rail.
+- **Rejected:** a second, smaller panel for the mat (two copies of the notes and the picked decision to keep alike); a full-height drawer (it covers the plate's buttons); the drawer in the lower half (the keyboard covers it).
+
+## 2026-12-22 — A running game asks before it is left (owner)
+
+- **Context:** Home and New game left a running game at once, and nothing resumes an unfinished one. On an iPad both are one tap away in the playmat's menu, beside items used all the time.
+- **Decision (owner, 2026-12-22: "yes ask before leaving"):** every way out of a running game against the AI or in hotseat asks "Leave this game?" and says "You can't come back to it.", in playmat mode and in the normal layout: Home and New game in the menu, Home in the rail, "Back to Home" on the page that says the window is too small, and any link on the page (`guardLinks` in `router.tsx`; today only the storage notice's). "Keep playing" has the focus, and Escape and the ✕ stay too.
+- **Not asked:** when the game is over (also when it ends while the question is open), before an opening hand is dealt, and where there is nothing to lose: the tutorial, study and practice from a review, drills, lines, Show me and Watch. The words are one table by game type (`app/src/play/game/leave.ts`); a type that is not in it does not ask.
+- **Where it is:** in the Play route, not with the other dialogs that load on demand. Leaving must not wait for a file, or fail because one did not load.
+- **Rejected:** a browser `beforeunload` prompt, or holding the browser's Back button (a reload, a closed tab and Back still lose the game without a question); asking after the game too.
 
 ## 2026-12-23 — Three fixes go live ahead of playmat mode and friend play (owner)
 
@@ -177,6 +293,20 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 - **Compatibility date (ruling R3):** `server/wrangler.jsonc` uses `2026-12-17`, the newest date the installed workerd accepts (`workerd 2026-12-17`, from wrangler 4.177.0). Raise it only by upgrading wrangler.
 - **Layout:** the server has its own `server/tsconfig.json` (Workers types, no DOM), checked by `npm run typecheck` after the root project; a Worker's globals and the DOM lib's clash in one program. `server/src/cards.gen.ts` (a static import of every set file, written by `server/scripts/gen-cards.ts`) is generated by `pretest` and `predeploy`, and is ignored by git, ESLint and Prettier. The root vitest suite never reads `server/`; `npm run test:server` runs the server suite.
 - **Rejected:** keeping PROMPT.md's no-server rule (the owner asked for the feature); a paid plan or other Cloudflare products (the owner wants no bill); keeping the deprecated pool package for the sake of the plan's wording.
+
+## 2026-12-22 — The Play route's cap goes to 221 KB, for true words in the playmat's defense
+
+- **Context:** playmat mode took the Play route to 220.0 KB of its 220 KB cap. A review found the defense panel saying "No Counter cards in hand" on the mat while an Event [Counter] was lit, because the mat does not show the Events' rows.
+- **Decision:** the panel and the card's bar say it on the mat: whether an Event [Counter] can be used, and that its cost cannot be paid. These words are in the decision panel and the action bar, which are part of the route. It measures 220.1 KB gzip, and the cap is 221 KB, which leaves room for GitHub's build (about 0.2 KB larger).
+- **What stays out of the route:** finding a place that leaves the marks on the cards, the Blocker's name and the opponent's Life count clear is in the playmat's own chunk (`app/src/play/mat/place.ts`).
+- **Rejected:** showing the Events' rows on the mat again (the panel then scrolls, or covers cards); a cap of 222 KB (nothing needs it yet).
+
+## 2026-12-22 — The Play route's cap goes to 220 KB, and a part that does not load never costs the game
+
+- **Context:** playmat mode took the Play route to its 217 KB cap. To stay under it, the hands-on bar and the "bigger screen" page had been moved into chunks of their own. A review blocked those chunks and lost the running game: the route's error page took the board's place, also with playmat mode off, and an unfinished game cannot be resumed.
+- **Decision:** both are back in the main chunk. The route measures 218.1 KB gzip; the 1.2 KB over the last measurement (216.9) is these two, the game's modal, a local error boundary and the playmat mode loader. The cap is 220 KB, which leaves room for the rest of playmat mode and for GitHub's build (about 0.2 KB larger).
+- **What still loads on demand in a game** (the dialogs, Settings over the game, the playmat controls, the coach's sections) has a boundary of its own (`app/src/play/piece.tsx`) that says so and tries again. The board is laid out as a playmat only once its controls are here; until then, and if they fail, it is the normal layout, so there is always an End turn. Vite does not preload these four files (`app/vite.config.ts`): WebKit answers later imports of a file from its failed preload, so trying again could not work on an iPad.
+- **Rejected:** keeping the two lazy behind a boundary (each stands where the player must act: a hands-on game cannot go on without the bar, and nothing can be shown in place of a page that says why there is no board, all for about 1 KB); fetching the files ahead by hand (`fetch` is barred outside the art loader, and preload links fail the same way).
 
 ## 2026-12-22 — The every-card project is done
 

@@ -35,6 +35,17 @@ export function navigate(to: string) {
   window.scrollTo(0, 0);
 }
 
+type Go = () => void;
+let guard: ((go: Go) => void) | null = null;
+
+/** A running game asks before a link leaves it, wherever on the page the link is. */
+export function guardLinks(ask: (go: Go) => void): () => void {
+  guard = ask;
+  return () => {
+    guard = null;
+  };
+}
+
 export function Link({
   to,
   onClick,
@@ -45,7 +56,9 @@ export function Link({
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
       return;
     e.preventDefault();
-    navigate(to);
+    const go = () => navigate(to);
+    if (guard) guard(go);
+    else go();
   };
   return <a href={BASE + to} onClick={handle} {...rest} />;
 }

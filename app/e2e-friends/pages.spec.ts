@@ -85,6 +85,14 @@ async function fillStore(page: Page) {
       }),
   );
 }
+/** A tap goes through a note's words to the board: `covered` has to see them. */
+const seeNotes = (page: Page) =>
+  page.addStyleTag({ content: '.mat-notes, .mat-notes * { pointer-events: auto !important; }' });
+/** By the home button, from a game that goes on. */
+async function leaveOpenGame(page: Page) {
+  await page.getByRole('button', { name: 'Leave the game (Home)' }).click();
+  await page.getByRole('button', { name: 'Leave game', exact: true }).click();
+}
 /** And picks the first deck there is. */
 async function agreeAndPick(page: Page, format?: ChallengeFormat) {
   await agree(page, format);
@@ -237,7 +245,16 @@ test.describe('a game that started', () => {
     // The deck was for the start.
     expect(await kept(page)).toMatchObject({ game: { id: 'g1', started: true } });
     expect(await kept(page)).not.toHaveProperty('game.deck');
+    // It asks first, once a hand is dealt, and says that the game is not lost.
+    server.goOn();
+    await expect(page.locator('.bc[data-zone="hand"]').first()).toBeVisible();
+    const question = page.getByRole('dialog', { name: 'Leave this game?' });
     await page.getByRole('button', { name: 'Leave the game (Home)' }).click();
+    await expect(question).toContainText('You can open it again from the Friends page.');
+    await question.getByRole('button', { name: 'Keep playing' }).click();
+    await expect(question).toHaveCount(0);
+    await expect(page).toHaveURL(/\/game\/g1$/);
+    await leaveOpenGame(page);
     await expect(page).toHaveURL(/\/friends$/);
     await expect(main(page)).toContainText('Your game with Ben is still open.');
 
@@ -395,6 +412,145 @@ test.describe('a game that started', () => {
     await expect(page.locator('.log')).toBeVisible();
     await page.keyboard.press('c');
     await expect(page.locator('.coach')).toHaveCount(0);
+  });
+
+  // Playmat mode has no side panel: the banner floats at the midline.
+  for (const [how, width, height] of [
+    ['sideways', 1180, 820],
+    ['upright', 1024, 1473],
+  ] as const)
+    test(`on the mat, ${how}, what the server says is in sight and in nothing's way`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await page.addInitScript(() => localStorage.setItem('optcg.playmat.v1', 'on'));
+      await agreeAndPick(page);
+      server.start();
+      await expect(page.locator('.mat-plate')).toBeVisible();
+      await seeNotes(page);
+      const banner = page.locator('.mat-notes .friend-banner');
+      const plate = page.locator('.mat-plate');
+      // One of it, and nothing of it to see while there is nothing to say.
+      await expect(page.locator('.friend-banner')).toHaveCount(1);
+      await expect(banner.locator('p')).toHaveText('');
+      expect((await page.locator('.friend-note').boundingBox())!.height).toBe(0);
+      const inSight = async (text: string, buttons: string[] = []) => {
+        await expect(banner.locator('p')).toHaveText(text);
+        await expect(banner.locator('button')).toHaveText(buttons);
+        await expect
+          .poll(() =>
+            covered(page, [
+              '.friend-banner p',
+              '.friend-banner button',
+              '.mat-btn button',
+              '.mat-last',
+              '#decision.floating .dec-foot button',
+            ]),
+          )
+          .toEqual([]);
+        // Whose turn it is stays in sight too.
+        const note = (await page.locator('.friend-note').boundingBox())!;
+        const turn = (await page.locator('.turn-plate').boundingBox())!;
+        expect(note.y + note.height <= turn.y || note.y >= turn.y + turn.height).toBe(true);
+        for (const b of await banner.locator('button').all()) {
+          const { width: w, height: h } = (await b.boundingBox())!;
+          expect(Math.min(w, h)).toBeGreaterThanOrEqual(44);
+        }
+      };
+      server.tellGame({ t: 'rewind-asked', by: 'Ben' });
+      await inSight('Ben asks to rewind to their last decision.', ['Allow', 'Decline']);
+      await banner.getByRole('button', { name: 'Allow' }).click();
+      await expect
+        .poll(() => server.toGame.at(-1))
+        .toMatchObject({ t: 'rewind-answer', accept: true });
+      server.tellGame({ t: 'rewind-answered', accept: false });
+
+      // A friend's turn can be neither skipped nor stepped through.
+      server.bensTurn();
+      await expect(plate.locator('.mat-end button')).toContainText('End turn');
+      await expect(plate.locator('.mat-rewind button')).toContainText('Rewind');
+      await expect(page.getByRole('button', { name: /^(Skip|Next move|Pause)/ })).toHaveCount(0);
+      server.waitsForBen(true);
+      await inSight('Waiting for Ben…');
+      server.waitsForBen(false, 4);
+      await inSight('Ben is disconnected. Waiting for them to come back…', [
+        'Keep waiting',
+        'End game',
+      ]);
+      server.dropTable();
+      await inSight('Connection lost. Trying to reconnect…');
+      server.down = false;
+      server.room = 'older';
+      await inSight('Update to keep playing', ['Reload']);
+    });
+
+  test('the mat’s menu and log have what a friend game has; leaving asks', async ({ page }) => {
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await page.addInitScript(() => localStorage.setItem('optcg.playmat.v1', 'on'));
+    await agreeAndPick(page);
+    server.start();
+    const menu = page.getByRole('button', { name: 'Game menu' });
+    await menu.click();
+    await expect(page.getByRole('menuitem')).toHaveText([
+      'Event log…',
+      'Ask to rewind',
+      'Keyboard shortcuts',
+      'Fullscreen',
+      'Settings…',
+      'Concede…',
+      'Leave',
+    ]);
+    await expect(page.getByRole('radiogroup', { name: 'AI speed' })).toHaveCount(0);
+    await page.getByRole('menuitem', { name: 'Ask to rewind' }).click();
+    await expect.poll(() => heard('rewind-ask')).toBe(1);
+    await expect(page.locator('.mat-notes .friend-banner')).toContainText(
+      'You asked Ben to rewind to your last decision.',
+    );
+    await page.locator('.mat-last').click();
+    const log = page.getByRole('dialog', { name: 'Event log' });
+    await expect(log).toBeVisible();
+    await expect(log.getByRole('button', { name: /rewind/i })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+
+    // The switch in the menu: the banner goes to the side panel, and back.
+    await menu.click();
+    await page.getByRole('switch', { name: 'Playmat mode' }).click();
+    await expect(page.locator('.rail .friend-banner')).toContainText('You asked Ben');
+    await expect(page.locator('.friend-banner')).toHaveCount(1);
+    await menu.click();
+    await page.getByRole('switch', { name: 'Playmat mode' }).click();
+    await expect(page.locator('.mat-notes .friend-banner')).toContainText('You asked Ben');
+
+    server.goOn();
+    await expect(page.locator('.bc[data-zone="hand"]').first()).toBeVisible();
+    await menu.click();
+    await page.getByRole('menuitem', { name: 'Leave' }).click();
+    const question = page.getByRole('dialog', { name: 'Leave this game?' });
+    await expect(question).toContainText('You can open it again from the Friends page.');
+    await question.getByRole('button', { name: 'Leave game' }).click();
+    await expect(page).toHaveURL(/\/friends$/);
+  });
+
+  test('the end on the mat has one way out, and a rematch says that it waits', async ({ page }) => {
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await page.addInitScript(() => localStorage.setItem('optcg.playmat.v1', 'on'));
+    await agreeAndPick(page);
+    server.start();
+    await expect(page.locator('.mat-plate')).toBeVisible();
+    await seeNotes(page);
+    server.finish('rules');
+    const result = page.locator('#decision.floating');
+    await expect(result).toContainText('Game over');
+    await expect(result.getByRole('button', { name: 'Home' })).toHaveCount(0);
+    await result.getByRole('button', { name: 'Rematch' }).click();
+    await expect(page.locator('.mat-notes .friend-banner')).toHaveText('Waiting for Ben…');
+
+    await expect
+      .poll(() => covered(page, ['.friend-banner p', '#decision .dec-foot button']))
+      .toEqual([]);
+    // Nothing is lost by leaving now, so it does not ask.
+    await result.getByRole('button', { name: 'Leave' }).click();
+    await expect(page).toHaveURL(/\/friends$/);
   });
 
   test('a rematch asks for a deck of the same format', async ({ page }) => {
@@ -698,6 +854,7 @@ test.describe('the end of a game', () => {
   }) => {
     await openAtTheEnd(page);
     server.playing('g1');
+    // (Nothing is dealt yet, so it does not ask.)
     await page.getByRole('button', { name: 'Leave the game (Home)' }).click();
     const back = page.getByRole('link', { name: 'Return to game' });
     await back.focus();

@@ -1473,6 +1473,8 @@ body:has(.play) {
   line-height: 15px;
   text-align: center;
   white-space: normal;
+  /* (As wide as the button: Safari makes it a little narrower than its own words, and breaks them.) */
+  align-self: stretch;
 }
 .btn.primary.big .sub {
   color: var(--color-on-accent);
@@ -1512,6 +1514,19 @@ body:has(.play) {
   border: 1px solid currentColor;
   font: var(--weight-semibold) 12px/16px var(--font-ui);
   text-align: center;
+}
+/* A finger has no use for a key's hint (game/keyHints.ts). It stays in the button's name. The shortcut
+   sheet is about the keys, so it keeps them. */
+[data-key-hints] :is(.play, .vs) kbd:not(.keys-table kbd) {
+  opacity: 0;
+}
+[data-key-hints='off'] :is(.play, .vs) kbd:not(.keys-table kbd) {
+  position: absolute;
+  clip-path: inset(50%);
+}
+/* Words about a key, in a sentence that says it for a finger too. */
+[data-key-hints] .play .by-key {
+  display: none;
 }
 .opts {
   display: flex;
@@ -1943,6 +1958,11 @@ span.dock-move[data-off] {
   justify-content: flex-end;
   gap: 8px;
   margin-top: 12px;
+}
+/* A finger's sizes: also over the mat, and over the page that says the window is too small. */
+.modal.leave :is(.btn, .iconbtn) {
+  min-width: 44px;
+  min-height: 44px;
 }
 .rewind-list {
   padding: 0;
@@ -3104,4 +3124,150 @@ span.dock-move[data-off] {
 /* The larger marks need a little more width, so a card's actions stay on one row. */
 .actionbar {
   max-width: 480px;
+}
+
+/* ---------- Playmat mode: the board with no rail (matLayout.ts) ---------- */
+/* Upright, a rested card turns and shrinks to its column's width, with the DON!! under it. */
+.board.upright .bc.rested > :is(.bc-face, .don-under) {
+  transform: rotate(90deg) scale(var(--rest-scale, 1));
+}
+/* Nothing is laid over a card (board.md §2.6), and the mat's cards are close together. Beside a card,
+   tags stand on their side in the gutter; numbers lie flat where it is wide enough. */
+.board.mat .tags.side {
+  left: calc(100% + 2px);
+}
+.board.mat .tags.side .tg:not(.act) {
+  writing-mode: vertical-rl;
+  width: 18px;
+  height: auto;
+  padding: 4px 0;
+  font-size: 13px;
+}
+.board.mat .tags.side .tg.act {
+  width: 18px;
+  height: 18px;
+  font-size: 13px;
+}
+.board.mat .tags.side .tg.don {
+  writing-mode: horizontal-tb;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 12px;
+}
+.board.mat.wide-tags .tags.side .tg.pow {
+  writing-mode: horizontal-tb;
+  width: auto;
+  height: 18px;
+  padding: 0 1px;
+  font-size: var(--tag-size);
+  gap: 0;
+}
+.board.mat.wide-tags .tags.side .tg.don {
+  flex-direction: row;
+  width: auto;
+  height: 18px;
+  padding: 0 3px;
+}
+/* Under a rested card, and never on to the next card: two rows upright. Sideways one row under it, and
+   what does not fit there in the strip over it, which is in its own slot too. */
+.board.mat .tags.below {
+  max-width: calc(100% + var(--tag-room) - 2px);
+}
+.board.mat:not(.upright) .tags.below {
+  top: -20px;
+  bottom: -20px;
+  flex-wrap: wrap-reverse;
+  align-content: space-between;
+}
+.board.mat .tags.below .tg {
+  flex: none;
+  height: 18px;
+  padding: 0 4px;
+  font-size: 12px;
+}
+.board.mat .tags.below .tg.act {
+  width: 18px;
+  padding: 0;
+}
+.board.mat:not(.upright) .tags.below .tg.rest:not(:only-child) .rw {
+  display: none;
+}
+.board.mat.upright .tags.below {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+/* A staged card does not rise: what it adds would go up over the row above the hand. */
+.board.mat .hand:not(.fan) .bc-hand.raised {
+  transform: none;
+}
+.board.mat .hand.fan .bc-hand.raised:not(:hover):not(:focus-visible) {
+  transform: translateY(var(--fan-dy, 0)) rotate(var(--fan-rot, 0deg));
+}
+/* What a staged card adds has its own ✓: without a second one it is no wider than ten cards allow. */
+.board.mat .hand .tags.above .tg.g-pick:has(~ .tg.you) {
+  display: none;
+}
+/* Above a hand card: in the room the layout keeps for them. */
+.board.mat .hand .tags.above {
+  bottom: calc(100% + 2px);
+}
+.board.mat .hand .tags.above .tg {
+  height: 16px;
+  padding: 0 4px;
+  font-size: 12px;
+}
+.board.mat .hand .tags.above .tg.act {
+  width: 16px;
+  padding: 0;
+}
+/* The Deck is beside the Trash, so each count sits on its own pile's foot. */
+.board.mat .z.trash .plate.count.tl {
+  top: auto;
+  bottom: 4px;
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.costarea.pm.narrow .dl.given {
+  display: block;
+}
+/* The turn plate fits between the last move and End turn: a battle shows its four steps alone, a
+   narrower plate the step it is at. */
+.board.mat .mid-centre {
+  container-type: inline-size;
+}
+.board.mat .mid-turn {
+  max-width: 100%;
+}
+.board.mat .mid-turn > .vis-inline,
+.board.mat .turn-plate {
+  flex: none;
+}
+.board.mat .turn-words {
+  min-width: 0;
+}
+.board.mat .turn-no {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.board.mat .stepper:has(> .lbl) > :nth-child(-n + 3) {
+  display: none;
+}
+@container (max-width: 515px) {
+  .board.mat .stepper > li:not(.cur) {
+    display: none;
+  }
+}
+/* The mat's button is narrow: the key stays in its shortcut, and upright the words take two lines. */
+.board.mat .hand-out {
+  font-size: 12px;
+  line-height: 14px;
+}
+.board.mat .hand-out kbd {
+  display: none;
+}
+.board.mat.upright .hand-out {
+  white-space: normal;
 }

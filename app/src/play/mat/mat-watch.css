@@ -1,0 +1,126 @@
+/* Watch's panel over the mat (MatWatch.tsx), and its words in the last move's row. */
+.rail.mat-drawer {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-3);
+  background: var(--color-surface-1);
+  box-shadow: var(--elev-3);
+  z-index: calc(var(--z-dock) - 1);
+}
+/* (Not `display: none`: it keeps its place in its lists.) */
+.rail.mat-drawer[inert] {
+  visibility: hidden;
+}
+.mat-drawer-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 12px;
+  border-bottom: 1px solid var(--color-line);
+}
+.mat-drawer-head h2 {
+  margin: 0;
+  font-size: var(--text-md);
+}
+.mat-drawer .iconbtn {
+  width: 44px;
+  height: 44px;
+}
+.mat-drawer .study-rail {
+  position: static;
+  flex: 1;
+  min-height: 0;
+  border-bottom: 0;
+  overflow: hidden auto;
+}
+/* One long page of it, but for the list of decisions: `.study-rail` scrolls, not the panel in it. */
+.mat-drawer .rail-sec-body {
+  flex: none;
+}
+.mat-drawer .watch {
+  height: auto;
+  overflow: visible;
+}
+.mat-drawer .watch-detail {
+  max-height: none;
+}
+.mat-drawer .watch-list-wrap {
+  flex: none;
+}
+.mat-drawer .watch-list {
+  max-height: 264px;
+}
+/* On the plate. */
+.mat-drawer .on-plate {
+  display: none;
+}
+/* Skip and the pace in one row: the reason under them is in sight at once. */
+.mat-drawer .watch-head {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.mat-drawer :is(.watch-title, .watch-status) {
+  flex: 1 0 100%;
+}
+.mat-drawer .watch-controls:has(.on-plate) .btn {
+  padding: 0 7px;
+  font-size: 13px;
+}
+.mat-drawer .watch-pace {
+  gap: 4px;
+}
+
+/* A finger's sizes. */
+.mat-drawer :is(.btn, .linkbtn, .seg) {
+  min-width: 44px;
+  min-height: 44px;
+}
+.mat-drawer .watch-row {
+  align-items: center;
+  min-height: 44px;
+}
+.mat-drawer .watch-only {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.mat-drawer .watch-hand-head {
+  align-items: center;
+}
+/* (Under 16 px an iPad zooms the page in on the field.) */
+.mat-drawer textarea.input {
+  height: auto;
+  padding: 8px 10px;
+  font-size: 16px;
+}
+
+.play .mat-reasons {
+  min-width: 0;
+  padding: 0 8px;
+}
+/* The move and its reason, a line each; upright they share one. */
+.mat-last-text > :is(.mat-move, .mat-why) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mat-last-text > .mat-move {
+  font-weight: var(--weight-semibold);
+}
+.board.upright ~ .mat-plate .mat-last-text:has(> .mat-why) {
+  display: flex;
+  gap: 6px;
+}
+.board.upright ~ .mat-plate .mat-move {
+  flex: none;
+  max-width: 55%;
+}
+.board.upright ~ .mat-plate .mat-why {
+  min-width: 0;
+}

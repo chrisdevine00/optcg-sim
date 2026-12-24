@@ -3,7 +3,14 @@
  * rectangles from `layout.ts`. One tab stop per zone, in reading order (accessibility.md §3.1); the
  * zones are `role="group"` inside the `role="application"` board.
  */
-import type { CSSProperties, KeyboardEvent, MouseEvent, ReactNode, Ref } from 'react';
+import {
+  useRef,
+  type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import type { Card } from '@optcg/cards';
 import type { PlayerId, ProjectedView, ViewCard } from '@optcg/engine';
 import { CardFace } from '../../art/index.ts';
@@ -125,6 +132,8 @@ export function Board({ rootRef, ...b }: BoardProps) {
   const op = other(me);
   const roomy = L.density === 'roomy';
   const pm = L.arrangement === 'playmat';
+  /** Playmat mode: no rail, and zones with sizes of their own (matLayout.ts). */
+  const mat = !!L.mat;
   const ownersTurn = (p: PlayerId) => view.turn.activePlayer === p;
   const pos = new Map<string, Rect>();
 
@@ -145,9 +154,14 @@ export function Board({ rootRef, ...b }: BoardProps) {
           : 'your'
         : `${opponent(b.names)}’s`;
 
+  // Between a card and the next one, which may be rested and so fill its slot: a narrow gutter turns
+  // the numbers beside a card on their side; a wider one has them in the size that fits.
+  const tagRoom = (L.slot - L.card.w) / 2 + L.gap + L.tagGutter;
+  const tagSize = Math.min(14, Math.floor(tagRoom / 4) - 1);
+
   const card = (
     c: ViewCard,
-    box: Rect,
+    slot: Rect,
     zone: 'leader' | 'characters' | 'stage' | 'hand',
     owner: PlayerId,
     zk: ZoneKey,
@@ -167,8 +181,11 @@ export function Board({ rootRef, ...b }: BoardProps) {
       ownersTurn: ownersTurn(owner),
       extra,
     });
-    const bw = c.rested && zone !== 'hand' ? size.h : size.w;
-    const bh = c.rested && zone !== 'hand' ? size.w : size.h;
+    const k = L.restScale ?? 1;
+    // The mat, upright: a rested card starts at its slot's left and fills its own gutter.
+    const box = L.restScale && c.rested && zone !== 'hand' ? { ...slot, w: size.h * k } : slot;
+    const bw = c.rested && zone !== 'hand' ? size.h * k : size.w;
+    const bh = c.rested && zone !== 'hand' ? size.w * k : size.h;
     pos.set(c.handle, { x: box.x + (box.w - bw) / 2, y: box.y + (box.h - bh) / 2, w: bw, h: bh });
     return (
       <BoardCard
@@ -177,6 +194,7 @@ export function Board({ rootRef, ...b }: BoardProps) {
         def={def}
         box={box}
         size={size}
+        restScale={L.restScale}
         style={style}
         className={more.className}
         roomy={roomy}
@@ -220,11 +238,11 @@ export function Board({ rootRef, ...b }: BoardProps) {
     const lifeN = z.life.length;
     const setupPhase = view.turn.phase === 'setup';
     let i = 0;
-    const tw = L.token.w;
-    const th = L.token.h;
+    const { w: tw, h: th } = R.don?.token ?? L.token;
     // Playmat: this side's DON!! deck and Trash are card-sized piles (the opponent's are smaller).
     const pile = R.pile ?? L.card;
     const pk = pile.w / L.card.w;
+    const donDeck = R.don?.deck ?? { w: tw * pk, h: th * pk };
     const labW = L.costLabelW;
     const inner = R.cost.w - labW - 6;
     const pitch = (n: number, w: number, gap: number) =>
@@ -239,7 +257,8 @@ export function Board({ rootRef, ...b }: BoardProps) {
     const xA = 6 + labA;
     const RH = R.cost.h;
     const sepW = roomy ? 34 : 26;
-    const givenRight = mine ? (roomy ? 14 : 10) : roomy ? 110 : 96;
+    // A thin row's "given" stays clear of the zone's label at the row's end; the mat's are both thin.
+    const givenRight = mine && !mat ? (roomy ? 14 : 10) : roomy ? 110 : 96;
     const givenW = (roomy ? 136 : 114) + givenRight;
     // Playmat: DON!! cards are the size of every other card and overlap like a spread of cards.
     // Both groups close up together when the row is short of room.
@@ -255,39 +274,58 @@ export function Board({ rootRef, ...b }: BoardProps) {
       : xA + Math.max(1, d.active) * (tw + 3) + sepW;
     // This player's row is a card high. The opponent's is short: their cards hang from under its
     // top edge, cut off by the row (board.md §3.4).
-    const ca = pm
+    // The mat, sideways: your cost area is a narrow box beside your Characters. Active DON!! stand
+    // over rested ones, each row with its count at the left, and "given" is the last line.
+    const narrow = mat && mine && R.cost.h >= th + tw;
+    const nGap = (RH - th - tw - 14) / 4;
+    const nX = 4 + labR;
+    const nStep = (n: number, w: number) =>
+      n <= 1 ? 0 : Math.min(w * 0.42, (R.cost.w - nX - 4 - w) / (n - 1));
+    const nRest = 2 * nGap + th;
+    const ca = narrow
       ? {
-          btn: { left: 3, top: 3, height: RH - 6, width: xR - (roomy ? 26 : 21) },
-          act: { left: 6, top: 0, width: labA, height: RH },
-          aTok: (k: number) => ({ left: xA + k * pA, top: RH - th }),
-          rest: { left: xR, top: 0, width: labR, height: RH },
-          rTok: (k: number) => ({
-            left: xR + labR + k * pR,
-            top: RH - tw - (mine ? (th - tw) / 2 : 0),
-          }),
-          given: { top: 0, height: RH, right: givenRight, left: 'auto' as const },
+          btn: { left: 2, top: 2, height: th + 2 * nGap - 4, width: R.cost.w - 4 },
+          act: { left: 6, top: nGap, width: labR, height: th },
+          aTok: (k: number) => ({ left: nX + k * nStep(d.active, tw), top: nGap }),
+          rest: { left: 6, top: nRest, width: labR, height: tw },
+          rTok: (k: number) => ({ left: nX + k * nStep(d.rested, th), top: nRest }),
+          given: { left: 6, top: nRest + tw + nGap },
         }
-      : {
-          btn: { top: aTop - 3, height: th + 6 },
-          act: { top: aTop, width: labW, height: th },
-          aTok: (k: number) => ({ left: labW + k * pitch(d.active, tw, 1), top: aTop }),
-          rest: { top: rTop - (roomy ? 4 : 3), width: labW, height: tw + (roomy ? 8 : 6) },
-          rTok: (k: number) => ({ left: labW + k * pitch(d.rested, th, 2), top: rTop }),
-          given: { top: gTop },
-        };
+      : pm
+        ? {
+            btn: { left: 3, top: 3, height: RH - 6, width: xR - (roomy ? 26 : 21) },
+            act: { left: 6, top: 0, width: labA, height: RH },
+            // (The mat's DON!! fit their thin row whole, so nothing hangs from its edge.)
+            aTok: (k: number) => ({ left: xA + k * pA, top: mat ? (RH - th) / 2 : RH - th }),
+            rest: { left: xR, top: 0, width: labR, height: RH },
+            rTok: (k: number) => ({
+              left: xR + labR + k * pR,
+              top: mat ? (RH - tw) / 2 : RH - tw - (mine ? (th - tw) / 2 : 0),
+            }),
+            given: { top: 0, height: RH, right: givenRight, left: 'auto' as const },
+          }
+        : {
+            btn: { top: aTop - 3, height: th + 6 },
+            act: { top: aTop, width: labW, height: th },
+            aTok: (k: number) => ({ left: labW + k * pitch(d.active, tw, 1), top: aTop }),
+            rest: { top: rTop - (roomy ? 4 : 3), width: labW, height: tw + (roomy ? 8 : 6) },
+            rTok: (k: number) => ({ left: labW + k * pitch(d.rested, th, 2), top: rTop }),
+            given: { top: gTop },
+          };
     // With a face-up card in the stack the tiles are card-sized, and the face-up cards fan on
     // their own wider step so each one's top strip (its name) stays readable; the backs stay in
     // a tight stack beneath them (review M4b-19).
     const upN = z.life.filter((lc) => lc.card).length;
     const anyUp = upN > 0;
     // Playmat: Life is a column of portrait cards (board.md §3.3); rows: landscape cards in a box.
-    const lifeBackH = pm ? L.card.h : anyUp ? L.card.w : Math.round(L.card.w * 0.92);
-    const lifeBackW = pm ? L.card.w : R.life.w - 8;
-    const lifeBackX = pm ? (R.life.w - L.card.w) / 2 : 4;
+    const lifeCard = R.lifeCard ?? L.card;
+    const lifeBackH = pm ? lifeCard.h : anyUp ? L.card.w : Math.round(L.card.w * 0.92);
+    const lifeBackW = pm ? lifeCard.w : R.life.w - 8;
+    const lifeBackX = pm ? (R.life.w - lifeCard.w) / 2 : 4;
     const stepFor = (n: number, want: number) =>
       n > 1 ? Math.min(want, (R.life.h - 8 - lifeBackH) / (n - 1)) : 0;
-    const lifeStep = stepFor(lifeN, pm ? L.card.h * 0.34 : L.card.w * 0.1);
-    const upStep = stepFor(upN, pm ? L.card.h * 0.34 : L.card.w * 0.34);
+    const lifeStep = stepFor(lifeN, pm ? lifeCard.h * 0.34 : L.card.w * 0.1);
+    const upStep = stepFor(upN, pm ? lifeCard.h * 0.34 : L.card.w * 0.34);
     const stackTop = (j: number, step: number) =>
       mine ? 4 + j * step : R.life.h - 4 - lifeBackH - j * step;
     const lifeTop = (k: number) => stackTop(k, lifeStep);
@@ -307,16 +345,16 @@ export function Board({ rootRef, ...b }: BoardProps) {
           <span
             className="tok faded"
             style={{
-              ...tok(tw * pk, th * pk),
-              left: (R.donDeck.w - tw * pk) / 2 - 3,
+              ...tok(donDeck.w, donDeck.h),
+              left: (R.donDeck.w - donDeck.w) / 2 - 3,
               top: pm ? -3 : 6,
             }}
           />
           <span
             className="tok"
             style={{
-              ...tok(tw * pk, th * pk),
-              left: (R.donDeck.w - tw * pk) / 2,
+              ...tok(donDeck.w, donDeck.h),
+              left: (R.donDeck.w - donDeck.w) / 2,
               top: pm ? 0 : 10,
             }}
           />
@@ -330,7 +368,7 @@ export function Board({ rootRef, ...b }: BoardProps) {
     items.push(
       <div
         key="ca"
-        className={`z costarea ${pm ? 'pm' : ''}`}
+        className={`z costarea ${pm ? 'pm' : ''}${narrow ? ' narrow' : ''}`}
         data-zid={mine ? 'costArea' : undefined}
         style={rect(R.cost)}
       >
@@ -360,7 +398,7 @@ export function Board({ rootRef, ...b }: BoardProps) {
           <b className="dn">{d.active}</b>
           <span>active</span>
         </span>
-        {pm && (
+        {pm && !narrow && (
           <span className="ca-sep" style={{ left: xR - (roomy ? 12 : 9) }} aria-hidden="true" />
         )}
         <span className="dl rest" style={ca.rest} aria-hidden="true">
@@ -372,7 +410,7 @@ export function Board({ rootRef, ...b }: BoardProps) {
           </b>
           <span>rested</span>
         </span>
-        <span className={`ca-toks ${mine ? '' : 'clip'}`} aria-hidden="true">
+        <span className={`ca-toks ${mine || mat ? '' : 'clip'}`} aria-hidden="true">
           {Array.from({ length: d.active }, (_, k) => (
             <span
               key={`a${k}`}
@@ -397,7 +435,7 @@ export function Board({ rootRef, ...b }: BoardProps) {
         <button type="button" className="dl given" style={ca.given} {...item(zk, i++)}>
           <span className="sr-only">{`${d.rested} rested DON!!, ${d.given} given to cards`}</span>
           <span className="vis" aria-hidden="true">
-            {d.given ? `+${d.given} given to cards` : 'none given'}
+            {d.given ? `+${d.given} given${narrow ? '' : ' to cards'}` : 'none given'}
           </span>
         </button>
         {mine && b.donMode && <span className="cchip don below-zone">◆ Giving DON!!</span>}
@@ -501,7 +539,7 @@ export function Board({ rootRef, ...b }: BoardProps) {
           view={lc}
           def={def}
           box={upBox}
-          size={L.card}
+          size={lifeCard}
           roomy={roomy}
           label={label}
           zone="life"
@@ -601,6 +639,7 @@ export function Board({ rootRef, ...b }: BoardProps) {
         type="button"
         className="z trash"
         data-zid={mine ? 'trash' : undefined}
+        data-hold={mat ? trashTop?.handle : undefined}
         style={rect(R.trash)}
         aria-haspopup="dialog"
         onClick={() => b.onTrash(p)}
@@ -672,31 +711,47 @@ export function Board({ rootRef, ...b }: BoardProps) {
   // ---------------- Hands ----------------
   const oppHand = view.zones[op].hand;
   const handZ = view.zones[me].hand;
+  /** What pressed the hidden hand last. */
+  const veilPress = useRef('');
   const H = L.hand;
   const cw = L.card.w;
   // Playmat: the hand is held like a fan (owner, 2026-12-02): cards overlap a little, tilt away from
   // the middle and sit on a shallow arc. Rows: side by side, as before.
-  const handStep = pm ? Math.round(cw * 0.84) : cw + 8;
+  // The mat, upright, shows the hand whole: side by side too.
+  const fanned = pm && L.peek;
+  const handStep = fanned ? Math.round(cw * 0.84) : cw + 8;
   // The "Spread hand" button sits at the hand's left end, under the DON!! deck. The hand starts to
   // its right, with room for a tilted card's corner: a card under the button could not be pressed.
+  // A hand that shows whole needs none until its cards overlap; then the button is at the end of
+  // your cost row, so it takes no width from the hand.
+  const handOver = pm && !L.peek && handZ.length * cw > H.w;
+  // (On the mat a finger's height, up from the window's edge.)
+  const handOutH = Math.max(mat ? 44 : 24, H.h - 4);
   const handOutBtn =
-    !!b.onHandOut && pm && b.spread?.kind !== 'hand' && b.handHidden === 'none' && handZ.length > 0
-      ? {
-          left: L.me.donDeck.x - (cw + 8 - L.me.donDeck.w) / 2,
-          top: H.y + 2,
-          width: cw + 8,
-          height: Math.max(24, H.h - 4),
-        }
+    !!b.onHandOut &&
+    (fanned || handOver) &&
+    b.spread?.kind !== 'hand' &&
+    b.handHidden === 'none' &&
+    handZ.length > 0
+      ? handOver
+        ? rect(costEnd(L))
+        : {
+            left: L.me.donDeck.x - (cw + 8 - L.me.donDeck.w) / 2,
+            top: mat ? H.y + H.h - 2 - handOutH : H.y + 2,
+            width: cw + 8,
+            height: handOutH,
+          }
       : null;
   // A fanned card turns about its foot by up to 9 degrees, so its top corner reaches left by
   // about 0.16 of its height.
-  const handLeft = handOutBtn
-    ? Math.max(H.x, handOutBtn.left + handOutBtn.width + 6 + Math.ceil(L.card.h * 0.17))
-    : H.x;
+  const handLeft =
+    handOutBtn && fanned
+      ? Math.max(H.x, handOutBtn.left + handOutBtn.width + 6 + Math.ceil(L.card.h * 0.17))
+      : H.x;
   const handRoom = H.x + H.w - handLeft;
   const handPitch = Math.min(handStep, (handRoom - cw) / Math.max(1, handZ.length - 1));
   const fan = (i: number): CSSProperties => {
-    if (!pm) return {};
+    if (!fanned) return {};
     const t = handZ.length > 1 ? (i - (handZ.length - 1) / 2) / ((handZ.length - 1) / 2) : 0;
     const spread = Math.min(9, 1.6 * (handZ.length - 1));
     return {
@@ -769,12 +824,18 @@ export function Board({ rootRef, ...b }: BoardProps) {
   return (
     <div
       ref={rootRef}
-      className={`board ${roomy ? 'roomy' : 'compact'} ${pm ? 'playmat' : 'rows'}${L.rail.stacked ? ' stacked' : ''}`}
+      className={`board ${roomy ? 'roomy' : 'compact'} ${pm ? 'playmat' : 'rows'}${mat ? ' mat' : ''}${mat && tagSize >= 11 ? ' wide-tags' : ''}${L.restScale ? ' upright' : ''}${L.rail.stacked ? ' stacked' : ''}`}
       role="application"
       aria-roledescription="game board"
       aria-label={b.label}
       data-phase={view.battle ? 'battle' : view.turn.phase}
-      style={{ width: L.boardW, height: L.H }}
+      style={{
+        width: L.boardW,
+        height: L.H,
+        ...(mat
+          ? { ['--tag-size' as string]: `${tagSize}px`, ['--tag-room' as string]: `${tagRoom}px` }
+          : {}),
+      }}
     >
       {!view.result && (
         <div
@@ -792,7 +853,11 @@ export function Board({ rootRef, ...b }: BoardProps) {
                 <span className={`pml ${k ? 'tr' : 'br'}`}>Character area</span>
               </span>
               <span className="pmz" style={rect(R.cost)}>
-                <span className={`pml ${k ? 'tr' : 'br'}`}>Cost area</span>
+                {/* (Your narrow box on the mat has no room for the words; the button at the end of
+                    a thin row takes their place.) */}
+                {!(mat && k && (L.peek || handOver)) && (
+                  <span className={`pml ${k ? 'tr' : 'br'}`}>Cost area</span>
+                )}
               </span>
               <span className="pmz" style={rect(R.life)} />
             </span>
@@ -851,24 +916,37 @@ export function Board({ rootRef, ...b }: BoardProps) {
         data-zone="mid"
         style={rect(L.mid)}
       >
-        <button
-          type="button"
-          className="mid-left"
-          title={b.oppActivity || undefined}
-          {...item('mid', 1)}
+        {/* On the mat the plate (MatPlate) has the last move at the left and End turn at the right. */}
+        {!mat && (
+          <button
+            type="button"
+            className="mid-left"
+            title={b.oppActivity || undefined}
+            {...item('mid', 1)}
+          >
+            <span className="sr-only">{b.oppActivity || 'No opponent activity'}</span>
+            <span className="vis" aria-hidden="true">
+              {b.oppThinking && <span className="think-dot" aria-hidden="true" />}
+              {b.oppActivity}
+            </span>
+          </button>
+        )}
+        <div
+          className="mid-centre"
+          style={{
+            left: L.midCentre.x - L.mid.x,
+            width: L.midCentre.w,
+            // (Less the band's border, or it would run 1 px into the last move under it.)
+            ...(mat ? { bottom: 'auto', height: L.midCentre.h - 1 } : {}),
+          }}
         >
-          <span className="sr-only">{b.oppActivity || 'No opponent activity'}</span>
-          <span className="vis" aria-hidden="true">
-            {b.oppThinking && <span className="think-dot" aria-hidden="true" />}
-            {b.oppActivity}
-          </span>
-        </button>
-        <div className="mid-centre" style={{ left: L.midCentre.x - L.mid.x, width: L.midCentre.w }}>
           {b.midline}
         </div>
-        <span className={`mid-right ${b.nextMine ? 'you' : 'opp'}`} data-testid="mid-next">
-          <span className="vis">{b.next}</span>
-        </span>
+        {!mat && (
+          <span className={`mid-right ${b.nextMine ? 'you' : 'opp'}`} data-testid="mid-next">
+            <span className="vis">{b.next}</span>
+          </span>
+        )}
       </div>
       {/* 5–6. You */}
       {b.mulligan ? (
@@ -884,7 +962,7 @@ export function Board({ rootRef, ...b }: BoardProps) {
       {leaderRow(me, L.me, 'my-row')}
       {/* 7. Your hand */}
       <div
-        className={`zone hand ${L.peek ? 'peek' : ''} ${pm ? 'fan' : ''}`}
+        className={`zone hand ${L.peek ? 'peek' : ''} ${fanned ? 'fan' : ''}`}
         style={{
           ['--hand-lift' as string]: `${pm ? -Math.round((1 - PLAYMAT_HAND_PEEK) * 100) - 2 : -42}%`,
         }}
@@ -903,15 +981,17 @@ export function Board({ rootRef, ...b }: BoardProps) {
                 : b.handHidden === 'hold'
                   ? (e) => {
                       // Touch and pen: a tap shows the hand until "Hide my hand" (M3-32); a
-                      // mouse holds instead (pointerdown below). Keyboard: Enter or Space.
-                      const t = (e.nativeEvent as PointerEvent).pointerType;
-                      if (t !== 'mouse') b.onRevealSticky();
+                      // mouse holds instead (pointerdown below). Keyboard: Enter or Space. What
+                      // came down says which: Safari on an iPad calls the click of a finger's tap
+                      // a mouse's.
+                      if (e.detail === 0 || veilPress.current !== 'mouse') b.onRevealSticky();
                     }
                   : undefined
             }
             onPointerDown={
               b.handHidden === 'hold'
                 ? (e) => {
+                    veilPress.current = e.pointerType;
                     if (e.pointerType !== 'mouse') return;
                     e.preventDefault();
                     b.onRevealStart(e.pointerId);
@@ -921,9 +1001,15 @@ export function Board({ rootRef, ...b }: BoardProps) {
             onContextMenu={(e) => e.preventDefault()}
             {...item('hand', 0)}
           >
-            {b.handHidden === 'hold'
-              ? `${b.names.player[me]}’s hand is hidden. ${b.names.player[me]}: tap here to show it (or hold R, or press and hold with a mouse).`
-              : `${b.names.player[me]}’s hand is hidden. ${b.names.player[me]}: press Space or click to show it.`}
+            <span>
+              {b.names.player[me]}’s hand is hidden. {b.names.player[me]}: tap here to show it
+              <span className="by-key">
+                {b.handHidden === 'hold'
+                  ? ' (or hold R, or press and hold with a mouse)'
+                  : ' (or press Space)'}
+              </span>
+              .
+            </span>
           </button>
         ) : b.mulligan ? (
           <button type="button" className="hand-veil plain" style={rect(H)} {...item('hand', 0)}>
@@ -1055,7 +1141,8 @@ export function Board({ rootRef, ...b }: BoardProps) {
         <button
           type="button"
           className="spread-back btn primary"
-          style={{ left: L.axis, top: L.mid.y + L.mid.h + 8 }}
+          // (On the mat, over the opponent's side: yours has its card bars there.)
+          style={{ left: L.axis, top: mat ? L.mid.y - 52 : L.mid.y + L.mid.h + 8 }}
           onClick={b.spreadBack.onClick}
         >
           {b.spreadBack.label}
@@ -1066,7 +1153,8 @@ export function Board({ rootRef, ...b }: BoardProps) {
       {b.banner && (
         <div
           className="banner"
-          style={{ left: L.mid.x, top: L.mid.y, width: L.mid.w, height: L.mid.h }}
+          // (On the mat, clear of Rewind and End turn.)
+          style={rect(L.mat?.plate ?? L.mid)}
           role="presentation"
         >
           {b.banner}
@@ -1119,6 +1207,12 @@ function leaderName(view: ProjectedView, p: PlayerId, cards: ReadonlyMap<string,
 const n = (k: number, word: string) => `${k} ${word}${k === 1 ? '' : 's'}`;
 const rect = (r: Rect) => ({ left: r.x, top: r.y, width: r.w, height: r.h });
 const tok = (w: number, h: number) => ({ width: w, height: h });
+/** The end of your thin cost row on the mat: where "Spread hand" goes when the hand overlaps. */
+const costEnd = (L: Layout): Rect => {
+  const c = L.me.cost;
+  const h = Math.max(44, c.h - 8);
+  return { x: c.x + c.w - 92, y: c.y + (c.h - h) / 2, w: 88, h };
+};
 const turnbar = (L: Layout, mine: boolean) => {
   const top = mine ? L.mid.y + L.mid.h / 2 : 0;
   const bottom = mine ? L.H : L.mid.y + L.mid.h / 2;

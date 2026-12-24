@@ -5,18 +5,26 @@
  * (§2.2): the only unprompted signals are badges, and a polite line for a feature the player has
  * switched on.
  */
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { useEffect, useRef, type ComponentProps } from 'react';
 import type { G } from '../game/ui.ts';
+import { lazyPiece } from '../piece.tsx';
 import type { CoachTab } from './profile.ts';
 import { lethalBadge, type Badge } from './badge.ts';
+import type { CoachSections } from './CoachSections.tsx';
 import { HintBody } from './HintSection.tsx';
 import { tempoBadge } from './tempo.ts';
 import './coach.css';
 
 // Fetched once, as this module loads with the board; see CoachSections.tsx.
 let sectionsLoad: Promise<typeof import('./CoachSections.tsx')> | null = null;
-const loadSections = () => (sectionsLoad ??= import('./CoachSections.tsx'));
-const Sections = lazy(() => loadSections().then((m) => ({ default: m.CoachSections })));
+const loadSections = () =>
+  (sectionsLoad ??= import('./CoachSections.tsx').catch((e: unknown) => {
+    sectionsLoad = null; // The next one asks again.
+    throw e;
+  }));
+const Sections = lazyPiece<ComponentProps<typeof CoachSections>>(() =>
+  loadSections().then((m) => ({ default: m.CoachSections })),
+);
 // Start the fetch now, not on the first click.
 void loadSections().catch(() => undefined);
 
@@ -267,9 +275,17 @@ export function CoachPanel({
               <p className="subtle">The hint is for games against the AI.</p>
             )
           ) : (
-            <Suspense fallback={null}>
-              <Sections g={g} tab={tab} resultRef={resultRef} onWhy={onWhy} />
-            </Suspense>
+            <Sections
+              props={{ g, tab, resultRef, onWhy }}
+              failed={(again) => (
+                <p role="alert">
+                  The coach did not load.{' '}
+                  <button type="button" className="linkbtn" onClick={again}>
+                    Try again
+                  </button>
+                </p>
+              )}
+            />
           )}
         </div>
       )}

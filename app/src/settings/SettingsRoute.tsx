@@ -48,6 +48,7 @@ import {
   useFx,
 } from '../art/index.ts';
 import { setHintOutlines, useHintOutlines } from '../art/hintOutlines.ts';
+import { setPlaymatMode, usePlaymatMode } from '../art/playmatMode.ts';
 import { MainDeckSetting } from '../decks/MainDeckControls.tsx';
 import { OfflineLine } from '../shell/OfflineLine.tsx';
 import { DataSection } from './DataSection.tsx';
@@ -73,7 +74,8 @@ function when(log: TutorialTimingLog): string {
     : d.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 }
 
-export default function SettingsRoute() {
+/** `inGame`: shown over a game (its menu), so it has no page of its own and no way off it. */
+export default function SettingsRoute({ inGame = false }: { inGame?: boolean }) {
   const [store] = useState(timingStore);
   const [profile, setProfile] = useState<CoachProfile>(loadProfile);
   const [runs, setRuns] = useState<TutorialTimingLog[]>(() => store.load());
@@ -109,22 +111,25 @@ export default function SettingsRoute() {
     setSaid(`Deleted the run of ${when(log)}.`);
   };
 
+  const Page = inGame ? 'div' : 'main';
   return (
-    <main className="page settings" id="main">
-      <h1>Settings</h1>
+    <Page className={inGame ? 'settings' : 'page settings'} id={inGame ? undefined : 'main'}>
+      {!inGame && <h1>Settings</h1>}
       <p className="lede">
         Stored in this browser only. Changes apply at once and to the next game you start.
       </p>
       <OfflineLine />
 
-      <nav aria-label="Settings sections" className="set-jump">
-        <a href="#set-handson">Playing</a>
-        <a href="#set-cards">Look</a>
-        <a href="#set-coach">Coach</a>
-        <a href="#set-main">Main deck</a>
-        <a href="#set-data">Your data</a>
-        <a href="#set-about">About</a>
-      </nav>
+      {!inGame && (
+        <nav aria-label="Settings sections" className="set-jump">
+          <a href="#set-handson">Playing</a>
+          <a href="#set-cards">Look</a>
+          <a href="#set-coach">Coach</a>
+          <a href="#set-main">Main deck</a>
+          <a href="#set-data">Your data</a>
+          <a href="#set-about">About</a>
+        </nav>
+      )}
 
       <HandsOnSection say={setSaid} />
 
@@ -480,28 +485,31 @@ export default function SettingsRoute() {
         )}
       </section>
 
-      <section aria-labelledby="set-about">
-        <h2 id="set-about">About</h2>
-        <p>
-          <Link to="/about">About OPTCG Sim: version, credits, licenses and privacy</Link>
-        </p>
-      </section>
+      {!inGame && (
+        <section aria-labelledby="set-about">
+          <h2 id="set-about">About</h2>
+          <p>
+            <Link to="/about">About OPTCG Sim: version, credits, licenses and privacy</Link>
+          </p>
+        </section>
+      )}
 
       <p className="sr-only" role="status" aria-live="polite" data-testid="settings-status">
         {said}
       </p>
-    </main>
+    </Page>
   );
 }
 
 /**
- * The hands-on table (owner, 2026-12-07): the table's bookkeeping done by hand, group by group.
- * Games against the AI only; it can also be switched from the game's menu.
+ * The hands-on table (owner, 2026-12-07): the table's bookkeeping done by hand, group by group,
+ * for games against the AI only; and playmat mode. Both can also be switched from the game's menu.
  */
 function HandsOnSection({ say }: { say: (t: string) => void }) {
   const h = useHandsOn();
   const mode = tableModeOf(h);
   const [custom, setCustom] = useState(mode === 'custom');
+  const mat = usePlaymatMode();
   return (
     <section aria-labelledby="set-handson">
       <h2 id="set-handson">Playing</h2>
@@ -560,6 +568,29 @@ function HandsOnSection({ say }: { say: (t: string) => void }) {
           ))}
         </fieldset>
       )}
+      <fieldset className="set-faces" aria-describedby="set-mat-hint">
+        <legend>Playmat mode</legend>
+        <p id="set-mat-hint" className="subtle">
+          The board fills the screen, with no side panel, for playing by touch. The log and the menu
+          are a tap away; the coach is off.
+        </p>
+        <div className="set-seg">
+          {[true, false].map((v) => (
+            <label key={String(v)}>
+              <input
+                type="radio"
+                name="set-mat"
+                checked={mat === v}
+                onChange={() => {
+                  setPlaymatMode(v);
+                  say(`Playmat mode: ${v ? 'On' : 'Off'}.`);
+                }}
+              />
+              {v ? 'On' : 'Off'}
+            </label>
+          ))}
+        </div>
+      </fieldset>
     </section>
   );
 }

@@ -166,6 +166,15 @@ export default defineConfig(({ mode }) => ({
     sourcemap: true,
     // The manifest lets scripts/bundle-budget.ts measure the initial JS (PROMPT.md: under 300 KB gzipped).
     manifest: true,
+    // The parts of a running game that load on demand (src/play/piece.tsx) are only imported, not also
+    // preloaded: Safari answers every later import of a file from its failed preload, so "Try again"
+    // would never work there.
+    modulePreload: {
+      resolveDependencies: (file, deps) =>
+        /\/(Dialogs|MatPlate|CoachSections|SettingsRoute)-[^/]*\.js$/.test(file)
+          ? deps.filter((d) => d.endsWith('.css'))
+          : deps,
+    },
     rolldownOptions: {
       output: {
         // M10 WP2: one initial file. Left alone, Rolldown hoists React's jsx-runtime (shared by every lazy

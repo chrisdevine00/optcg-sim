@@ -115,6 +115,8 @@ disclaimer the rail shows lives here as its last line (C15 needs it visible some
 - A per-preference localStorage setting following `app/src/art/hintOutlines.ts`'s pattern.
 - Default: on when the device is a touch iPad (`navigator.maxTouchPoints > 0` and the short
   screen side ≥ 700 px, as `useTabletPortraitFit` already decides); off elsewhere.
+  *Correction, 2026-12-23:* as built, the main pointer must also not be a mouse, except on an iPad, so
+  touch laptops are off; large Android tablets are on (DECISIONS 2026-12-23).
 - Shown in Settings (`SettingsRoute.tsx`) and in the ≡ menu; changing it in a game re-lays the
   board at once, with no reload and no change to the game state.
 

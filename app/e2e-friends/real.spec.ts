@@ -4,6 +4,7 @@
  */
 import { expect, test, type Browser } from '@playwright/test';
 import { showCards } from '../e2e/game-support.ts';
+import { SIDEWAYS, UPRIGHT } from '../e2e/support/mat.ts';
 import { expectNothingHidden } from './hidden.ts';
 import { Player, playOn, whoseMove, type Storage } from './player.ts';
 import { CONTROL_PORT } from './ports.ts';
@@ -25,22 +26,41 @@ test.afterEach(async () => {
   expect(problems).toEqual([]);
 });
 
-async function open(browser: Browser, name: string, storage?: Storage): Promise<Player> {
-  const player = await Player.open(browser, name, storage);
+type Size = Parameters<typeof Player.open>[3];
+async function open(
+  browser: Browser,
+  name: string,
+  storage?: Storage,
+  mat?: Size,
+): Promise<Player> {
+  const player = await Player.open(browser, name, storage, mat);
   players.push(player);
   return player;
 }
 /** Two new people in the group. */
-async function join(browser: Browser, a: string, b: string): Promise<[Player, Player]> {
-  const two: [Player, Player] = [await open(browser, a), await open(browser, b)];
+async function join(
+  browser: Browser,
+  a: string,
+  b: string,
+  [matA, matB]: Size[] = [],
+): Promise<[Player, Player]> {
+  const two: [Player, Player] = [
+    await open(browser, a, undefined, matA),
+    await open(browser, b, undefined, matB),
+  ];
   for (const p of two) await p.join(secret);
   return two;
 }
 const ROCKS = /^Play this deck: Rocks\.D\.Xebec/;
 /** Has no card that the other one has. */
 const FRANKY = /^Play this deck: Franky/;
-async function start(browser: Browser, a: string, b: string): Promise<[Player, Player]> {
-  const two = await join(browser, a, b);
+async function start(
+  browser: Browser,
+  a: string,
+  b: string,
+  mats?: Size[],
+): Promise<[Player, Player]> {
+  const two = await join(browser, a, b, mats);
   const [ana, ben] = two;
   await ana.challenge(ben);
   await ana.pick(ROCKS);
@@ -59,6 +79,27 @@ const deckOf = (p: Player) => {
   return 'setup' in start ? start.setup.decks[p.now!.seat] : null;
 };
 const leave = (p: Player) => p.button('Leave').click();
+
+test('a whole game in playmat mode, one player sideways and one upright', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const two = await start(browser, 'Mia', 'Tom', [SIDEWAYS, UPRIGHT]);
+  await playOn(two, {}, async (n) => {
+    if (n % 4 === 0) await Promise.all(two.map((p) => p.look()));
+  });
+  const { result, reason } = two[0].over!;
+  expect(reason).toBe('rules');
+  if (!('winner' in result)) throw new Error('nobody won');
+  for (const p of two) {
+    await expect(p.decision()).toHaveClass(/floating/);
+    await expect(p.decision()).toContainText(
+      result.winner === p.now!.seat ? 'You win' : 'You lose',
+    );
+    expect(refusals(p)).toEqual([]);
+    expectNothingHidden(p);
+  }
+  await leave(two[0]);
+  await expect(two[0].page).toHaveURL(/\/friends$/);
+});
 
 test('a whole game, its end, and a rematch', async ({ browser }) => {
   test.setTimeout(240_000);

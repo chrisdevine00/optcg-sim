@@ -13,6 +13,43 @@ export const DISCLAIMER =
   DISCLAIMER_SHORT +
   ' One Piece and all card names, text and art belong to their respective owners.';
 
+export function toggleFullscreen() {
+  if (document.fullscreenElement) void document.exitFullscreen();
+  else void document.documentElement.requestFullscreen?.().catch(() => undefined);
+}
+
+/** The game's chips: rewound, and a practice puzzle's state. */
+export function GameChips({
+  rewound,
+  puzzle,
+}: {
+  rewound: boolean;
+  /** A lethal puzzle from a review flag: its chip text ("Practice", "Solved"). */
+  puzzle?: string | null | undefined;
+}) {
+  return (
+    <>
+      {rewound && (
+        <span
+          className="chip outline"
+          title="This game was rewound: it won’t count in your win rate"
+        >
+          Rewound
+        </span>
+      )}
+      {puzzle && (
+        <span
+          className="chip outline"
+          data-testid="puzzle-chip"
+          title="A lethal puzzle cut from your game: win this turn. Home goes back to the review."
+        >
+          {puzzle}
+        </span>
+      )}
+    </>
+  );
+}
+
 export function RailHeader({
   top,
   height,
@@ -21,7 +58,6 @@ export function RailHeader({
   myTurn,
   onMenu,
   menuOpen,
-  onFullscreen,
   onHome,
   rewound,
   puzzle,
@@ -31,35 +67,17 @@ export function RailHeader({
   noticeH: number;
   turnChip: string;
   myTurn: boolean;
-  onMenu: () => void;
+  onMenu: (button: HTMLElement) => void;
   menuOpen: boolean;
-  onFullscreen: () => void;
   onHome: () => void;
   rewound: boolean;
-  /** A lethal puzzle from a review flag: its chip text ("Practice", "Solved"). */
   puzzle?: string | null;
 }) {
   return (
     <div className="rail-top" style={{ top, height: height + noticeH }}>
       <div className="rail-head" style={{ height }}>
         <span className={`chip turn-chip ${myTurn ? 'you' : 'opp'}`}>{turnChip}</span>
-        {rewound && (
-          <span
-            className="chip outline"
-            title="This game was rewound: it won’t count in your win rate"
-          >
-            Rewound
-          </span>
-        )}
-        {puzzle && (
-          <span
-            className="chip outline"
-            data-testid="puzzle-chip"
-            title="A lethal puzzle cut from your game: win this turn. Home goes back to the review."
-          >
-            {puzzle}
-          </span>
-        )}
+        <GameChips rewound={rewound} puzzle={puzzle} />
         <span className="spacer" />
         <button
           type="button"
@@ -68,7 +86,7 @@ export function RailHeader({
           title="Game menu"
           aria-haspopup="menu"
           aria-expanded={menuOpen}
-          onClick={onMenu}
+          onClick={(e) => onMenu(e.currentTarget)}
         >
           ≡
         </button>
@@ -77,7 +95,7 @@ export function RailHeader({
           className="iconbtn"
           aria-label="Fullscreen"
           title="Fullscreen"
-          onClick={onFullscreen}
+          onClick={toggleFullscreen}
         >
           ⤢
         </button>
@@ -136,9 +154,7 @@ export function SectionButton({
 export function GameLog({
   top,
   height,
-  minimized,
-  onMinimize,
-  onRemove,
+  section = null,
   lines,
   names,
   ticker,
@@ -150,10 +166,8 @@ export function GameLog({
 }: {
   top: number;
   height: number;
-  /** Its title bar only. */
-  minimized: boolean;
-  onMinimize: () => void;
-  onRemove: () => void;
+  /** As a section of the side panel, which the mat does not have. `minimized`: its title bar only. */
+  section?: { minimized: boolean; onMinimize: () => void; onRemove: () => void } | null;
   lines: LogLine[];
   names: Names;
   ticker: boolean;
@@ -164,6 +178,7 @@ export function GameLog({
   hasWhy?: (index: number) => boolean;
   onWhy?: (index: number) => void;
 }) {
+  const minimized = !!section?.minimized;
   const ref = useRef<HTMLDivElement>(null);
   const [follow, setFollow] = useState(true);
   const [seen, setSeen] = useState(lines.length);
@@ -183,16 +198,20 @@ export function GameLog({
       {(!ticker || minimized) && (
         <div className="log-head">
           <h2>Event log {!minimized && <span className="subtle">newest at bottom</span>}</h2>
-          <SectionButton name="event log" open={!minimized} onClick={onMinimize} />
-          <button
-            type="button"
-            className="sec-btn"
-            aria-label="Remove the event log"
-            title="Remove the event log (the game menu brings it back)"
-            onClick={onRemove}
-          >
-            ✕
-          </button>
+          {section && (
+            <>
+              <SectionButton name="event log" open={!minimized} onClick={section.onMinimize} />
+              <button
+                type="button"
+                className="sec-btn"
+                aria-label="Remove the event log"
+                title="Remove the event log (the game menu brings it back)"
+                onClick={section.onRemove}
+              >
+                ✕
+              </button>
+            </>
+          )}
         </div>
       )}
       <div

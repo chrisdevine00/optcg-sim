@@ -1,0 +1,150 @@
+/* Playmat mode's menu, log and dialogs: loaded with them, and sized for a finger. */
+.mat-switch {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--color-line);
+}
+.mat-switch p {
+  margin: 0;
+  padding: 0 6px 4px;
+  color: var(--color-warning-text);
+}
+.popmenu .mat-knob {
+  margin-left: auto;
+  padding: 0 10px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
+}
+.popmenu [aria-checked='true'] > .mat-knob {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: var(--weight-semibold);
+}
+@media (pointer: coarse) {
+  .popmenu .mat-switch .mi {
+    min-height: 44px;
+  }
+}
+.game-menu.on-mat {
+  width: 300px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.game-menu.on-mat .mi {
+  min-height: 44px;
+  font-size: var(--text-md);
+}
+.game-menu .menu-notice {
+  margin: 4px 0 0;
+  padding: 8px 6px 2px;
+  border-top: 1px solid var(--color-line);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-muted);
+}
+
+.modal.mat-log {
+  box-sizing: border-box;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+}
+.modal.mat-log::backdrop {
+  background: transparent;
+}
+.mat-log .modal-head {
+  box-sizing: border-box;
+  height: 48px;
+  padding: 0 2px 0 12px;
+}
+.mat-log .modal-body {
+  position: relative;
+  padding: 0;
+}
+/* The popover's own title says it. */
+.mat-log .log-head {
+  display: none;
+}
+.mat-log .log {
+  border-bottom: 0;
+}
+.mat-log .log-rw {
+  min-width: 44px;
+  height: 44px;
+  font-size: 16px;
+}
+.mat-log .log-new {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 16px;
+}
+
+.modal.game-settings {
+  /* As wide as its text (68ch), so no strip is left beside it. */
+  width: min(600px, 92vw);
+  max-height: 86dvh;
+}
+.game-settings .settings section {
+  max-width: none;
+}
+.game-settings .modal-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-surface-2);
+}
+
+.board.mat ~ .modal .rewind-opt {
+  justify-content: flex-start;
+}
+.board.mat ~ .trash-viewer .trash-list .linkbtn {
+  min-height: 44px;
+  padding-right: 12px;
+}
+.board.mat ~ .game-settings :is(.set-seg label, .set-check label, select, input[type='file']) {
+  min-height: 44px;
+}
+/* (`.input` sets its own height.) */
+.board.mat ~ .game-settings select.input,
+.board.mat ~ .game-settings input[type='file']::file-selector-button {
+  height: 44px;
+}
+.board.mat ~ .game-settings summary {
+  min-height: 44px;
+  line-height: 44px;
+}
+.board.mat ~ .game-settings .set-check label {
+  display: flex;
+  align-items: center;
+}
+/* The mark keeps its size; the finger gets 44 px around it, in line with its label. */
+.board.mat ~ .game-settings .set-check input {
+  position: relative;
+  margin: 12px 4px 0 12px;
+}
+.board.mat ~ .game-settings .set-check input::after {
+  content: '';
+  position: absolute;
+  inset: -14px;
+}
+
+.mat-pace {
+  display: grid;
+  grid-template-columns: 1fr 88px;
+  gap: 4px 6px;
+  align-items: center;
+  margin-top: 4px;
+  padding: 4px 6px 0;
+  border-top: 1px solid var(--color-line);
+}
+.mat-pace p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.mat-pace :is(.seg, .btn.big) {
+  min-width: 0;
+  min-height: 44px;
+}

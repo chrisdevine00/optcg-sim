@@ -27,7 +27,7 @@ const BUDGET = 100 * 1024;
  * a cap only with a DECISIONS entry that says what the route gained.
  */
 export const ROUTE_CAPS: Record<string, number> = {
-  Play: 218 * 1024,
+  Play: 224 * 1024,
 };
 
 const dist = join(import.meta.dirname, '../app/dist');

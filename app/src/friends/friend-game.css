@@ -6,6 +6,26 @@
 .friend-game[data-slow] :is(.dec-foot, .actionbar) {
   opacity: 0.55;
 }
+.friend-game[data-slow] .mat-end {
+  opacity: 0.55;
+}
+/* On the mat: a note at the midline, as wide as its words. Empty, there is nothing to see. */
+.mat-toast.friend-note {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+}
+.friend-note:has(> [data-empty]) {
+  border: 0;
+  box-shadow: none;
+}
+.friend-note .friend-banner {
+  border-top: 0;
+  border-left: 3px solid var(--color-opponent);
+}
+.friend-note .friend-banner[data-empty] {
+  border: 0;
+}
 .friend-banner {
   box-sizing: border-box;
   padding: 8px 12px;

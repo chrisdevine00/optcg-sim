@@ -76,6 +76,32 @@ async function fill(page: Page, n: number) {
   );
 }
 
+test('storage full: its link asks before it leaves the next game', async ({ page }) => {
+  test.setTimeout(120_000);
+  await load(page, [planted()['target']!]);
+  await fill(page, 199);
+  await startGame(page, 'scenario=lethalDemo&speed=4&opp=rookie');
+  await nextDecision(page);
+  await page.getByRole('button', { name: 'Game menu' }).click();
+  await page.getByRole('menuitem', { name: 'Concede…' }).click();
+  await page.getByRole('button', { name: 'Concede', exact: true }).click();
+  const link = page.getByTestId('storage-notice').getByRole('link', { name: 'Open saved games' });
+  await expect(link).toBeVisible();
+  await page.locator('#rematch-btn').click();
+  await expect(page.locator('#decision')).toHaveAttribute('data-kind', 'main');
+  await link.click();
+  const asks = page.getByRole('dialog', { name: 'Leave this game?' });
+  await asks.getByRole('button', { name: 'Keep playing' }).click();
+  await expect(page.locator('.board')).toBeVisible();
+  await link.click();
+  await asks.getByRole('button', { name: 'Leave game' }).click();
+  await expect(page).toHaveURL(/mode=delete/);
+  // Out of the game, links are links again.
+  await page.getByRole('link', { name: 'OPTCG Sim' }).first().click();
+  await expect(asks).toHaveCount(0);
+  await expect(page).not.toHaveURL(/mode=delete/);
+});
+
 test('storage full: a finished game that cannot be saved says so, and History offers to delete', async ({
   page,
 }, info) => {

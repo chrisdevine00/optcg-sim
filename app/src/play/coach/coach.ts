@@ -161,6 +161,9 @@ export class Coach {
   /** Your DON!! split, as it stood in your last turn's view (frozen on theirs, learning-ui §2.9). */
   tempo: { ledger: TempoLedger; turn: number } | null = null;
 
+  /** Playmat mode has no place for the coach: it checks nothing by itself and marks nothing. */
+  private off = false;
+
   private port: CoachPort | null = null;
   private pending: { id: number; key: string; auto: boolean } | null = null;
   private hintPending: number | null = null;
@@ -207,7 +210,22 @@ export class Coach {
     this.wantTall = false;
     this.lethal = { ...IDLE, key };
     // A puzzle never checks for you (it is the exercise); the Lethal button still answers a press.
-    if (key && this.profile.alwaysOn > 0 && !this.host.puzzle) this.request(true);
+    if (key && this.profile.alwaysOn > 0 && !this.host.puzzle && !this.off) this.request(true);
+    this.host.notify();
+  }
+
+  /** Off: what it was doing stops. On again: it starts afresh from the position. */
+  setOff(off: boolean): void {
+    if (off === this.off) return;
+    this.off = off;
+    this.cancelHint();
+    this.cancelPending();
+    this.cancelThreat();
+    this.hint = NO_HINT;
+    this.lethal = IDLE;
+    this.threat = IDLE_THREAT;
+    this.guided = this.shown = this.combo = null;
+    this.sync();
     this.host.notify();
   }
 
@@ -659,7 +677,7 @@ export class Coach {
     this.cancelThreat();
     this.threat = { ...IDLE_THREAT, key };
     // The background alert is the player's own setting; otherwise nothing runs until L.
-    if (key && this.profile.alerts) this.requestThreat(true);
+    if (key && this.profile.alerts && !this.off) this.requestThreat(true);
     this.host.notify();
   }
 
@@ -763,7 +781,7 @@ export class Coach {
   setProfile(p: Partial<CoachProfile>): void {
     this.profile = { ...this.profile, ...p };
     saveProfile(this.profile);
-    if (p.alerts === true && this.threat.key && this.threat.status === 'idle')
+    if (p.alerts === true && !this.off && this.threat.key && this.threat.status === 'idle')
       this.requestThreat(true);
     if (p.alerts === false && this.threat.auto && this.threat.status === 'checking') {
       this.cancelThreat();
@@ -771,7 +789,13 @@ export class Coach {
     }
     if (p.alwaysOn !== undefined) {
       // A new always-on level takes effect on this position at once.
-      if (p.alwaysOn > 0 && !this.host.puzzle && this.lethal.key && this.lethal.status === 'idle')
+      if (
+        p.alwaysOn > 0 &&
+        !this.off &&
+        !this.host.puzzle &&
+        this.lethal.key &&
+        this.lethal.status === 'idle'
+      )
         this.request(true);
       if (p.alwaysOn > 0 && this.lethal.result)
         this.lethal = {

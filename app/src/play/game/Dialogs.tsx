@@ -1,9 +1,10 @@
 /**
  * Dialogs (accessibility.md §3.2 "Dialog" mode): the trash viewer (docked over the rail's log, rail
- * scrim only), the rewind list, the shortcut sheet, the game menu and the concede confirm. Opening
- * one moves focus into it; closing returns focus to the element that opened it.
+ * scrim only), the rewind list, the shortcut sheet, the game menu and the concede confirm. In
+ * playmat mode there is no rail: mat/MatDialogs.tsx gives them their places. Opening one moves focus
+ * into it; closing returns focus to the element that opened it.
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { certaintyLabel } from '@optcg/ai';
 import type { PlayerId } from '@optcg/engine';
 import { opponent, type LogLine } from './text.ts';
@@ -11,6 +12,17 @@ import type { G } from './ui.ts';
 import { TABLE_MODES, getHandsOn, setHandsOn, tableModeOf, withTableMode } from '../handsOn.ts';
 import { getSections, setSections } from '../rail/sections.ts';
 import { lessonName } from '../coach/ExplanationView.tsx';
+import { Modal } from './Modal.tsx';
+import { DISCLAIMER, toggleFullscreen } from '../rail/Rail.tsx';
+import {
+  GameSettings,
+  loadSettings,
+  MatLog,
+  MatPace,
+  MatSwitch,
+  menuPlace,
+  panelPlace,
+} from '../mat/MatDialogs.tsx';
 
 export type DialogState =
   | null
@@ -19,6 +31,11 @@ export type DialogState =
   | { kind: 'shortcuts' }
   | { kind: 'menu' }
   | { kind: 'concede' }
+  /** "Leave this game?" (`LeaveQuestion` in Game.tsx, so that it never waits for this file). */
+  | { kind: 'leave'; go: () => void }
+  /** Playmat mode: the event log, and the settings over the game. */
+  | { kind: 'matlog' }
+  | { kind: 'settings' }
   /** "Why?" for the AI move that starts at this log index (flows F10). */
   | { kind: 'why'; index: number }
   /** Hotseat: a rewind changes the game for both players, so the other one agrees (flows F11.7). */
@@ -37,14 +54,18 @@ export function Dialogs({
   onClose: () => void;
   setDialog: (d: DialogState) => void;
 }) {
-  if (!dialog) return null;
+  if (!dialog || dialog.kind === 'leave') return null;
   switch (dialog.kind) {
     case 'trash':
       return <TrashViewer g={g} player={dialog.player} onClose={onClose} />;
     case 'rewind':
       return <RewindList g={g} lines={lines} onClose={onClose} />;
     case 'shortcuts':
-      return <Shortcuts onClose={onClose} friend={g.ctl.friend} />;
+      return <Shortcuts mat={!!g.L.mat} friend={g.ctl.friend} onClose={onClose} />;
+    case 'matlog':
+      return <MatLog g={g} lines={lines} onClose={onClose} />;
+    case 'settings':
+      return <GameSettings g={g} onClose={onClose} />;
     case 'why':
       return <WhyPanel g={g} index={dialog.index} lines={lines} onClose={onClose} />;
     case 'concede':
@@ -99,46 +120,6 @@ export function Dialogs({
   }
 }
 
-function Modal({
-  title,
-  children,
-  onClose,
-  wide = false,
-}: {
-  title: string;
-  children: ReactNode;
-  onClose: () => void;
-  wide?: boolean;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = ref.current;
-    if (d && !d.open) d.showModal();
-    // showModal focuses the first control (the ✕); the dialog's intended button takes focus.
-    d?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
-    return () => d?.close();
-  }, []);
-  return (
-    <dialog
-      ref={ref}
-      className={`modal ${wide ? 'wide' : ''}`}
-      aria-labelledby="modal-title"
-      onCancel={(e) => {
-        e.preventDefault();
-        onClose();
-      }}
-    >
-      <div className="modal-head">
-        <h2 id="modal-title">{title}</h2>
-        <button type="button" className="iconbtn" aria-label="Close (Escape)" onClick={onClose}>
-          ✕
-        </button>
-      </div>
-      <div className="modal-body">{children}</div>
-    </dialog>
-  );
-}
-
 function TrashViewer({ g, player, onClose }: { g: G; player: PlayerId; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState<'all' | 'Character' | 'Event' | 'Stage'>('all');
@@ -178,9 +159,9 @@ function TrashViewer({ g, player, onClose }: { g: G; player: PlayerId; onClose: 
         className="rail-scrim"
         // The rail notice (the disclaimer) stays clear of the scrim (board.md §3.1, M3-21).
         style={{
-          left: rail.x,
-          width: rail.logW,
-          top: rail.y + rail.head + rail.notice,
+          ...(g.L.mat
+            ? { left: 0, right: 0 }
+            : { left: rail.x, width: rail.logW, top: rail.y + rail.head + rail.notice }),
           ...(g.ctl.config.tutorial && !rail.stacked ? { bottom: g.L.H - floor } : {}),
         }}
         aria-hidden="true"
@@ -191,12 +172,16 @@ function TrashViewer({ g, player, onClose }: { g: G; player: PlayerId; onClose: 
         className="trash-viewer"
         role="dialog"
         aria-labelledby="trash-title"
-        style={{
-          left: rail.x + 8,
-          width: rail.logW - 16,
-          top: rail.y + rail.head + rail.notice + 4,
-          height: floor - rail.head - rail.notice - 8,
-        }}
+        style={
+          g.L.mat
+            ? panelPlace(g.L.mat)
+            : {
+                left: rail.x + 8,
+                width: rail.logW - 16,
+                top: rail.y + rail.head + rail.notice + 4,
+                height: floor - rail.head - rail.notice - 8,
+              }
+        }
         onKeyDown={(e) => {
           if (e.key === 'Escape') {
             e.preventDefault();
@@ -234,7 +219,7 @@ function TrashViewer({ g, player, onClose }: { g: G; player: PlayerId; onClose: 
         <ol className="trash-list" aria-label="Newest first">
           {list.length === 0 && <li className="subtle">Nothing here.</li>}
           {list.map(({ c, card }) => (
-            <li key={c.handle}>
+            <li key={c.handle} data-hold={c.handle}>
               <button type="button" className="linkbtn" onClick={() => g.openInspector(c.handle)}>
                 {card?.name ?? 'Card'}
               </button>{' '}
@@ -305,6 +290,9 @@ function RewindList({ g, lines, onClose }: { g: G; lines: LogLine[]; onClose: ()
   );
 }
 
+/** Off in playmat mode, with the rest of the coach. */
+const WHY_KEY = 'W';
+
 const KEYS: [string, string][] = [
   ['Tab / Shift+Tab', 'Next or previous zone'],
   ['← → Home End', 'Move within a zone'],
@@ -326,7 +314,7 @@ const KEYS: [string, string][] = [
   ['R', 'Rewind list'],
   ['S', 'Skip to my decision (opponent’s turn)'],
   ['K', 'Pause or resume the AI'],
-  ['W', 'Why? for the AI’s last move'],
+  [WHY_KEY, 'Why? for the AI’s last move'],
   ['.', 'Next AI move (Step pace)'],
   ['[ ]', 'Slower / faster'],
   ['?', 'This sheet'],
@@ -335,7 +323,15 @@ const KEYS: [string, string][] = [
 /** Keys for the AI and for a rewind of one's own: a friend game has neither. */
 const NOT_WITH_FRIENDS = new Set(['S', 'K', 'W', '.', '[ ]', 'R']);
 
-function Shortcuts({ onClose, friend }: { onClose: () => void; friend: boolean }) {
+function Shortcuts({
+  mat,
+  friend,
+  onClose,
+}: {
+  mat: boolean;
+  friend: boolean;
+  onClose: () => void;
+}) {
   return (
     <Modal title="Keyboard shortcuts" onClose={onClose} wide>
       <p className="subtle">
@@ -346,7 +342,9 @@ function Shortcuts({ onClose, friend }: { onClose: () => void; friend: boolean }
       </p>
       <table className="tbl keys-table">
         <tbody>
-          {KEYS.filter(([k]) => !friend || !NOT_WITH_FRIENDS.has(k)).map(([k, d]) => (
+          {KEYS.filter(
+            ([k]) => !(mat && k === WHY_KEY) && !(friend && NOT_WITH_FRIENDS.has(k)),
+          ).map(([k, d]) => (
             <tr key={k}>
               <th scope="row">
                 <kbd>{k}</kbd>
@@ -379,30 +377,38 @@ function GameMenu({
   useEffect(() => {
     ref.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
   }, []);
-  const items: [string, () => void, boolean?][] = [
-    ...(g.ctl.friend
-      ? []
-      : [
-          ['Rewind list…', () => setDialog({ kind: 'rewind' }), !g.ctl.canRewind()] as [
-            string,
-            () => void,
-            boolean,
-          ],
-        ]),
-    [
-      g.ctl.friend ? 'Ask to rewind' : 'Back to my last decision',
-      () => (onClose(), g.requestRewind(() => g.ctl.backToMyLastDecision())),
-      !g.ctl.canRewind(),
-    ],
-    ...(g.ctl.friend
-      ? []
-      : [
+  const mat = g.L.mat;
+  const onMat = !!mat;
+  useEffect(() => {
+    if (onMat) void loadSettings().catch(() => undefined);
+  }, [onMat]);
+  type Item = [string, () => void, boolean?];
+  // On the mat; a watched game has no moves of the player's own.
+  const own = !(mat && g.ctl.watching);
+  const { friend } = g.ctl;
+  const items: Item[] = [
+    ...(mat ? [['Event log…', () => setDialog({ kind: 'matlog' })] as [string, () => void]] : []),
+    ...(own && !friend
+      ? [['Rewind list…', () => setDialog({ kind: 'rewind' }), !g.ctl.canRewind()] as Item]
+      : []),
+    ...(own
+      ? [
+          [
+            friend ? 'Ask to rewind' : 'Back to my last decision',
+            () => (onClose(), g.requestRewind(() => g.ctl.backToMyLastDecision())),
+            !g.ctl.canRewind(),
+          ] as Item,
+        ]
+      : []),
+    ...(own && !friend
+      ? [
           [
             'Forward one move',
             () => (onClose(), g.requestRewind(() => g.ctl.forward())),
             !g.ctl.session.canForward || !g.ctl.canRewind(),
-          ] as [string, () => void, boolean],
-        ]),
+          ] as Item,
+        ]
+      : []),
     ...(g.ctl.config.mode === 'ai' && !g.ctl.config.tutorial && !g.ctl.readOnly
       ? (TABLE_MODES.map((m) => [
           `${tableModeOf(getHandsOn()) === m.v ? '✓ ' : ''}Table: ${m.label}`,
@@ -413,14 +419,17 @@ function GameMenu({
           },
         ]) as [string, () => void, boolean?][])
       : []),
-    // What the side panel shows (rail/sections.ts). Study and Watch have no log or coach.
-    ...((g.ctl.readOnly
-      ? [['details', 'Card details']]
-      : [
-          ['details', 'Card details'],
-          ['log', 'Event log'],
-          ...(g.ctl.hotseat || g.ctl.friend || g.ctl.config.tutorial ? [] : [['coach', 'Coach']]),
-        ]
+    // What the side panel shows (rail/sections.ts): none on the mat. Study and Watch have no log or
+    // coach.
+    ...((mat
+      ? []
+      : g.ctl.readOnly
+        ? [['details', 'Card details']]
+        : [
+            ['details', 'Card details'],
+            ['log', 'Event log'],
+            ...(g.ctl.hotseat || friend || g.ctl.config.tutorial ? [] : [['coach', 'Coach']]),
+          ]
     ).map(([k, label]) => {
       const off = getSections()[k as 'log'] === 'off';
       return [
@@ -429,25 +438,33 @@ function GameMenu({
       ];
     }) as [string, () => void][]),
     ['Keyboard shortcuts', () => setDialog({ kind: 'shortcuts' })],
-    ['Concede…', () => setDialog({ kind: 'concede' }), !!g.view.result],
-    [g.ctl.friend ? 'Leave' : 'New game', () => (onClose(), g.onNewGame())],
+    ...(mat
+      ? ([
+          ['Fullscreen', () => (onClose(), toggleFullscreen())],
+          ['Settings…', () => setDialog({ kind: 'settings' })],
+        ] as [string, () => void][])
+      : []),
+    ...(own ? [['Concede…', () => setDialog({ kind: 'concede' }), !!g.view.result] as Item] : []),
+    [friend ? 'Leave' : 'New game', g.onNewGame],
+    // (With a friend, Leave is the way home.)
+    ...(mat && !friend ? [['Leave the game (Home)', g.onHome] as [string, () => void]] : []),
   ];
   return (
     <>
       <div className="click-away" onClick={onClose} aria-hidden="true" />
       <div
         ref={ref}
-        className="popmenu game-menu"
-        role="menu"
-        aria-label="Game menu"
+        className={`popmenu game-menu${mat ? ' on-mat' : ''}`}
         style={
-          g.L.rail.stacked
-            ? // Below the board the menu opens upward from the rail header, over the board.
-              { left: g.L.rail.x + g.L.rail.w - 252, bottom: g.L.pageH - g.L.rail.y }
-            : { left: g.L.rail.x + g.L.rail.w - 252, top: g.L.rail.head }
+          mat
+            ? menuPlace(mat)
+            : g.L.rail.stacked
+              ? // Below the board the menu opens upward from the rail header, over the board.
+                { left: g.L.rail.x + g.L.rail.w - 252, bottom: g.L.pageH - g.L.rail.y }
+              : { left: g.L.rail.x + g.L.rail.w - 252, top: g.L.rail.head }
         }
         onKeyDown={(e) => {
-          const els = [...(ref.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+          const els = [...(ref.current?.querySelectorAll<HTMLElement>('button') ?? [])];
           const i = els.indexOf(document.activeElement as HTMLElement);
           if (e.key === 'Escape') {
             e.preventDefault();
@@ -459,18 +476,23 @@ function GameMenu({
           }
         }}
       >
-        {items.map(([label, run, disabled]) => (
-          <button
-            key={label}
-            type="button"
-            role="menuitem"
-            className="mi"
-            aria-disabled={disabled || undefined}
-            onClick={() => !disabled && run()}
-          >
-            {label}
-          </button>
-        ))}
+        <div role="menu" aria-label="Game menu">
+          {items.map(([label, run, disabled]) => (
+            <button
+              key={label}
+              type="button"
+              role="menuitem"
+              className="mi"
+              aria-disabled={disabled || undefined}
+              onClick={() => !disabled && run()}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {mat && g.ctl.config.mode === 'ai' && <MatPace g={g} />}
+        {g.matSwitch && <MatSwitch g={g} onClose={onClose} />}
+        {mat && <p className="menu-notice">{DISCLAIMER}</p>}
       </div>
     </>
   );
@@ -529,7 +551,11 @@ function WhyPanel({
     <>
       <div
         className="rail-scrim"
-        style={{ left: rail.x, width: rail.logW, top: rail.y + rail.head + rail.notice }}
+        style={
+          g.L.mat
+            ? { left: 0, right: 0 }
+            : { left: rail.x, width: rail.logW, top: rail.y + rail.head + rail.notice }
+        }
         aria-hidden="true"
         onClick={onClose}
       />
@@ -539,12 +565,16 @@ function WhyPanel({
         role="dialog"
         aria-labelledby="why-title"
         aria-describedby={e ? 'why-claim' : undefined}
-        style={{
-          left: rail.x + 8,
-          width: rail.logW - 16,
-          top: rail.y + rail.head + rail.notice + 4,
-          height: (rail.stacked ? rail.h : rail.decision.top) - rail.head - rail.notice - 8,
-        }}
+        style={
+          g.L.mat
+            ? panelPlace(g.L.mat)
+            : {
+                left: rail.x + 8,
+                width: rail.logW - 16,
+                top: rail.y + rail.head + rail.notice + 4,
+                height: (rail.stacked ? rail.h : rail.decision.top) - rail.head - rail.notice - 8,
+              }
+        }
       >
         <div className="modal-head">
           <h2 id="why-title">Why?</h2>

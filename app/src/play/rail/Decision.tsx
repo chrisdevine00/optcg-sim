@@ -4,8 +4,8 @@
  * during a battle); the footer holds a secondary button and the primary at fixed coordinates.
  * It goes tall for Block, Counter, Trigger, the attack confirm, a battle in progress and picks.
  */
-import { useEffect, useRef, type ReactNode } from 'react';
-import { useBeside } from '../game/beside.ts';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { boundsOf, useBeside, type FindSpot } from '../game/beside.ts';
 import type { Action, PlayerId } from '@optcg/engine';
 import { CardFace } from '../../art/index.ts';
 import { Arrows } from '../arrows.tsx';
@@ -44,7 +44,7 @@ export function isTall(g: G): boolean {
   return false;
 }
 
-interface FootBtn {
+export interface FootBtn {
   label: string;
   sub?: string | undefined;
   key?: string;
@@ -52,15 +52,19 @@ interface FootBtn {
   disabled?: boolean;
   reason?: string | undefined;
   tone?: string;
-  id?: string;
+  id?: string | undefined;
   /** Focus lands here when the decision arrives (accessibility §3.2). */
   autoFocus?: boolean;
   /** Id of an element whose text is this button's accessible description. */
   describedBy?: string;
+  /** More of the name, read and not shown (a short button on the mat). */
+  more?: string;
+  /** Why it is disabled, where there is no room for `reason`: a title and a description. */
+  title?: string | undefined;
   /** The sub-label repeats what the description says: show it, do not read it (L-SR23). */
   subSilent?: boolean;
 }
-interface Foot {
+export interface Foot {
   primary?: FootBtn;
   secondary?: FootBtn;
   /** Two equal buttons (Trigger, mulligan, first or second). */
@@ -77,6 +81,18 @@ export interface FloatAt {
   anchor: string;
   /** CSS selector of what it must not cover, besides the lit cards. */
   avoid?: string;
+  /** Playmat mode: how it finds its place. */
+  find?: FindSpot;
+  /** Playmat mode: said before the question. */
+  lead?: ReactNode;
+  /** Playmat mode: a sheet from the bottom edge instead, placed so. */
+  sheet?: CSSProperties;
+  /** In a sheet: the cards to choose from, in place of a list of their names. */
+  cards?: ReactNode;
+  /** In the title row: the button that puts a sheet away, or the result's way home. */
+  away?: ReactNode;
+  /** Other buttons than the decision's own (a watched game's result). */
+  foot?: Foot;
 }
 
 /** The current decision's title, for the rail while its prompt is on the board. */
@@ -93,6 +109,7 @@ export function DecisionPanel({
   commitDescribedBy,
   onCommitIntent,
   tutorial = false,
+  plate,
   tutorialSlot,
   float,
   rest,
@@ -106,7 +123,7 @@ export function DecisionPanel({
    * keeps its state: this is the same component in the same place as the rail's own panel.
    * `title` replaces the decision's (a by-hand step).
    */
-  rest?: { title?: string } | undefined;
+  rest?: { title?: string; text?: string } | undefined;
   /** The prompt is on the board, beside what it concerns; absent, the panel is in the rail. */
   float?: FloatAt | undefined;
   g: G;
@@ -128,12 +145,26 @@ export function DecisionPanel({
    * "New game / Rematch" at the end (the completion screen follows).
    */
   tutorial?: boolean;
+  /** Playmat mode: the ids of the buttons the midline plate has now, so the panel has none of them. */
+  plate?: readonly (string | undefined)[] | undefined;
   /** M7 WP6: the tutorial's step card, above the decision body. */
   tutorialSlot?: ReactNode;
 }) {
   const headRef = useRef<HTMLHeadingElement>(null);
   const firstRef = useRef<HTMLDivElement>(null);
-  const base0 = contentFor(g);
+  const own = contentFor(g);
+  const base00 = float?.foot ? { ...own, foot: float.foot } : own;
+  const onPlate = (b: FootBtn | undefined) => !!b?.id && !!plate?.includes(b.id);
+  const base0: Content = plate
+    ? {
+        ...base00,
+        foot: {
+          ...base00.foot,
+          ...(onPlate(base00.foot.secondary) ? { secondary: undefined } : {}),
+          ...(onPlate(base00.foot.primary) ? { primary: undefined } : {}),
+        },
+      }
+    : base00;
   const base: Content = tutorial
     ? {
         ...base0,
@@ -150,22 +181,14 @@ export function DecisionPanel({
           ...base,
           foot: {
             ...base.foot,
-            primary: {
-              ...base.foot.primary,
-              ...(commitLabel !== undefined ? { label: commitLabel } : {}),
-              ...(commitDescribedBy !== undefined
-                ? {
-                    describedBy: [base.foot.primary.describedBy, commitDescribedBy]
-                      .filter(Boolean)
-                      .join(' '),
-                  }
-                : {}),
-            },
+            primary: withCommit(base.foot.primary, commitLabel, commitDescribedBy),
           },
         }
       : base;
   useEffect(() => {
     if (focusSignal === 0 || rest) return;
+    // (The mat's battle numbers come up while the other side decides: nothing to answer.)
+    if (float && g.view.battle && !g.mine && !g.view.result) return;
     // Focus the first choice when there is one (accessibility §3.2), else the heading.
     const t = setTimeout(() => {
       const root = headRef.current?.closest('section');
@@ -174,24 +197,36 @@ export function DecisionPanel({
         ? document.querySelector<HTMLElement>('#keep-btn, #play-hand-btn')
         : null;
       const first = root?.querySelector<HTMLElement>('[data-autofocus]');
-      (spread ?? first ?? headRef.current)?.focus();
+      // The mat's plate has the button the opponent's turn waits for at Step pace.
+      const next = plate && !first ? document.getElementById('next-btn') : null;
+      (spread ?? first ?? next ?? headRef.current)?.focus();
     }, 30);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusSignal]);
   const [hh, bh, fh] = parts;
+  const sheet = float?.sheet;
   const boxRef = useRef<HTMLElement>(null);
-  const kindKey = `${g.view.decision?.kind ?? ''}|${g.ui.kind}`;
+  const battle = g.view.battle;
+  // On the mat the battle's panel is one box from the attack to the damage (for each seat its own:
+  // hotseat turns the board round).
+  const kindKey =
+    plate && battle
+      ? `${battle.attacker}|${battle.target}|${g.me}`
+      : `${g.view.decision?.kind ?? ''}|${g.ui.kind}`;
   const spot = useBeside(
     boxRef,
-    float?.board ?? null,
+    float?.sheet ? null : (float?.board ?? null),
     float?.anchor ?? '',
     `${kindKey}|${float?.anchor ?? ''}`,
     `${content.title}|${g.staging.blocker ?? ''}|${g.staging.counters.length}|${g.picks.length}`,
-    { w: g.L.boardW, h: g.L.H },
-    // Never over a card's own bar.
-    float?.avoid ? `.actionbar, ${float.avoid}` : '.actionbar',
+    boundsOf(g.L),
+    // Never over a card's own bar, nor the midline's last move and buttons where they are on the board.
+    ['.actionbar', plate && '.mat-btn, .mat-last-row, .spread-back, .hand-out', float?.avoid]
+      .filter(Boolean)
+      .join(', '),
     true,
+    float?.find,
   );
   if (rest)
     return (
@@ -211,31 +246,36 @@ export function DecisionPanel({
           {null}
           {tutorialSlot}
           <p className="subtle">
-            {rest.title
-              ? 'Do it on the board, at the pile or card it is about.'
-              : 'Answer on the board, beside the card it is about.'}
+            {rest.text
+              ? rest.text
+              : rest.title
+                ? 'Do it on the board, at the pile or card it is about.'
+                : 'Answer on the board, beside the card it is about.'}
           </p>
         </div>
-        <div className="dec-foot" style={{ height: fh }}>
-          <span className="grow" />
-          <button type="button" className="btn big primary" aria-disabled="true">
-            <span className="lbl2">End turn</span>
-            <span className="sub">{rest.title ? 'after these steps' : 'after this choice'}</span>
-          </button>
-        </div>
+        {!plate && (
+          <div className="dec-foot" style={{ height: fh }}>
+            <span className="grow" />
+            <button type="button" className="btn big primary" aria-disabled="true">
+              <span className="lbl2">End turn</span>
+              <span className="sub">{rest.title ? 'after these steps' : 'after this choice'}</span>
+            </button>
+          </div>
+        )}
       </section>
     );
   return (
     <section
       id="decision"
       ref={boxRef}
-      className={`decision ${float ? 'floating' : content.tall ? 'tall' : ''} ${stepFold ? 'step-fold' : ''}`}
+      className={`decision ${float ? 'floating' : content.tall ? 'tall' : ''}${sheet ? ' sheet' : ''} ${stepFold ? 'step-fold' : ''}`}
       style={
-        float
+        sheet ??
+        (float
           ? spot
             ? { left: spot.left, top: spot.top, ...(spot.maxH ? { maxHeight: spot.maxH } : {}) }
             : { left: 0, top: 0, opacity: 0 }
-          : { top, height: hh + bh + fh }
+          : { top, height: hh + bh + fh })
       }
       aria-labelledby="decision-title"
       data-kind={
@@ -275,6 +315,7 @@ export function DecisionPanel({
         >
           <Arrows text={content.title} />
         </h2>
+        {float?.away}
       </div>
       <div
         className="dec-body"
@@ -282,7 +323,8 @@ export function DecisionPanel({
         ref={firstRef}
         hidden={bodyHidden}
       >
-        {g.ctl.error && (
+        {/* (On the mat a note at the midline says it when no prompt floats.) */}
+        {g.ctl.error && !(plate && !float) && (
           <p className="dec-error" role="alert">
             {g.ctl.error}
           </p>
@@ -301,50 +343,84 @@ export function DecisionPanel({
           </div>
         )}
         {tutorialSlot}
-        {content.body}
+        {float?.lead}
+        {!(float?.cards && content.pickList) && content.body}
+        {float?.cards}
         {noteSlot}
       </div>
-      <div
-        className={`dec-foot ${content.foot.equal ? 'equal' : ''}`}
-        style={float ? undefined : { height: fh }}
-        onPointerEnter={onCommitIntent}
-        onFocusCapture={onCommitIntent}
-        // Buttons only: focus mode here lets NVDA pass single-key shortcuts (`.`, `E`, `S`) to the
-        // page instead of reading them as browse-mode keys (M3 pass F2; DECISIONS 2026-11-05).
-        role={content.foot.primary || content.foot.secondary ? 'application' : undefined}
-        aria-roledescription={
-          content.foot.primary || content.foot.secondary ? 'decision actions' : undefined
-        }
-        aria-label={content.foot.primary || content.foot.secondary ? 'Decision actions' : undefined}
-      >
-        {content.foot.secondary ? (
-          <FootButton b={content.foot.secondary} primary={false} />
-        ) : (
-          <span className="grow" />
-        )}
-        {content.foot.primary && <FootButton b={content.foot.primary} primary />}
-      </div>
+      {/* (The mat's plate may have all of them.) */}
+      {!(plate && !content.foot.primary && !content.foot.secondary) && (
+        <div
+          className={`dec-foot ${content.foot.equal ? 'equal' : ''}`}
+          style={float ? undefined : { height: fh }}
+          onPointerEnter={onCommitIntent}
+          onFocusCapture={onCommitIntent}
+          // Buttons only: focus mode here lets NVDA pass single-key shortcuts (`.`, `E`, `S`) to the
+          // page instead of reading them as browse-mode keys (M3 pass F2; DECISIONS 2026-11-05).
+          role={content.foot.primary || content.foot.secondary ? 'application' : undefined}
+          aria-roledescription={
+            content.foot.primary || content.foot.secondary ? 'decision actions' : undefined
+          }
+          aria-label={
+            content.foot.primary || content.foot.secondary ? 'Decision actions' : undefined
+          }
+        >
+          {content.foot.secondary ? (
+            <FootButton b={content.foot.secondary} primary={false} />
+          ) : (
+            <span className="grow" />
+          )}
+          {content.foot.primary && <FootButton b={content.foot.primary} primary />}
+        </div>
+      )}
     </section>
   );
 }
 
-function FootButton({ b, primary }: { b: FootBtn; primary: boolean }) {
+/** The commit button with the blunder warning's label and description, when there is a warning. */
+export function withCommit(
+  b: FootBtn,
+  label: string | undefined,
+  describedBy: string | undefined,
+): FootBtn {
+  return {
+    ...b,
+    ...(label !== undefined ? { label } : {}),
+    ...(describedBy !== undefined
+      ? { describedBy: [b.describedBy, describedBy].filter(Boolean).join(' ') }
+      : {}),
+  };
+}
+
+export function FootButton({
+  b,
+  primary,
+  testId,
+}: {
+  b: FootBtn;
+  primary: boolean;
+  testId?: string;
+}) {
   const disabled = b.disabled ?? false;
   return (
     <button
       type="button"
       id={b.id}
+      data-testid={testId}
       data-autofocus={b.autoFocus ? '' : undefined}
       className={`btn big ${(primary && b.tone !== 'quiet') || b.tone === 'primary' ? 'primary' : ''} ${b.tone === 'warn' ? 'warn' : ''}`}
       aria-disabled={disabled || undefined}
       aria-describedby={b.describedBy}
+      title={b.title}
       aria-keyshortcuts={b.key && b.key.length === 1 ? b.key : undefined}
       onClick={() => {
         if (!disabled) b.onClick?.();
       }}
     >
       <span className="lbl2">
-        {b.label} {b.key && <kbd aria-hidden="true">{b.key}</kbd>}
+        {b.label}
+        {b.more && <span className="sr-only">{b.more}</span>}{' '}
+        {b.key && <kbd aria-hidden="true">{b.key}</kbd>}
       </span>
       {(b.sub || (disabled && b.reason)) && (
         <span className="sub" aria-hidden={b.subSilent && !disabled ? 'true' : undefined}>
@@ -362,6 +438,8 @@ interface Content {
   body: ReactNode;
   foot: Foot;
   tall: boolean;
+  /** The body is a list of the cards to choose from: a sheet that shows them has no use for it. */
+  pickList?: boolean;
 }
 
 /**
@@ -388,17 +466,79 @@ function contentFor(g: G): Content {
   };
 }
 
-function contentInner(g: G): Content {
-  const { view, ctl, legal, names } = g;
-  const tall = isTall(g);
-  const kind = view.decision?.kind;
-  const rewind = {
+export function rewindButton(g: G): FootBtn {
+  return {
     label: '⟲ Rewind',
     key: 'U',
     onClick: g.onRewind,
     disabled: g.ctl.session.actionCount === 0,
     id: 'rewind-btn',
   };
+}
+
+/** End turn in your Main phase: what it leaves unused, and what holds it. */
+export function endTurnButton(g: G): FootBtn {
+  const { legal, ctl } = g;
+  const held = legal.endTurn ? undefined : ctl.config.tutorial?.endTurnHeld;
+  return {
+    // M9 WP4: a drill's board says "Submit turn" (learning-ui §7.1); the key and the action are End turn's.
+    label: ctl.puzzle?.submitLabel ?? 'End turn',
+    key: 'E',
+    sub: `${legal.attacks.size} can attack · ${g.view.don[g.me].active} DON!! unused`,
+    onClick: () => {
+      if (legal.endTurn) g.act(legal.endTurn);
+      else if (ctl.config.tutorial) ctl.config.tutorial.onStray?.(null);
+    },
+    id: 'endturn-btn',
+    disabled: !!held,
+    reason: held,
+  };
+}
+
+export const cancelAim = (g: G): FootBtn => ({
+  label: 'Cancel',
+  key: 'Esc',
+  onClick: () => g.setUi({ kind: 'idle' }),
+  id: 'cancel-btn',
+});
+export const donDone = (g: G): FootBtn => ({
+  label: 'Done',
+  key: 'Esc',
+  sub: `${g.view.don[g.me].active} DON!! left to give`,
+  onClick: () => g.setUi({ kind: 'idle' }),
+  id: 'don-done',
+});
+/** Step pace: the primary is "Next move" (board.md §5.3, M3-19). */
+export const nextButton = ({ ctl }: G): FootBtn => ({
+  label: 'Next move',
+  key: '.',
+  sub: ctl.stepWaiting ? 'the AI waits for you' : 'the AI is moving',
+  onClick: () => ctl.nextMove(),
+  disabled: !ctl.stepWaiting,
+  id: 'next-btn',
+  // Focus lands here, inside the footer's role="application", so NVDA passes
+  // `.` through; on the heading browse mode takes it (M3 re-run F15).
+  autoFocus: true,
+});
+export const skipButton = ({ ctl }: G): FootBtn => ({
+  label: 'Skip to my decision',
+  key: 'S',
+  onClick: () => ctl.skip(),
+  disabled: ctl.skipping,
+  id: 'skip-btn',
+});
+export const pauseButton = ({ ctl }: G): FootBtn => ({
+  label: ctl.paused ? 'Resume' : 'Pause',
+  key: 'K',
+  onClick: () => ctl.togglePause(),
+  id: 'pause-btn',
+});
+
+function contentInner(g: G): Content {
+  const { view, ctl, legal, names } = g;
+  const tall = isTall(g);
+  const kind = view.decision?.kind;
+  const rewind = rewindButton(g);
 
   // Game over (flows F15).
   if (view.result) {
@@ -652,6 +792,7 @@ function contentInner(g: G): Content {
       const keep = () =>
         g.ctl.actSequence(legal.order.slice(0, -1).map((a) => ({ ...a }) as Action));
       return {
+        pickList: cardsToPlace,
         title: cardsToPlace ? 'Order the cards' : 'Choose what resolves first',
         tall,
         body: (
@@ -716,34 +857,21 @@ function mull(g: G, redraw: boolean) {
 // Waiting: the opponent's turn and the AI's decisions (board.md §5.3, flows F21)
 // ---------------------------------------------------------------------------------------------
 
+/** The AI's beat before a decision on your turn, in words; null when it is not in one. */
+export function consideringWords({ ctl, view, names }: G): string | null {
+  const c = ctl.considering;
+  if (!c || !view.decision) return null;
+  return `${names.player[view.decision.player]} is considering${c === 'block' ? ' a block' : c === 'counter' ? ' Counters' : c === 'trigger' ? ' its Life card' : ''}…`;
+}
+
 function waitingContent(g: G, tall: boolean, rewind: NonNullable<Foot['secondary']>): Content {
   const { ctl, view, names } = g;
   const d = view.decision;
   const who = d ? names.player[d.player] : '';
   const aiTurn = view.turn.activePlayer !== g.me;
-  const status = ctl.considering
-    ? `${who} is considering${ctl.considering === 'block' ? ' a block' : ctl.considering === 'counter' ? ' Counters' : ctl.considering === 'trigger' ? ' its Life card' : ''}…`
-    : ctl.thinking
-      ? `${who} is thinking…`
-      : d
-        ? waitingWords(d.kind, who)
-        : '';
-  const speed = (
-    <div className="speed" role="radiogroup" aria-label="AI speed">
-      {SPEEDS.map((s) => (
-        <button
-          key={String(s)}
-          type="button"
-          role="radio"
-          aria-checked={ctl.speed === s}
-          className="seg"
-          onClick={() => ctl.setSpeed(s)}
-        >
-          {speedLabel(s)}
-        </button>
-      ))}
-    </div>
-  );
+  const status =
+    consideringWords(g) ??
+    (ctl.thinking ? `${who} is thinking…` : d ? waitingWords(d.kind, who) : '');
   const battle = view.battle ? <BattleNumbers g={g} sim={null} perspective="watch" /> : null;
   return {
     title: ctl.curtainFor
@@ -765,52 +893,43 @@ function waitingContent(g: G, tall: boolean, rewind: NonNullable<Foot['secondary
         {ctl.activity && !view.battle && !ctl.thinking && (
           <p className="subtle">Last: {ctl.activity}</p>
         )}
-        {aiTurn && !names.hotseat && !ctl.friend && speed}
+        {/* (On the mat, the menu has it.) */}
+        {aiTurn && !names.hotseat && !ctl.friend && !(g.L.mat && view.battle) && (
+          <SpeedPicker g={g} />
+        )}
       </div>
     ),
     foot:
       aiTurn && !names.hotseat && !ctl.friend
         ? {
             ...(ctl.speed === 'step'
-              ? {
-                  // Step pace: the primary is "Next move" (board.md §5.3, M3-19).
-                  secondary: {
-                    label: 'Skip to my decision',
-                    key: 'S',
-                    onClick: () => ctl.skip(),
-                    disabled: ctl.skipping,
-                    id: 'skip-btn',
-                  },
-                  primary: {
-                    label: 'Next move',
-                    key: '.',
-                    sub: ctl.stepWaiting ? 'the AI waits for you' : 'the AI is moving',
-                    onClick: () => ctl.nextMove(),
-                    disabled: !ctl.stepWaiting,
-                    id: 'next-btn',
-                    // Focus lands here, inside the footer's role="application", so NVDA passes
-                    // `.` through; on the heading browse mode takes it (M3 re-run F15).
-                    autoFocus: true,
-                  },
-                }
+              ? { secondary: skipButton(g), primary: nextButton(g) }
               : {
-                  secondary: {
-                    label: ctl.paused ? 'Resume' : 'Pause',
-                    key: 'K',
-                    onClick: () => ctl.togglePause(),
-                  },
-                  primary: {
-                    label: 'Skip to my decision',
-                    key: 'S',
-                    sub: 'stops when you have a choice',
-                    onClick: () => ctl.skip(),
-                    disabled: ctl.skipping,
-                    id: 'skip-btn',
-                  },
+                  secondary: pauseButton(g),
+                  primary: { ...skipButton(g), sub: 'stops when you have a choice' },
                 }),
           }
         : { secondary: rewind },
   };
+}
+
+export function SpeedPicker({ g: { ctl } }: { g: G }) {
+  return (
+    <div className="speed" role="radiogroup" aria-label="AI speed">
+      {SPEEDS.map((s) => (
+        <button
+          key={String(s)}
+          type="button"
+          role="radio"
+          aria-checked={ctl.speed === s}
+          className="seg"
+          onClick={() => ctl.setSpeed(s)}
+        >
+          {speedLabel(s)}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 function waitingWords(kind: string, who: string): string {
@@ -850,26 +969,9 @@ function battleTitle(g: G): string {
 function mainContent(g: G, rewind: NonNullable<Foot['secondary']>): Content {
   const { view, legal, ui } = g;
   const me = g.me;
-  const endTurn = () => {
-    if (legal.endTurn) g.act(legal.endTurn);
-    else if (g.ctl.config.tutorial) g.ctl.config.tutorial.onStray?.(null);
-  };
   const canAttack = [...legal.attacks.keys()];
   const playable = [...legal.play.keys()];
   const active = view.don[me].active;
-  const sub = `${canAttack.length} can attack · ${active} DON!! unused`;
-  // M9 WP4: a drill's board says "Submit turn" (learning-ui §7.1); the key and the action are End turn's.
-  const endLabel = g.ctl.puzzle?.submitLabel ?? 'End turn';
-  const held = legal.endTurn ? undefined : g.ctl.config.tutorial?.endTurnHeld;
-  const endBtn = {
-    label: endLabel,
-    key: 'E',
-    sub,
-    onClick: endTurn,
-    id: 'endturn-btn',
-    disabled: !!held,
-    reason: held,
-  };
 
   if (ui.kind === 'confirm') return confirmContent(g, ui.attacker, ui.target);
 
@@ -902,7 +1004,7 @@ function mainContent(g: G, rewind: NonNullable<Foot['secondary']>): Content {
         </div>
       ),
       foot: {
-        secondary: { label: 'Cancel', key: 'Esc', onClick: () => g.setUi({ kind: 'idle' }) },
+        secondary: cancelAim(g),
       },
     };
   }
@@ -940,13 +1042,7 @@ function mainContent(g: G, rewind: NonNullable<Foot['secondary']>): Content {
       ),
       foot: {
         secondary: rewind,
-        primary: {
-          label: 'Done',
-          key: 'Esc',
-          sub: `${active} DON!! left to give`,
-          onClick: () => g.setUi({ kind: 'idle' }),
-          id: 'don-done',
-        },
+        primary: donDone(g),
       },
     };
   }
@@ -1063,7 +1159,7 @@ function mainContent(g: G, rewind: NonNullable<Foot['secondary']>): Content {
         )}
       </div>
     ),
-    foot: { secondary: rewind, primary: endBtn },
+    foot: { secondary: rewind, primary: endTurnButton(g) },
   };
 }
 
@@ -1097,7 +1193,7 @@ function targetWords(g: G, handle: string): string {
 // Battle panel (board.md §3.10)
 // ---------------------------------------------------------------------------------------------
 
-function BattleNumbers({
+export function BattleNumbers({
   g,
   sim,
   perspective,
@@ -1171,7 +1267,7 @@ function breakdown(base: number, don: number, now: number, ownersTurn: boolean):
 }
 const MINUS = '−';
 
-function findCard(g: G, handle: string) {
+export function findCard(g: G, handle: string) {
   for (const p of ['p1', 'p2'] as PlayerId[])
     for (const z of Object.values(g.view.zones[p])) {
       const c = z.find((x) => x.handle === handle);
@@ -1320,7 +1416,9 @@ function confirmContent(g: G, attacker: string, target: string): Content {
         {findCard(g, attacker)?.keywords.includes('Banish') && (
           <p>Banish: Life card is trashed, no Trigger.</p>
         )}
-        <p className="subtle">Enter attacks (focus is on Confirm attack). Esc goes back.</p>
+        {!g.L.mat && (
+          <p className="subtle">Enter attacks (focus is on Confirm attack). Esc goes back.</p>
+        )}
       </div>
     ),
     foot: {
@@ -1528,7 +1626,11 @@ function defenceContent(g: G): Content {
       secondary: {
         label: 'Counter',
         disabled: true,
-        reason: hidden ? 'reveal your hand first' : 'Stage a lit hand card',
+        reason: hidden
+          ? 'reveal your hand first'
+          : g.L.mat && options.size === 0
+            ? 'no Counter cards'
+            : 'Stage a lit hand card',
         onClick: commit,
       },
       // After an Event [Counter] the attack may already fail: say so (M4a-09).
@@ -1583,6 +1685,11 @@ function defenceContent(g: G): Content {
       },
     ];
   });
+  // (The mat does not show the Events' rows: this line says what they are for.)
+  const noCards =
+    g.L.mat && eventCounters.length > 0
+      ? `Event Counters: ${eventCounters.some((e) => e.action) ? 'tap a lit card' : inBlock ? 'after the block' : 'none you can use now'}`
+      : 'No Counter cards in hand';
   const base = g.cardOf(targetH)?.power ?? 0;
   const tutor = !g.ctl.hotseat && !g.ctl.friend;
   return {
@@ -1641,7 +1748,10 @@ function defenceContent(g: G): Content {
         {known && staged && hits && !hidden && (
           <p className="warnline">
             <span aria-hidden="true">⚠</span> {num(tp)} vs {num(ap)} still{' '}
-            {s.blocker ? 'K.O.s the Blocker' : 'hits'}. Add {num(need)} more, or keep your cards.
+            {s.blocker ? 'K.O.s the Blocker' : 'hits'}.{' '}
+            {g.L.mat
+              ? `+${num(need)} more stops it: tap another lit card.`
+              : `Add ${num(need)} more, or keep your cards.`}
           </p>
         )}
         {!hidden && tutor && !compact(g) && (
@@ -1709,12 +1819,13 @@ function defenceContent(g: G): Content {
               {hidden ? (
                 <span className="subtle">
                   {staged ? `${s.counters.length} staged. ` : ''}
-                  {g.names.player[me]}: tap your hand area, or hold R, to see it.
+                  {g.names.player[me]}: tap your hand area
+                  <span className="by-key">, or hold R,</span> to see it.
                 </span>
               ) : !known && inBlock ? (
                 <span className="subtle">after the block decision</span>
               ) : counterCards.length === 0 ? (
-                <span className="subtle">No Counter cards in hand</span>
+                <span className="subtle">{noCards}</span>
               ) : (
                 counterCards.map((c) => {
                   const on = s.counters.some((x) => x.card === c.handle);
@@ -1736,7 +1847,7 @@ function defenceContent(g: G): Content {
           </div>
           <div className="lanehd">
             <span className="subtle">
-              Select lit hand cards to stage
+              {g.L.mat ? 'Tap lit cards to use them' : 'Select lit hand cards to stage'}
               <span className="wide-only"> · ties go to the attacker</span>
             </span>
             {g.ctl.revealSticky && (
@@ -1842,14 +1953,15 @@ function triggerContent(g: G): Content {
     body:
       hidden || !card ? (
         <p className="dec-lead">
-          {g.names.player[g.me]}: tap your hand area, or hold R, to see your Life card. Only you
-          should look.
+          {g.names.player[g.me]}: tap your hand area
+          <span className="by-key">, or hold R,</span> to see your Life card. Only you should look.
         </p>
       ) : (
         <div className="life-reveal">
           {/* The revealed card renders in the tall body (board.md §3.12), for its owner only. */}
           <div
             className="life-face"
+            data-hold="life"
             style={{ ['--card-w' as string]: '96px', ['--card-h' as string]: '134px' }}
           >
             <CardFace card={card} />
@@ -2035,6 +2147,7 @@ function chooseContent(g: G): Content {
   const ready = chosen.length >= min && chosen.length <= max;
   const commit = () => commitPicks(g);
   return {
+    pickList: true,
     title: makingRoom ? `Make room for ${playing ?? 'the new Character'}` : 'Choose',
     tall: true,
     body: (
