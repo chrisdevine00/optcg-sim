@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-24 — New cards are followed from reveals, and playable before release
+
+- **Context:** the owner asked for a workflow that catches every release and makes it playable, ideally before release day. The weekly job was failing (timeouts, broken rows, one unreadable line) and only ever saw released cards.
+- **Decision (owner):** a release calendar (`cards/releases.json`) and hand-typed preview records (`cards/preview/`), kept by a scheduled Claude session (ADR 0018); a card out later than today is an error in Standard and Extra unless the deck says "Allow preview cards"; the data job runs Mondays and Thursdays with guards (`cards/scripts/guard.ts`); a daily watchdog opens an issue.
+- **Decisions in the build:** a preview record's text and stats win over a source until the session retires it; the release date comes from the product in the card's number, whatever source the card came from, so reprints are unaffected; more than 25 changed cards, or 2% missing, means the run takes new cards and printings only; the protocol number went to 2 because a deck message gained a field; Sealed opens only OP-18, so it needed no change.
+- **Rejected:** repairing the weekly job only; a fan spoiler feed; adding a Free format to the builder (the owner chose the switch).
+
 ## 2026-12-23 — A printing with the wrong picture gets its Limitless scan from an override
 
 - **Context:** the Manga printings OP18-031#2 and OP09-078_p1 showed ordinary art. optcgapi serves another printing's picture under their file names (byte for byte), so our build copied a correct path to a wrong picture.

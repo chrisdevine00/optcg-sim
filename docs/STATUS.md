@@ -5,6 +5,18 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
+## Card update workflow (2026-12-24, on its branch, not pushed)
+
+Design: `docs/superpowers/specs/2026-12-24-card-update-workflow-design.md`; plan: `docs/superpowers/plans/2026-12-24-card-update-workflow.md`; runbook: `docs/runbooks/card-preview.md`.
+
+**Built:** release calendar, preview cards, the release-day gate with "Allow preview cards", guards on the data job (now Mondays and Thursdays), the watchdog.
+
+**Open:**
+- [ ] The EB-06 trial (`docs/research/eb06-preview-trial.md`).
+- [ ] Owner: the pull request.
+- [ ] Owner: allow Actions to create pull requests (Settings, Actions, General).
+- [ ] Owner: the two scheduled Claude tasks and the sites they may reach (runbook).
+
 ## Playmat mode (2026-12-23, on `main`)
 
 A game screen with no side panel, for touch play on an iPad (DECISIONS 2026-12-22 and 2026-12-23; board.md §6.5). Design: `docs/superpowers/specs/2026-12-22-playmat-mode-design.md`; plan: `docs/superpowers/plans/2026-12-22-playmat-mode.md`. It was merged to `main` with chrisdevine00/optcg-sim#1.
