@@ -257,7 +257,8 @@ export function deckIssues(
         [id],
         `${label(c, id)} is not in ${name} (${l.reason ?? 'rotated'}).`,
       );
-    else if (l.status === 'unknown')
+    // A card not out yet has no cited block; a deck that allows it says so already.
+    else if (l.status === 'unknown' && !(deck.allowPreview && today && c && !isReleased(c, today)))
       out.push({
         code: 'legalityUnknown',
         severity: 'warning',

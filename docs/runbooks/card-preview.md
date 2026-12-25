@@ -32,6 +32,8 @@ The environment needs "Limited" network access with these domains added: `en.one
 
    `gh api repos/{owner}/{repo}/issues/<n>/comments -f body="2026-12-28: no new cards."`
 
+A corrected record on a scripted card fails that card's test (its text hash) until the script and tests are redone in the same run. After the first run, check that the log comment shows the owner as its author: the watchdog ignores anyone else's.
+
 ## When a card's source catches up
 
 `cards:update` lists where optcgapi or Limitless differ from a preview record. Once a card is `listed` and a source has it: delete the preview file; where the source is wrong, write a normal override (`cards/overrides/<ID>.json`); run step 5.

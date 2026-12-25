@@ -67,6 +67,7 @@ export async function loadSources(opts: {
   log: (s: string) => void;
   /** An endpoint that cannot be read is logged and left out, or read from its cache. */
   tolerant?: boolean;
+  onDown?: (what: string) => void;
 }): Promise<CachedResponse[]> {
   mkdirSync(opts.cacheDir, { recursive: true });
   const out: CachedResponse[] = [];
@@ -94,7 +95,9 @@ export async function loadSources(opts: {
         );
       } catch (e) {
         if (!opts.tolerant) throw e;
-        opts.log(`SOURCE DOWN: ${ep.url}: ${e instanceof Error ? e.message : String(e)}`);
+        const what = `${ep.url}: ${e instanceof Error ? e.message : String(e)}`;
+        opts.log(`SOURCE DOWN: ${what}`);
+        opts.onDown?.(what);
         if (!existsSync(body)) continue;
       }
     }

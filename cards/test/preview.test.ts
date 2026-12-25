@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import type { Card } from '../src/schema.ts';
 import { isReleased, releasesWithin, todayUtc, type Product } from '../src/release.ts';
 import { validateCard } from '../src/validate.ts';
-import { applyPreviews, previewProblems, type PreviewRecord } from '../scripts/preview.ts';
+import {
+  applyPreviews,
+  dateCards,
+  dropPlaceholder,
+  previewProblems,
+  type PreviewRecord,
+} from '../scripts/preview.ts';
 
 const EB06: Product = {
   code: 'EB-06',
@@ -136,5 +142,31 @@ describe('release dates', () => {
     expect(at('2027-01-14')).toEqual([]);
     expect(at('2027-01-29')).toEqual(['EB-06']);
     expect(at('2027-01-30')).toEqual([]);
+  });
+});
+
+describe('dates and pictures', () => {
+  it('a moved release date reaches a card however it was kept', () => {
+    const cards = new Map([['EB06-001', sourced({ availableFrom: '2027-01-01' })]]);
+    dateCards(cards, [EB06]);
+    expect(cards.get('EB06-001')!.availableFrom).toBe('2027-01-29');
+  });
+
+  it('the empty picture goes once a real printing is there', () => {
+    const blank = {
+      artworkId: 'P-950',
+      imageUrls: {},
+      source: 'none' as const,
+      product: 'P',
+      rarity: 'P',
+    };
+    const real = {
+      ...blank,
+      artworkId: 'P-950#2',
+      imageUrls: { full: 'P-950.jpg' },
+      source: 'optcgapi' as const,
+    };
+    expect(dropPlaceholder([blank, real])).toEqual([real]);
+    expect(dropPlaceholder([blank])).toEqual([blank]);
   });
 });

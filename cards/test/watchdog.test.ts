@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Card } from '../src/schema.ts';
 import type { Product } from '../src/release.ts';
-import { evaluate, type WatchInput } from '../../scripts/card-watchdog.ts';
+import { evaluate, sameProblems, type WatchInput } from '../../scripts/card-watchdog.ts';
 
 const EB06: Product = {
   code: 'EB-06',
@@ -76,5 +76,16 @@ describe('watchdog', () => {
     const products = [{ ...EB06, expectedCards: undefined }];
     expect(evaluate(input({ ...near, products }))).toEqual(['EB-06 in 10 days: 0 in, 0 playable.']);
     expect(evaluate(input({ ...near, products, cards: set(3), scripted: ids(3) }))).toEqual([]);
+  });
+});
+
+describe('watchdog comments', () => {
+  it('a day passing is not news; a changed count is', () => {
+    const a =
+      '- EB-06 in 10 days: 40 of 68 in, 35 playable.\n- last ran on 2026-12-18 (6 days ago).';
+    const b =
+      '- EB-06 in 9 days: 40 of 68 in, 35 playable.\n- last ran on 2026-12-18 (7 days ago).';
+    expect(sameProblems(a, b)).toBe(true);
+    expect(sameProblems(a, b.replace('35 playable', '36 playable'))).toBe(false);
   });
 });

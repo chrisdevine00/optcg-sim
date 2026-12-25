@@ -174,7 +174,7 @@ const EXCLUDED = new Map([
   ['m6b-wave-held.md|OP12-020', 'ruled (QA-OP12 Q23, Q25)'],
 ]);
 
-const FULL_ID = '(?:(?:OP|EB|ST|PRB)\\d{2}-\\d{3}|P-\\d{3})';
+const FULL_ID = '(?:(?:OP|EB|ST|PRB|PEB)\\d{2}-\\d{3}|P-\\d{3})';
 
 const STOP = new Set(
   (

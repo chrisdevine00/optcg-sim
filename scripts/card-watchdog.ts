@@ -34,6 +34,12 @@ export interface WatchInput {
 const daysBetween = (from: string, to: string) =>
   Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 
+/** The same list but for the day counts, which change on their own. */
+export const sameProblems = (a: string, b: string): boolean => {
+  const still = (s: string) => s.replace(/in \d+ days|\(\d+ days ago\)/g, '').trim();
+  return still(a) === still(b);
+};
+
 export function evaluate(input: WatchInput): string[] {
   const { today } = input;
   const out: string[] = [];
@@ -134,7 +140,7 @@ function main() {
   } else {
     // A comment emails the owner; say something only when the list has changed.
     const before = ghJson<{ body: string }>('issue', 'view', String(open), '--json', 'body').body;
-    if (before.trim() !== body.trim()) {
+    if (!sameProblems(before, body)) {
       gh('issue', 'edit', String(open), '--body', body);
       gh('issue', 'comment', String(open), '--body', body);
     }

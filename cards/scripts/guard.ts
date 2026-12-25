@@ -41,6 +41,12 @@ const COMPARED = [
 const differs = (a: Card, b: Card, fields: readonly (typeof COMPARED)[number][] = COMPARED) =>
   fields.some((f) => JSON.stringify(a[f]) !== JSON.stringify(b[f]));
 
+/** A person's override has touched the card since we last wrote it: their word, not upstream's. */
+const byHand = (had: Card, now: Card) =>
+  (now.verified && !had.verified) || overrides(now) !== overrides(had);
+const overrides = (c: Card) =>
+  JSON.stringify((c.textFixes ?? []).filter((f) => f.kind === 'override'));
+
 export function guard(input: {
   prev: ReadonlyMap<string, Card>;
   next: ReadonlyMap<string, Card>;
@@ -61,7 +67,7 @@ export function guard(input: {
   for (const [id, had] of prev) {
     const now = next.get(id);
     if (!now || failing.has(id)) lost++;
-    else if (!now.preview && differs(had, now)) changed++;
+    else if (!now.preview && !byHand(had, now) && differs(had, now)) changed++;
   }
   const degraded =
     lost > prev.size * MAX_LOST
@@ -81,12 +87,17 @@ export function guard(input: {
       kept.push(id);
       continue;
     }
-    if (degraded && !now.preview && !had.preview) {
+    if (degraded && !now.preview && !had.preview && !byHand(had, now)) {
       cards.set(id, { ...had, artworks: now.artworks });
       continue;
     }
     let card = now.block === null && had.block !== null ? { ...now, block: had.block } : now;
-    if (scripted.has(id) && !now.preview && differs(had, now, ['effectText', 'triggerText'])) {
+    if (
+      scripted.has(id) &&
+      !now.preview &&
+      !byHand(had, now) &&
+      differs(had, now, ['effectText', 'triggerText'])
+    ) {
       card = { ...card, effectText: had.effectText, triggerText: had.triggerText };
       heldText.push(id);
     }

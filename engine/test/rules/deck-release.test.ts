@@ -60,4 +60,19 @@ describe('release gate', () => {
       deckErrors(deck, dated(OUT), 'standard', undefined, '2027-01-28').map((i) => i.code),
     ).toContain('unreleased');
   });
+
+  it('an unreleased card in an allowing deck is not warned about for a block not yet cited', () => {
+    const unknown = (id: string): Card | undefined => {
+      const card = dated(OUT)(id);
+      return card && id === OUT
+        ? { ...card, legality: { ...card.legality, standard: { status: 'unknown' } } }
+        : card;
+    };
+    const issues = (allowPreview: boolean) =>
+      deckIssues({ ...deck, allowPreview }, unknown, 'standard', undefined, undefined, '2027-01-28')
+        .map((i) => i.code)
+        .filter((c) => c === 'legalityUnknown');
+    expect(issues(true)).toEqual([]);
+    expect(issues(false)).toEqual(['legalityUnknown']);
+  });
 });

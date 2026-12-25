@@ -96,4 +96,16 @@ describe('guard', () => {
   it('leaves a fatal it cannot pin to a card', () => {
     expect(run(BASE, BASE, ['something broke']).fatals).toEqual(['something broke']);
   });
+
+  it("takes a person's new override on a scripted card, and in a run that takes new cards only", () => {
+    const fix = { field: 'effectText' as const, kind: 'override' as const, from: 'a', to: 'b' };
+    const next = changed(0, { effectText: 'errata', textFixes: [fix] });
+    expect(run(BASE, next, [], ['OP01-001']).cards.get('OP01-001')!.effectText).toBe('errata');
+    const broken = next.map((c, n) => (n > 0 ? { ...c, effectText: 'flat' } : c));
+    const out = run(BASE, broken);
+    expect(out.degraded).not.toBeNull();
+    expect(out.cards.get('OP01-001')!.effectText).toBe('errata');
+    const verified = changed(0, { verified: true, power: 2000 });
+    expect(run(BASE, verified.slice(0, 1)).cards.get('OP01-001')!.power).toBe(2000);
+  });
 });

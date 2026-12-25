@@ -89,7 +89,6 @@ export function applyPreviews(
   products: readonly Product[],
 ): { differences: string[] } {
   const differences: string[] = [];
-  const dates = new Map(products.map((p) => [p.code, p.releaseDate]));
   for (const [id, r] of previews) {
     const { stage, keywords, block, availableFrom, source, ...printed } = r;
     const had = cards.get(id);
@@ -127,9 +126,19 @@ export function applyPreviews(
       ...(availableFrom ? { availableFrom } : {}),
     });
   }
+  dateCards(cards, products);
+  return { differences };
+}
+
+/** Every card of a calendar product takes its date (mutating), also one kept from an earlier run. */
+export function dateCards(cards: Map<string, Card>, products: readonly Product[]): void {
+  const dates = new Map(products.map((p) => [p.code, p.releaseDate]));
   for (const [id, card] of cards) {
     const date = dates.get(card.set);
     if (date) cards.set(id, { ...card, availableFrom: date });
   }
-  return { differences };
 }
+
+/** A preview's empty picture gives way to any real printing. */
+export const dropPlaceholder = (arts: Card['artworks']): Card['artworks'] =>
+  arts.some((a) => a.imageUrls.full) ? arts.filter((a) => a.source !== 'none') : arts;

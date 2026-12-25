@@ -16,7 +16,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isReleased, todayUtc, type Calendar } from '../src/release.ts';
+import { isReleased, todayUtc, type Calendar, type Product } from '../src/release.ts';
 import type { Block, Card, Manifest, SetFile, SetSummary } from '../src/schema.ts';
 import { blockOf, extraLegality, standardLegality, type StandardFormat } from '../src/format.ts';
 import { validateCard } from '../src/validate.ts';
@@ -33,7 +33,7 @@ import {
   type Override,
 } from './overrides.ts';
 import { guard, type Guarded } from './guard.ts';
-import { applyPreviews, loadPreviews } from './preview.ts';
+import { applyPreviews, dateCards, dropPlaceholder, loadPreviews } from './preview.ts';
 import {
   API_BASE,
   LIMITLESS_BASE,
@@ -83,6 +83,9 @@ export interface PipelineResult {
   warnings: string[];
   summary: Record<string, number>;
   setNames: Map<string, string>;
+  products: Product[];
+  /** Sources that could not be read (guarded runs). */
+  down: string[];
   fetched: string[];
   printingCount: number;
   fmt: StandardFormat;
@@ -154,6 +157,7 @@ export async function pipeline(opts: {
     refresh: opts.refresh,
     log,
     tolerant: opts.tolerant,
+    onDown: (d) => down.push(d),
   });
   const rows: SourcedRow[] = sources.flatMap((s) =>
     s.rows.map((r) => ({ ...r, file: s.file, fetchedAt: s.fetchedAt })),
@@ -239,8 +243,15 @@ export async function pipeline(opts: {
       }
     }
   }
-  const previews = applyPreviews(asm.cards, loadPreviews(join(CARDS, 'preview')), products);
+  const records = loadPreviews(join(CARDS, 'preview'));
+  const previews = applyPreviews(asm.cards, records, products);
   for (const d of previews.differences) warnings.push(`preview: ${d}`);
+  // A record holds the whole card, so a source row that cannot be read no longer matters.
+  for (const issue of asm.issues)
+    if (issue.level === 'fatal' && records.has(issue.id)) {
+      issue.level = 'warn';
+      issue.msg += ' (answered by preview record)';
+    }
   for (const i of asm.issues)
     (i.level === 'fatal' ? fatals : warnings).push(`${i.id}: ${i.kind}: ${i.msg}`);
 
@@ -269,6 +280,8 @@ export async function pipeline(opts: {
     fetched: sources.map((s) => s.fetchedAt),
     printingCount: asm.printingCount,
     fmt,
+    products,
+    down,
     vocab,
     issues: asm.issues,
     limitless: limitlessReport,
@@ -313,6 +326,7 @@ export function withPrintings(
       artworks: mergeArtworks(withoutArtOverrides(had?.artworks ?? [], override), now.artworks),
     };
     const r = addPrints(card, run.prints.get(id) ?? []);
+    if (now.preview || had?.preview) card.artworks = dropPlaceholder(card.artworks);
     fromLimitless += r.added.length;
     imaged += r.imaged.length;
     const art = applyArtOverrides(card, now.artworks, override);
@@ -376,6 +390,7 @@ async function main() {
     fatals = rest;
     guarded = report;
     // A kept card still follows today's ban list and calendar.
+    dateCards(cards, run.products);
     for (const card of cards.values())
       card.legality = {
         standard: standardLegality(card.id, card.block, run.fmt),
@@ -419,7 +434,9 @@ async function main() {
   if (run.limitless.length) log(`\nLimitless products:\n${formatLimitless(run.limitless)}`);
   // The scheduled update PR (update.yml) writes anyway and lists them: the PR's CI then fails on
   // the scripts' text hashes until each card is re-verified (ARCHITECTURE §3 "Update pipeline").
-  if (!args.has('--allow-script-changes')) fatals.push(...diff.failures);
+  // Under --guard upstream changes are already held; what is left was typed by a person, and the
+  // script's test fails until it is rewritten.
+  if (!args.has('--allow-script-changes') && !guarding) fatals.push(...diff.failures);
 
   mkdirSync(join(ROOT, '.cache/cards'), { recursive: true });
   writeFileSync(
@@ -450,7 +467,8 @@ async function main() {
     log('\nDry run: nothing written.');
     return;
   }
-  write(cards, run.setNames, run.fmt, run.fetched, printingCount, summary, run.limitless);
+  const partial = !!guarded?.degraded || run.down.length > 0;
+  write(cards, run.setNames, run.fmt, run.fetched, printingCount, summary, run.limitless, partial);
 }
 
 function write(
@@ -461,6 +479,8 @@ function write(
   printingCount: number,
   repairs: Record<string, number>,
   limitless: LimitlessReport[],
+  /** A source was down or broken: the manifest keeps what it said of the sources. */
+  partial = false,
 ) {
   const bySet = new Map<string, Card[]>();
   for (const c of cards.values()) bySet.set(c.set, [...(bySet.get(c.set) ?? []), c]);
@@ -507,6 +527,10 @@ function write(
     sets,
     repairs,
   };
+  if (partial && old) {
+    manifest.source = old.source;
+    manifest.repairs = old.repairs;
+  }
   writeFileSync(join(DATA, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   console.log(
     `\nWrote ${cards.size} cards in ${sets.length} set files; newest set ${manifest.newestSet}.`,

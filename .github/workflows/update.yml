@@ -38,6 +38,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/update-pr.sh update/cards "Card data update" "$RUNNER_TEMP/body.md" cards/data
+      # The run goes on without a source that is down, but it is not a success: the watchdog counts.
+      - name: Fail if the card source was down
+        run: "! grep -q 'source down: https://optcgapi.com' .cache/cards/report.json"
 
   meta:
     runs-on: ubuntu-latest
