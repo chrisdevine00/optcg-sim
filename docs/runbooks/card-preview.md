@@ -34,6 +34,8 @@ The environment needs "Limited" network access with these domains added: `en.one
 
 A corrected record on a scripted card fails that card's test (its text hash) until the script and tests are redone in the same run. After the first run, check that the log comment shows the owner as its author: the watchdog ignores anyone else's.
 
+Cards that are not previews join the decks of the seeded tests. If `server/test/leaks.test.ts` then fails because a game no longer reaches its position ("expected kind 'choose'"), find a new seed and action count for that row; do not loosen the check.
+
 ## When a card's source catches up
 
 `cards:update` lists where optcgapi or Limitless differ from a preview record. Once a card is `listed` and a source has it: delete the preview file; where the source is wrong, write a normal override (`cards/overrides/<ID>.json`); run step 5.

@@ -90,7 +90,7 @@ One shared "is it released" check also keeps unreleased cards out of the Standar
 
 - A "Preview" chip with the release date on the card and in the deck builder. A `revealed` card adds "text may change".
 - Unscripted cards keep the existing "Effect not automated" chip.
-- **Playing before release (open, owner to choose).** The app has no Free format in the deck builder, Setup or friend play, so the gate alone would make preview cards unplayable. Proposed: an "Allow preview cards" switch on a Standard or Extra deck, honored in solo, AI and friend play. It keeps every other rule.
+- **Playing before release (approved by the owner, 2026-12-24).** The app has no Free format in the deck builder, Setup or friend play, so the gate alone would make preview cards unplayable. So: an "Allow preview cards" switch on a Standard or Extra deck, honored in solo, AI and friend play. It keeps every other rule.
 
 No other styling changes (a redesign is under way elsewhere).
 

@@ -2,6 +2,7 @@
  * The release gate (design 2026-12-24): a card with a date still ahead may not go in a Standard or
  * Extra deck unless the deck allows preview cards. The caller says what day it is.
  */
+import { deckPool } from '../support/random-deck.ts';
 import { describe, expect, it } from 'vitest';
 import type { Card } from '@optcg/cards';
 import { deckErrors, deckIssues, type DeckFormat, type DeckSpec } from '../../src/index.ts';
@@ -74,5 +75,13 @@ describe('release gate', () => {
         .filter((c) => c === 'legalityUnknown');
     expect(issues(true)).toEqual([]);
     expect(issues(false)).toEqual(['legalityUnknown']);
+  });
+});
+
+describe('random test decks', () => {
+  it('never draw a preview card', () => {
+    const card = dated(OUT)(OUT)!;
+    const pool = deckPool([{ cards: [card, { ...card, preview: 'revealed' }] }], 'extra');
+    expect([...pool.leaders, ...pool.others]).toEqual([card]);
   });
 });
