@@ -4,6 +4,7 @@
  * A product optcgapi does not have yet comes from its Limitless card pages (ADR 0015), cached in
  * `.cache/cards/limitless/`, one request every 1.5 s.
  */
+import type { Product } from '../src/release.ts';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -127,18 +128,22 @@ export const LIMITLESS_IMAGE_BASE =
   'https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/one-piece/';
 const LIMITLESS_DELAY_MS = 1500;
 
+export interface LimitlessProduct {
+  code: string;
+  prefix: string;
+  slug: string;
+}
+
 /**
- * Products read from Limitless because optcgapi.com does not have them (ADR 0015). A card optcgapi
- * has (a set or starter row with its number) always comes from optcgapi; its Limitless page is then a
- * cross-check whose differences `cards:update` reports. Remove a product once optcgapi has all of it
- * and the differences are settled.
+ * Products read from Limitless because optcgapi.com does not have them (ADR 0015): the calendar's
+ * entries that name a Limitless page. A card optcgapi has (a set or starter row with its number)
+ * always comes from optcgapi; its Limitless page is then a cross-check whose differences
+ * `cards:update` reports. Remove the name once optcgapi has all of it and the differences are settled.
  */
-export const LIMITLESS_PRODUCTS: readonly { code: string; prefix: string; slug: string }[] = [
-  { code: 'OP-18', prefix: 'OP18', slug: 'op18-the-dominance-of-god' },
-  // Released 2026-12-18; not in optcgapi on 2026-12-15.
-  { code: 'ST-37', prefix: 'ST37', slug: 'st37-the-desert-princess-and-the-pirates' },
-  { code: 'ST-38', prefix: 'ST38', slug: 'st38-baroque-works' },
-];
+export const limitlessProducts = (products: readonly Product[]): LimitlessProduct[] =>
+  products.flatMap((p) =>
+    p.limitless ? [{ code: p.code, prefix: p.code.replace('-', ''), slug: p.limitless }] : [],
+  );
 
 export interface LimitlessSource {
   code: string;
@@ -203,7 +208,7 @@ export async function loadPrints(opts: {
   return out;
 }
 
-/** Card pages read one by one: promo cards no product of `LIMITLESS_PRODUCTS` covers. */
+/** Card pages read one by one: promo cards no Limitless product covers. */
 export async function loadLimitlessCards(
   opts: { cacheDir: string; refresh: boolean; log: (s: string) => void },
   ids: readonly string[],
@@ -227,14 +232,18 @@ export async function loadLimitless(opts: {
   cacheDir: string;
   refresh: boolean;
   log: (s: string) => void;
-  products?: typeof LIMITLESS_PRODUCTS;
+  products: readonly LimitlessProduct[];
 }): Promise<LimitlessSource[]> {
   const { get, fetchedAt } = limitlessReader(opts);
   const out: LimitlessSource[] = [];
-  for (const p of opts.products ?? LIMITLESS_PRODUCTS) {
+  for (const p of opts.products) {
     const setUrl = `${LIMITLESS_BASE}/cards/${p.slug}`;
     const ids = limitlessSetIds(await get(p.slug, setUrl), p.prefix);
-    if (ids.length === 0) throw new Error(`${setUrl}: no ${p.prefix} cards listed`);
+    // A product in the calendar before its cards are listed is normal.
+    if (ids.length === 0) {
+      opts.log(`${p.code}: no cards listed yet at ${setUrl}`);
+      continue;
+    }
     const cards: LimitlessSource['cards'] = [];
     for (const id of ids) {
       const url = limitlessCardUrl(id);

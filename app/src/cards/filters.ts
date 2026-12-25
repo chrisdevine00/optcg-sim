@@ -48,7 +48,7 @@ export const emptyFilters = (set: string): Filters => ({
   descending: false,
 });
 
-const ID_PREFIX = /^(OP|ST|EB|PRB)\s*-?\s*(\d{2})(?:-\d{0,3})?$|^P-\d{0,3}$/i;
+const ID_PREFIX = /^(OP|ST|EB|PRB|PEB)\s*-?\s*(\d{2})(?:-\d{0,3})?$|^P-\d{0,3}$/i;
 
 /** The set a query names by card number ("op01-016", "ST21", "P-088"), if any. */
 export function setFromQuery(query: string): string | null {

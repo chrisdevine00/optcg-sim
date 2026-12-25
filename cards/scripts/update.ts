@@ -16,6 +16,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isReleased, todayUtc, type Calendar } from '../src/release.ts';
 import type { Block, Card, Manifest, SetFile, SetSummary } from '../src/schema.ts';
 import { blockOf, extraLegality, standardLegality, type StandardFormat } from '../src/format.ts';
 import { validateCard } from '../src/validate.ts';
@@ -31,10 +32,12 @@ import {
   withoutArtOverrides,
   type Override,
 } from './overrides.ts';
+import { applyPreviews, loadPreviews } from './preview.ts';
 import {
   API_BASE,
   LIMITLESS_BASE,
   loadLimitless,
+  limitlessProducts,
   loadLimitlessCards,
   loadPrints,
   loadSources,
@@ -62,13 +65,14 @@ const KIND: Record<string, SetSummary['kind']> = {
   ST: 'starter',
   EB: 'extra',
   PRB: 'premium',
+  PEB: 'extra',
   P: 'promo',
 };
 
 /** Sort key so OP-17 is newer than OP-09, and boosters order before starters. */
 export function setOrder(code: string): number {
   const m = /^([A-Z]+)-?(\d*)$/.exec(code)!;
-  const kinds = ['OP', 'EB', 'PRB', 'ST', 'P'];
+  const kinds = ['OP', 'EB', 'PEB', 'PRB', 'ST', 'P'];
   return kinds.indexOf(m[1]!) * 1000 + Number(m[2] || 0);
 }
 
@@ -142,7 +146,8 @@ export async function pipeline(opts: {
   log(`${rows.length} upstream rows from ${sources.map((s) => s.url).join(', ')}`);
 
   const cache = { cacheDir: join(ROOT, '.cache/cards'), refresh: opts.refresh, log };
-  const limitless = await loadLimitless(cache);
+  const { products } = JSON.parse(readFileSync(join(CARDS, 'releases.json'), 'utf8')) as Calendar;
+  const limitless = await loadLimitless({ ...cache, products: limitlessProducts(products) });
   const prints = await loadPrints(cache);
   // Promo cards no optcgapi file has at all: their own Limitless pages.
   const known = new Set([
@@ -210,6 +215,8 @@ export async function pipeline(opts: {
       }
     }
   }
+  const previews = applyPreviews(asm.cards, loadPreviews(join(CARDS, 'preview')), products);
+  for (const d of previews.differences) warnings.push(`preview: ${d}`);
   for (const i of asm.issues)
     (i.level === 'fatal' ? fatals : warnings).push(`${i.id}: ${i.kind}: ${i.msg}`);
 
@@ -272,7 +279,11 @@ export function withPrintings(
     const had = prev?.get(id);
     const override = run.overrides?.get(id);
     const card: Card = {
-      ...(printingsOnly && had && !newlyVerified(had, now) ? had : now),
+      // A preview record's text is the checked one, and a retired record must take its mark with it.
+      ...(printingsOnly && had && !newlyVerified(had, now) && !had.preview && !now.preview
+        ? had
+        : now),
+      ...(now.availableFrom ? { availableFrom: now.availableFrom } : {}),
       // A block nobody had cited is new information, not a change.
       ...(had?.block === null ? { block: now.block, legality: now.legality } : {}),
       artworks: mergeArtworks(withoutArtOverrides(had?.artworks ?? [], override), now.artworks),
@@ -304,7 +315,7 @@ export function formatLimitless(report: LimitlessReport[]): string {
     for (const c of differing) out.push(`    ${c.id}\n      ${c.differences.join('\n      ')}`);
     if (p.fromLimitless.length === 0)
       out.push(
-        `  ${p.code} is complete in optcgapi: settle the differences, then remove it from LIMITLESS_PRODUCTS (sources.ts).`,
+        `  ${p.code} is complete in optcgapi: settle the differences, then remove its \`limitless\` entry from cards/releases.json.`,
       );
   }
   return out.join('\n');
@@ -435,7 +446,10 @@ function write(
     generatedAt: new Date().toISOString(),
     cardCount: cards.size,
     printingCount,
-    newestSet: boosters.sort((a, b) => setOrder(a) - setOrder(b)).at(-1)!,
+    newestSet: boosters
+      .filter((code) => bySet.get(code)!.some((c) => isReleased(c, todayUtc())))
+      .sort((a, b) => setOrder(a) - setOrder(b))
+      .at(-1)!,
     verifiedCount: [...cards.values()].filter((c) => c.verified).length,
     sets,
     repairs,
