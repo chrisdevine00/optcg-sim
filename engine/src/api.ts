@@ -29,6 +29,8 @@ export interface DeckSpec {
   leader: CardId;
   /** The deck's card ids, one per copy (50; 40 in a sealed game); validated by the engine at start. */
   main: CardId[];
+  /** Cards not out yet may be played (the deck builder's "Allow preview cards"). */
+  allowPreview?: boolean;
 }
 
 export interface GameSetup {

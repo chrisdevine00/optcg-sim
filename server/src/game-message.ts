@@ -84,9 +84,14 @@ export function readGameMessage(raw: string | ArrayBuffer): GameClientMsg | Refu
       const d = m.deck;
       if (!isObject(d) || !text(d.leader, 20) || !cardIds(d.main, 100)) return 'bad-deck';
       if (m.pool !== undefined && !cardIds(m.pool, 500)) return 'bad-deck';
+      if (d.allowPreview !== undefined && !bool(d.allowPreview)) return 'bad-deck';
       return {
         t: 'deck',
-        deck: { leader: d.leader, main: d.main },
+        deck: {
+          leader: d.leader,
+          main: d.main,
+          ...(d.allowPreview === true ? { allowPreview: true } : {}),
+        },
         ...(m.pool === undefined ? {} : { pool: m.pool }),
       };
     }

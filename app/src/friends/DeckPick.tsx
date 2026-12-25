@@ -4,7 +4,7 @@
  * way the server asks it.
  */
 import { useMemo, useState, useSyncExternalStore } from 'react';
-import type { Card } from '@optcg/cards';
+import { todayUtc, type Card } from '@optcg/cards';
 import { deckIssues, SEALED_LEADER } from '@optcg/engine';
 import type { ChallengeFormat } from '../../../server/src/protocol.ts';
 import { useAllCards } from '../decks/allCards.ts';
@@ -40,7 +40,8 @@ export function deckChoices(
   for (const { row, send } of all) {
     const legal =
       send !== null &&
-      deckIssues(send.deck, (id) => cards.get(id), format, undefined, send.pool).length === 0;
+      deckIssues(send.deck, (id) => cards.get(id), format, undefined, send.pool, todayUtc())
+        .length === 0;
     if (legal) out.legal.push({ row, send });
     else if (row.group === 'yours') out.yours++;
     else out.builtIn++;
@@ -56,11 +57,20 @@ function builtChoices(saved: readonly SavedDeck[], cards: ReadonlyMap<string, Ca
     // What it says of a saved deck is about the deck's own format, not about this game's.
     const { status: _status, ...row } = full;
     const mine = own.get(row.id);
-    const spec = mine ? { leader: mine.leader, main: mine.main } : row.option?.spec;
+    const spec = mine ?? row.option?.spec;
     const name = row.builtFor ? `${row.name} · ${row.builtFor}` : row.name;
     return {
       row,
-      send: spec?.leader ? { name, deck: { leader: spec.leader, main: [...spec.main] } } : null,
+      send: spec?.leader
+        ? {
+            name,
+            deck: {
+              leader: spec.leader,
+              main: [...spec.main],
+              ...(spec.allowPreview ? { allowPreview: true } : {}),
+            },
+          }
+        : null,
     };
   });
 }
