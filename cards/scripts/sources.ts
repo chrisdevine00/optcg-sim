@@ -65,6 +65,8 @@ export async function loadSources(opts: {
   seedDir?: string;
   refresh: boolean;
   log: (s: string) => void;
+  /** An endpoint that cannot be read is logged and left out, or read from its cache. */
+  tolerant?: boolean;
 }): Promise<CachedResponse[]> {
   mkdirSync(opts.cacheDir, { recursive: true });
   const out: CachedResponse[] = [];
@@ -80,15 +82,21 @@ export async function loadSources(opts: {
     if (opts.refresh || !existsSync(body)) {
       if (fetched++ > 0) await sleep(DELAY_MS);
       opts.log(`fetch ${ep.url}`);
-      const res = await fetchWithRetry(ep.url, opts.log);
-      if (!res.ok) throw new Error(`${ep.url}: HTTP ${res.status}`);
-      const text = await res.text();
-      JSON.parse(text); // fail before caching a bad body
-      writeFileSync(body, text);
-      writeFileSync(
-        meta,
-        JSON.stringify({ url: ep.url, fetchedAt: new Date().toISOString() }, null, 2),
-      );
+      try {
+        const res = await fetchWithRetry(ep.url, opts.log);
+        if (!res.ok) throw new Error(`${ep.url}: HTTP ${res.status}`);
+        const text = await res.text();
+        JSON.parse(text); // fail before caching a bad body
+        writeFileSync(body, text);
+        writeFileSync(
+          meta,
+          JSON.stringify({ url: ep.url, fetchedAt: new Date().toISOString() }, null, 2),
+        );
+      } catch (e) {
+        if (!opts.tolerant) throw e;
+        opts.log(`SOURCE DOWN: ${ep.url}: ${e instanceof Error ? e.message : String(e)}`);
+        if (!existsSync(body)) continue;
+      }
     }
     const m = JSON.parse(readFileSync(meta, 'utf8')) as { url: string; fetchedAt: string };
     const rows = JSON.parse(readFileSync(body, 'utf8')) as RawRow[];

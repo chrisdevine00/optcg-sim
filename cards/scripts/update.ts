@@ -32,6 +32,7 @@ import {
   withoutArtOverrides,
   type Override,
 } from './overrides.ts';
+import { guard, type Guarded } from './guard.ts';
 import { applyPreviews, loadPreviews } from './preview.ts';
 import {
   API_BASE,
@@ -132,13 +133,27 @@ export async function pipeline(opts: {
   refresh: boolean;
   log: (s: string) => void;
   skipOverrides?: Set<string>;
+  /** The scheduled job: a source that is down is a warning, not the end of the run. */
+  tolerant?: boolean;
 }): Promise<PipelineResult> {
   const { log } = opts;
+  const down: string[] = [];
+  const attempt = async <T>(what: string, load: () => Promise<T>, empty: T): Promise<T> => {
+    try {
+      return await load();
+    } catch (e) {
+      if (!opts.tolerant) throw e;
+      down.push(`${what}: ${e instanceof Error ? e.message : String(e)}`);
+      log(`SOURCE DOWN: ${down.at(-1)!}`);
+      return empty;
+    }
+  };
   const sources = await loadSources({
     cacheDir: join(ROOT, '.cache/cards'),
     seedDir: join(ROOT, '.cache/track-b/raw'),
     refresh: opts.refresh,
     log,
+    tolerant: opts.tolerant,
   });
   const rows: SourcedRow[] = sources.flatMap((s) =>
     s.rows.map((r) => ({ ...r, file: s.file, fetchedAt: s.fetchedAt })),
@@ -147,18 +162,27 @@ export async function pipeline(opts: {
 
   const cache = { cacheDir: join(ROOT, '.cache/cards'), refresh: opts.refresh, log };
   const { products } = JSON.parse(readFileSync(join(CARDS, 'releases.json'), 'utf8')) as Calendar;
-  const limitless = await loadLimitless({ ...cache, products: limitlessProducts(products) });
-  const prints = await loadPrints(cache);
+  const limitless: LimitlessSource[] = [];
+  for (const one of limitlessProducts(products))
+    limitless.push(
+      ...(await attempt(one.code, () => loadLimitless({ ...cache, products: [one] }), [])),
+    );
+  const prints = await attempt('printings', () => loadPrints(cache), new Map());
   // Promo cards no optcgapi file has at all: their own Limitless pages.
   const known = new Set([
     ...rows.map(cardIdOf),
     ...limitless.flatMap((p) => p.cards.map((c) => c.id)),
   ]);
   const promos = [...prints.keys()].filter((id) => id.startsWith('P-') && !known.has(id)).sort();
-  if (promos.length) limitless.push(await loadLimitlessCards(cache, promos));
+  const promoSource = (ids: string[]) =>
+    attempt<LimitlessSource>('promos', () => loadLimitlessCards(cache, ids), {
+      code: 'P',
+      setUrl: `${LIMITLESS_BASE}/cards/promos`,
+      cards: [],
+    });
+  if (promos.length) limitless.push(await promoSource(promos));
   // A promo has no product to give it a block; the card's own page prints it.
-  const promoPages = await loadLimitlessCards(
-    cache,
+  const promoPages = await promoSource(
     [...prints.keys()].filter((id) => id.startsWith('P-')).sort(),
   );
   const promoBlocks = new Map(promoPages.cards.map((c) => [c.id, blockValue(c.page.block)]));
@@ -186,7 +210,7 @@ export async function pipeline(opts: {
   const overrides = loadOverrides(join(CARDS, 'overrides'));
 
   const fatals: string[] = [];
-  const warnings: string[] = [];
+  const warnings: string[] = down.map((d) => `source down: ${d}`);
   const overrideCount: Record<string, number> = {};
   const count = (k: string) => (overrideCount[k] = (overrideCount[k] ?? 0) + 1);
   for (const [id, o] of overrides) {
@@ -324,15 +348,16 @@ export function formatLimitless(report: LimitlessReport[]): string {
 async function main() {
   const args = new Set(process.argv.slice(2));
   const log = (s: string) => console.log(s);
-  const run = await pipeline({ refresh: args.has('--refresh'), log });
+  const guarding = args.has('--guard');
+  const run = await pipeline({ refresh: args.has('--refresh'), log, tolerant: guarding });
   const { warnings, summary } = run;
   const prev = readSnapshot(DATA);
   const printingsOnly = args.has('--printings');
   const full = withPrintings(prev, run, printingsOnly);
-  const { cards } = full;
+  let { cards } = full;
   warnings.push(...full.warnings);
   // Printings only: a problem in the fresh text of a card that keeps its own is not this run's.
-  const fatals = printingsOnly
+  let fatals = printingsOnly
     ? run.fatals.filter((f) => {
         const id = /^(?:invalid: )?([A-Z0-9]+-\d{3})/.exec(f)?.[1] ?? '';
         const had = prev?.get(id);
@@ -341,6 +366,29 @@ async function main() {
       })
     : run.fatals;
   fatals.push(...full.fatals);
+
+  const scripted = loadScriptIndex(join(CARDS, 'effects'));
+  let guarded: Omit<Guarded, 'cards' | 'fatals'> | null = null;
+  if (guarding && prev) {
+    const g = guard({ prev, next: cards, fatals, scripted });
+    const { cards: safe, fatals: rest, ...report } = g;
+    cards = safe;
+    fatals = rest;
+    guarded = report;
+    // A kept card still follows today's ban list and calendar.
+    for (const card of cards.values())
+      card.legality = {
+        standard: standardLegality(card.id, card.block, run.fmt),
+        extra: extraLegality(card.id, run.fmt),
+      };
+    for (const [what, ids] of [
+      ['Kept as they were', g.kept],
+      ['New but unreadable, left out', g.skipped],
+      ['Scripted text held for a person', g.heldText],
+    ] as const)
+      if (ids.length) log(`${what}: ${ids.length} (${ids.slice(0, 20).join(', ')})`);
+    if (g.degraded) log(`NEW CARDS ONLY: ${g.degraded}.`);
+  }
 
   const byKind = new Map<Issue['kind'], number>();
   for (const i of run.issues) byKind.set(i.kind, (byKind.get(i.kind) ?? 0) + 1);
@@ -351,7 +399,6 @@ async function main() {
   log(`\nWarnings: ${warnings.length} (full list in .cache/cards/report.json)`);
   for (const [k, n] of byKind) log(`  ${k}: ${n}`);
 
-  const scripted = loadScriptIndex(join(CARDS, 'effects'));
   const diff = diffSnapshots(prev, cards, scripted);
   log(
     `\nDiff against the previous snapshot (${prev ? `${prev.size} cards` : 'none'}; ${scripted.size} scripted cards):`,
@@ -383,6 +430,7 @@ async function main() {
         fatals,
         warnings,
         diff,
+        guarded,
         limitless: run.limitless,
         suspiciousTypes: run.vocab.suspicious(),
       },
@@ -416,6 +464,11 @@ function write(
 ) {
   const bySet = new Map<string, Card[]>();
   for (const c of cards.values()) bySet.set(c.set, [...(bySet.get(c.set) ?? []), c]);
+  // With a source down, a set keeps the name and date it had.
+  const old = existsSync(join(DATA, 'manifest.json'))
+    ? (JSON.parse(readFileSync(join(DATA, 'manifest.json'), 'utf8')) as Manifest)
+    : null;
+  const oldNames = new Map(old?.sets.map((s) => [s.code, s.name]));
   rmSync(join(DATA, 'sets'), { recursive: true, force: true });
   mkdirSync(join(DATA, 'sets'), { recursive: true });
   const sets: SetSummary[] = [];
@@ -424,7 +477,7 @@ function write(
     const prefix = /^[A-Z]+/.exec(code)![0];
     const summary: SetSummary = {
       code,
-      name: setNames.get(code) ?? code,
+      name: setNames.get(code) ?? oldNames.get(code) ?? code,
       kind: KIND[prefix] ?? 'promo',
       cardCount: list.length,
       block: fmt.blocksByProduct[code]?.block ?? null,
@@ -442,7 +495,7 @@ function write(
         ? `; ${fromLimitless.join(', ')} from Limitless card pages (${LIMITLESS_BASE}, ADR 0015)`
         : ''),
     sourceUrl: API_BASE,
-    fetchedAt: fetched.sort().at(-1)!,
+    fetchedAt: fetched.sort().at(-1) ?? old!.fetchedAt,
     generatedAt: new Date().toISOString(),
     cardCount: cards.size,
     printingCount,

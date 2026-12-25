@@ -12,9 +12,16 @@ import type { DiffReport } from '../cards/scripts/diff.ts';
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const read = <T>(p: string): T => JSON.parse(readFileSync(p, 'utf8')) as T;
 
-const report = read<{ diff: DiffReport; warnings: string[] }>(
-  join(ROOT, '.cache/cards/report.json'),
-);
+const report = read<{
+  diff: DiffReport;
+  warnings: string[];
+  guarded: {
+    kept: string[];
+    skipped: string[];
+    heldText: string[];
+    degraded: string | null;
+  } | null;
+}>(join(ROOT, '.cache/cards/report.json'));
 const manifest = read<{
   cardCount: number;
   newestSet: string;
@@ -26,7 +33,7 @@ const before = process.argv[2] ? read<CoverageReport>(process.argv[2]) : null;
 
 const today = new Date().toISOString().slice(0, 10);
 const days = Math.round((Date.parse(fmt.regulation.to) - Date.parse(today)) / 86_400_000);
-const { diff } = report;
+const { diff, guarded } = report;
 const list = (xs: string[], none = 'None.') => (xs.length ? xs.map((x) => `- ${x}`) : [none]);
 const pct = (r: CoverageReport | null) =>
   r
@@ -51,9 +58,23 @@ const lines = [
   `- Text changed (errata): ${diff.textChanged.length}`,
   `- Stats or types changed: ${diff.statsChanged.length}`,
   '',
-  '## Scripted cards whose text changed (CI fails until each is re-verified)',
+  ...(guarded?.degraded
+    ? [`> **New cards only:** ${guarded.degraded}. Cards we have were left as they were.`, '']
+    : []),
+  '## Scripted cards whose new text was held (check against official errata)',
   '',
-  ...list(diff.failures),
+  ...list(guarded?.heldText ?? []),
+  '',
+  '## Kept as they were, or new and left out',
+  '',
+  ...list([
+    ...(guarded?.kept.map((id) => `${id}: kept`) ?? []).slice(0, 40),
+    ...(guarded?.skipped.map((id) => `${id}: left out`) ?? []).slice(0, 40),
+  ]),
+  '',
+  '## Sources that were down',
+  '',
+  ...list(report.warnings.filter((w) => w.startsWith('source down: '))),
   '',
   '## Products with no cited block (legality `unknown` until a person adds one to `standard.json`)',
   '',
