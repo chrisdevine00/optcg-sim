@@ -1,0 +1,24 @@
+{
+  "id": "EB06-047",
+  "stage": "revealed",
+  "name": "Monkey.D.Luffy",
+  "category": "Character",
+  "colors": ["Black"],
+  "cost": 1,
+  "power": 0,
+  "counter": 2000,
+  "life": null,
+  "attributes": ["Strike"],
+  "types": ["East Blue", "Windmill Village"],
+  "rarity": "R",
+  "effectText": "[Activate: Main] You may trash this Character: Play up to 1 [Monkey.D.Luffy] with 1000 power from your trash.",
+  "triggerText": null,
+  "keywords": [],
+  "block": null,
+  "source": {
+    "url": "https://onepiecetopdecks.com/leaks-eb06-east-blue/",
+    "date": "2026-12-24",
+    "kind": "fan",
+    "language": "en"
+  }
+}

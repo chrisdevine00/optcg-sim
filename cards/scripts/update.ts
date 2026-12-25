@@ -489,6 +489,12 @@ function write(
     ? (JSON.parse(readFileSync(join(DATA, 'manifest.json'), 'utf8')) as Manifest)
     : null;
   const oldNames = new Map(old?.sets.map((s) => [s.code, s.name]));
+  // A product only the preview records have takes the calendar's name.
+  const calendarNames = new Map(
+    (JSON.parse(readFileSync(join(CARDS, 'releases.json'), 'utf8')) as Calendar).products.map(
+      (p) => [p.code, p.name],
+    ),
+  );
   rmSync(join(DATA, 'sets'), { recursive: true, force: true });
   mkdirSync(join(DATA, 'sets'), { recursive: true });
   const sets: SetSummary[] = [];
@@ -497,7 +503,7 @@ function write(
     const prefix = /^[A-Z]+/.exec(code)![0];
     const summary: SetSummary = {
       code,
-      name: setNames.get(code) ?? oldNames.get(code) ?? code,
+      name: setNames.get(code) ?? calendarNames.get(code) ?? oldNames.get(code) ?? code,
       kind: KIND[prefix] ?? 'promo',
       cardCount: list.length,
       block: fmt.blocksByProduct[code]?.block ?? null,

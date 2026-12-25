@@ -12,7 +12,7 @@ Design: `docs/superpowers/specs/2026-12-24-card-update-workflow-design.md`; plan
 **Built:** release calendar, preview cards, the release-day gate with "Allow preview cards", guards on the data job (now Mondays and Thursdays), the watchdog.
 
 **Open:**
-- [ ] The EB-06 trial (`docs/research/eb06-preview-trial.md`).
+- [x] The EB-06 trial (`docs/research/eb06-preview-trial.md`): 3 cards in, scripted and tested.
 - [ ] Owner: the pull request.
 - [ ] Owner: allow Actions to create pull requests (Settings, Actions, General).
 - [ ] Owner: the two scheduled Claude tasks and the sites they may reach (runbook).
