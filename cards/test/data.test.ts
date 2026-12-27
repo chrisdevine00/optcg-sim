@@ -132,6 +132,9 @@ describe('printings whose optcgapi file shows another picture (2026-12-23)', () 
           imageUrls: { full: f.image },
         });
         expect(f.source, artworkId).toMatch(/^https:/);
+        // Its own picture: no other printing of the card may load the same scan.
+        const same = cards.get(o.id)!.artworks.filter((x) => x.imageUrls.full === f.image);
+        expect(same.map((x) => x.artworkId)).toEqual([artworkId]);
       }
   });
 });

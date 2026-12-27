@@ -9,5 +9,13 @@
     }
   ],
   "keywords": [],
+  "artworks": {
+    "P-075_r1": {
+      "image": "P/P-075_p2_EN.webp",
+      "upstream": "P-075_r1_BCHumov.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/P-075",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-24."
+    }
+  },
   "note": "Text, stats, Counter, attributes, types and [Trigger] read against the official card list entry (series 569302, cached page 2026-10-28) and the Limitless page; all match the data."
 }

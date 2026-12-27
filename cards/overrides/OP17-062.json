@@ -8,5 +8,13 @@
       "use": "cross-check"
     }
   ],
-  "keywords": ["Blocker"]
+  "keywords": ["Blocker"],
+  "artworks": {
+    "OP17-062#2": {
+      "image": "OP17/OP17-062_p3_EN.webp",
+      "upstream": "OP17-062_I09XSAq.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP17-062",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-24."
+    }
+  }
 }

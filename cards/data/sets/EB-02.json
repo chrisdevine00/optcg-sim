@@ -3710,9 +3710,9 @@
     {
      "artworkId": "EB02-061_r1#2",
      "imageUrls": {
-      "full": "EB02-061_r1.jpg"
+      "full": "EB02/EB02-061_p3_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "PRB-02",
      "rarity": "SEC",
      "label": "SP"

@@ -12,6 +12,14 @@
     "value": "X",
     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569118"
   },
-  "note": "The base printing prints block icon X on the official OP-18 series page (read by hand 2026-11-27).",
-  "keywords": ["Blocker"]
+  "keywords": ["Blocker"],
+  "artworks": {
+    "OP18-065#2": {
+      "image": "OP18/OP18-065_p2_EN.webp",
+      "upstream": "OP18-065_RdaA7Mq.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP18-065",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-24."
+    }
+  },
+  "note": "The base printing prints block icon X on the official OP-18 series page (read by hand 2026-11-27)."
 }

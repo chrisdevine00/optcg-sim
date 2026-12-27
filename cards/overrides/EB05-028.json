@@ -8,5 +8,13 @@
       "use": "cross-check"
     }
   ],
-  "keywords": []
+  "keywords": [],
+  "artworks": {
+    "EB05-028#2": {
+      "image": "EB05/EB05-028_p1_EN.webp",
+      "upstream": "EB05-028_l7boGa1.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/EB05-028",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-24."
+    }
+  }
 }

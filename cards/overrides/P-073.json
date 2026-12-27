@@ -18,5 +18,13 @@
       "source": "https://onepiece.limitlesstcg.com/cards/P-073"
     }
   ],
+  "artworks": {
+    "P-073_r1": {
+      "image": "P/P-073_p2_EN.webp",
+      "upstream": "P-073_r1_KXa64g5.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/P-073",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-24."
+    }
+  },
   "note": "Text, stats and block read against the official card list (cached series page 569801); matches the data once the textPatches typo fix is applied."
 }

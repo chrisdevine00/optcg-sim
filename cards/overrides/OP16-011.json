@@ -8,5 +8,13 @@
       "use": "cross-check"
     }
   ],
-  "keywords": []
+  "keywords": [],
+  "artworks": {
+    "OP16-011#2": {
+      "image": "OP16/OP16-011_p1_EN.webp",
+      "upstream": "OP16-011_l76oKss.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP16-011",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-24."
+    }
+  }
 }

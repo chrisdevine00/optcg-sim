@@ -364,9 +364,9 @@
     {
      "artworkId": "OP17-006#2",
      "imageUrls": {
-      "full": "OP17-006_W3SCXgC.jpg"
+      "full": "OP17/OP17-006_p1_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "OP-17",
      "rarity": "C",
      "label": "Pandaman Art"
@@ -1479,9 +1479,9 @@
     {
      "artworkId": "OP17-025#2",
      "imageUrls": {
-      "full": "OP17-025_n1mpBVd.jpg"
+      "full": "OP17/OP17-025_p1_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "OP-17",
      "rarity": "UC",
      "label": "Pandaman Art"
@@ -2367,9 +2367,9 @@
     {
      "artworkId": "OP17-040#2",
      "imageUrls": {
-      "full": "OP17-040_M36tFKB.jpg"
+      "full": "OP17/OP17-040_p1_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "OP-17",
      "rarity": "TR",
      "label": "TR"
@@ -2377,9 +2377,9 @@
     {
      "artworkId": "OP17-040#3",
      "imageUrls": {
-      "full": "OP17-040_Y2DnoH6.jpg"
+      "full": "OP17/OP17-040_p2_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R",
      "label": "SP"
@@ -2673,9 +2673,9 @@
     {
      "artworkId": "OP17-045#2",
      "imageUrls": {
-      "full": "OP17-045_Sfd2qcU.jpg"
+      "full": "OP17/OP17-045_p1_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "OP-17",
      "rarity": "UC",
      "label": "Pandaman Art"
@@ -3711,9 +3711,9 @@
     {
      "artworkId": "OP17-062#2",
      "imageUrls": {
-      "full": "OP17-062_I09XSAq.jpg"
+      "full": "OP17/OP17-062_p3_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "OP-17",
      "rarity": "SR",
      "label": "Super Alternate Art"
@@ -4230,9 +4230,9 @@
     {
      "artworkId": "OP17-070#2",
      "imageUrls": {
-      "full": "OP17-070_4dV6yml.jpg"
+      "full": "OP17/OP17-070_p1_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "OP-17",
      "rarity": "C",
      "label": "Pandaman Art"
@@ -5335,9 +5335,9 @@
     {
      "artworkId": "OP17-088#2",
      "imageUrls": {
-      "full": "OP17-088_vJX5HMj.jpg"
+      "full": "OP17/OP17-088_p1_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "OP-17",
      "rarity": "C",
      "label": "Pandaman Art"
@@ -6472,9 +6472,9 @@
     {
      "artworkId": "OP17-107#2",
      "imageUrls": {
-      "full": "OP17-107_CxokFcf.jpg"
+      "full": "OP17/OP17-107_p1_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "OP-17",
      "rarity": "UC",
      "label": "Pandaman Art"
@@ -7214,9 +7214,9 @@
     {
      "artworkId": "OP17-119_p1#2",
      "imageUrls": {
-      "full": "OP17-119_p1_8sqsTQb.jpg"
+      "full": "OP17/OP17-119_p2_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "SEC",
      "label": "Alternate Art"
@@ -7224,9 +7224,9 @@
     {
      "artworkId": "OP17-119_p1#3",
      "imageUrls": {
-      "full": "OP17-119_p1_9svAWyf.jpg"
+      "full": "OP17/OP17-119_p3_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "SEC",
      "label": "Alternate Art · Gold"

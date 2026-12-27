@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-27 — 54 more printings get their own picture, judged by eye
+
+- **Context:** the owner pointed out (2026-12-24) that reprints in PRB and other sets often have new or slightly altered art, and that no single sign tells. The list of 2026-12-23 had sorted printings by their labels, and called 30 groups plausible without a look.
+- **Decision:** all 74 groups of identical pictures were compared by eye with every Limitless scan of the card. 54 printings of 51 cards get an `artworks` override (the same mechanism as below); two of them were outside the groups, because optcgapi has the ordinary art there in a slightly different file.
+- **Not changed:** 14 unclear groups, such as five OP-15 Dash Pack cards without a Limitless scan and OP16-108, whose labels look swapped. See `docs/research/identical-printing-art.md`.
+- **Open:** wrong pictures in files that are not identical can only be found by looking at the other labelled printings (about 1,250).
+
 ## 2026-12-27 — The Play route's cap goes to 225 KB, for the playmat redesign
 
 - **Context:** the redesign was merged and passed CI on `main`, but its deploy failed (run 52092539333): the Play route measured 224.6 KB gzip on GitHub against its cap of 224 KB, and 224.2 KB here. The last size measured before the merge, 223.2 KB, was of an earlier build. CI does not run `check:bundle`; only Deploy and Perf do.

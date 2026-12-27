@@ -8,5 +8,13 @@
       "use": "cross-check"
     }
   ],
-  "keywords": []
+  "keywords": [],
+  "artworks": {
+    "OP17-107#2": {
+      "image": "OP17/OP17-107_p1_EN.webp",
+      "upstream": "OP17-107_CxokFcf.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP17-107",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-24."
+    }
+  }
 }
