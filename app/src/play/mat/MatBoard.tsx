@@ -325,7 +325,9 @@ export function MatBoard({ rootRef, ...b }: MatBoardProps) {
     const life = z.life;
     const lw = R.lifeCard!.w;
     const lh = R.lifeCard!.h;
-    const stepL = life.length > 1 ? Math.min(0.178 * lh, (c.h * 1.09 - lh) / (life.length - 1)) : 0;
+    // (A phone's rows are close: there the pile ends with its row.)
+    const pileH = phone ? c.h : c.h * 1.09;
+    const stepL = life.length > 1 ? Math.min(0.178 * lh, (pileH - lh) / (life.length - 1)) : 0;
     const lifeTop = (k: number) => (mine ? k * stepL : R.life.h - lh - k * stepL);
     if (life.length === 0) {
       const setup = view.turn.phase === 'setup';

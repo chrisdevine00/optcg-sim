@@ -1,5 +1,6 @@
 /** OP05-054 Monkey.D.Garp. */
 import { describe, expect, it } from 'vitest';
+import { project } from '../../src/index.ts';
 import { cardsOf, finishOrder } from './helpers-a09g1.ts';
 import { BLUE, cardsIn, dec, expectDecision, hand, mk, pick, play, V } from './helpers-op05g2.ts';
 
@@ -28,6 +29,17 @@ describe('OP05-054 Monkey.D.Garp', () => {
     g.act(first);
     expect(dec(g)?.kind).toBe('choose');
     expect(g.legal().some((a) => a.type === 'done')).toBe(false);
+  });
+
+  it('a view says that every hand card can be placed, not only those that can be picked first', () => {
+    const g = mk({ hand: [ID, V.c7, V.c6], deck: [V.c1, V.c2, V.c3, V.c4] });
+    play(g, ID);
+    const view = project(g.state, 'p1');
+    expect(view.zones.p1.hand).toHaveLength(4);
+    expect(view.actions.filter((a) => a.type === 'pick')).toHaveLength(3);
+    const all = view.picks!.map((a) => (a.type === 'pick' ? a.choice : null));
+    expect([...all].sort()).toEqual(view.zones.p1.hand.map((c) => c.handle).sort());
+    expect(project(g.state, 'p2').picks).toBeUndefined();
   });
 
   it('the drawn cards may be the ones placed', () => {

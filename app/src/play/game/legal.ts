@@ -53,6 +53,11 @@ export function legalOf(view: PlayerView, mine: boolean): Legal {
     chooseFirst: [],
   };
   if (!mine) return L;
+  // The picks are gathered here and sent together, in this order: `view.picks` has the ones that can
+  // only follow another.
+  for (const a of view.picks ?? [])
+    if (a.type === 'pick')
+      L.picks.set(typeof a.choice === 'string' ? a.choice : JSON.stringify(a.choice), a);
   for (const a of view.actions) {
     switch (a.type) {
       case 'playCard':

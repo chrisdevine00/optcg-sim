@@ -7,6 +7,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { nextDecision } from './game-support.ts';
 import { drag, mid, settledBox } from './support/drag.ts';
+import { spotOn } from './support/finger.ts';
 import { box, hit, inside, matGame, openMat, SCREENS } from './support/mat.ts';
 
 const LATE = 'scenario=late&seed=7&speed=4';
@@ -155,7 +156,7 @@ test('DON!! are pulled from their pile: the further left, the more', async ({ pa
   await matGame(page, plain());
   const toks = page.locator('[data-zid="costArea"] .tok:not(.r)');
   await expect(toks).toHaveCount(4);
-  const second = await box(toks.nth(2));
+  const second = await settledBox(toks.nth(2));
   const leader = mid(await box(page.locator(MY_LEADER)));
   const d = await drag(page, { x: second.x + 3, y: second.y + 20 }, leader);
   await d.up();
@@ -243,14 +244,38 @@ test('a sixth Character: who leaves is chosen, or it is all taken back', async (
 test('the hit that would lose the game is asked about, in red', async ({ page }) => {
   await openMat(page, attacked({ life: [] }));
   await nextDecision(page);
-  await settledButton(page, 'Take the hit').click();
+  // (Two quick taps are one answer: the red button takes the place of the first.)
+  await settledButton(page, 'Take the hit').dblclick();
   await expect(page.locator('.bar-say')).toHaveText('You lose the game.');
   const buttons = page.locator('.bar-btns button');
   await expect(buttons).toHaveText(['Cancel', 'Take the hit']);
   await expect(buttons.last()).toHaveClass(/red/);
-  await buttons.last().click();
+  await settledButton(page, 'Take the hit').click();
   await expect(label(page)).toHaveText('You lose');
   await expect(page.locator('.board')).toHaveAttribute('data-lost', 'me');
+});
+
+test('cards to put in order are laid out and numbered, from a hand too', async ({ page }) => {
+  // OP05-054: draw 2, then 2 cards of the hand go to the bottom of the deck in any order.
+  await matGame(page, plain({ hand: ['OP05-054', 'OP01-012', 'OP01-023', 'ST01-014'] }));
+  await page.locator(`${HAND}[data-card="OP05-054"]`).click();
+  await settledButton(page, 'Play').click();
+  await nextDecision(page);
+  // (Where the card itself shows: a hand's cards overlap.)
+  for (const id of ['OP01-012', 'OP01-023']) {
+    const at = await spotOn(page.locator(`${HAND}[data-card="${id}"]`).first());
+    await page.mouse.click(at.x, at.y);
+  }
+  await settledButton(page, 'Choose 2').click();
+  const tray = page.locator('.mat-tray .mc');
+  await expect(tray).toHaveCount(2);
+  await tray.nth(1).click();
+  await tray.nth(0).click();
+  await expect(tray.nth(1).locator('.mc-step')).toHaveText('1');
+  await expect(tray.nth(0).locator('.mc-step')).toHaveText('2');
+  await settledButton(page, 'Done').click();
+  await expect(page.locator('.mat-tray')).toHaveCount(0);
+  await expect(page.locator(HAND)).toHaveCount(3);
 });
 
 test('a trash is laid out over the opponent’s side, and Escape puts it away', async ({ page }) => {

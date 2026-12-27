@@ -311,7 +311,7 @@ test.describe('a game that started', () => {
       await page.addStyleTag({
         content: '* { letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }',
       });
-      const cut = await page.locator('.turn-plate').evaluate((el) => {
+      const cut = await page.locator('.bar-label').evaluate((el) => {
         el.textContent = 'Opponent’s turn';
         return el.scrollWidth - el.clientWidth;
       });
@@ -355,7 +355,7 @@ test.describe('a game that started', () => {
                   '.friend-banner p',
                   '.friend-banner button',
                   '#decision-title',
-                  '#decision .dec-foot button',
+                  '.bar-btns button',
                 ]),
               )
               .toEqual([]);
@@ -414,7 +414,7 @@ test.describe('a game that started', () => {
     await expect(page.locator('.coach')).toHaveCount(0);
   });
 
-  // Playmat mode has no side panel: the banner floats at the midline.
+  // Playmat mode has no side panel: the banner floats above the bar.
   for (const [how, width, height] of [
     ['sideways', 1180, 820],
     ['upright', 1024, 1473],
@@ -426,10 +426,10 @@ test.describe('a game that started', () => {
       await page.addInitScript(() => localStorage.setItem('optcg.playmat.v1', 'on'));
       await agreeAndPick(page);
       server.start();
-      await expect(page.locator('.mat-plate')).toBeVisible();
+      await expect(page.locator('.mat-bar')).toBeVisible();
       await seeNotes(page);
       const banner = page.locator('.mat-notes .friend-banner');
-      const plate = page.locator('.mat-plate');
+      const bar = page.locator('.mat-bar');
       // One of it, and nothing of it to see while there is nothing to say.
       await expect(page.locator('.friend-banner')).toHaveCount(1);
       await expect(banner.locator('p')).toHaveText('');
@@ -442,15 +442,15 @@ test.describe('a game that started', () => {
             covered(page, [
               '.friend-banner p',
               '.friend-banner button',
-              '.mat-btn button',
+              '.mat-menu',
               '.mat-last',
-              '#decision.floating .dec-foot button',
+              '.bar-btns button',
             ]),
           )
           .toEqual([]);
         // Whose turn it is stays in sight too.
         const note = (await page.locator('.friend-note').boundingBox())!;
-        const turn = (await page.locator('.turn-plate').boundingBox())!;
+        const turn = (await page.locator('.bar-label').boundingBox())!;
         expect(note.y + note.height <= turn.y || note.y >= turn.y + turn.height).toBe(true);
         for (const b of await banner.locator('button').all()) {
           const { width: w, height: h } = (await b.boundingBox())!;
@@ -467,8 +467,8 @@ test.describe('a game that started', () => {
 
       // A friend's turn can be neither skipped nor stepped through.
       server.bensTurn();
-      await expect(plate.locator('.mat-end button')).toContainText('End turn');
-      await expect(plate.locator('.mat-rewind button')).toContainText('Rewind');
+      await expect(bar.locator('.bar-label')).toHaveClass(/opp|them/);
+      await expect(bar.getByTestId('end-turn')).toHaveCount(0);
       await expect(page.getByRole('button', { name: /^(Skip|Next move|Pause)/ })).toHaveCount(0);
       server.waitsForBen(true);
       await inSight('Waiting for Ben…');
@@ -506,7 +506,8 @@ test.describe('a game that started', () => {
     await expect(page.locator('.mat-notes .friend-banner')).toContainText(
       'You asked Ben to rewind to your last decision.',
     );
-    await page.locator('.mat-last').click();
+    await menu.click();
+    await page.getByRole('menuitem', { name: 'Event log…' }).click();
     const log = page.getByRole('dialog', { name: 'Event log' });
     await expect(log).toBeVisible();
     await expect(log.getByRole('button', { name: /rewind/i })).toHaveCount(0);
@@ -536,18 +537,16 @@ test.describe('a game that started', () => {
     await page.addInitScript(() => localStorage.setItem('optcg.playmat.v1', 'on'));
     await agreeAndPick(page);
     server.start();
-    await expect(page.locator('.mat-plate')).toBeVisible();
+    await expect(page.locator('.mat-bar')).toBeVisible();
     await seeNotes(page);
     server.finish('rules');
-    const result = page.locator('#decision.floating');
-    await expect(result).toContainText('Game over');
+    const result = page.locator('.mat-bar');
+    await expect(result.locator('.bar-label')).toHaveText(/^You (win|lose)$/);
     await expect(result.getByRole('button', { name: 'Home' })).toHaveCount(0);
     await result.getByRole('button', { name: 'Rematch' }).click();
     await expect(page.locator('.mat-notes .friend-banner')).toHaveText('Waiting for Ben…');
 
-    await expect
-      .poll(() => covered(page, ['.friend-banner p', '#decision .dec-foot button']))
-      .toEqual([]);
+    await expect.poll(() => covered(page, ['.friend-banner p', '.bar-btns button'])).toEqual([]);
     // Nothing is lost by leaving now, so it does not ask.
     await result.getByRole('button', { name: 'Leave' }).click();
     await expect(page).toHaveURL(/\/friends$/);

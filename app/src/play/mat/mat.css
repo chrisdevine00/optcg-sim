@@ -122,6 +122,10 @@
 .theirs .mc-txt {
   transform: rotate(180deg);
 }
+/* The picture has its cost and power printed. Without one, the plates say them. */
+.board.mat .face[data-faces='full']:not([data-art='text']) .plate {
+  display: none;
+}
 .mc-pow {
   position: absolute;
   z-index: 3;
@@ -136,6 +140,10 @@
   background: var(--color-plate);
   font: 800 max(12px, calc(19 * var(--tag))) / 1 var(--font-num);
   font-feature-settings: var(--font-num-features);
+}
+/* (Under the printed one's plate, where there is no picture.) */
+.bc-face:has(.face[data-art='text']) ~ .mc-pow {
+  top: calc(var(--badge-h) + var(--badge-inset) + 2px);
 }
 .mc-pow.up {
   color: var(--color-plate-buff);
@@ -817,9 +825,16 @@
   align-items: center;
   gap: 12px;
 }
+/* (The attack line passes behind the words: a rim of the mat's own color keeps them readable.) */
 .bar-text {
   min-width: 0;
   margin: 0;
+  text-shadow:
+    0 0 2px var(--color-mat),
+    0 0 2px var(--color-mat),
+    0 0 4px var(--color-mat),
+    0 0 4px var(--color-mat),
+    0 0 6px var(--color-mat);
 }
 .bar-words {
   display: -webkit-box;
@@ -937,6 +952,10 @@
 .mat-last:focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
+}
+/* (Safari rings a button the game focuses after a finger's tap. The ring is for keys: game/keyHints.ts.) */
+[data-key-hints] :is(.bbtn, .mat-last):focus-visible {
+  outline: none;
 }
 .iconbtn.mat-menu {
   position: absolute;

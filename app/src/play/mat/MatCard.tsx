@@ -10,7 +10,7 @@
 import type { CSSProperties, KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import type { Card } from '@optcg/cards';
 import type { ViewCard } from '@optcg/engine';
-import { CardFace, useFaceMode } from '../../art/index.ts';
+import { CardFace } from '../../art/index.ts';
 import { Icon } from '../../art/Icon.tsx';
 import type { CardDeco } from '../board/Board.tsx';
 import type { Rect } from '../board/layout.ts';
@@ -68,7 +68,6 @@ const prints = (def: Card | undefined, k: string) =>
 
 export function MatCard(p: MatCardProps) {
   const { view: c, def, at, size, deco: d, k = 1 } = p;
-  const full = useFaceMode() === 'full';
   const inHand = p.zone === 'hand';
   const power = d.power !== undefined ? d.power : c.power;
   const printed = def?.power ?? null;
@@ -146,7 +145,8 @@ export function MatCard(p: MatCardProps) {
             </span>
           )}
           <span className="bc-face">
-            {def ? <CardFace card={def} plates={!full} /> : <span className="face back-face" />}
+            {/* (A card whose picture shows has them printed: mat.css hides the plates there.) */}
+            {def ? <CardFace card={def} /> : <span className="face back-face" />}
           </span>
           <span className="mc-ring" />
           {changed && !inHand && (

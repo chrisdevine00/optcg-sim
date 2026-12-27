@@ -326,6 +326,11 @@ export interface PlayerView {
   readonly decision: Decision | null;
   /** The legal actions for `player`, empty unless `player` owes the current decision. */
   readonly actions: Action[];
+  /**
+   * For a `choose` of two or more: every card that can be part of the answer, in the order the picks
+   * are sent. `actions` has only those that can be picked next. Absent where the two are the same.
+   */
+  readonly picks?: Action[];
   readonly turn: {
     number: number;
     activePlayer: PlayerId;

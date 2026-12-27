@@ -344,6 +344,8 @@ export async function zoom(
       for (const c of chans) {
         const cr = c.getBoundingClientRect();
         if (cr.width === 0) continue;
+        // (Drawn for a screen reader only: the mat's log.)
+        if (c.clientWidth <= 1) continue;
         if (c.scrollWidth > c.clientWidth + 1)
           clipped.push(
             `${c.id || c.className || c.tagName}: scrollWidth ${c.scrollWidth} > ${c.clientWidth}`,

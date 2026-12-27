@@ -533,7 +533,13 @@ export function Game({
           const z = index.get(h)?.zone;
           return z === 'trash' || z === 'deck';
         })
-      : [];
+      : // The mat's bar has no list of names: cards to put in order are laid out, wherever they are.
+        // (Effects waiting for their turn have a `#`, and are buttons.)
+        mine && matOn && legal.kind === 'order'
+        ? legal.order.flatMap((a) =>
+            a.type === 'order' && !a.first.includes('#') && index.has(a.first) ? [a.first] : [],
+          )
+        : [];
   const lookCards = mine
     ? [
         ...(view.looking ?? []).filter((c) => c.card),

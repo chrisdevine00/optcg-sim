@@ -86,7 +86,8 @@ export function MatBar({
       ? `battle ${view.turn.number} ${view.battle.attacker} ${view.zones[g.me].life.length}`
       : `${g.ctl.session.actionCount} ${d.prompt}`;
   const ends = v.buttons.at(-1)?.id === 'endturn-btn';
-  const sig = question || (ends ? `end ${view.turn.number}` : '');
+  // (Asked once more, the button that loses the game takes the place of the one just tapped.)
+  const sig = question ? `${question} ${now.ask ?? ''}` : ends ? `end ${view.turn.number}` : '';
   const [settled, setSettled] = useState(sig);
   useEffect(() => {
     if (settled === sig) return;
@@ -211,11 +212,7 @@ export function MatBar({
           onFocusCapture={onCommitIntent}
         >
           {v.buttons.map((b, i) => (
-            <BarButton
-              key={b.id ?? i}
-              b={b}
-              waits={waits && (!!question || b.id === 'endturn-btn')}
-            />
+            <BarButton key={b.id ?? i} b={b} waits={waits} />
           ))}
         </div>
       </section>

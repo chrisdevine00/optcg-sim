@@ -112,7 +112,10 @@ function finish(W: number, H: number, safe: Safe, at: Rows): Layout {
         : (leader.x + c.w + deckX) / 2 - c.w / 2;
   const back = wide ? at.myLeader : at.myBack;
   const donX = x0 + c.w + (shape === 'phone' ? 6 : wide ? 14 : 24);
-  const donEnd = wide ? leader.x - 22 : x1 - c.w - (shape === 'phone' ? 6 : 24);
+  // (Beside the Leader: room for it rested, with DON!! under it, so that no count is covered.)
+  const donEnd = wide
+    ? leader.x - Math.max(22, Math.round(c.h * 0.32))
+    : x1 - c.w - (shape === 'phone' ? 6 : 24);
   const myArea = area(at.myArea);
   // Upright, Life is a little lower than the Leader, so that it reads as a stack beside it.
   const lifeY = wide ? at.myArea : at.myLeader + (shape === 'phone' ? 4 : 8);
