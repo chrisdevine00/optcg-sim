@@ -31,6 +31,8 @@ The mat drawn again from the owner's design round: one bar between the two sides
 
 **Tests:** the full unit suite on the last commit, 59,785 tests passed, 0 failed; CI on `main` passed (run 52081937244); the playmat specs, 29 of 29; the friend pages' mat tests; Safari's engine on an emulated iPad, 4 of 4. In the iOS Simulator, in real Safari on an iPhone 17 Pro and an iPad Pro 11-inch: layout, playing by drag, giving DON!!, attacking by drag, turning mid-attack. The visual baselines were remade on Linux (run 52069789068) and all 36 read: every image changed with the black theme, and screens 20 and 21 (the phone) are new.
 
+**After the owner's first look (2026-12-27):** the bar is raised over the attack's arrow; the card detail is resized by its corners on both boards and scrolls as one (DECISIONS 2026-12-27).
+
 **Open:**
 - [ ] The owner's look on a real iPad and iPhone.
 - [ ] The normal board still shows a changed power as a side tag with ▲/▼, not the mat's number on the card.
