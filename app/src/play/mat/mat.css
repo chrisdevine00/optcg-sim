@@ -753,24 +753,28 @@
   margin-right: 46px;
 }
 /* While an attack's line crosses it, the bar is a raised sheet over the line, which still shows
-   through a little (owner, 2026-12-27). At rest it has no fill. */
-.mat-bar::before {
+   through a little (owner, 2026-12-27). At rest it has no fill. A layer of its own, before the bar:
+   it is wider, and inside it would be the bar's own overflow. */
+.bar-sheet {
+  position: absolute;
+  z-index: 35;
+  pointer-events: none;
+}
+.bar-sheet::before {
   content: '';
   position: absolute;
-  z-index: -1;
   inset: -3px -12px;
   border: 1px solid var(--color-line-strong);
   border-radius: 12px;
   background: color-mix(in srgb, var(--color-surface-2) 78%, transparent);
   box-shadow: var(--elev-3);
-  pointer-events: none;
   opacity: 0;
   transition: opacity var(--dur-base);
 }
-.board:has(.attack-arrow, .drag-aim) ~ .mat-bar::before {
+.board:has(.attack-arrow, .drag-aim) ~ .bar-sheet::before {
   opacity: 1;
 }
-.mat-bar.phone::before {
+.bar-sheet.phone::before {
   inset: -3px -5px;
 }
 .bar-turn {

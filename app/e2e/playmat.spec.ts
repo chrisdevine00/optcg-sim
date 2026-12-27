@@ -55,7 +55,7 @@ const sheet = async (page: Page) => {
     const z = (s: string) => Number(getComputedStyle(document.querySelector(s)!).zIndex);
     const line = document.querySelector('.attack-arrow') ? '.attack-arrow' : '.drag-aim';
     return {
-      shown: getComputedStyle(document.querySelector('.mat-bar')!, '::before').opacity,
+      shown: getComputedStyle(document.querySelector('.bar-sheet')!, '::before').opacity,
       arrowUnder: z(line) < z('.mat-bar'),
     };
   });

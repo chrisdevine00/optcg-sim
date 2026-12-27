@@ -127,6 +127,7 @@ export function MatBar({
   );
   return (
     <>
+      <div className={`bar-sheet ${shape}`} style={at(bar)} aria-hidden="true" />
       <section
         id="decision"
         ref={box}
