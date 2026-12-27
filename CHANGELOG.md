@@ -13,6 +13,10 @@ here and released as patch versions.
 
 ### Added
 
+- The playmat, drawn again: your cards and your opponent's fill the screen, with one bar between them
+  that says whose turn it is and holds the few buttons there are. It works on an iPad both ways up, on
+  an iPhone and on a computer. Drag a card to play it, pull DON!! onto a card, and pull an attack from
+  one card to another. Games end with a screen like the one they start with.
 - The side panel makes room instead of covering itself: opening a card's details moves the tutorial
   step, the coach, Study or Watch down, so instructions and buttons stay readable. Card details and
   the event log can be minimized or removed, the coach removed, and the tutorial step, Study and

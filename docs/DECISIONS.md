@@ -2,6 +2,17 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-27 — The playmat redesign: what was settled while building it
+
+- **Context:** the owner's design round (2026-12-24 to 12-26) redrew the mat, and asked for it to be finished and shipped overnight without approvals. The design is in `docs/superpowers/specs/2026-12-26-playmat-redesign-design.md`; these are the calls made on the way.
+- **Decision, phones:** a window too small for the side panel always has the mat in a game, whatever the switch says; the side panel cannot fit there, and the choice was the mat or no game. If the mat's code does not load there, the screen says so and offers to try again.
+- **Decision, desktops:** a mouse desktop keeps the side panel by default. The coach lives in it, and the mat is one switch away.
+- **Decision, a sixth Character:** the engine pays, then asks who leaves (CR 3-7-6-1), and Cancel takes the whole move back. Asking first would need the UI to know the rule.
+- **Decision, loading the mat:** `loadMat.ts` awaits the import instead of chaining `then`. Vite moves a chained `then` inside its own preload, so a stylesheet that failed to load reached no handler and the page waited for good.
+- **Decision, keys:** the mat's bar never writes its keys; they are on the shortcut sheet and told to screen readers.
+- **Decision, tests:** eight browser spec files of the old mat were replaced by `playmat.spec.ts` and `playmat-games.spec.ts`, which run on an iPad both ways up, an iPhone and a desktop. The old ones tested the plate, the sheet and the floating prompts, which are gone.
+- **Rejected:** keeping the old mat beside the new one (two layouts to test, and the owner replaced it); the mat by default everywhere (it would hide the coach from players who have it now).
+
 ## 2026-12-23 — A printing with the wrong picture gets its Limitless scan from an override
 
 - **Context:** the Manga printings OP18-031#2 and OP09-078_p1 showed ordinary art. optcgapi serves another printing's picture under their file names (byte for byte), so our build copied a correct path to a wrong picture.
