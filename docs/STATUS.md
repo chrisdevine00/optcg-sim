@@ -5,6 +5,17 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
+## Training on the mat (2026-12-27, on `claude/training-redesign-673f83`, PR open)
+
+The tutorial, lessons, drills, deck lines and "Show me" are played on the mat, with a guide beside or above it (DECISIONS 2026-12-27). Design: `docs/superpowers/specs/2026-12-27-training-on-the-mat-design.md`; plan: `docs/superpowers/plans/2026-12-27-training-on-the-mat.md`.
+
+**Built:** the guide and its card reader (`guide/`); 36 scenes for 18 lessons (`lessons/`) at `/learn/<lesson>/play`; Learn, the lesson pages and Progress redrawn; `scenes` in `progress.v1`, with deck lines copied in.
+
+**Open:**
+- [ ] The owner's look on a real iPad and iPhone.
+- [ ] A drill's answer is still a page of its own, not on the mat.
+- [ ] When a scene ends, the mat's "End turn" and the guide's button are both gold.
+
 ## Playmat redesign (2026-12-27, on `main`)
 
 Merged with chrisdevine00/optcg-sim#4. Its first deploy failed on the Play route's size cap (DECISIONS 2026-12-27); the cap is now 225 KB.
