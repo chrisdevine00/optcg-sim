@@ -90,7 +90,10 @@ test('a whole game in playmat mode, one player sideways and one upright', async 
   expect(reason).toBe('rules');
   if (!('winner' in result)) throw new Error('nobody won');
   for (const p of two) {
-    await expect(p.decision()).toHaveClass(/floating/);
+    await expect(p.page.getByTestId('ending')).toContainText(
+      result.winner === p.now!.seat ? 'You win' : 'You lose',
+    );
+    await p.toBoard();
     await expect(p.decision()).toContainText(
       result.winner === p.now!.seat ? 'You win' : 'You lose',
     );
@@ -124,6 +127,7 @@ test('a whole game, its end, and a rematch', async ({ browser }) => {
     expect(more).toEqual([]);
   }
 
+  for (const p of two) await p.toBoard();
   const first = ana.page.url();
   const decks = two.map(deckOf);
   await ana.button('Rematch').click();
@@ -144,6 +148,7 @@ test('a whole game, its end, and a rematch', async ({ browser }) => {
   await expect(ben.decision()).toContainText('Ana conceded.');
   await expect(ana.decision()).toContainText('You conceded.');
   expect(two.map(deckOf)).toEqual(decks);
+  for (const p of two) await p.toBoard();
 
   await expect(ana.button('Review this game')).toBeVisible();
   await leave(ana);
