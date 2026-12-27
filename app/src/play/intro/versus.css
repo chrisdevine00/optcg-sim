@@ -371,6 +371,14 @@
   font: 600 16px/19px var(--font-ui);
   cursor: pointer;
 }
+/* (No ring after a finger: game/keyHints.ts. And whether a card is legal is not the news here.) */
+[data-key-hints] .ve .ve-back:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.ve .face-chip {
+  display: none;
+}
 .fx .ve {
   animation: ve-in 260ms var(--ease-enter) both;
 }

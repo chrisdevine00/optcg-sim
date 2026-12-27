@@ -378,6 +378,7 @@ function GameMenu({
     ref.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
   }, []);
   const mat = g.L.mat;
+  const phone = mat?.shape === 'phone';
   const onMat = !!mat;
   useEffect(() => {
     if (onMat) void loadSettings().catch(() => undefined);
@@ -437,10 +438,13 @@ function GameMenu({
         () => (onClose(), setSections({ [k as 'log']: off ? 'open' : 'off' })),
       ];
     }) as [string, () => void][]),
-    ['Keyboard shortcuts', () => setDialog({ kind: 'shortcuts' })],
+    ...(phone
+      ? []
+      : [['Keyboard shortcuts', () => setDialog({ kind: 'shortcuts' })] as [string, () => void]]),
     ...(mat
       ? ([
-          ['Fullscreen', () => (onClose(), toggleFullscreen())],
+          // (An iPhone has none.)
+          ...(phone ? [] : [['Fullscreen', () => (onClose(), toggleFullscreen())]]),
           ['Settings…', () => setDialog({ kind: 'settings' })],
         ] as [string, () => void][])
       : []),
