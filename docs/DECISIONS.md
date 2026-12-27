@@ -2,6 +2,12 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-27 — The Play route's cap goes to 225 KB, for the playmat redesign
+
+- **Context:** the redesign was merged and passed CI on `main`, but its deploy failed (run 52092539333): the Play route measured 224.6 KB gzip on GitHub against its cap of 224 KB, and 224.2 KB here. The last size measured before the merge, 223.2 KB, was of an earlier build. CI does not run `check:bundle`; only Deploy and Perf do.
+- **Decision:** the cap is 225 KB. What the route gained: dragging a card to play it, to attack and to give DON!!, the attack line, the changes of the ending, `PlayerView.picks`, and the mat for windows too small for the side panel. The mat's own controls and layout, the dialogs and the ending screen load on demand and are not in it.
+- **Rejected:** loading more of the game on demand to win back 0.6 KB (what is left acts where the player must act, see 2026-12-22, and it would change code that had just passed every test); a larger cap (nothing needs it).
+
 ## 2026-12-27 — A view lists every card that can be part of a "choose 2" answer
 
 - **Context:** picks of an unordered set are sent in candidate order (ADR 0003), so `legalActions` leaves out the last candidate of "choose exactly 2" until another is picked. The app gathers the picks first and read only `view.actions`, so that card never lit up and could not be chosen, on either board. Found by a test of the redesigned mat with OP05-054.
