@@ -222,7 +222,12 @@
   width: 208px;
 }
 .guide.top.reading .g-actions {
-  width: 128px;
+  gap: 6px;
+  width: 136px;
+}
+/* The two short ones share a row, so a third still fits. */
+.guide.top.reading .g-actions > .btn:not(.primary, .g-keep, .g-leave) {
+  order: 1;
 }
 .guide.top .g-text {
   gap: 6px;
