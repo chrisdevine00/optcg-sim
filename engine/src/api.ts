@@ -221,6 +221,8 @@ export interface CardView {
   attackCost?: { text: string; hand: number };
   /** Added in M4a. Set while its effects are negated (CR 8-2). */
   negated?: boolean;
+  /** Set while an effect keeps it from becoming active in a Refresh Phase (OP13-040). Public. */
+  noRefresh?: boolean;
   /**
    * Added in M5a. The turn it was played into the Character or Stage area (summoning sickness,
    * CR 3-7-4), or -1. Public: both players saw it played.
@@ -317,6 +319,7 @@ export interface ViewCard {
   /** What each attack by it costs (see `CardView.attackCost`). */
   attackCost?: { text: string; hand: number };
   negated?: boolean;
+  noRefresh?: boolean;
 }
 
 /** What one player may see (ARCHITECTURE §2.7). Hidden cards carry no card id. */
@@ -325,6 +328,11 @@ export interface PlayerView {
   readonly decision: Decision | null;
   /** The legal actions for `player`, empty unless `player` owes the current decision. */
   readonly actions: Action[];
+  /**
+   * For a `choose` of two or more: every card that can be part of the answer, in the order the picks
+   * are sent. `actions` has only those that can be picked next. Absent where the two are the same.
+   */
+  readonly picks?: Action[];
   readonly turn: {
     number: number;
     activePlayer: PlayerId;

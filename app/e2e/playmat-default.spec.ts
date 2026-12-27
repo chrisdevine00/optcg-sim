@@ -38,7 +38,7 @@ const matArrived = (page: Page) =>
         const [code, style] = ['js', 'css'].map((ext) =>
           performance
             .getEntriesByType('resource')
-            .find((r) => new RegExp(`/MatPlate-[^/]*\\.${ext}$`).test(r.name)),
+            .find((r) => new RegExp(`/MatBar-[^/]*\\.${ext}$`).test(r.name)),
         );
         if (!code || !style) return false;
         // (The same module, not a second copy: this waits until it has run.)
@@ -52,7 +52,7 @@ const matArrived = (page: Page) =>
 /** The mat's own code has been asked for. */
 const matAsked = (page: Page) =>
   page.evaluate(() =>
-    performance.getEntriesByType('resource').some((r) => /\/MatPlate-/.test(r.name)),
+    performance.getEntriesByType('resource').some((r) => /\/MatBar-/.test(r.name)),
   );
 
 test('a first visit never shows the side panel before the mat', async ({ page }) => {
@@ -61,7 +61,7 @@ test('a first visit never shows the side panel before the mat', async ({ page })
     const seen: string[] = [];
     Object.assign(window, { seen });
     const look = () => {
-      const now = document.querySelector('.mat-plate')
+      const now = document.querySelector('.mat-bar')
         ? 'mat'
         : document.querySelector('.rail')
           ? 'side panel'
@@ -72,7 +72,7 @@ test('a first visit never shows the side panel before the mat', async ({ page })
     requestAnimationFrame(look);
   });
   await startGame(page, LATE);
-  await expect(page.locator('.mat-plate')).toHaveCount(1);
+  await expect(page.locator('.mat-bar')).toHaveCount(1);
   expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([
     'neither',
     'mat',
@@ -83,8 +83,8 @@ test('a game opens on the mat; Settings says On; Off there lasts', async ({ page
   await startGame(page, LATE);
   // Not waited for: once its code is here, the mat is. (The checks below that it is absent rest on it.)
   await matArrived(page);
-  expect(await page.locator('.mat-plate').count()).toBe(1);
-  await expect(page.locator('.mat-plate').getByTestId('end-turn')).toBeVisible();
+  expect(await page.locator('.mat-bar').count()).toBe(1);
+  await expect(page.locator('.mat-bar').getByTestId('end-turn')).toBeVisible();
   const rail = await box(page.locator('.rail'));
   expect(Math.max(rail.width, rail.height)).toBeLessThanOrEqual(1);
   expect(await box(page.locator('.board'))).toMatchObject(SIDEWAYS);
@@ -106,7 +106,7 @@ test('a game opens on the mat; Settings says On; Off there lasts', async ({ page
   await page.getByRole('button', { name: 'Game menu' }).tap();
   await expect(page.getByRole('switch', { name: 'Playmat mode' })).not.toBeChecked();
   await matArrived(page);
-  expect(await page.locator('.mat-plate').count()).toBe(0);
+  expect(await page.locator('.mat-bar').count()).toBe(0);
 });
 
 const TEACHING: [string, (page: Page) => Promise<void>][] = [
@@ -162,7 +162,7 @@ for (const [name, open] of TEACHING)
     const rail = page.locator('.rail');
     await expect(rail).not.toHaveClass(/mat-rail/);
     expect((await box(rail)).width).toBeGreaterThan(200);
-    expect(await page.locator('.mat-plate').count()).toBe(0);
+    expect(await page.locator('.mat-bar').count()).toBe(0);
     // It was the screen that kept the panel, not the mode being off.
     expect(await stored(page)).toBeNull();
     await page.getByRole('button', { name: 'Game menu' }).tap();
@@ -179,24 +179,8 @@ test.describe('an iPad mini on its side, under Safari’s bar and its tabs', () 
 
   test('the page is laid out a little wider, so the mat fits', async ({ page }) => {
     await startGame(page, 'scenario=late&seed=7');
-    await expect(page.locator('.mat-plate')).toHaveCount(1);
+    await expect(page.locator('.mat-bar')).toHaveCount(1);
     expect(await page.evaluate(() => window.innerWidth)).toBe(1201);
-    const spread = page.locator('.hand-out');
-    expect(await spread.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+    await expect(page.locator('.mat-bar').getByTestId('end-turn')).toBeInViewport();
   });
-});
-
-test('in full screen the menu is beside Safari’s own ✕, and back at the edge after', async ({
-  page,
-}) => {
-  await startGame(page, LATE);
-  const menu = page.getByRole('button', { name: 'Game menu' });
-  await expect.poll(async () => (await box(menu)).x).toBeLessThan(20);
-  await menu.tap();
-  await page.getByRole('menuitem', { name: 'Fullscreen' }).tap();
-  // Safari's button takes 80 points from the corner.
-  await expect.poll(async () => (await box(menu)).x).toBeGreaterThan(80);
-  await menu.tap();
-  await page.getByRole('menuitem', { name: 'Fullscreen' }).tap();
-  await expect.poll(async () => (await box(menu)).x).toBeLessThan(20);
 });

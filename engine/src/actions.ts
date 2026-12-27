@@ -421,7 +421,8 @@ function choiceKey(x: Choice): string {
   return x.from === 'given' ? `given:${x.card}` : x.from;
 }
 
-function checkPick(s: State, choice: Choice): Reason | null {
+/** `whole`: as one card of a whole answer, whatever has to be picked with it or after it. */
+function checkPick(s: State, choice: Choice, whole = false): Reason | null {
   const dec = s.decision!;
   const okShape =
     typeof choice === 'string' ||
@@ -476,6 +477,7 @@ function checkPick(s: State, choice: Choice): Reason | null {
     )
   )
     return r('That DON!! is needed to pay a later cost of this effect.', 'CR 8-3-1-3');
+  if (whole) return null;
   // Completability lookahead: enough candidates must remain to reach the minimum.
   const need = (dec.min ?? 0) - picked.length - 1;
   let room = counts ? counts[i]! - pickedOf(i) - 1 : 0;
@@ -487,6 +489,20 @@ function checkPick(s: State, choice: Choice): Reason | null {
 // ---------------------------------------------------------------------------------------------
 // Enumeration
 // ---------------------------------------------------------------------------------------------
+
+/**
+ * Every card that can be part of the answer to a `choose`, in candidate order. `legalActions` has only
+ * those that can be picked next: with "choose 2", the last candidate is not among them, as nothing is
+ * left to pick after it. Undefined where the two are the same.
+ */
+export function wholePicks(s: State): Extract<Action, { type: 'pick' }>[] | undefined {
+  const dec = s.decision;
+  if (s.result || dec?.kind !== 'choose' || dec.counts || (dec.min ?? 0) < 2) return undefined;
+  const all = (dec.candidates ?? []).filter((c) => checkPick(s, c, true) === null);
+  return all.some((c) => checkPick(s, c) !== null)
+    ? all.map((choice) => ({ type: 'pick' as const, choice, player: dec.player }))
+    : undefined;
+}
 
 export function legalActions(s: State): Action[] {
   if (s.result) return [];

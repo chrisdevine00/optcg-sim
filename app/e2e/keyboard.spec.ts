@@ -81,13 +81,18 @@ async function keyboardGame(page: Page, query: string) {
       await page.keyboard.press('Enter');
     } else if (k === 'block' || k === 'counter') {
       // Take the hit has no single key (C8): Tab to it, then Enter.
-      await tabTo(page, (a) => a.id === 'take-hit');
+      await tabTo(page, (a) => /^take-hit(-sure)?$/.test(a.id));
       await page.keyboard.press('Enter');
     } else if (k === 'optional') {
       // Card effects (M4a): decline, by keyboard.
       await skipByKeyboard(page);
     } else if (k === 'order' || k === 'choose') {
-      await tabTo(page, (a) => a.cls.split(' ').includes('opt'));
+      // (On the mat an effect's options are the bar's own buttons, and a card is chosen where it lies.)
+      await tabTo(
+        page,
+        (a) =>
+          /(^| )opt( |$)/.test(a.cls) || /^option-/.test(a.id) || /(^| )legal( |$)/.test(a.cls),
+      );
       await page.keyboard.press('Enter');
       await page.waitForTimeout(40);
       const done = page.locator('#choose-done');
@@ -102,7 +107,7 @@ async function keyboardGame(page: Page, query: string) {
     } else throw new Error(`Unexpected ${k}`);
     await page.waitForTimeout(30);
   }
-  await expect(page.locator('#decision-title')).toHaveText('Game over');
+  await expect(page.locator('#decision-title')).toHaveText(/^(Game over|You (win|lose))/);
 }
 
 test('a game vs Rookie from a late-game position, keyboard only', async ({ page }) => {
@@ -147,6 +152,6 @@ test('the mat-keys project plays these specs on the mat, the others beside the s
 }, info) => {
   const mat = info.project.name === 'mat-keys';
   await startGame(page, 'scenario=late&speed=step');
-  await expect(page.locator('.mat-plate')).toHaveCount(mat ? 1 : 0);
+  await expect(page.locator('.mat-bar')).toHaveCount(mat ? 1 : 0);
   await expect(page.locator('.rail.mat-rail')).toHaveCount(mat ? 1 : 0);
 });

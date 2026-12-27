@@ -5,7 +5,7 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
-## Card update workflow (2026-12-24, on its branch, not pushed)
+## Card update workflow (2026-12-24, in a pull request)
 
 Design: `docs/superpowers/specs/2026-12-24-card-update-workflow-design.md`; plan: `docs/superpowers/plans/2026-12-24-card-update-workflow.md`; runbook: `docs/runbooks/card-preview.md`.
 
@@ -13,9 +13,26 @@ Design: `docs/superpowers/specs/2026-12-24-card-update-workflow-design.md`; plan
 
 **Open:**
 - [x] The EB-06 trial (`docs/research/eb06-preview-trial.md`): 3 cards in, scripted and tested.
-- [ ] Owner: the pull request.
+- [ ] Owner: merge the pull request.
 - [ ] Owner: allow Actions to create pull requests (Settings, Actions, General).
 - [ ] Owner: the two scheduled Claude tasks and the sites they may reach (runbook).
+
+## Playmat redesign (2026-12-27, on `main`)
+
+Merged with chrisdevine00/optcg-sim#4. Its first deploy failed on the Play route's size cap (DECISIONS 2026-12-27); the cap is now 225 KB.
+
+The mat drawn again from the owner's design round: one bar between the two sides, everything else is cards. Design: `docs/superpowers/specs/2026-12-26-playmat-redesign-design.md`; plan: `docs/superpowers/plans/2026-12-26-playmat-redesign.md`. It replaces the plate, the sheet and the floating prompts described in the next section.
+
+**Built:** the mat upright, sideways, on a phone and on a desktop (`board/matLayout.ts`); the bar (`mat/MatBar.tsx`, `barContent.tsx`); drag to play, give DON!! and attack; the attack line; the ending screen; the trays for a trash and for cards to choose. In games a window too small for the side panel (a phone) always has the mat. Desktops with a mouse keep the side panel by default, with the switch in the menu.
+
+**Project-wide:** black instead of navy, Phosphor icons, thinner outlines (1.5 px playable, 2.5 px selected), outlined buttons for deciding and gold for going on, the numbered cost die, frost on cards that do not refresh, three dots for the menu, the attack line, the ending screen.
+
+**Tests:** the full unit suite on the last commit, 59,785 tests passed, 0 failed; CI on `main` passed (run 52081937244); the playmat specs, 29 of 29; the friend pages' mat tests; Safari's engine on an emulated iPad, 4 of 4. In the iOS Simulator, in real Safari on an iPhone 17 Pro and an iPad Pro 11-inch: layout, playing by drag, giving DON!!, attacking by drag, turning mid-attack. The visual baselines were remade on Linux (run 52069789068) and all 36 read: every image changed with the black theme, and screens 20 and 21 (the phone) are new.
+
+**Open:**
+- [ ] The owner's look on a real iPad and iPhone.
+- [ ] The normal board still shows a changed power as a side tag with ▲/▼, not the mat's number on the card.
+- [ ] A sixth Character: the engine pays first, as the rules say, and Cancel gives the DON!! back. The owner asked to choose first.
 
 ## Playmat mode (2026-12-23, on `main`)
 

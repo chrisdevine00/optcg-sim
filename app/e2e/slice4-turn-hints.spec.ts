@@ -56,9 +56,10 @@ test('legal cards get a quiet outline; the coach’s pick is the spotlight, only
   await expect(page.locator('#endturn-btn')).toBeVisible({ timeout: 30_000 });
   const quiet = await ring(page, '.bc.legal');
   expect(quiet.style).toBe('solid');
-  expect(quiet.width).toBe('2px');
-  // Slice 13: a pool of light around the card (still: it does not pulse).
-  expect(quiet.shadow).toContain('26px');
+  // (1.5 px: one on a screen of whole pixels. Lighter outlines, owner, 2026-12-26.)
+  expect(parseFloat(quiet.width)).toBeLessThan(2);
+  // No light around it any more, and it does not pulse.
+  expect(quiet.shadow).toBe('none');
   expect(quiet.pulse).toBe('none');
   // Nothing is marked for you until you ask (D4: no automatic combo mark either).
   await expect(page.locator('.bc.pick')).toHaveCount(0);

@@ -25,13 +25,28 @@ const GAP = 20;
 const SCAN_W = 600;
 const WORDS = { min: 330, max: 440 };
 
-/** The scan as large as fits, with room for the words beside it; in the middle. */
-export function holdPlace(hold: Rect): Rect & { art: number } {
+/**
+ * The scan as large as fits, with room for the words beside it; in the middle. On a phone, and in any
+ * window too narrow for both, the words are under it.
+ */
+export function holdPlace(hold: Rect): Rect & { art: number; under: boolean } {
   const across = hold.w - 2 * PAD - GAP;
-  const art = Math.floor(Math.min((hold.h - 2 * PAD) / RATIO, across - WORDS.min, SCAN_W));
-  const w = 2 * PAD + GAP + art + Math.min(WORDS.max, across - art);
-  const h = 2 * PAD + Math.round(art * RATIO);
-  return { x: hold.x + (hold.w - w) / 2, y: hold.y + (hold.h - h) / 2, w, h, art };
+  const beside = Math.floor(Math.min((hold.h - 2 * PAD) / RATIO, across - WORDS.min, SCAN_W));
+  if (beside < 260 && hold.h > hold.w) {
+    const art = Math.floor(Math.min(hold.w - 2 * PAD, (hold.h * 0.62 - PAD) / RATIO, 340));
+    const w = Math.min(hold.w, 420);
+    return { x: hold.x + (hold.w - w) / 2, y: hold.y, w, h: hold.h, art, under: true };
+  }
+  const w = 2 * PAD + GAP + beside + Math.min(WORDS.max, across - beside);
+  const h = 2 * PAD + Math.round(beside * RATIO);
+  return {
+    x: hold.x + (hold.w - w) / 2,
+    y: hold.y + (hold.h - h) / 2,
+    w,
+    h,
+    art: beside,
+    under: false,
+  };
 }
 
 /** The card as this player may see it now, or null. `life`: the one a damage decision is about. */
@@ -180,19 +195,21 @@ export function MatHold({ g }: { g: G }) {
   }, []);
 
   if (!held || !now) return null;
-  const { x, y, w, h, art } = holdPlace(g.L.mat!.hold);
+  const { x, y, w, h, art, under } = holdPlace(g.L.mat!.hold);
   return (
     <>
       <div className="mat-hold-dim" aria-hidden="true" />
       <div
-        className="mat-hold"
+        className={`mat-hold${under ? ' under' : ''}`}
         aria-hidden="true"
         style={{
           left: x,
           top: y,
           width: w,
           height: h,
-          paddingLeft: PAD + art + GAP,
+          ...(under
+            ? { paddingTop: PAD + Math.round(art * RATIO) + 12 }
+            : { paddingLeft: PAD + art + GAP }),
           ['--hold-pad' as string]: `${PAD}px`,
         }}
       >
@@ -204,7 +221,6 @@ export function MatHold({ g }: { g: G }) {
           moves={cardMoves(g, held.id, NO_MOVES)}
           artW={art}
         />
-        <p className="mat-hold-end">Let go to close</p>
       </div>
     </>
   );

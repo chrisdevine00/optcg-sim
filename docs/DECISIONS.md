@@ -2,6 +2,32 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-27 — The Play route's cap goes to 225 KB, for the playmat redesign
+
+- **Context:** the redesign was merged and passed CI on `main`, but its deploy failed (run 52092539333): the Play route measured 224.6 KB gzip on GitHub against its cap of 224 KB, and 224.2 KB here. The last size measured before the merge, 223.2 KB, was of an earlier build. CI does not run `check:bundle`; only Deploy and Perf do.
+- **Decision:** the cap is 225 KB. What the route gained: dragging a card to play it, to attack and to give DON!!, the attack line, the changes of the ending, `PlayerView.picks`, and the mat for windows too small for the side panel. The mat's own controls and layout, the dialogs and the ending screen load on demand and are not in it.
+- **Rejected:** loading more of the game on demand to win back 0.6 KB (what is left acts where the player must act, see 2026-12-22, and it would change code that had just passed every test); a larger cap (nothing needs it).
+
+## 2026-12-27 — A view lists every card that can be part of a "choose 2" answer
+
+- **Context:** picks of an unordered set are sent in candidate order (ADR 0003), so `legalActions` leaves out the last candidate of "choose exactly 2" until another is picked. The app gathers the picks first and read only `view.actions`, so that card never lit up and could not be chosen, on either board. Found by a test of the redesigned mat with OP05-054.
+- **Decision:** `PlayerView.picks`, from the engine: every candidate that can be part of a whole answer, in the order to send them, present only where it differs from `actions`. `legalOf` reads it. The public view does not carry it. What `apply` accepts is unchanged, so saved games and the AI are not touched.
+- **Rejected:** working it out in the app (rules logic lives in `engine/`); letting `apply` take picks in any order (more than one line for the same answer, which the AI's search and the saved games rely on not having).
+
+## 2026-12-27 — The playmat redesign: what was settled while building it
+
+- **Context:** the owner's design round (2026-12-24 to 12-26) redrew the mat, and asked for it to be finished and shipped overnight without approvals. The design is in `docs/superpowers/specs/2026-12-26-playmat-redesign-design.md`; these are the calls made on the way.
+- **Decision, phones:** a window too small for the side panel always has the mat in a game, whatever the switch says; the side panel cannot fit there, and the choice was the mat or no game. If the mat's code does not load there, the screen says so and offers to try again.
+- **Decision, desktops:** a mouse desktop keeps the side panel by default. The coach lives in it, and the mat is one switch away.
+- **Decision, a sixth Character:** the engine pays, then asks who leaves (CR 3-7-6-1), and Cancel takes the whole move back. Asking first would need the UI to know the rule.
+- **Decision, loading the mat:** `loadMat.ts` awaits the import instead of chaining `then`. Vite moves a chained `then` inside its own preload, so a stylesheet that failed to load reached no handler and the page waited for good.
+- **Decision, taps:** a button that takes the place of the one just tapped waits half a second: a double tap on "Take the hit" lost the game, and one on Cancel rewound a move.
+- **Decision, putting cards in order:** the cards are laid out in the tray and numbered as they are tapped, wherever they come from (deck, trash, hand or field).
+- **Decision, cards without a picture:** the mat draws their cost and power on them, as the normal board does.
+- **Decision, keys:** the mat's bar never writes its keys; they are on the shortcut sheet and told to screen readers.
+- **Decision, tests:** eight browser spec files of the old mat were replaced by `playmat.spec.ts` and `playmat-games.spec.ts`, which run on an iPad both ways up, an iPhone and a desktop. The old ones tested the plate, the sheet and the floating prompts, which are gone.
+- **Rejected:** keeping the old mat beside the new one (two layouts to test, and the owner replaced it); the mat by default everywhere (it would hide the coach from players who have it now).
+
 ## 2026-12-24 — New cards are followed from reveals, and playable before release
 
 - **Context:** the owner asked for a workflow that catches every release and makes it playable, ideally before release day. The weekly job was failing (timeouts, broken rows, one unreadable line) and only ever saw released cards.

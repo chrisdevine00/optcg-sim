@@ -1,83 +1,1120 @@
-/* Playmat mode's own pieces (matLayout.ts gives their places). */
-.mat-plate {
-  display: contents;
+/* Playmat mode (docs/superpowers/specs/2026-12-26-playmat-redesign-design.md): the cards on the mat, the
+   bar between the two sides, and what is laid over them. matLayout.ts gives the places. */
+
+/* ---------- Cards ---------- */
+.board.mat {
+  --tag: calc(var(--ts) * 1px);
+  /* 30 px down a card 219 px high. */
+  --tag-off: 13.7%;
 }
-.mat-last-row,
-.mat-btn,
-.mat-note {
-  position: absolute;
-}
-.mat-last-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 8px;
-}
-.mat-last-row .chip {
-  flex: none;
-}
-.mat-last {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  border: 0;
-  padding: 0;
+.board.mat .bc.mc {
+  z-index: 1;
+  outline: none;
+  box-shadow: none;
+  animation: none;
   background: none;
-  text-align: left;
-  font-size: var(--text-sm);
-  line-height: 1.15;
-  color: var(--color-text);
+  transition: transform var(--dur-move) var(--ease-move);
+  touch-action: none;
+}
+.board.mat .bc.mc::after {
+  content: none;
+}
+.mc-lift,
+.mc-in {
+  position: absolute;
+  display: block;
+}
+.mc-lift {
+  inset: 0;
+  transform: translate(var(--sx), var(--sy));
+  transition: transform var(--dur-move) var(--ease-pop);
+}
+/* The card upright, in the middle of its outline: turned and made smaller from there. */
+.mc-in {
+  left: calc(50% - var(--card-w) / 2);
+  top: calc(50% - var(--card-h) / 2);
+  width: var(--card-w);
+  height: var(--card-h);
+  transition: transform var(--dur-move) var(--ease-move);
+}
+.board.mat .mc .bc-face,
+.board.mat .mc .don-under,
+.board.mat .mc .back-face {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
+.board.mat .mc .face {
+  box-shadow:
+    0 0 0 1px var(--c-black-45),
+    0 2px 6px var(--c-black-45);
+}
+.board.mat .mc.rested .face-art {
+  filter: none;
+}
+.board.mat .mc .don-under {
+  transition: none;
+}
+.board.mat .mc .don-under i {
+  inset: 0;
+  width: auto;
+  height: auto;
+  border-radius: 5% / 3.6%;
+  box-shadow: 0 0 0 1px var(--c-black-60);
+}
+/* What can be tapped: a thin light line, off the card by a dark gap. What is chosen: gold. */
+.mc-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 5% / 3.6%;
+  pointer-events: none;
+  transition: box-shadow var(--dur-fast);
+}
+.mc:is(.legal, .subject) .mc-ring {
+  box-shadow:
+    0 0 0 2px var(--color-plate),
+    0 0 0 3.5px var(--c-ffffff);
+}
+.no-hints .mc.legal:not(.selected) .mc-ring {
+  box-shadow: none;
+}
+.board.mat .mc:is(.selected, .raised, .battle.legal) .mc-ring,
+.board.mat .mc.selected.legal .mc-ring {
+  box-shadow:
+    0 0 0 2px var(--color-plate),
+    0 0 0 4.5px var(--c-gold);
+}
+.board.mat .mc.pick .mc-ring {
+  box-shadow:
+    0 0 0 2px var(--color-plate),
+    0 0 0 5px var(--color-warning);
+}
+.board.mat .mc:focus-visible .mc-ring {
+  box-shadow:
+    0 0 0 2px var(--color-focus-gap),
+    0 0 0 5px var(--color-focus);
+}
+/* The game is over: the side that lost goes dark. */
+.board.mat[data-lost='them'] .mc.theirs:not([data-zone='hand']) .bc-face,
+.board.mat[data-lost='me'] .mc:not(.theirs, .bc-hand) .bc-face {
+  filter: brightness(0.5) saturate(0.6);
+}
+.board.mat .mc.off .bc-face {
+  filter: brightness(0.45) saturate(0.6);
+}
+/* The attacker comes off the table. */
+.board.mat .mc.battle {
+  z-index: 5;
+}
+.board.mat .mc.battle .bc-face .face {
+  box-shadow:
+    0 0 0 1px var(--c-black-45),
+    0 14px 40px var(--c-black-55);
+}
+
+/* ---------- Counts and marks ---------- */
+.mc-txt {
+  display: inline-block;
+}
+/* (Their side is turned round; its numbers are not.) */
+.theirs .mc-txt {
+  transform: rotate(180deg);
+}
+/* The picture has its cost and power printed. Without one, the plates say them. */
+.board.mat .face[data-faces='full']:not([data-art='text']) .plate {
+  display: none;
+}
+.mc-pow {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  top: 13.7%;
+  padding: 0 calc(8 * var(--tag));
+  height: calc(30 * var(--tag));
+  min-height: 17px;
+  display: grid;
+  place-items: center;
+  border-radius: calc(8 * var(--tag)) 0 0 calc(8 * var(--tag));
+  background: var(--color-plate);
+  font: 800 max(12px, calc(19 * var(--tag))) / 1 var(--font-num);
+  font-feature-settings: var(--font-num-features);
+}
+/* (Under the printed one's plate, where there is no picture.) */
+.bc-face:has(.face[data-art='text']) ~ .mc-pow {
+  top: calc(var(--badge-h) + var(--badge-inset) + 2px);
+}
+.mc-pow.up {
+  color: var(--color-plate-buff);
+}
+.mc-pow.down {
+  color: var(--color-plate-debuff);
+}
+.mc-kws {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  top: 52%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.mc-kws .kwbox {
+  font-size: max(11px, calc(var(--card-w) * 0.085));
+  line-height: 1.5;
+  box-shadow: 0 2px 6px var(--c-black-55);
+}
+.kwbox {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-weight: 700;
+  font-style: normal;
+  font-size: 0.86em;
+  line-height: 1.32;
+  white-space: nowrap;
+  color: var(--kw-on);
+}
+.kwbox.timing {
+  background: var(--kw-timing);
+}
+.kwbox.limit {
+  background: var(--kw-limit);
+}
+.kwbox.don {
+  background: var(--kw-don);
+  box-shadow: 0 0 0 1px var(--c-white-35);
+}
+.kwbox.ability {
+  background: var(--kw-ability);
+}
+.kwbox.counter {
+  background: var(--kw-counter);
+}
+.kwbox.trigger {
+  background: var(--kw-trigger);
+  color: var(--kw-on-trigger);
+}
+.mc-counter {
+  position: absolute;
+  left: 50%;
+  top: -11px;
+  transform: translateX(-50%);
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: var(--color-plate);
+  color: var(--color-plate-text);
+  box-shadow: 0 0 0 1.5px var(--c-white-55);
+  font: 700 13px/20px var(--font-num);
+}
+.mc-counter.on {
+  background: var(--c-gold);
+  color: var(--c-on-gold);
+  box-shadow: none;
+}
+.mc-step {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--c-gold);
+  color: var(--c-on-gold);
+  box-shadow: 0 2px 10px var(--c-black-60);
+  font: 800 21px/1 var(--font-num);
+}
+.mc-copies {
+  position: absolute;
+  right: 0;
+  bottom: 13.7%;
+  padding: 0 8px;
+  border-radius: 8px 0 0 8px;
+  background: var(--color-plate);
+  font: 700 14px/22px var(--font-num);
+}
+.board.mat .pile {
+  position: absolute;
+  pointer-events: none;
+}
+.board.mat .dl.given.pile {
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+}
+.mtag {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  height: calc(32 * var(--tag));
+  min-height: 20px;
+  min-width: calc(44 * var(--tag));
+  background: var(--color-plate);
+  color: var(--color-plate-text);
+  font: 700 max(13px, calc(20 * var(--tag))) / 1 var(--font-num);
+  font-feature-settings: var(--font-num-features);
+  pointer-events: none;
+}
+.mtag.head {
+  top: calc(var(--card-h) * 0.137);
+}
+.mtag.foot {
+  bottom: calc(var(--card-h) * 0.137);
+}
+.mtag.at-l {
+  left: 0;
+  border-radius: 0 calc(8 * var(--tag)) calc(8 * var(--tag)) 0;
+}
+.mtag.at-r {
+  right: 0;
+  border-radius: calc(8 * var(--tag)) 0 0 calc(8 * var(--tag));
+}
+.mtag-n {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 0 calc(11 * var(--tag));
+}
+.mtag-n b {
+  font: inherit;
+}
+.mtag-eye {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  height: 100%;
+  color: var(--color-plate-base);
+}
+.mtag-eye > svg {
+  width: 56%;
+  height: 56%;
+}
+.mtag.at-r .mtag-eye {
+  border-right: 1px solid var(--c-white-35);
+}
+.mtag.at-l .mtag-eye {
+  border-left: 1px solid var(--c-white-35);
+}
+.mtag.danger {
+  background: var(--color-lose);
+  color: var(--color-on-lose);
+}
+.life-n {
+  z-index: 12;
+}
+/* The number has just dropped. */
+.board.mat[data-hit='me'] [data-zone='my-row'] .life-count,
+.board.mat[data-hit='them'] [data-zone='opp-row'] .life-count {
+  background: var(--color-lose);
+}
+
+/* ---------- The places ---------- */
+.board.mat .z:not(.costarea) {
+  overflow: visible;
+}
+.board.mat .z:focus-visible,
+.board.mat :is(.rowbtn, .dl):focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.char-area {
+  position: absolute;
+  border-radius: 14px;
+  background: var(--c-white-04);
+  box-shadow: inset 0 0 0 1px var(--c-white-08);
+  transition:
+    background-color var(--dur-base),
+    box-shadow var(--dur-base);
+}
+.phone .char-area {
+  border-radius: 10px;
+}
+.char-n {
+  position: absolute;
+  right: 10px;
+  bottom: 4px;
+  color: var(--color-text-subtle);
+  font: italic 500 12px/16px var(--font-ui);
+}
+.phone .char-n {
+  right: 6px;
+  bottom: 1px;
+  font-size: 11px;
+}
+.board.mat .slot.empty {
+  position: absolute;
+  border: 0;
+  border-radius: 8px;
+  background: var(--c-white-04);
+  box-shadow: inset 0 0 0 1px var(--c-white-10);
+}
+.board.mat .slot.empty.inner {
+  inset: 0;
+}
+.board.mat .slot.empty.warn {
+  box-shadow: inset 0 0 0 1.5px var(--color-attack);
+}
+.mat-word {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-text-subtle);
+  font: 500 max(11px, calc(15 * var(--tag))) / 1 var(--font-ui);
+}
+.mat-word.over {
+  transform: rotate(180deg);
+}
+.board.mat .tok {
+  box-shadow:
+    0 0 0 1px var(--c-black-50),
+    -2px 0 5px var(--c-black-35);
+}
+.board.mat .tok.over {
+  transform: rotate(180deg);
+}
+.board.mat .costarea .tok.r {
+  filter: none;
+}
+.board.mat .costarea .rowbtn {
+  position: absolute;
+  z-index: 2;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  box-shadow: none;
+}
+.board.mat .costarea .rowbtn.legal {
+  outline: none;
+  box-shadow: none;
+}
+.board.mat .costarea .rowbtn.selected {
+  box-shadow:
+    0 0 0 2px var(--color-plate),
+    0 0 0 4.5px var(--c-gold);
+}
+.board.mat .costarea .dl.act {
+  z-index: 3;
+}
+.board.mat .costarea .dl .dn {
+  font: inherit;
+  color: inherit;
+}
+.life-back {
+  position: absolute;
+  left: 0;
+}
+.life-back .back {
+  box-shadow:
+    0 0 0 1px var(--c-black-50),
+    0 1px 4px var(--c-black-45);
+}
+.board.mat .z.trash {
+  padding: 0;
+  border: 0;
+  background: none;
   cursor: pointer;
 }
-.mat-last .think-dot {
-  flex: none;
+.trash-under,
+.trash-face,
+.trash-in {
+  position: absolute;
+  inset: 0;
 }
-.mat-last-text {
+:is(.trash-under, .trash-in).over {
+  transform: rotate(180deg);
+}
+.board.mat .opphand,
+.board.mat .oppid {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.board.mat .opphand .back.peek {
+  box-shadow:
+    0 0 0 1px var(--c-black-50),
+    0 2px 8px var(--c-black-45);
+}
+.board.mat .zone.midline {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Your hand ---------- */
+.board.mat .zone.hand {
+  position: static;
+}
+.board.mat .mc.bc-hand:not(.bc-spread) {
+  z-index: 8;
+}
+.board.mat .mc.bc-hand > .mc-lift {
+  transform-origin: 50% 100%;
+  transform: rotate(var(--turn));
+}
+.board.mat .mc.bc-hand:not(.bc-spread) .bc-face .face {
+  box-shadow:
+    0 0 0 1px var(--c-black-45),
+    0 -8px 56px var(--c-black-40),
+    0 0 24px var(--c-black-30);
+}
+.board.mat .mc.bc-hand:is(.selected, :focus-visible):not(.bc-spread, .raised) {
+  z-index: 9;
+}
+.board.mat .mc.bc-hand:is(.selected, :focus-visible):not(.bc-spread, .raised) > .mc-lift {
+  transform: translateY(var(--up)) scale(1.06);
+}
+@media (hover: hover) {
+  .board.mat:not([data-dragging]) .mc.bc-hand:hover:not(.bc-spread, .raised) {
+    z-index: 9;
+  }
+  .board.mat:not([data-dragging]) .mc.bc-hand:hover:not(.bc-spread, .raised) > .mc-lift {
+    transform: translateY(var(--up)) scale(1.06);
+  }
+  .board.mat:not([data-dragging]) .mc.legal:not(.bc-hand):hover > .mc-lift {
+    transform: translate(var(--sx), calc(var(--sy) - 3px));
+  }
+}
+.board.mat .mc.bc-hand.raised > .mc-lift {
+  transform: translateY(-14px) rotate(var(--turn));
+}
+.hand-veil {
+  position: absolute;
+  z-index: 8;
+  border: 1.5px solid var(--color-line-strong);
+  border-radius: 12px;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font: 600 15px/20px var(--font-ui);
+}
+
+/* ---------- The tray ---------- */
+.board.mat .mat-tray {
+  /* (A zone has no box of its own; this one is a layer.) */
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+.board.mat .mat-tray > button {
+  pointer-events: auto;
+}
+.tray-back {
+  position: absolute;
+  border-radius: 14px;
+  background: var(--c-ink-90);
+  box-shadow:
+    0 0 0 1px var(--c-white-18),
+    0 12px 40px var(--c-black-60);
+}
+.board.mat .bc.mc.bc-spread > .mc-lift {
+  transform: none;
+}
+.board.mat .bc.mc.bc-spread {
+  touch-action: manipulation;
+}
+.fx .board.mat .tray-back {
+  animation: tray-in 180ms var(--ease-enter);
+}
+@keyframes tray-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.tray-turn {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--c-ffffff);
+  cursor: pointer;
+}
+.tray-turn:disabled {
+  opacity: 0.25;
+}
+.tray-page {
+  position: absolute;
+  transform: translateX(-100%);
+  color: var(--color-plate-base);
+  font: 500 12px/14px var(--font-num);
+}
+
+/* ---------- A hit ---------- */
+.board.mat .mc[data-hit] .mc-ring {
+  box-shadow:
+    0 0 0 3px var(--color-hit),
+    0 0 34px 10px var(--c-rose-55);
+}
+.board.mat .mc[data-hit] .bc-face::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 5% / 3.6%;
+  background: var(--color-hit);
+  opacity: 0.4;
+}
+.fx .board.mat .mc[data-hit] .bc-face::before {
+  animation: hit-flash 520ms var(--ease-exit) both;
+}
+@keyframes hit-flash {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.mat-ghost {
+  position: absolute;
+  z-index: 22;
+  pointer-events: none;
+}
+.mat-ko {
+  position: absolute;
+  z-index: 24;
+  transform: translate(-50%, -50%);
+  padding: 2px 12px;
+  border-radius: 8px;
+  background: var(--color-lose);
+  color: var(--color-on-lose);
+  font: italic 800 clamp(18px, 2.4vh, 30px) / 1.2 var(--font-display);
+  pointer-events: none;
+}
+.fx .mat-ko {
+  animation: ko-in 640ms var(--ease-pop) both;
+}
+@keyframes ko-in {
+  0% {
+    opacity: 0;
+    scale: 1.9;
+  }
+  25%,
+  70% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* A card on its way is over the others; one that is shown, over everything. */
+.board.mat .mc[data-flying] {
+  z-index: 21;
+  pointer-events: none;
+}
+.board.mat .mc[data-flying='shown'] {
+  z-index: 45;
+}
+.board.mat [data-flying='shown'] .face {
+  box-shadow: 0 24px 60px var(--c-black-60);
+}
+
+/* ---------- Dragging ---------- */
+.board.mat .mc.drag-ghost {
+  z-index: 50;
+  margin: 0;
+  transition: none;
+  pointer-events: none;
+}
+.board.mat .mc.drag-ghost > .mc-lift {
+  transform: none;
+  transition: none;
+}
+.board.mat .mc.drag-ghost .face,
+.board.mat .tok.drag-ghost {
+  box-shadow:
+    0 0 0 1px var(--c-black-45),
+    0 6px 14px var(--c-black-40);
+  transition: box-shadow 160ms;
+}
+.board.mat .mc.drag-ghost.lifted .face,
+.board.mat .tok.drag-ghost.lifted {
+  box-shadow:
+    0 0 0 1px var(--c-black-45),
+    0 34px 60px var(--c-black-60);
+}
+/* About to be put down: its shadow closes under it. */
+.board.mat .mc.drag-ghost.lifted.near .face {
+  box-shadow:
+    0 0 0 1px var(--c-black-45),
+    0 10px 22px var(--c-black-50);
+}
+.board.mat .mc.drag-ghost .mc-ring {
+  box-shadow: none;
+}
+.board.mat .mc[data-drag='src'] {
+  outline: none;
+}
+.board.mat .mc[data-drag='src'] > .mc-lift {
+  opacity: 0;
+  transition: none;
+}
+.board.mat .mc[data-drag='aim'] {
+  outline: none;
+  z-index: 6;
+}
+.board.mat .mc[data-drag='aim'] > .mc-lift {
+  transform: translate(calc(var(--aim-x, 0) * 14px), calc(var(--aim-y, 0) * 14px)) scale(1.03);
+}
+.board.mat .mc[data-drag='aim'] .face {
+  box-shadow: 0 18px 44px var(--c-black-60);
+}
+.board.mat .mc[data-drag='aim'] .mc-ring {
+  box-shadow:
+    0 0 0 2px var(--color-plate),
+    0 0 0 4.5px var(--c-gold);
+}
+.board.mat .mc[data-drag='target'] .mc-ring {
+  box-shadow:
+    0 0 0 2px var(--color-plate),
+    0 0 0 3.5px var(--c-ffffff);
+}
+.board.mat[data-dragging='attack'] .mc[data-drag='over'] .mc-ring {
+  box-shadow:
+    0 0 0 2px var(--color-plate),
+    0 0 0 5px var(--color-hit),
+    0 0 26px 6px var(--c-rose-55);
+}
+.board.mat[data-dragging='don'] .mc[data-drag='over'] .mc-ring,
+.board.mat[data-dragging='play'] .mc[data-drag='over'] .mc-ring {
+  box-shadow:
+    0 0 0 2px var(--color-plate),
+    0 0 0 4.5px var(--c-gold);
+}
+.board.mat[data-dragging] .bc:not([data-drag]):not(.drag-ghost) .bc-face {
+  opacity: 1;
+}
+/* (The cards themselves show what they are to it.) */
+.board.mat .dspot {
+  border: 0;
+  border-radius: 14px;
+  background: var(--c-white-05);
+  box-shadow: inset 0 0 0 1.5px var(--c-ffffff);
+}
+.board.mat .dspot.on-card {
+  display: none;
+}
+.board.mat .dspot.over {
+  background: var(--c-white-10);
+}
+.board.mat .dland {
+  border: 0;
+  border-radius: 8px;
+  background: var(--c-white-08);
+  box-shadow: inset 0 0 0 1.5px var(--c-white-55);
+}
+.board.mat .dspot-label,
+.board.mat .drag-finger {
+  display: none;
+}
+.board.mat .tok.drag-ghost[data-n]::after {
+  right: 0;
+  top: 13.7%;
   min-width: 0;
-  overflow: hidden;
+  padding: 0 8px;
+  border-radius: 8px 0 0 8px;
+  background: var(--color-plate);
+  color: var(--color-plate-text);
+  font: 700 17px/26px var(--font-num);
+}
+/* The DON!! in hand have left the pile. */
+.board.mat .costarea .tok.taken {
+  opacity: 0;
+}
+
+/* ---------- The bar ---------- */
+.mat-bar {
+  position: absolute;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--color-text);
+  font: 400 16px/19px var(--font-ui);
+}
+.mat-bar .bar-btns {
+  margin-right: 46px;
+}
+.bar-turn {
+  flex: none;
+  min-width: 118px;
+  white-space: nowrap;
+}
+.bar-label {
+  display: block;
+  font: italic 800 25px/26px var(--font-display);
+  text-transform: uppercase;
+}
+.bar-label.you {
+  color: var(--color-accent-text);
+}
+.bar-label.opp {
+  color: var(--color-opponent-text);
+}
+.bar-label.win {
+  color: var(--color-gold-text);
+}
+.bar-label.lose {
+  color: var(--color-danger-text);
+}
+.fx .bar-label {
+  animation: label-in 320ms var(--ease-pop);
+}
+@keyframes label-in {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+.bar-sub {
+  display: block;
+  min-height: 14px;
+  color: var(--color-text-muted);
+  font: 500 12px/14px var(--font-num);
+  font-feature-settings: var(--font-num-features);
+}
+.bar-dots i {
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin-left: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: 2px;
+}
+.fx .bar-dots i {
+  animation: bar-dot 1.2s infinite;
+}
+.bar-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.bar-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes bar-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.25;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+.bar-say {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+/* (The attack line passes behind the words: a rim of the mat's own color keeps them readable.) */
+.bar-text {
+  min-width: 0;
+  margin: 0;
+  text-shadow:
+    0 0 2px var(--color-mat),
+    0 0 2px var(--color-mat),
+    0 0 4px var(--color-mat),
+    0 0 4px var(--color-mat),
+    0 0 6px var(--color-mat);
+}
+.bar-words {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
+  overflow: hidden;
 }
-/* Upright, the line is under the turn plate and one row high. */
-.board.upright ~ .mat-plate .mat-last {
-  justify-content: center;
+.bar-words.long {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  font-size: 14px;
+  line-height: 17px;
 }
-.board.upright ~ .mat-plate .mat-last-text {
-  -webkit-line-clamp: 1;
-  line-clamp: 1;
+.bar-words svg {
+  display: inline;
+  margin-left: 4px;
+  vertical-align: -0.1em;
+  color: var(--color-text-subtle);
 }
-.play .mat-btn .btn.big {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  padding: 2px 4px;
-  border-radius: 10px;
+.mat-last {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
-/* One line each: "10 can attack · 10 DON!! unused" fits at 12 px, on a tablet too. */
-.play .mat-btn .btn.big :is(.lbl2, .sub) {
+.bar-who {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: 600 13px/18px var(--font-ui);
+}
+.bar-num {
+  font: 800 36px/40px var(--font-num);
+  font-feature-settings: var(--font-num-features);
+  letter-spacing: -0.02em;
+}
+/* (The attack's line may pass under the words.) */
+.bar-say {
+  text-shadow:
+    0 0 3px var(--color-mat),
+    0 0 6px var(--color-mat);
+}
+.bar-num.bad {
+  color: var(--color-danger-text);
+}
+.bar-num.good {
+  color: var(--color-success-text);
+}
+.fx .bar-num {
+  animation: num-in 260ms var(--ease-pop);
+}
+@keyframes num-in {
+  from {
+    transform: scale(1.3);
+  }
+}
+.bar-btns {
+  flex: none;
+  display: flex;
+  gap: 10px;
+  transition: opacity var(--dur-base);
+}
+.mat-bar.asking .bar-btns {
+  opacity: 0;
+}
+/* The project's button: an outline decides or backs out, gold confirms, red loses the game. */
+.bbtn {
+  position: relative;
+  min-height: 44px;
+  padding: 4px 18px;
+  border: 1.5px solid var(--color-line-strong);
+  border-radius: 8px;
+  background: var(--color-mat);
+  color: var(--color-text);
+  font: 600 16px/19px var(--font-ui);
   white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--dur-fast);
 }
-.play .mat-btn .btn.big .sub {
-  font-size: 12px;
-  letter-spacing: -0.01em;
+.bbtn:hover {
+  border-color: var(--color-text);
 }
-/* No room for the key's letter; the button still names its shortcut. */
-.play .mat-rewind kbd {
-  display: none;
+.bbtn:active {
+  transform: scale(0.97);
+}
+.bbtn.gold {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.bbtn.gold:hover {
+  background: var(--color-primary-hover);
+}
+.bbtn.red {
+  border-color: var(--color-lose);
+  background: var(--color-lose);
+  color: var(--color-on-lose);
+}
+.bbtn[aria-disabled='true'] {
+  border-color: var(--color-line);
+  background: transparent;
+  color: var(--color-text-subtle);
+  cursor: default;
+}
+.bbtn:focus-visible,
+.mat-last:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+/* (Safari rings a button the game focuses after a finger's tap. The ring is for keys: game/keyHints.ts.) */
+[data-key-hints] :is(.bbtn, .mat-last):focus-visible {
+  outline: none;
+}
+.iconbtn.mat-menu {
+  position: absolute;
+  z-index: 36;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+}
+.bar-options {
+  position: absolute;
+  z-index: 36;
+  display: grid;
+  justify-items: center;
+  overflow: auto;
+  pointer-events: none;
+}
+.bar-options ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  width: min(560px, 100%);
+  margin: 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--color-surface-2);
+  box-shadow:
+    0 0 0 1px var(--color-line-strong),
+    var(--elev-3);
+  list-style: none;
+  pointer-events: auto;
+}
+.bar-options .bbtn {
+  width: 100%;
+  padding: 10px 14px;
+  text-align: left;
+  white-space: normal;
 }
 .mat-note {
-  width: 340px;
-  transform: translate(-100%, -100%);
-  z-index: var(--z-popover);
+  position: absolute;
+  z-index: 36;
+  width: min(340px, calc(100% - 16px));
 }
 .mat-note .blunder-note {
   margin: 0;
   box-shadow: var(--elev-3);
+}
+
+/* On a phone the bar has two rows: whose turn and the buttons, then the words. */
+.mat-bar.phone {
+  flex-wrap: wrap;
+  align-content: space-between;
+  gap: 2px 8px;
+  font-size: 13px;
+  line-height: 16px;
+}
+.mat-bar.phone .bar-turn {
+  flex: 1;
+  min-width: 0;
+}
+.mat-bar.phone .bar-label {
+  font-size: 18px;
+  line-height: 19px;
+}
+.mat-bar.phone .bar-sub {
+  font-size: 11px;
+  line-height: 13px;
+}
+.mat-bar.phone .bar-btns {
+  order: 1;
+  gap: 6px;
+  margin-right: 38px;
+}
+.mat-bar.phone .bar-say {
+  order: 2;
+  flex: 1 0 100%;
+  height: 42px;
+}
+.mat-bar.phone .bar-words.long {
+  font-size: 12px;
+  line-height: 14px;
+}
+.mat-bar.phone .bbtn {
+  min-height: 36px;
+  padding: 2px 11px;
+  font-size: 14px;
+  line-height: 17px;
+}
+/* (A finger gets 44 px.) */
+.mat-bar.phone .bbtn::after {
+  content: '';
+  position: absolute;
+  inset: -5px -2px;
+}
+.mat-bar.phone .mat-last {
+  width: 100%;
+  min-height: 40px;
+}
+.mat-bar.phone .bar-num {
+  font-size: 31px;
+  line-height: 36px;
+}
+
+/* ---------- Notes ---------- */
+.mat-notes {
+  position: absolute;
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.mat-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 460px;
+  margin: 0;
+  padding: 8px 14px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 12px;
+  background: var(--color-surface-3);
+  box-shadow: var(--elev-2);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.mat-toast p {
+  margin: 0;
+}
+.mat-toast.friend-note:not(:has(*)) {
+  display: none;
+}
+.mat-toast button {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  pointer-events: auto;
+}
+.board.mat ~ .dock:not(.pinned) {
+  z-index: 34;
+}
+
+/* A held card is never selected as text, and Safari offers nothing of its own for it. */
+.board.mat :is(.bc, .z) {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .board.mat :is(.mc, .mc-lift, .mc-in, .char-area) {
+    transition: none;
+  }
+}
+:root[data-motion='reduced'] .board.mat :is(.mc, .mc-lift, .mc-in, .char-area) {
+  transition: none;
 }
 
 /* The rail stays in the page for the keyboard and screen readers, out of sight. */
@@ -117,278 +1154,9 @@
   border: 1px solid var(--color-accent);
   box-shadow: var(--elev-3);
 }
-/* The corner menu's button: a plate of its own, so it shows on the mat. */
-.iconbtn.mat-menu {
-  position: absolute;
-  border-color: var(--color-line-strong);
-  border-radius: 50%;
-  background: var(--color-surface-2);
-  font-size: 20px;
-}
-/* Upright the last move's row is 26 px high: a finger may also land on the turn plate over it, which
-   has no action of its own (44 px in all). */
-.board.upright ~ .mat-plate .mat-last::after {
-  content: '';
-  position: absolute;
-  inset: -18px 0 0;
-}
-
 /* A finger's sizes in every dialog opened over the mat, and in the one that says they did not load. */
 .board.mat ~ :is(.modal, .trash-viewer) :is(.btn, .iconbtn, .opt) {
   justify-content: center;
   min-width: 44px;
   min-height: 44px;
-}
-
-/* A thin cost row's button is lower than that: what is over and under it counts with it. */
-.board.mat .costarea .rowbtn::after {
-  content: '';
-  position: absolute;
-  inset: -3px 0;
-}
-
-/* ---------- What the player is asked, on the mat (place.ts) ---------- */
-.board.mat ~ .decision.floating {
-  width: 380px;
-}
-.board.mat ~ .decision.chores.floating {
-  width: 320px;
-}
-/* A finger's sizes. */
-.board.mat ~ .decision :is(.btn, .opts.col .opt, .lane .opt),
-.board.mat ~ .actionbar .mi,
-.board.mat ~ .popmenu.count .btn,
-.board.mat .spread-foot .btn,
-.board.mat > .spread-back {
-  min-width: 44px;
-  min-height: 44px;
-}
-.board.mat ~ .decision .lane .opt {
-  padding: 0 10px;
-}
-/* After the game the panel says how it ended: the big words are left out, the confetti falls behind it,
-   and what is opened then (a card, a trash) is over it. */
-.board.mat ~ .decision[data-kind='over'] {
-  z-index: calc(var(--z-dock) - 3);
-}
-.board.mat ~ .fx-layer:has(.fx-win, .fx-loss) {
-  z-index: calc(var(--z-dock) - 4);
-}
-.board.mat ~ .fx-layer :is(.fx-win, .fx-loss) {
-  display: none;
-}
-.board.mat ~ .decision[data-kind='over'] .dec-head {
-  padding-block: 4px;
-}
-/* The menu stays in reach over the dimmed board of the opening hand. */
-.mat-menu {
-  z-index: calc(var(--z-dock) - 2);
-}
-
-/* The sheet: from the bottom edge, its title and buttons always in sight. */
-.board.mat ~ .decision.floating.sheet {
-  top: auto;
-  bottom: 0;
-  box-sizing: border-box;
-  border-bottom: 0;
-  border-radius: 16px 16px 0 0;
-}
-.decision.sheet .dec-head {
-  padding-block: 4px;
-}
-.decision.sheet .dec-body {
-  padding: 8px 16px;
-  overscroll-behavior: contain;
-}
-.decision.sheet .dec-foot > .btn.big {
-  flex: 0 1 320px;
-}
-.decision.sheet .dec-foot {
-  justify-content: center;
-}
-.decision.sheet .dec-foot > .grow {
-  display: none;
-}
-.decision.sheet .life-reveal {
-  max-width: 760px;
-  margin: 0 auto;
-}
-.mat-sheet-ask {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 16px;
-}
-.mat-sheet-ask p {
-  margin: 0;
-}
-.mat-sheet-cards {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 28px 12px;
-  /* Room for the marks above the first row. */
-  padding: 24px 0 2px;
-}
-.mat-sheet-card {
-  position: relative;
-  flex: none;
-}
-/* They do not land from above, larger (fx.css), as on the board: this box scrolls, so it showed a
-   scrollbar while they did. */
-.fx .mat-sheet-card .bc {
-  animation: none;
-}
-/* (A drag here scrolls: there is nowhere to take a card.) */
-.mat-sheet-card .bc {
-  touch-action: pan-y;
-}
-.mat-sheet-card .bc.off .bc-face {
-  filter: saturate(0.35) brightness(0.6);
-}
-.mat-sheet-card .spread-off {
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: none;
-  white-space: nowrap;
-}
-
-/* Passing notes at the midline. */
-.mat-notes {
-  position: absolute;
-  z-index: var(--z-toast);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: max-content;
-  max-width: 440px;
-  pointer-events: none;
-}
-.mat-toast {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: 8px 12px;
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-3);
-  background: var(--color-surface-3);
-  box-shadow: var(--elev-2);
-  font-size: var(--text-sm);
-  line-height: 1.35;
-}
-.mat-toast p {
-  margin: 0;
-}
-.mat-toast:is(.why, .error) {
-  border-color: var(--color-warning-text);
-}
-.mat-toast button {
-  flex: none;
-  min-width: 44px;
-  min-height: 44px;
-  pointer-events: auto;
-}
-
-/* A preview under the pointer is only read: a prompt it reaches stays on top, with its buttons. */
-.board.mat ~ .dock:not(.pinned) {
-  z-index: calc(var(--z-dock) - 2);
-}
-/* The defense: every control in sight without scrolling, with any hand. The lit cards are the choices;
-   their names are shown while they fit (one Blocker; upright, up to four Counters). The others stay for
-   the keyboard and screen readers, and one shows while it has the focus. */
-.board.mat ~ .decision[data-kind='counter'] .lanehd > [aria-disabled='true'],
-.board.mat ~ .decision[data-kind='block'] .lanehd > [aria-disabled='true'] {
-  display: none;
-}
-.board.mat ~ .decision .defend .opts.col .opt:not(:focus),
-.board.mat ~ .decision .opts[aria-label='Block']:has(:nth-child(3)) .opt:not(:first-child, :focus),
-.board.mat:not(.upright) ~ .decision .opts[aria-label='Counter'] .opt:not(:focus),
-.board.mat ~ .decision .opts[aria-label='Counter']:has(:nth-child(5)) .opt:not(:focus) {
-  position: absolute;
-  clip-path: inset(50%);
-  pointer-events: none;
-}
-.board.mat:not(.upright) ~ .decision .lane:has(.opts[aria-label='Counter'] > .opt),
-.board.mat ~ .decision .lane:has(.opts[aria-label='Counter'] > :nth-child(5)) {
-  display: block;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-}
-.board.mat:not(.upright) ~ .decision .lane:has(.opt) .ln,
-.board.mat ~ .decision .lane:has(.opts[aria-label='Counter'] > :nth-child(5)) .ln {
-  display: none;
-}
-.board.mat:not(.upright) ~ .decision .lane:has(.opt) {
-  grid-template-columns: 1fr;
-}
-/* (The coach's words are off on the mat; the warning says what the next tap does.) */
-.board.mat ~ .decision .defend > :is(.bx, .bx-note),
-.board.mat ~ .decision .defend:has(> .warnline) .lanehd > .subtle {
-  display: none;
-}
-/* Sideways it is wide and low: both cards in one row, and the buttons in another. */
-.board.mat:not(.upright) ~ .decision.floating:is([data-kind='block'], [data-kind='counter']) {
-  /* (No wider: it fits beside a Leader in the middle of the mat.) */
-  width: 496px;
-}
-.board.mat:not(.upright) ~ .decision .defend .battle {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 20px;
-}
-.board.mat:not(.upright) ~ .decision .defend .bn {
-  grid-template-columns: 1fr auto;
-}
-.board.mat:not(.upright) ~ .decision .defend .bn-role {
-  grid-column: 1 / -1;
-  line-height: 14px;
-}
-.board.mat:not(.upright) ~ .decision .defend .bn-num {
-  align-self: start;
-}
-.board.mat:not(.upright) ~ .decision .defend .lanes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px 6px;
-}
-.board.mat:not(.upright) ~ .decision .defend .lane:is(:first-child, :has(.subtle)) {
-  margin-right: auto;
-}
-.board.mat:not(.upright) ~ .decision .defend .lane {
-  border: 0;
-}
-.board.mat:not(.upright) ~ .decision .defend .lanehd {
-  display: contents;
-}
-.board.mat:not(.upright) ~ .decision .defend .lanehd > .subtle {
-  order: -1;
-}
-.board.mat:not(.upright) ~ .decision .defend #hide-hand {
-  margin: 0;
-}
-/* (Hotseat: at the end of the line that tells the other player to look away.) */
-.board.mat:not(.upright) ~ .decision .defend .lookaway ~ .lanes .lanehd > .subtle {
-  margin-top: -24px;
-  text-align: right;
-}
-.board.mat:not(.upright) ~ .decision .defend .wide-only,
-.board.mat:not(.upright) ~ .decision .defend .lanehd kbd {
-  display: none;
-}
-.board.mat ~ .decision .lanehd > .subtle {
-  flex-basis: 100%;
-}
-.board.mat ~ .decision.floating .lanehd {
-  justify-content: flex-start;
-}
-.board.mat ~ .decision .lanehd {
-  flex-wrap: wrap;
-}
-.board.mat ~ .decision .lanehd .btn {
-  flex: none;
-  padding-inline: 14px;
 }

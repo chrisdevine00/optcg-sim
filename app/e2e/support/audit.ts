@@ -334,6 +334,11 @@ export async function zoom(
   const h = Math.round(base.height / factor);
   await page.setViewportSize({ width: w, height: h });
   await page.waitForTimeout(250);
+  // What is still sliding in (the mat's turn label) is measured where it stops.
+  await page.evaluate(() => {
+    for (const a of document.getAnimations())
+      if (a.effect?.getComputedTiming().endTime !== Infinity) a.finish();
+  });
   const r = await page.evaluate((isBoard) => {
     const de = document.documentElement;
     const clipped: string[] = [];
@@ -344,6 +349,8 @@ export async function zoom(
       for (const c of chans) {
         const cr = c.getBoundingClientRect();
         if (cr.width === 0) continue;
+        // (Drawn for a screen reader only: the mat's log.)
+        if (c.clientWidth <= 1) continue;
         if (c.scrollWidth > c.clientWidth + 1)
           clipped.push(
             `${c.id || c.className || c.tagName}: scrollWidth ${c.scrollWidth} > ${c.clientWidth}`,

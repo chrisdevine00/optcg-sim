@@ -20,20 +20,38 @@ export const loadSettings = () => import('../../settings/SettingsRoute.tsx');
 const SettingsBody = lazyPiece(loadSettings);
 
 const GAP = 4;
+/** All its lines, at a finger's height. */
+const MENU_H = 640;
 
-/** The menu: under its button, and no taller than the screen. */
-export function menuPlace({ menu, hold }: MatRects): CSSProperties {
+/** The menu: under its button, at the right; where that is too low for it, up from the foot of the screen. */
+export function menuPlace({ menu, page }: MatRects): CSSProperties {
   const top = menu.y + menu.h + GAP;
-  return { left: menu.x, top, maxHeight: hold.y + hold.h - top };
+  const right = page.x + page.w - 8;
+  if (page.y + page.h - top < MENU_H)
+    return {
+      left: 'auto',
+      right: `calc(100% - ${right}px)`,
+      top: 'auto',
+      bottom: `calc(100% - ${page.y + page.h - 8}px)`,
+      maxHeight: page.h - 16,
+    };
+  return {
+    left: 'auto',
+    right: `calc(100% - ${right}px)`,
+    top,
+    maxHeight: page.y + page.h - 8 - top,
+  };
 }
 
-/**
- * The Trash viewer and "Why?": over the opponent's side, under the menu button. A card opened from
- * the Trash shows at the other end (`matDock` in Game.tsx).
- */
-export function panelPlace({ menu, hold, plate }: MatRects): CSSProperties {
-  const top = menu.y + menu.h + GAP;
-  return { left: hold.x, top, width: 380, height: plate.y - GAP - top };
+/** "Why?": over the opponent's side. */
+export function panelPlace({ page, bar }: MatRects): CSSProperties {
+  const width = Math.min(380, page.w - 16);
+  return {
+    left: page.x + (page.w - width) / 2,
+    top: page.y + 8,
+    width,
+    height: bar.y - GAP - page.y - 8,
+  };
 }
 
 /** "Playmat mode", and why it is on but not showing. */
@@ -99,19 +117,15 @@ export function MatLog({ g, lines, onClose }: { g: G; lines: LogLine[]; onClose:
     list.focus();
   }, []);
   if (!mat) return null;
-  const { sheet, hold, last } = mat;
-  const width = 420;
-  const height = Math.min(hold.y + hold.h - sheet.y, 440);
+  const { page, bar } = mat;
+  const width = Math.min(420, page.w - 16);
+  const top = bar.y + bar.h + 6;
+  const height = Math.min(page.y + page.h - 8 - top, 440);
   return (
     <Modal
       title="Event log"
       className="mat-log"
-      style={{
-        left: Math.max(hold.x, Math.min(last.x, hold.x + hold.w - width)),
-        top: sheet.y,
-        width,
-        height,
-      }}
+      style={{ left: page.x + (page.w - width) / 2, top, width, height }}
       tapAway
       onClose={onClose}
     >

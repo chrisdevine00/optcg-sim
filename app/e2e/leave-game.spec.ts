@@ -45,7 +45,7 @@ for (const [name, size] of [
       await page.addInitScript(() => window.localStorage.setItem('optcg.playmat.v1', 'on'));
     }
     await startGame(page, query);
-    await expect(page.locator('.mat-plate')).toHaveCount(size ? 1 : 0);
+    await expect(page.locator('.mat-bar')).toHaveCount(size ? 1 : 0);
   };
   const home = (page: Page) =>
     size
@@ -132,10 +132,10 @@ test('before the opening hand is dealt nothing is asked; after it, it is', async
   await expect(question(page)).toBeVisible();
 });
 
-test('a window too small for the board: its way Home asks', async ({ page }) => {
+test('a phone on its side, too low for the board: its way Home asks', async ({ page }) => {
   await startGame(page, LATE);
   const before = await game(page);
-  await page.setViewportSize({ width: 700, height: 500 });
+  await page.setViewportSize({ width: 660, height: 330 });
   await page.getByRole('button', { name: 'Back to Home' }).click();
   await expect(stay(page)).toBeFocused();
   await stay(page).click();
@@ -143,7 +143,7 @@ test('a window too small for the board: its way Home asks', async ({ page }) => 
   await page.setViewportSize({ width: 1280, height: 720 });
   await expect(board(page)).toBeVisible();
   expect(await game(page)).toEqual(before);
-  await page.setViewportSize({ width: 700, height: 500 });
+  await page.setViewportSize({ width: 660, height: 330 });
   await page.getByRole('button', { name: 'Back to Home' }).click();
   await go(page).click();
   await expect(page.getByRole('heading', { level: 1, name: 'OPTCG Sim' })).toBeVisible();

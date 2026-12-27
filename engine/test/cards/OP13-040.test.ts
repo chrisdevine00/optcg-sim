@@ -1,5 +1,7 @@
 /** OP13-040 I Know You're Strong... So I'll Go All Out from the Very Start!!! */
 import { describe, expect, it } from 'vitest';
+import { project } from '../../src/project.ts';
+import { internals } from '../../src/testing.ts';
 import { accept, decline, don, endCounter, game, pick, play, PLAIN_BLUE, V } from './helpers.ts';
 import {
   cardsOf,
@@ -39,7 +41,15 @@ describe("OP13-040 I Know You're Strong... So I'll Go All Out from the Very Star
     // Still rested now; the choice changes nothing until the Refresh Phase.
     for (const c of g.zone('p2', 'characters').filter((x) => x.card !== V.c2))
       expect(c.rested).toBe(true);
+    // The view says which ones will stay rested, to both players.
+    const frozen = (p: 'p1' | 'p2') =>
+      project(internals(g.state), p)
+        .zones.p2.characters.filter((c) => c.noRefresh)
+        .map((c) => c.card);
+    expect(frozen('p1').sort()).toEqual([V.c3, V.c7].sort());
+    expect(frozen('p2').sort()).toEqual([V.c3, V.c7].sort());
     g.act({ type: 'endTurn' });
+    expect(frozen('p1')).toEqual([]);
     // p2's Refresh Phase has run: the two chosen stay rested, everything else is active.
     const rested = (card: string) => g.card(g.find('p2', 'characters', card)).rested;
     expect(rested(V.c7)).toBe(true);

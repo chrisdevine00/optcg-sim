@@ -21,6 +21,7 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { getFx, motionReduced } from '../../art/effects.ts';
+import { arrowPath, edgeOf } from '../board/AttackArrow.tsx';
 import type { Rect } from '../board/layout.ts';
 import { dragDist, LONG_PRESS } from './press.ts';
 import {
@@ -68,6 +69,8 @@ export interface DragSource {
    * to go (no spots) can still be picked up when this is given; without it "Not there" is shown.
    */
   onRefused?: () => void;
+  /** An attack: whose. */
+  from?: string;
   /** The element that is picked up (a card) or aimed from (an attacker); null for a DON!! token. */
   el: HTMLElement | null;
   spots: DropSpot[];
@@ -85,6 +88,9 @@ const MAGNET = 36;
 const LIFT = 1.06;
 /** How much a carried card grows with Effects Full (follow-up slice C: 1.18, was 1.1). */
 const LIFT_FULL = 1.18;
+/** The mat's cards are smaller, and by finger the card must be read above the hand that holds it. */
+const MAT_LIFT = 1.2;
+const MAT_LIFT_TOUCH = 1.35;
 const ON_CARD = 1.02;
 /** How long the card waits for the real one to appear where it landed. */
 const HANDOFF_MS = 300;
@@ -112,6 +118,8 @@ interface Live {
   /** The drop was refused (off every target): the card shakes on its way home. */
   refused: boolean;
   mode: Mode;
+  /** On the playmat. */
+  mat: boolean;
   /** The board's rect when the drag started (it does not move during a drag). */
   o: DOMRect;
   p: Pt;
@@ -148,8 +156,19 @@ export function useBoardDrag(
    * hidden): a drag in progress is cancelled, so a drop never acts on a state that has moved on.
    */
   cancelKey: string,
-): { overlay: ReactNode; dragging: boolean } {
-  const [view, setView] = useState<{ spots: DropSpot[]; over: number } | null>(null);
+): {
+  overlay: ReactNode;
+  dragging: boolean;
+  kind: DragSource['kind'] | null;
+  from: string | null;
+  /** The key of the spot it is held over. */
+  over: string | null;
+} {
+  const [view, setView] = useState<{
+    spots: DropSpot[];
+    over: number;
+    src: DragSource;
+  } | null>(null);
   const layer = useRef<HTMLDivElement>(null);
   const notes = useRef<HTMLDivElement>(null);
   const live = useRef<Live | null>(null);
@@ -181,7 +200,18 @@ export function useBoardDrag(
       else delete board.dataset.dragging;
       if (d.src.el) {
         if (on) d.src.el.dataset.drag = d.src.kind === 'attack' ? 'aim' : 'src';
-        else delete d.src.el.dataset.drag;
+        else {
+          delete d.src.el.dataset.drag;
+          d.src.el.style.removeProperty('--aim-x');
+          d.src.el.style.removeProperty('--aim-y');
+        }
+      }
+      // The DON!! that are carried are no longer in their pile.
+      if (d.mat && d.src.kind === 'don') {
+        const pile = [...board.querySelectorAll('[data-zid="costArea"] .tok:not(.r)')];
+        pile.forEach((t, i) =>
+          t.classList.toggle('taken', on && i >= pile.length - (d.src.count ?? 1)),
+        );
       }
       d.src.spots.forEach((s, i) => {
         const el = targetEl(s);
@@ -216,7 +246,10 @@ export function useBoardDrag(
     };
     /** Where the ghost's centre is, before any snap or pull: under the pointer, or above the finger. */
     const carried = (d: Live): Pt => {
-      if (d.touch) return { x: d.p.x, y: d.p.y - d.home.h / 2 - TOUCH_GAP };
+      if (d.touch) {
+        const k = d.mat ? scaleOf(d, 'drag', true) : 1;
+        return { x: d.p.x, y: d.p.y - (d.home.h * k) / 2 - TOUCH_GAP };
+      }
       const c = centre(d.home);
       return { x: c.x + d.p.x - d.x0, y: c.y + d.p.y - d.y0 };
     };
@@ -227,12 +260,13 @@ export function useBoardDrag(
       if (!s) return null;
       return s.land ?? (s.handle ? s.rect : null);
     };
-    const scaleOf = (d: Live, phase: Live['phase']): number => {
+    const scaleOf = (d: Live, phase: Live['phase'], free = false): number => {
       if (phase === 'home') return 1;
-      const s = d.over >= 0 ? d.src.spots[d.over]! : null;
+      const s = !free && d.over >= 0 ? d.src.spots[d.over]! : null;
       if (s?.land && d.home.w > 0)
         return Math.max(0.5, Math.min(1.6, s.land.w / d.home.w)) * (phase === 'land' ? 1 : 1.02);
       if (s?.handle) return phase === 'land' ? 0.6 : ON_CARD;
+      if (d.mat && d.mode !== 'reduced') return d.touch ? MAT_LIFT_TOUCH : MAT_LIFT;
       return d.mode === 'reduced' ? 1 : d.mode === 'full' ? LIFT_FULL : LIFT;
     };
     const hit = (d: Live, p: Pt) => {
@@ -282,11 +316,12 @@ export function useBoardDrag(
       if (!d.aim) return;
       const f = centre(d.home);
       const spot = d.over >= 0 ? d.src.spots[d.over]! : null;
-      const t = spot ? centre(spot.rect) : d.p;
-      d.aim.setAttribute(
-        'd',
-        `M${f.x},${f.y} Q${(f.x + t.x) / 2 + (t.y - f.y) * 0.08},${(f.y + t.y) / 2} ${t.x},${t.y}`,
-      );
+      // Locked on to a card, the point is on its edge; else it is under the finger.
+      const t = spot ? edgeOf(spot.rect, f, 2) : d.p;
+      d.aim.setAttribute('d', arrowPath(edgeOf(d.home, t), t, d.o.width < 600));
+      const len = Math.hypot(t.x - f.x, t.y - f.y) || 1;
+      d.src.el?.style.setProperty('--aim-x', ((t.x - f.x) / len).toFixed(3));
+      d.src.el?.style.setProperty('--aim-y', ((t.y - f.y) / len).toFixed(3));
     };
     const paint = (d: Live, now: number) => {
       if (d.finger) {
@@ -295,7 +330,9 @@ export function useBoardDrag(
       }
       if (!d.ghost) return;
       const wobble =
-        d.phase === 'home' && d.refused && d.mode !== 'reduced' ? shake(now - d.phaseAt) : 0;
+        d.phase === 'home' && d.refused && !d.mat && d.mode !== 'reduced'
+          ? shake(now - d.phaseAt)
+          : 0;
       // The 3D lean is written only while there is one: with Calm or reduced motion the card
       // stays flat, and a flat card needs no perspective.
       const deep = Math.abs(d.rx.x) > 0.05 || Math.abs(d.ry.x) > 0.05;
@@ -368,6 +405,7 @@ export function useBoardDrag(
     const start = (d: Live) => {
       d.started = true;
       d.mode = modeNow();
+      d.mat = board.classList.contains('mat');
       mark(d, true);
       try {
         board.setPointerCapture(d.pointerId);
@@ -382,33 +420,10 @@ export function useBoardDrag(
         svg.setAttribute('class', 'drag-aim');
         svg.setAttribute('width', String(d.o.width));
         svg.setAttribute('height', String(d.o.height));
-        const el = (name: string, attrs: Record<string, string>) => {
-          const n = document.createElementNS(NS, name);
-          for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
-          return n;
-        };
-        const marker = el('marker', {
-          id: 'drag-aim-head',
-          viewBox: '0 0 10 10',
-          refX: '6',
-          refY: '5',
-          markerWidth: '4',
-          markerHeight: '4',
-          orient: 'auto',
-        });
-        marker.append(el('path', { d: 'M0,0 L10,5 L0,10 z', fill: 'var(--color-attack)' }));
-        const defs = el('defs', {});
-        defs.append(marker);
-        const line = el('path', {
-          fill: 'none',
-          stroke: 'var(--color-attack)',
-          'stroke-width': '4',
-          'stroke-linecap': 'round',
-          'marker-end': 'url(#drag-aim-head)',
-        });
-        svg.append(defs, line);
+        const line = document.createElementNS(NS, 'path');
+        svg.append(line);
         layer.current?.append(svg);
-        d.aim = line as SVGPathElement;
+        d.aim = line;
       } else if (d.src.kind === 'play' && d.src.el) {
         const r = d.src.el.getBoundingClientRect();
         d.home = { x: r.x - d.o.x, y: r.y - d.o.y, w: r.width, h: r.height };
@@ -420,13 +435,16 @@ export function useBoardDrag(
         ghost.removeAttribute('data-drag');
         ghost.tabIndex = -1;
         ghost.setAttribute('aria-hidden', 'true');
-        ghost.className = 'bc drag-ghost';
-        ghost.querySelectorAll('.tags, .sr-only, .bp, .glyph, .cchip').forEach((n) => n.remove());
+        ghost.className = `bc${d.mat ? ' mc' : ''} drag-ghost`;
+        ghost
+          .querySelectorAll('.tags, .sr-only, .bp, .glyph, .cchip, .mc-counter, .mc-step')
+          .forEach((n) => n.remove());
         Object.assign(ghost.style, {
           left: `${d.home.x}px`,
           top: `${d.home.y}px`,
           width: `${d.home.w}px`,
           height: `${d.home.h}px`,
+          margin: '0',
           transform: '',
         });
         layer.current?.append(ghost);
@@ -467,7 +485,7 @@ export function useBoardDrag(
         d.pos.nudge(was.x - now.x, was.y - now.y);
       }
       requestAnimationFrame(() => d.ghost?.classList.add('lifted'));
-      setView({ spots: d.src.spots, over: -1 });
+      setView({ spots: d.src.spots, over: -1, src: d.src });
       d.lastT = performance.now();
       run();
     };
@@ -514,7 +532,7 @@ export function useBoardDrag(
         d.phase = 'home';
         d.refused = !cancel;
         if (d.refused && d.src.onRefused) d.src.onRefused();
-        else if (d.refused && d.ghost) notThere(d.p);
+        else if (d.refused && d.ghost && !d.mat) notThere(d.p);
         d.over = -1;
         d.pos.aim(0, 0, true);
         if (!d.ghost) return end(d);
@@ -534,6 +552,8 @@ export function useBoardDrag(
         return;
       }
       const ghost = d.ghost;
+      // (The mat's cards fly to their places by themselves: this one is there.)
+      if (d.mat) board.dataset.dropped = String(performance.now());
       const fade = () => {
         ghost.style.transition = `opacity ${d.mode === 'reduced' ? 0 : 120}ms ease-out`;
         ghost.style.opacity = '0';
@@ -630,6 +650,7 @@ export function useBoardDrag(
         phaseAt: 0,
         refused: false,
         mode: 'full',
+        mat: false,
         o,
         p,
         ghost: null,
@@ -670,11 +691,14 @@ export function useBoardDrag(
       if (over !== d.over) {
         d.over = over;
         mark(d, true);
-        setView({ spots: d.src.spots, over });
+        setView({ spots: d.src.spots, over, src: d.src });
         if (over < 0) board.dataset.nodrop = '1';
         else delete board.dataset.nodrop;
       }
-      if (d.ghost) aimGhost(d);
+      if (d.ghost) {
+        aimGhost(d);
+        d.ghost.classList.toggle('near', over >= 0);
+      }
       run();
     };
     const up = (e: PointerEvent) => {
@@ -756,5 +780,11 @@ export function useBoardDrag(
       <div ref={notes} className="drag-notes" />
     </div>
   );
-  return { overlay, dragging: view !== null };
+  return {
+    overlay,
+    dragging: view !== null,
+    kind: view?.src.kind ?? null,
+    from: view?.src.from ?? null,
+    over: over?.key ?? null,
+  };
 }

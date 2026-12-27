@@ -98,29 +98,3 @@
   padding: 8px 10px;
   font-size: 16px;
 }
-
-.play .mat-reasons {
-  min-width: 0;
-  padding: 0 8px;
-}
-/* The move and its reason, a line each; upright they share one. */
-.mat-last-text > :is(.mat-move, .mat-why) {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.mat-last-text > .mat-move {
-  font-weight: var(--weight-semibold);
-}
-.board.upright ~ .mat-plate .mat-last-text:has(> .mat-why) {
-  display: flex;
-  gap: 6px;
-}
-.board.upright ~ .mat-plate .mat-move {
-  flex: none;
-  max-width: 55%;
-}
-.board.upright ~ .mat-plate .mat-why {
-  min-width: 0;
-}

@@ -184,17 +184,20 @@ test.describe('by finger', () => {
     }) => {
       await page.addInitScript((v) => window.localStorage.setItem('optcg.playmat.v1', v), mode);
       await startGame(page, LATE);
-      await expect(page.locator('.mat-plate')).toHaveCount(mode === 'on' ? 1 : 0);
+      await expect(page.locator('.mat-bar')).toHaveCount(mode === 'on' ? 1 : 0);
+      // (On the mat the bar between the two sides asks for them.)
+      const says = mode === 'on' ? page.locator('.bar-say') : step(page);
       const before = await active(page);
       await page.locator('[data-zone="hand"][data-glyph="play"]').first().tap();
-      await page.getByRole('menuitem', { name: /Play/ }).tap();
-      await expect(step(page)).toHaveText(/^Pay: rest 2 DON!!$/);
+      if (mode === 'on') await page.locator('.bar-btns .bbtn.gold').tap();
+      else await page.getByRole('menuitem', { name: /Play/ }).tap();
+      await expect(says).toHaveText(/^Pay: rest 2 DON!!$/);
       const ca = (await page.locator('[data-zid="costArea"]').boundingBox())!;
       const y = ca.y + ca.height / 2;
       const d = await drag(page, { x: ca.x + 16, y }, { x: ca.x + 16 + 60, y }, { touch: true });
       await d.up();
       await expect.poll(() => active(page)).toBe(before - 2);
-      await expect(step(page)).toHaveText('Draw a card');
+      await expect(says).toHaveText('Draw a card');
       const board = (await page.locator('.board').boundingBox())!;
       const e = await drag(
         page,
@@ -203,6 +206,6 @@ test.describe('by finger', () => {
         { touch: true },
       );
       await e.up();
-      await expect(bar(page)).toHaveCount(0);
+      await expect(page.locator('#chore-one')).toHaveCount(0);
     });
 });
