@@ -14,21 +14,21 @@
 :root {
   color-scheme: dark;
 
-  /* Playmat (DESIGN.md): royal navy, the mat a step brighter than the page around it */
-  --color-bg: #06102a; /* app background behind everything */
-  --color-mat: #0c2a66; /* playmat */
-  --color-mat-zone: #103376; /* empty zone slot fill */
-  --color-mat-line: #7d9fe0; /* zone slot outline, decorative only */
-  --color-surface-1: #0a1a40; /* rail panels: log, coach */
-  --color-surface-2: #0f224f; /* raised: decision panel, popovers, preview dock */
-  --color-surface-3: #17306a; /* hover rows, selected list items, pressed */
-  --color-line: #24407f; /* dividers, decorative */
-  --color-line-strong: #86a2dc; /* control boundaries (inputs, secondary buttons): >= 3:1 */
+  /* Playmat (DESIGN.md): black, the mat a step brighter than the page around it (owner, 2026-12-25: not navy) */
+  --color-bg: #0b0e12; /* app background behind everything */
+  --color-mat: #11161d; /* playmat */
+  --color-mat-zone: #18202a; /* empty zone slot fill */
+  --color-mat-line: #2a3441; /* zone slot outline, decorative only */
+  --color-surface-1: #141920; /* rail panels: log, coach */
+  --color-surface-2: #1b212a; /* raised: decision panel, popovers, preview dock */
+  --color-surface-3: #242b36; /* hover rows, selected list items, pressed */
+  --color-line: #2a323d; /* dividers, decorative */
+  --color-line-strong: #7d899a; /* control boundaries (inputs, secondary buttons): >= 3:1 */
 
   /* Text */
-  --color-text: #f2f5ff;
-  --color-text-muted: #bccaea;
-  --color-text-subtle: #a6b6df; /* smallest permitted contrast step; never below 4.5:1 on any surface */
+  --color-text: #e8ecf1;
+  --color-text-muted: #aeb7c3;
+  --color-text-subtle: #96a0ad; /* smallest permitted contrast step; never below 4.5:1 on any surface */
 
   /* Card badge plates: theme-invariant, opaque, sit on card art */
   --color-plate: #06080b;
@@ -50,7 +50,7 @@
   --color-primary: #ffd84a;
   --color-primary-hover: #ffe58a;
   --color-on-primary: #1a1300;
-  --color-mat-rule: #a9bcec; /* printed line work on the mat and on pages */
+  --color-mat-rule: #7d899a; /* printed line work on the mat and on pages */
   /* Focus: two-tone ring (light outline + dark gap) so it reads on any art or surface */
   --color-focus: #f4f7fb;
   --color-focus-gap: #06080b;
