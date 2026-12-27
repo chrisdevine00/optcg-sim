@@ -1,37 +1,25 @@
 /**
  * Watch the AI on the mat: its panel (watch/WatchPanel.tsx, the one that is otherwise in the rail) as a
- * drawer over the opponent's side, above the plate, so that Next move stays in reach and an on-screen
+ * drawer over the opponent's side, above the bar, so that Next move stays in reach and an on-screen
  * keyboard does not cover the note being written.
  */
 import { useEffect, useRef, type CSSProperties } from 'react';
-import type { WatchOnMat } from '../../watch/playback.ts';
-import type { Layout, Rect } from '../board/layout.ts';
-import type { FloatAt } from '../rail/Decision.tsx';
-import { resultSpot } from './place.ts';
+import { Icon } from '../../art/Icon.tsx';
+import type { Layout } from '../board/layout.ts';
 import './mat-watch.css';
 
 const GAP = 6;
-const TOUCH = 44;
 
-/** The drawer: at the right, over Next move. */
+/** The drawer: over the opponent's side, at the right. */
 export function drawerPlace({ mat }: Layout): CSSProperties {
-  const { hold, plate } = mat!;
-  const width = 380;
+  const { page, bar } = mat!;
+  const width = Math.min(380, page.w - 16);
   return {
-    left: hold.x + hold.w - width,
-    top: hold.y,
+    left: page.x + page.w - width - 8,
+    top: page.y + 8,
     width,
-    height: plate.y - GAP - hold.y,
+    height: bar.y - GAP - page.y - 8,
   };
-}
-
-/** Its button: beside the turn upright; sideways over the last move, left of the Character area. */
-export function reasonsPlace({ mat, midCentre, opp }: Layout): Rect {
-  const { plate } = mat!;
-  const beside = midCentre.x - GAP - plate.x;
-  return mat!.last.y > plate.y
-    ? { x: plate.x, y: plate.y + (plate.h - TOUCH) / 2, w: beside, h: TOUCH }
-    : { x: plate.x, y: plate.y - GAP - TOUCH, w: opp.charArea!.x - GAP - plate.x, h: TOUCH };
 }
 
 /** The drawer's title row, and the ways to close it. */
@@ -104,33 +92,8 @@ export function DrawerHead({
         aria-label="Close the reasons (Escape)"
         onClick={onClose}
       >
-        ✕
+        <Icon name="close" size={18} />
       </button>
     </div>
   );
 }
-
-/** The end of a watched game: the panel's own ways on, and Home. */
-export const watchResult = (watch: WatchOnMat, onHome: () => void): Partial<FloatAt> => ({
-  find: resultSpot,
-  away: (
-    <span className="row">
-      <button type="button" className="btn" onClick={watch.onChange}>
-        Change decks
-      </button>
-      <button type="button" className="btn" id="home-btn" onClick={onHome}>
-        Home
-      </button>
-    </span>
-  ),
-  foot: {
-    secondary: { label: 'New game, new seed', onClick: watch.onNewSeed, id: 'newgame-btn' },
-    primary: {
-      label: 'Watch it again',
-      key: 'Enter',
-      onClick: watch.onAgain,
-      id: 'rematch-btn',
-      autoFocus: true,
-    },
-  },
-});

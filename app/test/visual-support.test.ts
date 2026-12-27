@@ -55,7 +55,7 @@ describe('the baseline directory', () => {
   });
 
   it('no two specs write the same file', () => {
-    expect(specNames).toHaveLength(19);
+    expect(specNames).toHaveLength(21);
     expect(new Set(specNames).size).toBe(specNames.length);
   });
 

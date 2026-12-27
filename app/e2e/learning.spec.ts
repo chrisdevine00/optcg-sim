@@ -374,6 +374,8 @@ test.describe('the missed-lethal review (learning-ui §4.2–4.5)', () => {
     await lethalGame(page);
     await nextDecision(page);
     await concede(page);
+    // (This describe keeps the versus screens on, so the ending is over the last board.)
+    await page.getByRole('button', { name: 'Return to board' }).click();
     await check(page, info, 'game-over');
     await page.locator('#review-btn').click();
 

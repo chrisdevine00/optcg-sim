@@ -22,7 +22,7 @@ import type {
   ViewCard,
   ZoneName,
 } from './api.ts';
-import { legalActions } from './actions.ts';
+import { legalActions, wholePicks } from './actions.ts';
 import { derive } from './derive.ts';
 import { hashString } from './hash.ts';
 import { PLAYERS, type State, type Zone } from './state.ts';
@@ -302,10 +302,12 @@ export function project(s: State, player: PlayerId): ProjectedView {
     }
   }
   const due = deckOutDueOf(s);
+  const picks = mine ? wholePicks(s) : undefined;
   return {
     player,
     decision,
     actions: mine ? legalActions(s).map((a) => actionToView(s, player, a)) : [],
+    ...(picks ? { picks: picks.map((a) => actionToView(s, player, a)) } : {}),
     turn: {
       number: s.turn,
       activePlayer: s.active,

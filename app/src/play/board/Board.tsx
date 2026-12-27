@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
+import { AttackArrow } from './AttackArrow.tsx';
 import type { Card } from '@optcg/cards';
 import type { PlayerId, ProjectedView, ViewCard } from '@optcg/engine';
 import { CardFace } from '../../art/index.ts';
@@ -132,8 +133,6 @@ export function Board({ rootRef, ...b }: BoardProps) {
   const op = other(me);
   const roomy = L.density === 'roomy';
   const pm = L.arrangement === 'playmat';
-  /** Playmat mode: no rail, and zones with sizes of their own (matLayout.ts). */
-  const mat = !!L.mat;
   const ownersTurn = (p: PlayerId) => view.turn.activePlayer === p;
   const pos = new Map<string, Rect>();
 
@@ -153,11 +152,6 @@ export function Board({ rootRef, ...b }: BoardProps) {
           ? 'Your'
           : 'your'
         : `${opponent(b.names)}’s`;
-
-  // Between a card and the next one, which may be rested and so fill its slot: a narrow gutter turns
-  // the numbers beside a card on their side; a wider one has them in the size that fits.
-  const tagRoom = (L.slot - L.card.w) / 2 + L.gap + L.tagGutter;
-  const tagSize = Math.min(14, Math.floor(tagRoom / 4) - 1);
 
   const card = (
     c: ViewCard,
@@ -181,20 +175,22 @@ export function Board({ rootRef, ...b }: BoardProps) {
       ownersTurn: ownersTurn(owner),
       extra,
     });
-    const k = L.restScale ?? 1;
-    // The mat, upright: a rested card starts at its slot's left and fills its own gutter.
-    const box = L.restScale && c.rested && zone !== 'hand' ? { ...slot, w: size.h * k } : slot;
-    const bw = c.rested && zone !== 'hand' ? size.h * k : size.w;
-    const bh = c.rested && zone !== 'hand' ? size.w * k : size.h;
-    pos.set(c.handle, { x: box.x + (box.w - bw) / 2, y: box.y + (box.h - bh) / 2, w: bw, h: bh });
+    const lying = c.rested && zone !== 'hand';
+    const bw = lying ? size.h : size.w;
+    const bh = lying ? size.w : size.h;
+    pos.set(c.handle, {
+      x: slot.x + (slot.w - bw) / 2,
+      y: slot.y + (slot.h - bh) / 2,
+      w: bw,
+      h: bh,
+    });
     return (
       <BoardCard
         key={c.handle}
         view={d.power !== undefined ? { ...c, power: d.power } : c}
         def={def}
-        box={box}
+        box={slot}
         size={size}
-        restScale={L.restScale}
         style={style}
         className={more.className}
         roomy={roomy}
@@ -257,8 +253,8 @@ export function Board({ rootRef, ...b }: BoardProps) {
     const xA = 6 + labA;
     const RH = R.cost.h;
     const sepW = roomy ? 34 : 26;
-    // A thin row's "given" stays clear of the zone's label at the row's end; the mat's are both thin.
-    const givenRight = mine && !mat ? (roomy ? 14 : 10) : roomy ? 110 : 96;
+    // A thin row's "given" stays clear of the zone's label at the row's end.
+    const givenRight = mine ? (roomy ? 14 : 10) : roomy ? 110 : 96;
     const givenW = (roomy ? 136 : 114) + givenRight;
     // Playmat: DON!! cards are the size of every other card and overlap like a spread of cards.
     // Both groups close up together when the row is short of room.
@@ -274,44 +270,26 @@ export function Board({ rootRef, ...b }: BoardProps) {
       : xA + Math.max(1, d.active) * (tw + 3) + sepW;
     // This player's row is a card high. The opponent's is short: their cards hang from under its
     // top edge, cut off by the row (board.md §3.4).
-    // The mat, sideways: your cost area is a narrow box beside your Characters. Active DON!! stand
-    // over rested ones, each row with its count at the left, and "given" is the last line.
-    const narrow = mat && mine && R.cost.h >= th + tw;
-    const nGap = (RH - th - tw - 14) / 4;
-    const nX = 4 + labR;
-    const nStep = (n: number, w: number) =>
-      n <= 1 ? 0 : Math.min(w * 0.42, (R.cost.w - nX - 4 - w) / (n - 1));
-    const nRest = 2 * nGap + th;
-    const ca = narrow
+    const ca = pm
       ? {
-          btn: { left: 2, top: 2, height: th + 2 * nGap - 4, width: R.cost.w - 4 },
-          act: { left: 6, top: nGap, width: labR, height: th },
-          aTok: (k: number) => ({ left: nX + k * nStep(d.active, tw), top: nGap }),
-          rest: { left: 6, top: nRest, width: labR, height: tw },
-          rTok: (k: number) => ({ left: nX + k * nStep(d.rested, th), top: nRest }),
-          given: { left: 6, top: nRest + tw + nGap },
+          btn: { left: 3, top: 3, height: RH - 6, width: xR - (roomy ? 26 : 21) },
+          act: { left: 6, top: 0, width: labA, height: RH },
+          aTok: (k: number) => ({ left: xA + k * pA, top: RH - th }),
+          rest: { left: xR, top: 0, width: labR, height: RH },
+          rTok: (k: number) => ({
+            left: xR + labR + k * pR,
+            top: RH - tw - (mine ? (th - tw) / 2 : 0),
+          }),
+          given: { top: 0, height: RH, right: givenRight, left: 'auto' as const },
         }
-      : pm
-        ? {
-            btn: { left: 3, top: 3, height: RH - 6, width: xR - (roomy ? 26 : 21) },
-            act: { left: 6, top: 0, width: labA, height: RH },
-            // (The mat's DON!! fit their thin row whole, so nothing hangs from its edge.)
-            aTok: (k: number) => ({ left: xA + k * pA, top: mat ? (RH - th) / 2 : RH - th }),
-            rest: { left: xR, top: 0, width: labR, height: RH },
-            rTok: (k: number) => ({
-              left: xR + labR + k * pR,
-              top: mat ? (RH - tw) / 2 : RH - tw - (mine ? (th - tw) / 2 : 0),
-            }),
-            given: { top: 0, height: RH, right: givenRight, left: 'auto' as const },
-          }
-        : {
-            btn: { top: aTop - 3, height: th + 6 },
-            act: { top: aTop, width: labW, height: th },
-            aTok: (k: number) => ({ left: labW + k * pitch(d.active, tw, 1), top: aTop }),
-            rest: { top: rTop - (roomy ? 4 : 3), width: labW, height: tw + (roomy ? 8 : 6) },
-            rTok: (k: number) => ({ left: labW + k * pitch(d.rested, th, 2), top: rTop }),
-            given: { top: gTop },
-          };
+      : {
+          btn: { top: aTop - 3, height: th + 6 },
+          act: { top: aTop, width: labW, height: th },
+          aTok: (k: number) => ({ left: labW + k * pitch(d.active, tw, 1), top: aTop }),
+          rest: { top: rTop - (roomy ? 4 : 3), width: labW, height: tw + (roomy ? 8 : 6) },
+          rTok: (k: number) => ({ left: labW + k * pitch(d.rested, th, 2), top: rTop }),
+          given: { top: gTop },
+        };
     // With a face-up card in the stack the tiles are card-sized, and the face-up cards fan on
     // their own wider step so each one's top strip (its name) stays readable; the backs stay in
     // a tight stack beneath them (review M4b-19).
@@ -368,7 +346,7 @@ export function Board({ rootRef, ...b }: BoardProps) {
     items.push(
       <div
         key="ca"
-        className={`z costarea ${pm ? 'pm' : ''}${narrow ? ' narrow' : ''}`}
+        className={`z costarea ${pm ? 'pm' : ''}`}
         data-zid={mine ? 'costArea' : undefined}
         style={rect(R.cost)}
       >
@@ -398,7 +376,7 @@ export function Board({ rootRef, ...b }: BoardProps) {
           <b className="dn">{d.active}</b>
           <span>active</span>
         </span>
-        {pm && !narrow && (
+        {pm && (
           <span className="ca-sep" style={{ left: xR - (roomy ? 12 : 9) }} aria-hidden="true" />
         )}
         <span className="dl rest" style={ca.rest} aria-hidden="true">
@@ -410,7 +388,7 @@ export function Board({ rootRef, ...b }: BoardProps) {
           </b>
           <span>rested</span>
         </span>
-        <span className={`ca-toks ${mine || mat ? '' : 'clip'}`} aria-hidden="true">
+        <span className={`ca-toks ${mine ? '' : 'clip'}`} aria-hidden="true">
           {Array.from({ length: d.active }, (_, k) => (
             <span
               key={`a${k}`}
@@ -435,7 +413,7 @@ export function Board({ rootRef, ...b }: BoardProps) {
         <button type="button" className="dl given" style={ca.given} {...item(zk, i++)}>
           <span className="sr-only">{`${d.rested} rested DON!!, ${d.given} given to cards`}</span>
           <span className="vis" aria-hidden="true">
-            {d.given ? `+${d.given} given${narrow ? '' : ' to cards'}` : 'none given'}
+            {d.given ? `+${d.given} given to cards` : 'none given'}
           </span>
         </button>
         {mine && b.donMode && <span className="cchip don below-zone">◆ Giving DON!!</span>}
@@ -639,7 +617,6 @@ export function Board({ rootRef, ...b }: BoardProps) {
         type="button"
         className="z trash"
         data-zid={mine ? 'trash' : undefined}
-        data-hold={mat ? trashTop?.handle : undefined}
         style={rect(R.trash)}
         aria-haspopup="dialog"
         onClick={() => b.onTrash(p)}
@@ -717,30 +694,22 @@ export function Board({ rootRef, ...b }: BoardProps) {
   const cw = L.card.w;
   // Playmat: the hand is held like a fan (owner, 2026-12-02): cards overlap a little, tilt away from
   // the middle and sit on a shallow arc. Rows: side by side, as before.
-  // The mat, upright, shows the hand whole: side by side too.
   const fanned = pm && L.peek;
   const handStep = fanned ? Math.round(cw * 0.84) : cw + 8;
   // The "Spread hand" button sits at the hand's left end, under the DON!! deck. The hand starts to
   // its right, with room for a tilted card's corner: a card under the button could not be pressed.
-  // A hand that shows whole needs none until its cards overlap; then the button is at the end of
-  // your cost row, so it takes no width from the hand.
-  const handOver = pm && !L.peek && handZ.length * cw > H.w;
-  // (On the mat a finger's height, up from the window's edge.)
-  const handOutH = Math.max(mat ? 44 : 24, H.h - 4);
   const handOutBtn =
     !!b.onHandOut &&
-    (fanned || handOver) &&
+    fanned &&
     b.spread?.kind !== 'hand' &&
     b.handHidden === 'none' &&
     handZ.length > 0
-      ? handOver
-        ? rect(costEnd(L))
-        : {
-            left: L.me.donDeck.x - (cw + 8 - L.me.donDeck.w) / 2,
-            top: mat ? H.y + H.h - 2 - handOutH : H.y + 2,
-            width: cw + 8,
-            height: handOutH,
-          }
+      ? {
+          left: L.me.donDeck.x - (cw + 8 - L.me.donDeck.w) / 2,
+          top: H.y + 2,
+          width: cw + 8,
+          height: Math.max(24, H.h - 4),
+        }
       : null;
   // A fanned card turns about its foot by up to 9 degrees, so its top corner reaches left by
   // about 0.16 of its height.
@@ -821,10 +790,12 @@ export function Board({ rootRef, ...b }: BoardProps) {
   const oppBack = Math.min(L.card.w * 0.55, 46);
   const showN = Math.min(oppHand.length, 10);
 
+  const arrowFrom = b.arrow && pos.get(b.arrow.from);
+  const arrowTo = b.arrow && pos.get(b.arrow.to);
   return (
     <div
       ref={rootRef}
-      className={`board ${roomy ? 'roomy' : 'compact'} ${pm ? 'playmat' : 'rows'}${mat ? ' mat' : ''}${mat && tagSize >= 11 ? ' wide-tags' : ''}${L.restScale ? ' upright' : ''}${L.rail.stacked ? ' stacked' : ''}`}
+      className={`board ${roomy ? 'roomy' : 'compact'} ${pm ? 'playmat' : 'rows'}${L.rail.stacked ? ' stacked' : ''}`}
       role="application"
       aria-roledescription="game board"
       aria-label={b.label}
@@ -832,9 +803,6 @@ export function Board({ rootRef, ...b }: BoardProps) {
       style={{
         width: L.boardW,
         height: L.H,
-        ...(mat
-          ? { ['--tag-size' as string]: `${tagSize}px`, ['--tag-room' as string]: `${tagRoom}px` }
-          : {}),
       }}
     >
       {!view.result && (
@@ -853,11 +821,7 @@ export function Board({ rootRef, ...b }: BoardProps) {
                 <span className={`pml ${k ? 'tr' : 'br'}`}>Character area</span>
               </span>
               <span className="pmz" style={rect(R.cost)}>
-                {/* (Your narrow box on the mat has no room for the words; the button at the end of
-                    a thin row takes their place.) */}
-                {!(mat && k && (L.peek || handOver)) && (
-                  <span className={`pml ${k ? 'tr' : 'br'}`}>Cost area</span>
-                )}
+                <span className={`pml ${k ? 'tr' : 'br'}`}>Cost area</span>
               </span>
               <span className="pmz" style={rect(R.life)} />
             </span>
@@ -916,37 +880,30 @@ export function Board({ rootRef, ...b }: BoardProps) {
         data-zone="mid"
         style={rect(L.mid)}
       >
-        {/* On the mat the plate (MatPlate) has the last move at the left and End turn at the right. */}
-        {!mat && (
-          <button
-            type="button"
-            className="mid-left"
-            title={b.oppActivity || undefined}
-            {...item('mid', 1)}
-          >
-            <span className="sr-only">{b.oppActivity || 'No opponent activity'}</span>
-            <span className="vis" aria-hidden="true">
-              {b.oppThinking && <span className="think-dot" aria-hidden="true" />}
-              {b.oppActivity}
-            </span>
-          </button>
-        )}
+        <button
+          type="button"
+          className="mid-left"
+          title={b.oppActivity || undefined}
+          {...item('mid', 1)}
+        >
+          <span className="sr-only">{b.oppActivity || 'No opponent activity'}</span>
+          <span className="vis" aria-hidden="true">
+            {b.oppThinking && <span className="think-dot" aria-hidden="true" />}
+            {b.oppActivity}
+          </span>
+        </button>
         <div
           className="mid-centre"
           style={{
             left: L.midCentre.x - L.mid.x,
             width: L.midCentre.w,
-            // (Less the band's border, or it would run 1 px into the last move under it.)
-            ...(mat ? { bottom: 'auto', height: L.midCentre.h - 1 } : {}),
           }}
         >
           {b.midline}
         </div>
-        {!mat && (
-          <span className={`mid-right ${b.nextMine ? 'you' : 'opp'}`} data-testid="mid-next">
-            <span className="vis">{b.next}</span>
-          </span>
-        )}
+        <span className={`mid-right ${b.nextMine ? 'you' : 'opp'}`} data-testid="mid-next">
+          <span className="vis">{b.next}</span>
+        </span>
       </div>
       {/* 5–6. You */}
       {b.mulligan ? (
@@ -1141,22 +1098,37 @@ export function Board({ rootRef, ...b }: BoardProps) {
         <button
           type="button"
           className="spread-back btn primary"
-          // (On the mat, over the opponent's side: yours has its card bars there.)
-          style={{ left: L.axis, top: mat ? L.mid.y - 52 : L.mid.y + L.mid.h + 8 }}
+          style={{ left: L.axis, top: L.mid.y + L.mid.h + 8 }}
           onClick={b.spreadBack.onClick}
         >
           {b.spreadBack.label}
         </button>
       )}
-      {b.arrow && <Arrow arrow={b.arrow} pos={pos} />}
+      {arrowFrom && arrowTo && (
+        <>
+          <AttackArrow
+            from={arrowFrom}
+            to={arrowTo}
+            aiming={b.arrow!.dashed}
+            w={L.boardW}
+            h={L.H}
+          />
+          {b.arrow!.label && (
+            <svg className="arrow" aria-hidden="true" width="100%" height="100%">
+              <text
+                className="arrow-label"
+                x={(arrowFrom.x + arrowFrom.w / 2 + arrowTo.x + arrowTo.w / 2) / 2 + 24}
+                y={(arrowFrom.y + arrowFrom.h / 2 + arrowTo.y + arrowTo.h / 2) / 2}
+              >
+                {b.arrow!.label}
+              </text>
+            </svg>
+          )}
+        </>
+      )}
       {b.overlay}
       {b.banner && (
-        <div
-          className="banner"
-          // (On the mat, clear of Rewind and End turn.)
-          style={rect(L.mat?.plate ?? L.mid)}
-          role="presentation"
-        >
+        <div className="banner" style={rect(L.mid)} role="presentation">
           {b.banner}
         </div>
       )}
@@ -1207,12 +1179,6 @@ function leaderName(view: ProjectedView, p: PlayerId, cards: ReadonlyMap<string,
 const n = (k: number, word: string) => `${k} ${word}${k === 1 ? '' : 's'}`;
 const rect = (r: Rect) => ({ left: r.x, top: r.y, width: r.w, height: r.h });
 const tok = (w: number, h: number) => ({ width: w, height: h });
-/** The end of your thin cost row on the mat: where "Spread hand" goes when the hand overlaps. */
-const costEnd = (L: Layout): Rect => {
-  const c = L.me.cost;
-  const h = Math.max(44, c.h - 8);
-  return { x: c.x + c.w - 92, y: c.y + (c.h - h) / 2, w: 88, h };
-};
 const turnbar = (L: Layout, mine: boolean) => {
   const top = mine ? L.mid.y + L.mid.h / 2 : 0;
   const bottom = mine ? L.H : L.mid.y + L.mid.h / 2;
@@ -1281,77 +1247,6 @@ function Step({ label, state, sep }: { label: string; state: string; sep: boolea
         {state === 'cur' && <span aria-hidden="true">▸ </span>}
         {label}
       </li>
-    </>
-  );
-}
-
-/** The attack arrow (board.md §3.10): attacker centre to a ⌖ in the lower half of the target. */
-function Arrow({
-  arrow,
-  pos,
-}: {
-  arrow: NonNullable<BoardProps['arrow']>;
-  pos: Map<string, Rect>;
-}) {
-  const a = pos.get(arrow.from);
-  const t = pos.get(arrow.to);
-  if (!a || !t) return null;
-  const x1 = a.x + a.w / 2;
-  const y1 = a.y + a.h / 2;
-  const x2 = t.x + t.w / 2;
-  // The ⌖ sits in the lower half of the art window, clear of the plates and the name (UX-R13).
-  const y2 = t.y + t.h * 0.45;
-  // The whole line draws over the cards, so the cards between the two never hide it (owner,
-  // 2026-11-30). It leaves from the attacker's edge, so the attacker's own values stay readable.
-  const ey = y1 < y2 ? t.y - 2 : t.y + t.h + 2;
-  const k = (ey - y1) / (y2 - y1 || 1);
-  const ex = x1 + (x2 - x1) * k;
-  const sy = y1 < y2 ? a.y + a.h + 2 : a.y - 2;
-  const ks = (sy - y1) / (y2 - y1 || 1);
-  const sx = x1 + (x2 - x1) * ks;
-  const len = Math.hypot(x2 - ex, y2 - ey) || 1;
-  const hx = x2 - ((x2 - ex) / len) * 13;
-  const hy = y2 - ((y2 - ey) / len) * 13;
-  const stroke = { stroke: 'var(--color-attack)', strokeWidth: 4 };
-  return (
-    <>
-      <svg className="arrow" aria-hidden="true" width="100%" height="100%">
-        <line
-          x1={sx}
-          y1={sy}
-          x2={ex}
-          y2={ey}
-          {...stroke}
-          strokeDasharray={arrow.dashed ? '10 8' : undefined}
-        />
-        {arrow.label && (
-          <text x={(sx + ex) / 2 + 8} y={(sy + ey) / 2} className="arrow-label">
-            {arrow.label}
-          </text>
-        )}
-      </svg>
-      <svg className="arrow top" aria-hidden="true" width="100%" height="100%">
-        <defs>
-          <marker
-            id="arrowhead"
-            viewBox="0 0 10 10"
-            refX="6"
-            refY="5"
-            markerWidth="5"
-            markerHeight="5"
-            orient="auto-start-reverse"
-          >
-            <path d="M0,0 L10,5 L0,10 z" fill="var(--color-attack)" />
-          </marker>
-        </defs>
-        <line x1={ex} y1={ey} x2={hx} y2={hy} {...stroke} markerEnd="url(#arrowhead)" />
-        <circle cx={x2} cy={y2} r={11} fill="none" stroke="var(--color-attack)" strokeWidth={2.5} />
-        <path
-          d={`M${x2 - 15},${y2} h8 M${x2 + 7},${y2} h8 M${x2},${y2 - 15} v8 M${x2},${y2 + 7} v8`}
-          stroke="var(--color-attack)"
-          strokeWidth={2}
-        />
-      </svg>
     </>
   );
 }

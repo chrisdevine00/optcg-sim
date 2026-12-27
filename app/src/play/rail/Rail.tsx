@@ -3,6 +3,7 @@
  * equivalent, C15) and the always-visible event log. The decision panel is rendered by the game
  * first in the DOM so Tab reaches it right after the hand (accessibility.md §3.1).
  */
+import { Icon } from '../../art/Icon.tsx';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { tag, type LogLine, type Names } from '../game/text.ts';
 import { Arrows, spokenArrows } from '../arrows.tsx';
@@ -88,7 +89,7 @@ export function RailHeader({
           aria-expanded={menuOpen}
           onClick={(e) => onMenu(e.currentTarget)}
         >
-          ≡
+          <Icon name="dots" size={20} />
         </button>
         <button
           type="button"

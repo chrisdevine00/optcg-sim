@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { motionReduced } from '../../art/effects.ts';
-import { useBeside, type FindSpot, type Bounds } from './beside.ts';
+import { useBeside, type Bounds } from './beside.ts';
 import { describeRun, type Chore } from './chores.ts';
 
 /**
@@ -20,7 +20,7 @@ export function ChoreBar({
   bounds,
 }: {
   /** On the board, beside the pile or card the step concerns; absent, in the rail. */
-  float?: { board: HTMLElement | null; anchor: string; find?: FindSpot } | undefined;
+  float?: { board: HTMLElement | null; anchor: string } | undefined;
   bounds: Bounds;
   run: Chore[];
   left: number;
@@ -41,9 +41,8 @@ export function ChoreBar({
     float?.anchor ?? '',
     `${what}|${left}`,
     bounds,
-    '.actionbar, .mat-btn, .mat-last-row',
+    '.actionbar',
     true,
-    float?.find,
   );
   // A press on the wrong pile shakes the bar once (none with reduced motion).
   useEffect(() => {

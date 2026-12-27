@@ -21,10 +21,12 @@ async function playAndAim(page: Page) {
     .locator('[data-zone="hand"][data-glyph="play"]')
     .first()
     .tap({ position: { x: 20, y: 12 } });
-  await page.getByRole('menuitem', { name: /^Play/ }).tap();
+  const mat = (await page.locator('.mat-bar').count()) > 0;
+  if (mat) await page.locator('.bar-btns .bbtn.gold').tap();
+  else await page.getByRole('menuitem', { name: /^Play/ }).tap();
   await expect(page.locator('[data-zone="my-chars"].bc')).toHaveCount(before + 1);
   await page.locator('[data-zone="my-row"].bc-leader').tap();
-  await page.getByRole('menuitem', { name: /^Attack/ }).tap();
+  if (!mat) await page.getByRole('menuitem', { name: /^Attack/ }).tap();
   await page.locator('[data-zone="opp-row"].bc-leader').tap();
   await expect(page.locator('#confirm-attack')).toBeVisible();
 }
@@ -37,7 +39,7 @@ test('by default the mat fills the screen, and a card is played and an attack de
     Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5 }),
   );
   await startGame(page, LATE);
-  await expect(page.locator('.mat-plate').getByTestId('end-turn')).toBeVisible();
+  await expect(page.locator('.mat-bar').getByTestId('end-turn')).toBeVisible();
   await expect(page.locator('.small-screen')).toHaveCount(0);
   const size = await page.evaluate(() => ({
     x: 0,

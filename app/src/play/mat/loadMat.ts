@@ -1,11 +1,11 @@
 /**
- * Loads playmat mode's own controls (MatPlate.tsx), which other players' page does not carry. The
+ * Loads playmat mode's own controls (MatBar.tsx), which other players' page does not carry. The
  * board is laid out as a mat only once they are here: a mat without them has no End turn.
  */
 import { useSyncExternalStore } from 'react';
 import { getPlaymatMode } from '../../art/playmatMode.ts';
 
-type Controls = typeof import('./MatPlate.tsx');
+type Controls = typeof import('./MatBar.tsx');
 
 let now: Controls | 'idle' | 'loading' | 'failed' = 'idle';
 const listeners = new Set<() => void>();
@@ -18,7 +18,17 @@ const set = (next: typeof now) => {
 export function loadMat(): void {
   if (now !== 'idle' && now !== 'failed') return;
   set('loading');
-  import('./MatPlate.tsx').then(set, matFailed);
+  // (Not `import().then(set, matFailed)`: Vite moves that `then` inside its own preload, and a stylesheet
+  // that fails to load would reach neither.)
+  void fetchMat();
+}
+async function fetchMat() {
+  try {
+    const mod = await import('./MatBar.tsx');
+    set(mod);
+  } catch {
+    matFailed();
+  }
 }
 
 export const matFailed = () => set('failed');

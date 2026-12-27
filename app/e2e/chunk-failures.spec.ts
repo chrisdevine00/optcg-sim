@@ -23,7 +23,7 @@ const mat = (page: Page) =>
   });
 /** On the mat's plate, or in the rail's panel. */
 const endTurn = (page: Page) =>
-  page.locator('.mat-plate, .rail').locator('button.big:visible', { hasText: 'End turn' });
+  page.locator('.mat-bar, .rail').locator('button:visible', { hasText: 'End turn' });
 const menuButton = (page: Page) => page.getByRole('button', { name: 'Game menu' });
 const matSwitch = (page: Page) => page.getByRole('switch', { name: 'Playmat mode' });
 /** The same game is still there to play. */
@@ -37,7 +37,7 @@ test('Settings over the game: says so, tries again, and closes', async ({ page }
   await mat(page);
   await block(page, 'SettingsRoute');
   await startGame(page, LATE);
-  await expect(page.locator('.mat-plate')).toHaveCount(1);
+  await expect(page.locator('.mat-bar')).toHaveCount(1);
   const sheet = page.getByRole('dialog', { name: 'Settings' });
   const open = async () => {
     await menuButton(page).click();
@@ -98,7 +98,7 @@ test('the dialogs missing: leaving still asks, and still leaves', async ({ page 
 test('the mat’s controls: the normal layout, never a board without End turn', async ({ page }) => {
   await page.setViewportSize(TABLET);
   await mat(page);
-  await block(page, 'MatPlate');
+  await block(page, 'MatBar');
   await startGame(page, LATE);
   await playing(page);
   await expect(page.locator('.rail')).toBeInViewport();
@@ -114,7 +114,7 @@ test('the mat’s controls: the normal layout, never a board without End turn', 
   await expect(menu).toContainText('Playmat mode did not load');
   await playing(page);
   await matSwitch(page).click();
-  await unblock(page, 'MatPlate');
+  await unblock(page, 'MatBar');
   // A retry that works says nothing of a failure (once what was said before has been read out).
   await page.waitForTimeout(3000);
   await page.evaluate(() => {
@@ -129,7 +129,7 @@ test('the mat’s controls: the normal layout, never a board without End turn', 
     });
   });
   await matSwitch(page).click();
-  await expect(page.locator('.mat-plate')).toHaveCount(1);
+  await expect(page.locator('.mat-bar')).toHaveCount(1);
   await playing(page);
   await page.waitForTimeout(700);
   expect(
@@ -142,13 +142,13 @@ test('slow controls: the normal layout until they are here', async ({ page }) =>
   await mat(page);
   let go = () => {};
   const held = new Promise<void>((r) => (go = r));
-  await page.route(chunk('MatPlate'), async (r) => {
+  await page.route(chunk('MatBar'), async (r) => {
     await held;
     await r.continue();
   });
   await startGame(page, LATE);
   await playing(page);
-  await expect(page.locator('.mat-plate')).toHaveCount(0);
+  await expect(page.locator('.mat-bar')).toHaveCount(0);
   // A card being dragged as they arrive is let go: every zone has moved under it.
   const card = mid(await settledBox(page.locator('[data-zone="hand"][data-glyph="play"]').first()));
   await page.mouse.move(card.x, card.y);
@@ -156,7 +156,7 @@ test('slow controls: the normal layout until they are here', async ({ page }) =>
   await page.mouse.move(card.x, card.y - 150, { steps: 8 });
   await expect(page.locator('.drag-ghost')).toHaveCount(1);
   go();
-  await expect(page.locator('.mat-plate')).toHaveCount(1);
+  await expect(page.locator('.mat-bar')).toHaveCount(1);
   await expect(page.locator('.board[data-dragging]')).toHaveCount(0);
   const hand = await page.locator('[data-zone="hand"].bc').count();
   await page.mouse.up();
@@ -172,7 +172,7 @@ test('slow controls: the coach, which the mat has not, is not there to be used u
   await mat(page);
   let go = () => {};
   const held = new Promise<void>((r) => (go = r));
-  await page.route(chunk('MatPlate'), async (r) => {
+  await page.route(chunk('MatBar'), async (r) => {
     await held;
     await r.abort();
   });
@@ -197,7 +197,7 @@ test('slow controls: the coach, which the mat has not, is not there to be used u
 
 test('turned on during a game with the controls blocked, the game goes on', async ({ page }) => {
   await page.setViewportSize(TABLET);
-  await block(page, 'MatPlate');
+  await block(page, 'MatBar');
   await startGame(page, LATE);
   await menuButton(page).click();
   await matSwitch(page).click();
@@ -219,11 +219,16 @@ test('the coach’s sections: the panel says so, and tries again', async ({ page
   await expect(coach).not.toContainText('did not load');
 });
 
-test('a window too small for the board, with nothing more to be had', async ({ page }) => {
+test('a window too small for the side panel, and the mat does not load: it says so, and tries again', async ({
+  page,
+}) => {
+  await block(page, 'MatBar');
   await startGame(page, LATE);
-  await page.route(/\/assets\//, (r) => r.abort());
   await page.setViewportSize({ width: 700, height: 500 });
-  await expect(page.getByText('The board needs a bigger screen')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'The board did not load' })).toBeVisible();
+  await unblock(page, 'MatBar');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.locator('.mat-bar').getByTestId('end-turn')).toBeVisible();
   await page.setViewportSize({ width: 1280, height: 720 });
   await playing(page);
 });

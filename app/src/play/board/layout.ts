@@ -104,8 +104,6 @@ export interface Layout {
   mat?: MatRects;
   /** Playmat mode was asked for and does not fit: this is the normal layout. */
   matFallback?: boolean;
-  /** The scale of a rested Leader, Character or Stage card, so it stays in its column; absent is 1. */
-  restScale?: number;
 }
 
 export const RATIO = 88 / 63;

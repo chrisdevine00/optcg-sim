@@ -30,7 +30,7 @@ const seen = (page: Page, within = '.play') =>
   );
 const buttons = (page: Page) =>
   page
-    .locator('#decision button:visible, .mat-plate button:visible, .spread-foot button')
+    .locator('#decision button:visible, .mat-bar button:visible, .spread-foot button')
     .evaluateAll((all) =>
       all.map((b) => [b.textContent, ...Object.values(b.getBoundingClientRect().toJSON())]),
     );
@@ -55,12 +55,14 @@ async function open(page: Page, size: { width: number; height: number }, mat: bo
     mat ? 'on' : 'off',
   );
   await startGame(page, LATE);
-  await expect(page.locator('.mat-plate')).toHaveCount(mat ? 1 : 0);
+  await expect(page.locator('.mat-bar')).toHaveCount(mat ? 1 : 0);
 }
 /** The attack's Confirm, by touch: Cancel has Esc and Confirm has Enter. */
 async function aim(page: Page) {
   await page.locator('[data-zone="my-row"].bc-leader').tap();
-  await page.getByRole('menuitem', { name: /^Attack/ }).tap();
+  // (On the mat a card that can only attack asks at once for its target.)
+  if (!(await page.locator('.mat-bar').count()))
+    await page.getByRole('menuitem', { name: /^Attack/ }).tap();
   await page.locator('[data-zone="opp-row"].bc-leader').tap();
   await expect(page.locator('#confirm-attack')).toBeVisible();
 }
@@ -87,7 +89,10 @@ test.describe('a tablet', () => {
       await aim(page);
       expect(await seen(page)).toEqual([]);
       await page.keyboard.press('q');
-      expect(await seen(page, '#decision')).toEqual(expect.arrayContaining(['Esc', 'Enter']));
+      // (The mat's bar never writes its keys: they are on the shortcut sheet, and told by name.)
+      expect(await seen(page, '#decision')).toEqual(
+        mat ? [] : expect.arrayContaining(['Esc', 'Enter']),
+      );
       const before = await settled(page);
       const lift = await press(page, '#confirm-attack');
       await expect.poll(() => seen(page)).toEqual([]);
@@ -101,7 +106,7 @@ test.describe('a tablet', () => {
   test('a mouse: its first move shows them, and nothing moves under its press', async ({
     page,
   }) => {
-    await open(page, SIDEWAYS, true);
+    await open(page, SIDEWAYS, false);
     await aim(page);
     const over = async () => {
       const b = (await page.locator('#confirm-attack').boundingBox())!;
@@ -119,7 +124,7 @@ test.describe('a tablet', () => {
   });
 
   test('a mouse pressed before it ever moved: the hints wait', async ({ page }) => {
-    await open(page, SIDEWAYS, true);
+    await open(page, SIDEWAYS, false);
     await aim(page);
     const before = await settled(page);
     await page.evaluate(() =>
@@ -133,6 +138,7 @@ test.describe('a tablet', () => {
 
   test('buttons as wide as their words do not move either', async ({ page }) => {
     await page.setViewportSize(SIDEWAYS);
+    await page.addInitScript(() => window.localStorage.setItem('optcg.playmat.v1', 'off'));
     await startGame(page, 'p1=training%3Afranky-base&p2=OP17-039-rocks%231&seed=7&speed=4');
     if ((await nextDecision(page)) === 'chooseFirst') await page.locator('#first-btn').tap();
     await expect(page.locator('#keep-btn')).toBeVisible();
@@ -182,7 +188,7 @@ test.describe('a tablet', () => {
       await expect(page.getByRole('application', { name: /^Game board/ })).toBeVisible({
         timeout: 30_000,
       });
-      await expect(page.locator('.mat-plate')).toHaveCount(mat ? 1 : 0);
+      await expect(page.locator('.mat-bar')).toHaveCount(mat ? 1 : 0);
       // Out of sight, but still told: in the panel button's name, or as the plate button's shortcut.
       expect(await seen(page)).toEqual([]);
       const next = page.getByRole('button', { name: mat ? /^Next move/ : 'Next move .' });
@@ -221,7 +227,7 @@ test.describe('a computer with a touch screen', () => {
     await startGame(page, LATE);
     // Its touch screen does not make it a tablet: the side panel is there.
     await expect(page.locator('.rail #endturn-btn')).toBeVisible();
-    await expect(page.locator('.mat-plate')).toHaveCount(0);
+    await expect(page.locator('.mat-bar')).toHaveCount(0);
     expect(await seen(page)).toContain('E');
     const before = await settled(page);
     await page.locator('.turn-chip').tap();

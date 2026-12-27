@@ -4,7 +4,7 @@
  * The game starts when it ends. With Effects "Calm" or reduced motion it is the same screen,
  * still: nothing slides or pulses (its animations are all under `.fx`).
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { CardFace } from '../../art/index.ts';
 import './versus.css';
 
@@ -71,7 +71,19 @@ export function VersusIntro({
           <span className="vs-card">{s.leader && <CardFace card={s.leader} tile />}</span>
           <div className="vs-words">
             <p className="vs-who">{s.who}</p>
-            <p className="vs-name" aria-hidden="true">
+            <p
+              className="vs-name"
+              aria-hidden="true"
+              style={
+                {
+                  '--len': Math.max(
+                    ...name(s)
+                      .split(' ')
+                      .map((w) => w.length),
+                  ),
+                } as CSSProperties
+              }
+            >
               {name(s)}
             </p>
             <p className="vs-deck">{s.deck}</p>

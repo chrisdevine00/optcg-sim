@@ -65,7 +65,9 @@
   color: var(--color-opponent-text);
 }
 .vs-name {
-  font: italic var(--weight-display) clamp(30px, 4.2vw, 72px) / 0.95 var(--font-display);
+  /* (A long name is set smaller, not cut in two: `--len` is its longest word.) */
+  font: italic var(--weight-display) min(clamp(30px, 4.2vw, 72px), calc(42vw / var(--len, 8))) /
+    0.95 var(--font-display);
   text-transform: uppercase;
   overflow-wrap: break-word;
   margin: 6px 0 10px !important;
@@ -87,8 +89,8 @@
 }
 .vs-facts li {
   padding: 3px 12px;
-  border: 1.5px solid var(--color-mat-line);
-  border-radius: 999px;
+  border: 1.5px solid var(--color-line-strong);
+  border-radius: 8px;
   font: var(--weight-semibold) var(--text-sm) / 1.3 var(--font-ui);
   white-space: nowrap;
 }
@@ -174,13 +176,245 @@
     transform: scaleX(0);
   }
 }
-@media (max-width: 700px) {
+/* Rays from each Leader, in the page's own grays. */
+.vs-side::before,
+.ve-main::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: repeating-conic-gradient(
+    from 4deg at var(--ray-x, 24%) 50%,
+    var(--ray) 0 11deg,
+    transparent 11deg 24deg
+  );
+  opacity: 0.75;
+}
+.vs-side.a,
+.ve-main {
+  --ray: var(--color-mat-line);
+}
+.vs-side.b {
+  --ray: color-mix(in srgb, var(--color-opponent) 14%, var(--color-bg));
+  --ray-x: 76%;
+}
+.vs-side > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Upright (a tablet or a phone): your Leader top left, the other one bottom right. */
+@media (max-aspect-ratio: 1/1) {
+  .vs {
+    grid-template: 1fr 1fr / 1fr;
+  }
   .vs-side {
-    flex-direction: column !important;
-    justify-content: center;
-    text-align: center !important;
+    gap: clamp(14px, 4vw, 40px);
+    padding: clamp(16px, 5vw, 80px);
   }
-  .vs-facts {
-    justify-content: center !important;
+  .vs-side.a {
+    margin: 0 0 -4vh;
+    padding-right: clamp(16px, 5vw, 80px);
+    padding-bottom: 8vh;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8vh), 0 100%);
+    border: 0;
+    --ray-x: 26%;
   }
+  .vs-side.b {
+    margin: -4vh 0 0;
+    padding-left: clamp(16px, 5vw, 80px);
+    padding-top: 8vh;
+    clip-path: polygon(0 8vh, 100% 0, 100% 100%, 0 100%);
+    border: 0;
+    --ray-x: 74%;
+  }
+  .vs-card {
+    width: clamp(120px, 34vw, 380px);
+  }
+  .vs-name {
+    font-size: min(clamp(30px, 9vw, 92px), calc(104vw / var(--len, 8)));
+  }
+  .vs-mark {
+    font-size: clamp(56px, 16vw, 150px);
+  }
+}
+
+/* ---------- The ending (EndScreen.tsx) ---------- */
+.ve {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal, 50);
+  display: grid;
+  grid-template-rows: 1fr 24%;
+  overflow: hidden;
+  background: var(--color-mat);
+  color: var(--color-text);
+  --ve-line: var(--color-accent);
+}
+.ve.loss {
+  --ve-line: var(--color-opponent);
+}
+.ve-main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: max(20px, env(safe-area-inset-top)) 16px 7vh;
+  background: var(--color-bg);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7vh), 0 100%);
+  --ray-x: 50%;
+}
+.ve.loss .ve-main::before {
+  opacity: 0.4;
+}
+.ve-main > * {
+  position: relative;
+  z-index: 1;
+}
+.ve-name {
+  margin: 0;
+  font: italic var(--weight-display) clamp(38px, 8vh, 96px) / 1 var(--font-display);
+  text-transform: uppercase;
+  text-align: center;
+}
+.ve-why {
+  margin: 6px 0 clamp(10px, 2vh, 22px);
+  font-size: var(--text-lg);
+  color: var(--color-text-secondary);
+}
+.ve-card {
+  position: relative;
+  height: min(56vh, 104vw);
+  aspect-ratio: 63 / 88;
+}
+.ve-face,
+.ve-small {
+  position: absolute;
+  inset: 0;
+  border-radius: 5% / 3.6%;
+  box-shadow: 0 24px 60px var(--c-black-60);
+}
+.ve-face .face,
+.ve-small .face {
+  width: 100%;
+  height: 100%;
+}
+.ve.loss .ve-face {
+  filter: brightness(0.5) saturate(0.6);
+}
+.ve-words {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  padding: 0.06em 0.34em 0.1em;
+  border-radius: 12px;
+  transform: translate(-50%, -50%) rotate(-6deg);
+  background: var(--c-gold);
+  color: var(--c-on-gold);
+  font: italic var(--weight-display) clamp(56px, min(13vh, 17vw), 150px) / 1 var(--font-display);
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 14px 36px var(--c-black-60);
+}
+/* (A player's own name can be long.) */
+.ve-words.long {
+  font-size: clamp(30px, min(8vh, 9vw), 84px);
+}
+.ve.loss .ve-words {
+  background: var(--color-attack);
+}
+/* The slanted line, and the other Leader under it. */
+.ve::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--ve-line);
+  clip-path: polygon(0 76%, 100% calc(76% - 7vh), 100% calc(76% - 7vh + 5px), 0 calc(76% + 5px));
+}
+.ve-other {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+.ve-small {
+  position: relative;
+  inset: auto;
+  height: 17vh;
+  aspect-ratio: 63 / 88;
+  transform: rotate(-6deg);
+}
+@media (max-width: 560px) {
+  .ve-other {
+    justify-items: start;
+    padding-left: 32px;
+  }
+}
+.ve.win .ve-small {
+  filter: brightness(0.5) saturate(0.6);
+}
+.ve .ve-back {
+  position: absolute;
+  z-index: 2;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  min-height: 48px;
+  padding: 4px 22px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--c-gold);
+  color: var(--c-on-gold);
+  font: 600 16px/19px var(--font-ui);
+  cursor: pointer;
+}
+/* (No ring after a finger: game/keyHints.ts. And whether a card is legal is not the news here.) */
+[data-key-hints] .ve .ve-back:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.ve .face-chip {
+  display: none;
+}
+.fx .ve {
+  animation: ve-in 260ms var(--ease-enter) both;
+}
+@keyframes ve-in {
+  from {
+    opacity: 0;
+  }
+}
+.fx .ve-card {
+  animation: ve-card 720ms var(--ease-pop) 120ms both;
+}
+@keyframes ve-card {
+  from {
+    transform: perspective(1100px) rotateY(65deg) scale(0.6);
+    opacity: 0;
+  }
+}
+.fx .ve-words {
+  animation: vs-slam 520ms var(--ease-pop) 760ms both;
+}
+.fx .ve-small {
+  animation: ve-small 520ms var(--ease-pop) 420ms both;
+}
+@keyframes ve-small {
+  from {
+    transform: translateY(120%) rotate(8deg);
+  }
+}
+.fx .ve.loss .ve-main {
+  animation: ve-sink 900ms var(--ease-soft) 760ms both;
+}
+@keyframes ve-sink {
+  from {
+    filter: brightness(1.5);
+  }
+}
+.fx .ve-back {
+  animation: ve-in 300ms var(--ease-enter) 1300ms both;
 }
