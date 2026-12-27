@@ -148,7 +148,8 @@ function finish(W: number, H: number, safe: Safe, at: Rows): Layout {
 
   const bar = r(x0, at.bar, x1 - x0, at.barH);
   // The dots are 44 px wide to the finger and 4 to the eye, so they end a little past the bar.
-  const menu = r(x1 - TOUCH + Math.min(12, m), at.bar + (at.barH === BAR_H ? 4 : -2), TOUCH, TOUCH);
+  const menuX = Math.min(x1 + Math.min(12, m), page.x + page.w) - TOUCH;
+  const menu = r(menuX, at.bar + (at.barH === BAR_H ? 4 : -2), TOUCH, TOUCH);
   const trayTop = page.y + (shape === 'phone' ? 4 : 12);
   const handSpan = wide
     ? Math.min(right - left, Math.max(at.handCard.w * 6, 2 * (axis - donX)))

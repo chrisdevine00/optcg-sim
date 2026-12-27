@@ -19,7 +19,7 @@ async function play(page: Page, query: string): Promise<string> {
   await page.goto(
     `./play?${withDeck(query)}&speed=step&opp=rookie&seed=7&aibudget=iterations&start=1`,
   );
-  await expect(page.locator('.mat-plate')).toHaveCount(1, { timeout: 15_000 });
+  await expect(page.locator('.mat-bar')).toHaveCount(1, { timeout: 15_000 });
   return nextDecision(page);
 }
 
@@ -27,7 +27,7 @@ async function play(page: Page, query: string): Promise<string> {
 async function opening(page: Page) {
   if ((await play(page, 'first=me')) === 'chooseFirst') await page.locator('#first-btn').tap();
   await page.locator('#keep-btn').tap();
-  await expect(page.locator('.mat-plate').getByTestId('end-turn')).toBeEnabled();
+  await expect(page.locator('.mat-bar').getByTestId('end-turn')).toBeEnabled();
   await expect(page.locator('.zone.spread')).toHaveCount(0);
 }
 

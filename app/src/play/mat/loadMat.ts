@@ -18,7 +18,17 @@ const set = (next: typeof now) => {
 export function loadMat(): void {
   if (now !== 'idle' && now !== 'failed') return;
   set('loading');
-  import('./MatBar.tsx').then(set, matFailed);
+  // (Not `import().then(set, matFailed)`: Vite moves that `then` inside its own preload, and a stylesheet
+  // that fails to load would reach neither.)
+  void fetchMat();
+}
+async function fetchMat() {
+  try {
+    const mod = await import('./MatBar.tsx');
+    set(mod);
+  } catch {
+    matFailed();
+  }
 }
 
 export const matFailed = () => set('failed');

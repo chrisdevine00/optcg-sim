@@ -9,6 +9,14 @@ export const BOTH = [
   ['upright', UPRIGHT],
 ] as const;
 
+/** Every shape it is drawn for: an iPad both ways, an iPhone in Safari, a desktop. */
+export const SCREENS = [
+  ['iPad', { width: 834, height: 1107 }],
+  ['iPad sideways', { width: 1194, height: 790 }],
+  ['iPhone', { width: 393, height: 659 }],
+  ['desktop', { width: 1440, height: 900 }],
+] as const;
+
 /** The mode on, whatever covers the board (a curtain, the opening hand). */
 export async function openMat(page: Page, query: string, size = SIDEWAYS, store = {}) {
   await page.setViewportSize(size);
@@ -18,12 +26,12 @@ export async function openMat(page: Page, query: string, size = SIDEWAYS, store 
       window.localStorage.setItem(k, v);
   }, store);
   await startGame(page, query);
-  await expect(page.locator('.mat-plate')).toHaveCount(1);
+  await expect(page.locator('.mat-bar')).toHaveCount(1);
 }
 
 export async function matGame(page: Page, query: string, size = SIDEWAYS, store = {}) {
   await openMat(page, query, size, store);
-  await expect(page.locator('.mat-plate').getByTestId('end-turn')).toBeVisible();
+  await expect(page.locator('.mat-bar').getByTestId('end-turn')).toBeVisible();
 }
 
 export const box = async (l: Locator) => (await l.boundingBox())!;

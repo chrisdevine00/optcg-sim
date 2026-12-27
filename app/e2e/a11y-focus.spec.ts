@@ -25,7 +25,11 @@ async function notBody(page: Page, what: string) {
 async function playFromMenu(page: Page, card: Locator) {
   await card.focus();
   await page.keyboard.press('Enter');
-  await page.getByRole('menuitem', { name: /^Play/ }).press('Enter');
+  // (On the mat the card's moves are in the bar.)
+  await page
+    .getByRole('menuitem', { name: /^Play/ })
+    .or(page.locator('.bar-btns .bbtn.gold', { hasText: 'Play' }))
+    .press('Enter');
 }
 
 /** Step pace: presses "Next move" and takes every hit until the human owes a Main Phase again. */
@@ -87,13 +91,14 @@ test.describe('focus is never lost to the page body (accessibility §4.3)', () =
         await page
           .getByRole('group', { name: 'Candidates' })
           .locator('button:not([aria-disabled])')
+          .or(page.locator('.board.mat .mc.legal'))
           .first()
           .click();
         await page.locator('#choose-done').focus();
         await page.keyboard.press('Enter');
         await notBody(page, 'Done');
       } else if (k === 'order') {
-        await page.locator('#order-0').focus();
+        await page.locator('#order-0, #order-keep, #option-0').first().focus();
         await page.keyboard.press('Enter');
         await notBody(page, 'the order choice');
       } else throw new Error(`unexpected decision ${k}`);

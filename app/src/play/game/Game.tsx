@@ -2861,7 +2861,12 @@ export function Game({
           .join(' ')}
       >
         {!L.supported && matWanted && !Mat && !matMissing ? null : !L.supported ? (
-          <SmallScreen onHome={g.onHome} w={vp.w} h={vp.h} />
+          <SmallScreen
+            onHome={g.onHome}
+            onAgain={matMissing ? loadMat : undefined}
+            w={vp.w}
+            h={vp.h}
+          />
         ) : (
           <>
             {/* Under the hotseat curtain nothing behind it is reachable or read (review M3-01, M3-07). */}
