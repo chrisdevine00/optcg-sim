@@ -211,12 +211,16 @@ export const Tick = () => (
   </svg>
 );
 
+/** (Kept from one step to the next, whose board is a new one.) */
+let keyboardLast = false;
+
 /** Whether the keyboard was used last, so that its keys are worth naming. */
 export function useKeyboard(): boolean {
-  const [keys, set] = useState(false);
+  const [keys, set] = useState(keyboardLast);
   useEffect(() => {
-    const key = (e: KeyboardEvent) => /^(Tab|Arrow|Enter$|.$)/.test(e.key) && set(true);
-    const point = () => set(false);
+    const was = (k: boolean) => set((keyboardLast = k));
+    const key = (e: KeyboardEvent) => /^(Tab|Arrow|Enter$|.$)/.test(e.key) && was(true);
+    const point = () => was(false);
     window.addEventListener('keydown', key, true);
     window.addEventListener('pointerdown', point, true);
     return () => {

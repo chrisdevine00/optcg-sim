@@ -326,7 +326,10 @@ describe('scenes and deck lines (2026-12-27)', () => {
   it('reads a document saved before scenes existed, unchanged', () => {
     const old: ProgressV1 = {
       v: 1,
-      lessons: { L18: { source: 'manual', readAt: t(1) }, L10: { source: 'drill', passedAt: t(2) } },
+      lessons: {
+        L18: { source: 'manual', readAt: t(1) },
+        L10: { source: 'drill', passedAt: t(2) },
+      },
       sessions: [session('counter', 10, 9, t(2))],
     };
     expect(sanitizeProgress(JSON.parse(JSON.stringify(old)))).toEqual(old);

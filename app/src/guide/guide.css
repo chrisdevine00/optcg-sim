@@ -56,11 +56,13 @@
   gap: 10px;
   min-height: 0;
 }
-.guide .g-text:focus {
+.guide .g-text:focus,
+.guide .drill-prompt:focus {
   outline: none;
   box-shadow: none;
 }
-.guide.keys .g-text:focus-visible {
+.guide.keys .g-text:focus-visible,
+.guide.keys .drill-prompt:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 4px;
   border-radius: var(--radius-1);
@@ -240,6 +242,18 @@
   grid-column: 2;
 }
 .guide.top.reading .g-title {
+  font-size: 20px;
+}
+
+/* (The position gives its room to what a move cost: it is on the mat.) */
+.guide.top .g-step.not-yet .g-more {
+  display: none;
+}
+
+.guide:not(.side) .g-text:has(.g-tip) {
+  gap: 4px;
+}
+.guide.top .g-text:has(.g-tip) .g-title {
   font-size: 20px;
 }
 

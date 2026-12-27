@@ -91,7 +91,7 @@ The words the tutorial shows, one block per step. The player is Starter Deck ST-
 - title: Triggers
 - intro: Some Life cards have a [Trigger]. When a hit takes one, you may reveal it and use its effect instead of adding it to your hand.
 - prompt: Tap Take the hit. When the Life card shows, tap Use Trigger, or Add to hand to keep it.
-- keys: Or press Tab until you reach Take the hit and press Enter. For the Trigger, press Enter on Use Trigger, or Tab and Enter to add the card to your hand.
+- keys: Or press Tab until you reach Take the hit and press Enter. For the Trigger, press Enter on Use Trigger, or Shift+Tab and Enter to add the card to your hand.
 - blocked: Not yet. First, take the hit: you have no Counter to play.
 - done: The hit took 1 Life, so you have {life} left. Use Trigger uses the card's [Trigger] without paying anything; Add to hand keeps the card for later.
 - rule: CR 10-1-5-1
@@ -100,8 +100,8 @@ The words the tutorial shows, one block per step. The player is Starter Deck ST-
 
 - title: Your Leader's ability
 - intro: A Leader can have an ability of its own, and Luffy's [Activate: Main] works once each turn while he has 1 DON!! on him. It gives up to 2 of your rested DON!! to one of your Characters.
-- prompt: Tap your Leader, then Activate. Then choose 2 DON!! and your Character.
-- keys: Or press G then L, press Right until your Leader is focused, press Enter, then E, and Tab to 2 DON!! and press Enter.
+- prompt: Tap your Leader, then Use. Then choose 2 DON!!.
+- keys: Or press G then L, press Right until your Leader is focused, press Enter, then Tab to Use and press Enter. Press Enter once more on 2 DON!!.
 - blocked: Not yet. First, use your Leader's Activate: Main.
 - done: That Character now has {donOnCharacter} DON!! and shows {characterPower} this turn. The Leader decides how a deck plays, so read yours.
 - rule: CR 6-5-4

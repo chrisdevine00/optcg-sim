@@ -279,6 +279,7 @@ export function Game({
   studyRail,
   midCaption,
   guide,
+  practiceSlot,
   friendSlot,
   playmat = false,
   watch,
@@ -304,6 +305,8 @@ export function Game({
    * above it, in room taken from the window as a status bar takes it (guide/place.ts).
    */
   guide?: Guide;
+  /** Practice from a review, on the side panel: its line above the decision. */
+  practiceSlot?: React.ReactNode;
   /**
    * A friend game's banner (friends/FriendBanner.tsx), and its height: in the coach's place, or on the
    * mat at the midline (MatNotes). `text`: what it says now. `closed`: the server has nothing more of
@@ -1119,10 +1122,10 @@ export function Game({
 
   const focusDecision = () => {
     // During the attack confirm the battle maths is the Confirm button's description.
-    // The tutorial's step text is the decision's text: P lands there (flows F2, WP6).
+    // A lesson's words are the decision's text: P lands there (flows F2, WP6).
     (
       document.getElementById('confirm-attack') ??
-      document.getElementById('tutorial-text') ??
+      document.querySelector<HTMLElement>('.guide .g-text') ??
       document.getElementById('decision-title')
     )?.focus();
   };
@@ -1172,7 +1175,7 @@ export function Game({
     // (The mat's plate has some of the decision's buttons.)
     // (≡ is none of them, there as in the rail's header: a letter on it does nothing.)
     const inDecision =
-      !!t?.closest('#decision, .rail-rest, .mat-drawer') && !t.closest('.mat-menu');
+      !!t?.closest('#decision, .rail-rest, .mat-drawer, .guide') && !t.closest('.mat-menu');
     const scoped = inBoard || inDecision || t === document.body || !t;
     const zoneEl = t?.closest<HTMLElement>('[data-zone]');
     const zone = (t?.dataset.zone ?? zoneEl?.dataset.zone) as ZoneKey | undefined;
@@ -2693,6 +2696,7 @@ export function Game({
       parts={parts}
       focusSignal={focusSignal}
       bodyHidden={cmode === 'tall' && !rail.stacked}
+      practiceSlot={float ? undefined : practiceSlot}
       {...(noted
         ? {
             ...(commitLabel !== undefined ? { commitLabel } : {}),

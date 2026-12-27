@@ -5,7 +5,14 @@
  * drill's own bar rides in the decision panel's slot. The AI seat's cards never reach this screen:
  * the player sees what their own view shows ("4 cards in their hand, up to +2000 each").
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import type { Card } from '@optcg/cards';
 import { GameController } from '../../play/game/controller.ts';
 import { Game } from '../../play/game/Game.tsx';
@@ -151,7 +158,53 @@ export function BoardItemScreen({
     return () => window.removeEventListener('keydown', onKey);
   }, [declare]);
 
-  const guide = useGuide(() => slot());
+  // A defence starts on its question: the bar would put the focus on an answer ("Take the hit").
+  const asked = useSyncExternalStore(
+    useCallback((l: () => void) => ctl?.subscribe(l) ?? (() => undefined), [ctl]),
+    () => ctl?.focusDecision ?? 0,
+  );
+  useEffect(() => {
+    if (!ctl || item.drill !== 'counter') return;
+    const t = setTimeout(() => {
+      const kind = ctl.view().decision?.kind;
+      if (kind === 'block' || kind === 'counter')
+        document.getElementById('drill-prompt')?.focus({ preventScroll: true });
+    }, 60);
+    return () => clearTimeout(t);
+  }, [ctl, asked, item.drill]);
+
+  const slot = (): ReactNode => (
+    <div className="drill-slot" data-testid="drill-slot">
+      <p className="drill-prompt" id="drill-prompt" tabIndex={-1}>
+        <b>{PROMPT[item.drill]}</b>
+        {header && <span className="drill-header"> {header}</span>}
+      </p>
+      <ItemBar
+        drill={item.drill}
+        index={index}
+        total={total}
+        note={note}
+        timer={timer}
+        factor={factor}
+        onFactor={onFactor}
+        onShow={onShow}
+        onSkip={onSkip}
+        onLeave={onLeave}
+      >
+        {declare && (
+          <button type="button" className="btn small" aria-keyshortcuts="N" onClick={declare}>
+            No lethal <kbd>N</kbd>
+          </button>
+        )}
+        {onChooseLine && (
+          <button type="button" className="btn small" onClick={onChooseLine}>
+            Choose a line
+          </button>
+        )}
+      </ItemBar>
+    </div>
+  );
+  const guide = useGuide(slot);
 
   if (error)
     return (
@@ -184,37 +237,6 @@ export function BoardItemScreen({
       </main>
     );
 
-  const slot = (): ReactNode => (
-    <div className="drill-slot" data-testid="drill-slot">
-      <p className="drill-prompt" id="drill-prompt">
-        <b>{PROMPT[item.drill]}</b>
-        {header && <span className="drill-header"> {header}</span>}
-      </p>
-      <ItemBar
-        drill={item.drill}
-        index={index}
-        total={total}
-        note={note}
-        timer={timer}
-        factor={factor}
-        onFactor={onFactor}
-        onShow={onShow}
-        onSkip={onSkip}
-        onLeave={onLeave}
-      >
-        {declare && (
-          <button type="button" className="btn small" aria-keyshortcuts="N" onClick={declare}>
-            No lethal <kbd>N</kbd>
-          </button>
-        )}
-        {onChooseLine && (
-          <button type="button" className="btn small" onClick={onChooseLine}>
-            Choose a line
-          </button>
-        )}
-      </ItemBar>
-    </div>
-  );
   return (
     <Game
       key={item.id}

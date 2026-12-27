@@ -1,7 +1,7 @@
 /*
  * The rules reference (M9 WP5): the search, the entries, the demo card. Tokens only; text never under
  * 12 px; targets at least 24 px (WCAG 2.5.8); reflows at 320 CSS px (1.4.10). The demo's card reuses
- * the tutorial's `.tut-card`, so this file only adds the step list.
+ * the tutorial's the guide (guide/guide.css).
  */
 .rules {
   max-width: 820px;

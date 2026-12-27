@@ -1,8 +1,8 @@
 /** A lesson's card, as decoration: the art says nothing the words beside it do not. */
 import type { Card } from '@optcg/cards';
+import { loadSet } from '@optcg/cards/browser';
 import { useEffect, useState } from 'react';
 import { CardFace } from '../art/index.ts';
-import { loadCards } from '../play/setup/decks.ts';
 import { FACES } from './course.ts';
 
 const NONE: ReadonlyMap<string, Card> = new Map();
@@ -11,8 +11,13 @@ export function useFaces(): ReadonlyMap<string, Card> {
   const [cards, setCards] = useState(NONE);
   useEffect(() => {
     let live = true;
-    void loadCards(Object.values(FACES).map((f) => f.card)).then(
-      (m) => live && setCards(m),
+    const wanted = new Set(Object.values(FACES).map((f) => f.card));
+    const sets = [...new Set([...wanted].map((id) => id.split('-')[0]!))];
+    void Promise.all(sets.map((s) => loadSet(s))).then(
+      (files) => {
+        const all = files.flatMap((f) => f.cards.filter((c) => wanted.has(c.id)));
+        if (live) setCards(new Map(all.map((c) => [c.id, c])));
+      },
       () => undefined, // without them the pages show their words
     );
     return () => {

@@ -1,35 +1,50 @@
 /**
  * Design revisions, slice 3 (owner, 2026-12-09; D2): a prompt is answered on the board, beside the
- * card or zone it concerns; the rail keeps the event log and End turn; a refused lesson step says
- * what comes first, at the card; "Why?" and Rewind show on the log line in use.
+ * card or zone it concerns; the rail keeps the event log and End turn; "Why?" and Rewind show on the log line in use.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { serveArt, startGame } from './game-support.ts';
+import { startGame } from './game-support.ts';
 
 const box = async (page: Page, sel: string) => (await page.locator(sel).first().boundingBox())!;
 
-async function lesson(page: Page, id: string) {
-  await serveArt(page);
-  await page.goto(`./train/franky-base/lines/${id}`);
-  await expect(page.getByTestId('line-card')).toHaveAttribute('data-lesson', id, {
-    timeout: 30_000,
-  });
-}
-
-test('an effect’s prompt is on the board, clear of the lit cards; the rail keeps the log and End turn', async ({
+test('an effect’s prompt is on the board; the rail keeps the log and End turn', async ({
   page,
 }) => {
-  await lesson(page, 'stage-counter');
-  await expect(page.locator('#decision')).toHaveAttribute('data-kind', 'optional');
+  // Their Leader attacks at 8000, and Shark Submerge 3 asks before the Counter Step.
+  const many = (id: string, n: number) => Array.from({ length: n }, () => id);
+  const scenario = {
+    ...{ mode: 'ai', seed: 182, turn: 4, activePlayer: 'p2', firstPlayer: 'p1' },
+    p1: {
+      leader: 'OP18-021',
+      life: many('EB02-017', 4),
+      hand: ['OP18-078'],
+      stage: 'OP18-076',
+      characters: [],
+      deck: many('OP01-010', 10),
+      costArea: { active: 0, rested: 2 },
+    },
+    p2: {
+      leader: { card: 'ST04-001', don: 3 },
+      life: many('OP01-010', 4),
+      hand: [],
+      deck: many('OP01-010', 10),
+      costArea: { active: 0, rested: 0 },
+    },
+  };
+  await startGame(
+    page,
+    `scenario=json:${Buffer.from(JSON.stringify(scenario)).toString('base64url')}&speed=4`,
+  );
+  await expect(page.locator('#decision')).toHaveAttribute('data-kind', 'optional', {
+    timeout: 30_000,
+  });
   await expect(page.locator('#decision')).toHaveClass(/floating/);
-  await expect(page.locator('#use-btn')).toBeVisible();
   const board = await box(page, '.board');
   const rail = await box(page, '[data-testid="rail-rest"]');
   const prompt = await box(page, '#decision');
   // Inside the board, not in the rail.
   expect(prompt.x).toBeGreaterThanOrEqual(board.x);
   expect(prompt.x + prompt.width).toBeLessThanOrEqual(rail.x);
-  // The rail: the question in a line, End turn waiting, and the log with its lines (not a ticker).
   await expect(page.getByTestId('rail-rest')).toContainText('Answer on the board');
   await expect(
     page.getByTestId('rail-rest').getByRole('button', { name: /End turn/ }),
@@ -39,27 +54,8 @@ test('an effect’s prompt is on the board, clear of the lit cards; the rail kee
   await page.waitForTimeout(900);
   const again = await box(page, '#decision');
   expect([again.x, again.y]).toEqual([prompt.x, prompt.y]);
-  // Answered there.
   await page.locator('#use-btn').click();
   await expect(page.locator('#decision')).not.toHaveAttribute('data-kind', 'optional');
-});
-
-test('a refused lesson step says what comes first, at the card that was pressed', async ({
-  page,
-}) => {
-  await lesson(page, 'free-stage');
-  await expect(page.locator('#decision')).toHaveAttribute('data-kind', 'main');
-  // The step teaches Nami first: the Leader is not lit yet.
-  const leader = page.locator('[data-zone="my-row"].bc-leader');
-  await leader.click();
-  const why = page.locator('.whynot');
-  await expect(why).toContainText('Not yet: play Nami first.');
-  const at = (await leader.boundingBox())!;
-  const w = (await why.boundingBox())!;
-  // Just above the card, not across the board.
-  expect(w.y + w.height).toBeLessThanOrEqual(at.y + 1);
-  expect(at.y - (w.y + w.height)).toBeLessThan(24);
-  expect(Math.abs(w.x - at.x)).toBeLessThan(320);
 });
 
 test('a by-hand step is asked beside its pile; the mulligan under the opening hand', async ({

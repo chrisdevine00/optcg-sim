@@ -351,7 +351,7 @@ function Completion({ runner }: { runner: TutorialRunner }) {
           Leader’s ability and how a game is won. The next game uses the same two decks.
         </p>
         <p className="lessons">
-          Lessons {TUTORIAL_LESSONS[0]} to {TUTORIAL_LESSONS.at(-1)} are marked done on this device.
+          The first {TUTORIAL_LESSONS.length} lessons are marked done on this device.
         </p>
         <p className="row">
           <button type="button" className="btn primary big" ref={first} onClick={play}>

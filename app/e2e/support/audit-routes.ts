@@ -331,6 +331,21 @@ export const AUDIT_ROUTES: AuditEntry[] = [
   },
   { name: 'learn', path: '/learn', heading: /./ },
   { name: 'learn-lesson', path: '/learn/L05-block-and-counter', heading: /./ },
+  {
+    name: 'learn-play',
+    path: '/learn/L04/play',
+    heading: /./,
+    board: true,
+    noFocus: 'the scene, not a heading, takes focus',
+    own: true,
+    setup: async (page) => {
+      const { serveArt } = await game();
+      await serveArt(page);
+      await page.goto('./learn/L04/play');
+      await page.getByTestId('scene-card').waitFor({ timeout: 30_000 });
+      await page.locator('#decision').waitFor();
+    },
+  },
   { name: 'meta', path: '/meta', heading: /./ },
   { name: 'meta-leader', path: '/meta/OP17-039', heading: /./ },
   { name: 'meta-matchups', path: '/meta/matchups', heading: /./ },

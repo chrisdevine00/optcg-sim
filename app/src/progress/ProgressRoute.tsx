@@ -219,10 +219,7 @@ export default function ProgressRoute({ path }: { path: string }) {
                 <ul>
                   {rec.others.map((o) => (
                     <li key={o.lesson}>
-                      <Link to={`/learn/${o.lessonId}`}>
-                        {o.lesson} {o.title}
-                      </Link>
-                      : {o.reason}
+                      <Link to={`/learn/${o.lessonId}`}>{o.title}</Link>: {o.reason}
                     </li>
                   ))}
                 </ul>

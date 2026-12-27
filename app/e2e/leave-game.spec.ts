@@ -191,6 +191,6 @@ test('watching and the tutorial have nothing to lose: no question', async ({ pag
   await expect(page.getByRole('heading', { level: 1, name: 'OPTCG Sim' })).toBeVisible();
   await page.goto('./tutorial?restart=1');
   await expect(page.getByTestId('tutorial-card')).toBeVisible({ timeout: 20_000 });
-  await page.getByRole('button', { name: 'Leave the game (Home)' }).click();
+  await page.getByRole('button', { name: 'Leave tutorial' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'OPTCG Sim' })).toBeVisible();
 });

@@ -96,6 +96,7 @@ export function DecisionPanel({
   commitLabel,
   commitDescribedBy,
   onCommitIntent,
+  practiceSlot,
   float,
   rest,
 }: {
@@ -115,6 +116,8 @@ export function DecisionPanel({
   bodyHidden?: boolean;
   /** M7: a line under the decision body (the blunder note). Default: nothing. */
   noteSlot?: ReactNode;
+  /** A flagged moment practiced from its review: what is known of their hand, above the decision. */
+  practiceSlot?: ReactNode;
   /** M7: replaces the primary footer button's label ("Commit anyway"). Default: unchanged. */
   commitLabel?: string;
   /** M7 WP5: id of the note that is the primary button's accessible description (the blunder note). */
@@ -178,6 +181,7 @@ export function DecisionPanel({
           </h2>
         </div>
         <div className="dec-body" style={{ height: bh }}>
+          {practiceSlot}
           <p className="subtle">
             {rest.text
               ? rest.text
@@ -270,6 +274,7 @@ export function DecisionPanel({
             </ul>
           </div>
         )}
+        {practiceSlot}
         {content.body}
         {noteSlot}
       </div>
