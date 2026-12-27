@@ -7,6 +7,8 @@
  * for as long as they are on it. A phone has no room for this: there a card is held, as in a game.
  */
 import {
+  createContext,
+  useContext,
   useEffect,
   useReducer,
   useState,
@@ -22,6 +24,9 @@ import { CardWords } from '../play/mat/cardWords.tsx';
 import { placeGuide } from './place.ts';
 import type { Guide, Placement } from './types.ts';
 import './guide.css';
+
+/** The smallest phones leave the guide one line: what a scene came to is opened there by itself. */
+const OneLine = createContext(false);
 
 class Reading {
   card: string | null = null;
@@ -122,7 +127,7 @@ function Frame({
         ['--mat-y' as string]: `${bar.y + bar.h / 2}px`,
       }}
     >
-      {children}
+      <OneLine value={at.shape === 'line'}>{children}</OneLine>
       {card && !small && (
         <CardReader g={g} handle={card} kept={card === kept} onClose={() => reading.read(null)} />
       )}
@@ -301,8 +306,10 @@ export function Step({
 }) {
   // Opened for one step: the next is folded again.
   const key = `${title}|${pips.at}|${pips.done}`;
-  const [openAt, setOpenAt] = useState<string | null>(null);
-  const open = openAt === key;
+  const byItself = useContext(OneLine) && !!next;
+  const [set, setSet] = useState<{ key: string; open: boolean } | null>(null);
+  const place = `${key}|${byItself}`;
+  const open = set?.key === place ? set.open : byItself;
   return (
     <section
       className={`g-step${open ? ' open' : ''}${good ? ' good' : notice ? ' not-yet' : ''}`}
@@ -360,7 +367,7 @@ export function Step({
           type="button"
           className="btn small g-open"
           aria-expanded={open}
-          onClick={() => setOpenAt(open ? null : key)}
+          onClick={() => setSet({ key: place, open: !open })}
         >
           {open ? 'Close' : 'More'}
         </button>

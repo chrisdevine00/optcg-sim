@@ -152,6 +152,27 @@ test.describe('a phone reads a card as in a game', () => {
   });
 });
 
+test.describe('the smallest phone: one line of guide', () => {
+  test.use({ viewport: { width: 375, height: 553 }, hasTouch: true, isMobile: true });
+  test('its buttons stay off the mat, and what a scene came to opens by itself', async ({
+    page,
+  }) => {
+    await open(page, 'learn/L04/play');
+    const guide = page.locator('.guide');
+    await expect(guide).toHaveClass(/line/);
+    const more = page.locator('.guide .g-open');
+    expect(inside(await box(more), await box(guide))).toBe(true);
+    await attack(page, OARS);
+    const again = page.locator('.guide .btn.primary');
+    await expect(again).toBeInViewport({ ratio: 1 });
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
+    expect(hit(await box(page.locator('.guide .g-notice')), await box(again))).toBe(false);
+    expect(hit(await box(guide), await box(page.locator('.mat-bar')))).toBe(false);
+    await again.click();
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
+  });
+});
+
 test('what was played is kept: after a reload, on the lesson, in Learn and in Progress', async ({
   page,
 }) => {

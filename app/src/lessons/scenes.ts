@@ -150,7 +150,7 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       missed: (v) =>
         (spent(v) || (leaderSpent(v) && theyHave(v, T.AO))) &&
         (theyHave(v, T.AO)
-          ? 'A.O. is still there: a DON!! that paid for a card cannot also add power.'
+          ? 'A.O. is still there. Your Leader needed 1 DON!! that had not paid for a card.'
           : 'A.O. is gone, but the DON!! on your Leader can no longer pay for a card.'),
     }),
     scene({

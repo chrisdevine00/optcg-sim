@@ -209,7 +209,7 @@
 }
 .guide.top .g-step {
   display: grid;
-  grid-template: auto 1fr / 1fr auto;
+  grid-template: auto 1fr / minmax(0, 1fr) auto;
   gap: 10px 18px;
 }
 .guide.top .g-pips {
@@ -259,12 +259,12 @@
 
 /* ---------- A phone ---------- */
 .guide:is(.phone, .line) {
-  padding: 8px 12px;
+  padding: 6px 12px;
 }
 .guide.phone .g-step,
 .guide.line .g-step {
   display: grid;
-  grid-template: auto 1fr / 1fr auto;
+  grid-template: auto 1fr / minmax(0, 1fr) auto;
   gap: 7px 12px;
 }
 .guide:is(.phone, .line) .g-pips {
@@ -278,6 +278,7 @@
   flex-wrap: nowrap;
   align-items: stretch;
   align-self: start;
+  gap: 4px;
 }
 .guide:is(.phone, .line) .g-actions .btn.primary {
   flex: none;
@@ -309,7 +310,23 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  line-height: 40px;
+  line-height: 28px;
+}
+/* One line is all there is: its buttons stand side by side and no taller, and the hint is under More. */
+.guide.line .g-step:not(.open) .g-actions {
+  flex-direction: row;
+  gap: 8px;
+}
+.guide.line .g-step:not(.open) .g-actions > .btn {
+  min-height: 0;
+  height: 26px;
+  margin-top: 1px;
+  padding-block: 0;
+}
+/* Opened on what a scene came to: how it began has had its turn, and the buttons need the room. */
+.guide.line .g-step.not-yet.open .g-more,
+.guide.line .g-step:not(.open) :is(.g-keep, .g-tip) {
+  display: none;
 }
 /* A tall phone has room to spare over the mat: the position is told there too, three lines of it. */
 .guide.phone.tall.tall .g-step:not(.open, .not-yet, .good) .g-more {
@@ -335,13 +352,13 @@
   height: auto !important;
   max-height: var(--guide-most);
   overflow-y: auto;
-  padding-bottom: 14px;
+  padding-block: 8px 14px;
   box-shadow: 0 18px 40px var(--c-black-60);
 }
 .guide:is(.phone, .line) .g-step.open {
   display: flex;
 }
-.guide:is(.phone, .line) .g-step.open .g-pips {
+.guide:is(.phone, .line) .g-step.open :is(.g-pips, .g-text) {
   flex: none;
 }
 .guide:is(.phone, .line) .g-step.open .g-actions {
