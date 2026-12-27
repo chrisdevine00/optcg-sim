@@ -10,21 +10,6 @@
   --card-w: var(--ln-w, 96px);
   --card-h: calc(var(--ln-w, 96px) * 88 / 63);
 }
-.lesson-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  white-space: nowrap;
-}
-.lesson-status:is(.st-passed, .st-passed-timed) {
-  color: var(--color-success-text);
-}
-.lesson-status.st-in-progress {
-  color: var(--color-gold-text);
-}
 .ln-pips {
   display: flex;
   gap: 3px;

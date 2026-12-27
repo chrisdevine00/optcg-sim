@@ -204,6 +204,8 @@ test('what was played is kept: after a reload, on the lesson, in Learn and in Pr
   await page.goto('./progress');
   await expect(page.getByText(/1 of 36 scenes/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Work on: Battle basics' })).toBeVisible();
+  // Opened by itself, it has the statuses' own styles.
+  await expect(page.locator('.lesson-status').first()).toHaveCSS('display', 'inline-flex');
 });
 
 test('from the keyboard: the words, the attack, and on', async ({ page }) => {

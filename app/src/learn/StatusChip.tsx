@@ -1,4 +1,5 @@
 import { STATUS_WORD, type LessonStatus } from '../progress/derive.ts';
+import './status-chip.css';
 
 /** A lesson's status as a drawn shape and a word, never color alone (accessibility §3.16). */
 const SHAPE: Record<LessonStatus, string> = {
