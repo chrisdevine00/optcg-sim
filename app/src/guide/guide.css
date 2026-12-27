@@ -366,6 +366,11 @@
   flex-wrap: wrap;
 }
 
+/* What the keyboard opens over the mat's edge (the log, the choices) opens beside the guide, not under it. */
+.play:has(.guide.side) .rail.mat-rail.keys:focus-within {
+  translate: -340px;
+}
+
 /* ---------- What the lesson points at ---------- */
 .play [data-tutorial-lit] {
   outline: 4px solid var(--color-warning) !important;
