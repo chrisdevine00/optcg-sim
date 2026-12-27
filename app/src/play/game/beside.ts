@@ -26,47 +26,12 @@ export interface Bounds {
 }
 export const boundsOf = (L: Layout): Bounds => L.mat?.page ?? { w: L.boardW, h: L.H };
 
-/** Playmat mode's own way to find a place (mat/place.ts). Rectangles are on the page. */
-export type FindSpot = (c: {
-  w: number;
-  h: number;
-  board: DOMRect;
-  at: DOMRect;
-  /** Never covered. */
-  hard: DOMRect[];
-  /** Covered only when nothing else fits. */
-  busy: DOMRect[];
-  /** Every card: better left clear. */
-  soft: DOMRect[];
-  /** Whatever else is on the board and shown. */
-  rects: (selector: string) => DOMRect[];
-  bounds: Bounds;
-  /** Where the box is, when it is still about the same thing. */
-  keep: Spot | null;
-  /** Cards may still be on their way (the hand slides, one is raised). */
-  settling: boolean;
-  /** The hand's cards that are on their way up or down now: where they are says nothing yet. */
-  moving: DOMRect[];
-  /** It may be made lower (`maxH`): its body scrolls. */
-  shrinks: boolean;
-}) => Spot;
-
 /** Cards the box must not cover: lit, selected, or laid out to be read and chosen from. */
 const BUSY =
   '.bc.legal, .bc.selected, .bc.mull, .spread .bc, .bc[data-zone="hand"], .hand-veil, .spread-foot';
 /** Kept clear when a full-height place allows it (the turn and phase words), never at the cost of
  *  a shorter box or a covered card. */
 const SOFT = '.mid-turn';
-
-/** Its own move up or down, not what glows on it. (`transitionend` places the box again.) */
-const moves = (card: Element) =>
-  card
-    .getAnimations()
-    .some(
-      (a) =>
-        a.playState === 'running' &&
-        (a as Partial<CSSTransition>).transitionProperty === 'transform',
-    );
 
 /** Sent on the board when a placed box takes or changes its place. */
 export const MOVED = 'beside-moved';
@@ -85,20 +50,12 @@ export function useBeside(
   avoid = '',
   /** The box may be made shorter to stay clear (it has a body that scrolls). */
   shrinks = false,
-  find?: FindSpot,
 ): Spot | null {
   const [pos, setPos] = useState<Spot | null>(null);
   const side = useRef<{ subject: string; i: number } | null>(null);
   const last = useRef<Spot | null>(null);
-  /** (Read by `find` only: the other places are worked out from the anchor each time.) */
-  const within = useRef('');
   useLayoutEffect(() => {
     let t0 = performance.now();
-    // (A window that was turned has another board: the place it had there means nothing now.)
-    const window = `${bounds.x},${bounds.y},${bounds.w},${bounds.h}`;
-    let before =
-      side.current?.subject === subject && within.current === window ? last.current : null;
-    within.current = window;
     const place = () => {
       const el = ref.current;
       const at = board?.querySelector<HTMLElement>(anchor);
@@ -153,21 +110,7 @@ export function useBeside(
       const settling = performance.now() - t0 < 600;
       let i = side.current?.subject === subject ? side.current.i : -1;
       let pick: Spot | null = null;
-      if (find) {
-        // (Not a place it only had while the hand was still sliding in.)
-        const keep = settling ? before : last.current;
-        const [busy, soft] = [rects(BUSY), rects(`${SOFT}, .bc`)];
-        const moving = [...board.querySelectorAll('.bc[data-zone="hand"]')]
-          .filter(moves)
-          .map((b) => b.getBoundingClientRect());
-        pick = find({
-          ...{ w, h, board: o, at: r, hard, busy, soft, rects, bounds, keep, settling, shrinks },
-          moving,
-        });
-        // (Moved out of the way of a card that rises: it stays there, however the card swings.)
-        before &&= pick;
-        side.current = { subject, i: -1 };
-      } else if (
+      if (
         i >= 0 &&
         fits(spots[i]!) &&
         over(hard, spots[i]!) === 0 &&
@@ -245,18 +188,6 @@ export function useBeside(
       board?.removeEventListener('animationend', place);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    anchor,
-    subject,
-    sizeKey,
-    board,
-    bounds.x,
-    bounds.y,
-    bounds.w,
-    bounds.h,
-    avoid,
-    shrinks,
-    find,
-  ]);
+  }, [anchor, subject, sizeKey, board, bounds.x, bounds.y, bounds.w, bounds.h, avoid, shrinks]);
   return pos;
 }

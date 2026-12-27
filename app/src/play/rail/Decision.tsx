@@ -4,8 +4,8 @@
  * during a battle); the footer holds a secondary button and the primary at fixed coordinates.
  * It goes tall for Block, Counter, Trigger, the attack confirm, a battle in progress and picks.
  */
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { boundsOf, useBeside, type FindSpot } from '../game/beside.ts';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { boundsOf, useBeside } from '../game/beside.ts';
 import type { Action, PlayerId } from '@optcg/engine';
 import { CardFace } from '../../art/index.ts';
 import { Arrows } from '../arrows.tsx';
@@ -81,18 +81,6 @@ export interface FloatAt {
   anchor: string;
   /** CSS selector of what it must not cover, besides the lit cards. */
   avoid?: string;
-  /** Playmat mode: how it finds its place. */
-  find?: FindSpot;
-  /** Playmat mode: said before the question. */
-  lead?: ReactNode;
-  /** Playmat mode: a sheet from the bottom edge instead, placed so. */
-  sheet?: CSSProperties;
-  /** In a sheet: the cards to choose from, in place of a list of their names. */
-  cards?: ReactNode;
-  /** In the title row: the button that puts a sheet away, or the result's way home. */
-  away?: ReactNode;
-  /** Other buttons than the decision's own (a watched game's result). */
-  foot?: Foot;
 }
 
 /** The current decision's title, for the rail while its prompt is on the board. */
@@ -109,7 +97,6 @@ export function DecisionPanel({
   commitDescribedBy,
   onCommitIntent,
   tutorial = false,
-  plate,
   tutorialSlot,
   float,
   rest,
@@ -145,26 +132,12 @@ export function DecisionPanel({
    * "New game / Rematch" at the end (the completion screen follows).
    */
   tutorial?: boolean;
-  /** Playmat mode: the ids of the buttons the midline plate has now, so the panel has none of them. */
-  plate?: readonly (string | undefined)[] | undefined;
   /** M7 WP6: the tutorial's step card, above the decision body. */
   tutorialSlot?: ReactNode;
 }) {
   const headRef = useRef<HTMLHeadingElement>(null);
   const firstRef = useRef<HTMLDivElement>(null);
-  const own = contentFor(g);
-  const base00 = float?.foot ? { ...own, foot: float.foot } : own;
-  const onPlate = (b: FootBtn | undefined) => !!b?.id && !!plate?.includes(b.id);
-  const base0: Content = plate
-    ? {
-        ...base00,
-        foot: {
-          ...base00.foot,
-          ...(onPlate(base00.foot.secondary) ? { secondary: undefined } : {}),
-          ...(onPlate(base00.foot.primary) ? { primary: undefined } : {}),
-        },
-      }
-    : base00;
+  const base0 = contentFor(g);
   const base: Content = tutorial
     ? {
         ...base0,
@@ -187,8 +160,6 @@ export function DecisionPanel({
       : base;
   useEffect(() => {
     if (focusSignal === 0 || rest) return;
-    // (The mat's battle numbers come up while the other side decides: nothing to answer.)
-    if (float && g.view.battle && !g.mine && !g.view.result) return;
     // Focus the first choice when there is one (accessibility §3.2), else the heading.
     const t = setTimeout(() => {
       const root = headRef.current?.closest('section');
@@ -197,26 +168,17 @@ export function DecisionPanel({
         ? document.querySelector<HTMLElement>('#keep-btn, #play-hand-btn')
         : null;
       const first = root?.querySelector<HTMLElement>('[data-autofocus]');
-      // The mat's plate has the button the opponent's turn waits for at Step pace.
-      const next = plate && !first ? document.getElementById('next-btn') : null;
-      (spread ?? first ?? next ?? headRef.current)?.focus();
+      (spread ?? first ?? headRef.current)?.focus();
     }, 30);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusSignal]);
   const [hh, bh, fh] = parts;
-  const sheet = float?.sheet;
   const boxRef = useRef<HTMLElement>(null);
-  const battle = g.view.battle;
-  // On the mat the battle's panel is one box from the attack to the damage (for each seat its own:
-  // hotseat turns the board round).
-  const kindKey =
-    plate && battle
-      ? `${battle.attacker}|${battle.target}|${g.me}`
-      : `${g.view.decision?.kind ?? ''}|${g.ui.kind}`;
+  const kindKey = `${g.view.decision?.kind ?? ''}|${g.ui.kind}`;
   const spot = useBeside(
     boxRef,
-    float?.sheet ? null : (float?.board ?? null),
+    float?.board ?? null,
     float?.anchor ?? '',
     `${kindKey}|${float?.anchor ?? ''}`,
     `${content.title}|${g.staging.blocker ?? ''}|${g.staging.counters.length}|${g.picks.length}`,
@@ -224,7 +186,6 @@ export function DecisionPanel({
     // Never over a card's own bar, nor the midline's last move and buttons where they are on the board.
     ['.actionbar', float?.avoid].filter(Boolean).join(', '),
     true,
-    float?.find,
   );
   if (rest)
     return (
@@ -251,29 +212,26 @@ export function DecisionPanel({
                 : 'Answer on the board, beside the card it is about.'}
           </p>
         </div>
-        {!plate && (
-          <div className="dec-foot" style={{ height: fh }}>
-            <span className="grow" />
-            <button type="button" className="btn big primary" aria-disabled="true">
-              <span className="lbl2">End turn</span>
-              <span className="sub">{rest.title ? 'after these steps' : 'after this choice'}</span>
-            </button>
-          </div>
-        )}
+        <div className="dec-foot" style={{ height: fh }}>
+          <span className="grow" />
+          <button type="button" className="btn big primary" aria-disabled="true">
+            <span className="lbl2">End turn</span>
+            <span className="sub">{rest.title ? 'after these steps' : 'after this choice'}</span>
+          </button>
+        </div>
       </section>
     );
   return (
     <section
       id="decision"
       ref={boxRef}
-      className={`decision ${float ? 'floating' : content.tall ? 'tall' : ''}${sheet ? ' sheet' : ''} ${stepFold ? 'step-fold' : ''}`}
+      className={`decision ${float ? 'floating' : content.tall ? 'tall' : ''} ${stepFold ? 'step-fold' : ''}`}
       style={
-        sheet ??
-        (float
+        float
           ? spot
             ? { left: spot.left, top: spot.top, ...(spot.maxH ? { maxHeight: spot.maxH } : {}) }
             : { left: 0, top: 0, opacity: 0 }
-          : { top, height: hh + bh + fh })
+          : { top, height: hh + bh + fh }
       }
       aria-labelledby="decision-title"
       data-kind={
@@ -313,7 +271,6 @@ export function DecisionPanel({
         >
           <Arrows text={content.title} />
         </h2>
-        {float?.away}
       </div>
       <div
         className="dec-body"
@@ -321,8 +278,7 @@ export function DecisionPanel({
         ref={firstRef}
         hidden={bodyHidden}
       >
-        {/* (On the mat a note at the midline says it when no prompt floats.) */}
-        {g.ctl.error && !(plate && !float) && (
+        {g.ctl.error && (
           <p className="dec-error" role="alert">
             {g.ctl.error}
           </p>
@@ -341,36 +297,29 @@ export function DecisionPanel({
           </div>
         )}
         {tutorialSlot}
-        {float?.lead}
-        {!(float?.cards && content.pickList) && content.body}
-        {float?.cards}
+        {content.body}
         {noteSlot}
       </div>
-      {/* (The mat's plate may have all of them.) */}
-      {!(plate && !content.foot.primary && !content.foot.secondary) && (
-        <div
-          className={`dec-foot ${content.foot.equal ? 'equal' : ''}`}
-          style={float ? undefined : { height: fh }}
-          onPointerEnter={onCommitIntent}
-          onFocusCapture={onCommitIntent}
-          // Buttons only: focus mode here lets NVDA pass single-key shortcuts (`.`, `E`, `S`) to the
-          // page instead of reading them as browse-mode keys (M3 pass F2; DECISIONS 2026-11-05).
-          role={content.foot.primary || content.foot.secondary ? 'application' : undefined}
-          aria-roledescription={
-            content.foot.primary || content.foot.secondary ? 'decision actions' : undefined
-          }
-          aria-label={
-            content.foot.primary || content.foot.secondary ? 'Decision actions' : undefined
-          }
-        >
-          {content.foot.secondary ? (
-            <FootButton b={content.foot.secondary} primary={false} />
-          ) : (
-            <span className="grow" />
-          )}
-          {content.foot.primary && <FootButton b={content.foot.primary} primary />}
-        </div>
-      )}
+      <div
+        className={`dec-foot ${content.foot.equal ? 'equal' : ''}`}
+        style={float ? undefined : { height: fh }}
+        onPointerEnter={onCommitIntent}
+        onFocusCapture={onCommitIntent}
+        // Buttons only: focus mode here lets NVDA pass single-key shortcuts (`.`, `E`, `S`) to the
+        // page instead of reading them as browse-mode keys (M3 pass F2; DECISIONS 2026-11-05).
+        role={content.foot.primary || content.foot.secondary ? 'application' : undefined}
+        aria-roledescription={
+          content.foot.primary || content.foot.secondary ? 'decision actions' : undefined
+        }
+        aria-label={content.foot.primary || content.foot.secondary ? 'Decision actions' : undefined}
+      >
+        {content.foot.secondary ? (
+          <FootButton b={content.foot.secondary} primary={false} />
+        ) : (
+          <span className="grow" />
+        )}
+        {content.foot.primary && <FootButton b={content.foot.primary} primary />}
+      </div>
     </section>
   );
 }
@@ -891,10 +840,7 @@ function waitingContent(g: G, tall: boolean, rewind: NonNullable<Foot['secondary
         {ctl.activity && !view.battle && !ctl.thinking && (
           <p className="subtle">Last: {ctl.activity}</p>
         )}
-        {/* (On the mat, the menu has it.) */}
-        {aiTurn && !names.hotseat && !ctl.friend && !(g.L.mat && view.battle) && (
-          <SpeedPicker g={g} />
-        )}
+        {aiTurn && !names.hotseat && !ctl.friend && <SpeedPicker g={g} />}
       </div>
     ),
     foot:
@@ -1416,9 +1362,7 @@ function confirmContent(g: G, attacker: string, target: string): Content {
         {findCard(g, attacker)?.keywords.includes('Banish') && (
           <p>Banish: Life card is trashed, no Trigger.</p>
         )}
-        {!g.L.mat && (
-          <p className="subtle">Enter attacks (focus is on Confirm attack). Esc goes back.</p>
-        )}
+        <p className="subtle">Enter attacks (focus is on Confirm attack). Esc goes back.</p>
       </div>
     ),
     foot: {
@@ -1626,11 +1570,7 @@ function defenceContent(g: G): Content {
       secondary: {
         label: 'Counter',
         disabled: true,
-        reason: hidden
-          ? 'reveal your hand first'
-          : g.L.mat && options.size === 0
-            ? 'no Counter cards'
-            : 'Stage a lit hand card',
+        reason: hidden ? 'reveal your hand first' : 'Stage a lit hand card',
         onClick: commit,
       },
       // After an Event [Counter] the attack may already fail: say so (M4a-09).
@@ -1685,11 +1625,7 @@ function defenceContent(g: G): Content {
       },
     ];
   });
-  // (The mat does not show the Events' rows: this line says what they are for.)
-  const noCards =
-    g.L.mat && eventCounters.length > 0
-      ? `Event Counters: ${eventCounters.some((e) => e.action) ? 'tap a lit card' : inBlock ? 'after the block' : 'none you can use now'}`
-      : 'No Counter cards in hand';
+  const noCards = 'No Counter cards in hand';
   const base = g.cardOf(targetH)?.power ?? 0;
   const tutor = !g.ctl.hotseat && !g.ctl.friend;
   return {
@@ -1749,9 +1685,7 @@ function defenceContent(g: G): Content {
           <p className="warnline">
             <span aria-hidden="true">⚠</span> {num(tp)} vs {num(ap)} still{' '}
             {s.blocker ? 'K.O.s the Blocker' : 'hits'}.{' '}
-            {g.L.mat
-              ? `+${num(need)} more stops it: tap another lit card.`
-              : `Add ${num(need)} more, or keep your cards.`}
+            {`Add ${num(need)} more, or keep your cards.`}
           </p>
         )}
         {!hidden && tutor && !compact(g) && (
@@ -1847,7 +1781,7 @@ function defenceContent(g: G): Content {
           </div>
           <div className="lanehd">
             <span className="subtle">
-              {g.L.mat ? 'Tap lit cards to use them' : 'Select lit hand cards to stage'}
+              Select lit hand cards to stage
               <span className="wide-only"> · ties go to the attacker</span>
             </span>
             {g.ctl.revealSticky && (

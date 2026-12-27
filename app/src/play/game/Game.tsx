@@ -699,7 +699,7 @@ export function Game({
     else if (document.activeElement?.closest('.mat-drawer'))
       (focusMemory.el?.isConnected
         ? focusMemory.el
-        : document.querySelector<HTMLElement>('.mat-reasons')
+        : document.getElementById('reasons-btn')
       )?.focus();
     drawer?.setOpen(open);
   };
@@ -1858,9 +1858,8 @@ export function Game({
               : undefined;
         // (The Leader's rect gives the size; a rested Leader is turned, so its sides swap.)
         const lr = rectOf(view.zones[me].leader[0]?.handle ?? '');
-        // The mat, upright, draws a rested card smaller, so there the size is the layout's.
-        const fw = L.restScale ? L.card.w : lr ? Math.min(lr.w, lr.h) : 0;
-        const fh = L.restScale ? L.card.h : lr ? Math.max(lr.w, lr.h) : 0;
+        const fw = lr ? Math.min(lr.w, lr.h) : 0;
+        const fh = lr ? Math.max(lr.w, lr.h) : 0;
         const mine = view.zones[me].characters.map((x) => x.rested);
         const land = matOn
           ? def?.category === 'Character' && mine.length < 5
