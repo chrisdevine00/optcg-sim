@@ -11,6 +11,10 @@ The tutorial, lessons, drills, deck lines and "Show me" are played on the mat, w
 
 **Built:** the guide and its card reader (`guide/`); 36 scenes for 18 lessons (`lessons/`) at `/learn/<lesson>/play`; Learn, the lesson pages and Progress redrawn; `scenes` in `progress.v1`, with deck lines copied in.
 
+**Checked:** app unit tests, 1,898 passed; the browser specs of training, the mat, reviews and the audit; lessons played in Safari in the iOS Simulator (iPhone 17 Pro, iPad Pro 11-inch both ways up). On Linux (run 52150082711) every reference picture of the mat still matches; only the two of Progress changed, and were read and replaced. **Not checked:** a real iPhone or iPad, VoiceOver.
+
+**Known:** on a phone the guide's strip makes the mat's cards smaller than in a game, by the mat's own rules. The audit's findings on the mat (the 2 px name marker, the 21 px hand, the phases under the bar's words) are the same in a game; they are listed as known in `audit-routes.ts`.
+
 **Open:**
 - [ ] The owner's look on a real iPad and iPhone.
 - [ ] A drill's answer is still a page of its own, not on the mat.
