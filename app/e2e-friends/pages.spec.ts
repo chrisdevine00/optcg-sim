@@ -311,7 +311,7 @@ test.describe('a game that started', () => {
       await page.addStyleTag({
         content: '* { letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }',
       });
-      const cut = await page.locator('.bar-label').evaluate((el) => {
+      const cut = await page.locator('.turn-plate').evaluate((el) => {
         el.textContent = 'Opponent’s turn';
         return el.scrollWidth - el.clientWidth;
       });

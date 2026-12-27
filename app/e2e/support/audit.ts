@@ -334,6 +334,11 @@ export async function zoom(
   const h = Math.round(base.height / factor);
   await page.setViewportSize({ width: w, height: h });
   await page.waitForTimeout(250);
+  // What is still sliding in (the mat's turn label) is measured where it stops.
+  await page.evaluate(() => {
+    for (const a of document.getAnimations())
+      if (a.effect?.getComputedTiming().endTime !== Infinity) a.finish();
+  });
   const r = await page.evaluate((isBoard) => {
     const de = document.documentElement;
     const clipped: string[] = [];
