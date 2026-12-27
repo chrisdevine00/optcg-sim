@@ -90,7 +90,7 @@ test('a rules lesson links Show me to its demo', async ({ page }) => {
 test('progress with nothing yet: the course comes first, honestly', async ({ page }, info) => {
   await page.goto('progress');
   await expect(page.getByRole('heading', { level: 1, name: 'Progress' })).toBeFocused();
-  await expect(page.getByText('Not enough games yet: next in the course is L01.')).toBeVisible();
+  await expect(page.getByText('Not enough games yet: next in the course is Zones and setup.')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Start lesson L01' })).toBeVisible();
   await expect(page.getByText('No Counter or take it sessions yet.')).toBeVisible();
   await expect(page.getByText('No counted games yet.')).toBeVisible();

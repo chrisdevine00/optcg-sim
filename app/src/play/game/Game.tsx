@@ -88,6 +88,7 @@ import { useHandsOn } from '../handsOn.ts';
 import { lazyPiece, PieceBoundary } from '../piece.tsx';
 import { guardLinks } from '../../router.tsx';
 import { leaveWords, type LeaveWords } from './leave.ts';
+import type { Guide } from '../../guide/types.ts';
 import { loadMat, matFailed, useMatControls } from '../mat/loadMat.ts';
 import type { Tray } from '../mat/MatTray.tsx';
 import type { Dialogs } from './Dialogs.tsx';
@@ -277,8 +278,7 @@ export function Game({
   reviewLabel,
   studyRail,
   midCaption,
-  tutorialSlot,
-  drillSlot,
+  guide,
   friendSlot,
   playmat = false,
   watch,
@@ -300,15 +300,10 @@ export function Game({
    */
   midCaption?: () => { move: string; why: string; mine: boolean } | null;
   /**
-   * The guided tutorial (M7 WP6): the step card, shown above the decision in the decision panel.
-   * The tutorial hides the coach, gives the panel the tall geometry and has no rewind.
+   * Training (owner, 2026-12-27): the board is always the mat, and what the lesson says is beside or
+   * above it, in room taken from the window as a status bar takes it (guide/place.ts).
    */
-  tutorialSlot?: React.ReactNode;
-  /**
-   * M9 WP4: a drill item's bar (item count, timer, Show answer, Skip, and the lethal drill's "No
-   * lethal"), shown above the decision like the tutorial's step card, without the tutorial's limits.
-   */
-  drillSlot?: React.ReactNode;
+  guide?: Guide;
   /**
    * A friend game's banner (friends/FriendBanner.tsx), and its height: in the coach's place, or on the
    * mat at the midline (MatNotes). `text`: what it says now. `closed`: the server has nothing more of
@@ -323,18 +318,16 @@ export function Game({
   useSyncExternalStore(ctl.subscribe, ctl.getVersion);
   useFocusRescue();
   const vp = useViewport();
-  // The tutorial's step card needs the room, so its panel always has the tall geometry (WP6).
   const tutorialOn = !!ctl.config.tutorial;
-  // Playmat mode: no rail. A panel that lives in the rail (a study panel, a lesson, a drill) keeps
-  // it, and so does a window too small for the mat (`L.matFallback`). Watch's panel is a drawer there.
+  // Playmat mode: no rail. A panel that lives in the rail (a study panel) keeps it, and so does a window too small for the mat (`L.matFallback`). Watch's panel is a drawer there.
   const matMode = usePlaymatMode();
   /** A game the player plays for themselves: not a lesson, a review or a drill. Leaving it asks. */
-  const ownGame = playmat && !studyRail && !tutorialOn && !drillSlot;
-  const canMat = ownGame || (playmat && !!watch);
+  const ownGame = playmat && !studyRail && !tutorialOn;
+  const canMat = ownGame || !!guide || (playmat && !!watch);
   // A window too small for the side panel (a phone) is always played on the mat.
   const roomy = useMemo(() => computeLayout(vp.w, vp.h).supported, [vp.w, vp.h]);
-  const matSwitch = canMat && roomy;
-  const matWanted = canMat && (matMode || !roomy);
+  const matSwitch = canMat && roomy && !guide;
+  const matWanted = canMat && (matMode || !matSwitch);
   const matControls = useMatControls();
   const Mat = typeof matControls === 'object' ? matControls : null;
   const matMissing = matWanted && matControls === 'failed';
@@ -351,13 +344,16 @@ export function Game({
   }, [ctl, matMissing, matControls]);
   const { safe, store } = useSafeInsets(vp.w, vp.h);
   const corner = useCloseCorner(vp.w, vp.h);
-  const L = useMemo(
-    () =>
+  const place = guide?.place;
+  const guideAt = useMemo(() => place?.(vp.w, vp.h, safe), [place, vp.w, vp.h, safe]);
+  const L = useMemo(() => {
+    const at =
       matWanted && Mat
-        ? Mat.layoutOnMat(vp.w, vp.h, { ...safe, corner })
-        : computeLayout(vp.w, vp.h),
-    [vp.w, vp.h, matWanted, Mat, safe, corner],
-  );
+        ? Mat.layoutOnMat(vp.w, vp.h, { ...(guideAt?.safe ?? safe), corner })
+        : computeLayout(vp.w, vp.h);
+    // (A lesson has no side panel to fall back on.)
+    return place && !at.mat ? { ...at, supported: false } : at;
+  }, [vp.w, vp.h, matWanted, Mat, safe, corner, place, guideAt]);
   const matOn = !!L.mat;
   useTabletFit(matOn, matWanted);
   useInsetProbe(matOn, store);
@@ -414,12 +410,11 @@ export function Game({
   const [kept0, setKept0] = useState<{ handle: string; sel: boolean } | null>(null);
   const [keptFocus, setKeptFocus] = useState(false);
   // The side panel's sections (rail/stack.ts): what the player minimized or removed, the height the
-  // card details want, and how much of the tutorial's step must stay in sight. The mat has no side
+  // card details want. The mat has no side
   // panel: what was put away there is whole here, and nothing here changes it.
   const panelSections = useSections();
   const sections = matOn ? DEFAULT_SECTIONS : panelSections;
   const [detailsWant, setDetailsWant] = useState(0);
-  const [stepNeed, setStepNeed] = useState({ must: 0, fold: 0 });
   const [dialog, setDialog] = useState<DialogState>(null);
   const leaving = ownGame && !friendSlot?.closed ? leaveWords(ctl.config.mode, view) : null;
   /** Every way out of the game: a running one asks first (leave.ts). */
@@ -518,6 +513,7 @@ export function Game({
 
   /** Keep a card's preview open and move focus into it (I, Details, a link in a dialog). */
   const openInspector = (h: string) => {
+    if (guide) return guide.read(h);
     // Asked for: the section comes back if it was removed or minimized.
     if (sections.details !== 'open') setSections({ details: 'open' });
     rememberFocus();
@@ -1092,6 +1088,8 @@ export function Game({
   };
 
   const openMenu = (h: string, viaKey: boolean) => {
+    // (A lesson's guide shows every card that is tapped.)
+    if (guide) return;
     const c = index.get(h);
     if (!c) return;
     // Any face-up card: its detail view; a face-down card has nothing to show. (A card of yours
@@ -2277,9 +2275,8 @@ export function Game({
   const slots = { p1: ctl.characterSlots('p1'), p2: ctl.characterSlots('p2') };
 
   const rail = L.rail;
-  const geomTall = tall || tutorialOn;
-  const decTop0 = geomTall ? rail.tall.top : rail.decision.top;
-  const parts0 = geomTall ? rail.tall.parts : rail.decision.parts;
+  const decTop0 = tall ? rail.tall.top : rail.decision.top;
+  const parts0 = tall ? rail.tall.parts : rail.decision.parts;
   const logTop = rail.head + rail.notice;
 
   // The coach (board.md §3.13): a strip between the log and the decision panel, taking its height
@@ -2294,8 +2291,7 @@ export function Game({
     !L.short &&
     !ctl.hotseat &&
     !ctl.friend &&
-    !ctl.readOnly &&
-    !tutorialOn;
+    !ctl.readOnly;
   const coachRoom = coachFits && sections.coach === 'open';
   const idleMain =
     mine && kind === 'main' && ui.kind === 'idle' && !view.battle && !view.result && !owed;
@@ -2355,9 +2351,7 @@ export function Game({
             : ctl.config.mode === 'watch'
               ? WATCH_MIN
               : STUDY_MIN
-          : tutorialOn && stepNeed.must > 0
-            ? parts1[0] + stepNeed.must + parts1[2]
-            : mainH,
+          : mainH,
       });
   const decTop = rail.stacked || !stack ? decTop0 : stack.main.top;
   const parts: [number, number, number] =
@@ -2367,30 +2361,7 @@ export function Game({
   // On the mat the hidden log is above the hidden decision, for the keyboard.
   const logTop1 = stack?.log.top ?? logTop;
   const logH = stack?.log.h ?? decTop0 - logTop;
-  // The step's explanation folds while card details need its room.
-  const stepFold = tutorialOn && shown !== null && parts[1] < stepNeed.must + stepNeed.fold;
-  // The step's own needs: all of its card but the parts that may fold (tutorial.css).
-  useLayoutEffect(() => {
-    if (!tutorialOn) return;
-    const el = document.querySelector<HTMLElement>('.tut-card');
-    if (!el) return;
-    const measure = () => {
-      let fold = 0;
-      for (const f of el.querySelectorAll<HTMLElement>('[data-fold]'))
-        if (f.offsetHeight > 0)
-          fold += f.offsetHeight + (parseFloat(getComputedStyle(f).marginBottom) || 0);
-      const must = Math.ceil(el.offsetHeight - fold) + 14;
-      setStepNeed((n) => {
-        const next = { must, fold: fold > 0 ? Math.ceil(fold) : n.fold };
-        return next.must === n.must && next.fold === n.fold ? n : next;
-      });
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  });
-  const logTicker = rail.stacked ? cmode === 'tall' : geomTall || cmode === 'tall';
+  const logTicker = rail.stacked ? cmode === 'tall' : tall || cmode === 'tall';
 
   // The dock avoids the focused element, the battle's cards and every lit card (UX-V11).
   // ---------------- The spread ----------------
@@ -2720,7 +2691,6 @@ export function Game({
       g={openingShown ? { ...g, openingSpread: true } : g}
       top={decTop}
       parts={parts}
-      stepFold={stepFold}
       focusSignal={focusSignal}
       bodyHidden={cmode === 'tall' && !rail.stacked}
       {...(noted
@@ -2741,10 +2711,6 @@ export function Game({
               </>
             ),
           }
-        : {})}
-      {...(tutorialOn ? { tutorial: true } : {})}
-      {...(!float && (tutorialSlot || drillSlot)
-        ? { tutorialSlot: tutorialSlot ?? drillSlot }
         : {})}
     />
   );
@@ -3166,7 +3132,10 @@ export function Game({
                   />
                 )}
               </div>
-              {shown && dockRect && (keptShown || !drag.dragging) && (
+              {guideAt &&
+                L.mat &&
+                guide!.node({ g, at: guideAt, passing: drag.dragging ? null : shown })}
+              {!guide && shown && dockRect && (keptShown || !drag.dragging) && (
                 <CardDock
                   g={g}
                   handle={shown}

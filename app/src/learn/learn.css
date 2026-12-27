@@ -1,12 +1,235 @@
-/* Learn (M8 WP6, M9 WP6): the course hub and the lesson page. Nothing under 12 px; targets at least 24 px. */
+/* Learn: the course and the lesson page. Nothing under 12 px; targets at least 24 px. */
+.ln-art {
+  display: block;
+  flex: none;
+  width: var(--ln-w, 96px);
+  aspect-ratio: 63 / 88;
+  border-radius: calc(var(--ln-w, 96px) * 0.05);
+  background: var(--color-mat-zone);
+  overflow: hidden;
+  --card-w: var(--ln-w, 96px);
+  --card-h: calc(var(--ln-w, 96px) * 88 / 63);
+}
+.lesson-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  white-space: nowrap;
+}
+.lesson-status:is(.st-passed, .st-passed-timed) {
+  color: var(--color-success-text);
+}
+.lesson-status.st-in-progress {
+  color: var(--color-gold-text);
+}
+.ln-pips {
+  display: flex;
+  gap: 3px;
+}
+.ln-pips i {
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-line-strong);
+}
+.ln-pips i.on {
+  background: var(--color-success);
+}
+
+/* The course */
+.learn-hub h1 {
+  margin: 0;
+}
+.learn-hub h2 {
+  margin: 0;
+}
+.lh-next {
+  --ln-w: clamp(108px, 15vw, 176px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+  margin: var(--space-4) 0 var(--space-8);
+  padding: var(--space-5);
+  border-radius: var(--radius-4);
+  background: var(--color-mat);
+}
+.lh-next > div:not(.lh-total) {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.lh-next h2 {
+  font-size: var(--text-4xl);
+  line-height: 1;
+  text-wrap: balance;
+}
+.lh-next p {
+  max-width: 48ch;
+  margin: var(--space-3) 0 var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+}
+.lh-total {
+  display: grid;
+  flex: 1 0 100%;
+  gap: 6px;
+  color: var(--color-text-muted);
+}
+.lh-total b {
+  color: var(--color-text);
+}
+.lh-total progress {
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--color-surface-3);
+  overflow: hidden;
+}
+.lh-total progress::-webkit-progress-bar {
+  background: var(--color-surface-3);
+}
+.lh-total progress::-webkit-progress-value {
+  background: var(--color-success);
+}
+.lh-total progress::-moz-progress-bar {
+  background: var(--color-success);
+}
+.lh-stage,
+.lh-practice {
+  margin-bottom: var(--space-8);
+}
+.lh-stage h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.lh-count {
+  color: var(--color-text-muted);
+  font: var(--weight-regular) var(--text-md) / 1.4 var(--font-ui);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.lh-path {
+  --ln-w: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--space-5) var(--space-4);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lh-row {
+  container-type: inline-size;
+  min-width: 0;
+}
+.lh-link {
+  --ln-w: 100cqw;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+.lh-row .ln-art {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: transform var(--dur-fast, 120ms) ease-out;
+}
+.lh-row[data-next] .ln-art {
+  outline-color: var(--color-primary);
+}
+.lh-link:hover .ln-art {
+  transform: translateY(-4px);
+}
+.lh-link:hover .lh-title {
+  text-decoration: underline;
+}
+.lh-title {
+  font-weight: var(--weight-semibold);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.lh-practice ul,
+.ln-scenes {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lh-practice li,
+.ln-scenes li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  min-height: 48px;
+  border-bottom: 1px solid var(--color-line);
+}
+.lh-practice a,
+.ln-scenes a {
+  padding: 12px 0;
+  font-weight: var(--weight-semibold);
+}
+.ln-scenes li[data-done] .subtle {
+  color: var(--color-success-text);
+}
+.lh-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+}
+.lh-more a {
+  min-height: 24px;
+}
+
+/* A lesson */
 .lesson {
   max-width: 760px;
 }
 .lesson h2 {
-  margin: 24px 0 8px;
+  margin: 28px 0 8px;
 }
 .lesson p {
   line-height: var(--leading-md);
+}
+.ln-head {
+  --ln-w: clamp(116px, 24vw, 200px);
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  margin-top: var(--space-4);
+}
+.ln-head > div {
+  min-width: 0;
+}
+.ln-head h1 {
+  margin: 0;
+  text-wrap: balance;
+}
+.ln-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.ln-read {
+  margin-top: 28px;
+}
+.ln-read summary {
+  min-height: 44px;
+  align-content: center;
+  color: var(--color-accent-text);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+.ln-read p {
+  max-width: 68ch;
 }
 .lesson .lesson-h3 {
   margin: 16px 0 4px;
@@ -14,8 +237,9 @@
 }
 .lesson-example {
   margin: 12px 0 20px;
-  padding: 8px 12px;
-  border-left: 3px solid var(--color-line-strong);
+  padding: 12px 16px;
+  border-radius: var(--radius-3);
+  background: var(--color-surface-1);
 }
 .lesson-refs {
   display: flex;
@@ -29,51 +253,29 @@
   display: inline-block;
   min-height: 24px;
 }
-.lesson-status {
-  white-space: nowrap;
+@media (width < 560px) {
+  .ln-head {
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+  .ln-head h1 {
+    font-size: var(--text-3xl);
+  }
+  .lh-next {
+    padding: var(--space-4);
+  }
+  .lh-next h2 {
+    font-size: var(--text-3xl);
+  }
+  .lh-next > div:not(.lh-total) {
+    flex-basis: 140px;
+  }
 }
-
-/* The hub */
-.learn-hub {
-  max-width: 880px;
-}
-.learn-hub h2 {
-  margin: 24px 0 8px;
-}
-.lh-continue {
-  margin: 16px 0;
-  padding: 4px 16px 8px;
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-2);
-  background: var(--color-surface-1);
-}
-.lh-continue h2 {
-  margin-top: 12px;
-}
-.lh-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--color-line);
-}
-.lh-row {
-  border-bottom: 1px solid var(--color-line);
-}
-.lh-link {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-  min-height: 44px;
-  padding: 8px 4px;
-}
-.lh-code {
-  min-width: 3.5em;
-  font-weight: 600;
-}
-.lh-title {
-  flex: 1 1 14em;
-}
-.lh-drill {
-  flex: 0 1 18em;
+@media (prefers-reduced-motion: reduce) {
+  .lh-row .ln-art {
+    transition: none;
+  }
+  .lh-link:hover .ln-art {
+    transform: none;
+  }
 }

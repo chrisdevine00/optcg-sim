@@ -11,6 +11,7 @@ import type { Card } from '@optcg/cards';
 import type { Action } from '@optcg/engine';
 import { Footer } from '../Footer.tsx';
 import { Header } from '../Header.tsx';
+import { Step, useGuide, useKeyboard } from '../guide/Guide.tsx';
 import { Link, navigate, useSearch } from '../router.tsx';
 import { Game } from '../play/game/Game.tsx';
 import { GameController, type Speed } from '../play/game/controller.ts';
@@ -24,7 +25,6 @@ import { RuleLink } from './RuleLink.tsx';
 import { allowFor, demoCardIds, mySteps, scriptFor, stepsDone } from './showme.ts';
 import type { DemoStep, RuleDemo } from './types.ts';
 import '../play/play.css';
-import '../tutorial/tutorial.css';
 import './rules.css';
 
 /** One run of a demo: its controller, how many of the player's steps are done, the "not that one" line. */
@@ -227,14 +227,15 @@ function Run({ runner, back }: { runner: ShowRunner; back: string | null }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [demo, back]);
 
+  const guide = useGuide(() => <ShowCard runner={runner} onLeave={leave} />);
   return (
     <Game
       key={`${demo.id}:${runner.attempt}`}
       ctl={runner.ctl}
       onNewGame={leave}
-      onRematch={leave}
+      onRematch={() => runner.restart()}
       onHome={leave}
-      tutorialSlot={<ShowCard runner={runner} onLeave={leave} />}
+      guide={guide}
     />
   );
 }
@@ -253,97 +254,77 @@ export function ShowCard({ runner, onLeave }: { runner: ShowRunner; onLeave: () 
     return () => clearTimeout(t);
   }, [runner.attempt, finished]);
 
+  const keys = useKeyboard();
   return (
-    <section
-      className="tut-card show-card"
-      aria-label="Show me"
-      data-testid="show-card"
-      data-demo={demo.id}
-    >
-      <div
-        id="show-text"
-        className="tut-text"
-        ref={textRef}
-        tabIndex={-1}
-        role="group"
-        aria-labelledby="show-title"
-      >
-        <h3 id="show-title">Show me: {demo.title}</h3>
-        <p className="tut-intro">{demo.say[0]}</p>
-        {finished ? (
-          <p className="tut-notice good" data-testid="show-done">
-            {demo.say[1]}
-          </p>
-        ) : (
-          <p className="tut-prompt">
-            <b>Do this:</b> {runner.current!.desc}.{' '}
-            <span className="tut-keys">Tab or the arrow keys find it; Enter confirms.</span>
-          </p>
-        )}
-      </div>
-      <ol className="show-steps" aria-label="Steps">
-        {runner.steps.map((s, i) => (
-          <li key={i} data-state={i < runner.done ? 'done' : i === runner.done ? 'now' : 'next'}>
-            {i < runner.done ? '✓ ' : i === runner.done ? '▶ ' : '○ '}
-            {s.desc}
-            <span className="sr-only">
-              {i < runner.done ? ', done' : i === runner.done ? ', now' : ', not yet'}
-            </span>
-          </li>
-        ))}
-      </ol>
-      {!finished && runner.notice && (
-        <p className="tut-notice" data-testid="show-notice">
-          {runner.notice}
-        </p>
-      )}
-      <p className="tut-rule">
-        Rule:{' '}
-        {demo.rules
-          .filter((r) => !r.startsWith('item/'))
-          .map((r, i) => (
+    <Step
+      label="Show me"
+      title={demo.title}
+      titleId="show-title"
+      textId="show-text"
+      textRef={textRef}
+      pips={{ n: runner.steps.length, at: runner.done, done: finished }}
+      attrs={{ 'data-testid': 'show-card', 'data-demo': demo.id }}
+      more={<p>{demo.say[0]}</p>}
+      prompt={
+        <>
+          {runner.current?.desc}.
+          {keys && <span className="keys">Tab or the arrow keys find it; Enter confirms.</span>}
+        </>
+      }
+      notice={runner.notice}
+      noticeId="show-notice"
+      good={finished ? demo.say[1] : null}
+      goodId="show-done"
+      after={
+        <>
+          Rule:{' '}
+          {demo.rules
+            .filter((r) => !r.startsWith('item/'))
+            .map((r, i) => (
+              <span key={r}>
+                {i > 0 && ', '}
+                <RuleLink cr={r}>CR {r}</RuleLink>
+              </span>
+            ))}
+          {demo.rulings?.map((r) => (
             <span key={r}>
-              {i > 0 && ', '}
-              <RuleLink cr={r}>CR {r}</RuleLink>
+              {', '}
+              <a
+                className="rule-link"
+                href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/rules/${r}`}
+                target="_blank"
+                rel="noopener"
+              >
+                {r}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
             </span>
           ))}
-        {demo.rulings?.map((r) => (
-          <span key={r}>
-            {', '}
-            <a
-              className="rule-link"
-              href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/rules/${r}`}
-              target="_blank"
-              rel="noopener"
-            >
-              {r}
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          </span>
-        ))}
-      </p>
-      {finished && lesson && (
-        <p className="subtle">
-          This belongs to{' '}
-          <Link to={`/learn/${lesson.id}`}>
-            {lesson.code} · {lesson.title}
-          </Link>
-          .
-        </p>
-      )}
-      <div className="tut-actions">
-        <button
-          type="button"
-          className={finished ? 'btn small primary' : 'btn small'}
-          ref={backRef}
-          onClick={onLeave}
-        >
-          Back to the rule <kbd aria-hidden="true">Esc</kbd>
-        </button>
+          {finished && lesson && (
+            <>
+              {' '}
+              This belongs to{' '}
+              <Link to={`/learn/${lesson.id}`}>
+                {lesson.code} · {lesson.title}
+              </Link>
+              .
+            </>
+          )}
+        </>
+      }
+      next={
+        finished && (
+          <button type="button" className="btn primary" ref={backRef} onClick={onLeave}>
+            Back to the rule
+          </button>
+        )
+      }
+      actions={
         <button type="button" className="btn small" onClick={() => runner.restart()}>
           Run it again
         </button>
-      </div>
-    </section>
+      }
+      leave={{ label: 'Leave', onClick: onLeave }}
+    />
   );
 }

@@ -283,7 +283,7 @@ The top of the Progress page is a single recommendation card (plan-review UX-12)
 2. Add drill evidence: for the concept's primary lesson, 2 points if the last drill session was below the lesson's untimed exit criterion.
 3. Remove concepts whose lesson exit was passed in the last 5 games with no flags since.
 4. Pick the highest score; break ties by curriculum teaching order.
-5. With fewer than 3 reviewed games, recommend the next unfinished lesson in teaching order instead, and say so ("Not enough games yet: next in the course is L18").
+5. With fewer than 3 reviewed games, recommend the next unfinished lesson in teaching order instead, and say so ("Not enough games yet: next in the course is Hand management").
 
 The card always states its reason in numbers. "Other suggestions" shows the next two concepts with their reasons. Hints used and lethal tiers needed (§3.2) appear as supporting lines, not as score inputs, in v1.
 

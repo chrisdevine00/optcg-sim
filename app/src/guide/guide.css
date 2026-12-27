@@ -1,0 +1,432 @@
+/*
+ * The guide beside or above the mat (guide/Guide.tsx). Tokens only. It is one flat panel: the instruction
+ * is the largest thing in it, and the one gold button is the way on.
+ */
+.guide {
+  position: absolute;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--color-surface-1);
+  color: var(--color-text);
+  font: var(--weight-regular) var(--text-md) / var(--leading-md) var(--font-ui);
+}
+.guide.side {
+  box-shadow: -1px 0 0 var(--color-line);
+}
+.guide:not(.side) {
+  box-shadow: 0 1px 0 var(--color-line);
+}
+.guide p,
+.guide h2,
+.guide h3 {
+  margin: 0;
+}
+.g-step {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+}
+.g-pips {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.g-pips li {
+  flex: 1;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-3);
+}
+.g-pips li[data-state='done'] {
+  background: var(--color-success);
+}
+.g-pips li[data-state='now'] {
+  background: var(--color-primary);
+}
+.g-text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+.guide .g-text:focus {
+  outline: none;
+  box-shadow: none;
+}
+.guide.keys .g-text:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+  border-radius: var(--radius-1);
+}
+.guide .g-title {
+  padding: 0;
+  font: var(--weight-display) 24px/1.1 var(--font-display);
+  text-wrap: balance;
+}
+.g-more {
+  display: grid;
+  gap: 8px;
+  color: var(--color-text-muted);
+}
+.g-prompt {
+  font: var(--weight-semibold) var(--text-lg) / 1.4 var(--font-ui);
+  text-wrap: pretty;
+}
+.g-prompt .keys {
+  display: block;
+  margin-top: 6px;
+  color: var(--color-text-muted);
+  font: var(--weight-regular) var(--text-sm) / var(--leading-sm) var(--font-ui);
+}
+.g-notice {
+  padding: 8px 10px;
+  border-radius: var(--radius-3);
+  background: color-mix(in srgb, var(--color-warning) 14%, var(--color-surface-1));
+  color: var(--color-warning-text);
+  font-weight: var(--weight-medium);
+}
+.g-good {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: start;
+  color: var(--color-success-text);
+  font: var(--weight-semibold) var(--text-lg) / 1.4 var(--font-ui);
+}
+.tick {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+.g-after {
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+.g-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.g-actions .btn {
+  min-height: 40px;
+}
+.g-actions .btn.primary {
+  flex: 1 0 100%;
+  min-height: 46px;
+  font-size: var(--text-lg);
+}
+.g-open {
+  display: none;
+}
+
+/* ---------- Beside the mat ---------- */
+.guide.side .g-step {
+  flex: none;
+}
+/* (The card opens under the words, which stay where they are.) */
+.guide.side .guide-card {
+  margin-top: auto;
+}
+/* Where a card and all the words do not both fit, the background to the step folds. */
+@media (max-height: 700px) {
+  .guide.reading .g-more,
+  .guide.reading .g-after {
+    display: none;
+  }
+}
+.guide.top.reading .g-more,
+.guide.top.reading .g-after {
+  display: none;
+}
+
+/* ---------- The card being read ---------- */
+.guide-card {
+  position: relative;
+  display: grid;
+  grid-template: auto 1fr / 104px minmax(0, 1fr);
+  gap: 10px 12px;
+  min-height: 0;
+  padding: 10px;
+  border-radius: var(--radius-4);
+  background: var(--color-surface-2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.guide-card-art {
+  position: relative;
+  width: 104px;
+  aspect-ratio: 63 / 88;
+  --card-w: 104px;
+  --card-h: 145px;
+}
+.guide-card-art .face {
+  position: absolute;
+  inset: 0;
+}
+.guide-card-facts {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding-right: 26px;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+.guide-card-facts h3 {
+  color: var(--color-text);
+  font: var(--weight-bold) var(--text-lg) / 1.2 var(--font-ui);
+}
+.guide-card-x {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+}
+.guide-card-words {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+/* ---------- Over the mat, a tablet held upright ---------- */
+.guide.top {
+  flex-direction: row;
+  gap: 16px;
+}
+.guide.top .g-step {
+  display: grid;
+  grid-template: auto 1fr / 1fr auto;
+  gap: 10px 18px;
+}
+.guide.top .g-pips {
+  grid-column: 1 / -1;
+}
+.guide.top .g-actions {
+  flex-direction: row-reverse;
+  align-content: center;
+  justify-content: flex-start;
+  width: 208px;
+}
+.guide.top.reading .g-actions {
+  width: 128px;
+}
+.guide.top .g-text {
+  gap: 6px;
+}
+.guide.top .guide-card {
+  flex: 0 0 44%;
+  grid-template: auto 1fr / auto minmax(0, 1fr);
+  padding: 8px;
+}
+.guide.top .guide-card-art {
+  grid-row: 1 / 3;
+  --card-w: 88px;
+  --card-h: 123px;
+  width: 88px;
+}
+.guide.top .guide-card-words {
+  grid-column: 2;
+}
+.guide.top.reading .g-title {
+  font-size: 20px;
+}
+
+/* ---------- A phone ---------- */
+.guide:is(.phone, .line) {
+  padding: 8px 12px;
+}
+.guide.phone .g-step,
+.guide.line .g-step {
+  display: grid;
+  grid-template: auto 1fr / 1fr auto;
+  gap: 7px 12px;
+}
+.guide:is(.phone, .line) .g-pips {
+  grid-column: 1 / -1;
+}
+.guide.line .g-pips {
+  display: none;
+}
+.guide:is(.phone, .line) .g-actions {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  align-self: start;
+}
+.guide:is(.phone, .line) .g-actions .btn.primary {
+  flex: none;
+  min-width: 84px;
+}
+.guide:is(.phone, .line) .g-open {
+  display: block;
+}
+.guide:is(.phone, .line)
+  .g-step:not(.open)
+  :is(.g-title, .g-more, .g-after, .g-actions > .btn:not(.primary, .g-open, .g-keep)) {
+  display: none;
+}
+.guide:is(.phone, .line) .g-step.not-yet:not(.open) .g-prompt {
+  display: none;
+}
+.guide:is(.phone, .line) :is(.g-prompt, .g-good) {
+  font-size: 15px;
+  line-height: 20px;
+}
+.guide:is(.phone, .line) .g-notice {
+  padding: 0;
+  background: none;
+}
+.guide.line {
+  padding-block: 0;
+}
+.guide.line .g-step:not(.open) :is(.g-prompt, .g-notice, .g-good p) {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: 40px;
+}
+/* A tall phone has room to spare over the mat: the position is told there too, three lines of it. */
+.guide.phone.tall.tall .g-step:not(.open, .not-yet, .good) .g-more {
+  display: grid;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+.guide.phone.tall .g-step:not(.open) .g-more > :first-child {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.guide.phone.tall .g-step:not(.open) .g-more > :nth-child(n + 2) {
+  display: none;
+}
+.guide.phone.tall .g-text {
+  gap: 6px;
+}
+/* "More": the whole text, over the opponent's side until it is closed. */
+.guide:is(.phone, .line):has(.g-step.open) {
+  height: auto !important;
+  max-height: var(--guide-most);
+  overflow-y: auto;
+  padding-bottom: 14px;
+  box-shadow: 0 18px 40px var(--c-black-60);
+}
+.guide:is(.phone, .line) .g-step.open {
+  display: flex;
+}
+.guide:is(.phone, .line) .g-step.open .g-pips {
+  flex: none;
+}
+.guide:is(.phone, .line) .g-step.open .g-actions {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+/* ---------- What the lesson points at ---------- */
+.play [data-tutorial-lit] {
+  outline: 4px solid var(--color-warning) !important;
+  outline-offset: 3px !important;
+  border-radius: 8px;
+  animation: g-pulse 1.1s ease-out 1;
+}
+.fx .play .board.mat [data-tutorial-lit][data-tutorial-lit] {
+  animation: g-pulse 1.5s var(--ease-enter) infinite;
+}
+@keyframes g-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--color-warning);
+  }
+  100% {
+    box-shadow: 0 0 0 14px transparent;
+  }
+}
+
+/* ---------- Well done: over the middle of the mat, and gone in under two seconds ---------- */
+.g-burst {
+  display: none;
+}
+.fx .g-burst {
+  display: block;
+  position: fixed;
+  left: var(--mat-x);
+  top: var(--mat-y);
+  z-index: 75;
+  pointer-events: none;
+  color: var(--color-primary);
+  font: 800 clamp(44px, 9vw, 88px) / 1 var(--font-display);
+  text-align: center;
+  text-shadow: 0 4px 18px var(--c-black-60);
+  animation: g-burst 1500ms var(--ease-enter) both;
+}
+.g-burst span::after {
+  content: attr(data-t);
+}
+@keyframes g-burst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.7) rotate(-6deg);
+    filter: blur(8px);
+  }
+  18%,
+  72% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(-3deg);
+    filter: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -70%) scale(1) rotate(-3deg);
+  }
+}
+.fx .g-notice {
+  animation: g-nudge 360ms var(--ease-standard) 1;
+}
+@keyframes g-nudge {
+  25% {
+    transform: translateX(-5px);
+  }
+  55% {
+    transform: translateX(4px);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .play [data-tutorial-lit] {
+    animation: none;
+    outline-width: 6px !important;
+  }
+}
+:root[data-motion='reduced'] .play [data-tutorial-lit] {
+  animation: none;
+  outline-width: 6px !important;
+}
+
+/* A tip, once it is asked for. */
+.g-tip {
+  padding: 8px 10px;
+  border-radius: var(--radius-3);
+  background: var(--color-surface-3);
+  color: var(--color-text);
+}
+.guide:is(.phone, .line) .g-tip {
+  padding: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}

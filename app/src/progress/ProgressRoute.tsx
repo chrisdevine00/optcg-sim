@@ -8,8 +8,9 @@ import type { FlagKind } from '@optcg/ai';
 import type { GameMeta } from '../store/types.ts';
 import { useEffect, useMemo, useState } from 'react';
 import { DRILL_LESSON, DRILL_NAMES, DRILL_SLUGS } from '../drills/types.ts';
-import { drillWords } from '../learn/LearnRoute.tsx';
+import { drillWords } from '../learn/course.ts';
 import { LESSONS } from '../learn/lessons.ts';
+import { SCENE_IDS } from '../lessons/ids.ts';
 import { StatusChip } from '../learn/StatusChip.tsx';
 import { Link } from '../router.tsx';
 import { download } from '../tutorial/timing.ts';
@@ -132,6 +133,8 @@ function MainDeckMatchups({ games }: { games: readonly { meta: GameMeta }[] }) {
   );
 }
 
+const SCENES_IN_ALL = Object.values(SCENE_IDS).reduce((n, s) => n + s.length, 0);
+
 export default function ProgressRoute({ path }: { path: string }) {
   const data = useProgressData();
   const [today] = useState(() => Date.now());
@@ -151,6 +154,7 @@ export default function ProgressRoute({ path }: { path: string }) {
   const lethal = useMemo(() => lethalFoundAlone(data.lethal), [data.lethal]);
   const infos = useMemo(() => LESSONS.map((l) => lessonInfo(l.code, input)), [input]);
   const done = infos.filter((i) => isDone(i.status)).length;
+  const scenes = infos.reduce((n, i) => n + (i.scenes?.done ?? 0), 0);
 
   const exportProgress = async () => {
     try {
@@ -205,7 +209,7 @@ export default function ProgressRoute({ path }: { path: string }) {
             {rec.lesson && rec.lessonId && (
               <p>
                 <Link className="btn primary" to={`/learn/${rec.lessonId}`}>
-                  Start lesson {rec.lesson}
+                  {rec.title}: open the lesson
                 </Link>
               </p>
             )}
@@ -229,7 +233,8 @@ export default function ProgressRoute({ path }: { path: string }) {
           <section aria-labelledby="pg-course">
             <h2 id="pg-course">Course</h2>
             <p>
-              {done} of {LESSONS.length} lessons passed or read. <Link to="/learn">Open Learn</Link>
+              {done} of {LESSONS.length} lessons passed or read, {scenes} of {SCENES_IN_ALL} scenes
+              played. <Link to="/learn">Open Learn</Link>
             </p>
             <table className="pg-grid">
               <caption className="sr-only">Lessons in teaching order, with their status</caption>
@@ -244,9 +249,7 @@ export default function ProgressRoute({ path }: { path: string }) {
                 {LESSONS.map((l, i) => (
                   <tr key={l.id}>
                     <th scope="row">
-                      <Link to={`/learn/${l.id}`}>
-                        {l.code} {l.title}
-                      </Link>
+                      <Link to={`/learn/${l.id}`}>{l.title}</Link>
                     </th>
                     <td>
                       <StatusChip status={infos[i]!.status} />

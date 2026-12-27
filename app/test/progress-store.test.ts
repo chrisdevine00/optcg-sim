@@ -7,7 +7,9 @@
  */
 import { IDBFactory } from 'fake-indexeddb';
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { finishedLessons, LINES_KEY } from '../src/lines/done.ts';
+import { mergeProgress } from '../src/progress/merge.ts';
 import { IdbStore } from '../src/store/idb.ts';
 import { exportEverything } from '../src/store/data.ts';
 import { MemoryStore, type ExportBundle, type ReviewStore } from '../src/store/index.ts';
@@ -20,6 +22,7 @@ import {
   validateExport,
 } from '../src/store/validate.ts';
 import {
+  adoptLines,
   emptyProgress,
   exportProgressOnly,
   importWithProgress,
@@ -298,5 +301,87 @@ describe('export and import', () => {
     expect(src).toContain('importWithProgress(getStore(), bundle, how)');
     expect(src).not.toMatch(/getStore\(\)\.importAll\(/);
     expect(src).toContain('Progress is included');
+  });
+});
+
+describe('scenes and deck lines (2026-12-27)', () => {
+  const FRANKY = 'OP18-021-franky/free-stage';
+
+  it('keeps the first date of a scene, and every other write keeps the scenes', async () => {
+    const p = progressStore(new MemoryStore().progress, () => t(9));
+    await p.recordScene('L10/plain-hit', t(1));
+    await p.recordScene('L10/plain-hit', t(5));
+    await Promise.all([
+      p.recordScene('L04/ties'),
+      p.recordSession(session('counter', 10, 9, t(2))),
+      p.markRead('L13', t(3)),
+    ]);
+    await p.unmarkRead('L13');
+    const got = await p.get();
+    expect(got.scenes).toEqual({ 'L10/plain-hit': t(1), 'L04/ties': t(9) });
+    expect(got.sessions).toHaveLength(1);
+    expect(got.lessons.L10).toBeDefined();
+  });
+
+  it('reads a document saved before scenes existed, unchanged', () => {
+    const old: ProgressV1 = {
+      v: 1,
+      lessons: { L18: { source: 'manual', readAt: t(1) }, L10: { source: 'drill', passedAt: t(2) } },
+      sessions: [session('counter', 10, 9, t(2))],
+    };
+    expect(sanitizeProgress(JSON.parse(JSON.stringify(old)))).toEqual(old);
+  });
+
+  it('drops a scene with a bad id or date and keeps the rest', () => {
+    const dropped: string[] = [];
+    const scenes = JSON.parse(
+      `{"L10/plain-hit":"${t(1)}","line:${FRANKY}":"${t(2)}","L10/x":"soon","../../x":"${t(1)}","__proto__":"${t(1)}"}`,
+    );
+    const got = sanitizeProgress({ ...emptyProgress(), scenes }, (w) => dropped.push(w));
+    expect(got.scenes).toEqual({ 'L10/plain-hit': t(1), [`line:${FRANKY}`]: t(2) });
+    expect(dropped).toHaveLength(3);
+    const many = Object.fromEntries(Array.from({ length: 1001 }, (_, i) => [`L01/a${i}`, t(1)]));
+    expect(() => sanitizeProgress({ ...emptyProgress(), scenes: many })).toThrow();
+  });
+
+  it('merges by the earliest date, either way round', () => {
+    const a = { ...emptyProgress(), scenes: { 'L04/ties': t(3), 'L05/step-in': t(1) } };
+    const b = { ...emptyProgress(), scenes: { 'L04/ties': t(2) } };
+    const both = { 'L04/ties': t(2), 'L05/step-in': t(1) };
+    expect(mergeProgress(a, b).scenes).toEqual(both);
+    expect(mergeProgress(b, a).scenes).toEqual(both);
+  });
+
+  describe('the lines finished before progress held them', () => {
+    const kept = new Map<string, string>();
+    beforeEach(() => {
+      kept.clear();
+      vi.stubGlobal('window', {
+        localStorage: {
+          getItem: (k: string) => kept.get(k) ?? null,
+          setItem: (k: string, v: string) => kept.set(k, v),
+        },
+      });
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('are taken in once, with the old list left in place', async () => {
+      kept.set(LINES_KEY, JSON.stringify({ done: [FRANKY] }));
+      const p = progressStore(new MemoryStore().progress, () => t(1));
+      await adoptLines(p);
+      const first = await p.get();
+      expect(first.scenes).toEqual({ [`line:${FRANKY}`]: t(1) });
+      await adoptLines(p);
+      expect(await p.get()).toEqual(first);
+      expect(finishedLessons()).toEqual([FRANKY]);
+    });
+
+    it('and a line that came with an import is finished on the Train page', async () => {
+      const p = progressStore(new MemoryStore().progress);
+      await p.recordScene(`line:${FRANKY}`, t(1));
+      await p.recordScene('L04/ties', t(1));
+      await adoptLines(p);
+      expect(finishedLessons()).toEqual([FRANKY]);
+    });
   });
 });

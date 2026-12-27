@@ -118,23 +118,6 @@
 .rule-link {
   white-space: nowrap;
 }
-.show-steps {
-  list-style: none;
-  margin: 0 0 6px;
-  padding: 0;
-  display: grid;
-  gap: 2px;
-}
-.show-steps li {
-  color: var(--color-text-muted);
-}
-.show-steps li[data-state='now'] {
-  color: var(--color-text);
-  font-weight: var(--weight-semibold);
-}
-.show-steps li[data-state='done'] {
-  color: var(--color-success-text);
-}
 @media (prefers-reduced-motion: no-preference) {
   .rules-opt {
     transition: background-color 80ms linear;

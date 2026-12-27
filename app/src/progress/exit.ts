@@ -1,8 +1,9 @@
 /**
  * How each lesson is passed (M9 WP6; docs/content/curriculum.md "Exit (untimed)"). One rule per lesson
  * code. Only four lessons have a drill in M9 (L09, L10, L12, L15); L01 to L07 are credited by the
- * tutorial and L08 by finished games; the rest are "Lesson only: no drill yet" and can only be marked
- * read, never passed. `app/test/progress-exit.test.ts` reads the numbers back out of the curriculum
+ * tutorial (L03 to L07 by their scenes too) and L08 by finished games; a lesson with scenes on the mat
+ * and no drill by playing them all; the rest have only their words and can only be marked read, never
+ * passed. `app/test/progress-exit.test.ts` reads the numbers back out of the curriculum
  * text, so editing a threshold there without editing this table fails the build.
  *
  * Pure: no React, no store, no clock.
@@ -21,23 +22,23 @@ export const EXIT: Record<LessonCode, ExitRule> = {
   L08: { kind: 'games', vs: 'rookie', finish: 3, wins: 2 },
   L09: { kind: 'drill', drill: 'don', n: 7, of: 10 },
   L10: { kind: 'drill', drill: 'counter', n: 8, of: 10 },
-  L11: { kind: 'none' },
+  L11: { kind: 'scenes' },
   L12: { kind: 'drill', drill: 'mulligan', n: 8, of: 10, perArchetype: 2 },
   L13: { kind: 'none' },
-  L14: { kind: 'none' },
+  L14: { kind: 'scenes' },
   L15: { kind: 'drill', drill: 'lethal', n: 8, of: 10 },
-  L16: { kind: 'none' },
-  L17: { kind: 'none' },
-  L18: { kind: 'none' },
+  L16: { kind: 'scenes' },
+  L17: { kind: 'scenes' },
+  L18: { kind: 'scenes' },
   L19: { kind: 'none' },
-  L20: { kind: 'none' },
-  L21: { kind: 'none' },
+  L20: { kind: 'scenes' },
+  L21: { kind: 'scenes' },
   L22: { kind: 'none' },
   L23: { kind: 'none' },
   L24: { kind: 'none' },
-  L25: { kind: 'none' },
-  L26: { kind: 'none' },
-  L27: { kind: 'none' },
+  L25: { kind: 'scenes' },
+  L26: { kind: 'scenes' },
+  L27: { kind: 'scenes' },
 };
 
 /** `L10-counter-or-take` or `L10` to `L10`. */

@@ -11,7 +11,6 @@ import { Footer } from '../Footer.tsx';
 import { Header } from '../Header.tsx';
 import { navigate } from '../router.tsx';
 import { Game } from '../play/game/Game.tsx';
-import { SectionButton } from '../play/rail/Rail.tsx';
 import { loadCards } from '../play/setup/decks.ts';
 import { loadProfile, saveProfile } from '../play/coach/profile.ts';
 import { ST21_MAIN, ST22_MAIN, ST21_LEADER, ST22_LEADER } from './decks.ts';
@@ -21,22 +20,11 @@ import { download, exportName, minutesWords, timingStore, toCsv, toJson } from '
 import { loadProgress, STEP_COUNT, TUTORIAL_LESSONS } from './progress.ts';
 import { TUTORIAL_ZONES, type TutorialZone } from './types.ts';
 import { CONTENT_META } from './copy.ts';
+import { Step, useGuide, useKeyboard, useStepFocus } from '../guide/Guide.tsx';
 import { RuleLink } from '../rules/RuleLink.tsx';
 import '../play/play.css';
 import { Confetti } from '../shell/Confetti.tsx';
 import './tutorial.css';
-
-const ZONE_NAMES: Record<TutorialZone, string> = {
-  leader: 'Leader',
-  characters: 'Characters',
-  stage: 'Stage',
-  life: 'Life',
-  deck: 'Deck',
-  trash: 'Trash',
-  donDeck: 'DON!! deck',
-  costArea: 'Cost area',
-  hand: 'Hand',
-};
 
 /** Every card id the eight scenarios and the two decks name. */
 function wantedIds(): string[] {
@@ -181,15 +169,16 @@ function Run({ runner }: { runner: TutorialRunner }) {
     navigate('/');
   };
 
+  const guide = useGuide(() => <StepCard runner={runner} onLeave={leave} />);
   if (runner.phase === 'complete') return <Completion runner={runner} />;
   return (
     <Game
       key={`${runner.step.id}:${runner.attempt}`}
       ctl={runner.ctl}
       onNewGame={leave}
-      onRematch={leave}
+      onRematch={() => runner.again()}
       onHome={leave}
-      tutorialSlot={<StepCard runner={runner} onLeave={leave} />}
+      guide={guide}
     />
   );
 }
@@ -254,19 +243,9 @@ function StepCard({ runner, onLeave }: { runner: TutorialRunner; onLeave: () => 
   const nextRef = useRef<HTMLButtonElement>(null);
   useLit(runner, view);
 
-  // Focus lands on the step text when a step starts (and on "Read again"), after the board mounts.
-  const focusKey = `${runner.focusSignal}:${runner.readSignal}`;
-  useEffect(() => {
-    const t = setTimeout(() => textRef.current?.focus(), 150);
-    return () => clearTimeout(t);
-  }, [focusKey]);
-  // When the step is done, "Next" takes focus so Enter goes on (flows F2 step 1).
+  // The focus is on the step's words as it starts (and on "Read again"), then on "Next" (flows F2).
   const done = runner.phase === 'done';
-  useEffect(() => {
-    if (!done) return;
-    const t = setTimeout(() => nextRef.current?.focus(), 80);
-    return () => clearTimeout(t);
-  }, [done, runner.attempt]);
+  useStepFocus(textRef, nextRef, `${runner.focusSignal}:${runner.readSignal}`, done);
 
   // The "Not yet…" line clears when the player's next action is accepted.
   const actions = runner.ctl.session.actionCount;
@@ -274,134 +253,68 @@ function StepCard({ runner, onLeave }: { runner: TutorialRunner; onLeave: () => 
     runner.settle(actions);
   });
 
-  const keys = runner.keys();
-  const visiting = !!step.visit;
-  // Minimized to its title and "Do this"; the next step opens again.
-  const stepKey = `${step.id}|${runner.attempt}`;
-  const [minAt, setMinAt] = useState<string | null>(null);
-  const small = minAt === stepKey && !done;
+  const keys = useKeyboard();
   return (
-    <section
-      className="tut-card"
-      aria-label="Tutorial"
-      data-testid="tutorial-card"
-      data-step={step.id}
-      data-done={done ? '' : undefined}
-      data-min={small ? '' : undefined}
-    >
-      <SectionButton
-        name="tutorial step"
-        open={!small}
-        onClick={() => setMinAt(small ? null : stepKey)}
-      />
-      {/* Where you are in the eight steps (the heading says it in words). */}
-      <ol className="tut-steps" aria-hidden="true" data-fold="">
-        {Array.from({ length: STEP_COUNT }, (_, i) => (
-          <li
-            key={i}
-            data-state={
-              i < runner.index || (i === runner.index && done)
-                ? 'done'
-                : i === runner.index
-                  ? 'now'
-                  : 'todo'
-            }
-          />
-        ))}
-      </ol>
-      {/* A big, brief "well done" over the board when a step is completed: decoration, drawn only
-          when Effects is Full and motion is not reduced; the words below are what is announced. */}
-      {done && (
-        <div className="tut-burst" aria-hidden="true" key={`${step.id}|${runner.attempt}`}>
-          {/* The words are drawn by the stylesheet: decoration, not page text. */}
-          <span className="tut-burst-mark" data-t="✓" />
-          <span className="tut-burst-text" data-t={runner.isLast ? 'You won!' : 'Nicely done!'} />
-        </div>
-      )}
-      <div
-        id="tutorial-text"
-        className="tut-text"
-        ref={textRef}
-        tabIndex={-1}
-        role="group"
-        aria-labelledby="tut-title"
-      >
-        <h3 id="tut-title">
-          Step {runner.index + 1} of {STEP_COUNT}: {step.title}
-        </h3>
-        <p className="tut-intro" data-fold="">
-          {runner.text('intro')}
-        </p>
-        {done ? (
-          <>
-            <p className="tut-success" aria-hidden="true">
-              <span className="tut-success-mark">✓</span> Step complete
-            </p>
-            <p className="tut-notice good" data-testid="tutorial-done">
-              {runner.text('done')}
-            </p>
-          </>
-        ) : (
-          <p className="tut-prompt">
-            <b>Do this:</b> {runner.text('prompt')} <span className="tut-keys">{keys}</span>
-          </p>
-        )}
-      </div>
-      {visiting && (
-        <ul className="tut-zones" aria-label="Zones visited">
-          {TUTORIAL_ZONES.map((z) => (
-            <li key={z} data-visited={runner.visited.has(z) ? '' : undefined}>
-              {runner.visited.has(z) ? '✓ ' : '○ '}
-              {ZONE_NAMES[z]}
-              <span className="sr-only">{runner.visited.has(z) ? ', visited' : ', not yet'}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {!done && visiting && runner.lastZone && (
-        <p className="tut-notice good" data-testid="tutorial-zone-line">
-          {runner.zoneLine()}
-        </p>
-      )}
-      {!done && runner.notice && (
-        <p className="tut-notice" data-testid="tutorial-notice">
-          {runner.notice}
-        </p>
-      )}
-      {runner.rule() && (
-        <p className="tut-rule" data-fold="">
+    <Step
+      label="Tutorial"
+      title={step.title}
+      titleId="tut-title"
+      textId="tutorial-text"
+      textRef={textRef}
+      pips={{ n: STEP_COUNT, at: runner.index, done }}
+      attrs={{
+        'data-testid': 'tutorial-card',
+        'data-step': step.id,
+        'data-done': done ? '' : undefined,
+      }}
+      more={<p>{runner.text('intro')}</p>}
+      prompt={
+        <>
+          {step.visit && runner.lastZone ? (
+            <span data-testid="tutorial-zone-line">{runner.zoneLine()}</span>
+          ) : (
+            runner.text('prompt')
+          )}
+          {step.visit && (
+            <span className="keys">
+              {runner.visited.size} of {step.visit.length} found
+            </span>
+          )}
+          {keys && <span className="keys">{runner.keys()}</span>}
+        </>
+      }
+      notice={runner.notice}
+      noticeId="tutorial-notice"
+      good={done ? runner.text('done') : null}
+      goodId="tutorial-done"
+      burst={done ? (runner.isLast ? 'You won!' : 'Nice!') : null}
+      after={
+        runner.rule() ? (
           <TutorialRule rule={runner.rule()} onOpen={() => runner.explained()} />
-        </p>
-      )}
-      <div className="tut-actions">
-        <button type="button" className="btn small" onClick={() => runner.readAgain()}>
-          Read again
-        </button>
-        <button
-          type="button"
-          className="btn small"
-          disabled={runner.index === 0}
-          onClick={() => runner.back()}
-        >
-          Back
-        </button>
-        <span className="grow" />
-        {done && (
+        ) : null
+      }
+      next={
+        done && (
           <button
             type="button"
-            className="btn small primary"
+            className="btn primary"
             ref={nextRef}
             data-testid="tutorial-next"
             onClick={() => runner.next()}
           >
-            {runner.isLast ? 'Finish' : 'Next'} <kbd aria-hidden="true">Enter</kbd>
+            {runner.isLast ? 'Finish' : 'Next'}
           </button>
-        )}
-        <button type="button" className="btn small" onClick={onLeave}>
-          Leave tutorial
-        </button>
-      </div>
-    </section>
+        )
+      }
+      actions={
+        runner.index > 0 && (
+          <button type="button" className="btn small" onClick={() => runner.back()}>
+            Back
+          </button>
+        )
+      }
+      leave={{ label: 'Leave tutorial', onClick: onLeave }}
+    />
   );
 }
 

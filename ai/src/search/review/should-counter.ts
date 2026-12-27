@@ -292,7 +292,8 @@ export function explainShouldCounter(
     .map((a) => ({
       ...a,
       name: a.leader ? 'their Leader' : nameOf(cards, a.card),
-      stop: a.power - defence + 1000,
+      // An attack that already falls short needs nothing.
+      stop: Math.max(0, a.power - defence + 1000),
     }))
     .sort((a, b) => a.power - b.power);
   const hc = handCounter(m, me, cards);

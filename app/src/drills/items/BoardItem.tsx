@@ -15,6 +15,7 @@ import type { DrillAi } from '../load.ts';
 import type { DrillEntry } from '../session.ts';
 import type { ItemTimer } from '../timer.ts';
 import type { BoardItem } from '../types.ts';
+import { useGuide } from '../../guide/Guide.tsx';
 import { ItemBar } from '../ItemBar.tsx';
 
 export type BoardOutcome = 'solved' | 'failed';
@@ -150,6 +151,8 @@ export function BoardItemScreen({
     return () => window.removeEventListener('keydown', onKey);
   }, [declare]);
 
+  const guide = useGuide(() => slot());
+
   if (error)
     return (
       <main className="page page-full drill" id="main" aria-labelledby="page-title">
@@ -181,7 +184,7 @@ export function BoardItemScreen({
       </main>
     );
 
-  const slot: ReactNode = (
+  const slot = (): ReactNode => (
     <div className="drill-slot" data-testid="drill-slot">
       <p className="drill-prompt" id="drill-prompt">
         <b>{PROMPT[item.drill]}</b>
@@ -219,7 +222,7 @@ export function BoardItemScreen({
       onHome={onLeave}
       onNewGame={onLeave}
       onRematch={onLeave}
-      drillSlot={slot}
+      guide={guide}
     />
   );
 }

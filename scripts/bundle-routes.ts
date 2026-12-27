@@ -42,6 +42,7 @@ export const ROUTE_LABELS: Record<string, string> = {
   'src/progress/ProgressRoute.tsx': 'Progress',
   'src/train/TrainRoute.tsx': 'Train',
   'src/lines/LineRoute.tsx': 'Train lesson',
+  'src/lessons/SceneRoute.tsx': 'Lesson scenes',
   'src/sealed/SealedRoute.tsx': 'Sealed',
   'src/watch/WatchRoute.tsx': 'Watch',
   'src/friends/FriendsRoute.tsx': 'Friends',

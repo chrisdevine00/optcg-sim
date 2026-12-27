@@ -114,6 +114,20 @@ export function nextUnfinished(input: DeriveInput, skip: readonly LessonCode[] =
   return LESSONS.filter((l) => !skip.includes(l.code) && !isDone(lessonInfo(l.code, input).status));
 }
 
+/** The lesson last played and not finished: what "Continue" goes back to. */
+export function startedLesson(input: DeriveInput): Lesson | null {
+  const played = Object.entries(input.progress.scenes ?? {}).sort(([, a], [, b]) =>
+    a < b ? 1 : -1,
+  );
+  for (const [id] of played) {
+    const code = id.split('/')[0]!;
+    const info = lessonInfo(code, input);
+    if (info.scenes && info.scenes.done < info.scenes.of && !isDone(info.status))
+      return lessonOf(code) ?? null;
+  }
+  return null;
+}
+
 interface Scored {
   concept: string;
   lesson: LessonCode;
@@ -151,7 +165,7 @@ export function recommend(
       title: l.title,
       concept: null,
       score: 0,
-      reason: `Next in the course after ${first?.code ?? 'this'}.`,
+      reason: `Next in the course after ${first?.title ?? 'this'}.`,
     }));
     if (!first)
       return {
@@ -169,7 +183,7 @@ export function recommend(
       lesson: first.code,
       lessonId: first.id,
       title: first.title,
-      reason: `${why} next in the course is ${first.code}.`,
+      reason: `${why} next in the course is ${first.title}.`,
       supporting: [],
       others,
       reviewed: window.length,
@@ -236,7 +250,11 @@ export function recommend(
       flags: s.flags,
       severe: s.severe,
       span: s.span,
-      drillClause: isDrillRule(rule) ? drillClause(rule, info.last) : 'Lesson only: no drill yet.',
+      drillClause: isDrillRule(rule)
+        ? drillClause(rule, info.last)
+        : info.scenes
+          ? `You have played ${info.scenes.done} of its ${info.scenes.of} scenes.`
+          : '',
       underExit,
     });
   }
@@ -249,7 +267,6 @@ export function recommend(
     return course(`No flags to work on in your last ${plural(window.length, 'reviewed game')}:`);
 
   const reasonOf = (s: Scored): string => {
-    const lesson = lessonOf(s.lesson)!;
     const rule = lessonInfo(s.lesson, input).rule;
     const flagPart =
       s.flags > 0
@@ -259,9 +276,9 @@ export function recommend(
     const drillPart = s.drillClause;
     const under =
       s.flags === 0 && s.underExit && isDrillRule(rule)
-        ? ` That is under the ${ruleWords(rule)} to pass ${lesson.code}.`
+        ? ` That is under the ${ruleWords(rule)} to pass the lesson.`
         : '';
-    return `${flagPart}${drillPart}${under}`;
+    return `${flagPart}${drillPart}${under}`.trim();
   };
   const top = picks[0]!;
   const lesson = lessonOf(top.lesson)!;
