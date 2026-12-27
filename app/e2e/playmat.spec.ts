@@ -48,6 +48,19 @@ const settledButton = (page: Page, name: string) =>
   page.locator('.bar-btns button:not([data-waits])', { hasText: name });
 const label = (page: Page) => page.locator('.bar-label');
 
+/** The bar's sheet, once it has faded in or out, and whether the attack's line is under the bar. */
+const sheet = async (page: Page) => {
+  await page.waitForTimeout(400);
+  return page.evaluate(() => {
+    const z = (s: string) => Number(getComputedStyle(document.querySelector(s)!).zIndex);
+    const line = document.querySelector('.attack-arrow') ? '.attack-arrow' : '.drag-aim';
+    return {
+      shown: getComputedStyle(document.querySelector('.mat-bar')!, '::before').opacity,
+      arrowUnder: z(line) < z('.mat-bar'),
+    };
+  });
+};
+
 test.describe.configure({ mode: 'parallel' });
 test.beforeEach(({ page: _page }, info) => {
   test.skip(info.project.name !== '720p', 'sets its own sizes: one run is enough');
@@ -112,6 +125,7 @@ for (const [name, size] of SCREENS) {
       const to = mid(await box(page.locator(THEIR_LEADER)));
       const d = await drag(page, from);
       await expect(page.locator('.drag-aim')).toHaveCount(1);
+      expect(await sheet(page)).toEqual({ shown: '1', arrowUnder: true });
       await d.to(to);
       await expect(page.getByTestId('battle-number')).toHaveText('+0');
       await d.up();
@@ -132,6 +146,8 @@ for (const [name, size] of SCREENS) {
       const number = page.getByTestId('battle-number');
       await expect(number).toHaveText('−3000');
       await expect(page.locator('.attack-arrow')).toHaveCount(1);
+      // The bar is a raised sheet over the arrow, which shows through it a little.
+      expect(await sheet(page)).toEqual({ shown: '1', arrowUnder: true });
       const buttons = page.locator('.bar-btns button');
       await expect(buttons).toHaveText(['Take the hit']);
       // A Counter, twice over: added, and taken back.

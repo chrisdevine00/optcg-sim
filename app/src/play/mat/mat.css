@@ -752,6 +752,27 @@
 .mat-bar .bar-btns {
   margin-right: 46px;
 }
+/* While an attack's line crosses it, the bar is a raised sheet over the line, which still shows
+   through a little (owner, 2026-12-27). At rest it has no fill. */
+.mat-bar::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -3px -12px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-surface-2) 78%, transparent);
+  box-shadow: var(--elev-3);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-base);
+}
+.board:has(.attack-arrow, .drag-aim) ~ .mat-bar::before {
+  opacity: 1;
+}
+.mat-bar.phone::before {
+  inset: -3px -5px;
+}
 .bar-turn {
   flex: none;
   min-width: 118px;
@@ -825,16 +846,9 @@
   align-items: center;
   gap: 12px;
 }
-/* (The attack line passes behind the words: a rim of the mat's own color keeps them readable.) */
 .bar-text {
   min-width: 0;
   margin: 0;
-  text-shadow:
-    0 0 2px var(--color-mat),
-    0 0 2px var(--color-mat),
-    0 0 4px var(--color-mat),
-    0 0 4px var(--color-mat),
-    0 0 6px var(--color-mat);
 }
 .bar-words {
   display: -webkit-box;
@@ -878,12 +892,6 @@
   font: 800 36px/40px var(--font-num);
   font-feature-settings: var(--font-num-features);
   letter-spacing: -0.02em;
-}
-/* (The attack's line may pass under the words.) */
-.bar-say {
-  text-shadow:
-    0 0 3px var(--color-mat),
-    0 0 6px var(--color-mat);
 }
 .bar-num.bad {
   color: var(--color-danger-text);

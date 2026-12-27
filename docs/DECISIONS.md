@@ -2,6 +2,15 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-27 — The bar is raised over an attack's arrow; the card detail is resized by its corners
+
+- **Context:** the owner's review of the live redesign. The attack arrow ran across the words in the mat's bar. The kept card detail had one size, and its text scrolled in a box of its own.
+- **Decision, the bar:** while an attack's line is drawn, or pulled by a drag, the bar is a raised sheet (outline, shadow, 78% fill) over the line, which shows through it a little. At rest it has no fill, as decided on 2026-12-26.
+- **Decision, the detail:** on both boards, any corner of a kept detail can be pulled (`play/game/dockSize.ts`); the scan and the words grow with it. A button in its title bar does the same without dragging (WCAG 2.5.7). This replaces "never over the board" (2026-12-09) for a detail the player has made bigger, and only for it. The size is kept until the page is left. A new question brings the box back within its usual place, so that it never covers the buttons that answer.
+- **Decision, scrolling:** everything under the detail's title bar scrolls as one; the close button stays.
+- **Decision, size:** the Play route's cap goes from 225 to 227 KB. It measures 225.1 KB here with the resizing, and GitHub measures up to 0.4 KB more.
+- **Rejected:** a sheet under the bar at all times (the owner chose no fill); resizing the passing preview (it takes no pointer).
+
 ## 2026-12-27 — The Play route's cap goes to 225 KB, for the playmat redesign
 
 - **Context:** the redesign was merged and passed CI on `main`, but its deploy failed (run 52092539333): the Play route measured 224.6 KB gzip on GitHub against its cap of 224 KB, and 224.2 KB here. The last size measured before the merge, 223.2 KB, was of an earlier build. CI does not run `check:bundle`; only Deploy and Perf do.
