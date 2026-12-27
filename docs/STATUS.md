@@ -13,6 +13,8 @@ The mat drawn again from the owner's design round: one bar between the two sides
 
 **Project-wide:** black instead of navy, Phosphor icons, thinner outlines (1.5 px playable, 2.5 px selected), outlined buttons for deciding and gold for going on, the numbered cost die, frost on cards that do not refresh, three dots for the menu, the attack line, the ending screen.
 
+**Tests:** the full unit suite before the last engine change, 59,784 tests passed, 0 failed (CI runs it again on the last commit); the playmat specs, 29 of 29; the friend pages' mat tests; Safari's engine on an emulated iPad, 4 of 4. In the iOS Simulator, in real Safari on an iPhone 17 Pro and an iPad Pro 11-inch: layout, playing by drag, giving DON!!, attacking by drag, turning mid-attack. The visual baselines were remade on Linux (run 52069789068) and all 36 read: every image changed with the black theme, and screens 20 and 21 (the phone) are new.
+
 **Open:**
 - [ ] The owner's look on a real iPad and iPhone.
 - [ ] The normal board still shows a changed power as a side tag with ▲/▼, not the mat's number on the card.
