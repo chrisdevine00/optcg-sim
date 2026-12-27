@@ -14,6 +14,7 @@ import { buildExamples, LESSON_EXAMPLES, render } from '../../scripts/lesson-exa
 import { EXAMPLE_LESSONS, examplesFor } from '../src/learn/examples.ts';
 import { demosForLesson, lessonOfPath, ruleRefs } from '../src/learn/LessonRoute.tsx';
 import { drillWords, FACES, nextAct } from '../src/learn/course.ts';
+import { loadFaces } from '../src/learn/LessonArt.tsx';
 import { nextUp, Row, stagesOf, stageTitle } from '../src/learn/LearnRoute.tsx';
 import { SCENE_IDS } from '../src/lessons/ids.ts';
 import { recommend } from '../src/progress/recommend.ts';
@@ -32,6 +33,25 @@ const text = (html: string) =>
     .replace(/&#x27;/g, "'")
     .replace(/\s+/g, ' ')
     .trim();
+
+describe('the lessons’ cards', () => {
+  it('load, every one, from their own sets', async () => {
+    const faces = await loadFaces();
+    for (const [code, f] of Object.entries(FACES)) expect(faces.has(f.card), code).toBe(true);
+  });
+});
+
+describe('a lesson half played', () => {
+  it('is what both Learn and Progress say to go on with', () => {
+    const input = inputOf([]);
+    input.progress.scenes = { 'L04/ties': iso(1) };
+    const rec = recommend(input, NOW);
+    expect(rec.lesson).toBe('L04');
+    expect(rec.reason).toBe('Not enough games yet: you have started Battle basics.');
+    expect(rec.others.map((o) => o.lesson)).toEqual(['L01', 'L02']);
+    expect(nextUp(input, rec, null)!.lesson.code).toBe('L04');
+  });
+});
 
 describe('worked examples', () => {
   it('are the committed JSON: regenerating from explanations.md gives the same bytes', async () => {

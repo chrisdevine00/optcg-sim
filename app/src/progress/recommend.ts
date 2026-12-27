@@ -157,16 +157,23 @@ export function recommend(
   const window = reviewedAll.slice(0, WINDOW);
 
   const course = (why: string): Recommendation => {
+    // A lesson half played comes first, as on Learn.
+    const started = startedLesson(input);
     const open = nextUnfinished(input);
-    const first = open[0];
-    const others: Suggestion[] = open.slice(1, 3).map((l) => ({
-      lesson: l.code,
-      lessonId: l.id,
-      title: l.title,
-      concept: null,
-      score: 0,
-      reason: `Next in the course after ${first?.title ?? 'this'}.`,
-    }));
+    const first = started ?? open[0];
+    const others: Suggestion[] = open
+      .filter((l) => l !== first)
+      .slice(0, 2)
+      .map((l) => ({
+        lesson: l.code,
+        lessonId: l.id,
+        title: l.title,
+        concept: null,
+        score: 0,
+        reason: started
+          ? 'Next in the course.'
+          : `Next in the course after ${first?.title ?? 'this'}.`,
+      }));
     if (!first)
       return {
         kind: 'done',
@@ -183,7 +190,9 @@ export function recommend(
       lesson: first.code,
       lessonId: first.id,
       title: first.title,
-      reason: `${why} next in the course is ${first.title}.`,
+      reason: started
+        ? `${why} you have started ${first.title}.`
+        : `${why} next in the course is ${first.title}.`,
       supporting: [],
       others,
       reviewed: window.length,

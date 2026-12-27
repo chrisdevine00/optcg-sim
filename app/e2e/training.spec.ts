@@ -187,8 +187,9 @@ test('what was played is kept: after a reload, on the lesson, in Learn and in Pr
   await expect(scenes.nth(1)).not.toHaveAttribute('data-done', '');
   await page.reload();
   await expect(scenes.first()).toHaveAttribute('data-done', '');
-  // Learn offers to go on with it.
+  // Learn offers to go on with it, and every lesson has its card.
   await page.goto('./learn');
+  await expect(page.locator('.ln-art:empty')).toHaveCount(0);
   await expect(page.getByTestId('learn-next').getByRole('link')).toHaveAttribute(
     'href',
     /\/learn\/L04[^/]*\/play/,
@@ -198,6 +199,7 @@ test('what was played is kept: after a reload, on the lesson, in Learn and in Pr
   await expect(card(page)).toHaveAttribute('data-scene', 'L04/just-played', { timeout: 30_000 });
   await page.goto('./progress');
   await expect(page.getByText(/1 of 36 scenes/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Work on: Battle basics' })).toBeVisible();
 });
 
 test('from the keyboard: the words, the attack, and on', async ({ page }) => {
