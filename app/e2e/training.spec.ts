@@ -211,6 +211,8 @@ test('from the keyboard: the words, the attack, and on', async ({ page }) => {
   await expect(page.locator('#scene-text')).toBeFocused({ timeout: 5000 });
   await page.locator(mine).focus();
   await page.keyboard.press('a');
+  // The key moves the focus to the first target, a moment later.
+  await expect(page.locator(mine)).not.toBeFocused();
   await on(page, ELMY).focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('#confirm-attack')).toBeFocused();

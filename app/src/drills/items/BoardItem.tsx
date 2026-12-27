@@ -165,12 +165,21 @@ export function BoardItemScreen({
   );
   useEffect(() => {
     if (!ctl || item.drill !== 'counter') return;
-    const t = setTimeout(() => {
+    // The bar takes it a moment after the board is drawn: it is brought back in the same frame.
+    const until = performance.now() + 200;
+    let frame = 0;
+    const hold = () => {
       const kind = ctl.view().decision?.kind;
-      if (kind === 'block' || kind === 'counter')
+      const at = document.activeElement;
+      if (
+        (kind === 'block' || kind === 'counter') &&
+        (!at || at === document.body || at.closest('#decision'))
+      )
         document.getElementById('drill-prompt')?.focus({ preventScroll: true });
-    }, 60);
-    return () => clearTimeout(t);
+      if (performance.now() < until) frame = requestAnimationFrame(hold);
+    };
+    hold();
+    return () => cancelAnimationFrame(frame);
   }, [ctl, asked, item.drill]);
 
   const slot = (): ReactNode => (
