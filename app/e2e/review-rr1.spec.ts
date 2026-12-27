@@ -117,7 +117,8 @@ test('the hover preview is never a Tab stop, even when its text overflows', asyn
   await page.mouse.move(cb.x + cb.width / 2, cb.y + 10);
   const dock = page.locator('.dock:not(.pinned)');
   await expect(dock).toBeVisible({ timeout: 20_000 });
-  expect(await dock.evaluate((d) => d.scrollHeight > d.clientHeight)).toBe(true);
+  const inner = dock.locator('.dock-scroll');
+  expect(await inner.evaluate((d) => d.scrollHeight > d.clientHeight)).toBe(true);
   // The guard itself: Chrome's focusable-scroller rule does not fire in every layout here (it did on
   // Linux CI), so the attribute that rules it out is checked directly as well.
   await expect(dock).toHaveAttribute('tabindex', '-1');

@@ -156,6 +156,11 @@ export class Player {
     await page.close();
     return found;
   }
+  /** Away from the ending screen, which lies over the board and its buttons. */
+  async toBoard(): Promise<void> {
+    await this.button('Return to board').click();
+    await expect(this.page.getByTestId('ending')).toHaveCount(0);
+  }
   /** The board is there. */
   playing = () => expect(this.page.locator('#decision')).toBeVisible();
 
@@ -196,6 +201,8 @@ export class Player {
         await this.twoFrames();
         const shown = await this.decision().getAttribute('data-kind');
         const kind = this.toMove ? this.now!.snapshot.view.decision!.kind : 'waiting';
+        // The mat's buttons take no tap in their first moment, in place of the ones before.
+        if (await this.page.locator('#decision [data-waits]').count()) return false;
         return !this.unanswered && shown === (this.over ? 'over' : kind);
       }, QUICKLY)
       .toBe(true);
@@ -208,7 +215,7 @@ export class Player {
 
   async look(): Promise<void> {
     await this.drawn();
-    await expect(this.page.locator('.mat-plate')).toHaveCount(this.mat ? 1 : 0);
+    await expect(this.page.locator('.mat-bar')).toHaveCount(this.mat ? 1 : 0);
     const after = this.frames.length;
     this.looks.push({ after, html: await this.page.content() });
   }
@@ -235,11 +242,10 @@ export class Player {
         await this.mainPhase();
         break;
       case 'counter':
-        if (await this.counter()) break;
-        await press('take-hit');
+        if (!(await this.counter())) await this.takeHit();
         break;
       case 'block':
-        await press('take-hit');
+        await this.takeHit();
         break;
       case 'trigger':
         await press('trigger-hand');
@@ -251,6 +257,11 @@ export class Player {
         await this.choose();
         break;
       case 'order': {
+        // The mat asks for the order all at once, or which is first in words.
+        if (this.mat) {
+          await page.locator('#order-keep, #option-0').first().click();
+          break;
+        }
         const sheet = page.locator('#decision.sheet .bc').first();
         await ((await sheet.count()) ? this.card(sheet) : press('order-0'));
         break;
@@ -270,17 +281,32 @@ export class Player {
     await card.click({ position: { x: at.x - box.x, y: at.y - box.y } });
   }
 
+  private async takeHit(): Promise<void> {
+    await this.page.locator('#take-hit').click();
+    if (!this.mat) return;
+    // The one that loses the game is asked about once more.
+    await this.twoFrames();
+    const sure = this.page.locator('#take-hit-sure');
+    if (await sure.count()) await this.page.locator('#take-hit-sure:not([data-waits])').click();
+  }
+
   /** On the mat the cards themselves are picked, on the board or in the sheet. */
   private async chooseOnMat(): Promise<void> {
-    const prompt = this.page.locator('#decision.floating');
-    const cards = this.page.locator('.bc[data-glyph="target"]:not(.selected)');
-    const words = prompt.locator('.opts .opt:not([aria-disabled="true"])');
-    const ready = prompt.locator('#choose-done:not([aria-disabled="true"])');
+    const cards = this.page.locator(
+      '.mat .bc[data-glyph="target"]:not(.selected), .mat-tray .legal:not(.selected)',
+    );
+    const words = this.page.locator('[id^="option-"]');
+    const done = this.page.locator('#choose-done');
+    const ready = this.page.locator('#choose-done:not([aria-disabled="true"])');
     await expect(cards.or(words).or(ready).first()).toBeVisible();
-    if (!(await prompt.locator('#choose-done').count())) return words.first().click();
+    // A named option is an answer by itself.
+    if (await words.count()) return words.first().click();
+    // With one pick to make, the tap is the answer.
+    const sent = this.sent.length;
     while (!(await ready.count())) {
       await this.card(cards.first());
       await this.twoFrames();
+      if (this.sent.length > sent || !(await done.count())) return;
     }
     await ready.click();
   }
@@ -311,8 +337,9 @@ export class Player {
       await commit.click();
       return true;
     }
-    // An Event, which asks for more.
-    await this.page.keyboard.press('Escape');
+    // An Event, which asks for more. (On the mat Escape closes a card's preview first.)
+    if (this.mat) await this.page.locator('#cancel-btn').click();
+    else await this.page.keyboard.press('Escape');
     return false;
   }
 
@@ -328,6 +355,18 @@ export class Player {
       if (this.tried.has(handle)) continue;
       this.tried.add(handle);
       await this.card(card);
+      if (this.mat) {
+        // The bar has Play. One for no effect asks again in a dialog: it stays in the hand.
+        const sent = this.sent.length;
+        const button = page.locator('#play-btn:not([aria-disabled="true"])');
+        if (await button.count()) await button.click();
+        await this.twoFrames();
+        if (this.sent.length > sent) return;
+        await page.keyboard.press('Escape');
+        await this.twoFrames();
+        if (await page.locator('#cancel-btn').count()) await page.keyboard.press('Escape');
+        continue;
+      }
       const play = page.getByRole('menuitem', { name: /^Play/ });
       // One whose effect would do nothing asks for a second press: it stays in the hand.
       if ((await play.count()) && !/for no effect/.test((await play.textContent()) ?? ''))
@@ -349,14 +388,15 @@ export class Player {
     const attacker = page.locator('[data-glyph="attack"]').first();
     if (await attacker.count()) {
       await this.card(attacker);
-      await page.getByRole('menuitem', { name: /^Attack/ }).click();
+      // (On the mat a tap on it is enough.)
+      if (!this.mat) await page.getByRole('menuitem', { name: /^Attack/ }).click();
       // The Leader, or a rested Character where only those can be attacked.
       const leader = page.locator('[data-zone="opp-row"].bc-leader[data-glyph="target"]');
       const target = page.locator('[data-zone="opp-chars"][data-glyph="target"]').first();
       await this.card((await leader.count()) ? leader : target);
       return page.locator('#confirm-attack').click();
     }
-    await page.locator('#endturn-btn').click();
+    await page.locator('#endturn-btn:not([data-waits])').click();
   }
 }
 

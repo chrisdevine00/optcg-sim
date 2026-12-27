@@ -10,18 +10,24 @@
  * The card's moves are listed here too (owner, 2026-12-05; until then they were on its action bar
  * only, board.md PD-9): the same list the bar shows (`moves.ts`). In a passing preview they are
  * words, since it takes no pointer; in one that stays they are buttons.
+ *
+ * One that stays can be made bigger by its corners (owner, 2026-12-27; dockSize.ts), or by a button in
+ * its title bar, and everything under that bar scrolls as one.
  */
 import {
   useEffect,
   useLayoutEffect,
   useRef,
+  useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type RefObject,
 } from 'react';
 import { automation } from '@optcg/cards';
 import { CardFace } from '../../art/index.ts';
+import { Icon } from '../../art/Icon.tsx';
 import { SCRIPTED } from '../../cards/scripts.ts';
 import type { Rect } from '../board/layout.ts';
+import { CORNERS, fill, placed, pulled, type Corner } from './dockSize.ts';
 import type { CardMove } from './moves.ts';
 import { SectionButton } from '../rail/Rail.tsx';
 import { num } from './text.ts';
@@ -246,6 +252,9 @@ export function DockBody({
   );
 }
 
+/** The size the player last gave it: the next card opens at it. */
+let lastSize: { w: number; h: number } | null = null;
+
 export function CardDock({
   g,
   handle,
@@ -280,6 +289,23 @@ export function CardDock({
 }) {
   const minimized = !!section?.minimized;
   const ref = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const pull = useRef<{ corner: Corner; from: Rect; x: number; y: number } | null>(null);
+  // Its own place holds until the game asks something, or the window changes: then the box keeps its
+  // size as far as its usual place allows, so that it never lies over a new question's buttons.
+  const page = g.L.mat?.page ?? { x: 0, y: 0, w: g.L.W, h: g.L.H };
+  const key = `${g.ctl.focusDecision} ${page.w} ${page.h}`;
+  const [own, setOwn] = useState<{ key: string; box: Rect } | null>(null);
+  const box =
+    !pinned || minimized
+      ? null
+      : own?.key === key
+        ? own.box
+        : lastSize && placed(lastSize, rect, page);
+  const resize = (to: Rect | null) => {
+    lastSize = to && { w: to.w, h: to.h };
+    setOwn(to && { key, box: to });
+  };
   const c = g.cardOf(handle);
   // A keyboard request moves focus to the close button, so the dialog's name and the card text
   // are read; a click never moves focus (the action bar or the card keeps it).
@@ -290,28 +316,32 @@ export function CardDock({
   });
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || !section || minimized) return;
+    const inner = scroller.current;
+    if (!el || !inner || !section || minimized || box) return;
     const measure = () =>
-      section.onWant(Math.ceil(el.scrollHeight + el.offsetHeight - el.clientHeight));
+      section.onWant(Math.ceil(inner.scrollHeight + el.offsetHeight - inner.clientHeight));
     measure();
     const ro = new ResizeObserver(measure);
-    for (const x of [el, ...el.children]) ro.observe(x);
+    for (const x of [el, ...inner.children]) ro.observe(x);
     return () => ro.disconnect();
   });
   if (!c?.card) return null;
   const card = c.card;
   // The art keeps 63:88 at every dock size (board.md §3.12, review M3-29).
   // Two fifths of the preview's width, which is the rail's: the facts beside it keep the rest.
-  const artW = Math.max(110, Math.min(240, Math.round(rect.w * 0.4)));
+  const { look, art: artW } = box
+    ? fill(box)
+    : { look: '', art: Math.max(110, Math.min(240, Math.round(rect.w * 0.4))) };
   return (
     <div
       ref={ref}
-      className={`dock ${pinned ? 'pinned' : ''} ${minimized ? 'min' : section && rect.h < 250 ? 'tight' : ''}`}
+      className={`dock ${pinned ? 'pinned' : ''} ${minimized ? 'min' : box ? look : section && rect.h < 250 ? 'tight' : ''}`}
       // As tall as the card's text needs, up to its place's height: a short card covers less.
-      style={{ left: rect.x, top: rect.y, width: rect.w, maxHeight: rect.h }}
-      // Chrome makes a scrolling box with nothing focusable inside a Tab stop of its own. When the
-      // card text overflows (wider fonts on Linux), the hover preview became one: an aria-hidden Tab
-      // stop the audit found "fully hidden" (2026-11-28, drill-don on CI). -1 keeps it out of the order.
+      style={
+        box
+          ? { left: box.x, top: box.y, width: box.w, height: box.h }
+          : { left: rect.x, top: rect.y, width: rect.w, maxHeight: rect.h }
+      }
       tabIndex={-1}
       // Passing (hover, focus): never a Tab stop (M3-30), nothing focusable inside, and
       // (pointer-events: none) it never takes a click from what is under it; Game.tsx keeps it open
@@ -343,6 +373,17 @@ export function CardDock({
           {section && (
             <SectionButton name="card details" open={!minimized} onClick={section.onMinimize} />
           )}
+          {!minimized && (
+            <button
+              type="button"
+              className="dock-btn"
+              aria-label={box ? 'Normal size' : 'Larger'}
+              title={box ? 'Normal size' : 'Larger'}
+              onClick={() => resize(box ? null : placed({ w: 720, h: 600 }, rect, page, page.h))}
+            >
+              <Icon name="corners" size={16} />
+            </button>
+          )}
           <button
             type="button"
             className="dock-btn dock-x dock-close"
@@ -359,15 +400,43 @@ export function CardDock({
           <span className="dock-bar-name">{card.name}</span>
         </div>
       )}
-      <DockBody
-        g={g}
-        handle={handle}
-        pinned={pinned}
-        minimized={minimized}
-        moves={moves}
-        artW={artW}
-        dock={ref}
-      />
+      {/* (No tabindex: a passing one is clipped, not scrolled, so no browser makes it a Tab stop, and
+          one that stays holds the card's text, which is one.) */}
+      <div ref={scroller} className="dock-scroll">
+        <DockBody
+          g={g}
+          handle={handle}
+          pinned={pinned}
+          minimized={minimized}
+          moves={moves}
+          artW={artW}
+          dock={ref}
+        />
+      </div>
+      {/* (For a pointer only: the button in the title bar does it for the keys.) */}
+      {pinned &&
+        !minimized &&
+        CORNERS.map((corner) => (
+          <div
+            key={corner}
+            className={`dock-corner ${corner}`}
+            aria-hidden="true"
+            onMouseDown={(e) => e.preventDefault()}
+            onPointerDown={(e) => {
+              if (e.button !== 0 || !e.isPrimary) return;
+              const { x, y, width: w, height: h } = ref.current!.getBoundingClientRect();
+              e.currentTarget.setPointerCapture(e.pointerId);
+              pull.current = { corner, from: { x, y, w, h }, x: e.clientX, y: e.clientY };
+            }}
+            onPointerMove={(e) => {
+              const p = pull.current;
+              if (p?.corner !== corner) return;
+              const [dx, dy] = [e.clientX - p.x, e.clientY - p.y];
+              if (dx || dy) resize(pulled(p.from, corner, dx, dy, page));
+            }}
+            onLostPointerCapture={() => (pull.current = null)}
+          />
+        ))}
     </div>
   );
 }
