@@ -113,6 +113,8 @@ for (const [name, size] of SCREENS.filter(([, s]) => s.width > 500))
     for (const s of ['.mat-bar', mine, theirs])
       expect(hit(at, await box(page.locator(s)))).toBe(false);
     await expect.poll(() => covered(page, words)).toEqual([]);
+    // Reading a card is no mistake.
+    await expect(page.getByTestId('scene-missed')).toHaveCount(0);
 
     await on(page, OARS).click();
     await expect(reader).toHaveAttribute('data-card', OARS);

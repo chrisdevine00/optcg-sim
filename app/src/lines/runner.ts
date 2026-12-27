@@ -232,7 +232,7 @@ export class LineRunner {
 
   private blocked(): void {
     const s = this.current;
-    if (!s || this.missed !== null) return;
+    if (!s?.blocked || this.missed !== null) return;
     this.notice = s.blocked;
     this.noticeAt = this.ctl.session.actionCount;
     this.ctl.announce(s.blocked);

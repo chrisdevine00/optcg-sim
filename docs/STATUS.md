@@ -14,7 +14,6 @@ The tutorial, lessons, drills, deck lines and "Show me" are played on the mat, w
 **Open:**
 - [ ] The owner's look on a real iPad and iPhone.
 - [ ] A drill's answer is still a page of its own, not on the mat.
-- [ ] When a scene ends, the mat's "End turn" and the guide's button are both gold.
 
 ## Playmat redesign (2026-12-27, on `main`)
 

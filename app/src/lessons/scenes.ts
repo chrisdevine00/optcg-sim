@@ -125,7 +125,8 @@ const scene = (p: Parts): Scene => ({
     {
       prompt: p.aim,
       why: p.tip,
-      blocked: 'That is not possible right now.',
+      // Every legal move is open, and a card may be tapped just to read it: nothing to say.
+      blocked: '',
       allowed: (a) => a.type !== 'concede',
       done: p.done,
     },
