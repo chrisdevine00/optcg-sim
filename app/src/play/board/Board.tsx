@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
+import { AttackArrow } from './AttackArrow.tsx';
 import type { Card } from '@optcg/cards';
 import type { PlayerId, ProjectedView, ViewCard } from '@optcg/engine';
 import { CardFace } from '../../art/index.ts';
@@ -821,6 +822,8 @@ export function Board({ rootRef, ...b }: BoardProps) {
   const oppBack = Math.min(L.card.w * 0.55, 46);
   const showN = Math.min(oppHand.length, 10);
 
+  const arrowFrom = b.arrow && pos.get(b.arrow.from);
+  const arrowTo = b.arrow && pos.get(b.arrow.to);
   return (
     <div
       ref={rootRef}
@@ -1148,15 +1151,31 @@ export function Board({ rootRef, ...b }: BoardProps) {
           {b.spreadBack.label}
         </button>
       )}
-      {b.arrow && <Arrow arrow={b.arrow} pos={pos} />}
+      {arrowFrom && arrowTo && (
+        <>
+          <AttackArrow
+            from={arrowFrom}
+            to={arrowTo}
+            aiming={b.arrow!.dashed}
+            w={L.boardW}
+            h={L.H}
+          />
+          {b.arrow!.label && (
+            <svg className="arrow" aria-hidden="true" width="100%" height="100%">
+              <text
+                className="arrow-label"
+                x={(arrowFrom.x + arrowFrom.w / 2 + arrowTo.x + arrowTo.w / 2) / 2 + 24}
+                y={(arrowFrom.y + arrowFrom.h / 2 + arrowTo.y + arrowTo.h / 2) / 2}
+              >
+                {b.arrow!.label}
+              </text>
+            </svg>
+          )}
+        </>
+      )}
       {b.overlay}
       {b.banner && (
-        <div
-          className="banner"
-          // (On the mat, clear of Rewind and End turn.)
-          style={rect(L.mat?.plate ?? L.mid)}
-          role="presentation"
-        >
+        <div className="banner" style={rect(L.mid)} role="presentation">
           {b.banner}
         </div>
       )}
@@ -1281,77 +1300,6 @@ function Step({ label, state, sep }: { label: string; state: string; sep: boolea
         {state === 'cur' && <span aria-hidden="true">▸ </span>}
         {label}
       </li>
-    </>
-  );
-}
-
-/** The attack arrow (board.md §3.10): attacker centre to a ⌖ in the lower half of the target. */
-function Arrow({
-  arrow,
-  pos,
-}: {
-  arrow: NonNullable<BoardProps['arrow']>;
-  pos: Map<string, Rect>;
-}) {
-  const a = pos.get(arrow.from);
-  const t = pos.get(arrow.to);
-  if (!a || !t) return null;
-  const x1 = a.x + a.w / 2;
-  const y1 = a.y + a.h / 2;
-  const x2 = t.x + t.w / 2;
-  // The ⌖ sits in the lower half of the art window, clear of the plates and the name (UX-R13).
-  const y2 = t.y + t.h * 0.45;
-  // The whole line draws over the cards, so the cards between the two never hide it (owner,
-  // 2026-11-30). It leaves from the attacker's edge, so the attacker's own values stay readable.
-  const ey = y1 < y2 ? t.y - 2 : t.y + t.h + 2;
-  const k = (ey - y1) / (y2 - y1 || 1);
-  const ex = x1 + (x2 - x1) * k;
-  const sy = y1 < y2 ? a.y + a.h + 2 : a.y - 2;
-  const ks = (sy - y1) / (y2 - y1 || 1);
-  const sx = x1 + (x2 - x1) * ks;
-  const len = Math.hypot(x2 - ex, y2 - ey) || 1;
-  const hx = x2 - ((x2 - ex) / len) * 13;
-  const hy = y2 - ((y2 - ey) / len) * 13;
-  const stroke = { stroke: 'var(--color-attack)', strokeWidth: 4 };
-  return (
-    <>
-      <svg className="arrow" aria-hidden="true" width="100%" height="100%">
-        <line
-          x1={sx}
-          y1={sy}
-          x2={ex}
-          y2={ey}
-          {...stroke}
-          strokeDasharray={arrow.dashed ? '10 8' : undefined}
-        />
-        {arrow.label && (
-          <text x={(sx + ex) / 2 + 8} y={(sy + ey) / 2} className="arrow-label">
-            {arrow.label}
-          </text>
-        )}
-      </svg>
-      <svg className="arrow top" aria-hidden="true" width="100%" height="100%">
-        <defs>
-          <marker
-            id="arrowhead"
-            viewBox="0 0 10 10"
-            refX="6"
-            refY="5"
-            markerWidth="5"
-            markerHeight="5"
-            orient="auto-start-reverse"
-          >
-            <path d="M0,0 L10,5 L0,10 z" fill="var(--color-attack)" />
-          </marker>
-        </defs>
-        <line x1={ex} y1={ey} x2={hx} y2={hy} {...stroke} markerEnd="url(#arrowhead)" />
-        <circle cx={x2} cy={y2} r={11} fill="none" stroke="var(--color-attack)" strokeWidth={2.5} />
-        <path
-          d={`M${x2 - 15},${y2} h8 M${x2 + 7},${y2} h8 M${x2},${y2 - 15} v8 M${x2},${y2 + 7} v8`}
-          stroke="var(--color-attack)"
-          strokeWidth={2}
-        />
-      </svg>
     </>
   );
 }

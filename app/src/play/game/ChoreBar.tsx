@@ -41,7 +41,7 @@ export function ChoreBar({
     float?.anchor ?? '',
     `${what}|${left}`,
     bounds,
-    '.actionbar, .mat-btn, .mat-last-row',
+    '.actionbar',
     true,
     float?.find,
   );

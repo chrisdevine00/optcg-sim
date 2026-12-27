@@ -86,21 +86,16 @@
 .mat-hold .chip {
   font-size: 16px;
 }
-.mat-hold-end {
-  order: 2;
-  color: var(--color-accent-text);
-  font-size: 16px;
+/* On a phone the words are under the scan. */
+.mat-hold.under {
+  font-size: 15px;
+  line-height: 21px;
 }
-
-/* A held card is never selected as text, and Safari offers nothing of its own for it. (Its buttons do
-   not take this from what they are in.) */
-.board.mat :is(.bc, .z.trash),
-.board.mat ~ .trash-viewer .trash-list :is(li, button),
-.board.mat ~ .decision :is(.bc, .life-face) {
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
+.mat-hold.under .dock-art {
+  left: 50%;
+  transform: translateX(-50%);
 }
-.board.mat ~ .trash-viewer .trash-list {
-  touch-action: pan-y;
+.mat-hold.under .dock-name {
+  font-size: 20px;
+  line-height: 24px;
 }

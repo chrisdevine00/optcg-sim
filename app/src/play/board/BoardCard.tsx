@@ -11,6 +11,7 @@
 import type { CSSProperties, KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import type { Card } from '@optcg/cards';
 import type { ViewCard } from '@optcg/engine';
+import { Icon } from '../../art/Icon.tsx';
 import { CardFace, useFaceMode } from '../../art/index.ts';
 import { num } from '../game/text.ts';
 
@@ -160,6 +161,7 @@ export function BoardCard(p: BoardCardProps) {
     p.legal ? 'legal' : '',
     p.subject && !p.legal ? 'subject' : '',
     p.pick ? 'pick' : '',
+    c.noRefresh && !inHand ? 'frozen' : '',
     p.selected ? 'selected' : '',
     p.dim ? 'dim' : '',
     p.acting ? 'acting' : '',
@@ -205,6 +207,17 @@ export function BoardCard(p: BoardCardProps) {
       )}
       <span className="bc-face" aria-hidden="true">
         {def ? <CardFace card={def} plates={false} /> : <span className="face back-face" />}
+        {/* Over a whole card's print: a changed cost as a die, and frost on one that does not refresh. */}
+        {clean && showStats && c.cost !== null && cDir && (
+          <span key={c.cost} className="mc-die num">
+            {Math.max(0, c.cost)}
+          </span>
+        )}
+        {c.noRefresh && !inHand && (
+          <span className="mc-frost">
+            <Icon name="snowflake" size="70%" />
+          </span>
+        )}
       </span>
       {showStats && c.cost !== null && (
         <span className={`bp cost ${cDir}`} aria-hidden="true">
@@ -270,12 +283,6 @@ export function BoardCard(p: BoardCardProps) {
             <span key={c.power} className={`tg pow ${pDir}`}>
               {num(c.power)}
               {pDir === 'buff' ? '▲' : '▼'}
-            </span>
-          )}
-          {c.cost !== null && cDir && (
-            <span className={`tg cost ${cDir}`}>
-              cost {Math.max(0, c.cost)}
-              {cDir === 'buff' ? '▲' : '▼'}
             </span>
           )}
           {c.don > 0 && (

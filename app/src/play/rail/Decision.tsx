@@ -222,9 +222,7 @@ export function DecisionPanel({
     `${content.title}|${g.staging.blocker ?? ''}|${g.staging.counters.length}|${g.picks.length}`,
     boundsOf(g.L),
     // Never over a card's own bar, nor the midline's last move and buttons where they are on the board.
-    ['.actionbar', plate && '.mat-btn, .mat-last-row, .spread-back, .hand-out', float?.avoid]
-      .filter(Boolean)
-      .join(', '),
+    ['.actionbar', float?.avoid].filter(Boolean).join(', '),
     true,
     float?.find,
   );
@@ -1178,6 +1176,8 @@ export function donIntent(target: string): string {
   lastDon.at = now;
   return lastDon.id;
 }
+/** Some DON!! were given since giving began: what ends it is Done, not Cancel. */
+export const donGiven = (): boolean => lastDon !== null;
 export function resetDonIntent() {
   lastDon = null;
 }
@@ -2027,27 +2027,29 @@ function triggerContent(g: G): Content {
 // Picks: multi-select with a running count and one commit (flows F8a, accessibility §3.8)
 // ---------------------------------------------------------------------------------------------
 
+export function optionLabel(g: G, a: Extract<Action, { type: 'pick' }>): string {
+  const c = a.choice;
+  if (typeof c === 'string') return g.nameOf(c);
+  if ('option' in c)
+    return g.view.decision?.options?.find((o) => o.id === c.option)?.label ?? c.option;
+  const don = g.view.don[g.me];
+  if (c.from === 'costActive') return `Active DON!! in your cost area (${don.active})`;
+  if (c.from === 'costRested') return `Rested DON!! in your cost area (${don.rested})`;
+  const holder = g.cardOf(c.card);
+  const given = findCard(g, c.card)?.don ?? 0;
+  const who = holder?.zone === 'leader' ? 'your Leader' : `your ${g.nameOf(c.card)}`;
+  const warn =
+    g.view.battle && (g.view.battle.attacker === c.card || g.view.battle.target === c.card)
+      ? ` · lowers its power in this battle${g.view.turn.activePlayer === g.me ? '' : ' next turn'}`
+      : '';
+  return `DON!! given to ${who} (${given})${warn}`;
+}
+
 /** A choice whose candidates are not cards (modes, top or bottom, DON!! by location): one click each. */
 function optionChoice(g: G): Content | null {
   const d = g.view.decision!;
   const picks = [...g.legal.picks.entries()];
   if (picks.length === 0 || picks.every(([, a]) => typeof a.choice === 'string')) return null;
-  const label = (a: Extract<Action, { type: 'pick' }>): string => {
-    const c = a.choice;
-    if (typeof c === 'string') return g.nameOf(c);
-    if ('option' in c) return d.options?.find((o) => o.id === c.option)?.label ?? c.option;
-    const don = g.view.don[g.me];
-    if (c.from === 'costActive') return `Active DON!! in your cost area (${don.active})`;
-    if (c.from === 'costRested') return `Rested DON!! in your cost area (${don.rested})`;
-    const holder = g.cardOf(c.card);
-    const given = findCard(g, c.card)?.don ?? 0;
-    const who = holder?.zone === 'leader' ? 'your Leader' : `your ${g.nameOf(c.card)}`;
-    const warn =
-      g.view.battle && (g.view.battle.attacker === c.card || g.view.battle.target === c.card)
-        ? ` · lowers its power in this battle${g.view.turn.activePlayer === g.me ? '' : ' next turn'}`
-        : '';
-    return `DON!! given to ${who} (${given})${warn}`;
-  };
   return {
     title: d.purpose === 'mode' ? 'Choose one' : 'Choose',
     tall: true,
@@ -2062,7 +2064,7 @@ function optionChoice(g: G): Content | null {
         <div className="opts col" role="group" aria-label="Options">
           {picks.map(([k, a]) => (
             <button key={k} type="button" className="opt" onClick={() => g.act(a)}>
-              {label(a)}
+              {optionLabel(g, a)}
             </button>
           ))}
         </div>
