@@ -89,6 +89,7 @@ export function extras(
   cannotAttack?: true;
   attackCost?: { text: string; hand: number };
   negated?: true;
+  noRefresh?: true;
 } {
   const dv = derive(s, id);
   const out: {
@@ -97,6 +98,7 @@ export function extras(
     cannotAttack?: true;
     attackCost?: { text: string; hand: number };
     negated?: true;
+    noRefresh?: true;
   } = {
     counter: counterOf(s, id),
   };
@@ -116,6 +118,7 @@ export function extras(
     out.attackCost = { text: costText(costs), hand };
   }
   if (dv.negated) out.negated = true;
+  if (dv.noRefresh) out.noRefresh = true;
   return out;
 }
 
