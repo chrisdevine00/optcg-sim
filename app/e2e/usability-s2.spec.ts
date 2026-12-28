@@ -12,6 +12,8 @@ test.beforeEach(async ({ page }) => {
     try {
       if (!window.sessionStorage.getItem('s2-seeded')) {
         window.localStorage.clear();
+        // (The coach is in the side panel.)
+        window.localStorage.setItem('optcg.playmat.v1', 'off');
         window.sessionStorage.setItem('s2-seeded', '1');
       }
     } catch {

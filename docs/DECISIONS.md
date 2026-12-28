@@ -2,6 +2,14 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-27 — Games open on the playmat on every device
+
+- **Context:** a desktop with a mouse kept the side panel by default, because the coach lives in it. The owner was asked which board desktops should start with, and chose the playmat.
+- **Decision:** playmat mode is on until the player turns it off, on every device. The rule per device (`defaultPlaymatMode`, 2026-12-23) is gone. A stored choice still wins, so a player who turned it off keeps the side panel. A review (Study, and practice from one) keeps the side panel.
+- **Decision, the coach:** it is not on the mat, so a new player no longer meets it unless they turn the mode off. The screens that send a player to the coach (a first game's note, a deck's combos, Settings) now say so.
+- **Decision, tests:** the browser specs store Off, as most of them are of the side panel; the specs of the mat store On, and `playmat-default.spec.ts` stores nothing.
+- **Rejected:** a separate default for phones (their games are on the mat whatever the mode says).
+
 ## 2026-12-27 — Training is played on the mat, with a guide beside it
 
 - **Context:** the owner asked for training to be reviewed as a whole: visual, interactive, taught on the playmat with scenarios, its flaws fixed, its progress tracked, and the mat itself left as it is. Design: `docs/superpowers/specs/2026-12-27-training-on-the-mat-design.md`. This replaces the 2026-12-22 decision that kept the mat to games, for the tutorial, lessons, drills, deck lines and "Show me". Study and practice from a review stay on the side panel: they are reviews.

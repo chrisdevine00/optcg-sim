@@ -755,7 +755,7 @@ These reading pages are responsive. (Open question OQ-1, proposed decision PD-5.
 
 **Training is on the mat too** (owner, 2026-12-27; it replaces "games only" below for the tutorial, lessons, drills, deck lines and "Show me"). The lesson's guide stands beside or above the mat, in room taken from the window as a safe inset; the mat itself is the same as in a game. See DECISIONS 2026-12-27.
 
-A game screen with no rail, made for touch on an iPad (DECISIONS 2026-12-22 and 2026-12-23). It is for games: against the AI, hotseat and Watch. Lessons, study, drills, lines and Show me keep the rail. The coach is off. The switch "Playmat mode" is in Settings and in the game's ≡ menu; touch tablets start with it on. The geometry is `layoutOnMat` in `app/src/play/board/matLayout.ts`, and the mat's own parts are in `app/src/play/mat/`.
+A game screen with no rail, first made for touch on an iPad (DECISIONS 2026-12-22 and 2026-12-23). It is for games: against the AI, hotseat and Watch. Lessons, study, drills, lines and Show me keep the rail. The coach is off. The switch "Playmat mode" is in Settings and in the game's ≡ menu; it is on until the player turns it off, on every device (owner, 2026-12-27). The geometry is `layoutOnMat` in `app/src/play/board/matLayout.ts`, and the mat's own parts are in `app/src/play/mat/`.
 
 **Sideways.** The opponent has a strip, a thin cost row, the Leader row and Characters; then the midline; then your Characters, your Leader row and the hand, which peeks at 30%. Your cost area is at the left beside your Characters, with your DON!! deck and Life under it in the Leader row. That frees the bottom cost row, and every card grows. The opponent's side is mirrored: Life on the right, Deck and Trash on the left.
 

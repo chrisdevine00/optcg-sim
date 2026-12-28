@@ -18,8 +18,10 @@ const block = (page: Page, name: string) => page.route(chunk(name), (r) => r.abo
 const unblock = (page: Page, name: string) => page.unroute(chunk(name));
 const mat = (page: Page) =>
   page.addInitScript(() => {
-    if (!window.localStorage.getItem('optcg.playmat.v1'))
-      window.localStorage.setItem('optcg.playmat.v1', 'on');
+    // (Once: a test may turn it off and load the page again.)
+    if (window.sessionStorage.getItem('mat-set')) return;
+    window.sessionStorage.setItem('mat-set', '1');
+    window.localStorage.setItem('optcg.playmat.v1', 'on');
   });
 /** On the mat's plate, or in the rail's panel. */
 const endTurn = (page: Page) =>

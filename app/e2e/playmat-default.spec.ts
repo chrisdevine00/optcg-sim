@@ -1,7 +1,7 @@
 /**
- * Playmat mode on a touch tablet that never touched its switch: games open on the mat, Settings says
- * On, Off lasts, and the screens that teach keep their side panel. (Every other playmat spec stores
- * the mode; the rule per device is in app/test/playmat-pref.test.ts.)
+ * Playmat mode for a player who never touched its switch, on a touch tablet and on a desktop with a
+ * mouse: games open on the mat, Settings says On, Off lasts, and a review keeps its side panel. (Every
+ * other spec stores the mode; playwright.config.ts stores Off.)
  */
 import { expect, test, type Page } from '@playwright/test';
 import { serveArt, startGame } from './game-support.ts';
@@ -16,13 +16,13 @@ test.use({
   hasTouch: true,
   viewport: SIDEWAYS,
   screen: SIDEWAYS,
-  // iPadOS Safari asks for desktop sites, so it says Mac.
-  userAgent:
-    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15',
+  // Nothing stored: what a first visit gets.
+  storageState: { cookies: [], origins: [] },
 });
 
-test.beforeEach(({ page: _page }, info) => {
+test.beforeEach(async ({ page }, info) => {
   test.skip(info.project.name !== '720p', 'sets its own size: one run is enough');
+  await page.addInitScript(() => window.localStorage.setItem('optcg.intro.v1', 'off'));
 });
 
 const stored = (page: Page) => page.evaluate((k) => window.localStorage.getItem(k), KEY);
@@ -206,5 +206,41 @@ test.describe('an iPad mini on its side, under Safari’s bar and its tabs', () 
     await expect(page.locator('.mat-bar')).toHaveCount(1);
     expect(await page.evaluate(() => window.innerWidth)).toBe(1201);
     await expect(page.locator('.mat-bar').getByTestId('end-turn')).toBeInViewport();
+  });
+});
+
+test.describe('a desktop with a mouse', () => {
+  const DESKTOP = { width: 1440, height: 900 };
+  test.use({ isMobile: false, hasTouch: false, viewport: DESKTOP, screen: DESKTOP });
+
+  test('a game opens on the mat; the menu brings the side panel and the coach, and it lasts', async ({
+    page,
+  }) => {
+    await startGame(page, LATE);
+    await expect(page.locator('.mat-bar').getByTestId('end-turn')).toBeVisible();
+    expect(await box(page.locator('.board'))).toMatchObject(DESKTOP);
+    expect(await stored(page)).toBeNull();
+
+    await page.getByRole('button', { name: 'Game menu' }).click();
+    const mode = page.getByRole('switch', { name: 'Playmat mode' });
+    await expect(mode).toBeChecked();
+    await mode.click();
+    await expect(page.locator('.mat-bar')).toHaveCount(0);
+    await expect(page.locator('.rail #endturn-btn')).toBeVisible();
+    await expect(page.locator('.rail [aria-label="Coach"]')).toBeVisible();
+    expect(await stored(page)).toBe('off');
+
+    await startGame(page, LATE);
+    await expect(page.locator('.rail #endturn-btn')).toBeVisible();
+  });
+
+  test('the note of a first game says where the coach is', async ({ page }) => {
+    await page.goto('./play?preset=first');
+    const note = page.getByTestId('first-game-note');
+    await expect(note).toContainText('turn off Playmat mode');
+    await page.evaluate((k) => window.localStorage.setItem(k, 'off'), KEY);
+    await page.reload();
+    await expect(note).toContainText('Your first full game.');
+    await expect(note).not.toContainText('Playmat mode');
   });
 });

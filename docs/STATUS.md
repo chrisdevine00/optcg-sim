@@ -25,7 +25,7 @@ Merged with chrisdevine00/optcg-sim#4. Its first deploy failed on the Play route
 
 The mat drawn again from the owner's design round: one bar between the two sides, everything else is cards. Design: `docs/superpowers/specs/2026-12-26-playmat-redesign-design.md`; plan: `docs/superpowers/plans/2026-12-26-playmat-redesign.md`. It replaces the plate, the sheet and the floating prompts described in the next section.
 
-**Built:** the mat upright, sideways, on a phone and on a desktop (`board/matLayout.ts`); the bar (`mat/MatBar.tsx`, `barContent.tsx`); drag to play, give DON!! and attack; the attack line; the ending screen; the trays for a trash and for cards to choose. In games a window too small for the side panel (a phone) always has the mat. Desktops with a mouse keep the side panel by default, with the switch in the menu.
+**Built:** the mat upright, sideways, on a phone and on a desktop (`board/matLayout.ts`); the bar (`mat/MatBar.tsx`, `barContent.tsx`); drag to play, give DON!! and attack; the attack line; the ending screen; the trays for a trash and for cards to choose. In games a window too small for the side panel (a phone) always has the mat. Every device starts games on the mat (owner, 2026-12-27); the side panel, with the coach, is one switch away in the menu.
 
 **Project-wide:** black instead of navy, Phosphor icons, thinner outlines (1.5 px playable, 2.5 px selected), outlined buttons for deciding and gold for going on, the numbered cost die, frost on cards that do not refresh, three dots for the menu, the attack line, the ending screen.
 
