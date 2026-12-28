@@ -7,6 +7,7 @@
 import type { DrillId, FlagKind, ReviewFlag } from '@optcg/ai';
 import { againstAi, type GameSummary, type StoredReview } from '../store/types.ts';
 import type { LessonCredit } from '../tutorial/progress.ts';
+import { scenesPlayed } from '../lessons/ids.ts';
 import { drillPassedAt, EXIT, isDrillRule, ruleWords, sessionPasses } from './exit.ts';
 import type { DrillSession, ExitRule, LessonCode, ProgressV1 } from './types.ts';
 
@@ -95,6 +96,8 @@ export interface LessonInfo {
   best: { correct: number; n: number } | null;
   /** The most recent drill session. */
   last: { correct: number; n: number } | null;
+  /** The lesson's scenes on the mat, and how many were played to their aim; null when it has none. */
+  scenes: { done: number; of: number } | null;
   /** ISO date-time the untimed exit was first met, if it was. */
   passedAt: string | null;
   /** "drill: best 6 of 10" and the like: what the row says after the status. */
@@ -124,7 +127,9 @@ function gamesPassedAt(rule: Extract<ExitRule, { kind: 'games' }>, games: GameSu
 export function lessonInfo(code: LessonCode, input: DeriveInput): LessonInfo {
   const rule: ExitRule = EXIT[code] ?? { kind: 'none' };
   const rec = input.progress.lessons[code];
-  const base = { code, rule, best: null, last: null, passedAt: null as string | null };
+  const { done, of, at: scenesAt } = scenesPlayed(code, input.progress.scenes);
+  const scenes = of > 0 ? { done, of } : null;
+  const base = { code, rule, best: null, last: null, scenes, passedAt: null as string | null };
 
   if (rule.kind === 'drill') {
     const mine = input.progress.sessions
@@ -145,7 +150,7 @@ export function lessonInfo(code: LessonCode, input: DeriveInput): LessonInfo {
         ? 'passed'
         : rec?.readAt
           ? 'read'
-          : mine.length > 0
+          : mine.length > 0 || done > 0
             ? 'in-progress'
             : 'not-started';
     return {
@@ -160,10 +165,17 @@ export function lessonInfo(code: LessonCode, input: DeriveInput): LessonInfo {
 
   if (rule.kind === 'tutorial') {
     const credited = input.credit?.lessons.includes(code) === true;
-    const passedAt = credited ? (input.credit?.at ?? null) : (rec?.passedAt ?? null);
+    const passedAt = credited ? (input.credit?.at ?? null) : (rec?.passedAt ?? scenesAt);
     return {
       ...base,
-      status: credited || rec?.passedAt ? 'passed' : rec?.readAt ? 'read' : 'not-started',
+      status:
+        credited || rec?.passedAt || scenesAt
+          ? 'passed'
+          : rec?.readAt
+            ? 'read'
+            : done > 0
+              ? 'in-progress'
+              : 'not-started',
       passedAt,
       detail: 'the guided tutorial',
     };
@@ -188,11 +200,22 @@ export function lessonInfo(code: LessonCode, input: DeriveInput): LessonInfo {
     };
   }
 
+  if (rule.kind === 'scenes') {
+    // (Marked read before it could be played, it stays read until it is.)
+    const passedAt = rec?.passedAt ?? scenesAt;
+    return {
+      ...base,
+      status: passedAt ? 'passed' : rec?.readAt ? 'read' : done > 0 ? 'in-progress' : 'not-started',
+      passedAt,
+      detail: `${done} of ${of} scenes played`,
+    };
+  }
+
   return {
     ...base,
     status: rec?.readAt ? 'read' : 'not-started',
     passedAt: null,
-    detail: 'Lesson only: no drill yet',
+    detail: 'to read',
   };
 }
 

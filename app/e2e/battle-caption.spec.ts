@@ -1,11 +1,10 @@
 /**
  * M7-R5: in a battle the opponent-activity caption ("Ace & Newgate attacks your Leader", left of
  * the midline) must not overprint the turn words and the phase stepper (centre). Geometry, at both
- * viewport sizes, on tutorial step 5 and on a defence in an ordinary game (board.md §3.8).
+ * viewport sizes, on a defence in an ordinary game (board.md §3.8). The mat has one bar instead.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { nextDecision, startGame } from './game-support.ts';
-import { fresh, myTurn, startAt } from './tutorial-support.ts';
 
 async function noOverlap(page: Page) {
   const g = await page.evaluate(() => {
@@ -36,13 +35,6 @@ async function noOverlap(page: Page) {
 }
 
 test.describe('the battle caption and the turn bar do not overlap (M7-R5)', () => {
-  test('tutorial step 5, the first defence', async ({ page }) => {
-    await fresh(page);
-    await startAt(page, 5);
-    await myTurn(page, 'block');
-    await noOverlap(page);
-  });
-
   test('a defence in an ordinary game', async ({ page }) => {
     await startGame(page, 'scenario=ub-why-1&opp=pirate&speed=4&aibudget=iterations');
     for (let i = 0; i < 12; i++) {

@@ -141,10 +141,8 @@ function TrashViewer({ g, player, onClose }: { g: G; player: PlayerId; onClose: 
   }, [onClose]);
   const trash = g.view.zones[player].trash;
   const rail = g.L.rail;
-  // The tutorial's step card lives in the tall decision panel: the viewer and its scrim stop above
-  // it, so Next and the done words are never covered (M7-R4).
   // Stacked (board.md §6.4) the decision panel is beside the log: the viewer has the log's column.
-  const floor = rail.stacked ? rail.h : g.ctl.config.tutorial ? rail.tall.top : rail.decision.top;
+  const floor = rail.stacked ? rail.h : rail.decision.top;
   const whose = g.names.hotseat
     ? `${g.names.player[player]}’s`
     : player === g.me
@@ -162,7 +160,6 @@ function TrashViewer({ g, player, onClose }: { g: G; player: PlayerId; onClose: 
           ...(g.L.mat
             ? { left: 0, right: 0 }
             : { left: rail.x, width: rail.logW, top: rail.y + rail.head + rail.notice }),
-          ...(g.ctl.config.tutorial && !rail.stacked ? { bottom: g.L.H - floor } : {}),
         }}
         aria-hidden="true"
         onClick={onClose}

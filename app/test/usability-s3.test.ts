@@ -213,7 +213,7 @@ describe('S3-seed.json', () => {
     const r = recommend(input, Date.UTC(2026, 10, 27));
     expect(r.kind).toBe('course');
     expect(r.reviewed).toBe(0);
-    expect(r.reason).toBe('Not enough games yet: next in the course is L01.');
+    expect(r.reason).toBe('Not enough games yet: next in the course is Zones and setup.');
     expect(KIT).toContain(`Work on: ${r.title}`);
     expect(KIT).toContain(`"${r.reason}"`);
     expect(lessonInfo('L10', input).status).toBe('passed');

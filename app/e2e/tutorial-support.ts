@@ -108,4 +108,12 @@ export async function tabUntil(page: Page, sel: string) {
   expect(await focusIs(page, sel)).toBe(true);
 }
 
+/** An attack on their Leader by taps: the attacker, the target, then the bar's "Attack". */
+export async function attack(page: Page, attacker: string, target = theirLeader) {
+  await page.locator(attacker).first().click();
+  await page.locator(target).first().click();
+  await page.locator('#confirm-attack').click();
+}
+
+export const theirLeader = '[data-zone="opp-row"].bc-leader';
 export const leaderSel = '[data-zone="my-row"].bc-leader';

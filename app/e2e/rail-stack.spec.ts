@@ -5,7 +5,6 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { chooseAttack, covered, nextDecision, serveArt, startGame } from './game-support.ts';
-import { fresh, startAt } from './tutorial-support.ts';
 import { load, planted, status } from './review-m8-support.ts';
 
 const SIZES = [
@@ -31,17 +30,6 @@ for (const size of SIZES) {
       test.skip(info.project.name !== '720p', 'sets its own sizes: once is enough');
       await page.setViewportSize(size);
     });
-
-    for (let n = 1; n <= 8; n++)
-      test(`tutorial step ${n}: the instruction and its buttons stay in sight`, async ({
-        page,
-      }) => {
-        await fresh(page);
-        await startAt(page, n);
-        await readACard(page);
-        const must = ['.tut-card h3', '.tut-prompt', '.tut-actions button', '.dec-foot button'];
-        await expect.poll(() => covered(page, must)).toEqual([]);
-      });
 
     test('a game with the coach open: the coach and the decision stay in sight', async ({
       page,
@@ -186,15 +174,5 @@ test.describe('minimize and remove', () => {
         .map((el) => el.textContent),
     );
     expect(hidden).toEqual([]);
-  });
-
-  test('a tutorial step minimizes to its title and "Do this"', async ({ page }) => {
-    await fresh(page);
-    await startAt(page, 1);
-    await page.getByRole('button', { name: 'Minimize the tutorial step' }).click();
-    await expect(page.locator('.tut-intro')).toBeHidden();
-    await expect(page.locator('.tut-prompt')).toBeVisible();
-    await page.getByRole('button', { name: 'Open the tutorial step' }).click();
-    await expect(page.locator('.tut-intro')).toBeVisible();
   });
 });

@@ -103,8 +103,8 @@ test('the tutorial: a progress bar, and a completed step says so, big', async ({
   await page.goto('./tutorial?restart=1');
   const card = page.getByTestId('tutorial-card');
   await expect(card).toBeVisible({ timeout: 20_000 });
-  await expect(card.locator('.tut-steps li')).toHaveCount(8);
-  await expect(card.locator('.tut-steps li[data-state="now"]')).toHaveCount(1);
+  await expect(card.locator('.g-pips li')).toHaveCount(8);
+  await expect(card.locator('.g-pips li[data-state="now"]')).toHaveCount(1);
   // The lit zones pulse for as long as they are lit.
   const lit = page.locator('[data-tutorial-lit]').first();
   expect(await lit.evaluate((e) => getComputedStyle(e).animationIterationCount)).toBe('infinite');
@@ -116,10 +116,9 @@ test('the tutorial: a progress bar, and a completed step says so, big', async ({
   }
   await expect(page.getByTestId('tutorial-done')).toBeVisible();
   await expect(card).toHaveAttribute('data-done', '');
-  await expect(card.locator('.tut-success')).toContainText('Step complete');
-  await expect(card.locator('.tut-steps li[data-state="done"]')).toHaveCount(1);
+  await expect(card.locator('.g-pips li[data-state="done"]')).toHaveCount(1);
   // The big "well done" is decoration and never blocks the Next button.
-  await expect(page.locator('.tut-burst')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('.g-burst')).toHaveAttribute('aria-hidden', 'true');
   await page.getByTestId('tutorial-next').click();
   await expect(card).toHaveAttribute('data-step', 't2-first-turn');
 });

@@ -17,6 +17,7 @@ import {
   type ReviewStore,
 } from '../store/types.ts';
 import { PROGRESS_KEY, sanitizeProgress, sanitizeSession } from '../store/validate.ts';
+import { finishedLessons, markFinished } from '../lines/done.ts';
 import { codeOf, drillPassedAt, EXIT, isDrillRule } from './exit.ts';
 import { capSessions, mergeProgress } from './merge.ts';
 import type { DrillSession, LessonCode, ProgressSink, ProgressV1 } from './types.ts';
@@ -68,6 +69,8 @@ export interface ProgressStore {
   get(): Promise<ProgressV1>;
   /** Adds a drill session and credits the lesson when its exit has now been met. */
   recordSession(s: DrillSession): Promise<void>;
+  /** A scene or a deck's line was played to its aim: the first date is kept. */
+  recordScene(id: string, at?: string): Promise<void>;
   /** "Mark as read" on a lesson with no drill: status "read", never "passed". */
   markRead(code: LessonCode, at?: string): Promise<void>;
   /** Forgets a lesson's "read" mark. */
@@ -99,7 +102,13 @@ export function progressStore(
           if (timed && (!rec.passedTimedAt || timed < rec.passedTimedAt)) rec.passedTimedAt = timed;
           if (rec.passedAt || rec.passedTimedAt) lessons[code] = rec;
         }
-        await put({ v: 1, lessons, sessions });
+        await put({ ...cur, lessons, sessions });
+      }),
+    recordScene: (id, at) =>
+      serial(async () => {
+        const cur = await get();
+        if (cur.scenes?.[id]) return;
+        await put({ ...cur, scenes: { ...cur.scenes, [id]: at ?? now() } });
       }),
     markRead: (code, at) =>
       serial(async () => {
@@ -131,6 +140,21 @@ export function progressStore(
 
 /** The store on the page's own `progress` KvStore. */
 export const appProgress = (): ProgressStore => progressStore(appKv());
+
+/**
+ * The deck lines finished before progress held them (`optcg.lines.v1`) are taken in, and lines that came
+ * with an import are written back there for the Train page, which reads that list. The old list is kept.
+ */
+export async function adoptLines(store: ProgressStore = appProgress()): Promise<void> {
+  const before = (await store.get()).scenes ?? {};
+  const had = finishedLessons();
+  for (const key of had) if (!before[`line:${key}`]) await store.recordScene(`line:${key}`);
+  for (const id of Object.keys(before)) {
+    const [archetype, lesson] = id.startsWith('line:') ? id.slice(5).split('/') : [];
+    if (archetype && lesson && !had.includes(`${archetype}/${lesson}`))
+      markFinished(archetype, lesson);
+  }
+}
 
 /** What the drill shell calls when a session ends (WP4). The signature is `ProgressSink` and stays. */
 export function progressSink(): ProgressSink {

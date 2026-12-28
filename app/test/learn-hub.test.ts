@@ -13,7 +13,12 @@ import { docExample } from '../../ai/test/support/doc.ts';
 import { buildExamples, LESSON_EXAMPLES, render } from '../../scripts/lesson-examples.ts';
 import { EXAMPLE_LESSONS, examplesFor } from '../src/learn/examples.ts';
 import { demosForLesson, lessonOfPath, ruleRefs } from '../src/learn/LessonRoute.tsx';
-import { drillWords, Row, stagesOf } from '../src/learn/LearnRoute.tsx';
+import { drillWords, FACES, nextAct } from '../src/learn/course.ts';
+import { loadFaces } from '../src/learn/LessonArt.tsx';
+import { nextUp, Row, stagesOf, stageTitle } from '../src/learn/LearnRoute.tsx';
+import { SCENE_IDS } from '../src/lessons/ids.ts';
+import { recommend } from '../src/progress/recommend.ts';
+import { cardMap } from './support.ts';
 import { LESSONS, lessonById } from '../src/learn/lessons.ts';
 import { lessonInfo } from '../src/progress/derive.ts';
 import { FLAG_WORD } from '../src/progress/ProgressRoute.tsx';
@@ -28,6 +33,25 @@ const text = (html: string) =>
     .replace(/&#x27;/g, "'")
     .replace(/\s+/g, ' ')
     .trim();
+
+describe('the lessons’ cards', () => {
+  it('load, every one, from their own sets', async () => {
+    const faces = await loadFaces();
+    for (const [code, f] of Object.entries(FACES)) expect(faces.has(f.card), code).toBe(true);
+  });
+});
+
+describe('a lesson half played', () => {
+  it('is what both Learn and Progress say to go on with', () => {
+    const input = inputOf([]);
+    input.progress.scenes = { 'L04/ties': iso(1) };
+    const rec = recommend(input, NOW);
+    expect(rec.lesson).toBe('L04');
+    expect(rec.reason).toBe('Not enough games yet: you have started Battle basics.');
+    expect(rec.others.map((o) => o.lesson)).toEqual(['L01', 'L02']);
+    expect(nextUp(input, rec, null)!.lesson.code).toBe('L04');
+  });
+});
 
 describe('worked examples', () => {
   it('are the committed JSON: regenerating from explanations.md gives the same bytes', async () => {
@@ -88,22 +112,67 @@ describe('the hub', () => {
     expect(LESSONS).toHaveLength(27);
   });
 
-  it('reads a row as "L10, Counter or take, in progress, Counter or take it: best 6 of 10"', () => {
+  it('reads a row as "Counter or take, in progress, 0 of 2 scenes", then the drill once they are played', () => {
     const input = inputOf([], { progress: progressOf([session('counter', 10, 6, iso(NOW))]) });
     const lesson = lessonById('L10-counter-or-take')!;
     const html = renderToStaticMarkup(
       createElement(Row, { lesson, info: lessonInfo('L10', input) }),
     );
-    expect(text(html)).toBe('L10, Counter or take, in progress, Counter or take it: best 6 of 10');
+    expect(text(html)).toBe('Counter or take, in progress, 0 of 2 scenes');
+    input.progress.scenes = {};
+    for (const s of SCENE_IDS.L10!) input.progress.scenes[`L10/${s.id}`] = iso(NOW);
+    expect(drillWords(lessonInfo('L10', input))).toBe('Counter or take it: best 6 of 10');
     expect(html).toContain('href="/optcg-sim/learn/L10-counter-or-take"'.replace('/optcg-sim', ''));
   });
 
   it('says how each kind of lesson is practised', () => {
     const input = inputOf([], { credit: credit(NOW) });
-    expect(drillWords(lessonInfo('L18', input))).toBe('Lesson only: no drill yet');
-    expect(drillWords(lessonInfo('L03', input))).toBe('Guided tutorial');
+    expect(drillWords(lessonInfo('L18', input))).toBe('0 of 2 scenes');
+    expect(drillWords(lessonInfo('L13', input))).toBe('To read');
+    expect(drillWords(lessonInfo('L01', input))).toBe('Guided tutorial');
     expect(drillWords(lessonInfo('L08', input))).toBe('Games against Rookie');
-    expect(drillWords(lessonInfo('L15', input))).toBe('Lethal puzzles');
+    expect(drillWords(lessonInfo('L12', input))).toBe('Mulligan trainer');
+  });
+
+  it('gives every lesson a card, a line and one thing to do next', () => {
+    const cards = cardMap();
+    const input = inputOf([]);
+    for (const l of LESSONS) {
+      expect(cards.has(FACES[l.code]!.card), l.code).toBe(true);
+      expect(FACES[l.code]!.line.length, l.code).toBeLessThanOrEqual(45);
+    }
+    expect(new Set(Object.values(FACES).map((f) => f.card)).size).toBe(LESSONS.length);
+    const act = (code: string) =>
+      nextAct(
+        LESSONS.find((l) => l.code === code)!,
+        lessonInfo(code, input),
+      ).to;
+    expect(act('L01')).toBe('/tutorial');
+    expect(act('L10')).toBe('/learn/L10-counter-or-take/play');
+    expect(act('L12')).toBe('/drills/mulligan');
+    expect(act('L08')).toBe('/play?opp=rookie');
+    expect(act('L13')).toBe('/learn/L13-turn-order');
+  });
+
+  it('continues the tutorial, then a lesson left open, then the course', () => {
+    const input = inputOf([], { credit: credit(NOW) });
+    const up = (step: number | null) => nextUp(input, recommend(input, NOW), step);
+    expect(up(3)).toMatchObject({ words: 'Step 4 of 8.', act: { to: '/tutorial' } });
+    expect(up(null)!.lesson.code).toBe('L25');
+    input.progress.scenes = { [`L11/${SCENE_IDS.L11![0]!.id}`]: iso(NOW) };
+    expect(up(null)).toMatchObject({
+      lesson: { code: 'L11' },
+      act: { label: 'Keep playing', to: '/learn/L11-life-as-resource/play' },
+    });
+  });
+
+  it('names a stage without its number', () => {
+    expect(stagesOf().map((s) => stageTitle(s.name))).toEqual([
+      'First game',
+      'Core strategy',
+      'Seeing the whole turn',
+      'Competitive-ready',
+    ]);
   });
 });
 
@@ -151,7 +220,7 @@ describe('the pages', () => {
         path: '/learn/L10-counter-or-take',
       }),
     );
-    expect(lesson).toMatch(/<h1 id="page-title" tabindex="-1">L10 · Counter or take<\/h1>/);
+    expect(lesson).toMatch(/<h1 id="page-title" tabindex="-1">Counter or take<\/h1>/);
     expect(lesson).toContain('Worked examples');
     expect(lesson).toContain('/drills/counter');
     const missing = renderToStaticMarkup(
@@ -162,14 +231,18 @@ describe('the pages', () => {
     expect(missing).toContain('Lesson not found');
   });
 
-  it('the lesson page offers Mark as read only for a lesson with no drill, and Show me for a rules lesson', async () => {
+  it('the lesson page plays first, offers Mark as read only where there is nothing to play, and Show me for a rules lesson', async () => {
     const page = async (id: string) =>
       renderToStaticMarkup(
         createElement((await import('../src/learn/LessonRoute.tsx')).default, {
           path: `/learn/${id}`,
         }),
       );
-    expect(await page('L18-hand-management')).toContain('Mark as read');
+    expect(await page('L13-turn-order')).toContain('Mark as read');
+    const hand = await page('L18-hand-management');
+    expect(hand).not.toContain('Mark as read');
+    expect(hand.indexOf('/learn/L18-hand-management/play')).toBeLessThan(hand.indexOf('The idea'));
+    expect(hand).not.toMatch(/<p>[^<]*\[SH-/);
     expect(await page('L10-counter-or-take')).not.toContain('Mark as read');
     expect(await page('L05-block-and-counter')).toContain('Show me');
     expect(await page('L18-hand-management')).not.toContain('Show me');

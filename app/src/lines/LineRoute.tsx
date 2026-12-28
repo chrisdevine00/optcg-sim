@@ -12,12 +12,12 @@ import { Header } from '../Header.tsx';
 import { TRAINING_DECKS } from '../decks/training.ts';
 import { Game } from '../play/game/Game.tsx';
 import { loadCards } from '../play/setup/decks.ts';
+import { Step, useGuide, useStepFocus } from '../guide/Guide.tsx';
+import { appProgress } from '../progress/store.ts';
 import { navigate } from '../router.tsx';
 import { lessonCardIds, lessonOf, lessonsFor, markFinished } from './index.ts';
 import { LineRunner } from './runner.ts';
 import '../play/play.css';
-import '../tutorial/tutorial.css';
-import './lines.css';
 
 const parts = (path: string): { slug: string; lessonId: string } => {
   const seg = path.replace(/\/+$/, '').split('/').filter(Boolean);
@@ -45,7 +45,12 @@ export default function LineRoute({ path }: { path: string }) {
         made = new LineRunner({
           cards,
           lesson,
-          onFinished: () => markFinished(deck.archetypeId, lesson.id),
+          onFinished: () => {
+            markFinished(deck.archetypeId, lesson.id);
+            void appProgress()
+              .recordScene(`line:${deck.archetypeId}/${lesson.id}`)
+              .catch(() => undefined);
+          },
         });
         setRunner(made);
       },
@@ -120,16 +125,17 @@ function Run({
     runner.dispose();
     navigate(`/train/${slug}`);
   };
+  const guide = useGuide(() => (
+    <LessonCard runner={runner} slug={slug} archetypeId={archetypeId} onLeave={leave} />
+  ));
   return (
     <Game
       key={`${runner.lesson.id}:${runner.attempt}`}
       ctl={runner.ctl}
       onNewGame={leave}
-      onRematch={leave}
+      onRematch={() => runner.restart()}
       onHome={leave}
-      tutorialSlot={
-        <LessonCard runner={runner} slug={slug} archetypeId={archetypeId} onLeave={leave} />
-      }
+      guide={guide}
     />
   );
 }
@@ -191,81 +197,59 @@ function LessonCard({
   const nextRef = useRef<HTMLButtonElement>(null);
   useLit(runner, view);
 
-  // Focus lands on the lesson text when the position starts, and on the way on when it is done.
-  useEffect(() => {
-    const t = setTimeout(() => textRef.current?.focus(), 150);
-    return () => clearTimeout(t);
-  }, [runner.focusSignal]);
   const done = runner.done;
-  useEffect(() => {
-    if (!done) return;
-    const t = setTimeout(() => nextRef.current?.focus(), 80);
-    return () => clearTimeout(t);
-  }, [done]);
+  useStepFocus(textRef, nextRef, `${runner.focusSignal}`, done);
 
   const actions = runner.ctl.session.actionCount;
   useEffect(() => {
     runner.settle(actions);
   });
 
+  const stage = runner.current;
   return (
-    <section
-      className="tut-card line-card"
-      aria-label="Lesson"
-      data-testid="line-card"
-      data-lesson={lesson.id}
-      data-stage={runner.stage}
-      data-done={done ? '' : undefined}
-    >
-      <div
-        id="tutorial-text"
-        className="tut-text"
-        ref={textRef}
-        tabIndex={-1}
-        role="group"
-        aria-labelledby="line-title"
-      >
-        <h3 id="line-title">
-          Lesson {at + 1} of {all.length}: {lesson.title}
-        </h3>
-        {runner.stage === 0 && !done && (
-          <>
-            <p className="line-when">{lesson.when}</p>
-            <p className="tut-intro">{lesson.intro}</p>
-          </>
-        )}
-        <ol className="line-stages">
-          {lesson.stages.map((s, i) => {
-            const state = i < runner.stage ? 'done' : i === runner.stage ? 'now' : 'todo';
-            return (
-              <li key={i} data-state={state} aria-current={state === 'now' ? 'step' : undefined}>
-                <span className="line-mark" aria-hidden="true">
-                  {state === 'done' ? '✓' : i + 1}
-                </span>
-                <span>
-                  <span className="sr-only">
-                    {state === 'done' ? 'Done: ' : state === 'now' ? 'Now: ' : 'Later: '}
-                  </span>
-                  {/* Only the step in hand is written out: the choices below need the room. */}
-                  {state === 'now' ? s.prompt : `${s.prompt.split(/[:,.]/)[0]}.`}
-                  {state === 'now' && !runner.notice && <span className="line-why"> {s.why}</span>}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-        {done && (
-          <p className="tut-notice good" data-testid="line-done">
-            <b>Lesson complete.</b> {lesson.outro}
-          </p>
-        )}
-      </div>
-      {!done && runner.notice && (
-        <p className="tut-notice" data-testid="line-notice">
-          {runner.notice}
-        </p>
-      )}
-      <div className="tut-actions">
+    <Step
+      label="Lesson"
+      title={lesson.title}
+      titleId="line-title"
+      textId="tutorial-text"
+      textRef={textRef}
+      pips={{ n: lesson.stages.length, at: runner.stage, done }}
+      attrs={{
+        'data-testid': 'line-card',
+        'data-lesson': lesson.id,
+        'data-stage': runner.stage,
+        'data-done': done ? '' : undefined,
+      }}
+      more={
+        <>
+          {runner.stage === 0 && <p>{lesson.intro}</p>}
+          <p>{stage?.why}</p>
+        </>
+      }
+      prompt={stage?.prompt}
+      notice={runner.notice}
+      noticeId="line-notice"
+      good={done ? lesson.outro : null}
+      goodId="line-done"
+      burst={done ? 'Got it!' : null}
+      next={
+        done && (
+          <button
+            type="button"
+            className="btn primary"
+            ref={nextRef}
+            data-testid="line-next"
+            onClick={() => {
+              if (!next) return onLeave();
+              runner.dispose();
+              navigate(`/train/${slug}/lines/${next.id}`);
+            }}
+          >
+            {next ? 'Next lesson' : 'Back to training'}
+          </button>
+        )
+      }
+      actions={
         <button
           type="button"
           className="btn small"
@@ -274,38 +258,8 @@ function LessonCard({
         >
           Start again
         </button>
-        <span className="grow" />
-        {done && next && (
-          <button
-            type="button"
-            className="btn small primary"
-            ref={nextRef}
-            data-testid="line-next"
-            onClick={() => {
-              runner.dispose();
-              navigate(`/train/${slug}/lines/${next.id}`);
-            }}
-          >
-            Next lesson <kbd aria-hidden="true">Enter</kbd>
-          </button>
-        )}
-        {done && !next && (
-          <button
-            type="button"
-            className="btn small primary"
-            ref={nextRef}
-            data-testid="line-next"
-            onClick={onLeave}
-          >
-            Back to training <kbd aria-hidden="true">Enter</kbd>
-          </button>
-        )}
-        {!(done && !next) && (
-          <button type="button" className="btn small" onClick={onLeave}>
-            Leave lesson
-          </button>
-        )}
-      </div>
-    </section>
+      }
+      leave={{ label: 'Leave lesson', onClick: onLeave }}
+    />
   );
 }

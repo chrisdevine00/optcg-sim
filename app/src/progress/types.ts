@@ -46,6 +46,12 @@ export interface ProgressV1 {
   lessons: Record<LessonCode, LessonRecord>;
   /** The last 200 per drill. */
   sessions: DrillSession[];
+  /**
+   * Positions played to their aim on the mat, by id, with the first date (ISO date-time):
+   * `L10/plain-hit` for a lesson's scene, `line:OP18-021-franky/free-stage` for a deck's line. Added
+   * 2026-12-27; absent on a document from before, or with none played.
+   */
+  scenes?: Record<string, string>;
 }
 
 /** How a lesson is passed (curriculum "exit"); `EXIT` in `exit.ts` has one per lesson code. */
@@ -53,6 +59,8 @@ export type ExitRule =
   | { kind: 'drill'; drill: DrillId; n: number; of: number; perArchetype?: number }
   | { kind: 'tutorial' }
   | { kind: 'games'; vs: 'rookie'; finish: number; wins: number }
+  /** Every scene of the lesson played (`lessons/ids.ts`). */
+  | { kind: 'scenes' }
   | { kind: 'none' };
 
 /** The one method the drill shell writes through (WP4 uses a double in tests; WP6 implements it). */
