@@ -9,11 +9,12 @@
 
 The wheel scrolls the detail of the card under the mouse, its corners can be pulled from there, and the chosen size is kept in this browser. The mat's bar says why an Event [Counter] cannot be used, that an attack already fails, and which DON!! are better returned (DECISIONS 2026-12-28).
 
-**Checked:** `detail-hover.spec.ts` with a real mouse wheel and a corner pulled from hover, at desktop, iPad and iPhone sizes, in Chromium and in WebKit; on the old build it fails (10 of 11; the eleventh guards what must not change). The whole browser suite, 1,088 passed, and friend play's pages, 57; after three last small edits, the 392 tests that touch the board again: 390 passed, and two failed that are not of this change (`leave-game` "the game ends while it is asked" fails 1 in 12 on the old build too; `decks-keyboard` "builds a legal 50-card deck" failed once, then passed 6 of 6). App unit tests 1,988, types, lint. By finger in real Safari on an iPhone 17 Pro in the iOS Simulator. Play 226.4 KB of 227 (GitHub counts about 0.4 more). **Not checked:** a real iPhone or iPad, Safari on an iPad Simulator.
+**Checked**, with the late-tap fix below and `main` merged in: `detail-hover.spec.ts` with a real mouse wheel and a corner pulled from hover, at desktop, iPad and iPhone sizes, in Chromium and in WebKit; on the old build it fails (10 of 11; the eleventh guards what must not change). The whole browser suite, 1,096 passed and one failed: `tutorial-keyboard` "the eight steps", at step 5, where the test sends five keys in 22 ms (2 of 20 on the old build, 3 of 20 on this one). Friend play's pages 57, app unit tests 1,988, server tests 249, the iPad test in WebKit 4 of 4, types, lint. By finger in real Safari on an iPhone 17 Pro in the iOS Simulator, before the merge. Play 224.4 KB of 227 (GitHub counts about 0.4 more). **Not checked:** a real iPhone or iPad, Safari on an iPad Simulator.
 
 **Open:**
 - [ ] Merge, once GitHub's checks pass.
 - [ ] The screen-reader scripts walk the side panel only; none walks the mat yet.
+- [ ] In Playwright's WebKit, "Try again" on the mat that did not load does not bring it (`chunk-failures`, which CI runs in Chromium only; the same on the old build, and for a hint that did not load). To be looked at in real Safari.
 
 ## Browser tests that failed at random (2026-12-28, on `claude/mystifying-yonath-7672e9`, in a pull request)
 
