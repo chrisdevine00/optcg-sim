@@ -9,9 +9,9 @@
 
 Seventeen short sounds made in code, for games on both boards, Watch, friend games, lessons and drills, with a switch in Settings and in the game menu. Off until turned on. Design: `docs/design/sound.md` (DECISIONS 2026-12-27).
 
-**Checked:** the sounds measured (length, peak, loudness, no clipping); unit tests for which event makes which sound, the switch, bursts, and audio blocked; browser specs on both boards and in a lesson (`sound.spec.ts`), and 254 existing ones that the change could touch. In Safari in the iOS Simulator (iPhone 17 Pro): the switch and its sample, a turn against the AI, Rewind, going to the background and back, and turning it off, with the level Safari's own audio engine gave out read off as designed.
+**Checked:** the sounds measured (length, peak, loudness, no clipping); unit tests for which event makes which sound, the switch, bursts, and audio blocked; browser specs on both boards and in a lesson (`sound.spec.ts`), 254 existing ones that the change could touch, and the 57 of the friend pages. Types, lint and the full build pass (Play 225.8 KB of 227), and so do CI's own selection of unit tests (18,828) and all of the app's (1,971). In Safari in the iOS Simulator (iPhone 17 Pro): the switch and its sample, a turn against the AI, Rewind, going to the background and back, and turning it off, with the level Safari's own audio engine gave out read off as designed.
 
-**Not checked:** nobody has listened yet: the sounds were judged by measurement only. A real iPhone or iPad (its silent switch, the player's own music, the speaker) and VoiceOver with sound on.
+**Not checked:** the per-card rules tests, which CI leaves to the nightly run (no card or engine file changed). Nobody has listened yet: the sounds were judged by measurement only. A real iPhone or iPad (its silent switch, the player's own music, the speaker) and VoiceOver with sound on.
 
 **Open:**
 - [ ] The owner listens, says what to change, and decides whether sound starts on or off (`SOUND_DEFAULT`).
