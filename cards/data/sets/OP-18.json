@@ -2967,9 +2967,9 @@
     {
      "artworkId": "OP18-049#2",
      "imageUrls": {
-      "full": "OP18-049_f0JBTOE.jpg"
+      "full": "OP18/OP18-049_p1_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R",
      "label": "TR"
@@ -3939,9 +3939,9 @@
     {
      "artworkId": "OP18-065#2",
      "imageUrls": {
-      "full": "OP18-065_RdaA7Mq.jpg"
+      "full": "OP18/OP18-065_p2_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "SR",
      "label": "Holy Knights of God Super-Alt Art"
@@ -5101,9 +5101,9 @@
     {
      "artworkId": "OP18-084#2",
      "imageUrls": {
-      "full": "OP18-084_z8MndM9.jpg"
+      "full": "OP18/OP18-084_p2_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "SR",
      "label": "SP"
@@ -5650,18 +5650,18 @@
     {
      "artworkId": "OP18-093#2",
      "imageUrls": {
-      "full": "OP18-093_fEg3upA.jpg"
+      "full": "OP18/OP18-093_p1_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R"
     },
     {
      "artworkId": "OP18-093#3",
      "imageUrls": {
-      "full": "OP18-093_0VZdojx.jpg"
+      "full": "OP18/OP18-093_p2_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R",
      "label": "These Things Are a Vision of the World..."
@@ -7224,9 +7224,9 @@
     {
      "artworkId": "OP18-119_p1#2",
      "imageUrls": {
-      "full": "OP18-119_p1_CvdPTZ4.jpg"
+      "full": "OP18/OP18-119_p2_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "SEC",
      "label": "Alternate Art · Gold"

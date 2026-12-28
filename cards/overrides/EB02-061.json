@@ -8,5 +8,13 @@
       "use": "cross-check"
     }
   ],
-  "keywords": []
+  "keywords": [],
+  "artworks": {
+    "EB02-061_r1#2": {
+      "image": "EB02/EB02-061_p3_EN.webp",
+      "upstream": "EB02-061_r1.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/EB02-061",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-24."
+    }
+  }
 }

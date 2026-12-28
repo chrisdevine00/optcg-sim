@@ -9,5 +9,13 @@
     }
   ],
   "keywords": [],
+  "artworks": {
+    "P-063_p1": {
+      "image": "P/P-063_p3_EN.webp",
+      "upstream": "P-063_p1_rWUDzZS.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/P-063",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-24."
+    }
+  },
   "note": "Text, stats and block read against the official card list (cached series page 569302); matches the data."
 }
