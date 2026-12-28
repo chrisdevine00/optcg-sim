@@ -1,0 +1,766 @@
+/* The face-off (FaceOff.tsx, Panel.tsx): this deck against that deck. Still by default; every
+   movement is under `.fx`. */
+.fo {
+  --slant: 4vw;
+  --top: clamp(24px, 6.9dvh, 72px);
+  --card-w: clamp(150px, min(21vw, (100dvh - 440px) * 0.716), 400px);
+  flex: 1;
+  display: flex;
+  background: var(--color-bg);
+}
+.fo-stage {
+  flex: 1;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  overflow: hidden;
+}
+.fo p {
+  margin: 0;
+}
+/* ---------- One side ---------- */
+.fo-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2.6dvh, 26px);
+  padding: var(--top) var(--space-6) 72px;
+  min-width: 0;
+  text-align: center;
+}
+.fo-side.mine {
+  --ray: color-mix(in srgb, var(--color-accent) 12%, var(--color-mat));
+  --who: var(--color-accent-text);
+}
+.fo-side.theirs {
+  --ray: color-mix(in srgb, var(--color-opponent) 13%, var(--color-bg));
+  --who: var(--color-opponent-text);
+}
+/* Rays from behind the card. The two sides meet on a slant, so each reaches past its half. */
+.fo-side::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(
+      from 0deg at var(--ray-x, 50%) var(--ray-y, 42%),
+      var(--ray) 0 9deg,
+      transparent 9deg 18deg
+    )
+    var(--floor);
+}
+.fo-side.mine::before {
+  --floor: var(--color-mat);
+  --ray-x: calc(50% - var(--slant) / 2);
+  right: calc(var(--slant) * -1);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 2 * var(--slant)) 100%, 0 100%);
+}
+.fo-side.theirs::before {
+  --floor: var(--color-bg);
+  --ray-x: calc(50% + var(--slant) / 2);
+  left: calc(var(--slant) * -1);
+  clip-path: polygon(calc(2 * var(--slant)) 0, 100% 0, 100% 100%, 0 100%);
+}
+.fo-side > * {
+  position: relative;
+}
+.fo-line {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--color-text);
+  clip-path: polygon(
+    calc(50% + var(--slant) - 1.5px) 0,
+    calc(50% + var(--slant) + 1.5px) 0,
+    calc(50% - var(--slant) + 1.5px) 100%,
+    calc(50% - var(--slant) - 1.5px) 100%
+  );
+}
+.fo-card {
+  flex: none;
+  width: var(--card-w);
+  aspect-ratio: 63 / 88;
+  border-radius: 4.5% / 3.2%;
+  overflow: hidden;
+  background: var(--color-mat-zone);
+  box-shadow: 0 20px 44px var(--c-black-60);
+}
+.fo-card .face {
+  width: 100%;
+  height: 100%;
+}
+.fo-words {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+}
+.fo-who {
+  color: var(--who);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+.fo-name {
+  /* A long name is set smaller, not cut in two: `--len` is its longest word. */
+  --name: min(84px, 5.9vw, 10.5dvh, 86vw / var(--len, 8));
+  font: italic var(--weight-display) max(34px, var(--name)) / 0.95 var(--font-display);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.fo-name[data-long] {
+  --name: min(56px, 4vw, 7dvh, 86vw / var(--len, 8));
+}
+.fo-build {
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  overflow-wrap: anywhere;
+}
+.fo-issue {
+  margin-top: var(--space-2) !important;
+  color: var(--color-warning-text, var(--color-opponent-text));
+  max-width: 44ch;
+}
+.fo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: clamp(10px, 1.8dvh, 18px);
+}
+.fo .fo-done {
+  min-width: 180px;
+  min-height: 60px;
+  font-size: var(--text-2xl);
+}
+
+/* ---------- Play ---------- */
+.fo-play {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: calc(var(--top) + var(--card-w) * 0.698);
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+}
+.fo-plate {
+  display: block;
+  padding: 0.08em 0.42em 0.14em;
+  border: 0;
+  border-radius: 14px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: italic var(--weight-display) clamp(64px, 6.4vw, 116px) / 1 var(--font-display);
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+  box-shadow: 0 14px 36px var(--c-black-60);
+  cursor: pointer;
+}
+.fo-plate:hover {
+  background: var(--color-primary-hover);
+}
+.fo-plate:disabled {
+  background: var(--color-surface-3);
+  color: var(--color-text-subtle);
+  cursor: default;
+}
+/* The cards are on their way: nearly ready, not refused. */
+.fo-plate[data-wait]:disabled {
+  background: color-mix(in srgb, var(--color-primary) 55%, var(--color-bg));
+  color: var(--color-on-primary);
+}
+.fo-error {
+  position: absolute;
+  top: calc(100% + 20px);
+  width: max-content;
+  max-width: min(320px, 80vw);
+  padding: var(--space-3);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-3);
+  background: var(--color-surface-2);
+  text-align: center;
+}
+.fo .fo-note {
+  position: absolute;
+  z-index: 2;
+  top: var(--space-3);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(680px, calc(100% - 32px));
+  margin: 0;
+}
+.fo-stage:has(> .fo-note) {
+  padding-top: 64px;
+}
+.fo-stage:has(> .fo-note) .fo-play {
+  margin-top: 64px;
+}
+/* Pressed: the two decks and VS, nothing else. */
+.fo[data-starting] :is(.fo-actions, .fo-foot) {
+  visibility: hidden;
+}
+
+/* ---------- The bottom line ---------- */
+.fo-foot {
+  position: absolute;
+  z-index: 2;
+  inset: auto var(--space-6) var(--space-3);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+.fo-foot > * {
+  pointer-events: auto;
+}
+.fo-foot-line p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-2);
+}
+.fo a:not(.btn),
+.fo .linklike {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--color-text);
+  text-underline-offset: 4px;
+}
+.fo-ways {
+  position: relative;
+  margin-left: auto;
+}
+.fo-ways-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fo-ways-btn svg,
+.fo-back svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.fo-ways-btn[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.fo-ways ul {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  min-width: 220px;
+  margin: 0;
+  padding: var(--space-2);
+  list-style: none;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-3);
+  background: var(--color-bg);
+  box-shadow: var(--elev-3);
+}
+.fo .fo-ways :is(li a, li button) {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--target-comfort);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-2);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.fo-ways :is(li a, li button):hover {
+  background: var(--color-surface-3);
+}
+
+/* ---------- Changing: that side grows, the other becomes the list ---------- */
+.fo[data-changing] {
+  --panel-w: clamp(360px, 35.5vw, 600px);
+  --card-w: clamp(150px, min(27.8vw, (100dvh - 200px) * 0.716), 520px);
+}
+.fo[data-changing='mine'] .fo-stage {
+  grid-template-columns: minmax(0, 1fr) var(--panel-w);
+}
+.fo[data-changing='theirs'] .fo-stage {
+  grid-template-columns: var(--panel-w) minmax(0, 1fr);
+}
+.fo[data-changing] .fo-line {
+  display: none;
+}
+.fo[data-changing] .fo-side {
+  flex-direction: row;
+  align-items: center;
+  gap: clamp(20px, 2.8vw, 48px);
+  padding: var(--space-6) clamp(24px, 4.4vw, 72px);
+  text-align: left;
+}
+.fo[data-changing] .fo-side::before {
+  --ray-x: 50%;
+  --ray-y: 50%;
+  inset: 0;
+  clip-path: none;
+}
+.fo[data-changing] .fo-side.theirs {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.fo[data-changing] .fo-words {
+  flex: 1;
+  align-items: flex-start;
+}
+.fo[data-changing] .theirs .fo-words {
+  align-items: flex-end;
+}
+.fo[data-changing] .fo-name {
+  --name: min(92px, 6.4vw, 54vw / var(--len, 8));
+}
+.fo[data-changing] .fo-actions {
+  justify-content: inherit;
+}
+
+.fo-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--space-8) 0 var(--space-3);
+  background: var(--color-bg);
+}
+.fo-panel-head,
+.fo-panel-foot,
+.fo-options,
+.fo-panel.options > h2 {
+  margin-inline: 40px !important;
+}
+.fo-panel h2 {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.1;
+}
+.fo-panel h2:focus {
+  outline: none;
+  box-shadow: none;
+}
+.fo-panel-head {
+  display: grid;
+  gap: var(--space-3);
+}
+.fo-panel .input {
+  height: var(--target-comfort);
+  border-radius: var(--radius-3);
+  background: var(--color-surface-2);
+}
+.fo-small {
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+}
+.fo-level,
+.fo-names {
+  display: grid;
+  gap: var(--space-2);
+}
+.fo-names {
+  grid-template-columns: 1fr 1fr;
+}
+.fo-seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 3px;
+  border-radius: var(--radius-3);
+  background: var(--color-surface-2);
+}
+.fo-seg span:not(.sr-only) {
+  display: grid;
+  place-items: center;
+  min-height: var(--target-comfort);
+  padding: 0 6px;
+  border-radius: 7px;
+  color: var(--color-text-muted);
+  font-weight: var(--weight-semibold);
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.fo-seg input:checked + span {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+.fo-seg input:focus-visible + span,
+.fo-row:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.fo-list {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin-top: var(--space-3);
+  padding: 4px 28px;
+}
+.fo-list .fo-small {
+  padding: var(--space-2) 12px;
+}
+.fo-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 97px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.fo-row:hover {
+  background: var(--color-surface-2);
+}
+.fo-row:has(input:checked) {
+  background: var(--color-surface-3);
+}
+.fo-thumb {
+  flex: none;
+  width: 58px;
+  aspect-ratio: 63 / 88;
+  border-radius: 4px;
+  background: var(--color-mat-zone);
+  overflow: hidden;
+}
+.fo-thumb .face {
+  width: 100%;
+  height: 100%;
+}
+.fo-row-words {
+  flex: 1;
+  min-width: 0;
+}
+.fo-row-words b {
+  display: block;
+  font: italic var(--weight-display) 25px/1.05 var(--font-display);
+  text-transform: uppercase;
+}
+.fo-row-words span,
+.fo-row-rec {
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+.fo-row-rec {
+  flex: none;
+  max-width: 40%;
+  text-align: right;
+}
+.fo-row-rec.issue {
+  color: var(--color-warning-text, var(--color-opponent-text));
+}
+.fo-panel-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+  padding-top: var(--space-2);
+}
+
+/* ---------- Game options ---------- */
+.fo-back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  margin: -12px 40px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.fo-panel.options {
+  overflow-y: auto;
+}
+.fo-options {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+.fo-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  border-bottom: 1px solid var(--color-line);
+  font-size: var(--text-lg);
+  cursor: pointer;
+}
+.fo-switch input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 26px;
+  margin: 0;
+  border: 1.5px solid var(--color-mat-rule);
+  border-radius: 13px;
+  background: transparent;
+  cursor: pointer;
+}
+.fo-switch input::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  width: 17px;
+  height: 17px;
+  margin-top: -8.5px;
+  border-radius: 50%;
+  background: var(--color-mat-rule);
+}
+.fo-switch input:checked {
+  border-color: var(--color-text);
+  background: var(--color-text);
+}
+.fo-switch input:checked::after {
+  left: auto;
+  right: 3px;
+  background: var(--color-bg);
+}
+.fo-seed {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.fo-more summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.fo-more ul {
+  margin: 0;
+  padding: var(--space-2) 0 var(--space-2) var(--space-5);
+  color: var(--color-text-muted);
+}
+
+/* On a screen tall enough for it, the list scrolls and the page does not. */
+@media (min-height: 620px) and (min-width: 561px) {
+  .shell:has(> .fo[data-panel]) {
+    height: 100%;
+  }
+  .fo[data-panel],
+  .fo[data-panel] .fo-stage {
+    min-height: 0;
+  }
+  .fo[data-panel] .fo-stage {
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Upright, or narrow: yours above, theirs below ---------- */
+@media (max-aspect-ratio: 1/1), (max-width: 860px) {
+  .fo {
+    --slant: 6vw;
+    --card-w: clamp(96px, min(34vw, (50dvh - 190px) * 0.85), 380px);
+  }
+  .fo-stage,
+  .fo[data-changing] .fo-stage {
+    grid-template: 1fr 1fr / minmax(0, 1fr);
+  }
+  .fo-side {
+    flex-direction: row;
+    gap: clamp(14px, 4.4vw, 48px);
+    padding: var(--space-6) clamp(16px, 6.8vw, 80px) calc(var(--slant) + 24px);
+    text-align: left;
+  }
+  .fo-side.theirs {
+    flex-direction: row-reverse;
+    padding: calc(var(--slant) + 24px) clamp(16px, 6.8vw, 80px) 64px;
+    text-align: right;
+  }
+  .fo-words {
+    flex: 1;
+    align-items: flex-start;
+  }
+  .theirs .fo-words {
+    align-items: flex-end;
+  }
+  .fo-actions {
+    justify-content: inherit;
+  }
+  .theirs .fo-actions {
+    justify-content: flex-end;
+  }
+  .fo-name,
+  .fo[data-changing] .fo-name {
+    --name: min(84px, 10vw, 98vw / var(--len, 8));
+    font-size: max(24px, var(--name));
+  }
+  .fo-side.mine::before {
+    --ray-x: 28%;
+    --ray-y: 45%;
+    right: 0;
+    bottom: calc(var(--slant) * -1);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2 * var(--slant)), 0 100%);
+  }
+  .fo-side.theirs::before {
+    --ray-x: 72%;
+    --ray-y: 50%;
+    left: 0;
+    top: calc(var(--slant) * -1);
+    clip-path: polygon(0 calc(2 * var(--slant)), 100% 0, 100% 100%, 0 100%);
+  }
+  .fo-line {
+    clip-path: polygon(
+      0 calc(50% + var(--slant) - 1.5px),
+      100% calc(50% - var(--slant) - 1.5px),
+      100% calc(50% - var(--slant) + 1.5px),
+      0 calc(50% + var(--slant) + 1.5px)
+    );
+  }
+  .fo-play {
+    top: 50%;
+  }
+  .fo-plate {
+    font-size: clamp(44px, 12.4vw, 130px);
+  }
+
+  .fo[data-changing] {
+    --card-w: clamp(110px, min(34vw, 26dvh), 380px);
+  }
+  .fo[data-changing] .fo-stage {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .fo[data-changing] .fo-side {
+    order: -1;
+    padding: var(--space-6) clamp(16px, 6.8vw, 80px);
+  }
+  .fo-panel {
+    padding-top: var(--space-6);
+  }
+  .fo-panel-head,
+  .fo-panel-foot,
+  .fo-options,
+  .fo-panel.options > h2 {
+    margin-inline: clamp(16px, 6.8vw, 80px) !important;
+  }
+  .fo-back {
+    margin-inline: clamp(16px, 6.8vw, 80px);
+  }
+  .fo-list {
+    padding-inline: max(4px, clamp(16px, 6.8vw, 80px) - 12px);
+  }
+}
+@media (max-aspect-ratio: 1/1) and (min-width: 700px) {
+  .fo-panel:not(.options) .fo-panel-head {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-6);
+  }
+  .fo-panel-head:has(.fo-level, .fo-names) .fo-find {
+    grid-column: 1 / -1;
+  }
+  .fo-rows {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 12px;
+  }
+}
+@media (max-width: 560px) {
+  .fo-foot {
+    position: static;
+    grid-column: 1;
+    flex-wrap: wrap;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-bg);
+  }
+  .fo-stage {
+    grid-template: 1fr 1fr auto / minmax(0, 1fr);
+  }
+  /* The seam is between the two decks: the line of links under them is not part of it. */
+  .fo-line {
+    bottom: 57px;
+  }
+  .fo-play {
+    top: calc(50% - 28px);
+  }
+  .fo-side.theirs {
+    padding-bottom: var(--space-6);
+  }
+  .fo .fo-done {
+    min-width: 120px;
+  }
+  .fo-row {
+    flex-wrap: wrap;
+  }
+  .fo-row-rec {
+    max-width: none;
+  }
+  .fo-seg {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Movement ---------- */
+.fx .fo[data-changing='mine'] .fo-panel {
+  animation: fo-from-right 320ms var(--ease-enter) both;
+}
+.fx .fo[data-changing='theirs'] .fo-panel {
+  animation: fo-from-left 320ms var(--ease-enter) both;
+}
+.fx .fo[data-changing] .fo-card {
+  animation: fo-grow 320ms var(--ease-enter) both;
+}
+.fx .fo-plate.vs {
+  animation: fo-slam 420ms var(--ease-pop) both;
+}
+.fx .fo-plate:not(:disabled) {
+  transition: transform var(--dur-fast) var(--ease-move);
+}
+.fx .fo-plate:not(:disabled, .vs):hover {
+  transform: rotate(-6deg) scale(1.04);
+}
+.fx .fo-plate:not(:disabled, .vs):active {
+  transform: rotate(-6deg) scale(0.97);
+}
+@keyframes fo-from-right {
+  from {
+    transform: translateX(40%);
+    opacity: 0;
+  }
+}
+@keyframes fo-from-left {
+  from {
+    transform: translateX(-40%);
+    opacity: 0;
+  }
+}
+@keyframes fo-grow {
+  from {
+    transform: scale(0.75);
+  }
+}
+@keyframes fo-slam {
+  from {
+    transform: rotate(-6deg) scale(1.8);
+    opacity: 0;
+  }
+}

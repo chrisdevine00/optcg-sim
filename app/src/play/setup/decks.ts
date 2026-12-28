@@ -13,7 +13,11 @@ import { leaderNames } from '../../decks/names.ts';
 import { parseSealedDeckId, poolOf, SEALED_LEADER } from '../../sealed/model.ts';
 import { sealedEvent } from '../../sealed/store.ts';
 import { savedDeck, savedDecks, type SavedDeck } from '../../decks/store.ts';
-import { TRAINING_DECKS as TRAINING_LISTS, trainingSpec } from '../../decks/training.ts';
+import {
+  TRAINING_DECKS as TRAINING_LISTS,
+  trainingDeck,
+  trainingSpec,
+} from '../../decks/training.ts';
 import { TUTORIAL_DECK_IDS, TUTORIAL_DECK_ST21, TUTORIAL_DECK_ST22 } from '../../tutorial/decks.ts';
 
 export interface DeckOption {
@@ -208,6 +212,14 @@ export const deckById = (id: string): DeckOption | undefined =>
 /** The format a deck is checked in: a saved deck's own, sealed for a sealed event's, Standard otherwise. */
 export const deckFormat = (id: string): 'standard' | 'extra' | 'sealed' =>
   id.startsWith('sealed:') ? 'sealed' : (savedDeck(id)?.format ?? 'standard');
+
+/** The meta archetype a deck counts as in the saved games: a training deck's own; none for a saved deck. */
+export function archetypeOf(id: string): string | undefined {
+  const d = deckById(id);
+  if (!d) return undefined;
+  if (d.archetype === TRAINING) return trainingDeck(d.id)?.archetypeId;
+  return ARCHETYPES.some((a) => a.id === d.archetype) ? d.archetype : undefined;
+}
 
 export interface DeckCoverage {
   /** Different card numbers in the deck, Leader included. */

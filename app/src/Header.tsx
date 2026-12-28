@@ -1,37 +1,38 @@
-import { useSyncExternalStore } from 'react';
-import { hasJoined, subscribeGroup } from './friends/membership.ts';
 import { Link, usePath } from './router.tsx';
 
+/**
+ * The menu (design 2026-12-28): play, your decks, learning; your games and the settings on the right.
+ * Everything else sits under one of them, and keeps it current.
+ */
 const NAV = [
-  { to: '/', label: 'Home' },
-  { to: '/play', label: 'Play' },
-  { to: '/learn', label: 'Learn' },
-  { to: '/meta', label: 'Meta' },
+  { to: '/', label: 'Play' },
   { to: '/decks', label: 'Decks' },
-  { to: '/cards', label: 'Cards' },
-  { to: '/reviews', label: 'Reviews' },
-  { to: '/progress', label: 'Progress' },
+  { to: '/learn', label: 'Learn' },
+  { to: '/reviews', label: 'My games' },
   { to: '/settings', label: 'Settings' },
 ];
 
-/** M9: drills and the rules reference sit under Learn, so their paths keep Learn current. */
-const ALSO: Record<string, string[]> = {
-  '/learn': ['/drills', '/rules'],
-  // A sealed event and training are ways to play: their pages keep Play current.
-  '/play': ['/sealed', '/watch', '/train'],
+const UNDER: Record<string, string[]> = {
+  '/': ['/play', '/sealed', '/watch', '/friends'],
+  '/decks': ['/meta', '/cards', '/train'],
+  '/learn': ['/drills', '/rules', '/tutorial'],
+  '/reviews': ['/progress'],
 };
-
-/** Beside Play, on a device that has joined a friends group. Nobody else sees it. */
-const FRIENDS = { to: '/friends', label: 'Friends' };
-const WITH_FRIENDS = NAV.flatMap((n) => (n.to === '/play' ? [n, FRIENDS] : [n]));
 
 export const navItems = NAV;
 export const isCurrent = (path: string, to: string): boolean =>
-  [to, ...(ALSO[to] ?? [])].some((t) => path === t || (t !== '/' && path.startsWith(t + '/')));
+  [to, ...(UNDER[to] ?? [])].some((t) => path === t || (t !== '/' && path.startsWith(t + '/')));
+
+const Gear = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" className="app-gear">
+    <circle cx="12" cy="12" r="3.2" />
+    <path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8" />
+    <circle cx="12" cy="12" r="6.6" />
+  </svg>
+);
 
 export function Header() {
   const path = usePath();
-  const joined = useSyncExternalStore(subscribeGroup, hasJoined, hasJoined);
   return (
     <header className="app-header">
       <Link to="/" className="wordmark">
@@ -39,9 +40,16 @@ export function Header() {
         OPTCG Sim
       </Link>
       <nav aria-label="Main" className="app-nav">
-        {(joined ? WITH_FRIENDS : NAV).map((n) => (
-          <Link key={n.to} to={n.to} aria-current={isCurrent(path, n.to) ? 'page' : undefined}>
-            {n.label}
+        {NAV.map((n) => (
+          <Link
+            key={n.to}
+            to={n.to}
+            aria-current={isCurrent(path, n.to) ? 'page' : undefined}
+            {...(n.to === '/settings'
+              ? { 'aria-label': n.label, title: n.label, className: 'app-nav-gear' }
+              : {})}
+          >
+            {n.to === '/settings' ? <Gear /> : n.label}
           </Link>
         ))}
       </nav>

@@ -18,7 +18,7 @@ import { DeckArt } from './DeckArt.tsx';
 import { DeckTags } from './DeckTags.tsx';
 import { costCurve, curveWords } from './insight.ts';
 import { groupByCost } from './model.ts';
-import { MainDeckButton } from './MainDeckControls.tsx';
+import { FavoriteButton } from './FavoriteButton.tsx';
 import { deckTitle } from './names.ts';
 import './deck-preview.css';
 
@@ -339,7 +339,7 @@ export function DeckPreview({
 
         <div className="pv-foot">
           <span className="pv-foot-main">
-            <MainDeckButton deckId={deck.id} />
+            <FavoriteButton deckId={deck.id} title={title} words />
           </span>
           {onChoose && (
             <button type="button" className="btn primary" onClick={onChoose}>

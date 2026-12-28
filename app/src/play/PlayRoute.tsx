@@ -7,7 +7,7 @@ import { diceWanted, introWanted, leaderFacts, type VersusSide } from './intro/w
 // The intro's screen loads when a game starts (follow-up plan: room on the Play page).
 const VersusIntro = lazy(() => import('./intro/VersusIntro.tsx'));
 import { deckTitle } from '../decks/names.ts';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { PlayerId } from '@optcg/engine';
 import type { SessionRecord } from '../session/index.ts';
 import type { GameMeta } from '../store/types.ts';
@@ -17,9 +17,12 @@ import { navigate } from '../router.tsx';
 import { GameController, type GameConfig, type Speed } from './game/controller.ts';
 import { Game } from './game/Game.tsx';
 import { loadMatAhead } from './mat/loadMat.ts';
-import { Setup, type SetupChoice } from './setup/Setup.tsx';
-import { trainingDeck } from '../decks/training.ts';
-import { ARCHETYPES, SEALED, TRAINING, deckById, deckByLeader, loadCards } from './setup/decks.ts';
+import { FaceOff } from './faceoff/FaceOff.tsx';
+import { opening } from './faceoff/model.ts';
+import { getHome } from '../decks/homeDeck.ts';
+import { hasReady, takeReady, vsOver } from './handoff.ts';
+import { fromUrl, type SetupChoice } from './setup/choice.ts';
+import { archetypeOf, SEALED, deckById, deckByLeader, loadCards } from './setup/decks.ts';
 import { savedDeck } from '../decks/store.ts';
 import { parseSealedDeckId, poolArt } from '../sealed/model.ts';
 import { sealedEvent } from '../sealed/store.ts';
@@ -48,15 +51,7 @@ export function sourceOf(
   deckName?: string,
   decks?: { myDeck: string; theirDeck: string },
 ): SaveSource {
-  // A meta list's archetype (`OP17-039-rocks`); a training deck counts as its own archetype's.
-  const theirs = decks ? deckById(decks.theirDeck) : undefined;
-  const opponentArchetype = !theirs
-    ? undefined
-    : theirs.archetype === TRAINING
-      ? trainingDeck(theirs.id)?.archetypeId
-      : ARCHETYPES.some((a) => a.id === theirs.archetype)
-        ? theirs.archetype
-        : undefined;
+  const opponentArchetype = decks ? archetypeOf(decks.theirDeck) : undefined;
   const leaderOf = (p: PlayerId) => {
     const id = ctl.session.view(p).zones[p].leader[0]?.card;
     return (id && ctl.cards.get(id)?.name) || '';
@@ -81,7 +76,7 @@ function seedNow(): number {
   return a[0]! % 2147483647;
 }
 
-async function startGame(choice: SetupChoice): Promise<GameController> {
+export async function startGame(choice: SetupChoice): Promise<GameController> {
   const names: Record<PlayerId, string> =
     choice.opponent === 'hotseat'
       ? { p1: choice.names[0] || 'Player 1', p2: choice.names[1] || 'Player 2' }
@@ -223,12 +218,16 @@ export default function PlayRoute() {
     });
   };
 
-  const begin = (choice: SetupChoice) => {
+  /** `pressed`: Play was pressed on the face-off, which is the versus screen already. */
+  const begin = (choice: SetupChoice, pressed = false) => {
+    const since = performance.now();
     last.current = choice;
     setLoading(true);
     setError(null);
     startGame(choice)
-      .then((c) => {
+      .then(async (c) => {
+        if (pressed) await vsOver(since);
+        if (!here.current) return c.dispose();
         setCtl((old) => {
           old?.dispose();
           return c;
@@ -236,13 +235,51 @@ export default function PlayRoute() {
         setReviewing(null);
         // A game from its start opens with the versus intro and starts when that ends (slice
         // 16). A set position (a scenario) and a link with intro=0 go straight to the board.
-        if (!choice.scenario && introWanted())
+        if (!pressed && !choice.scenario && introWanted())
           setIntro({ ctl: c, mine: choice.myDeck, theirs: choice.theirDeck });
         else c.start();
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
       .finally(() => setLoading(false));
   };
+
+  const here = useRef(true);
+  // A game the home screen made, or one the address starts by itself, once per visit.
+  const [taking, setTaking] = useState(hasReady);
+  const started = useRef(false);
+  useLayoutEffect(() => {
+    here.current = true;
+    if (!started.current) {
+      started.current = true;
+      const made = takeReady();
+      const url = fromUrl();
+      if (made) {
+        last.current = made.choice;
+        setCtl(made.ctl);
+        setTaking(false);
+        made.ctl.start();
+      } else if (url.start) {
+        const o = opening(url, getHome());
+        begin({
+          first: 'roll',
+          names: ['Player 1', 'Player 2'],
+          autoSkip: true,
+          alwaysSkip: false,
+          speed: 1,
+          seed: undefined,
+          ...url,
+          myDeck: o.myDeck,
+          theirDeck: o.theirDeck!,
+          opponent: o.hot ? 'hotseat' : o.tier,
+        });
+      }
+    }
+    return () => {
+      here.current = false;
+    };
+    // Once, from what is there when the page opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => () => ctl?.dispose(), [ctl]);
 
@@ -261,7 +298,7 @@ export default function PlayRoute() {
   }, [ctl]);
 
   useEffect(() => {
-    document.title = ctl ? 'Game · OPTCG Sim' : 'New game · OPTCG Sim';
+    document.title = ctl ? 'Game · OPTCG Sim' : 'Play · OPTCG Sim';
   }, [ctl]);
 
   const goHome = () => {
@@ -346,13 +383,14 @@ export default function PlayRoute() {
       />
     );
   }
+  if (taking) return null;
   return (
     <div className="shell">
       <a className="skip-link" href="#main">
         Skip to content
       </a>
       <Header />
-      <Setup onStart={begin} loading={loading} error={error} />
+      <FaceOff onStart={(c) => begin(c, true)} starting={loading} error={error} />
       <Footer />
     </div>
   );

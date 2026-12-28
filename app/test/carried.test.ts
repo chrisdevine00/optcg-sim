@@ -16,7 +16,7 @@ import {
   TURN_TIME_PIRATE,
   TURN_TIME_ROOKIE,
   TURN_TIME_WARLORD,
-} from '../src/play/setup/Setup.tsx';
+} from '../src/play/setup/choice.ts';
 import { cardMap } from './support.ts';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
