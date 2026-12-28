@@ -32,6 +32,25 @@ export function pulled(r: Rect, corner: Corner, dx: number, dy: number, page: Re
   return { x: west ? right - w : r.x, y: north ? foot - h : r.y, w, h };
 }
 
+const KEY = 'optcg.detail.v1';
+/** The size kept in this browser, or null: the usual one. */
+export function savedSize(): { w: number; h: number } | null {
+  try {
+    const s = JSON.parse(window.localStorage.getItem(KEY)!);
+    return s.w > 0 && s.h > 0 ? { w: s.w, h: s.h } : null;
+  } catch {
+    return null;
+  }
+}
+export function saveSize(s: { w: number; h: number } | null) {
+  try {
+    if (s) window.localStorage.setItem(KEY, JSON.stringify(s));
+    else window.localStorage.removeItem(KEY);
+  } catch {
+    // Storage blocked: it lasts for this page only.
+  }
+}
+
 /** A box of that size at the end of the window its usual `place` is at, at most `maxH` high. */
 export function placed(
   size: { w: number; h: number },

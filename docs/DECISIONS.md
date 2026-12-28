@@ -2,6 +2,14 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-28 — The card detail works from the mouse, and the mat's bar says what is so
+
+- **Context:** the owner could not scroll a card's text while the mouse was over the card, and did not find the corners that make its detail larger. Reproduced with a real mouse. The detail that comes with the mouse took no pointer at all, so the wheel never reached it. Its corners were drawn only on a detail that had been asked to stay, which on the mat a click on a card of yours that can act never does. And a mouse moving toward the detail left the card, which closed it, or crossed another card, which took its place.
+- **Decision, the wheel:** over the card shown or over its detail it scrolls the detail's text; at the end of the text it is again for what lies underneath. The detail still never takes a click meant for a card under it. While the mouse comes nearer to the detail, nothing closes or replaces it. An arrow at the foot shows only while there is more to read (before, a fade was always there).
+- **Decision, the corners:** they are on the passing detail too, except while a target is chosen. Pulling one keeps the detail. The size is stored in this browser (`optcg.detail.v1`) and used for every detail after it. In the side panel a passing detail keeps to the panel, so it never covers the board; on the mat a size the player chose may cover cards of the other half.
+- **Decision, the bar:** an Event [Counter] that cannot be used is selected all the same, and the bar gives the engine's reason, before the block as it will be after it (`whyNot`'s `after`). In a friend game this is not known before the block; the bar says that Counters come after it. The button that takes the attack reads "Done · the attack fails" wherever it already fails (the bar, the side panel, the card's own menu). DON!! to return: with active and rested ones to choose from, "Return rested ones first to keep active DON!!".
+- **Rejected:** letting the detail take the pointer (it would eat clicks on cards under it); choosing the DON!! for the player.
+
 ## 2026-12-28 — Browser tests that failed at random: the causes, and two faults in the game
 
 - **Context:** seven browser tests failed now and then on GitHub, on changes that had nothing to do with them, and held up merges and deploys. Each was reproduced here on the unchanged code, with the page's processor slowed or Chrome kept to the Mac's slow cores.

@@ -446,11 +446,13 @@ export class GameSession implements SessionPort {
     return ids.map((id) => this.slots[player].indexOf(id));
   }
 
-  whyNot(player: PlayerId, intent: Intent): Reason | null {
+  whyNot(player: PlayerId, intent: Intent, after: Action[] = []): Reason | null {
     try {
-      const engine = actionFromView(this.state, player, { ...intent, player } as Action);
+      let s = this.state;
+      for (const a of after) s = reduce(s, actionFromView(s, player, { ...a, player })).state;
+      const engine = actionFromView(s, player, { ...intent, player } as Action);
       const { player: _p, intentId: _i, ...bare } = engine;
-      return whyNot(this.state, player, bare as Intent);
+      return whyNot(s, player, bare as Intent);
     } catch (e) {
       return { text: e instanceof Error ? e.message : String(e) };
     }
