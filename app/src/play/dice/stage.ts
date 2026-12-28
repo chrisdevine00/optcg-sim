@@ -8,37 +8,31 @@
  * One unit is a die's edge; x to the right, y up the page, z up from the mat.
  */
 import {
-  BackSide,
-  BoxGeometry,
   BufferAttribute,
   BufferGeometry,
   Camera,
-  Color,
   CustomBlending,
   DirectionalLight,
-  DoubleSide,
   Group,
   Matrix4,
   Mesh,
-  MeshBasicMaterial,
   MeshStandardMaterial,
   NeutralToneMapping,
   OneFactor,
   OneMinusSrcAlphaFactor,
   PlaneGeometry,
-  PMREMGenerator,
   Quaternion,
   Scene,
   ShaderMaterial,
   Vector2,
   Vector3,
   WebGLRenderer,
-  type WebGLRenderTarget,
 } from 'three';
 import type { PlayerId } from '@optcg/engine';
 import type { Rect } from '../board/layout.ts';
 // (Part of this chunk, so the 3D is here whole or not at all.)
 import die from './die.bin?url&inline';
+import { lamplight } from './lamps.ts';
 import { diceMoment } from './moments.ts';
 import {
   lying,
@@ -108,40 +102,6 @@ function readDie(): BufferGeometry[] {
     return g;
   });
 }
-
-/** A dark room with soft lamps, for the dice to reflect: warm over the table, cool behind. */
-function room(): Scene {
-  const s = new Scene();
-  s.add(
-    new Mesh(
-      new BoxGeometry(14, 14, 14),
-      new MeshBasicMaterial({ color: new Color(0.13, 0.12, 0.115), side: BackSide }),
-    ),
-  );
-  const lamp = (w: number, h: number, at: Vec, r: number, g: number, b: number) => {
-    const m = new Mesh(
-      new PlaneGeometry(w, h),
-      new MeshBasicMaterial({ color: new Color(r, g, b), side: DoubleSide }),
-    );
-    m.position.set(...at);
-    m.lookAt(0, 0, 0);
-    s.add(m);
-  };
-  // The big one hangs over the far side: the top of a die shows its glow, which tells the faces apart.
-  lamp(6.4, 3.2, [-1.2, 4.6, 5.4], 6, 5.6, 4.9);
-  lamp(3, 3, [1.5, -2.5, 6.5], 2.6, 2.4, 2.1);
-  lamp(1.4, 6, [6.4, -1, 1.8], 6, 5.1, 3.9);
-  lamp(8, 1.6, [0, -6.4, 1.6], 3.4, 3, 2.5);
-  lamp(1.2, 5, [-6.4, -1.5, 1.4], 2.6, 3, 3.8);
-  return s;
-}
-
-const discard = (o: Scene | Group) =>
-  o.traverse((x) => {
-    if (!(x instanceof Mesh)) return;
-    (x.geometry as BufferGeometry).dispose();
-    (x.material as MeshBasicMaterial).dispose();
-  });
 
 /**
  * The mat round a die: a pool of lamplight, and in it the shadow a rounded cube throws, worked out for
@@ -214,7 +174,7 @@ export class DiceStage {
   private readonly renderer: WebGLRenderer;
   private readonly scene = new Scene();
   private readonly camera = new Camera();
-  private readonly glow: WebGLRenderTarget;
+  private readonly glow = lamplight();
   private readonly parts: BufferGeometry[];
   private readonly eye = new Vector3();
   private readonly materials: MeshStandardMaterial[] = [];
@@ -240,12 +200,7 @@ export class DiceStage {
     this.renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
     this.renderer.toneMapping = NeutralToneMapping;
     this.renderer.setClearColor(0, 0);
-    const pm = new PMREMGenerator(this.renderer);
-    const lamps = room();
-    this.glow = pm.fromScene(lamps, 0.03);
-    discard(lamps);
-    pm.dispose();
-    this.scene.environment = this.glow.texture;
+    this.scene.environment = this.glow;
     this.parts = readDie();
     const sun = new DirectionalLight(0xfff0d8, 1.7);
     sun.position.copy(LIGHT);

@@ -16,6 +16,7 @@ import {
   type GameInfo,
 } from '@optcg/ai';
 import type { Action, PlayerId, PlayerView, ProjectedView, SearchView } from '@optcg/engine';
+import type { Heard } from '../../sound/index.ts';
 import {
   GameSession,
   newIntentId,
@@ -260,9 +261,6 @@ const T = {
   /** The non-attack dwell once the AI's turn has run this long on the board (board.md §5.2). */
   dwellCompressed: 240,
   compressAfter: 6000,
-  /** The AI's die follows yours while yours still rolls; and on its own, when it rolls first. */
-  rollAfter: 420,
-  rollAlone: 700,
 };
 
 /**
@@ -519,6 +517,7 @@ export class GameController {
       });
     }
     this.snapshot();
+    this.endHeard = !!this.prevView?.result;
   }
 
   // -------------------------------------------------------------------------------------------
@@ -544,6 +543,21 @@ export class GameController {
       activeGroups().size > 0
     );
   }
+
+  /**
+   * What just happened, for the sounds (sound/index.ts), which listen only while they are on. Told of
+   * moves as they are played. A rewind, a step forward, a saved game and what a friend did while this
+   * device was away go another way, and are silent.
+   */
+  listen(heard: (m: Heard) => void): () => void {
+    this.heard = heard;
+    return () => {
+      if (this.heard === heard) this.heard = undefined;
+    };
+  }
+  private heard: ((m: Heard) => void) | undefined;
+  /** The result on the board was there before (opened, or stepped forward to): it is not news. */
+  private endHeard = false;
 
   private snapshot(): void {
     this.prevView = this.session.view(this.me);
@@ -594,6 +608,7 @@ export class GameController {
     const c = id === undefined ? run[0] : run.find((x) => x.id === id);
     if (!c) return false;
     c.done = all ? c.n : c.done + 1;
+    this.heard?.({ k: 'byHand', chore: c.kind });
     if (c.done >= c.n) this.chores.splice(this.chores.indexOf(c), 1);
     this.choreVersion++;
     this.bump();
@@ -672,6 +687,7 @@ export class GameController {
     const s = this.puzzleState();
     if (s !== 'solved' && s !== 'failed') return;
     this.puzzleNoted = true;
+    this.heard?.({ k: 'judged', good: s === 'solved' });
     const words = PUZZLE_WORDS[this.puzzle.judge ?? 'win-this-turn'];
     if (s === 'failed')
       this.toast = `Not this time: ${words.failed} Use ⌂ to go back to the review and try again.`;
@@ -1107,7 +1123,7 @@ export class GameController {
           this.bump();
           return;
         }
-        // A die in the air, or a choice to be read: `dieStill` or `endVerdict` starts the loop again.
+        // A die in the air, or a choice to be read: the desk (dice/desk.ts) starts the loop again.
         // The AI's die may follow yours at once: neither number changes the other.
         const kind = this.session.view(d).decision?.kind;
         if (this.held() && !(kind === 'roll' && this.seatOf(d) === 'ai' && d === 'p2')) {
@@ -1123,9 +1139,9 @@ export class GameController {
           return;
         }
         if (this.seatOf(d) === 'ai' && kind === 'roll') {
-          // No worker: there is nothing to decide.
+          // No worker: there is nothing to decide. Its die follows yours while yours still rolls.
           await this.gate();
-          await this.wait(this.held() ? T.rollAfter : T.rollAlone);
+          await this.wait(this.held() ? 420 : 700);
           const before = this.session.actionCount;
           this.session.apply(d, { type: 'roll', player: d });
           this.afterApply(before, d, false);
@@ -1545,6 +1561,7 @@ export class GameController {
 
   /** Log, announce and record what the last action(s) did (accessibility §9.3). */
   protected afterApply(before: number, actor: PlayerId, auto: boolean, from = before): void {
+    const steps0 = this.chores.length;
     if (this.handsOnLive() && this.prevView) {
       const steps = choresFrom({
         events: this.session.eventsFrom(before, this.me),
@@ -1561,8 +1578,17 @@ export class GameController {
       }
     }
     this.snapshot();
-    // A roll is told when its die lies still (`dieStill`).
+    // A roll is told when its die lies still (`DiceDesk.lies`), and nothing sounds before it is shown.
     if (this.dice?.inAir()) return this.bump();
+    this.heard?.({
+      k: 'moves',
+      events: this.session.eventsFrom(before, this.me),
+      me: this.me,
+      shared: this.hotseat,
+      watching: this.watching,
+      skipping: this.skipping,
+      held: this.chores.length > steps0,
+    });
     // `from` < `before` when the action joined an earlier move: its merged line is spoken again,
     // whole, so nothing it added goes unheard (review M5a-03).
     const lines = this.linesSince(from);
@@ -1688,6 +1714,13 @@ export class GameController {
 
   protected finish(): void {
     const r = this.session.view(this.me).result;
+    if (r && !this.endHeard) {
+      this.endHeard = true;
+      // (A puzzle is judged, and a lesson says itself what a loss was.)
+      const won = 'winner' in r && (this.hotseat || this.watching || r.winner === this.me);
+      if ('winner' in r && !this.puzzle && (won || !this.config.tutorial))
+        this.heard?.({ k: 'over', won });
+    }
     // The game is over: no hand stays revealed on the final board (review M3-36).
     if (r && (this.revealHeld || this.revealSticky)) {
       this.revealHeld = false;
@@ -1990,6 +2023,7 @@ export class GameController {
     this.newHand = false;
     this.choreVersion++;
     this.snapshot();
+    this.endHeard = !!this.prevView?.result;
     // A rewound puzzle is a new attempt: its result is announced again (review L-06).
     this.puzzleNoted = false;
     if (this.puzzle && this.toast?.startsWith('Not this time')) this.toast = null;
@@ -2088,6 +2122,7 @@ export class GameController {
     this.restart();
     if (this.session.forward()) this.toast = 'Forward one move.';
     this.snapshot();
+    this.endHeard = !!this.prevView?.result;
     this.bump();
     void this.pump();
   }

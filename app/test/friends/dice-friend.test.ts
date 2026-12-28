@@ -8,6 +8,7 @@ import { GameSession } from '../../src/session/index.ts';
 import { FriendController } from '../../src/friends/friend-controller.ts';
 import { diceAsk } from '../../src/play/dice/words.ts';
 import { DiceDesk } from '../../src/play/dice/desk.ts';
+import { cuesFor } from '../../src/sound/cues.ts';
 import { cardMap, lookup, metaDecks } from '../support.ts';
 import { HUMANS, NAMES, other, Room, SEATS } from './support.ts';
 
@@ -151,6 +152,34 @@ describe('the opening dice between friends', () => {
     vi.advanceTimersByTime(4000);
     expect(p2.logLines().some((l) => /chose/i.test(l.text))).toBe(true);
     expect(hands(p2)).toEqual([5, 5]);
+  });
+
+  it('with sound on, nothing is heard of what the dice do not show yet', () => {
+    const { room, p1, p2 } = table(P1_WINS);
+    const heard: string[] = [];
+    p2.listen((m) => heard.push(...cuesFor(m)));
+    p1.roll();
+    room.take('p1');
+    p1.dice!.lies(1);
+    p2.dice!.lies(1);
+    p2.roll();
+    room.take('p2');
+    p1.dice!.lies(2);
+    // The friend goes first and draws a new hand while the last die still rolls here.
+    p1.act({ type: 'chooseFirst', goFirst: true, player: 'p1' });
+    room.take('p1');
+    vi.advanceTimersByTime(4000);
+    expect(p1.act({ type: 'mulligan', redraw: true, player: 'p1' })).toBe(true);
+    room.take('p1');
+    expect(p2.dice!.inAir()).toBe(1);
+    expect(heard).toEqual([]);
+    p2.dice!.lies(2);
+    vi.advanceTimersByTime(4000);
+    expect(hands(p2)).toEqual([5, 5]);
+    // What comes after is heard as in any game.
+    p2.act({ type: 'mulligan', redraw: false, player: 'p2' });
+    room.take('p2');
+    expect(heard).toContain('theirTurn');
   });
 
   it('a roll whose answer was lost with the connection is the same roll afterwards', () => {

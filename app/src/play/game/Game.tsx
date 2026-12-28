@@ -90,9 +90,11 @@ import { guardLinks } from '../../router.tsx';
 import { leaveWords, type LeaveWords } from './leave.ts';
 import type { Guide } from '../../guide/types.ts';
 import { loadMat, matFailed, useMatControls } from '../mat/loadMat.ts';
+import { useGameSound } from '../../sound/index.ts';
 import type { Tray } from '../mat/MatTray.tsx';
 import type { Dialogs } from './Dialogs.tsx';
 import type DiceView from '../dice/Dice.tsx';
+import { loadDice } from '../dice/load.ts';
 import { LoadFailed, Modal } from './Modal.tsx';
 import { ChoreBar } from './ChoreBar.tsx';
 import { SmallScreen } from './SmallScreen.tsx';
@@ -103,7 +105,7 @@ const EndingPiece = lazyPiece<ComponentProps<typeof EndScreen>>(
   () => import('../intro/EndScreen.tsx'),
 );
 /** The opening dice. Where they do not load the game rolls without a picture of it. */
-const DicePiece = lazyPiece<ComponentProps<typeof DiceView>>(() => import('../dice/Dice.tsx'));
+const DicePiece = lazyPiece<ComponentProps<typeof DiceView>>(loadDice);
 function Gone({ onGone }: { onGone: () => void }) {
   useEffect(onGone, [onGone]);
   return null;
@@ -322,6 +324,7 @@ export function Game({
   watch?: WatchOnMat;
 }) {
   useSyncExternalStore(ctl.subscribe, ctl.getVersion);
+  useGameSound(ctl);
   useFocusRescue();
   const vp = useViewport();
   const tutorialOn = !!ctl.config.tutorial;

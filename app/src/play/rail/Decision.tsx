@@ -560,7 +560,21 @@ function contentInner(g: G): Content {
     };
   }
 
-  const dice = ctl.dice?.ask(g);
+  // (The words come with the dice. Where those did not load, there is still the button.)
+  const dice =
+    ctl.dice?.ask(g) ??
+    (g.mine && kind === 'roll'
+      ? {
+          text: 'Roll your die',
+          button: {
+            label: 'Roll',
+            key: 'Enter',
+            id: 'roll-btn',
+            autoFocus: true,
+            onClick: () => void ctl.roll(),
+          },
+        }
+      : null);
   if (dice && !(g.mine && kind === 'chooseFirst'))
     return {
       title: 'Who goes first',
@@ -573,22 +587,6 @@ function contentInner(g: G): Content {
   if (!g.mine) return waitingContent(g, tall, rewind);
 
   switch (kind) {
-    case 'roll':
-      // (Only where the dice did not load.)
-      return {
-        title: 'Roll your die',
-        tall,
-        body: null,
-        foot: {
-          primary: {
-            label: 'Roll',
-            key: 'Enter',
-            id: 'roll-btn',
-            autoFocus: true,
-            onClick: () => void ctl.roll(),
-          },
-        },
-      };
     case 'chooseFirst':
       return {
         title: 'Who goes first',

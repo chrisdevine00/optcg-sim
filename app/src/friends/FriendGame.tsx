@@ -4,6 +4,7 @@
  * `FriendGamePage` imports it, which is loaded with `import()`, so nothing of it reaches anyone who does
  * not play with friends.
  */
+import { diceAhead } from '../play/dice/load.ts';
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { PlayerId } from '@optcg/engine';
 import { Game } from '../play/game/Game.tsx';
@@ -104,8 +105,7 @@ function FriendGameScreen({
   // Every friend game opens with the dice: they load while the decks are picked.
   const willRoll = link.waitsForDecks || !!ctl?.opening();
   useEffect(() => {
-    if (willRoll)
-      void import('../play/dice/Dice.tsx').then((m) => m.loadDiceAhead()).catch(() => undefined);
+    if (willRoll) diceAhead();
   }, [willRoll]);
   const over = !!link.over;
   const overRef = useRef(onOver);

@@ -318,3 +318,33 @@ test('a turned tablet keeps the dice on their own sides, also in the middle of a
   const c = await box(page.locator('.dice canvas'));
   expect([Math.round(c.width), Math.round(c.height)]).toEqual([IPAD.height, IPAD.width]);
 });
+
+test('with the intro and the sound on, the dice make no sound yet, and the game after them does', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await serveArt(page);
+  await page.addInitScript(() => {
+    localStorage.setItem('optcg.sound.v1', 'on');
+    const w = window as unknown as { heard: string[] };
+    w.heard = [];
+    window.addEventListener('optcg:sound', (e) => w.heard.push((e as CustomEvent<string>).detail));
+  });
+  const heard = () => page.evaluate(() => (window as unknown as { heard: string[] }).heard);
+  await page.goto(`./play?${DECKS}&opp=pirate&seed=${WIN}&speed=4&start=1`);
+  await expect(page.getByTestId('versus')).toBeVisible({ timeout: 15_000 });
+  await page.keyboard.press('Escape');
+  await live(page);
+  await roll(page).click();
+  await expect(words(page)).toContainText('You won the roll, 5 to 1', { timeout: 6000 });
+  expect(await up(page)).toBe('5 1');
+  expect(await heard()).toEqual([]);
+  await page.getByRole('button', { name: 'Go first' }).click();
+  await deck(page, 45);
+  // The hands are the game's own first sound.
+  await expect.poll(heard).toEqual(['draw']);
+  await page.getByRole('button', { name: 'Keep' }).click();
+  await expect.poll(heard, { timeout: 15_000 }).toContain('myTurn');
+  expect(errors).toEqual([]);
+});

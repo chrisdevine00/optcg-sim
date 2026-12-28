@@ -31,7 +31,6 @@ import {
   TUTORIAL_DECKS,
 } from './decks.ts';
 import { TUTORIAL_DECK_IDS } from '../../tutorial/decks.ts';
-import { SCENARIOS } from './scenarios.ts';
 import { checkSetupDeck, unavailableText } from './check.ts';
 import { getMainDeck } from '../../decks/mainDeck.ts';
 import { deckTitle } from '../../decks/names.ts';
@@ -106,7 +105,7 @@ function fromUrl(): Partial<SetupChoice> & { start?: boolean } {
   if (budget === 'iterations' || budget === 'ms') out.aiBudgets = budget;
   const sc = q.get('scenario');
   // A named scenario, or `json:<base64url>` with a described position (tests, shared positions).
-  if (sc && (SCENARIOS[sc] || sc.startsWith('json:'))) out.scenario = sc;
+  if (sc) out.scenario = sc;
   const n1 = q.get('n1');
   const n2 = q.get('n2');
   if (n1 && n2) out.names = [n1.slice(0, 20), n2.slice(0, 20)];

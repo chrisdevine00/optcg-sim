@@ -2,6 +2,15 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-28 — The dice's reflections are worked out in code, and set positions load when asked for
+
+- **Context:** with the dice merged, "left alone, the intro ends by itself" failed on GitHub at 1080p, on every run. The log shows the page did not answer from the end of the intro until the test's 6 seconds were up. Building the dice's scene stops the page there: about 0.9 s on a Mac that draws in software, more on GitHub's machine. Half of it was three.js's `PMREMGenerator`, whose shaders are built for one small picture of the lamps.
+- **Decision:** the lamps are five flat rectangles, so `play/dice/lamps.ts` works their reflections out itself, in about 25 ms. The scene is then built in about 0.45 s instead of 0.9 s in software. The dice look the same (at most 13 of 255 apart, in the gold). The test keeps its 6 seconds.
+- **Decision, size:** with sound effects, the Play route came to 227.5 KB of its 227. The set positions now load only for an address that names one (`play/setup/named.ts`, a file of its own, or the app's first load gains a chunk), and the dice's fallback panel is part of the ordinary one: 225.9 KB here, about 226.4 by GitHub's count. The limit is unchanged. An address with an unknown position now says so; it was ignored before.
+- **Note:** the limit is checked by the deploy (`npm run build`), not by a pull request's checks. The deploy builds with the live meta lists, about 1 KB more than the browser tests' build.
+- **Decision, sound:** the dice make no sound yet, and nothing is heard of what they do not show yet.
+- **Rejected:** more than 6 seconds in the test (it would hide the stop from us, not from players); a smaller picture for `PMREMGenerator` (its shaders cost the same at any size).
+
 ## 2026-12-27 — A new game opens with a roll of the dice on the mat
 
 - **Context:** the owner asked for a 3D dice roll on the playmat before hands are drawn, its winner choosing first or second, as at live events, with no approvals along the way. Research with sources: `docs/research/first-player-roll.md`. Design: `docs/superpowers/specs/2026-12-27-dice-roll-design.md`.
@@ -15,6 +24,17 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 - **Decision, size:** the dice's words and waiting live in `play/dice/desk.ts`, which loads with their picture, so that the Play route stays under its cap of 227 KB, which is unchanged.
 - **Decision, tests:** the browser tests run with the dice off (`optcg.dice.v1` = `off` in `playwright.config.ts`, like the intro's), since they know what their seeds deal after the seeded coin; `dice.spec.ts` switches them on. The value has no control in the app.
 - **Rejected:** throws recorded in Blender (they cannot answer a flick, and a small set looks canned); a physics library (100 KB and more for a cube on a plane); two dice each (more to read, no fairer); raising the cap.
+
+## 2026-12-27 — Sound effects, with a switch
+
+- **Context:** the owner asked for "sound effects to the experience" and "a setting to turn it on and off". This replaces the limit in PROMPT.md, "sound design beyond a few subtle cues", which was out of version 1. The design is `docs/design/sound.md`. The owner has not heard them yet.
+- **Decision, default (the owner's):** "sound off at first". It is off until turned on, as accessibility.md said. It is one line (`SOUND_DEFAULT`). Turning it on plays a sample.
+- **Decision, the switch:** in Settings and in every game's three-dot menu; the mat itself is unchanged. No volume: a device has one.
+- **Decision, the sounds:** 17, computed in code from tones and noise; no files. They are played as an iPhone's "ambient" sound, so the player's own music goes on and the silent switch silences the game.
+- **Decision, where from:** `GameController.listen`, called where a real move has just been applied. Undo, Rewind, a saved game and a friend's catching up do not pass there, so they are silent without any rule of their own. The cue is chosen from the event's kind, zones, reason and owner, never the card, so no sound can tell what is hidden.
+- **Decision, no bursts:** two sounds per moment at most, three at once, starts 0.11 s apart, late ones dropped. Paying, and resting to attack or block, are part of the sound of what they were for.
+- **Decision, size:** the sounds load only while sound is on (3 KB). The Play route gains 0.8 KB, to 225.8 KB of its 227 (GitHub measures up to 0.4 KB more).
+- **Rejected:** sounds hung on the visual effects themselves (they are off under "Calm" and reduced motion, which say nothing about sound); a compressor (browsers add gain after it, and quiet sounds come out louder); a sound for every rest and every DON!! placed (busy).
 
 ## 2026-12-27 — Games open on the playmat on every device
 
