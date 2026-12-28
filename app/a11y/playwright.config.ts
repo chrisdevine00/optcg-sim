@@ -12,6 +12,17 @@ const shared = {
   baseURL,
   serviceWorkers: 'block' as const,
   viewport: { width: 1280, height: 720 },
+  // The scripts walk the layout with the side panel. (Playmat mode, on for a player who never set it,
+  // has none.)
+  storageState: {
+    cookies: [],
+    origins: [
+      {
+        origin: new URL(baseURL).origin,
+        localStorage: [{ name: 'optcg.playmat.v1', value: 'off' }],
+      },
+    ],
+  },
 };
 
 const config = withGuidepup({
