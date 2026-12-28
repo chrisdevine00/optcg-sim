@@ -49,6 +49,7 @@ import {
 } from '../art/index.ts';
 import { setHintOutlines, useHintOutlines } from '../art/hintOutlines.ts';
 import { setPlaymatMode, usePlaymatMode } from '../art/playmatMode.ts';
+import { switchSound, useSound } from '../sound/index.ts';
 import { MainDeckSetting } from '../decks/MainDeckControls.tsx';
 import { OfflineLine } from '../shell/OfflineLine.tsx';
 import { DataSection } from './DataSection.tsx';
@@ -503,13 +504,14 @@ export default function SettingsRoute({ inGame = false }: { inGame?: boolean }) 
 
 /**
  * The hands-on table (owner, 2026-12-07): the table's bookkeeping done by hand, group by group,
- * for games against the AI only; and playmat mode. Both can also be switched from the game's menu.
+ * for games against the AI only; playmat mode; and sound. All can also be switched from the game's menu.
  */
 function HandsOnSection({ say }: { say: (t: string) => void }) {
   const h = useHandsOn();
   const mode = tableModeOf(h);
   const [custom, setCustom] = useState(mode === 'custom');
   const mat = usePlaymatMode();
+  const sound = useSound();
   return (
     <section aria-labelledby="set-handson">
       <h2 id="set-handson">Playing</h2>
@@ -584,6 +586,35 @@ function HandsOnSection({ say }: { say: (t: string) => void }) {
                 onChange={() => {
                   setPlaymatMode(v);
                   say(`Playmat mode: ${v ? 'On' : 'Off'}.`);
+                }}
+              />
+              {v ? 'On' : 'Off'}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="set-faces" aria-describedby="set-sound-hint">
+        <legend>Sound effects</legend>
+        <p id="set-sound-hint" className="subtle">
+          Quiet sounds for cards, attacks, hits, turns and lesson steps. They play over your own
+          music.
+        </p>
+        <More label="About sound">
+          <p>
+            Everything you hear is also shown on the board. On an iPhone, the silent switch turns
+            them off too. To change how loud they are, use your device’s volume.
+          </p>
+        </More>
+        <div className="set-seg">
+          {[true, false].map((v) => (
+            <label key={String(v)}>
+              <input
+                type="radio"
+                name="set-sound"
+                checked={sound === v}
+                onChange={() => {
+                  switchSound(v);
+                  say(`Sound effects: ${v ? 'On' : 'Off'}.`);
                 }}
               />
               {v ? 'On' : 'Off'}

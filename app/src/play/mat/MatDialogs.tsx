@@ -21,7 +21,7 @@ const SettingsBody = lazyPiece(loadSettings);
 
 const GAP = 4;
 /** All its lines, at a finger's height. */
-const MENU_H = 640;
+const MENU_H = 690;
 
 /** The menu: under its button, at the right; where that is too low for it, up from the foot of the screen. */
 export function menuPlace({ menu, page }: MatRects): CSSProperties {
