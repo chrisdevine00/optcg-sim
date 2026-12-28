@@ -1,4 +1,4 @@
-import { useState, type SyntheticEvent } from 'react';
+import { useEffect, useState, type SyntheticEvent } from 'react';
 import type { Artwork, Card } from '@optcg/cards';
 import { applyArtResult } from './batch.ts';
 import { imageCandidates } from './sources.ts';
@@ -89,6 +89,7 @@ export function CardFace({
   load = true,
   tile = false,
   plates = true,
+  onShown,
   mode,
 }: {
   card: Card;
@@ -97,6 +98,11 @@ export function CardFace({
   tile?: boolean;
   /** False on the board, which draws live values on its own plates (board.md §2.3). */
   plates?: boolean;
+  /**
+   * For the one picture a page waits for, which is asked for ahead of the others: called once it is on
+   * the card, or once the card shows as text for want of it.
+   */
+  onShown?: (() => void) | undefined;
   /** Overrides the "Card faces" setting. */
   mode?: FaceMode;
 }) {
@@ -107,6 +113,10 @@ export function CardFace({
   const art = useArt(artwork, load);
   const focus = card.artFocus;
   const showText = !art.src && !art.waiting;
+  const settled = art.loaded || showText;
+  useEffect(() => {
+    if (settled) onShown?.();
+  }, [settled, onShown]);
   const band =
     card.colors.length > 1
       ? `linear-gradient(90deg, ${card.colors.map((c, i) => `var(--band-${c.toLowerCase()}) ${(i * 100) / card.colors.length}% ${((i + 1) * 100) / card.colors.length}%`).join(', ')})`
@@ -129,7 +139,8 @@ export function CardFace({
             alt=""
             width={600}
             height={838}
-            loading="lazy"
+            loading={onShown ? 'eager' : 'lazy'}
+            fetchPriority={onShown ? 'high' : undefined}
             decoding="async"
             draggable={false}
             onLoad={art.onLoad}
