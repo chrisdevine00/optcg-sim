@@ -147,10 +147,10 @@ test.describe('a card load that fails', () => {
     page,
   }) => {
     await serveArt(page);
-    // The OP-17 chunk fails once; the retry gets it.
-    let fails = 1;
+    // The OP-17 chunk fails, whoever asks for it first, until the retry.
+    let fails = true;
     await page.route(/\/OP-17[^/]*\.js(\?.*)?$/, (route) => {
-      if (fails-- > 0) return route.abort('failed');
+      if (fails) return route.abort('failed');
       return route.continue();
     });
     await page.goto('./play?p1=OP17-039&opp=rookie');
@@ -159,6 +159,7 @@ test.describe('a card load that fails', () => {
     await expect(un).toContainText('The cards did not load.');
     await expect(page.locator('body')).not.toContainText('Unknown card');
     await expect(page.getByTestId('play')).toBeDisabled();
+    fails = false;
     await page.getByTestId('side-mine').getByRole('button', { name: 'Retry' }).click();
     await expect(un).toHaveCount(0);
     await expect(page.getByTestId('play')).toBeEnabled({ timeout: 20_000 });

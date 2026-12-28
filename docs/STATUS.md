@@ -9,7 +9,9 @@
 
 Home is the face-off: your deck against the next opponent, and Play. The menu is Play, Decks and Learn, with My games and a gear. Meta and Cards are tabs of Decks; Reviews is My games (DECISIONS 2026-12-28). Design: `docs/superpowers/specs/2026-12-28-menu-and-home-design.md`; the owner approved the Figma screens the same day.
 
-**Checked:** CHECKED_LINE
+**Checked:** app unit tests 2011; the browser specs at 720p and 1080p and the mat keyboard ones (what failed was corrected and run again, not the whole suite a second time); friend play, both suites; the update prompt; contrast; sizes (first load 87.4 KB of 100, Play 223.3 of 227). Looked at beside the Figma at 1440, 1211, 1180 and 820 wide.
+
+**Not checked:** a real iPad. The nightly iPad test "by default the mat fills the screen" fails here as it does on `main` (run 52306879705): it is not of this branch.
 
 **Open:**
 - [ ] The owner's look in the preview, then the push and the pull request.

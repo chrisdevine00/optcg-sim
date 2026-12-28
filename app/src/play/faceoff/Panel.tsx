@@ -254,16 +254,18 @@ function DeckRow({
           </DeckArt>
         )}
       </span>
-      <span className="fo-row-words">
-        <b>{words.name}</b> <span>{words.build}</span>
-      </span>{' '}
-      {problems > 0 ? (
-        <span className="fo-row-rec issue">
-          {problems} {problems === 1 ? 'problem' : 'problems'}
-        </span>
-      ) : (
-        <span className="fo-row-rec">{record}</span>
-      )}
+      <span className="fo-row-text">
+        <span className="fo-row-words">
+          <b>{words.name}</b> <span>{words.build}</span>
+        </span>{' '}
+        {problems > 0 ? (
+          <span className="fo-row-rec issue">
+            {problems} {problems === 1 ? 'problem' : 'problems'}
+          </span>
+        ) : (
+          <span className="fo-row-rec">{record}</span>
+        )}
+      </span>
     </label>
   );
 }

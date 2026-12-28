@@ -223,3 +223,35 @@ test('My games and Every game: the heading takes the focus both ways', async ({ 
   await page.getByRole('link', { name: 'Back to My games' }).press('Enter');
   await expect(page.getByRole('heading', { level: 1, name: 'My games' })).toBeFocused();
 });
+
+for (const size of [
+  { width: 1211, height: 908 },
+  { width: 820, height: 1180 },
+  { width: 1024, height: 768 },
+])
+  test(`the opponent list fits its words at ${size.width}×${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await answered(page);
+    await page.goto('./');
+    await page.getByRole('button', { name: 'Change opponent' }).click();
+    await expect(page.locator('.fo-row').first()).toBeVisible();
+    // No name runs into the record beside it, and no level is broken over two lines.
+    const bad = await page.evaluate(() => {
+      const box = (el: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getBoundingClientRect();
+      };
+      const rows = [...document.querySelectorAll('.fo-row')].filter((row) => {
+        const [name, rec] = [row.querySelector('b'), row.querySelector('.fo-row-rec')];
+        if (!name || !rec) return true;
+        const [a, b] = [box(name), box(rec)];
+        return a.right > b.left && a.bottom > b.top && b.right > a.left && b.bottom > a.top;
+      });
+      const levels = [...document.querySelectorAll('.fo-seg span:not(.sr-only)')].filter(
+        (el) => box(el).height > 30 || el.scrollWidth > el.clientWidth,
+      );
+      return [...rows, ...levels].map((el) => el.textContent);
+    });
+    expect(bad).toEqual([]);
+  });
