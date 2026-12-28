@@ -5,6 +5,19 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
+## The dice roll for first player (2026-12-27, on `claude/dice-roll-6c8a4d`, PR open)
+
+A new game opens with a roll of 3D dice on the mat; the winner chooses first or second, then hands are drawn (DECISIONS 2026-12-27). Research: `docs/research/first-player-roll.md`; design: `docs/superpowers/specs/2026-12-27-dice-roll-design.md`.
+
+**Built:** the `roll` decision (`GameSetup.dice`) in the engine; the die (`scripts/make-die.py`, Blender) and its throws (`app/src/play/dice/`); the roll in games against the AI, on one device and between friends (`PROTOCOL` 2); flat dice without 3D or with reduced motion; the moments a sound can use (`dice/moments.ts`).
+
+**Checked:** the engine suite, 46,101 passed; app, server and AI unit tests, 2,799 passed; the 720p browser suite, 606 passed, and its 2 failures passed on a full build; the two-player tests on the real server program, 4 of 4; WebKit at iPad sizes. Watched frame by frame at phone, iPad (both ways up), desktop and side panel sizes, and in real Safari on an iPhone 17 Pro in the iOS Simulator. **Not checked:** a real iPhone or iPad, Safari on an iPad Simulator (this session had no access to one), VoiceOver.
+
+**Open:**
+- [ ] The owner's go-live. The app and the friends server go out together: a friend game open during the deploy asks to reload.
+- [ ] The owner's look on a real iPad and iPhone.
+- [ ] Sounds, by the sound session.
+
 ## Training on the mat (2026-12-27, on `claude/training-redesign-673f83`, PR open)
 
 The tutorial, lessons, drills, deck lines and "Show me" are played on the mat, with a guide beside or above it (DECISIONS 2026-12-27). Design: `docs/superpowers/specs/2026-12-27-training-on-the-mat-design.md`; plan: `docs/superpowers/plans/2026-12-27-training-on-the-mat.md`.
