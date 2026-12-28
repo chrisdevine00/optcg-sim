@@ -134,3 +134,15 @@ push keeps the saved screenshots and axe.
   (`maxDiffPixelRatio` 0.002, in `playwright.config.ts`).
 - `app/test/visual-support.test.ts` guards the harness per push: every `IMAGE_SOURCES` origin is aborted,
   and `__visual__` holds only spec-named PNG files under 600 KB.
+
+## Browser tests on a slow machine
+
+GitHub's machines are several times slower than a Mac. What failed at random there (DECISIONS 2026-12-28), and how to write it instead:
+
+- **A place on the board:** read it after `startGame`, which waits for the cards to land. After a move, or a hand that is shown, use `settledBox` (`app/e2e/support/drag.ts`).
+- **A finger:** use `drag(…, { touch: true })`. It does not wait for the page between points; one that does is held still by a slow page, which is a long press.
+- **An answer from a worker:** wait for its mark (`blunder-status`), not for a time, and start the game with `aibudget=iterations`.
+- **A page that opens saved data:** name its heading; the first one on the page is a stand-in.
+- **What is spoken:** `#announce-assertive` empties itself after a second. Record it; do not read it once.
+
+To see such a failure here, slow the page: `Emulation.setCPUThrottlingRate` over a CDP session (page only, not its workers), or start Chrome through `taskpolicy -b` (everything, on the Mac's slow cores).

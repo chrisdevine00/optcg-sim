@@ -92,12 +92,36 @@ function position(r: () => number, rocks: boolean) {
 const url = (spec: unknown) =>
   `./play?scenario=json:${Buffer.from(JSON.stringify(spec)).toString('base64url')}&speed=4&start=1`;
 
+/**
+ * Every assertive line said since the page loaded, with the decision it was said at. The region empties
+ * itself a second after each (Announcer, Game.tsx), so what it holds at a given moment is timing; what
+ * was said is information.
+ */
+const listen = (page: Page) =>
+  page.addInitScript(() => {
+    const said: string[] = [];
+    let seq = '';
+    Object.assign(window, { said });
+    new MutationObserver(() => {
+      const p = document.querySelector<HTMLElement>('#announce-assertive p');
+      if (!p || p.dataset.seq === seq) return;
+      seq = p.dataset.seq!;
+      said.push(`${document.getElementById('decision')?.dataset.kind}: ${p.textContent}`);
+    }).observe(document, { childList: true, subtree: true });
+  });
+/** (Once the last line has gone, so that every line is in the list and none is on the page.) */
+async function saidSoFar(page: Page): Promise<string> {
+  await expect(page.locator('#announce-assertive')).toBeEmpty();
+  return page.evaluate(() => (window as unknown as { said: string[] }).said.join('\n'));
+}
+
 /** Everything a sighted user, a screen reader and the DOM show, with nothing per-run in it. */
 async function snapshot(page: Page): Promise<string> {
   await page.waitForTimeout(250);
   // A hit shakes the board and draws bursts for a moment (Fx.tsx), so a slow page could be read in
   // one position mid-effect and in the other after it. Wait them out; nothing is stripped.
   await expect(page.locator('.fx-shake, .fx-thud, .fx-layer')).toHaveCount(0);
+  const said = await saidSoFar(page);
   // The polite region alternates two spans so a repeated message is read again; which span holds
   // the text follows how many messages came before, which is timing, not information (the text is
   // compared below). Compare the region by its text only.
@@ -112,10 +136,9 @@ async function snapshot(page: Page): Promise<string> {
   });
   const aria = await page.locator('main.play').ariaSnapshot();
   const live = await page.evaluate(
-    () =>
-      `${document.getElementById('announce-polite')?.textContent ?? ''}|${document.getElementById('announce-assertive')?.textContent ?? ''}`,
+    () => document.getElementById('announce-polite')?.textContent ?? '',
   );
-  return [html, aria, live].join('\n----\n');
+  return [html, aria, live, said].join('\n----\n');
 }
 
 /**
@@ -124,7 +147,8 @@ async function snapshot(page: Page): Promise<string> {
  */
 async function publicSignature(page: Page): Promise<string> {
   await page.waitForTimeout(250);
-  return page.evaluate(() => {
+  const said = await saidSoFar(page);
+  const signature = await page.evaluate(() => {
     const d = document.getElementById('decision');
     return [
       d?.getAttribute('data-kind') ?? '',
@@ -132,9 +156,9 @@ async function publicSignature(page: Page): Promise<string> {
       document.querySelector('.hand-veil') ? 'veiled' : 'shown',
       [...document.querySelectorAll('.log-row')].map((r) => r.textContent).join('|'),
       document.getElementById('announce-polite')?.textContent ?? '',
-      document.getElementById('announce-assertive')?.textContent ?? '',
     ].join('\n');
   });
+  return `${signature}\n${said}`;
 }
 
 /** Drive one position to each veiled state; returns the snapshots in order. */
@@ -159,6 +183,8 @@ async function veiledStates(page: Page, spec: unknown): Promise<string[]> {
   // 3. The damage decision, veiled.
   expect(await nextDecision(page)).toBe('trigger');
   out.push(await snapshot(page));
+  // (The recorder works: the attack was said.)
+  expect(out[2]).toContain('attacks your Leader');
   return out;
 }
 
@@ -170,6 +196,8 @@ async function comparePair(page: Page, a: unknown, b: unknown, label: string) {
 }
 
 test.describe('veiled screens depend on public information only', () => {
+  test.beforeEach(({ page }) => listen(page));
+
   test.describe.configure({ mode: 'parallel' });
   test.beforeEach(() => {
     test.skip(test.info().project.name !== '720p', 'one pass is enough');

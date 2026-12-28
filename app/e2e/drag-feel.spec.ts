@@ -153,6 +153,46 @@ test.describe('by finger', () => {
     await expect(page.getByRole('menuitem', { name: /^Attack/ })).toBeVisible();
   });
 
+  for (const mat of ['off', 'on'])
+    test(`a quick drag on a page that is busy is still a drag (the mat ${mat})`, async ({
+      page,
+    }) => {
+      await page.addInitScript((m) => window.localStorage.setItem('optcg.playmat.v1', m), mat);
+      await page.setViewportSize({ width: 1180, height: 820 });
+      await startGame(page, LATE);
+      // The page does nothing for longer than a long press, from the moment the finger lands.
+      await page.evaluate(() =>
+        window.addEventListener(
+          'pointerdown',
+          () => {
+            const t = performance.now();
+            while (performance.now() - t < 700);
+          },
+          { once: true },
+        ),
+      );
+      const from = await grip(page);
+      const d = await drag(page, from, { x: from.x, y: from.y - 160 }, { touch: true });
+      await expect(page.locator('.dspot.play')).toHaveCount(1);
+      await d.up();
+    });
+
+  test('after a card was held and the finger slid off it, the next tap counts', async ({
+    page,
+  }) => {
+    await startGame(page, LATE);
+    const s = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', at?: { x: number; y: number }) =>
+      s.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [at] : [] });
+    const at = await grip(page);
+    await touch('touchStart', at);
+    await expect(page.getByRole('dialog', { name: /^Card details: / })).toBeVisible();
+    await touch('touchMove', { x: at.x - 60, y: at.y - 60 });
+    await touch('touchEnd');
+    await page.locator('[data-zone="my-row"].bc-leader').tap();
+    await expect(page.getByRole('menuitem', { name: /^Attack/ })).toBeVisible();
+  });
+
   test('a Counter card dragged by finger onto the defended Leader is added', async ({ page }) => {
     await startGame(page, 'scenario=defend&speed=4');
     expect(await nextDecision(page)).toBe('main');

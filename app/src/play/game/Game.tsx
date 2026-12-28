@@ -2131,7 +2131,10 @@ export function Game({
         e.preventDefault();
       };
       window.addEventListener('click', swallow, { capture: true, once: true });
-      setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 500);
+      // (No click comes when the finger moved: the next press is a tap of its own.)
+      const off = () => window.removeEventListener('click', swallow, { capture: true });
+      window.addEventListener('pointerdown', off, { capture: true, once: true });
+      setTimeout(off, 500);
     };
     const menu = (e: Event) => {
       if (fired || press) e.preventDefault();

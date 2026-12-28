@@ -79,7 +79,10 @@ test.describe('S2 task cards', () => {
     await expect(page.getByTestId('settings-status')).toHaveText('Blunder warning: on.');
     await startGame(page, 'scenario=ub-blunder-1&opp=pirate&speed=4&aibudget=iterations');
     expect(await nextDecision(page)).toBe('main');
-    await page.waitForTimeout(1500);
+    // The analysis starts with the decision: the press comes once its answer is ready.
+    await expect(page.getByTestId('blunder-status')).toHaveAttribute('data-blunder', 'ready', {
+      timeout: 15_000,
+    });
     await page.locator('#endturn-btn').click();
     const note = page.locator('.blunder-note');
     await expect(note).toBeVisible();

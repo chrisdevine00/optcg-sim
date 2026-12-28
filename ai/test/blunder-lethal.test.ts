@@ -8,8 +8,8 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { projectForSearch, type Action, type GameState, type SearchView } from '@optcg/engine';
-import { scoreDecision, warningsOf } from '../src/coach/blunder.ts';
-import { actionKey } from '../src/coach/types.ts';
+import { answerScore, scoreDecision, warningsOf } from '../src/coach/blunder.ts';
+import { actionKey, type ScoreTable } from '../src/coach/types.ts';
 import { cardMap } from './support.ts';
 import { asVanilla } from './support/vanilla.ts';
 import { lifeOf, listOf, start } from './support/scenario.ts';
@@ -123,5 +123,40 @@ describe('missed lethal', () => {
     expect(t.certainty).toBe('search-incomplete');
     const end = v.actions.find((a) => a.type === 'endTurn')!;
     expect(kindsOf(t, end)).toEqual(['missed-lethal']);
+  });
+});
+
+describe('the worker on a slow machine', () => {
+  /** A clock on which every look takes 200 ms: any budget in milliseconds is spent at once. */
+  const slow = () => {
+    let t = 0;
+    return () => (t += 200);
+  };
+  const ask = (budgets: 'iterations' | 'ms', now: () => number) => {
+    const clock = vi.spyOn(performance, 'now').mockImplementation(now);
+    try {
+      const view = projectForSearch(position({ life: 1, hand: [ZORO], active: 3 }), 'p1');
+      const { result } = answerScore(
+        { type: 'score', id: 1, view, budgetMs: 1500 },
+        cards,
+        { ...game, budgets },
+        now,
+      );
+      const end = view.actions.find((a) => a.type === 'endTurn')!;
+      return { result, kinds: (result as ScoreTable).kinds[actionKey(end)] };
+    } finally {
+      clock.mockRestore();
+    }
+  };
+
+  it('names the lethal turn all the same in a game on `iterations` budgets', () => {
+    const quick = ask('iterations', () => 0);
+    const late = ask('iterations', slow());
+    expect(late.kinds).toContain('missed-lethal');
+    expect(late.result).toEqual(quick.result);
+  });
+
+  it('runs out of time in a game on `ms` budgets (what the tests must not depend on)', () => {
+    expect(ask('ms', slow()).kinds ?? []).not.toContain('missed-lethal');
   });
 });

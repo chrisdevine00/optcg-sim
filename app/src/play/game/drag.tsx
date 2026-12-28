@@ -107,6 +107,7 @@ interface Live {
   src: DragSource;
   x0: number;
   y0: number;
+  /** When the finger came down (the event's own time: a busy page hears of it late). */
   t0: number;
   pointerId: number;
   touch: boolean;
@@ -641,7 +642,7 @@ export function useBoardDrag(
         src,
         x0: p.x,
         y0: p.y,
-        t0: performance.now(),
+        t0: e.timeStamp,
         pointerId: e.pointerId,
         touch: e.pointerType === 'touch',
         started: false,
@@ -676,7 +677,7 @@ export function useBoardDrag(
       if (!d || e.pointerId !== d.pointerId || d.dead || d.phase !== 'drag') return;
       d.p = local(e, d.o);
       if (!d.started) {
-        if (d.touch && performance.now() - d.t0 > LONG_PRESS) {
+        if (d.touch && e.timeStamp - d.t0 > LONG_PRESS) {
           d.dead = true;
           return;
         }

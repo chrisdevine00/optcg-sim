@@ -19,7 +19,7 @@ import type { Card } from '@optcg/cards';
 import type { Action, SearchView } from '@optcg/engine';
 import type { Explanation } from '../explanation.ts';
 import { averageCounter, priorFor } from '../knowledge.ts';
-import type { AiRequest, AiResponse } from '../protocol.ts';
+import type { AiRequest, AiResponse, GameInfo } from '../protocol.ts';
 import { playbookFor } from '../playbook.ts';
 import { explainLethal } from '../search/lethal/explain.ts';
 import { lethal, type LethalResult } from '../search/lethal/lethal.ts';
@@ -218,7 +218,10 @@ export function warningsOf(table: ScoreTable, action: Action): BlunderWarning[] 
 }
 
 /** What `score` needs from the worker's game (the seat's own list and both Leaders). */
-type ScoreGame = NonNullable<ScoreContext['game']>;
+type ScoreGame = NonNullable<ScoreContext['game']> & Pick<GameInfo, 'budgets'>;
+
+/** A game on `iterations` budgets: the same table on every machine, however slow. */
+const REPEATABLE = { budget: { iterations: 150 }, lethalCap: { nodes: 6000 } } as const;
 
 /** The worker's answer to a `score` request (ARCHITECTURE §4.1): the table, timed. */
 export function answerScore(
@@ -231,7 +234,7 @@ export function answerScore(
   const result = scoreDecision(req.view, {
     cards,
     ...(game ? { game } : {}),
-    budget: { ms: req.budgetMs },
+    ...(game?.budgets === 'iterations' ? REPEATABLE : { budget: { ms: req.budgetMs } }),
     now,
   });
   return { type: 'score', id: req.id, result, ms: now() - t0 };
