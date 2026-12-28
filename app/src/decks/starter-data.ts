@@ -5,7 +5,7 @@
  */
 import type { Color } from '@optcg/cards';
 import file from '../../../docs/research/starter-decks.json';
-import { STARTER, type MissingStarter, type StarterOption } from './starter.ts';
+import { STARTER, type StarterOption } from './starter.ts';
 
 interface StarterProduct {
   set: string;
@@ -14,8 +14,6 @@ interface StarterProduct {
   main: Record<string, number>;
   sources: string[];
 }
-
-export const MISSING_STARTERS = (file as unknown as { missing: MissingStarter[] }).missing;
 
 /** "Starter Deck 15: RED Edward.Newgate" is "RED Edward.Newgate" beside its number. */
 const shortName = (product: string) => product.replace(/^(Starter|Ultra) Deck[^:]*: /, '');

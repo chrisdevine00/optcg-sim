@@ -26,16 +26,9 @@ export interface StarterOption extends DeckOption {
   leaderName: string;
 }
 
-/** An official starter deck we do not have, because no source we may read confirms its list. */
-export interface MissingStarter {
-  set: string;
-  product: string;
-}
-
 type State = 'none' | 'ready' | 'failed';
 const NONE: readonly StarterOption[] = [];
 let options: readonly StarterOption[] = NONE;
-let missing: readonly MissingStarter[] = [];
 let state: State = 'none';
 let problem: unknown = null;
 let loading: Promise<void> | null = null;
@@ -53,7 +46,6 @@ export function loadStarters(): Promise<void> {
     .then(
       (m) => {
         options = m.STARTER_DECKS;
-        missing = m.MISSING_STARTERS;
         state = 'ready';
       },
       (e: unknown) => {
@@ -68,7 +60,6 @@ export function loadStarters(): Promise<void> {
 
 /** The starter decks fetched so far: empty until `loadStarters` is done. */
 export const starterOptions = (): readonly StarterOption[] => options;
-export const missingStarters = (): readonly MissingStarter[] => missing;
 export const startersState = (): State => state;
 /** Why the last fetch failed. */
 export const startersProblem = (): unknown => problem;

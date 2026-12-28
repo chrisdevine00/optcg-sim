@@ -33,13 +33,10 @@ const byId = (id: string) => STARTER_DECKS.find((d) => d.id === id)!;
 beforeAll(loadStarters);
 
 describe('the starter deck file', () => {
-  it('has every starter deck set of the card data, or says which is missing and why', () => {
+  it('has every starter deck set of the card data', () => {
     const have = file.decks.map((d) => d.set);
-    const missing = file.missing.map((d) => d.set);
-    expect([...have, ...missing].sort()).toEqual([...products.keys()].sort());
+    expect([...have].sort()).toEqual([...products.keys()].sort());
     expect(new Set(have).size).toBe(have.length);
-    expect(missing).toEqual(['ST-36']);
-    for (const m of file.missing) expect(m.why).not.toBe('');
   });
 
   it.each(file.decks.map((d) => [d.set, d] as const))(
@@ -75,7 +72,7 @@ describe('the starter decks as options', () => {
 
   it('ids are unique, and one per Leader for a deck sold with several', () => {
     expect(new Set(STARTER_DECKS.map((d) => d.id)).size).toBe(STARTER_DECKS.length);
-    expect(STARTER_DECKS).toHaveLength(41);
+    expect(STARTER_DECKS).toHaveLength(42);
     expect(STARTER_DECKS.filter((d) => d.set === 'ST-10').map((d) => d.id)).toEqual([
       'starter:st10-ST10-001',
       'starter:st10-ST10-002',

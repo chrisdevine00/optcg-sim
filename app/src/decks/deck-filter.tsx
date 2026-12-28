@@ -1,10 +1,10 @@
 /**
  * Searching and grouping a list of decks, for every place that shows one: the words that match, the
- * kinds of deck with a button each, and what is said of starter decks that are not there. The rows
+ * kinds of deck with a button each, and what is said when the starter decks did not load. The rows
  * are the caller's own; they need a `group` and the `text` the search reads.
  */
 import { useState } from 'react';
-import { missingStarters, useStartersState } from './starter.ts';
+import { useStartersState } from './starter.ts';
 
 export type FinderGroup = 'yours' | 'training' | 'tutorial' | 'starter' | 'meta';
 
@@ -91,19 +91,5 @@ export function DeckKinds({
         </p>
       )}
     </>
-  );
-}
-
-/** A starter deck we do not have is named, so nobody searches for it in vain. */
-export function StartersMissing({ find }: { find: string }) {
-  const absent = missingStarters().filter((m) =>
-    hasWords(`${m.set} ${m.set.replace('-', '')} ${m.product}`, find),
-  );
-  if (absent.length === 0) return null;
-  return (
-    <p className="muted small" data-testid="starters-missing">
-      Not here yet: {absent.map((m) => `${m.set}, ${m.product}`).join('; ')}. We could not confirm
-      how many of each card it holds.
-    </p>
   );
 }

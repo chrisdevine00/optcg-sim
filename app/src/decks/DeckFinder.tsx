@@ -18,13 +18,7 @@ import {
 import { DeckArt } from './DeckArt.tsx';
 import { DeckTags } from './DeckTags.tsx';
 import { blocking, issuesOf } from './model.ts';
-import {
-  DeckKinds,
-  GROUP_TITLES,
-  StartersMissing,
-  useDeckFilter,
-  type FinderGroup,
-} from './deck-filter.tsx';
+import { DeckKinds, GROUP_TITLES, useDeckFilter, type FinderGroup } from './deck-filter.tsx';
 import { deckTitle } from './names.ts';
 import { inStandard, standardWords } from './legality.ts';
 import { PreviewButton } from './PreviewButton.tsx';
@@ -324,13 +318,9 @@ export function DeckFinder({
                   })}
                 </ul>
               )}
-              {g === 'starter' && <StartersMissing find={find} />}
             </section>
           );
         })}
-      {groups.includes('starter') &&
-        (!only || only === 'starter') &&
-        !shown.some((r) => r.group === 'starter') && <StartersMissing find={find} />}
       {shown.length === 0 && (
         <p className="muted">
           No deck matches “{find}”{only ? ` in ${GROUP_TITLES[only]}` : ''}.

@@ -7,13 +7,12 @@
 
 ## The official starter decks (2026-12-28, on `claude/starter-decks-1fbd05`, not pushed)
 
-Every official English starter deck with a confirmed list, ST-01 to ST-35, ST-37 and ST-38 (41 choices, one per Leader), as a group of its own in the lists of decks, playable by both sides (DECISIONS 2026-12-28). The lists and their sources: `docs/research/starter-decks.json`. Searching and grouping are in `app/src/decks/deck-filter.tsx`, for any list of decks.
+Every official English starter deck out so far, ST-01 to ST-38 (42 choices, one per Leader), as a group of its own in the lists of decks, playable by both sides (DECISIONS 2026-12-28). The lists and their sources: `docs/research/starter-decks.json`. Searching and grouping are in `app/src/decks/deck-filter.tsx`, for any list of decks.
 
-**Checked:** each deck has a Leader and 50 known cards within the copy limits, and every card plays fully; 41 Pirate games, each deck on both seats, with no error; CI's selection of unit tests (19,036 passed, and the one that failed, a missing name in the bundle table, passes since); the deck, setup, watch, training and friends page browser specs at 720p, with the starter decks at phone, iPad and desktop sizes. **Not checked:** a real iPad or iPhone.
+**Checked:** each deck has a Leader and 50 known cards within the copy limits, and every card plays fully; 42 Pirate games, each deck on both seats, with no error; CI's selection of unit tests (19,036 passed, and the one that failed, a missing name in the bundle table, passes since); the deck, setup, watch, training and friends page browser specs at 720p, with the starter decks at phone, iPad and desktop sizes. **Not checked:** a real iPad or iPhone.
 
 **Open:**
 - [ ] Build on `claude/menu-and-home`, which replaces the setup page and the Decks page: add the starter decks to its lists.
-- [ ] ST-36's counts, from the deck itself (OPEN-QUESTIONS Starter-1).
 - [ ] The owner's yes to a pull request.
 
 ## Browser tests that failed at random (2026-12-28, on `claude/flaky-tests-standalone`, in a pull request)

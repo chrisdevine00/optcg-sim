@@ -28,9 +28,9 @@ for (const [size, width, height] of SIZES) {
     await serveArt(page);
     await page.goto('./decks');
     const kinds = page.getByRole('group', { name: 'Kind of deck' });
-    await kinds.getByRole('button', { name: /^Starter decks 41$/ }).click();
+    await kinds.getByRole('button', { name: /^Starter decks 42$/ }).click();
     const rows = page.locator('.deck-row2');
-    await expect(rows).toHaveCount(41);
+    await expect(rows).toHaveCount(42);
     await expect(page.getByRole('heading', { level: 2 })).toHaveText([/^Starter decks/]);
     // Newest first, and each says its number, product, Leader, color and Standard.
     const first = rows.first();
@@ -46,10 +46,6 @@ for (const [size, width, height] of SIZES) {
       await find.fill(words);
       await expect(page.locator('[data-deck="starter:st15"]')).toBeVisible();
     }
-    // The one we could not confirm is named, not silently absent.
-    await find.fill('st-36');
-    await expect(rows).toHaveCount(0);
-    await expect(page.getByTestId('starters-missing')).toContainText('ST-36');
     await find.fill('st15');
     await expect(rows).toHaveCount(1);
     await expect(rows).toContainText('Not Standard-legal');
