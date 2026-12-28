@@ -29,7 +29,7 @@ import {
   type GameState,
   type PlayerId,
 } from '@optcg/engine';
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { diffPaths } from '../../engine/test/support/diff.ts';
 import { permuted } from '../../engine/test/support/hidden.ts';
 import { pickAction } from '../../engine/test/support/pick-action.ts';
@@ -49,7 +49,7 @@ import {
   type Decks,
   type Kind,
 } from './support/games.ts';
-import { FakeGroup, NAMES, other } from './support/room.ts';
+import { endRooms, FakeGroup, NAMES, other } from './support/room.ts';
 import { ScriptedRoom, type Step } from './support/scripted-room.ts';
 import { secretFinder } from './support/secrets.ts';
 import { positionsOf, twinOf, type Line, type Setup, type Twin } from './support/twin.ts';
@@ -350,8 +350,8 @@ describe('the bytes a socket receives', () => {
   const refusals = new Set<string>();
   beforeEach(() => void FakeGroup.install());
   let ran = 0;
-  afterEach(() => {
-    vi.restoreAllMocks();
+  afterEach(async () => {
+    await endRooms();
     ran++;
   });
   afterAll(() => {
