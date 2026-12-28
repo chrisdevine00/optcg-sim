@@ -372,13 +372,14 @@ describe('a game of an old link', () => {
     const group = FakeGroup.install();
     const old = await newRoom({ group: await groupHash('an old secret') });
     const at = Date.now();
-    await runInDurableObject(old.stub, async (_r, s) => {
+    // No alarm is set for it: one that is due rings by itself, and `runDurableObjectAlarm` does not
+    // wait for an alarm that has begun. The room's own, to be deleted in 7 days, is run early instead.
+    await runInDurableObject(old.stub, (_r, s) => {
       s.storage.kv.put('notice', { how: 'over', at });
       s.storage.kv.put('rematch', { asked: { p1: true, p2: true }, at, game: newId() });
       s.storage.kv.put('retry', { tries: 0, at });
-      await s.storage.setAlarm(at);
     });
-    await runDurableObjectAlarm(old.stub);
+    expect(await runDurableObjectAlarm(old.stub)).toBe(true);
     const left = await everything(old);
     expect(left).not.toHaveProperty('notice');
     expect(left).not.toHaveProperty('retry');

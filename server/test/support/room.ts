@@ -1,5 +1,5 @@
 /** Test support: a game room with two seats, and a fake client on a real WebSocket. */
-import { runInDurableObject } from 'cloudflare:test';
+import { reset, runInDurableObject } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { ENGINE_VERSION, type Action, type DeckSpec, type PlayerId } from '@optcg/engine';
 import { expect, vi } from 'vitest';
@@ -73,7 +73,7 @@ export class FakeGroup implements GameGroup {
   answer: Awaited<ReturnType<GameGroup['newGame']>> = { ok: true };
   private readonly made = new Set<string>();
 
-  /** Every room made from now on talks to this group. */
+  /** Every room talks to this group until the test ends, which must be with `endRooms`. */
   static install(): FakeGroup {
     const group = new FakeGroup();
     vi.spyOn(groups, 'of').mockReturnValue(group);
@@ -109,7 +109,20 @@ export class FakeGroup implements GameGroup {
   }
 }
 
-/** Moves the room's clock, and the test's, forward. Alarms then come when a test runs them. */
+/**
+ * For `afterEach`, in place of `vi.restoreAllMocks()`: deletes every room, and its alarm with it. A
+ * room outlives its test, and one that still has something to say would say it to the group of a later
+ * test: `pass(5000)` before a game ends is enough for its alarm to ring 5 real seconds from then.
+ */
+export async function endRooms(): Promise<void> {
+  await reset();
+  vi.restoreAllMocks();
+}
+
+/**
+ * Moves the room's clock, and the test's, forward. The runtime's own clock does not move, so an alarm
+ * set after this rings that much later, unless the test runs it.
+ */
 export function pass(ms: number): void {
   const now = Date.now;
   const from = now();
