@@ -246,3 +246,27 @@ test('the hands-on table’s bar comes with the game', async ({ page }) => {
   await expect(page.locator('#chore-one')).toBeVisible();
   await expect(page.getByRole('application', { name: /^Game board/ })).toBeVisible();
 });
+
+test('what the mouse does to the card detail: without it the detail still shows, and it comes with the next card', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await mat(page);
+  const asked = page.waitForRequest(chunk('dockMoves'));
+  await block(page, 'dockMoves');
+  await startGame(page, LATE);
+  await asked;
+  const leader = page.locator('[data-zone="my-row"].bc-leader');
+  await leader.hover();
+  await expect(page.locator('.dock')).toBeVisible();
+  await page.mouse.wheel(0, 60);
+  await expect(page.locator('.dock')).toBeVisible();
+  await playing(page);
+
+  await unblock(page, 'dockMoves');
+  const loaded = page.waitForResponse((r) => chunk('dockMoves').test(r.url()) && r.ok());
+  await page.locator('[data-zone="opp-row"].bc-leader').hover();
+  await loaded;
+  expect(errors).toEqual([]);
+});
