@@ -4,7 +4,7 @@
  * lies on the mat, a wrong move says what it cost, and a card opens, changes and closes. Progress
  * outlasts a reload.
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Route } from '@playwright/test';
 import { covered, serveArt } from './game-support.ts';
 import { axe } from './m9-support.ts';
 import { box, hit, inside } from './support/mat.ts';
@@ -37,6 +37,8 @@ async function attack(page: Page, target: string) {
 }
 const ELMY = 'ST22-004';
 const OARS = 'ST22-013';
+const ART = /https:\/\/optcgapi\.com\/.*/;
+const SCAN = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="838"/>';
 
 test.describe.configure({ mode: 'parallel' });
 test.beforeEach(({ page: _page }, info) => {
@@ -220,4 +222,37 @@ test('from the keyboard: the words, the attack, and on', async ({ page }) => {
   await expect(page.locator('#confirm-attack')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('scene-next')).toBeFocused({ timeout: 15_000 });
+});
+
+for (const [how, end] of [
+  ['has arrived', (r: Route) => r.fulfill({ contentType: 'image/svg+xml', body: SCAN })],
+  ['has failed', (r: Route) => r.abort()],
+] as const)
+  test(`Learn asks for its top picture alone, and for the lessons' once it ${how}`, async ({
+    page,
+  }) => {
+    const asked: Route[] = [];
+    await page.route(ART, async (r) => {
+      asked.push(r);
+      if (asked.length > 1) await r.fulfill({ contentType: 'image/svg+xml', body: SCAN });
+    });
+    await page.goto('./learn');
+    await expect.poll(() => asked.length).toBe(1);
+    const top = page.getByTestId('learn-next').locator('img');
+    await expect(top).toHaveAttribute('fetchpriority', 'high');
+    await expect(top).toHaveAttribute('src', asked[0]!.request().url());
+    // Shorter than the wait after which a slow host holds nothing up (LearnRoute, TOP_ART_MS).
+    await page.waitForTimeout(700);
+    expect(asked).toHaveLength(1);
+    await end(asked[0]!);
+    await expect(page.locator('.lh-row .face[data-art="image"]').first()).toBeVisible();
+  });
+
+test('a top picture that never comes does not hold up the lessons', async ({ page }) => {
+  let n = 0;
+  await page.route(ART, async (r) => {
+    if (n++ > 0) await r.fulfill({ contentType: 'image/svg+xml', body: SCAN });
+  });
+  await page.goto('./learn');
+  await expect(page.locator('.lh-row .face[data-art="image"]').first()).toBeVisible();
 });

@@ -8,5 +8,13 @@
       "use": "cross-check"
     }
   ],
-  "keywords": []
+  "keywords": [],
+  "artworks": {
+    "OP10-109_r1#2": {
+      "image": "OP10/OP10-109_EN.webp",
+      "upstream": "OP10-103_r1_QmckfUc.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP10-109",
+      "note": "optcgapi's file shows Capone\"Gang\"Bege (OP10-103). ST-36 reprints the original art. Compared by eye 2026-12-27."
+    }
+  }
 }

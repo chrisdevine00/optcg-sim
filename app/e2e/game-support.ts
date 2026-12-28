@@ -36,7 +36,7 @@ export const landed = (page: Page) =>
     ),
   );
 
-/** Starts a game, and returns once its cards lie where they belong. */
+/** Starts a game, and returns once its cards lie where they belong. (The game goes on meanwhile.) */
 export async function startGame(page: Page, query: string) {
   await serveArt(page);
   // The M3/M4a flows were built against Rookie; since M5a the setup default is Pirate, so a flow

@@ -16,6 +16,7 @@ import {
   parsePrints,
   type LimitlessPrint,
 } from '../scripts/limitless-prints.ts';
+import { cardIdOf } from '../scripts/build.ts';
 import { blockValue, withPrintings } from '../scripts/update.ts';
 import { LIMITLESS_IMAGE_BASE } from '../scripts/sources.ts';
 import type { Override } from '../scripts/overrides.ts';
@@ -195,6 +196,25 @@ describe('a printing whose upstream file shows another picture', () => {
     }
   });
 
+  it('fits a printing upstream has no picture of, and warns once upstream has one', () => {
+    const { upstream: _, ...bare } = fix.artworks['ST01-012#2'];
+    const o = { ...fix, artworks: { 'ST01-012#2': bare } };
+    const none = card([
+      art('ST01-012', 'ST-01'),
+      art('ST01-012#2', 'ST-01', { label: 'Manga', imageUrls: {} }),
+    ]);
+    const first = run(null, none, o);
+    const second = run(first.cards.get('ST01-012')!, none, o);
+    for (const r of [first, second]) {
+      expect(r.cards.get('ST01-012')!.artworks).toHaveLength(2);
+      expect(r.cards.get('ST01-012')!.artworks[1]).toMatchObject(right);
+      expect([r.warnings, r.fatals]).toEqual([[], []]);
+    }
+    const later = run(second.cards.get('ST01-012')!, upstream('new.jpg'), o);
+    expect(later.cards.get('ST01-012')!.artworks[1]).toMatchObject(right);
+    expect(later.warnings).toEqual([expect.stringContaining('upstream now has new.jpg')]);
+  });
+
   it('keeps the override and warns when upstream names another file', () => {
     const had = run(null, upstream()).cards.get('ST01-012')!;
     const r = run(had, upstream('ST01-012_new.jpg'));
@@ -281,5 +301,58 @@ describe('the card data', () => {
       expect(c.artworks[0]!.artworkId).toBe(c.id);
       expect(new Set(c.artworks.map((a) => a.artworkId)).size, c.id).toBe(c.artworks.length);
     }
+  });
+});
+
+describe('a row upstream filed under another card (Buggy OP09-051_p2 as OP05-067, 2026-12-27)', () => {
+  const row = (card_set_id: string, card_image_id: string, set_id: string, card_name: string) =>
+    cardIdOf({ card_set_id, card_image_id, set_id, card_name } as Parameters<typeof cardIdOf>[0]);
+
+  it('goes to the card its picture, set and name all give', () => {
+    expect(row('OP05-067', 'OP09-051_p2', 'OP-09', 'Buggy (051) (Manga)')).toBe('OP09-051');
+  });
+
+  it('stays where upstream put it when any of the three disagrees', () => {
+    expect(row('OP05-067', 'OP09-051_p2', 'OP-09', 'Zoro-Juurou (067)')).toBe('OP05-067');
+    expect(row('OP05-067', 'OP09-051_p2', 'OP-05', 'Buggy (051) (Manga)')).toBe('OP05-067');
+    expect(row('OP05-006', 'EB03_OP05-006_p1', 'EB-03', 'Koala (006)')).toBe('OP05-006');
+    expect(row('P-030_r1', 'P-030_r1', 'ST-17', 'Jinbe')).toBe('P-030');
+  });
+
+  it('leaves the card a snapshot had it on, and nothing else does', () => {
+    const base = card([]);
+    const zoro = { ...base, id: 'OP05-067' };
+    const buggy = { ...base, id: 'OP09-051' };
+    const manga = art('OP09-051_p2', 'OP-09');
+    const gone = art('OP05-067_p9', 'OP-05');
+    const out = withPrintings(
+      new Map([
+        [
+          zoro.id,
+          {
+            ...zoro,
+            artworks: [
+              art('OP05-067', 'OP-05'),
+              { ...manga, artworkId: 'OP05-067#OP09-051_p2' },
+              gone,
+            ],
+          },
+        ],
+        [buggy.id, { ...buggy, artworks: [art('OP09-051', 'OP-09')] }],
+      ]),
+      {
+        cards: new Map([
+          [zoro.id, { ...zoro, artworks: [art('OP05-067', 'OP-05')] }],
+          [buggy.id, { ...buggy, artworks: [art('OP09-051', 'OP-09'), manga] }],
+        ]),
+        prints: new Map(),
+      },
+      true,
+    ).cards;
+    expect(out.get(zoro.id)!.artworks.map((a) => a.artworkId)).toEqual(['OP05-067', 'OP05-067_p9']);
+    expect(out.get(buggy.id)!.artworks.map((a) => a.artworkId)).toEqual([
+      'OP09-051',
+      'OP09-051_p2',
+    ]);
   });
 });

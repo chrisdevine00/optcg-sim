@@ -17,22 +17,25 @@ The wheel scrolls the detail of the card under the mouse, its corners can be pul
 
 ## Browser tests that failed at random (2026-12-28, on `claude/mystifying-yonath-7672e9`, in a pull request)
 
-Seven browser tests that failed now and then on GitHub: every cause found and fixed (DECISIONS 2026-12-28). Two faults in the game came out of it, both by finger: a quick drag on a busy page was taken for a long press, and a tap just after a held card was ignored.
+Seven browser tests that failed now and then on GitHub: every cause found and fixed (DECISIONS 2026-12-28). Two faults in the game came out of it, both by finger: a quick tap or drag on a busy page was taken for a long press, and a tap just after a held card was ignored.
 
-**Checked:** under slow conditions (page slowed 3 to 6 times, or Chrome on the slow cores), where the old tests failed 9 of 24 (`drag-feel`) and 5 of 5 (`blunder`): over 260 runs of the fixed ones, none failed. The whole browser suite at 720p, 1080p and on the mat by keyboard, 1,077 passed; CI's selection of unit tests, 18,907 passed; types, lint and the full build (Play 226.0 KB of 227). **Not checked:** GitHub's own machines, a real iPhone or iPad.
+**Second round:** the pull request's first run on GitHub failed four tests. One was the first fault again, in the preview's own timers, which the first fix had missed; one was made by the first fix (`startGame` waits, and a short game ended meanwhile); two places read at different moments was the third. All corrected (DECISIONS, same date).
+
+**Checked:** the tests of the first round under slow conditions, over 260 runs, none failed. Those of the second: 152 runs with the page stopped at random for up to 0.9 s, slowed 6 times, or on the Mac's slow cores, none failed; four new tests for a late tap and a late drag fail on the old build. The whole browser suite (720p, 1080p, the mat by keyboard) while the Mac was overloaded: 1,078 passed, 3 failed (the open item below); those three then passed 48 of 48 on a calm Mac. Friends pages 57 passed; CI's unit tests, 60,166 passed; types, lint and the full build. **Not checked:** GitHub's own machines, a real iPhone or iPad.
 
 **Open:**
 - [ ] Merge, once GitHub's checks pass.
+- [ ] Three tests that can still fail on a very slow machine, as they did before this work: `slice6-drag-mirror` "a card with nowhere to go" (reads a card's place while the hand lands; seen on `main`'s build too), `dice` "you roll, the AI rolls" (looks for a throw that may be over) and `slice16-versus` "left alone" (6 seconds of real time).
 - [ ] The owner's look on a real iPad and iPhone.
 
-## Friend play's server tests on slow machines (2026-12-28, on `claude/adoring-agnesi-da27ca`, PR open)
+## Friend play's server tests on slow machines (2026-12-28, on `main`; the longer wait in a pull request)
 
-Three tests failed now and then on CI, and a failure on `main` holds up the deploy. All three, and a fourth found under load, were faults of the tests; nothing in `server/src` changed (DECISIONS 2026-12-28).
+Three tests failed now and then on CI, and a failure on `main` holds up the deploy. All three, and two more found under load, were faults of the tests; nothing in `server/src` changed (DECISIONS 2026-12-28).
 
-**Checked:** each of the three failures reproduced (the first in a neighboring test, by the same cause); then `npm run test:server` on the merged code, 30 runs of 30 passed (240 tests each), six of them slowed to 150 to 194 seconds, where CI's slowest took 111. Lint and type check clean. **Known limit:** three suites at once on a Mac's slow cores alone (about 490 seconds a run) still run into the 30 and 180 second limits of the longest tests; CI is at least four times faster than that.
+**Checked:** each of the three failures reproduced (the first in a neighboring test, by the same cause); then `npm run test:server` on the merged code, 30 runs of 30 passed (240 tests each), six of them slowed to 150 to 194 seconds, where CI's slowest took 111. Lint and type check clean. **Known limit:** three suites at once on a Mac's slow cores alone (about 490 seconds a run) still run into the 30 and 180 second limits of the longest tests; CI is at least four times faster than that. With the longer wait: 18 of 20 runs passed on a busy Mac; the two that failed took 271 and 317 seconds, and only whole random games failed, on their 30 second limit (about 7 seconds on CI).
 
 **Open:**
-- [ ] Owner: merge the pull request.
+- [ ] Merge the pull request with the longer wait.
 
 ## The dice roll for first player (2026-12-27, on `claude/dice-roll-6c8a4d`, PR open)
 
@@ -83,6 +86,8 @@ The tutorial, lessons, drills, deck lines and "Show me" are played on the mat, w
 **Built:** the guide and its card reader (`guide/`); 36 scenes for 18 lessons (`lessons/`) at `/learn/<lesson>/play`; Learn, the lesson pages and Progress redrawn; `scenes` in `progress.v1`, with deck lines copied in.
 
 **Checked:** app unit tests, 1,898 passed; the browser specs of training, the mat, reviews and the audit; lessons played in Safari in the iOS Simulator (iPhone 17 Pro, iPad Pro 11-inch both ways up). On Linux (run 52150082711) every reference picture of the mat still matches; only the two of Progress changed, and were read and replaced. **Not checked:** a real iPhone or iPad, VoiceOver.
+
+**Learn's speed (2026-12-28):** the picture at the top is asked for before the others (DECISIONS 2026-12-28); the nightly Perf run had Learn at 81.
 
 **Known:** on a phone the guide's strip makes the mat's cards smaller than in a game, by the mat's own rules. The audit's findings on the mat (the 2 px name marker, the 21 px hand, the phases under the bar's words) are the same in a game; they are listed as known in `audit-routes.ts`.
 
@@ -138,10 +143,11 @@ A game screen with no side panel, for touch play on an iPad (DECISIONS 2026-12-2
 - Normal layout: in Watch stopped move by move, flagging a decision pauses it, and Next move, Play and `.` then do nothing until `K` or Resume.
 - The mat: a card's action bar is 12 px taller, for a finger, and covers a little more of its neighbors. A board full of Characters was not tried with every prompt.
 
-## Wrong printing pictures (2026-12-27, second PR open)
+## Wrong printing pictures (2026-12-28, PR 10 open)
 
 - PR 3 (merged): the Manga printings of OP18-031 and OP09-078 load their Limitless scans through an `artworks` override. The second PR does the same for 54 more printings, each compared by eye (DECISIONS 2026-12-27).
-- Open: 14 unclear groups in `docs/research/identical-printing-art.md`, and a look at the other labelled printings, because optcgapi's wrong pictures are not always identical files.
+- PR 10: every other printing compared with its card's Limitless scans. Eight more pictures fixed, and Buggy's Manga OP09-051_p2 moved off Zoro-Juurou OP05-067.
+- Open: the 14 unclear groups, 15 printings whose optcgapi file is a placeholder, and SP Gold Shanks (OP-13), which we do not list. All in `docs/research/identical-printing-art.md`.
 
 ## Live fixes (2026-12-23)
 

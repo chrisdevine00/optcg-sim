@@ -34,11 +34,22 @@ export function useFaces(): ReadonlyMap<string, Card> {
   return cards;
 }
 
-export function LessonArt({ code, cards }: { code: string; cards: ReadonlyMap<string, Card> }) {
+/** `onShown` marks the page's main picture (CardFace); `load` holds the others back until it is there. */
+export function LessonArt({
+  code,
+  cards,
+  load = true,
+  onShown,
+}: {
+  code: string;
+  cards: ReadonlyMap<string, Card>;
+  load?: boolean;
+  onShown?: () => void;
+}) {
   const card = cards.get(FACES[code]?.card ?? '');
   return (
     <span className="ln-art" aria-hidden="true">
-      {card && <CardFace card={card} plates={false} />}
+      {card && <CardFace card={card} plates={false} load={load} onShown={onShown} />}
     </span>
   );
 }

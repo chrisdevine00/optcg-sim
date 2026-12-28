@@ -22,5 +22,13 @@
       "note": "Current wording on the official list (OP01-016_p3) and Limitless; optcgapi has the older \"Character card\".",
       "source": "https://en.onepiece-cardgame.com/cardlist/?series=569010"
     }
-  ]
+  ],
+  "artworks": {
+    "OP01-016_p2": {
+      "image": "OP01/OP01-016_p4_EN.webp",
+      "upstream": "OP01-016_p2.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP01-016",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-27."
+    }
+  }
 }
