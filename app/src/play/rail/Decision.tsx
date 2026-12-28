@@ -579,7 +579,15 @@ function contentInner(g: G): Content {
         title: 'Roll your die',
         tall,
         body: null,
-        foot: { primary: { label: 'Roll', onClick: () => void ctl.roll(), id: 'roll-btn' } },
+        foot: {
+          primary: {
+            label: 'Roll',
+            key: 'Enter',
+            id: 'roll-btn',
+            autoFocus: true,
+            onClick: () => void ctl.roll(),
+          },
+        },
       };
     case 'chooseFirst':
       return {

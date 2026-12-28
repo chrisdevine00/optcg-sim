@@ -14,6 +14,17 @@ const READ_MS = 2400;
 const count = (v: ProjectedView): number =>
   (v.rolls ?? []).reduce((n, r) => n + Object.keys(r).length, 0);
 
+/** The board as it was while they rolled: the hands are still in the decks. */
+function noHands(v: ProjectedView): ProjectedView {
+  const zones = { ...v.zones };
+  for (const p of ['p1', 'p2'] as const) {
+    const { hand, deck } = zones[p];
+    const back = hand.map((c) => ({ ...c, card: null }));
+    zones[p] = { ...zones[p], hand: [], deck: [...deck, ...back] };
+  }
+  return { ...v, zones };
+}
+
 export class DiceDesk {
   /** How many of the rolls have been seen to lie still. */
   still = 0;
@@ -56,6 +67,11 @@ export class DiceDesk {
     return this.verdict !== null || this.inAir() > 0;
   }
 
+  /** The first action that the log may not tell yet. (The rolls are a game's first actions.) */
+  upTo(): number {
+    return this.held() ? this.still : Infinity;
+  }
+
   /** The board as far as the dice have told. */
   seen(v: ProjectedView): ProjectedView {
     if (this.verdict) return this.verdict.view;
@@ -63,7 +79,7 @@ export class DiceDesk {
     const rolls = v.rolls!.map((r) => ({ ...r })).slice(0, Math.ceil(this.still / 2));
     if (this.still % 2 && rolls.length) delete rolls[rolls.length - 1]!.p2;
     const player: PlayerId = this.still % 2 ? 'p2' : 'p1';
-    return { ...v, rolls, actions: [], decision: { kind: 'roll', player, prompt: '' } };
+    return { ...noHands(v), rolls, actions: [], decision: { kind: 'roll', player, prompt: '' } };
   }
 
   /** The first `n` dice lie still, as the screen shows them. */
@@ -100,16 +116,8 @@ export class DiceDesk {
     if (!e) return null;
     const by = e.chooser as PlayerId;
     const first = e.first as PlayerId;
-    const v = this.now();
-    // The board as it was: no hands yet.
-    const zones = { ...v.zones };
-    for (const p of ['p1', 'p2'] as const) {
-      const { hand, deck } = zones[p];
-      const back = hand.map((c) => ({ ...c, card: null }));
-      zones[p] = { ...zones[p], hand: [], deck: [...deck, ...back] };
-    }
     const decision = { kind: 'chooseFirst' as const, player: by, prompt: '' };
-    this.verdict = { by, first, view: { ...v, zones, actions: [], decision } };
+    this.verdict = { by, first, view: { ...noHands(this.now()), actions: [], decision } };
     clearTimeout(this.timer);
     this.timer = setTimeout(
       () => this.hurry(),

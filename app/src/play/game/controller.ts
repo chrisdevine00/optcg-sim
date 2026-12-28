@@ -1001,7 +1001,7 @@ export class GameController {
   /** The log as lines, from the screen player's projected events (board.md §3.11). */
   private logCache: { key: string; lines: LogLine[] } | null = null;
   logLines(): LogLine[] {
-    const key = `${this.session.version}|${this.me}|${this.hotseat}|${this.watching}|${this.dice?.inAir()}`;
+    const key = `${this.session.version}|${this.me}|${this.hotseat}|${this.watching}|${this.dice?.upTo()}`;
     if (this.logCache?.key === key) return this.logCache.lines;
     const lines = this.buildLog();
     this.logCache = { key, lines };
@@ -1018,7 +1018,7 @@ export class GameController {
     out.push(...describeMove(start, 'p1', ctx, 0, false).filter((l) => l.kind === 'turn'));
     for (const m of moves) {
       // (A game opens with its rolls, one action each.)
-      if (this.dice?.inAir() && m.start >= this.dice.still) break;
+      if (this.dice && m.start >= this.dice.upTo()) break;
       const ev = events.slice(m.start, m.end).flat();
       out.push(...describeMove(ev, m.player, ctx, m.start, m.auto));
     }

@@ -458,7 +458,7 @@ export function PlaySetup({
             <p className="field-label">Who chooses first or second</p>
             {(
               [
-                ['roll', 'Roll for it', 'the seeded roll decides who chooses'],
+                ['roll', 'Roll for it', 'the higher roll chooses'],
                 ['me', hot ? `${names[0]} chooses` : 'I choose', ''],
                 ['opp', hot ? `${names[1]} chooses` : 'The AI chooses', ''],
               ] as const

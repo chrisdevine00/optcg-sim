@@ -101,6 +101,12 @@ function FriendGameScreen({
   useSyncExternalStore(link.subscribe, link.getVersion);
 
   const { ctl, banner, cancelled, choosing } = link;
+  // Every friend game opens with the dice: they load while the decks are picked.
+  const willRoll = link.waitsForDecks || !!ctl?.opening();
+  useEffect(() => {
+    if (willRoll)
+      void import('../play/dice/Dice.tsx').then((m) => m.loadDiceAhead()).catch(() => undefined);
+  }, [willRoll]);
   const over = !!link.over;
   const overRef = useRef(onOver);
   useEffect(() => {

@@ -2,6 +2,20 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-27 — A new game opens with a roll of the dice on the mat
+
+- **Context:** the owner asked for a 3D dice roll on the playmat before hands are drawn, its winner choosing first or second, as at live events, with no approvals along the way. Research with sources: `docs/research/first-player-roll.md`. Design: `docs/superpowers/specs/2026-12-27-dice-roll-design.md`.
+- **Decision, the rules:** `GameSetup.dice` adds a `roll` decision before `chooseFirst`: one six-sided die each, the higher chooses, a tie is rolled again. The numbers come from the game's own generator, so replays, Rewind and seeded games hold. A game without `dice` plays exactly as before, so old saves keep their hashes and `ENGINE_VERSION` stays.
+- **Decision, which games roll:** a new game against the AI, on one device, and every friend game. The picks "I choose" and "The AI chooses" stay in Setup for practice and skip the roll. A rematch keeps the events' rule that the loser of the last game chooses. Tutorial, lessons, drills, deck lines, set positions, Watch and AI-only games do not roll.
+- **Decision, the AI:** if it wins it goes second, on every tier. Rookie chose at random before.
+- **Decision, the die:** modeled in Blender by `scripts/make-die.py` (32 KB). The throws are not recorded there: a small simulation of our own throws the die from where it lies, or from the hand that flings it, and searches for a throw that lands on the number the game rolled. Nothing is swapped, relabeled or snapped. The scene and the model load only for a game that rolls, and are thrown away when the hands are drawn.
+- **Decision, waiting:** nothing tells a number whose die is still in the air: not the log, the bar, the announcements, nor the hands. The other player's choice stays on the board for 2.4 s at normal speed, or until Continue. On one device both dice are thrown from the one screen; the curtain comes with the hands.
+- **Decision, without 3D:** reduced motion, Effects on Calm, no WebGL, or a file that does not load give flat dice that show each number at once.
+- **Decision, friends:** `PROTOCOL` is 2, so a page from before the dice is asked to reload instead of meeting a decision it does not know.
+- **Decision, size:** the dice's words and waiting live in `play/dice/desk.ts`, which loads with their picture, so that the Play route stays under its cap of 227 KB, which is unchanged.
+- **Decision, tests:** the browser tests run with the dice off (`optcg.dice.v1` = `off` in `playwright.config.ts`, like the intro's), since they know what their seeds deal after the seeded coin; `dice.spec.ts` switches them on. The value has no control in the app.
+- **Rejected:** throws recorded in Blender (they cannot answer a flick, and a small set looks canned); a physics library (100 KB and more for a cube on a plane); two dice each (more to read, no fairer); raising the cap.
+
 ## 2026-12-27 — Training is played on the mat, with a guide beside it
 
 - **Context:** the owner asked for training to be reviewed as a whole: visual, interactive, taught on the playmat with scenarios, its flaws fixed, its progress tracked, and the mat itself left as it is. Design: `docs/superpowers/specs/2026-12-27-training-on-the-mat-design.md`. This replaces the 2026-12-22 decision that kept the mat to games, for the tutorial, lessons, drills, deck lines and "Show me". Study and practice from a review stay on the side panel: they are reviews.

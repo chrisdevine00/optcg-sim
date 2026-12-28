@@ -13,6 +13,11 @@ here and released as patch versions.
 
 ### Added
 
+- Games start with a roll of the dice. Tap your die, or pick it up and flick it, and it tumbles across
+  the mat; your opponent rolls theirs. The higher roll chooses who goes first, a tie is rolled again,
+  and only then are the hands drawn. It works against the AI, on one device and with friends. Skip
+  lands the dice at once, and with reduced motion they are flat. You can still pick who chooses in
+  Setup.
 - The playmat, drawn again: your cards and your opponent's fill the screen, with one bar between them
   that says whose turn it is and holds the few buttons there are. It works on an iPad both ways up, on
   an iPhone and on a computer. Drag a card to play it, pull DON!! onto a card, and pull an attack from

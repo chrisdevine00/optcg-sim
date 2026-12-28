@@ -100,6 +100,11 @@ own instead of lowering the bar.
 4. Does it fail when the behaviour it guards breaks? Apply the mutation (ignore the budget, drop the
    bias, disable compression), see it fail, revert, and record that in the commit or the review.
 
+**Browser tests and the opening.** `playwright.config.ts` stores `optcg.intro.v1` = `off` and
+`optcg.dice.v1` = `off` for every test, so a game goes straight to the board with its seeded coin.
+`slice16-versus.spec.ts` tests the intro and `dice.spec.ts` the roll, each with an empty storage. The friend
+tests always roll: a friend game has no other opening.
+
 ## 5. Visual baselines
 
 Pixel comparison is the one check whose failures are mostly the renderer, not a defect, so it runs in
