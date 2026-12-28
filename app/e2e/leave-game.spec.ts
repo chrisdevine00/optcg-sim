@@ -167,9 +167,17 @@ test('the game ends while it is asked: the question goes, and the keys work', as
     },
   };
   const json = Buffer.from(JSON.stringify(spec)).toString('base64url');
+  // The opponent cannot think, so the game cannot end, before the question is there.
+  let think = () => {};
+  const asked = new Promise<void>((r) => (think = r));
+  await page.route(/\/ai-worker[^/]*\.js$/, async (route) => {
+    await asked;
+    await route.continue();
+  });
   await startGame(page, `scenario=json:${json}&speed=0.5`);
   await page.getByRole('button', { name: 'Leave the game (Home)' }).click();
   await expect(question(page)).toBeVisible();
+  think();
   await expect(page.locator('#decision')).toHaveAttribute('data-kind', 'over', {
     timeout: 30_000,
   });

@@ -23,7 +23,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { getFx, motionReduced } from '../../art/effects.ts';
 import { arrowPath, edgeOf } from '../board/AttackArrow.tsx';
 import type { Rect } from '../board/layout.ts';
-import { dragDist, LONG_PRESS } from './press.ts';
+import { dragDist, dragged, inTime } from './press.ts';
 import {
   bouncy,
   critical,
@@ -107,6 +107,7 @@ interface Live {
   src: DragSource;
   x0: number;
   y0: number;
+  /** When the finger came down (the event's own time: a busy page hears of it late). */
   t0: number;
   pointerId: number;
   touch: boolean;
@@ -641,7 +642,7 @@ export function useBoardDrag(
         src,
         x0: p.x,
         y0: p.y,
-        t0: performance.now(),
+        t0: e.timeStamp,
         pointerId: e.pointerId,
         touch: e.pointerType === 'touch',
         started: false,
@@ -676,7 +677,11 @@ export function useBoardDrag(
       if (!d || e.pointerId !== d.pointerId || d.dead || d.phase !== 'drag') return;
       d.p = local(e, d.o);
       if (!d.started) {
-        if (d.touch && performance.now() - d.t0 > LONG_PRESS) {
+        if (
+          d.touch &&
+          !inTime(e, d.t0) &&
+          !dragged(e, { x: d.x0 + d.o.x, y: d.y0 + d.o.y, t: d.t0 })
+        ) {
           d.dead = true;
           return;
         }
@@ -723,9 +728,16 @@ export function useBoardDrag(
       release(d, true, false);
     };
     const noNative = (e: Event) => e.preventDefault();
+    // A finger that lifts while it still moves is a fling to Chromium, even where `touch-action` allows
+    // no scroll. The next tap then only stops the fling: it makes no click, however much later it
+    // comes. A drag's moves are ours, so there is no fling.
+    const noFling = (e: TouchEvent) => {
+      if (live.current?.started && e.cancelable) e.preventDefault();
+    };
     board.addEventListener('pointerdown', down);
     window.addEventListener('pointerdown', another, true);
     board.addEventListener('dragstart', noNative);
+    board.addEventListener('touchmove', noFling, { passive: false });
     window.addEventListener('pointermove', onMove, { passive: false });
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
@@ -734,6 +746,7 @@ export function useBoardDrag(
       board.removeEventListener('pointerdown', down);
       window.removeEventListener('pointerdown', another, true);
       board.removeEventListener('dragstart', noNative);
+      board.removeEventListener('touchmove', noFling);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);

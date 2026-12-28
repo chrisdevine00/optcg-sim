@@ -93,17 +93,22 @@ export async function drag(
       type,
       touchPoints: points.map((p, i) => ({ x: p.x, y: p.y, id: i })),
     });
-  await touch('touchStart', [from]);
+  // A finger does not wait for the page: each point is sent on time, and the page's answers are
+  // awaited at the end of the stroke. (Waiting for a frame after each point made a slow page hold the
+  // finger still past the long press, which is not a drag.)
+  const sent = [touch('touchStart', [from])];
   let fingers: Pt[] = [];
   const d: Drag = {
     to: async (p, n = steps) => {
       const a = at;
       for (let i = 1; i <= n; i++) {
         at = { x: a.x + ((p.x - a.x) * i) / n, y: a.y + ((p.y - a.y) * i) / n };
-        await touch('touchMove', [at, ...fingers]);
         // One move a frame, as a finger sends them.
-        await page.evaluate(() => new Promise((r) => requestAnimationFrame(r)));
+        await new Promise((r) => setTimeout(r, 16));
+        sent.push(touch('touchMove', [at, ...fingers]));
       }
+      await Promise.all(sent.splice(0));
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(r)));
     },
     up: async () => {
       await touch('touchEnd', []);

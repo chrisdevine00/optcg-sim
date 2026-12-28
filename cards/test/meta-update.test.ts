@@ -15,16 +15,19 @@ import {
   deckOf,
   enrichFrequency,
   frequency,
+  heldBack,
   pickLists,
   report,
   standardProblem,
   tally,
+  toAdd,
   type EventData,
   type FrequencyFile,
   type LimitlessStanding,
   type MetaFile,
   type MetaList,
   type Options,
+  type Tally,
 } from '../scripts/meta.ts';
 import { readSnapshot } from '../scripts/update.ts';
 
@@ -295,5 +298,93 @@ describe('meta:update counting', () => {
     expect(body).toMatch(/## Meta-list cards not yet scripted[\s\S]*- OP17-040/);
     expect(body).toMatch(/## Leaders with no playbook[\s\S]*- OP17-039/);
     expect(body).toContain('Extra Regulation cup (2026-11-12): Extra Regulation');
+  });
+});
+
+/** Update run 52354860797 (PR 19): the organizer had made most decklists private. */
+describe('a thin meta update', () => {
+  const counted = (events: number, decks: number): Tally => ({
+    events: Array.from({ length: events }, (_, i) => ({
+      id: `${i}`,
+      name: `cup ${i}`,
+      date: '2026-11-25',
+      players: 70,
+      decks: Math.floor(decks / events),
+    })),
+    skipped: Array.from({ length: 31 }, (_, i) => ({
+      event: `private ${i}`,
+      reason: 'no published decklists',
+    })),
+    decks,
+    decksSkipped: 0,
+    leaders: new Map(),
+    missing: new Map(),
+    cards: new Map(),
+  });
+
+  it('is held back, and says why in plain words', () => {
+    const why = heldBack(counted(4, 262))!;
+    expect(why).toContain('4 events and 262 decklists');
+    expect(why).toContain('at least 10 events and 500 decklists');
+    expect(why).toContain('31 events have no published decklists');
+    expect(heldBack(counted(29, 2026))).toBeNull();
+    expect(heldBack(counted(10, 499))).not.toBeNull();
+    expect(heldBack(counted(9, 900))).not.toBeNull();
+  });
+
+  it('an event none of whose lists counted is not one of the events', () => {
+    const t = counted(10, 600);
+    t.events[0]!.decks = 0;
+    expect(heldBack(t)).toContain('9 events');
+  });
+
+  it('new decks without a guide or plan: the pull request says what a person must add', () => {
+    const withNew = ['OP17-039', 'ST38-001', 'OP14-001'];
+    const cand = {
+      meta: { ...meta, archetypes: meta.archetypes.filter((a) => a.leaderId === 'OP17-039') },
+      added: withNew.slice(1),
+      dropped: [],
+      stale: [],
+      top: 12,
+    };
+    const lines = toAdd({
+      cand,
+      guides: new Map(),
+      hasFrankyPlan: (id) => id === 'OP14-001',
+      s3List: '# https://example.invalid/gone\n(as of 2026-11-28)',
+      extras: new Set(['OP14-001']),
+      lookup,
+    }).join('\n');
+    expect(lines).toContain('ST38-001');
+    expect(lines).toContain('app/test/meta-guides.test.ts');
+    expect(lines).toMatch(/Franky plan against ST38-001/);
+    expect(lines).not.toMatch(/Franky plan against OP14-001/);
+    expect(lines).toContain('npx tsx scripts/usability-s3.ts');
+    expect(lines).toMatch(/OP14-001.*extra-lists\.json/);
+    expect(lines).toContain('14');
+    const kept = cand.meta.archetypes[0]!.lists[0]!.url;
+    const s3 = (asOf: string) =>
+      toAdd({
+        cand: { ...cand, added: [] },
+        guides: new Map(),
+        hasFrankyPlan: () => true,
+        s3List: `# ${kept}\n# (as of ${asOf})`,
+        extras: new Set(),
+        lookup,
+      });
+    expect(s3(cand.meta.asOf)).toEqual([]);
+    // The list is stamped with the file's date, so any written update makes it out of date.
+    expect(s3('2000-01-01').join()).toContain('npx tsx scripts/usability-s3.ts');
+    const body = report({
+      cand,
+      t: counted(20, 900),
+      guides: new Map(),
+      playbooks: new Set(),
+      scripted: new Set(),
+      lookup,
+      today: '2026-12-28',
+      toAdd: ['- a thing'],
+    });
+    expect(body).toContain('## Before this can merge (a person adds these)');
   });
 });
