@@ -9,7 +9,7 @@
 
 `drag-feel`, `playmat`, `m11-board`, `card-size` and `leave-game` (DECISIONS 2026-12-28, three entries). Three faults in the game came out of it, all by finger:
 
-- after a quick drag, Chromium gave the next tap no click (its fling); the board now claims a drag's moves;
+- after a quick drag, Chromium gave the next tap no click (its fling); the board now claims a drag's moves, and so does a thrown pack card;
 - on a busy page a quick tap or drag was taken for a long press;
 - a tap just after a held card was ignored.
 
