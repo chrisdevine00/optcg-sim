@@ -70,7 +70,9 @@ test('Watch the AI opens with the intro too, naming both sides', async ({ page }
   await expect(vs.locator('.vs-side').nth(0)).toContainText('Rookie AI');
   await expect(vs.locator('.vs-side').nth(1)).toContainText('Rookie AI');
   await vs.click({ position: { x: 20, y: 20 } });
-  await expect(page.getByTestId('watch-panel')).toBeVisible({ timeout: 15_000 });
+  await expect(vs).toHaveCount(0);
+  // (On the mat, as nothing is stored: its panel is a drawer there.)
+  await expect(page.locator('.mat-bar')).toBeVisible({ timeout: 15_000 });
 });
 
 test('a game started from setup opens with the intro', async ({ page }) => {

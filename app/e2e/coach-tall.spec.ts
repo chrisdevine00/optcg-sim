@@ -32,6 +32,8 @@ test.describe('coach tabs during a tall decision (M7-R2)', () => {
       try {
         if (!window.sessionStorage.getItem('tall-seeded')) {
           window.localStorage.clear();
+          // (The coach is in the side panel.)
+          window.localStorage.setItem('optcg.playmat.v1', 'off');
           window.sessionStorage.setItem('tall-seeded', '1');
         }
       } catch {
