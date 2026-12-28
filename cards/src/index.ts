@@ -26,6 +26,7 @@ export {
   type ProductBlock,
   type StandardFormat,
 } from './format.ts';
+export { isReleased, releasesWithin, todayUtc, type Calendar, type Product } from './release.ts';
 export { ATTRIBUTES, CATEGORIES, COLORS, KEYWORDS, validateCard } from './validate.ts';
 export {
   automation,

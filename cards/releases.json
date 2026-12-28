@@ -1,0 +1,46 @@
+{
+  "products": [
+    {
+      "code": "OP-18",
+      "name": "The Dominance of God",
+      "releaseDate": "2026-11-20",
+      "expectedCards": 119,
+      "source": "docs/adr/0015-limitless-for-missing-sets.md",
+      "limitless": "op18-the-dominance-of-god"
+    },
+    {
+      "code": "ST-37",
+      "name": "The Desert Princess and the Pirates",
+      "releaseDate": "2026-12-18",
+      "expectedCards": 17,
+      "source": "docs/research/ST-37-38-release-check.md",
+      "limitless": "st37-the-desert-princess-and-the-pirates"
+    },
+    {
+      "code": "ST-38",
+      "name": "Baroque Works",
+      "releaseDate": "2026-12-18",
+      "expectedCards": 17,
+      "source": "docs/research/ST-37-38-release-check.md",
+      "limitless": "st38-baroque-works"
+    },
+    {
+      "code": "EB-06",
+      "name": "East Blue",
+      "releaseDate": "2027-01-29",
+      "source": "https://en.onepiece-cardgame.com/products/eb06.html"
+    },
+    {
+      "code": "OP-19",
+      "name": "OP-19",
+      "releaseDate": "2027-03-05",
+      "source": "https://en.onepiece-cardgame.com/products/op19.html"
+    },
+    {
+      "code": "PEB-01",
+      "name": "The Drawing of Your Dreams",
+      "releaseDate": "2027-04-23",
+      "source": "https://en.onepiece-cardgame.com/products/peb01.html"
+    }
+  ]
+}

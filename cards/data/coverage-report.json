@@ -9,7 +9,7 @@
    "4": {"keywords":0,"pct":100,"playingFully":531,"scripted":494,"total":531,"unscripted":0,"vanilla":37},
    "5": {"keywords":1,"pct":100,"playingFully":495,"scripted":460,"total":495,"unscripted":0,"vanilla":34},
    "X": {"keywords":0,"pct":100,"playingFully":11,"scripted":11,"total":11,"unscripted":0,"vanilla":0},
-   "null": {"keywords":0,"pct":100,"playingFully":10,"scripted":7,"total":10,"unscripted":0,"vanilla":3}
+   "null": {"keywords":0,"pct":100,"playingFully":13,"scripted":10,"total":13,"unscripted":0,"vanilla":3}
   },
   "bySet": {
    "EB-01": {"keywords":1,"pct":100,"playingFully":61,"scripted":54,"total":61,"unscripted":0,"vanilla":6},
@@ -17,6 +17,7 @@
    "EB-03": {"keywords":0,"pct":100,"playingFully":62,"scripted":59,"total":62,"unscripted":0,"vanilla":3},
    "EB-04": {"keywords":0,"pct":100,"playingFully":61,"scripted":61,"total":61,"unscripted":0,"vanilla":0},
    "EB-05": {"keywords":0,"pct":100,"playingFully":61,"scripted":55,"total":61,"unscripted":0,"vanilla":6},
+   "EB-06": {"keywords":0,"pct":100,"playingFully":3,"scripted":3,"total":3,"unscripted":0,"vanilla":0},
    "OP-01": {"keywords":2,"pct":100,"playingFully":121,"scripted":103,"total":121,"unscripted":0,"vanilla":16},
    "OP-02": {"keywords":4,"pct":100,"playingFully":121,"scripted":97,"total":121,"unscripted":0,"vanilla":20},
    "OP-03": {"keywords":4,"pct":100,"playingFully":123,"scripted":104,"total":123,"unscripted":0,"vanilla":15},
@@ -77,7 +78,7 @@
    "ST-37": {"keywords":0,"pct":100,"playingFully":17,"scripted":15,"total":17,"unscripted":0,"vanilla":2},
    "ST-38": {"keywords":0,"pct":100,"playingFully":17,"scripted":15,"total":17,"unscripted":0,"vanilla":2}
   },
-  "overall": {"keywords":33,"pct":100,"playingFully":3024,"scripted":2687,"total":3024,"unscripted":0,"vanilla":304}
+  "overall": {"keywords":33,"pct":100,"playingFully":3027,"scripted":2690,"total":3027,"unscripted":0,"vanilla":304}
  },
  "gaps": [],
  "standard": {
@@ -151,8 +152,11 @@
   },
   "overall": {"keywords":13,"pct":100,"playingFully":2357,"scripted":2144,"total":2357,"unscripted":0,"vanilla":200},
   "unknown": {
-   "count": 10,
+   "count": 13,
    "ids": [
+    "EB06-022",
+    "EB06-045",
+    "EB06-047",
     "P-136",
     "P-138",
     "P-139",
@@ -166,6 +170,6 @@
    ]
   }
  },
- "tagger": {"cards":3024,"cardsWithText":2723,"clauseTagRate":97.8,"clauses":4455,"clausesTagged":4357},
+ "tagger": {"cards":3027,"cardsWithText":2726,"clauseTagRate":97.78,"clauses":4461,"clausesTagged":4362},
  "weightSource": "play-frequency.json (copies; leaders by decks)"
 }

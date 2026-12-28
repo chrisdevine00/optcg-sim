@@ -35,6 +35,7 @@
     "test:e2e": "playwright test",
     "test:e2e:friends": "playwright test --config playwright.friends.config.ts",
     "cards:update": "tsx cards/scripts/update.ts",
+    "cards:due": "tsx scripts/cards-due.ts",
     "meta:update": "tsx scripts/meta-update.ts",
     "meta:builds": "tsx scripts/meta-builds.ts",
     "drills:bank": "tsx scripts/drill-bank.ts",

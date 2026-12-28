@@ -5,6 +5,18 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
+## Card update workflow (2026-12-24, in a pull request)
+
+Design: `docs/superpowers/specs/2026-12-24-card-update-workflow-design.md`; plan: `docs/superpowers/plans/2026-12-24-card-update-workflow.md`; runbook: `docs/runbooks/card-preview.md`.
+
+**Built:** release calendar, preview cards, the release-day gate with "Allow preview cards", guards on the data job (now Mondays and Thursdays), the watchdog.
+
+**Open:**
+- [x] The EB-06 trial (`docs/research/eb06-preview-trial.md`): 3 cards in, scripted and tested.
+- [ ] Owner: merge the pull request.
+- [ ] Owner: allow Actions to create pull requests (Settings, Actions, General).
+- [ ] Owner: the two scheduled Claude tasks and the sites they may reach (runbook).
+
 ## Training on the mat (2026-12-27, on `claude/training-redesign-673f83`, PR open)
 
 The tutorial, lessons, drills, deck lines and "Show me" are played on the mat, with a guide beside or above it (DECISIONS 2026-12-27). Design: `docs/superpowers/specs/2026-12-27-training-on-the-mat-design.md`; plan: `docs/superpowers/plans/2026-12-27-training-on-the-mat.md`.

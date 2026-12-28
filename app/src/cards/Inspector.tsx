@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { todayUtc } from '@optcg/cards';
+import { previewLabel } from './preview-label.ts';
 import { automation, type Card, type TextFix } from '@optcg/cards';
 import { manifest } from '@optcg/cards/browser';
 import { IMAGE_SOURCES, retryArt, useArt, useChosenArtwork } from '../art/index.ts';
@@ -124,6 +126,7 @@ export function Inspector({ card, position, onPrev, onNext, deckArt, onClose }: 
   const artIndex =
     art?.id === card.id ? art.index : Math.max(0, drawn ? card.artworks.indexOf(drawn) : 0);
   const setArtIndex = (index: number) => setArt({ id: card.id, index });
+  const preview = previewLabel(card, todayUtc());
   const auto = automation(card, SCRIPTED);
 
   const closeBtn = useRef<HTMLButtonElement>(null);
@@ -194,6 +197,7 @@ export function Inspector({ card, position, onPrev, onNext, deckArt, onClose }: 
             ) : (
               <span className="chip outline">Not verified</span>
             )}
+            {preview && <span className="chip warning">{preview}</span>}
             {SCRIPTED_ANY && auto === 'not-automated' && (
               <span className="chip warning">⚠ Effect not automated</span>
             )}

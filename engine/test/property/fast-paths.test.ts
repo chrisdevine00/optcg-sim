@@ -69,8 +69,19 @@ function deal(pass: number): { leaders: [CardId, CardId]; decks: [CardId[], Card
     const c = lookup(id);
     return c && c.category !== 'Leader';
   });
-  const [pool, rng] = shuffle(others, seedRng(0xfa57 + pass));
-  const [lead] = shuffle(leaders, rng);
+  // Preview cards are dealt after the rest: they come and go before release, and in the shuffle each
+  // one would move every other game, so that the rare kinds below stop being reached.
+  const preview = (id: CardId) => !!lookup(id)?.preview;
+  const [shuffled, rng] = shuffle(
+    others.filter((id) => !preview(id)),
+    seedRng(0xfa57 + pass),
+  );
+  const pool = [...shuffled, ...others.filter(preview)];
+  const [leadShuffled] = shuffle(
+    leaders.filter((id) => !preview(id)),
+    rng,
+  );
+  const lead = [...leadShuffled, ...leaders.filter(preview)];
   const nDecks = Math.max(Math.ceil(pool.length / 50), lead.length);
   const decks: CardId[][] = [];
   for (let i = 0; i < nDecks + (nDecks % 2); i++) {

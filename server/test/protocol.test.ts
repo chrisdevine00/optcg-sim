@@ -3,6 +3,7 @@ import type { DeckSpec } from '@optcg/engine';
 import { beforeAll, describe, expect, it } from 'vitest';
 import meta from '../../ai/test/fixtures/meta-lists.pinned.json';
 import source from '../src/protocol.ts?raw';
+import { readGameMessage } from '../src/game-message.ts';
 import { PROTOCOL } from '../src/protocol-number.ts';
 import { toHex } from '../src/random.ts';
 import { ready } from '../src/cards.ts';
@@ -42,6 +43,8 @@ beforeAll(async () => {
  */
 const FORMATS: Record<number, string> = {
   1: '016dd965fea3839a',
+  // DeckSpec gained `allowPreview` (2026-12-24).
+  2: '016dd965fea3839a',
 };
 
 describe('the protocol number', () => {
@@ -97,5 +100,19 @@ describe('the seat snapshot', () => {
   it('survives the trip as JSON', () => {
     const snap = snapshotFor(session, 'p2', NAMES);
     expect(JSON.parse(JSON.stringify(snap))).toEqual(snap);
+  });
+});
+
+describe('a deck message', () => {
+  const read = (deck: object) => readGameMessage(JSON.stringify({ t: 'deck', deck }));
+  const base = { leader: 'OP01-001', main: ['OP01-016'] };
+
+  it('keeps "allow preview cards" only when on, and refuses another shape', () => {
+    expect(read({ ...base, allowPreview: true })).toEqual({
+      t: 'deck',
+      deck: { ...base, allowPreview: true },
+    });
+    expect(read({ ...base, allowPreview: false })).toEqual({ t: 'deck', deck: base });
+    expect(read({ ...base, allowPreview: 'yes' })).toBe('bad-deck');
   });
 });
