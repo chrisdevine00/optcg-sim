@@ -1,7 +1,7 @@
 /** A bad or missing upstream must never damage the cards we already have (design 2026-12-24). */
 import { describe, expect, it } from 'vitest';
 import type { Card } from '../src/schema.ts';
-import { guard, MAX_CHANGED } from '../scripts/guard.ts';
+import { guard, MAX_CHANGED, sameManifest, unflattened } from '../scripts/guard.ts';
 
 const card = (id: string, over: Partial<Card> = {}): Card =>
   ({
@@ -107,5 +107,82 @@ describe('guard', () => {
     expect(out.cards.get('OP01-001')!.effectText).toBe('errata');
     const verified = changed(0, { verified: true, power: 2000 });
     expect(run(BASE, verified.slice(0, 1)).cards.get('OP01-001')!.power).toBe(2000);
+  });
+});
+
+/** Update run 52354860797 (PR 21): the source joined lines, and dropped notes it no longer needed. */
+describe('what a refresh must not change (guard)', () => {
+  const TEXT =
+    '[Main] You may give 2 active DON!! cards to 1 of your [Silvers Rayleigh]: Your opponent cannot activate [Blocker] when the card given these DON!! cards attacks during this turn.\n[Counter] Up to 1 of your Characters or [Silvers Rayleigh] gains +2000 power during this battle.';
+  const fix = (field: 'cost' | 'types', from: string, to: string) =>
+    ({ field, kind: 'override', from, to }) as const;
+  const had = card('OP12-016', {
+    effectText: TEXT,
+    verified: true,
+    textFixes: [fix('cost', 'null', '0'), fix('types', '[]', '["Former Roger Pirates"]')],
+    fetchedAt: '2026-11-28T01:52:57.905Z',
+  });
+  /** As the source has it now: the columns are right again, so no fix is recorded. */
+  const now = card('OP12-016', {
+    effectText: TEXT.replace('\n', ''),
+    verified: true,
+    textFixes: [],
+    fetchedAt: '2026-12-28T18:10:49.260Z',
+  });
+
+  it('a lost line break, though the notes on our repairs went with it', () => {
+    expect(run([had], [now]).cards.get('OP12-016')).toEqual(had);
+    expect(run([had], [now], [], ['OP12-016']).heldText).toEqual([]);
+  });
+
+  it('only the notes and the fetch time: the card as it was', () => {
+    const noted = { ...had, textFixes: [fix('types', '["Giant"]', '["Former Roger Pirates"]')] };
+    expect(run([had], [{ ...noted, fetchedAt: now.fetchedAt }]).cards.get('OP12-016')).toBe(had);
+  });
+
+  it('lost apostrophes and line breaks do not count as a broken source', () => {
+    const before = many(100, { name: "Kami's", effectText: 'one.\ntwo.' });
+    const after = before.map((c) => ({ ...c, name: 'Kamis', effectText: 'one.two.' }));
+    after[0] = { ...after[0]!, power: 2000 };
+    const out = run(before, after);
+    expect(out.degraded).toBeNull();
+    expect(out.cards.get('OP01-001')).toMatchObject({
+      power: 2000,
+      name: "Kami's",
+      effectText: 'one.\ntwo.',
+    });
+    expect(out.cards.get('OP01-002')).toBe(before[1]);
+  });
+
+  it('real errata come through, and so does a line break the source puts back', () => {
+    const errata = { ...now, effectText: now.effectText.replace('+2000', '+3000') };
+    expect(run([had], [errata]).cards.get('OP12-016')!.effectText).toBe(errata.effectText);
+    const flat = { ...had, effectText: now.effectText };
+    expect(run([flat], [had]).cards.get('OP12-016')!.effectText).toBe(TEXT);
+    expect(unflattened("Kami's Island", 'Kamis Island')).toBe("Kami's Island");
+    expect(unflattened('Kamis Island', "Kami's Island")).toBe("Kami's Island");
+  });
+
+  it('a manifest that differs only in its own notes is the old one', () => {
+    const old = { cardCount: 1, sets: [], fetchedAt: 'a', generatedAt: 'a', repairs: { x: 1 } };
+    const fresh = { ...old, fetchedAt: 'b', generatedAt: 'b', repairs: { x: 2 } };
+    expect(sameManifest(old, fresh)).toBe(true);
+    expect(sameManifest(old, { ...fresh, cardCount: 2 })).toBe(false);
+  });
+});
+
+describe('after review', () => {
+  it('a note on a value we already had is not a correction by hand, now or later', () => {
+    const note = { field: 'types', kind: 'override', from: '[]', to: '["Test"]' } as const;
+    const had = card('OP01-001');
+    const noted = { ...had, textFixes: [note] };
+    expect(run([had], [noted]).cards.get('OP01-001')).toBe(had);
+    const later = run([had], [{ ...noted, effectText: 'new words' }], [], ['OP01-001']);
+    expect(later.heldText).toEqual(['OP01-001']);
+  });
+
+  it('an apostrophe lost as a line break is gained is still lost', () => {
+    const had = "Your opponent's A.\n[Counter] B.";
+    expect(unflattened(had, 'Your opponents A.\n\n[Counter] B.')).toBe(had);
   });
 });
