@@ -14,7 +14,7 @@ Seventeen short sounds made in code, for games on both boards, Watch, friend gam
 **Not checked:** the per-card rules tests, which CI leaves to the nightly run (no card or engine file changed). Nobody has listened yet: the sounds were judged by measurement only. A real iPhone or iPad (its silent switch, the player's own music, the speaker) and VoiceOver with sound on.
 
 **Open:**
-- [ ] The owner listens, says what to change, and decides whether sound starts on or off (`SOUND_DEFAULT`).
+- [ ] The owner listens and says what to change. (Sound starts off: decided by the owner.)
 - [ ] Then push and open the pull request, on the owner's yes. The Linux reference picture of Settings (`14-settings`) has a new row and must be made again.
 
 ## Training on the mat (2026-12-27, on `claude/training-redesign-673f83`, PR open)
