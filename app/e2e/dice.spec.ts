@@ -348,3 +348,18 @@ test('with the intro and the sound on, the dice make no sound yet, and the game 
   await expect.poll(heard, { timeout: 15_000 }).toContain('myTurn');
   expect(errors).toEqual([]);
 });
+
+test('on a machine that draws three pictures a second, a roll takes about as long as on any other', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const raf = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (f) => window.setTimeout(() => raf(f), 315);
+  });
+  await open(page, WIN);
+  await live(page);
+  await roll(page).click();
+  // (It played in slow motion there, and took 7.4 s instead of about 1.6.)
+  await expect(words(page)).toContainText('You won the roll, 5 to 1', { timeout: 4500 });
+  expect(await up(page)).toBe('5 1');
+});

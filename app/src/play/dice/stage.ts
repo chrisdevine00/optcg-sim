@@ -182,6 +182,8 @@ export class DiceStage {
   private table!: Table;
   private raf = 0;
   private last = 0;
+  /** How long the last frame took, in seconds. */
+  private pace = 0;
   private gone = false;
 
   constructor(
@@ -437,14 +439,18 @@ export class DiceStage {
   private run(): void {
     if (this.raf || this.gone) return;
     this.last = performance.now();
+    this.pace = 0;
     this.raf = requestAnimationFrame(this.tick);
   }
 
   private tick = (now: number) => {
     this.raf = 0;
     if (this.gone) return;
-    // (A frame that was long in coming moves the dice no further than a twentieth of a second.)
-    const dt = Math.min(0.05, Math.max(0, (now - this.last) / 1000));
+    // One frame that was long in coming moves the dice no further than a twentieth of a second. Where
+    // every frame is long, they keep the time and are drawn less often: a throw takes no longer.
+    const took = Math.max(0, (now - this.last) / 1000);
+    const dt = Math.min(took, Math.max(0.05, Math.min(0.5, this.pace)));
+    this.pace = took;
     this.last = now;
     const done: Die[] = [];
     for (const d of Object.values(this.dice)) {
@@ -484,7 +490,9 @@ export class DiceStage {
     }
     this.draw();
     for (const d of done) this.finish(d);
-    if (Object.values(this.dice).some((d) => d.fly ?? d.held)) this.run();
+    // (Not `run`: that starts the clock, and a frame's own work counts too.)
+    if (!this.raf && Object.values(this.dice).some((d) => d.fly ?? d.held))
+      this.raf = requestAnimationFrame(this.tick);
   };
 
   private draw(): void {
