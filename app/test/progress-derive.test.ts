@@ -15,6 +15,8 @@ import {
   winRates,
   type LessonStatus,
 } from '../src/progress/derive.ts';
+import { SCENE_IDS } from '../src/lessons/ids.ts';
+import { startedLesson } from '../src/progress/recommend.ts';
 import { LESSONS } from '../src/learn/lessons.ts';
 import { credit, inputOf, iso, NOW, progressOf, session } from './progress-support.ts';
 
@@ -143,7 +145,8 @@ describe('lessonStatus', () => {
     });
     expect(lessonInfo('L10', input).detail).toBe('drill: best 7 of 10');
     expect(lessonInfo('L10', input).last).toEqual({ correct: 7, n: 10 });
-    expect(lessonInfo('L18', input).detail).toBe('Lesson only: no drill yet');
+    expect(lessonInfo('L18', input).detail).toBe('0 of 2 scenes played');
+    expect(lessonInfo('L13', input).detail).toBe('to read');
   });
 });
 
@@ -236,5 +239,47 @@ describe('flag frequency, accuracy and lethal', () => {
       1,
     );
     expect(f.total).toBe(0);
+  });
+});
+
+describe('lessons played on the mat', () => {
+  const played = (...ids: string[]) =>
+    inputOf([], {
+      progress: {
+        ...progressOf([]),
+        scenes: Object.fromEntries(ids.map((id, i) => [id, t(i + 1)])),
+      },
+    });
+  const both = (code: string) => SCENE_IDS[code]!.map((s) => `${code}/${s.id}`);
+
+  it('are in progress with one scene, passed with all, dated by the last', () => {
+    expect(lessonStatus('L18', played())).toBe('not-started');
+    expect(lessonInfo('L18', played(both('L18')[0]!))).toMatchObject({
+      status: 'in-progress',
+      scenes: { done: 1, of: 2 },
+      passedAt: null,
+    });
+    expect(lessonInfo('L18', played(...both('L18')))).toMatchObject({
+      status: 'passed',
+      passedAt: t(2),
+    });
+  });
+
+  it('pass a tutorial lesson, but never stand in for a drill', () => {
+    expect(lessonStatus('L04', played(...both('L04')))).toBe('passed');
+    expect(lessonStatus('L10', played(...both('L10')))).toBe('in-progress');
+  });
+
+  it('keep a lesson read that was marked read before it could be played', () => {
+    const input = played(both('L18')[0]!);
+    input.progress.lessons.L18 = { source: 'manual', readAt: t(1) };
+    expect(lessonStatus('L18', input)).toBe('read');
+    expect(startedLesson(input)).toBeNull();
+  });
+
+  it('are what Continue goes back to: the one played last', () => {
+    expect(startedLesson(played(both('L11')[0]!, both('L20')[0]!))?.code).toBe('L20');
+    expect(startedLesson(played(both('L11')[0]!, ...both('L20')))?.code).toBe('L11');
+    expect(startedLesson(played('line:OP18-021-franky/free-stage'))).toBeNull();
   });
 });

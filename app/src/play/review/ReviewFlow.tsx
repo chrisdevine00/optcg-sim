@@ -438,7 +438,7 @@ export function ReviewScreen(props: ReviewScreenProps) {
         reviewLabel="Back to the review"
         {...(screen.puzzle && (screen.header || screen.handLabel)
           ? {
-              drillSlot: (
+              practiceSlot: (
                 <div className="rv-practice-slot" data-testid="practice-slot">
                   {screen.header && <p data-testid="practice-header">{screen.header}</p>}
                   {screen.handLabel && (

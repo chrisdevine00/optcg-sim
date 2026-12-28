@@ -30,6 +30,7 @@ const M9_PAGES: Record<M9Page, LazyExoticComponent<(p: { path: string }) => Reac
   'meta-matchups': lazy(() => import('./meta/MatchupGrid.tsx')),
   'meta-guide': lazy(() => import('./meta/GuideRoute.tsx')),
   learn: lazy(() => import('./learn/LearnRoute.tsx')),
+  'learn-play': lazy(() => import('./lessons/SceneRoute.tsx')),
   drills: lazy(() => import('./drills/DrillsHome.tsx')),
   'drill-start': lazy(() => import('./drills/DrillStart.tsx')),
   'drill-run': lazy(() => import('./drills/DrillRun.tsx')),
@@ -47,6 +48,7 @@ const GATED_M9: ReadonlySet<M9Page> = new Set([
   'drill-start',
   'drill-run',
   'progress',
+  'learn-play',
   'train',
   'train-line',
 ]);

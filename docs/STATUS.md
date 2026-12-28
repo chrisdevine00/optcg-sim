@@ -5,6 +5,20 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
+## Training on the mat (2026-12-27, on `claude/training-redesign-673f83`, PR open)
+
+The tutorial, lessons, drills, deck lines and "Show me" are played on the mat, with a guide beside or above it (DECISIONS 2026-12-27). Design: `docs/superpowers/specs/2026-12-27-training-on-the-mat-design.md`; plan: `docs/superpowers/plans/2026-12-27-training-on-the-mat.md`.
+
+**Built:** the guide and its card reader (`guide/`); 36 scenes for 18 lessons (`lessons/`) at `/learn/<lesson>/play`; Learn, the lesson pages and Progress redrawn; `scenes` in `progress.v1`, with deck lines copied in.
+
+**Checked:** app unit tests, 1,898 passed; the browser specs of training, the mat, reviews and the audit; lessons played in Safari in the iOS Simulator (iPhone 17 Pro, iPad Pro 11-inch both ways up). On Linux (run 52150082711) every reference picture of the mat still matches; only the two of Progress changed, and were read and replaced. **Not checked:** a real iPhone or iPad, VoiceOver.
+
+**Known:** on a phone the guide's strip makes the mat's cards smaller than in a game, by the mat's own rules. The audit's findings on the mat (the 2 px name marker, the 21 px hand, the phases under the bar's words) are the same in a game; they are listed as known in `audit-routes.ts`.
+
+**Open:**
+- [ ] The owner's look on a real iPad and iPhone.
+- [ ] A drill's answer is still a page of its own, not on the mat.
+
 ## Playmat redesign (2026-12-27, on `main`)
 
 Merged with chrisdevine00/optcg-sim#4. Its first deploy failed on the Play route's size cap (DECISIONS 2026-12-27); the cap is now 225 KB.

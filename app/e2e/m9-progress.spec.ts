@@ -35,49 +35,55 @@ async function seed(page: Page, value: unknown) {
   );
 }
 
-test('the hub: heading, 27 lessons in 4 stages, rows are links, a lesson opens', async ({
+test('the hub: the next lesson first, 27 lessons in 4 stages, rows are links, a lesson opens', async ({
   page,
 }, info) => {
   await page.goto('learn');
   await expect(page.getByRole('heading', { level: 1, name: 'Learn' })).toBeFocused();
-  await expect(
-    page.getByText('27 lessons in 4 stages. Untimed; leave and come back any time.'),
-  ).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(5);
-  const l10 = page.getByRole('link', { name: /^L10 , Counter or take , not started/ });
+  await expect(page.getByTestId('learn-next').getByRole('link')).toHaveAttribute(
+    'href',
+    /\/tutorial/,
+  );
+  await expect(page.getByTestId('learn-total')).toContainText('0 of 27 lessons done');
+  await expect(page.locator('.lh-stage')).toHaveCount(4);
+  await expect(page.locator('.lh-row')).toHaveCount(27);
+  const l10 = page.getByRole('link', { name: /^Counter or take ?, ?not started/ });
   await expect(l10).toBeVisible();
-  await expect(page.getByRole('link', { name: /^Tutorial/ })).toBeVisible();
   await axe(page, info, 'hub');
   await l10.focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/learn\/L10-counter-or-take$/);
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'L10 · Counter or take' }),
-  ).toBeFocused();
+  await expect(page.getByRole('heading', { level: 1, name: 'Counter or take' })).toBeFocused();
+  await expect(page.locator('.ln-scenes li')).toHaveCount(2);
+  await expect(page.getByRole('link', { name: 'Drill: Counter or take it' })).toBeVisible();
+  await expect(page.getByText(/Pass it with 8 of 10/)).toBeVisible();
+  // The text is there for who wants it, folded.
+  await expect(page.getByRole('heading', { name: 'Worked examples' })).toBeHidden();
+  await page.getByText('Read about it').click();
   await expect(page.getByRole('heading', { name: 'Worked examples' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Practice: Counter or take it' })).toBeVisible();
-  await expect(page.getByText('In numbers: 8 of 10.')).toBeVisible();
   await axe(page, info, 'lesson-drill');
 });
 
-test('a lesson with no drill: Mark as read by keyboard, read in the hub and after a reload', async ({
+test('a lesson with nothing to play: Mark as read by keyboard, read in the hub and after a reload', async ({
   page,
 }, info) => {
-  await page.goto('learn/L18-hand-management');
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'L18 · Hand management' }),
-  ).toBeFocused();
-  await expect(page.getByText('Lesson only: no drill yet.').first()).toBeVisible();
+  await page.goto('learn/L13-turn-order');
+  const title = (await page.getByRole('heading', { level: 1 }).textContent())!;
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
   const mark = page.getByRole('button', { name: 'Mark as read' });
   await mark.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: 'Marked as read: undo' })).toBeVisible();
-  await expect(page.getByText('L18 marked as read.')).toBeAttached();
+  await expect(page.getByText(`${title}: marked as read.`)).toBeAttached();
   await axe(page, info, 'lesson-read');
   await page.goto('learn');
-  await expect(page.getByRole('link', { name: /^L18 , Hand management , read/ })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: new RegExp(`^${title} ?, ?read`, 'i') }),
+  ).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('link', { name: /^L18 , Hand management , read/ })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: new RegExp(`^${title} ?, ?read`, 'i') }),
+  ).toBeVisible();
 });
 
 test('a rules lesson links Show me to its demo', async ({ page }) => {
@@ -90,8 +96,10 @@ test('a rules lesson links Show me to its demo', async ({ page }) => {
 test('progress with nothing yet: the course comes first, honestly', async ({ page }, info) => {
   await page.goto('progress');
   await expect(page.getByRole('heading', { level: 1, name: 'Progress' })).toBeFocused();
-  await expect(page.getByText('Not enough games yet: next in the course is L01.')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Start lesson L01' })).toBeVisible();
+  await expect(
+    page.getByText('Not enough games yet: next in the course is Zones and setup.'),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Zones and setup: open the lesson' })).toBeVisible();
   await expect(page.getByText('No Counter or take it sessions yet.')).toBeVisible();
   await expect(page.getByText('No counted games yet.')).toBeVisible();
   await axe(page, info, 'progress-empty');
@@ -129,7 +137,7 @@ test('progress with drill sessions: the chart has a table, and exporting progres
   await expect(page.getByRole('cell', { name: 'Timed at 100%' })).toBeVisible();
   await expect(page.getByRole('cell', { name: '9 of 10', exact: true })).toBeVisible();
   await expect(
-    page.getByRole('row', { name: /L10 Counter or take.*passed \(timed\)/ }),
+    page.getByRole('row', { name: /^Counter or take.*passed \(timed\)/i }),
   ).toBeVisible();
   await axe(page, info, 'progress-sessions', true);
   const [dl] = await Promise.all([

@@ -321,6 +321,11 @@ export class TutorialRunner {
     this.tracker.enterStep(this.step.id);
   }
 
+  /** The same step once more (the mat's Rematch, when the last one is won). */
+  again(): void {
+    this.restart(null);
+  }
+
   /** Back: the start of the previous step. */
   back(): void {
     if (this.index === 0 || this.phase === 'complete') return;

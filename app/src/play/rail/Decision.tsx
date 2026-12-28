@@ -96,18 +96,13 @@ export function DecisionPanel({
   commitLabel,
   commitDescribedBy,
   onCommitIntent,
-  tutorial = false,
-  tutorialSlot,
+  practiceSlot,
   float,
   rest,
-  stepFold = false,
 }: {
-  /** Card details need the room: the tutorial step's explanation is folded (rail/stack.ts). */
-  stepFold?: boolean;
   /**
    * The rail's foot while the prompt is on the board (owner, 2026-12-09; D2): what is being asked,
-   * in a line, and End turn, which waits for the answer. The lesson's step card stays here, and
-   * keeps its state: this is the same component in the same place as the rail's own panel.
+   * in a line, and End turn, which waits for the answer.
    * `title` replaces the decision's (a by-hand step).
    */
   rest?: { title?: string; text?: string } | undefined;
@@ -119,35 +114,20 @@ export function DecisionPanel({
   focusSignal: number;
   /** The coach is tall: only the header and footer show (board.md §3.13). */
   bodyHidden?: boolean;
-  /** M7: a line under the decision body (the blunder note, a tutorial prompt). Default: nothing. */
+  /** M7: a line under the decision body (the blunder note). Default: nothing. */
   noteSlot?: ReactNode;
+  /** A flagged moment practiced from its review: what is known of their hand, above the decision. */
+  practiceSlot?: ReactNode;
   /** M7: replaces the primary footer button's label ("Commit anyway"). Default: unchanged. */
   commitLabel?: string;
   /** M7 WP5: id of the note that is the primary button's accessible description (the blunder note). */
   commitDescribedBy?: string;
   /** M7 WP5: the pointer or focus reached the decision's commit controls (the blunder guard primes). */
   onCommitIntent?: () => void;
-  /**
-   * M7 WP6, the guided tutorial: no Rewind (the tutorial steps back by whole steps) and no
-   * "New game / Rematch" at the end (the completion screen follows).
-   */
-  tutorial?: boolean;
-  /** M7 WP6: the tutorial's step card, above the decision body. */
-  tutorialSlot?: ReactNode;
 }) {
   const headRef = useRef<HTMLHeadingElement>(null);
   const firstRef = useRef<HTMLDivElement>(null);
-  const base0 = contentFor(g);
-  const base: Content = tutorial
-    ? {
-        ...base0,
-        foot: g.view.result
-          ? {}
-          : base0.foot.secondary?.id === 'rewind-btn'
-            ? { ...base0.foot, secondary: undefined }
-            : base0.foot,
-      }
-    : base0;
+  const base = contentFor(g);
   const content =
     (commitLabel !== undefined || commitDescribedBy !== undefined) && base.foot.primary
       ? {
@@ -190,7 +170,7 @@ export function DecisionPanel({
   if (rest)
     return (
       <section
-        className={`decision rail-rest ${stepFold ? 'step-fold' : ''}`}
+        className="decision rail-rest"
         style={{ top, height: hh + bh + fh }}
         aria-label="Turn"
         data-testid="rail-rest"
@@ -201,9 +181,7 @@ export function DecisionPanel({
           </h2>
         </div>
         <div className="dec-body" style={{ height: bh }}>
-          {null}
-          {null}
-          {tutorialSlot}
+          {practiceSlot}
           <p className="subtle">
             {rest.text
               ? rest.text
@@ -225,7 +203,7 @@ export function DecisionPanel({
     <section
       id="decision"
       ref={boxRef}
-      className={`decision ${float ? 'floating' : content.tall ? 'tall' : ''} ${stepFold ? 'step-fold' : ''}`}
+      className={`decision ${float ? 'floating' : content.tall ? 'tall' : ''}`}
       style={
         float
           ? spot
@@ -296,7 +274,7 @@ export function DecisionPanel({
             </ul>
           </div>
         )}
-        {tutorialSlot}
+        {practiceSlot}
         {content.body}
         {noteSlot}
       </div>
@@ -1064,12 +1042,9 @@ function mainContent(g: G, rewind: NonNullable<Foot['secondary']>): Content {
     };
   }
 
-  // Not in the tutorial: there a card may be unable to attack only because the step narrows the moves.
-  const sick = g.ctl.config.tutorial
-    ? []
-    : view.zones[me].characters.filter(
-        (c) => !c.rested && !legal.attacks.has(c.handle) && view.turn.number > 2,
-      );
+  const sick = view.zones[me].characters.filter(
+    (c) => !c.rested && !legal.attacks.has(c.handle) && view.turn.number > 2,
+  );
   return {
     title: 'Your Main phase',
     tall: false,

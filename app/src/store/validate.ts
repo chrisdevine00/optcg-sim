@@ -482,6 +482,8 @@ const LESSON_SOURCES = ['drill', 'tutorial', 'games', 'manual'] as const;
 const SESSION_ID = /^[A-Za-z0-9._:~-]{1,80}$/;
 const LESSON_CODE = /^L\d{2}$/;
 const LESSON_ID = /^L\d{2}-[a-z0-9-]{1,60}$/;
+const SCENE_ID = /^(?:L\d{2}|line:[A-Za-z0-9-]{1,60})\/[a-z0-9-]{1,60}$/;
+const MAX_SCENES = 1000;
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$/;
 
 const isoDate = (v: unknown): string | undefined =>
@@ -581,7 +583,22 @@ export function sanitizeProgress(
       onDrop(`session ${i + 1} (${e.message})`);
     }
   });
-  return { v: 1, lessons, sessions: capSessions(sessions) };
+  const scenes: Record<string, string> = {};
+  if (o.scenes !== undefined) {
+    const ids = Object.keys(obj(o.scenes, 'progress scenes'));
+    if (ids.length > MAX_SCENES) return bad('progress names too many scenes');
+    for (const id of ids) {
+      const at = isoDate((o.scenes as Rec)[id]);
+      if (at && SCENE_ID.test(id)) scenes[id] = at;
+      else onDrop(`a scene named “${id.slice(0, 40)}”`);
+    }
+  }
+  return {
+    v: 1,
+    lessons,
+    sessions: capSessions(sessions),
+    ...(Object.keys(scenes).length > 0 ? { scenes } : {}),
+  };
 }
 
 // --- the bundle ---------------------------------------------------------------------------------
