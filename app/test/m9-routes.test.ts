@@ -74,7 +74,9 @@ describe('M9 routes', () => {
     for (const [path, page] of PATHS) {
       const mod = await PAGES[page]();
       const html = renderToStaticMarkup(createElement(mod.default, { path }));
-      expect(html, path).toMatch(/<h1 id="page-title" tabindex="-1">[^<]+<\/h1>/);
+      expect(html, path).toMatch(
+        /<h1 id="page-title"( class="sr-only")? tabindex="-1">[^<]+<\/h1>/,
+      );
       expect(html, path).toContain(`data-path="${path}"`);
     }
   });

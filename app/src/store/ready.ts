@@ -97,7 +97,7 @@ export function gateHeading(rawPath: string): string {
     case 'decks':
       return 'Decks';
     case 'reviews':
-      return second ? 'Review' : 'Reviews';
+      return second ? 'Review' : 'My games';
     case 'progress':
       return 'Progress';
     case 'settings':

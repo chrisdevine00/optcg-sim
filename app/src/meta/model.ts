@@ -107,60 +107,12 @@ export function header(): string {
 /** The newest list date a tile shows, and what a screen needs to flag stale lists. */
 export const tileLists = (t: Tile): { date: string }[] => t.listDates.map((date) => ({ date }));
 
-/** The screen-reader name of a tile (learning-ui §5.1). */
-export function tileLabel(t: Tile): string {
-  const bits = [
-    t.name,
-    colorWords(t.colors),
-    t.tier ? `tier ${t.tier} on opmetagame` : 'no tier',
-    `${t.metaShare}% of lists`,
-  ];
-  if (t.metaSharePostBan !== null) bits.push(`${t.metaSharePostBan}% since the ban`);
-  return `${bits.join(', ')}. ${t.guide ? 'Guide and ' : 'Guide pending, '}${t.listDates.length} lists.`;
-}
-
 /** The tile's automation line: the consequence when a deck does not play fully (UX-R42). */
 export function automationLine(t: Tile): string {
   const { n, of } = t.automated;
   return n >= of
     ? `${n} of ${of} cards automated`
     : `Plays with a generic AI; ${of - n} card effects not automated`;
-}
-
-export type SortKey = 'share' | 'postban' | 'tier' | 'color' | 'name';
-export const SORT_LABELS: Record<SortKey, string> = {
-  share: 'Share of lists',
-  postban: 'Share since the ban',
-  tier: 'Tier',
-  color: 'Color',
-  name: 'Name',
-};
-
-const tierRank = (t: Tile) => (t.tier ? t.tier.charCodeAt(0) : 999);
-
-/** Sorted copy; ties fall back to share, then name, so the order is stable. */
-export function sortTiles(list: readonly Tile[], key: SortKey): Tile[] {
-  const byName = (a: Tile, b: Tile) => a.name.localeCompare(b.name);
-  const byShare = (a: Tile, b: Tile) => b.metaShare - a.metaShare || byName(a, b);
-  const cmp: Record<SortKey, (a: Tile, b: Tile) => number> = {
-    share: byShare,
-    postban: (a, b) => (b.metaSharePostBan ?? -1) - (a.metaSharePostBan ?? -1) || byShare(a, b),
-    tier: (a, b) => tierRank(a) - tierRank(b) || byShare(a, b),
-    color: (a, b) => (a.colors[0] ?? '').localeCompare(b.colors[0] ?? '') || byShare(a, b),
-    name: byName,
-  };
-  return [...list].sort(cmp[key]);
-}
-
-/** Tiles with `color` among their colours; `null` keeps all. */
-export const filterByColor = (list: readonly Tile[], color: string | null): Tile[] =>
-  color === null ? [...list] : list.filter((t) => t.colors.includes(color));
-
-/** Every colour in the tiles, in the order the game lists them. */
-export function colorsOf(list: readonly Tile[]): string[] {
-  const order = ['Red', 'Green', 'Blue', 'Purple', 'Black', 'Yellow'];
-  const seen = new Set(list.flatMap((t) => t.colors));
-  return [...order.filter((c) => seen.has(c)), ...[...seen].filter((c) => !order.includes(c))];
 }
 
 // ---- matchup grid ----
@@ -224,41 +176,6 @@ export function matchupHref(row: string, col: string): string {
     return a && a.lists.length > 0 ? `${a.id}#1` : leader;
   };
   return `/play?p1=${encodeURIComponent(id(row))}&p2=${encodeURIComponent(id(col))}`;
-}
-
-export type MoveKey = 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown' | 'Home' | 'End';
-
-/**
- * Where an arrow key goes in a wrapped grid of tiles (learning-ui §5.1: arrows move across tiles in
- * grid order). Left and right step through the order; up and down go to the nearest tile, by left
- * edge, in the neighbouring row. `pos` holds each tile's top-left in layout order. Stays at an edge.
- */
-export function gridMove(
-  pos: readonly { x: number; y: number }[],
-  i: number,
-  key: MoveKey,
-): number {
-  const last = pos.length - 1;
-  if (key === 'Home') return 0;
-  if (key === 'End') return last;
-  if (key === 'ArrowLeft') return Math.max(0, i - 1);
-  if (key === 'ArrowRight') return Math.min(last, i + 1);
-  const cur = pos[i];
-  if (!cur) return i;
-  const rows = [...new Set(pos.map((p) => p.y))].sort((a, b) => a - b);
-  const next = rows[rows.indexOf(cur.y) + (key === 'ArrowDown' ? 1 : -1)];
-  if (next === undefined) return i;
-  let best = i;
-  let dist = Infinity;
-  pos.forEach((p, j) => {
-    if (p.y !== next) return;
-    const d = Math.abs(p.x - cur.x);
-    if (d < dist) {
-      dist = d;
-      best = j;
-    }
-  });
-  return best;
 }
 
 /**

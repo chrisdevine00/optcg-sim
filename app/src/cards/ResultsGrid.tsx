@@ -26,16 +26,14 @@ const PAD = 16;
 const CAPTION = 20;
 const OVERSCAN = 2;
 
-function useTileWidth(): number {
-  const query = '(min-width: 1600px) and (min-height: 900px)';
-  const [roomy, setRoomy] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const on = () => setRoomy(mq.matches);
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, []);
-  return roomy ? 140 : 112;
+/** Cards fill the width, edge to edge: seven across on a laptop, two on a phone. */
+function layout(w: number): { side: number; cols: number; tileW: number } {
+  // The page's own side margin (`.lib` in app.css).
+  const side = Math.min(72, Math.max(16, window.innerWidth * 0.05));
+  const inner = Math.max(100, w - side * 2);
+  const least = inner < 560 ? 120 : 155;
+  const cols = Math.max(1, Math.floor((inner + GAP_X) / (least + GAP_X)));
+  return { side, cols, tileW: Math.floor((inner - GAP_X * (cols - 1)) / cols) };
 }
 
 interface Props {
@@ -58,14 +56,9 @@ export function ResultsGrid({ cards, active, onActive, onOpen }: Props) {
   // Art waits while the user scrolls fast, so passing tiles don't each hotlink an image (M1-25).
   const [scrolling, setScrolling] = useState(false);
   const idle = useRef<number | undefined>(undefined);
-  const tileW = useTileWidth();
+  const { side, cols, tileW } = layout(size.w);
   const tileH = Math.round((tileW * 88) / 63);
   const rowH = tileH + CAPTION + GAP_Y;
-  const cols = Math.max(1, Math.floor((size.w - PAD * 2 + GAP_X) / (tileW + GAP_X)));
-  // Spread leftover width into the gaps (up to 2x), then centre what remains.
-  const spare = size.w - PAD * 2 - cols * tileW;
-  const gapX = cols > 1 ? Math.min(GAP_X * 2, spare / (cols - 1)) : 0;
-  const offset = PAD + Math.max(0, (spare - gapX * (cols - 1)) / 2);
   const rows = Math.ceil(cards.length / cols);
 
   useLayoutEffect(() => {
@@ -174,7 +167,7 @@ export function ResultsGrid({ cards, active, onActive, onOpen }: Props) {
               aria-setsize={cards.length}
               aria-posinset={i + 1}
               className="tile"
-              style={{ top: PAD + r * rowH, left: offset + c * (tileW + gapX), width: tileW }}
+              style={{ top: PAD + r * rowH, left: side + c * (tileW + GAP_X), width: tileW }}
             >
               <button
                 type="button"

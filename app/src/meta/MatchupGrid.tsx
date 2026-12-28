@@ -155,7 +155,7 @@ export default function MatchupGrid({ path }: { path: string }) {
   return (
     <main className="page meta" id="main" aria-labelledby="page-title" data-path={path}>
       <p className="subtle">
-        <Link to="/meta">← Meta Explorer</Link>
+        <Link to="/meta">← Meta</Link>
       </p>
       <h1 id="page-title" tabIndex={-1}>
         Matchup grid

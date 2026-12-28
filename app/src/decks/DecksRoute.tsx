@@ -23,9 +23,11 @@ import { emptyFilters, filterCards, type CostFilter } from '../cards/filters.ts'
 import { deckTitle } from './names.ts';
 import { Link, navigate, usePath } from '../router.tsx';
 import { useAllCards } from './allCards.ts';
-import { DeckFinder, finderRows, type FinderRow } from './DeckFinder.tsx';
+import { finderRows, type FinderRow } from './DeckFinder.tsx';
+import { DeckGrid } from './DeckGrid.tsx';
 import { ExportDialog } from './ExportDialog.tsx';
 import { ImportDialog } from './ImportDialog.tsx';
+import { LibraryTabs } from './LibraryTabs.tsx';
 import { Inspector } from '../cards/Inspector.tsx';
 import { cycleArt, isGridKey, moveFocus } from './keys.ts';
 import {
@@ -89,51 +91,42 @@ export default function DecksRoute() {
 // The list of saved decks
 // ------------------------------------------------------------------------------------------------
 
-/** Every deck the app holds, in one filterable list (DeckFinder.tsx); the page adds New deck. */
+/** Every deck the app holds: the Leaders' cards (DeckGrid.tsx), and New deck. */
 function DeckList() {
   const decks = useDecks();
   const { cards } = useAllCards();
   const newDeck = (init?: Partial<SavedDeck>) => navigate(deckPath(createDeck(init).id));
-  const action = (r: FinderRow): ReactNode => {
+  const edit = (r: FinderRow): ReactNode => {
     if (r.group === 'yours')
       return (
-        <Link to={deckPath(r.id)} className="btn small" aria-label={`Edit: ${r.name}`}>
+        <Link to={deckPath(r.id)} className="btn" aria-label={`Edit: ${r.name}`}>
           Edit
-        </Link>
-      );
-    if (r.group === 'training')
-      return (
-        <Link
-          to={`/train/${r.id.replace(/^training:/, '')}`}
-          className="btn small"
-          aria-label={`Train: ${r.option ? r.option.name : r.name}`}
-        >
-          Train
         </Link>
       );
     const d = r.option!;
     return (
       <button
         type="button"
-        className="btn small"
-        aria-label={`Copy to edit: ${deckTitle(d)}`}
+        className="btn"
+        aria-label={`Edit a copy: ${deckTitle(d)}`}
+        title="Opens a copy of your own"
         onClick={() =>
           newDeck({ name: `${deckTitle(d)} (copy)`, leader: d.spec.leader, main: d.spec.main })
         }
       >
-        Copy to edit
+        Edit
       </button>
     );
   };
 
   return (
-    <main className="page decks-page" id="main">
-      <h1 className="browser-title">Decks</h1>
-      <p className="lede">Your decks, the training decks and the meta lists.</p>
-      <DeckFinder
+    <main className="page lib" id="main">
+      <h1 className="sr-only">Decks</h1>
+      <LibraryTabs current="decks" />
+      <DeckGrid
         rows={finderRows(decks, cards ?? null)}
         cards={cards ?? null}
-        action={action}
+        edit={edit}
         head={
           <button type="button" className="btn primary" onClick={() => newDeck()}>
             New deck

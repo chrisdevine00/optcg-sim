@@ -141,7 +141,7 @@ export const opponentRows = (saved: readonly DeckOption[]): Row[] =>
     ...TUTORIAL_DECKS,
   ].map(row);
 
-export const matches = (r: Row, find: string): boolean =>
+export const matches = (r: Pick<Row, 'text'>, find: string): boolean =>
   find
     .toLowerCase()
     .split(/\s+/)

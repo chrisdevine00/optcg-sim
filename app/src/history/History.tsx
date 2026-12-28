@@ -1,5 +1,5 @@
 /**
- * History, the "Reviews" page (M8 WP6; learning-ui §9, flows G8): every saved game, newest first,
+ * Every game (`/reviews?all=1`, from My games; before 2026-12-28 the "Reviews" page (M8 WP6; learning-ui §9, flows G8)): every saved game, newest first,
  * with its result in words, opponent and tier, deck, date, turns, flags by severity, tags, and
  * Review. A game whose analysis did not finish says "Analysis incomplete · Resume"; one found to
  * be from an older build says "Read-only: older version". Filters: result, opponent, has severe
@@ -87,7 +87,7 @@ export function History() {
     };
   }, [tick]);
   useEffect(() => {
-    document.title = 'Reviews · OPTCG Sim';
+    document.title = 'Every game · OPTCG Sim';
   }, []);
 
   const shown = useMemo(() => (rows ? visibleRows(rows, filters) : []), [rows, filters]);
@@ -146,8 +146,11 @@ export function History() {
   return (
     <main className="page history" id="main" aria-labelledby={`${uid}-h`}>
       <h1 id={`${uid}-h`} ref={heading} tabIndex={-1}>
-        Reviews
+        Every game
       </h1>
+      <p>
+        <Link to="/reviews">Back to My games</Link>
+      </p>
       {(deleting || status.full) && (
         <p className="notice" role="note">
           {status.full || deleting
@@ -164,7 +167,7 @@ export function History() {
         <div className="hist-empty" data-testid="history-empty">
           <p>No games yet: play a game and its review appears here.</p>
           <p>
-            <Link className="btn primary" to="/play">
+            <Link className="btn primary" to="/">
               Play a game
             </Link>{' '}
             <Link className="btn" to="/tutorial">

@@ -255,6 +255,8 @@ export default function PlayRoute() {
       const url = fromUrl();
       if (made) {
         last.current = made.choice;
+        // Once, before the first paint: the page opens on the game's board, never on the setup.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setCtl(made.ctl);
         setTaking(false);
         made.ctl.start();
@@ -278,7 +280,6 @@ export default function PlayRoute() {
       here.current = false;
     };
     // Once, from what is there when the page opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => () => ctl?.dispose(), [ctl]);

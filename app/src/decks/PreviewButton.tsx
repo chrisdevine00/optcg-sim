@@ -2,7 +2,7 @@
  * "Preview": opens a deck's preview (DeckPreview.tsx, fetched on the first press) and gives the
  * focus back to this button when it closes.
  */
-import { lazy, Suspense, useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { DeckOption } from '../play/setup/decks.ts';
 import { deckTitle } from './names.ts';
@@ -16,6 +16,7 @@ export function PreviewButton({
   label = 'Preview',
   where,
   className = 'btn small',
+  children,
 }: {
   deck: DeckOption | undefined;
   /** Where the preview can also pick the deck. */
@@ -25,6 +26,8 @@ export function PreviewButton({
   /** Tells two buttons for one deck apart ("Your deck", "The AI’s deck"); spoken, not shown. */
   where?: string;
   className?: string;
+  /** Drawn in the button in place of the label (a deck's card). */
+  children?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
@@ -44,7 +47,7 @@ export function PreviewButton({
         data-testid="deck-preview-open"
         onClick={() => setOpen(true)}
       >
-        {label}
+        {children ?? label}
       </button>
       {/* In the page body, not beside the button: the button may sit in a paragraph or a table cell. */}
       {open &&

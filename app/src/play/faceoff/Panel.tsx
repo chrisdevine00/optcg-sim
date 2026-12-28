@@ -9,7 +9,6 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import type { Card } from '@optcg/cards';
 import { CardFace } from '../../art/index.ts';
 import { DeckArt } from '../../decks/DeckArt.tsx';
 import { getFavorites } from '../../decks/favorites.ts';

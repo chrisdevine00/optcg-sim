@@ -22,10 +22,8 @@ import { savedDecks, subscribeDecks } from '../../decks/store.ts';
 import { hasJoined, subscribeGroup } from '../../friends/membership.ts';
 import { Link } from '../../router.tsx';
 import { OfflineLine } from '../../shell/OfflineLine.tsx';
-import { getStore } from '../../store/index.ts';
-import { settleStore } from '../../store/open.ts';
-import { useStoreReady } from '../../store/ready.ts';
 import type { GameSummary } from '../../store/types.ts';
+import { useGames } from '../../store/useGames.ts';
 import type { Tier } from '../../train/model.ts';
 import { lessonCredit, loadProgress, loadWelcome, STEP_COUNT } from '../../tutorial/progress.ts';
 import { checkSetupDeck } from '../setup/check.ts';
@@ -43,30 +41,6 @@ import { deckWords, homeLine, kaido, opening, rivalName, suggestOpponent } from 
 import { DeckPanel, OptionsPanel, type Options } from './Panel.tsx';
 import { usePanel } from './usePanel.ts';
 import './faceoff.css';
-
-/** The saved games, newest first; null until they have been read. */
-function useGames(): GameSummary[] | null {
-  const [games, setGames] = useState<GameSummary[] | null>(null);
-  const ready = useStoreReady();
-  useEffect(() => {
-    if (!ready) return;
-    let alive = true;
-    void (async () => {
-      let list: GameSummary[] = [];
-      try {
-        await settleStore();
-        list = await getStore().listGames();
-      } catch {
-        // A store that cannot be read counts as no games.
-      }
-      if (alive) setGames(list);
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [ready]);
-  return games;
-}
 
 type Loaded = { key: string; cards: ReadonlyMap<string, Card>; unavailable: ReadonlySet<string> };
 
@@ -208,6 +182,10 @@ export function FaceOff({
   const who = [hot ? names[0] || 'Player 1' : 'You', rivalName(opponent, names)] as const;
   const words = [deckWords(mine, cards), deckWords(theirs, cards)] as const;
   const changing = panel === null ? null : panel === 'mine' ? 'mine' : 'theirs';
+  const change = (seat: 'mine' | 'theirs', from: HTMLElement) => {
+    opener.current = from;
+    open(seat);
+  };
   const side = (seat: 'mine' | 'theirs') => {
     const k = seat === 'mine' ? 0 : 1;
     const deck = k ? theirs : mine;
@@ -232,10 +210,7 @@ export function FaceOff({
             ref={k ? changeTheirs : changeMine}
             type="button"
             className="btn"
-            onClick={(e) => {
-              opener.current = e.currentTarget;
-              open(seat);
-            }}
+            onClick={(e) => change(seat, e.currentTarget)}
           >
             {k && !hot ? 'Change opponent' : 'Change deck'}
             {hot && <span className="sr-only">: {who[k]}</span>}

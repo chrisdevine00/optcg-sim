@@ -1,5 +1,5 @@
 /**
- * `/reviews` (History) and `/reviews/:id` (a saved game's review, M8 WP6). A saved game is read from
+ * `/reviews` (My games, and every game with `?all=1`) and `/reviews/:id` (a saved game's review, M8 WP6). A saved game is read from
  * the store with its card data loaded by id, then handed to `ReviewScreen`, which needs nothing from
  * the live game that made it. `/reviews/:id` is a full-screen route (it can open the board); History
  * is an ordinary page inside the app shell.
@@ -9,7 +9,8 @@ import type { Card } from '@optcg/cards';
 import { Footer } from '../../Footer.tsx';
 import { Header } from '../../Header.tsx';
 import { History } from '../../history/History.tsx';
-import { Link, navigate } from '../../router.tsx';
+import { MyGames } from '../../history/MyGames.tsx';
+import { Link, navigate, useSearch } from '../../router.tsx';
 import { getStore, type StoredGame } from '../../store/index.ts';
 import { settleStore } from '../../store/open.ts';
 import { loadCards } from '../setup/decks.ts';
@@ -38,7 +39,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 /** Also opened by a friend game's result screen, which then says where Back leads. */
 export function Saved({
   id,
-  backLabel = 'All reviews',
+  backLabel = 'My games',
   onBack = () => navigate('/reviews'),
 }: {
   id: string;
@@ -88,13 +89,13 @@ export function Saved({
         {s.state === 'missing' && (
           <p>
             This game is not saved on this device. It may have been deleted.{' '}
-            <Link to="/reviews">Back to your reviews</Link>
+            <Link to="/reviews">Back to My games</Link>
           </p>
         )}
         {s.state === 'error' && (
           <p>
             The game could not be opened: {s.message}. Nothing was changed.{' '}
-            <Link to="/reviews">Back to your reviews</Link>
+            <Link to="/reviews">Back to My games</Link>
           </p>
         )}
       </main>
@@ -103,7 +104,9 @@ export function Saved({
 }
 
 export default function ReviewsRoute({ path }: { path: string }) {
+  const query = new URLSearchParams(useSearch());
   if (path.startsWith('/reviews/'))
     return <Saved key={path} id={decodeURIComponent(path.slice('/reviews/'.length))} />;
-  return <History />;
+  // The storage-full notice links straight to the list, to delete games.
+  return query.has('all') || query.has('mode') ? <History /> : <MyGames />;
 }
