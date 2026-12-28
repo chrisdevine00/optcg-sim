@@ -2,7 +2,7 @@
   "source": "optcgapi.com (normalized; see cards/README.md); OP-18, ST-37, ST-38, P from Limitless card pages (https://onepiece.limitlesstcg.com, ADR 0015)",
   "sourceUrl": "https://optcgapi.com",
   "fetchedAt": "2026-11-28T01:53:05.689Z",
-  "generatedAt": "2026-12-27T15:25:09.085Z",
+  "generatedAt": "2026-12-28T01:54:21.361Z",
   "cardCount": 3024,
   "printingCount": 5679,
   "newestSet": "OP-18",
@@ -461,7 +461,7 @@
     "types split": 1413,
     "trigger: split from effect": 519,
     "name suffix stripped": 612,
-    "printings disagreeing": 140,
+    "printings disagreeing": 141,
     "self-directed sign flagged (E-Q8)": 11,
     "sign: DON!! cost": 70,
     "sign: opponent's power/cost": 81,
@@ -486,6 +486,6 @@
     "override: counter": 4,
     "override: attributes": 12,
     "override: colors": 1,
-    "override: artwork image": 56
+    "override: artwork image": 64
   }
 }

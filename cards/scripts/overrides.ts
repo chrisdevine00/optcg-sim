@@ -37,8 +37,8 @@ export interface TextPatch {
 export interface ArtworkOverride {
   /** Path of the right scan below LIMITLESS_IMAGE_BASE. */
   image: string;
-  /** The optcgapi file with the wrong picture when the override was written. */
-  upstream: string;
+  /** The optcgapi file with the wrong picture when the override was written; none if it had no picture. */
+  upstream?: string;
   source: string;
   note?: string;
 }
@@ -159,7 +159,7 @@ export function withoutArtOverrides(artworks: readonly Artwork[], o?: Override):
   return artworks.map((a) => {
     const f = o?.artworks?.[a.artworkId];
     return f && a.imageUrls.full === f.image
-      ? { ...a, imageUrls: { full: f.upstream }, source: 'optcgapi' }
+      ? { ...a, imageUrls: f.upstream ? { full: f.upstream } : {}, source: 'optcgapi' }
       : a;
   });
 }
@@ -178,7 +178,13 @@ export function applyArtOverrides(
       fatals.push(`${card.id}: override: artwork ${artworkId}: no such printing`);
       continue;
     }
-    if (!now.some((n) => n.imageUrls.full === f.upstream))
+    const file = now.find((n) => n.artworkId === artworkId)?.imageUrls.full;
+    if (!f.upstream) {
+      if (file)
+        warnings.push(
+          `${card.id}: override: artwork ${artworkId}: upstream now has ${file}; look at its picture`,
+        );
+    } else if (!now.some((n) => n.imageUrls.full === f.upstream))
       warnings.push(
         `${card.id}: override: artwork ${artworkId}: upstream no longer lists ${f.upstream}; look at its picture again`,
       );

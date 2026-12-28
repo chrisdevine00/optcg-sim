@@ -8,5 +8,13 @@
       "use": "cross-check"
     }
   ],
-  "keywords": []
+  "keywords": [],
+  "artworks": {
+    "OP09-020_r2": {
+      "image": "OP09/OP09-020_p1_EN.webp",
+      "upstream": "OP09-020_r2.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP09-020",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-27."
+    }
+  }
 }

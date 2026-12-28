@@ -107,3 +107,28 @@ Limitless shows the same picture for both printings, or both carry the same stam
 - OP09-057 Cross Guild: `OP09-057_r1` (Reprint, PRB-02) = `OP09-057_r1#2` (Reprint, ST-25)
 - P-041 Monkey.D.Luffy: `P-041_pr5` (Online Regional 2024 Vol. 2 · Finalist, P) = `P-041_pr7` (Offline Regional 2024 Vol. 2 · Finalist, P)
 - ST14-010 Brook: `ST14-010` (no label, ST-14) = `ST14-010#2` (Reprint, ST-26)
+
+## The rest of the printings (2026-12-27)
+
+Every picture was matched to its card's Limitless scans by colour (1,159 cards, about 6,400 pictures), then the doubtful ones were looked at. Another 238 printings of 113 cards with too few Limitless scans were looked at directly.
+
+| Printing | Showed | Now |
+| --- | --- | --- |
+| OP01-016_p2 Nami, SP (OP-05) | the 25th Edition art | Limitless `_p4` |
+| OP06-047#2 Charlotte Pudding, SP (PRB-02) | the CS 25-26 Celebration Pack art | Limitless `_p4` |
+| OP09-020_r2 Come On!! We'll Fight You!!, Manga (PRB-02) | the plain card | Limitless `_p1` |
+| OP10-109_r1#2 Basil Hawkins (ST-36) | Capone"Gang"Bege OP10-103 | Limitless plain scan |
+| P-006 Monkey.D.Luffy, CS 2023 Celebration Pack | the plain card | Limitless `_p2` |
+| P-067 Eustass"Captain"Kid, Winner | the plain card | Limitless `_p1` |
+| P-101 Tony Tony.Chopper, Winner Pack 2026 Vol. 2 | the plain card | Limitless `_p2` |
+| P-115 Boa Hancock, Winner | the plain card | Limitless `_p1` |
+| OP05-067#OP09-051_p2 | Buggy's Manga, listed under Zoro-Juurou | moved to Buggy, OP09-051_p2 |
+
+OP10-109's ST-36 printing is not on Limitless. The other ST-36 reprints keep the original art, so it takes the plain scan.
+
+**Not fixed:**
+
+- 15 printings point at an optcgapi file that is a placeholder, not a picture: the 10 "CS 2023 Event Pack Finalist Ver." promos, the Usopp and Sanji Demo Deck 2023 cards, and Welcome Pack Vol. 1 (OP05-105, OP04-087, OP05-042). Limitless has no scan of these versions.
+- Shanks OP09-004 SP Gold (OP-13, Limitless `_p5`) is not in our list at all. Limitless lists other promo scans that we have no printing for.
+
+**Limits:** a wrong picture is missed when it matches another scan of the same set closely, such as two foils that differ only in the border.

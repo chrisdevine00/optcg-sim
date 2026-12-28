@@ -18,5 +18,12 @@
       "source": "https://en.onepiece-cardgame.com/cardlist/?series=569901"
     }
   ],
-  "note": "Fix from the every-card remaining promos audit (2026-12-21, docs/research/m6b-audit/P-rest.md section 5); read by hand against the official list (series 569901, both printings, cached 2026-10-28). Typo in the [On Play] effect."
+  "note": "Fix from the every-card remaining promos audit (2026-12-21, docs/research/m6b-audit/P-rest.md section 5); read by hand against the official list (series 569901, both printings, cached 2026-10-28). Typo in the [On Play] effect.",
+  "artworks": {
+    "P-115": {
+      "image": "P/P-115_p1_EN.webp",
+      "source": "https://onepiece.limitlesstcg.com/cards/P-115",
+      "note": "optcgapi has no picture of this printing; the build had given it the plain card's scan. Compared by eye 2026-12-27."
+    }
+  }
 }
