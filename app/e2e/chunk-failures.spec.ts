@@ -270,3 +270,20 @@ test('what the mouse does to the card detail: without it the detail still shows,
   await loaded;
   expect(errors).toEqual([]);
 });
+
+test('what a hint found: the coach says so, and tries again without a new hint', async ({
+  page,
+}) => {
+  await block(page, 'HintResult');
+  await startGame(page, LATE);
+  await page.keyboard.press('h');
+  const hint = page.locator('.coach-hint');
+  await expect(hint).toHaveAttribute('data-hint', 'ready', { timeout: 30_000 });
+  await expect(hint).toContainText('The hint did not load');
+  await playing(page);
+  await unblock(page, 'HintResult');
+  await hint.getByRole('button', { name: 'Try again' }).click();
+  await expect(hint.getByRole('button', { name: /^Show step \d/ }).first()).toBeVisible();
+  await expect(hint).toHaveAttribute('data-hint', 'ready');
+  await expect(hint).not.toContainText('did not load');
+});
