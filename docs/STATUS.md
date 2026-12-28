@@ -44,7 +44,7 @@ The Linux reference pictures of Settings were made again and read (run 522344972
 - [ ] The owner listens and says what to change. (Sound starts off: decided by the owner.)
 - [ ] Merge, on the owner's yes.
 
-## Card update workflow (2026-12-24, in a pull request)
+## Card update workflow (2026-12-24, on `main`)
 
 Design: `docs/superpowers/specs/2026-12-24-card-update-workflow-design.md`; plan: `docs/superpowers/plans/2026-12-24-card-update-workflow.md`; runbook: `docs/runbooks/card-preview.md`.
 
@@ -52,8 +52,9 @@ Design: `docs/superpowers/specs/2026-12-24-card-update-workflow-design.md`; plan
 
 **Open:**
 - [x] The EB-06 trial (`docs/research/eb06-preview-trial.md`): 3 cards in, scripted and tested.
-- [ ] Owner: merge the pull request.
-- [ ] Owner: allow Actions to create pull requests (Settings, Actions, General).
+- [x] Merged (chrisdevine00/optcg-sim#7).
+- [x] Actions may create pull requests.
+- [ ] 2026-12-28, on `claude/update-job-noise-fix`: the job no longer proposes lost punctuation, note-only changes or a thin meta (DECISIONS). Not pushed. chrisdevine00/optcg-sim#19 and #21 should be closed unmerged.
 - [ ] Owner: the two scheduled Claude tasks and the sites they may reach (runbook).
 
 ## Training on the mat (2026-12-27, on `claude/training-redesign-673f83`, PR open)

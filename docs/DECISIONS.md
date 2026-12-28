@@ -2,6 +2,14 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-28 — The update job proposes only real changes, and holds back a thin meta
+
+- **Context:** the first runs with pull requests allowed (run 52354860797) proposed two that should not merge. Cards (PR 21): two texts lost a line break, three set names lost their apostrophes, and 20 cards changed only in our repair notes. The guard let the texts through because it read the dropped notes as a person's correction. Decks (PR 19): 4 events and 262 decklists, against 29 and 2,026 in the file. The platform shows "Decklists for this tournament are not public" for the organizer's events, also ones counted on 2026-11-28.
+- **Decision (cards):** only a new override value or a new verification counts as a person's correction. Text, names and types that differ only by lost line breaks or apostrophes keep what we have; a line break or apostrophe the source puts back is taken. A card that differs only in `textFixes` and `fetchedAt` stays byte for byte, and so does the manifest when no set file changes.
+- **Decision (meta):** nothing is written unless at least **10 events and 500 decklists** were counted. Why: archetypes are ranked by top-8 places, and 10 events give 80 of them; at 500 lists a 10% share is good to about ±3 points (at 262, ±4, from one week). Fixed numbers rather than a share of the last file, so a smaller scene cannot lock the file for ever. The run stays green and its summary says why.
+- **Decision (meta):** the pull request lists what a person must add for new archetypes (guide or guide-pending entry, Franky plan, usability list). The tests are not loosened.
+- **Accepted:** an erratum that only removes an apostrophe or a line break is not picked up by the job. One that changes words is taken as the source writes it, so a line break or apostrophe lost in the same text is lost with it: the pull request's reader checks changed text (a scripted card's text is held in any case).
+
 ## 2026-12-28 — Learn's top picture comes first, the lessons' pictures after it
 
 - **Context:** since the redesign, Learn scored 81 for performance in the nightly Perf run (bound 85, requirement 90). The largest thing on the page, the card at the top, was asked for together with the 26 lessons' cards, 5 MB in all from one host, and came among the last (3.6 s in Lighthouse's simulated network).
