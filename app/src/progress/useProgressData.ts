@@ -12,7 +12,7 @@ import { useStoreReady } from '../store/ready.ts';
 import type { StoredReview } from '../store/types.ts';
 import { lessonCredit } from '../tutorial/progress.ts';
 import type { DeriveInput, LethalEntry } from './derive.ts';
-import { appProgress, emptyProgress } from './store.ts';
+import { adoptLines, appProgress, emptyProgress } from './store.ts';
 
 export interface ProgressData {
   input: DeriveInput;
@@ -56,6 +56,7 @@ export function useProgressData(): ProgressData {
       } catch {
         games = [];
       }
+      await adoptLines().catch(() => undefined);
       const progress = await appProgress()
         .get()
         .catch(() => emptyProgress());

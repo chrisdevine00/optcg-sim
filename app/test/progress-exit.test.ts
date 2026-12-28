@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { DRILL_IDS } from '@optcg/ai';
 import { DRILL_LESSON } from '../src/drills/types.ts';
+import { SCENE_IDS } from '../src/lessons/ids.ts';
 import { LESSONS } from '../src/learn/lessons.ts';
 import {
   codeOf,
@@ -40,7 +41,7 @@ describe('the exit table', () => {
     }
   });
 
-  it('gives the tutorial lessons L01 to L07, games L08, drills L09 L10 L12 L15, nothing else', () => {
+  it('gives the tutorial L01 to L07, games L08, drills L09 L10 L12 L15, scenes to the rest that have them', () => {
     const kinds = (k: string) =>
       LESSONS.filter((l) => EXIT[l.code]!.kind === k)
         .map((l) => l.code)
@@ -48,7 +49,21 @@ describe('the exit table', () => {
     expect(kinds('tutorial')).toEqual(['L01', 'L02', 'L03', 'L04', 'L05', 'L06', 'L07']);
     expect(kinds('games')).toEqual(['L08']);
     expect(kinds('drill')).toEqual(['L09', 'L10', 'L12', 'L15']);
-    expect(kinds('none')).toHaveLength(27 - 7 - 1 - 4);
+    expect(kinds('scenes')).toEqual([
+      'L11',
+      'L14',
+      'L16',
+      'L17',
+      'L18',
+      'L20',
+      'L21',
+      'L25',
+      'L26',
+      'L27',
+    ]);
+    expect(kinds('none')).toEqual(['L13', 'L19', 'L22', 'L23', 'L24']);
+    for (const code of kinds('scenes')) expect(SCENE_IDS[code], code).toBeDefined();
+    for (const code of kinds('none')) expect(SCENE_IDS[code], code).toBeUndefined();
   });
 
   it('agrees with the drills about which lesson each belongs to', () => {

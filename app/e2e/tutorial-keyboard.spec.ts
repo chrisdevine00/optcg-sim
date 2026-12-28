@@ -80,8 +80,8 @@ const KEYS: Record<string, (page: Page) => Promise<void>> = {
     await page.keyboard.press('Enter');
     await myTurn(page, 'trigger');
     await expect(page.locator('#trigger-activate')).toBeFocused();
-    // Tab and Enter adds the card to the hand: either choice finishes the step.
-    await page.keyboard.press('Tab');
+    // Shift+Tab and Enter adds the card to the hand: either choice finishes the step.
+    await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Enter');
   },
   't7-leader': async (page) => {
@@ -89,13 +89,11 @@ const KEYS: Record<string, (page: Page) => Promise<void>> = {
     await page.keyboard.press('l');
     await rightUntil(page, leaderSel);
     await page.keyboard.press('Enter');
-    await page.keyboard.press('e');
+    await tabUntil(page, '#use-btn');
+    await page.keyboard.press('Enter');
     await myTurn(page, 'choose');
-    for (let i = 0; i < 30; i++) {
-      const t = await page.evaluate(() => document.activeElement?.textContent ?? '');
-      if (/^2 DON/.test(t)) break;
-      await page.keyboard.press('Tab');
-    }
+    await expect(page.locator('#option-0')).toBeFocused();
+    await expect(page.locator('#option-0')).toHaveText('2 DON!!');
     await page.keyboard.press('Enter');
   },
   't8-winning': async (page) => {
@@ -116,7 +114,8 @@ test('the eight steps from the keyboard with the keys the step text names', asyn
     await expect(card(page)).toHaveAttribute('data-step', id);
     // Focus starts on the step text, and the keys are on the screen in it.
     await expect(page.locator('#tutorial-text')).toBeFocused({ timeout: 5000 });
-    if (id !== 't8-winning') await expect(card(page)).toContainText('Or ');
+    // (The keys are named once a key is used: the first step's are there after its first.)
+    if (i > 0 && id !== 't8-winning') await expect(card(page)).toContainText('Or ');
     await KEYS[id]!(page);
     await expect(page.getByTestId('tutorial-done')).toBeVisible({ timeout: 30_000 });
     if (i === 3) await check(page, info, 'keyboard-step-4-done');

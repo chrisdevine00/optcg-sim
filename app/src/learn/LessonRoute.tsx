@@ -1,10 +1,10 @@
 /**
  * `/learn/:lessonId` (M8 WP6, grown in M9 WP6; learning-ui §8.2): one page per lesson, opened from the
- * hub, from an explanation's "Lesson:" link or from the Progress "Work on" card. In order: the header
- * with the status, the idea, the worked example(s) as real `Explanation`s at Learner verbosity, "Show
- * me" where a rules demo names the lesson (L01 to L07, L25 to L27), Practise (the drill, the exit
- * criterion, the best result; or how a lesson without a drill is passed, with "Mark as read"), and the
- * rules and sources the lesson cites. Everything is untimed.
+ * hub, from an explanation's "Lesson:" link or from the Progress "Work on" card. Playing comes first: the
+ * lesson's card, one line, the next thing to do, and its scenes. What there is to read is folded under
+ * them (open on a lesson that has only words): the idea, the worked example(s) as real `Explanation`s at
+ * Learner verbosity, "Show me" where a rules demo names the lesson (L01 to L07, L25 to L27), how it is
+ * passed, and the rules and sources it cites. Everything is untimed.
  */
 import { useEffect, useState } from 'react';
 import { ExplanationView } from '../play/coach/ExplanationView.tsx';
@@ -20,6 +20,10 @@ import { useRules } from '../rules/RuleEntry.tsx';
 import { RuleLink } from '../rules/RuleLink.tsx';
 import { Link } from '../router.tsx';
 import { examplesFor } from './examples.ts';
+import { SCENE_IDS, sceneKey } from '../lessons/ids.ts';
+import { FACES, nextAct } from './course.ts';
+import { stageTitle } from './LearnRoute.tsx';
+import { LessonArt, useFaces } from './LessonArt.tsx';
 import { LESSONS, lessonById, type Lesson } from './lessons.ts';
 import { StatusChip } from './StatusChip.tsx';
 import './learn.css';
@@ -74,91 +78,47 @@ function Idea({ text, glossary }: { text: string; glossary: readonly GlossaryTer
   );
 }
 
-function Practise({
-  lesson,
-  info,
-  onMarkRead,
-  onUnmarkRead,
-  busy,
-}: {
-  lesson: Lesson;
-  info: LessonInfo;
-  onMarkRead: () => void;
-  onUnmarkRead: () => void;
-  busy: boolean;
-}) {
+/** The lesson's text without its source tags: they are listed at the end of the page. */
+const untagged = (t: string) =>
+  t
+    .replace(/\s*\[[A-Z][A-Z0-9]*-[A-Z0-9-]+\]|\s*\[(?:BOUNTY|HAKI)\]/g, '')
+    .replace(/\s*\((?:CR|rules-digest|RL-|OP\d\d rulings)[^)]*\)/g, '')
+    .replace(/\s*\(inference[^)]*\)/g, '');
+
+/** How the lesson is passed, in a sentence. */
+function passWords(info: LessonInfo): string {
   const r = info.rule;
+  if (r.kind === 'drill')
+    return `Pass it with ${ruleWords(r)} in the drill, untimed. ${
+      info.best ? `Your best: ${info.best.correct} of ${info.best.n}.` : ''
+    }`;
+  if (r.kind === 'tutorial')
+    return info.scenes
+      ? 'Finish the tutorial or play every scene to pass it.'
+      : 'Finish the tutorial to pass it.';
+  if (r.kind === 'games')
+    return `Finish ${r.finish} games against Rookie and win ${r.wins} to pass it. ${info.detail}.`;
+  if (r.kind === 'scenes') return 'Play every scene to pass it.';
+  return 'There is nothing to play here yet, so it is marked read, not passed.';
+}
+
+function Scenes({ lesson, played }: { lesson: Lesson; played: Record<string, string> }) {
+  const scenes = SCENE_IDS[lesson.code];
+  if (!scenes) return null;
   return (
-    <section aria-labelledby="lesson-drill">
-      <h2 id="lesson-drill">Practice</h2>
-      {r.kind === 'drill' && (
-        <>
-          <p>
-            <Link className="btn primary" to={`/drills/${r.drill}`}>
-              Practice: {DRILL_NAMES[r.drill]}
-            </Link>
-          </p>
-          <p>{lesson.drill}</p>
-          <p>
-            <b>Pass (untimed):</b> {lesson.exit}
-          </p>
-          <p>
-            <b>In numbers:</b> {ruleWords(r)}.{' '}
-            {info.best
-              ? `Your best so far: ${info.best.correct} of ${info.best.n}.`
-              : 'No drill sessions yet.'}
-          </p>
-        </>
-      )}
-      {r.kind === 'tutorial' && (
-        <>
-          <p>{lesson.drill}</p>
-          <p>
-            <b>How it is passed:</b> finishing the guided tutorial credits lessons L01 to L07.{' '}
-            <Link to="/tutorial">Open the tutorial</Link>
-          </p>
-          <p>
-            <b>Pass (untimed):</b> {lesson.exit}
-          </p>
-        </>
-      )}
-      {r.kind === 'games' && (
-        <>
-          <p>{lesson.drill}</p>
-          <p>
-            <b>Pass (untimed):</b> {lesson.exit}
-          </p>
-          <p>
-            {info.detail}. <Link to="/play">Start a game</Link>
-          </p>
-        </>
-      )}
-      {r.kind === 'none' && (
-        <>
-          <p>
-            <b>Lesson only: no drill yet.</b> The practice planned for this lesson is below; it is
-            not built, so this lesson is marked read, not passed.
-          </p>
-          <p className="subtle">Planned: {lesson.drill}</p>
-          <p className="subtle">Planned exit: {lesson.exit}</p>
-          <p>
-            {info.status === 'read' ? (
-              <button type="button" className="btn" disabled={busy} onClick={onUnmarkRead}>
-                Marked as read: undo
-              </button>
-            ) : (
-              <button type="button" className="btn" disabled={busy} onClick={onMarkRead}>
-                Mark as read
-              </button>
-            )}
-          </p>
-        </>
-      )}
-      {lesson.exitTimed && (
-        <p className="subtle">
-          <b>Optional, timed:</b> {lesson.exitTimed}
-        </p>
-      )}
+    <section aria-labelledby="lesson-scenes">
+      <h2 id="lesson-scenes">On the mat</h2>
+      <ol className="ln-scenes">
+        {scenes.map((s) => {
+          const done = played[sceneKey(lesson.code, s.id)] !== undefined;
+          return (
+            <li key={s.id} data-scene={s.id} data-done={done ? '' : undefined}>
+              <Link to={`/learn/${lesson.id}/play?scene=${s.id}`}>{s.title}</Link>
+              <span className="subtle">{done ? 'Played' : 'Not played yet'}</span>
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }
@@ -227,10 +187,11 @@ export default function LessonRoute({ path }: { path: string }) {
   const id = decodeURIComponent(path.slice('/learn/'.length));
   const data = useProgressData();
   const { data: rules } = useRules();
+  const cards = useFaces();
   const [said, setSaid] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    document.title = lesson ? `${lesson.code} ${lesson.title} · OPTCG Sim` : 'Lesson · OPTCG Sim';
+    document.title = lesson ? `${lesson.title} · OPTCG Sim` : 'Lesson · OPTCG Sim';
     document.getElementById('page-title')?.focus();
   }, [lesson]);
 
@@ -249,6 +210,10 @@ export default function LessonRoute({ path }: { path: string }) {
   const info = lessonInfo(lesson.code, data.input);
   const examples = examplesFor(lesson.code);
   const demos = demosForLesson(lesson);
+  const { rule } = info;
+  const reading = rule.kind === 'none';
+  const read = info.status === 'read';
+  const act = nextAct(lesson, info);
   const mark = async (read: boolean) => {
     setBusy(true);
     try {
@@ -256,7 +221,9 @@ export default function LessonRoute({ path }: { path: string }) {
       if (read) await store.markRead(lesson.code);
       else await store.unmarkRead(lesson.code);
       data.reload();
-      setSaid(read ? `${lesson.code} marked as read.` : `${lesson.code} is no longer marked read.`);
+      setSaid(
+        read ? `${lesson.title}: marked as read.` : `${lesson.title}: no longer marked read.`,
+      );
     } catch {
       setSaid('That could not be saved. Nothing was changed.');
     } finally {
@@ -266,57 +233,57 @@ export default function LessonRoute({ path }: { path: string }) {
 
   return (
     <main className="page lesson" id="main" aria-labelledby="page-title" data-path={path}>
-      <p className="subtle">
-        <Link to="/learn">← Back to Learn</Link> · {lesson.stage}
-      </p>
-      <h1 id="page-title" tabIndex={-1}>
-        {lesson.code} · {lesson.title}
-      </h1>
-      <p>
-        {data.ready ? (
-          <StatusChip status={info.status} />
-        ) : (
-          <span className="subtle">Checking your progress…</span>
-        )}{' '}
-        <span className="subtle">
-          {data.ready && info.status === 'not-started' ? '' : info.detail}
-        </span>
-      </p>
+      <nav aria-label="Breadcrumb" className="crumbs">
+        <Link to="/learn">Learn</Link> <span aria-hidden="true">›</span>{' '}
+        <span>{stageTitle(lesson.stage)}</span>
+      </nav>
+      <header className="ln-head">
+        <LessonArt code={lesson.code} cards={cards} />
+        <div>
+          <h1 id="page-title" tabIndex={-1}>
+            {lesson.title}
+          </h1>
+          <p className="lede">{FACES[lesson.code]?.line}</p>
+          <p>
+            {data.ready ? (
+              <StatusChip status={info.status} />
+            ) : (
+              <span className="subtle">Checking your progress…</span>
+            )}{' '}
+            <span className="subtle">{passWords(info)}</span>
+          </p>
+          <p className="ln-acts">
+            {reading ? (
+              <button
+                type="button"
+                className={read ? 'btn' : 'btn primary'}
+                disabled={busy || !data.ready}
+                onClick={() => void mark(!read)}
+              >
+                {read ? 'Marked as read: undo' : 'Mark as read'}
+              </button>
+            ) : (
+              <Link className="btn primary" to={act.to}>
+                {act.label}
+              </Link>
+            )}
+            {rule.kind === 'drill' && !act.to.startsWith('/drills') && (
+              <Link className="btn" to={`/drills/${rule.drill}`}>
+                Drill: {DRILL_NAMES[rule.drill]}
+              </Link>
+            )}
+          </p>
+        </div>
+      </header>
       <p className="sr-only" role="status">
         {said}
       </p>
 
-      <section aria-labelledby="lesson-idea">
-        <h2 id="lesson-idea">The idea</h2>
-        <Idea text={lesson.concept} glossary={rules?.glossary ?? []} />
-      </section>
-
-      {examples.length > 0 && (
-        <section aria-labelledby="lesson-example">
-          <h2 id="lesson-example">
-            {examples.length === 1 ? 'Worked example' : 'Worked examples'}
-          </h2>
-          {examples.map((ex) => (
-            <div className="lesson-example" key={ex.id}>
-              <h3 className="lesson-h3">{ex.title}</h3>
-              <p className="subtle">{ex.position}</p>
-              <ExplanationView
-                ex={ex.explanation}
-                context={ex.explanation.conceptId === 'mulligan' ? 'guide' : 'review'}
-                verbosity="learner"
-                idPrefix={`lesson-${ex.id}`}
-                evidenceLabel={`Why it works: ${ex.title}`}
-                headingLevel={4}
-              />
-            </div>
-          ))}
-        </section>
-      )}
+      <Scenes lesson={lesson} played={data.input.progress.scenes ?? {}} />
 
       {demos.length > 0 && (
         <section aria-labelledby="lesson-show">
           <h2 id="lesson-show">Show me</h2>
-          <p>See it happen on the real board, one step at a time.</p>
           <ul className="lesson-refs">
             {demos.map((d) => (
               <li key={d.id}>
@@ -327,14 +294,35 @@ export default function LessonRoute({ path }: { path: string }) {
         </section>
       )}
 
-      <Practise
-        lesson={lesson}
-        info={info}
-        busy={busy || !data.ready}
-        onMarkRead={() => void mark(true)}
-        onUnmarkRead={() => void mark(false)}
-      />
-      <RulesAndSources lesson={lesson} rules={rules} />
+      <details className="ln-read" open={reading}>
+        <summary>Read about it</summary>
+        <section aria-labelledby="lesson-idea">
+          <h2 id="lesson-idea">The idea</h2>
+          <Idea text={untagged(lesson.concept)} glossary={rules?.glossary ?? []} />
+        </section>
+        {examples.length > 0 && (
+          <section aria-labelledby="lesson-example">
+            <h2 id="lesson-example">
+              {examples.length === 1 ? 'Worked example' : 'Worked examples'}
+            </h2>
+            {examples.map((ex) => (
+              <div className="lesson-example" key={ex.id}>
+                <h3 className="lesson-h3">{ex.title}</h3>
+                <p className="subtle">{ex.position}</p>
+                <ExplanationView
+                  ex={ex.explanation}
+                  context={ex.explanation.conceptId === 'mulligan' ? 'guide' : 'review'}
+                  verbosity="learner"
+                  idPrefix={`lesson-${ex.id}`}
+                  evidenceLabel={`Why it works: ${ex.title}`}
+                  headingLevel={4}
+                />
+              </div>
+            ))}
+          </section>
+        )}
+        <RulesAndSources lesson={lesson} rules={rules} />
+      </details>
     </main>
   );
 }

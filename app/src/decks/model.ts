@@ -2,7 +2,7 @@
  * The deck builder's pure logic (flows F17): editing, the check rows, coverage, grouping. No rules
  * here: legality comes from the engine's `deckIssues` (one source with Setup and game start).
  */
-import { automation, playsFully, type Card } from '@optcg/cards';
+import { automation, isReleased, playsFully, todayUtc, type Card } from '@optcg/cards';
 import {
   copyLimitFor,
   deckIssues,
@@ -48,9 +48,14 @@ export function removeCopy(d: SavedDeck, id: string): SavedDeck {
   return { ...d, main: [...d.main.slice(0, i), ...d.main.slice(i + 1)] };
 }
 
+/** Whether the builder offers a card to this deck, as far as its release date goes. */
+export const playableOn = (card: Card, d: SavedDeck, today: string = todayUtc()): boolean =>
+  d.allowPreview === true || isReleased(card, today);
+
 export function issuesOf(d: SavedDeck, lookup: (id: string) => Card | undefined): DeckIssue[] {
   if (!d.leader) return [];
-  return deckIssues({ leader: d.leader, main: d.main }, lookup, d.format);
+  const spec = { leader: d.leader, main: d.main, allowPreview: d.allowPreview };
+  return deckIssues(spec, lookup, d.format, undefined, undefined, todayUtc());
 }
 
 export interface CheckRow {
@@ -91,7 +96,7 @@ const ROWS: {
     label: (d) =>
       d.format === 'standard' ? `Standard blocks ${BLOCKS}` : 'Extra Regulation (all blocks)',
     rule: 'official format rules',
-    codes: ['rotated', 'legalityUnknown'],
+    codes: ['rotated', 'legalityUnknown', 'unreleased'],
   },
 ];
 

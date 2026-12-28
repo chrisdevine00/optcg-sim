@@ -18,7 +18,9 @@ const playable = (c: Card, format: RandomFormat): boolean =>
 
 /** The cards of `sets` a random deck of this format is drawn from. */
 export function deckPool(sets: readonly { cards: Card[] }[], format: RandomFormat): DeckPool {
-  const legal = sets.flatMap((set) => set.cards.filter((c) => playable(c, format)));
+  // Preview cards stay out: they come and go before release, and every change to the pool reshuffles
+  // the fixed games that seeded tests replay.
+  const legal = sets.flatMap((set) => set.cards.filter((c) => !c.preview && playable(c, format)));
   return {
     leaders: legal.filter((c) => c.category === 'Leader'),
     others: legal.filter((c) => c.category !== 'Leader'),

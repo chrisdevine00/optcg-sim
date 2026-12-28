@@ -2733,7 +2733,7 @@ export function validateScript(script: unknown): string[] {
   if (!isObj(script)) return c.errors;
   if (
     typeof script.cardId !== 'string' ||
-    !/^(OP\d{2}|ST\d{2}|EB\d{2}|PRB\d{2}|P)-\d{3}$/.test(script.cardId)
+    !/^(OP\d{2}|ST\d{2}|EB\d{2}|PRB\d{2}|PEB\d{2}|P)-\d{3}$/.test(script.cardId)
   )
     err(c, path, 'bad cardId');
   str(c, `${path}.textHash`, script.textHash);

@@ -14,7 +14,7 @@ export const KEYWORDS = [
 const BLOCKS: readonly unknown[] = [1, 2, 3, 4, 5, 6, 7, 8, 'X'];
 const STATUSES = ['legal', 'banned', 'restricted', 'rotated', 'unknown'];
 const FIX_KINDS = ['sign', 'cleanup', 'trigger', 'override'];
-const ID = /^(OP\d{2}|ST\d{2}|EB\d{2}|PRB\d{2}|P)-\d{3}$/;
+const ID = /^(OP\d{2}|ST\d{2}|EB\d{2}|PRB\d{2}|PEB\d{2}|P)-\d{3}$/;
 
 const isInt = (v: unknown) => typeof v === 'number' && Number.isInteger(v);
 const isStr = (v: unknown) => typeof v === 'string';

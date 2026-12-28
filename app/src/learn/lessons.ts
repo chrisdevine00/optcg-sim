@@ -45,7 +45,7 @@ export function parseLessons(text: string): Lesson[] {
       string,
       string | undefined,
     ];
-    const title = m[2]!.replace(/-/g, ' ');
+    const title = m[2]!.replace(/-/g, ' ').replace(/\bdon\b/, 'DON!!');
     out.push({
       id: cur.id,
       code: m[1]!,

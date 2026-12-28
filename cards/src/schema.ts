@@ -122,6 +122,10 @@ export interface Card {
   /** Optional art-window focus (percent of the scan) where the default crop misses the subject. */
   artFocus?: { x: number; y: number };
   artworks: Artwork[];
+  /** Set while a preview record holds the card (`cards/preview/`); `listed` is checked officially. */
+  preview?: 'revealed' | 'listed';
+  /** English release date (`YYYY-MM-DD`), from the release calendar; absent for a card that is out. */
+  availableFrom?: string;
   legality: { standard: Legality; extra: Legality };
   /**
    * Where the card's data came from when it is not the primary source, optcgapi.com (ADR 0007):

@@ -142,7 +142,11 @@ function savedOption(d: SavedDeck | undefined): DeckOption | undefined {
     colors: [],
     source: `Your deck · ${d.main.length} cards · ${d.format === 'standard' ? 'Standard' : 'Extra Regulation'}`,
     url: '',
-    spec: { leader: d.leader, main: d.main.slice() },
+    spec: {
+      leader: d.leader,
+      main: d.main.slice(),
+      ...(d.allowPreview ? { allowPreview: true } : {}),
+    },
   };
 }
 

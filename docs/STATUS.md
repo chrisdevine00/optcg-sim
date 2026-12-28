@@ -5,6 +5,32 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
+## Card update workflow (2026-12-24, in a pull request)
+
+Design: `docs/superpowers/specs/2026-12-24-card-update-workflow-design.md`; plan: `docs/superpowers/plans/2026-12-24-card-update-workflow.md`; runbook: `docs/runbooks/card-preview.md`.
+
+**Built:** release calendar, preview cards, the release-day gate with "Allow preview cards", guards on the data job (now Mondays and Thursdays), the watchdog.
+
+**Open:**
+- [x] The EB-06 trial (`docs/research/eb06-preview-trial.md`): 3 cards in, scripted and tested.
+- [ ] Owner: merge the pull request.
+- [ ] Owner: allow Actions to create pull requests (Settings, Actions, General).
+- [ ] Owner: the two scheduled Claude tasks and the sites they may reach (runbook).
+
+## Training on the mat (2026-12-27, on `claude/training-redesign-673f83`, PR open)
+
+The tutorial, lessons, drills, deck lines and "Show me" are played on the mat, with a guide beside or above it (DECISIONS 2026-12-27). Design: `docs/superpowers/specs/2026-12-27-training-on-the-mat-design.md`; plan: `docs/superpowers/plans/2026-12-27-training-on-the-mat.md`.
+
+**Built:** the guide and its card reader (`guide/`); 36 scenes for 18 lessons (`lessons/`) at `/learn/<lesson>/play`; Learn, the lesson pages and Progress redrawn; `scenes` in `progress.v1`, with deck lines copied in.
+
+**Checked:** app unit tests, 1,898 passed; the browser specs of training, the mat, reviews and the audit; lessons played in Safari in the iOS Simulator (iPhone 17 Pro, iPad Pro 11-inch both ways up). On Linux (run 52150082711) every reference picture of the mat still matches; only the two of Progress changed, and were read and replaced. **Not checked:** a real iPhone or iPad, VoiceOver.
+
+**Known:** on a phone the guide's strip makes the mat's cards smaller than in a game, by the mat's own rules. The audit's findings on the mat (the 2 px name marker, the 21 px hand, the phases under the bar's words) are the same in a game; they are listed as known in `audit-routes.ts`.
+
+**Open:**
+- [ ] The owner's look on a real iPad and iPhone.
+- [ ] A drill's answer is still a page of its own, not on the mat.
+
 ## Playmat redesign (2026-12-27, on `main`)
 
 Merged with chrisdevine00/optcg-sim#4. Its first deploy failed on the Play route's size cap (DECISIONS 2026-12-27); the cap is now 225 KB.
@@ -16,6 +42,8 @@ The mat drawn again from the owner's design round: one bar between the two sides
 **Project-wide:** black instead of navy, Phosphor icons, thinner outlines (1.5 px playable, 2.5 px selected), outlined buttons for deciding and gold for going on, the numbered cost die, frost on cards that do not refresh, three dots for the menu, the attack line, the ending screen.
 
 **Tests:** the full unit suite on the last commit, 59,785 tests passed, 0 failed; CI on `main` passed (run 52081937244); the playmat specs, 29 of 29; the friend pages' mat tests; Safari's engine on an emulated iPad, 4 of 4. In the iOS Simulator, in real Safari on an iPhone 17 Pro and an iPad Pro 11-inch: layout, playing by drag, giving DON!!, attacking by drag, turning mid-attack. The visual baselines were remade on Linux (run 52069789068) and all 36 read: every image changed with the black theme, and screens 20 and 21 (the phone) are new.
+
+**After the owner's first look (2026-12-27):** the bar is raised over the attack's arrow; the card detail is resized by its corners on both boards and scrolls as one (DECISIONS 2026-12-27).
 
 **Open:**
 - [ ] The owner's look on a real iPad and iPhone.

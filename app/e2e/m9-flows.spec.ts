@@ -162,12 +162,13 @@ test('counter or take it: a Counter staged, the live maths, then committed as on
   });
   const counters = page.locator('[data-zone="hand"][data-glyph="play"]');
   expect(await counters.count()).toBeGreaterThan(0);
-  const before = await page.getByTestId('defender-power').innerText();
+  const number = page.getByTestId('battle-number');
+  const before = await number.innerText();
   await counters.first().click();
   // The maths follows the staged card; nothing was sent yet (still this item, still no answer).
-  await expect(page.getByTestId('defender-power')).not.toHaveText(before);
+  await expect(number).not.toHaveText(before);
   const commit = page.locator('#commit-defence');
-  await expect(commit).toContainText(/Counter \+\d+/);
+  await expect(commit).toHaveText('Counter');
   await expect(page.locator('#take-hit')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: /Correct|Not this time/ })).toHaveCount(
     0,
@@ -212,7 +213,7 @@ test('DON!!: the board played by keys (a Leader given DON!!), then Submit turn i
   await page.keyboard.press('1');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog', { name: /Give DON!!/ })).toHaveCount(0);
-  await page.getByRole('button', { name: /Submit turn/ }).click();
+  await page.locator('#endturn-btn:not([data-waits])').click();
   await expect(async () => {
     if (await verdict(page).isVisible()) return;
     const order = page.getByRole('button', { name: /resolve|first/i }).first();
@@ -436,7 +437,7 @@ test('progress after two sessions names a lesson; exported and imported into a f
   const work = page.getByRole('heading', { level: 2, name: /^Work on: / });
   await expect(work).toBeVisible();
   const said = (await work.textContent()) ?? '';
-  await expect(page.getByRole('link', { name: /^Start lesson L\d+/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /: open the lesson$/ })).toBeVisible();
   await page.getByText('Mulligan trainer sessions as a table').click();
   const rows = page.getByRole('table', { name: /Mulligan trainer/ }).getByRole('row');
   const sessions = (await rows.count()) - 1;

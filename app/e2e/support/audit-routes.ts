@@ -211,6 +211,26 @@ async function errorPage(page: Page) {
   await page.getByRole('link', { name: 'Settings', exact: true }).first().click();
 }
 
+/**
+ * Training is on the playmat (owner, 2026-12-27), and the mat was not to change for it. A game on the mat
+ * has the same four findings (checked 2026-12-27 with `board-explore` and the switch on); the route list
+ * has no game on the mat, so they were not seen before.
+ */
+const THE_MAT: NonNullable<AuditEntry['known']> = [
+  {
+    match: /"Opponent: .*(2x2 at|is fully hidden)/,
+    why: "The mat's marker for the opponent's name, 2x2 px for screen readers and the keyboard: it is read out, and does nothing when tapped that the Leader does not.",
+  },
+  {
+    match: /"Opponent’s hand, .* under 24 px/,
+    why: "The opponent's hand peeks 21 px at the top of the mat: it only says how many cards there are.",
+  },
+  {
+    match: /"Turn \d+ · .* under div\.bar-say/,
+    why: "The turn's phases, a stop for the keyboard, lie under the mat's own words for the turn.",
+  },
+];
+
 export const AUDIT_ROUTES: AuditEntry[] = [
   { name: 'home', path: '/', heading: 'OPTCG Sim' },
   { name: 'play-setup', path: '/play', heading: 'New game' },
@@ -319,6 +339,7 @@ export const AUDIT_ROUTES: AuditEntry[] = [
     query: 'restart=1',
     heading: /./,
     board: true,
+    known: THE_MAT,
     noFocus: 'the tutorial card, not a heading, takes focus (flows F2)',
     own: true,
     setup: async (page) => {
@@ -331,6 +352,22 @@ export const AUDIT_ROUTES: AuditEntry[] = [
   },
   { name: 'learn', path: '/learn', heading: /./ },
   { name: 'learn-lesson', path: '/learn/L05-block-and-counter', heading: /./ },
+  {
+    name: 'learn-play',
+    path: '/learn/L04/play',
+    heading: /./,
+    board: true,
+    known: THE_MAT,
+    noFocus: 'the scene, not a heading, takes focus',
+    own: true,
+    setup: async (page) => {
+      const { serveArt } = await game();
+      await serveArt(page);
+      await page.goto('./learn/L04/play');
+      await page.getByTestId('scene-card').waitFor({ timeout: 30_000 });
+      await page.locator('#decision').waitFor();
+    },
+  },
   { name: 'meta', path: '/meta', heading: /./ },
   { name: 'meta-leader', path: '/meta/OP17-039', heading: /./ },
   { name: 'meta-matchups', path: '/meta/matchups', heading: /./ },
@@ -350,6 +387,7 @@ export const AUDIT_ROUTES: AuditEntry[] = [
     path: '/drills/lethal/run',
     heading: /./,
     board: true,
+    known: THE_MAT,
     noFocus: 'the lethal item is a board',
     own: true,
     setup: async (page) => {
@@ -362,6 +400,7 @@ export const AUDIT_ROUTES: AuditEntry[] = [
     path: '/drills/counter/run',
     heading: /./,
     board: true,
+    known: THE_MAT,
     noFocus: 'the item is a board: focus is on its decision panel',
     own: true,
     setup: (page) => drill(page, 'counter'),
@@ -371,6 +410,7 @@ export const AUDIT_ROUTES: AuditEntry[] = [
     path: '/drills/don/run',
     heading: /./,
     board: true,
+    known: THE_MAT,
     noFocus: 'the item is a board: focus is on its decision panel',
     own: true,
     setup: (page) => drill(page, 'don'),
@@ -382,6 +422,7 @@ export const AUDIT_ROUTES: AuditEntry[] = [
     path: '/rules/cr/7-1-4-1/show',
     heading: /./,
     board: true,
+    known: THE_MAT,
     noFocus: 'the demo is a board: focus is on its decision panel',
     own: true,
     setup: async (page) => {
@@ -400,6 +441,7 @@ export const AUDIT_ROUTES: AuditEntry[] = [
     path: '/train/franky-base/lines/free-stage',
     heading: /./,
     board: true,
+    known: THE_MAT,
     noFocus: 'the lesson is a board: focus is on its card in the decision panel',
     own: true,
     setup: async (page) => {

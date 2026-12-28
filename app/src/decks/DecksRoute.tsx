@@ -4,6 +4,8 @@
  * live checks, coverage, import, export and "Play with / against this deck". Every change saves at
  * once (DECISIONS 2026-11-23 "M6 deck storage": no unsaved state, so no leave dialog).
  */
+import { todayUtc } from '@optcg/cards';
+import { previewLabel } from '../cards/preview-label.ts';
 import {
   useEffect,
   useMemo,
@@ -38,6 +40,7 @@ import {
   groupByCost,
   issuesOf,
   legalIn,
+  playableOn,
   MAX_COPIES,
   removeCopy,
 } from './model.ts';
@@ -243,6 +246,7 @@ export function Editor({ deck, cards }: { deck: SavedDeck; cards: Map<string, Ca
       (c) =>
         (!f.fitOnly || fitsLeader(c, leader)) &&
         (!f.legalOnly || legalIn(c, deck.format)) &&
+        playableOn(c, deck) &&
         (!f.metaOnly || META_IDS.has(c.id)),
     );
     if (f.query.trim()) return found;
@@ -255,7 +259,7 @@ export function Editor({ deck, cards }: { deck: SavedDeck; cards: Map<string, Ca
       .map((x) => x.c);
     // The order is fixed when the browser opens or filters change, not on every add.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cards, f, leader, deck.format]);
+  }, [cards, f, leader, deck.format, deck.allowPreview]);
 
   const add = (c: Card) => {
     const next = addCopy(deck, c.id);
@@ -530,7 +534,10 @@ export function Editor({ deck, cards }: { deck: SavedDeck; cards: Map<string, Ca
                     <span className="btile-face" title={`${c.name} ${c.id}`}>
                       <CardFace card={c} artwork={artworkIn(c, deck.art)} tile />
                     </span>
-                    <span className="btile-name subtle num">{c.id}</span>
+                    <span className="btile-name subtle num">
+                      {c.id}
+                      {previewLabel(c, todayUtc()) && ' · Preview'}
+                    </span>
                     {leader ? (
                       <span className="btile-ctl">
                         <button
@@ -650,6 +657,12 @@ export function Editor({ deck, cards }: { deck: SavedDeck; cards: Map<string, Ca
                 <option value="standard">Standard</option>
                 <option value="extra">Extra Regulation</option>
               </select>
+              <Toggle
+                on={deck.allowPreview === true}
+                onChange={(v) => update({ ...deck, allowPreview: v ? true : undefined })}
+              >
+                Allow preview cards
+              </Toggle>
             </div>
             <div className="builder-deck-actions">
               <button
