@@ -5,19 +5,22 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
-## Browser tests that failed at random (2026-12-28, on `claude/mystifying-yonath-7672e9`, in a pull request)
+## Browser tests by finger that failed at random (2026-12-28, on `claude/mystifying-yonath-7672e9`, in a pull request)
 
-Seven browser tests that failed now and then on GitHub: every cause found and fixed (DECISIONS 2026-12-28). Two faults in the game came out of it, both by finger: a quick tap or drag on a busy page was taken for a long press, and a tap just after a held card was ignored.
+`drag-feel`, `playmat`, `m11-board`, `card-size` and `leave-game` (DECISIONS 2026-12-28, three entries). Three faults in the game came out of it, all by finger:
 
-**Second round:** the pull request's first run on GitHub failed four tests. One was the first fault again, in the preview's own timers, which the first fix had missed; one was made by the first fix (`startGame` waits, and a short game ended meanwhile); two places read at different moments was the third. All corrected (DECISIONS, same date).
+- after a quick drag, Chromium gave the next tap no click (its fling); the board now claims a drag's moves;
+- on a busy page a quick tap or drag was taken for a long press;
+- a tap just after a held card was ignored.
 
-**Third round:** two of the four failed on GitHub again. Recorded there: after a quick drag by finger, Chromium gives the next tap no click (DECISIONS, "Chromium's fling"). The board now claims a drag's moves; 60 runs of 60 passed on GitHub.
+`blunder`, `m9-progress`, `hidden-differential` and `dice` "a turned tablet" were corrected apart, and are on `main`.
 
-**Checked:** the tests of the first round under slow conditions, over 260 runs, none failed. Those of the second: 152 runs with the page stopped at random for up to 0.9 s, slowed 6 times, or on the Mac's slow cores, none failed; four new tests for a late tap and a late drag fail on the old build. The whole browser suite (720p, 1080p, the mat by keyboard) while the Mac was overloaded: 1,078 passed, 3 failed (the open item below); those three then passed 48 of 48 on a calm Mac. Friends pages 57 passed; CI's unit tests, 60,166 passed; types, lint and the full build. **Not checked:** GitHub's own machines, a real iPhone or iPad.
+**Checked on GitHub's machine, on a throwaway branch:** the tests that lost a tap, 40 runs each, and the whole browser suite, none failed. **Checked here:** 152 runs with the page stopped at random or slowed, none failed; the new tests fail on the old build. **Not checked:** a real iPhone or iPad.
 
 **Open:**
 - [ ] Merge, once GitHub's checks pass.
-- [ ] Three tests that can still fail on a very slow machine, as they did before this work: `slice6-drag-mirror` "a card with nowhere to go" (reads a card's place while the hand lands; seen on `main`'s build too), `dice` "you roll, the AI rolls" (looks for a throw that may be over) and `slice16-versus` "left alone" (6 seconds of real time).
+- [ ] `dice` "you roll, the AI rolls" is corrected in a pull request of its own (`claude/dice-words-test`).
+- [ ] Two tests that can still fail on a very slow machine, as before: `slice6-drag-mirror` "a card with nowhere to go" (reads a card's place while the hand lands) and `slice16-versus` "left alone" (6 seconds of real time).
 - [ ] The owner's look on a real iPad and iPhone.
 
 ## Friend play's server tests on slow machines (2026-12-28, on `main`; the longer wait in a pull request)
