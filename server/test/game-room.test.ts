@@ -11,6 +11,7 @@ import { snapshotFor } from '../src/snapshot.ts';
 import {
   actOf,
   Client,
+  endRooms,
   everything,
   FakeGroup,
   intent,
@@ -30,7 +31,7 @@ import {
 } from './support/room.ts';
 
 beforeEach(() => void FakeGroup.install());
-afterEach(() => vi.restoreAllMocks());
+afterEach(endRooms);
 
 /** The session a rebuild from storage gives, built here apart from the room. */
 async function fromStorage(room: Room): Promise<GameSession> {
