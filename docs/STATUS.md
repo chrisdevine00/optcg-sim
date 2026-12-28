@@ -11,7 +11,7 @@ A new game opens with a roll of 3D dice on the mat; the winner chooses first or 
 
 **Built:** the `roll` decision (`GameSetup.dice`) in the engine; the die (`scripts/make-die.py`, Blender) and its throws (`app/src/play/dice/`); the roll in games against the AI, on one device and between friends (`PROTOCOL` 3); flat dice without 3D or with reduced motion; the moments a sound can use (`dice/moments.ts`).
 
-**Checked:** the engine suite, 46,101 passed; app, server and AI unit tests, 2,799 passed; the 720p browser suite, 606 passed, and its 2 failures passed on a full build; the two-player tests on the real server program, 4 of 4; WebKit at iPad sizes. Watched frame by frame at phone, iPad (both ways up), desktop and side panel sizes, and in real Safari on an iPhone 17 Pro in the iOS Simulator. **Not checked:** a real iPhone or iPad, Safari on an iPad Simulator (this session had no access to one), VoiceOver.
+**Checked:** before the last merge of `main`: the engine suite, 46,101 passed; the 720p browser suite with the keyboard project, 618 passed. After it: the server suite, 248 passed; app, AI and rules unit tests, 3,047 passed; the dice, mat and Setup browser specs, 85 passed; the two-player tests on the real server program, 4 of 4; WebKit at iPad sizes. Watched frame by frame at phone, iPad (both ways up), desktop and side panel sizes, and in real Safari on an iPhone 17 Pro in the iOS Simulator. **Not checked:** a real iPhone or iPad, Safari on an iPad Simulator (this session had no access to one), VoiceOver.
 
 **Open:**
 - [ ] The owner's go-live. The app and the friends server go out together: a friend game open during the deploy asks to reload.
