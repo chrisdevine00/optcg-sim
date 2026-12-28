@@ -9,7 +9,7 @@
 SeaKing is reported to tell a player that they missed lethal (unobserved). This product has to teach the player to see it next time (PROMPT "Reference products"). Four rules follow, and every component below is checked against them.
 
 1. **Teach the count, not the answer.** Wherever a computer could just show the line, the UI first offers the player a way to work it out (tiered lethal detector, guided count, "Show" before "Do").
-2. **Never interrupt.** Nothing in the learning layer takes focus, opens over the board, or makes a sound unless the player asked for it or switched it on (PROMPT principle 5). The full contract is in §2.2.
+2. **Never interrupt.** Nothing in the learning layer takes focus, opens over the board, or makes a sound unless the player asked for it or switched it on (PROMPT principle 5). With sound effects on, a step done and a step missed each have a short one ([sound.md](sound.md)). The full contract is in §2.2.
 3. **Say how sure you are.** Every finding carries a certainty label that a player can read without a glossary, and an unchecked turn is never shown as clean (teardown decision 7).
 4. **Every claim has numbers and a source.** The `Explanation` shape (ARCHITECTURE §4.5) forces a claim, evidence with board numbers, an outcome in player units, a rule of thumb, a lesson and citations. The UI shows all of them, in a fixed order, at a depth set by the coach verbosity setting.
 
@@ -315,7 +315,7 @@ Timing is never required to learn or to pass (curriculum "Exit criteria are unti
 - **Adjustable:** one option list, **Untimed (default) · 50% · 100% · 200% · 400% · 1000%** of the base time (review-1 C13; 1000% meets WCAG 2.2.1's ten-times rule; 50% serves players who want pressure), before and during a session. The base times are the curriculum's optional timed criteria (for example 60 s per lethal puzzle). The same list is in Settings → Drills and on each start screen.
 - **Pausable:** the timer's own Pause button (Space while the timer is focused) stops the clock and hides nothing. `P` keeps its board meaning.
 - **Never gates.** When time runs out the item does not end; the clock shows "Over time" and the item can still be answered and counted for the untimed criterion. Only the separate "passed (timed)" badge needs answers within time.
-- **Warnings:** a polite SR announcement at 10 s left; no sound by default; no flashing.
+- **Warnings:** a polite SR announcement at 10 s left; no sound; no flashing.
 - **Visual:** a thin bar and a number, both with text equivalents.
 
 ### 7.3 The four drills

@@ -5,6 +5,18 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
+## Sound effects (2026-12-27, on `claude/sound-effects-bfc0a2`, not pushed)
+
+Seventeen short sounds made in code, for games on both boards, Watch, friend games, lessons and drills, with a switch in Settings and in the game menu. Off until turned on. Design: `docs/design/sound.md` (DECISIONS 2026-12-27).
+
+**Checked:** the sounds measured (length, peak, loudness, no clipping); unit tests for which event makes which sound, the switch, bursts, and audio blocked; browser specs on both boards and in a lesson (`sound.spec.ts`), and 254 existing ones that the change could touch. In Safari in the iOS Simulator (iPhone 17 Pro): the switch and its sample, a turn against the AI, Rewind, going to the background and back, and turning it off, with the level Safari's own audio engine gave out read off as designed.
+
+**Not checked:** nobody has listened yet: the sounds were judged by measurement only. A real iPhone or iPad (its silent switch, the player's own music, the speaker) and VoiceOver with sound on.
+
+**Open:**
+- [ ] The owner listens, says what to change, and decides whether sound starts on or off (`SOUND_DEFAULT`).
+- [ ] Then push and open the pull request, on the owner's yes. The Linux reference picture of Settings (`14-settings`) has a new row and must be made again.
+
 ## Training on the mat (2026-12-27, on `claude/training-redesign-673f83`, PR open)
 
 The tutorial, lessons, drills, deck lines and "Show me" are played on the mat, with a guide beside or above it (DECISIONS 2026-12-27). Design: `docs/superpowers/specs/2026-12-27-training-on-the-mat-design.md`; plan: `docs/superpowers/plans/2026-12-27-training-on-the-mat.md`.

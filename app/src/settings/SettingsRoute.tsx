@@ -596,8 +596,8 @@ function HandsOnSection({ say }: { say: (t: string) => void }) {
       <fieldset className="set-faces" aria-describedby="set-sound-hint">
         <legend>Sound effects</legend>
         <p id="set-sound-hint" className="subtle">
-          Quiet sounds for cards, attacks, hits, turns and lesson steps. They play over your own
-          music.
+          Quiet sounds for cards, attacks, hits, turns and lesson steps. Your own music keeps
+          playing.
         </p>
         <More label="About sound">
           <p>
