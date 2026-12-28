@@ -157,7 +157,7 @@ test('no DON!! for an Event [Counter]: a tap says why', async ({ page }) => {
   const why = "You can't pay this Event's cost and activation cost together.";
   await expect(bar.locator('.bar-words')).toHaveText(why);
   await expect(page.locator('#use-btn')).toHaveAttribute('aria-disabled', 'true');
-  await page.locator('#cancel-btn').click();
+  await page.locator('#cancel-btn:not([data-waits])').click();
   await expect(bar.getByTestId('battle-number')).toHaveText('−3000');
 });
 

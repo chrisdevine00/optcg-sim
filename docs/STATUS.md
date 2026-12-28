@@ -5,6 +5,17 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
+## The card detail by mouse, and three messages in the bar (2026-12-28, on `claude/mat-detail-only`, in a pull request)
+
+The wheel scrolls the detail of the card under the mouse, its corners can be pulled from there, and the chosen size is kept in this browser. The mat's bar says why an Event [Counter] cannot be used, that an attack already fails, and which DON!! are better returned (DECISIONS 2026-12-28).
+
+**Checked**, with the late-tap fix below and `main` merged in: `detail-hover.spec.ts` with a real mouse wheel and a corner pulled from hover, at desktop, iPad and iPhone sizes, in Chromium and in WebKit; on the old build it fails (10 of 11; the eleventh guards what must not change). The whole browser suite, 1,096 passed and one failed: `tutorial-keyboard` "the eight steps", at step 5, where the test sends five keys in 22 ms (2 of 20 on the old build, 3 of 20 on this one). Friend play's pages 57, app unit tests 1,988, server tests 249, the iPad test in WebKit 4 of 4, types, lint. By finger in real Safari on an iPhone 17 Pro in the iOS Simulator, before the merge. Play 224.4 KB of 227 (GitHub counts about 0.4 more). **Not checked:** a real iPhone or iPad, Safari on an iPad Simulator.
+
+**Open:**
+- [ ] Merge, once GitHub's checks pass.
+- [ ] The screen-reader scripts walk the side panel only; none walks the mat yet.
+- [ ] In Playwright's WebKit, "Try again" on the mat that did not load does not bring it (`chunk-failures`, which CI runs in Chromium only; the same on the old build, and for a hint that did not load). To be looked at in real Safari.
+
 ## Friend play's server tests on slow machines (2026-12-28, on `main`; the longer wait in a pull request)
 
 Three tests failed now and then on CI, and a failure on `main` holds up the deploy. All three, and two more found under load, were faults of the tests; nothing in `server/src` changed (DECISIONS 2026-12-28).
