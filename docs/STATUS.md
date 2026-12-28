@@ -5,6 +5,15 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
+## Friend play's server tests on slow machines (2026-12-28, on `claude/adoring-agnesi-da27ca`, PR open)
+
+Three tests failed now and then on CI, and a failure on `main` holds up the deploy. All three, and a fourth found under load, were faults of the tests; nothing in `server/src` changed (DECISIONS 2026-12-28).
+
+**Checked:** being run on the merged code.
+
+**Open:**
+- [ ] Owner: merge the pull request.
+
 ## Card update workflow (2026-12-24, in a pull request)
 
 Design: `docs/superpowers/specs/2026-12-24-card-update-workflow-design.md`; plan: `docs/superpowers/plans/2026-12-24-card-update-workflow.md`; runbook: `docs/runbooks/card-preview.md`.
