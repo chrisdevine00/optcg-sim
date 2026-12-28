@@ -2,6 +2,12 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-28 — A simpler menu, and a home you play from: concept chosen, not built (owner)
+
+- **Context:** the owner found the menu and Home too busy and asked for concept screens only.
+- **Decision (owner, 2026-12-28):** concept A, the face-off ("this deck versus that deck", one Play button), with B's layout, a large Leader beside a list, for changing the deck or the opponent. The menu becomes Play, Decks and Learn, with My games and a gear on the right. Design, approved the same day, to be drawn in Figma and checked by the owner before any app work: `docs/superpowers/specs/2026-12-28-menu-and-home-design.md`. It is built after the playmat and friend play branches are in `main`.
+- **Rejected:** B alone (the matchup is not the picture), C (a row of decks under each side: busier, and it shows only a handful).
+
 ## 2026-12-28 — Four browser tests that failed at random, each for its own reason
 
 - **Context:** these failed now and then on GitHub, on changes that had nothing to do with them, and held up merges and deploys. The causes were found by running the unchanged tests here on a slowed page. The tests that drag by finger are studied apart from these.
