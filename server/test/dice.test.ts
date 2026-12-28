@@ -4,13 +4,14 @@
  */
 import { evictDurableObject, runDurableObjectAlarm } from 'cloudflare:test';
 import { verifyReplay, type Action, type PlayerId } from '@optcg/engine';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ready } from '../src/cards.ts';
 import { IDLE_MS, WAIT_BEFORE_END_MS } from '../src/timing.ts';
 import {
   actOf,
   Client,
   clientsPing,
+  endRooms,
   FakeGroup,
   intent,
   NAMES,
@@ -25,9 +26,7 @@ beforeEach(() => {
   FakeGroup.install();
   clientsPing();
 });
-afterEach(() => {
-  vi.restoreAllMocks();
-});
+afterEach(endRooms);
 
 const roll = (player: PlayerId): Action => ({ type: 'roll', player });
 const rolls = (t: Table, seat: PlayerId = 'p1') => t.now[seat].view.rolls!;

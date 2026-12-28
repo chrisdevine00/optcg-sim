@@ -2,6 +2,16 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-28 — A server test ends by deleting its rooms
+
+- **Context:** three tests of friend play's server failed at random on CI (runs 52204080582, 52150823662, 52144368043). The room code was right each time.
+- **Cause, a second game in `group.done`:** a room outlived its test. Its alarm asks for the group when it rings, and so got the `FakeGroup` of the test running by then. The room seen doing it is that of "goes back to the asker's own last decision": its clock is 5 seconds ahead when the game ends, so its alarm rings 5 real seconds later.
+- **Cause, a socket still open:** each seat falls silent 75 seconds after its own last word. The test ran one alarm for both, which is enough only if the two spoke within a few milliseconds.
+- **Cause, a `notice` still there:** the test set an alarm for now and then ran it by hand. `runDurableObjectAlarm` does nothing, and returns false, once the real alarm has begun, so the test read the room before that alarm had done its work.
+- **Cause, a fourth, found under load:** the first test of `group-games.test.ts` waits at most 5 seconds for a message, and that included loading every card and script (8.6 of the first 9.2 seconds on a slowed machine; the room itself takes under 0.1).
+- **Decision:** every test file that uses `FakeGroup` for its rooms ends each test with `endRooms` (`server/test/support/room.ts`), which deletes every room and its alarm before the mocks go; `group-games.test.ts` already deleted them before each test. A test of its own checks that the next group hears nothing. The silence test passes both seats' 75 seconds before it runs the alarm. The old link test runs the alarm the room already has, days ahead, and checks that it ran. The cards are loaded before each file's tests (`server/test/support/setup.ts`), as the server loads them before it takes a request. No time limit was raised.
+- **Rejected:** retries and longer waits (they would hide the first and cannot fix the second); a `FakeGroup` that ignores rooms it does not know (late rooms would still log errors and reach the real group in a later test).
+
 ## 2026-12-28 — The dice's reflections are worked out in code, and set positions load when asked for
 
 - **Context:** with the dice merged, "left alone, the intro ends by itself" failed on GitHub at 1080p, on every run. The log shows the page did not answer from the end of the intro until the test's 6 seconds were up. Building the dice's scene stops the page there: about 0.9 s on a Mac that draws in software, more on GitHub's machine. Half of it was three.js's `PMREMGenerator`, whose shaders are built for one small picture of the lamps.

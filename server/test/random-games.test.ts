@@ -8,7 +8,7 @@
  */
 import { evictDurableObject } from 'cloudflare:test';
 import { nextInt, seedRng, verifyReplay, type Action, type PlayerId } from '@optcg/engine';
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { pickAction } from '../../engine/test/support/pick-action.ts';
 import { entropyFor } from '../../engine/test/support/seed.ts';
 import { GameSession } from '../../app/src/session/index.ts';
@@ -16,7 +16,7 @@ import { ready } from '../src/cards.ts';
 import type { GameClientMsg, SeatSnapshot } from '../src/protocol.ts';
 import { snapshotFor } from '../src/snapshot.ts';
 import { decksFor, formatOf, type Kind } from './support/games.ts';
-import { actOf, Client, FakeGroup, NAMES, newRoom, other } from './support/room.ts';
+import { actOf, Client, endRooms, FakeGroup, NAMES, newRoom, other } from './support/room.ts';
 import { giveRandom } from './support/scripted-room.ts';
 import { secretFinder } from './support/secrets.ts';
 
@@ -34,8 +34,8 @@ describe('random games through the room', () => {
   const met = { moves: 0, resent: 0, returned: 0, evicted: 0, rewound: 0 };
   beforeEach(() => void FakeGroup.install());
   let ran = 0;
-  afterEach(() => {
-    vi.restoreAllMocks();
+  afterEach(async () => {
+    await endRooms();
     ran++;
   });
   afterAll(() => {
