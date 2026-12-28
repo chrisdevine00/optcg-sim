@@ -1307,9 +1307,9 @@
     {
      "artworkId": "OP01-016_p2",
      "imageUrls": {
-      "full": "OP01-016_p2.jpg"
+      "full": "OP01/OP01-016_p4_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "OP-05",
      "rarity": "R",
      "label": "SP"

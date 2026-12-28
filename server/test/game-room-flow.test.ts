@@ -35,6 +35,7 @@ import {
   type Room,
   type Table,
 } from './support/room.ts';
+import { until } from './support/socket.ts';
 
 let group: FakeGroup;
 beforeEach(() => {
@@ -70,7 +71,7 @@ const sleep = (t: Room) => evictDurableObject(t.stub, { webSockets: 'close' });
 
 /** Until the room has deleted all it kept. Its alarm is run by hand: `pass` may have put it far off. */
 const gone = (room: Room) =>
-  vi.waitFor(async () => {
+  until(async () => {
     await runDurableObjectAlarm(room.stub);
     expect(await everything(room)).toEqual({});
   });
@@ -266,7 +267,7 @@ describe('ending a game', () => {
     await runDurableObjectAlarm(t.stub);
     const before = await t[b].get('waiting');
     t[b].close();
-    await vi.waitFor(async () =>
+    await until(async () =>
       expect(
         await runInDurableObject(
           t.stub,
@@ -449,7 +450,7 @@ describe('a game an update ended', () => {
     expect(await third.get('over')).toMatchObject({ reason: 'updated' });
     third.send(actOf(t.now[b].view.actions[0] ?? { type: 'endTurn', player: b }, 0));
     await third.refused('over');
-    await vi.waitFor(() => expect(group.done).toEqual([{ game: t.id, how: 'over' }]));
+    await until(() => expect(group.done).toEqual([{ game: t.id, how: 'over' }]));
   });
 });
 
@@ -764,9 +765,9 @@ describe('cancelling before the start', () => {
     const c = await Client.join(room.id, 'p1');
     c.send({ t: 'end' });
     await c.get('cancelled');
-    await vi.waitFor(async () => expect(await stored(room, 'retry')).toMatchObject({ tries: 1 }));
+    await until(async () => expect(await stored(room, 'retry')).toMatchObject({ tries: 1 }));
     expect(Object.keys(await everything(room)).sort()).toEqual(['group', 'notice', 'retry']);
-    await vi.waitFor(async () => expect(await alarmOf(room)).toBeGreaterThan(Date.now() + 5000));
+    await until(async () => expect(await alarmOf(room)).toBeGreaterThan(Date.now() + 5000));
     await evictDurableObject(room.stub);
     pass(60_000);
     await runDurableObjectAlarm(room.stub);
@@ -781,7 +782,7 @@ describe('cancelling before the start', () => {
     const c = await Client.join(room.id, 'p1');
     c.send({ t: 'end' });
     await c.get('cancelled');
-    await vi.waitFor(async () => expect(await stored(room, 'retry')).toMatchObject({ tries: 1 }));
+    await until(async () => expect(await stored(room, 'retry')).toMatchObject({ tries: 1 }));
     pass(KEPT_MS);
     await runDurableObjectAlarm(room.stub);
     await gone(room);
@@ -846,11 +847,11 @@ describe('rematch', () => {
   it('a group call that fails is made again with the same id', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const t = await finished();
-    await vi.waitFor(async () => expect(await stored(t, 'notice')).toBeUndefined());
+    await until(async () => expect(await stored(t, 'notice')).toBeUndefined());
     group.failing = 1;
     t.p1.send(ask);
     t.p2.send(ask);
-    await vi.waitFor(async () => {
+    await until(async () => {
       expect(group.asked).toHaveLength(1);
       expect(await stored(t, 'retry')).toMatchObject({ tries: 1 });
     });
@@ -869,7 +870,7 @@ describe('rematch', () => {
     const t = await midGame();
     // The group is told of the end, and hangs; both still hear the end at once.
     await concede(t);
-    await vi.waitFor(() => expect(group.done).toHaveLength(1));
+    await until(() => expect(group.done).toHaveLength(1));
     t.p1.send(ask);
     t.p2.send(ask);
     t.p2.send({ t: 'saved' });
@@ -889,7 +890,7 @@ describe('rematch', () => {
 
   it('a call that never comes back is given up after 10 seconds, and made again', async () => {
     const t = await finished();
-    await vi.waitFor(async () => expect(await stored(t, 'notice')).toBeUndefined());
+    await until(async () => expect(await stored(t, 'notice')).toBeUndefined());
     const wait = globalThis.setTimeout;
     const hurried = vi
       .spyOn(globalThis, 'setTimeout')
@@ -898,11 +899,11 @@ describe('rematch', () => {
     group.held = new Promise(() => {});
     t.p1.send(ask);
     t.p2.send(ask);
-    await vi.waitFor(async () => expect(await stored(t, 'retry')).toMatchObject({ tries: 1 }));
+    await until(async () => expect(await stored(t, 'retry')).toMatchObject({ tries: 1 }));
     group.held = undefined;
     hurried.mockRestore();
     pass(60_000);
-    await vi.waitFor(async () => {
+    await until(async () => {
       await runDurableObjectAlarm(t.stub);
       expect(group.asked).toHaveLength(2);
     });
@@ -1015,12 +1016,12 @@ describe('rematch', () => {
 
   it('both leaving while the group is asked still make one game, and both can learn of it', async () => {
     const t = await finished();
-    await vi.waitFor(async () => expect(await stored(t, 'retry')).toBeUndefined());
+    await until(async () => expect(await stored(t, 'retry')).toBeUndefined());
     let release = () => {};
     group.held = new Promise((resolve) => (release = resolve));
     t.p1.send(ask);
     t.p2.send(ask);
-    await vi.waitFor(() => expect(group.asked).toHaveLength(1));
+    await until(() => expect(group.asked).toHaveLength(1));
     t.p1.send({ t: 'saved' });
     t.p2.send({ t: 'saved' });
     await t.p1.quiet();
@@ -1046,7 +1047,7 @@ describe('deleting a room', () => {
     t.p1.send({ t: 'saved' });
     await t.p1.refused('not-yet');
     await concede(t);
-    await vi.waitFor(async () => expect(await stored(t, 'retry')).toBeUndefined());
+    await until(async () => expect(await stored(t, 'retry')).toBeUndefined());
     t.p1.send({ t: 'saved' });
     t.p1.send({ t: 'saved' });
     await t.p1.quiet();
@@ -1069,9 +1070,9 @@ describe('deleting a room', () => {
     group.failing = 1;
     const t = await midGame();
     await concede(t);
-    await vi.waitFor(async () => expect(await stored(t, 'retry')).toMatchObject({ tries: 1 }));
+    await until(async () => expect(await stored(t, 'retry')).toMatchObject({ tries: 1 }));
     await both(t);
-    await vi.waitFor(async () => expect(await stored(t, 'setup')).toBeUndefined());
+    await until(async () => expect(await stored(t, 'setup')).toBeUndefined());
     expect(Object.keys(await everything(t)).sort()).toEqual(['group', 'notice', 'retry']);
     pass(60_000);
     await runDurableObjectAlarm(t.stub);
@@ -1082,10 +1083,10 @@ describe('deleting a room', () => {
   it('at once when both left, also if one had asked for a rematch', async () => {
     const t = await midGame();
     await concede(t);
-    await vi.waitFor(async () => expect(await stored(t, 'retry')).toBeUndefined());
+    await until(async () => expect(await stored(t, 'retry')).toBeUndefined());
     t.p1.send({ t: 'rematch' });
     await both(t);
-    await vi.waitFor(async () => expect(await everything(t)).toEqual({}));
+    await until(async () => expect(await everything(t)).toEqual({}));
   });
 
   it('when both leave while the group is still being told of the end', async () => {
@@ -1093,14 +1094,14 @@ describe('deleting a room', () => {
     group.held = new Promise((resolve) => (release = resolve));
     const t = await midGame();
     await concede(t);
-    await vi.waitFor(() => expect(group.done).toHaveLength(1));
+    await until(() => expect(group.done).toHaveLength(1));
     await both(t);
-    await vi.waitFor(async () =>
+    await until(async () =>
       expect(Object.keys(await everything(t)).sort()).toEqual(['group', 'notice', 'retry']),
     );
     release();
     group.held = undefined;
-    await vi.waitFor(async () => expect(await everything(t)).toEqual({}));
+    await until(async () => expect(await everything(t)).toEqual({}));
     expect(group.done).toEqual([{ game: t.id, how: 'over' }]);
   });
 
@@ -1123,12 +1124,12 @@ describe('deleting a room', () => {
       });
     });
     c.send({ t: 'end' });
-    await vi.waitFor(() => expect(c.closed).toBe(true));
+    await until(() => expect(c.closed).toBe(true));
     expect(await stored(room, 'seats')).toEqual(seats);
     const back = await Client.join(room.id, 'p1');
     back.send({ t: 'end' });
     await back.get('cancelled');
-    await vi.waitFor(() => expect(group.done).toEqual([{ game: room.id, how: 'cancelled' }]));
+    await until(() => expect(group.done).toEqual([{ game: room.id, how: 'cancelled' }]));
     await gone(room);
   });
 
@@ -1136,12 +1137,12 @@ describe('deleting a room', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const t = await midGame();
     await concede(t);
-    await vi.waitFor(async () => expect(await stored(t, 'retry')).toBeUndefined());
+    await until(async () => expect(await stored(t, 'retry')).toBeUndefined());
     group.failing = 1;
     t.p1.send({ t: 'rematch' });
     t.p2.send({ t: 'rematch' });
     await both(t);
-    await vi.waitFor(async () => expect(await stored(t, 'retry')).toMatchObject({ tries: 1 }));
+    await until(async () => expect(await stored(t, 'retry')).toMatchObject({ tries: 1 }));
     await t.p2.quiet();
     t.p2.close();
     pass(2 * REMATCH_HOLD_MS);
@@ -1159,7 +1160,7 @@ describe('deleting a room', () => {
   it('7 days after the end, whoever still comes by', async () => {
     const t = await midGame();
     await concede(t);
-    await vi.waitFor(async () => expect(await stored(t, 'retry')).toBeUndefined());
+    await until(async () => expect(await stored(t, 'retry')).toBeUndefined());
     const { at } = (await stored<{ at: number }>(t, 'over'))!;
     expect(await alarmOf(t)).toBe(at + KEPT_MS);
     pass(KEPT_MS - 60_000);
@@ -1217,7 +1218,7 @@ describe('deleting a room', () => {
     group.failing = 1;
     const t = await midGame();
     await concede(t);
-    await vi.waitFor(() => expect(group.done).toHaveLength(1));
+    await until(() => expect(group.done).toHaveLength(1));
     // Handled while the alarm waits for the group: it sets the alarm for the next try.
     t.p1.send({ t: 'saved' });
     await t.p1.quiet();
@@ -1231,16 +1232,16 @@ describe('deleting a room', () => {
     release();
     group.held = undefined;
     // The failure put it off by a minute; whatever happens next sets it right.
-    await vi.waitFor(() => expect(t.p1.closed).toBe(true));
+    await until(() => expect(t.p1.closed).toBe(true));
     await (await Client.join(t.id, 'p1')).state();
-    await vi.waitFor(async () => expect(await alarmOf(t)).toBe(retry));
+    await until(async () => expect(await alarmOf(t)).toBe(retry));
   });
 
   it('an alarm that fails brings both players back to what was saved', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const t = await midGame();
     await concede(t);
-    await vi.waitFor(async () => expect(await stored(t, 'retry')).toBeUndefined());
+    await until(async () => expect(await stored(t, 'retry')).toBeUndefined());
     await runInDurableObject(t.stub, (room) => {
       const r = room as unknown as { tell(m: { t: string }): void };
       const tell = r.tell.bind(room);
@@ -1252,7 +1253,7 @@ describe('deleting a room', () => {
     t.p1.send({ t: 'rematch' });
     t.p2.send({ t: 'rematch' });
     for (const p of ['p1', 'p2'] as const) {
-      await vi.waitFor(() => expect(t[p].closed).toBe(true));
+      await until(() => expect(t[p].closed).toBe(true));
       const back = await Client.join(t.id, p);
       await back.state();
       await back.get('over');

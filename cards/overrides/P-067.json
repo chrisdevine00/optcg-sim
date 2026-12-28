@@ -9,5 +9,12 @@
     }
   ],
   "keywords": [],
-  "note": "Not on the official English card list pages cached for this project. Text, stats and block read from the Limitless page the data came from (P-108 pattern)."
+  "note": "Not on the official English card list pages cached for this project. Text, stats and block read from the Limitless page the data came from (P-108 pattern).",
+  "artworks": {
+    "P-067": {
+      "image": "P/P-067_p1_EN.webp",
+      "source": "https://onepiece.limitlesstcg.com/cards/P-067",
+      "note": "optcgapi has no picture of this printing; the build had given it the plain card's scan. Compared by eye 2026-12-27."
+    }
+  }
 }

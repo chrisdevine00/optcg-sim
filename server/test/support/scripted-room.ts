@@ -12,6 +12,7 @@ import { RoomStore } from '../../src/room-store.ts';
 import { formatOf, type Decks, type Kind } from './games.ts';
 import { Client, newRoom, type Room } from './room.ts';
 import type { Setup } from './twin.ts';
+import { until } from './socket.ts';
 
 const SEATS = ['p1', 'p2'] as const;
 
@@ -78,7 +79,7 @@ export class ScriptedRoom {
       const open = await this.sockets();
       this.clients[step.seat]!.close();
       this.clients[step.seat] = undefined;
-      await vi.waitFor(async () => {
+      await until(async () => {
         if ((await this.sockets()) >= open) throw new Error('the socket is still open');
       });
     } else if (step.do === 'wait') {

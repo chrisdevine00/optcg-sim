@@ -29,7 +29,8 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 - **Cause, a socket still open:** each seat falls silent 75 seconds after its own last word. The test ran one alarm for both, which is enough only if the two spoke within a few milliseconds.
 - **Cause, a `notice` still there:** the test set an alarm for now and then ran it by hand. `runDurableObjectAlarm` does nothing, and returns false, once the real alarm has begun, so the test read the room before that alarm had done its work.
 - **Cause, a fourth, found under load:** the first test of `group-games.test.ts` waits at most 5 seconds for a message, and that included loading every card and script (8.6 of the first 9.2 seconds on a slowed machine; the room itself takes under 0.1).
-- **Decision:** every test file that uses `FakeGroup` for its rooms ends each test with `endRooms` (`server/test/support/room.ts`), which deletes every room and its alarm before the mocks go; `group-games.test.ts` already deleted them before each test. A test of its own checks that the next group hears nothing. The silence test passes both seats' 75 seconds before it runs the alarm. The old link test runs the alarm the room already has, days ahead, and checks that it ran. The cards are loaded before each file's tests (`server/test/support/setup.ts`), as the server loads them before it takes a request. No time limit was raised.
+- **Cause, a fifth, found under load:** `vi.waitFor` gives up after one second. On a busy Mac the whole test process stood still for 1,036 ms, seen in a trace, while a room's alarm was due; the alarm rang 0.2 seconds after it went on. In about 3,200 games under load the alarm never failed to come.
+- **Decision:** every test file that uses `FakeGroup` for its rooms ends each test with `endRooms` (`server/test/support/room.ts`), which deletes every room and its alarm before the mocks go; `group-games.test.ts` already deleted them before each test. A test of its own checks that the next group hears nothing. The silence test passes both seats' 75 seconds before it runs the alarm. The old link test runs the alarm the room already has, days ahead, and checks that it ran. The cards are loaded before each file's tests (`server/test/support/setup.ts`), as the server loads them before it takes a request. Tests wait with `until` (`server/test/support/socket.ts`) for the 5 seconds a message already had, in place of one. That is less than any delay of the rooms' own, 10 seconds and more, so that a second try is never taken for the first. No other limit was raised.
 - **Rejected:** retries and longer waits (they would hide the first and cannot fix the second); a `FakeGroup` that ignores rooms it does not know (late rooms would still log errors and reach the real group in a later test).
 
 ## 2026-12-28 — The dice's reflections are worked out in code, and set positions load when asked for
@@ -75,12 +76,21 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 - **Decision, tests:** the browser specs store Off, as most of them are of the side panel; the specs of the mat store On, and `playmat-default.spec.ts` stores nothing.
 - **Rejected:** a separate default for phones (their games are on the mat whatever the mode says).
 
+## 2026-12-27 — Every printing's picture compared with its card's Limitless scans
+
+- **Context:** the owner asked for the rest of the labelled printings to be checked. optcgapi's wrong pictures are not always identical files, so the first search missed some.
+- **Method:** for the 1,159 cards where a mix-up could be seen, every picture of ours was matched to the card's Limitless scans by colour, art and border apart. Cards with an unused scan, a scan of another set or no close match were looked at by eye, as were the 238 printings of 113 cards with too few Limitless scans to compare.
+- **Decision, pictures:** eight more printings get an `artworks` override. Four had another picture under their file name (OP01-016_p2, OP06-047#2, OP09-020_r2, OP10-109_r1#2). Four had no upstream picture, and our build had given them the plain card's scan (P-006, P-067, P-101, P-115); for these an override has no `upstream` file, and the build warns once upstream has one.
+- **Decision, a misfiled row:** optcgapi lists Buggy's Manga (OP09-051_p2) as a printing of Zoro-Juurou OP05-067. `cardIdOf` files a row under the card its picture, set and the number in its name all give, and `withPrintings` takes a printing that moved off the card it was on. This is the only such row.
+- **Rejected:** choosing the scan for an unpictured printing by the word "Winner" in its label: no single sign tells, so these are settled by eye.
+- **Open:** see `docs/research/identical-printing-art.md`.
+
 ## 2026-12-27 — 54 more printings get their own picture, judged by eye
 
 - **Context:** the owner pointed out (2026-12-24) that reprints in PRB and other sets often have new or slightly altered art, and that no single sign tells. The list of 2026-12-23 had sorted printings by their labels, and called 30 groups plausible without a look.
 - **Decision:** all 74 groups of identical pictures were compared by eye with every Limitless scan of the card. 54 printings of 51 cards get an `artworks` override (the same mechanism as below); two of them were outside the groups, because optcgapi has the ordinary art there in a slightly different file.
 - **Not changed:** 14 unclear groups, such as five OP-15 Dash Pack cards without a Limitless scan and OP16-108, whose labels look swapped. See `docs/research/identical-printing-art.md`.
-- **Open:** wrong pictures in files that are not identical can only be found by looking at the other labelled printings (about 1,250).
+- **Open then, done in the entry above:** wrong pictures in files that are not identical.
 
 ## 2026-12-27 — Training is played on the mat, with a guide beside it
 

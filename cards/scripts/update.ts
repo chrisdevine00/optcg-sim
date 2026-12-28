@@ -312,6 +312,10 @@ export function withPrintings(
   let imaged = 0;
   const warnings: string[] = [];
   const fatals: string[] = [];
+  // The card each upstream picture is on now: a printing that moved leaves the card it was on.
+  const cardOf = new Map<string, string>();
+  for (const [id, now] of run.cards)
+    for (const a of now.artworks) if (a.imageUrls.full) cardOf.set(a.imageUrls.full, id);
   for (const [id, now] of run.cards) {
     const had = prev?.get(id);
     const override = run.overrides?.get(id);
@@ -323,7 +327,12 @@ export function withPrintings(
       ...(now.availableFrom ? { availableFrom: now.availableFrom } : {}),
       // A block nobody had cited is new information, not a change.
       ...(had?.block === null ? { block: now.block, legality: now.legality } : {}),
-      artworks: mergeArtworks(withoutArtOverrides(had?.artworks ?? [], override), now.artworks),
+      artworks: mergeArtworks(
+        withoutArtOverrides(had?.artworks ?? [], override).filter(
+          (a) => (cardOf.get(a.imageUrls.full ?? '') ?? id) === id,
+        ),
+        now.artworks,
+      ),
     };
     const r = addPrints(card, run.prints.get(id) ?? []);
     if (now.preview || had?.preview) card.artworks = dropPlaceholder(card.artworks);

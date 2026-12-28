@@ -59,8 +59,21 @@ export interface Assembly {
   printingCount: number;
 }
 
-/** Card number of a row: `P-030_r1` (a printing id upstream used as card_set_id) becomes `P-030`. */
-export const cardIdOf = (r: RawRow) => r.card_set_id.replace(/_.*$/, '').trim();
+/**
+ * Card number of a row: `P-030_r1` (a printing id upstream used as card_set_id) becomes `P-030`.
+ * A row filed under another card goes to its own when its picture, its set and the number in its name
+ * all give that card: upstream has Buggy's Manga, "Buggy (051) (Manga)" OP09-051_p2, as OP05-067.
+ */
+export const cardIdOf = (r: RawRow): string => {
+  const id = r.card_set_id.replace(/_.*$/, '').trim();
+  const own = /^([A-Z]+\d+)-(\d{3})(?=_|$)/.exec(r.card_image_id.trim());
+  return own &&
+    own[0] !== id &&
+    r.set_id.replace('-', '') === own[1] &&
+    r.card_name.includes(`(${own[2]})`)
+    ? own[0]
+    : id;
+};
 
 const productOf = (r: SourcedRow, cardId: string): string => {
   if (r.file === 'promos') return 'P';

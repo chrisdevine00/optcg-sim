@@ -18,14 +18,14 @@ Seven browser tests that failed now and then on GitHub: every cause found and fi
 - [ ] Three tests that can still fail on a very slow machine, as they did before this work: `slice6-drag-mirror` "a card with nowhere to go" (reads a card's place while the hand lands; seen on `main`'s build too), `dice` "you roll, the AI rolls" (looks for a throw that may be over) and `slice16-versus` "left alone" (6 seconds of real time).
 - [ ] The owner's look on a real iPad and iPhone.
 
-## Friend play's server tests on slow machines (2026-12-28, on `claude/adoring-agnesi-da27ca`, PR open)
+## Friend play's server tests on slow machines (2026-12-28, on `main`; the longer wait in a pull request)
 
-Three tests failed now and then on CI, and a failure on `main` holds up the deploy. All three, and a fourth found under load, were faults of the tests; nothing in `server/src` changed (DECISIONS 2026-12-28).
+Three tests failed now and then on CI, and a failure on `main` holds up the deploy. All three, and two more found under load, were faults of the tests; nothing in `server/src` changed (DECISIONS 2026-12-28).
 
-**Checked:** each of the three failures reproduced (the first in a neighboring test, by the same cause); then `npm run test:server` on the merged code, 30 runs of 30 passed (240 tests each), six of them slowed to 150 to 194 seconds, where CI's slowest took 111. Lint and type check clean. **Known limit:** three suites at once on a Mac's slow cores alone (about 490 seconds a run) still run into the 30 and 180 second limits of the longest tests; CI is at least four times faster than that.
+**Checked:** each of the three failures reproduced (the first in a neighboring test, by the same cause); then `npm run test:server` on the merged code, 30 runs of 30 passed (240 tests each), six of them slowed to 150 to 194 seconds, where CI's slowest took 111. Lint and type check clean. **Known limit:** three suites at once on a Mac's slow cores alone (about 490 seconds a run) still run into the 30 and 180 second limits of the longest tests; CI is at least four times faster than that. With the longer wait: 18 of 20 runs passed on a busy Mac; the two that failed took 271 and 317 seconds, and only whole random games failed, on their 30 second limit (about 7 seconds on CI).
 
 **Open:**
-- [ ] Owner: merge the pull request.
+- [ ] Merge the pull request with the longer wait.
 
 ## The dice roll for first player (2026-12-27, on `claude/dice-roll-6c8a4d`, PR open)
 
@@ -131,10 +131,11 @@ A game screen with no side panel, for touch play on an iPad (DECISIONS 2026-12-2
 - Normal layout: in Watch stopped move by move, flagging a decision pauses it, and Next move, Play and `.` then do nothing until `K` or Resume.
 - The mat: a card's action bar is 12 px taller, for a finger, and covers a little more of its neighbors. A board full of Characters was not tried with every prompt.
 
-## Wrong printing pictures (2026-12-27, second PR open)
+## Wrong printing pictures (2026-12-28, PR 10 open)
 
 - PR 3 (merged): the Manga printings of OP18-031 and OP09-078 load their Limitless scans through an `artworks` override. The second PR does the same for 54 more printings, each compared by eye (DECISIONS 2026-12-27).
-- Open: 14 unclear groups in `docs/research/identical-printing-art.md`, and a look at the other labelled printings, because optcgapi's wrong pictures are not always identical files.
+- PR 10: every other printing compared with its card's Limitless scans. Eight more pictures fixed, and Buggy's Manga OP09-051_p2 moved off Zoro-Juurou OP05-067.
+- Open: the 14 unclear groups, 15 printings whose optcgapi file is a placeholder, and SP Gold Shanks (OP-13), which we do not list. All in `docs/research/identical-printing-art.md`.
 
 ## Live fixes (2026-12-23)
 
