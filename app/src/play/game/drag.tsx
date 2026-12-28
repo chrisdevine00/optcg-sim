@@ -728,9 +728,16 @@ export function useBoardDrag(
       release(d, true, false);
     };
     const noNative = (e: Event) => e.preventDefault();
+    // A finger that lifts while it still moves is a fling to Chromium, even where `touch-action` allows
+    // no scroll. The next tap then only stops the fling: it makes no click, however much later it
+    // comes. A drag's moves are ours, so there is no fling.
+    const noFling = (e: TouchEvent) => {
+      if (live.current?.started && e.cancelable) e.preventDefault();
+    };
     board.addEventListener('pointerdown', down);
     window.addEventListener('pointerdown', another, true);
     board.addEventListener('dragstart', noNative);
+    board.addEventListener('touchmove', noFling, { passive: false });
     window.addEventListener('pointermove', onMove, { passive: false });
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
@@ -739,6 +746,7 @@ export function useBoardDrag(
       board.removeEventListener('pointerdown', down);
       window.removeEventListener('pointerdown', another, true);
       board.removeEventListener('dragstart', noNative);
+      board.removeEventListener('touchmove', noFling);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);

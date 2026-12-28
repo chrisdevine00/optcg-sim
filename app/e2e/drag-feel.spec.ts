@@ -216,6 +216,32 @@ test.describe('by finger', () => {
           );
       });
 
+  // Chromium takes the click from the tap that follows a fling. (On Linux; not in a Mac's Chromium,
+  // so this asks what prevents it: no move of a drag is left to the browser.)
+  for (const mat of ['off', 'on'])
+    test(`a drag that ends at speed is no fling (the mat ${mat})`, async ({ page }) => {
+      await page.addInitScript((m) => window.localStorage.setItem('optcg.playmat.v1', m), mat);
+      await page.setViewportSize({ width: 1180, height: 820 });
+      await startGame(page, LATE);
+      await page.evaluate(() => {
+        const left: number[] = [];
+        Object.assign(window, { left });
+        window.addEventListener('touchmove', (e) => {
+          if (document.querySelector('.board[data-dragging]') && !e.defaultPrevented) left.push(1);
+          document.body.dataset.moves = String(Number(document.body.dataset.moves ?? 0) + 1);
+        });
+      });
+      const d = await drag(page, await grip(page), { x: 160, y: 120 }, { touch: true });
+      await d.up();
+      expect(await page.evaluate(() => Number(document.body.dataset.moves))).toBeGreaterThan(3);
+      expect(await page.evaluate(() => (window as unknown as { left: number[] }).left)).toEqual([]);
+      await page.locator('[data-zone="my-row"].bc-leader').tap();
+      await expect(page.locator('#decision')).toHaveAttribute(
+        'data-mode',
+        mat === 'on' ? 'target' : 'selected',
+      );
+    });
+
   test('after a card was held and the finger slid off it, the next tap counts', async ({
     page,
   }) => {

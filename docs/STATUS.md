@@ -11,6 +11,8 @@ Seven browser tests that failed now and then on GitHub: every cause found and fi
 
 **Second round:** the pull request's first run on GitHub failed four tests. One was the first fault again, in the preview's own timers, which the first fix had missed; one was made by the first fix (`startGame` waits, and a short game ended meanwhile); two places read at different moments was the third. All corrected (DECISIONS, same date).
 
+**Third round:** two of the four failed on GitHub again. Recorded there: after a quick drag by finger, Chromium gives the next tap no click (DECISIONS, "Chromium's fling"). The board now claims a drag's moves; 60 runs of 60 passed on GitHub.
+
 **Checked:** the tests of the first round under slow conditions, over 260 runs, none failed. Those of the second: 152 runs with the page stopped at random for up to 0.9 s, slowed 6 times, or on the Mac's slow cores, none failed; four new tests for a late tap and a late drag fail on the old build. The whole browser suite (720p, 1080p, the mat by keyboard) while the Mac was overloaded: 1,078 passed, 3 failed (the open item below); those three then passed 48 of 48 on a calm Mac. Friends pages 57 passed; CI's unit tests, 60,166 passed; types, lint and the full build. **Not checked:** GitHub's own machines, a real iPhone or iPad.
 
 **Open:**

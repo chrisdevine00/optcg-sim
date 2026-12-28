@@ -141,6 +141,7 @@ GitHub's machines are several times slower than a Mac. What failed at random the
 
 - **A place on the board:** read it after `startGame`, which waits for the cards to land. After a move, or a hand that is shown, use `settledBox` (`app/e2e/support/drag.ts`).
 - **A finger:** use `drag(…, { touch: true })`. It does not wait for the page between points; one that does is held still by a slow page, which is a long press.
+- **What fails only on GitHub:** record it there. A throwaway branch with its own `ci.yml` can be started by `gh workflow run ci.yml --ref <branch>`; have it run the one test many times and upload what it logs. Chromium on Linux and on a Mac do not treat a finger alike.
 - **Something the game does by itself** (the opponent's turn): it goes on while a test waits. Hold it until the test is ready, as `leave-game.spec.ts` holds the AI's script.
 - **Two places that are compared:** read them in one `page.evaluate`. After the window changes, wait for the new layout first; it comes about 0.1 s later.
 - **Something that is shown briefly:** start `page.waitForFunction` before the press that causes it; it looks on every frame.
