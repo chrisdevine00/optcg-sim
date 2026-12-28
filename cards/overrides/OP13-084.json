@@ -21,5 +21,13 @@
       "source": "https://en.onepiece-cardgame.com/cardlist/?series=569113"
     }
   },
+  "artworks": {
+    "OP13-084#2": {
+      "image": "OP13/OP13-084_p2_EN.webp",
+      "upstream": "OP13-084_4G64N0X.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP13-084",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-24."
+    }
+  },
   "note": "Every-card Task 16 (held cards) audit, 2026-12-21 (docs/research/m6b-audit/held.md section 5); every field read by hand against the official card list (series 569113, read with a web reader on 2026-12-21). Upstream has a different second ability ([On Play] look at 5); the official list and Limitless print the [Your Turn] base-power ability (B4-V2), which QA-OP13 Q30 and QA-OP14-EB04 Q5 rule on."
 }

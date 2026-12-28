@@ -8,5 +8,13 @@
       "use": "cross-check"
     }
   ],
-  "keywords": []
+  "keywords": [],
+  "artworks": {
+    "OP01-033_p5#2": {
+      "image": "OP01/OP01-033_p5_EN.webp",
+      "upstream": "OP01-033_p5.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP01-033",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-24."
+    }
+  }
 }

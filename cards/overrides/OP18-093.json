@@ -8,5 +8,19 @@
       "use": "cross-check"
     }
   ],
-  "keywords": ["Blocker"]
+  "keywords": ["Blocker"],
+  "artworks": {
+    "OP18-093#2": {
+      "image": "OP18/OP18-093_p1_EN.webp",
+      "upstream": "OP18-093_fEg3upA.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP18-093",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-24."
+    },
+    "OP18-093#3": {
+      "image": "OP18/OP18-093_p2_EN.webp",
+      "upstream": "OP18-093_0VZdojx.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP18-093",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-24."
+    }
+  }
 }

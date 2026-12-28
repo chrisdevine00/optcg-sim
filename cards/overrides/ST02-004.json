@@ -9,5 +9,13 @@
     }
   ],
   "keywords": ["Blocker"],
+  "artworks": {
+    "ST02-004_p4#2": {
+      "image": "ST02/ST02-004_p2_EN.webp",
+      "upstream": "ST02-004_p4.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/ST02-004",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-24."
+    }
+  },
   "note": "Data text read against the official list (ST-01 to ST-09 group 1 scripting, 2026-12-18); matches."
 }

@@ -16,5 +16,13 @@
       "source": "https://onepiece.limitlesstcg.com/cards/EB05-057"
     }
   },
+  "artworks": {
+    "EB05-057#2": {
+      "image": "EB05/EB05-057_p1_EN.webp",
+      "upstream": "EB05-057_MoF5fCs.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/EB05-057",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-24."
+    }
+  },
   "note": "optcgapi typo \"If your have\". Settled on Limitless (the official list was not reachable on 2026-11-24); a clear upstream defect, not a reading."
 }
