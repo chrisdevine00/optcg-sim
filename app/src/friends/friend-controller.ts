@@ -192,7 +192,12 @@ export class FriendController extends GameController {
   /** Instead of the base class's loop: the screen follows the server, so there is nothing to run. */
   protected override pump(): Promise<void> {
     if (this.disposed) return Promise.resolve();
-    this.settled = true;
+    // (A die in the air, or a choice to be read: the screen follows when that is done.)
+    this.settled = !this.held();
+    if (!this.settled) {
+      this.bump();
+      return Promise.resolve();
+    }
     if (this.remote.decider() === null) this.finish();
     else {
       if (this.remote.decider() === this.me && !this.remote.busy) this.announceDecision(this.me);
