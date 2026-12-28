@@ -445,6 +445,58 @@ export function frequency(
   );
 }
 
+/** Fewer counted events or decklists than this says too little about the meta (DECISIONS 2026-12-28). */
+export const MIN_EVENTS = 10;
+export const MIN_DECKS = 500;
+
+/** Why this update should not replace the file, in plain words; null when there is enough. */
+export function heldBack(t: Tally): string | null {
+  const events = t.events.filter((e) => e.decks > 0).length;
+  if (events >= MIN_EVENTS && t.decks >= MIN_DECKS) return null;
+  const closed = t.skipped.filter((s) => s.reason === 'no published decklists').length;
+  return (
+    `Held back: only ${events} events and ${t.decks} decklists could be counted, and an update needs ` +
+    `at least ${MIN_EVENTS} events and ${MIN_DECKS} decklists. ${closed} events have no published ` +
+    `decklists. Nothing was changed.`
+  );
+}
+
+/** What the tests of the app need from a person before an update with new archetypes can merge. */
+export function toAdd(r: {
+  cand: Candidate;
+  guides: ReadonlyMap<string, string>;
+  hasFrankyPlan: (leaderId: string) => boolean;
+  /** The usability kit's tournament list (docs/design/usability/S3-list.txt). */
+  s3List: string;
+  /** Leaders in docs/research/extra-lists.json, the decks the meta file does not hold. */
+  extras: ReadonlySet<string>;
+  lookup: (id: string) => Card | undefined;
+}): string[] {
+  const lines: string[] = [];
+  for (const id of r.cand.added) {
+    const name = `${id} ${r.lookup(id)?.name ?? ''}`.trim();
+    if (!r.guides.has(id))
+      lines.push(
+        `- ${name} has no guide: add \`${id}\` to the guide-pending list in \`app/test/meta-guides.test.ts\` (the app shows "Guide pending"), or write \`docs/content/archetypes/${id}.md\`, remove its \`guidePending\` flag and raise the file count (14) in that test.`,
+      );
+    if (r.extras.has(id))
+      lines.push(
+        `- ${name} is now in the meta file: delete its entry from \`docs/research/extra-lists.json\` and update \`app/test/extra-archetypes.test.ts\`.`,
+      );
+    if (!r.hasFrankyPlan(id))
+      lines.push(
+        `- Write a Franky plan against ${name} in \`app/src/train/plans.ts\` (\`EXTRA_PLANS\`); \`app/test/train-plans.test.ts\` fails without it.`,
+      );
+  }
+  const urls = r.cand.meta.archetypes.flatMap((a) => a.lists.map((l) => l.url));
+  const cited = /^# (https:\/\/\S+)$/m.exec(r.s3List)?.[1];
+  if (!cited || !urls.includes(cited) || !r.s3List.includes(`(as of ${r.cand.meta.asOf})`))
+    lines.push(
+      '- Re-make the usability list with `npx tsx scripts/usability-s3.ts`: it is made from this file and `app/test/usability-s3.test.ts` compares them.',
+    );
+  return lines;
+}
+
 /** Days between two ISO dates. */
 export const daysBetween = (a: string, b: string) =>
   Math.round((Date.parse(b.slice(0, 10)) - Date.parse(a.slice(0, 10))) / 86_400_000);
@@ -458,6 +510,8 @@ export interface ReportInput {
   scripted: ReadonlySet<string>;
   lookup: (id: string) => Card | undefined;
   today: string;
+  /** `toAdd`'s lines. */
+  toAdd?: string[];
 }
 
 /** The meta PR body (ARCHITECTURE §3 "Update pipeline"). */
@@ -468,6 +522,9 @@ export function report(r: ReportInput): string {
     `# Meta update ${r.today}`,
     '',
     `Window ${cand.meta.window.from} to ${cand.meta.window.to}: ${t.events.length} events counted, ${t.decks} decklists (${t.decksSkipped} skipped: not Standard-legal now, or a card the snapshot lacks), ${t.skipped.length} events skipped.`,
+    ...(r.toAdd?.length
+      ? ['', '## Before this can merge (a person adds these)', '', ...r.toAdd]
+      : []),
     '',
     '## Archetypes',
     '',
