@@ -470,6 +470,10 @@
 span.deck-tile-art {
   cursor: default;
 }
+.deck-tile-art > [aria-hidden] {
+  display: block;
+  height: 100%;
+}
 .deck-tile-art .face {
   width: 100%;
   height: 100%;
@@ -505,6 +509,12 @@ span.deck-tile-art {
   margin-top: var(--space-2);
   color: var(--color-text);
   text-underline-offset: 4px;
+}
+@media (max-width: 760px) {
+  .deck-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--space-8) var(--space-6);
+  }
 }
 @media (max-width: 480px) {
   .deck-grid {

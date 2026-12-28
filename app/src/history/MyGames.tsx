@@ -8,7 +8,7 @@ import type { Card } from '@optcg/cards';
 import { CardFace } from '../art/index.ts';
 import { LESSONS } from '../learn/lessons.ts';
 import { recordWords } from '../train/model.ts';
-import { recordsWith } from '../play/faceoff/model.ts';
+import { isUnfinished } from '../play/review/model.ts';
 import { leadersOf } from '../play/review/restore.ts';
 import { loadCards } from '../play/setup/decks.ts';
 import { getStore } from '../store/index.ts';
@@ -72,11 +72,8 @@ export function MyGames() {
   const rec = useMemo(() => recommend({ ...input, lethal }, today), [input, lethal, today]);
   const total = useMemo(() => {
     const sum = { won: 0, lost: 0, drawn: 0 };
-    for (const r of recordsWith(input.games).values()) {
-      sum.won += r.won;
-      sum.lost += r.lost;
-      sum.drawn += r.drawn;
-    }
+    for (const { meta: m } of input.games)
+      if (!isUnfinished(m)) sum[m.result === 'draw' ? 'drawn' : m.result]++;
     return sum;
   }, [input]);
   const done = useMemo(

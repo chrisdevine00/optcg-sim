@@ -119,7 +119,6 @@ test.describe('the link', () => {
     expect(server.addresses.map(String)).toEqual([`wss://friends.test/group?k=${SECRET}`]);
     expect(server.toGroup).toEqual([{ t: 'join', name: 'ana' }]);
     expect(await kept(page)).toEqual({ secret: SECRET, token: 'tok', name: 'Ana' });
-    await expect(page.getByRole('navigation').getByRole('link', { name: 'Friends' })).toBeVisible();
   });
 
   test('leaves it too when it is opened in a page that is running', async ({ page }) => {
@@ -155,7 +154,12 @@ test.describe('the group', () => {
     await expect(row(page, 'Cleo')).toBeVisible();
     await page.getByRole('link', { name: 'About' }).click();
     await expect(title(page)).toContainText('About');
-    await page.getByRole('navigation').getByRole('link', { name: 'Friends' }).click();
+    await page.evaluate(() =>
+      localStorage.setItem('optcg.welcome.v1', JSON.stringify('know-rules')),
+    );
+    await page.getByRole('navigation').getByRole('link', { name: 'Play' }).click();
+    await page.getByRole('button', { name: 'Other ways to play' }).click();
+    await page.getByRole('link', { name: 'Play a friend' }).click();
     // A new connection, so the last one was given up.
     await expect(row(page, 'Ben')).toBeVisible();
     expect(server.addresses).toHaveLength(2);
@@ -1064,7 +1068,7 @@ test.describe('every other page', () => {
     await asAna(page, { game: { id: 'g1', rival: 'Ben' } });
     await page.addInitScript(() => localStorage.setItem('optcg.intro.v1', 'off'));
     await page.goto('play');
-    await expect(title(page)).toContainText('New game');
+    await expect(title(page)).toContainText(' against ');
     await expect(main(page)).not.toContainText(/friend/i);
     await page.goto('play?p1=OP17-039-rocks%231&seed=42&first=me&opp=rookie&start=1');
     await expect(page.locator('#decision')).toBeVisible();

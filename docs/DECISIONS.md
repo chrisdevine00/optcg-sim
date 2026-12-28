@@ -2,10 +2,16 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
-## 2026-12-28 — A simpler menu, and a home you play from: concept chosen, not built (owner)
+## 2026-12-28 — A simpler menu, and a home you play from (owner)
 
-- **Context:** the owner found the menu and Home too busy and asked for concept screens only.
-- **Decision (owner, 2026-12-28):** concept A, the face-off ("this deck versus that deck", one Play button), with B's layout, a large Leader beside a list, for changing the deck or the opponent. The menu becomes Play, Decks and Learn, with My games and a gear on the right. Design, approved the same day, to be drawn in Figma and checked by the owner before any app work: `docs/superpowers/specs/2026-12-28-menu-and-home-design.md`. It is built after the playmat and friend play branches are in `main`.
+- **Context:** the owner found the menu and Home too busy: "This isn't a dashboard." They chose from concept screens, approved the design and the Figma screens, then asked for the build.
+- **Decision (owner):** Home is concept A, the face-off ("this deck versus that deck", one Play button), with B's layout, a large Leader beside a list, for changing the deck or the opponent. The menu is Play, Decks and Learn, with My games and a gear on the right. Meta and Cards are tabs of Decks. Design: `docs/superpowers/specs/2026-12-28-menu-and-home-design.md`.
+- **Decision, one screen:** `/` and `/play` are the same face-off. The setup flow stays for Watch only. An address with `start=1` still starts by itself.
+- **Decision, no main deck:** the deck last picked on Home is your deck everywhere; the old main deck is its first value. A star makes a favorite, and favorites lead the list. The picker in Settings is gone.
+- **Decision, Reviews is My games:** the last games with their turning points, what to work on, and links to every game and to progress. `/reviews?all=1` is the old table, and `/progress` is unchanged.
+- **Decision, Friends:** no menu item; a device that joined a group finds "Play a friend" under Other ways to play.
+- **Decision, size:** the face-off and the game's opening load on their own, to keep the Play route under its 227 KB cap.
+- **Dropped:** sort, color filter and arrow keys among Meta's tiles (it is a table of 14 rows now), and Home's row of links.
 - **Rejected:** B alone (the matchup is not the picture), C (a row of decks under each side: busier, and it shows only a handful).
 
 ## 2026-12-28 — Four browser tests that failed at random, each for its own reason

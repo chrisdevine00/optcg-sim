@@ -32,6 +32,7 @@ export function PreviewButton({
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
   if (!deck) return null;
+  const name = `${label}${where ? ` (${where})` : ''}: ${deckTitle(deck)}`;
   const close = () => {
     setOpen(false);
     btn.current?.focus();
@@ -43,11 +44,18 @@ export function PreviewButton({
         type="button"
         className={className}
         aria-haspopup="dialog"
-        aria-label={`${label}${where ? ` (${where})` : ''}: ${deckTitle(deck)}`}
+        aria-label={children ? undefined : name}
         data-testid="deck-preview-open"
         onClick={() => setOpen(true)}
       >
-        {children ?? label}
+        {children ? (
+          <>
+            <span className="sr-only">{name}</span>
+            <span aria-hidden="true">{children}</span>
+          </>
+        ) : (
+          label
+        )}
       </button>
       {/* In the page body, not beside the button: the button may sit in a paragraph or a table cell. */}
       {open &&

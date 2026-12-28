@@ -32,9 +32,9 @@ test.describe('board states', () => {
   test('setup, mulligan, main, inspector and dialogs', async ({ page }, info) => {
     await serveArt(page);
     await page.goto('./play?p1=OP17-039-rocks%231&seed=42&first=me&opp=rookie');
-    await expect(page.getByRole('heading', { name: 'New game' })).toBeVisible();
+    await expect(page.getByTestId('play')).toBeEnabled({ timeout: 20_000 });
     await check(page, info, 'setup');
-    await page.getByRole('button', { name: 'Start game' }).click();
+    await page.getByTestId('play').click();
     expect(await nextDecision(page)).toBe('chooseFirst');
     await check(page, info, 'choose-first');
     await page.locator('#first-btn').click();

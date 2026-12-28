@@ -171,6 +171,7 @@ a.meta-src:hover {
   white-space: nowrap;
 }
 .meta-scroll {
+  position: relative; /* holds the hidden labels in its cells */
   overflow-x: auto;
   max-width: 100%;
   margin: var(--space-2) 0 var(--space-4);

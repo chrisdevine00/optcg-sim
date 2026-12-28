@@ -232,8 +232,8 @@ const THE_MAT: NonNullable<AuditEntry['known']> = [
 ];
 
 export const AUDIT_ROUTES: AuditEntry[] = [
-  { name: 'home', path: '/', heading: 'OPTCG Sim' },
-  { name: 'play-setup', path: '/play', heading: 'New game' },
+  { name: 'home', path: '/', heading: /./ },
+  { name: 'play-setup', path: '/play', heading: / against / },
   {
     name: 'board-explore',
     path: '/play',

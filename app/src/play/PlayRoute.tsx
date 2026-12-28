@@ -17,8 +17,6 @@ import { navigate } from '../router.tsx';
 import { GameController, type GameConfig, type Speed } from './game/controller.ts';
 import { Game } from './game/Game.tsx';
 import { loadMatAhead } from './mat/loadMat.ts';
-import { FaceOff } from './faceoff/FaceOff.tsx';
-import { opening } from './faceoff/model.ts';
 import { getHome } from '../decks/homeDeck.ts';
 import { hasReady, takeReady, vsOver } from './handoff.ts';
 import { fromUrl, type SetupChoice } from './setup/choice.ts';
@@ -36,6 +34,9 @@ import './play.css';
 const ReviewScreen = lazy(() =>
   import('./review/ReviewFlow.tsx').then((m) => ({ default: m.ReviewScreen })),
 );
+
+// The face-off comes from Home already read, or is asked for here: a board does not wait for it.
+const FaceOff = lazy(() => import('./faceoff/FaceOff.tsx').then((m) => ({ default: m.FaceOff })));
 
 loadMatAhead();
 
@@ -261,19 +262,29 @@ export default function PlayRoute() {
         setTaking(false);
         made.ctl.start();
       } else if (url.start) {
-        const o = opening(url, getHome());
-        begin({
-          first: 'roll',
-          names: ['Player 1', 'Player 2'],
-          autoSkip: true,
-          alwaysSkip: false,
-          speed: 1,
-          seed: undefined,
-          ...url,
-          myDeck: o.myDeck,
-          theirDeck: o.theirDeck!,
-          opponent: o.hot ? 'hotseat' : o.tier,
-        });
+        setLoading(true);
+        import('./faceoff/model.ts').then(
+          ({ opening }) => {
+            if (!here.current) return;
+            const o = opening(url, getHome());
+            begin({
+              first: 'roll',
+              names: ['Player 1', 'Player 2'],
+              autoSkip: true,
+              alwaysSkip: false,
+              speed: 1,
+              seed: undefined,
+              ...url,
+              myDeck: o.myDeck,
+              theirDeck: o.theirDeck!,
+              opponent: o.hot ? 'hotseat' : o.tier,
+            });
+          },
+          (e: unknown) => {
+            setError(e instanceof Error ? e.message : String(e));
+            setLoading(false);
+          },
+        );
       }
     }
     return () => {
@@ -391,7 +402,9 @@ export default function PlayRoute() {
         Skip to content
       </a>
       <Header />
-      <FaceOff onStart={(c) => begin(c, true)} starting={loading} error={error} />
+      <Suspense fallback={<main className="fo" id="main" aria-busy="true" />}>
+        <FaceOff onStart={(c) => begin(c, true)} starting={loading} error={error} />
+      </Suspense>
       <Footer />
     </div>
   );

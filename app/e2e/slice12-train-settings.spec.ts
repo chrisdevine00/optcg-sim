@@ -13,18 +13,18 @@ const answered = (page: Page) =>
       localStorage.setItem('optcg.welcome.v1', JSON.stringify('know-rules'));
   });
 
-test('Train from Home: the app shows where you are, and a hard matchup is one click away', async ({
+test('Train from Decks: the app shows where you are, and a hard matchup is one click away', async ({
   page,
 }, info) => {
   await serveArt(page);
   await answered(page);
-  await page.goto('./');
-  await page.getByTestId('home-main').getByRole('link', { name: 'Train this deck' }).click();
+  await page.goto('./decks');
+  await page.getByRole('link', { name: 'Matchup plans: Franky · Standard', exact: true }).click();
   await expect(page).toHaveURL(/\/train\/franky-base$/);
-  // Where you are: the nav keeps Play current, and the page says Home › Train › this deck.
+  // Where you are: the nav keeps Decks current, and the page says Home › Train › this deck.
   await expect(
     page.getByRole('navigation', { name: 'Main' }).locator('[aria-current="page"]'),
-  ).toHaveText('Play');
+  ).toHaveText('Decks');
   const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
   await expect(crumbs.getByRole('link', { name: 'Home' })).toBeVisible();
   await expect(crumbs.getByRole('link', { name: 'Train' })).toHaveAttribute('href', /\/train$/);
@@ -78,7 +78,6 @@ test('Settings: Hands-on table comes first, with sections to jump to and a reaso
     'Playing',
     'Look',
     'Coach',
-    'Main deck',
     'Your data',
     'About',
   ]);
@@ -94,7 +93,6 @@ test('Settings: Hands-on table comes first, with sections to jump to and a reaso
     'set-fx-hint',
     'set-hints-hint',
     'set-backs-hint',
-    'set-main-hint',
   ])
     await expect(page.locator(`#${id}`)).not.toBeEmpty();
   // The marks are 20 px and drawn in the text color, not the browser's dark default.

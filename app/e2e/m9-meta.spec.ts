@@ -1,5 +1,5 @@
 /**
- * M9 WP1: the Meta Explorer by keyboard and axe: tiles (arrows, Enter, M), a guide (sources, our
+ * M9 WP1: Meta by keyboard and axe: the decks by share (M opens the grid), a guide (sources, our
  * reasoning, chips that open the Inspector, Play links), and the matchup grid (arrows, Enter opens
  * the details, Esc closes and returns focus, Play this matchup). axe runs on each screen.
  */
@@ -11,61 +11,50 @@ test.beforeEach(async ({ page }) => {
   await noArt(page);
 });
 
-test('the tiles: header, sort, arrows, Enter opens a guide, M opens the grid', async ({
+test('the decks by share: links to the guide and a game, how it is counted, M opens the grid', async ({
   page,
 }, info) => {
-  // The planted lists are from October: a fixed day keeps them inside the 60 days the tile calls
-  // current (the test began failing on 2026-12-13, when the real date passed that).
-  await page.clock.setFixedTime(new Date('2026-11-30T12:00:00Z'));
   await page.goto('meta');
-  await expect(page.getByRole('heading', { level: 1, name: 'Meta Explorer' })).toBeFocused();
+  await expect(page.getByRole('heading', { level: 1, name: 'Meta' })).toBeFocused();
+  await expect(page.getByText('14 decks, by share of tournament lists.')).toBeVisible();
+  const rows = page.locator('.meta-decks tbody tr');
+  await expect(rows).toHaveCount(14);
+  const shares = (await rows.locator('td.num').allTextContents()).map(parseFloat);
+  expect(shares).toEqual([...shares].sort((a, b) => b - a));
+  const rocks = rows.first();
+  await expect(rocks.getByRole('rowheader')).toHaveText('Rocks.D.Xebec');
+  await expect(rocks).toContainText('Blue');
+  await expect(rocks).toContainText('11.2%');
+  await expect(rocks).toContainText('Not played yet');
+  await expect(rocks.getByRole('link', { name: /^Play against it/ })).toHaveAttribute(
+    'href',
+    /\/play\?p2=OP17-039-rocks%231$/,
+  );
+  await page.getByText('How this is counted').click();
   await expect(
     page.getByText('English Standard · as of 2026-10-28 · 33 online events, 30 Jul to 28 Oct'),
   ).toBeVisible();
-  const tiles = page.getByRole('list', { name: 'Archetypes' }).getByRole('listitem');
-  await expect(tiles).toHaveCount(14);
-  const rocks = page.getByRole('link', {
-    name: 'Rocks.D.Xebec, Blue, tier S on opmetagame, 11.2% of lists, 16.1% since the ban. Guide and 3 lists.',
-  });
-  await expect(rocks).toBeVisible();
-  await expect(page.getByText('Lists: 8 to 13 Oct').first()).toBeVisible();
-  await expect(page.getByText('Luffy (Black)').first()).toBeVisible();
-  await axe(page, info, 'tiles');
-
-  // One tab stop in the list; arrows move across it.
-  await rocks.focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(tiles.nth(1).getByRole('link')).toBeFocused();
-  await page.keyboard.press('ArrowLeft');
-  await expect(rocks).toBeFocused();
-  await page.keyboard.press('ArrowDown');
-  await expect(tiles.nth(1).getByRole('link')).not.toBeFocused();
-  await page.keyboard.press('Home');
-  await expect(rocks).toBeFocused();
-
-  await page.getByLabel('Color', { exact: true }).selectOption('Blue');
-  await expect(tiles).toHaveCount(2);
-  await page.getByLabel('Color', { exact: true }).selectOption('');
-  await page.getByLabel('Sort by', { exact: true }).selectOption('name');
-  await expect(tiles.first()).toContainText('Boa Hancock');
-
-  await page.getByLabel('Sort by', { exact: true }).selectOption('share');
-  await page.getByRole('link', { name: /^Rocks\.D\.Xebec, Blue/ }).focus();
-  await page.keyboard.press('Enter');
+  await axe(page, info, 'meta-decks');
+  await rocks.getByRole('link', { name: /^Guide/ }).click();
   await expect(page).toHaveURL(/\/meta\/OP17-039$/);
 
   await page.goto('meta');
-  await expect(page.getByRole('heading', { level: 1, name: 'Meta Explorer' })).toBeFocused();
+  await expect(page.getByRole('heading', { level: 1, name: 'Meta' })).toBeFocused();
   await page.keyboard.press('m');
   await expect(page).toHaveURL(/\/meta\/matchups$/);
 });
 
 test('a guide: sources, our reasoning, chips, play links', async ({ page }, info) => {
+  // A fixed day keeps the lists inside the 60 days the guide calls current.
+  await page.clock.setFixedTime(new Date('2026-11-30T12:00:00Z'));
   await page.goto('meta/OP17-039');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Rocks.D.Xebec (Blue) archetype guide' }),
   ).toBeFocused();
   await expect(page.getByText('as of 2026-10-28 · confidence: medium').first()).toBeVisible();
+  await expect(page.getByTestId('guide-facts')).toHaveText(
+    /^Tier S \(opmetagame\) · 11\.2% of lists, 16\.1% since the ban · Lists: 8 to 13 Oct · \d+ of \d+ cards automated$/,
+  );
   for (const h of [
     'What the deck is trying to do',
     'Game plan by turn',
@@ -180,7 +169,7 @@ test('every guide passes axe, and the tiles and grid again with it', async ({ pa
     await axe(page, info, `guide-${id}`, true);
   }
   await page.goto('meta');
-  await expect(page.getByRole('heading', { level: 1, name: 'Meta Explorer' })).toBeFocused();
+  await expect(page.getByRole('heading', { level: 1, name: 'Meta' })).toBeFocused();
   await axe(page, info, 'tiles-all', true);
   await page.goto('meta/matchups');
   await expect(page.getByRole('heading', { level: 1, name: 'Matchup grid' })).toBeFocused();

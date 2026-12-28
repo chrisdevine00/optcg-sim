@@ -65,7 +65,7 @@ test.describe('M6: deck builder', () => {
     await expect(page.getByRole('button', { name: 'Import 4 cards' })).toBeEnabled();
   });
 
-  test('a fifth copy fails with its rule; Play is blocked with the reason, and Setup agrees', async ({
+  test('a fifth copy fails with its rule; Play is blocked with the reason, and the face-off agrees', async ({
     page,
   }) => {
     await importDeck(page, ROCKS);
@@ -81,14 +81,20 @@ test.describe('M6: deck builder', () => {
       'true',
     );
     await expect(page.locator('.foot-why')).toContainText('Fix 2 problems first');
-    // The deck is saved: it survives a reload, and Setup refuses to start with it.
+    // The deck is saved: it survives a reload, and the face-off refuses to start with it.
     const url = page.url();
     await page.reload();
     await expect(page.getByLabel('Deck checks').locator('li.fail')).toHaveCount(2);
     const id = url.split('/decks/')[1]!;
     await page.goto(`./play?p1=saved:${id}&opp=rookie`);
-    await expect(page.getByTestId('deck-problems-mine')).toContainText('5 copies of OP17-040');
-    await expect(page.getByRole('button', { name: 'Start game' })).toBeDisabled();
+    await expect(page.getByTestId('deck-problems-mine')).toHaveText(
+      '51 cards: the deck needs exactly 50 (remove 1). And 1 more.',
+    );
+    await expect(page.getByRole('link', { name: 'Fix it' })).toHaveAttribute(
+      'href',
+      new RegExp(`/decks/${id}$`),
+    );
+    await expect(page.getByTestId('play')).toBeDisabled();
   });
 
   test('keyboard: / focuses search; + and − on a card change its copies', async ({ page }) => {
@@ -110,12 +116,8 @@ test.describe('M6: deck builder', () => {
     test.setTimeout(90_000);
     await importDeck(page, ROCKS);
     await page.getByRole('link', { name: 'Play with this deck' }).click();
-    await page.getByRole('button', { name: 'Change: Your deck' }).click();
-    await expect(page.locator('select[name="mine-archetype"]')).toHaveValue('saved');
-    await page.getByRole('button', { name: 'Opponent', exact: true }).click();
-    await page.getByLabel('Rookie AI').check();
-    await page.getByRole('button', { name: 'Skip to the summary' }).click();
-    await page.getByRole('button', { name: 'Start game' }).click();
+    await expect(page.getByTestId('side-mine')).toHaveAttribute('data-deck', /^saved:/);
+    await page.getByTestId('play').click();
     await expect(page.locator('#decision')).toBeVisible({ timeout: 20_000 });
   });
 
@@ -164,7 +166,7 @@ test.describe('M6: deck builder', () => {
 
     test('M6-1: a deck saved in another tab survives an edit here', async ({ page, context }) => {
       await page.goto('./play');
-      await expect(page.locator('h1')).toHaveText('New game');
+      await expect(page.getByRole('heading', { level: 1, name: / against / })).toBeAttached();
       const other = await context.newPage();
       await serveArt(other);
       await importDeck(other, ROCKS);
@@ -194,25 +196,32 @@ test.describe('M6: deck builder', () => {
     });
 
     test('M6-4: a saved deck with an unknown card cannot start, and says why', async ({ page }) => {
-      await page.addInitScript(() =>
-        localStorage.setItem(
-          'optcg.decks.v1',
-          JSON.stringify([
-            {
-              id: 'saved:bad',
-              name: 'Typo deck',
-              leader: 'OP17-039',
-              main: [...Array(49).fill('OP17-040'), 'OP99-001'],
-              format: 'standard',
-              art: {},
-              updatedAt: '2026-11-23T00:00:00Z',
-            },
-          ]),
-        ),
+      // A legal deck, but for one number that no card has.
+      const main = ROCKS.split('\n')
+        .slice(1)
+        .flatMap((l) => Array<string>(Number(l[0])).fill(l.slice(2)));
+      main[0] = 'OP99-001';
+      await page.addInitScript(
+        (main) =>
+          localStorage.setItem(
+            'optcg.decks.v1',
+            JSON.stringify([
+              {
+                id: 'saved:bad',
+                name: 'Typo deck',
+                leader: 'OP17-039',
+                main,
+                format: 'standard',
+                art: {},
+                updatedAt: '2026-11-23T00:00:00Z',
+              },
+            ]),
+          ),
+        main,
       );
       await page.goto('./play?p1=saved:bad&opp=rookie');
       await expect(page.getByTestId('deck-problems-mine')).toContainText('Unknown card OP99-001');
-      await expect(page.getByRole('button', { name: 'Start game' })).toBeDisabled();
+      await expect(page.getByTestId('play')).toBeDisabled();
     });
 
     test('M6-13: delete asks inline; Keep it and Esc return focus; Delete deck removes it', async ({
@@ -230,7 +239,8 @@ test.describe('M6: deck builder', () => {
       await page.getByRole('button', { name: 'Delete', exact: true }).click();
       await page.getByRole('button', { name: 'Delete deck' }).click();
       await expect(page).toHaveURL(/\/decks$/);
-      await expect(page.getByText('No saved decks yet.')).toBeVisible();
+      await expect(page.locator('.deck-tile').first()).toBeVisible();
+      await expect(page.locator('.deck-card')).toHaveCount(0);
     });
   });
 });

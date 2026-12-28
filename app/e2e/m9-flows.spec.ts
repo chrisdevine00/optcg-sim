@@ -306,9 +306,7 @@ test.describe('a puzzle from a planted review', () => {
 // Meta, rules, tutorial
 // ---------------------------------------------------------------------------------------------
 
-test('Play this matchup opens the setup with both decks and starts the game', async ({
-  page,
-}, info) => {
+test('Play this matchup opens Play with both decks and starts the game', async ({ page }, info) => {
   await serveArt(page);
   await page.goto('meta/matchups');
   await expect(page.getByRole('heading', { level: 1, name: 'Matchup grid' })).toBeFocused();
@@ -318,11 +316,11 @@ test('Play this matchup opens the setup with both decks and starts the game', as
   await expect(page).toHaveURL(/\/play\?p1=OP17-039-rocks%231&p2=OP09-062-nico-robin%231$/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await axe(page, info, 'matchup-setup');
-  await page.getByRole('button', { name: 'Change: Opponent’s deck' }).click();
-  await expect(page.getByText(/^50 cards · Nico Robin · .+ · source decklist$/)).toBeVisible();
-  await axe(page, info, 'matchup-setup-deck');
-  await page.getByRole('button', { name: 'Skip to the summary' }).click();
-  await page.getByRole('button', { name: 'Start game' }).click();
+  await expect(page.getByTestId('side-theirs')).toHaveAttribute(
+    'data-deck',
+    'OP09-062-nico-robin#1',
+  );
+  await page.getByTestId('play').click();
   await expect(page.locator('#decision')).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole('main')).toBeVisible();
 });
