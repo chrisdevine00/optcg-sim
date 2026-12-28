@@ -1058,6 +1058,7 @@
     }
   ],
   "gaps": [
+    "EB-06 (preview cards, 2026-12-24): no block is printed on anything readable yet, so its Standard legality is unknown until the official card list shows it.",
     "topics/013.php says booster packs 1 to 4 are block 1, 5 to 8 block 2, \"and so on\", but the printed icons do not follow that past OP-12: OP-13 to OP-15 are block 4 and OP-16 and OP-17 are block 5 (official series pages; Limitless agrees for every meta card). This file uses the printed icons for every booster. rulings.md RL-37 applies the formula to OP15-096; that still gives 4, which matches.",
     "Starter decks ST-08, ST-22 to ST-25, ST-28, ST-33, ST-35 and ST-36 and EB-05 were cited from Limitless card pages on 2026-11-24 (one card per product; every printing of a product is assumed to carry the product block, as for the others).",
     "Promotion cards (P-xxx) have no product block: each promo carries its own printed block. P-088 and P-093 carry theirs in a verified override; since 2026-12-15 the others take the block their own Limitless card page prints (read by cards:update). The event Leaders P-700, P-800 and P-900 print none and stay \"unknown\".",

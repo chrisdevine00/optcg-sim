@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # update-pr.sh <branch> <title> <body-file> <paths...>
 # Commits <paths> to <branch> (from the current main) and opens or updates its PR; used by update.yml.
-# If the repository does not allow Actions to create PRs, the branch is still pushed and the run
-# summary gives the link to open the PR by hand.
+# If the repository does not allow Actions to create PRs, the branch is still pushed, the run
+# summary gives the link to open the PR by hand, and the run fails so it is noticed.
 set -euo pipefail
 branch=$1 title=$2 body=$3
 shift 3
@@ -34,4 +34,5 @@ elif ! gh pr create --base main --head "$branch" --title "$title $(date -u +%F)"
     echo
     cat "$body"
   } >> "$GITHUB_STEP_SUMMARY"
+  exit 1
 fi
