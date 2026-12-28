@@ -416,6 +416,7 @@ export class GameController {
       stage: (a) => this.stage(a),
       profileChanged: () => this.blunder?.sync(),
       ownDeck: config.myDeck ?? [],
+      budgets: config.aiBudgets,
       makePort: (init, game) =>
         config.coachPort ? config.coachPort(init, game) : new AiClient(init, game),
     });

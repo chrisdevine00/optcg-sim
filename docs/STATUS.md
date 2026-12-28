@@ -5,6 +5,14 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
+## Browser tests that failed at random (2026-12-28, on `claude/flaky-tests-standalone`, in a pull request)
+
+`blunder`, `m9-progress` "Mark as read", `hidden-differential` and `dice` "a turned tablet" (DECISIONS 2026-12-28). In the game, only the coach changed, and only for games that ask for searches that are the same on every machine (the tests').
+
+**Open:**
+- [ ] Merge, once GitHub's checks pass.
+- [ ] The tests that drag by finger (`drag-feel`, `playmat`) are on `claude/mystifying-yonath-7672e9`.
+
 ## Friend play's server tests on slow machines (2026-12-28, on `main`; the longer wait in a pull request)
 
 Three tests failed now and then on CI, and a failure on `main` holds up the deploy. All three, and two more found under load, were faults of the tests; nothing in `server/src` changed (DECISIONS 2026-12-28).
