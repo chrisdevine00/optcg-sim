@@ -68,8 +68,9 @@ test('a lesson with nothing to play: Mark as read by keyboard, read in the hub a
   page,
 }, info) => {
   await page.goto('learn/L13-turn-order');
-  const title = (await page.getByRole('heading', { level: 1 }).textContent())!;
-  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  // By name: while the saved data opens, the page's heading is "Lesson" (StoreGate.tsx).
+  const title = 'Turn order';
+  await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeFocused();
   const mark = page.getByRole('button', { name: 'Mark as read' });
   await mark.focus();
   await page.keyboard.press('Enter');
