@@ -27,7 +27,7 @@ import { FakeSocket } from './fake-socket.ts';
 
 export const SEATS = ['p1', 'p2'] as const;
 export const other = (p: PlayerId): PlayerId => (p === 'p1' ? 'p2' : 'p1');
-const HUMANS = { p1: 'human', p2: 'human' } as const;
+export const HUMANS = { p1: 'human', p2: 'human' } as const;
 export const NAMES = { p1: 'Ana', p2: 'Ben' } as const;
 export const HELLO = {
   t: 'hello',

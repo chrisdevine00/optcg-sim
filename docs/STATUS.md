@@ -5,6 +5,57 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
+## Friend play's server tests on slow machines (2026-12-28, on `claude/adoring-agnesi-da27ca`, PR open)
+
+Three tests failed now and then on CI, and a failure on `main` holds up the deploy. All three, and a fourth found under load, were faults of the tests; nothing in `server/src` changed (DECISIONS 2026-12-28).
+
+**Checked:** each of the three failures reproduced (the first in a neighboring test, by the same cause); then `npm run test:server` on the merged code, 30 runs of 30 passed (240 tests each), six of them slowed to 150 to 194 seconds, where CI's slowest took 111. Lint and type check clean. **Known limit:** three suites at once on a Mac's slow cores alone (about 490 seconds a run) still run into the 30 and 180 second limits of the longest tests; CI is at least four times faster than that.
+
+**Open:**
+- [ ] Owner: merge the pull request.
+
+## The dice roll for first player (2026-12-27, on `claude/dice-roll-6c8a4d`, PR open)
+
+A new game opens with a roll of 3D dice on the mat; the winner chooses first or second, then hands are drawn (DECISIONS 2026-12-27). Research: `docs/research/first-player-roll.md`; design: `docs/superpowers/specs/2026-12-27-dice-roll-design.md`.
+
+**Built:** the `roll` decision (`GameSetup.dice`) in the engine; the die (`scripts/make-die.py`, Blender) and its throws (`app/src/play/dice/`); the roll in games against the AI, on one device and between friends (`PROTOCOL` 3); flat dice without 3D or with reduced motion; the moments a sound can use (`dice/moments.ts`).
+
+**Checked:** before the last merge of `main`: the engine suite, 46,101 passed; the 720p browser suite with the keyboard project, 618 passed. After it: the server suite, 248 passed; app, AI and rules unit tests, 3,047 passed; the dice, mat and Setup browser specs, 85 passed; the two-player tests on the real server program, 4 of 4; WebKit at iPad sizes. Watched frame by frame at phone, iPad (both ways up), desktop and side panel sizes, and in real Safari on an iPhone 17 Pro in the iOS Simulator. **Not checked:** a real iPhone or iPad, Safari on an iPad Simulator (this session had no access to one), VoiceOver.
+
+**Checked with sound effects merged in (2026-12-28):** the dice, intro and sound browser specs together at 720p and 1080p, 55 passed; two players on the real server program, 4 of 4; the server suite, 248 passed; the app's unit tests and the wider browser specs. The Play route is 225.9 KB of 227. On a Mac with its lid closed the sound specs need Chrome's `--disable-audio-output`: the sleeping sound hardware stops the audio clock.
+
+**Open:**
+- [ ] The owner's go-live. The app and the friends server go out together: a friend game open during the deploy asks to reload.
+- [ ] The owner's look on a real iPad and iPhone.
+- [ ] The intro test on GitHub's machine: the page stood still while the dice's scene was built (DECISIONS 2026-12-28). Building it now takes half as long, and a roll no longer plays in slow motion on a slow machine; only a run on GitHub can show that this is enough.
+- [ ] Sounds for the dice, if the owner wants them (`dice/moments.ts` has the moments). Sound effects are merged into this branch, and the dice are silent.
+
+## Sound effects (2026-12-27, on `claude/sound-effects-bfc0a2`, in a pull request)
+
+Seventeen short sounds made in code, for games on both boards, Watch, friend games, lessons and drills, with a switch in Settings and in the game menu. Off until turned on. Design: `docs/design/sound.md` (DECISIONS 2026-12-27).
+
+**Checked:** the sounds measured (length, peak, loudness, no clipping); unit tests for which event makes which sound, the switch, bursts, and audio blocked; browser specs on both boards and in a lesson (`sound.spec.ts`), 254 existing ones that the change could touch, and the 57 of the friend pages. Types, lint and the full build pass (Play 226.3 KB of 227 with `main` merged), and so do CI's own selection of unit tests (18,828) and all of the app's (1,971). In Safari in the iOS Simulator (iPhone 17 Pro): the switch and its sample, a turn against the AI, Rewind, going to the background and back, and turning it off, with the level Safari's own audio engine gave out read off as designed.
+
+The Linux reference pictures of Settings were made again and read (run 52234497289).
+
+**Not checked:** the per-card rules tests, which CI leaves to the nightly run (no card or engine file changed). Nobody has listened yet: the sounds were judged by measurement only. A real iPhone or iPad (its silent switch, the player's own music, the speaker) and VoiceOver with sound on.
+
+**Open:**
+- [ ] The owner listens and says what to change. (Sound starts off: decided by the owner.)
+- [ ] Merge, on the owner's yes.
+
+## Card update workflow (2026-12-24, in a pull request)
+
+Design: `docs/superpowers/specs/2026-12-24-card-update-workflow-design.md`; plan: `docs/superpowers/plans/2026-12-24-card-update-workflow.md`; runbook: `docs/runbooks/card-preview.md`.
+
+**Built:** release calendar, preview cards, the release-day gate with "Allow preview cards", guards on the data job (now Mondays and Thursdays), the watchdog.
+
+**Open:**
+- [x] The EB-06 trial (`docs/research/eb06-preview-trial.md`): 3 cards in, scripted and tested.
+- [ ] Owner: merge the pull request.
+- [ ] Owner: allow Actions to create pull requests (Settings, Actions, General).
+- [ ] Owner: the two scheduled Claude tasks and the sites they may reach (runbook).
+
 ## Training on the mat (2026-12-27, on `claude/training-redesign-673f83`, PR open)
 
 The tutorial, lessons, drills, deck lines and "Show me" are played on the mat, with a guide beside or above it (DECISIONS 2026-12-27). Design: `docs/superpowers/specs/2026-12-27-training-on-the-mat-design.md`; plan: `docs/superpowers/plans/2026-12-27-training-on-the-mat.md`.
@@ -25,7 +76,7 @@ Merged with chrisdevine00/optcg-sim#4. Its first deploy failed on the Play route
 
 The mat drawn again from the owner's design round: one bar between the two sides, everything else is cards. Design: `docs/superpowers/specs/2026-12-26-playmat-redesign-design.md`; plan: `docs/superpowers/plans/2026-12-26-playmat-redesign.md`. It replaces the plate, the sheet and the floating prompts described in the next section.
 
-**Built:** the mat upright, sideways, on a phone and on a desktop (`board/matLayout.ts`); the bar (`mat/MatBar.tsx`, `barContent.tsx`); drag to play, give DON!! and attack; the attack line; the ending screen; the trays for a trash and for cards to choose. In games a window too small for the side panel (a phone) always has the mat. Desktops with a mouse keep the side panel by default, with the switch in the menu.
+**Built:** the mat upright, sideways, on a phone and on a desktop (`board/matLayout.ts`); the bar (`mat/MatBar.tsx`, `barContent.tsx`); drag to play, give DON!! and attack; the attack line; the ending screen; the trays for a trash and for cards to choose. In games a window too small for the side panel (a phone) always has the mat. Every device starts games on the mat (owner, 2026-12-27); the side panel, with the coach, is one switch away in the menu.
 
 **Project-wide:** black instead of navy, Phosphor icons, thinner outlines (1.5 px playable, 2.5 px selected), outlined buttons for deciding and gold for going on, the numbered cost die, frost on cards that do not refresh, three dots for the menu, the attack line, the ending screen.
 
@@ -67,10 +118,10 @@ A game screen with no side panel, for touch play on an iPad (DECISIONS 2026-12-2
 - Normal layout: in Watch stopped move by move, flagging a decision pauses it, and Next move, Play and `.` then do nothing until `K` or Resume.
 - The mat: a card's action bar is 12 px taller, for a finger, and covers a little more of its neighbors. A board full of Characters was not tried with every prompt.
 
-## Wrong printing pictures (2026-12-27, PR 6 and a third PR open)
+## Wrong printing pictures (2026-12-28, PR 10 open)
 
 - PR 3 (merged): the Manga printings of OP18-031 and OP09-078 load their Limitless scans through an `artworks` override. The second PR does the same for 54 more printings, each compared by eye (DECISIONS 2026-12-27).
-- Third PR (contains PR 6): every other printing compared with its card's Limitless scans. Eight more pictures fixed, and Buggy's Manga OP09-051_p2 moved off Zoro-Juurou OP05-067.
+- PR 10: every other printing compared with its card's Limitless scans. Eight more pictures fixed, and Buggy's Manga OP09-051_p2 moved off Zoro-Juurou OP05-067.
 - Open: the 14 unclear groups, 15 printings whose optcgapi file is a placeholder, and SP Gold Shanks (OP-13), which we do not list. All in `docs/research/identical-printing-art.md`.
 
 ## Live fixes (2026-12-23)

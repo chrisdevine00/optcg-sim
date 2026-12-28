@@ -16,6 +16,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isReleased, todayUtc, type Calendar, type Product } from '../src/release.ts';
 import type { Block, Card, Manifest, SetFile, SetSummary } from '../src/schema.ts';
 import { blockOf, extraLegality, standardLegality, type StandardFormat } from '../src/format.ts';
 import { validateCard } from '../src/validate.ts';
@@ -31,10 +32,13 @@ import {
   withoutArtOverrides,
   type Override,
 } from './overrides.ts';
+import { guard, type Guarded } from './guard.ts';
+import { applyPreviews, dateCards, dropPlaceholder, loadPreviews } from './preview.ts';
 import {
   API_BASE,
   LIMITLESS_BASE,
   loadLimitless,
+  limitlessProducts,
   loadLimitlessCards,
   loadPrints,
   loadSources,
@@ -62,13 +66,14 @@ const KIND: Record<string, SetSummary['kind']> = {
   ST: 'starter',
   EB: 'extra',
   PRB: 'premium',
+  PEB: 'extra',
   P: 'promo',
 };
 
 /** Sort key so OP-17 is newer than OP-09, and boosters order before starters. */
 export function setOrder(code: string): number {
   const m = /^([A-Z]+)-?(\d*)$/.exec(code)!;
-  const kinds = ['OP', 'EB', 'PRB', 'ST', 'P'];
+  const kinds = ['OP', 'EB', 'PEB', 'PRB', 'ST', 'P'];
   return kinds.indexOf(m[1]!) * 1000 + Number(m[2] || 0);
 }
 
@@ -78,6 +83,9 @@ export interface PipelineResult {
   warnings: string[];
   summary: Record<string, number>;
   setNames: Map<string, string>;
+  products: Product[];
+  /** Sources that could not be read (guarded runs). */
+  down: string[];
   fetched: string[];
   printingCount: number;
   fmt: StandardFormat;
@@ -128,13 +136,28 @@ export async function pipeline(opts: {
   refresh: boolean;
   log: (s: string) => void;
   skipOverrides?: Set<string>;
+  /** The scheduled job: a source that is down is a warning, not the end of the run. */
+  tolerant?: boolean;
 }): Promise<PipelineResult> {
   const { log } = opts;
+  const down: string[] = [];
+  const attempt = async <T>(what: string, load: () => Promise<T>, empty: T): Promise<T> => {
+    try {
+      return await load();
+    } catch (e) {
+      if (!opts.tolerant) throw e;
+      down.push(`${what}: ${e instanceof Error ? e.message : String(e)}`);
+      log(`SOURCE DOWN: ${down.at(-1)!}`);
+      return empty;
+    }
+  };
   const sources = await loadSources({
     cacheDir: join(ROOT, '.cache/cards'),
     seedDir: join(ROOT, '.cache/track-b/raw'),
     refresh: opts.refresh,
     log,
+    tolerant: opts.tolerant,
+    onDown: (d) => down.push(d),
   });
   const rows: SourcedRow[] = sources.flatMap((s) =>
     s.rows.map((r) => ({ ...r, file: s.file, fetchedAt: s.fetchedAt })),
@@ -142,18 +165,28 @@ export async function pipeline(opts: {
   log(`${rows.length} upstream rows from ${sources.map((s) => s.url).join(', ')}`);
 
   const cache = { cacheDir: join(ROOT, '.cache/cards'), refresh: opts.refresh, log };
-  const limitless = await loadLimitless(cache);
-  const prints = await loadPrints(cache);
+  const { products } = JSON.parse(readFileSync(join(CARDS, 'releases.json'), 'utf8')) as Calendar;
+  const limitless: LimitlessSource[] = [];
+  for (const one of limitlessProducts(products))
+    limitless.push(
+      ...(await attempt(one.code, () => loadLimitless({ ...cache, products: [one] }), [])),
+    );
+  const prints = await attempt('printings', () => loadPrints(cache), new Map());
   // Promo cards no optcgapi file has at all: their own Limitless pages.
   const known = new Set([
     ...rows.map(cardIdOf),
     ...limitless.flatMap((p) => p.cards.map((c) => c.id)),
   ]);
   const promos = [...prints.keys()].filter((id) => id.startsWith('P-') && !known.has(id)).sort();
-  if (promos.length) limitless.push(await loadLimitlessCards(cache, promos));
+  const promoSource = (ids: string[]) =>
+    attempt<LimitlessSource>('promos', () => loadLimitlessCards(cache, ids), {
+      code: 'P',
+      setUrl: `${LIMITLESS_BASE}/cards/promos`,
+      cards: [],
+    });
+  if (promos.length) limitless.push(await promoSource(promos));
   // A promo has no product to give it a block; the card's own page prints it.
-  const promoPages = await loadLimitlessCards(
-    cache,
+  const promoPages = await promoSource(
     [...prints.keys()].filter((id) => id.startsWith('P-')).sort(),
   );
   const promoBlocks = new Map(promoPages.cards.map((c) => [c.id, blockValue(c.page.block)]));
@@ -181,7 +214,7 @@ export async function pipeline(opts: {
   const overrides = loadOverrides(join(CARDS, 'overrides'));
 
   const fatals: string[] = [];
-  const warnings: string[] = [];
+  const warnings: string[] = down.map((d) => `source down: ${d}`);
   const overrideCount: Record<string, number> = {};
   const count = (k: string) => (overrideCount[k] = (overrideCount[k] ?? 0) + 1);
   for (const [id, o] of overrides) {
@@ -210,6 +243,15 @@ export async function pipeline(opts: {
       }
     }
   }
+  const records = loadPreviews(join(CARDS, 'preview'));
+  const previews = applyPreviews(asm.cards, records, products);
+  for (const d of previews.differences) warnings.push(`preview: ${d}`);
+  // A record holds the whole card, so a source row that cannot be read no longer matters.
+  for (const issue of asm.issues)
+    if (issue.level === 'fatal' && records.has(issue.id)) {
+      issue.level = 'warn';
+      issue.msg += ' (answered by preview record)';
+    }
   for (const i of asm.issues)
     (i.level === 'fatal' ? fatals : warnings).push(`${i.id}: ${i.kind}: ${i.msg}`);
 
@@ -238,6 +280,8 @@ export async function pipeline(opts: {
     fetched: sources.map((s) => s.fetchedAt),
     printingCount: asm.printingCount,
     fmt,
+    products,
+    down,
     vocab,
     issues: asm.issues,
     limitless: limitlessReport,
@@ -276,7 +320,11 @@ export function withPrintings(
     const had = prev?.get(id);
     const override = run.overrides?.get(id);
     const card: Card = {
-      ...(printingsOnly && had && !newlyVerified(had, now) ? had : now),
+      // A preview record's text is the checked one, and a retired record must take its mark with it.
+      ...(printingsOnly && had && !newlyVerified(had, now) && !had.preview && !now.preview
+        ? had
+        : now),
+      ...(now.availableFrom ? { availableFrom: now.availableFrom } : {}),
       // A block nobody had cited is new information, not a change.
       ...(had?.block === null ? { block: now.block, legality: now.legality } : {}),
       artworks: mergeArtworks(
@@ -287,6 +335,7 @@ export function withPrintings(
       ),
     };
     const r = addPrints(card, run.prints.get(id) ?? []);
+    if (now.preview || had?.preview) card.artworks = dropPlaceholder(card.artworks);
     fromLimitless += r.added.length;
     imaged += r.imaged.length;
     const art = applyArtOverrides(card, now.artworks, override);
@@ -313,7 +362,7 @@ export function formatLimitless(report: LimitlessReport[]): string {
     for (const c of differing) out.push(`    ${c.id}\n      ${c.differences.join('\n      ')}`);
     if (p.fromLimitless.length === 0)
       out.push(
-        `  ${p.code} is complete in optcgapi: settle the differences, then remove it from LIMITLESS_PRODUCTS (sources.ts).`,
+        `  ${p.code} is complete in optcgapi: settle the differences, then remove its \`limitless\` entry from cards/releases.json.`,
       );
   }
   return out.join('\n');
@@ -322,15 +371,16 @@ export function formatLimitless(report: LimitlessReport[]): string {
 async function main() {
   const args = new Set(process.argv.slice(2));
   const log = (s: string) => console.log(s);
-  const run = await pipeline({ refresh: args.has('--refresh'), log });
+  const guarding = args.has('--guard');
+  const run = await pipeline({ refresh: args.has('--refresh'), log, tolerant: guarding });
   const { warnings, summary } = run;
   const prev = readSnapshot(DATA);
   const printingsOnly = args.has('--printings');
   const full = withPrintings(prev, run, printingsOnly);
-  const { cards } = full;
+  let { cards } = full;
   warnings.push(...full.warnings);
   // Printings only: a problem in the fresh text of a card that keeps its own is not this run's.
-  const fatals = printingsOnly
+  let fatals = printingsOnly
     ? run.fatals.filter((f) => {
         const id = /^(?:invalid: )?([A-Z0-9]+-\d{3})/.exec(f)?.[1] ?? '';
         const had = prev?.get(id);
@@ -339,6 +389,30 @@ async function main() {
       })
     : run.fatals;
   fatals.push(...full.fatals);
+
+  const scripted = loadScriptIndex(join(CARDS, 'effects'));
+  let guarded: Omit<Guarded, 'cards' | 'fatals'> | null = null;
+  if (guarding && prev) {
+    const g = guard({ prev, next: cards, fatals, scripted });
+    const { cards: safe, fatals: rest, ...report } = g;
+    cards = safe;
+    fatals = rest;
+    guarded = report;
+    // A kept card still follows today's ban list and calendar.
+    dateCards(cards, run.products);
+    for (const card of cards.values())
+      card.legality = {
+        standard: standardLegality(card.id, card.block, run.fmt),
+        extra: extraLegality(card.id, run.fmt),
+      };
+    for (const [what, ids] of [
+      ['Kept as they were', g.kept],
+      ['New but unreadable, left out', g.skipped],
+      ['Scripted text held for a person', g.heldText],
+    ] as const)
+      if (ids.length) log(`${what}: ${ids.length} (${ids.slice(0, 20).join(', ')})`);
+    if (g.degraded) log(`NEW CARDS ONLY: ${g.degraded}.`);
+  }
 
   const byKind = new Map<Issue['kind'], number>();
   for (const i of run.issues) byKind.set(i.kind, (byKind.get(i.kind) ?? 0) + 1);
@@ -349,7 +423,6 @@ async function main() {
   log(`\nWarnings: ${warnings.length} (full list in .cache/cards/report.json)`);
   for (const [k, n] of byKind) log(`  ${k}: ${n}`);
 
-  const scripted = loadScriptIndex(join(CARDS, 'effects'));
   const diff = diffSnapshots(prev, cards, scripted);
   log(
     `\nDiff against the previous snapshot (${prev ? `${prev.size} cards` : 'none'}; ${scripted.size} scripted cards):`,
@@ -370,7 +443,9 @@ async function main() {
   if (run.limitless.length) log(`\nLimitless products:\n${formatLimitless(run.limitless)}`);
   // The scheduled update PR (update.yml) writes anyway and lists them: the PR's CI then fails on
   // the scripts' text hashes until each card is re-verified (ARCHITECTURE §3 "Update pipeline").
-  if (!args.has('--allow-script-changes')) fatals.push(...diff.failures);
+  // Under --guard upstream changes are already held; what is left was typed by a person, and the
+  // script's test fails until it is rewritten.
+  if (!args.has('--allow-script-changes') && !guarding) fatals.push(...diff.failures);
 
   mkdirSync(join(ROOT, '.cache/cards'), { recursive: true });
   writeFileSync(
@@ -381,6 +456,7 @@ async function main() {
         fatals,
         warnings,
         diff,
+        guarded,
         limitless: run.limitless,
         suspiciousTypes: run.vocab.suspicious(),
       },
@@ -400,7 +476,8 @@ async function main() {
     log('\nDry run: nothing written.');
     return;
   }
-  write(cards, run.setNames, run.fmt, run.fetched, printingCount, summary, run.limitless);
+  const partial = !!guarded?.degraded || run.down.length > 0;
+  write(cards, run.setNames, run.fmt, run.fetched, printingCount, summary, run.limitless, partial);
 }
 
 function write(
@@ -411,9 +488,22 @@ function write(
   printingCount: number,
   repairs: Record<string, number>,
   limitless: LimitlessReport[],
+  /** A source was down or broken: the manifest keeps what it said of the sources. */
+  partial = false,
 ) {
   const bySet = new Map<string, Card[]>();
   for (const c of cards.values()) bySet.set(c.set, [...(bySet.get(c.set) ?? []), c]);
+  // With a source down, a set keeps the name and date it had.
+  const old = existsSync(join(DATA, 'manifest.json'))
+    ? (JSON.parse(readFileSync(join(DATA, 'manifest.json'), 'utf8')) as Manifest)
+    : null;
+  const oldNames = new Map(old?.sets.map((s) => [s.code, s.name]));
+  // A product only the preview records have takes the calendar's name.
+  const calendarNames = new Map(
+    (JSON.parse(readFileSync(join(CARDS, 'releases.json'), 'utf8')) as Calendar).products.map(
+      (p) => [p.code, p.name],
+    ),
+  );
   rmSync(join(DATA, 'sets'), { recursive: true, force: true });
   mkdirSync(join(DATA, 'sets'), { recursive: true });
   const sets: SetSummary[] = [];
@@ -422,7 +512,7 @@ function write(
     const prefix = /^[A-Z]+/.exec(code)![0];
     const summary: SetSummary = {
       code,
-      name: setNames.get(code) ?? code,
+      name: setNames.get(code) ?? calendarNames.get(code) ?? oldNames.get(code) ?? code,
       kind: KIND[prefix] ?? 'promo',
       cardCount: list.length,
       block: fmt.blocksByProduct[code]?.block ?? null,
@@ -440,15 +530,22 @@ function write(
         ? `; ${fromLimitless.join(', ')} from Limitless card pages (${LIMITLESS_BASE}, ADR 0015)`
         : ''),
     sourceUrl: API_BASE,
-    fetchedAt: fetched.sort().at(-1)!,
+    fetchedAt: fetched.sort().at(-1) ?? old!.fetchedAt,
     generatedAt: new Date().toISOString(),
     cardCount: cards.size,
     printingCount,
-    newestSet: boosters.sort((a, b) => setOrder(a) - setOrder(b)).at(-1)!,
+    newestSet: boosters
+      .filter((code) => bySet.get(code)!.some((c) => isReleased(c, todayUtc())))
+      .sort((a, b) => setOrder(a) - setOrder(b))
+      .at(-1)!,
     verifiedCount: [...cards.values()].filter((c) => c.verified).length,
     sets,
     repairs,
   };
+  if (partial && old) {
+    manifest.source = old.source;
+    manifest.repairs = old.repairs;
+  }
   writeFileSync(join(DATA, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   console.log(
     `\nWrote ${cards.size} cards in ${sets.length} set files; newest set ${manifest.newestSet}.`,

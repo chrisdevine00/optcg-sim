@@ -19,6 +19,7 @@ const ref = (v: unknown): v is string => text(v, 200);
 type ActionType = Action['type'];
 /** Each action's own fields, or null when one is missing or of the wrong type. */
 const ACTIONS: Record<ActionType, (a: Fields) => Fields | null> = {
+  roll: () => ({}),
   chooseFirst: ({ goFirst }) => (bool(goFirst) ? { goFirst } : null),
   mulligan: ({ redraw }) => (bool(redraw) ? { redraw } : null),
   playCard: ({ card }) => (ref(card) ? { card } : null),
@@ -84,9 +85,14 @@ export function readGameMessage(raw: string | ArrayBuffer): GameClientMsg | Refu
       const d = m.deck;
       if (!isObject(d) || !text(d.leader, 20) || !cardIds(d.main, 100)) return 'bad-deck';
       if (m.pool !== undefined && !cardIds(m.pool, 500)) return 'bad-deck';
+      if (d.allowPreview !== undefined && !bool(d.allowPreview)) return 'bad-deck';
       return {
         t: 'deck',
-        deck: { leader: d.leader, main: d.main },
+        deck: {
+          leader: d.leader,
+          main: d.main,
+          ...(d.allowPreview === true ? { allowPreview: true } : {}),
+        },
         ...(m.pool === undefined ? {} : { pool: m.pool }),
       };
     }

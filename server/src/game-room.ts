@@ -17,6 +17,7 @@
  * that. What the room does unasked (timing.ts) and all it says to its group (group-link.ts) happens
  * in `alarm()`, so a slow group never holds up a player.
  */
+import { todayUtc } from '@optcg/cards';
 import { DurableObject } from 'cloudflare:workers';
 import {
   deckIssues,
@@ -327,6 +328,8 @@ export class GameRoom extends DurableObject<Env> {
       seed: crypto.getRandomValues(new Uint32Array(1))[0]!,
       entropy: randomHex(),
       decks,
+      // Friends roll for who chooses first or second. The dice are the server's, like every draw.
+      dice: true,
       ...(format === 'sealed' ? { format } : {}),
     };
     const session = new GameSession(lookup, { setup }, HUMANS);
@@ -689,7 +692,7 @@ const other = (seat: PlayerId): PlayerId => (seat === 'p1' ? 'p2' : 'p1');
 
 function legal({ deck, pool }: SeatDeck, format: ChallengeFormat, lookup: CardLookup): boolean {
   const opened = format === 'sealed' ? pool : undefined;
-  return deckIssues(deck, lookup, format, undefined, opened).length === 0;
+  return deckIssues(deck, lookup, format, undefined, opened, todayUtc()).length === 0;
 }
 
 /** What is saved with the end of a game: how it ended, and that the group is to be told. */

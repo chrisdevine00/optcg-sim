@@ -1,0 +1,162 @@
+{
+ "set": {
+  "code": "EB-06",
+  "name": "East Blue",
+  "kind": "extra",
+  "cardCount": 3,
+  "block": null
+ },
+ "cards": [
+  {
+   "set": "EB-06",
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "EB06-022",
+     "imageUrls": {},
+     "source": "none",
+     "product": "EB-06",
+     "rarity": "SR"
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "unknown",
+     "reason": "block not known"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiecetopdecks.com/leaks-eb06-east-blue/",
+   "fetchedAt": "2026-12-24T00:00:00.000Z",
+   "id": "EB06-022",
+   "name": "Arlong",
+   "category": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 7,
+   "power": 8000,
+   "counter": null,
+   "life": null,
+   "attributes": [
+    "Slash"
+   ],
+   "types": [
+    "Fish-Man",
+    "East Blue",
+    "Arlong Pirates"
+   ],
+   "rarity": "SR",
+   "effectText": "If your Leader has the {Fish-Man} type, this Character gains [Rush].\n[On Play] Draw 3 cards and play up to 1 {Fish-Man} type Character card with a cost of 1 from your hand.",
+   "triggerText": null,
+   "block": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "preview": "revealed",
+   "availableFrom": "2027-01-29"
+  },
+  {
+   "set": "EB-06",
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "EB06-045",
+     "imageUrls": {},
+     "source": "none",
+     "product": "EB-06",
+     "rarity": "SR"
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "unknown",
+     "reason": "block not known"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiecetopdecks.com/leaks-eb06-east-blue/",
+   "fetchedAt": "2026-12-24T00:00:00.000Z",
+   "id": "EB06-045",
+   "name": "Nami",
+   "category": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 5,
+   "power": 1000,
+   "counter": 1000,
+   "life": null,
+   "attributes": [
+    "Wisdom"
+   ],
+   "types": [
+    "East Blue",
+    "Straw Hat Crew"
+   ],
+   "rarity": "SR",
+   "effectText": "[On Play] If your Leader has the {Straw Hat Crew} type, choose one of the following:\n• Play up to 2 Characters with 1000 power other than [Nami] from your trash.\n• Add up to 3 Characters with a cost of 4 or less from your trash to your hand.",
+   "triggerText": null,
+   "block": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "preview": "revealed",
+   "availableFrom": "2027-01-29"
+  },
+  {
+   "set": "EB-06",
+   "textFixes": [],
+   "artworks": [
+    {
+     "artworkId": "EB06-047",
+     "imageUrls": {},
+     "source": "none",
+     "product": "EB-06",
+     "rarity": "R"
+    }
+   ],
+   "legality": {
+    "standard": {
+     "status": "unknown",
+     "reason": "block not known"
+    },
+    "extra": {
+     "status": "legal"
+    }
+   },
+   "sourceUrl": "https://onepiecetopdecks.com/leaks-eb06-east-blue/",
+   "fetchedAt": "2026-12-24T00:00:00.000Z",
+   "id": "EB06-047",
+   "name": "Monkey.D.Luffy",
+   "category": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 1,
+   "power": 0,
+   "counter": 2000,
+   "life": null,
+   "attributes": [
+    "Strike"
+   ],
+   "types": [
+    "East Blue",
+    "Windmill Village"
+   ],
+   "rarity": "R",
+   "effectText": "[Activate: Main] You may trash this Character: Play up to 1 [Monkey.D.Luffy] with 1000 power from your trash.",
+   "triggerText": null,
+   "block": null,
+   "keywords": [],
+   "verified": false,
+   "verifiedBy": [],
+   "preview": "revealed",
+   "availableFrom": "2027-01-29"
+  }
+ ]
+}

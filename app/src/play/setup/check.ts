@@ -3,7 +3,7 @@
  * problems once the cards are loaded, or, when a set could not be fetched, "Card unavailable" for
  * the cards that set holds. A network failure is never reported as an unknown card.
  */
-import type { Card } from '@optcg/cards';
+import { todayUtc, type Card } from '@optcg/cards';
 import { deckErrors, type DeckFormat, type DeckSpec } from '@optcg/engine';
 
 export interface DeckCheck {
@@ -26,7 +26,7 @@ export function checkSetupDeck(
   if (missing.length > 0) return { unavailable: missing, problems: [] };
   return {
     unavailable: [],
-    problems: deckErrors(spec, (c) => cards.get(c), format, pool).map((e) => e.message),
+    problems: deckErrors(spec, (c) => cards.get(c), format, pool, todayUtc()).map((e) => e.message),
   };
 }
 

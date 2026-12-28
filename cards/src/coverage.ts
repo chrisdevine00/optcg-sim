@@ -25,7 +25,7 @@ export function automation(card: Card, scripted: ReadonlySet<string> = new Set()
   // Rules text the engine applies: nothing to script, and the card plays fully.
   if (EVENT_LEADER_IDS.includes(card.id)) return 'vanilla';
   if (!card.effectText && !card.triggerText) return 'vanilla';
-  if (card.verified && !card.triggerText && card.keywords.length > 0) {
+  if ((card.verified || card.preview) && !card.triggerText && card.keywords.length > 0) {
     // Keyword lines and their reminder text only.
     const rest = card.effectText
       .replace(/\[(Rush: Character|Rush|Double Attack|Banish|Blocker|Unblockable)\]/g, '')

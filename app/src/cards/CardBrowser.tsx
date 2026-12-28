@@ -92,7 +92,7 @@ export default function CardBrowser() {
 
   // Card JSON loads per set, on demand. A search loads every set, so the all-sets count is always known.
   const openSet =
-    openId && /^(OP|ST|EB|PRB)\d{2}-\d{3}$|^P-\d{3}$/.test(openId) ? setCodeOf(openId) : null;
+    openId && /^(OP|ST|EB|PRB|PEB)\d{2}-\d{3}$|^P-\d{3}$/.test(openId) ? setCodeOf(openId) : null;
   const wanted = useMemo(() => {
     const base = query || scopeSet === 'all' ? ALL_SETS : [scopeSet];
     return [...new Set([...base, ...(openSet && setIndex.has(openSet) ? [openSet] : [])])];

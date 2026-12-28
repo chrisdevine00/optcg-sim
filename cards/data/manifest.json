@@ -2,9 +2,9 @@
   "source": "optcgapi.com (normalized; see cards/README.md); OP-18, ST-37, ST-38, P from Limitless card pages (https://onepiece.limitlesstcg.com, ADR 0015)",
   "sourceUrl": "https://optcgapi.com",
   "fetchedAt": "2026-11-28T01:53:05.689Z",
-  "generatedAt": "2026-12-28T01:54:21.361Z",
-  "cardCount": 3024,
-  "printingCount": 5679,
+  "generatedAt": "2026-12-28T16:32:50.223Z",
+  "cardCount": 3027,
+  "printingCount": 5682,
   "newestSet": "OP-18",
   "verifiedCount": 2898,
   "sets": [
@@ -168,6 +168,13 @@
       "kind": "extra",
       "cardCount": 61,
       "block": 5
+    },
+    {
+      "code": "EB-06",
+      "name": "East Blue",
+      "kind": "extra",
+      "cardCount": 3,
+      "block": null
     },
     {
       "code": "PRB-01",

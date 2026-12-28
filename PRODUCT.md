@@ -70,7 +70,7 @@ Unofficial, non-commercial fan tool; not affiliated with or endorsed by Bandai, 
 - The owner's desktop review of release 1.1.0 (2026-12-09): 17 slices with "done when" tests, a Keep list, and decisions D1 to D10 (`claude-code-prompt-design-revisions-2026-12-09.md`).
 - The existing design record: `docs/design/` (`board.md`, `visual-system.md`, `tokens.css`, wireframes and comps `22-playmat.html`, `23-comp.html`, `24-interactions.html`).
 - Card scans for every card at runtime (optcgapi; Limitless for OP-18), and the three shipped images in `app/public/card-backs/`.
-- No logo exists. No sound design exists.
+- No logo exists. Sound effects are designed in `docs/design/sound.md`.
 
 ## Product Principles
 

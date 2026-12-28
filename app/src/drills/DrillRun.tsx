@@ -11,6 +11,7 @@ import type { ListSet } from '@optcg/ai';
 import { archetypeIdOf } from '../meta/model.ts';
 import { loadCards } from '../play/setup/decks.ts';
 import { navigate, useSearch } from '../router.tsx';
+import { cue } from '../sound/index.ts';
 import { getStore } from '../store/index.ts';
 import { cardIdsOf } from '../play/review/restore.ts';
 import { answerFor, type AnswerView, type Detail } from './answers.ts';
@@ -266,6 +267,8 @@ export default function DrillRun({ path, clock = () => new Date() }: DrillRunPro
         view.correct,
       );
     say(view.spoken);
+    // (A board is judged by its game, which sounds; an answer asked for is not judged.)
+    if (d.kind !== 'board' && d.kind !== 'shown') cue(view.correct ? 'step' : 'notYet');
     setPhase({ k: 'answer', i: phase.i, view });
   };
 

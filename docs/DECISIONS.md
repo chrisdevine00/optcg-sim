@@ -2,6 +2,59 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-28 — A server test ends by deleting its rooms
+
+- **Context:** three tests of friend play's server failed at random on CI (runs 52204080582, 52150823662, 52144368043). The room code was right each time.
+- **Cause, a second game in `group.done`:** a room outlived its test. Its alarm asks for the group when it rings, and so got the `FakeGroup` of the test running by then. The room seen doing it is that of "goes back to the asker's own last decision": its clock is 5 seconds ahead when the game ends, so its alarm rings 5 real seconds later.
+- **Cause, a socket still open:** each seat falls silent 75 seconds after its own last word. The test ran one alarm for both, which is enough only if the two spoke within a few milliseconds.
+- **Cause, a `notice` still there:** the test set an alarm for now and then ran it by hand. `runDurableObjectAlarm` does nothing, and returns false, once the real alarm has begun, so the test read the room before that alarm had done its work.
+- **Cause, a fourth, found under load:** the first test of `group-games.test.ts` waits at most 5 seconds for a message, and that included loading every card and script (8.6 of the first 9.2 seconds on a slowed machine; the room itself takes under 0.1).
+- **Decision:** every test file that uses `FakeGroup` for its rooms ends each test with `endRooms` (`server/test/support/room.ts`), which deletes every room and its alarm before the mocks go; `group-games.test.ts` already deleted them before each test. A test of its own checks that the next group hears nothing. The silence test passes both seats' 75 seconds before it runs the alarm. The old link test runs the alarm the room already has, days ahead, and checks that it ran. The cards are loaded before each file's tests (`server/test/support/setup.ts`), as the server loads them before it takes a request. No time limit was raised.
+- **Rejected:** retries and longer waits (they would hide the first and cannot fix the second); a `FakeGroup` that ignores rooms it does not know (late rooms would still log errors and reach the real group in a later test).
+
+## 2026-12-28 — The dice's reflections are worked out in code, and set positions load when asked for
+
+- **Context:** with the dice merged, "left alone, the intro ends by itself" failed on GitHub at 1080p, on every run. The log shows the page did not answer from the end of the intro until the test's 6 seconds were up. Building the dice's scene stops the page there: about 0.9 s on a Mac that draws in software, more on GitHub's machine. Half of it was three.js's `PMREMGenerator`, whose shaders are built for one small picture of the lamps.
+- **Decision:** the lamps are five flat rectangles, so `play/dice/lamps.ts` works their reflections out itself, in about 25 ms. The scene is then built in about 0.45 s instead of 0.9 s in software. The dice look the same (at most 13 of 255 apart, in the gold). The test keeps its 6 seconds.
+- **Decision, slow machines:** a throw keeps real time however few pictures a second are drawn. Each picture used to move the dice a twentieth of a second at most, and each started the clock anew, so a roll of 1.6 s took 7.4 s at three pictures a second ("a rewind brings the roll back" ran out of its time on GitHub). One late picture among quick ones is still forgiven.
+- **Decision, size:** with sound effects, the Play route came to 227.5 KB of its 227. The set positions now load only for an address that names one (`play/setup/named.ts`, a file of its own, or the app's first load gains a chunk), and the dice's fallback panel is part of the ordinary one: 225.9 KB here, about 226.4 by GitHub's count. The limit is unchanged. An address with an unknown position now says so; it was ignored before.
+- **Note:** the limit is checked by the deploy (`npm run build`), not by a pull request's checks. The deploy builds with the live meta lists, about 1 KB more than the browser tests' build.
+- **Decision, sound:** the dice make no sound yet, and nothing is heard of what they do not show yet.
+- **Rejected:** more than 6 seconds in the test (it would hide the stop from us, not from players); a smaller picture for `PMREMGenerator` (its shaders cost the same at any size).
+
+## 2026-12-27 — A new game opens with a roll of the dice on the mat
+
+- **Context:** the owner asked for a 3D dice roll on the playmat before hands are drawn, its winner choosing first or second, as at live events, with no approvals along the way. Research with sources: `docs/research/first-player-roll.md`. Design: `docs/superpowers/specs/2026-12-27-dice-roll-design.md`.
+- **Decision, the rules:** `GameSetup.dice` adds a `roll` decision before `chooseFirst`: one six-sided die each, the higher chooses, a tie is rolled again. The numbers come from the game's own generator, so replays, Rewind and seeded games hold. A game without `dice` plays exactly as before, so old saves keep their hashes and `ENGINE_VERSION` stays.
+- **Decision, which games roll:** a new game against the AI, on one device, and every friend game. The picks "I choose" and "The AI chooses" stay in Setup for practice and skip the roll. A rematch keeps the events' rule that the loser of the last game chooses. Tutorial, lessons, drills, deck lines, set positions, Watch and AI-only games do not roll.
+- **Decision, the AI:** if it wins it goes second, on every tier. Rookie chose at random before.
+- **Decision, the die:** modeled in Blender by `scripts/make-die.py` (32 KB). The throws are not recorded there: a small simulation of our own throws the die from where it lies, or from the hand that flings it, and searches for a throw that lands on the number the game rolled. Nothing is swapped, relabeled or snapped. The scene and the model load only for a game that rolls, and are thrown away when the hands are drawn.
+- **Decision, waiting:** nothing tells a number whose die is still in the air: not the log, the bar, the announcements, nor the hands. The other player's choice stays on the board for 2.4 s at normal speed, or until Continue. On one device both dice are thrown from the one screen; the curtain comes with the hands.
+- **Decision, without 3D:** reduced motion, Effects on Calm, no WebGL, or a file that does not load give flat dice that show each number at once.
+- **Decision, friends:** `PROTOCOL` is 3, so a page from before the dice is asked to reload instead of meeting a decision it does not know.
+- **Decision, size:** the dice's words and waiting live in `play/dice/desk.ts`, which loads with their picture, so that the Play route stays under its cap of 227 KB, which is unchanged.
+- **Decision, tests:** the browser tests run with the dice off (`optcg.dice.v1` = `off` in `playwright.config.ts`, like the intro's), since they know what their seeds deal after the seeded coin; `dice.spec.ts` switches them on. The value has no control in the app.
+- **Rejected:** throws recorded in Blender (they cannot answer a flick, and a small set looks canned); a physics library (100 KB and more for a cube on a plane); two dice each (more to read, no fairer); raising the cap.
+
+## 2026-12-27 — Sound effects, with a switch
+
+- **Context:** the owner asked for "sound effects to the experience" and "a setting to turn it on and off". This replaces the limit in PROMPT.md, "sound design beyond a few subtle cues", which was out of version 1. The design is `docs/design/sound.md`. The owner has not heard them yet.
+- **Decision, default (the owner's):** "sound off at first". It is off until turned on, as accessibility.md said. It is one line (`SOUND_DEFAULT`). Turning it on plays a sample.
+- **Decision, the switch:** in Settings and in every game's three-dot menu; the mat itself is unchanged. No volume: a device has one.
+- **Decision, the sounds:** 17, computed in code from tones and noise; no files. They are played as an iPhone's "ambient" sound, so the player's own music goes on and the silent switch silences the game.
+- **Decision, where from:** `GameController.listen`, called where a real move has just been applied. Undo, Rewind, a saved game and a friend's catching up do not pass there, so they are silent without any rule of their own. The cue is chosen from the event's kind, zones, reason and owner, never the card, so no sound can tell what is hidden.
+- **Decision, no bursts:** two sounds per moment at most, three at once, starts 0.11 s apart, late ones dropped. Paying, and resting to attack or block, are part of the sound of what they were for.
+- **Decision, size:** the sounds load only while sound is on (3 KB). The Play route gains 0.8 KB, to 225.8 KB of its 227 (GitHub measures up to 0.4 KB more).
+- **Rejected:** sounds hung on the visual effects themselves (they are off under "Calm" and reduced motion, which say nothing about sound); a compressor (browsers add gain after it, and quiet sounds come out louder); a sound for every rest and every DON!! placed (busy).
+
+## 2026-12-27 — Games open on the playmat on every device
+
+- **Context:** a desktop with a mouse kept the side panel by default, because the coach lives in it. The owner was asked which board desktops should start with, and chose the playmat.
+- **Decision:** playmat mode is on until the player turns it off, on every device. The rule per device (`defaultPlaymatMode`, 2026-12-23) is gone. A stored choice still wins, so a player who turned it off keeps the side panel. A review (Study, and practice from one) keeps the side panel.
+- **Decision, the coach:** it is not on the mat, so a new player no longer meets it unless they turn the mode off. The screens that send a player to the coach (a first game's note, a deck's combos, Settings) now say so.
+- **Decision, tests:** the browser specs store Off, as most of them are of the side panel; the specs of the mat store On, and `playmat-default.spec.ts` stores nothing.
+- **Rejected:** a separate default for phones (their games are on the mat whatever the mode says).
+
 ## 2026-12-27 — Every printing's picture compared with its card's Limitless scans
 
 - **Context:** the owner asked for the rest of the labelled printings to be checked. optcgapi's wrong pictures are not always identical files, so the first search missed some.
@@ -64,6 +117,13 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 - **Decision, keys:** the mat's bar never writes its keys; they are on the shortcut sheet and told to screen readers.
 - **Decision, tests:** eight browser spec files of the old mat were replaced by `playmat.spec.ts` and `playmat-games.spec.ts`, which run on an iPad both ways up, an iPhone and a desktop. The old ones tested the plate, the sheet and the floating prompts, which are gone.
 - **Rejected:** keeping the old mat beside the new one (two layouts to test, and the owner replaced it); the mat by default everywhere (it would hide the coach from players who have it now).
+
+## 2026-12-24 — New cards are followed from reveals, and playable before release
+
+- **Context:** the owner asked for a workflow that catches every release and makes it playable, ideally before release day. The weekly job was failing (timeouts, broken rows, one unreadable line) and only ever saw released cards.
+- **Decision (owner):** a release calendar (`cards/releases.json`) and hand-typed preview records (`cards/preview/`), kept by a scheduled Claude session (ADR 0018); a card out later than today is an error in Standard and Extra unless the deck says "Allow preview cards"; the data job runs Mondays and Thursdays with guards (`cards/scripts/guard.ts`); a daily watchdog opens an issue.
+- **Decisions in the build:** a preview record's text and stats win over a source until the session retires it; the release date comes from the product in the card's number, whatever source the card came from, so reprints are unaffected; more than 25 changed cards, or 2% missing, means the run takes new cards and printings only; the protocol number went to 2 because a deck message gained a field; Sealed opens only OP-18, so it needed no change.
+- **Rejected:** repairing the weekly job only; a fan spoiler feed; adding a Free format to the builder (the owner chose the switch).
 
 ## 2026-12-23 — A printing with the wrong picture gets its Limitless scan from an override
 

@@ -5,7 +5,15 @@
  * enumeration in `legalActions` produces exactly the intents `check` accepts; a property test holds
  * the two together. `reduce` validates with `check`, so it never has to enumerate.
  */
-import type { Action, InstanceId, Intent, OptionChoice, PlayerId, Reason } from './api.ts';
+import type {
+  Action,
+  DiceRound,
+  InstanceId,
+  Intent,
+  OptionChoice,
+  PlayerId,
+  Reason,
+} from './api.ts';
 import { hasTiming, optionalCost, type Ability } from './abilities.ts';
 import { attackCostOf, derive } from './derive.ts';
 import {
@@ -42,6 +50,7 @@ import {
   top,
 } from './flow.ts';
 import { addModifier, draw, endGame, giveDon, moveCard, rest, shuffleDeck } from './ops/index.ts';
+import { gameInt } from './rng.ts';
 import { other, turnsOf, type Choice, type DecisionState, type State } from './state.ts';
 
 const r = (text: string, rule?: string): Reason => (rule ? { text, rule } : { text });
@@ -90,6 +99,7 @@ function sick(s: State, id: InstanceId): boolean {
 
 /** Field types each action needs (M2-06, M2-18): checked before any field is read. */
 const SHAPES: Record<string, Record<string, 'string' | 'boolean' | 'stringOrNull'>> = {
+  roll: {},
   chooseFirst: { goFirst: 'boolean' },
   mulligan: { redraw: 'boolean' },
   playCard: { card: 'string' },
@@ -130,6 +140,7 @@ export function check(s: State, player: PlayerId, a: Intent | null): Reason | nu
   if (!dec) return r('Nothing is waiting for a decision.');
   if (dec.player !== player) return r('Your opponent is deciding right now.');
   const kindOf: Partial<Record<Intent['type'], string>> = {
+    roll: 'roll',
     chooseFirst: 'chooseFirst',
     mulligan: 'mulligan',
     playCard: 'main',
@@ -156,6 +167,7 @@ export function check(s: State, player: PlayerId, a: Intent | null): Reason | nu
     case 'mulligan':
       return typeof a.redraw === 'boolean' ? null : r('Keep or redraw.');
     case 'endTurn':
+    case 'roll':
       return null;
     case 'playCard': {
       const c = s.cards[a.card];
@@ -512,6 +524,9 @@ export function legalActions(s: State): Action[] {
     const p = dec.player;
     const ps = s.players[p];
     switch (dec.kind) {
+      case 'roll':
+        out.push({ type: 'roll', player: p });
+        break;
       case 'chooseFirst':
         out.push({ type: 'chooseFirst', goFirst: true, player: p });
         out.push({ type: 'chooseFirst', goFirst: false, player: p });
@@ -619,6 +634,26 @@ export function apply(d: Draft, a: Action): void {
   const dec = s.decision!;
   s.decision = null;
   switch (a.type) {
+    case 'roll': {
+      let n: number;
+      [n, s.rng] = gameInt(s.rng, 6);
+      const before = s.setup.rolls!;
+      const open = before.at(-1);
+      const both = open !== undefined && open.p2 === undefined;
+      const round: DiceRound = { ...(both ? open : {}), [p]: n + 1 };
+      const rolls = [...(both ? before.slice(0, -1) : before), round];
+      s.setup = { ...s.setup, rolls };
+      d.emit({ type: 'DieRolled', player: p, value: n + 1, round: rolls.length });
+      if (!both) break;
+      const winner = round.p1 === round.p2 ? null : round.p1! > round.p2! ? 'p1' : 'p2';
+      d.emit({ type: 'RollDecided', round: rolls.length, winner, p1: round.p1, p2: round.p2 });
+      const f = top(d);
+      if (winner && f?.f === 'setup') {
+        s.setup = { ...s.setup, chooser: winner };
+        f.step = 'chooseFirst';
+      }
+      break;
+    }
     case 'chooseFirst': {
       s.first = a.goFirst ? p : other(p);
       s.active = s.first;

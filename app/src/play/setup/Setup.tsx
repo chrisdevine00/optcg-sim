@@ -4,6 +4,7 @@
  * URL parameters prefill it for tests and shared links: `?p1=OP17-039&p2=OP17-058&opp=hotseat
  * &first=me&seed=42&speed=4&skip=1&scenario=defend&start=1`.
  */
+import { usePlaymatMode } from '../../art/playmatMode.ts';
 import { More } from '../../shell/More.tsx';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -30,7 +31,6 @@ import {
   TUTORIAL_DECKS,
 } from './decks.ts';
 import { TUTORIAL_DECK_IDS } from '../../tutorial/decks.ts';
-import { SCENARIOS } from './scenarios.ts';
 import { checkSetupDeck, unavailableText } from './check.ts';
 import { getMainDeck } from '../../decks/mainDeck.ts';
 import { deckTitle } from '../../decks/names.ts';
@@ -105,7 +105,7 @@ function fromUrl(): Partial<SetupChoice> & { start?: boolean } {
   if (budget === 'iterations' || budget === 'ms') out.aiBudgets = budget;
   const sc = q.get('scenario');
   // A named scenario, or `json:<base64url>` with a described position (tests, shared positions).
-  if (sc && (SCENARIOS[sc] || sc.startsWith('json:'))) out.scenario = sc;
+  if (sc) out.scenario = sc;
   const n1 = q.get('n1');
   const n2 = q.get('n2');
   if (n1 && n2) out.names = [n1.slice(0, 20), n2.slice(0, 20)];
@@ -177,6 +177,7 @@ export function Setup(props: {
   error: string | null;
 }) {
   const firstGame = new URLSearchParams(window.location.search).get('preset') === 'first';
+  const mat = usePlaymatMode();
   return (
     <main className="page setup" id="main">
       <h1>New game</h1>
@@ -185,6 +186,8 @@ export function Setup(props: {
           <b>Your first full game.</b> Set for your first game: the tutorial decks, the Rookie AI,
           the coach explaining in full (Learner) and the lethal detector always on. Change in
           Settings later.
+          {mat &&
+            ' The coach is in the side panel: turn off Playmat mode in the game’s menu to see it.'}
         </p>
       )}
       <p className="lede">Start with these, or change any line.</p>
@@ -458,7 +461,7 @@ export function PlaySetup({
             <p className="field-label">Who chooses first or second</p>
             {(
               [
-                ['roll', 'Roll for it', 'the seeded roll decides who chooses'],
+                ['roll', 'Roll for it', 'the higher roll chooses'],
                 ['me', hot ? `${names[0]} chooses` : 'I choose', ''],
                 ['opp', hot ? `${names[1]} chooses` : 'The AI chooses', ''],
               ] as const

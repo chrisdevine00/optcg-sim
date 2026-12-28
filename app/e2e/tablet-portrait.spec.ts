@@ -20,7 +20,7 @@ test('an 834 px portrait tablet gets the whole board, laid out 1024 wide', async
   page,
 }, info) => {
   test.skip(info.project.name !== '720p', 'one run is enough');
-  // About the side panel below the board: playmat mode, a tablet's default, has none.
+  // About the side panel below the board: playmat mode, the default, has none.
   await page.addInitScript(() => window.localStorage.setItem('optcg.playmat.v1', 'off'));
   await startGame(page, 'scenario=late&seed=7&speed=step');
   await expect(page.locator('.small-screen')).toHaveCount(0);
@@ -53,6 +53,8 @@ test('by default it is the mat: laid out 1024 wide, all of it in sight, no side 
   page,
 }, info) => {
   test.skip(info.project.name !== '720p', 'one run is enough');
+  // Nothing stored: what a first visit gets.
+  await page.addInitScript(() => window.localStorage.removeItem('optcg.playmat.v1'));
   await startGame(page, 'scenario=late&seed=7&speed=step');
   await expect(page.locator('.mat-bar').getByTestId('end-turn')).toBeVisible();
   await expect(page.locator('.small-screen')).toHaveCount(0);

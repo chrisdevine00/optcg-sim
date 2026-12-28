@@ -1,0 +1,24 @@
+{
+  "id": "EB06-045",
+  "stage": "revealed",
+  "name": "Nami",
+  "category": "Character",
+  "colors": ["Black"],
+  "cost": 5,
+  "power": 1000,
+  "counter": 1000,
+  "life": null,
+  "attributes": ["Wisdom"],
+  "types": ["East Blue", "Straw Hat Crew"],
+  "rarity": "SR",
+  "effectText": "[On Play] If your Leader has the {Straw Hat Crew} type, choose one of the following:\n\u2022 Play up to 2 Characters with 1000 power other than [Nami] from your trash.\n\u2022 Add up to 3 Characters with a cost of 4 or less from your trash to your hand.",
+  "triggerText": null,
+  "keywords": [],
+  "block": null,
+  "source": {
+    "url": "https://onepiecetopdecks.com/leaks-eb06-east-blue/",
+    "date": "2026-12-24",
+    "kind": "fan",
+    "language": "en"
+  }
+}

@@ -6,6 +6,7 @@
  * Everything here is pure: cards, the scripted-id set and the weights come in as arguments, so the tests
  * run it on a small synthetic pool. `measure-effects.ts` does the file reading.
  */
+import { isReleased, todayUtc } from '../src/release.ts';
 import type { Card } from '../src/schema.ts';
 import { automation } from '../src/coverage.ts';
 import { IMPLEMENTED } from '../src/dsl-validate.ts';
@@ -805,12 +806,13 @@ function blockRank(b: number | string | null): number {
 function setKey(code: string): number {
   const m = /^([A-Z]+)-?(\d*)$/.exec(code);
   if (!m) return -1;
-  return ['OP', 'EB', 'PRB', 'ST', 'P'].indexOf(m[1]!) * 1000 + Number(m[2] || 0);
+  return ['OP', 'EB', 'PEB', 'PRB', 'ST', 'P'].indexOf(m[1]!) * 1000 + Number(m[2] || 0);
 }
 
 const cmpStr = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 const isStandard = (c: Card): boolean =>
-  c.legality.standard.status === 'legal' || c.legality.standard.status === 'restricted';
+  (c.legality.standard.status === 'legal' || c.legality.standard.status === 'restricted') &&
+  isReleased(c, todayUtc());
 
 export function compareBacklog(a: BacklogEntry, b: BacklogEntry): number {
   return (

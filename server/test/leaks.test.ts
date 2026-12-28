@@ -29,7 +29,7 @@ import {
   type GameState,
   type PlayerId,
 } from '@optcg/engine';
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { diffPaths } from '../../engine/test/support/diff.ts';
 import { permuted } from '../../engine/test/support/hidden.ts';
 import { pickAction } from '../../engine/test/support/pick-action.ts';
@@ -49,7 +49,7 @@ import {
   type Decks,
   type Kind,
 } from './support/games.ts';
-import { FakeGroup, NAMES, other } from './support/room.ts';
+import { endRooms, FakeGroup, NAMES, other } from './support/room.ts';
 import { ScriptedRoom, type Step } from './support/scripted-room.ts';
 import { secretFinder } from './support/secrets.ts';
 import { positionsOf, twinOf, type Line, type Setup, type Twin } from './support/twin.ts';
@@ -65,7 +65,8 @@ interface Game {
   setup: Setup;
   decks: Decks;
 }
-async function gameFor(seed: number, kind: Kind): Promise<Game> {
+/** `dice: false`: the positions found by hand are counted in games that opened without a roll. */
+async function gameFor(seed: number, kind: Kind, dice = true): Promise<Game> {
   const decks = decksFor(kind, seed, await ready);
   return {
     name: `seed ${seed} (${kind})`,
@@ -76,6 +77,8 @@ async function gameFor(seed: number, kind: Kind): Promise<Game> {
       seed: 3_000_000_000 + seed,
       entropy: entropyFor(seed),
       decks: { p1: decks.p1.deck, p2: decks.p2.deck },
+      // As every game between friends opens (src/game-room.ts).
+      ...(dice ? { dice } : {}),
     },
     decks,
   };
@@ -246,7 +249,7 @@ describe('a snapshot', () => {
     'is the same where a leak once was (seed %i, %s, %i actions, %s)',
     async (seed, kind, at, seat) => {
       const lookup = await ready;
-      const { setup } = await gameFor(seed, kind);
+      const { setup } = await gameFor(seed, kind, false);
       const played = new GameSession(lookup, { setup }, HUMANS);
       playAtRandom(played, seedRng(seed));
       const here = GameSession.fromRecord(lookup, upTo(played.exportRecord(), at));
@@ -260,7 +263,7 @@ describe('a snapshot', () => {
     async (what, leader, cards, seed, at) => {
       const lookup = await ready;
       const kind = 'extra';
-      const { setup: drawn } = await gameFor(seed, kind);
+      const { setup: drawn } = await gameFor(seed, kind, false);
       const p1 = deckAround(leader, cards, lookup, seed);
       expect(deckIssues(p1, lookup, kind).filter((i) => i.severity === 'error')).toEqual([]);
       const setup = { ...drawn, decks: { ...drawn.decks, p1 } };
@@ -350,8 +353,8 @@ describe('the bytes a socket receives', () => {
   const refusals = new Set<string>();
   beforeEach(() => void FakeGroup.install());
   let ran = 0;
-  afterEach(() => {
-    vi.restoreAllMocks();
+  afterEach(async () => {
+    await endRooms();
     ran++;
   });
   afterAll(() => {

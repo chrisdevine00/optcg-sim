@@ -1,0 +1,24 @@
+{
+  "id": "EB06-022",
+  "stage": "revealed",
+  "name": "Arlong",
+  "category": "Character",
+  "colors": ["Blue"],
+  "cost": 7,
+  "power": 8000,
+  "counter": null,
+  "life": null,
+  "attributes": ["Slash"],
+  "types": ["Fish-Man", "East Blue", "Arlong Pirates"],
+  "rarity": "SR",
+  "effectText": "If your Leader has the {Fish-Man} type, this Character gains [Rush].\n[On Play] Draw 3 cards and play up to 1 {Fish-Man} type Character card with a cost of 1 from your hand.",
+  "triggerText": null,
+  "keywords": [],
+  "block": null,
+  "source": {
+    "url": "https://onepiecetopdecks.com/leaks-eb06-east-blue/",
+    "date": "2026-12-24",
+    "kind": "fan",
+    "language": "en"
+  }
+}

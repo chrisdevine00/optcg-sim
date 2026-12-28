@@ -16,7 +16,7 @@ const [p1, p2] = metaDecks();
 const newGame = () =>
   new GameSession(
     lookup,
-    { setup: { seed: 1, entropy: 'ab'.repeat(16), decks: { p1: p1!, p2: p2! } } },
+    { setup: { seed: 1, entropy: 'ab'.repeat(16), decks: { p1: p1!, p2: p2! }, dice: true } },
     { p1: 'human', p2: 'human' },
   );
 const stateOf = (game: GameSession): GameServerMsg => ({
@@ -28,9 +28,9 @@ const stateOf = (game: GameSession): GameServerMsg => ({
 const whole = newGame();
 playOn(whole, 1);
 const left = newGame();
-playOn(left, 1, (g) => g.actionCount >= 40);
+playOn(left, 1, (g) => g.actionCount >= 42);
 const theirs = newGame();
-playOn(theirs, 1, (g) => g.actionCount >= 40 && g.view('p1').turn.activePlayer === 'p2');
+playOn(theirs, 1, (g) => g.actionCount >= 42 && g.view('p1').turn.activePlayer === 'p2');
 const none = { draw: 'bothLost' } as const;
 // A build that cannot play the game on has no positions of it to give.
 const { final: _final, ...record } = left.exportRecord();

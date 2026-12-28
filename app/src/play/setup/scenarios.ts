@@ -6,7 +6,7 @@ import type { ScenarioSpec } from '@optcg/engine';
 import { A11Y_SCENARIOS } from './a11y-scenarios.ts';
 import { USABILITY_SCENARIOS } from './usability-scenarios.ts';
 
-type Spec = Omit<ScenarioSpec, 'cards'> & { mode: 'ai' | 'hotseat' };
+export type Spec = Omit<ScenarioSpec, 'cards'> & { mode: 'ai' | 'hotseat' };
 
 const filler = (id: string, n: number) => Array.from({ length: n }, () => id);
 
