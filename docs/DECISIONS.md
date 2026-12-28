@@ -2,6 +2,12 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-28 — Learn's top picture comes first, the lessons' pictures after it
+
+- **Context:** since the redesign, Learn scored 81 for performance in the nightly Perf run (bound 85, requirement 90). The largest thing on the page, the card at the top, was asked for together with the 26 lessons' cards, 5 MB in all from one host, and came among the last (3.6 s in Lighthouse's simulated network).
+- **Decision:** the top picture is asked for first (`onShown` in `CardFace`), and the others once it has been drawn, or has failed, or after 2.5 s. Waiting only for its download gave 84 to 92: the others then competed with its drawing. What the page shows and does is the same.
+- **Rejected:** lowering the bound; smaller scans (the host has one size, and we do not store card art); no picture at the top.
+
 ## 2026-12-28 — Browser tests that failed at random: the causes, and two faults in the game
 
 - **Context:** seven browser tests failed now and then on GitHub, on changes that had nothing to do with them, and held up merges and deploys. Each was reproduced here on the unchanged code, with the page's processor slowed or Chrome kept to the Mac's slow cores.
