@@ -13,6 +13,9 @@ here and released as patch versions.
 
 ### Added
 
+- Sound effects for the moments that matter: drawing, playing, attacking, a hit on Life, a K.O., the
+  turn, the end of the game, and a lesson's steps. They are off until you turn them on, in Settings or
+  in a game's menu.
 - The playmat, drawn again: your cards and your opponent's fill the screen, with one bar between them
   that says whose turn it is and holds the few buttons there are. It works on an iPad both ways up, on
   an iPhone and on a computer. Drag a card to play it, pull DON!! onto a card, and pull an attack from

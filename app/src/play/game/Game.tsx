@@ -90,6 +90,7 @@ import { guardLinks } from '../../router.tsx';
 import { leaveWords, type LeaveWords } from './leave.ts';
 import type { Guide } from '../../guide/types.ts';
 import { loadMat, matFailed, useMatControls } from '../mat/loadMat.ts';
+import { useGameSound } from '../../sound/index.ts';
 import type { Tray } from '../mat/MatTray.tsx';
 import type { Dialogs } from './Dialogs.tsx';
 import { LoadFailed, Modal } from './Modal.tsx';
@@ -319,6 +320,7 @@ export function Game({
   watch?: WatchOnMat;
 }) {
   useSyncExternalStore(ctl.subscribe, ctl.getVersion);
+  useGameSound(ctl);
   useFocusRescue();
   const vp = useViewport();
   const tutorialOn = !!ctl.config.tutorial;

@@ -17,6 +17,7 @@ import { GameController } from '../../src/play/game/controller.ts';
 import { FriendBanner } from '../../src/friends/FriendBanner.tsx';
 import { computeLayout } from '../../src/play/board/layout.ts';
 import { legalOf } from '../../src/play/game/legal.ts';
+import { cuesFor } from '../../src/sound/cues.ts';
 import { NO_STAGING, type G, type UiMode } from '../../src/play/game/ui.ts';
 import { DecisionPanel, commitDefence, defenceSentence } from '../../src/play/rail/Decision.tsx';
 import { cardMap } from '../support.ts';
@@ -497,6 +498,45 @@ describe('own moves', () => {
     expect(said).toHaveLength(1);
     expect(said[0]).toMatch(/^\d moves while you were away\. /);
     expect(ctl.recap?.length).toBeGreaterThan(1);
+  });
+});
+
+describe('sounds (docs/design/sound.md)', () => {
+  const heardBy = (ctl: GameController) => {
+    const heard: string[] = [];
+    ctl.listen((m) => heard.push(...cuesFor(m)));
+    return heard;
+  };
+
+  it('a move of one’s own is heard once, not again when the server confirms it', () => {
+    const { game, seat } = at(6, main(1));
+    const { room, ctl } = screen(game, seat);
+    const heard = heardBy(ctl);
+    ctl.act(giveOf(ctl));
+    room.takeAll(seat);
+    vi.advanceTimersByTime(5000);
+    expect(heard).toEqual(['don']);
+  });
+
+  it('theirs is heard as it comes; what was missed, and a rewind, are not', () => {
+    const { game, seat } = at(6, main(4, 3));
+    const { room, ctl, drop, back } = screen(game, other(seat));
+    const heard = heardBy(ctl);
+    room.act(seat, 'giveDon');
+    room.takeAll(other(seat));
+    vi.advanceTimersByTime(5000);
+    expect(heard).toEqual(['don']);
+    drop();
+    room.act(seat, 'giveDon');
+    room.act(seat, 'giveDon');
+    back();
+    vi.advanceTimersByTime(5000);
+    expect(ctl.session.actionCount).toBe(game.actionCount);
+    room.rewind(seat);
+    room.takeAll(other(seat));
+    vi.advanceTimersByTime(5000);
+    expect(ctl.session.actionCount).toBe(game.actionCount);
+    expect(heard).toEqual(['don']);
   });
 });
 

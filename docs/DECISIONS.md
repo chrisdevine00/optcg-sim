@@ -2,6 +2,17 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-27 — Sound effects, with a switch
+
+- **Context:** the owner asked for "sound effects to the experience" and "a setting to turn it on and off". This replaces the limit in PROMPT.md, "sound design beyond a few subtle cues", which was out of version 1. The design is `docs/design/sound.md`. The owner has not heard them yet.
+- **Decision, default (the owner's):** "sound off at first". It is off until turned on, as accessibility.md said. It is one line (`SOUND_DEFAULT`). Turning it on plays a sample.
+- **Decision, the switch:** in Settings and in every game's three-dot menu; the mat itself is unchanged. No volume: a device has one.
+- **Decision, the sounds:** 17, computed in code from tones and noise; no files. They are played as an iPhone's "ambient" sound, so the player's own music goes on and the silent switch silences the game.
+- **Decision, where from:** `GameController.listen`, called where a real move has just been applied. Undo, Rewind, a saved game and a friend's catching up do not pass there, so they are silent without any rule of their own. The cue is chosen from the event's kind, zones, reason and owner, never the card, so no sound can tell what is hidden.
+- **Decision, no bursts:** two sounds per moment at most, three at once, starts 0.11 s apart, late ones dropped. Paying, and resting to attack or block, are part of the sound of what they were for.
+- **Decision, size:** the sounds load only while sound is on (3 KB). The Play route gains 0.8 KB, to 225.8 KB of its 227 (GitHub measures up to 0.4 KB more).
+- **Rejected:** sounds hung on the visual effects themselves (they are off under "Calm" and reduced motion, which say nothing about sound); a compressor (browsers add gain after it, and quiet sounds come out louder); a sound for every rest and every DON!! placed (busy).
+
 ## 2026-12-27 — Games open on the playmat on every device
 
 - **Context:** a desktop with a mouse kept the side panel by default, because the coach lives in it. The owner was asked which board desktops should start with, and chose the playmat.
