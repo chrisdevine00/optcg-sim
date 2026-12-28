@@ -42,6 +42,8 @@ beforeAll(async () => {
  */
 const FORMATS: Record<number, string> = {
   1: '016dd965fea3839a',
+  // The `roll` action, and the rolls in the view.
+  2: '016dd965fea3839a',
 };
 
 describe('the protocol number', () => {

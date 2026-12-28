@@ -104,6 +104,8 @@ export function summary(s: State, dedupeMods = false): unknown {
     extra: s.extra,
     // A deck-out delayed to the end of a turn (held wave G3), only once one was.
     ...(s.deckOutDue ? { deckOutDue: s.deckOutDue } : {}),
+    // The opening die roll while it is under way, only in a game that has one.
+    ...(s.setup.rolls && s.phase === 'setup' ? { rolls: s.setup.rolls } : {}),
     result: s.result,
     rng: s.rng,
   };

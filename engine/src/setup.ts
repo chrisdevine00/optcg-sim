@@ -114,6 +114,10 @@ export function createGame(setup: GameSetup): Step {
   // The message never repeats the value: it is the game's secret.
   if (entropy !== undefined && (typeof entropy !== 'string' || !ENTROPY.test(entropy)))
     throw new InvalidSetup('entropy must be exactly 32 lowercase hex digits');
+  const { dice } = setup;
+  if (dice !== undefined && dice !== true) throw new InvalidSetup('dice must be true or left out');
+  if (dice && setup.chooser)
+    throw new InvalidSetup('a game with a roll for first player has no chooser yet');
   const defs = new DefTable(setup.cards);
   for (const p of PLAYERS) {
     const errors = validateDeck(setup.decks[p], defs, setup.format);
@@ -148,6 +152,13 @@ export function createGame(setup: GameSetup): Step {
     s.setup.donSize[p] = don;
   }
   // CR 5-2-1-4: a random method decides who chooses first or second.
+  if (dice) {
+    d.s.setup = { ...d.s.setup, rolls: [] };
+    d.emit({ type: 'GameStarted' });
+    d.stack().push({ f: 'setup', step: 'roll' });
+    advance(d);
+    return { state: d.finish() as never, events: d.events };
+  }
   let chooser = setup.chooser;
   if (!chooser) {
     let v: number;

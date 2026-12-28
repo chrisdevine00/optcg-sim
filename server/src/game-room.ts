@@ -327,6 +327,8 @@ export class GameRoom extends DurableObject<Env> {
       seed: crypto.getRandomValues(new Uint32Array(1))[0]!,
       entropy: randomHex(),
       decks,
+      // Friends roll for who chooses first or second. The dice are the server's, like every draw.
+      dice: true,
       ...(format === 'sealed' ? { format } : {}),
     };
     const session = new GameSession(lookup, { setup }, HUMANS);

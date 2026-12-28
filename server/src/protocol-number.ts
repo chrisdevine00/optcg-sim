@@ -7,4 +7,4 @@
  * Only a game's `hello` carries it. The shape of `hello` and of `refused` must never change: they are how
  * two builds find out that they differ.
  */
-export const PROTOCOL = 1;
+export const PROTOCOL = 2;

@@ -118,6 +118,11 @@ export function rookie(view: PlayerView, ctx: RookieContext): Decided {
     }
   }
 
+  // Who goes first is chosen before any card is drawn: a sensible answer costs its opponent nothing
+  // and a random one reads as a fault. Second, as the other tiers by default (strategy-concepts 10).
+  const second = options.find((a) => a.type === 'chooseFirst' && !a.goFirst);
+  if (second) return decided(second, options, 'turn-order', 'It chose to go second.');
+
   const [action] = pick(options, rng);
   // flows F10.4: being honest about the tier teaches what the tier is.
   return decided(
