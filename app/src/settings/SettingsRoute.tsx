@@ -573,8 +573,8 @@ function HandsOnSection({ say }: { say: (t: string) => void }) {
       <fieldset className="set-faces" aria-describedby="set-mat-hint">
         <legend>Playmat mode</legend>
         <p id="set-mat-hint" className="subtle">
-          The board fills the screen, with no side panel, for playing by touch. The log and the menu
-          are a tap away; the coach is off.
+          The board fills the screen, with no side panel. The log and the menu are a tap away. The
+          coach is in the side panel: turn this off to use it.
         </p>
         <div className="set-seg">
           {[true, false].map((v) => (

@@ -315,9 +315,9 @@ export default function TrainRoute({ path }: { path: string }) {
           <p className="subtle">Turns are your own: turn 1 is your first.</p>
           <More label="Using these in a game">
             <p>
-              In a game, open the coach’s <b>Combos</b> tab: it shows the line for the turn you are
-              on, says which combos are ready and what the others are missing. Open a combo there to
-              number its cards on the board.
+              In a game with Playmat mode off, open the coach’s <b>Combos</b> tab: it shows the line
+              for the turn you are on, says which combos are ready and what the others are missing.
+              Open a combo there to number its cards on the board.
             </p>
           </More>
           <div className="meta-scroll" role="region" aria-label="Combos by turn" tabIndex={0}>

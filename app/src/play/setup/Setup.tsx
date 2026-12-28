@@ -4,6 +4,7 @@
  * URL parameters prefill it for tests and shared links: `?p1=OP17-039&p2=OP17-058&opp=hotseat
  * &first=me&seed=42&speed=4&skip=1&scenario=defend&start=1`.
  */
+import { usePlaymatMode } from '../../art/playmatMode.ts';
 import { More } from '../../shell/More.tsx';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -177,6 +178,7 @@ export function Setup(props: {
   error: string | null;
 }) {
   const firstGame = new URLSearchParams(window.location.search).get('preset') === 'first';
+  const mat = usePlaymatMode();
   return (
     <main className="page setup" id="main">
       <h1>New game</h1>
@@ -185,6 +187,8 @@ export function Setup(props: {
           <b>Your first full game.</b> Set for your first game: the tutorial decks, the Rookie AI,
           the coach explaining in full (Learner) and the lethal detector always on. Change in
           Settings later.
+          {mat &&
+            ' The coach is in the side panel: turn off Playmat mode in the game’s menu to see it.'}
         </p>
       )}
       <p className="lede">Start with these, or change any line.</p>

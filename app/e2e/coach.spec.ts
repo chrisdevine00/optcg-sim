@@ -26,6 +26,8 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     try {
       window.localStorage.clear();
+      // (The coach is in the side panel.)
+      window.localStorage.setItem('optcg.playmat.v1', 'off');
     } catch {
       /* blocked */
     }

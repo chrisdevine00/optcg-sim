@@ -27,6 +27,8 @@ async function record(page: Page, profile: Record<string, unknown> = {}) {
       // Seed the profile once per tab, so a reload keeps what the game wrote.
       if (!window.sessionStorage.getItem('wp5-seeded')) {
         window.localStorage.clear();
+        // (The coach is in the side panel.)
+        window.localStorage.setItem('optcg.playmat.v1', 'off');
         window.localStorage.setItem('optcg.coach.v1', JSON.stringify(p));
         window.sessionStorage.setItem('wp5-seeded', '1');
       }

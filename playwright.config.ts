@@ -12,10 +12,13 @@ const stored = (more: Record<string, string> = {}) => ({
       origin: `http://localhost:${PORT}`,
       // Games go straight to the board (the versus intro, slice 16, is three seconds a game);
       // slice16-versus.spec.ts clears this and tests the intro itself.
-      localStorage: Object.entries({ 'optcg.intro.v1': 'off', ...more }).map(([name, value]) => ({
-        name,
-        value,
-      })),
+      // And with the side panel: playmat mode is on for a player who never set it, and the specs of
+      // the mat turn it on themselves (playmat-default.spec.ts has the default).
+      localStorage: Object.entries({
+        'optcg.intro.v1': 'off',
+        'optcg.playmat.v1': 'off',
+        ...more,
+      }).map(([name, value]) => ({ name, value })),
     },
   ],
 });
