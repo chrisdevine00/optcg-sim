@@ -55,12 +55,21 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 - **Decision, tests:** the browser specs store Off, as most of them are of the side panel; the specs of the mat store On, and `playmat-default.spec.ts` stores nothing.
 - **Rejected:** a separate default for phones (their games are on the mat whatever the mode says).
 
+## 2026-12-27 — Every printing's picture compared with its card's Limitless scans
+
+- **Context:** the owner asked for the rest of the labelled printings to be checked. optcgapi's wrong pictures are not always identical files, so the first search missed some.
+- **Method:** for the 1,159 cards where a mix-up could be seen, every picture of ours was matched to the card's Limitless scans by colour, art and border apart. Cards with an unused scan, a scan of another set or no close match were looked at by eye, as were the 238 printings of 113 cards with too few Limitless scans to compare.
+- **Decision, pictures:** eight more printings get an `artworks` override. Four had another picture under their file name (OP01-016_p2, OP06-047#2, OP09-020_r2, OP10-109_r1#2). Four had no upstream picture, and our build had given them the plain card's scan (P-006, P-067, P-101, P-115); for these an override has no `upstream` file, and the build warns once upstream has one.
+- **Decision, a misfiled row:** optcgapi lists Buggy's Manga (OP09-051_p2) as a printing of Zoro-Juurou OP05-067. `cardIdOf` files a row under the card its picture, set and the number in its name all give, and `withPrintings` takes a printing that moved off the card it was on. This is the only such row.
+- **Rejected:** choosing the scan for an unpictured printing by the word "Winner" in its label: no single sign tells, so these are settled by eye.
+- **Open:** see `docs/research/identical-printing-art.md`.
+
 ## 2026-12-27 — 54 more printings get their own picture, judged by eye
 
 - **Context:** the owner pointed out (2026-12-24) that reprints in PRB and other sets often have new or slightly altered art, and that no single sign tells. The list of 2026-12-23 had sorted printings by their labels, and called 30 groups plausible without a look.
 - **Decision:** all 74 groups of identical pictures were compared by eye with every Limitless scan of the card. 54 printings of 51 cards get an `artworks` override (the same mechanism as below); two of them were outside the groups, because optcgapi has the ordinary art there in a slightly different file.
 - **Not changed:** 14 unclear groups, such as five OP-15 Dash Pack cards without a Limitless scan and OP16-108, whose labels look swapped. See `docs/research/identical-printing-art.md`.
-- **Open:** wrong pictures in files that are not identical can only be found by looking at the other labelled printings (about 1,250).
+- **Open then, done in the entry above:** wrong pictures in files that are not identical.
 
 ## 2026-12-27 — Training is played on the mat, with a guide beside it
 

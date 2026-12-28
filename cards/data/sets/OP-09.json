@@ -1552,9 +1552,9 @@
     {
      "artworkId": "OP09-020_r2",
      "imageUrls": {
-      "full": "OP09-020_r2.jpg"
+      "full": "OP09/OP09-020_p1_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "PRB-02",
      "rarity": "R",
      "label": "Manga"
@@ -3649,6 +3649,16 @@
      "product": "ST-25",
      "rarity": "R",
      "label": "Reprint"
+    },
+    {
+     "artworkId": "OP09-051_p2",
+     "imageUrls": {
+      "full": "OP09-051_p2.jpg"
+     },
+     "source": "optcgapi",
+     "product": "OP-09",
+     "rarity": "R",
+     "label": "Manga"
     }
    ],
    "legality": {

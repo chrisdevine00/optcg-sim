@@ -8,5 +8,12 @@
       "use": "cross-check"
     }
   ],
-  "keywords": []
+  "keywords": [],
+  "artworks": {
+    "P-006": {
+      "image": "P/P-006_p2_EN.webp",
+      "source": "https://onepiece.limitlesstcg.com/cards/P-006",
+      "note": "optcgapi has no picture of this printing; the build had given it the plain card's scan. Compared by eye 2026-12-27."
+    }
+  }
 }
