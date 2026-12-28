@@ -231,6 +231,8 @@ export default function Dice({ ctl, L, me }: { ctl: GameController; L: Layout; m
     return () => stage.current?.drop(me);
   }, [waits, me]);
 
+  /** The die is in the player's hand: the ring where it lay goes. */
+  const [lifted, setLifted] = useState(false);
   const drag = useRef<{ id: number; path: { x: number; y: number; t: number }[] } | null>(null);
   const at = (e: PointerEvent) => {
     const r = canvas.current!.getBoundingClientRect();
@@ -247,6 +249,7 @@ export default function Dice({ ctl, L, me }: { ctl: GameController; L: Layout; m
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = { id: e.pointerId, path: [at(e)] };
+    setLifted(true);
     stage.current?.hold(mine, at(e));
   };
   const move = (e: PointerEvent) => {
@@ -258,6 +261,7 @@ export default function Dice({ ctl, L, me }: { ctl: GameController; L: Layout; m
     const d = drag.current;
     if (d?.id !== e.pointerId) return;
     drag.current = null;
+    setLifted(false);
     if (e.type === 'pointercancel') return stage.current?.drop(mine ?? me);
     // How fast the hand went in its last moments.
     const end = at(e);
@@ -286,7 +290,7 @@ export default function Dice({ ctl, L, me }: { ctl: GameController; L: Layout; m
       data-up={spots ? `${spots.p1.up} ${spots.p2.up}` : undefined}
       aria-hidden="true"
     >
-      {spot && (
+      {spot && !lifted && (
         <i
           key={ring + (mine ? 'roll' : 'won')}
           className={`dice-ring${mine ? ' yours' : ''}`}

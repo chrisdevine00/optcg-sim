@@ -128,7 +128,7 @@ function room(): Scene {
     s.add(m);
   };
   // The big one hangs over the far side: the top of a die shows its glow, which tells the faces apart.
-  lamp(6.4, 3.2, [-1.2, 4.6, 5.4], 7.5, 6.7, 5.5);
+  lamp(6.4, 3.2, [-1.2, 4.6, 5.4], 6, 5.6, 4.9);
   lamp(3, 3, [1.5, -2.5, 6.5], 2.6, 2.4, 2.1);
   lamp(1.4, 6, [6.4, -1, 1.8], 6, 5.1, 3.9);
   lamp(8, 1.6, [0, -6.4, 1.6], 3.4, 3, 2.5);
@@ -186,7 +186,10 @@ const SHADOW = {
       // (A grain of noise: eight bits of so dim a light would show as rings.)
       float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
       vec3 warm = max(vec3(0.0), vec3(0.128, 0.098, 0.062) * pool + grain / 200.0 * step(0.002, pool));
-      gl_FragColor = vec4(warm * (1.0 - dark), dark * smoothstep(1.0, 0.85, r));
+      vec3 glow = warm * (1.0 - dark);
+      // (Never more light than cover: browsers do not agree on what that shows over the page.)
+      float cover = max(dark * smoothstep(1.0, 0.85, r), max(glow.r, max(glow.g, glow.b)));
+      gl_FragColor = vec4(glow, cover);
     }`,
 };
 
@@ -262,9 +265,11 @@ export class DiceStage {
       this.materials.push(m);
       return m;
     };
-    const ink = look('#17161a', 0, 0.3);
+    const ink = look('#1a191d', 0, 0.36);
+    // (Less of the lamps, or a side that turns through their light flashes gray.)
+    ink.envMapIntensity = 0.5;
     const inlay = look('#ffcb63', 0.55, 0.42, 0.34);
-    const brass = look('#e8a126', 1, 0.33);
+    const brass = look('#ebb62c', 1, 0.33);
     const jet = look('#070708', 0, 0.42);
     const make = (player: PlayerId): Die => {
       const [body, pips] = player === black ? [ink, inlay] : [brass, jet];
