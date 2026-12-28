@@ -9,6 +9,8 @@ import {
   type Legality,
   automation,
   playsFully,
+  isReleased,
+  todayUtc,
 } from '@optcg/cards';
 import { SCRIPTED } from './scripts.ts';
 
@@ -48,7 +50,7 @@ export const emptyFilters = (set: string): Filters => ({
   descending: false,
 });
 
-const ID_PREFIX = /^(OP|ST|EB|PRB)\s*-?\s*(\d{2})(?:-\d{0,3})?$|^P-\d{0,3}$/i;
+const ID_PREFIX = /^(OP|ST|EB|PRB|PEB)\s*-?\s*(\d{2})(?:-\d{0,3})?$|^P-\d{0,3}$/i;
 
 /** The set a query names by card number ("op01-016", "ST21", "P-088"), if any. */
 export function setFromQuery(query: string): string | null {
@@ -91,6 +93,8 @@ export function matches(c: Card, f: Filters): boolean {
     return false;
   }
   if (f.legality && c.legality.standard.status !== f.legality) return false;
+  // A card not out yet is not legal today, whatever its block says.
+  if (f.legality === 'legal' && !isReleased(c, todayUtc())) return false;
   if (f.verifiedOnly && !c.verified) return false;
   if (f.automatedOnly && !playsFully(automation(c, SCRIPTED))) return false;
   const q = f.query.trim().toLowerCase();

@@ -11,6 +11,8 @@ export interface SavedDeck {
   leader: string | null;
   main: string[];
   format: 'standard' | 'extra';
+  /** The deck may hold cards not out yet. Absent is off. */
+  allowPreview?: boolean;
   /** Card number → artwork id (cosmetic). */
   art: Record<string, string>;
   updatedAt: string;
@@ -36,6 +38,7 @@ function clean(x: unknown): SavedDeck | null {
     leader: isId(d.leader) ? d.leader : null,
     main: Array.isArray(d.main) ? d.main.filter(isId) : [],
     format: FORMATS.has(d.format as string) ? (d.format as SavedDeck['format']) : 'standard',
+    ...(d.allowPreview === true ? { allowPreview: true } : {}),
     art:
       d.art && typeof d.art === 'object'
         ? Object.fromEntries(Object.entries(d.art).filter(([, v]) => isId(v)))

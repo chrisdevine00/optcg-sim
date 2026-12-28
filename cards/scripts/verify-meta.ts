@@ -31,7 +31,7 @@ export function metaIds(metaListsJson: unknown): string[] {
   const ids = new Set<string>();
   const walk = (o: unknown): void => {
     if (typeof o === 'string') {
-      if (/^(OP|ST|EB|PRB)\d{2}-\d{3}$|^P-\d{3}$/.test(o)) ids.add(o);
+      if (/^(OP|ST|EB|PRB|PEB)\d{2}-\d{3}$|^P-\d{3}$/.test(o)) ids.add(o);
     } else if (Array.isArray(o)) o.forEach(walk);
     else if (o && typeof o === 'object') Object.values(o).forEach(walk);
   };

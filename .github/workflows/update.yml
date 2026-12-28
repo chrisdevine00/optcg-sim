@@ -1,10 +1,10 @@
 name: Update
-# Weekly card-data and meta PRs (ADR 0014, ARCHITECTURE §3 "Update pipeline", PLAN M6b-5).
+# Twice-weekly card-data and meta PRs (ADR 0014, ARCHITECTURE §3 "Update pipeline", PLAN M6b-5).
 # Each job opens or updates its own PR on a fixed branch; nothing reaches main without review.
 # The only workflow that calls an external data API; the official site is never fetched (ADR 0007).
 on:
   schedule:
-    - cron: '17 6 * * 1' # Mondays 06:17 UTC
+    - cron: '17 6 * * 1,4' # Mondays and Thursdays 06:17 UTC
   workflow_dispatch:
 permissions:
   contents: write
@@ -25,8 +25,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: cp cards/data/coverage-report.json "$RUNNER_TEMP/coverage-before.json"
-      # Errata on a scripted card is written and listed, and fails the PR's CI until re-verified.
-      - run: npm run cards:update -- --refresh --allow-script-changes
+      # A bad or missing source never damages a card we have; a scripted card's new text is held and
+      # listed for a person (cards/scripts/guard.ts).
+      - run: npm run cards:update -- --refresh --guard
       - run: npm run cards:measure
       - run: npx tsx scripts/cards-pr-body.ts "$RUNNER_TEMP/coverage-before.json" > "$RUNNER_TEMP/body.md"
       - uses: actions/upload-artifact@v4
@@ -37,6 +38,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/update-pr.sh update/cards "Card data update" "$RUNNER_TEMP/body.md" cards/data
+      # The run goes on without a source that is down, but it is not a success: the watchdog counts.
+      - name: Fail if the card source was down
+        run: "! grep -q 'source down: https://optcgapi.com' .cache/cards/report.json"
 
   meta:
     runs-on: ubuntu-latest

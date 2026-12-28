@@ -1,0 +1,29 @@
+name: Card watchdog
+# Opens one issue when the card jobs stop working or a release is close and its cards are not ready
+# (scripts/card-watchdog.ts; design 2026-12-24). GitHub turns schedules off in a public repository
+# with no activity for 60 days.
+on:
+  schedule:
+    - cron: '43 7 * * *' # daily 07:43 UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  issues: write
+concurrency:
+  group: card-watchdog
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx tsx scripts/card-watchdog.ts
+        env:
+          GH_TOKEN: ${{ github.token }}

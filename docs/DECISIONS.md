@@ -11,7 +11,7 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 - **Decision, the die:** modeled in Blender by `scripts/make-die.py` (32 KB). The throws are not recorded there: a small simulation of our own throws the die from where it lies, or from the hand that flings it, and searches for a throw that lands on the number the game rolled. Nothing is swapped, relabeled or snapped. The scene and the model load only for a game that rolls, and are thrown away when the hands are drawn.
 - **Decision, waiting:** nothing tells a number whose die is still in the air: not the log, the bar, the announcements, nor the hands. The other player's choice stays on the board for 2.4 s at normal speed, or until Continue. On one device both dice are thrown from the one screen; the curtain comes with the hands.
 - **Decision, without 3D:** reduced motion, Effects on Calm, no WebGL, or a file that does not load give flat dice that show each number at once.
-- **Decision, friends:** `PROTOCOL` is 2, so a page from before the dice is asked to reload instead of meeting a decision it does not know.
+- **Decision, friends:** `PROTOCOL` is 3, so a page from before the dice is asked to reload instead of meeting a decision it does not know.
 - **Decision, size:** the dice's words and waiting live in `play/dice/desk.ts`, which loads with their picture, so that the Play route stays under its cap of 227 KB, which is unchanged.
 - **Decision, tests:** the browser tests run with the dice off (`optcg.dice.v1` = `off` in `playwright.config.ts`, like the intro's), since they know what their seeds deal after the seeded coin; `dice.spec.ts` switches them on. The value has no control in the app.
 - **Rejected:** throws recorded in Blender (they cannot answer a flick, and a small set looks canned); a physics library (100 KB and more for a cube on a plane); two dice each (more to read, no fairer); raising the cap.
@@ -62,6 +62,13 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 - **Decision, keys:** the mat's bar never writes its keys; they are on the shortcut sheet and told to screen readers.
 - **Decision, tests:** eight browser spec files of the old mat were replaced by `playmat.spec.ts` and `playmat-games.spec.ts`, which run on an iPad both ways up, an iPhone and a desktop. The old ones tested the plate, the sheet and the floating prompts, which are gone.
 - **Rejected:** keeping the old mat beside the new one (two layouts to test, and the owner replaced it); the mat by default everywhere (it would hide the coach from players who have it now).
+
+## 2026-12-24 — New cards are followed from reveals, and playable before release
+
+- **Context:** the owner asked for a workflow that catches every release and makes it playable, ideally before release day. The weekly job was failing (timeouts, broken rows, one unreadable line) and only ever saw released cards.
+- **Decision (owner):** a release calendar (`cards/releases.json`) and hand-typed preview records (`cards/preview/`), kept by a scheduled Claude session (ADR 0018); a card out later than today is an error in Standard and Extra unless the deck says "Allow preview cards"; the data job runs Mondays and Thursdays with guards (`cards/scripts/guard.ts`); a daily watchdog opens an issue.
+- **Decisions in the build:** a preview record's text and stats win over a source until the session retires it; the release date comes from the product in the card's number, whatever source the card came from, so reprints are unaffected; more than 25 changed cards, or 2% missing, means the run takes new cards and printings only; the protocol number went to 2 because a deck message gained a field; Sealed opens only OP-18, so it needed no change.
+- **Rejected:** repairing the weekly job only; a fan spoiler feed; adding a Free format to the builder (the owner chose the switch).
 
 ## 2026-12-23 — A printing with the wrong picture gets its Limitless scan from an override
 

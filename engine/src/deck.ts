@@ -7,6 +7,7 @@
  * data does not know is an error: the engine cannot play it.
  */
 import {
+  isReleased,
   SCRIPTS,
   type Card,
   type Cmp,
@@ -46,6 +47,7 @@ export type DeckIssueCode =
   | 'bannedPair'
   | 'rotated'
   | 'legalityUnknown'
+  | 'unreleased'
   /** An event Leader outside a sealed deck, or a sealed deck led by another Leader. */
   | 'eventLeader'
   /** Sealed: more copies of a card than the opened packs hold. */
@@ -116,6 +118,8 @@ export function deckIssues(
   rulesOf: (id: CardId) => readonly RulesClause[] = deckRulesOf,
   /** Sealed: the cards opened (one id per copy). Given, every card of the deck must come from it. */
   pool?: readonly CardId[],
+  /** Today (`YYYY-MM-DD`, UTC), to hold back cards not out yet; the engine reads no clock. */
+  today?: string,
 ): DeckIssue[] {
   const out: DeckIssue[] = [];
   const err = (code: DeckIssueCode, rule: string, cards: CardId[], message: string) =>
@@ -225,6 +229,13 @@ export function deckIssues(
     const l = legalityOf(id);
     if (!l) continue;
     const c = lookup(id);
+    if (today && !deck.allowPreview && c && !isReleased(c, today))
+      err(
+        'unreleased',
+        `${name} (release date)`,
+        [id],
+        `${label(c, id)} is not out until ${c.availableFrom}. Turn on "Allow preview cards" to play it early.`,
+      );
     if (l.status === 'banned')
       err(
         'banned',
@@ -246,7 +257,8 @@ export function deckIssues(
         [id],
         `${label(c, id)} is not in ${name} (${l.reason ?? 'rotated'}).`,
       );
-    else if (l.status === 'unknown')
+    // A card not out yet has no cited block; a deck that allows it says so already.
+    else if (l.status === 'unknown' && !(deck.allowPreview && today && c && !isReleased(c, today)))
       out.push({
         code: 'legalityUnknown',
         severity: 'warning',
@@ -276,4 +288,6 @@ export const deckErrors = (
   lookup: CardLookup,
   format: DeckFormat = 'standard',
   pool?: readonly CardId[],
-) => deckIssues(deck, lookup, format, deckRulesOf, pool).filter((i) => i.severity === 'error');
+  today?: string,
+) =>
+  deckIssues(deck, lookup, format, deckRulesOf, pool, today).filter((i) => i.severity === 'error');
