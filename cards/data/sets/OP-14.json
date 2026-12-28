@@ -1,7 +1,7 @@
 {
  "set": {
   "code": "OP-14",
-  "name": "The Azure Sea's Seven",
+  "name": "The Azure Seas Seven",
   "kind": "booster",
   "cardCount": 120,
   "block": 4
@@ -995,7 +995,7 @@
     {
      "field": "effectText",
      "kind": "override",
-     "from": "[Opponent's Turn] [Once Per Turn] If your {Supernovas} type Character would be removed from the field by your opponent's effect, you may give your Leader 2000 power during this turn instead.\n[DON!! x1] [When Attacking] Give up to 1 of your opponent's Characters −2000 power during this turn.",
+     "from": "[Opponent's Turn] [Once Per Turn] If your {Supernovas} type Character would be removed from the field by your opponent's effect, you may give your Leader 2000 power during this turn instead.[DON!! x1] [When Attacking] Give up to 1 of your opponent's Characters −2000 power during this turn.",
      "to": "[Opponent's Turn] [Once Per Turn] If your {Supernovas} type Character would be removed from the field by your opponent's effect, you may give your Leader −2000 power during this turn instead.\n[DON!! x1] [When Attacking] Give up to 1 of your opponent's Characters −2000 power during this turn.",
      "source": "https://onepiece.limitlesstcg.com/cards/OP14-016"
     }
@@ -1021,7 +1021,7 @@
     }
    },
    "sourceUrl": "https://optcgapi.com/api/sets/card/OP14-016/",
-   "fetchedAt": "2026-11-28T01:52:57.905Z"
+   "fetchedAt": "2026-12-28T18:10:49.260Z"
   },
   {
    "id": "OP14-017",
@@ -7448,7 +7448,7 @@
     {
      "field": "effectText",
      "kind": "override",
-     "from": "[On Play] up to 1 of your opponent's Characters with a cost of 9 or less cannot attack until the end of your opponent's next End Phase. Then, if your opponent has a Character 1ith a cost of 0 or with a cost of 8 or more, draw 1 card.\n[On K.O.] You may trash 1 card from your hand: Play this Character card from your trash.",
+     "from": "[On Play] up to 1 of your opponent's Characters with a cost of 9 or less cannot attack until the end of your opponent's next End Phase. Then, if your opponent has a Character 1ith a cost of 0 or with a cost of 8 or more, draw 1 card.[On K.O.] You may trash 1 card from your hand: Play this Character card from your trash.",
      "to": "[On Play] Up to 1 of your opponent's Characters with a cost of 9 or less cannot attack until the end of your opponent's next End Phase. Then, if your opponent has a Character with a cost of 0 or with a cost of 8 or more, draw 1 card.\n[On K.O.] You may trash 1 card from your hand: Play this Character card from your trash.",
      "source": "https://onepiece.limitlesstcg.com/cards/OP14-120"
     }
@@ -7494,7 +7494,7 @@
     }
    },
    "sourceUrl": "https://optcgapi.com/api/sets/card/OP14-120/",
-   "fetchedAt": "2026-11-28T01:52:57.905Z"
+   "fetchedAt": "2026-12-28T18:10:49.260Z"
   }
  ]
 }

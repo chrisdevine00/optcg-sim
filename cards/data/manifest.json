@@ -1,8 +1,8 @@
 {
   "source": "optcgapi.com (normalized; see cards/README.md); OP-18, ST-37, ST-38, P from Limitless card pages (https://onepiece.limitlesstcg.com, ADR 0015)",
   "sourceUrl": "https://optcgapi.com",
-  "fetchedAt": "2026-11-28T01:53:05.689Z",
-  "generatedAt": "2026-12-28T16:32:50.223Z",
+  "fetchedAt": "2026-12-28T18:10:56.347Z",
+  "generatedAt": "2026-12-28T18:23:05.283Z",
   "cardCount": 3027,
   "printingCount": 5682,
   "newestSet": "OP-18",
@@ -101,14 +101,14 @@
     },
     {
       "code": "OP-14",
-      "name": "The Azure Sea's Seven",
+      "name": "The Azure Seas Seven",
       "kind": "booster",
       "cardCount": 120,
       "block": 4
     },
     {
       "code": "OP-15",
-      "name": "Adventure on Kami's Island",
+      "name": "Adventure on Kamis Island",
       "kind": "booster",
       "cardCount": 119,
       "block": 4
@@ -122,7 +122,7 @@
     },
     {
       "code": "OP-17",
-      "name": "The World's Strongest Warriors",
+      "name": "The Worlds Strongest Warriors",
       "kind": "booster",
       "cardCount": 119,
       "block": 5

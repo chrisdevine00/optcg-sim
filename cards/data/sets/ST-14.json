@@ -840,13 +840,6 @@
      "from": "Gum-Gum Giant Rifl",
      "to": "Gum-Gum Giant Rifle",
      "source": "https://onepiece.limitlesstcg.com/cards/ST14-014"
-    },
-    {
-     "field": "types",
-     "kind": "override",
-     "from": "[\"Straw Hat Cre\"]",
-     "to": "[\"Straw Hat Crew\"]",
-     "source": "https://onepiece.limitlesstcg.com/cards/ST14-014"
     }
    ],
    "artworks": [
@@ -870,7 +863,7 @@
     }
    },
    "sourceUrl": "https://optcgapi.com/api/decks/card/ST14-014/",
-   "fetchedAt": "2026-11-28T01:53:01.798Z"
+   "fetchedAt": "2026-12-28T18:10:52.766Z"
   },
   {
    "id": "ST14-015",

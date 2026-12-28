@@ -1504,7 +1504,7 @@
     {
      "field": "types",
      "kind": "override",
-     "from": "[]",
+     "from": "[\"Giant\",\"New Giant Pirate Crew\"]",
      "to": "[\"Giant\",\"New Giant Pirates\"]",
      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569101"
     }
@@ -1530,7 +1530,7 @@
     }
    },
    "sourceUrl": "https://optcgapi.com/api/sets/card/OP01-018/",
-   "fetchedAt": "2026-11-28T01:52:57.905Z"
+   "fetchedAt": "2026-12-28T18:10:49.260Z"
   },
   {
    "id": "OP01-019",
@@ -1570,7 +1570,7 @@
     {
      "field": "types",
      "kind": "override",
-     "from": "[]",
+     "from": "[\"Barto Club Pirates\",\"Supernovas\"]",
      "to": "[\"Supernovas\",\"Barto Club\"]",
      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569101"
     }
@@ -1596,7 +1596,7 @@
     }
    },
    "sourceUrl": "https://optcgapi.com/api/sets/card/OP01-019/",
-   "fetchedAt": "2026-11-28T01:52:57.905Z"
+   "fetchedAt": "2026-12-28T18:10:49.260Z"
   },
   {
    "id": "OP01-020",

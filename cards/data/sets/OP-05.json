@@ -2711,13 +2711,6 @@
    ],
    "textFixes": [
     {
-     "field": "types",
-     "kind": "override",
-     "from": "[\"NULL\"]",
-     "to": "[\"Donquixote Pirates\"]",
-     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569105"
-    },
-    {
      "field": "effectText",
      "kind": "override",
      "from": "trash this SAtage.",
@@ -2746,7 +2739,7 @@
     }
    },
    "sourceUrl": "https://optcgapi.com/api/sets/card/OP05-040/",
-   "fetchedAt": "2026-11-28T01:52:57.905Z"
+   "fetchedAt": "2026-12-28T18:10:49.260Z"
   },
   {
    "id": "OP05-041",
@@ -6601,15 +6594,7 @@
      "use": "cross-check"
     }
    ],
-   "textFixes": [
-    {
-     "field": "types",
-     "kind": "override",
-     "from": "[]",
-     "to": "[\"Celestial Dragons\"]",
-     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569105"
-    }
-   ],
+   "textFixes": [],
    "artworks": [
     {
      "artworkId": "OP05-096",
@@ -6631,7 +6616,7 @@
     }
    },
    "sourceUrl": "https://optcgapi.com/api/sets/card/OP05-096/",
-   "fetchedAt": "2026-11-28T01:52:57.905Z"
+   "fetchedAt": "2026-12-28T18:10:49.260Z"
   },
   {
    "id": "OP05-097",

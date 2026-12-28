@@ -1413,7 +1413,7 @@
     {
      "field": "types",
      "kind": "override",
-     "from": "[]",
+     "from": "[\"Barto Club Pirates\",\"FILM\",\"Supernovas\"]",
      "to": "[\"FILM\",\"Supernovas\",\"Barto Club\"]",
      "source": "https://en.onepiece-cardgame.com/cardlist/?series=569901"
     }
@@ -1440,7 +1440,7 @@
     }
    },
    "sourceUrl": "https://optcgapi.com/api/promos/card/P-018/",
-   "fetchedAt": "2026-11-28T01:53:05.689Z"
+   "fetchedAt": "2026-12-28T18:10:56.347Z"
   },
   {
    "id": "P-019",

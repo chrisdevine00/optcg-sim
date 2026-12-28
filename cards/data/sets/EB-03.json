@@ -376,7 +376,7 @@
     {
      "field": "effectText",
      "kind": "override",
-     "from": "[On Play] You may give your active Leader 5000 power during this turn: Draw 1 card.\n[Activate: Main] [Once Per Turn] If your Leader has the {Alabasta} type, give up to 1 of your opponent's Characters −1000 power during this turn.",
+     "from": "[On Play] You may give your active Leader 5000 power during this turn: Draw 1 card.[Activate: Main] [Once Per Turn] If your Leader has the {Alabasta} type, give up to 1 of your opponent's Characters −1000 power during this turn.",
      "to": "[On Play] You may give your active Leader −5000 power during this turn: Draw 1 card.\n[Activate: Main] [Once Per Turn] If your Leader has the {Alabasta} type, give up to 1 of your opponent's Characters −1000 power during this turn.",
      "source": "https://onepiece.limitlesstcg.com/cards/EB03-006"
     }
@@ -402,7 +402,7 @@
     }
    },
    "sourceUrl": "https://optcgapi.com/api/sets/card/EB03-006/",
-   "fetchedAt": "2026-11-28T01:52:57.905Z"
+   "fetchedAt": "2026-12-28T18:10:49.260Z"
   },
   {
    "id": "EB03-007",

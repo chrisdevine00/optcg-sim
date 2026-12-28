@@ -6692,15 +6692,7 @@
      "use": "cross-check"
     }
    ],
-   "textFixes": [
-    {
-     "field": "types",
-     "kind": "override",
-     "from": "[\"Peachbeard Pirates Blackbeard Pirates Allies\"]",
-     "to": "[\"Peachbeard Pirates\",\"Blackbeard Pirates Allies\"]",
-     "source": "https://onepiece.limitlesstcg.com/cards/OP09-094"
-    }
-   ],
+   "textFixes": [],
    "artworks": [
     {
      "artworkId": "OP09-094",
@@ -6722,7 +6714,7 @@
     }
    },
    "sourceUrl": "https://optcgapi.com/api/sets/card/OP09-094/",
-   "fetchedAt": "2026-11-28T01:52:57.905Z"
+   "fetchedAt": "2026-12-28T18:10:49.260Z"
   },
   {
    "id": "OP09-095",

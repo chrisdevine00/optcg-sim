@@ -939,7 +939,7 @@
    "rarity": "C",
    "set": "OP-12",
    "block": 3,
-   "effectText": "[Main] You may give 2 active DON!! cards to 1 of your [Silvers Rayleigh]: Your opponent cannot activate [Blocker] when the card given these DON!! cards attacks during this turn.\n[Counter] Up to 1 of your Characters or [Silvers Rayleigh] gains +2000 power during this battle.",
+   "effectText": "[Main] You may give 2 active DON!! cards to 1 of your [Silvers Rayleigh]: Your opponent cannot activate [Blocker] when the card given these DON!! cards attacks during this turn.[Counter] Up to 1 of your Characters or [Silvers Rayleigh] gains +2000 power during this battle.",
    "triggerText": null,
    "keywords": [],
    "verified": true,
@@ -955,22 +955,7 @@
      "use": "disagreement"
     }
    ],
-   "textFixes": [
-    {
-     "field": "cost",
-     "kind": "override",
-     "from": "null",
-     "to": "0",
-     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569112"
-    },
-    {
-     "field": "types",
-     "kind": "override",
-     "from": "[]",
-     "to": "[\"Former Roger Pirates\"]",
-     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569112"
-    }
-   ],
+   "textFixes": [],
    "artworks": [
     {
      "artworkId": "OP12-016",
@@ -992,7 +977,7 @@
     }
    },
    "sourceUrl": "https://optcgapi.com/api/sets/card/OP12-016/",
-   "fetchedAt": "2026-11-28T01:52:57.905Z"
+   "fetchedAt": "2026-12-28T18:10:49.260Z"
   },
   {
    "id": "OP12-017",
@@ -1028,22 +1013,7 @@
      "use": "disagreement"
     }
    ],
-   "textFixes": [
-    {
-     "field": "cost",
-     "kind": "override",
-     "from": "null",
-     "to": "0",
-     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569112"
-    },
-    {
-     "field": "types",
-     "kind": "override",
-     "from": "[]",
-     "to": "[\"Former Roger Pirates\"]",
-     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569112"
-    }
-   ],
+   "textFixes": [],
    "artworks": [
     {
      "artworkId": "OP12-017",
@@ -1065,7 +1035,7 @@
     }
    },
    "sourceUrl": "https://optcgapi.com/api/sets/card/OP12-017/",
-   "fetchedAt": "2026-11-28T01:52:57.905Z"
+   "fetchedAt": "2026-12-28T18:10:49.260Z"
   },
   {
    "id": "OP12-018",
@@ -1107,20 +1077,6 @@
      "kind": "sign",
      "from": "1000 power",
      "to": "−1000 power"
-    },
-    {
-     "field": "cost",
-     "kind": "override",
-     "from": "null",
-     "to": "0",
-     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569112"
-    },
-    {
-     "field": "types",
-     "kind": "override",
-     "from": "[]",
-     "to": "[\"Former Roger Pirates\"]",
-     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569112"
     }
    ],
    "artworks": [
@@ -1154,7 +1110,7 @@
     }
    },
    "sourceUrl": "https://optcgapi.com/api/sets/card/OP12-018/",
-   "fetchedAt": "2026-11-28T01:52:57.905Z"
+   "fetchedAt": "2026-12-28T18:10:49.260Z"
   },
   {
    "id": "OP12-019",
@@ -1174,7 +1130,7 @@
    "rarity": "C",
    "set": "OP-12",
    "block": 3,
-   "effectText": "[Main] You may give 1 active DON!! card to 1 of your [Silvers Rayleigh]: Up to 1 of your Leader or Character cards gains +1000 power during this turn.\n[Counter] Up to 1 of your Characters or [Silvers Rayleigh] gains +2000 power during this battle.",
+   "effectText": "[Main] You may give 1 active DON!! card to 1 of your [Silvers Rayleigh]: Up to 1 of your Leader or Character cards gains +1000 power during this turn.[Counter] Up to 1 of your Characters or [Silvers Rayleigh] gains +2000 power during this battle.",
    "triggerText": null,
    "keywords": [],
    "verified": true,
@@ -1190,22 +1146,7 @@
      "use": "disagreement"
     }
    ],
-   "textFixes": [
-    {
-     "field": "cost",
-     "kind": "override",
-     "from": "null",
-     "to": "0",
-     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569112"
-    },
-    {
-     "field": "types",
-     "kind": "override",
-     "from": "[]",
-     "to": "[\"Former Roger Pirates\"]",
-     "source": "https://en.onepiece-cardgame.com/cardlist/?series=569112"
-    }
-   ],
+   "textFixes": [],
    "artworks": [
     {
      "artworkId": "OP12-019",
@@ -1227,7 +1168,7 @@
     }
    },
    "sourceUrl": "https://optcgapi.com/api/sets/card/OP12-019/",
-   "fetchedAt": "2026-11-28T01:52:57.905Z"
+   "fetchedAt": "2026-12-28T18:10:49.260Z"
   },
   {
    "id": "OP12-020",
@@ -1747,7 +1688,7 @@
     {
      "field": "effectText",
      "kind": "override",
-     "from": "If your (Slash) attribute Character with a cost of 5 or less other than this Character would be K.O.'d by your opponent's effect, you may rest this Character instead.\n[Blocker]",
+     "from": "If your (Slash) attribute Character with a cost of 5 or less other than this Character would be K.O.'d by your opponent's effect, you may rest this Character instead.[Blocker]",
      "to": "If your <Slash> attribute Character with a cost of 5 or less other than this Character would be K.O.'d by your opponent's effect, you may rest this Character instead.\n[Blocker]",
      "source": "https://onepiece.limitlesstcg.com/cards/OP12-027"
     }
@@ -1782,7 +1723,7 @@
     }
    },
    "sourceUrl": "https://optcgapi.com/api/sets/card/OP12-027/",
-   "fetchedAt": "2026-11-28T01:52:57.905Z"
+   "fetchedAt": "2026-12-28T18:10:49.260Z"
   },
   {
    "id": "OP12-028",
@@ -2398,7 +2339,7 @@
     {
      "field": "effectText",
      "kind": "override",
-     "from": "This card in your hand cannot be played by effects.\nIf your Leader has the (Slash) attribute, this Character cannot be K.O.'d in battle by (Slash) attribute cards and gains +1000 power.",
+     "from": "This card in your hand cannot be played by effects.If your Leader has the (Slash) attribute, this Character cannot be K.O.'d in battle by (Slash) attribute cards and gains +1000 power.",
      "to": "This card in your hand cannot be played by effects.\nIf your Leader has the <Slash> attribute, this Character cannot be K.O.'d in battle by <Slash> attribute cards and gains +1000 power.",
      "source": "https://onepiece.limitlesstcg.com/cards/OP12-036"
     }
@@ -2424,7 +2365,7 @@
     }
    },
    "sourceUrl": "https://optcgapi.com/api/sets/card/OP12-036/",
-   "fetchedAt": "2026-11-28T01:52:57.905Z"
+   "fetchedAt": "2026-12-28T18:10:49.260Z"
   },
   {
    "id": "OP12-037",
