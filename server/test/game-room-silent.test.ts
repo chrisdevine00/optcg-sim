@@ -1,6 +1,6 @@
 /** A connection that is open but silent, as a sleeping iPad leaves it: its player is not there. */
 import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { IDLE_MS, KEPT_MS, SILENT_MS, WAIT_BEFORE_END_MS } from '../src/timing.ts';
 import {
   actOf,
@@ -17,6 +17,7 @@ import {
   type Room,
   type Table,
 } from './support/room.ts';
+import { until } from './support/socket.ts';
 
 beforeEach(() => void FakeGroup.install());
 afterEach(endRooms);
@@ -45,13 +46,13 @@ describe('a silent connection', () => {
     const t = await startGame();
     const { a, b } = roles(t);
     t[b].sendRaw('ping');
-    await vi.waitFor(() => expect(t[b].raw.at(-1)).toBe('pong'));
+    await until(() => expect(t[b].raw.at(-1)).toBe('pong'));
     t[b].raw.pop();
     pass(SILENT_MS);
     await evictDurableObject(t.stub);
     await runDurableObjectAlarm(t.stub);
     expect(await t[b].get('waiting')).toMatchObject({ for: NAMES[a], connected: false });
-    await vi.waitFor(() => expect(t[a].closed).toBe(true));
+    await until(() => expect(t[a].closed).toBe(true));
     expect(t[b].closed).toBe(false);
     // Awake again, it connects anew.
     t[a] = await Client.join(t.id, a);
@@ -152,7 +153,7 @@ describe('the room wakes for silence only while a game is on', () => {
   it('not before it, nor on the result screen, however long both stay', async () => {
     const waiting = await newRoom();
     await Client.join(waiting.id, 'p1');
-    await vi.waitFor(async () => expect(await stored(waiting, 'here')).toBeDefined());
+    await until(async () => expect(await stored(waiting, 'here')).toBeDefined());
     expect(await alarmOf(waiting)).toBeGreaterThan(Date.now() + KEPT_MS - HOUR);
 
     const t = await startGame();
@@ -162,11 +163,11 @@ describe('the room wakes for silence only while a game is on', () => {
     await t.p1.get('over');
     const { at } = (await stored<{ at: number }>(t, 'over'))!;
     // Once the group has been told.
-    await vi.waitFor(async () => expect(await stored(t, 'retry')).toBeUndefined());
+    await until(async () => expect(await stored(t, 'retry')).toBeUndefined());
     expect(await alarmOf(t)).toBe(at + KEPT_MS);
     pass(IDLE_MS + SILENT_MS);
     t.p2.send({ t: 'rematch' });
-    await vi.waitFor(async () => expect(await stored(t, 'rematch')).toBeDefined());
+    await until(async () => expect(await stored(t, 'rematch')).toBeDefined());
     expect(await alarmOf(t)).toBe(at + KEPT_MS);
     expect(await open(t)).toBe(2);
   });

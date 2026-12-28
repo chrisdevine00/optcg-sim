@@ -29,6 +29,7 @@ import {
   type Room,
   type Table,
 } from './support/room.ts';
+import { until } from './support/socket.ts';
 
 beforeEach(() => void FakeGroup.install());
 afterEach(endRooms);
@@ -529,7 +530,7 @@ describe('GameRoom: sleeping and waking', () => {
       });
     });
     const c = await Client.join(t.id, 'p1');
-    await vi.waitFor(() => expect(c.closed).toBe(true));
+    await until(() => expect(c.closed).toBe(true));
     expect(c.raw).toEqual([]);
     expect(log.mock.calls).toEqual([['GameRoom: a message failed']]);
     expect(await (await Client.join(t.id, 'p1')).state()).toEqual(t.now.p1);
@@ -558,7 +559,7 @@ describe('GameRoom: sleeping and waking', () => {
       });
     });
     t[seat].send(msg);
-    for (const p of ['p1', 'p2'] as const) await vi.waitFor(() => expect(t[p].closed).toBe(true));
+    for (const p of ['p1', 'p2'] as const) await until(() => expect(t[p].closed).toBe(true));
     expect(puts.slice(0, 4)).toEqual(['seen', 'intents', 'actions', 'auto']);
     expect(t[other(seat)].raw.filter((m) => m.startsWith('{"t":"state"'))).toHaveLength(1);
     expect(await game()).toEqual(saved);
@@ -582,7 +583,7 @@ describe('GameRoom: sleeping and waking', () => {
     });
     t.p1.send(actOf({ type: 'concede', player: 'p1' }, t.now.p1.actionCount));
     for (const p of ['p1', 'p2'] as const) {
-      await vi.waitFor(() => expect(t[p].closed).toBe(true));
+      await until(() => expect(t[p].closed).toBe(true));
       const back = await Client.join(t.id, p);
       expect((await back.state()).view.result).toEqual({ winner: 'p2', reason: 'concede' });
       expect(await back.get('over')).toMatchObject({ reason: 'rules' });
@@ -607,7 +608,7 @@ describe('GameRoom: sleeping and waking', () => {
     });
     for (let i = 0; i < 2; i++) {
       const back = await Client.join(t.id, seat);
-      await vi.waitFor(() => expect(back.closed).toBe(true));
+      await until(() => expect(back.closed).toBe(true));
     }
     // Neither the other player nor this one's other device missed anything.
     await t[waiting].quiet();
@@ -631,13 +632,13 @@ describe('GameRoom: sleeping and waking', () => {
       });
     await fail();
     const device = await Client.join(t.id, 'p1');
-    for (const c of [device, t.p1, t.p2]) await vi.waitFor(() => expect(c.closed).toBe(true));
+    for (const c of [device, t.p1, t.p2]) await until(() => expect(c.closed).toBe(true));
     const back = await Client.join(t.id, 'p2');
     expect(await back.get('over')).toMatchObject({ reason: 'updated' });
     // From then on a hello that fails concerns nobody else again.
     await fail();
     const again = await Client.join(t.id, 'p1');
-    await vi.waitFor(() => expect(again.closed).toBe(true));
+    await until(() => expect(again.closed).toBe(true));
     await back.quiet();
   });
 });

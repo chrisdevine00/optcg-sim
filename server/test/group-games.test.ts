@@ -17,6 +17,7 @@ import {
   pass,
   stored,
 } from './support/room.ts';
+import { until } from './support/socket.ts';
 
 let games: () => Promise<string[]>;
 beforeEach(async () => {
@@ -106,7 +107,7 @@ describe('newGame and gameDone', () => {
     const { challenge } = await ben.get('challenged');
     const release = holdRooms();
     ben.answer(challenge);
-    await vi.waitFor(async () => expect(await kept('games')).toBeDefined());
+    await until(async () => expect(await kept('games')).toBeDefined());
     const answer = await Promise.race([
       (await groupOf()).newGame(await askFor(ana, cat, newId())),
       new Promise((resolve) => setTimeout(resolve, 2000, 'it is making the room')),
@@ -123,7 +124,7 @@ describe('newGame and gameDone', () => {
     const group = await groupOf();
     const release = holdRooms();
     const answer = group.newGame(ask);
-    await vi.waitFor(async () => expect(await kept('games')).toHaveProperty(ask.game));
+    await until(async () => expect(await kept('games')).toHaveProperty(ask.game));
     await group.gameDone({ game: ask.game, how: 'cancelled' });
     release();
     expect(await answer).toEqual({ ok: true });
@@ -202,7 +203,7 @@ describe('newGame and gameDone', () => {
     const seat = await Client.join(ask.game, 'p1', ana.token);
     seat.send({ t: 'end' });
     await seat.get('cancelled');
-    await vi.waitFor(async () => expect(await everything(room(ask.game))).toEqual({}));
+    await until(async () => expect(await everything(room(ask.game))).toEqual({}));
     expect(await playing(cat)).toEqual([]);
 
     pass(REMEMBER_MS - 60_000);
@@ -234,7 +235,7 @@ describe('a challenge, a game and a rematch, with nothing faked', () => {
       await p.state();
       await p.get('over');
     }
-    await vi.waitFor(async () => expect(await playing(cat)).toEqual([]));
+    await until(async () => expect(await playing(cat)).toEqual([]));
     p1.send({ t: 'rematch' });
     p2.send({ t: 'rematch' });
     const { game } = await p1.get('rematch-ready');
@@ -260,7 +261,7 @@ describe('a challenge, a game and a rematch, with nothing faked', () => {
     const p2 = await Client.join(game, 'p2', ben.token);
     p2.send({ t: 'end' });
     await p2.get('cancelled');
-    await vi.waitFor(async () => expect(await playing(cat)).toEqual([]));
+    await until(async () => expect(await playing(cat)).toEqual([]));
     await play(ana, ben);
   });
 });
@@ -342,11 +343,11 @@ describe('a game nobody said the end of', () => {
     const ask = vi.spyOn(GameRoom.prototype, 'isPlayedBy').mockReturnValue(held);
     pass(CHECK_MS + 60_000);
     const check = weekly();
-    await vi.waitFor(() => expect(ask).toHaveBeenCalled());
+    await until(() => expect(ask).toHaveBeenCalled());
     const next = await play(await Friend.join('Cat'), await Friend.join('Dan'));
     release();
     await check;
-    await vi.waitFor(async () => expect(await left()).toEqual([next]));
+    await until(async () => expect(await left()).toEqual([next]));
     expect((await kept('members'))!.map((m) => m.name)).toEqual(['Ana', 'Ben', 'Cat', 'Dan']);
   });
 });
@@ -364,7 +365,7 @@ describe('a game of an old link', () => {
     expect(await stored(old, 'seen')).toBe(seen);
     pass(KEPT_MS - 60_000);
     await runDurableObjectAlarm(old.stub);
-    await vi.waitFor(async () => expect(await everything(old)).toEqual({}));
+    await until(async () => expect(await everything(old)).toEqual({}));
     expect(group.done).toEqual([]);
   });
 

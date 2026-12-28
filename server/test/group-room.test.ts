@@ -27,6 +27,7 @@ import {
   newGames,
 } from './support/group.ts';
 import { pass, stored } from './support/room.ts';
+import { until } from './support/socket.ts';
 
 let games: () => Promise<string[]>;
 beforeEach(async () => {
@@ -90,7 +91,7 @@ describe('the group link', () => {
         code: 'bad-link',
         message: REFUSALS['bad-link'],
       });
-      await vi.waitFor(() => expect(f.closed).toBe(true));
+      await until(() => expect(f.closed).toBe(true));
       expect(f.code).toBe(1008);
     }
     expect(await listDurableObjectIds(env.GROUP)).toEqual([]);
@@ -340,9 +341,7 @@ describe('who is online', () => {
     expect(await ana.members()).toEqual([line('Ana'), line('Ben')]);
     await evictDurableObject(await groupOf());
     ben.close();
-    await vi.waitFor(async () =>
-      expect(await ana.members()).toEqual([line('Ana'), line('Ben', false)]),
-    );
+    await until(async () => expect(await ana.members()).toEqual([line('Ana'), line('Ben', false)]));
     expect(ana.lists).toBe(2);
   });
 
@@ -354,8 +353,8 @@ describe('who is online', () => {
     const cat = await Friend.join('Cat');
     ana.sendRaw('ping');
     cat.sendRaw('ping');
-    await vi.waitFor(() => expect(ana.raw.at(-1)).toBe('pong'));
-    await vi.waitFor(() => expect(cat.raw.at(-1)).toBe('pong'));
+    await until(() => expect(ana.raw.at(-1)).toBe('pong'));
+    await until(() => expect(cat.raw.at(-1)).toBe('pong'));
     pass(SILENT_MS - 5000);
     await runAlarm();
     expect(ben.closed).toBe(false);
@@ -363,13 +362,13 @@ describe('who is online', () => {
     // The alarm was set for this moment, whatever pings came since. The group had slept.
     await evictDurableObject(await groupOf());
     await runAlarm();
-    await vi.waitFor(() => expect(ben.closed).toBe(true));
+    await until(() => expect(ben.closed).toBe(true));
     expect(ana.raw.at(-1)).toContain('{"name":"Ben","online":false,"playing":false}');
     expect([ana.closed, cat.closed]).toEqual([false, false]);
     // Its turn comes 75 seconds after its last ping.
     pass(SILENT_MS);
     await runAlarm();
-    await vi.waitFor(() => expect(ana.closed).toBe(true));
+    await until(() => expect(ana.closed).toBe(true));
   });
 
   it('a silent member cannot be challenged, though no alarm came yet', async () => {
@@ -391,18 +390,12 @@ describe('who is online', () => {
     expect(soon - Date.now()).toBeLessThanOrEqual(SILENT_MS);
     ana.close();
     ben.close();
-    await vi.waitFor(async () =>
-      expect(await groupAlarm()).toBe((await kept('checked'))! + CHECK_MS),
-    );
+    await until(async () => expect(await groupAlarm()).toBe((await kept('checked'))! + CHECK_MS));
     // A stranger's socket counts for as long as it is open.
     const f = await Friend.open();
-    await vi.waitFor(async () =>
-      expect(await groupAlarm()).toBeLessThan(Date.now() + CHECK_MS / 2),
-    );
+    await until(async () => expect(await groupAlarm()).toBeLessThan(Date.now() + CHECK_MS / 2));
     f.close();
-    await vi.waitFor(async () =>
-      expect(await groupAlarm()).toBe((await kept('checked'))! + CHECK_MS),
-    );
+    await until(async () => expect(await groupAlarm()).toBe((await kept('checked'))! + CHECK_MS));
   });
 });
 
@@ -519,7 +512,7 @@ describe('challenges', () => {
       await ana.refused('busy');
     }
     (await Friend.join('Dan')).close();
-    await vi.waitFor(async () => expect((await ana.members()).at(-1)).toEqual(line('Dan', false)));
+    await until(async () => expect((await ana.members()).at(-1)).toEqual(line('Dan', false)));
     ana.challenge('Dan');
     await ana.refused('busy');
     await inGame(ana, ben);
@@ -536,7 +529,7 @@ describe('challenges', () => {
     const ben = await Friend.join('Ben');
     const challenge = await challenged(ana, ben);
     ana.close();
-    await vi.waitFor(async () => expect((await ben.members())[0]).toEqual(line('Ana', false)));
+    await until(async () => expect((await ben.members())[0]).toEqual(line('Ana', false)));
     // Their device keeps its place meanwhile, though it is the oldest of too many.
     await runInDurableObject(await groupOf(), (_g, s) => {
       const members = s.storage.kv.get<GroupStored['members']>('members')!;
@@ -652,7 +645,7 @@ describe('making a game', () => {
     const release = holdRooms();
     ben.answer(toBen);
     ben.answer(toBen);
-    await vi.waitFor(async () => expect(await kept('challenges')).toHaveLength(1));
+    await until(async () => expect(await kept('challenges')).toHaveLength(1));
     // Meanwhile: the same accept from another device, another friend's, and a withdrawal.
     benIpad.answer(toBen);
     cat.answer(toCat);
@@ -701,7 +694,7 @@ describe('making a game', () => {
     const release = holdRooms();
     ben.answer(one);
     dan.answer(two);
-    await vi.waitFor(async () => expect(Object.keys((await kept('games'))!)).toHaveLength(2));
+    await until(async () => expect(Object.keys((await kept('games'))!)).toHaveLength(2));
     release();
     const first = (await ben.get('answered')).game!;
     const second = (await dan.get('answered')).game!;
@@ -816,7 +809,7 @@ describe('when something fails', () => {
       });
     });
     ana.challenge('Ben');
-    await vi.waitFor(() => expect(ana.closed).toBe(true));
+    await until(() => expect(ana.closed).toBe(true));
     expect(ana.code).toBe(1011);
     await ben.quiet();
     expect(ben.raw.join()).not.toContain('challenged');
@@ -847,10 +840,10 @@ describe('a group that is no longer the current one', () => {
     await secretIs(env.GROUP_SECRET, 'an old secret');
     pass(CHECK_MS);
     await runDurableObjectAlarm(old);
-    await vi.waitFor(() => expect(f.closed).toBe(true));
+    await until(() => expect(f.closed).toBe(true));
     expect(f.raw.at(-1)).toContain('bad-link');
     // It may have been closed for its silence first.
-    await vi.waitFor(() => expect(idle.closed).toBe(true));
+    await until(() => expect(idle.closed).toBe(true));
     expect(await allKept(old)).toEqual({});
     expect(await groupAlarm(old)).toBeNull();
   });
@@ -885,7 +878,7 @@ describe('a group that is no longer the current one', () => {
       await happen(ana, challenge);
       const all = what === 'someone leaves' ? [ben, idle] : [ana, ben, idle];
       for (const f of all) {
-        await vi.waitFor(() => expect(f.closed, what).toBe(true));
+        await until(() => expect(f.closed, what).toBe(true));
         expect(f.code, what).toBe(1008);
         const since = f.raw.slice(heard[[ana, ben, idle].indexOf(f)]);
         expect(since, what).toEqual([JSON.stringify(refusal('bad-link'))]);
@@ -894,7 +887,7 @@ describe('a group that is no longer the current one', () => {
       // Its names wait for the weekly check, and nothing wakes it before.
       const old = await groupOf('an old secret');
       expect(await kept('members', old), what).toHaveLength(2);
-      await vi.waitFor(async () =>
+      await until(async () =>
         expect(await groupAlarm(old), what).toBeGreaterThan(Date.now() + SILENT_MS),
       );
       vi.restoreAllMocks();
