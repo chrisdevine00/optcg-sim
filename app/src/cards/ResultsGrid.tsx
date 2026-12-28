@@ -6,6 +6,8 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react';
+import { todayUtc } from '@optcg/cards';
+import { previewLabel } from './preview-label.ts';
 import { automation, type Automation, type Card } from '@optcg/cards';
 import { SCRIPTED, SCRIPTED_ANY } from './scripts.ts';
 import { CardFace, cardLabel } from '../art/index.ts';
@@ -194,6 +196,7 @@ export function ResultsGrid({ cards, active, onActive, onOpen }: Props) {
               </button>
               <span className="tile-caption" aria-hidden="true">
                 <span className="num">{card.id}</span>
+                {previewLabel(card, todayUtc()) && <span>Preview</span>}
                 {card.verified && (
                   <span className="tile-verified" title="Verified">
                     ✓

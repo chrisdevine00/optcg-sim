@@ -160,7 +160,7 @@ describe('Limitless card pages as a source (ADR 0015)', () => {
       'OP-18: 2 cards now come from optcgapi; 1 differ from their Limitless page',
     );
     expect(text).toContain('OP18-002\n      cost: ours 3 | limitless 4');
-    expect(text).toContain('remove it from LIMITLESS_PRODUCTS');
+    expect(text).toContain('remove its `limitless` entry');
   });
 
   it('prefers optcgapi card by card once it has a set or starter row; a promo row does not count', () => {

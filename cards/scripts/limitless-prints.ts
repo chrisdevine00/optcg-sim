@@ -28,7 +28,7 @@ export function limitlessProductSlugs(html: string): string[] {
   return [...new Set(slugs)];
 }
 
-const BOOSTER_SLUG = /^(op|eb|st|prb)(\d{2})-/;
+const BOOSTER_SLUG = /^(op|eb|st|prb|peb)(\d{2})-/;
 
 /** `op18-the-dominance-of-god` is `OP-18`; a slug with no set number is a promotional product. */
 export function productOfSlug(slug: string): string {

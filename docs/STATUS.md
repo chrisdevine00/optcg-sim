@@ -5,7 +5,7 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
-## Sound effects (2026-12-27, on `claude/sound-effects-bfc0a2`, not pushed)
+## Sound effects (2026-12-27, on `claude/sound-effects-bfc0a2`, in a pull request)
 
 Seventeen short sounds made in code, for games on both boards, Watch, friend games, lessons and drills, with a switch in Settings and in the game menu. Off until turned on. Design: `docs/design/sound.md` (DECISIONS 2026-12-27).
 
@@ -15,7 +15,19 @@ Seventeen short sounds made in code, for games on both boards, Watch, friend gam
 
 **Open:**
 - [ ] The owner listens and says what to change. (Sound starts off: decided by the owner.)
-- [ ] Then push and open the pull request, on the owner's yes. The Linux reference picture of Settings (`14-settings`) has a new row and must be made again.
+- [ ] Merge, on the owner's yes. The Linux reference picture of Settings (`14-settings`) has a new row and must be made again.
+
+## Card update workflow (2026-12-24, in a pull request)
+
+Design: `docs/superpowers/specs/2026-12-24-card-update-workflow-design.md`; plan: `docs/superpowers/plans/2026-12-24-card-update-workflow.md`; runbook: `docs/runbooks/card-preview.md`.
+
+**Built:** release calendar, preview cards, the release-day gate with "Allow preview cards", guards on the data job (now Mondays and Thursdays), the watchdog.
+
+**Open:**
+- [x] The EB-06 trial (`docs/research/eb06-preview-trial.md`): 3 cards in, scripted and tested.
+- [ ] Owner: merge the pull request.
+- [ ] Owner: allow Actions to create pull requests (Settings, Actions, General).
+- [ ] Owner: the two scheduled Claude tasks and the sites they may reach (runbook).
 
 ## Training on the mat (2026-12-27, on `claude/training-redesign-673f83`, PR open)
 

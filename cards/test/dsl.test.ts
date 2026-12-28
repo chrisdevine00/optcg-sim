@@ -291,7 +291,7 @@ describe('registered scripts', () => {
     (id, s) => {
       const card = byId.get(id);
       expect(card, `${id} is not in the card data`).toBeDefined();
-      expect(card!.verified, id).toBe(!UNVERIFIED_SCRIPTED.has(id));
+      expect(card!.verified, id).toBe(!UNVERIFIED_SCRIPTED.has(id) && card!.preview !== 'revealed');
       expect(s.textHash, `${id}: card text changed; re-verify the script`).toBe(
         textHash(card!.effectText, card!.triggerText),
       );
