@@ -560,6 +560,29 @@ function contentInner(g: G): Content {
     };
   }
 
+  // (The words come with the dice. Where those did not load, there is still the button.)
+  const dice =
+    ctl.dice?.ask(g) ??
+    (g.mine && kind === 'roll'
+      ? {
+          text: 'Roll your die',
+          button: {
+            label: 'Roll',
+            key: 'Enter',
+            id: 'roll-btn',
+            autoFocus: true,
+            onClick: () => void ctl.roll(),
+          },
+        }
+      : null);
+  if (dice && !(g.mine && kind === 'chooseFirst'))
+    return {
+      title: 'Who goes first',
+      tall: false,
+      body: <p className="dec-lead">{dice.text}</p>,
+      foot: dice.button ? { primary: dice.button } : {},
+    };
+
   // Waiting on the other side.
   if (!g.mine) return waitingContent(g, tall, rewind);
 
@@ -571,9 +594,9 @@ function contentInner(g: G): Content {
         body: (
           <div>
             <p className="dec-lead">
-              {names.hotseat
-                ? `${names.player[g.me]} won the roll: first or second?`
-                : 'You won the roll: first or second?'}
+              {dice?.text ??
+                `${names.hotseat ? names.player[g.view.decision!.player] : 'You'} won the roll`}
+              : first or second?
             </p>
             <ul className="dec-list">
               <li>

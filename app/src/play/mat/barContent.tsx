@@ -35,6 +35,7 @@ import {
   donGiven,
   type FootBtn,
 } from '../rail/Decision.tsx';
+import { diceAsk } from '../dice/words.ts';
 import { CardWords, printedEffect } from './cardWords.tsx';
 
 export interface BarBtn extends Omit<FootBtn, 'tone' | 'sub'> {
@@ -246,6 +247,15 @@ export function barContent(g: G, x: BarExtras): BarView {
       ],
     };
 
+  const dice = diceAsk(g);
+  if (dice && !(g.mine && view.decision?.kind === 'chooseFirst'))
+    return {
+      ...head,
+      title: dice.text,
+      message: dice.text,
+      buttons: dice.button ? [gold(dice.button)] : [],
+    };
+
   if (!g.mine) return waiting(g, x, head, last());
 
   // A hotseat seat whose hand is hidden: only what both players may see.
@@ -275,7 +285,7 @@ export function barContent(g: G, x: BarExtras): BarView {
         const a = g.legal.chooseFirst.find((c) => c.type === 'chooseFirst' && c.goFirst === first);
         if (a) g.act(a);
       };
-      const won = names.hotseat ? `${names.player[g.me]} won the roll` : 'You won the roll';
+      const won = dice?.text ?? `${names.hotseat ? names.player[g.me] : 'You'} won the roll`;
       return {
         ...head,
         title: won,

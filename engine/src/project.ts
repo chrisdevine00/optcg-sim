@@ -216,6 +216,7 @@ function donFor(s: State): PlayerView['don'] {
 }
 
 export const GENERIC_PROMPT: Record<Decision['kind'], string> = {
+  roll: 'Your opponent is rolling their die.',
   chooseFirst: 'Your opponent is choosing who goes first.',
   mulligan: 'Your opponent is deciding whether to redraw.',
   main: "It is your opponent's Main Phase.",
@@ -329,6 +330,7 @@ export function project(s: State, player: PlayerId): ProjectedView {
     attackLock: lock && lock.map(h),
     delayed: s.delayed.map((x) => ({ player: x.controller, card: x.cardId, turn: x.turn })),
     ...(due.length > 0 ? { deckOutDue: due } : {}),
+    ...(s.setup.rolls && s.phase === 'setup' ? { rolls: s.setup.rolls } : {}),
     __brand: 'PlayerView',
   };
 }

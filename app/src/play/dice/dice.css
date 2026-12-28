@@ -1,0 +1,86 @@
+/* The opening dice over the board (Dice.tsx). Nothing of it is there once the hands are drawn. */
+.dice {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  transition: opacity 0.35s ease-out;
+}
+.dice.out {
+  opacity: 0;
+}
+.dice canvas {
+  position: absolute;
+  display: block;
+}
+.dice[data-mode='loading'] canvas {
+  visibility: hidden;
+}
+.dice-ring {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(233 184 85 / 0.34) 40%,
+    rgb(233 184 85 / 0.16) 72%,
+    transparent
+  );
+}
+.dice-hit {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.dice-hit:active {
+  cursor: grabbing;
+}
+.die-flat {
+  position: absolute;
+  translate: -50% -50%;
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.55));
+}
+.die-flat.black rect {
+  fill: #17171a;
+  stroke: #e9b855;
+  stroke-width: 2;
+}
+.die-flat.black circle {
+  fill: #f0bf5c;
+}
+.die-flat.gold rect {
+  fill: #e0ab47;
+  stroke: #fbe0a0;
+  stroke-width: 2;
+}
+.die-flat.gold circle {
+  fill: #16120a;
+}
+.die-flat.blank {
+  opacity: 0.55;
+}
+.fx .dice-ring.yours {
+  animation: dice-ring 1.8s ease-in-out infinite;
+}
+.fx .dice-ring:not(.yours) {
+  animation: dice-won 0.5s ease-out;
+}
+@keyframes dice-ring {
+  50% {
+    opacity: 0.45;
+    scale: 1.12;
+  }
+}
+@keyframes dice-won {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}

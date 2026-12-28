@@ -421,7 +421,7 @@ After M10, continue with a backlog file `docs/BACKLOG.md` ordered by value: seal
 - Trading, collection tracking, or card prices.
 - Japanese-only cards and the Japanese format (design the data layer so a format toggle is possible later; do not build it).
 - Portrait phone layout; a rotate prompt is the whole mobile-portrait experience.
-- Custom playmats, sleeves, cosmetics, sound design beyond a few subtle cues, and any monetization.
+- Custom playmats, sleeves, cosmetics, music, voices, and any monetization. (Sound effects were added at the owner's request on 2026-12-27, with a switch: `docs/design/sound.md`.)
 
 ### Legal posture
 

@@ -21,6 +21,7 @@ import { Icon } from '../art/Icon.tsx';
 import { num } from '../play/game/text.ts';
 import type { G } from '../play/game/ui.ts';
 import { CardWords } from '../play/mat/cardWords.tsx';
+import { useStepSound } from '../sound/index.ts';
 import { placeGuide } from './place.ts';
 import type { Guide, Placement } from './types.ts';
 import './guide.css';
@@ -310,6 +311,7 @@ export function Step({
   const [set, setSet] = useState<{ key: string; open: boolean } | null>(null);
   const place = `${key}|${byItself}`;
   const open = set?.key === place ? set.open : byItself;
+  useStepSound(pips.at, pips.done, notice ?? null);
   return (
     <section
       className={`g-step${open ? ' open' : ''}${good ? ' good' : notice ? ' not-yet' : ''}`}

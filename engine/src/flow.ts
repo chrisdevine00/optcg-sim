@@ -161,6 +161,13 @@ function runFrame(d: Draft, f: Frame): void {
 function runSetup(d: Draft, f: Extract<Frame, { f: 'setup' }>): void {
   const s = d.s;
   switch (f.step) {
+    case 'roll': {
+      // CR 5-2-1-4: each player rolls once a round, p1 first (the order changes nothing).
+      const round = s.setup.rolls!.at(-1);
+      const player = round && round.p2 === undefined ? 'p2' : 'p1';
+      ask(d, { kind: 'roll', player, prompt: 'Roll your die. The higher number chooses.' });
+      return;
+    }
     case 'chooseFirst':
       ask(d, {
         kind: 'chooseFirst',

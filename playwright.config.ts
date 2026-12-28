@@ -17,6 +17,9 @@ const stored = (more: Record<string, string> = {}) => ({
       localStorage: Object.entries({
         'optcg.intro.v1': 'off',
         'optcg.playmat.v1': 'off',
+        // A new game has the seeded coin of before the dice: the tests know what their seeds deal.
+        // dice.spec.ts rolls.
+        'optcg.dice.v1': 'off',
         ...more,
       }).map(([name, value]) => ({ name, value })),
     },

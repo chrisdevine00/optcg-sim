@@ -8,6 +8,7 @@ import type {
   CardId,
   DecisionKind,
   DecisionPurpose,
+  DiceRound,
   DonClass,
   GameResult,
   InstanceId,
@@ -302,7 +303,10 @@ export interface ReplacementRef {
 
 /** Interpreter frames (ARCHITECTURE §2.4). The top of `stack` runs next. */
 export type Frame =
-  | { f: 'setup'; step: 'chooseFirst' | 'startOfGame' | 'draw' | 'mulligan' | 'life' | 'begin' }
+  | {
+      f: 'setup';
+      step: 'roll' | 'chooseFirst' | 'startOfGame' | 'draw' | 'mulligan' | 'life' | 'begin';
+    }
   | {
       f: 'turn';
       step:
@@ -591,7 +595,10 @@ export interface Battle {
 }
 
 export interface SetupFacts {
+  /** Who chooses first or second. While `rolls` is undecided this is not settled: nothing reads it. */
   chooser: PlayerId;
+  /** The opening die rolls, in a game that has them (`GameSetup.dice`). */
+  rolls?: DiceRound[];
   leader: Record<PlayerId, CardId>;
   /** Main-deck cards each player owns in this game (50 in a real game). */
   deckSize: Record<PlayerId, number>;

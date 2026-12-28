@@ -90,8 +90,11 @@ import { guardLinks } from '../../router.tsx';
 import { leaveWords, type LeaveWords } from './leave.ts';
 import type { Guide } from '../../guide/types.ts';
 import { loadMat, matFailed, useMatControls } from '../mat/loadMat.ts';
+import { useGameSound } from '../../sound/index.ts';
 import type { Tray } from '../mat/MatTray.tsx';
 import type { Dialogs } from './Dialogs.tsx';
+import type DiceView from '../dice/Dice.tsx';
+import { loadDice } from '../dice/load.ts';
 import { LoadFailed, Modal } from './Modal.tsx';
 import { ChoreBar } from './ChoreBar.tsx';
 import { SmallScreen } from './SmallScreen.tsx';
@@ -101,6 +104,8 @@ import type { WatchOnMat } from '../../watch/playback.ts';
 const EndingPiece = lazyPiece<ComponentProps<typeof EndScreen>>(
   () => import('../intro/EndScreen.tsx'),
 );
+/** The opening dice. Where they do not load the game rolls without a picture of it. */
+const DicePiece = lazyPiece<ComponentProps<typeof DiceView>>(loadDice);
 function Gone({ onGone }: { onGone: () => void }) {
   useEffect(onGone, [onGone]);
   return null;
@@ -319,6 +324,7 @@ export function Game({
   watch?: WatchOnMat;
 }) {
   useSyncExternalStore(ctl.subscribe, ctl.getVersion);
+  useGameSound(ctl);
   useFocusRescue();
   const vp = useViewport();
   const tutorialOn = !!ctl.config.tutorial;
@@ -598,7 +604,12 @@ export function Game({
     !view.result &&
     !choring &&
     // The new hand after a redraw floats where Keep and Redraw did (owner, 2026-12-14).
-    (ctl.newHand || (g.mine && (g.ui.kind === 'confirm' || FLOAT_KINDS.has(g.legal.kind ?? ''))));
+    // (The dice are on the board: who won chooses in the panel.)
+    (ctl.newHand ||
+      (g.mine &&
+        (g.ui.kind === 'confirm' ||
+          (FLOAT_KINDS.has(g.legal.kind ?? '') &&
+            !(view.rolls && g.legal.kind === 'chooseFirst')))));
   g.floating = floatDec;
   // Only the stacked rail still has a tall panel.
   const tall = L.rail.stacked && isTall(g);
@@ -1502,7 +1513,8 @@ export function Game({
         return;
       case 's':
       case 'S':
-        if (!ctl.hotseat && (ctl.watching || view.turn.activePlayer !== me)) {
+        if (ctl.held()) ctl.dice!.hurry();
+        else if (!ctl.hotseat && (ctl.watching || view.turn.activePlayer !== me)) {
           e.preventDefault();
           ctl.skip();
         }
@@ -3168,6 +3180,9 @@ export function Game({
                   }}
                 />
               )}
+              {view.rolls && !ctl.readOnly && (
+                <DicePiece props={{ ctl, L, me }} failed={() => null} />
+              )}
               {countTarget && ui.kind === 'count' && (
                 <CountDialog
                   g={g}
@@ -3332,6 +3347,7 @@ export function Game({
 /** Which footer button Enter may press: only a safe commit (accessibility §3.10, C8). */
 function primaryEnterId(g: G): string | null {
   if (g.ctl.newHand) return 'play-hand-btn';
+  if (document.getElementById('roll-btn')) return 'roll-btn';
   if (!g.mine) return g.view.result ? 'rematch-btn' : null;
   const k = g.view.decision?.kind;
   if (k === 'block' || k === 'counter')

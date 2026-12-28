@@ -11,6 +11,7 @@ import { opponent, type LogLine } from './text.ts';
 import type { G } from './ui.ts';
 import { TABLE_MODES, getHandsOn, setHandsOn, tableModeOf, withTableMode } from '../handsOn.ts';
 import { getSections, setSections } from '../rail/sections.ts';
+import { switchSound, useSound } from '../../sound/index.ts';
 import { lessonName } from '../coach/ExplanationView.tsx';
 import { Modal } from './Modal.tsx';
 import { DISCLAIMER, toggleFullscreen } from '../rail/Rail.tsx';
@@ -492,10 +493,35 @@ function GameMenu({
           ))}
         </div>
         {mat && g.ctl.config.mode === 'ai' && <MatPace g={g} />}
+        <SoundSwitch g={g} />
         {g.matSwitch && <MatSwitch g={g} onClose={onClose} />}
         {mat && <p className="menu-notice">{DISCLAIMER}</p>}
       </div>
     </>
+  );
+}
+
+/** Sound, a tap away in every game and lesson. */
+function SoundSwitch({ g }: { g: G }) {
+  const on = useSound();
+  return (
+    <div className="mat-switch">
+      <button
+        type="button"
+        role="switch"
+        className="mi"
+        aria-checked={on}
+        onClick={() => {
+          switchSound(!on);
+          g.ctl.announce(`Sound effects ${on ? 'off' : 'on'}.`);
+        }}
+      >
+        Sound effects
+        <span className="mat-knob" aria-hidden="true">
+          {on ? 'On' : 'Off'}
+        </span>
+      </button>
+    </div>
   );
 }
 
