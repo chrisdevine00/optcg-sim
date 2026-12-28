@@ -803,9 +803,9 @@
     {
      "artworkId": "OP13-012#2",
      "imageUrls": {
-      "full": "OP13-012_mImn01c.jpg"
+      "full": "OP13/OP13-012_p2_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R",
      "label": "SP"
@@ -5292,9 +5292,9 @@
     {
      "artworkId": "OP13-084#2",
      "imageUrls": {
-      "full": "OP13-084_4G64N0X.jpg"
+      "full": "OP13/OP13-084_p2_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "OP-13",
      "rarity": "R",
      "label": "Parallel"
@@ -6267,9 +6267,9 @@
     {
      "artworkId": "OP13-100#2",
      "imageUrls": {
-      "full": "OP13-100_MLxoMHq.jpg"
+      "full": "OP13/OP13-100_p2_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "EB-05",
      "rarity": "L",
      "label": "Heroine Leader"
@@ -7057,9 +7057,9 @@
     {
      "artworkId": "OP13-113#2",
      "imageUrls": {
-      "full": "OP13-113_EpYDi3Q.jpg"
+      "full": "OP13/OP13-113_p2_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "OP-18",
      "rarity": "R",
      "label": "SP"

@@ -8,5 +8,13 @@
       "use": "cross-check"
     }
   ],
-  "keywords": []
+  "keywords": [],
+  "artworks": {
+    "OP14-074#2": {
+      "image": "OP14/OP14-074_p1_EN.webp",
+      "upstream": "OP14-074_NPJNVno.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP14-074",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-24."
+    }
+  }
 }

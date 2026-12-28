@@ -1175,9 +1175,9 @@
     {
      "artworkId": "OP09-014_r2",
      "imageUrls": {
-      "full": "OP09-014_r2.jpg"
+      "full": "OP09/OP09-014_p1_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "PRB-02",
      "rarity": "UC",
      "label": "Pirate Foil"
@@ -4066,9 +4066,9 @@
     {
      "artworkId": "OP09-057_r2",
      "imageUrls": {
-      "full": "OP09-057_r2.jpg"
+      "full": "OP09/OP09-057_p1_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "PRB-02",
      "rarity": "R",
      "label": "Manga"

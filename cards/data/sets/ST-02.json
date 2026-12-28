@@ -253,9 +253,9 @@
     {
      "artworkId": "ST02-004_p4#2",
      "imageUrls": {
-      "full": "ST02-004_p4.jpg"
+      "full": "ST02/ST02-004_p2_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "PRB-01",
      "rarity": "C",
      "label": "Full Art"

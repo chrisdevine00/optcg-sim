@@ -8,5 +8,13 @@
       "use": "cross-check"
     }
   ],
-  "keywords": ["Blocker"]
+  "keywords": ["Blocker"],
+  "artworks": {
+    "OP05-091_p1#2": {
+      "image": "OP05/OP05-091_p4_EN.webp",
+      "upstream": "OP05-091_p1_LMalLg1.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP05-091",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-24."
+    }
+  }
 }

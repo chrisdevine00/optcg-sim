@@ -8,5 +8,13 @@
       "use": "cross-check"
     }
   ],
-  "keywords": []
+  "keywords": [],
+  "artworks": {
+    "ST34-004#2": {
+      "image": "ST34/ST34-004_p1_EN.webp",
+      "upstream": "ST34-004_sXl8U5u.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/ST34-004",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-24."
+    }
+  }
 }

@@ -8,5 +8,13 @@
       "use": "cross-check"
     }
   ],
-  "keywords": []
+  "keywords": [],
+  "artworks": {
+    "OP13-100#2": {
+      "image": "OP13/OP13-100_p2_EN.webp",
+      "upstream": "OP13-100_MLxoMHq.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP13-100",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-24."
+    }
+  }
 }

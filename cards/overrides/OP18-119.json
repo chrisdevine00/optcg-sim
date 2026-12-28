@@ -8,5 +8,13 @@
       "use": "cross-check"
     }
   ],
-  "keywords": []
+  "keywords": [],
+  "artworks": {
+    "OP18-119_p1#2": {
+      "image": "OP18/OP18-119_p2_EN.webp",
+      "upstream": "OP18-119_p1_CvdPTZ4.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP18-119",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-24."
+    }
+  }
 }
