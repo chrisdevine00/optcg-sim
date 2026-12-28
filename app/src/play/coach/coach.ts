@@ -65,6 +65,8 @@ export interface CoachHost {
   readonly tutorial: boolean;
   /** The player's own main deck (card ids), for the hint; empty when it is not known. */
   readonly ownDeck: readonly string[];
+  /** The game's search budgets (`iterations`: the blunder warning is the same on every machine). */
+  readonly budgets?: GameInfo['budgets'];
   /** The opponent's name, for "Waiting for <name>'s move". */
   opponentName(): string;
   /** The seat's legal actions now (what `stage` accepts). */
@@ -259,7 +261,7 @@ export class Coach {
               ownDeck: [...this.host.ownDeck],
               leader: ownLeader,
               opponentLeader: oppLeader,
-              budgets: 'ms',
+              budgets: this.host.budgets ?? 'ms',
             }
           : undefined;
       this.port = this.host.makePort(init, game);

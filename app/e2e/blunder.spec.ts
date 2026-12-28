@@ -48,6 +48,12 @@ async function seed(
   );
 }
 
+/** The analysis starts with the decision: the press comes once its answer is ready. */
+const scored = (page: Page) =>
+  expect(page.getByTestId('blunder-status')).toHaveAttribute('data-blunder', 'ready', {
+    timeout: 15_000,
+  });
+
 test.describe('the blunder warning', () => {
   test('End turn with lethal on the board: held, "Commit anyway", a described note, once', async ({
     page,
@@ -55,8 +61,7 @@ test.describe('the blunder warning', () => {
     await seed(page, { blunder: true });
     await startGame(page, GAME);
     expect(await nextDecision(page)).toBe('main');
-    // The analysis starts with the decision; give it its moment so the answer is ready at the press.
-    await page.waitForTimeout(1500);
+    await scored(page);
     const end = page.locator('#endturn-btn');
     await end.focus();
     await page.keyboard.press('Enter');
@@ -87,7 +92,7 @@ test.describe('the blunder warning', () => {
     await seed(page, { blunder: true });
     await startGame(page, GAME);
     await nextDecision(page);
-    await page.waitForTimeout(1500);
+    await scored(page);
     await page.locator('#endturn-btn').click();
     await expect(page.locator('.blunder-note')).toBeVisible();
     await page.getByRole('button', { name: 'Use the better choice' }).click();
@@ -102,7 +107,7 @@ test.describe('the blunder warning', () => {
     await seed(page, { blunder: true });
     await startGame(page, GAME);
     await nextDecision(page);
-    await page.waitForTimeout(1500);
+    await scored(page);
     await page.locator('#endturn-btn').click();
     await expect(page.locator('.blunder-note')).toBeVisible();
     await page.getByRole('button', { name: /Don’t warn me about this/ }).click();

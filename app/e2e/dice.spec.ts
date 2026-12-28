@@ -301,15 +301,30 @@ test('a turned tablet keeps the dice on their own sides, also in the middle of a
 }) => {
   await open(page, TIE, { size: IPAD });
   await live(page);
-  await roll(page).click();
-  await expect(dice(page)).not.toHaveAttribute('data-air', '0');
+  // (Looked for from before the press, on every frame: a page that stops may show little of the throw.)
+  const thrown = page.waitForFunction(
+    () => document.querySelector('[data-testid="dice"]')?.getAttribute('data-air') !== '0',
+  );
+  await Promise.all([thrown, roll(page).click()]);
   await page.setViewportSize({ width: IPAD.height, height: IPAD.width });
   await expect(words(page)).toContainText('Both rolled 4. Roll again', { timeout: 6000 });
   expect(await up(page)).toBe('4 4');
-  const bar = await box(words(page));
-  const mine = await box(page.getByTestId('my-die'));
-  expect(mine.y + mine.height / 2).toBeGreaterThan(bar.y + bar.height);
-  expect(mine.y + mine.height).toBeLessThanOrEqual(IPAD.width);
+  // The game lays itself out again a moment after the turn, all at once: a slow page may have told the
+  // roll before that. The bar and the die are measured in the turned layout, and in the same frame.
+  await expect
+    .poll(async () => {
+      const c = await box(page.locator('.dice canvas'));
+      return [Math.round(c.width), Math.round(c.height)];
+    })
+    .toEqual([IPAD.height, IPAD.width]);
+  const [bar, mine] = await page.evaluate(() =>
+    ['#decision', '[data-testid="my-die"]'].map((s) => {
+      const { y, height } = document.querySelector(s)!.getBoundingClientRect();
+      return { y, height };
+    }),
+  );
+  expect(mine!.y + mine!.height / 2).toBeGreaterThan(bar!.y + bar!.height);
+  expect(mine!.y + mine!.height).toBeLessThanOrEqual(IPAD.width);
   // It is thrown again from there.
   await roll(page).click();
   await expect(dice(page)).toHaveAttribute('data-rolled', '4');

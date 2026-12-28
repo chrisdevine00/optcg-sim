@@ -2,6 +2,15 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-28 — Four browser tests that failed at random, each for its own reason
+
+- **Context:** these failed now and then on GitHub, on changes that had nothing to do with them, and held up merges and deploys. The causes were found by running the unchanged tests here on a slowed page. The tests that drag by finger are studied apart from these.
+- **Cause 1, a search that ran out of time** (`blunder`): the test asks for searches that are the same on every machine (`aibudget=iterations`), but the coach's worker was always given milliseconds. A slow machine did not finish the lethal check in its 150 ms and warned of unused DON!! instead. The coach now follows the game's setting; real games, on milliseconds, are unchanged. The tests press once the answer is ready, not after 1.5 s.
+- **Cause 2, the wrong heading** (`m9-progress` "Mark as read"): while saved data opens, the page's heading is "Lesson"; the test took that for the lesson's title. It now names the title.
+- **Cause 3, a line that goes after a second** (`hidden-differential`, pair 38): nothing hidden is shown. The spoken line of the attack ("Marco attacks your Leader…") is the same for both hands and holds only what is on the board; it is taken off the page a second after it is said, and one side was read before that and the other after. The test now keeps a list of every line said, with the decision it was said at, and compares the lists, which is stricter than before.
+- **Cause 4, two places read at different moments** (`dice` "a turned tablet"): the game lays itself out again about 0.1 s after a turn, all at once. The test read the bar before that and the die after it. It now waits for the turned layout and reads both in one frame, and it watches for the throw on every frame, from before the press.
+- **Rejected:** more retries, longer waits or looser checks.
+
 ## 2026-12-28 — Learn's top picture comes first, the lessons' pictures after it
 
 - **Context:** since the redesign, Learn scored 81 for performance in the nightly Perf run (bound 85, requirement 90). The largest thing on the page, the card at the top, was asked for together with the 26 lessons' cards, 5 MB in all from one host, and came among the last (3.6 s in Lighthouse's simulated network).
