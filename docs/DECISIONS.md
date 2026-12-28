@@ -8,6 +8,7 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 - **Cause, a fault in the game:** a finger that lifts while it still moves is a fling to Chromium, even where `touch-action: none` allows no scroll. The next tap only stops the fling: the page gets its `pointerdown` and `pointerup`, but never a `click`, even 1.5 s later. A page with nothing on it does the same there, 60 times of 60. Chromium on a Mac does not, which is why it never showed here.
 - **Why this pull request made it certain:** its tests' finger lifts at speed, as a real one does. With that finger 19 of 20 failed, with the old and the new game code alike; with the old, slower finger 2 of 20 on `main`; with a rest of 0.15 s before the lift, none.
 - **Decision:** while a card is dragged, the board claims the finger's moves (`preventDefault` on `touchmove`, `drag.tsx`), so there is no fling. With it, 60 of 60 passed on GitHub. A player with a touch screen could lose a tap this way. The test's quick finger stays.
+- **Also a thrown pack card** (`PackOpening.tsx`): it lost the next tap on GitHub 1 time in 15 when thrown as fast, and has the same remedy. The dice (30 flicks) and the sealed pack (15) lost none, and are as they were.
 - **Not known:** which players met it. It was seen in Chromium on Linux; Safari, on every iPhone and iPad, is another engine and was not tried.
 - **Rejected:** a slower finger in the tests (it would hide this from us, not from players); acting on `pointerup` instead of `click` (every card and button would have to change).
 
