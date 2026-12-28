@@ -2,6 +2,14 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-27 — Games open on the playmat on every device
+
+- **Context:** a desktop with a mouse kept the side panel by default, because the coach lives in it. The owner was asked which board desktops should start with, and chose the playmat.
+- **Decision:** playmat mode is on until the player turns it off, on every device. The rule per device (`defaultPlaymatMode`, 2026-12-23) is gone. A stored choice still wins, so a player who turned it off keeps the side panel. A review (Study, and practice from one) keeps the side panel.
+- **Decision, the coach:** it is not on the mat, so a new player no longer meets it unless they turn the mode off. The screens that send a player to the coach (a first game's note, a deck's combos, Settings) now say so.
+- **Decision, tests:** the browser specs store Off, as most of them are of the side panel; the specs of the mat store On, and `playmat-default.spec.ts` stores nothing.
+- **Rejected:** a separate default for phones (their games are on the mat whatever the mode says).
+
 ## 2026-12-27 — 54 more printings get their own picture, judged by eye
 
 - **Context:** the owner pointed out (2026-12-24) that reprints in PRB and other sets often have new or slightly altered art, and that no single sign tells. The list of 2026-12-23 had sorted printings by their labels, and called 30 groups plausible without a look.
