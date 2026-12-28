@@ -3,7 +3,7 @@
  * drills and the main deck's lines. Everything is untimed; nothing here gates anything.
  */
 import type { Card } from '@optcg/cards';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { TRAINING_DECKS } from '../decks/training.ts';
 import { DRILL_NAMES, DRILL_SLUGS } from '../drills/types.ts';
 import { lessonsFor } from '../lines/index.ts';
@@ -80,6 +80,9 @@ export function nextUp(
   };
 }
 
+/** How long the lessons' pictures wait for the one at the top: past this, a slow host holds up nothing. */
+const TOP_ART_MS = 2500;
+
 export default function LearnRoute({ path }: { path: string }) {
   const data = useProgressData();
   const cards = useFaces();
@@ -101,6 +104,18 @@ export default function LearnRoute({ path }: { path: string }) {
   const infos = useMemo(
     () => new Map(LESSONS.map((l) => [l.code, lessonInfo(l.code, data.input)])),
     [data.input],
+  );
+  // The top picture has the connection to itself. Asked for together, 27 scans of about 190 KB shared
+  // it, and the largest one on the page came among the last (Lighthouse, 2026-12-28: 81).
+  const [topArt, setTopArt] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setTopArt(true), TOP_ART_MS);
+    return () => clearTimeout(t);
+  }, []);
+  // (Two frames on, it has been drawn: the others' downloads and decoding cannot delay that.)
+  const topArtShown = useCallback(
+    () => requestAnimationFrame(() => requestAnimationFrame(() => setTopArt(true))),
+    [],
   );
   const doneIn = (ls: readonly Lesson[]) =>
     ls.filter((l) => isDone(infos.get(l.code)!.status)).length;
@@ -124,7 +139,7 @@ export default function LearnRoute({ path }: { path: string }) {
           <section className="lh-next" aria-labelledby="lh-next" data-testid="learn-next">
             {next ? (
               <>
-                <LessonArt code={next.lesson.code} cards={cards} />
+                <LessonArt code={next.lesson.code} cards={cards} onShown={topArtShown} />
                 <div>
                   <h2 id="lh-next">{next.title}</h2>
                   <p>{next.words}</p>
@@ -165,6 +180,7 @@ export default function LearnRoute({ path }: { path: string }) {
                     lesson={l}
                     info={infos.get(l.code)!}
                     cards={cards}
+                    art={topArt || !next}
                     next={next?.lesson.code === l.code}
                   />
                 ))}
@@ -190,17 +206,20 @@ export function Row({
   lesson,
   info,
   cards = NO_CARDS,
+  art = true,
   next = false,
 }: {
   lesson: Lesson;
   info: LessonInfo;
   cards?: ReadonlyMap<string, Card>;
+  /** False while the picture at the top is still on its way. */
+  art?: boolean;
   next?: boolean;
 }) {
   return (
     <li className="lh-row" data-status={info.status} data-next={next ? '' : undefined}>
       <Link className="lh-link" to={`/learn/${lesson.id}`}>
-        <LessonArt code={lesson.code} cards={cards} />
+        <LessonArt code={lesson.code} cards={cards} load={art} />
         <span className="lh-title">{lesson.title}</span>
         <span className="sr-only">, </span>
         {/* Not started is the plain card: said to a screen reader, not printed 27 times. */}

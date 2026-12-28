@@ -64,6 +64,8 @@ The tutorial, lessons, drills, deck lines and "Show me" are played on the mat, w
 
 **Checked:** app unit tests, 1,898 passed; the browser specs of training, the mat, reviews and the audit; lessons played in Safari in the iOS Simulator (iPhone 17 Pro, iPad Pro 11-inch both ways up). On Linux (run 52150082711) every reference picture of the mat still matches; only the two of Progress changed, and were read and replaced. **Not checked:** a real iPhone or iPad, VoiceOver.
 
+**Learn's speed (2026-12-28):** the picture at the top is asked for before the others (DECISIONS 2026-12-28); the nightly Perf run had Learn at 81.
+
 **Known:** on a phone the guide's strip makes the mat's cards smaller than in a game, by the mat's own rules. The audit's findings on the mat (the 2 px name marker, the 21 px hand, the phases under the bar's words) are the same in a game; they are listed as known in `audit-routes.ts`.
 
 **Open:**
