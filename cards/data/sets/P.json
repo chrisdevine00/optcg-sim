@@ -4811,9 +4811,9 @@
     {
      "artworkId": "P-063_p1",
      "imageUrls": {
-      "full": "P-063_p1_rWUDzZS.jpg"
+      "full": "P/P-063_p3_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "PRB-02",
      "rarity": "PR",
      "label": "Pirate Foil"
@@ -5621,9 +5621,9 @@
     {
      "artworkId": "P-073_r1",
      "imageUrls": {
-      "full": "P-073_r1_KXa64g5.jpg"
+      "full": "P/P-073_p2_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "PRB-02",
      "rarity": "PR",
      "label": "Pirate Foil"
@@ -5715,9 +5715,9 @@
     {
      "artworkId": "P-074_r1",
      "imageUrls": {
-      "full": "P-074_r1_oFjlIxa.jpg"
+      "full": "P/P-074_p2_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "PRB-02",
      "rarity": "PR",
      "label": "Pirate Foil"
@@ -5802,9 +5802,9 @@
     {
      "artworkId": "P-075_r1",
      "imageUrls": {
-      "full": "P-075_r1_BCHumov.jpg"
+      "full": "P/P-075_p2_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "PRB-02",
      "rarity": "PR",
      "label": "Pirate Foil"

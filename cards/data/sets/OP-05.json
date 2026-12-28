@@ -4978,9 +4978,9 @@
     {
      "artworkId": "OP05-073_p2",
      "imageUrls": {
-      "full": "OP05-073_p2_BpYvfDX.jpg"
+      "full": "OP05/OP05-073_p2_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "PRB-01",
      "rarity": "UC",
      "label": "Full Art"
@@ -6286,9 +6286,9 @@
     {
      "artworkId": "OP05-091_p1#2",
      "imageUrls": {
-      "full": "OP05-091_p1_LMalLg1.jpg"
+      "full": "OP05/OP05-091_p4_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "PRB-02",
      "rarity": "SR",
      "label": "SP"

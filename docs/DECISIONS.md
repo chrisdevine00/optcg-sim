@@ -13,6 +13,13 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 - **Decision, size:** the sounds load only while sound is on (3 KB). The Play route gains 0.8 KB, to 225.8 KB of its 227 (GitHub measures up to 0.4 KB more).
 - **Rejected:** sounds hung on the visual effects themselves (they are off under "Calm" and reduced motion, which say nothing about sound); a compressor (browsers add gain after it, and quiet sounds come out louder); a sound for every rest and every DON!! placed (busy).
 
+## 2026-12-27 — 54 more printings get their own picture, judged by eye
+
+- **Context:** the owner pointed out (2026-12-24) that reprints in PRB and other sets often have new or slightly altered art, and that no single sign tells. The list of 2026-12-23 had sorted printings by their labels, and called 30 groups plausible without a look.
+- **Decision:** all 74 groups of identical pictures were compared by eye with every Limitless scan of the card. 54 printings of 51 cards get an `artworks` override (the same mechanism as below); two of them were outside the groups, because optcgapi has the ordinary art there in a slightly different file.
+- **Not changed:** 14 unclear groups, such as five OP-15 Dash Pack cards without a Limitless scan and OP16-108, whose labels look swapped. See `docs/research/identical-printing-art.md`.
+- **Open:** wrong pictures in files that are not identical can only be found by looking at the other labelled printings (about 1,250).
+
 ## 2026-12-27 — Training is played on the mat, with a guide beside it
 
 - **Context:** the owner asked for training to be reviewed as a whole: visual, interactive, taught on the playmat with scenarios, its flaws fixed, its progress tracked, and the mat itself left as it is. Design: `docs/superpowers/specs/2026-12-27-training-on-the-mat-design.md`. This replaces the 2026-12-22 decision that kept the mat to games, for the tutorial, lessons, drills, deck lines and "Show me". Study and practice from a review stay on the side panel: they are reviews.
