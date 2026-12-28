@@ -18,6 +18,7 @@ import {
   actOf,
   Client,
   clientsPing,
+  endRooms,
   everything,
   FakeGroup,
   metaDeck,
@@ -40,7 +41,7 @@ beforeEach(() => {
   group = FakeGroup.install();
   clientsPing();
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(endRooms);
 
 type Seat = 'p1' | 'p2';
 const NAME = { p1: 'Ana', p2: 'Ben' };
@@ -1257,5 +1258,18 @@ describe('deleting a room', () => {
       await back.get('over');
       await back.get('rematch-ready');
     }
+  });
+});
+
+describe('the group of a test', () => {
+  it('hears nothing from the rooms of the test before', async () => {
+    const t = await midGame();
+    // The room's alarm, to say that its game is over, rings when this much real time has gone by.
+    pass(2000);
+    await concede(t);
+    await endRooms();
+    const next = FakeGroup.install();
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    expect(next.done).toEqual([]);
   });
 });

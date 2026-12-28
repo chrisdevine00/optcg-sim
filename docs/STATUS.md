@@ -17,6 +17,15 @@ Seven browser tests that failed now and then on GitHub: every cause found and fi
 - [ ] Merge, once GitHub's checks pass.
 - [ ] The owner's look on a real iPad and iPhone.
 
+## Friend play's server tests on slow machines (2026-12-28, on `claude/adoring-agnesi-da27ca`, PR open)
+
+Three tests failed now and then on CI, and a failure on `main` holds up the deploy. All three, and a fourth found under load, were faults of the tests; nothing in `server/src` changed (DECISIONS 2026-12-28).
+
+**Checked:** each of the three failures reproduced (the first in a neighboring test, by the same cause); then `npm run test:server` on the merged code, 30 runs of 30 passed (240 tests each), six of them slowed to 150 to 194 seconds, where CI's slowest took 111. Lint and type check clean. **Known limit:** three suites at once on a Mac's slow cores alone (about 490 seconds a run) still run into the 30 and 180 second limits of the longest tests; CI is at least four times faster than that.
+
+**Open:**
+- [ ] Owner: merge the pull request.
+
 ## The dice roll for first player (2026-12-27, on `claude/dice-roll-6c8a4d`, PR open)
 
 A new game opens with a roll of 3D dice on the mat; the winner chooses first or second, then hands are drawn (DECISIONS 2026-12-27). Research: `docs/research/first-player-roll.md`; design: `docs/superpowers/specs/2026-12-27-dice-roll-design.md`.

@@ -6,6 +6,7 @@ import {
   actOf,
   Client,
   clientsPing,
+  endRooms,
   FakeGroup,
   NAMES,
   newRoom,
@@ -18,7 +19,7 @@ import {
 } from './support/room.ts';
 
 beforeEach(() => void FakeGroup.install());
-afterEach(() => vi.restoreAllMocks());
+afterEach(endRooms);
 
 const HOUR = 3_600_000;
 const alarmOf = (room: Room) => runInDurableObject(room.stub, (_r, s) => s.storage.getAlarm());
@@ -137,9 +138,14 @@ describe('the room wakes for silence only while a game is on', () => {
   it('not when everyone is gone', async () => {
     const t = await startGame();
     clientsPing(['p1', 'p2']);
+    // The decider is idle, and the next alarm is for the first of the two to fall silent.
     await nextAlarm(t);
-    await nextAlarm(t);
-    await vi.waitFor(async () => expect(await open(t)).toBe(0));
+    expect(await open(t)).toBe(2);
+    expect(await alarmOf(t)).toBeLessThanOrEqual(Date.now() + SILENT_MS);
+    // Each falls silent 75 seconds after its own last word, so this is later than both.
+    pass(SILENT_MS);
+    await runDurableObjectAlarm(t.stub);
+    expect(await open(t)).toBe(0);
     expect(await alarmOf(t)).toBeGreaterThan(Date.now() + KEPT_MS - HOUR);
   });
 
