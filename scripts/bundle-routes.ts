@@ -48,6 +48,8 @@ export const ROUTE_LABELS: Record<string, string> = {
   'src/friends/FriendsRoute.tsx': 'Friends',
   // Not a page: Home's "Your main deck" card, fetched after Home paints.
   'src/decks/MainDeckCard.tsx': 'Home main deck',
+  // Not a page: the starter decks' lists, fetched when a list of decks or an address needs them.
+  'src/decks/starter-data.ts': 'Starter deck lists',
 };
 
 /** Static closure of a manifest key (the key included); terminates on cycles. */

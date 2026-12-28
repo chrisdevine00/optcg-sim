@@ -18,15 +18,20 @@ import {
 import { DeckArt } from './DeckArt.tsx';
 import { DeckTags } from './DeckTags.tsx';
 import { blocking, issuesOf } from './model.ts';
+import {
+  DeckKinds,
+  GROUP_TITLES,
+  StartersMissing,
+  useDeckFilter,
+  type FinderGroup,
+} from './deck-filter.tsx';
 import { deckTitle } from './names.ts';
 import { inStandard, standardWords } from './legality.ts';
 import { PreviewButton } from './PreviewButton.tsx';
-import { missingStarters, useStartersState, type StarterOption } from './starter.ts';
+import type { StarterOption } from './starter.ts';
 import type { SavedDeck } from './store.ts';
 import { TRAINING_DECKS } from './training.ts';
 import './deck-finder.css';
-
-export type FinderGroup = 'yours' | 'training' | 'tutorial' | 'starter' | 'meta';
 
 export interface FinderRow {
   id: string;
@@ -50,14 +55,6 @@ export interface FinderRow {
   /** Facts for the details: the card count and the source. */
   facts: ReactNode;
 }
-
-const TITLES: Record<FinderGroup, string> = {
-  yours: 'Your decks',
-  training: 'Training decks',
-  tutorial: 'Tutorial decks',
-  starter: 'Starter decks',
-  meta: 'Tournament decks',
-};
 
 /** The rows, from the saved decks and the shipped lists. Setup adds the tutorial decks; the page that shows the list fetches the starter decks (`useStarters`). */
 export function finderRows(
@@ -207,41 +204,14 @@ export function DeckFinder({
   /** "Your decks" says when it is empty (Decks), or is left out (setup). */
   emptyYours?: boolean;
 }) {
-  const [find, setFind] = useState('');
-  /** The one group on show, or all of them. */
-  const [only, setOnly] = useState<FinderGroup | null>(null);
-  const failed = useStartersState() === 'failed';
+  const { find, setFind, only, setOnly, found, shown, groups } = useDeckFilter(rows);
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
-  const words = find.toLowerCase().split(/\s+/).filter(Boolean);
-  const found = rows.filter((r) => {
-    const t = r.text.toLowerCase();
-    return words.every((w) => t.includes(w));
-  });
-  const shown = only ? found.filter((r) => r.group === only) : found;
-  // A starter deck we do not have is named, so nobody searches for it in vain.
-  const absent =
-    rows.some((r) => r.group === 'starter') && (!only || only === 'starter')
-      ? missingStarters().filter((m) => {
-          const t = `${m.set} ${m.set.replace('-', '')} ${m.product}`.toLowerCase();
-          return words.every((w) => t.includes(w));
-        })
-      : [];
-  const absentNote = absent.length > 0 && (
-    <p className="muted small" data-testid="starters-missing">
-      Not here yet: {absent.map((m) => `${m.set}, ${m.product}`).join('; ')}. We could not confirm
-      how many of each card it holds.
-    </p>
-  );
   const toggle = (id: string) =>
     setOpen((old) => {
       const next = new Set(old);
       if (!next.delete(id)) next.add(id);
       return next;
     });
-  const groups = (Object.keys(TITLES) as FinderGroup[]).filter((g) =>
-    rows.some((r) => r.group === g),
-  );
-
   return (
     <>
       <div className="deck-start">
@@ -263,29 +233,7 @@ export function DeckFinder({
             : `${shown.length} of ${rows.length} decks`}
         </p>
       </div>
-      {groups.length > 1 && (
-        <div className="deck-groups" role="group" aria-label="Kind of deck">
-          {([null, ...groups] as const).map((g) => (
-            <button
-              key={g ?? 'all'}
-              type="button"
-              className="opt"
-              aria-pressed={only === g}
-              onClick={() => setOnly(g)}
-            >
-              {g ? TITLES[g] : 'All decks'}{' '}
-              <span className="num">
-                {g ? found.filter((r) => r.group === g).length : found.length}
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-      {failed && (
-        <p className="muted" role="status">
-          The starter decks didn’t load. Check your connection, then reload the page.
-        </p>
-      )}
+      <DeckKinds groups={groups} only={only} found={found} onPick={setOnly} />
       {(emptyYours ? (['yours', ...groups.filter((g) => g !== 'yours')] as FinderGroup[]) : groups)
         .filter((g, i, all) => all.indexOf(g) === i && (!only || g === only))
         .map((g) => {
@@ -295,7 +243,7 @@ export function DeckFinder({
           return (
             <section key={g} aria-labelledby={`${idPrefix}-${g}`} className="deck-finder">
               <h2 className="deck-h2" id={`${idPrefix}-${g}`}>
-                {TITLES[g]} <span className="subtle num">{list.length}</span>
+                {GROUP_TITLES[g]} <span className="subtle num">{list.length}</span>
               </h2>
               {g === 'yours' && list.length === 0 ? (
                 <p className="muted">No saved decks yet.</p>
@@ -376,14 +324,16 @@ export function DeckFinder({
                   })}
                 </ul>
               )}
-              {g === 'starter' && absentNote}
+              {g === 'starter' && <StartersMissing find={find} />}
             </section>
           );
         })}
-      {!shown.some((r) => r.group === 'starter') && absentNote}
+      {groups.includes('starter') &&
+        (!only || only === 'starter') &&
+        !shown.some((r) => r.group === 'starter') && <StartersMissing find={find} />}
       {shown.length === 0 && (
         <p className="muted">
-          No deck matches “{find}”{only ? ` in ${TITLES[only]}` : ''}.
+          No deck matches “{find}”{only ? ` in ${GROUP_TITLES[only]}` : ''}.
         </p>
       )}
     </>
