@@ -1253,7 +1253,8 @@ kbd {
   gap: var(--space-3);
 }
 .lib-bar .input {
-  flex: 0 1 524px;
+  flex: 1 1 180px;
+  max-width: 524px;
 }
 .lib .input[type='search'] {
   height: var(--target-comfort);

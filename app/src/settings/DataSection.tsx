@@ -117,7 +117,7 @@ export function DataSection({
       download(exportFileName(), text, 'application/json');
       say(
         text.length > MAX_IMPORT_BYTES
-          ? 'Exported everything to a file. It is larger than the 50 MB that Import accepts, so delete some old games, or export single games from Reviews, to import it again.'
+          ? 'Exported everything to a file. It is larger than the 50 MB that Import accepts, so delete some old games, or export single games from Every game, in My games, to import it again.'
           : 'Exported everything to a file.',
       );
     } catch {

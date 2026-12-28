@@ -5,6 +5,17 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
+## A simpler menu and a home you play from (2026-12-28, on `claude/menu-and-home`, not pushed)
+
+Home is the face-off: your deck against the next opponent, and Play. The menu is Play, Decks and Learn, with My games and a gear. Meta and Cards are tabs of Decks; Reviews is My games (DECISIONS 2026-12-28). Design: `docs/superpowers/specs/2026-12-28-menu-and-home-design.md`; the owner approved the Figma screens the same day.
+
+**Checked:** CHECKED_LINE
+
+**Open:**
+- [ ] The owner's look in the preview, then the push and the pull request.
+- [ ] The Linux reference pictures of the changed screens, made again on GitHub (`visual-baseline.yml` on the branch) once it is pushed.
+- [ ] A look on a real iPad.
+
 ## Browser tests that failed at random (2026-12-28, on `claude/flaky-tests-standalone`, in a pull request)
 
 `blunder`, `m9-progress` "Mark as read", `hidden-differential` and `dice` "a turned tablet" (DECISIONS 2026-12-28). In the game, only the coach changed, and only for games that ask for searches that are the same on every machine (the tests').

@@ -75,8 +75,11 @@ export default function MetaRoute({ path }: { path: string }) {
               <td className="num">{t.metaShare}%</td>
               <td className="muted">{recs ? recordWords(recs.get(t.archetypeId)) : ''}</td>
               <td className="meta-links">
-                <Link to={`/meta/${t.leaderId}`} aria-label={`Guide: ${t.name}`}>
-                  Guide
+                <Link
+                  to={`/meta/${t.leaderId}`}
+                  aria-label={`${t.guide ? 'Guide' : 'Guide pending'}: ${t.name}`}
+                >
+                  {t.guide ? 'Guide' : 'Guide pending'}
                 </Link>
                 {t.deckId && (
                   <Link

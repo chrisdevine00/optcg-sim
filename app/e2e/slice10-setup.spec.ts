@@ -21,6 +21,10 @@ test('Play: the options are behind the opponent, and reach the game', async ({ p
   await page.getByText('About the levels').click();
   await page.getByText('What plays automatically').click();
   await expect(page.getByTestId('automation').getByRole('listitem')).toHaveCount(2);
+  // (Once the list has faded in.)
+  await page.waitForFunction(() =>
+    document.getAnimations().every((a) => a.playState !== 'running'),
+  );
   await axe(page, info, 'game-options');
   await page.getByRole('button', { name: 'Against' }).click();
   await expect(page.getByRole('heading', { level: 2, name: 'Against' })).toBeFocused();

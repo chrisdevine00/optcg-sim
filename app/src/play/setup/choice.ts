@@ -100,6 +100,31 @@ export function queryOfChoice(c: SetupChoice): string {
   return `?${q.toString()}`;
 }
 
+/**
+ * The address on screen, with what is chosen now in place of what it named: a reload, or New game,
+ * shows the same two decks. What it says of anything else (speed, a scenario) stays.
+ */
+export function withChoice(search: string, c: SetupChoice): string {
+  const q = new URLSearchParams(search);
+  for (const k of [
+    'p1',
+    'p2',
+    'opp',
+    'first',
+    'seed',
+    'skip',
+    'ask',
+    'n1',
+    'n2',
+    'preset',
+    'start',
+  ])
+    q.delete(k);
+  const chosen = new URLSearchParams(queryOfChoice(c));
+  for (const [k, v] of q) chosen.append(k, v);
+  return `?${chosen.toString()}`;
+}
+
 /** The AI levels, easiest first: `short` shows under the control, `about` in the game options. */
 export const LEVELS: { v: Tier; label: string; short: string; about: string }[] = [
   {

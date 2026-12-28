@@ -51,9 +51,9 @@ export function dayWords(t: number, now: number): string {
   });
 }
 
-/** "Against Linlin" and "Franky, 8 turns, Today". */
+/** "Against Linlin", or "Against Sam, Linlin" for a friend, and "Franky, 8 turns, Today". */
 export const gameLine = (m: GameMeta, now: number): { against: string; facts: string } => ({
-  against: `Against ${m.opponentLeader || otherSide(m)}`,
+  against: `Against ${[m.mode === 'friend' && m.opponentName, m.opponentLeader].filter(Boolean).join(', ') || otherSide(m)}`,
   facts: [
     m.deckName || m.myLeader,
     `${m.turns} ${m.turns === 1 ? 'turn' : 'turns'}`,

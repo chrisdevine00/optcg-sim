@@ -3,15 +3,27 @@
  * The first visit asks its one question; a deck or an opponent is changed in a list on the other
  * side; what is picked is there next time.
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { serveArt } from './game-support.ts';
-import { axe } from './m9-support.ts';
+import { axe as scan } from './m9-support.ts';
 
 const answered = (page: Page) =>
   page.addInitScript(() => {
     if (!localStorage.getItem('optcg.welcome.v1'))
       localStorage.setItem('optcg.welcome.v1', JSON.stringify('know-rules'));
   });
+/** axe, once what fades in has done so: a color halfway is nobody's to read. */
+const axe = async (page: Page, info: TestInfo, name: string) => {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => null)),
+    ).then(() => null),
+  );
+  await scan(page, info, name);
+};
 const mine = (page: Page) => page.getByTestId('side-mine');
 const theirs = (page: Page) => page.getByTestId('side-theirs');
 const play = (page: Page) => page.getByTestId('play');
@@ -156,6 +168,7 @@ test('other ways to play: two on this device, sealed, watch', async ({ page }, i
   await page.getByLabel('Player 2 name').fill('Bo');
   await axe(page, info, 'home-two-players');
   await page.getByRole('button', { name: 'Done' }).click();
+  await expect(ways).toBeFocused();
   await expect(mine(page)).toContainText('Ann');
   await expect(theirs(page)).toContainText('Bo');
   await play(page).click();
@@ -174,4 +187,39 @@ test('leaving while the game loads does not bring the game', async ({ page }) =>
   await expect(page).toHaveURL(/\/learn$/);
   await page.waitForTimeout(2500);
   await expect(page).toHaveURL(/\/learn$/);
+});
+
+test('on /play the address follows what is picked: a reload and New game show the same decks', async ({
+  page,
+}) => {
+  await answered(page);
+  await page.goto('decks');
+  // Arriving by a link, the page's heading has the focus.
+  await page
+    .locator('.deck-tile[data-deck="training:franky-base"]')
+    .getByRole('link', { name: /^Play: / })
+    .click();
+  await expect(page.locator('#fo-title')).toBeFocused();
+  await page.getByRole('button', { name: 'Change deck' }).click();
+  await row(page, 'OP17-058-kaido#1').click();
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(play(page)).toBeEnabled({ timeout: 20_000 });
+  await expect(page).toHaveURL(/p1=OP17-058-kaido%231/);
+  await page.reload();
+  await expect(mine(page)).toHaveAttribute('data-deck', 'OP17-058-kaido#1');
+  await play(page).click();
+  await expect(page.locator('#decision')).toBeVisible({ timeout: 30_000 });
+  await page.getByRole('button', { name: 'Game menu' }).click();
+  await page.getByRole('menuitem', { name: 'New game' }).click();
+  const leave = page.getByRole('button', { name: 'Leave game' });
+  await play(page).or(leave).waitFor();
+  if (await leave.isVisible()) await leave.click();
+  await expect(mine(page)).toHaveAttribute('data-deck', 'OP17-058-kaido#1');
+});
+
+test('My games and Every game: the heading takes the focus both ways', async ({ page }) => {
+  await answered(page);
+  await page.goto('reviews?all=1');
+  await page.getByRole('link', { name: 'Back to My games' }).press('Enter');
+  await expect(page.getByRole('heading', { level: 1, name: 'My games' })).toBeFocused();
 });

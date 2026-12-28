@@ -4,13 +4,14 @@
  * the live game that made it. `/reviews/:id` is a full-screen route (it can open the board); History
  * is an ordinary page inside the app shell.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Card } from '@optcg/cards';
 import { Footer } from '../../Footer.tsx';
 import { Header } from '../../Header.tsx';
 import { History } from '../../history/History.tsx';
 import { MyGames } from '../../history/MyGames.tsx';
 import { Link, navigate, useSearch } from '../../router.tsx';
+import { focusHeading } from '../../shell/RouteFocus.tsx';
 import { getStore, type StoredGame } from '../../store/index.ts';
 import { settleStore } from '../../store/open.ts';
 import { loadCards } from '../setup/decks.ts';
@@ -105,8 +106,16 @@ export function Saved({
 
 export default function ReviewsRoute({ path }: { path: string }) {
   const query = new URLSearchParams(useSearch());
+  const every = query.has('all') || query.has('mode');
+  // The two lists share an address, so going between them is no change of route.
+  const was = useRef(every);
+  useEffect(() => {
+    if (was.current === every) return;
+    was.current = every;
+    focusHeading();
+  }, [every]);
   if (path.startsWith('/reviews/'))
     return <Saved key={path} id={decodeURIComponent(path.slice('/reviews/'.length))} />;
   // The storage-full notice links straight to the list, to delete games.
-  return query.has('all') || query.has('mode') ? <History /> : <MyGames />;
+  return every ? <History /> : <MyGames />;
 }

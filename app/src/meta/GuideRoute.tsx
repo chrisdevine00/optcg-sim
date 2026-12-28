@@ -277,6 +277,7 @@ export default function GuideRoute({ path }: { path: string }) {
         <h1 id="page-title" tabIndex={-1}>
           {pending.name}: guide pending
         </h1>
+        <DeckFacts leaderId={pending.leaderId} />
         <p>
           This deck joined the meta list in the refresh of {metaAsOf()} ({pending.metaShare}% of
           lists). Its archetype guide and the AI&apos;s playbook for it are not written yet. You can

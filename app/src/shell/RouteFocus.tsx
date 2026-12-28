@@ -14,6 +14,29 @@ import { gateWasShown } from '../store/ready.ts';
 
 /** True once the first route has rendered: the first load is not a route change. */
 let booted = false;
+/** The page had no heading yet when its route changed: it is fetched apart, and asks when it is here. */
+let owed = false;
+
+/** Puts the focus on the page's heading, unless it is already somewhere in the page. */
+export function focusHeading(): void {
+  const active = document.activeElement;
+  const inPage = active && active !== document.body && document.body.contains(active);
+  // Focus on the page's own controls, or on the app header (the link just pressed), is left alone only
+  // when it is inside the main content; the header link that was pressed is the case this fixes.
+  const main = document.getElementById('main');
+  if (inPage && main?.contains(active)) return;
+  if (inPage && active.closest('#decision, [role="dialog"], [role="alertdialog"]')) return;
+  const h1 = document.getElementById('page-title') ?? main?.querySelector('h1');
+  owed = !(h1 instanceof HTMLElement);
+  if (!(h1 instanceof HTMLElement)) return;
+  if (!h1.hasAttribute('tabindex')) h1.tabIndex = -1;
+  h1.focus({ preventScroll: false });
+}
+
+/** For a page that is fetched after its route: the focus the route's change could not give. */
+export function focusLateHeading(): void {
+  if (owed) focusHeading();
+}
 
 export function RouteFocus({ path }: { path: string }) {
   useEffect(() => {
@@ -23,17 +46,8 @@ export function RouteFocus({ path }: { path: string }) {
       // removed when the gate lifted, so focus is on <body> and goes to the page's own heading (M10-R11).
       if (!gateWasShown()) return;
     }
-    const active = document.activeElement;
-    const inPage = active && active !== document.body && document.body.contains(active);
-    // Focus on the page's own controls, or on the app header (the link just pressed), is left alone only
-    // when it is inside the main content; the header link that was pressed is the case this fixes.
-    const main = document.getElementById('main');
-    if (inPage && main?.contains(active)) return;
-    if (inPage && active.closest('#decision, [role="dialog"], [role="alertdialog"]')) return;
-    const h1 = document.getElementById('page-title') ?? main?.querySelector('h1');
-    if (!(h1 instanceof HTMLElement)) return;
-    if (!h1.hasAttribute('tabindex')) h1.tabIndex = -1;
-    h1.focus({ preventScroll: false });
+    owed = false;
+    focusHeading();
   }, [path]);
   return null;
 }

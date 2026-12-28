@@ -21,13 +21,14 @@ import { getHome, pickDeck, pickOpponent, pickTier } from '../../decks/homeDeck.
 import { savedDecks, subscribeDecks } from '../../decks/store.ts';
 import { hasJoined, subscribeGroup } from '../../friends/membership.ts';
 import { Link } from '../../router.tsx';
+import { focusLateHeading } from '../../shell/RouteFocus.tsx';
 import { OfflineLine } from '../../shell/OfflineLine.tsx';
 import type { GameSummary } from '../../store/types.ts';
 import { useGames } from '../../store/useGames.ts';
 import type { Tier } from '../../train/model.ts';
 import { lessonCredit, loadProgress, loadWelcome, STEP_COUNT } from '../../tutorial/progress.ts';
 import { checkSetupDeck } from '../setup/check.ts';
-import { fromUrl, type SetupChoice } from '../setup/choice.ts';
+import { fromUrl, withChoice, type SetupChoice } from '../setup/choice.ts';
 import {
   automationLine,
   deckById,
@@ -58,6 +59,10 @@ export function FaceOff({
   newPlayer?: boolean;
 }) {
   const [url] = useState(fromUrl);
+  // This page is fetched on its own, after the route's change of focus looked for its heading.
+  useEffect(focusLateHeading, []);
+  /** Something was chosen here, so the address no longer says what is on the screen. */
+  const [touched, setTouched] = useState(false);
   const [first] = useState(() => {
     const o = opening(url, getHome());
     return newPlayer ? { ...o, theirDeck: o.theirDeck ?? kaido() } : o;
@@ -117,6 +122,8 @@ export function FaceOff({
   // ---- the lists ----
   const { panel, open, close } = usePanel();
   const opener = useRef<HTMLElement | null>(null);
+  /** The list was opened from Other ways to play, which is not on the page while a list is. */
+  const fromWays = useRef(false);
   const changeMine = useRef<HTMLButtonElement>(null);
   const changeTheirs = useRef<HTMLButtonElement>(null);
   const ways = useRef<HTMLButtonElement>(null);
@@ -129,12 +136,15 @@ export function FaceOff({
       document.getElementById('fo-panel-h')?.focus();
       return;
     }
-    const back = opener.current?.isConnected
-      ? opener.current
-      : from === 'mine'
-        ? changeMine.current
-        : changeTheirs.current;
+    const back = fromWays.current
+      ? ways.current
+      : opener.current?.isConnected
+        ? opener.current
+        : from === 'mine'
+          ? changeMine.current
+          : changeTheirs.current;
     opener.current = null;
+    fromWays.current = false;
     back?.focus();
   }, [panel]);
   useEffect(() => {
@@ -168,12 +178,26 @@ export function FaceOff({
     ...(url.aiBudgets ? { aiBudgets: url.aiBudgets } : {}),
   });
 
+  // On `/play` the address follows what is chosen here, the open list's entry and the page's own.
+  // (`/` names no decks: it opens with the remembered ones.)
+  const said = touched && settled ? withChoice(window.location.search, choice()) : null;
+  useEffect(() => {
+    if (
+      said !== null &&
+      /\/play$/.test(window.location.pathname) &&
+      said !== window.location.search
+    )
+      window.history.replaceState(window.history.state, '', window.location.pathname + said);
+  }, [said, panel]);
+
   // Only what is picked here is remembered, and nothing of a game for two on this device.
   const pickMine = (id: string) => {
+    setTouched(true);
     setMineId(id);
     if (!hot) pickDeck(id);
   };
   const pickTheirs = (id: string) => {
+    setTouched(true);
     setPickedId(id);
     if (!hot) pickOpponent(id);
   };
@@ -232,12 +256,17 @@ export function FaceOff({
           hot={hot}
           tier={tier}
           onTier={(t) => {
+            setTouched(true);
             setTier(t);
             pickTier(t);
           }}
           names={names}
-          onNames={setNames}
+          onNames={(n) => {
+            setTouched(true);
+            setNames(n);
+          }}
           onAi={() => {
+            setTouched(true);
             setHot(false);
             document.getElementById('fo-panel-h')?.focus();
           }}
@@ -247,7 +276,10 @@ export function FaceOff({
       {panel === 'options' && (
         <OptionsPanel
           options={options}
-          onChange={setOptions}
+          onChange={(o) => {
+            setTouched(true);
+            setOptions(o);
+          }}
           hot={hot}
           names={names}
           onBack={() => open('theirs')}
@@ -318,7 +350,8 @@ export function FaceOff({
             <Ways
               ref={ways}
               onTwo={() => {
-                opener.current = ways.current;
+                fromWays.current = true;
+                setTouched(true);
                 setHot(true);
                 open('theirs');
               }}
