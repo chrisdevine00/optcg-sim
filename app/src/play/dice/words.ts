@@ -29,16 +29,14 @@ export function diceAsk(g: G): { text: string; button?: FootBtn } | null {
   }
   const tie = a !== undefined && b !== undefined;
   const rolled = a !== undefined ? `${name.p1} rolled ${a}` : '';
-  if (ctl.dice?.inAir())
+  // (On its way to the server: the die is shaken, and the button is there already for the throw.)
+  if (ctl.dice?.inAir() || (ctl.sending && d.player === g.me))
     return {
       text: tie ? 'Rolling again' : rolled || 'Rolling',
       button: button('Skip', () => ctl.dice?.hurry()),
     };
   const so = tie ? `Both rolled ${a}. ` : rolled ? `${rolled}. ` : '';
-  if (!g.mine)
-    return {
-      text: ctl.sending && d.player === g.me ? 'Rolling' : `${so}${name[d.player]} is rolling`,
-    };
+  if (!g.mine) return { text: `${so}${name[d.player]} is rolling` };
   const ask = names.hotseat
     ? `${name[d.player]}, roll${tie ? ' again' : ''}`
     : tie

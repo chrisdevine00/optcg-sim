@@ -189,6 +189,11 @@ test('where the 3D does not load the dice are flat; where none of it loads the g
   await roll(page).click();
   await expect(page.locator('[data-kind="chooseFirst"]').first()).toBeAttached();
   await expect(dice(page)).toHaveCount(0);
+
+  // On one device the one who won is named, also there.
+  await open(page, LOSE, { mat: false, opp: 'hotseat' });
+  for (let i = 0; i < 2; i++) await roll(page).click();
+  await expect(words(page)).toContainText('Player 2 won the roll');
 });
 
 test('two players on one device roll and choose at the one screen, and the curtain comes with the hands', async ({
@@ -227,6 +232,60 @@ test('a rewind brings the roll back, and it comes out the same', async ({ page }
   expect(await up(page)).toBe('5 1');
 });
 
+test('a rewind after the hands were drawn, with the dice long gone, brings them back', async ({
+  page,
+}) => {
+  await open(page, WIN);
+  await live(page);
+  await roll(page).click();
+  await expect(words(page)).toContainText('You won the roll, 5 to 1', { timeout: 6000 });
+  await page.getByRole('button', { name: 'Go first' }).click();
+  await deck(page, 45);
+  await expect(dice(page)).toHaveCount(0);
+  await page.keyboard.press('Control+z');
+  await expect(words(page)).toContainText('You won the roll, 5 to 1');
+  await live(page);
+  expect(await up(page)).toBe('5 1');
+  await page.keyboard.press('Control+z');
+  await roll(page).click();
+  await expect(dice(page)).not.toHaveAttribute('data-air', '0');
+  await expect(words(page)).toContainText('You won the roll, 5 to 1', { timeout: 6000 });
+  expect(await up(page)).toBe('5 1');
+});
+
+test('a rewind with a die in the air stops it, and the next roll tells nothing early', async ({
+  page,
+}) => {
+  await open(page, WIN);
+  await live(page);
+  // What is said, with whether a die was still in the air then.
+  await page.evaluate(() => {
+    const seen: string[] = ((window as unknown as { early: string[] }).early = []);
+    new MutationObserver(() => {
+      const d = document.querySelector<HTMLElement>('[data-testid="dice"]');
+      const text = document.querySelector('#decision')?.textContent ?? '';
+      if (d?.dataset.air === '2' && /\d/.test(text)) seen.push(text);
+    }).observe(document.body, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+    });
+  });
+  for (let i = 0; i < 2; i++) {
+    await roll(page).click();
+    await expect(dice(page)).not.toHaveAttribute('data-air', '0');
+    await page.keyboard.press('Control+z');
+    await expect(roll(page)).toHaveText('Roll');
+    await expect(dice(page)).toHaveAttribute('data-rolled', '0');
+    expect(await up(page)).toBe('1 1');
+  }
+  await roll(page).click();
+  await expect(words(page)).toContainText('You won the roll, 5 to 1', { timeout: 6000 });
+  expect(await up(page)).toBe('5 1');
+  expect(await page.evaluate(() => (window as unknown as { early: string[] }).early)).toEqual([]);
+});
+
 test('nobody rolls where the first player is given, or in a set position', async ({ page }) => {
   await open(page, WIN, { query: '&first=me' });
   await expect(page.locator('[data-kind="chooseFirst"]').first()).toBeAttached();
@@ -240,12 +299,22 @@ test('nobody rolls where the first player is given, or in a set position', async
 test('a turned tablet keeps the dice on their own sides, also in the middle of a throw', async ({
   page,
 }) => {
-  await open(page, WIN, { size: IPAD });
+  await open(page, TIE, { size: IPAD });
   await live(page);
   await roll(page).click();
+  await expect(dice(page)).not.toHaveAttribute('data-air', '0');
   await page.setViewportSize({ width: IPAD.height, height: IPAD.width });
-  await expect(words(page)).toContainText('You won the roll, 5 to 1', { timeout: 6000 });
-  expect(await up(page)).toBe('5 1');
+  await expect(words(page)).toContainText('Both rolled 4. Roll again', { timeout: 6000 });
+  expect(await up(page)).toBe('4 4');
+  const bar = await box(words(page));
+  const mine = await box(page.getByTestId('my-die'));
+  expect(mine.y + mine.height / 2).toBeGreaterThan(bar.y + bar.height);
+  expect(mine.y + mine.height).toBeLessThanOrEqual(IPAD.width);
+  // It is thrown again from there.
+  await roll(page).click();
+  await expect(dice(page)).toHaveAttribute('data-rolled', '4');
+  await lie(page);
+  await expect(dice(page)).toHaveAttribute('data-mode', 'live');
   const c = await box(page.locator('.dice canvas'));
   expect([Math.round(c.width), Math.round(c.height)]).toEqual([IPAD.height, IPAD.width]);
 });

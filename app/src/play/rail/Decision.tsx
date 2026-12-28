@@ -596,8 +596,9 @@ function contentInner(g: G): Content {
         body: (
           <div>
             <p className="dec-lead">
-              {dice?.text ?? `${names.hotseat ? names.player[g.me] : 'You'} won the roll`}: first or
-              second?
+              {dice?.text ??
+                `${names.hotseat ? names.player[g.view.decision!.player] : 'You'} won the roll`}
+              : first or second?
             </p>
             <ul className="dec-list">
               <li>

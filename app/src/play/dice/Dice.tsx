@@ -92,6 +92,11 @@ export default function Dice({ ctl, L, me }: { ctl: GameController; L: Layout; m
     fxOn() ? 'loading' : 'flat',
   );
   const [gone, setGone] = useState(!open);
+  if (open && gone) {
+    // Rewound to the roll after the picture had gone: it is made again.
+    setGone(false);
+    if (mode === 'live') setMode('loading');
+  }
   const [desk] = useState(() => new DiceDesk(ctl));
   useEffect(() => {
     ctl.useDice(desk);
@@ -147,6 +152,7 @@ export default function Dice({ ctl, L, me }: { ctl: GameController; L: Layout; m
           });
           stage.current = s;
           setSpots(spotsOf(s));
+          still.current = new Set();
           latest.current.rolls.forEach((v, k) => {
             s.put(thrower(k), v);
             still.current.add(k);
@@ -182,9 +188,17 @@ export default function Dice({ ctl, L, me }: { ctl: GameController; L: Layout; m
 
   useEffect(() => stage.current?.lay(table), [table]);
 
+  // Whose die is to be rolled at this screen now.
+  const turn = ctl.view().decision;
+  const mine = !ctl.sending && ctl.myDecision() && turn?.kind === 'roll' ? turn.player : null;
+  // Between friends the number comes from the server: until then the die is shaken in the hand.
+  const waits = ctl.sending && turn?.kind === 'roll' && turn.player === me;
+  const shaken = useRef(false);
+
   // Each roll the game has made is thrown.
   useEffect(() => {
     if (mode === 'loading') {
+      thrown.current = Math.min(thrown.current, n);
       // Rolled before the 3D was here: this game's dice are flat.
       if (n > thrown.current) queueMicrotask(() => setMode('flat'));
       return;
@@ -194,15 +208,22 @@ export default function Dice({ ctl, L, me }: { ctl: GameController; L: Layout; m
       // Rewound.
       thrown.current = n;
       still.current = new Set(rolls.keys());
+      fling.current = null;
+      s?.clear();
       rolls.slice(-2).forEach((v, i, l) => s?.put(thrower(n - l.length + i), v));
       return;
     }
     for (let k = thrown.current; k < n; k++) {
       const p = thrower(k);
       thrown.current = k + 1;
-      if (s)
-        s.throw(p, rolls[k]!, p === me || ctl.hotseat ? (fling.current ?? undefined) : undefined);
-      else {
+      if (s) {
+        try {
+          s.throw(p, rolls[k]!, p === me || ctl.hotseat ? (fling.current ?? undefined) : undefined);
+        } catch {
+          // No throw was found: the number is told without one.
+          queueMicrotask(() => setMode('flat'));
+        }
+      } else {
         diceMoment({ k: 'rest', player: p, value: rolls[k]! });
         const a = rolls[k - 1];
         if (k % 2)
@@ -213,23 +234,21 @@ export default function Dice({ ctl, L, me }: { ctl: GameController; L: Layout; m
       }
       fling.current = null;
     }
+    // (After the throws: a die that was thrown is no longer held, and one that was refused is put down.)
+    if (waits !== shaken.current) {
+      shaken.current = waits;
+      if (waits) s?.hold(me);
+      else {
+        s?.drop(me);
+        fling.current = null;
+      }
+    }
   });
 
-  // Whose die is to be rolled at this screen now.
-  const turn = ctl.view().decision;
-  const mine = ctl.myDecision() && turn?.kind === 'roll' ? turn.player : null;
   const roll = (from: { x: number; y: number } | null) => {
     fling.current = from;
     if (!ctl.roll()) stage.current?.drop(mine ?? me);
   };
-  // Between friends the number comes from the server: until then the die is shaken in the hand.
-  const waits = ctl.sending && mine === null && turn?.kind === 'roll' && turn.player === me;
-  useEffect(() => {
-    if (!waits) return;
-    stage.current?.hold(me);
-    // (If it was refused, the die is put down again. One that is thrown is no longer held.)
-    return () => stage.current?.drop(me);
-  }, [waits, me]);
 
   /** The die is in the player's hand: the ring where it lay goes. */
   const [lifted, setLifted] = useState(false);

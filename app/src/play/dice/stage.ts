@@ -312,9 +312,12 @@ export class DiceStage {
     if (!this.gone) this.on.lost();
   };
 
-  /** Lays the table out, again when the window changes. A die in the air is then where it lands. */
+  /** Lays the table out, again when the window changes. A die in the air has then landed. */
   lay(table: Table): void {
     const before = this.table as Table | undefined;
+    // (Its throw is measured in the old table: it ends here, before the die is moved to the new one.)
+    const landed = Object.values(this.dice).filter((d) => d.fly);
+    for (const d of landed) d.pose = poseAt(d.fly!.t, Infinity);
     this.table = table;
     const { page, edge } = table;
     this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
@@ -337,10 +340,8 @@ export class DiceStage {
     this.camera.matrix.makeTranslation(x, y, z);
     this.camera.matrixWorldNeedsUpdate = true;
     for (const d of Object.values(this.dice)) {
-      const { home, rest } = table.sides[d.player];
-      if (d.fly) this.settle(d);
-      if (!before)
-        d.pose = { p: this.ground(home.x, home.y), q: lying(1, d.player === 'p1' ? 0.35 : 2.8) };
+      const { rest } = table.sides[d.player];
+      if (!before) this.home(d);
       else {
         // It keeps its place in its own area.
         const old = before.sides[d.player].rest;
@@ -351,7 +352,25 @@ export class DiceStage {
           rest.x + f(px, old.x, old.w) * rest.w,
           rest.y + f(py, old.y, old.h) * rest.h,
         );
+        if (d.held) d.held.to = [d.pose.p[0], d.pose.p[1], HELD];
       }
+    }
+    this.draw();
+    this.on.moved();
+    for (const d of landed) this.landed(d);
+  }
+
+  /** Where a die lies before its first roll. */
+  private home(d: Die): void {
+    const { home } = this.table.sides[d.player];
+    d.pose = { p: this.ground(home.x, home.y), q: lying(1, d.player === 'p1' ? 0.35 : 2.8) };
+  }
+
+  /** As before the first roll: what is in the air or in the hand is not thrown after all (a rewind). */
+  clear(): void {
+    for (const d of Object.values(this.dice)) {
+      d.fly = d.held = null;
+      this.home(d);
     }
     this.draw();
     this.on.moved();
@@ -448,13 +467,12 @@ export class DiceStage {
     this.on.moved();
   }
 
-  private settle(d: Die): void {
-    d.pose = poseAt(d.fly!.t, Infinity);
-    d.fly!.at = Infinity;
-  }
   private finish(d: Die): void {
+    d.pose = poseAt(d.fly!.t, Infinity);
+    this.landed(d);
+  }
+  private landed(d: Die): void {
     const { value } = d.fly!;
-    this.settle(d);
     d.fly = null;
     diceMoment({ k: 'rest', player: d.player, value });
     this.on.moved();

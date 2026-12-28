@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PlayerId } from '@optcg/engine';
 import { GameSession } from '../../src/session/index.ts';
 import { FriendController } from '../../src/friends/friend-controller.ts';
+import { diceAsk } from '../../src/play/dice/words.ts';
 import { DiceDesk } from '../../src/play/dice/desk.ts';
 import { cardMap, lookup, metaDecks } from '../support.ts';
 import { HUMANS, NAMES, other, Room, SEATS } from './support.ts';
@@ -72,8 +73,11 @@ describe('the opening dice between friends', () => {
     expect(room.sent.p2).toEqual([]);
 
     expect(p1.roll()).toBe(true);
-    // The number is the server's: there is none here before it answers.
+    // The number is the server's: there is none here before it answers, and it cannot be rolled twice.
     expect(p1.sending).toBe(true);
+    const names = { player: NAMES, hotseat: false };
+    const asks = () => diceAsk({ ctl: p1, view: p1.view(), names, me: 'p1', mine: true } as never);
+    expect(asks()).toMatchObject({ text: 'Rolling', button: { label: 'Skip' } });
     expect(p1.session.view('p1').rolls).toEqual([]);
     room.take('p1');
     expect([p1.dice!.inAir(), p2.dice!.inAir()]).toEqual([1, 1]);
