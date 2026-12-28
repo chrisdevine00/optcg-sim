@@ -14,14 +14,15 @@ The wheel scrolls the detail of the card under the mouse, its corners can be pul
 **Open:**
 - [ ] The owner's look, then their yes to push and open the pull request.
 
-## Browser tests that failed at random (2026-12-28, on `claude/mystifying-yonath-7672e9`, not pushed)
+## Browser tests that failed at random (2026-12-28, on `claude/mystifying-yonath-7672e9`, in a pull request)
 
 Seven browser tests that failed now and then on GitHub: every cause found and fixed (DECISIONS 2026-12-28). Two faults in the game came out of it, both by finger: a quick drag on a busy page was taken for a long press, and a tap just after a held card was ignored.
 
 **Checked:** under slow conditions (page slowed 3 to 6 times, or Chrome on the slow cores), where the old tests failed 9 of 24 (`drag-feel`) and 5 of 5 (`blunder`): over 260 runs of the fixed ones, none failed. The whole browser suite at 720p, 1080p and on the mat by keyboard, 1,077 passed; CI's selection of unit tests, 18,907 passed; types, lint and the full build (Play 226.0 KB of 227). **Not checked:** GitHub's own machines, a real iPhone or iPad.
 
 **Open:**
-- [ ] The owner's yes to push and open the pull request.
+- [ ] Merge, once GitHub's checks pass.
+- [ ] The owner's look on a real iPad and iPhone.
 
 ## Friend play's server tests on slow machines (2026-12-28, on `claude/adoring-agnesi-da27ca`, PR open)
 
