@@ -8,5 +8,13 @@
       "use": "cross-check"
     }
   ],
-  "keywords": []
+  "keywords": [],
+  "artworks": {
+    "OP06-063_r1": {
+      "image": "OP06/OP06-063_p1_EN.webp",
+      "upstream": "OP06-063_r1_gDLU3wS.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP06-063",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-24."
+    }
+  }
 }

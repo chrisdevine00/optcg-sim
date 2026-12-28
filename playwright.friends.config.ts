@@ -29,6 +29,16 @@ const desktop = (port: number) => ({
   ...devices['Desktop Chrome'],
   viewport: { width: 1280, height: 720 },
   baseURL: `http://localhost:${port}/optcg-sim/`,
+  // With the side panel; the tests of the mat turn it on themselves.
+  storageState: {
+    cookies: [],
+    origins: [
+      {
+        origin: `http://localhost:${port}`,
+        localStorage: [{ name: 'optcg.playmat.v1', value: 'off' }],
+      },
+    ],
+  },
 });
 
 const projects = {

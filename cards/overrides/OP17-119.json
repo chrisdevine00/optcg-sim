@@ -8,5 +8,19 @@
       "use": "cross-check"
     }
   ],
-  "keywords": []
+  "keywords": [],
+  "artworks": {
+    "OP17-119_p1#2": {
+      "image": "OP17/OP17-119_p2_EN.webp",
+      "upstream": "OP17-119_p1_8sqsTQb.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP17-119",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-24."
+    },
+    "OP17-119_p1#3": {
+      "image": "OP17/OP17-119_p3_EN.webp",
+      "upstream": "OP17-119_p1_9svAWyf.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP17-119",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-24."
+    }
+  }
 }

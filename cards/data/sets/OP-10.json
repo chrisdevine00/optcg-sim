@@ -1141,9 +1141,9 @@
     {
      "artworkId": "OP10-018#2",
      "imageUrls": {
-      "full": "OP10-018_OO8g5lU.jpg"
+      "full": "OP10/OP10-018_p1_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "PRB-02",
      "rarity": "C",
      "label": "Pirate Foil"
@@ -7566,9 +7566,9 @@
     {
      "artworkId": "OP10-119_p1#2",
      "imageUrls": {
-      "full": "OP10-119_p1_sEtXfvx.jpg"
+      "full": "OP10/OP10-119_p3_EN.webp"
      },
-     "source": "optcgapi",
+     "source": "limitless",
      "product": "PRB-02",
      "rarity": "SEC",
      "label": "SP"

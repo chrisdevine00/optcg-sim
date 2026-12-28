@@ -46,7 +46,7 @@ Merged with chrisdevine00/optcg-sim#4. Its first deploy failed on the Play route
 
 The mat drawn again from the owner's design round: one bar between the two sides, everything else is cards. Design: `docs/superpowers/specs/2026-12-26-playmat-redesign-design.md`; plan: `docs/superpowers/plans/2026-12-26-playmat-redesign.md`. It replaces the plate, the sheet and the floating prompts described in the next section.
 
-**Built:** the mat upright, sideways, on a phone and on a desktop (`board/matLayout.ts`); the bar (`mat/MatBar.tsx`, `barContent.tsx`); drag to play, give DON!! and attack; the attack line; the ending screen; the trays for a trash and for cards to choose. In games a window too small for the side panel (a phone) always has the mat. Desktops with a mouse keep the side panel by default, with the switch in the menu.
+**Built:** the mat upright, sideways, on a phone and on a desktop (`board/matLayout.ts`); the bar (`mat/MatBar.tsx`, `barContent.tsx`); drag to play, give DON!! and attack; the attack line; the ending screen; the trays for a trash and for cards to choose. In games a window too small for the side panel (a phone) always has the mat. Every device starts games on the mat (owner, 2026-12-27); the side panel, with the coach, is one switch away in the menu.
 
 **Project-wide:** black instead of navy, Phosphor icons, thinner outlines (1.5 px playable, 2.5 px selected), outlined buttons for deciding and gold for going on, the numbered cost die, frost on cards that do not refresh, three dots for the menu, the attack line, the ending screen.
 
@@ -88,11 +88,10 @@ A game screen with no side panel, for touch play on an iPad (DECISIONS 2026-12-2
 - Normal layout: in Watch stopped move by move, flagging a decision pauses it, and Next move, Play and `.` then do nothing until `K` or Resume.
 - The mat: a card's action bar is 12 px taller, for a finger, and covers a little more of its neighbors. A board full of Characters was not tried with every prompt.
 
-## Wrong printing pictures (2026-12-23, on `main`)
+## Wrong printing pictures (2026-12-27, second PR open)
 
-Merged with chrisdevine00/optcg-sim#3.
-
-- The Manga printings of OP18-031 and OP09-078 load their Limitless scans through a new `artworks` override (DECISIONS 2026-12-23). Open: 44 more groups of printings with identical pictures where a label implies its own art, listed in `docs/research/identical-printing-art.md`; each needs its scan looked at.
+- PR 3 (merged): the Manga printings of OP18-031 and OP09-078 load their Limitless scans through an `artworks` override. The second PR does the same for 54 more printings, each compared by eye (DECISIONS 2026-12-27).
+- Open: 14 unclear groups in `docs/research/identical-printing-art.md`, and a look at the other labelled printings, because optcgapi's wrong pictures are not always identical files.
 
 ## Live fixes (2026-12-23)
 

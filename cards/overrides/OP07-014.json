@@ -8,5 +8,13 @@
       "use": "cross-check"
     }
   ],
-  "keywords": []
+  "keywords": [],
+  "artworks": {
+    "OP07-014_r1": {
+      "image": "OP07/OP07-014_p1_EN.webp",
+      "upstream": "OP07-014_r1_LLH4ouU.jpg",
+      "source": "https://onepiece.limitlesstcg.com/cards/OP07-014",
+      "note": "optcgapi's file shows another printing's picture. Compared by eye 2026-12-24."
+    }
+  }
 }

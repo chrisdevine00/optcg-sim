@@ -12,6 +12,21 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 - **Decision:** every test file that uses `FakeGroup` for its rooms ends each test with `endRooms` (`server/test/support/room.ts`), which deletes every room and its alarm before the mocks go; `group-games.test.ts` already deleted them before each test. A test of its own checks that the next group hears nothing. The silence test passes both seats' 75 seconds before it runs the alarm. The old link test runs the alarm the room already has, days ahead, and checks that it ran. The cards are loaded before each file's tests (`server/test/support/setup.ts`), as the server loads them before it takes a request. No time limit was raised.
 - **Rejected:** retries and longer waits (they would hide the first and cannot fix the second); a `FakeGroup` that ignores rooms it does not know (late rooms would still log errors and reach the real group in a later test).
 
+## 2026-12-27 — Games open on the playmat on every device
+
+- **Context:** a desktop with a mouse kept the side panel by default, because the coach lives in it. The owner was asked which board desktops should start with, and chose the playmat.
+- **Decision:** playmat mode is on until the player turns it off, on every device. The rule per device (`defaultPlaymatMode`, 2026-12-23) is gone. A stored choice still wins, so a player who turned it off keeps the side panel. A review (Study, and practice from one) keeps the side panel.
+- **Decision, the coach:** it is not on the mat, so a new player no longer meets it unless they turn the mode off. The screens that send a player to the coach (a first game's note, a deck's combos, Settings) now say so.
+- **Decision, tests:** the browser specs store Off, as most of them are of the side panel; the specs of the mat store On, and `playmat-default.spec.ts` stores nothing.
+- **Rejected:** a separate default for phones (their games are on the mat whatever the mode says).
+
+## 2026-12-27 — 54 more printings get their own picture, judged by eye
+
+- **Context:** the owner pointed out (2026-12-24) that reprints in PRB and other sets often have new or slightly altered art, and that no single sign tells. The list of 2026-12-23 had sorted printings by their labels, and called 30 groups plausible without a look.
+- **Decision:** all 74 groups of identical pictures were compared by eye with every Limitless scan of the card. 54 printings of 51 cards get an `artworks` override (the same mechanism as below); two of them were outside the groups, because optcgapi has the ordinary art there in a slightly different file.
+- **Not changed:** 14 unclear groups, such as five OP-15 Dash Pack cards without a Limitless scan and OP16-108, whose labels look swapped. See `docs/research/identical-printing-art.md`.
+- **Open:** wrong pictures in files that are not identical can only be found by looking at the other labelled printings (about 1,250).
+
 ## 2026-12-27 — Training is played on the mat, with a guide beside it
 
 - **Context:** the owner asked for training to be reviewed as a whole: visual, interactive, taught on the playmat with scenarios, its flaws fixed, its progress tracked, and the mat itself left as it is. Design: `docs/superpowers/specs/2026-12-27-training-on-the-mat-design.md`. This replaces the 2026-12-22 decision that kept the mat to games, for the tutorial, lessons, drills, deck lines and "Show me". Study and practice from a review stay on the side panel: they are reviews.

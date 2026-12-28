@@ -33,6 +33,8 @@ async function seed(
       try {
         if (!window.sessionStorage.getItem('wp5-seeded')) {
           window.localStorage.clear();
+          // (The coach is in the side panel.)
+          window.localStorage.setItem('optcg.playmat.v1', 'off');
           window.localStorage.setItem('optcg.coach.v1', JSON.stringify(p));
           for (const [k, v] of Object.entries(more as Record<string, string>))
             window.localStorage.setItem(k, v);
