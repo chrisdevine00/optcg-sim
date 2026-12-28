@@ -790,7 +790,8 @@ export class GameController {
 
   /** The players are rolling, or the winner is choosing. */
   opening(): boolean {
-    const v = this.session.view('p1');
+    // (In a friend game this device may ask for its own seat only. `me` is not set yet when this is first asked.)
+    const v = this.session.view(this.config.human);
     return !!v.rolls && (v.decision?.kind === 'roll' || v.decision?.kind === 'chooseFirst');
   }
 

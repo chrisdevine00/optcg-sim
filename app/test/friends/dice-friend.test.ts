@@ -65,6 +65,8 @@ describe('the opening dice between friends', () => {
     const { room, p1, p2 } = table(P1_WINS);
     const [r] = rollsOf(P1_WINS);
     expect([p1.myDecision(), p2.myDecision()]).toEqual([true, false]);
+    // Each screen may only ask for its own seat's view.
+    expect([p1.opening(), p2.opening()]).toEqual([true, true]);
     // Not this seat's turn: nothing is even sent.
     expect(p2.roll()).toBe(false);
     expect(room.sent.p2).toEqual([]);
