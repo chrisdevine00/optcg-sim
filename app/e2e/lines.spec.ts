@@ -5,7 +5,7 @@
  * this turn and the board marks the cards of a ready combo.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { serveArt } from './game-support.ts';
+import { serveArt, startGame } from './game-support.ts';
 import { axe } from './m9-support.ts';
 
 const card = (page: Page) => page.getByTestId('line-card');
@@ -19,7 +19,7 @@ async function mine(page: Page, want?: string) {
       async () => {
         const k = await kind(page);
         if (k === 'order') {
-          await page.getByRole('button', { name: /Keep this order/ }).click();
+          await page.locator('.bar-btns .bbtn:not([data-waits])', { hasText: 'Done' }).click();
           return false;
         }
         return want ? k === want : k !== 'waiting' && k !== 'none' && k !== null;
@@ -36,13 +36,31 @@ async function open(page: Page, lesson: string) {
   await expect(page.locator('#decision')).toBeVisible();
 }
 
-/** Click a card of mine and take a word from its action bar. */
+/** Tap a card of mine and press what the bar offers for it. */
 async function bar(page: Page, sel: string, word: RegExp) {
   await page.locator(sel).first().click();
-  await page.getByRole('menuitem', { name: word }).click();
+  // A card that can attack too is asked about its attack first; its effect is beside it.
+  const btns = page.locator('.bar-btns');
+  await expect(btns.getByRole('button').first()).toBeVisible();
+  const activate = page.locator('#activate-btn');
+  if (String(word).includes('Activate')) {
+    if (await activate.count()) await activate.click();
+    await press(page, '#use-btn');
+  } else await btns.getByRole('button', { name: word }).click();
 }
+/** An answer: a word on the bar or in its list, or a card to tap, laid out or on the mat. */
 const option = (page: Page, name: RegExp) =>
-  page.locator('#decision .opts button').filter({ hasText: name }).first();
+  page
+    .locator('.bar-btns .bbtn, .bar-options button')
+    .filter({ hasText: name })
+    .or(
+      page.locator('.mat-tray .bc.legal, .board .bc.legal').and(page.getByRole('button', { name })),
+    )
+    .first();
+const answers = (page: Page) =>
+  page.locator('[id^="option-"], .bar-options button, .mat-tray .bc.legal, .board .bc.legal');
+/** A bar's button, once it takes a tap. */
+const press = (page: Page, id: string) => page.locator(`${id}:not([data-waits])`).click();
 
 /** Through the start of a real game to the player's first Main Phase. */
 async function toMain(page: Page) {
@@ -50,8 +68,8 @@ async function toMain(page: Page) {
     .poll(
       async () => {
         const k = await kind(page);
-        if (k === 'chooseFirst') await page.locator('#first-btn').click();
-        if (k === 'mulligan') await page.locator('#keep-btn').click();
+        if (k === 'chooseFirst') await press(page, '#first-btn');
+        if (k === 'mulligan') await press(page, '#keep-btn');
         return k;
       },
       { timeout: 30_000 },
@@ -64,7 +82,7 @@ test('a free Stage every turn: the order is taught, the wrong order is refused',
 }, info) => {
   await open(page, 'free-stage');
   await mine(page, 'main');
-  await expect(card(page)).toContainText('Lesson 1 of 6: A free Stage every turn');
+  await expect(card(page)).toContainText('A free Stage every turn');
   await expect(card(page)).toHaveAttribute('data-stage', '0');
   // End turn is not this step's action: it is shown unavailable, with why (owner, 2026-12-09).
   await expect(page.locator('#endturn-btn')).toHaveAttribute('aria-disabled', 'true');
@@ -79,7 +97,7 @@ test('a free Stage every turn: the order is taught, the wrong order is refused',
   await bar(page, '[data-zone="hand"][data-tutorial-lit]', /Play/);
   await mine(page, 'choose');
   await option(page, /Thousand Sunny/).click();
-  await page.locator('#choose-done').click();
+  await press(page, '#choose-done');
   await mine(page, 'main');
   await expect(card(page)).toHaveAttribute('data-stage', '1');
   await expect(page.getByTestId('line-notice')).toHaveCount(0);
@@ -87,16 +105,16 @@ test('a free Stage every turn: the order is taught, the wrong order is refused',
   // The Leader: only the rested DON!! is offered to return; "choose none" is refused.
   await bar(page, leader, /Activate/);
   await mine(page, 'choose');
-  await expect(page.locator('#decision .opts button')).toHaveCount(1);
+  await expect(answers(page)).toHaveCount(1);
   await option(page, /Rested DON!!/).click();
   await mine(page, 'choose');
   await option(page, /Shark Submerge 3/).click();
-  await page.locator('#choose-done').click();
+  await press(page, '#choose-done');
   // The Stage's own question: the DON!! it adds.
   await expect
     .poll(async () => {
       if ((await card(page).getAttribute('data-stage')) === '2') return true;
-      const one = page.locator('#decision .opts button').first();
+      const one = answers(page).first();
       if ((await kind(page)) === 'choose' && (await one.count())) await one.click();
       return false;
     })
@@ -106,9 +124,9 @@ test('a free Stage every turn: the order is taught, the wrong order is refused',
   await mine(page, 'main');
   await bar(page, '[data-zone="hand"][data-tutorial-lit]', /Play/);
   await mine(page, 'choose');
-  await page.locator('#choose-done').click();
+  await press(page, '#choose-done');
   await mine(page, 'main');
-  await expect(page.getByTestId('line-done')).toContainText('Lesson complete', {
+  await expect(page.getByTestId('line-done')).toContainText('Two DON!! bought Nami', {
     timeout: 30_000,
   });
   await expect(card(page)).toHaveAttribute('data-done', '');
@@ -128,17 +146,17 @@ test('Stages are your Counters: taking the hit is refused, one Stage is enough',
   await open(page, 'stage-counter');
   await mine(page, 'optional');
   // Their Leader attacks at 8000; Shark Submerge 3 asks first.
-  await page.locator('#use-btn').click();
+  await press(page, '#use-btn');
   await mine(page, 'choose');
-  await page.locator('#choose-done').click();
+  await press(page, '#choose-done');
   await mine(page, 'counter');
   await expect(card(page)).toHaveAttribute('data-stage', '1');
-  await page.locator('#take-hit').click();
+  await press(page, '#take-hit');
   await expect(page.getByTestId('line-notice')).toContainText('play exactly one Stage');
   // A Stage from hand is +3000 with this Leader: 9000 against 8000.
-  await page.getByRole('button', { name: /Mini-Merry \+3000/ }).click();
-  await expect(page.locator('#commit-defence')).toContainText('9000 vs 8000');
-  await page.locator('#commit-defence').click();
+  await page.getByRole('button', { name: /^Your Mini-Merry/ }).click();
+  await expect(page.getByTestId('battle-number')).toHaveText('+0');
+  await press(page, '#commit-defence');
   await expect(page.getByTestId('line-done')).toContainText('9000 against 8000', {
     timeout: 30_000,
   });
@@ -148,16 +166,12 @@ test('Stages are your Counters: taking the hit is refused, one Stage is enough',
 /** Answer a choice by its word: a card pick is confirmed with Done, a named option acts on click. */
 async function choose(page: Page, name: RegExp) {
   await mine(page, 'choose');
-  const before = await page.locator('#decision').innerText();
+  const word = page.locator('[id^="option-"], .bar-options button').filter({ hasText: name });
+  await expect(option(page, name)).toBeVisible();
+  await expect(page.locator('.bbtn[data-waits]')).toHaveCount(0);
+  if (await word.count()) return word.first().click();
   await option(page, name).click();
-  const done = page.locator('#choose-done');
-  if (
-    (await kind(page)) === 'choose' &&
-    (await page.locator('#decision').innerText()) !== before &&
-    (await done.count()) &&
-    (await done.getAttribute('aria-disabled')) !== 'true'
-  )
-    await done.click();
+  await press(page, '#choose-done');
 }
 const stageIs = (page: Page, n: number) =>
   expect(card(page)).toHaveAttribute('data-stage', String(n), { timeout: 30_000 });
@@ -167,9 +181,9 @@ const theirLeader = '[data-zone="opp-row"].bc-leader';
 /** Attack with a card of mine: its action bar, the target, then the confirmation. */
 async function attack(page: Page, attacker: string, target: string) {
   await mine(page, 'main');
-  await bar(page, attacker, /^Attack/);
+  await page.locator(attacker).first().click();
   await page.locator(target).first().click();
-  await page.locator('#confirm-attack').click();
+  await press(page, '#confirm-attack');
 }
 
 test('Zambai: the Stage is traded for Rush before the Leader replaces it', async ({ page }) => {
@@ -191,7 +205,7 @@ test('Zambai: the Stage is traded for Rush before the Leader replaces it', async
   await expect
     .poll(async () => {
       if ((await card(page).getAttribute('data-done')) === '') return true;
-      const one = page.locator('#decision .opts button').first();
+      const one = answers(page).first();
       if ((await kind(page)) === 'choose' && (await one.count())) await one.click();
       return false;
     })
@@ -207,7 +221,7 @@ test('Franky rests their Blocker and attacks it with White Hobby Horse 1', async
   await bar(page, '[data-zone="hand"][data-tutorial-lit]', /Play/);
   // Only The Franky Family is offered as the free card (a second Stage would trash the first).
   await mine(page, 'choose');
-  await expect(page.locator('#decision .opts button')).toHaveCount(1);
+  await expect(answers(page)).toHaveCount(1);
   await choose(page, /The Franky Family/);
   await stageIs(page, 1);
   await choose(page, /Wanda/);
@@ -240,9 +254,7 @@ test('Thousand Sunny: Franky attacks twice, with no DON!! on him the first time'
       const rested = option(page, /Rested DON!!/);
       if (await franky.count()) {
         await franky.click();
-        const done = page.locator('#choose-done');
-        if ((await done.count()) && (await done.getAttribute('aria-disabled')) !== 'true')
-          await done.click();
+        await press(page, '#choose-done');
       } else if (await rested.count()) await rested.click();
       return false;
     })
@@ -367,17 +379,15 @@ test('Spandam is an opponent: its matchup page, the tech list’s note, and a ga
 });
 
 test('a selected card’s preview lists its moves, and they work from there', async ({ page }) => {
-  await open(page, 'free-stage');
-  await mine(page, 'main');
-  // Nami is selected: her bar is on the card, and her preview lists the same move as a button.
-  await page.locator('[data-zone="hand"][data-tutorial-lit]').first().click();
+  // (A game on the side panel: lessons are on the mat, which has its bar.)
+  await startGame(page, 'scenario=late');
+  await page.locator('[data-zone="hand"][data-glyph="play"]').first().click();
   const dock = page.locator('.dock.pinned');
   await expect(dock).toBeVisible();
   const moves = dock.getByTestId('dock-moves');
   await expect(moves).toContainText('You can');
   await expect(page.getByRole('menuitem', { name: /Play/ })).toBeVisible();
-  await moves.getByRole('button', { name: /Play · rest 1 DON!!/ }).click();
-  // Played from the preview: her search opens.
-  await mine(page, 'choose');
-  await expect(page.locator('#decision')).toContainText('Nami');
+  const played = await page.locator('.bc.selected[data-zone="hand"]').getAttribute('data-handle');
+  await moves.getByRole('button', { name: /Play · rest \d+ DON!!/ }).click();
+  await expect(page.locator(`[data-zone="hand"][data-handle="${played}"]`)).toHaveCount(0);
 });

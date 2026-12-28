@@ -1,7 +1,7 @@
 /**
  * Merging two progress documents (M9 WP6): an import adds to what is here and never loses it.
  * Sessions are the union by id (the newest 200 per drill kept); each lesson keeps the earliest date it
- * was passed, passed timed or read. Commutative, associative and idempotent: `progress-merge.test`
+ * was passed, passed timed or read, and each scene the first date it was played. Commutative, associative and idempotent: `progress-merge.test`
  * checks 200 random pairs. Pure and free of heavy imports, because the store's validator uses it at boot.
  */
 import type { DrillSession, LessonRecord, ProgressV1 } from './types.ts';
@@ -67,5 +67,13 @@ export function mergeProgress(a: ProgressV1, b: ProgressV1): ProgressV1 {
     const had = byId.get(s.id);
     byId.set(s.id, had ? pickSession(had, s) : s);
   }
-  return { v: 1, lessons, sessions: capSessions([...byId.values()]) };
+  const scenes: Record<string, string> = {};
+  for (const id of new Set([...Object.keys(a.scenes ?? {}), ...Object.keys(b.scenes ?? {})]))
+    scenes[id] = earliest(a.scenes?.[id], b.scenes?.[id])!;
+  return {
+    v: 1,
+    lessons,
+    sessions: capSessions([...byId.values()]),
+    ...(Object.keys(scenes).length > 0 ? { scenes } : {}),
+  };
 }

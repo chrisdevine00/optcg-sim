@@ -1,0 +1,16 @@
+/* With its component: Learn, a lesson and Progress all draw it. */
+.lesson-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  white-space: nowrap;
+}
+.lesson-status:is(.st-passed, .st-passed-timed) {
+  color: var(--color-success-text);
+}
+.lesson-status.st-in-progress {
+  color: var(--color-gold-text);
+}

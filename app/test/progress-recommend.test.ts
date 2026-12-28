@@ -103,7 +103,7 @@ describe('recommend', () => {
     const r = recommend(input, NOW);
     expect(r.kind).toBe('course');
     expect(r.lesson).toBe('L18');
-    expect(r.reason).toBe('Not enough games yet: next in the course is L18.');
+    expect(r.reason).toBe('Not enough games yet: next in the course is Hand management.');
     expect(r.others.map((o) => o.lesson)).toEqual(['L10', 'L09']);
     // The third reviewed game flips it to the flags.
     const three = inputOf(
@@ -257,7 +257,7 @@ describe('recommend', () => {
     const r = recommend(input, NOW);
     expect(r.lesson).toBe('L12');
     expect(r.reason).toBe(
-      'Your mulligan drill: 3 of 10. That is under the 8 of 10, for each of 2 archetypes to pass L12.',
+      'Your mulligan drill: 3 of 10. That is under the 8 of 10, for each of 2 archetypes to pass the lesson.',
     );
     // A drill at or over the exit adds nothing: with no flags the card falls back to the course.
     const fine = inputOf(clean(4), {

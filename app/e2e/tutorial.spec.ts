@@ -7,7 +7,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { timingRuns } from './idb-support.ts';
-import { card, check, fresh, hand, IDS, myTurn, next } from './tutorial-support.ts';
+import { attack, card, check, fresh, hand, IDS, myTurn, next } from './tutorial-support.ts';
 
 test.beforeEach(async ({ page }) => {
   await fresh(page);
@@ -30,18 +30,14 @@ const POINTER: Record<string, (page: Page) => Promise<void>> = {
   },
   't2-first-turn': async (page) => {
     await hand(page, 'Jinbe').click();
-    await page.getByRole('menuitem', { name: /^Play/ }).click();
+    await page.locator('#play-btn').click();
   },
   't3-don-and-power': async (page) => {
     await page.locator('[data-zid="costArea"] .rowbtn').click();
     await page.locator('[data-zone="my-row"].bc-leader').click();
   },
   't4-attack': async (page) => {
-    await page.locator('[data-zone="my-row"].bc-leader').click();
-    // As the step says: Attack on the card, tap their Leader, Confirm on the card (PD-9).
-    await page.getByRole('menuitem', { name: /^Attack/ }).click();
-    await page.locator('[data-zone="opp-row"].bc-leader').click();
-    await page.locator('#bar-confirm').click();
+    await attack(page, '[data-zone="my-row"].bc-leader');
   },
   't5-defend': async (page) => {
     await myTurn(page, 'block');
@@ -50,44 +46,26 @@ const POINTER: Record<string, (page: Page) => Promise<void>> = {
   },
   't6-trigger': async (page) => {
     await myTurn(page, 'block');
-    await page.locator('#take-hit').click();
+    await page.locator('#take-hit:not([data-waits])').click();
     await myTurn(page, 'trigger');
-    await page
-      .getByRole('button', { name: /Activate/ })
-      .first()
-      .click();
-    await myTurn(page);
-    const pick = page.locator('[data-zone="opp-chars"][data-glyph="target"]').first();
-    if (await pick.count()) {
-      await pick.click();
-      await page
-        .getByRole('button', { name: /Confirm|Done/ })
-        .first()
-        .click();
-    }
+    await page.locator('#trigger-activate:not([data-waits])').click();
+    await myTurn(page, 'choose');
+    await page.locator('[data-zone="opp-chars"][data-item]').first().click();
+    await page.locator('#choose-done:not([data-waits])').click();
   },
   't7-leader': async (page) => {
     await page.locator('[data-zone="my-row"].bc-leader').click();
-    await page.getByRole('menuitem', { name: /Activate/ }).click();
+    await page.locator('#use-btn').click();
     await myTurn(page, 'choose');
-    await page
-      .getByRole('group', { name: 'Options' })
-      .getByRole('button', { name: /^2 DON/ })
-      .click();
+    await page.locator('#option-0:not([data-waits])', { hasText: '2 DON' }).click();
   },
   't8-winning': async (page) => {
     for (let i = 0; i < 2; i++) {
       await myTurn(page, 'main');
-      const attacker = page
-        .locator(
-          '[data-zone="my-row"].bc-leader[data-glyph="attack"], [data-zone="my-chars"][data-glyph="attack"]',
-        )
-        .first();
-      await attacker.click();
-      const item = page.getByRole('menuitem', { name: /Attack/ });
-      if (await item.isVisible().catch(() => false)) await item.click();
-      await page.locator('[data-zone="opp-row"].bc-leader').click();
-      await page.locator('#confirm-attack').click();
+      await attack(
+        page,
+        '[data-zone="my-row"].bc-leader[data-glyph="attack"], [data-zone="my-chars"][data-glyph="attack"]',
+      );
       await page.waitForTimeout(900);
     }
   },

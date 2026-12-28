@@ -2,6 +2,27 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-27 — Training is played on the mat, with a guide beside it
+
+- **Context:** the owner asked for training to be reviewed as a whole: visual, interactive, taught on the playmat with scenarios, its flaws fixed, its progress tracked, and the mat itself left as it is. Design: `docs/superpowers/specs/2026-12-27-training-on-the-mat-design.md`. This replaces the 2026-12-22 decision that kept the mat to games, for the tutorial, lessons, drills, deck lines and "Show me". Study and practice from a review stay on the side panel: they are reviews.
+- **Decision, room:** the guide takes its room from the window the way a status bar does (`Safe` insets, `guide/place.ts`), and `computeMat` lays the mat out in the rest by its own rules. No size, place, gesture or button of the mat changes for a lesson. Beside the mat when the window is wide, above it when it is upright. Training is on the mat whatever the switch says for games; it never offers the switch.
+- **Decision, card details:** a tapped card opens in the guide, under the lesson's words and never over the mat. Another card replaces it; the same card, an empty part of the mat, ✕, Escape or a move closes it. The old panel showed the focused card and had nothing that ever cleared it, which is why it seemed stuck. A phone has no room for it, so a card is held to read it, as in a game.
+- **Decision, scenes:** 18 lessons have two short positions each (`lessons/scenes.ts`). The player has one aim and every legal move. What came of it is read from the player's view (`done`, `missed`); the engine alone says what is legal. A miss says what the choice cost and offers another try. `lesson-scenes.test.ts` plays all 36, right and wrong. Of the other nine, four have the tutorial, a drill or games to play (L01, L02, L08, L12), and five are only read (L13, L19, L22 to L24).
+- **Decision, passing:** a lesson that said "no drill yet" and could only be marked read is passed by playing its scenes. L03 to L07 are passed by the tutorial or their scenes. A lesson already marked read stays read.
+- **Decision, progress:** `progress.v1` gains one optional field, `scenes` (id to first date). A document without it is valid and unchanged, so nothing is migrated in place. Deck lines, kept until now in `optcg.lines.v1` alone, are copied in, and are therefore exported. An import keeps the earliest date of each. Learn opens with the one thing to do next.
+- **Decision, focus:** a counter drill starts with the focus on its question. The bar would put it on "Take the hit", which hints at an answer.
+- **Decision, copy:** the lesson pages fold their text behind "Read about it" and no longer print source tags in it; the sources are listed at its end. The tutorial names the mat's buttons.
+- **Rejected:** a guide lying over the mat (an earlier decision: nothing covers the board or the instructions); a smaller mat for lessons (it would teach a mat that games do not have); rules worked out in lesson code; a mat for a phone held sideways (games have none there either, and both say to turn it).
+
+## 2026-12-27 — The bar is raised over an attack's arrow; the card detail is resized by its corners
+
+- **Context:** the owner's review of the live redesign. The attack arrow ran across the words in the mat's bar. The kept card detail had one size, and its text scrolled in a box of its own.
+- **Decision, the bar:** while an attack's line is drawn, or pulled by a drag, the bar is a raised sheet (outline, shadow, 78% fill) over the line, which shows through it a little. At rest it has no fill, as decided on 2026-12-26.
+- **Decision, the detail:** on both boards, any corner of a kept detail can be pulled (`play/game/dockSize.ts`); the scan and the words grow with it. A button in its title bar does the same without dragging (WCAG 2.5.7). This replaces "never over the board" (2026-12-09) for a detail the player has made bigger, and only for it. The size is kept until the page is left. A new question brings the box back within its usual place, so that it never covers the buttons that answer.
+- **Decision, scrolling:** everything under the detail's title bar scrolls as one; the close button stays.
+- **Decision, size:** the Play route's cap goes from 225 to 227 KB. It measures 225.1 KB here with the resizing, and GitHub measures up to 0.4 KB more.
+- **Rejected:** a sheet under the bar at all times (the owner chose no fill); resizing the passing preview (it takes no pointer).
+
 ## 2026-12-27 — The Play route's cap goes to 225 KB, for the playmat redesign
 
 - **Context:** the redesign was merged and passed CI on `main`, but its deploy failed (run 52092539333): the Play route measured 224.6 KB gzip on GitHub against its cap of 224 KB, and 224.2 KB here. The last size measured before the merge, 223.2 KB, was of an earlier build. CI does not run `check:bundle`; only Deploy and Perf do.

@@ -109,14 +109,7 @@ test('a game opens on the mat; Settings says On; Off there lasts', async ({ page
   expect(await page.locator('.mat-bar').count()).toBe(0);
 });
 
-const TEACHING: [string, (page: Page) => Promise<void>][] = [
-  [
-    'the tutorial',
-    async (page) => {
-      await page.goto('./tutorial?restart=1');
-      await expect(page.getByTestId('tutorial-card')).toBeVisible({ timeout: 30_000 });
-    },
-  ],
+const PANEL: [string, (page: Page) => Promise<void>][] = [
   [
     'Study',
     async (page) => {
@@ -128,6 +121,36 @@ const TEACHING: [string, (page: Page) => Promise<void>][] = [
       await flags.focus();
       await page.keyboard.press('Enter');
       await expect(page.getByTestId('study-rail')).toBeVisible();
+    },
+  ],
+];
+for (const [name, open] of PANEL)
+  test(`${name} keeps its side panel, and does not offer the switch`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await serveArt(page);
+    await open(page);
+    await expect(page.getByRole('application', { name: /^Game board/ })).toBeVisible();
+    const rail = page.locator('.rail');
+    await expect(rail).not.toHaveClass(/mat-rail/);
+    expect((await box(rail)).width).toBeGreaterThan(200);
+    expect(await page.locator('.mat-bar').count()).toBe(0);
+    // It was the screen that kept the panel, not the mode being off.
+    expect(await stored(page)).toBeNull();
+    await page.getByRole('button', { name: 'Game menu' }).tap();
+    await expect(page.locator('.game-menu')).toBeVisible();
+    await expect(page.getByRole('switch', { name: 'Playmat mode' })).toHaveCount(0);
+    // The mat cannot show here, so its code is not fetched.
+    expect(await matAsked(page)).toBe(false);
+    await page.goto('./settings');
+    await expect(page.getByRole('group', { name: 'Playmat mode' }).getByLabel('On')).toBeChecked();
+  });
+
+const LESSONS: typeof PANEL = [
+  [
+    'the tutorial',
+    async (page) => {
+      await page.goto('./tutorial?restart=1');
+      await expect(page.getByTestId('tutorial-card')).toBeVisible({ timeout: 30_000 });
     },
   ],
   [
@@ -152,27 +175,28 @@ const TEACHING: [string, (page: Page) => Promise<void>][] = [
       await expect(page.getByTestId('show-card')).toBeVisible({ timeout: 30_000 });
     },
   ],
+  [
+    'a lesson',
+    async (page) => {
+      await page.goto('./learn/L04/play');
+      await expect(page.getByTestId('scene-card')).toBeVisible({ timeout: 30_000 });
+    },
+  ],
 ];
-for (const [name, open] of TEACHING)
-  test(`${name} keeps its side panel, and does not offer the switch`, async ({ page }) => {
-    test.setTimeout(120_000);
-    await serveArt(page);
-    await open(page);
-    await expect(page.getByRole('application', { name: /^Game board/ })).toBeVisible();
-    const rail = page.locator('.rail');
-    await expect(rail).not.toHaveClass(/mat-rail/);
-    expect((await box(rail)).width).toBeGreaterThan(200);
-    expect(await page.locator('.mat-bar').count()).toBe(0);
-    // It was the screen that kept the panel, not the mode being off.
-    expect(await stored(page)).toBeNull();
-    await page.getByRole('button', { name: 'Game menu' }).tap();
-    await expect(page.locator('.game-menu')).toBeVisible();
-    await expect(page.getByRole('switch', { name: 'Playmat mode' })).toHaveCount(0);
-    // The mat cannot show here, so its code is not fetched.
-    expect(await matAsked(page)).toBe(false);
-    await page.goto('./settings');
-    await expect(page.getByRole('group', { name: 'Playmat mode' }).getByLabel('On')).toBeChecked();
-  });
+// (Owner, 2026-12-27: training is played on the mat, whatever the mode says for games.)
+for (const mode of ['on', 'off'])
+  for (const [name, open] of LESSONS)
+    test(`${name} is on the mat with its guide, playmat mode ${mode}`, async ({ page }) => {
+      await serveArt(page);
+      await page.addInitScript((m) => window.localStorage.setItem('optcg.playmat.v1', m), mode);
+      await open(page);
+      await expect(page.locator('.mat-bar')).toHaveCount(1);
+      await expect(page.locator('.guide')).toBeVisible();
+      await page.getByRole('button', { name: 'Game menu' }).tap();
+      await expect(page.locator('.game-menu')).toBeVisible();
+      await expect(page.getByRole('switch', { name: 'Playmat mode' })).toHaveCount(0);
+      expect(await stored(page)).toBe(mode);
+    });
 
 test.describe('an iPad mini on its side, under Safari’s bar and its tabs', () => {
   test.use({ viewport: { width: 1133, height: 612 }, screen: { width: 1133, height: 744 } });

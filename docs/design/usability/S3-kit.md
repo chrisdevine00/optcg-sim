@@ -57,7 +57,7 @@ Teach-back **Q12**, asked aloud before any debrief, with the screen not looked a
 **3.5** Open `<base>progress`. **If they have fewer than three reviewed games** (they almost certainly do), first import `S3-seed.json`: Settings, Data, **Import a file** (`<base>settings`), choose the file, confirm. Then return to Progress.
 > "What should you work on next, according to the app?"
 
-What the recommendation should then say, with no games: the headline **Work on: Zones and setup** and a reason that begins **"Not enough games yet: next in the course is L01."** That is the honest answer: the seed holds drill sessions and lesson marks and no games, so it cannot invent a flag. Drills then shows the counter-or-take and DON!! allocation drills passed and the lethal drill still open (the seed has three sessions: 8 of 10, 7 of 10 and 6 of 10). If they want a recommendation built from their own play, they play and review three games; that is not part of this session.
+What the recommendation should then say, with no games: the headline **Work on: Zones and setup** and a reason that begins **"Not enough games yet: next in the course is Zones and setup."** That is the honest answer: the seed holds drill sessions and lesson marks and no games, so it cannot invent a flag. Drills then shows the counter-or-take and DON!! allocation drills passed and the lethal drill still open (the seed has three sessions: 8 of 10, 7 of 10 and 6 of 10). If they want a recommendation built from their own play, they play and review three games; that is not part of this session.
 
 Teach-back **Q10**, only if they open a review (from Reviews, `<base>reviews`, or a flag): "What will you look for next time?"
 

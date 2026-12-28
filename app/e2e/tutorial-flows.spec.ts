@@ -24,7 +24,7 @@ test.describe('a wrong move', () => {
     await expect(page.getByTestId('tutorial-notice')).toHaveText(
       /^Not yet\. First, play Jinbe: he costs 2 and you have 2 DON!! active\.$/,
     );
-    await expect(page.getByRole('menuitem')).toHaveCount(0);
+    await expect(page.locator('#play-btn')).toHaveCount(0);
     await check(page, info, 'not-yet');
     let log = (await stored(page)).at(-1)!;
     expect(log.steps.find((s) => s.stepId === 't2-first-turn')!.blockedAttempts).toBe(1);
@@ -33,10 +33,10 @@ test.describe('a wrong move', () => {
     await expect(page.getByTestId('tutorial-notice')).toBeVisible();
     log = (await stored(page)).at(-1)!;
     expect(log.steps.find((s) => s.stepId === 't2-first-turn')!.blockedAttempts).toBe(2);
-    await expect(page.locator('.mid-turn')).toContainText('Turn 2');
+    await expect(page.locator('.bar-sub')).toContainText('Turn 2');
     // The right move clears the line.
     await hand(page, 'Jinbe').click();
-    await page.getByRole('menuitem', { name: /^Play/ }).click();
+    await page.locator('#play-btn').click();
     await expect(page.getByTestId('tutorial-done')).toBeVisible();
     await expect(page.getByTestId('tutorial-notice')).toHaveCount(0);
   });
@@ -46,20 +46,16 @@ test.describe('a wrong move', () => {
   }, info) => {
     await startAt(page, 5);
     await myTurn(page, 'block');
-    await page.locator('#take-hit').click();
+    await page.locator('#take-hit:not([data-waits])').click();
     await expect(page.getByTestId('tutorial-notice')).toHaveText(
-      'Not in this step: this one teaches countering. Tap Jinbe, then press Confirm Counter above your Leader.',
+      'Not in this step: this one teaches countering. Tap Jinbe, then Counter.',
     );
-    // The same button on the card (slice 2) obeys the lesson too.
-    await page.locator('#bar-take-hit').click();
-    await expect(page.getByTestId('tutorial-notice')).toBeVisible();
     await check(page, info, 'take-the-hit-inert');
     // Still five Life: nothing was taken.
     await expect(page.getByRole('button', { name: /^Your Life, 5 cards/ })).toBeVisible();
     await myTurn(page, 'counter');
     await hand(page, 'Jinbe').click();
-    // As the step says: Confirm Counter on the card that defends.
-    await page.locator('#bar-defend').click();
+    await page.locator('#commit-defence').click();
     await expect(page.getByTestId('tutorial-done')).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole('button', { name: /^Your Life, 5 cards/ })).toBeVisible();
   });
@@ -83,7 +79,7 @@ test.describe('leave and continue', () => {
     await page.keyboard.press('Escape');
     await next(page);
     await hand(page, 'Jinbe').click();
-    await page.getByRole('menuitem', { name: /^Play/ }).click();
+    await page.locator('#play-btn').click();
     await next(page);
     await page.locator('[data-zid="costArea"] .rowbtn').click();
     await page.locator('[data-zone="my-row"].bc-leader').click();
@@ -117,22 +113,20 @@ test.describe('leave and continue', () => {
 
   test('Back goes to the start of the previous step', async ({ page }) => {
     await startAt(page, 3);
-    await page.getByRole('button', { name: 'Back' }).click();
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
     await expect(card(page)).toHaveAttribute('data-step', 't2-first-turn');
     await expect(page.getByRole('button', { name: /^Your Jinbe/ })).toBeVisible();
-    await page.getByRole('button', { name: 'Back' }).click();
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
     await expect(card(page)).toHaveAttribute('data-step', 't1-zones');
-    await expect(page.getByRole('button', { name: 'Back' })).toBeDisabled();
+    // There is nothing before the first.
+    await expect(page.getByRole('button', { name: 'Back', exact: true })).toHaveCount(0);
   });
 
-  test('P puts focus on the step text, and Read again does too', async ({ page }) => {
+  test('P puts focus on the step text', async ({ page }) => {
     await startAt(page, 2);
     await page.locator('[data-zone="my-row"].bc-leader').focus();
     await page.keyboard.press('p');
     await expect(page.locator('#tutorial-text')).toBeFocused();
-    await page.locator('[data-zone="my-row"].bc-leader').focus();
-    await page.getByRole('button', { name: 'Read again' }).click();
-    await expect(page.locator('#tutorial-text')).toBeFocused({ timeout: 3000 });
   });
 });
 
@@ -174,7 +168,7 @@ test.describe('reduced motion', () => {
         const cs = getComputedStyle(el);
         return { name: cs.animationName, width: cs.outlineWidth };
       });
-    expect((await anim(page)).name).toBe('tut-pulse');
+    expect((await anim(page)).name).toBe('g-pulse');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     // The app drops its `fx` class when the setting changes (art/effects.ts), a moment after it does.
     await expect.poll(async () => (await anim(page)).name).toBe('none');
