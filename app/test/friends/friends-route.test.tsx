@@ -350,7 +350,7 @@ describe('the deck pick', () => {
       }),
     );
     expect(html.indexOf('Play this deck: mine')).toBeGreaterThan(0);
-    expect(html.indexOf('Your decks')).toBeLessThan(html.indexOf('Meta lists'));
+    expect(html.indexOf('Your decks')).toBeLessThan(html.indexOf('Tournament decks'));
   });
 
   it('in Sealed offers sealed decks alone, with the cards they were built from', () => {

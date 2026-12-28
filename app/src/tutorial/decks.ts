@@ -5,7 +5,7 @@
  * `app/test/tutorial.test.ts`).
  *
  * The 50-card counts are an approximation of each product's list (three of each non-Leader card and
- * a fourth of two): the complete product decklists are an owner check (OPEN-QUESTIONS M7-V1). The
+ * a fourth of two); the decks as sold are in docs/research/starter-decks.json. The
  * eight scenarios never draw from these lists; they name their cards exactly. The first game after
  * the tutorial does.
  */

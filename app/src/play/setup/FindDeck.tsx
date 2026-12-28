@@ -6,6 +6,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { useAllCards } from '../../decks/allCards.ts';
 import { DeckFinder, finderRows } from '../../decks/DeckFinder.tsx';
+import { useStarters } from '../../decks/starter.ts';
 import { savedDecks, subscribeDecks } from '../../decks/store.ts';
 
 export default function FindDeck({
@@ -25,6 +26,7 @@ export default function FindDeck({
   const ref = useRef<HTMLDialogElement>(null);
   const decks = useSyncExternalStore(subscribeDecks, savedDecks, savedDecks);
   const { cards } = useAllCards();
+  const starters = useStarters();
   useEffect(() => {
     const d = ref.current!;
     // No close() on cleanup: StrictMode's second run would fire `close` and unmount the dialog.
@@ -33,7 +35,9 @@ export default function FindDeck({
     d.querySelector<HTMLInputElement>('input[type="search"]')?.focus();
   }, []);
   // A saved deck that cannot be played yet (no Leader) is not offered.
-  const rows = finderRows(decks, cards ?? null, { tutorial: true }).filter((r) => r.option);
+  const rows = finderRows(decks, cards ?? null, { tutorial: true, starters }).filter(
+    (r) => r.option,
+  );
   return (
     <dialog
       ref={ref}

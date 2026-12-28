@@ -20,6 +20,8 @@ import { costCurve, curveWords } from './insight.ts';
 import { groupByCost } from './model.ts';
 import { MainDeckButton } from './MainDeckControls.tsx';
 import { deckTitle } from './names.ts';
+import { STARTER, type StarterOption } from './starter.ts';
+import StarterNote from './StarterNote.tsx';
 import './deck-preview.css';
 
 export type DeckView = 'list' | 'grid';
@@ -149,6 +151,9 @@ export function DeckPreview({
               <DeckTags main={deck.spec.main} lookup={(id) => cards.get(id)} deckId={deck.id} />
             )}
             {about && <p className="pv-about">{about}</p>}
+            {cards && deck.archetype === STARTER && (
+              <StarterNote deck={deck as StarterOption} cards={cards} />
+            )}
             <p className="pv-source subtle small">
               {deck.url ? (
                 <a href={deck.url} target="_blank" rel="noreferrer">

@@ -15,6 +15,8 @@ test('a deck is found among more than thirty by typing, with no dropdown', async
   const rows = page.locator('.deck-row2');
   await expect(rows.first()).toBeVisible();
   expect(await rows.count()).toBeGreaterThan(30);
+  // The starter decks say if they are Standard-legal once the cards are here.
+  await expect(page.locator('[data-deck="starter:st38"] .deck-status')).toBeVisible();
   await expect(page.locator('main select')).toHaveCount(0);
   await axe(page, info, 'decks-list');
 

@@ -18,7 +18,7 @@ test('Find a deck: filter the list and use a deck', async ({ page }) => {
   await expect(dialog.getByRole('searchbox', { name: 'Find a deck' })).toBeFocused();
   // The chosen deck is marked, and every group of decks is there.
   await expect(dialog.locator('[aria-current="true"]')).toHaveCount(1);
-  for (const h of ['Training decks', 'Tutorial decks', 'Meta lists'])
+  for (const h of ['Training decks', 'Tutorial decks', 'Starter decks', 'Tournament decks'])
     await expect(dialog.getByRole('heading', { name: new RegExp(`^${h}`) })).toBeVisible();
   // Playstyle tags show on the rows, as on Decks.
   await expect(dialog.locator('.deck-tags').first()).toBeVisible();

@@ -76,12 +76,10 @@ export default function MainDeckCard() {
   const saved = deck.id.startsWith('saved:');
   const edit = () => {
     if (saved) return navigate(`/decks/${deck.id.replace(/^saved:/, '')}`);
-    const copy = createDeck({
-      name: `${deckTitle(deck)} (copy)`,
-      leader: deck.spec.leader,
-      main: deck.spec.main,
-    });
-    navigate(`/decks/${copy.id.replace(/^saved:/, '')}`);
+    // Fetched on the press: it asks the engine about a starter deck, which Home does not carry.
+    void import('./legality.ts')
+      .then((m) => m.copyOf(deck))
+      .then((init) => navigate(`/decks/${createDeck(init).id.replace(/^saved:/, '')}`));
   };
   return (
     <section className="home-main" aria-labelledby="home-main-h" data-testid="home-main">

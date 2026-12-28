@@ -12,6 +12,7 @@ import { EXTRA_ARCHETYPES } from '../../decks/extra-archetypes.ts';
 import { leaderNames } from '../../decks/names.ts';
 import { parseSealedDeckId, poolOf, SEALED_LEADER } from '../../sealed/model.ts';
 import { sealedEvent } from '../../sealed/store.ts';
+import { isStarter, starterById } from '../../decks/starter.ts';
 import { savedDeck, savedDecks, type SavedDeck } from '../../decks/store.ts';
 import { TRAINING_DECKS as TRAINING_LISTS, trainingSpec } from '../../decks/training.ts';
 import { TUTORIAL_DECK_IDS, TUTORIAL_DECK_ST21, TUTORIAL_DECK_ST22 } from '../../tutorial/decks.ts';
@@ -89,7 +90,7 @@ export const DECKS: DeckOption[] = ARCHETYPES.flatMap((a) =>
 /** The archetype value of saved decks in Setup's pickers. */
 export const SAVED = 'saved';
 
-/** The archetype value of the two tutorial decks (M7 WP6): Starter Decks ST-21 and ST-22. */
+/** The archetype value of the two tutorial decks (M7 WP6): the cards of ST-21 and ST-22 in counts of our own. */
 export const TUTORIAL = 'tutorial';
 
 /** The tutorial decks as playable options: the first game after the tutorial uses them (flows F2). */
@@ -98,7 +99,7 @@ export const TUTORIAL_DECKS: DeckOption[] = [
     id: TUTORIAL_DECK_IDS.mine,
     archetype: TUTORIAL,
     leader: TUTORIAL_DECK_ST21.leader,
-    name: 'Starter Deck ST-21 · Monkey.D.Luffy',
+    name: 'Tutorial deck ST-21 · Monkey.D.Luffy',
     colors: ['Red'],
     source: 'The tutorial deck',
     url: '',
@@ -108,7 +109,7 @@ export const TUTORIAL_DECKS: DeckOption[] = [
     id: TUTORIAL_DECK_IDS.theirs,
     archetype: TUTORIAL,
     leader: TUTORIAL_DECK_ST22.leader,
-    name: 'Starter Deck ST-22 · Ace & Newgate',
+    name: 'Tutorial deck ST-22 · Ace & Newgate',
     colors: ['Blue'],
     source: 'The tutorial deck',
     url: '',
@@ -194,7 +195,11 @@ export function sealedPoolOf(id: string): string[] | undefined {
   return at.seat === 'me' ? poolOf(e) : e.opponents[at.round - 1]?.deck.slice();
 }
 
-/** A meta list (`OP17-039-rocks#1`), a saved deck (`saved:...`) or a sealed event's deck. */
+/**
+ * A meta list (`OP17-039-rocks#1`), a saved deck (`saved:...`), a sealed event's deck, or a starter
+ * deck (`starter:st15`) once those are fetched (decks/starter.ts; `StarterGate` waits for them when
+ * the address or the main deck names one).
+ */
 export const deckById = (id: string): DeckOption | undefined =>
   DECKS.find((d) => d.id === id) ??
   TUTORIAL_DECKS.find((d) => d.id === id) ??
@@ -203,11 +208,21 @@ export const deckById = (id: string): DeckOption | undefined =>
     ? savedOption(savedDeck(id))
     : id.startsWith('sealed:')
       ? sealedOption(id)
-      : undefined);
+      : isStarter(id)
+        ? starterById(id)
+        : undefined);
 
-/** The format a deck is checked in: a saved deck's own, sealed for a sealed event's, Standard otherwise. */
-export const deckFormat = (id: string): 'standard' | 'extra' | 'sealed' =>
-  id.startsWith('sealed:') ? 'sealed' : (savedDeck(id)?.format ?? 'standard');
+/**
+ * The format a deck is checked in: a saved deck's own, sealed for a sealed event's, Standard
+ * otherwise. A starter deck is an official product that is played as sold, so the engine checks the
+ * rules of the game alone (`free`): many have rotated out of Standard, and one has a banned Leader.
+ */
+export const deckFormat = (id: string): 'standard' | 'extra' | 'sealed' | 'free' =>
+  id.startsWith('sealed:')
+    ? 'sealed'
+    : isStarter(id)
+      ? 'free'
+      : (savedDeck(id)?.format ?? 'standard');
 
 export interface DeckCoverage {
   /** Different card numbers in the deck, Leader included. */

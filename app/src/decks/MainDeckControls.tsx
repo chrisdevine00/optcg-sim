@@ -2,6 +2,7 @@
 import { DECKS, deckById, savedOptions, TRAINING_DECKS } from '../play/setup/decks.ts';
 import { DEFAULT_MAIN, setMainDeck, useMainDeck } from './mainDeck.ts';
 import { deckTitle } from './names.ts';
+import { starterLabel, useStarters } from './starter.ts';
 import { PreviewButton } from './PreviewButton.tsx';
 
 /** On a deck's page or preview: makes it the main deck, or says that it is. */
@@ -30,6 +31,7 @@ export function MainDeckButton({
 export function MainDeckSetting({ onSaid }: { onSaid: (words: string) => void }) {
   const main = useMainDeck();
   const saved = savedOptions();
+  const starters = useStarters();
   // A stored deck that is gone shows as the built-in one, which is what the app then uses.
   const current = deckById(main) ?? deckById(DEFAULT_MAIN);
   return (
@@ -67,7 +69,16 @@ export function MainDeckSetting({ onSaid }: { onSaid: (words: string) => void })
               ))}
             </optgroup>
           )}
-          <optgroup label="Meta lists">
+          {starters.length > 0 && (
+            <optgroup label="Starter decks">
+              {starters.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {starterLabel(d)}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          <optgroup label="Tournament decks">
             {DECKS.map((d) => (
               <option key={d.id} value={d.id}>
                 {deckTitle(d)}

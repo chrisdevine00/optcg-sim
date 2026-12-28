@@ -6,7 +6,7 @@
  * action is belongs to the page: Edit, Train and Copy to edit on Decks, "Use this deck" in setup.
  */
 import { useState, type ReactNode } from 'react';
-import type { Card } from '@optcg/cards';
+import type { Card, Color } from '@optcg/cards';
 import { CardFace } from '../art/index.ts';
 import {
   DECKS,
@@ -19,12 +19,14 @@ import { DeckArt } from './DeckArt.tsx';
 import { DeckTags } from './DeckTags.tsx';
 import { blocking, issuesOf } from './model.ts';
 import { deckTitle } from './names.ts';
+import { inStandard, standardWords } from './legality.ts';
 import { PreviewButton } from './PreviewButton.tsx';
+import { missingStarters, useStartersState, type StarterOption } from './starter.ts';
 import type { SavedDeck } from './store.ts';
 import { TRAINING_DECKS } from './training.ts';
 import './deck-finder.css';
 
-export type FinderGroup = 'yours' | 'training' | 'tutorial' | 'meta';
+export type FinderGroup = 'yours' | 'training' | 'tutorial' | 'starter' | 'meta';
 
 export interface FinderRow {
   id: string;
@@ -37,7 +39,10 @@ export interface FinderRow {
   /** The list, for the playstyle tags. */
   main: readonly string[];
   builtFor?: string;
-  status?: { text: string; ok: boolean };
+  /** `ok` is absent for a plain fact, neither good nor a problem. */
+  status?: { text: string; ok?: boolean };
+  /** The Leader's colors, in words with a dot each. */
+  colors?: readonly Color[];
   /** What the filter reads. */
   text: string;
   /** The deck as setup and the preview know it (absent for a saved deck with no Leader yet). */
@@ -50,14 +55,15 @@ const TITLES: Record<FinderGroup, string> = {
   yours: 'Your decks',
   training: 'Training decks',
   tutorial: 'Tutorial decks',
-  meta: 'Meta lists',
+  starter: 'Starter decks',
+  meta: 'Tournament decks',
 };
 
-/** The rows, from the saved decks and the shipped lists. Setup adds the tutorial decks. */
+/** The rows, from the saved decks and the shipped lists. Setup adds the tutorial decks; the page that shows the list fetches the starter decks (`useStarters`). */
 export function finderRows(
   decks: readonly SavedDeck[],
   cards: ReadonlyMap<string, Card> | null,
-  opts: { tutorial?: boolean } = {},
+  opts: { tutorial?: boolean; starters?: readonly StarterOption[] } = {},
 ): FinderRow[] {
   const saved = savedOptions();
   return [
@@ -115,17 +121,47 @@ export function finderRows(
           sub: d.leader,
           leader: d.leader,
           main: d.spec.main,
-          builtFor: 'Starter Deck',
-          text: `${d.name} ${d.leader} tutorial starter`,
+          builtFor: 'The tutorial',
+          text: `${d.name} ${d.leader} tutorial`,
           option: d,
           facts: (
             <p>
-              {d.spec.main.length} cards · the counts are approximate: the product list is not
-              checked yet
+              {d.spec.main.length} cards · made for the tutorial: the deck as sold is under Starter
+              decks
             </p>
           ),
         }))
       : []),
+    ...(opts.starters ?? []).map((d): FinderRow => ({
+      id: d.id,
+      group: 'starter',
+      name: deckTitle(d),
+      sub: `${d.leaderName} ${d.leader}`,
+      leader: d.leader,
+      main: d.spec.main,
+      colors: d.colors,
+      ...(cards
+        ? {
+            status: inStandard(d, cards)
+              ? { text: '✓ Standard-legal', ok: true }
+              : { text: 'Not Standard-legal' },
+          }
+        : {}),
+      // "ST-15", "ST15" and "15" all find it.
+      text: `${d.set} ${d.set.replace('-', '')} ${d.product} ${d.leaderName} ${d.leader} ${d.colors.join(' ')} starter`,
+      option: d,
+      facts: (
+        <>
+          <p>
+            {d.spec.main.length} cards ·{' '}
+            <a href={d.url} target="_blank" rel="noreferrer">
+              {d.source}
+            </a>
+          </p>
+          {cards && <p>{standardWords(d, cards)}</p>}
+        </>
+      ),
+    })),
     ...DECKS.map((d): FinderRow => ({
       id: d.id,
       group: 'meta',
@@ -134,7 +170,8 @@ export function finderRows(
       leader: d.leader,
       main: d.spec.main,
       builtFor: d.build ?? 'Standard',
-      text: `${deckTitle(d)} ${d.leader} ${d.source}`,
+      colors: d.colors,
+      text: `${deckTitle(d)} ${d.leader} ${d.colors.join(' ')} ${d.source}`,
       option: d,
       facts: (
         <p>
@@ -171,12 +208,30 @@ export function DeckFinder({
   emptyYours?: boolean;
 }) {
   const [find, setFind] = useState('');
+  /** The one group on show, or all of them. */
+  const [only, setOnly] = useState<FinderGroup | null>(null);
+  const failed = useStartersState() === 'failed';
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const words = find.toLowerCase().split(/\s+/).filter(Boolean);
-  const shown = rows.filter((r) => {
+  const found = rows.filter((r) => {
     const t = r.text.toLowerCase();
     return words.every((w) => t.includes(w));
   });
+  const shown = only ? found.filter((r) => r.group === only) : found;
+  // A starter deck we do not have is named, so nobody searches for it in vain.
+  const absent =
+    rows.some((r) => r.group === 'starter') && (!only || only === 'starter')
+      ? missingStarters().filter((m) => {
+          const t = `${m.set} ${m.set.replace('-', '')} ${m.product}`.toLowerCase();
+          return words.every((w) => t.includes(w));
+        })
+      : [];
+  const absentNote = absent.length > 0 && (
+    <p className="muted small" data-testid="starters-missing">
+      Not here yet: {absent.map((m) => `${m.set}, ${m.product}`).join('; ')}. We could not confirm
+      how many of each card it holds.
+    </p>
+  );
   const toggle = (id: string) =>
     setOpen((old) => {
       const next = new Set(old);
@@ -197,7 +252,7 @@ export function DeckFinder({
             className="input"
             name={`${idPrefix}-find`}
             value={find}
-            placeholder="Leader, build or event"
+            placeholder="Leader, color, ST number or event"
             onChange={(e) => setFind(e.target.value)}
           />
         </label>
@@ -208,8 +263,31 @@ export function DeckFinder({
             : `${shown.length} of ${rows.length} decks`}
         </p>
       </div>
+      {groups.length > 1 && (
+        <div className="deck-groups" role="group" aria-label="Kind of deck">
+          {([null, ...groups] as const).map((g) => (
+            <button
+              key={g ?? 'all'}
+              type="button"
+              className="opt"
+              aria-pressed={only === g}
+              onClick={() => setOnly(g)}
+            >
+              {g ? TITLES[g] : 'All decks'}{' '}
+              <span className="num">
+                {g ? found.filter((r) => r.group === g).length : found.length}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+      {failed && (
+        <p className="muted" role="status">
+          The starter decks didn’t load. Check your connection, then reload the page.
+        </p>
+      )}
       {(emptyYours ? (['yours', ...groups.filter((g) => g !== 'yours')] as FinderGroup[]) : groups)
-        .filter((g, i, all) => all.indexOf(g) === i)
+        .filter((g, i, all) => all.indexOf(g) === i && (!only || g === only))
         .map((g) => {
           const list = shown.filter((r) => r.group === g);
           // An empty group is left out while filtering; "Your decks" always says when it is empty.
@@ -243,6 +321,15 @@ export function DeckFinder({
                         <span className="deck-row2-name">
                           <b>{r.name}</b>
                           <span className="subtle small num">{r.sub}</span>
+                          {r.colors && r.colors.length > 0 && (
+                            <span className="deck-colors small">
+                              {r.colors.map((c) => (
+                                <span key={c} className={`deck-color opt-${c.toLowerCase()}`}>
+                                  {c}
+                                </span>
+                              ))}
+                            </span>
+                          )}
                           {cards && r.main.length > 0 && (
                             <DeckTags main={r.main} lookup={(id) => cards.get(id)} deckId={r.id} />
                           )}
@@ -254,7 +341,13 @@ export function DeckFinder({
                         )}
                         {r.status && (
                           <span
-                            className={`deck-status small ${r.status.ok ? 'ok-text' : 'danger'}`}
+                            className={`deck-status small ${
+                              r.status.ok === undefined
+                                ? 'plain'
+                                : r.status.ok
+                                  ? 'ok-text'
+                                  : 'danger'
+                            }`}
                           >
                             {r.status.text}
                           </span>
@@ -283,10 +376,16 @@ export function DeckFinder({
                   })}
                 </ul>
               )}
+              {g === 'starter' && absentNote}
             </section>
           );
         })}
-      {shown.length === 0 && <p className="muted">No deck matches “{find}”.</p>}
+      {!shown.some((r) => r.group === 'starter') && absentNote}
+      {shown.length === 0 && (
+        <p className="muted">
+          No deck matches “{find}”{only ? ` in ${TITLES[only]}` : ''}.
+        </p>
+      )}
     </>
   );
 }

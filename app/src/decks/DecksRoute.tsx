@@ -44,6 +44,8 @@ import {
   MAX_COPIES,
   removeCopy,
 } from './model.ts';
+import { copyOf } from './legality.ts';
+import { useStarters } from './starter.ts';
 import {
   createDeck,
   deleteDeck,
@@ -93,6 +95,7 @@ export default function DecksRoute() {
 function DeckList() {
   const decks = useDecks();
   const { cards } = useAllCards();
+  const starters = useStarters();
   const newDeck = (init?: Partial<SavedDeck>) => navigate(deckPath(createDeck(init).id));
   const action = (r: FinderRow): ReactNode => {
     if (r.group === 'yours')
@@ -117,9 +120,7 @@ function DeckList() {
         type="button"
         className="btn small"
         aria-label={`Copy to edit: ${deckTitle(d)}`}
-        onClick={() =>
-          newDeck({ name: `${deckTitle(d)} (copy)`, leader: d.spec.leader, main: d.spec.main })
-        }
+        onClick={() => void copyOf(d).then(newDeck)}
       >
         Copy to edit
       </button>
@@ -129,9 +130,11 @@ function DeckList() {
   return (
     <main className="page decks-page" id="main">
       <h1 className="browser-title">Decks</h1>
-      <p className="lede">Your decks, the training decks and the meta lists.</p>
+      <p className="lede">
+        Your decks, the training decks, the official starter decks and decks from tournaments.
+      </p>
       <DeckFinder
-        rows={finderRows(decks, cards ?? null)}
+        rows={finderRows(decks, cards ?? null, { starters })}
         cards={cards ?? null}
         action={action}
         head={

@@ -33,6 +33,7 @@ import {
 import { TUTORIAL_DECK_IDS } from '../../tutorial/decks.ts';
 import { checkSetupDeck, unavailableText } from './check.ts';
 import { getMainDeck } from '../../decks/mainDeck.ts';
+import { STARTER, starterLabel, useStarters, type StarterOption } from '../../decks/starter.ts';
 import { deckTitle } from '../../decks/names.ts';
 import { PreviewButton } from '../../decks/PreviewButton.tsx';
 
@@ -41,6 +42,7 @@ const FindDeck = lazy(() => import('./FindDeck.tsx'));
 const DeckTags = lazy(() =>
   import('../../decks/DeckTags.tsx').then((m) => ({ default: m.DeckTags })),
 );
+const StarterNote = lazy(() => import('../../decks/StarterNote.tsx'));
 
 /**
  * Turn-time copy (review M5a-21). It must match docs/benchmarks.md "Pacing"; `app/test/setup-copy.test.ts`
@@ -646,6 +648,7 @@ export function DeckPicker({
   compact?: boolean;
 }) {
   const saved = savedOptions();
+  const starters = useStarters();
   const current = deckById(value) ?? DECKS[0]!;
   // "Find a deck" (follow-up slice E): the Decks page's filterable list, in a dialog.
   const [finding, setFinding] = useState(false);
@@ -676,9 +679,11 @@ export function DeckPicker({
         ? TUTORIAL_DECKS
         : current.archetype === TRAINING
           ? TRAINING_DECKS
-          : current.archetype === SEALED
-            ? [current]
-            : DECKS.filter((d) => d.archetype === current.archetype);
+          : current.archetype === STARTER
+            ? starters
+            : current.archetype === SEALED
+              ? [current]
+              : DECKS.filter((d) => d.archetype === current.archetype);
   return (
     <fieldset className={`setup-col deck-picker ${compact ? 'compact' : ''}`}>
       <legend>{legend}</legend>
@@ -695,7 +700,9 @@ export function DeckPicker({
                   ? TUTORIAL_DECKS[name === 'theirs' ? 1 : 0]!.id
                   : e.target.value === TRAINING
                     ? TRAINING_DECKS[0]!.id
-                    : DECKS.find((d) => d.archetype === e.target.value)!.id,
+                    : e.target.value === STARTER
+                      ? starters[0]!.id
+                      : DECKS.find((d) => d.archetype === e.target.value)!.id,
             )
           }
           name={`${name}-archetype`}
@@ -704,12 +711,17 @@ export function DeckPicker({
           {current.archetype === SEALED && <option value={SEALED}>Sealed event</option>}
           {saved.length > 0 && <option value={SAVED}>Your decks ({saved.length})</option>}
           <option value={TRAINING}>Training decks ({TRAINING_DECKS.length})</option>
-          <option value={TUTORIAL}>Tutorial decks (Starter Decks ST-21 and ST-22)</option>
-          {ARCHETYPES.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name} ({a.leaderId}) · {a.colors.map((c) => COLOR_WORD[c] ?? c).join('/')}
-            </option>
-          ))}
+          <option value={TUTORIAL}>Tutorial decks ({TUTORIAL_DECKS.length})</option>
+          {starters.length > 0 && (
+            <option value={STARTER}>Starter decks ({starters.length})</option>
+          )}
+          <optgroup label="Tournament decks">
+            {ARCHETYPES.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name} ({a.leaderId}) · {a.colors.map((c) => COLOR_WORD[c] ?? c).join('/')}
+              </option>
+            ))}
+          </optgroup>
         </select>
       </label>
       <label className="field">
@@ -722,11 +734,13 @@ export function DeckPicker({
         >
           {inGroup.map((d, i) => (
             <option key={d.id} value={d.id}>
-              {d.archetype === SEALED
-                ? deckTitle(d)
-                : d.archetype === SAVED || d.archetype === TUTORIAL || d.archetype === TRAINING
-                  ? `${d.name} · ${d.leader}`
-                  : `${d.build ?? `List ${i + 1}`}: ${d.source}`}
+              {d.archetype === STARTER
+                ? starterLabel(d as StarterOption)
+                : d.archetype === SEALED
+                  ? deckTitle(d)
+                  : d.archetype === SAVED || d.archetype === TUTORIAL || d.archetype === TRAINING
+                    ? `${d.name} · ${d.leader}`
+                    : `${d.build ?? `List ${i + 1}`}: ${d.source}`}
             </option>
           ))}
         </select>
@@ -742,15 +756,18 @@ export function DeckPicker({
         ) : current.archetype === SEALED ? (
           <Link to="/sealed">back to the sealed event</Link>
         ) : current.archetype === TUTORIAL ? (
-          <span>the counts are approximate: the product list is not checked yet</span>
+          <span>made for the tutorial: the decks as sold are under Starter decks</span>
         ) : (
           <a href={current.url} target="_blank" rel="noreferrer">
-            source decklist
+            {current.archetype === STARTER ? 'source card list' : 'source decklist'}
           </a>
         )}
       </p>
       {deckCards?.id === current.id && (
         <Suspense fallback={null}>
+          {current.archetype === STARTER && (
+            <StarterNote deck={current as StarterOption} cards={deckCards.cards} />
+          )}
           <DeckTags
             main={current.spec.main}
             lookup={(id) => deckCards.cards.get(id)}

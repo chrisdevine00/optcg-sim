@@ -8,6 +8,7 @@ import { ErrorBoundary } from './shell/ErrorBoundary.tsx';
 import { NotFound } from './shell/NotFound.tsx';
 import { RouteFocus } from './shell/RouteFocus.tsx';
 import { StorageNotice } from './store/StorageNotice.tsx';
+import { StarterGate } from './decks/StarterGate.tsx';
 import { StoreGate } from './store/StoreGate.tsx';
 import { useStoreStatus } from './store/open.ts';
 import { UpdatePrompt } from './update/UpdatePrompt.tsx';
@@ -88,10 +89,12 @@ function Guard({
   const { epoch } = useStoreStatus();
   // The gate is outside the Suspense: its heading shows while the store opens and the chunk loads.
   const page = (
-    <Suspense fallback={<Fallback />}>
-      {children}
-      <RouteFocus path={path} />
-    </Suspense>
+    <StarterGate path={path} fallback={<Fallback />}>
+      <Suspense fallback={<Fallback />}>
+        {children}
+        <RouteFocus path={path} />
+      </Suspense>
+    </StarterGate>
   );
   return (
     <ErrorBoundary scope={name}>

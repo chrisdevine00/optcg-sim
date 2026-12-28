@@ -2,6 +2,17 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-28 — Every official starter deck is in the list of decks
+
+- **Context:** the owner wants all the starter decks in the decks list. Until now it had two, ST-21 and ST-22, in approximate counts made for the tutorial.
+- **Decision, the lists:** `docs/research/starter-decks.json` holds ST-01 to ST-35, ST-37 and ST-38, with the pages each was read from and what was corrected. ST-01 to 05, 15 to 22, 30, 37 and 38 have two sources of counts. The others have one (a Japanese card shop), with the card numbers checked against a second list. **ST-36 is left out:** no source we may read gives its counts, and a count is never guessed. The list of decks says so. ST-39 to ST-44 are not out in English. Decks without an ST number (the Learn Together set) are not included.
+- **Decision, several Leaders:** ST-10 and ST-13 are sold with three Leaders for the same 50 cards. Each Leader is a choice of its own, so there are 41 choices from 37 products.
+- **Decision, legality:** a starter deck is played as sold, so Setup asks the engine for the rules of the game alone (`free`), not Standard. The lists say which are not Standard-legal, by the engine's own check. Extra Regulation would not do: ST-10's Trafalgar Law is banned there too. Friend games still offer only what the agreed format allows. A copy of a deck that has left Standard is made in Extra Regulation.
+- **Decision, the list:** starter decks and tournament decks ("Meta lists" until now) are groups of their own, with buttons that show one group. A starter deck shows its number, product, Leader, colors and Standard. Newest first.
+- **Decision, size:** the lists are a file of their own (4.4 KB), fetched when a list of decks is opened, or first (`StarterGate`) when the address or the main deck names a starter deck. The Play limit is unchanged.
+- **Kept:** the tutorial decks, their counts and their ids, which saved games and the tutorial's first game use. They are now called tutorial decks, not starter decks.
+- **Rejected:** a guessed ST-36; replacing the tutorial decks; raising the Play limit.
+
 ## 2026-12-28 — Four browser tests that failed at random, each for its own reason
 
 - **Context:** these failed now and then on GitHub, on changes that had nothing to do with them, and held up merges and deploys. The causes were found by running the unchanged tests here on a slowed page. The tests that drag by finger are studied apart from these.
