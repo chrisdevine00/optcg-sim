@@ -78,7 +78,7 @@ import { introWanted } from '../intro/wanted.ts';
 import { endReason, useEnding } from './ending.ts';
 import { useBoardDrag, type DragSource, type DropSpot } from './drag.tsx';
 import { boundsOf, useBeside } from './beside.ts';
-import { dragDist, LONG_PRESS } from './press.ts';
+import { dragDist, dragged, inTime, LONG_PRESS } from './press.ts';
 import { ArtChoiceContext } from '../../art/index.ts';
 import type { DialogState } from './Dialogs.tsx';
 import { comboChip, combosFor, combosNow, ownTurn, turnPlan } from '../../train/combos.ts';
@@ -2093,7 +2093,7 @@ export function Game({
     const board = boardEl;
     if (!board || matOn) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    let press: { x: number; y: number; id: number } | null = null;
+    let press: { x: number; y: number; t: number; id: number } | null = null;
     let fired = false;
     const stop = () => {
       clearTimeout(timer);
@@ -2106,32 +2106,42 @@ export function Game({
       if (!h || el.closest('.drag-layer')) return;
       stop();
       fired = false;
-      press = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      press = { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId };
       timer = setTimeout(() => {
-        press = null;
         fired = true;
         openMenuRef.current(h, false);
       }, LONG_PRESS);
     };
     const move = (e: PointerEvent) => {
-      if (
-        press &&
-        e.pointerId === press.id &&
+      if (!press || e.pointerId !== press.id) return;
+      // The page was busy: this was a drag before the timer rang.
+      if (fired && dragged(e, press)) {
+        fired = false;
+        setKept0(null);
+        stop();
+      } else if (
+        !fired &&
         Math.hypot(e.clientX - press.x, e.clientY - press.y) > dragDist(e.pointerType)
       )
         stop();
     };
-    const up = () => {
+    const up = (e: PointerEvent) => {
+      // (Or a tap.)
+      const tap = press?.id === e.pointerId && inTime(e, press.t);
       stop();
       if (!fired) return;
       fired = false;
+      if (tap) return;
       // The lift after a long press is not also a tap on the card.
       const swallow = (e: MouseEvent) => {
         e.stopPropagation();
         e.preventDefault();
       };
       window.addEventListener('click', swallow, { capture: true, once: true });
-      setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 500);
+      // (No click comes when the finger moved: the next press is a tap of its own.)
+      const off = () => window.removeEventListener('click', swallow, { capture: true });
+      window.addEventListener('pointerdown', off, { capture: true, once: true });
+      setTimeout(off, 500);
     };
     const menu = (e: Event) => {
       if (fired || press) e.preventDefault();

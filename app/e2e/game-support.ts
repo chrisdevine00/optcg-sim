@@ -21,6 +21,22 @@ export const FIRST_META = 'OP17-039-rocks%231';
 export const withDeck = (query: string): string =>
   /(^|&)(p1|scenario|preset)=/.test(query) ? query : `p1=${FIRST_META}&${query}`;
 
+/**
+ * Every card lands on the board with fx-card-in (play/fx.css): it comes from 40 px higher, larger, and
+ * overshoots, for 320 ms. `#decision` is there from the landing's first frame, so a place read then is
+ * not where the card will be: a press on it hits the DON!! row above the hand, or nothing at all.
+ */
+export const landed = (page: Page) =>
+  page.locator('.board').evaluate((board) =>
+    Promise.allSettled(
+      board
+        .getAnimations({ subtree: true })
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished),
+    ),
+  );
+
+/** Starts a game, and returns once its cards lie where they belong. (The game goes on meanwhile.) */
 export async function startGame(page: Page, query: string) {
   await serveArt(page);
   // The M3/M4a flows were built against Rookie; since M5a the setup default is Pirate, so a flow
@@ -28,6 +44,7 @@ export async function startGame(page: Page, query: string) {
   const q = /(^|&)opp=/.test(query) ? query : `${query}&opp=rookie`;
   await page.goto(`./play?${withDeck(q)}&start=1`);
   await expect(page.locator('#decision')).toBeVisible({ timeout: 15_000 });
+  await landed(page);
 }
 
 /**
