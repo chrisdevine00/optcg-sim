@@ -7,7 +7,9 @@
 
 ## Browser tests that failed at random (2026-12-28, on `claude/mystifying-yonath-7672e9`, in a pull request)
 
-Seven browser tests that failed now and then on GitHub: every cause found and fixed (DECISIONS 2026-12-28). Two faults in the game came out of it, both by finger: a quick drag on a busy page was taken for a long press, and a tap just after a held card was ignored.
+Seven browser tests that failed now and then on GitHub: every cause found and fixed (DECISIONS 2026-12-28). Two faults in the game came out of it, both by finger: a quick tap or drag on a busy page was taken for a long press, and a tap just after a held card was ignored.
+
+**Second round:** the pull request's first run on GitHub failed four tests. One was the first fault again, in the preview's own timers, which the first fix had missed; one was made by the first fix (`startGame` waits, and a short game ended meanwhile); two places read at different moments was the third. All corrected (DECISIONS, same date).
 
 **Checked:** under slow conditions (page slowed 3 to 6 times, or Chrome on the slow cores), where the old tests failed 9 of 24 (`drag-feel`) and 5 of 5 (`blunder`): over 260 runs of the fixed ones, none failed. The whole browser suite at 720p, 1080p and on the mat by keyboard, 1,077 passed; CI's selection of unit tests, 18,907 passed; types, lint and the full build (Play 226.0 KB of 227). **Not checked:** GitHub's own machines, a real iPhone or iPad.
 

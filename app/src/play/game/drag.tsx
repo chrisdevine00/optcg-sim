@@ -23,7 +23,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { getFx, motionReduced } from '../../art/effects.ts';
 import { arrowPath, edgeOf } from '../board/AttackArrow.tsx';
 import type { Rect } from '../board/layout.ts';
-import { dragDist, LONG_PRESS } from './press.ts';
+import { dragDist, dragged, inTime } from './press.ts';
 import {
   bouncy,
   critical,
@@ -677,7 +677,11 @@ export function useBoardDrag(
       if (!d || e.pointerId !== d.pointerId || d.dead || d.phase !== 'drag') return;
       d.p = local(e, d.o);
       if (!d.started) {
-        if (d.touch && e.timeStamp - d.t0 > LONG_PRESS) {
+        if (
+          d.touch &&
+          !inTime(e, d.t0) &&
+          !dragged(e, { x: d.x0 + d.o.x, y: d.y0 + d.o.y, t: d.t0 })
+        ) {
           d.dead = true;
           return;
         }

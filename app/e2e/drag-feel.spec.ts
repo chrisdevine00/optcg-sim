@@ -146,8 +146,11 @@ test.describe('by finger', () => {
     await startGame(page, LATE);
     const hand = await page.locator('[data-zone="hand"].bc').count();
     const d = await drag(page, await grip(page), { x: 160, y: 120 }, { touch: true });
-    await d.up();
-    await expect(page.locator('.drag-nope')).toHaveText('Not there');
+    // (It is there for 900 ms: looked for from before the finger lifts, on every frame.)
+    const said = page.waitForFunction(
+      () => document.querySelector('.drag-nope')?.textContent === 'Not there',
+    );
+    await Promise.all([said, d.up()]);
     expect(await page.locator('[data-zone="hand"].bc').count()).toBe(hand);
     await page.locator('[data-zone="my-row"].bc-leader').tap();
     await expect(page.getByRole('menuitem', { name: /^Attack/ })).toBeVisible();
@@ -176,6 +179,42 @@ test.describe('by finger', () => {
       await expect(page.locator('.dspot.play')).toHaveCount(1);
       await d.up();
     });
+
+  // The page hears of the finger only after the long press's timer has rung; the events' own times say
+  // that the finger was quick.
+  for (const mat of ['off', 'on'])
+    for (const what of ['tap', 'drag'] as const)
+      test(`a quick ${what} that a busy page hears of late is no long press (the mat ${mat})`, async ({
+        page,
+      }) => {
+        await page.addInitScript((m) => window.localStorage.setItem('optcg.playmat.v1', m), mat);
+        await page.setViewportSize({ width: 1180, height: 820 });
+        await startGame(page, LATE);
+        const leader = page.locator('[data-zone="my-row"].bc-leader');
+        const at = what === 'tap' ? mid((await leader.boundingBox())!) : await grip(page);
+        const s = await page.context().newCDPSession(page);
+        const t = Date.now() / 1000;
+        const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ms: number, up = 0) =>
+          s.send('Input.dispatchTouchEvent', {
+            type,
+            touchPoints: type === 'touchEnd' ? [] : [{ x: at.x, y: at.y - up }],
+            timestamp: t + ms / 1000,
+          });
+        await touch('touchStart', 0);
+        const preview = page.locator('.mat-hold, .dock.pinned');
+        await expect(preview).toBeVisible();
+        if (what === 'drag') {
+          for (let i = 1; i <= 8; i++) await touch('touchMove', i * 16, i * 20);
+          await expect(page.locator('.dspot.play')).toHaveCount(1);
+          await expect(preview).toHaveCount(0);
+        }
+        await touch('touchEnd', 200);
+        if (what === 'tap')
+          await expect(page.locator('#decision')).toHaveAttribute(
+            'data-mode',
+            mat === 'on' ? 'target' : 'selected',
+          );
+      });
 
   test('after a card was held and the finger slid off it, the next tap counts', async ({
     page,
