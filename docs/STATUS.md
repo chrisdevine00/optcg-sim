@@ -16,6 +16,14 @@ The wheel scrolls the detail of the card under the mouse, its corners can be pul
 - [ ] The screen-reader scripts walk the side panel only; none walks the mat yet.
 - [ ] In Playwright's WebKit, "Try again" on the mat that did not load does not bring it (`chunk-failures`, which CI runs in Chromium only; the same on the old build, and for a hint that did not load). To be looked at in real Safari.
 
+## Browser tests that failed at random (2026-12-28, on `claude/flaky-tests-standalone`, in a pull request)
+
+`blunder`, `m9-progress` "Mark as read", `hidden-differential` and `dice` "a turned tablet" (DECISIONS 2026-12-28). In the game, only the coach changed, and only for games that ask for searches that are the same on every machine (the tests').
+
+**Open:**
+- [ ] Merge, once GitHub's checks pass.
+- [ ] The tests that drag by finger (`drag-feel`, `playmat`) are on `claude/mystifying-yonath-7672e9`.
+
 ## Friend play's server tests on slow machines (2026-12-28, on `main`; the longer wait in a pull request)
 
 Three tests failed now and then on CI, and a failure on `main` holds up the deploy. All three, and two more found under load, were faults of the tests; nothing in `server/src` changed (DECISIONS 2026-12-28).
