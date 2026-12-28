@@ -29,7 +29,8 @@ import { CardFace } from '../../art/index.ts';
 import { Icon } from '../../art/Icon.tsx';
 import { SCRIPTED } from '../../cards/scripts.ts';
 import type { Rect } from '../board/layout.ts';
-import { CORNERS, fill, placed, pulled, savedSize, saveSize, type Corner } from './dockSize.ts';
+import { moves as dockMoves } from './dockPointer.ts';
+import { CORNERS, fill, placed, savedSize, saveSize, type Corner } from './dockSize.ts';
 import type { CardMove } from './moves.ts';
 import { SectionButton } from '../rail/Rail.tsx';
 import { num } from './text.ts';
@@ -468,9 +469,9 @@ export function CardDock({
               const p = pull.current;
               if (p?.corner !== corner) return;
               const [dx, dy] = [e.clientX - p.x, e.clientY - p.y];
-              if (!dx && !dy) return;
+              if (!dockMoves || (!dx && !dy)) return;
               if (!pinned) onKeep();
-              resize(pulled(p.from, corner, dx, dy, page));
+              resize(dockMoves.pulled(p.from, corner, dx, dy, page));
             }}
             onLostPointerCapture={() => {
               pull.current = null;

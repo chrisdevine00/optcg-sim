@@ -72,7 +72,7 @@ import { cardName, num, opponent, other, statusSummary, winnerWords } from './te
 import { NO_STAGING, type G, type Staging, type UiMode } from './ui.ts';
 import { confirmWaste, unpayable, UNPAYABLE_NOTE } from './unpayable.ts';
 import { CardDock, type DockState } from './Dock.tsx';
-import { dockCovers, toDock, wheelDock } from './dockPointer.ts';
+import { loadMoves, moves as dockMoves, toDock } from './dockPointer.ts';
 import { BoardFx } from './Fx.tsx';
 import type EndScreen from '../intro/EndScreen.tsx';
 import { introWanted } from '../intro/wanted.ts';
@@ -2533,18 +2533,24 @@ export function Game({
   const dockAway = useRef(Infinity);
   // (The pointer is after a card on the board: the preview gives way.)
   const aiming = ['target', 'confirm', 'don', 'count'].includes(ui.kind);
+  useEffect(() => void loadMoves(), [shown]);
   // Re-subscribed on every render, so the handler always sees the current box and preview timer.
   useEffect(() => {
     const move = (e: PointerEvent) => {
       const away = shown && !keptShown ? toDock(e) : Infinity;
       if (away === 0) hoverStop();
       else if (pointerInDock.current) onPreview(null, 'hover');
-      else if (away < dockAway.current && hoverNext.current && !aiming && !dockCovers(legal.picks))
+      else if (
+        away < dockAway.current &&
+        hoverNext.current &&
+        !aiming &&
+        !dockMoves?.dockCovers(legal.picks)
+      )
         hoverIn(hoverNext.current, 300);
       dockAway.current = away;
       pointerInDock.current = away === 0;
     };
-    const wheel = (e: WheelEvent) => shown && wheelDock(e, shown);
+    const wheel = (e: WheelEvent) => shown && dockMoves?.wheelDock(e, shown, toDock(e));
     window.addEventListener('pointermove', move);
     window.addEventListener('wheel', wheel, { passive: false });
     return () => {
