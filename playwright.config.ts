@@ -12,7 +12,13 @@ const stored = (more: Record<string, string> = {}) => ({
       origin: `http://localhost:${PORT}`,
       // Games go straight to the board (the versus intro, slice 16, is three seconds a game);
       // slice16-versus.spec.ts clears this and tests the intro itself.
-      localStorage: Object.entries({ 'optcg.intro.v1': 'off', ...more }).map(([name, value]) => ({
+      localStorage: Object.entries({
+        'optcg.intro.v1': 'off',
+        // A new game has the seeded coin of before the dice: the tests know what their seeds deal. dice.spec.ts
+        // rolls.
+        'optcg.dice.v1': 'off',
+        ...more,
+      }).map(([name, value]) => ({
         name,
         value,
       })),

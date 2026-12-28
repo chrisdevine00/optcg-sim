@@ -190,7 +190,7 @@ export class FriendController extends GameController {
   }
 
   /** Instead of the base class's loop: the screen follows the server, so there is nothing to run. */
-  protected override pump(): Promise<void> {
+  override pump(): Promise<void> {
     if (this.disposed) return Promise.resolve();
     // (A die in the air, or a choice to be read: the screen follows when that is done.)
     this.settled = !this.held();
@@ -209,6 +209,10 @@ export class FriendController extends GameController {
   // -------------------------------------------------------------------------------------------
   // What this player does
   // -------------------------------------------------------------------------------------------
+
+  override get sending(): boolean {
+    return this.remote.busy;
+  }
 
   override act(action: Action, intentId?: string): boolean {
     return !this.remote.busy && super.act(action, intentId);

@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AiSession, type AiTier } from '@optcg/ai';
 import type { PlayerId } from '@optcg/engine';
+import { DiceDesk } from '../src/play/dice/desk.ts';
 import { GameController, type AiPort, type GameConfig } from '../src/play/game/controller.ts';
 import { DECKS } from '../src/play/setup/decks.ts';
 import { cardMap, metaDecks } from './support.ts';
@@ -59,6 +60,7 @@ function game(seed: number, over: Partial<GameConfig> = {}): GameController {
       ...over,
     },
   );
+  c.useDice(new DiceDesk(c));
   open.push(c);
   return c;
 }
@@ -99,7 +101,7 @@ describe('the opening dice', () => {
   it('waits for the player, then the AI rolls its own, and nothing shows a number still in the air', async () => {
     const c = game(await seedWhere(wins('p1')));
     const words = said(c);
-    c.drawDice(drawer);
+    c.dice!.draw(drawer);
     c.start();
     await vi.advanceTimersByTimeAsync(5000);
     expect(c.view()).toMatchObject({ decision: { kind: 'roll', player: 'p1' }, rolls: [] });
@@ -110,16 +112,16 @@ describe('the opening dice', () => {
     expect(c.roll()).toBe(false);
     await vi.advanceTimersByTimeAsync(5000);
     // The AI's die is in the air too. The game knows both numbers; the screen, neither.
-    expect(c.inAir()).toBe(2);
+    expect(c.dice!.inAir()).toBe(2);
     expect(c.view().rolls).toEqual([]);
     expect(c.logLines()).toEqual([]);
     expect(words).toEqual([]);
 
     const [r] = c.session.view('p1').rolls!;
-    c.dieStill(1);
+    c.dice!.lies(1);
     expect(c.view().rolls).toEqual([{ p1: r!.p1 }]);
     expect(words).toEqual([`You: Rolled a ${r!.p1}.`]);
-    c.dieStill(2);
+    c.dice!.lies(2);
     expect(words[1]).toBe(`Kaido: Rolled a ${r!.p2} · You won the roll, ${r!.p1} to ${r!.p2}.`);
     await vi.advanceTimersByTimeAsync(5000);
     expect(c.view().decision).toMatchObject({ kind: 'chooseFirst', player: 'p1' });
@@ -129,14 +131,14 @@ describe('the opening dice', () => {
 
   it.each([true, false])('honors the winner’s choice (first: %s), then draws', async (goFirst) => {
     const c = game(await seedWhere(wins('p1')));
-    c.drawDice(drawer);
+    c.dice!.draw(drawer);
     c.start();
     c.roll();
     await vi.advanceTimersByTimeAsync(1000);
-    c.dieStill(2);
+    c.dice!.lies(2);
     await vi.advanceTimersByTimeAsync(100);
     expect(c.act({ type: 'chooseFirst', goFirst, player: 'p1' })).toBe(true);
-    expect(c.verdict).toBeNull();
+    expect(c.dice!.verdict).toBeNull();
     expect(hands(c)).toEqual([5, 5]);
     await vi.advanceTimersByTimeAsync(3000);
     expect(c.view().decision).toMatchObject({ kind: 'mulligan', player: 'p1' });
@@ -149,19 +151,19 @@ describe('the opening dice', () => {
     async (tier) => {
       const c = game(await seedWhere(wins('p2')), { tier });
       const words = said(c);
-      c.drawDice(drawer);
+      c.dice!.draw(drawer);
       c.start();
       c.roll();
       await vi.advanceTimersByTimeAsync(1000);
-      c.dieStill(2);
+      c.dice!.lies(2);
       await vi.advanceTimersByTimeAsync(1000);
-      expect(c.verdict).toMatchObject({ by: 'p2', first: 'p1' });
+      expect(c.dice!.verdict).toMatchObject({ by: 'p2', first: 'p1' });
       expect(words.at(-1)).toBe('Kaido goes second. You go first.');
       expect(hands(c)).toEqual([0, 0]);
       expect(c.view().zones.p1.deck).toHaveLength(50);
       expect(c.myDecision()).toBe(false);
       await vi.advanceTimersByTimeAsync(4000);
-      expect(c.verdict).toBeNull();
+      expect(c.dice!.verdict).toBeNull();
       expect(hands(c)).toEqual([5, 5]);
       expect(c.view().decision).toMatchObject({ kind: 'mulligan', player: 'p1' });
       expect(c.myDecision()).toBe(true);
@@ -170,28 +172,28 @@ describe('the opening dice', () => {
 
   it('Skip hurries the die, and ends the wait on the AI’s choice', async () => {
     const c = game(await seedWhere(wins('p2')));
-    c.drawDice(drawer);
+    c.dice!.draw(drawer);
     c.start();
     c.roll();
-    c.hurryDice();
+    c.dice!.hurry();
     expect(drawer.hurry).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(1000);
-    c.dieStill(2);
+    c.dice!.lies(2);
     await vi.advanceTimersByTimeAsync(1000);
-    c.hurryDice();
-    expect(c.verdict).toBeNull();
+    c.dice!.hurry();
+    expect(c.dice!.verdict).toBeNull();
     expect(hands(c)).toEqual([5, 5]);
   });
 
   it('a tie asks the player to roll again, once both dice lie still', async () => {
     const c = game(await seedWhere((r) => r.length === 2));
     const words = said(c);
-    c.drawDice(drawer);
+    c.dice!.draw(drawer);
     c.start();
     c.roll();
     await vi.advanceTimersByTimeAsync(1000);
     expect(c.myDecision()).toBe(false);
-    c.dieStill(2);
+    c.dice!.lies(2);
     expect(words.at(-1)).toMatch(/A tie, so both roll again\.$/);
     await vi.advanceTimersByTimeAsync(100);
     expect(c.view().rolls).toHaveLength(1);
@@ -199,7 +201,7 @@ describe('the opening dice', () => {
     expect(c.roll()).toBe(true);
     await vi.advanceTimersByTimeAsync(1000);
     expect(c.view().rolls).toHaveLength(1);
-    c.dieStill(4);
+    c.dice!.lies(4);
     expect(c.view().rolls).toHaveLength(2);
   });
 
@@ -213,12 +215,12 @@ describe('the opening dice', () => {
     expect(c.view().decision).toMatchObject({ kind: 'chooseFirst', player: 'p1' });
 
     const d = game(seed);
-    d.drawDice(drawer);
+    d.dice!.draw(drawer);
     d.start();
     d.roll();
     await vi.advanceTimersByTimeAsync(1000);
-    expect(d.inAir()).toBe(2);
-    d.drawDice(null);
+    expect(d.dice!.inAir()).toBe(2);
+    d.dice!.draw(null);
     await vi.advanceTimersByTimeAsync(100);
     expect(d.view().decision).toMatchObject({ kind: 'chooseFirst', player: 'p1' });
     expect(d.myDecision()).toBe(true);
@@ -226,11 +228,11 @@ describe('the opening dice', () => {
 
   it('rewinds to the roll, which comes out the same, and to the choice, which may be changed', async () => {
     const c = game(await seedWhere(wins('p1')));
-    c.drawDice(drawer);
+    c.dice!.draw(drawer);
     c.start();
     c.roll();
     await vi.advanceTimersByTimeAsync(1000);
-    c.dieStill(2);
+    c.dice!.lies(2);
     await vi.advanceTimersByTimeAsync(100);
     const rolled = c.view().rolls;
     c.act({ type: 'chooseFirst', goFirst: true, player: 'p1' });
@@ -238,26 +240,26 @@ describe('the opening dice', () => {
     expect(c.rewindMove()).toBe(true);
     await vi.advanceTimersByTimeAsync(1000);
     expect(c.view()).toMatchObject({ rolls: rolled, decision: { kind: 'chooseFirst' } });
-    expect([c.inAir(), ...hands(c)]).toEqual([0, 0, 0]);
+    expect([c.dice!.inAir(), ...hands(c)]).toEqual([0, 0, 0]);
     expect(c.rewindMove()).toBe(true);
     await vi.advanceTimersByTimeAsync(1000);
     expect(c.view()).toMatchObject({ rolls: [], decision: { kind: 'roll', player: 'p1' } });
     c.roll();
     await vi.advanceTimersByTimeAsync(1000);
-    c.dieStill(2);
+    c.dice!.lies(2);
     expect(c.view().rolls).toEqual(rolled);
   });
 
   it('a rewind with a die in the air leaves nothing in the air', async () => {
     const c = game(await seedWhere(wins('p1')));
-    c.drawDice(drawer);
+    c.dice!.draw(drawer);
     c.start();
     c.roll();
     await vi.advanceTimersByTimeAsync(1000);
-    expect(c.inAir()).toBe(2);
+    expect(c.dice!.inAir()).toBe(2);
     c.rewindMove();
     await vi.advanceTimersByTimeAsync(1000);
-    expect(c.inAir()).toBe(0);
+    expect(c.dice!.inAir()).toBe(0);
     expect(c.view().rolls).toEqual([]);
     expect(c.myDecision()).toBe(true);
   });
@@ -269,16 +271,16 @@ describe('the opening dice', () => {
         names: { p1: 'Ana', p2: 'Ben' },
       });
       const words = said(c);
-      c.drawDice(drawer);
+      c.dice!.draw(drawer);
       c.start();
       expect(c.curtainFor).toBeNull();
       expect(c.roll()).toBe(true);
       expect(c.roll()).toBe(false);
-      c.dieStill(1);
+      c.dice!.lies(1);
       expect(c.view().decision?.player).toBe('p2');
       expect(c.me).toBe('p1');
       expect(c.roll()).toBe(true);
-      c.dieStill(2);
+      c.dice!.lies(2);
       expect(words.at(-1)).toMatch(new RegExp(`${p === 'p1' ? 'Ana' : 'Ben'} won the roll`));
       expect([c.me, c.curtainFor]).toEqual(['p1', null]);
       const second = c.actions().find((a) => a.type === 'chooseFirst' && !a.goFirst)!;
@@ -286,7 +288,7 @@ describe('the opening dice', () => {
       c.act(second);
       const first = p === 'p1' ? 'p2' : 'p1';
       expect([c.me, c.curtainFor]).toEqual([first, first]);
-      expect(c.verdict).toBeNull();
+      expect(c.dice!.verdict).toBeNull();
     }
   });
 

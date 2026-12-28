@@ -4,6 +4,7 @@
  * send view actions to it; it never decides legality.
  */
 import type { Card } from '@optcg/cards';
+import type { DiceDesk } from '../dice/desk.ts';
 import {
   actionKey,
   donLedger,
@@ -262,8 +263,6 @@ const T = {
   /** The AI's die follows yours while yours still rolls; and on its own, when it rolls first. */
   rollAfter: 420,
   rollAlone: 700,
-  /** Who the other player lets go first is read before the hands are drawn. */
-  verdict: 2400,
 };
 
 /**
@@ -298,15 +297,6 @@ export function aiInitCards(
   ]);
   return [...cards.values()].filter((c) => ids.has(c.id));
 }
-
-/** What draws the opening dice (dice/Dice.tsx). */
-export interface DiceDrawer {
-  /** The die in the air is to be done with it: Skip. */
-  hurry(): void;
-}
-
-const diceIn = (v: ProjectedView): number =>
-  (v.rolls ?? []).reduce((n, r) => n + Object.keys(r).length, 0);
 
 /** Card ids a view lets its player identify (all public to that player). */
 function visibleCardIds(v: ProjectedView): Set<string> {
@@ -653,7 +643,7 @@ export class GameController {
   };
   getVersion = () => this.version * 100000 + this.session.version;
 
-  protected bump(): void {
+  bump(): void {
     this.coach.sync();
     this.blunder.sync();
     this.checkPuzzle();
@@ -702,7 +692,7 @@ export class GameController {
 
   dispose(): void {
     this.disposed = true;
-    clearTimeout(this.verdictTimer);
+    this.dice?.reset();
     this.politeQueue.clear();
     this.gen++;
     this.coach.dispose();
@@ -777,11 +767,10 @@ export class GameController {
 
   /** The view the screen renders: the seat's own, or only what both players may see. */
   view(): ProjectedView {
-    if (this.verdict) return this.verdict.view;
     if (!this.revealed()) return this.session.publicView(this.me);
     // Hands-on table: the board as it was before the steps still to do (no decision, no action).
     const v = this.choreStage()?.view ?? this.session.view(this.me);
-    return this.inAir() > 0 ? this.asSeen(v) : v;
+    return this.dice?.seen(v) ?? v;
   }
 
   // -------------------------------------------------------------------------------------------
@@ -789,26 +778,14 @@ export class GameController {
   // -------------------------------------------------------------------------------------------
 
   /**
-   * What draws the dice, while it is on the screen. The game then waits for a die in the air: its
-   * number, and all that follows from it, is not shown, said or logged before the die lies still.
-   * Null: nobody draws them, and every number shows at once.
+   * What holds the game while a die is in the air and while the other player's choice is read
+   * (dice/desk.ts). It loads with the picture of the dice, for a game that rolls; without it every
+   * number shows at once.
    */
-  private drawer: DiceDrawer | null = null;
-  /** How many of the rolls have been seen to lie still. */
-  private still = 0;
-  /**
-   * The other player chose who goes first. That stays on the board (as it was: no hands yet) until
-   * it has been read.
-   */
-  verdict: { by: PlayerId; first: PlayerId; view: ProjectedView } | null = null;
-  private verdictTimer: ReturnType<typeof setTimeout> | undefined;
-
-  drawDice(drawer: DiceDrawer | null): void {
-    const waited = this.inAir() > 0;
-    this.drawer = drawer;
-    this.still = diceIn(this.session.view(this.me));
+  dice: DiceDesk | null = null;
+  useDice(desk: DiceDesk | null): void {
+    this.dice = desk;
     this.bump();
-    if (waited) void this.pump();
   }
 
   /** The players are rolling, or the winner is choosing. */
@@ -817,98 +794,24 @@ export class GameController {
     return !!v.rolls && (v.decision?.kind === 'roll' || v.decision?.kind === 'chooseFirst');
   }
 
-  /** Dice rolled and not yet seen to lie still. */
-  inAir(): number {
-    return this.drawer ? Math.max(0, diceIn(this.session.view(this.me)) - this.still) : 0;
+  /** A move is on its way to the server (a friend game). */
+  get sending(): boolean {
+    return false;
   }
 
-  /** The dice in the air are still in the air. */
-  private asSeen(v: ProjectedView): ProjectedView {
-    const rolls = v.rolls!.map((r) => ({ ...r })).slice(0, Math.ceil(this.still / 2));
-    if (this.still % 2 && rolls.length) delete rolls[rolls.length - 1]!.p2;
-    const player: PlayerId = this.still % 2 ? 'p2' : 'p1';
-    return { ...v, rolls, actions: [], decision: { kind: 'roll', player, prompt: '' } };
-  }
-
-  /** The first `n` dice lie still, as the screen shows them. */
-  dieStill(n: number): void {
-    if (n <= this.still || this.disposed) return;
-    const from = this.still;
-    this.still = n;
-    this.logCache = null;
-    const said = this.logLines().filter((l) => l.index >= from && l.index < n);
-    const words = said.map((l) => this.spoken(l));
-    // (A friend may have chosen while the last die still rolled here.)
-    if (this.inAir() === 0 && this.tellChoice(n)) words.push(this.choiceWords());
-    this.say(words.join(' '));
-    this.bump();
-    void this.pump();
-  }
-
-  /** The human whose turn it is rolls. (A die that is flung says how to its drawer.) */
+  /** The human whose turn it is rolls. */
   roll(): boolean {
     const a = this.actions().find((x) => x.type === 'roll');
     return !!a && this.act(a);
   }
 
-  /** Skip: the die lands now, or the choice has been read. */
-  hurryDice(): void {
-    if (this.verdict) this.endVerdict();
-    else this.drawer?.hurry();
-  }
-
-  /** The other player's choice among the actions from `from` on stays on the board to be read. */
-  private tellChoice(from: number): boolean {
-    const e = this.session
-      .eventsFrom(from, this.me)
-      .find((x) => x.type === 'FirstPlayerChosen' && x.chooser !== this.me);
-    if (!e || this.hotseat || this.watching) return false;
-    const by = e.chooser as PlayerId;
-    const v = this.session.view(this.me);
-    // The board as it was: no hands yet.
-    const zones = { ...v.zones };
-    for (const p of ['p1', 'p2'] as const) {
-      const { hand, deck } = zones[p];
-      zones[p] = {
-        ...zones[p],
-        hand: [],
-        deck: [...deck, ...hand.map((c) => ({ ...c, card: null }))],
-      };
-    }
-    const decision = { kind: 'chooseFirst' as const, player: by, prompt: '' };
-    this.verdict = {
-      by,
-      first: e.first as PlayerId,
-      view: { ...v, zones, actions: [], decision },
-    };
-    clearTimeout(this.verdictTimer);
-    const ms = T.verdict * Math.min(1.5, Math.max(0.6, this.scale()));
-    this.verdictTimer = setTimeout(() => this.endVerdict(), ms);
-    return true;
-  }
-  /** "Kaido goes second. You go first." */
-  private choiceWords(): string {
-    const { by, first } = this.verdict!;
-    const [a, b] = first === by ? ['first', 'second'] : ['second', 'first'];
-    return `${this.config.names[by]} goes ${a}. You go ${b}.`;
-  }
-
-  private endVerdict(): void {
-    clearTimeout(this.verdictTimer);
-    if (!this.verdict) return;
-    this.verdict = null;
-    this.bump();
-    void this.pump();
+  held(): boolean {
+    return !!this.dice?.held();
   }
 
   /** Whose answer the screen takes: in hotseat both players roll and choose at the one screen. */
   private answerer(): PlayerId {
     return this.hotseat && this.opening() ? (this.session.decider() ?? this.me) : this.me;
-  }
-
-  /** The game waits: for a die in the air, or for the other player's choice to be read. */
-  protected held(): boolean {
-    return this.verdict !== null || this.inAir() > 0;
   }
 
   /**
@@ -1098,7 +1001,7 @@ export class GameController {
   /** The log as lines, from the screen player's projected events (board.md §3.11). */
   private logCache: { key: string; lines: LogLine[] } | null = null;
   logLines(): LogLine[] {
-    const key = `${this.session.version}|${this.me}|${this.hotseat}|${this.watching}|${this.inAir()}`;
+    const key = `${this.session.version}|${this.me}|${this.hotseat}|${this.watching}|${this.dice?.inAir()}`;
     if (this.logCache?.key === key) return this.logCache.lines;
     const lines = this.buildLog();
     this.logCache = { key, lines };
@@ -1115,14 +1018,14 @@ export class GameController {
     out.push(...describeMove(start, 'p1', ctx, 0, false).filter((l) => l.kind === 'turn'));
     for (const m of moves) {
       // (A game opens with its rolls, one action each.)
-      if (this.inAir() > 0 && m.start >= this.still) break;
+      if (this.dice?.inAir() && m.start >= this.dice.still) break;
       const ev = events.slice(m.start, m.end).flat();
       out.push(...describeMove(ev, m.player, ctx, m.start, m.auto));
     }
     return out;
   }
 
-  private scale(): number {
+  scale(): number {
     if (this.skipping) return 0;
     return this.speed === 'step' ? 1 : 1 / this.speed;
   }
@@ -1182,7 +1085,7 @@ export class GameController {
    */
   protected settled = false;
 
-  protected async pump(): Promise<void> {
+  async pump(): Promise<void> {
     if (this.pumping || this.disposed) return;
     this.pumping = true;
     this.settled = false;
@@ -1221,7 +1124,7 @@ export class GameController {
         if (this.seatOf(d) === 'ai' && kind === 'roll') {
           // No worker: there is nothing to decide.
           await this.gate();
-          await this.wait(this.inAir() > 0 ? T.rollAfter : T.rollAlone);
+          await this.wait(this.held() ? T.rollAfter : T.rollAlone);
           const before = this.session.actionCount;
           this.session.apply(d, { type: 'roll', player: d });
           this.afterApply(before, d, false);
@@ -1656,17 +1559,15 @@ export class GameController {
         this.choreVersion++;
       }
     }
-    const was = this.prevView;
     this.snapshot();
     // A roll is told when its die lies still (`dieStill`).
-    if (this.inAir() > 0) return this.bump();
+    if (this.dice?.inAir()) return this.bump();
     // `from` < `before` when the action joined an earlier move: its merged line is spoken again,
     // whole, so nothing it added goes unheard (review M5a-03).
     const lines = this.linesSince(from);
     // Each line is credited to its own actor, in words (review M3-10).
     const spoken = lines.map((l) => this.spoken(l));
-    let text = spoken.join(' ');
-    if (was?.rolls && this.tellChoice(before)) text = this.choiceWords();
+    const text = this.dice?.told(before) ?? spoken.join(' ');
     if (this.skipping && this.seatOf(actor) === 'ai') {
       const moves = lines.filter((l) => l.kind === 'move');
       // A merged line replaces its earlier, shorter form in the recap.
@@ -1734,7 +1635,7 @@ export class GameController {
     this.bump();
   });
 
-  protected say(text: string, source: 'game' | 'coach' = 'game'): void {
+  say(text: string, source: 'game' | 'coach' = 'game'): void {
     this.onAnnounce?.({ text, kind: 'polite', source });
     this.politeQueue.push(text, source);
   }
@@ -2083,9 +1984,7 @@ export class GameController {
 
   protected restart(): void {
     // A rewind starts from a settled board: no die is in the air, no step by hand is left over.
-    clearTimeout(this.verdictTimer);
-    this.verdict = null;
-    this.still = diceIn(this.session.view(this.me));
+    this.dice?.reset();
     this.chores = [];
     this.newHand = false;
     this.choreVersion++;

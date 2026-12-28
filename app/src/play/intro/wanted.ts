@@ -28,14 +28,25 @@ export const INTRO_MS = 3200;
  */
 export const INTRO_KEY = 'optcg.intro.v1';
 
-/** `intro=0` in the address also starts the game without the intro (a link straight to the board). */
-export function introWanted(search: string = window.location.search): boolean {
-  if (new URLSearchParams(search).get('intro') === '0') return false;
+const switchedOn = (key: string): boolean => {
   try {
-    return window.localStorage.getItem(INTRO_KEY) !== 'off';
+    return window.localStorage.getItem(key) !== 'off';
   } catch {
     return true;
   }
+};
+
+/**
+ * Such a switch for the opening dice: with `off` a new game has the seeded coin of before, so a test
+ * that counts moves or plays a known seed need not roll. It has no control in the app either.
+ */
+export const DICE_KEY = 'optcg.dice.v1';
+export const diceWanted = (): boolean => switchedOn(DICE_KEY);
+
+/** `intro=0` in the address also starts the game without the intro (a link straight to the board). */
+export function introWanted(search: string = window.location.search): boolean {
+  if (new URLSearchParams(search).get('intro') === '0') return false;
+  return switchedOn(INTRO_KEY);
 }
 
 export function leaderFacts(leader: Card | undefined): string[] {

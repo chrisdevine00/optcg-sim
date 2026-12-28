@@ -190,7 +190,7 @@ export class Player {
   }
 
   /**
-   * The page shows the last position received, and has nothing more to send by itself (a Counter is two
+   * The page shows the last position received (once the dice lie still, and who goes first was read), and has nothing more to send by itself (a Counter is two
    * moves). The test hears of a message before the page has drawn it: what it would press then is gone the
    * next moment.
    */
@@ -232,6 +232,9 @@ export class Player {
     const kind = this.now!.snapshot.view.decision!.kind;
     const press = (id: string) => page.locator(`#${id}`).click();
     switch (kind) {
+      case 'roll':
+        await press('roll-btn');
+        break;
       case 'chooseFirst':
         await press('first-btn');
         break;

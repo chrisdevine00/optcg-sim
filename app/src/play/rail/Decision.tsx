@@ -560,10 +560,27 @@ function contentInner(g: G): Content {
     };
   }
 
+  const dice = ctl.dice?.ask(g);
+  if (dice && !(g.mine && kind === 'chooseFirst'))
+    return {
+      title: 'Who goes first',
+      tall: false,
+      body: <p className="dec-lead">{dice.text}</p>,
+      foot: dice.button ? { primary: dice.button } : {},
+    };
+
   // Waiting on the other side.
   if (!g.mine) return waitingContent(g, tall, rewind);
 
   switch (kind) {
+    case 'roll':
+      // (Only where the dice did not load.)
+      return {
+        title: 'Roll your die',
+        tall,
+        body: null,
+        foot: { primary: { label: 'Roll', onClick: () => void ctl.roll(), id: 'roll-btn' } },
+      };
     case 'chooseFirst':
       return {
         title: 'Who goes first',
@@ -571,9 +588,8 @@ function contentInner(g: G): Content {
         body: (
           <div>
             <p className="dec-lead">
-              {names.hotseat
-                ? `${names.player[g.me]} won the roll: first or second?`
-                : 'You won the roll: first or second?'}
+              {dice?.text ?? `${names.hotseat ? names.player[g.me] : 'You'} won the roll`}: first or
+              second?
             </p>
             <ul className="dec-list">
               <li>

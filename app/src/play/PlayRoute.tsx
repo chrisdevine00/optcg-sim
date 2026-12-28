@@ -2,7 +2,7 @@
  * `/play`: game setup (flows F3a), then the board. Lazy-loaded so the engine, the AI client and the
  * board stay out of the initial bundle.
  */
-import { introWanted, leaderFacts, type VersusSide } from './intro/wanted.ts';
+import { diceWanted, introWanted, leaderFacts, type VersusSide } from './intro/wanted.ts';
 // The intro's screen loads when a game starts (follow-up plan: room on the Play page).
 const VersusIntro = lazy(() => import('./intro/VersusIntro.tsx'));
 import { deckTitle } from '../decks/names.ts';
@@ -194,7 +194,7 @@ async function startGame(choice: SetupChoice): Promise<GameController> {
       setup: {
         seed: choice.seed ?? seedNow(),
         decks: { p1: mineDeck.spec, p2: theirDeck.spec },
-        ...(chooser ? { chooser } : {}),
+        ...(chooser ? { chooser } : diceWanted() ? { dice: true as const } : {}),
         // A sealed event's round: both decks are 40 cards on the event Leader, and the engine
         // checks them as sealed decks (the format is saved with the game, so it replays).
         ...(mineDeck.archetype === SEALED && theirDeck.archetype === SEALED
@@ -204,6 +204,8 @@ async function startGame(choice: SetupChoice): Promise<GameController> {
     },
     config,
   );
+  // The dice load during the versus intro.
+  if (ctl.opening()) void import('./dice/Dice.tsx').then((m) => m.loadDiceAhead()).catch(() => {});
   // The first full game after the tutorial (flows F2 step 6): Learner verbosity and the tier-1
   // lethal detector always on, for this one game. They are set on the loaded profile in memory;
   // nothing is saved unless the player changes a coach setting (which saves the whole profile).

@@ -763,14 +763,14 @@ test.describe('the end of a game', () => {
     await openAtTheEnd(page);
     await expect.poll(() => kept(page)).toMatchObject({ game: { seat: 'p1', turn: 0 } });
     server.goOn();
-    await expect.poll(() => kept(page)).toMatchObject({ game: { seat: 'p1', turn: 6 } });
+    await expect.poll(() => kept(page)).toMatchObject({ game: { seat: 'p1', turn: 5 } });
     // The page that was open is of the old build. The new one hears only how it ended.
     server.endsWith('updated');
     server.tellGame({ t: 'refused', code: 'update-required', message: 'Update to keep playing.' });
     await page.getByRole('button', { name: 'Reload' }).click();
     await expect(main(page)).toContainText('This game ended because the site was updated.');
     await review(page).click();
-    await expect(main(page)).toContainText('Unfinished · turn 6 · against ');
+    await expect(main(page)).toContainText('Unfinished · turn 5 · against ');
     await expect(main(page)).toContainText(', vs Ben · Franky · Standard');
     await expect(main(page)).toContainText(
       'This game was played on an older version. You can read the review, but not replay it.',
