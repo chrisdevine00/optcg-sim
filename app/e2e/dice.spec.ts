@@ -60,6 +60,41 @@ const noHands = async (page: Page) => {
   await expect(page.getByRole('button', { name: 'Opponent’s deck, 50 cards' })).toBeAttached();
 };
 
+interface Told {
+  rolled: number;
+  landed: number;
+  up: string;
+  text: string;
+}
+/**
+ * Everything the bar and the announcer tell from now on, with how many dice had been rolled and how many
+ * of them lay still at that moment. Every change is recorded as it happens: a slow page may show the
+ * whole throw between two looks of a test.
+ */
+async function listen(page: Page) {
+  await page.evaluate(() => {
+    const all: Told[] = [];
+    Object.assign(window, { told: all });
+    const look = () => {
+      const drawn = document.querySelector<HTMLElement>('[data-testid="dice"]');
+      if (!drawn) return;
+      const { rolled, air, up } = drawn.dataset;
+      const text = ['#decision', '#announce-polite', '#announce-assertive']
+        .map((s) => document.querySelector(s)?.textContent ?? '')
+        .join(' | ');
+      const x = { rolled: Number(rolled), landed: Number(rolled) - Number(air), up: up!, text };
+      if (JSON.stringify(x) !== JSON.stringify(all.at(-1))) all.push(x);
+    };
+    new MutationObserver(look).observe(document.body, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+    });
+  });
+  return () => page.evaluate(() => (window as unknown as { told: Told[] }).told);
+}
+
 test('you roll, the AI rolls, the faces are the numbers told, and the winner chooses; then the hands come', async ({
   page,
 }, info) => {
@@ -68,14 +103,20 @@ test('you roll, the AI rolls, the faces are the numbers told, and the winner cho
   await expect(words(page)).toContainText('High roll chooses who goes first');
   await noHands(page);
   if (info.project.name === '720p') await axe(page, info, 'dice');
+  const told = await listen(page);
   await roll(page).click();
-  await expect(roll(page)).toHaveText('Skip');
-  // Nothing tells a number while its die is in the air.
-  expect(await words(page).textContent()).not.toMatch(/\d/);
   await expect(words(page)).toContainText('You won the roll, 5 to 1', { timeout: 6000 });
   expect(await up(page)).toBe('5 1');
   // The same is said.
   await expect(page.locator('#announce-polite')).toContainText('You won the roll, 5 to 1.');
+  // Nothing told a number, in words or aloud, while its die was in the air: mine is the first to land.
+  const all = await told();
+  const at = (landed: number) => all.filter((x) => x.landed === landed && x.rolled > landed);
+  expect(at(0)[0]?.text).toContain('Skip');
+  // (The die as it is drawn: mine shows its 5 whenever a 5 is told.)
+  for (const x of all) if (/5/.test(x.text)) expect(x.up).toMatch(/^5 /);
+  for (const x of at(0)) expect(x.text).not.toMatch(/\d/);
+  for (const x of at(1)) expect(x.text).not.toMatch(/won|to \d|Kaido: Rolled/);
   await noHands(page);
   await page.getByRole('button', { name: 'Go second' }).click();
   await deck(page, 45);
