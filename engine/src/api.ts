@@ -51,9 +51,21 @@ export interface GameSetup {
    * sealed game replays (ADR 0016).
    */
   format?: 'sealed';
-  /** Who won rock-paper-scissors and so chooses first or second (CR 5-2-1-4). Random if omitted. */
+  /**
+   * Who chooses first or second (CR 5-2-1-4), when that is already settled. Omitted: the players
+   * roll for it (`dice`), or the seed picks one of them unseen.
+   */
   chooser?: PlayerId;
+  /**
+   * The game opens with a die roll (CR 5-2-1-4 "some other means"): each player rolls one die in a
+   * `roll` decision, the higher number chooses first or second, a tie rolls again. Not together
+   * with `chooser`. Omitted: no roll, as every game before 2026-12-27 was played.
+   */
+  dice?: true;
 }
+
+/** One round of the opening die roll: what each player has rolled so far. */
+export type DiceRound = Partial<Record<PlayerId, number>>;
 
 /** One card placed by a scenario. A bare card id means: active, no DON!! given, not played this turn. */
 export interface CardPlacement {
@@ -124,6 +136,7 @@ export type DecisionPurpose =
   'cost' | 'target' | 'mode' | 'order' | 'use' | 'replacement' | 'characterLimit';
 
 export type Action = (
+  | { type: 'roll' }
   | { type: 'chooseFirst'; goFirst: boolean }
   | { type: 'mulligan'; redraw: boolean }
   | { type: 'playCard'; card: InstanceId }
@@ -143,6 +156,7 @@ export type Action = (
 ) & { player: PlayerId; intentId?: string };
 
 export type DecisionKind =
+  | 'roll'
   | 'chooseFirst'
   | 'mulligan'
   | 'main'
@@ -239,6 +253,13 @@ export interface GameState {
 export type GameEventType =
   | 'GameStarted'
   | 'ScenarioStarted'
+  /** The opening die roll: `player` rolled `value` in `round` (from 1). */
+  | 'DieRolled'
+  /**
+   * Both have rolled in `round` (`p1`, `p2`: the numbers): `winner` chooses first or second, or null
+   * for a tie, which is rolled again.
+   */
+  | 'RollDecided'
   | 'FirstPlayerChosen'
   | 'Mulligan'
   | 'Shuffled'
@@ -345,6 +366,11 @@ export interface PlayerView {
   /** Every zone of both players. Hidden cards have card: null and a handle re-keyed per ARCH §2.7. Zone lengths are always public (CR 3-1-4). */
   readonly zones: Record<PlayerId, Record<ZoneName, ViewCard[]>>;
   readonly don: Record<PlayerId, { deck: number; active: number; rested: number; given: number }>;
+  /**
+   * The opening die rolls, one entry a round, while a game with `GameSetup.dice` is being set up
+   * (empty before the first roll). Public. Absent in every other game and once turn 1 begins.
+   */
+  readonly rolls?: DiceRound[];
   readonly __brand: 'PlayerView';
 }
 

@@ -2,6 +2,30 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-28 — The dice's reflections are worked out in code, and set positions load when asked for
+
+- **Context:** with the dice merged, "left alone, the intro ends by itself" failed on GitHub at 1080p, on every run. The log shows the page did not answer from the end of the intro until the test's 6 seconds were up. Building the dice's scene stops the page there: about 0.9 s on a Mac that draws in software, more on GitHub's machine. Half of it was three.js's `PMREMGenerator`, whose shaders are built for one small picture of the lamps.
+- **Decision:** the lamps are five flat rectangles, so `play/dice/lamps.ts` works their reflections out itself, in about 25 ms. The scene is then built in about 0.45 s instead of 0.9 s in software. The dice look the same (at most 13 of 255 apart, in the gold). The test keeps its 6 seconds.
+- **Decision, slow machines:** a throw keeps real time however few pictures a second are drawn. Each picture used to move the dice a twentieth of a second at most, and each started the clock anew, so a roll of 1.6 s took 7.4 s at three pictures a second ("a rewind brings the roll back" ran out of its time on GitHub). One late picture among quick ones is still forgiven.
+- **Decision, size:** with sound effects, the Play route came to 227.5 KB of its 227. The set positions now load only for an address that names one (`play/setup/named.ts`, a file of its own, or the app's first load gains a chunk), and the dice's fallback panel is part of the ordinary one: 225.9 KB here, about 226.4 by GitHub's count. The limit is unchanged. An address with an unknown position now says so; it was ignored before.
+- **Note:** the limit is checked by the deploy (`npm run build`), not by a pull request's checks. The deploy builds with the live meta lists, about 1 KB more than the browser tests' build.
+- **Decision, sound:** the dice make no sound yet, and nothing is heard of what they do not show yet.
+- **Rejected:** more than 6 seconds in the test (it would hide the stop from us, not from players); a smaller picture for `PMREMGenerator` (its shaders cost the same at any size).
+
+## 2026-12-27 — A new game opens with a roll of the dice on the mat
+
+- **Context:** the owner asked for a 3D dice roll on the playmat before hands are drawn, its winner choosing first or second, as at live events, with no approvals along the way. Research with sources: `docs/research/first-player-roll.md`. Design: `docs/superpowers/specs/2026-12-27-dice-roll-design.md`.
+- **Decision, the rules:** `GameSetup.dice` adds a `roll` decision before `chooseFirst`: one six-sided die each, the higher chooses, a tie is rolled again. The numbers come from the game's own generator, so replays, Rewind and seeded games hold. A game without `dice` plays exactly as before, so old saves keep their hashes and `ENGINE_VERSION` stays.
+- **Decision, which games roll:** a new game against the AI, on one device, and every friend game. The picks "I choose" and "The AI chooses" stay in Setup for practice and skip the roll. A rematch keeps the events' rule that the loser of the last game chooses. Tutorial, lessons, drills, deck lines, set positions, Watch and AI-only games do not roll.
+- **Decision, the AI:** if it wins it goes second, on every tier. Rookie chose at random before.
+- **Decision, the die:** modeled in Blender by `scripts/make-die.py` (32 KB). The throws are not recorded there: a small simulation of our own throws the die from where it lies, or from the hand that flings it, and searches for a throw that lands on the number the game rolled. Nothing is swapped, relabeled or snapped. The scene and the model load only for a game that rolls, and are thrown away when the hands are drawn.
+- **Decision, waiting:** nothing tells a number whose die is still in the air: not the log, the bar, the announcements, nor the hands. The other player's choice stays on the board for 2.4 s at normal speed, or until Continue. On one device both dice are thrown from the one screen; the curtain comes with the hands.
+- **Decision, without 3D:** reduced motion, Effects on Calm, no WebGL, or a file that does not load give flat dice that show each number at once.
+- **Decision, friends:** `PROTOCOL` is 3, so a page from before the dice is asked to reload instead of meeting a decision it does not know.
+- **Decision, size:** the dice's words and waiting live in `play/dice/desk.ts`, which loads with their picture, so that the Play route stays under its cap of 227 KB, which is unchanged.
+- **Decision, tests:** the browser tests run with the dice off (`optcg.dice.v1` = `off` in `playwright.config.ts`, like the intro's), since they know what their seeds deal after the seeded coin; `dice.spec.ts` switches them on. The value has no control in the app.
+- **Rejected:** throws recorded in Blender (they cannot answer a flick, and a small set looks canned); a physics library (100 KB and more for a cube on a plane); two dice each (more to read, no fairer); raising the cap.
+
 ## 2026-12-27 — Sound effects, with a switch
 
 - **Context:** the owner asked for "sound effects to the experience" and "a setting to turn it on and off". This replaces the limit in PROMPT.md, "sound design beyond a few subtle cues", which was out of version 1. The design is `docs/design/sound.md`. The owner has not heard them yet.

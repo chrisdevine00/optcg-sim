@@ -13,6 +13,11 @@ here and released as patch versions.
 
 ### Added
 
+- Games start with a roll of the dice. Tap your die, or pick it up and flick it, and it tumbles across
+  the mat; your opponent rolls theirs. The higher roll chooses who goes first, a tie is rolled again,
+  and only then are the hands drawn. It works against the AI, on one device and with friends. Skip
+  lands the dice at once, and with reduced motion they are flat. You can still pick who chooses in
+  Setup.
 - Sound effects for the moments that matter: drawing, playing, attacking, a hit on Life, a K.O., the
   turn, the end of the game, and a lesson's steps. They are off until you turn them on, in Settings or
   in a game's menu.

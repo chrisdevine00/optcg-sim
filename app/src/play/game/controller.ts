@@ -4,6 +4,7 @@
  * send view actions to it; it never decides legality.
  */
 import type { Card } from '@optcg/cards';
+import type { DiceDesk } from '../dice/desk.ts';
 import {
   actionKey,
   donLedger,
@@ -455,7 +456,10 @@ export class GameController {
       this.coach.sync();
       this.blunder.sync();
     });
-    this.seat = config.mode === 'hotseat' ? (this.session.decider() ?? 'p1') : config.human;
+    this.seat =
+      config.mode === 'hotseat' && !this.opening()
+        ? (this.session.decider() ?? 'p1')
+        : config.human;
     if (config.mode === 'watch') {
       const w = config.watch;
       if (!w) throw new Error('Watch mode needs both seats’ decks.');
@@ -489,7 +493,8 @@ export class GameController {
       const init = aiInitCards(cards, config.aiCardIds ?? [], opponentLeader);
       this.ais[aiSeat] = config.aiPort ? config.aiPort(init, game) : new AiClient(init, game);
     }
-    if (config.mode === 'hotseat') {
+    // (While they roll, both look at the one screen: the curtain comes with the hands.)
+    if (config.mode === 'hotseat' && !this.opening()) {
       this.curtainFor = this.seat;
       this.curtainSeen[this.seat] = this.turnKey();
     }
@@ -653,7 +658,7 @@ export class GameController {
   };
   getVersion = () => this.version * 100000 + this.session.version;
 
-  protected bump(): void {
+  bump(): void {
     this.coach.sync();
     this.blunder.sync();
     this.checkPuzzle();
@@ -703,6 +708,7 @@ export class GameController {
 
   dispose(): void {
     this.disposed = true;
+    this.dice?.reset();
     this.politeQueue.clear();
     this.gen++;
     this.coach.dispose();
@@ -779,7 +785,50 @@ export class GameController {
   view(): ProjectedView {
     if (!this.revealed()) return this.session.publicView(this.me);
     // Hands-on table: the board as it was before the steps still to do (no decision, no action).
-    return this.choreStage()?.view ?? this.session.view(this.me);
+    const v = this.choreStage()?.view ?? this.session.view(this.me);
+    return this.dice?.seen(v) ?? v;
+  }
+
+  // -------------------------------------------------------------------------------------------
+  // The opening dice (engine `GameSetup.dice`; dice/; owner, 2026-12-27)
+  // -------------------------------------------------------------------------------------------
+
+  /**
+   * What holds the game while a die is in the air and while the other player's choice is read
+   * (dice/desk.ts). It loads with the picture of the dice, for a game that rolls; without it every
+   * number shows at once.
+   */
+  dice: DiceDesk | null = null;
+  useDice(desk: DiceDesk | null): void {
+    this.dice = desk;
+    this.bump();
+  }
+
+  /** The players are rolling, or the winner is choosing. */
+  opening(): boolean {
+    // (In a friend game this device may ask for its own seat only. `me` is not set yet when this is first asked.)
+    const v = this.session.view(this.config.human);
+    return !!v.rolls && (v.decision?.kind === 'roll' || v.decision?.kind === 'chooseFirst');
+  }
+
+  /** A move is on its way to the server (a friend game). */
+  get sending(): boolean {
+    return false;
+  }
+
+  /** The human whose turn it is rolls. */
+  roll(): boolean {
+    const a = this.actions().find((x) => x.type === 'roll');
+    return !!a && this.act(a);
+  }
+
+  held(): boolean {
+    return !!this.dice?.held();
+  }
+
+  /** Whose answer the screen takes: in hotseat both players roll and choose at the one screen. */
+  private answerer(): PlayerId {
+    return this.hotseat && this.opening() ? (this.session.decider() ?? this.me) : this.me;
   }
 
   /**
@@ -796,8 +845,8 @@ export class GameController {
   }
 
   private legalActions(): Action[] {
-    const priv = this.session.view(this.me);
-    if (this.readOnly) return [];
+    const priv = this.session.view(this.answerer());
+    if (this.readOnly || this.held()) return [];
     if (this.revealed()) return priv.actions;
     // An effect decision under the veil offers nothing from the private answers: its panel is
     // VeiledProps only (review M3-39, M4a-01). The defence and damage panels keep the answers
@@ -907,8 +956,9 @@ export class GameController {
     const d = this.session.decider();
     return (
       !this.readOnly &&
-      d === this.me &&
+      d === this.answerer() &&
       this.seatOf(d) === 'human' &&
+      !this.held() &&
       this.curtainFor === null &&
       this.settled
     );
@@ -968,7 +1018,7 @@ export class GameController {
   /** The log as lines, from the screen player's projected events (board.md §3.11). */
   private logCache: { key: string; lines: LogLine[] } | null = null;
   logLines(): LogLine[] {
-    const key = `${this.session.version}|${this.me}|${this.hotseat}|${this.watching}`;
+    const key = `${this.session.version}|${this.me}|${this.hotseat}|${this.watching}|${this.dice?.upTo()}`;
     if (this.logCache?.key === key) return this.logCache.lines;
     const lines = this.buildLog();
     this.logCache = { key, lines };
@@ -984,13 +1034,15 @@ export class GameController {
     const out: LogLine[] = [];
     out.push(...describeMove(start, 'p1', ctx, 0, false).filter((l) => l.kind === 'turn'));
     for (const m of moves) {
+      // (A game opens with its rolls, one action each.)
+      if (this.dice && m.start >= this.dice.upTo()) break;
       const ev = events.slice(m.start, m.end).flat();
       out.push(...describeMove(ev, m.player, ctx, m.start, m.auto));
     }
     return out;
   }
 
-  private scale(): number {
+  scale(): number {
     if (this.skipping) return 0;
     return this.speed === 'step' ? 1 : 1 / this.speed;
   }
@@ -1050,7 +1102,7 @@ export class GameController {
    */
   protected settled = false;
 
-  protected async pump(): Promise<void> {
+  async pump(): Promise<void> {
     if (this.pumping || this.disposed) return;
     this.pumping = true;
     this.settled = false;
@@ -1071,6 +1123,13 @@ export class GameController {
           this.bump();
           return;
         }
+        // A die in the air, or a choice to be read: the desk (dice/desk.ts) starts the loop again.
+        // The AI's die may follow yours at once: neither number changes the other.
+        const kind = this.session.view(d).decision?.kind;
+        if (this.held() && !(kind === 'roll' && this.seatOf(d) === 'ai' && d === 'p2')) {
+          this.bump();
+          return;
+        }
         // Hands-on table: nothing moves on (no decision for the human, no move by the AI) until
         // the human has done the steps by hand; `doChore` starts the loop again.
         if (this.chores.length > 0) {
@@ -1078,6 +1137,15 @@ export class GameController {
           this.settled = true;
           this.bump();
           return;
+        }
+        if (this.seatOf(d) === 'ai' && kind === 'roll') {
+          // No worker: there is nothing to decide. Its die follows yours while yours still rolls.
+          await this.gate();
+          await this.wait(this.held() ? 420 : 700);
+          const before = this.session.actionCount;
+          this.session.apply(d, { type: 'roll', player: d });
+          this.afterApply(before, d, false);
+          continue;
         }
         if (this.seatOf(d) === 'ai') {
           // "Always skip to my decisions" presses Skip for every AI turn (board.md §5.3).
@@ -1510,6 +1578,8 @@ export class GameController {
       }
     }
     this.snapshot();
+    // A roll is told when its die lies still (`DiceDesk.lies`), and nothing sounds before it is shown.
+    if (this.dice?.inAir()) return this.bump();
     this.heard?.({
       k: 'moves',
       events: this.session.eventsFrom(before, this.me),
@@ -1524,7 +1594,7 @@ export class GameController {
     const lines = this.linesSince(from);
     // Each line is credited to its own actor, in words (review M3-10).
     const spoken = lines.map((l) => this.spoken(l));
-    const text = spoken.join(' ');
+    const text = this.dice?.told(before) ?? spoken.join(' ');
     if (this.skipping && this.seatOf(actor) === 'ai') {
       const moves = lines.filter((l) => l.kind === 'move');
       // A merged line replaces its earlier, shorter form in the recap.
@@ -1592,7 +1662,7 @@ export class GameController {
     this.bump();
   });
 
-  protected say(text: string, source: 'game' | 'coach' = 'game'): void {
+  say(text: string, source: 'game' | 'coach' = 'game'): void {
     this.onAnnounce?.({ text, kind: 'polite', source });
     this.politeQueue.push(text, source);
   }
@@ -1684,7 +1754,9 @@ export class GameController {
   // -------------------------------------------------------------------------------------------
 
   private updateSeat(d: PlayerId): void {
-    if (!this.hotseat || d === this.seat) return;
+    if (!this.hotseat || this.opening()) return;
+    // (After the dice nobody has seen a hand yet: the first one is handed over too.)
+    if (d === this.seat && this.curtainSeen[d] !== '') return;
     const v = this.session.view(d);
     const defending = v.turn.battleStep !== null && d !== v.turn.activePlayer;
     const key = this.turnKey();
@@ -1803,6 +1875,7 @@ export class GameController {
     this.heldAction = null;
     this.heldIntent = undefined;
     this.staged = null;
+    const by = this.answerer();
     const before = this.session.actionCount;
     if (action.type === 'playCard') {
       const c = this.session
@@ -1811,7 +1884,7 @@ export class GameController {
       this.pendingPlay = c?.card ? (this.cards.get(c.card)?.name ?? null) : null;
     } else if (action.type !== 'pick' && action.type !== 'done') this.pendingPlay = null;
     this.coach.noteAction(action);
-    const r = this.session.apply(this.me, action, intentId);
+    const r = this.session.apply(by, action, intentId);
     if (!r.ok) {
       this.coach.unnoteAction();
       this.error = `That move couldn’t be applied. Nothing changed. (${r.error ?? 'unknown'})`;
@@ -1830,7 +1903,7 @@ export class GameController {
       !this.puzzle
     )
       this.newHand = true;
-    this.afterApply(before, this.me, false);
+    this.afterApply(before, by, false);
     void this.pump();
     return true;
   }
@@ -1944,7 +2017,8 @@ export class GameController {
   // -------------------------------------------------------------------------------------------
 
   protected restart(): void {
-    // A rewind starts from a settled board: no step by hand is left over.
+    // A rewind starts from a settled board: no die is in the air, no step by hand is left over.
+    this.dice?.reset();
     this.chores = [];
     this.newHand = false;
     this.choreVersion++;
@@ -1999,7 +2073,11 @@ export class GameController {
       const d = this.session.decider();
       // After a hotseat rewind the decider always gets the curtain, and no veil or reveal state
       // carries over from the undone position (review M3-36).
-      if (d) {
+      if (this.opening()) {
+        this.curtainFor = null;
+        this.handVeil = 'none';
+        this.curtainSeen = { p1: '', p2: '' };
+      } else if (d) {
         this.seat = d;
         this.curtainFor = d;
         this.handVeil = 'none';

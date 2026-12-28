@@ -5,6 +5,22 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
+## The dice roll for first player (2026-12-27, on `claude/dice-roll-6c8a4d`, PR open)
+
+A new game opens with a roll of 3D dice on the mat; the winner chooses first or second, then hands are drawn (DECISIONS 2026-12-27). Research: `docs/research/first-player-roll.md`; design: `docs/superpowers/specs/2026-12-27-dice-roll-design.md`.
+
+**Built:** the `roll` decision (`GameSetup.dice`) in the engine; the die (`scripts/make-die.py`, Blender) and its throws (`app/src/play/dice/`); the roll in games against the AI, on one device and between friends (`PROTOCOL` 3); flat dice without 3D or with reduced motion; the moments a sound can use (`dice/moments.ts`).
+
+**Checked:** before the last merge of `main`: the engine suite, 46,101 passed; the 720p browser suite with the keyboard project, 618 passed. After it: the server suite, 248 passed; app, AI and rules unit tests, 3,047 passed; the dice, mat and Setup browser specs, 85 passed; the two-player tests on the real server program, 4 of 4; WebKit at iPad sizes. Watched frame by frame at phone, iPad (both ways up), desktop and side panel sizes, and in real Safari on an iPhone 17 Pro in the iOS Simulator. **Not checked:** a real iPhone or iPad, Safari on an iPad Simulator (this session had no access to one), VoiceOver.
+
+**Checked with sound effects merged in (2026-12-28):** the dice, intro and sound browser specs together at 720p and 1080p, 55 passed; two players on the real server program, 4 of 4; the server suite, 248 passed; the app's unit tests and the wider browser specs. The Play route is 225.9 KB of 227. On a Mac with its lid closed the sound specs need Chrome's `--disable-audio-output`: the sleeping sound hardware stops the audio clock.
+
+**Open:**
+- [ ] The owner's go-live. The app and the friends server go out together: a friend game open during the deploy asks to reload.
+- [ ] The owner's look on a real iPad and iPhone.
+- [ ] The intro test on GitHub's machine: the page stood still while the dice's scene was built (DECISIONS 2026-12-28). Building it now takes half as long, and a roll no longer plays in slow motion on a slow machine; only a run on GitHub can show that this is enough.
+- [ ] Sounds for the dice, if the owner wants them (`dice/moments.ts` has the moments). Sound effects are merged into this branch, and the dice are silent.
+
 ## Sound effects (2026-12-27, on `claude/sound-effects-bfc0a2`, in a pull request)
 
 Seventeen short sounds made in code, for games on both boards, Watch, friend games, lessons and drills, with a switch in Settings and in the game menu. Off until turned on. Design: `docs/design/sound.md` (DECISIONS 2026-12-27).

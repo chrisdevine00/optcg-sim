@@ -191,6 +191,16 @@ export function describeMove(
   for (const e of events) {
     const p = e.player as PlayerId | undefined;
     switch (e.type) {
+      case 'DieRolled':
+        bits.push(`Rolled a ${String(e.value)}`);
+        break;
+      case 'RollDecided': {
+        const w = e.winner as PlayerId | null;
+        if (!w) bits.push('A tie, so both roll again');
+        else
+          bits.push(`${tag(ctx.names, w)} won the roll, ${String(e[w])} to ${String(e[other(w)])}`);
+        break;
+      }
       case 'FirstPlayerChosen':
         bits.push(`Chose to go ${e.first === e.chooser ? 'first' : 'second'}`);
         lineActor = e.chooser as PlayerId;

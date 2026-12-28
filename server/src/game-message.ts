@@ -19,6 +19,7 @@ const ref = (v: unknown): v is string => text(v, 200);
 type ActionType = Action['type'];
 /** Each action's own fields, or null when one is missing or of the wrong type. */
 const ACTIONS: Record<ActionType, (a: Fields) => Fields | null> = {
+  roll: () => ({}),
   chooseFirst: ({ goFirst }) => (bool(goFirst) ? { goFirst } : null),
   mulligan: ({ redraw }) => (bool(redraw) ? { redraw } : null),
   playCard: ({ card }) => (ref(card) ? { card } : null),

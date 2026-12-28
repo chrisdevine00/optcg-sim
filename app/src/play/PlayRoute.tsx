@@ -2,7 +2,8 @@
  * `/play`: game setup (flows F3a), then the board. Lazy-loaded so the engine, the AI client and the
  * board stay out of the initial bundle.
  */
-import { introWanted, leaderFacts, type VersusSide } from './intro/wanted.ts';
+import { diceAhead } from './dice/load.ts';
+import { diceWanted, introWanted, leaderFacts, type VersusSide } from './intro/wanted.ts';
 // The intro's screen loads when a game starts (follow-up plan: room on the Play page).
 const VersusIntro = lazy(() => import('./intro/VersusIntro.tsx'));
 import { deckTitle } from '../decks/names.ts';
@@ -23,7 +24,6 @@ import { savedDeck } from '../decks/store.ts';
 import { parseSealedDeckId, poolArt } from '../sealed/model.ts';
 import { sealedEvent } from '../sealed/store.ts';
 import { priorCardIds } from '@optcg/ai';
-import { SCENARIOS, scenarioCardIds } from './setup/scenarios.ts';
 import { applyFirstGame } from '../tutorial/preset.ts';
 import { gameSaver, metaFrom, type SaveSource } from './save-game.ts';
 import './play.css';
@@ -35,31 +35,6 @@ const ReviewScreen = lazy(() =>
 );
 
 loadMatAhead();
-
-/** A named scenario, or one described in the URL as `json:<base64url of the spec>`. */
-function scenarioFrom(name: string): (typeof SCENARIOS)[string] {
-  if (!name.startsWith('json:')) {
-    const named = SCENARIOS[name];
-    if (!named) throw new Error(`There is no scenario named "${name}".`);
-    return named;
-  }
-  let sc: unknown;
-  try {
-    const b64 = name.slice(5).replace(/-/g, '+').replace(/_/g, '/');
-    const json = new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
-    sc = JSON.parse(json);
-  } catch {
-    throw new Error('The scenario in the address could not be read.');
-  }
-  // Review M3-43: a spec without a valid mode used to hang on "Thinking"; refuse it up front.
-  const o = sc as Partial<(typeof SCENARIOS)[string]> | null;
-  if (!o || typeof o !== 'object') throw new Error('The scenario in the address is not an object.');
-  if (o.mode !== 'ai' && o.mode !== 'hotseat')
-    throw new Error('The scenario in the address needs "mode": "ai" or "hotseat".');
-  if (!o.p1?.leader || !o.p2?.leader)
-    throw new Error('The scenario in the address needs a Leader for each player.');
-  return o as (typeof SCENARIOS)[string];
-}
 
 /** A deck's name as it is saved with a game: the Leader and the build (decks/names.ts). */
 const titleOf = (id: string): string | undefined => {
@@ -123,6 +98,8 @@ async function startGame(choice: SetupChoice): Promise<GameController> {
     ...(choice.aiBudgets ? { aiBudgets: choice.aiBudgets } : {}),
   };
   if (choice.scenario) {
+    // (Only a link asks for one: they are not part of the page.)
+    const { scenarioCardIds, scenarioFrom } = await import('./setup/named.ts');
     const sc = scenarioFrom(choice.scenario);
     const { mode, ...named } = sc;
     // A seed in the address replaces the scenario's own (the same position, other AI choices).
@@ -194,7 +171,7 @@ async function startGame(choice: SetupChoice): Promise<GameController> {
       setup: {
         seed: choice.seed ?? seedNow(),
         decks: { p1: mineDeck.spec, p2: theirDeck.spec },
-        ...(chooser ? { chooser } : {}),
+        ...(chooser ? { chooser } : diceWanted() ? { dice: true as const } : {}),
         // A sealed event's round: both decks are 40 cards on the event Leader, and the engine
         // checks them as sealed decks (the format is saved with the game, so it replays).
         ...(mineDeck.archetype === SEALED && theirDeck.archetype === SEALED
@@ -204,6 +181,8 @@ async function startGame(choice: SetupChoice): Promise<GameController> {
     },
     config,
   );
+  // The dice load during the versus intro.
+  if (ctl.opening()) diceAhead();
   // The first full game after the tutorial (flows F2 step 6): Learner verbosity and the tier-1
   // lethal detector always on, for this one game. They are set on the loaded profile in memory;
   // nothing is saved unless the player changes a coach setting (which saves the whole profile).

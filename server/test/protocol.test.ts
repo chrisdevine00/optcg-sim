@@ -45,6 +45,8 @@ const FORMATS: Record<number, string> = {
   1: '016dd965fea3839a',
   // DeckSpec gained `allowPreview` (2026-12-24).
   2: '016dd965fea3839a',
+  // The `roll` action, and the rolls in the view (2026-12-27).
+  3: '016dd965fea3839a',
 };
 
 describe('the protocol number', () => {

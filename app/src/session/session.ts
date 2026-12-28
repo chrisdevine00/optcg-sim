@@ -331,6 +331,7 @@ export class GameSession implements SessionPort {
       main: 'Your Main Phase.',
       mulligan: 'Keep or redraw.',
       chooseFirst: 'Go first or second.',
+      roll: 'Roll your die.',
     };
     let decision: ProjectedView['decision'] = null;
     if (own.decision && theirs.decision) {
@@ -360,6 +361,8 @@ export class GameSession implements SessionPort {
       delayed: own.delayed,
       // A deck-out loss due at the end of the turn is public (OP15-022).
       ...(own.deckOutDue ? { deckOutDue: own.deckOutDue } : {}),
+      // The opening dice lie on the table.
+      ...(own.rolls ? { rolls: own.rolls } : {}),
       __brand: 'PlayerView',
       __public: true,
     };
