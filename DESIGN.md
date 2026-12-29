@@ -274,8 +274,6 @@ Pick one of these before anything else.
 
 **The ending.** The words run across the middle of the card. "Return to board" is there. When you lose, your own Leader is large and faded.
 
-**Lessons.** White is where you are and green is done. The Done stamp is a white outline, never gold. Not yet is a yellow circled cross.
-
 **Pack.** The sealed pack is torn open, then the cards come one at a time. The pack in the Figma kit is a gray stand-in; the app's own pack is the design.
 
 **Loading.** Shapes of what is coming when the layout is known; a spinner only when it is not.
@@ -285,6 +283,26 @@ Pick one of these before anything else.
 **Wordmark.** "OPTCG SIM" in the display font after an 18 px gold ring. It is a working name, not a logo.
 
 **Card art** loads at runtime. The repo ships three official images (the deck back, the DON!! back and the DON!! front) and the OP-18 pack art. No other Bandai art, and no logos.
+
+## Training
+
+As built on the branch `claude/training-stage`. Until that is merged, `main` has the older training pages.
+
+**The stage** (`app/src/stage/`). Learn, drills and every ending use the home's face-off: two halves, the slanted seam, one gold plate. The left half is yours, in blue. The right half is a question or what comes next: neutral black, never the opponent's orange. A question is set in Inter, a name in the display font.
+
+**A list on the stage.** The chosen card grows on the left with the list beside it, or under it when upright. Picking changes the card at once. The gold button moves beside the card, so there is still one. Back, Escape and "Learn" close the list.
+
+**Marks.** A lesson's scenes are short bars: gray to do, white the next one, green done, always with words for a screen reader. "Done", "Read" and "Passed" have a check. "Not passed yet" has none.
+
+**The ending.** What you finished is on the left: a card stamped "Done" in a white outline, a fan of cards for a stage of the course, or a drill's score. What comes next is on the right. The plate between says "Next", "Play" or "Again", and has the focus.
+
+**The guide** (`app/src/guide/`). Beside the mat, or above it when upright; never on it. In order: what to do, one hint, "Look closer", then "Start over" and "Leave" as plain links. The explanation shows only when the guide is beside the mat. Above the mat it is behind "Look closer".
+
+**The verdict.** "Nice!" in green with a check, or "Not yet" in yellow with a circled cross. Then the two powers, yours blue and theirs orange, with <, = or > between, and one line of ten words at most. The powers show only when that battle explains the result.
+
+**The course, on Progress.** Four strips of small cards: full color with a check when done, ringed when next, dimmed otherwise. A card without its picture is not dimmed. The heading counts lessons and scenes.
+
+**Motion.** The plate slams and says "Go", the verdict slams, and the count goes up by one. With Effects on Calm or reduced motion, nothing moves.
 
 ## Do and don't
 
