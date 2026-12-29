@@ -5,6 +5,20 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
+## Training on the home's stage (2026-12-28, on `claude/training-stage`)
+
+Learn, drills, the tutorial's end and Progress have the look and the motion of the new home: a card, a question and one Play; lists beside the card; "Nice!" or "Not yet" with the two powers; one ending for everything, with the next thing one press away (DECISIONS 2026-12-28). Design: `docs/superpowers/specs/2026-12-28-training-stage-design.md`. The stage is `app/src/stage/`; the guide beside the mat is `app/src/guide/`. The mat is unchanged.
+
+**Checked:** every unit test (60,345 passed); the browser suite at 720p (581 passed; the 4 that failed were corrected and pass), with training, Learn, home and the playmat run again on the final code; types, lint, contrast; sizes (first load 88.1 KB of 100, Play 220.8 of 227, Learn 97.3); Lighthouse for Learn 100. Looked at every new screen at desktop, iPad both ways and iPhone sizes, all 36 scenes at five sizes, by mouse, finger and keyboard, with reduced motion, and with progress saved before the change. With `main` (ae0b1f46) merged in.
+
+**Not checked:** a real iPhone or iPad, VoiceOver, the 1080p browser run.
+
+**Open:**
+- [ ] The owner's look.
+- [ ] Reference picture `11-progress`: make it again on GitHub (`visual-baseline.yml`) and read it. The playmat's pictures must not change.
+- [ ] `DESIGN.md`: the Figma session has this part's text.
+- [ ] On a small phone, Home's lists of decks open scrolled to the bottom of the page (`FaceOff.tsx`, focus on the list's heading). Learn had the same and is fixed.
+
 ## The official starter decks (2026-12-28, on `claude/starter-decks-1fbd05`, in a pull request with the new home)
 
 Every official English starter deck out so far, ST-01 to ST-38 (42 choices, one per Leader), as a group of its own in the lists of decks, playable by both sides (DECISIONS 2026-12-28). The lists and their sources: `docs/research/starter-decks.json`. Searching and grouping are in `app/src/decks/deck-filter.tsx`, for any list of decks.
