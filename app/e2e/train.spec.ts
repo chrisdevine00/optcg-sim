@@ -68,18 +68,26 @@ test('the six training decks, and one deck against the meta', async ({ page }, i
   await axe(page, info, 'train-deck', true);
 });
 
-test('Setup offers the training decks', async ({ page }) => {
+test('Play offers the training decks', async ({ page }) => {
   await serveArt(page);
   await page.goto('./play?p1=training%3Aluffy-gp');
+  await expect(page.getByTestId('side-mine')).toHaveAttribute('data-deck', 'training:luffy-gp');
+  await expect(page.getByTestId('play')).toBeEnabled({ timeout: 20_000 });
+  await page.getByRole('button', { name: 'Change deck' }).click();
+  await expect(page.locator('.fo-row[data-deck^="training:"]')).toHaveCount(6);
+  await page.getByRole('button', { name: 'Done' }).click();
   // Every card of the list is automated, the newly scripted OP05-076 included.
+  await page.getByRole('button', { name: 'Change opponent' }).click();
+  await page.getByRole('button', { name: 'Game options' }).click();
+  await page.getByText('What plays automatically').click();
+  await expect(page.getByTestId('automation')).toContainText('Your deck');
   await expect(page.getByTestId('automation')).not.toContainText('not automated');
-  await page.getByRole('button', { name: 'Change: Your deck' }).click();
-  const mine = page.locator('select[name="mine-archetype"]');
-  await expect(mine).toHaveValue('training');
-  await expect(page.locator('select[name="mine-list"]')).toHaveValue('training:luffy-gp');
-  await expect(page.locator('select[name="mine-list"] option')).toHaveCount(6);
+  // The way to its matchups is on Decks.
+  await page.goto('./decks');
   await expect(
-    page.getByRole('link', { name: 'train this deck against the meta' }),
+    page
+      .locator('.deck-tile[data-deck="training:luffy-gp"]')
+      .getByRole('link', { name: /^Matchup plans/ }),
   ).toHaveAttribute('href', /\/train\/luffy-gp$/);
 });
 

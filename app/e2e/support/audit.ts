@@ -102,7 +102,12 @@ export async function tabSweep(page: Page, max = 60): Promise<SweepResult> {
     // "fully hidden" (2026-11-28, drill-don at 720p). Capped at 2 s as a hang guard.
     await page.evaluate(() =>
       Promise.race([
-        Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))),
+        Promise.all(
+          document
+            .getAnimations()
+            .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+            .map((a) => a.finished.catch(() => undefined)),
+        ),
         new Promise((r) => setTimeout(r, 2000)),
       ]),
     );

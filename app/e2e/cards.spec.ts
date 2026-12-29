@@ -112,7 +112,14 @@ test.describe('card browser', () => {
       localStorage.setItem('optcg.welcome.v1', JSON.stringify('know-rules')),
     );
     await page.goto('./');
-    await page.getByRole('link', { name: /Browse .* cards/ }).click();
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: 'Decks' })
+      .click();
+    await page
+      .getByRole('navigation', { name: 'Library' })
+      .getByRole('link', { name: 'Cards' })
+      .click();
     await expect(page).toHaveURL(/\/optcg-sim\/cards$/);
     await expect(page).toHaveTitle('Cards · OPTCG Sim');
     await expect(page.getByRole('heading', { name: 'Cards', level: 1 })).toBeVisible();
@@ -140,6 +147,7 @@ test.describe('card browser', () => {
     await search.fill('OP01-016');
     await expect(page.locator('.card-btn').first()).toHaveAccessibleName(/^Nami, OP01-016/);
     // Picking a set scopes the search and still shows the all-sets count.
+    await page.getByRole('button', { name: 'Filters' }).click();
     await page.getByLabel('Set', { exact: true }).selectOption('OP-17');
     await search.fill('Luffy');
     await expect(status(page)).toHaveText(
@@ -154,6 +162,7 @@ test.describe('card browser', () => {
   }) => {
     await serveArt(page);
     await page.goto('./cards?set=OP-17');
+    await page.getByRole('button', { name: 'Filters' }).click();
     await page.getByRole('button', { name: 'Blue', exact: true }).click();
     await page.getByRole('button', { name: 'Leader', exact: true }).click();
     const expected = op17.filter((c) => c.category === 'Leader' && c.colors.includes('Blue'));
@@ -237,7 +246,10 @@ test.describe('card browser', () => {
     await expect(status(page)).toHaveText(/cards? in all sets$/, { timeout: 15_000 });
     await page.keyboard.press('ArrowDown');
     await expectFocusAt(page, '0');
+    // Tab: the Filters button, then the results.
     await page.getByRole('searchbox', { name: /Search cards/ }).focus();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Filters' })).toBeFocused();
     await page.keyboard.press('Tab');
     await expectFocusAt(page, '0');
     await page.keyboard.press('ArrowRight');
@@ -371,7 +383,7 @@ test.describe('card browser', () => {
     await serveArt(page);
     await page.setViewportSize({ width: 640, height: 360 });
     await page.goto('./cards');
-    await expect(page.getByText('Search cards', { exact: true })).toBeVisible();
+    await expect(page.getByRole('searchbox', { name: 'Search cards' })).toBeVisible();
     const toggle = page.getByRole('button', { name: 'Filters' });
     await toggle.focus();
     await page.keyboard.press('Enter');
@@ -461,14 +473,15 @@ test.describe('card browser', () => {
   }) => {
     await page.route(IMAGES, (r) => r.abort('blockedbyclient'));
     await page.goto('./cards?set=OP-17');
+    await expect(page.getByText("Some card images didn't load")).toBeVisible();
+    await expectNoAxeViolations(page);
+    await page.getByRole('searchbox', { name: 'Search cards' }).fill('OP17-039');
     const face = tile(page, 'OP17-039').locator('.face');
     await expect(face).toHaveAttribute('data-art', 'text');
     await expect(face.locator('.face-text-body')).toContainText('[When Attacking]');
     await expect(face.locator('.face-name')).toHaveText(/Rocks/);
     const box = await tile(page, 'OP17-039').boundingBox();
     expect(Math.round(box!.height)).toBe(Math.round((box!.width * 88) / 63));
-    await expect(page.getByText("Some card images didn't load")).toBeVisible();
-    await expectNoAxeViolations(page);
     await tile(page, 'OP17-039').click();
     await expect(
       page
@@ -507,6 +520,7 @@ test.describe('card browser', () => {
       const scope = load(SET);
       await page.goto(`./cards?set=${SET}`);
       await expect(status(page)).toHaveText(`${scope.length} cards in ${SET}`);
+      await page.getByRole('button', { name: 'Filters' }).click();
       const cov = page.getByTestId('coverage');
       await expect(cov).toContainText(`of ${scope.length} cards here play fully`);
       await expect(cov).toContainText('with a scripted effect');
@@ -535,6 +549,7 @@ test.describe('card browser', () => {
 
       // The URL restores it.
       await page.reload();
+      await page.getByRole('button', { name: 'Filters' }).click();
       await expect(page.getByRole('checkbox', { name: 'Automated only' })).toBeChecked();
       await expect(status(page)).toHaveText(`${after} cards in ${SET}`);
       await page.getByRole('checkbox', { name: 'Automated only' }).uncheck();
@@ -557,9 +572,11 @@ test.describe('card browser', () => {
   }
 
   // M4b: the Setup copy counts a card with no effect text as playing fully, not as scripted.
-  test('Setup counts vanilla cards as fully playing, in plain words', async ({ page }) => {
+  test('Play counts vanilla cards as fully playing, in plain words', async ({ page }) => {
     await page.goto('./play?p1=OP08-098&p2=OP08-098');
-    // The lines sit behind a details control (slice 9).
+    // The lines sit in the game options, behind a details control.
+    await page.getByRole('button', { name: 'Change opponent' }).click();
+    await page.getByRole('button', { name: 'Game options' }).click();
     await page.getByText('What plays automatically').click();
     const line = page.getByTestId('automation').getByRole('listitem').first();
     await expect(line).toContainText('different cards play fully');

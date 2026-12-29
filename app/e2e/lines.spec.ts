@@ -366,10 +366,11 @@ test('Spandam is an opponent: its matchup page, the tech list’s note, and a ga
 
   // Setup lists it with the meta decks, and a game against it starts with every card automated.
   await page.goto('./play?p1=training%3Afranky-trigger&p2=OP18-079-spandam%231');
-  await expect(page.getByTestId('setup-row-theirs')).toHaveAttribute(
-    'data-value',
-    'OP18-079-spandam#1',
-  );
+  await expect(page.getByTestId('side-theirs')).toHaveAttribute('data-deck', 'OP18-079-spandam#1');
+  await page.getByRole('button', { name: 'Change opponent' }).click();
+  await page.getByRole('button', { name: 'Game options' }).click();
+  await page.getByText('What plays automatically').click();
+  await expect(page.getByTestId('automation')).toContainText('The AI’s deck');
   await expect(page.getByTestId('automation')).not.toContainText('not automated');
   await page.goto(
     './play?p1=training%3Afranky-trigger&p2=OP18-079-spandam%231&opp=rookie&seed=3&start=1',

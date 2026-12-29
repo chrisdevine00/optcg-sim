@@ -74,23 +74,21 @@ describe('M9 routes', () => {
     for (const [path, page] of PATHS) {
       const mod = await PAGES[page]();
       const html = renderToStaticMarkup(createElement(mod.default, { path }));
-      expect(html, path).toMatch(/<h1 id="page-title" tabindex="-1">[^<]+<\/h1>/);
+      expect(html, path).toMatch(
+        /<h1 id="page-title"( class="sr-only")? tabindex="-1">[^<]+<\/h1>/,
+      );
       expect(html, path).toContain(`data-path="${path}"`);
     }
   });
 });
 
 describe('the nav', () => {
-  it('is Home, Play, Learn, Meta, Decks, Cards, Reviews, Progress, Settings', () => {
+  it('is Play, Decks, Learn, My games, Settings', () => {
     expect(navItems.map((n) => n.label)).toEqual([
-      'Home',
       'Play',
-      'Learn',
-      'Meta',
       'Decks',
-      'Cards',
-      'Reviews',
-      'Progress',
+      'Learn',
+      'My games',
       'Settings',
     ]);
   });
@@ -98,19 +96,26 @@ describe('the nav', () => {
   it('marks exactly the current item for each path', () => {
     const cases: [string, string][] = [
       ['/', '/'],
-      ['/play', '/play'],
+      ['/play', '/'],
+      ['/sealed', '/'],
+      ['/watch', '/'],
+      ['/friends', '/'],
+      ['/friends/game/g1', '/'],
+      ['/decks', '/decks'],
+      ['/decks/abc', '/decks'],
+      ['/meta', '/decks'],
+      ['/meta/matchups', '/decks'],
+      ['/meta/OP17-039', '/decks'],
+      ['/cards', '/decks'],
+      ['/train/franky-base/OP17-039', '/decks'],
       ['/learn', '/learn'],
       ['/learn/L10-counter-or-take', '/learn'],
-      ['/drills', '/learn'],
       ['/drills/don/run', '/learn'],
       ['/rules/cr/7-1-4-1', '/learn'],
-      ['/meta', '/meta'],
-      ['/meta/matchups', '/meta'],
-      ['/meta/OP17-039', '/meta'],
-      ['/decks/abc', '/decks'],
-      ['/cards', '/cards'],
+      ['/tutorial', '/learn'],
+      ['/reviews', '/reviews'],
       ['/reviews/g1', '/reviews'],
-      ['/progress', '/progress'],
+      ['/progress', '/reviews'],
       ['/settings', '/settings'],
     ];
     for (const [path, want] of cases) {

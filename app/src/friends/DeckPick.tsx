@@ -9,6 +9,7 @@ import { deckIssues, SEALED_LEADER } from '@optcg/engine';
 import type { ChallengeFormat } from '../../../server/src/protocol.ts';
 import { useAllCards } from '../decks/allCards.ts';
 import { DeckFinder, finderRows, type FinderRow } from '../decks/DeckFinder.tsx';
+import { useStarters, type StarterOption } from '../decks/starter.ts';
 import { savedDecks, subscribeDecks, type SavedDeck } from '../decks/store.ts';
 import { Link } from '../router.tsx';
 import { poolOf } from '../sealed/model.ts';
@@ -34,8 +35,9 @@ export function deckChoices(
   cards: ReadonlyMap<string, Card>,
   saved: readonly SavedDeck[],
   events: readonly SealedEvent[],
+  starters: readonly StarterOption[] = [],
 ): DeckChoices {
-  const all = format === 'sealed' ? sealedChoices(events) : builtChoices(saved, cards);
+  const all = format === 'sealed' ? sealedChoices(events) : builtChoices(saved, cards, starters);
   const out: DeckChoices = { legal: [], yours: 0, builtIn: 0 };
   for (const { row, send } of all) {
     const legal =
@@ -51,9 +53,13 @@ export function deckChoices(
 
 type Candidate = { row: FinderRow; send: SentDeck | null };
 
-function builtChoices(saved: readonly SavedDeck[], cards: ReadonlyMap<string, Card>): Candidate[] {
+function builtChoices(
+  saved: readonly SavedDeck[],
+  cards: ReadonlyMap<string, Card>,
+  starters: readonly StarterOption[],
+): Candidate[] {
   const own = new Map(saved.map((d) => [d.id, d]));
-  return finderRows(saved, cards).map((full) => {
+  return finderRows(saved, cards, { starters }).map((full) => {
     // What it says of a saved deck is about the deck's own format, not about this game's.
     const { status: _status, ...row } = full;
     const mine = own.get(row.id);
@@ -172,9 +178,10 @@ export function Decks({
   events: readonly SealedEvent[];
   onPick: (deck: SentDeck) => void;
 }) {
+  const starters = useStarters();
   const choices = useMemo(
-    () => deckChoices(format, cards, saved, events),
-    [format, cards, saved, events],
+    () => deckChoices(format, cards, saved, events, starters),
+    [format, cards, saved, events, starters],
   );
   const out = leftOut(choices, format);
   const byId = new Map(choices.legal.map((c) => [c.row.id, c.send]));

@@ -27,7 +27,7 @@ export function StorageNotice({ onBoard }: { onBoard: boolean }) {
   if (!off && !loaded && !s.full && !said) return null;
   const save = async () => {
     const n = await retryStashed();
-    setSaid(n > 0 ? 'Saved. Your game is in Reviews.' : '');
+    setSaid(n > 0 ? 'Saved. Your game is in My games.' : '');
   };
   return (
     <div className="notice storage-notice" role="status" data-testid="storage-notice">

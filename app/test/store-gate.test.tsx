@@ -80,7 +80,7 @@ describe('the gate', () => {
       ['/play', 'Play'],
       ['/tutorial', 'Tutorial'],
       ['/decks', 'Decks'],
-      ['/reviews', 'Reviews'],
+      ['/reviews', 'My games'],
       ['/reviews/abc', 'Review'],
       ['/progress', 'Progress'],
       ['/settings', 'Settings'],

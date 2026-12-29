@@ -2,6 +2,30 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-28 — Every official starter deck is in the list of decks
+
+- **Context:** the owner wants all the starter decks in the decks list. Until now it had two, ST-21 and ST-22, in approximate counts made for the tutorial.
+- **Decision, the lists:** `docs/research/starter-decks.json` holds ST-01 to ST-38, with the pages each was read from and what was corrected. ST-01 to 05, 15 to 22, 30, 37 and 38 have two sources of counts. ST-36's counts are the owner's (no page we may read gives them; its 15 cards match two published lists). The others have one source (a Japanese card shop), with the card numbers checked against a second list. A count is never guessed. ST-39 to ST-44 are not out in English. Decks without an ST number (the Learn Together set) are not included.
+- **Decision, several Leaders:** ST-10 and ST-13 are sold with three Leaders for the same 50 cards. Each Leader is a choice of its own, so there are 42 choices from 38 products.
+- **Decision, legality:** a starter deck is played as sold, so the face-off and Watch ask the engine for the rules of the game alone (`free`), not Standard. The lists say which are not Standard-legal, by the engine's own check. Extra Regulation would not do: ST-10's Trafalgar Law is banned there too. Friend games still offer only what the agreed format allows. A copy of a deck that has left Standard is made in Extra Regulation.
+- **Decision, the list:** starter decks and tournament decks ("Meta lists" until now) are groups of their own, with buttons that show one group, on Decks and in "Find a deck" (Watch, friend games). On Home's lists they are a last group with a heading: buttons there are not in the approved design, so they wait for the owner. A starter deck shows its Leader, number, product and color, and says when it is not Standard-legal. Newest first.
+- **Decision, size:** the lists are a file of their own (4.4 KB), fetched when a list of decks is opened, or first (`StarterGate`) when the address or the home screen's remembered decks name one. The Play limit is unchanged.
+- **Kept:** the tutorial decks, their counts and their ids, which saved games and the tutorial's first game use. They are now called tutorial decks, not starter decks.
+- **Rejected:** replacing the tutorial decks; raising the Play limit.
+
+## 2026-12-28 — A simpler menu, and a home you play from (owner)
+
+- **Context:** the owner found the menu and Home too busy: "This isn't a dashboard." They chose from concept screens, approved the design and the Figma screens, then asked for the build.
+- **Decision (owner):** Home is concept A, the face-off ("this deck versus that deck", one Play button), with B's layout, a large Leader beside a list, for changing the deck or the opponent. The menu is Play, Decks and Learn, with My games and a gear on the right. Meta and Cards are tabs of Decks. Design: `docs/superpowers/specs/2026-12-28-menu-and-home-design.md`.
+- **Decision, one screen:** `/` and `/play` are the same face-off. The setup flow stays for Watch only. An address with `start=1` still starts by itself.
+- **Decision, no main deck:** the deck last picked on Home is your deck everywhere; the old main deck is its first value. A star makes a favorite, and favorites lead the list. The picker in Settings is gone.
+- **Decision, Reviews is My games:** the last games with their turning points, what to work on, and links to every game and to progress. `/reviews?all=1` is the old table, and `/progress` is unchanged.
+- **Decision, Friends:** no menu item; a device that joined a group finds "Play a friend" under Other ways to play.
+- **Decision, size:** the face-off and the game's opening load on their own, to keep the Play route under its 227 KB cap.
+- **Decision, movement (owner's edits):** the rays belong to the card: they start at its middle, go where it goes and turn slowly. Opening a list, the seam sweeps, the card glides and the list slides over the deck that leaves; a picked deck is dealt in. Hover and press fill the rows and buttons; the corner links are tabs cut on the seam's slant. The rays are only as large as the screen needs and are never scaled: drawn larger, they stalled the first opening by 220 ms on a Retina screen.
+- **Dropped:** sort, color filter and arrow keys among Meta's tiles (it is a table of 14 rows now), and Home's row of links.
+- **Rejected:** B alone (the matchup is not the picture), C (a row of decks under each side: busier, and it shows only a handful).
+
 ## 2026-12-28 — The card detail works from the mouse, and the mat's bar says what is so
 
 - **Context:** the owner could not scroll a card's text while the mouse was over the card, and did not find the corners that make its detail larger. Reproduced with a real mouse. The detail that comes with the mouse took no pointer at all, so the wheel never reached it. Its corners were drawn only on a detail that had been asked to stay, which on the mat a click on a card of yours that can act never does. And a mouse moving toward the detail left the card, which closed it, or crossed another card, which took its place.

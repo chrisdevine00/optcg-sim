@@ -110,6 +110,20 @@ test.describe('M4b fix round 1: Life, look panel and log', () => {
     });
   }
 
+  test('the number on a deck is as bright as the ones on the cards', async ({ page }) => {
+    const deck = Array.from({ length: 10 }, () => FILLER);
+    await startGame(page, query(scenario({ deck }, [FILLER, FILLER])));
+    const colors = await page.evaluate(() => {
+      const probe = document.body.appendChild(document.createElement('i'));
+      probe.style.color = 'var(--color-plate-text)';
+      const want = getComputedStyle(probe).color;
+      probe.remove();
+      const plates = [...document.querySelectorAll('.z.deck .plate.count:not(.warn)')];
+      return { want, got: plates.map((el) => getComputedStyle(el).color) };
+    });
+    expect(colors.got).toEqual([colors.want, colors.want]);
+  });
+
   test('a look with nothing to take can be finished (review M4b-05)', async ({ page }) => {
     const spec = scenario({ deck: Array.from({ length: 13 }, () => FILLER) }, [FILLER, FILLER]);
     // ask=1: forced decisions are shown, as the review saw this one.

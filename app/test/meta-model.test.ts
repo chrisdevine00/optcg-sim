@@ -12,14 +12,10 @@ import {
   automationLine,
   cellLabel,
   cellMarker,
-  colorsOf,
-  filterByColor,
-  gridMove,
+  colorWords,
   header,
   matchupGrid,
   matchupHref,
-  sortTiles,
-  tileLabel,
   tiles,
 } from '../src/meta/model.ts';
 
@@ -40,15 +36,13 @@ describe('tiles and names', () => {
   });
   it('the Rocks tile reads the learning-ui example', () => {
     const rocks = byLeader('OP17-039');
-    expect(tileLabel(rocks)).toBe(
-      'Rocks.D.Xebec, Blue, tier S on opmetagame, 11.2% of lists, 16.1% since the ban. Guide and 3 lists.',
-    );
+    expect(rocks).toMatchObject({ metaShare: 11.2, metaSharePostBan: 16.1 });
     expect(rocks.tier).toBe('S');
     expect(rocks.tierSource).toContain('opmetagame');
     expect(rocks.listDates).toEqual(['2026-10-13', '2026-10-12', '2026-10-08']);
   });
   it('a two-colour deck is spoken with "and"', () => {
-    expect(tileLabel(byLeader('OP09-062'))).toMatch(/^Nico Robin, Purple and Yellow, tier S/);
+    expect(colorWords(byLeader('OP09-062').colors)).toBe('Purple and Yellow');
   });
   it('deckId is the id of the first list in DECKS, and archetypeIdOf agrees', () => {
     for (const t of T) {
@@ -65,26 +59,6 @@ describe('header', () => {
     expect(header()).toBe(
       'English Standard · as of 2026-10-28 · 33 online events, 30 Jul to 28 Oct',
     );
-  });
-});
-
-describe('sort and filter', () => {
-  it('sorts by share (default), share since the ban, tier, colour and name', () => {
-    expect(sortTiles(T, 'share')[0]!.leaderId).toBe('OP17-039');
-    expect(sortTiles(T, 'postban')[0]!.leaderId).toBe('OP17-039');
-    expect(sortTiles(T, 'postban')[1]!.leaderId).toBe('ST30-001');
-    const tiers = sortTiles(T, 'tier').map((t) => t.tier);
-    expect(tiers).toEqual([...tiers].sort());
-    expect(sortTiles(T, 'color')[0]!.colors[0]).toBe('Black');
-    const names = sortTiles(T, 'name').map((t) => t.name);
-    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
-    expect(T.map((t) => t.leaderId)).toEqual(tiles().map((t) => t.leaderId)); // the input keeps its order
-  });
-  it('filters by colour', () => {
-    const blue = filterByColor(T, 'Blue');
-    expect(blue.map((t) => t.leaderId).sort()).toEqual(['OP14-041', 'OP17-039']);
-    expect(filterByColor(T, null)).toHaveLength(14);
-    expect(colorsOf(T)).toEqual(['Red', 'Green', 'Blue', 'Purple', 'Black', 'Yellow']);
   });
 });
 
@@ -194,28 +168,5 @@ describe('matchup grid', () => {
     );
     const q = new URLSearchParams(matchupHref('OP17-039', 'OP09-062').split('?')[1]);
     expect(DECKS.some((d) => d.id === q.get('p2'))).toBe(true);
-  });
-});
-
-describe('gridMove: arrows across wrapped tiles', () => {
-  // Three rows of four, then one more on a fourth row.
-  const pos = Array.from({ length: 13 }, (_, i) => ({
-    x: (i % 4) * 100,
-    y: Math.floor(i / 4) * 80,
-  }));
-  it('left and right step through grid order, stopping at the ends', () => {
-    expect(gridMove(pos, 3, 'ArrowRight')).toBe(4);
-    expect(gridMove(pos, 4, 'ArrowLeft')).toBe(3);
-    expect(gridMove(pos, 0, 'ArrowLeft')).toBe(0);
-    expect(gridMove(pos, 12, 'ArrowRight')).toBe(12);
-    expect(gridMove(pos, 5, 'Home')).toBe(0);
-    expect(gridMove(pos, 5, 'End')).toBe(12);
-  });
-  it('up and down go to the nearest tile in the next row', () => {
-    expect(gridMove(pos, 5, 'ArrowDown')).toBe(9);
-    expect(gridMove(pos, 9, 'ArrowUp')).toBe(5);
-    expect(gridMove(pos, 10, 'ArrowDown')).toBe(12); // the short last row
-    expect(gridMove(pos, 2, 'ArrowUp')).toBe(2);
-    expect(gridMove(pos, 12, 'ArrowDown')).toBe(12);
   });
 });

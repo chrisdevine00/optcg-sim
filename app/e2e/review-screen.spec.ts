@@ -165,8 +165,12 @@ test.describe('the review screen from the post-game button and from History', ()
     // History: one row, the sentence a screen reader reads, and Review opens it from the store.
     await page
       .getByRole('navigation', { name: 'Main' })
-      .getByRole('link', { name: 'Reviews' })
+      .getByRole('link', { name: 'My games' })
       .click();
+    await expect(page.getByTestId('last-games').getByRole('listitem')).toHaveCount(1);
+    await expect(page.getByTestId('last-games')).toContainText('1 turning point');
+    await axe(page, info, 'my-games');
+    await page.getByRole('link', { name: 'Every game' }).click();
     await expect(page.getByTestId('history-table')).toBeVisible();
     const open = page.getByRole('link', {
       name: /^Lost to .*, Rookie, .*, 9 turns?, 1 severe flag\. Review\.$/,
@@ -198,7 +202,7 @@ test.describe('the review screen from the post-game button and from History', ()
     // A reload opens the same review from the store.
     await page.reload();
     await expect(status(page)).toHaveText('1 flag · 1 severe', { timeout: 30_000 });
-    await page.getByRole('button', { name: /All reviews/ }).click();
+    await page.getByRole('button', { name: /My games/ }).click();
 
     // Delete mode, as the storage-full notice links to it: nothing goes without a pick and a yes.
     await page.goto('./reviews?mode=delete');
@@ -274,8 +278,8 @@ test.describe('a stored review that is not whole', () => {
       .toBe('complete');
     const stored = await idb<Record<string, unknown>>(page, GET_REVIEW, id);
     await idb(page, PUT_REVIEW, { ...stored, results: {}, markers: [], status: 'partial' });
-    // History says so.
-    await page.goto('./reviews');
+    // Every game says so.
+    await page.goto('./reviews?all=1');
     await expect(page.getByRole('link', { name: 'Analysis incomplete · Resume' })).toBeVisible();
     await page.getByRole('link', { name: 'Analysis incomplete · Resume' }).click();
     await expect(status(page)).toHaveText('1 flag · 1 severe', { timeout: 30_000 });
@@ -314,7 +318,8 @@ test.describe('a game from another version', () => {
     );
     await expect(page.getByTestId('selected-flag')).toContainText('You had lethal this turn.');
     await axe(page, info, 'read-only');
-    await page.getByRole('button', { name: /All reviews/ }).click();
+    await page.getByRole('button', { name: /My games/ }).click();
+    await page.getByRole('link', { name: 'Every game' }).click();
     await expect(page.getByText('Read-only: older version')).toBeVisible();
   });
 });

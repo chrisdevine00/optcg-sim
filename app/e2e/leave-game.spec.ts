@@ -82,14 +82,14 @@ for (const [name, size] of [
 
     await newGame(page);
     await go(page).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'New game' })).toBeVisible();
+    await expect(page.getByTestId('play')).toBeVisible();
   });
 
   test(`${name}: Home leaves for Home`, async ({ page }) => {
     await open(page, LATE);
     await home(page);
     await go(page).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'OPTCG Sim' })).toBeVisible();
+    await expect(page.getByTestId('welcome')).toBeVisible();
   });
 
   test(`${name}: once the game is over nothing is asked`, async ({ page }) => {
@@ -98,7 +98,7 @@ for (const [name, size] of [
     await page.getByRole('button', { name: 'Concede', exact: true }).click();
     await expect(page.locator('#decision')).toHaveAttribute('data-kind', 'over');
     await newGame(page);
-    await expect(page.getByRole('heading', { level: 1, name: 'New game' })).toBeVisible();
+    await expect(page.getByTestId('play')).toBeVisible();
     await expect(question(page)).toHaveCount(0);
   });
 }
@@ -121,7 +121,7 @@ test('before the opening hand is dealt nothing is asked; after it, it is', async
   }
   await expect(page.locator('#decision')).toHaveAttribute('data-kind', 'chooseFirst');
   await newGame(page);
-  await expect(page.getByRole('heading', { level: 1, name: 'New game' })).toBeVisible();
+  await expect(page.getByTestId('play')).toBeVisible();
   await expect(question(page)).toHaveCount(0);
 
   await startGame(page, `${DEALT}&seed=${seed}`);
@@ -146,7 +146,7 @@ test('a phone on its side, too low for the board: its way Home asks', async ({ p
   await page.setViewportSize({ width: 660, height: 330 });
   await page.getByRole('button', { name: 'Back to Home' }).click();
   await go(page).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'OPTCG Sim' })).toBeVisible();
+  await expect(page.getByTestId('welcome')).toBeVisible();
 });
 
 test('the game ends while it is asked: the question goes, and the keys work', async ({ page }) => {
@@ -186,7 +186,7 @@ test('the game ends while it is asked: the question goes, and the keys work', as
   await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeVisible();
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Leave the game (Home)' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'OPTCG Sim' })).toBeVisible();
+  await expect(page.getByTestId('welcome')).toBeVisible();
 });
 
 test('watching and the tutorial have nothing to lose: no question', async ({ page }) => {
@@ -196,9 +196,10 @@ test('watching and the tutorial have nothing to lose: no question', async ({ pag
   );
   await expect(page.getByTestId('watch-panel')).toBeVisible({ timeout: 30_000 });
   await page.getByRole('button', { name: 'Leave the game (Home)' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'OPTCG Sim' })).toBeVisible();
+  await expect(page.getByTestId('welcome')).toBeVisible();
   await page.goto('./tutorial?restart=1');
   await expect(page.getByTestId('tutorial-card')).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: 'Leave tutorial' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'OPTCG Sim' })).toBeVisible();
+  // (A tutorial begun answers Home's question.)
+  await expect(page.getByTestId('play')).toBeVisible();
 });

@@ -74,7 +74,7 @@ async function put(
 async function withPlanted(page: Page, id: string, path: (id: string) => string): Promise<void> {
   const g = planted()[id]!;
   await page.goto('./reviews');
-  await expect(page.getByRole('heading', { name: 'Reviews' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'My games' })).toBeVisible();
   await put(page, {
     games: [{ value: g }],
     summaries: [{ value: { id: g.id, meta: g.meta } }],
@@ -138,7 +138,7 @@ const SCREENS: Screen[] = [
     name: '05-meta-tiles',
     show: async (page) => {
       await page.goto('./meta');
-      await expect(page.getByRole('heading', { level: 1, name: 'Meta Explorer' })).toBeFocused();
+      await expect(page.getByRole('heading', { level: 1, name: 'Meta' })).toBeFocused();
     },
   },
   // The rest of the screens, in the order of the nav.

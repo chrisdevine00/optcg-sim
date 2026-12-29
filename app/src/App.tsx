@@ -1,19 +1,27 @@
-import { lazy, Suspense, type LazyExoticComponent, type ReactNode } from 'react';
+import {
+  createElement,
+  lazy,
+  Suspense,
+  useState,
+  type LazyExoticComponent,
+  type ReactNode,
+} from 'react';
 import { Header } from './Header.tsx';
 import { Footer } from './Footer.tsx';
 import { usePath } from './router.tsx';
+import { playPage } from './play/load.ts';
 import { Home } from './routes/Home.tsx';
 import { m9Route, type M9Page } from './routes/m9.ts';
 import { ErrorBoundary } from './shell/ErrorBoundary.tsx';
 import { NotFound } from './shell/NotFound.tsx';
 import { RouteFocus } from './shell/RouteFocus.tsx';
 import { StorageNotice } from './store/StorageNotice.tsx';
+import { StarterGate } from './decks/StarterGate.tsx';
 import { StoreGate } from './store/StoreGate.tsx';
 import { useStoreStatus } from './store/open.ts';
 import { UpdatePrompt } from './update/UpdatePrompt.tsx';
 
 const CardBrowser = lazy(() => import('./cards/CardBrowser.tsx'));
-const PlayRoute = lazy(() => import('./play/PlayRoute.tsx'));
 const DecksRoute = lazy(() => import('./decks/DecksRoute.tsx'));
 const TutorialRoute = lazy(() => import('./tutorial/TutorialRoute.tsx'));
 const SettingsRoute = lazy(() => import('./settings/SettingsRoute.tsx'));
@@ -53,6 +61,12 @@ const GATED_M9: ReadonlySet<M9Page> = new Set([
   'train-line',
 ]);
 
+/** The Play page: at once when the home screen has already fetched it. */
+function PlayPage() {
+  const [Page] = useState(() => ({ page: playPage() }));
+  return createElement(Page.page);
+}
+
 const Fallback = () => <main className="page" id="main" aria-busy="true" />;
 
 export function App() {
@@ -88,10 +102,12 @@ function Guard({
   const { epoch } = useStoreStatus();
   // The gate is outside the Suspense: its heading shows while the store opens and the chunk loads.
   const page = (
-    <Suspense fallback={<Fallback />}>
-      {children}
-      <RouteFocus path={path} />
-    </Suspense>
+    <StarterGate path={path} fallback={<Fallback />}>
+      <Suspense fallback={<Fallback />}>
+        {children}
+        <RouteFocus path={path} />
+      </Suspense>
+    </StarterGate>
   );
   return (
     <ErrorBoundary scope={name}>
@@ -121,7 +137,7 @@ function Routes({ path }: { path: string }) {
     // The board is full-screen: its rail notice is the footer equivalent (board.md §3.1, C15).
     return (
       <Guard name="play" path={path} gated>
-        <PlayRoute />
+        <PlayPage />
       </Guard>
     );
   if (path === '/watch')

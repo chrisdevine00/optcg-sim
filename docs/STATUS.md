@@ -5,6 +5,32 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
+## The official starter decks (2026-12-28, on `claude/starter-decks-1fbd05`, in a pull request with the new home)
+
+Every official English starter deck out so far, ST-01 to ST-38 (42 choices, one per Leader), as a group of its own in the lists of decks, playable by both sides (DECISIONS 2026-12-28). The lists and their sources: `docs/research/starter-decks.json`. Searching and grouping are in `app/src/decks/deck-filter.tsx`, for any list of decks.
+
+**Checked:** each deck has a Leader and 50 known cards within the copy limits, and every card plays fully; 42 Pirate games, each deck on both seats, with no error; with `main` (49b39577) and the new home merged in: CI's selection of unit tests (19,075 passed), the server's (249), and the whole browser suite at 720p (666 passed), with the starter decks at phone, iPad and desktop sizes; the friends pages (57) just before `main` was merged; Play 221.9 KB of 227. **Not checked:** a real iPad or iPhone.
+
+**Open:**
+- [ ] The owner's choice: buttons for each kind of deck in Home's lists too, or the heading alone as now.
+- [ ] Merge, once GitHub's checks pass.
+- [ ] A look on a real iPad and iPhone.
+
+## A simpler menu and a home you play from (2026-12-28, in the pull request of `claude/starter-decks-1fbd05`)
+
+Home is the face-off: your deck against the next opponent, and Play. The menu is Play, Decks and Learn, with My games and a gear. Meta and Cards are tabs of Decks; Reviews is My games (DECISIONS 2026-12-28). Design: `docs/superpowers/specs/2026-12-28-menu-and-home-design.md`; the owner approved the Figma screens the same day.
+
+**Checked:** app unit tests 2011; the browser specs at 720p and 1080p and the mat keyboard ones (what failed was corrected and run again, not the whole suite a second time); friend play, both suites; the update prompt; contrast; sizes (first load 87.4 KB of 100, Play 223.3 of 227). Looked at beside the Figma at 1440, 1211, 1180 and 820 wide.
+
+**The motion** (d1c2edaa: the rays, the sliding list, hover and press, the corner tabs) is what the owner asked for on 2026-12-28; they have not yet said whether they like the result. The starter decks were tried with it at desktop, iPad and iPhone sizes: every row fits, and picking one shows it.
+
+**Not checked:** a real iPad. The nightly iPad test "by default the mat fills the screen" (run 52306879705) was corrected on `main` after that run (0d273507); in Safari's engine here, both ways up, it passes 6 of 6.
+
+**Open:**
+- [ ] Merge, once GitHub's checks pass.
+- [x] The Linux reference pictures, made again on GitHub (run 52439003680) and read: ten screens at two sizes changed, all from the new menu and pages; the boards and the playmat still match. Reading them found the deck piles' numbers turned gray on the board by the Cards page's `.count` rule: fixed, with a test (`m4b-fix`). On phones the seam and Play stood 32 px below where the decks meet: fixed, with a test (`slice8-home`).
+- [ ] A look on a real iPad.
+
 ## The card detail by mouse, and three messages in the bar (2026-12-28, on `claude/mat-detail-only`, in a pull request)
 
 The wheel scrolls the detail of the card under the mouse, its corners can be pulled from there, and the chosen size is kept in this browser. The mat's bar says why an Event [Counter] cannot be used, that an attack already fails, and which DON!! are better returned (DECISIONS 2026-12-28).

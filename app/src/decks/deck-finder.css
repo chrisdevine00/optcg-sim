@@ -105,6 +105,36 @@
 .deck-status {
   justify-self: start;
 }
+.deck-status.plain {
+  color: var(--color-text-muted);
+}
+/* The kinds of deck: one press shows one kind. */
+.deck-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+}
+.deck-groups .opt {
+  min-height: 32px;
+}
+.deck-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-3);
+}
+.deck-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.deck-color::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dot);
+}
 .deck-row2-ctl {
   grid-column: 4;
   display: flex;
@@ -155,6 +185,14 @@
   .deck-row2 {
     grid-template-columns: 40px minmax(0, 1fr) auto;
   }
+  /* The name has the row's width; what the deck is built for and the buttons share the next line. */
+  .deck-thumb {
+    grid-row: 1 / span 2;
+    align-self: start;
+  }
+  .deck-row2-name {
+    grid-column: 2 / -1;
+  }
   .deck-built,
   .deck-status {
     grid-column: 2;
@@ -162,7 +200,7 @@
   }
   .deck-row2-ctl {
     grid-column: 3;
-    grid-row: 1;
+    grid-row: 2;
   }
 }
 

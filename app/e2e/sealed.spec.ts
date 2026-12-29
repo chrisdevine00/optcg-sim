@@ -108,10 +108,11 @@ test('open packs, build a deck, and play the first round', async ({ page }, info
 
 test('the event Leader is not offered outside a sealed event', async ({ page }) => {
   await serveArt(page);
-  // A constructed game with the event Leader is refused by the engine's deck check.
+  // An event that is not on this device: Play opens with your own deck, and the way to an event.
   await page.goto('./play?p1=sealed%3Anone%3Ar1%3Ame');
-  await expect(page.getByRole('heading', { level: 1, name: 'New game' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'play a sealed event' })).toHaveAttribute(
+  await expect(page.getByTestId('side-mine')).toHaveAttribute('data-deck', 'training:franky-base');
+  await page.getByRole('button', { name: 'Other ways to play' }).click();
+  await expect(page.getByRole('link', { name: 'Sealed event' })).toHaveAttribute(
     'href',
     /\/sealed$/,
   );

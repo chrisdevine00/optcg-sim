@@ -9,7 +9,12 @@ import { axe } from './m9-support.ts';
 
 const KEY = 'optcg.friends';
 const kept = (page: Page) => page.evaluate((k) => localStorage.getItem(k), KEY);
-const header = (page: Page) => page.getByRole('navigation').getByRole('link', { name: 'Friends' });
+/** The way there, on Home under Other ways to play. */
+const way = async (page: Page) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Other ways to play' }).click();
+  return page.getByRole('link', { name: 'Play a friend' });
+};
 
 test('without a server the page says so, and connects to nothing', async ({ page }, info) => {
   const sockets: string[] = [];
@@ -45,21 +50,21 @@ test('no Friends link before joining; after it one, until the data is deleted', 
   page,
 }) => {
   await serveArt(page);
-  await page.goto('decks');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(header(page)).toHaveCount(0);
+  await page.addInitScript(() =>
+    localStorage.setItem('optcg.welcome.v1', JSON.stringify('know-rules')),
+  );
+  await expect(await way(page)).toHaveCount(0);
 
   await page.evaluate(
     (k) => localStorage.setItem(k, JSON.stringify({ secret: 's', token: 't', name: 'Ana' })),
     KEY,
   );
-  await page.reload();
-  await expect(header(page)).toBeVisible();
+  await expect(await way(page)).toBeVisible();
 
   await page.goto('settings');
   await page.getByRole('button', { name: 'Delete all saved games' }).click();
   await expect(page.getByRole('main')).toContainText('This device also forgets your friends group');
   await page.getByRole('button', { name: 'Delete for good' }).click();
-  await expect(header(page)).toHaveCount(0);
-  expect(await kept(page)).toBeNull();
+  await expect.poll(() => kept(page)).toBeNull();
+  await expect(await way(page)).toHaveCount(0);
 });

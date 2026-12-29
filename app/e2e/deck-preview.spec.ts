@@ -1,24 +1,24 @@
 /**
  * The deck preview (owner, 2026-12-04): a deck before it is chosen, as a list or as a grid of
- * cards with the count of each, from Setup, the Decks page and a Meta guide; and deck names that
+ * cards with the count of each, from Watch, the Decks page and a Meta guide; and deck names that
  * say what a list is built for.
  */
 import { expect, test } from '@playwright/test';
 import { serveArt } from './game-support.ts';
 import { axe } from './m9-support.ts';
 
-test('Setup: a meta list is named for what it is built for, and previews as a list or a grid', async ({
+test('Watch: a meta list is named for what it is built for, and previews as a list or a grid', async ({
   page,
 }, info) => {
   await serveArt(page);
-  await page.goto('./play?p1=OP17-039-rocks%231');
-  await page.getByRole('button', { name: 'Change: Your deck' }).click();
+  await page.goto('./watch?a=OP17-039-rocks%231');
+  await page.getByRole('button', { name: 'Go through the details' }).click({ timeout: 20_000 });
   // The list picker names builds, not only events.
-  const options = page.locator('select[name="mine-list"] option');
+  const options = page.locator('select[name="a-list"] option');
   await expect(options).toHaveCount(3);
   for (const text of await options.allTextContents()) expect(text).not.toMatch(/^List \d/);
 
-  const open = page.getByRole('button', { name: /^Preview this deck \(Your deck\)/ });
+  const open = page.getByRole('button', { name: /^Preview this deck \(Side A’s deck\)/ });
   await open.click();
   const preview = page.getByRole('dialog', { name: /^Rocks\.D\.Xebec · / });
   await expect(preview.getByRole('button', { name: 'Close' }).first()).toBeFocused();
@@ -67,12 +67,13 @@ test('Setup: a meta list is named for what it is built for, and previews as a li
 test('the Decks page and a Meta guide offer the preview', async ({ page }) => {
   await serveArt(page);
   await page.goto('decks');
-  // The preview is in a row's details (slice 11).
-  await page.getByRole('button', { name: 'Details: Franky · Standard', exact: true }).click();
-  await expect(page.getByRole('button', { name: /^Preview: Franky · Standard$/ })).toBeVisible();
-  const meta = page.locator('.deck-row2[data-deck="OP17-039-rocks#1"]');
-  await meta.getByRole('button', { name: /^Details: / }).click();
-  await meta.getByRole('button', { name: /^Preview: / }).click();
+  await expect(
+    page.getByRole('button', { name: 'Preview: Franky · Standard', exact: true }),
+  ).toBeVisible();
+  await page
+    .locator('.deck-tile[data-deck="OP17-039-rocks#1"]')
+    .getByRole('button', { name: /^Preview: / })
+    .click();
   const preview = page.getByRole('dialog');
   await expect(preview.getByTestId('pv-facts')).toContainText('50 cards');
   // A meta list says how it differs from the Leader's other lists.

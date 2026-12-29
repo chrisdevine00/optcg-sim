@@ -50,7 +50,6 @@ import {
 import { setHintOutlines, useHintOutlines } from '../art/hintOutlines.ts';
 import { setPlaymatMode, usePlaymatMode } from '../art/playmatMode.ts';
 import { switchSound, useSound } from '../sound/index.ts';
-import { MainDeckSetting } from '../decks/MainDeckControls.tsx';
 import { OfflineLine } from '../shell/OfflineLine.tsx';
 import { DataSection } from './DataSection.tsx';
 import { FriendsSection } from './FriendsSection.tsx';
@@ -126,7 +125,6 @@ export default function SettingsRoute({ inGame = false }: { inGame?: boolean }) 
           <a href="#set-handson">Playing</a>
           <a href="#set-cards">Look</a>
           <a href="#set-coach">Coach</a>
-          <a href="#set-main">Main deck</a>
           <a href="#set-data">Your data</a>
           <a href="#set-about">About</a>
         </nav>
@@ -394,11 +392,6 @@ export default function SettingsRoute({ inGame = false }: { inGame?: boolean }) 
             Reset the coach to its defaults
           </button>
         </p>
-      </section>
-
-      <section aria-labelledby="set-main">
-        <h2 id="set-main">Main deck</h2>
-        <MainDeckSetting onSaid={setSaid} />
       </section>
 
       <FriendsSection />

@@ -27,6 +27,50 @@ const RESULT_WORDS = { won: 'Won against', lost: 'Lost to', draw: 'Draw with' } 
 export const resultWords = (m: GameMeta): string =>
   `${isUnfinished(m) ? 'Unfinished against' : RESULT_WORDS[m.result]} ${m.opponentLeader || otherSide(m)}`;
 
+/** "Lost", in one word, for My games. */
+export const RESULT_WORD = (m: GameMeta): 'Won' | 'Lost' | 'Draw' | 'Unfinished' =>
+  isUnfinished(m)
+    ? 'Unfinished'
+    : m.result === 'won'
+      ? 'Won'
+      : m.result === 'lost'
+        ? 'Lost'
+        : 'Draw';
+
+/** "Today", "Yesterday", "Dec 24", and the year when it is another one. */
+export function dayWords(t: number, now: number): string {
+  const day = (x: number) => new Date(x).setHours(0, 0, 0, 0);
+  const ago = Math.round((day(now) - day(t)) / 86_400_000);
+  if (ago === 0) return 'Today';
+  if (ago === 1) return 'Yesterday';
+  const other = new Date(t).getFullYear() !== new Date(now).getFullYear();
+  return new Date(t).toLocaleDateString('en-US', {
+    day: 'numeric',
+    month: 'short',
+    ...(other ? { year: 'numeric' } : {}),
+  });
+}
+
+/** "Against Linlin", or "Against Sam, Linlin" for a friend, and "Franky, 8 turns, Today". */
+export const gameLine = (m: GameMeta, now: number): { against: string; facts: string } => ({
+  against: `Against ${[m.mode === 'friend' && m.opponentName, m.opponentLeader].filter(Boolean).join(', ') || otherSide(m)}`,
+  facts: [
+    m.deckName || m.myLeader,
+    `${m.turns} ${m.turns === 1 ? 'turn' : 'turns'}`,
+    dayWords(m.endedAt, now),
+  ]
+    .filter(Boolean)
+    .join(', '),
+});
+
+/** The severe flags are the turning points; "Clean game" is said only of a game with no flag at all. */
+export function turningPoints(r: Row): string {
+  if (incomplete(r)) return 'Not analyzed yet';
+  const n = severeCount(r);
+  if (n > 0) return `${n} turning ${n === 1 ? 'point' : 'points'}`;
+  return flagsOf(r).length > 0 ? 'No turning point' : 'Clean game';
+}
+
 /** The reviewed seat's flags in a stored review. */
 export function flagsOf(r: Row): ReviewFlag[] {
   if (!r.review) return [];

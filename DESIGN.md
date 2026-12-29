@@ -330,6 +330,7 @@ Only controls look pressable; a button is the only filled pill on a screen.
 
 ### Navigation
 - Header links are plain Inter 500 in `text-muted`; hover is `text`; the current page gets a `surface-3` fill with 6px corners.
+- The menu is Play, Decks and Learn, with My games and a gear for Settings at the right. The wordmark goes Home. Nothing else goes in the menu.
 
 ### Wordmark
 - "OPTCG SIM" in the display voice at 20px, preceded by an 18px circle with a 2px straw line. This is a wordmark for a working name, not a logo.
@@ -337,14 +338,13 @@ Only controls look pressable; a button is the only filled pill on a screen.
 ### Card art
 - Card and Leader art loads at runtime and leads every screen it appears on. Numbers on art sit on opaque dark plates.
 - The repo ships three official images only: the deck card back, the DON!! card back and the DON!! card front. No other Bandai art, and no Bandai logos, ever.
-- On Home the main deck's Leader card is the art, standing in its printed LEADER zone (2px `mat-rule` outline, 12px off the card).
+- On Home the two Leader cards are the art.
 
 ### Words
 - A page intro is one line. Detail goes behind a details control (`shell/More.tsx`): a text link as the summary, muted body text, 68ch at most.
 - A tile says its name and its state; what explains it opens on request.
 
-### Deck rows
-- A deck in a list is one row: the Leader's card as a 40px thumbnail, the Leader's name, "Built for" in an outlined label (1.5px `mat-line`), one action and a round details control. Never more than two controls on a row.
+### Lists of decks and cards
 - Lists that can pass a dozen entries get a "Find" box that filters as you type, never a system dropdown.
 - In the builder a card row is a 30px thumbnail, "×n", then the name over its number.
 
@@ -366,16 +366,22 @@ Only controls look pressable; a button is the only filled pill on a screen.
 - 3.2 seconds, or until Skip, any key or a click. Under Calm and reduced motion it is the same screen, still.
 
 ### Setup
-- One flow for Play and Watch (`play/setup/SetupFlow.tsx`): the summary first (a printed zone, one line per choice with a "Change" text link, the straw start button), then numbered steps, then the summary again.
-- One column, 640px at most, centered. In a step the straw button is "Next"; the start button exists only on the summary.
-- On Home the same flow opens in a dialog over the page.
+- Watch has its own setup (`play/setup/SetupFlow.tsx`): the summary first (a printed zone, one line per choice with a "Change" text link, the straw start button), then numbered steps, then the summary again. One column, 640px at most, centered.
+- Play has no setup page: the face-off is where a game is chosen and started.
 
-### Home
-- The main deck leads: its name is the page's largest type (display voice, `clamp(2.75rem, 6.2vw, 5.25rem)`, the one place type exceeds the 32px display step), with the record under it.
-- One straw button, "Play against <next matchup>" (56px tall, 24px type). "Train this deck" is an outline pill beside it.
-- What acts on the deck without leaving the page, or leaves for a named place, is a text link under the buttons: See the list, Edit a copy, Choose another opponent, Change main deck.
-- The rest of the app is a row of printed zones along the bottom, a name each and no sentence.
-- First run shows only the welcome question, centered, until it is answered.
+### Home, the face-off
+- This deck against that deck: the screen split on the versus intro's slant, a Leader card on each side, the Leaders' names in the display voice, and one straw button, "Play", between them (`play/faceoff/`). `/play` is the same screen.
+- The rays start at the middle of each card and travel with it, turning 18° in 30 seconds. Going to a list and back takes 520 ms: the seam sweeps, the card glides, the list slides in solid. A picked deck is dealt over the last one. Calm and reduced motion: all of it is still.
+- Rows: hover lights the row, grows a bar in the side's color and lifts the card; pressed, the row gives; chosen, it keeps the bar and a tint. The outline buttons fill with the text color.
+- The bottom corners are slanted tabs in the display voice; the whole tab is the target.
+- "Change deck" and "Change opponent" are outline buttons under their Leader. The list opens on the other side, so the Leader being chosen stays large beside it. "Done" is then the one straw button.
+- A row is the Leader's card as a small thumbnail, the Leader and build, and your record with it.
+- What few people need (two on this device, a friend, sealed, Watch) sits behind "Other ways to play"; the game's options behind the opponent's list.
+- First run shows only the welcome question until it is answered.
+
+### The library
+- Decks, Meta and Cards are one place with three tabs under the menu (`decks/LibraryTabs.tsx`). The menu keeps Decks current on all three.
+- A deck is its Leader's card with "Play" and "Edit" under it. The card opens the deck.
 
 ## Do's and Don'ts
 

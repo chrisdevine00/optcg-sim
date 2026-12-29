@@ -93,9 +93,9 @@ test('every request across the app goes to the app or an art host; no cookie; st
   });
   await page.reload();
 
-  // Setup.
+  // Play.
   await page.goto('./play');
-  await expect(page.getByRole('button', { name: /start/i }).first()).toBeVisible({
+  await expect(page.getByTestId('play')).toBeVisible({
     timeout: 20_000,
   });
 

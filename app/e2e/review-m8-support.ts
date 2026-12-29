@@ -37,7 +37,7 @@ export async function axe(page: Page, info: TestInfo, name: string) {
 export async function load(page: Page, games: Planted[], then = './reviews') {
   await serveArt(page);
   await page.goto('./reviews');
-  await expect(page.getByRole('heading', { name: 'Reviews' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'My games' })).toBeVisible();
   await page.evaluate(
     (gs) =>
       new Promise<void>((resolve, reject) => {

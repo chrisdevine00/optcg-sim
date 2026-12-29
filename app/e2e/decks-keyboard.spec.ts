@@ -103,12 +103,13 @@ test.describe('the builder by keyboard', () => {
     await expect(page.getByRole('heading', { name: /^Deck list · 50 cards$/ })).toBeVisible();
     await expect(page.getByLabel('Deck checks').locator('li.fail')).toHaveCount(0);
 
-    // Saved: it survives a reload, and the list calls it ready.
+    // Saved: it survives a reload, and the list has nothing against it.
     await page.reload();
     await expect(page.getByLabel('Deck checks').locator('li.fail')).toHaveCount(0);
     await expect(page.getByLabel('Deck checks')).toContainText('50 cards (50)');
     await page.goto('./decks');
-    await expect(page.locator('.deck-card')).toContainText('Ready to play');
+    await expect(page.locator('.deck-card')).toHaveCount(1);
+    await expect(page.locator('.deck-card .deck-status')).toHaveCount(0);
     record(`m10-wp7-keystrokes-${info.project.name}`, {
       project: info.project.name,
       keystrokesToBuildLegalDeck: k.count,
@@ -242,10 +243,16 @@ test.describe('the builder by keyboard', () => {
     await axe(page, info, 'wp7-import-skipped');
     await page.keyboard.press('Escape');
     await page.goto('./play');
-    await expect(page.locator('.setup-flow')).toBeVisible();
-    // Start is enabled once the cards load, and its colors fade in: scan it settled.
-    await expect(page.locator('.setup-flow .start')).toBeEnabled();
-    await page.evaluate(() => Promise.allSettled(document.getAnimations().map((x) => x.finished)));
+    // Play is enabled once the cards load, and its colors fade in: scan it settled.
+    await expect(page.getByTestId('play')).toBeEnabled({ timeout: 20_000 });
+    await page.evaluate(() =>
+      Promise.allSettled(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+          .map((x) => x.finished),
+      ),
+    );
     await axe(page, info, 'wp7-setup', true);
   });
 });

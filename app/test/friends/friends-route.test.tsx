@@ -230,15 +230,14 @@ describe('the group', () => {
 });
 
 describe('every other page', () => {
-  it('has a Friends link on a device that joined, and otherwise is as before', () => {
+  it('is as before when it opens, on a device that joined too', () => {
     const before = renderToStaticMarkup(createElement(App));
     expect(before).not.toMatch(/friend/i);
     openLink(SECRET);
     expect(renderToStaticMarkup(createElement(App))).toBe(before);
     keepGroup(SECRET, { token: 't', name: 'Ana' });
-    const after = renderToStaticMarkup(createElement(App));
-    expect(after.replace(/<a [^>]*>Friends<\/a>/, '')).toBe(before);
-    expect(after).toContain('/friends"');
+    // The way there is on Home, under Other ways to play (e2e-friends/pages.spec.ts).
+    expect(renderToStaticMarkup(createElement(App))).toBe(before);
     // Not even with a server that is there: it is not asked.
     expect(FakeSocket.all).toHaveLength(0);
   });
@@ -280,11 +279,11 @@ describe('every other page', () => {
     keepGroup(SECRET, { token: 't', name: 'Ana' });
     expect(section(URL_)).toBe(before);
   });
-  it('the header marks the page', () => {
+  it('the menu holds no friends, joined or not', () => {
     openLink(SECRET);
     keepGroup(SECRET, { token: 't', name: 'Ana' });
     const labels = [...renderToStaticMarkup(createElement(Header)).matchAll(/>([^<]+)<\/a>/g)];
-    expect(labels.map((m) => m[1]).slice(1, 5)).toEqual(['Home', 'Play', 'Friends', 'Learn']);
+    expect(labels.map((m) => m[1]).slice(-4)).toEqual(['Play', 'Decks', 'Learn', 'My games']);
   });
 });
 
@@ -350,7 +349,7 @@ describe('the deck pick', () => {
       }),
     );
     expect(html.indexOf('Play this deck: mine')).toBeGreaterThan(0);
-    expect(html.indexOf('Your decks')).toBeLessThan(html.indexOf('Meta lists'));
+    expect(html.indexOf('Your decks')).toBeLessThan(html.indexOf('Tournament decks'));
   });
 
   it('in Sealed offers sealed decks alone, with the cards they were built from', () => {

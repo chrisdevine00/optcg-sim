@@ -84,58 +84,31 @@ test.describe('M5a-16: the midline text and the turn label never intersect', () 
   });
 });
 
-/** The setup's panel (the summary, or the step on screen). */
-async function panelWidth(page: Page) {
-  return page.evaluate(
-    () =>
-      Math.round(
-        document.querySelector<HTMLElement>('.setup-flow .setup-col')!.getBoundingClientRect()
-          .width * 10,
-      ) / 10,
-  );
-}
-
-test.describe('Setup layout', () => {
+test.describe('Play before the game', () => {
   test.beforeEach(async ({ page }) => serveArt(page));
 
-  test('the panel keeps its width whichever opponent is chosen', async ({ page }) => {
-    await page.goto('./play');
-    await expect(page.getByRole('button', { name: /Start game|Loading cards/ })).toBeVisible();
-    const summary = await panelWidth(page);
-    await page.getByRole('button', { name: 'Change: Opponent', exact: true }).click();
-    await page.getByText('About the opponents').click();
-    await page.getByLabel(/Pirate AI/).check();
-    const pirate = await panelWidth(page);
-    await page.getByLabel(/Warlord AI/).check();
-    const warlord = await panelWidth(page);
-    await page.getByLabel(/Emperor AI/).check();
-    const emperor = await panelWidth(page);
-    expect(pirate).toBe(summary);
-    expect(warlord).toBe(pirate);
-    expect(emperor).toBe(pirate);
-    // And the long line wraps inside the panel: nothing pushes the page sideways.
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
-
-  test('the page is centred with a maximum width at 1920 and fills 1280', async ({
-    page,
-  }, info) => {
-    await page.goto('./play');
-    await expect(page.locator('.setup-flow')).toBeVisible();
-    const g = await page.evaluate(() => {
-      const r = document.querySelector<HTMLElement>('.setup')!.getBoundingClientRect();
-      return { l: r.left, r: r.right, w: window.innerWidth };
-    });
-    expect(g.r - g.l).toBeLessThanOrEqual(1200 + 1);
-    if (g.w >= 1500) {
-      // Equal space on both sides (within a scrollbar): not a strip on the right.
-      expect(Math.abs(g.l - (g.w - g.r))).toBeLessThanOrEqual(20);
-      expect(g.l).toBeGreaterThan(200);
-    } else expect(g.r).toBeLessThanOrEqual(g.w);
-    await page.screenshot({ path: info.outputPath(`setup-${info.project.name}.png`) });
+  test('nothing is pushed sideways, at any size, with a list open or not', async ({ page }) => {
+    for (const [width, height] of [
+      [320, 640],
+      [820, 1180],
+      [1280, 720],
+      [1920, 1080],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto('./play');
+      await expect(page.getByTestId('play')).toBeEnabled({ timeout: 20_000 });
+      const over = () =>
+        page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+      expect(await over(), `${width}`).toBeLessThanOrEqual(0);
+      for (const name of ['Change deck', 'Change opponent']) {
+        await page.getByRole('button', { name }).click();
+        await expect(page.getByTestId('panel')).toBeVisible();
+        expect(await over(), `${width} ${name}`).toBeLessThanOrEqual(0);
+        await page.getByRole('button', { name: 'Done' }).click();
+      }
+    }
   });
 
   test('beside an invalid deck the automation line is hidden; the deck’s problems stand alone', async ({
@@ -160,6 +133,9 @@ test.describe('Setup layout', () => {
     );
     await page.goto('./play?p1=saved:five&opp=rookie');
     await expect(page.getByTestId('deck-problems-mine')).toBeVisible();
+    await page.getByRole('button', { name: 'Change opponent' }).click();
+    await page.getByRole('button', { name: 'Game options' }).click();
+    await page.getByText('What plays automatically').click();
     const auto = page.getByTestId('automation');
     await expect(auto).toContainText('The AI’s deck');
     await expect(auto).not.toContainText('Your deck');
@@ -167,25 +143,26 @@ test.describe('Setup layout', () => {
 });
 
 test.describe('a card load that fails', () => {
-  test('says "Card unavailable" with a retry, never "Unknown card", and Retry recovers', async ({
+  test('says the cards did not load, with a retry, never "Unknown card", and Retry recovers', async ({
     page,
   }) => {
     await serveArt(page);
-    // The OP-17 chunk fails once; the retry gets it.
-    let fails = 1;
+    // The OP-17 chunk fails, whoever asks for it first, until the retry.
+    let fails = true;
     await page.route(/\/OP-17[^/]*\.js(\?.*)?$/, (route) => {
-      if (fails-- > 0) return route.abort('failed');
+      if (fails) return route.abort('failed');
       return route.continue();
     });
     await page.goto('./play?p1=OP17-039&opp=rookie');
     const un = page.getByTestId('deck-unavailable-mine');
     await expect(un).toBeVisible({ timeout: 20_000 });
-    await expect(un).toContainText('Card unavailable (OP17-');
+    await expect(un).toContainText('The cards did not load.');
     await expect(page.locator('body')).not.toContainText('Unknown card');
-    await expect(page.getByRole('button', { name: 'Start game' })).toBeDisabled();
-    await un.getByRole('button', { name: 'Retry' }).click();
+    await expect(page.getByTestId('play')).toBeDisabled();
+    fails = false;
+    await page.getByTestId('side-mine').getByRole('button', { name: 'Retry' }).click();
     await expect(un).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Start game' })).toBeEnabled({ timeout: 20_000 });
+    await expect(page.getByTestId('play')).toBeEnabled({ timeout: 20_000 });
   });
 });
 
