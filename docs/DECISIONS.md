@@ -2,6 +2,16 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-29 — A Leader's version is picked on Home (owner)
+
+- **Context:** the owner wants to change the versions of the Leader cards easily. It took a card's details under Decks, Cards ("Use everywhere"), or the deck builder ("Use in this deck").
+- **Decision:** while a side is being changed, its Leader's printings stand under the large card, for both players; one press deals the card in that art (`play/faceoff/Versions.tsx`). The place of the row is held for a Leader with one printing, so the card does not move between decks.
+- **Decision, where a choice is kept:** with the deck, for a deck of your own; everywhere, for a ready-made list, which cannot keep one. `saveDeckArt` leaves the deck's date alone, so the deck does not jump to the top of the open list.
+- **No row for a sealed deck:** it wears the printings its packs held.
+- **Known limit:** a game keeps one printing per card number, so two sides with the same Leader share one, yours first.
+- **Fixed with it:** the bar beside a list row and the corner tabs were to move and snapped instead: a pseudo-element inside `:is()` matches nothing.
+- **Rejected:** a separate page or a dialog for the art (the card is already large here).
+
 ## 2026-12-29 — An empty pile on the mat has no padding (owner)
 
 - **Context:** the general `.empty` rule (`app.css`) gives 32 px of padding, so an empty pile could not be narrower than 64 px. At 375 x 553 the piles are 55 px wide: an empty Trash ran 2 px past the screen's edge, and an empty Stage was wider than its place. The owner had asked for no change to the mat, and said yes to this one.

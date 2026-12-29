@@ -13,15 +13,14 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
-import type { Card } from '@optcg/cards';
-import { CardFace } from '../../art/index.ts';
+import type { Artwork, Card } from '@optcg/cards';
+import { artworkIn, CardFace, useDefaultArts } from '../../art/index.ts';
 import { usePlaymatMode } from '../../art/playmatMode.ts';
-import { DeckArt } from '../../decks/DeckArt.tsx';
 import { DEFAULT_MAIN } from '../../decks/mainDeck.ts';
 import { getHome, pickDeck, pickOpponent, pickTier } from '../../decks/homeDeck.ts';
 import { inStandard } from '../../decks/legality.ts';
 import { isStarterDeck } from '../../decks/starter.ts';
-import { savedDecks, subscribeDecks } from '../../decks/store.ts';
+import { savedDeck, savedDecks, subscribeDecks } from '../../decks/store.ts';
 import { hasJoined, subscribeGroup } from '../../friends/membership.ts';
 import { Link } from '../../router.tsx';
 import { focusLateHeading } from '../../shell/RouteFocus.tsx';
@@ -45,6 +44,7 @@ import { fly, look, settle } from './fly.ts';
 import { deckWords, homeLine, kaido, opening, rivalName, suggestOpponent } from './model.ts';
 import { DeckPanel, OptionsPanel, type Options } from './Panel.tsx';
 import { usePanel } from './usePanel.ts';
+import { Versions } from './Versions.tsx';
 import './faceoff.css';
 
 type Loaded = { key: string; cards: ReadonlyMap<string, Card>; unavailable: ReadonlySet<string> };
@@ -243,6 +243,7 @@ export function FaceOff({
             : undefined
         }
         check={checks[k]}
+        changing={changing === seat}
         onRetry={() => setAttempt((n) => n + 1)}
       >
         {changing === seat ? (
@@ -400,6 +401,7 @@ function Side({
   build,
   note,
   check,
+  changing,
   onRetry,
   children,
 }: {
@@ -413,11 +415,14 @@ function Side({
   /** A plain fact about the deck, no problem with it. */
   note: string | undefined;
   check: { unavailable: string[]; problems: string[] };
+  changing: boolean;
   onRetry: () => void;
   children: ReactNode;
 }) {
   const longest = Math.max(...name.split(/[\s]+/).map((w) => w.length), 1);
   const more = check.problems.length - 1;
+  useDefaultArts(); // (A choice made here, or in another tab, is drawn at once.)
+  const art = deck && leader ? artworkIn(leader, savedDeck(deck.id)?.art ?? {}) : undefined;
   return (
     <section
       className={`fo-side ${seat}`}
@@ -425,7 +430,7 @@ function Side({
       data-testid={`side-${seat}`}
       data-deck={deck?.id}
     >
-      <Spot id={deck?.id} leader={leader} failed={check.unavailable.length > 0} />
+      <Spot id={deck?.id} leader={leader} art={art} failed={check.unavailable.length > 0} />
       <div className="fo-words">
         <p className="fo-who">{who}</p>
         <p
@@ -463,44 +468,47 @@ function Side({
           {children}
         </div>
       </div>
+      {changing && <Versions deck={deck} leader={leader} shown={art} />}
     </section>
   );
 }
 
 /**
  * The Leader's card on its rays, which are drawn from the middle of the card and go where it goes.
- * Another deck: its card is dealt over the last one, and the rays take a short turn.
+ * Another deck, or another printing: that card is dealt over the last one, and the rays take a
+ * short turn.
  */
 function Spot({
   id,
   leader,
+  art,
   failed,
 }: {
   id: string | undefined;
   leader: Card | undefined;
+  art: Artwork | undefined;
   failed: boolean;
 }) {
-  type Dealt = { id: string; leader: Card };
+  type Dealt = { id: string; leader: Card; art: Artwork | undefined };
   const [dealt, setDealt] = useState<{ now?: Dealt; last?: Dealt; turns: number }>({ turns: 0 });
   // The last card stays until the next one is here to be dealt.
   if (failed && dealt.now) setDealt({ turns: dealt.turns });
-  else if (id && leader && !failed && (dealt.now?.id !== id || dealt.now.leader !== leader))
-    setDealt(
-      dealt.now && dealt.now.id !== id
-        ? { now: { id, leader }, last: dealt.now, turns: dealt.turns + 1 }
-        : { ...dealt, now: { id, leader } },
-    );
+  else if (id && leader && !failed) {
+    const { now } = dealt;
+    const other = now && (now.id !== id || now.art?.artworkId !== art?.artworkId);
+    const next = { id, leader, art };
+    if (other) setDealt({ now: next, last: now, turns: dealt.turns + 1 });
+    else if (now?.leader !== leader) setDealt({ ...dealt, now: next });
+  }
   const face = (d: Dealt, last = false) => (
     <span
-      key={d.id}
+      key={`${d.id}|${d.art?.artworkId}`}
       className="fo-card"
       data-last={last || undefined}
       data-dealt={(!last && dealt.turns > 0) || undefined}
     >
-      <DeckArt id={d.id}>
-        {/* (The page's own picture: asked for ahead of the list's.) */}
-        <CardFace card={d.leader} plates={false} onShown={noop} />
-      </DeckArt>
+      {/* (The page's own picture: asked for ahead of the list's.) */}
+      <CardFace card={d.leader} artwork={d.art} plates={false} onShown={noop} />
     </span>
   );
   return (

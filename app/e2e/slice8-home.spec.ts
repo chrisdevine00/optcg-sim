@@ -12,9 +12,9 @@ const answered = (page: Page) =>
     if (!localStorage.getItem('optcg.welcome.v1'))
       localStorage.setItem('optcg.welcome.v1', JSON.stringify('know-rules'));
   });
-/** axe, once what fades in has done so: a color halfway is nobody's to read. */
-const axe = async (page: Page, info: TestInfo, name: string) => {
-  await page.evaluate(() =>
+/** Every movement that ends has ended. */
+const settled = (page: Page) =>
+  page.evaluate(() =>
     Promise.all(
       document
         .getAnimations()
@@ -22,6 +22,9 @@ const axe = async (page: Page, info: TestInfo, name: string) => {
         .map((a) => a.finished.catch(() => null)),
     ).then(() => null),
   );
+/** axe, once what fades in has done so: a color halfway is nobody's to read. */
+const axe = async (page: Page, info: TestInfo, name: string) => {
+  await settled(page);
   await scan(page, info, name);
 };
 const mine = (page: Page) => page.getByTestId('side-mine');
@@ -141,6 +144,74 @@ test('a favorite leads the list of decks', async ({ page }) => {
   const favorites = page.locator('.fo-group').first().locator('.fo-row');
   await expect(favorites).toHaveCount(2);
   await expect(favorites.last()).toHaveAttribute('data-deck', 'OP17-039-rocks#1');
+});
+
+test('a Leader’s version is picked under its card, and Home, the list and the game show it', async ({
+  page,
+}, info) => {
+  await answered(page);
+  await page.goto('./');
+  await expect(play(page)).toBeEnabled({ timeout: 20_000 });
+  await expect(page.getByRole('radiogroup', { name: /^Art of / })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Change deck' }).click();
+  const versions = page.getByRole('radiogroup', { name: 'Art of Franky' });
+  await expect(versions.getByRole('radio')).toHaveCount(2);
+  await expect(versions.getByRole('radio').first()).toBeChecked();
+  const alt = /OP18-021_p1/;
+  const card = mine(page).locator('.fo-card:not([data-last]) img');
+  await expect(card).not.toHaveAttribute('src', alt);
+  await versions.locator('label').nth(1).click();
+  await expect(versions.getByRole('radio', { name: /^Alternate Art/ })).toBeChecked();
+  await expect(card).toHaveAttribute('src', alt);
+  await expect(row(page, 'training:franky-base').first().locator('img')).toHaveAttribute(
+    'src',
+    alt,
+  );
+  await axe(page, info, 'home-versions');
+  // By keyboard, and back.
+  await versions.getByRole('radio').nth(1).press('ArrowLeft');
+  await expect(card).not.toHaveAttribute('src', alt);
+  await versions.getByRole('radio').first().press('ArrowRight');
+  await expect(card).toHaveAttribute('src', alt);
+  // The list is still open after a reload.
+  await page.reload();
+  await expect(card).toHaveAttribute('src', alt, { timeout: 20_000 });
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(play(page)).toBeEnabled({ timeout: 20_000 });
+  await expect(card).toHaveAttribute('src', alt);
+  await play(page).click();
+  await expect(page.locator('#decision')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('.board img[src*="OP18-021_p1"]').first()).toBeAttached();
+});
+
+test('the card stays put from a Leader with versions to one without', async ({ page }) => {
+  await answered(page);
+  await page.goto('./');
+  await expect(play(page)).toBeEnabled({ timeout: 20_000 });
+  await page.getByRole('button', { name: 'Change deck' }).click();
+  await settled(page);
+  const spot = () => mine(page).locator('.fo-spot').boundingBox();
+  const versions = mine(page).locator('.fo-versions label');
+  await expect(versions).toHaveCount(2);
+  const before = await spot();
+  let found = false;
+  for (const id of await page
+    .locator('.fo-row[data-deck^="starter:"]')
+    .evaluateAll((rows) => rows.map((r) => (r as HTMLElement).dataset.deck!))) {
+    await row(page, id).first().click();
+    await expect(mine(page)).toHaveAttribute('data-deck', id);
+    await expect(play(page).or(page.getByRole('button', { name: 'Done' }))).toBeVisible();
+    await expect(mine(page).locator('.fo-card:not([data-last]) .face')).toBeVisible();
+    if ((await versions.count()) === 0) {
+      found = true;
+      break;
+    }
+  }
+  expect(found).toBe(true);
+  const after = await spot();
+  expect(Math.abs(after!.x - before!.x)).toBeLessThan(1);
+  expect(Math.abs(after!.y - before!.y)).toBeLessThan(1);
+  expect(Math.abs(after!.width - before!.width)).toBeLessThan(1);
 });
 
 test('other ways to play: two on this device, sealed, watch', async ({ page }, info) => {

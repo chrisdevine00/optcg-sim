@@ -19,7 +19,19 @@
 - [ ] Cloudflare for friend play, then a test game.
 - [ ] The two scheduled sessions for card releases, and which sites they may read.
 - [ ] A try on a real iPhone and iPad: home, starter decks, training, quick taps after a drag.
-- [ ] Whether they like the home's motion (d1c2edaa).
+- [x] Whether they like the home's motion (d1c2edaa): "Looks good" (2026-12-29).
+
+## A Leader's version on Home (2026-12-29, on `claude/leader-versions`, not pushed)
+
+While a side is being changed, its Leader's printings are under the large card (DECISIONS 2026-12-29). Also fixed: the bar beside a list row and the corner tabs now move, as they were meant to.
+
+**Checked:** types, lint, contrast, sizes (first load 88.2 KB of 100, Play 220.9 of 227); the app's unit tests (2,114); Home's browser tests at 720p and 1080p, and the setup, deck keyboard and leaving tests at 720p. Looked at from 320 x 640 to 1920 x 1080, with two, three and six versions.
+
+**Not checked:** a real iPhone or iPad, the full browser suite, the reference pictures.
+
+**Open:**
+- [ ] The owner's look, then their yes to push.
+- [ ] Two sides with the same Leader share one version in a game: a game keeps one per card number.
 
 ## Drills, during a run (2026-12-29, merged as pull request 29)
 
