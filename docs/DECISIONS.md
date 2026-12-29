@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-29 — Two bugs of slow devices, found by a failed run on `main`
+
+- **Context:** CI run 52608134578 failed twice on code whose pull request had passed. Both tests were right: the app had two older bugs that show on a slow computer.
+- **"Reload to update":** the browser starts a waiting service worker only when the old one has no request left to answer, so slow card pictures held the update (no reload in 25 s with pictures that never came). **Decision:** the page tells the old worker to `let-go`; it aborts its picture downloads and takes no more. A worker from before this change does not know the message, so the page also reloads by itself after 2 s.
+- **Counter drill:** the focus was kept off "Take the hit" for 200 ms by the clock; with the processor six times slower the bar took it later and kept it. **Decision:** no clock. The question takes the focus back when the bar takes it, once, and stops at the player's first key or press.
+- **Rejected:** longer waits in the tests, which would have hidden both.
+
 ## 2026-12-29 — An empty pile on the mat has no padding (owner)
 
 - **Context:** the general `.empty` rule (`app.css`) gives 32 px of padding, so an empty pile could not be narrower than 64 px. At 375 x 553 the piles are 55 px wide: an empty Trash ran 2 px past the screen's edge, and an empty Stage was wider than its place. The owner had asked for no change to the mat, and said yes to this one.

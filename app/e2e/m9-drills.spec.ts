@@ -144,6 +144,28 @@ test('DON!!: choose a line, one best and one worse, then the board', async ({ pa
   await axe(page, info, 'don-summary');
 });
 
+test('counter or take it, on a slow computer: the focus stays off the answers', async ({
+  page,
+}) => {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+  await page.addInitScript(() => {
+    const taken: string[] = [];
+    Object.assign(window, { taken });
+    document.addEventListener('focusin', (e) => taken.push((e.target as Element).id));
+  });
+  await page.goto('drills/counter/run?source=bank&count=10&sid=e2e-c1');
+  await expect(page.getByTestId('drill-slot')).toBeVisible({ timeout: 60_000 });
+  // The bar has had its turn with the focus, and the question has it back.
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { taken: string[] }).taken))
+    .toContain('take-hit');
+  await expect(page.locator('#drill-prompt')).toBeFocused();
+  // It is the player's to move from there.
+  await page.locator('#take-hit').focus();
+  await expect(page.locator('#take-hit')).toBeFocused();
+});
+
 test('counter or take it: the defence on the board, one answer right and one wrong', async ({
   page,
 }, info) => {
