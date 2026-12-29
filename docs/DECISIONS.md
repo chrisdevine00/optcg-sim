@@ -11,6 +11,7 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 - **Decision, Reviews is My games:** the last games with their turning points, what to work on, and links to every game and to progress. `/reviews?all=1` is the old table, and `/progress` is unchanged.
 - **Decision, Friends:** no menu item; a device that joined a group finds "Play a friend" under Other ways to play.
 - **Decision, size:** the face-off and the game's opening load on their own, to keep the Play route under its 227 KB cap.
+- **Decision, movement (owner's edits):** the rays belong to the card: they start at its middle, go where it goes and turn slowly. Opening a list, the seam sweeps, the card glides and the list slides over the deck that leaves; a picked deck is dealt in. Hover and press fill the rows and buttons; the corner links are tabs cut on the seam's slant. The rays are only as large as the screen needs and are never scaled: drawn larger, they stalled the first opening by 220 ms on a Retina screen.
 - **Dropped:** sort, color filter and arrow keys among Meta's tiles (it is a table of 14 rows now), and Home's row of links.
 - **Rejected:** B alone (the matchup is not the picture), C (a row of decks under each side: busier, and it shows only a handful).
 

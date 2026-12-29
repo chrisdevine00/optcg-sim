@@ -13,7 +13,7 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  overflow: hidden;
+  overflow: clip;
 }
 .fo p {
   margin: 0;
@@ -21,6 +21,7 @@
 /* ---------- One side ---------- */
 .fo-side {
   position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -32,34 +33,44 @@
 .fo-side.mine {
   --ray: color-mix(in srgb, var(--color-accent) 12%, var(--color-mat));
   --who: var(--color-accent-text);
+  --floor: var(--color-mat);
+  background: var(--floor);
 }
 .fo-side.theirs {
   --ray: color-mix(in srgb, var(--color-opponent) 13%, var(--color-bg));
   --who: var(--color-opponent-text);
-}
-/* Rays from behind the card. The two sides meet on a slant, so each reaches past its half. */
-.fo-side::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-conic-gradient(
-      from 0deg at var(--ray-x, 50%) var(--ray-y, 42%),
-      var(--ray) 0 9deg,
-      transparent 9deg 18deg
-    )
-    var(--floor);
-}
-.fo-side.mine::before {
-  --floor: var(--color-mat);
-  --ray-x: calc(50% - var(--slant) / 2);
-  right: calc(var(--slant) * -1);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 2 * var(--slant)) 100%, 0 100%);
-}
-.fo-side.theirs::before {
   --floor: var(--color-bg);
-  --ray-x: calc(50% + var(--slant) / 2);
-  left: calc(var(--slant) * -1);
-  clip-path: polygon(calc(2 * var(--slant)) 0, 100% 0, 100% 100%, 0 100%);
+  background: var(--floor);
+}
+/* Two sides meet on a slant, so each is painted past its half. What is on the side stays inside. */
+.fo-side.mine {
+  clip-path: polygon(0 0, calc(100% + var(--slant)) 0, calc(100% - var(--slant)) 100%, 0 100%);
+}
+.fo-side.theirs {
+  clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, calc(var(--slant) * -1) 100%);
+}
+/* The rays come from the middle of the card, wherever the card is, and reach every corner. */
+.fo-spot {
+  flex: none;
+  display: grid;
+}
+.fo-rays,
+.fo-rays i {
+  position: absolute;
+  border-radius: 50%;
+}
+.fo-rays {
+  --reach: hypot(50vw, 68dvh);
+  inset: calc(50% - var(--reach));
+  z-index: -1;
+  rotate: calc(var(--turns) * var(--turn, 16deg));
+}
+.theirs .fo-rays {
+  --turn: -16deg;
+}
+.fo-rays i {
+  inset: 0;
+  background: repeating-conic-gradient(var(--ray) 0 9deg, var(--floor) 9deg 18deg);
 }
 .fo-side > * {
   position: relative;
@@ -67,7 +78,7 @@
 .fo-line {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   pointer-events: none;
   background: var(--color-text);
   clip-path: polygon(
@@ -78,7 +89,8 @@
   );
 }
 .fo-card {
-  flex: none;
+  position: relative;
+  grid-area: 1 / 1;
   width: var(--card-w);
   aspect-ratio: 63 / 88;
   border-radius: 4.5% / 3.2%;
@@ -186,7 +198,7 @@
 }
 .fo .fo-note {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   top: var(--space-3);
   left: 50%;
   transform: translateX(-50%);
@@ -204,26 +216,28 @@
   visibility: hidden;
 }
 
-/* ---------- The bottom line ---------- */
+@media (min-aspect-ratio: 2/1) {
+  .fo-rays {
+    --reach: hypot(62vw, 68dvh);
+  }
+}
+
+/* ---------- The bottom corners: tabs cut on the seam's slant ---------- */
 .fo-foot {
   position: absolute;
-  z-index: 2;
-  inset: auto var(--space-6) var(--space-3);
+  z-index: 4;
+  inset: auto 0 0;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-4);
-  color: var(--color-text-muted);
   pointer-events: none;
 }
 .fo-foot > * {
   pointer-events: auto;
 }
-.fo-foot-line p {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: var(--space-2);
+.fo-foot .offline-line {
+  padding: 0 var(--space-6) var(--space-2);
 }
 .fo a:not(.btn),
 .fo .linklike {
@@ -233,30 +247,79 @@
   color: var(--color-text);
   text-underline-offset: 4px;
 }
+/* (The plate is behind the words, so a focus ring is not cut with it.) */
+.fo-tab {
+  --cut: 18px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+  min-height: 56px;
+  padding: 0 calc(var(--space-6) + var(--cut)) 0 var(--space-6);
+  color: var(--color-text-muted);
+}
+.fo-tab::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--color-surface-3);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
+}
+.fo .fo-tab > a,
+.fo-ways-btn,
+.fo-panel-foot > *,
+.fo-more summary {
+  font: italic var(--weight-display) 22px/1.1 var(--font-display);
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.fo .fo-tab > a {
+  min-height: 56px;
+}
+/* The whole tab is the link. */
+.fo .fo-tab > a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.fo-tab:is(:hover, :has(a:hover), [aria-expanded='true']) {
+  color: var(--color-bg);
+}
+.fo-tab:is(:hover, [aria-expanded='true'])::before {
+  background: var(--color-text);
+}
+.fo .fo-tab:hover > a {
+  color: inherit;
+}
+.fo-tab:active::before {
+  background: var(--color-text-muted);
+}
 .fo-ways {
   position: relative;
   margin-left: auto;
 }
 .fo-ways-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 32px;
-  padding: 0;
+  margin-left: auto;
+  padding: 0 var(--space-6) 0 calc(var(--space-6) + var(--cut));
   border: 0;
   background: none;
   color: var(--color-text);
-  font: inherit;
   white-space: nowrap;
   cursor: pointer;
 }
+.fo-ways-btn::before {
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%);
+}
 .fo-ways-btn svg,
 .fo-back svg {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.5;
+  stroke-width: 2;
 }
 .fo-ways-btn[aria-expanded='true'] svg {
   transform: rotate(180deg);
@@ -264,32 +327,37 @@
 .fo-ways ul {
   position: absolute;
   right: 0;
-  bottom: calc(100% + 8px);
-  min-width: 220px;
+  bottom: 100%;
+  width: max(100%, 300px);
   margin: 0;
-  padding: var(--space-2);
+  padding: var(--space-2) 0;
   list-style: none;
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-3);
-  background: var(--color-bg);
+  border-radius: var(--radius-3) 0 0;
+  background: var(--color-surface-2);
   box-shadow: var(--elev-3);
 }
 .fo .fo-ways :is(li a, li button) {
+  position: relative;
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: var(--target-comfort);
-  padding: 0 var(--space-3);
+  min-height: 56px;
+  padding: 0 var(--space-6);
   border: 0;
-  border-radius: var(--radius-2);
   background: none;
   color: var(--color-text);
-  font: inherit;
+  font: italic var(--weight-display) 24px/1.1 var(--font-display);
+  text-align: left;
+  text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
 }
-.fo-ways :is(li a, li button):hover {
-  background: var(--color-surface-3);
+.fo .fo-ways :is(li a, li button):is(:hover, :focus-visible) {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+.fo .fo-ways :is(li a, li button):active {
+  background: var(--color-text-muted);
 }
 
 /* ---------- Changing: that side grows, the other becomes the list ---------- */
@@ -313,11 +381,8 @@
   padding: var(--space-6) clamp(24px, 4.4vw, 72px);
   text-align: left;
 }
-.fo[data-changing] .fo-side::before {
-  --ray-x: 50%;
-  --ray-y: 50%;
-  inset: 0;
-  clip-path: none;
+.fo[data-changing] .fo-side {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
 }
 .fo[data-changing] .fo-side.theirs {
   flex-direction: row-reverse;
@@ -338,6 +403,8 @@
 }
 
 .fo-panel {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -429,11 +496,78 @@
   border-radius: 10px;
   cursor: pointer;
 }
-.fo-row:hover {
-  background: var(--color-surface-2);
+/* Under the pointer the row lights up, a bar in the side's color grows and its card is picked up;
+   pressed, it gives; chosen, the bar stays. */
+.fo-row::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 5px;
+  border-radius: 3px;
+  background: var(--seat);
+  transform: scaleY(0);
+}
+.fo-panel {
+  --seat: var(--color-accent);
+}
+.fo[data-changing='theirs'] .fo-panel {
+  --seat: var(--color-opponent);
+}
+@media (hover: hover) {
+  .fo-row:hover {
+    background: var(--color-surface-3);
+  }
+  .fo-row:hover::before {
+    transform: scaleY(0.55);
+  }
+  .fo-row:hover .fo-thumb {
+    transform: scale(1.1) rotate(-4deg);
+    box-shadow: 0 8px 18px var(--c-black-60);
+  }
+  .fo-row:hover .fo-row-text {
+    transform: translateX(6px);
+  }
+  .fo-row:hover :is(.fo-row-words span, .fo-row-rec:not(.issue)) {
+    color: var(--color-text);
+  }
+  .fo-seg label:hover input:not(:checked) + span {
+    background: var(--color-surface-3);
+    color: var(--color-text);
+  }
 }
 .fo-row:has(input:checked) {
-  background: var(--color-surface-3);
+  background: color-mix(in srgb, var(--seat) 20%, var(--color-surface-2));
+}
+.fo-row:has(input:checked)::before {
+  transform: none;
+}
+.fo-row:active {
+  background: color-mix(in srgb, var(--seat) 34%, var(--color-surface-2));
+}
+.fo-seg label:active span {
+  background: var(--color-text-muted);
+  color: var(--color-bg);
+}
+/* Change deck and Change opponent: filled in under the pointer, and the card answers. */
+@media (hover: hover) {
+  .fo .fo-actions .btn:not(.primary):hover {
+    border-color: var(--color-text);
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+  .fo-side:has(.fo-actions .btn:not(.primary):hover) .fo-card {
+    transform: translateY(-8px) rotate(-1.5deg);
+  }
+  .fo-side.theirs:has(.fo-actions .btn:not(.primary):hover) .fo-card {
+    transform: translateY(-8px) rotate(1.5deg);
+  }
+}
+.fo .fo-actions .btn:not(.primary):active {
+  border-color: var(--color-text-muted);
+  background: var(--color-text-muted);
+  color: var(--color-bg);
 }
 .fo-thumb {
   flex: none;
@@ -493,6 +627,19 @@
   flex-wrap: wrap;
   gap: 0 var(--space-6);
   padding-top: var(--space-2);
+}
+.fo .fo-panel-foot > * {
+  min-height: var(--target-comfort);
+  text-decoration: none;
+}
+.fo :is(.fo-panel-foot > *, .fo-more summary, .fo-back):hover {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+.fo :is(.fo-panel-foot > *, .fo-more summary, .fo-back):active {
+  color: var(--color-text-muted);
 }
 
 /* ---------- Game options ---------- */
@@ -567,9 +714,7 @@
 .fo-more summary {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  min-height: var(--target-comfort);
   cursor: pointer;
 }
 .fo-more ul {
@@ -631,19 +776,14 @@
     --name: min(84px, 10vw, 98vw / var(--len, 8));
     font-size: max(24px, var(--name));
   }
-  .fo-side.mine::before {
-    --ray-x: 28%;
-    --ray-y: 45%;
-    right: 0;
-    bottom: calc(var(--slant) * -1);
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2 * var(--slant)), 0 100%);
+  .fo-side.mine {
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--slant)), 0 calc(100% + var(--slant)));
   }
-  .fo-side.theirs::before {
-    --ray-x: 72%;
-    --ray-y: 50%;
-    left: 0;
-    top: calc(var(--slant) * -1);
-    clip-path: polygon(0 calc(2 * var(--slant)), 100% 0, 100% 100%, 0 100%);
+  .fo-side.theirs {
+    clip-path: polygon(0 var(--slant), 100% calc(var(--slant) * -1), 100% 100%, 0 100%);
+  }
+  .fo-rays {
+    --reach: hypot(82vw, 46dvh);
   }
   .fo-line {
     clip-path: polygon(
@@ -706,7 +846,7 @@
     position: static;
     grid-column: 1;
     flex-wrap: wrap;
-    padding: var(--space-3) var(--space-4);
+    gap: 0;
     background: var(--color-bg);
   }
   .fo-stage {
@@ -732,14 +872,81 @@
 }
 
 /* ---------- Movement ---------- */
-.fx .fo[data-changing='mine'] .fo-panel {
-  animation: fo-from-right 320ms var(--ease-enter) both;
+/* (From the face-off to a list and back is fly.ts.) */
+.fo-gone {
+  position: fixed;
+  overflow: clip;
+  background: none;
+  pointer-events: none;
 }
-.fx .fo[data-changing='theirs'] .fo-panel {
-  animation: fo-from-left 320ms var(--ease-enter) both;
+.fo-card[data-last] {
+  visibility: hidden;
 }
-.fx .fo[data-changing] .fo-card {
-  animation: fo-grow 320ms var(--ease-enter) both;
+.fx .fo-rays {
+  transition: rotate 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.fx .fo-rays i {
+  animation: fo-turn 30s linear infinite;
+}
+.fx .theirs .fo-rays i {
+  animation-direction: reverse;
+}
+.fx .fo-card {
+  transition: transform var(--dur-base) var(--ease-enter);
+}
+/* Dealt from the list's side; the last card goes out the other way, under it. */
+.fx .fo-card[data-dealt] {
+  animation: fo-deal 420ms cubic-bezier(0.2, 1.2, 0.35, 1) backwards;
+}
+.fx .fo-card[data-last] {
+  animation: fo-out 260ms var(--ease-exit) forwards;
+}
+.fo-spot .face-art img {
+  transition: none;
+}
+/* It is dealt with its picture on: the last card stays for that, half a second at most. */
+.fx .fo-card[data-dealt]:has(.face[data-art='loading']) {
+  animation: fo-wait 500ms backwards;
+}
+.fx .fo-card[data-last]:has(+ .fo-card .face[data-art='loading']) {
+  visibility: visible;
+  animation: none;
+}
+.mine {
+  --from: 1;
+}
+.theirs {
+  --from: -1;
+}
+.fx .fo[data-changing] .fo-name {
+  animation: fo-say 300ms var(--ease-enter) backwards;
+}
+.fx :is(.fo-row, .fo-row::before, .fo-thumb, .fo-row-text, .fo-seg span, .fo-tab::before) {
+  transition:
+    transform 160ms var(--ease-enter),
+    background-color var(--dur-fast) var(--ease-enter);
+}
+.fx .fo-row:active {
+  transform: scale(0.975);
+  transition-duration: 40ms;
+}
+.fx .fo-seg label:active span {
+  transform: scale(0.95);
+}
+.fx .fo-tab:hover svg {
+  transform: translateY(-3px);
+}
+.fx .fo-ways-btn[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.fx .fo-tab svg {
+  transition: transform 160ms var(--ease-enter);
+}
+.fx .fo-ways ul {
+  animation: fo-up 200ms var(--ease-enter);
+}
+.fx .fo-panel.options > :not(.fo-back) {
+  animation: fo-say 260ms var(--ease-enter);
 }
 .fx .fo-plate.vs {
   animation: fo-slam 420ms var(--ease-pop) both;
@@ -753,21 +960,44 @@
 .fx .fo-plate:not(:disabled, .vs):active {
   transform: rotate(-6deg) scale(0.97);
 }
-@keyframes fo-from-right {
+@keyframes fo-turn {
+  to {
+    transform: rotate(18deg);
+  }
+}
+@keyframes fo-deal {
   from {
-    transform: translateX(40%);
+    transform: translateX(calc(var(--from) * 70%)) rotate(calc(var(--from) * 14deg)) scale(0.9);
+  }
+}
+@keyframes fo-wait {
+  from,
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes fo-out {
+  from {
+    visibility: visible;
+  }
+  to {
+    visibility: visible;
+    transform: translateX(calc(var(--from) * -30%)) rotate(calc(var(--from) * -8deg)) scale(0.9);
     opacity: 0;
   }
 }
-@keyframes fo-from-left {
+@keyframes fo-say {
   from {
-    transform: translateX(-40%);
-    opacity: 0;
+    transform: translateX(calc(var(--from, 1) * 28px));
   }
 }
-@keyframes fo-grow {
+@keyframes fo-up {
   from {
-    transform: scale(0.75);
+    transform: translateY(24px);
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
   }
 }
 @keyframes fo-slam {
