@@ -9,7 +9,7 @@
 
 Every official English starter deck out so far, ST-01 to ST-38 (42 choices, one per Leader), as a group of its own in the lists of decks, playable by both sides (DECISIONS 2026-12-28). The lists and their sources: `docs/research/starter-decks.json`. Searching and grouping are in `app/src/decks/deck-filter.tsx`, for any list of decks.
 
-**Checked:** each deck has a Leader and 50 known cards within the copy limits, and every card plays fully; 42 Pirate games, each deck on both seats, with no error; CI's selection of unit tests (19,036 passed, and the one that failed, a missing name in the bundle table, passes since); the deck, setup, watch, training and friends page browser specs at 720p, with the starter decks at phone, iPad and desktop sizes. **Not checked:** a real iPad or iPhone.
+**Checked:** each deck has a Leader and 50 known cards within the copy limits, and every card plays fully; 42 Pirate games, each deck on both seats, with no error; with `main` (49b39577) and the new home merged in: CI's selection of unit tests (19,075 passed), the server's (249), and the whole browser suite at 720p (666 passed), with the starter decks at phone, iPad and desktop sizes; the friends pages (57) just before `main` was merged; Play 221.9 KB of 227. **Not checked:** a real iPad or iPhone.
 
 **Open:**
 - [ ] The owner's choice: buttons for each kind of deck in Home's lists too, or the heading alone as now.
