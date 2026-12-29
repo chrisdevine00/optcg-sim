@@ -95,10 +95,11 @@ export function answerFor(
     return finish(
       right,
       [
-        ...(chose === null ? [] : [`You chose ${keepWord(!chose)}.`]),
+        ...(chose === null || right ? [] : [`You chose ${keepWord(!chose)}.`]),
         `The guide says ${keepWord(keep)}.`,
       ],
-      ex,
+      // Its line is that one word again.
+      { ...ex, line: [] },
       'guide',
       name,
       basis,

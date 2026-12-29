@@ -9,6 +9,7 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 - **Decision, the time allowed:** the menu and Pause are behind "Look closer". The clock itself is always in sight in a timed run (where the guide has only one line, "Look closer" shows it).
 - **Decision, ten or more boards on a phone:** "1 of 10" instead of ten bars, which do not fit beside the links.
 - **Decision, a hand and a list of lines:** they have no mat, so they stand in the middle of the page with the same links at the foot. Keep and Redraw stay alike, so neither looks like the answer.
+- **Decision, an empty Trash:** under a guide on a phone the piles are narrower than the padding the general `.empty` rule gives an empty one, so the Trash ran past the screen's edge. The guide's styles take that padding away. The mat's own rules are unchanged; a game shows it only where its piles are under 64 px wide.
 - **Unchanged:** the mat, the questions, the keys (N, K, R), what counts as right or as timed.
 
 ## 2026-12-28 — Training on the home's stage (owner)

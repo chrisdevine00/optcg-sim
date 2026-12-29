@@ -237,6 +237,12 @@ for (const [size, viewport] of [
                   Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 1
                 )
                   bad.push(`on each other: ${name(a.e)}, ${name(b.e)}`);
+            // The mat's empty piles too: a narrow one was pushed past the screen's edge.
+            for (const e of document.querySelectorAll('.z .slot.empty')) {
+              const r = e.getBoundingClientRect();
+              const z = e.closest('.z')!.getBoundingClientRect();
+              if (r.width > z.width + 1) bad.push(`wider than its place: ${e.textContent}`);
+            }
             if (document.documentElement.scrollWidth > window.innerWidth)
               bad.push('scrolls sideways');
             return bad;

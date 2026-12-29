@@ -182,6 +182,10 @@
 .guide:is(.phone, .line) .drill-clock:has(+ .drill-header)::after {
   content: ' · ';
 }
+/* Opened, it says "Item 1 of 10" at its top already. */
+.guide.phone .g-step.open:has(.drill-time) .g-pips.many {
+  visibility: hidden;
+}
 /* On a phone the opened guide gives the time allowed the whole width, under the answer's button. */
 .guide.phone .g-step.open:has(.drill-time) .g-text {
   grid-column: 1 / -1;

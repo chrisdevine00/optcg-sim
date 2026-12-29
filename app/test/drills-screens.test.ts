@@ -39,12 +39,12 @@ describe('answers, drill by drill', () => {
     const keep = items.find((i) => /^Keep/.test(ai.explainMulliganItem(i, cards, lists).claim))!;
     const right = answerFor(ai, { item: keep }, { kind: 'mulligan', redraw: false }, cards, lists);
     expect(right).toMatchObject({ correct: true, title: 'Correct' });
-    expect(right.lines).toEqual(['You chose Keep.', 'The guide says Keep.']);
+    expect(right.lines).toEqual(['The guide says Keep.']);
     expect(right.explanation?.certainty).toBe('any-hand');
     expect(right.archetype).toBeTruthy();
     const wrong = answerFor(ai, { item: keep }, { kind: 'mulligan', redraw: true }, cards, lists);
     expect(wrong).toMatchObject({ correct: false, title: 'Not this time' });
-    expect(wrong.lines[1]).toBe('The guide says Keep.');
+    expect(wrong.lines).toEqual(['You chose Redraw.', 'The guide says Keep.']);
     const shown = answerFor(ai, { item: keep }, { kind: 'shown' }, cards, lists);
     expect(shown).toMatchObject({ correct: false, title: 'Answer shown' });
   });
