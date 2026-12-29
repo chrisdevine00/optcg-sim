@@ -5,6 +5,17 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
+## The design system (2026-12-28, on `claude/design-md`, documents only)
+
+`DESIGN.md` is written again for the black table look, and the private Figma kit has a drawing of every address at desktop, upright iPad and phone sizes; a sideways iPad uses the desktop layout unless it has its own (DECISIONS 2026-12-28).
+
+**Checked:** every color, corner and spacing value in `DESIGN.md` against `tokens.css`; formatting. No code changed, so no app tests were run.
+
+**Open:**
+- [ ] The owner's look at the screens drawn without them: all but the home, the pickers, the menu pages and the playmat.
+- [ ] The proposed code changes, ranked at the end of `DESIGN.md`. Training uses the new parts on its own pages first.
+- [ ] `PRODUCT.md` still says phone portrait is out of scope, while the app now has phone layouts: the owner's file, so not changed.
+
 ## The official starter decks (2026-12-28, on `claude/starter-decks-1fbd05`, in a pull request with the new home)
 
 Every official English starter deck out so far, ST-01 to ST-38 (42 choices, one per Leader), as a group of its own in the lists of decks, playable by both sides (DECISIONS 2026-12-28). The lists and their sources: `docs/research/starter-decks.json`. Searching and grouping are in `app/src/decks/deck-filter.tsx`, for any list of decks.
