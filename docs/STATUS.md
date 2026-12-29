@@ -33,7 +33,7 @@ Learn, drills, the tutorial's end and Progress have the look and the motion of t
 
 **Open:**
 - [ ] The owner's look.
-- [ ] Reference picture `11-progress`: make it again on GitHub (`visual-baseline.yml`) and read it. The playmat's pictures must not change.
+- [x] Reference pictures made again on GitHub (run 52460411827) and compared: `11-progress` changed as meant; `01-board-explore` at 1080p was taken too, a difference in smoothing nobody can see. The playmat's pictures still match.
 - [x] On a small phone, Home's lists of decks opened scrolled past the card. Fixed as in Learn, with a test (`slice8-home`).
 
 ## The design system (2026-12-29, documents only, in the same pull request)
