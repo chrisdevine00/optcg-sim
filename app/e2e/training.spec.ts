@@ -4,7 +4,7 @@
  * lies on the mat, a wrong move says what it cost, and a card opens, changes and closes. Progress
  * outlasts a reload.
  */
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { covered, serveArt } from './game-support.ts';
 import { axe } from './m9-support.ts';
 import { box, hit, inside } from './support/mat.ts';
@@ -37,6 +37,7 @@ async function attack(page: Page, target: string) {
 }
 const ELMY = 'ST22-004';
 const OARS = 'ST22-013';
+const JINBE = 'ST21-005';
 const ART = /https:\/\/optcgapi\.com\/.*/;
 const SCAN = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="838"/>';
 
@@ -77,6 +78,8 @@ for (const [name, size] of SCREENS)
       await attack(page, OARS);
       await expect(card(page)).toHaveAttribute('data-state', 'missed', { timeout: 15_000 });
       await expect(page.getByTestId('scene-missed')).toBeVisible();
+      // The battle's own numbers, as the engine worked them out.
+      await expect(page.getByTestId('duel')).toHaveText(/5000\s*(against)?.*7000/s);
       await clear();
       await page.getByTestId('scene-retry').click();
       await expect(card(page)).toHaveAttribute('data-state', 'playing');
@@ -88,6 +91,35 @@ for (const [name, size] of SCREENS)
       await page.getByTestId('scene-next').click();
       await expect(card(page)).toHaveAttribute('data-scene', 'L04/just-played');
     });
+  });
+
+for (const [name, size] of SCREENS)
+  test(`${name}: the pages that explain as they go keep their words off the mat`, async ({
+    browser,
+  }, info) => {
+    const touch = name !== 'desktop';
+    const ctx = await browser.newContext({ viewport: size, hasTouch: touch, isMobile: touch });
+    const page = await ctx.newPage();
+    await serveArt(page);
+    for (const path of [
+      'tutorial?restart=1',
+      'rules/block-before-counter/show',
+      'train/franky-base/lines/free-stage',
+    ]) {
+      await page.goto(`${info.project.use.baseURL!}${path}`);
+      await expect(page.locator('.guide .g-prompt')).toBeVisible({ timeout: 30_000 });
+      const over = await page.locator('.guide .g-text').evaluate((el) => {
+        const last = [...el.children].at(-1)!.getBoundingClientRect().bottom;
+        return last - document.querySelector('.guide .g-pips')!.getBoundingClientRect().top;
+      });
+      // Beside the mat the marks come first; above it the words end before them.
+      if (!(await page.locator('.guide.side').count())) expect(over, path).toBeLessThanOrEqual(0);
+      const spill = await page
+        .locator('.guide .g-text')
+        .evaluate((el) => el.scrollHeight - el.clientHeight);
+      expect(spill, path).toBeLessThanOrEqual(1);
+    }
+    await ctx.close();
   });
 
 for (const [name, size] of SCREENS.filter(([, s]) => s.width > 500))
@@ -146,9 +178,9 @@ for (const [name, size] of SCREENS.filter(([, s]) => s.width > 500))
     await ctx.close();
   });
 
-test.describe('a phone reads a card as in a game', () => {
+test.describe('a phone', () => {
   test.use({ viewport: { width: 393, height: 659 }, hasTouch: true, isMobile: true });
-  test('"More" opens the whole text and closes again', async ({ page }) => {
+  test('"Look closer" opens the whole text and closes again', async ({ page }) => {
     await open(page, 'learn/L04/play');
     const more = page.locator('.g-open');
     await more.click();
@@ -171,14 +203,73 @@ test.describe('the smallest phone: one line of guide', () => {
     const more = page.locator('.guide .g-open');
     expect(inside(await box(more), await box(guide))).toBe(true);
     await attack(page, OARS);
-    const again = page.locator('.guide .btn.primary');
+    const again = page.getByTestId('scene-retry');
     await expect(again).toBeInViewport({ ratio: 1 });
-    await expect(more).toHaveAttribute('aria-expanded', 'true');
-    expect(hit(await box(page.locator('.guide .g-notice')), await box(again))).toBe(false);
+    const word = page.getByTestId('scene-missed');
+    await expect(word).toBeInViewport({ ratio: 1 });
+    expect(hit(await box(word), await box(again))).toBe(false);
     expect(hit(await box(guide), await box(page.locator('.mat-bar')))).toBe(false);
     await again.click();
-    await expect(more).toHaveAttribute('aria-expanded', 'false');
+    await expect(card(page)).toHaveAttribute('data-state', 'playing');
   });
+});
+
+for (const [name, size, whole] of [
+  ['iPad upright', { width: 834, height: 1107 }, true],
+  ['iPad mini upright', { width: 744, height: 1045 }, true],
+  ['iPhone, full screen', { width: 402, height: 874 }, true],
+  ['iPhone', { width: 402, height: 714 }, true],
+  // (Cards would be too small to tap: the row runs off the mat's edge, as it does in a game.)
+  ['iPhone, low', { width: 393, height: 659 }, false],
+] as const)
+  test.describe(`the opponent's top row, ${name}`, () => {
+    test.use({ viewport: size, hasTouch: true, isMobile: true });
+    for (const path of ['learn/L04/play', 'learn/L27/play?scene=leave-one-up'])
+      test(`is in view under the guide: ${path}`, async ({ page }) => {
+        await open(page, path);
+        const guide = await box(page.locator('.guide'));
+        const row = page.locator(
+          '.board .z:is(.dondeck, .trash, .deck, .life)[data-zone="opp-row"]',
+        );
+        const boxes = await row.evaluateAll((els) =>
+          els.map((e) => ({ y: e.getBoundingClientRect().y, h: e.getBoundingClientRect().height })),
+        );
+        expect(boxes).toHaveLength(4);
+        for (const b of boxes)
+          if (whole) expect(b.y).toBeGreaterThanOrEqual(guide.y + guide.height);
+          else expect(b.y + b.h - guide.y - guide.height).toBeGreaterThanOrEqual(b.h * 0.25);
+      });
+  });
+
+test('Learn starts a new player at lesson 1, and goes on at the first lesson not done', async ({
+  page,
+}) => {
+  await serveArt(page);
+  await page.goto('./learn');
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toHaveText(/^Lesson 1,/);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const passed = { passedAt: '2026-12-01T10:00:00.000Z', source: 'tutorial' };
+        const open = indexedDB.open('optcg-sim');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const t = open.result.transaction('progress', 'readwrite');
+          t.objectStore('progress').put(
+            { v: 1, sessions: [], lessons: { L01: passed, L02: passed, L05: passed } },
+            'v1',
+          );
+          t.oncomplete = () => {
+            open.result.close();
+            resolve();
+          };
+        };
+      }),
+  );
+  await page.reload();
+  await expect(title).toHaveText(/^Lesson 3,/);
+  await expect(page.getByTestId('learn-total')).toHaveText(/3 of 27/i);
 });
 
 test('what was played is kept: after a reload, on the lesson, in Learn and in Progress', async ({
@@ -188,26 +279,84 @@ test('what was played is kept: after a reload, on the lesson, in Learn and in Pr
   await attack(page, ELMY);
   await expect(card(page)).toHaveAttribute('data-state', 'done', { timeout: 15_000 });
   await page.goto('./learn/L04');
-  const scenes = page.locator('.ln-scenes li');
+  await page.getByRole('button', { name: 'Read about it' }).click();
+  const scenes = page.getByTestId('lesson-scenes').locator('li');
   await expect(scenes.first()).toHaveAttribute('data-done', '');
   await expect(scenes.nth(1)).not.toHaveAttribute('data-done', '');
   await page.reload();
   await expect(scenes.first()).toHaveAttribute('data-done', '');
-  // Learn offers to go on with it, and every lesson has its card.
+  // Learn offers to go on with it, at the scene not played yet.
   await page.goto('./learn');
-  await expect(page.locator('.ln-art:empty')).toHaveCount(0);
-  await expect(page.getByTestId('learn-next').getByRole('link')).toHaveAttribute(
-    'href',
-    /\/learn\/L04[^/]*\/play/,
-  );
-  // Going on starts at the scene not played yet.
-  await page.getByTestId('learn-next').getByRole('link').click();
+  const plate = page.getByTestId('play');
+  await expect(plate).toHaveAttribute('href', /\/learn\/L04[^/]*\/play/);
+  await plate.click();
   await expect(card(page)).toHaveAttribute('data-scene', 'L04/just-played', { timeout: 30_000 });
   await page.goto('./progress');
   await expect(page.getByText(/1 of 36 scenes/)).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Work on: Battle basics' })).toBeVisible();
-  // Opened by itself, it has the statuses' own styles.
-  await expect(page.locator('.lesson-status').first()).toHaveCSS('display', 'inline-flex');
+  await expect(page.getByRole('heading', { name: /Battle basics/ })).toBeVisible();
+});
+
+test('the last scene ends on the stage, with the next lesson one press away', async ({ page }) => {
+  await open(page, 'learn/L04/play?scene=ties');
+  await attack(page, ELMY);
+  await expect(card(page)).toHaveAttribute('data-state', 'done', { timeout: 15_000 });
+  await page.getByTestId('scene-next').click();
+  await expect(card(page)).toHaveAttribute('data-scene', 'L04/just-played');
+  // A DON!! on Jinbe, then both of them at the Leader.
+  await page.locator('[data-zone="my-row"].rowbtn.legal, .costarea .rowbtn.legal').first().click();
+  await on(page, JINBE).click();
+  if ((await page.locator('#decision').getAttribute('data-mode')) === 'don')
+    await page.locator('#don-done').click();
+  for (const by of [on(page, JINBE), page.locator(mine)]) {
+    await by.click();
+    await page.locator(theirs).click();
+    await page.locator('#confirm-attack').click();
+    // (The battle plays out before the next attack.)
+    await page.waitForTimeout(1500);
+  }
+  await expect(card(page)).toHaveAttribute('data-state', 'done', { timeout: 20_000 });
+  await page.getByTestId('scene-next').click();
+  await expect(page).toHaveURL(/\/learn\/L04[^/]*\/done$/);
+  await expect(page.getByTestId('learn-total')).toContainText('1 of 27');
+  const plate = page.getByTestId('play');
+  await expect(plate).toBeFocused();
+  await expect(plate).toHaveAccessibleName('Next: Block and counter');
+  await page.keyboard.press('Enter');
+  await expect(card(page)).toHaveAttribute('data-scene', /^L05\//, { timeout: 30_000 });
+});
+
+test.describe('the lists of the stage', () => {
+  for (const [name, size] of [SCREENS[0], SCREENS[2], SCREENS[3], SCREENS[5]])
+    test(`${name}: a lesson is picked, kept, and Back is the stage`, async ({ browser }, info) => {
+      const touch = name !== 'desktop';
+      const ctx = await browser.newContext({ viewport: size, hasTouch: touch, isMobile: touch });
+      const page = await ctx.newPage();
+      await serveArt(page);
+      await page.goto(`${info.project.use.baseURL!}learn`);
+      const all = page.getByRole('button', { name: 'All lessons' });
+      await all.click();
+      const panel = page.getByTestId('panel');
+      await expect(panel.getByRole('heading', { name: 'All lessons' })).toBeFocused();
+      await expect(panel.getByRole('radio')).toHaveCount(27);
+      // It opens where the page was: at its top.
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+      await axe(page, info, `learn-list-${name.replace(/\W+/g, '-')}`);
+      await panel.locator('[data-lesson="L05"]').click();
+      await expect(page.getByTestId('side-mine')).toContainText('Block and counter');
+      await expect(page).toHaveURL(/\/learn\/L05/);
+      const wide = () =>
+        page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(await wide()).toBe(0);
+      await page.keyboard.press('Escape');
+      await expect(panel).toHaveCount(0);
+      await expect(all).toBeFocused();
+      await expect(page.getByTestId('side-mine')).toContainText('Block and counter');
+      await expect(page).toHaveURL(/\/learn\/L05/);
+      await page.reload();
+      await expect(page.getByTestId('side-mine')).toContainText('Block and counter');
+      expect(await wide()).toBe(0);
+      await ctx.close();
+    });
 });
 
 test('from the keyboard: the words, the attack, and on', async ({ page }) => {
@@ -224,35 +373,24 @@ test('from the keyboard: the words, the attack, and on', async ({ page }) => {
   await expect(page.getByTestId('scene-next')).toBeFocused({ timeout: 15_000 });
 });
 
-for (const [how, end] of [
-  ['has arrived', (r: Route) => r.fulfill({ contentType: 'image/svg+xml', body: SCAN })],
-  ['has failed', (r: Route) => r.abort()],
-] as const)
-  test(`Learn asks for its top picture alone, and for the lessons' once it ${how}`, async ({
-    page,
-  }) => {
-    const asked: Route[] = [];
-    await page.route(ART, async (r) => {
-      asked.push(r);
-      if (asked.length > 1) await r.fulfill({ contentType: 'image/svg+xml', body: SCAN });
-    });
-    await page.goto('./learn');
-    await expect.poll(() => asked.length).toBe(1);
-    const top = page.getByTestId('learn-next').locator('img');
-    await expect(top).toHaveAttribute('fetchpriority', 'high');
-    await expect(top).toHaveAttribute('src', asked[0]!.request().url());
-    // Shorter than the wait after which a slow host holds nothing up (LearnRoute, TOP_ART_MS).
-    await page.waitForTimeout(700);
-    expect(asked).toHaveLength(1);
-    await end(asked[0]!);
-    await expect(page.locator('.lh-row .face[data-art="image"]').first()).toBeVisible();
-  });
-
-test('a top picture that never comes does not hold up the lessons', async ({ page }) => {
-  let n = 0;
+test("Learn asks for its two pictures, and for the list's once it is open", async ({ page }) => {
+  const asked: string[] = [];
   await page.route(ART, async (r) => {
-    if (n++ > 0) await r.fulfill({ contentType: 'image/svg+xml', body: SCAN });
+    asked.push(r.request().url());
+    await r.fulfill({ contentType: 'image/svg+xml', body: SCAN });
   });
+  await page.goto('./learn/L04');
+  await expect(page.locator('.fo-side .face[data-art="image"]')).toHaveCount(2);
+  await page.waitForTimeout(700);
+  expect(new Set(asked).size).toBe(2);
+  await page.getByRole('button', { name: 'All lessons' }).click();
+  await expect(page.locator('.fo-thumb .face[data-art="image"]').first()).toBeVisible();
+});
+
+test('pictures that never come do not hold up a lesson', async ({ page }) => {
+  await page.route(ART, () => undefined);
   await page.goto('./learn');
-  await expect(page.locator('.lh-row .face[data-art="image"]').first()).toBeVisible();
+  await expect(page.getByTestId('play')).toBeVisible();
+  await page.getByTestId('play').click();
+  await expect(page).toHaveURL(/\/tutorial/);
 });

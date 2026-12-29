@@ -37,8 +37,10 @@ const handled = (path: string): boolean =>
 describe('route manifest', () => {
   it('reads the routes it should (a guard against the scan going blind)', () => {
     expect(app.exact).toEqual(expect.arrayContaining(['/play', '/tutorial', '/cards', '/about']));
-    expect(app.prefix).toEqual(expect.arrayContaining(['/reviews/', '/decks/', '/learn/']));
-    expect(heads).toEqual(expect.arrayContaining(['/meta', '/drills', '/rules', '/progress']));
+    expect(app.prefix).toEqual(expect.arrayContaining(['/reviews/', '/decks/']));
+    expect(heads).toEqual(
+      expect.arrayContaining(['/meta', '/learn', '/drills', '/rules', '/progress']),
+    );
   });
 
   it('has an entry for every exact path in App.tsx', () => {
@@ -65,7 +67,6 @@ describe('route manifest', () => {
       'meta-guide',
       'learn',
       'drills',
-      'drill-start',
       'drill-run',
       'rules',
       'rules-entry',

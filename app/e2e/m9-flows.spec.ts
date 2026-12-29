@@ -115,8 +115,9 @@ test('mulligan with the keyboard only: Tab to Keep then Redraw, nothing chosen f
   await tabTo(page, /^See summary/);
   await page.keyboard.press('Enter');
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Mulligan trainer: summary' }),
-  ).toBeFocused();
+    page.getByRole('heading', { level: 1, name: /^Mulligan trainer, \d of 5/ }),
+  ).toBeAttached();
+  await expect(page.getByTestId('play')).toBeFocused();
   await expect(page.getByTestId('drill-score')).toContainText(/\d of 5/);
   await axe(page, info, 'mulligan-summary-keyboard');
 });
@@ -418,8 +419,9 @@ async function mulliganSession(page: Page, sid: string) {
     await nextBtn(page).click();
   }
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Mulligan trainer: summary' }),
-  ).toBeFocused();
+    page.getByRole('heading', { level: 1, name: /^Mulligan trainer, \d of 5/ }),
+  ).toBeAttached();
+  await expect(page.getByTestId('play')).toBeFocused();
 }
 
 test('progress after two sessions names a lesson; exported and imported into a fresh profile it is the same', async ({
@@ -432,10 +434,10 @@ test('progress after two sessions names a lesson; exported and imported into a f
   await mulliganSession(page, 'e2e-p2');
   await page.goto('progress');
   await expect(page.getByRole('heading', { level: 1, name: 'Progress' })).toBeFocused();
-  const work = page.getByRole('heading', { level: 2, name: /^Work on: / });
+  const work = page.locator('#pg-work');
   await expect(work).toBeVisible();
   const said = (await work.textContent()) ?? '';
-  await expect(page.getByRole('link', { name: /: open the lesson$/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Start the lesson' })).toBeVisible();
   await page.getByText('Mulligan trainer sessions as a table').click();
   const rows = page.getByRole('table', { name: /Mulligan trainer/ }).getByRole('row');
   const sessions = (await rows.count()) - 1;
@@ -464,19 +466,21 @@ test('progress after two sessions names a lesson; exported and imported into a f
   try {
     await p2.goto('progress');
     await expect(p2.getByRole('heading', { level: 1, name: 'Progress' })).toBeFocused();
-    await expect(p2.getByText('No Mulligan trainer sessions yet.')).toBeVisible();
+    await expect(
+      p2.locator('.pg-drill', { hasText: 'Mulligan trainer' }).getByText('Not played yet'),
+    ).toBeVisible();
     await p2.goto('settings');
     await p2.getByLabel('Import a file').setInputFiles(file);
     await expect(p2.getByTestId('settings-status')).toContainText(/Imported|progress/i);
     await p2.goto('progress');
     await expect(p2.getByRole('heading', { level: 1, name: 'Progress' })).toBeFocused();
-    await expect(p2.getByRole('heading', { level: 2, name: /^Work on: / })).toHaveText(said);
+    await expect(p2.locator('#pg-work')).toHaveText(said);
     await p2.getByText('Mulligan trainer sessions as a table').click();
     await expect(p2.getByRole('table', { name: /Mulligan trainer/ }).getByRole('row')).toHaveCount(
       sessions + 1,
     );
     await p2.reload();
-    await expect(p2.getByRole('heading', { level: 2, name: /^Work on: / })).toHaveText(said);
+    await expect(p2.locator('#pg-work')).toHaveText(said);
   } finally {
     await fresh.close();
   }

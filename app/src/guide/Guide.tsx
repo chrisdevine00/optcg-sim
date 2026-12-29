@@ -26,8 +26,11 @@ import { placeGuide } from './place.ts';
 import type { Guide, Placement } from './types.ts';
 import './guide.css';
 
-/** The smallest phones leave the guide one line: what a scene came to is opened there by itself. */
-const OneLine = createContext(false);
+/**
+ * Where the guide is. Beside the mat it is a column. Over it, it is a strip with what leads elsewhere in
+ * its last row. The smallest phones leave it one line: what a scene came to is opened there by itself.
+ */
+const Shape = createContext<Placement['shape']>('side');
 
 class Reading {
   card: string | null = null;
@@ -112,7 +115,7 @@ function Frame({
   const card = pass ?? faceUp(kept);
   const small = at.shape === 'phone' || at.shape === 'line';
   const { x, y, w, h } = at.rect;
-  const { page, bar } = g.L.mat!;
+  const { bar } = g.L.mat!;
   const keys = useKeyboard();
   return (
     <aside
@@ -123,12 +126,11 @@ function Frame({
         top: y,
         width: w,
         height: h,
+        ['--guide-h' as string]: `${h}px`,
         ['--guide-most' as string]: `${bar.y - y - 8}px`,
-        ['--mat-x' as string]: `${page.x + page.w / 2}px`,
-        ['--mat-y' as string]: `${bar.y + bar.h / 2}px`,
       }}
     >
-      <OneLine value={at.shape === 'line'}>{children}</OneLine>
+      <Shape value={at.shape}>{children}</Shape>
       {card && !small && (
         <CardReader g={g} handle={card} kept={card === kept} onClose={() => reading.read(null)} />
       )}
@@ -255,9 +257,50 @@ export function useStepFocus(
   }, [next, done, step]);
 }
 
+/** Not that. */
+const Cross = () => (
+  <svg className="tick" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <g fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="M8.6 8.6l6.8 6.8M15.4 8.6l-6.8 6.8" />
+    </g>
+  </svg>
+);
+const Bulb = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path
+      d="M9 17.5h6M10 21h4M8.6 14.6a6 6 0 1 1 6.8 0c-.5.4-.9 1-.9 1.6v1.3h-5v-1.3c0-.6-.4-1.2-.9-1.6z"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+/** What it came to. */
+export interface Verdict {
+  ok: boolean;
+  /** "Nice!", "Not yet". */
+  word: string;
+  /** The battle that decided it: yours, theirs. */
+  duel?: { mine: number; theirs: number } | null;
+  line: ReactNode;
+  /** Its line's test id. */
+  id: string;
+}
+
+export interface Way {
+  label: string;
+  onClick: () => void;
+  testId?: string;
+}
+
 /**
- * One step of a lesson: where you are, what to do, what came of it, and the way on. `more` is what a
- * phone keeps behind its "More" button.
+ * One step of a lesson: what to do, then what came of it, and the way on. The aim is the largest thing
+ * there is, and the verdict takes its place. What a player may want to know besides is behind "Look
+ * closer"; `told` keeps it in sight beside the mat, for the pages that explain as they go.
  */
 export function Step({
   label,
@@ -266,18 +309,19 @@ export function Step({
   textId,
   textRef,
   pips,
+  fact,
   more,
+  told = false,
   prompt,
   notice,
   noticeId,
-  good,
-  goodId,
-  extra,
-  after,
-  actions,
+  verdict,
+  hint,
+  tip,
+  tipId,
   next,
+  ways = [],
   leave,
-  burst,
   attrs,
 }: {
   label: string;
@@ -287,34 +331,47 @@ export function Step({
   textRef: RefObject<HTMLDivElement | null>;
   /** The steps, and the one in hand. */
   pips: { n: number; at: number; done: boolean };
+  /** What the board does not show. */
+  fact?: ReactNode;
   more?: ReactNode;
+  told?: boolean;
   prompt: ReactNode;
-  /** Not that: what comes first, or what it cost. */
+  /** Not that: what comes first. */
   notice?: string | null;
   noticeId?: string;
-  /** It is done. */
-  good?: ReactNode;
-  goodId?: string;
-  extra?: ReactNode;
-  /** Under the text, for who wants it. */
-  after?: ReactNode;
-  actions?: ReactNode;
+  verdict?: Verdict | null | undefined;
+  hint?: Way | null | undefined;
+  /** The hint, asked for: it is where its button was. */
+  tip?: ReactNode;
+  tipId?: string;
+  /** The one yellow button. */
   next?: ReactNode;
-  leave: { label: string; onClick: () => void };
-  /** A big word over the mat as it is done: decoration. */
-  burst?: string | null;
+  ways?: readonly Way[];
+  leave: Way;
   attrs: Record<string, string | number | undefined>;
 }) {
+  const shape = useContext(Shape);
+  const beside = shape === 'side';
   // Opened for one step: the next is folded again.
-  const key = `${title}|${pips.at}|${pips.done}`;
-  const byItself = useContext(OneLine) && !!next;
-  const [set, setSet] = useState<{ key: string; open: boolean } | null>(null);
-  const place = `${key}|${byItself}`;
-  const open = set?.key === place ? set.open : byItself;
-  useStepSound(pips.at, pips.done, notice ?? null);
+  const byItself = shape === 'line' && !!verdict;
+  const place = `${title}|${pips.at}|${verdict ? verdict.word : ''}|${byItself}`;
+  const [set, setSet] = useState<{ place: string; open: boolean } | null>(null);
+  const open = set?.place === place ? set.open : byItself;
+  const shown = open || (told && beside);
+  useStepSound(pips.at, pips.done, verdict && !verdict.ok ? place : (notice ?? null));
+  const closer = (more || shape === 'line') && !(told && beside) && (
+    <button
+      type="button"
+      className="g-open"
+      aria-expanded={open}
+      onClick={() => setSet({ place, open: !open })}
+    >
+      {open ? 'Close' : 'Look closer'}
+    </button>
+  );
   return (
     <section
-      className={`g-step${open ? ' open' : ''}${good ? ' good' : notice ? ' not-yet' : ''}`}
+      className={`g-step${open ? ' open' : ''}${verdict ? (verdict.ok ? ' good' : ' not-yet') : ''}`}
       aria-label={label}
       {...attrs}
     >
@@ -328,12 +385,6 @@ export function Step({
           />
         ))}
       </ol>
-      {burst && (
-        <div className="g-burst" aria-hidden="true" key={key}>
-          {/* (Drawn by the stylesheet: not page text.) */}
-          <span data-t={burst} />
-        </div>
-      )}
       <div
         id={textId}
         className="g-text"
@@ -342,41 +393,69 @@ export function Step({
         role="group"
         aria-labelledby={titleId}
       >
-        <h2 id={titleId} className="g-title">
+        <h2 id={titleId} className={shown ? 'g-title' : 'sr-only'}>
           {title}
         </h2>
-        {!good && more && <div className="g-more">{more}</div>}
-        {good ? (
-          <div className="g-good" data-testid={goodId}>
-            <Tick />
-            <p>{good}</p>
+        {verdict ? (
+          <div className="g-verdict" key={place}>
+            <p className="g-word">
+              {verdict.ok ? <Tick /> : <Cross />}
+              {verdict.word}
+            </p>
+            {verdict.duel && <Numbers {...verdict.duel} />}
+            <div className="g-line" data-testid={verdict.id}>
+              {verdict.line}
+            </div>
           </div>
         ) : (
           <div className="g-prompt">{prompt}</div>
         )}
-        {!good && notice && (
+        {!verdict && fact && <p className="g-fact">{fact}</p>}
+        {!verdict && notice && (
           <p className="g-notice" data-testid={noticeId}>
             {notice}
           </p>
         )}
-        {extra}
-        {after && <div className="g-after">{after}</div>}
+        {!verdict && tip && (
+          <p className="g-tip" data-testid={tipId}>
+            <Bulb />
+            <span>{tip}</span>
+          </p>
+        )}
+        {shown && more && <div className="g-more">{more}</div>}
       </div>
       <div className="g-actions">
         {next}
-        {actions}
-        <button
-          type="button"
-          className="btn small g-open"
-          aria-expanded={open}
-          onClick={() => setSet({ key: place, open: !open })}
-        >
-          {open ? 'Close' : 'More'}
-        </button>
-        <button type="button" className="btn small g-leave" onClick={leave.onClick}>
-          {leave.label}
-        </button>
+        {hint && (
+          <button
+            type="button"
+            className="btn g-hint"
+            data-testid={hint.testId}
+            onClick={hint.onClick}
+          >
+            {hint.label}
+          </button>
+        )}
+        {beside && closer}
+      </div>
+      <div className="g-foot">
+        {!beside && closer}
+        {[...ways, leave].map((w) => (
+          <button key={w.label} type="button" data-testid={w.testId} onClick={w.onClick}>
+            {w.label}
+          </button>
+        ))}
       </div>
     </section>
   );
 }
+
+/** "5000 < 7000": yours, then theirs. */
+const Numbers = ({ mine, theirs }: { mine: number; theirs: number }) => (
+  <p className="g-duel" data-testid="duel">
+    <b className="mine">{mine}</b>
+    <span aria-hidden="true">{mine > theirs ? '>' : mine < theirs ? '<' : '='}</span>
+    <span className="sr-only"> against </span>
+    <b className="theirs">{theirs}</b>
+  </p>
+);

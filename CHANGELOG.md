@@ -13,6 +13,13 @@ here and released as patch versions.
 
 ### Added
 
+- Learn looks and plays like the new home: a lesson's card, the question it answers, and Play between
+  them. All 27 lessons are in a list beside the card, and a lesson's text is there when you want it.
+  When you finish, the next lesson is one press away.
+- A lesson tells you at a glance how it went: "Nice!" or "Not yet", with the two powers that met.
+  Instructions are shorter; "Look closer" has the rest.
+- Drills start from the same screen, remember your options, and end with your result and what to try
+  next. Progress shows the course as cards that light up as you finish them.
 - A new home you play from: your deck against the next opponent, with one Play button between them.
   Change either side from a list beside the Leader; your pick is there next time. Star a deck to keep
   it at the top.

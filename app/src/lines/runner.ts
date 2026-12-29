@@ -6,7 +6,14 @@
  */
 import { minimal, type AiTier } from '@optcg/ai';
 import type { Card } from '@optcg/cards';
-import type { Action, PlayerView, ProjectedView, SearchView } from '@optcg/engine';
+import type {
+  Action,
+  GameEvent,
+  PlayerId,
+  PlayerView,
+  ProjectedView,
+  SearchView,
+} from '@optcg/engine';
 import type { AiDecision } from '../play/game/ai-client.ts';
 import { GameController, type AiPort, type GameConfig } from '../play/game/controller.ts';
 import { inertCoachPort } from '../tutorial/runner.ts';
@@ -92,6 +99,48 @@ class LineOpponent implements AiPort {
   terminate() {}
 }
 
+/** The battle that decided it: what the two cards had, from the engine's own Damage Step. */
+export interface Duel {
+  mine: number;
+  theirs: number;
+  /** The player's card attacked. */
+  attacking: boolean;
+  /** The attack hit. */
+  hit: boolean;
+}
+
+/** Moves inside a battle, after its damage: they do not take the decision from it. */
+const ENDING = new Set<Action['type']>(['block', 'endCounter', 'counter', 'done']);
+
+/** The last battle, unless something else was done after it. */
+export function lastDuel(
+  actions: readonly Action[],
+  eventsOf: (from: number) => readonly GameEvent[],
+  me: PlayerId,
+): Duel | null {
+  for (let i = actions.length - 1; i >= 0; i--) {
+    const at = eventsOf(i).findLast((e) => e.type === 'DamageStep');
+    if (!at) {
+      if (ENDING.has(actions[i]!.type)) continue;
+      return null;
+    }
+    const by = eventsOf(0).findLast((e) => e.type === 'AttackDeclared')?.player;
+    const attacking = by === me;
+    const [a, t] = [Number(at.attackerPower), Number(at.targetPower)];
+    return {
+      mine: attacking ? a : t,
+      theirs: attacking ? t : a,
+      attacking,
+      hit: at.attackerWins === true,
+    };
+  }
+  return null;
+}
+
+/** "5000 against 7000: 2000 short." for the player's own attack that failed. */
+export const shortBy = (d: Duel | null): number =>
+  d && d.attacking && !d.hit ? d.theirs - d.mine : 0;
+
 export interface LineRunnerOptions {
   cards: Map<string, Card>;
   lesson: BoardLesson;
@@ -110,6 +159,8 @@ export class LineRunner {
   private noticeAt: number | null = null;
   /** What the player's choice cost, once the aim is out of reach. The board waits for "Try again". */
   missed: string | null = null;
+  /** The battle that decided it, where one did: the verdict's numbers. */
+  duel: Duel | null = null;
   /** The tip is asked for. It stays for the tries after it. */
   tip = false;
   /** Bumps when the board is rebuilt (a restart), so the page remounts it. */
@@ -155,6 +206,7 @@ export class LineRunner {
     this.notice = notice;
     this.noticeAt = null;
     this.missed = null;
+    this.duel = null;
     this.attempt++;
     this.focusSignal++;
     const lesson = this.lesson;
@@ -212,8 +264,11 @@ export class LineRunner {
       this.notice = null;
       this.noticeAt = null;
       if (this.done) {
+        this.duel = this.decided(true);
         this.o.onFinished?.();
-        this.ctl.announce(`Lesson complete. ${this.lesson.outro}`);
+        this.ctl.announce(
+          `Lesson complete. ${this.against()}${this.lesson.won ?? this.lesson.outro}`,
+        );
       } else this.ctl.announce(this.spoken());
       this.bump();
       return;
@@ -221,13 +276,27 @@ export class LineRunner {
     const missed = this.lesson.missed?.(v);
     if (missed) {
       this.missed = missed;
+      this.duel = this.decided(false);
       this.notice = null;
-      this.ctl.announce(`${missed} Try again.`);
+      this.ctl.announce(`Not yet. ${this.against()}${missed} Try again.`);
       this.bump();
       return;
     }
     if (this.lesson.failed?.(v))
       this.begin('That line cannot be finished from there, so the position has started again.');
+  }
+
+  /** The deciding battle, where it says why: a hit of yours or theirs stopped, or the other way round. */
+  private decided(good: boolean): Duel | null {
+    const s = this.ctl.session;
+    const d = lastDuel(s.actionsSince(0), (i) => s.eventsFrom(i, 'p1'), 'p1');
+    return d && (d.attacking === d.hit) === good ? d : null;
+  }
+  private against(): string {
+    const d = this.duel;
+    if (!d) return '';
+    const short = shortBy(d);
+    return `${d.mine} against ${d.theirs}${short ? `: ${short} short` : ''}. `;
   }
 
   private blocked(): void {

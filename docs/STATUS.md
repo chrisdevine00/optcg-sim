@@ -5,6 +5,49 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
+## Where everything stands (2026-12-29)
+
+**Live:** the new home and menu, the 42 starter deck choices, the touch and card detail fixes, the update job's fix. **In this pull request:** the training redesign and the design system's `DESIGN.md`.
+
+**Branches and working copies, tidied (owner, 2026-12-28: "reconcile all the sessions and branches").** Every branch whose commits are all in `main` was removed, here and on GitHub, with the old working copies. To bring one back, on the owner's Mac:
+- `.git/branches-before-cleanup-2026-12-28.txt` and `.git/remote-branches-before-cleanup-2026-12-28.txt`: each branch and its commit.
+- `.git/worktree-leftovers-2026-12-28/`: the uncommitted files of the removed working copies (review notes, scratch scripts).
+
+**Kept, not merged:** `spike/cf-trial` (friend play on Cloudflare), `perf/efficiency-audit` and `perf-derive-layer` (speed work, not reviewed for `main`), `a11y-nvda`, and older `worktree-agent-*` branches whose work reached `main` in other commits or was replaced.
+
+**Waiting on the owner:**
+- [ ] Cloudflare for friend play, then a test game.
+- [ ] The two scheduled sessions for card releases, and which sites they may read.
+- [ ] A try on a real iPhone and iPad: home, starter decks, training, quick taps after a drag.
+- [ ] Whether they like the home's motion (d1c2edaa).
+
+## Training on the home's stage (2026-12-29, in the pull request of `claude/training-stage`)
+
+Learn, drills, the tutorial's end and Progress have the look and the motion of the new home: a card, a question and one Play; lists beside the card; "Nice!" or "Not yet" with the two powers; one ending for everything, with the next thing one press away (DECISIONS 2026-12-28). Design: `docs/superpowers/specs/2026-12-28-training-stage-design.md`. The stage is `app/src/stage/`; the guide beside the mat is `app/src/guide/`. The mat is unchanged.
+
+**Checked:** every unit test (60,345 passed); the browser suite at 720p (581 passed; the 4 that failed were corrected and pass), with training, Learn, home and the playmat run again on the final code; types, lint, contrast; sizes (first load 88.1 KB of 100, Play 220.8 of 227, Learn 97.3); Lighthouse for Learn 100. Looked at every new screen at desktop, iPad both ways and iPhone sizes, all 36 scenes at five sizes, by mouse, finger and keyboard, with reduced motion, and with progress saved before the change. With `main` (ae0b1f46) merged in.
+
+**After Home base's look (2026-12-29):** upright, the opponent's whole top row shows under the guide (on a low phone window, as much as in a game); the lower part of Progress has the new look; the footer's space before "About" shows in Safari. Run again on that code: the app's unit tests (2112), and the browser tests for training, Progress, drills, tutorial, home and the playmat.
+
+**Not checked:** a real iPhone or iPad, VoiceOver, the 1080p browser run.
+
+**Open:**
+- [ ] The owner's look.
+- [x] `m11d-drills` failed on GitHub twice: its contrast check met the last drill's card halfway through its fade (reproduced by holding the fade at 200 and 250 ms; clean once it is gone). The shared check (`m9-support.ts`) now waits for a leaving card.
+- [x] Reference pictures made again on GitHub (run 52460411827) and compared: `11-progress` changed as meant; `01-board-explore` at 1080p was taken too, a difference in smoothing nobody can see. The playmat's pictures still match.
+- [x] On a small phone, Home's lists of decks opened scrolled past the card. Fixed as in Learn, with a test (`slice8-home`).
+
+## The design system (2026-12-29, documents only, in the same pull request)
+
+`DESIGN.md` is written again for the black table look, and the private Figma kit has a drawing of every address at desktop, upright iPad and phone sizes; a sideways iPad uses the desktop layout unless it has its own (DECISIONS 2026-12-28).
+
+**Checked:** every color, corner and spacing value in `DESIGN.md` against `tokens.css`; formatting. No code changed, so no app tests were run.
+
+**Open:**
+- [ ] The owner's look at the screens drawn without them: all but the home, the pickers, the menu pages and the playmat.
+- [ ] The proposed code changes, ranked at the end of `DESIGN.md`. Training uses the new parts on its own pages first.
+- [ ] `PRODUCT.md` still says phone portrait is out of scope, while the app now has phone layouts: the owner's file, so not changed.
+
 ## The official starter decks (2026-12-28, on `claude/starter-decks-1fbd05`, in a pull request with the new home)
 
 Every official English starter deck out so far, ST-01 to ST-38 (42 choices, one per Leader), as a group of its own in the lists of decks, playable by both sides (DECISIONS 2026-12-28). The lists and their sources: `docs/research/starter-decks.json`. Searching and grouping are in `app/src/decks/deck-filter.tsx`, for any list of decks.
@@ -13,7 +56,7 @@ Every official English starter deck out so far, ST-01 to ST-38 (42 choices, one 
 
 **Open:**
 - [ ] The owner's choice: buttons for each kind of deck in Home's lists too, or the heading alone as now.
-- [ ] Merge, once GitHub's checks pass.
+- [x] Merged and live (2026-12-28).
 - [ ] A look on a real iPad and iPhone.
 
 ## A simpler menu and a home you play from (2026-12-28, in the pull request of `claude/starter-decks-1fbd05`)
@@ -27,7 +70,7 @@ Home is the face-off: your deck against the next opponent, and Play. The menu is
 **Not checked:** a real iPad. The nightly iPad test "by default the mat fills the screen" (run 52306879705) was corrected on `main` after that run (0d273507); in Safari's engine here, both ways up, it passes 6 of 6.
 
 **Open:**
-- [ ] Merge, once GitHub's checks pass.
+- [x] Merged and live (2026-12-28).
 - [x] The Linux reference pictures, made again on GitHub (run 52439003680) and read: ten screens at two sizes changed, all from the new menu and pages; the boards and the playmat still match. Reading them found the deck piles' numbers turned gray on the board by the Cards page's `.count` rule: fixed, with a test (`m4b-fix`). On phones the seam and Play stood 32 px below where the decks meet: fixed, with a test (`slice8-home`).
 - [ ] A look on a real iPad.
 
@@ -38,7 +81,7 @@ The wheel scrolls the detail of the card under the mouse, its corners can be pul
 **Checked**, with `main` merged in: `detail-hover.spec.ts` with a real mouse wheel and a corner pulled from hover, at desktop, iPad and iPhone sizes, in Chromium and in WebKit; on the old build it fails (10 of 11; the eleventh guards what must not change). The whole browser suite, 1,088 passed and two failed, both timing faults of keyboard tests that the old build has too: `tutorial-keyboard` "the eight steps", at step 5, where the test sends five keys in 22 ms (2 of 20 there), and `review-m8-keyboard` "History, Enter, N" (10 of 100 there, 4 of 100 here). Friend play's pages 57, app unit tests 1,988 and the blunder warning's 8, server tests 249, the iPad test in WebKit 4 of 4, types, lint. By finger in real Safari on an iPhone 17 Pro in the iOS Simulator, before the merge. Play 224.3 KB of 227 (GitHub counts about 0.4 more). **Not checked:** a real iPhone or iPad, Safari on an iPad Simulator.
 
 **Open:**
-- [ ] Merge, once GitHub's checks pass.
+- [x] Merged and live (2026-12-28).
 - [ ] The screen-reader scripts walk the side panel only; none walks the mat yet.
 - [ ] In Playwright's WebKit, "Try again" on the mat that did not load does not bring it (`chunk-failures`, which CI runs in Chromium only; the same on the old build, and for a hint that did not load). To be looked at in real Safari.
 
@@ -55,7 +98,7 @@ The wheel scrolls the detail of the card under the mouse, its corners can be pul
 **Checked on GitHub's machine, on a throwaway branch:** the tests that lost a tap, 40 runs each, and the whole browser suite, none failed. **Checked here:** 152 runs with the page stopped at random or slowed, none failed; the new tests fail on the old build. **Not checked:** a real iPhone or iPad.
 
 **Open:**
-- [ ] Merge, once GitHub's checks pass.
+- [x] Merged and live (2026-12-28).
 - [ ] `dice` "you roll, the AI rolls" is corrected in a pull request of its own (`claude/dice-words-test`).
 - [ ] Two tests that can still fail on a very slow machine, as before: `slice6-drag-mirror` "a card with nowhere to go" (reads a card's place while the hand lands) and `slice16-versus` "left alone" (6 seconds of real time).
 - [ ] The owner's look on a real iPad and iPhone.

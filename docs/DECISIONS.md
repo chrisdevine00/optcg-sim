@@ -2,6 +2,29 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-28 — Training on the home's stage (owner)
+
+- **Context:** the owner asked for training to get "the same interactive and design touch that the homepage just went through", with no approvals asked. The playmat stays as it is in games.
+- **Decision, one stage:** Learn is the home's face-off: a lesson's card, the question it answers, and Play between them. The course and a lesson's text are lists beside the large card, as decks are on Home. The separate lesson page is gone; `/learn/<lesson>` is the same stage with that lesson on it, so old links work. Drills use the same stage, with their options as a list; the start page of each drill is gone, its address is not. Design: `docs/superpowers/specs/2026-12-28-training-stage-design.md`.
+- **Decision, one ending:** a lesson, a stage of the course, the tutorial and a drill all end on that stage: what was finished on the left, what comes next on the right, one press between them. That button has the focus, so Enter goes on.
+- **Decision, the guide says less:** what to do, a hint, and "Look closer" for the rest. The explanation is always in sight only beside the mat (tutorial, "Show me", deck lines); above the mat it is folded, because there it ran onto the mat.
+- **Decision, the verdict:** "Nice!" or "Not yet" with the battle's two powers, from the engine's own Damage Step (`lastDuel`). The numbers are left out when the last battle does not explain the result. The word is in the guide; the big one over the mat is gone.
+- **Decision, color:** the question's side is navy, not the opponent's orange: a lesson is not an opponent.
+- **Decision, options kept:** a drill's options are remembered on the device (`optcg.drills.v1`). What a link asks for wins over them.
+- **Decision, the whole mat upright:** upright, the mat runs the opponent's back row off its top edge. Under a guide that read as covered, so the guide stops higher than the edge the mat is given and the whole row shows between them (`guide/place.ts`). The mat's own code is unchanged; its cards are about 10% smaller there. On a low phone window (an iPhone SE, or 393 x 659) cards would fall under the mat's least size, so the row shows as much as in a game.
+- **Unchanged:** the mat, how saved progress is stored, how a lesson is passed, the addresses. Matchup plans, My games and reviews keep their pages.
+- **Rejected:** dimming the mat's bar during a verdict (it changes the playmat); a second yellow button in the lists.
+
+## 2026-12-28 — DESIGN.md describes the design we have, and Figma holds the pictures
+
+- **Context:** the owner asked for a full design system to use as the app changes. `DESIGN.md` still described the navy playmat, pill buttons and printed zone lines, which the owner has replaced since (black, 8 px corners, fewer lines, the face-off home).
+- **Decision:** `DESIGN.md` is written again and is shorter. Values come from `tokens.css`; pictures come from the private Figma kit, whose "Routes and states" page links every address to its drawings. The file says which kind of screen to use, what each part is for, and how few words to use.
+- **Decision, honesty about the code:** what the code does not do yet has its own section, ranked by what a player would notice. Those are proposals, not decisions.
+- **Light theme:** still deferred by the owner. Nothing is designed for it and nothing is removed.
+- **Not settled by the owner:** they approved the home, the pickers and the menu pages, and the playmat's rules. The other screens in Figma are drawn from those and wait for their look.
+- **Also:** `.impeccable/design.json`, the copy that design tools read, says the same.
+- **Rejected:** copying the drawings or sizes of every screen into the file (two places to keep right); keeping the old text beside the new (git has it).
+
 ## 2026-12-28 — Every official starter deck is in the list of decks
 
 - **Context:** the owner wants all the starter decks in the decks list. Until now it had two, ST-21 and ST-22, in approximate counts made for the tutorial.

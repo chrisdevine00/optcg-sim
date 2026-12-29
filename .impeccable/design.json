@@ -1,12 +1,12 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-11T00:00:00Z",
+  "generatedAt": "2026-12-28T00:00:00Z",
   "title": "Design System: OPTCG Sim (working name)",
   "extensions": {
     "colorMeta": {
       "primary": {
         "role": "primary",
-        "displayName": "Straw Yellow",
+        "displayName": "Gold",
         "canonical": "#ffd84a",
         "tonalRamp": [
           "#2b2200",
@@ -21,7 +21,7 @@
       },
       "accent": {
         "role": "secondary",
-        "displayName": "Pale Cyan",
+        "displayName": "Your Blue",
         "canonical": "#8fe3ff",
         "tonalRamp": [
           "#021a26",
@@ -51,7 +51,7 @@
       },
       "warning": {
         "role": "tertiary",
-        "displayName": "Spotlight Yellow",
+        "displayName": "Coach's Pick",
         "canonical": "#f2c94c",
         "tonalRamp": [
           "#1c1300",
@@ -66,48 +66,89 @@
       },
       "mat": {
         "role": "neutral",
-        "displayName": "Mat Navy",
-        "canonical": "#0c2a66",
+        "displayName": "Mat Black",
+        "canonical": "#11161d",
         "tonalRamp": [
-          "#06102a",
-          "#0a1a40",
-          "#0c2a66",
-          "#103376",
-          "#24407f",
-          "#7d9fe0",
-          "#a9bcec",
-          "#f2f5ff"
+          "#0b0e12",
+          "#11161d",
+          "#141920",
+          "#1b212a",
+          "#242b36",
+          "#7d899a",
+          "#aeb7c3",
+          "#e8ecf1"
         ]
       },
-      "bg": { "role": "neutral", "displayName": "Chrome Navy", "canonical": "#06102a" },
-      "mat-zone": { "role": "neutral", "displayName": "Zone Fill", "canonical": "#103376" },
+      "bg": {
+        "role": "neutral",
+        "displayName": "Page Black",
+        "canonical": "#0b0e12"
+      },
+      "mat-zone": {
+        "role": "neutral",
+        "displayName": "Empty Place",
+        "canonical": "#18202a"
+      },
       "mat-line": {
         "role": "neutral",
-        "displayName": "Printed Line (mat)",
-        "canonical": "#7d9fe0"
+        "displayName": "Line on the Mat",
+        "canonical": "#2a3441"
       },
       "mat-rule": {
         "role": "neutral",
-        "displayName": "Printed Line (pages)",
-        "canonical": "#a9bcec"
+        "displayName": "Strong Line",
+        "canonical": "#7d899a"
       },
-      "surface-1": { "role": "neutral", "displayName": "Rail Panel", "canonical": "#0a1a40" },
-      "surface-2": { "role": "neutral", "displayName": "Prompt Surface", "canonical": "#0f224f" },
+      "surface-1": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "canonical": "#141920"
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Raised",
+        "canonical": "#1b212a"
+      },
       "surface-3": {
         "role": "neutral",
-        "displayName": "Hover and Current",
-        "canonical": "#17306a"
+        "displayName": "Under the Pointer",
+        "canonical": "#242b36"
       },
       "line-strong": {
         "role": "neutral",
         "displayName": "Control Boundary",
-        "canonical": "#86a2dc"
+        "canonical": "#7d899a"
       },
-      "text": { "role": "neutral", "displayName": "Mat White", "canonical": "#f2f5ff" },
-      "attack": { "role": "tertiary", "displayName": "Attack Red", "canonical": "#ff6b7a" },
-      "success": { "role": "tertiary", "displayName": "Survive Green", "canonical": "#5fd49a" },
-      "don": { "role": "tertiary", "displayName": "DON!! Violet", "canonical": "#b7a3ff" },
-      "plate": { "role": "neutral", "displayName": "Card Plate", "canonical": "#06080b" }
+      "text": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#e8ecf1"
+      },
+      "attack": {
+        "role": "tertiary",
+        "displayName": "Attack Red",
+        "canonical": "#ff6b7a"
+      },
+      "success": {
+        "role": "tertiary",
+        "displayName": "Survive Green",
+        "canonical": "#5fd49a"
+      },
+      "don": {
+        "role": "tertiary",
+        "displayName": "DON!! Violet",
+        "canonical": "#b7a3ff"
+      },
+      "plate": {
+        "role": "neutral",
+        "displayName": "Card Plate",
+        "canonical": "#06080b"
+      },
+      "lose": {
+        "role": "tertiary",
+        "displayName": "Lose or Delete",
+        "canonical": "#c8283e"
+      }
     },
     "typographyMeta": {
       "display": {
@@ -124,15 +165,24 @@
       },
       "label": {
         "displayName": "Zone Label",
-        "purpose": "Zone names printed on the mat. Italic, uppercase, open tracking."
+        "purpose": "Names printed on the mat. Italic, uppercase."
       },
       "body-lg": {
         "displayName": "Body large",
         "purpose": "Coach and explanation prose, ledes. Max 68ch."
       },
-      "body": { "displayName": "Body", "purpose": "Default UI text." },
-      "body-sm": { "displayName": "Body small", "purpose": "Log lines, secondary labels." },
-      "numeric": { "displayName": "Numeric", "purpose": "Battle power. Tabular, open 6 and 9." }
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default UI text."
+      },
+      "body-sm": {
+        "displayName": "Body small",
+        "purpose": "Log lines, secondary labels."
+      },
+      "numeric": {
+        "displayName": "Numeric",
+        "purpose": "Battle power. Tabular, open 6 and 9."
+      }
     },
     "shadows": [
       {
@@ -162,12 +212,16 @@
       },
       {
         "name": "focus-ring",
-        "value": "outline: 2px solid #f4f7fb; outline-offset: 6px; box-shadow: 0 0 0 6px #06080b",
+        "value": "outline: 2px solid #f4f7fb; box-shadow: 0 0 0 6px #06080b",
         "purpose": "Two-tone keyboard focus ring; reads on any art."
       }
     ],
     "motion": [
-      { "name": "dur-fast", "value": "120ms", "purpose": "Hover, press, focus ring, number tick." },
+      {
+        "name": "dur-fast",
+        "value": "120ms",
+        "purpose": "Hover, press, focus ring, number tick."
+      },
       {
         "name": "dur-base",
         "value": "200ms",
@@ -178,7 +232,11 @@
         "value": "240ms",
         "purpose": "Card travel between zones (scaled by game speed)."
       },
-      { "name": "dur-slow", "value": "320ms", "purpose": "Coach expand, preview open." },
+      {
+        "name": "dur-slow",
+        "value": "320ms",
+        "purpose": "Coach expand, preview open."
+      },
       {
         "name": "dur-dwell",
         "value": "400ms",
@@ -216,7 +274,10 @@
       }
     ],
     "breakpoints": [
-      { "name": "compact (default, designed at 1280x720)", "value": "0" },
+      {
+        "name": "compact (default, designed at 1280x720)",
+        "value": "0"
+      },
       {
         "name": "roomy (designed at 1920x1080)",
         "value": "min-width: 1600px and min-height: 900px"
@@ -228,143 +289,132 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one call to action on a screen. Straw fill, pill.",
-      "html": "<button class=\"ds-btn ds-btn-primary\">Play a game</button>",
-      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--color-line-strong, #86a2dc); background: transparent; color: var(--color-text, #f2f5ff); font: italic 800 14px/1 'Inter Variable', Inter, system-ui, sans-serif; text-transform: uppercase; letter-spacing: -0.01em; cursor: pointer; } .ds-btn:hover { background: var(--color-surface-3, #17306a); } .ds-btn:focus-visible { outline: 2px solid var(--color-focus, #f4f7fb); outline-offset: 6px; box-shadow: 0 0 0 6px var(--color-focus-gap, #06080b); } .ds-btn-primary { background: var(--color-primary, #ffd84a); border-color: var(--color-primary, #ffd84a); color: var(--color-on-primary, #1a1300); } .ds-btn-primary:hover { background: var(--color-primary-hover, #ffe58a); }"
+      "description": "Confirms, or moves things on. One on a screen. Gold, 8px corners.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Play</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--color-line-strong, #7d899a); background: transparent; color: var(--color-text, #e8ecf1); font: italic 800 16px/1 'Barlow Condensed', 'Arial Narrow', 'Inter Variable', sans-serif; text-transform: uppercase; letter-spacing: 0.02em; cursor: pointer; } .ds-btn:hover { background: var(--color-surface-3, #242b36); } .ds-btn:focus-visible { outline: 2px solid var(--color-focus, #f4f7fb); outline-offset: 6px; box-shadow: 0 0 0 6px var(--color-focus-gap, #06080b); } .ds-btn-primary { background: var(--color-primary, #ffd84a); border-color: var(--color-primary, #ffd84a); color: var(--color-on-primary, #1a1300); } .ds-btn-primary:hover { background: var(--color-primary-hover, #ffe58a); }"
     },
     {
-      "name": "Secondary Button",
+      "name": "Outline Button",
       "kind": "button",
       "refersTo": "button",
-      "description": "Every other button: outlined pill, fills on hover.",
-      "html": "<button class=\"ds-btn2\">Browse cards</button>",
-      "css": ".ds-btn2 { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--color-line-strong, #86a2dc); background: transparent; color: var(--color-text, #f2f5ff); font: italic 800 14px/1 'Inter Variable', Inter, system-ui, sans-serif; text-transform: uppercase; letter-spacing: -0.01em; cursor: pointer; } .ds-btn2:hover { background: var(--color-surface-3, #17306a); } .ds-btn2:focus-visible { outline: 2px solid var(--color-focus, #f4f7fb); outline-offset: 6px; box-shadow: 0 0 0 6px var(--color-focus-gap, #06080b); } .ds-btn2:disabled { color: var(--color-text-subtle, #a6b6df); border-color: var(--color-line, #24407f); cursor: default; background: transparent; }"
+      "description": "Still deciding, backing out, or equal choices. Fills with the text color under the pointer.",
+      "html": "<button class=\"ds-btn2\">Change deck</button>",
+      "css": ".ds-btn2 { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--color-line-strong, #7d899a); background: transparent; color: var(--color-text, #e8ecf1); font: italic 800 16px/1 'Barlow Condensed', 'Arial Narrow', 'Inter Variable', sans-serif; text-transform: uppercase; letter-spacing: 0.02em; cursor: pointer; } .ds-btn2:hover { background: var(--color-text, #e8ecf1); border-color: var(--color-text, #e8ecf1); color: var(--color-bg, #0b0e12); } .ds-btn2:focus-visible { outline: 2px solid var(--color-focus, #f4f7fb); outline-offset: 6px; box-shadow: 0 0 0 6px var(--color-focus-gap, #06080b); } .ds-btn2:disabled { color: var(--color-text-subtle, #96a0ad); border-color: var(--color-line, #2a323d); cursor: default; background: transparent; }"
     },
     {
-      "name": "Sentence Button",
-      "kind": "button",
-      "refersTo": "button-sentence",
-      "description": "A button with a second, plain-case sentence line squares its corners to 12px.",
-      "html": "<button class=\"ds-btn-sent\"><span>End turn</span><span class=\"ds-btn-sub\">1 can attack · 3 DON!! unused</span></button>",
-      "css": ".ds-btn-sent { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 48px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--color-primary, #ffd84a); background: var(--color-primary, #ffd84a); color: var(--color-on-primary, #1a1300); font: italic 800 14px/1 'Inter Variable', Inter, system-ui, sans-serif; text-transform: uppercase; letter-spacing: -0.01em; cursor: pointer; } .ds-btn-sent:hover { background: var(--color-primary-hover, #ffe58a); } .ds-btn-sent:focus-visible { outline: 2px solid var(--color-focus, #f4f7fb); outline-offset: 6px; box-shadow: 0 0 0 6px var(--color-focus-gap, #06080b); } .ds-btn-sub { font-style: normal; font-weight: 400; font-size: 12px; text-transform: none; letter-spacing: 0; }"
-    },
-    {
-      "name": "Printed Zone",
+      "name": "Empty Place",
       "kind": "custom",
       "refersTo": "zone-empty",
-      "description": "A place on the mat: a 1.5px printed line with its name in the Label voice. Not a card, not a control.",
+      "description": "An empty place on the mat: a quiet fill, 8px corners and its name. No outline.",
       "html": "<div class=\"ds-mat\"><div class=\"ds-zone\"><span class=\"ds-zlabel\">Stage</span></div></div>",
-      "css": ".ds-mat { background: var(--color-mat, #0c2a66); padding: 16px; display: inline-block; } .ds-zone { width: 126px; height: 176px; border: 1.5px solid var(--color-mat-line, #7d9fe0); border-radius: 8px; background: var(--color-mat-zone, #103376); display: grid; place-items: center; } .ds-zlabel { font: italic 800 12px/16px 'Inter Variable', Inter, system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text, #f2f5ff); padding: 0 6px; }"
+      "css": ".ds-mat { background: var(--color-mat, #11161d); padding: 16px; display: inline-block; } .ds-zone { width: 126px; height: 176px; border-radius: 8px; background: var(--color-mat-zone, #18202a); display: grid; place-items: center; } .ds-zlabel { font: italic 800 12px/16px 'Barlow Condensed', 'Arial Narrow', 'Inter Variable', sans-serif; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text, #e8ecf1); padding: 0 6px; }"
     },
     {
       "name": "Card Rings",
       "kind": "custom",
       "description": "Legal move (2px cyan), selected (3px cyan, raised 6px) and the coach's pick (3px yellow with a glow, only after a hint is asked for).",
       "html": "<div class=\"ds-mat2\"><span class=\"ds-card ds-legal\"></span><span class=\"ds-card ds-selected\"></span><span class=\"ds-card ds-pick\"></span></div>",
-      "css": ".ds-mat2 { background: var(--color-mat, #0c2a66); padding: 28px; display: inline-flex; gap: 36px; } .ds-card { width: 63px; height: 88px; border-radius: 3px; background: var(--color-surface-1, #0a1a40); box-shadow: 0 1px 2px rgb(0 0 0 / 0.45); } .ds-legal { outline: 2px solid var(--color-accent, #8fe3ff); outline-offset: 3px; } .ds-selected { transform: translateY(-6px); outline: 3px solid var(--color-accent, #8fe3ff); outline-offset: 3px; box-shadow: 0 4px 12px rgb(0 0 0 / 0.5); } .ds-pick { outline: 3px solid var(--color-warning, #f2c94c); outline-offset: 4px; box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-warning, #f2c94c) 22%, transparent), 0 0 34px 14px color-mix(in srgb, var(--color-warning, #f2c94c) 38%, transparent); }"
+      "css": ".ds-mat2 { background: var(--color-mat, #11161d); padding: 28px; display: inline-flex; gap: 36px; } .ds-card { width: 63px; height: 88px; border-radius: 3px; background: var(--color-surface-1, #141920); box-shadow: 0 1px 2px rgb(0 0 0 / 0.45); } .ds-legal { outline: 2px solid var(--color-accent, #8fe3ff); outline-offset: 3px; } .ds-selected { transform: translateY(-6px); outline: 3px solid var(--color-accent, #8fe3ff); outline-offset: 3px; box-shadow: 0 4px 12px rgb(0 0 0 / 0.5); } .ds-pick { outline: 3px solid var(--color-warning, #f2c94c); outline-offset: 4px; box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-warning, #f2c94c) 22%, transparent), 0 0 34px 14px color-mix(in srgb, var(--color-warning, #f2c94c) 38%, transparent); }"
     },
     {
       "name": "Event Log Row",
       "kind": "custom",
       "description": "Who did it is a word in the player's color, never a filled plate.",
       "html": "<div class=\"ds-log\"><p class=\"ds-log-row\"><span class=\"ds-actor ds-you\">You</span> Draw 5</p><p class=\"ds-log-row\"><span class=\"ds-actor ds-opp\">Opp</span> End of turn</p></div>",
-      "css": ".ds-log { background: var(--color-bg, #06102a); padding: 8px 0; width: 280px; } .ds-log-row { margin: 0; font: 400 13px/20px 'Inter Variable', Inter, system-ui, sans-serif; min-height: 24px; padding: 2px 12px; color: var(--color-text, #f2f5ff); } .ds-actor { font-size: 12px; font-style: italic; font-weight: 800; text-transform: uppercase; margin-right: 4px; } .ds-you { color: var(--color-accent-text, #9ee7ff); } .ds-opp { color: var(--color-opponent-text, #f7b277); }"
+      "css": ".ds-log { background: var(--color-bg, #0b0e12); padding: 8px 0; width: 280px; } .ds-log-row { margin: 0; font: 400 13px/20px 'Inter Variable', Inter, system-ui, sans-serif; min-height: 24px; padding: 2px 12px; color: var(--color-text, #e8ecf1); } .ds-actor { font-size: 12px; font-style: italic; font-weight: 800; text-transform: uppercase; margin-right: 4px; } .ds-you { color: var(--color-accent-text, #9ee7ff); } .ds-opp { color: var(--color-opponent-text, #f7b277); }"
     },
     {
       "name": "Text Input",
       "kind": "input",
       "refersTo": "input",
-      "description": "Chrome-navy well with a control-boundary line.",
+      "description": "A dark well with a control-boundary line.",
       "html": "<input class=\"ds-input\" placeholder=\"Search cards\" />",
-      "css": ".ds-input { height: 36px; width: 240px; border: 1px solid var(--color-line-strong, #86a2dc); background: var(--color-bg, #06102a); color: var(--color-text, #f2f5ff); border-radius: 6px; padding: 0 10px; font: 400 14px/20px 'Inter Variable', Inter, system-ui, sans-serif; } .ds-input:focus-visible { outline: 2px solid var(--color-focus, #f4f7fb); outline-offset: 2px; }"
+      "css": ".ds-input { height: 36px; width: 240px; border: 1px solid var(--color-line-strong, #7d899a); background: var(--color-bg, #0b0e12); color: var(--color-text, #e8ecf1); border-radius: 6px; padding: 0 10px; font: 400 14px/20px 'Inter Variable', Inter, system-ui, sans-serif; } .ds-input:focus-visible { outline: 2px solid var(--color-focus, #f4f7fb); outline-offset: 2px; }"
     },
     {
       "name": "App Header and Wordmark",
       "kind": "nav",
       "refersTo": "nav-link",
-      "description": "Chrome-navy bar over a 2px printed rule; the wordmark in the display voice with a straw ring.",
-      "html": "<header class=\"ds-header\"><a class=\"ds-wordmark\" href=\"#\"><span class=\"ds-wordmark-mark\"></span>OPTCG SIM</a><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Home</a><a href=\"#\">Play</a><a href=\"#\">Decks</a></nav></header>",
-      "css": ".ds-header { height: 56px; display: flex; align-items: center; gap: 24px; padding: 0 24px; border-bottom: 2px solid var(--color-mat-rule, #a9bcec); background: var(--color-bg, #06102a); } .ds-wordmark { display: inline-flex; align-items: center; gap: 10px; font: italic 800 20px/1 'Inter Variable', Inter, system-ui, sans-serif; text-transform: uppercase; letter-spacing: -0.01em; color: var(--color-text, #f2f5ff); text-decoration: none; } .ds-wordmark-mark { width: 18px; height: 18px; border: 2px solid var(--color-primary, #ffd84a); border-radius: 50%; } .ds-nav { display: flex; gap: 4px; } .ds-nav a { color: var(--color-text-muted, #bccaea); text-decoration: none; padding: 6px 10px; border-radius: 6px; font: 500 14px/20px 'Inter Variable', Inter, system-ui, sans-serif; } .ds-nav a:hover { color: var(--color-text, #f2f5ff); } .ds-nav a[aria-current='page'] { color: var(--color-text, #f2f5ff); background: var(--color-surface-3, #17306a); } .ds-nav a:focus-visible { outline: 2px solid var(--color-focus, #f4f7fb); outline-offset: 2px; }"
+      "description": "The menu: Play, Decks and Learn, with My games and the gear at the right. White line under the current page.",
+      "html": "<header class=\"ds-header\"><a class=\"ds-wordmark\" href=\"#\"><span class=\"ds-wordmark-mark\"></span>OPTCG SIM</a><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Play</a><a href=\"#\">Decks</a><a href=\"#\">Learn</a></nav></header>",
+      "css": ".ds-header { height: 56px; display: flex; align-items: center; gap: 24px; padding: 0 24px; border-bottom: 2px solid var(--color-mat-rule, #7d899a); background: var(--color-bg, #0b0e12); } .ds-wordmark { display: inline-flex; align-items: center; gap: 10px; font: italic 800 20px/1 'Barlow Condensed', 'Arial Narrow', 'Inter Variable', sans-serif; text-transform: uppercase; letter-spacing: 0.02em; color: var(--color-text, #e8ecf1); text-decoration: none; } .ds-wordmark-mark { width: 18px; height: 18px; border: 2px solid var(--color-primary, #ffd84a); border-radius: 50%; } .ds-nav { display: flex; gap: 4px; } .ds-nav a { color: var(--color-text-muted, #aeb7c3); text-decoration: none; padding: 6px 10px; border-radius: 6px; font: 500 14px/20px 'Inter Variable', Inter, system-ui, sans-serif; } .ds-nav a:hover { color: var(--color-text, #e8ecf1); } .ds-nav a[aria-current='page'] { color: var(--color-text, #e8ecf1); box-shadow: inset 0 -2px 0 var(--color-text, #e8ecf1); } .ds-nav a:focus-visible { outline: 2px solid var(--color-focus, #f4f7fb); outline-offset: 2px; }"
     }
   ],
   "narrative": {
-    "northStar": "The Playmat",
-    "overview": "The whole app is the playmat, not a window that contains one. Royal navy ground, pale-blue printed line work, zone names printed on the mat, and numbers and headings set like the power on a card: heavy, italic, uppercase. Places are drawn as printed zones; cards and Leader art are the only things with real presence on top of them.\n\nIt should feel like a game you want to play, at a table, handling cards. It refuses the dashboard look: grey panels and cards of text.",
+    "northStar": "A table you sit down at",
+    "overview": "The app is a table you sit down at, not a dashboard. Black and gray ground, big cards, few words. The cards are the picture; one gold button says what to do next.",
     "keyCharacteristics": [
-      "Navy on navy: a brighter mat, darker chrome around it, pale line work between.",
-      "One heavy italic uppercase voice for anything that names a thing or a move; plain Inter for sentences.",
-      "Only controls look pressable. Everything else is a word or a printed line.",
-      "Straw yellow appears once per screen, on the one thing to do next.",
-      "Card art leads. It loads at runtime; the repo ships three official images and no other Bandai art or logos.",
-      "Desktop first (1280x720 and 1920x1080), then iPad. WCAG 2.2 AA. American English."
+      "Black and gray ground. Blue is you, orange is the other player.",
+      "Heavy italic capitals name a thing or a move; plain Inter says a sentence.",
+      "Spacing and size show what belongs together. Lines and boxes are the last resort.",
+      "One gold button on a screen.",
+      "Nothing repeats what a card or a button already shows.",
+      "Desktop, iPad both ways up, and phone. WCAG 2.2 AA. American English."
     ],
     "rules": [
       {
-        "name": "The One Straw Rule",
-        "body": "One straw-yellow button per screen. Straw is never the legal-move color.",
+        "name": "One Gold",
+        "body": "One gold button on a screen, on the thing that confirms or moves on.",
         "section": "colors"
       },
       {
-        "name": "The Cyan Is You Rule",
-        "body": "Legal moves, your selection and your name are pale cyan. The opponent is orange. Neither is used for anything else.",
+        "name": "Blue Is You",
+        "body": "Blue is the player and what they can do. Orange is the opponent. Neither is used for links, chips or decoration.",
         "section": "colors"
       },
       {
-        "name": "The Asked-For Spotlight Rule",
-        "body": "The yellow glow ring appears only on the coach's pick, and only after the player asks for a hint. What is merely legal holds still in cyan.",
+        "name": "Asked-For Pick",
+        "body": "The yellow glow ring is the coach's pick, and only after the player asks for a hint.",
         "section": "colors"
       },
       {
-        "name": "The Never Alone Rule",
-        "body": "Color never carries meaning by itself: a word, an icon or a glyph is always with it.",
+        "name": "Color Is Never Alone",
+        "body": "A word, number, icon or shape says the same thing.",
         "section": "colors"
       },
       {
-        "name": "The Checked Pairs Rule",
-        "body": "Every text and control pair is in `scripts/contrast.ts`, which runs in the build. A new pair is added there before it ships.",
+        "name": "Checked Pairs",
+        "body": "Every text and control pair is in `scripts/contrast.ts`, which runs in the build.",
         "section": "colors"
       },
       {
-        "name": "The Card Power Rule",
-        "body": "Anything that names a place, a move or a player is 800 italic uppercase. Tight tracking (-0.01em) at 14px and above; open tracking (+0.06em to +0.08em) at 12 to 13px.",
+        "name": "Plain Sentences",
+        "body": "A full sentence is never in the display font.",
         "section": "typography"
       },
       {
-        "name": "The Plain Sentence Rule",
-        "body": "A full sentence is never set in the display voice. A sentence inside a button is plain case, upright, 400.",
+        "name": "Five Words",
+        "body": "A short title and about five words. Then cut again.",
         "section": "typography"
       },
       {
-        "name": "The Printed Mat Rule",
-        "body": "A place is a line on the mat. If it has a shadow, it is a card or it is asking you something.",
+        "name": "Things You Could Pick Up",
+        "body": "Shadows are for cards and what floats to ask a question.",
         "section": "elevation"
       },
       {
-        "name": "The Calm Rule",
-        "body": "Everything new works with Effects set to Calm and with reduced motion: state is still shown, without travel, tilt or loops.",
+        "name": "Calm",
+        "body": "Everything works with Effects on Calm and with reduced motion: still, and nothing lost.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do draw a place as a printed zone: 1.5px line, 8px corners, its name printed in the Label voice.",
-      "Do keep one straw-yellow button per screen, on the next thing to do.",
-      "Do use pale cyan for the player and their legal moves, orange for the opponent, each with a word or icon.",
-      "Do set names, moves and headings in 800 italic uppercase, and sentences in plain Inter.",
-      "Do let card and Leader art carry the screen; put words beside it, one line where a paragraph stood.",
-      "Do put every new text and control color pair into `scripts/contrast.ts`.",
-      "Do make every effect work under Effects \"Calm\" and reduced motion.",
+      "Do let the cards be the picture.",
+      "Do group with spacing and size.",
+      "Do use a card's own keyword and exact words when it asks.",
+      "Do draw empty, loading, error, the longest name and a phone.",
+      "Do put every new color pair into `scripts/contrast.ts`.",
       "Do take every value from `tokens.css`."
     ],
     "donts": [
-      "Don't build the dashboard look: grey panels and cards of text.",
-      "Don't fill or raise anything that is not a control: who-did-it tags, zone names and setup columns are words or printed lines. (Number plates on card art and on piles are the exception; they are there for legibility over art.)",
-      "Don't use straw yellow for legal moves, or the yellow glow ring for anything but an asked-for hint.",
-      "Don't let color carry meaning alone.",
-      "Don't set a sentence in the display voice.",
-      "Don't commit card faces, other Bandai art or Bandai logos. Three shipped images, nothing else.",
-      "Don't add an animation library, animate layout properties, or loop a control's position.",
-      "Don't install or reference a new display face until the owner approves one.",
-      "Don't treat the light theme as part of this system."
+      "Don't build a dashboard of gray panels.",
+      "Don't put a line around everything.",
+      "Don't use gold for decoration, or for something finished.",
+      "Don't use blue for links, chips or tabs.",
+      "Don't explain a screen on the screen; that is Training's job.",
+      "Don't commit card faces, other Bandai art or Bandai logos. What ships is listed in DESIGN.md.",
+      "Don't add an animation library or loop a control's position.",
+      "Don't design for the light theme: it is deferred by the owner."
     ]
   }
 }

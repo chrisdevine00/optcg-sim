@@ -335,3 +335,27 @@ test('with reduced motion the face-off is still', async ({ page }) => {
   );
   expect(moving).toBe(0);
 });
+
+for (const [width, height] of [
+  [375, 667],
+  [393, 659],
+] as const)
+  test(`on a ${width} x ${height} phone either list opens at the top of the page`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await answered(page);
+    await page.goto('./');
+    await expect(play(page)).toBeEnabled({ timeout: 20_000 });
+    for (const name of ['Change deck', 'Change opponent']) {
+      await page.getByRole('button', { name }).click();
+      await expect(page.locator('#fo-panel-h')).toBeFocused();
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+      await expect(page.locator('#fo-panel-h')).toBeInViewport();
+      // It stays there once the list has settled.
+      await page.waitForTimeout(700);
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      await page.keyboard.press('Escape');
+      await expect(page.getByTestId('panel')).toHaveCount(0);
+    }
+  });

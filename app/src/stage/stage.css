@@ -1,0 +1,417 @@
+/* Training on the home's stage (Stage.tsx, Finish.tsx). faceoff.css draws it; here is what only
+   training has: a neutral right half, the question, pips, the stamp, the fan, and a lesson's text. */
+.tr .fo-side.theirs {
+  --ray: color-mix(in srgb, var(--color-text) 5%, var(--color-bg));
+  --who: var(--color-text-muted);
+}
+.tr h1:focus {
+  outline: none;
+}
+.fo.tr a.fo-plate {
+  display: block;
+  color: var(--color-on-primary);
+  text-decoration: none;
+}
+.tr .fo-name.tr-ask {
+  max-width: 17em;
+  font: var(--weight-semibold) clamp(22px, 2vw, 32px) / 1.25 var(--font-ui);
+  text-transform: none;
+}
+.tr .fo-name + .fo-build {
+  margin-top: var(--space-2) !important;
+}
+.tr-state {
+  display: grid;
+  align-items: center;
+  min-height: 22px;
+  margin-top: var(--space-2) !important;
+}
+.fo[data-changing] .tr-state {
+  margin-top: var(--space-3) !important;
+}
+.ln-pips {
+  display: inline-flex;
+  gap: 5px;
+}
+.ln-pips i {
+  width: 34px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-line-strong);
+}
+.ln-pips i[data-state='done'] {
+  background: var(--color-success);
+}
+.ln-pips i[data-state='now'] {
+  background: var(--color-text);
+}
+.tr-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-warning-text);
+  font-weight: var(--weight-semibold);
+}
+.tr-mark[data-ok] {
+  color: var(--color-success-text);
+}
+.tr-mark svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+/* (The home lights a row's words under the pointer: green stays green.) */
+.fo .fo-row .fo-row-rec .tr-mark {
+  color: var(--color-success-text);
+}
+.fo-row-rec .ln-pips i {
+  width: 26px;
+}
+/* In a list, "now" is the row that is chosen. */
+.fo-row:not(:has(input:checked)) .ln-pips i[data-state='now'] {
+  background: var(--color-line-strong);
+}
+.tr-pic {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--back-card) center / 100% 100%;
+}
+.tr-pic[data-pic='don'] {
+  background-image: var(--back-don-front);
+}
+.tr .fo-thumb {
+  --card-w: 58px;
+  --card-h: 81px;
+}
+.tr-group {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.tr-group b {
+  color: var(--color-text);
+}
+.tr .fo-panel .fo-back {
+  margin-bottom: var(--space-4);
+}
+.tr-left::before {
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
+}
+.tr-left.fo-ways-btn {
+  margin: 0;
+  padding: 0 calc(var(--space-6) + var(--cut)) 0 var(--space-6);
+}
+.tr-right.fo-tab {
+  margin-left: auto !important;
+  padding: 0 var(--space-6) 0 calc(var(--space-6) + var(--cut));
+}
+.tr-right.fo-tab::before {
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%);
+}
+.tr .fo-tab:not(:has(a), button) {
+  font: italic var(--weight-display) 22px/1.1 var(--font-display);
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+.tr .fo-tab:not(:has(a), button):hover::before {
+  background: var(--color-surface-3);
+}
+.tr-count {
+  display: inline-block;
+  font-weight: inherit;
+}
+
+/* ---------- A lesson's text ---------- */
+.tr-read .fo-options {
+  gap: var(--space-8);
+  margin-top: 0;
+  padding-bottom: var(--space-6);
+}
+.tr-read h3,
+.tr-read h4 {
+  margin: 0;
+}
+.tr-read h3 {
+  font: italic var(--weight-display) 28px/1.1 var(--font-display);
+  text-transform: uppercase;
+}
+.tr-read h4 {
+  font: var(--weight-semibold) var(--text-lg) / 1.35 var(--font-ui);
+}
+.tr-read section > * + * {
+  margin-top: var(--space-3) !important;
+}
+.tr-read p {
+  max-width: 68ch;
+  line-height: 1.55;
+}
+.tr-lines,
+.lesson-refs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tr-lines li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 48px;
+  border-bottom: 1px solid var(--color-line);
+}
+.tr-lines b {
+  flex: 1;
+  font-weight: var(--weight-semibold);
+}
+.tr-lines a {
+  min-width: 44px;
+  justify-content: flex-end;
+}
+.tr-example + .tr-example {
+  padding-top: var(--space-5);
+}
+.tr-example > * + * {
+  margin-top: var(--space-2) !important;
+}
+.lesson-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-4);
+}
+.tr-got {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.tr-got .btn {
+  min-width: 140px;
+  min-height: 52px;
+  font-size: var(--text-xl);
+}
+
+/* ---------- The end ---------- */
+.tr-note {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+}
+.tr-stamp {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1;
+  place-self: center;
+  padding: 0.02em 0.32em 0.08em;
+  border: 4px solid var(--color-text);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  color: var(--color-text);
+  font: italic var(--weight-display) calc(var(--card-w) * 0.23) / 1.1 var(--font-display);
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+}
+.tr-fan,
+.tr-score {
+  place-items: center;
+  width: var(--card-w);
+  height: calc(var(--card-w) * 88 / 63);
+}
+.tr-fan .fo-card {
+  width: calc(var(--card-w) * 0.59);
+  transform: translateX(calc(var(--at) * 22%)) rotate(calc(var(--at) * 8deg));
+  transform-origin: 50% 160%;
+}
+.tr-score {
+  align-content: center;
+  gap: var(--space-2);
+}
+.tr-score b {
+  font: italic var(--weight-display) clamp(56px, 7.4vw, 120px) / 1 var(--font-display);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.tr-score .tr-mark {
+  font-size: var(--text-lg);
+}
+
+@media (max-aspect-ratio: 1/1), (max-width: 860px) {
+  .fo.tr:not([data-panel]) {
+    --card-w: clamp(96px, min(34vw, (50dvh - 250px) * 0.85), 380px);
+  }
+  .tr .fo-name.tr-ask {
+    font-size: clamp(22px, 3.4vw, 32px);
+  }
+  .tr .fo-side:has(.tr-fan) {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-3);
+    text-align: center;
+  }
+  .tr .fo-side:has(.tr-fan) .fo-words {
+    flex: none;
+    align-items: center;
+  }
+  .tr-fan {
+    height: calc(var(--card-w) * 0.95);
+  }
+  .tr-score {
+    width: max-content;
+    height: auto;
+  }
+  .tr-score b {
+    font-size: clamp(44px, 12vw, 96px);
+  }
+}
+@media (max-width: 560px) {
+  .fo.tr:not([data-panel]) {
+    --card-w: clamp(96px, min(34vw, (50dvh - 208px) * 0.85), 380px);
+  }
+  .tr .fo-name[data-long] {
+    --name: min(56px, 7vw, 98vw / var(--len, 8));
+  }
+  .tr .fo-foot :is(.fo-tab, .fo-tab a),
+  .tr .fo-tab:not(:has(a), button) {
+    padding-inline: 14px;
+    font-size: 17px;
+  }
+  .tr .fo-foot .tr-left,
+  .tr .fo-foot p.fo-tab:not(.tr-right) {
+    padding-right: calc(12px + var(--cut));
+  }
+  .tr .fo-foot .fo-ways .fo-tab,
+  .tr .fo-foot .tr-right {
+    padding-left: calc(12px + var(--cut));
+  }
+  .tr .fo-seg {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: 1fr;
+  }
+  .fo.tr[data-changing] {
+    --card-w: 122px;
+  }
+  .tr[data-changing] .fo-side {
+    padding-block: 14px;
+  }
+  .tr[data-changing] .tr-state,
+  .tr[data-changing] .fo-actions {
+    margin-top: 6px !important;
+  }
+  .tr[data-changing] .fo-done {
+    min-height: 46px;
+  }
+  .tr .fo-panel-head h2 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .tr .fo-panel {
+    padding-top: var(--space-4);
+  }
+}
+/* On a phone too: the card and Play stay, and the list scrolls under them. */
+@media (max-width: 560px) and (min-height: 620px) {
+  .shell:has(> .tr[data-panel]) {
+    height: 100%;
+  }
+  .tr[data-panel],
+  .tr[data-panel] .fo-stage {
+    min-height: 0;
+  }
+  .tr[data-panel] .fo-stage {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+
+/* ---------- Movement ---------- */
+.fx .tr-stamp {
+  animation: tr-stamp 420ms 380ms var(--ease-pop) backwards;
+}
+.fx .fo-spot:has(.tr-stamp) .fo-card {
+  animation: tr-tip 620ms var(--ease-enter) backwards;
+}
+/* The light passes over the finished card once. */
+.fx .fo-spot:has(.tr-stamp) .fo-card::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(
+    105deg,
+    transparent 42%,
+    color-mix(in srgb, var(--color-text) 45%, transparent) 50%,
+    transparent 58%
+  );
+  transform: translateX(-100%);
+  animation: tr-light 900ms 900ms var(--ease-move);
+}
+.fx .tr-fan .fo-card {
+  animation: tr-fan 460ms calc(var(--i) * 70ms) cubic-bezier(0.2, 1.2, 0.35, 1) backwards;
+}
+.fx .tr-score b {
+  animation: tr-say 420ms var(--ease-pop) backwards;
+}
+.fx .tr-count[data-up] {
+  animation: tr-count 320ms var(--ease-pop);
+}
+@keyframes tr-stamp {
+  from {
+    transform: rotate(-6deg) scale(1.8);
+    opacity: 0;
+  }
+}
+@keyframes tr-tip {
+  from {
+    transform: translateY(24px) rotate(-5deg);
+  }
+}
+@keyframes tr-light {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes tr-fan {
+  from {
+    transform: rotate(0deg) translateY(30%);
+  }
+}
+@keyframes tr-say {
+  from {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+@keyframes tr-count {
+  from {
+    transform: translateY(-60%);
+  }
+}
+
+/* ---------- A drill's options ---------- */
+.tr-pick {
+  display: grid;
+  gap: var(--space-2);
+}
+.tr .linklike {
+  border: 0;
+  background: none;
+  text-decoration: underline;
+}
+.tr a.fo-back {
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+/* A row is its radio button: a press and the focus are where the row is. */
+.tr .fo-row {
+  position: relative;
+}
+.tr .fo-row input.sr-only {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  clip: auto;
+  clip-path: none;
+  opacity: 0;
+  cursor: pointer;
+}

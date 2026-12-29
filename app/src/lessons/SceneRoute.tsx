@@ -2,21 +2,19 @@
  * `/learn/<lesson>/play`: a lesson's scenes, one after another on the mat. `?scene=` opens one of them;
  * otherwise the first one not yet played. Each is saved the moment its aim is met.
  */
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { Card } from '@optcg/cards';
-import { DRILL_NAMES } from '../drills/types.ts';
 import { Footer } from '../Footer.tsx';
 import { Step, useGuide, useStepFocus } from '../guide/Guide.tsx';
 import { Header } from '../Header.tsx';
 import { LESSONS, type Lesson } from '../learn/lessons.ts';
 import { lessonCardIds } from '../lines/index.ts';
-import { LineRunner } from '../lines/runner.ts';
+import { LineRunner, shortBy } from '../lines/runner.ts';
 import { Game } from '../play/game/Game.tsx';
 import { loadCards } from '../play/setup/decks.ts';
-import { EXIT } from '../progress/exit.ts';
 import { appProgress } from '../progress/store.ts';
-import { Link, navigate } from '../router.tsx';
-import { SCENE_IDS, sceneKey } from './ids.ts';
+import { Link, navigate, replace } from '../router.tsx';
+import { sceneKey } from './ids.ts';
 import { scenesFor } from './scenes.ts';
 import '../play/play.css';
 
@@ -143,19 +141,6 @@ function Run(p: RunProps) {
   );
 }
 
-/** Where the last scene leads: the lesson's drill, or the next lesson. */
-function onward(lesson: Lesson): { label: string; to: string } {
-  const rule = EXIT[lesson.code];
-  if (rule?.kind === 'drill')
-    return { label: `Drill: ${DRILL_NAMES[rule.drill]}`, to: `/drills/${rule.drill}` };
-  const next = LESSONS[LESSONS.indexOf(lesson) + 1];
-  if (!next) return { label: 'Back to Learn', to: '/learn' };
-  return {
-    label: `Next: ${next.title}`,
-    to: SCENE_IDS[next.code] ? `/learn/${next.id}/play` : `/learn/${next.id}`,
-  };
-}
-
 const PRAISE = ['Nice!', 'Got it!', 'Well played!'];
 
 function SceneCard({ lesson, runner, at, go, onLeave }: RunProps & { onLeave: () => void }) {
@@ -168,11 +153,19 @@ function SceneCard({ lesson, runner, at, go, onLeave }: RunProps & { onLeave: ()
   const textRef = useRef<HTMLDivElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   useStepFocus(textRef, nextRef, `${runner.attempt}`, done || missed !== null);
+  useEffect(() => {
+    if (done && last) void import('../learn/LearnRoute.tsx').catch(() => undefined);
+  }, [done, last]);
   const actions = runner.ctl.session.actionCount;
   useEffect(() => {
     runner.settle(actions);
   });
-  const way = useMemo(() => onward(lesson), [lesson]);
+  const short = shortBy(runner.duel);
+  // (What was finished takes the place of the mat: Back goes to where the lesson was started.)
+  const finish = () => {
+    window.scrollTo(0, 0);
+    replace(`/learn/${lesson.id}/done`, { fresh: true });
+  };
 
   return (
     <Step
@@ -187,21 +180,43 @@ function SceneCard({ lesson, runner, at, go, onLeave }: RunProps & { onLeave: ()
         'data-scene': sceneKey(lesson.code, scene.id),
         'data-state': done ? 'done' : missed ? 'missed' : 'playing',
       }}
-      more={<p>{scene.intro}</p>}
-      prompt={stage.prompt}
-      notice={missed ?? runner.notice}
-      noticeId="scene-missed"
-      good={done ? scene.outro : null}
-      goodId="scene-done"
-      burst={done ? PRAISE[at % PRAISE.length] : null}
-      extra={
-        !done &&
-        runner.tip && (
-          <p className="g-tip" data-testid="scene-tip">
-            {stage.why}
-          </p>
+      fact={scene.fact}
+      more={
+        done ? (
+          <p>{scene.outro}</p>
+        ) : missed && short ? (
+          <p>{missed}</p>
+        ) : missed ? undefined : (
+          <p>{scene.intro}</p>
         )
       }
+      prompt={stage.prompt}
+      verdict={
+        done
+          ? {
+              ok: true,
+              word: PRAISE[at % PRAISE.length]!,
+              duel: runner.duel,
+              line: scene.won,
+              id: 'scene-done',
+            }
+          : missed
+            ? {
+                ok: false,
+                word: 'Not yet',
+                duel: runner.duel,
+                line: short ? `${short} short.` : missed,
+                id: 'scene-missed',
+              }
+            : null
+      }
+      hint={
+        !done && !missed && !runner.tip
+          ? { label: 'Hint', testId: 'scene-hint', onClick: () => runner.showTip() }
+          : null
+      }
+      tip={runner.tip && stage.why}
+      tipId="scene-tip"
       next={
         done ? (
           <button
@@ -209,9 +224,9 @@ function SceneCard({ lesson, runner, at, go, onLeave }: RunProps & { onLeave: ()
             className="btn primary"
             ref={nextRef}
             data-testid="scene-next"
-            onClick={() => (last ? navigate(way.to) : go(at + 1))}
+            onClick={() => (last ? finish() : go(at + 1))}
           >
-            {last ? way.label : 'Next'}
+            Next
           </button>
         ) : (
           missed && (
@@ -227,24 +242,10 @@ function SceneCard({ lesson, runner, at, go, onLeave }: RunProps & { onLeave: ()
           )
         )
       }
-      actions={
-        <>
-          {!done && !runner.tip && (
-            <button
-              type="button"
-              className={missed ? 'btn small' : 'btn small g-keep'}
-              data-testid="scene-hint"
-              onClick={() => runner.showTip()}
-            >
-              Hint
-            </button>
-          )}
-          {!missed && (
-            <button type="button" className="btn small" onClick={() => runner.restart()}>
-              {done ? 'Play it again' : 'Start over'}
-            </button>
-          )}
-        </>
+      ways={
+        missed
+          ? []
+          : [{ label: done ? 'Play it again' : 'Start over', onClick: () => runner.restart() }]
       }
       leave={{ label: 'Leave', onClick: onLeave }}
     />

@@ -26,7 +26,6 @@ const DecksRoute = lazy(() => import('./decks/DecksRoute.tsx'));
 const TutorialRoute = lazy(() => import('./tutorial/TutorialRoute.tsx'));
 const SettingsRoute = lazy(() => import('./settings/SettingsRoute.tsx'));
 const ReviewsRoute = lazy(() => import('./play/review/ReviewsRoute.tsx'));
-const LessonRoute = lazy(() => import('./learn/LessonRoute.tsx'));
 const AboutRoute = lazy(() => import('./about/AboutRoute.tsx'));
 const SealedRoute = lazy(() => import('./sealed/SealedRoute.tsx'));
 const WatchRoute = lazy(() => import('./watch/WatchRoute.tsx'));
@@ -39,8 +38,7 @@ const M9_PAGES: Record<M9Page, LazyExoticComponent<(p: { path: string }) => Reac
   'meta-guide': lazy(() => import('./meta/GuideRoute.tsx')),
   learn: lazy(() => import('./learn/LearnRoute.tsx')),
   'learn-play': lazy(() => import('./lessons/SceneRoute.tsx')),
-  drills: lazy(() => import('./drills/DrillsHome.tsx')),
-  'drill-start': lazy(() => import('./drills/DrillStart.tsx')),
+  drills: lazy(() => import('./drills/DrillsRoute.tsx')),
   'drill-run': lazy(() => import('./drills/DrillRun.tsx')),
   rules: lazy(() => import('./rules/RulesRoute.tsx')),
   'rules-entry': lazy(() => import('./rules/RuleEntry.tsx')),
@@ -53,7 +51,6 @@ const M9_PAGES: Record<M9Page, LazyExoticComponent<(p: { path: string }) => Reac
 /** M9 pages that read or write the saved-data store: they sit under `StoreGate` (M10 WP1 fills it). */
 const GATED_M9: ReadonlySet<M9Page> = new Set([
   'drills',
-  'drill-start',
   'drill-run',
   'progress',
   'learn-play',
@@ -221,12 +218,10 @@ function Routes({ path }: { path: string }) {
         <Guard name={m9.page} path={path} gated={GATED_M9.has(m9.page)}>
           {(() => {
             const Page = M9_PAGES[m9.page];
-            return <Page key={path} path={path} />;
+            // Learn and the drills are one stage each: what is on it changes, not the page.
+            const stage = m9.page === 'learn' || m9.page === 'drills';
+            return <Page key={stage ? m9.page : path} path={path} />;
           })()}
-        </Guard>
-      ) : path.startsWith('/learn/') ? (
-        <Guard name="lesson" path={path} gated>
-          <LessonRoute path={path} />
         </Guard>
       ) : path === '/' ? (
         <Guard name="home" path={path}>

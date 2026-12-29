@@ -22,6 +22,7 @@ import { loadBank } from './banks.ts';
 import { droppedNote, flagBank, markFlagPractised, workerRequester } from './intake.ts';
 import { trainingDeck, trainingSpec } from '../decks/training.ts';
 import { loadDrillAi } from './load.ts';
+import { drillOfPath, queryOf } from './query.ts';
 import { AnswerScreen, LeaveDialog, SummaryScreen } from './Screens.tsx';
 import {
   filterEntries,
@@ -34,36 +35,9 @@ import {
 } from './session.ts';
 import { factorOfPercent } from './timer.ts';
 import { useItemTimer } from './Timer.tsx';
-import type { AnswerResult, DonItem, DrillId, DrillQuery } from './types.ts';
-import { DEFAULT_COUNT, DRILL_NAMES, isDrillId, SESSION_COUNTS } from './types.ts';
+import type { AnswerResult, DonItem } from './types.ts';
+import { DEFAULT_COUNT, DRILL_NAMES } from './types.ts';
 import './drills.css';
-
-/** What `DrillRun` reads from the address: the drill, the filters, the count, the timer, the session id. */
-export function queryOf(search: string): DrillQuery & { sid?: string } {
-  const p = new URLSearchParams(search);
-  const num = (k: string): number | undefined => {
-    const v = Number(p.get(k));
-    return p.get(k) !== null && Number.isFinite(v) ? v : undefined;
-  };
-  const count = num('count');
-  const seat = p.get('seat');
-  const source = p.get('source');
-  // `?leader=OP18-021` (M11 Track C: "Practise with Franky") is the player's own Leader: every item of
-  // every drill names it in `mine`, so it is the archetype of that Leader. An explicit `archetype` wins.
-  const leader = p.get('leader');
-  const archetype = p.get('archetype') ?? (leader ? archetypeIdOf(leader) : null);
-  return {
-    ...(archetype ? { archetype } : {}),
-    ...(seat === 'first' || seat === 'second' ? { seat } : {}),
-    ...(source === 'mine' || source === 'bank' ? { source } : {}),
-    ...((SESSION_COUNTS as readonly number[]).includes(count ?? -1) ? { count: count! } : {}),
-    ...(num('timer') !== undefined ? { timer: num('timer')! } : {}),
-    ...(p.get('flag') ? { flag: p.get('flag')! } : {}),
-    ...(p.get('deck') ? { deck: p.get('deck')! } : {}),
-    ...(p.get('vs') ? { vs: p.get('vs')! } : {}),
-    ...(p.get('sid') ? { sid: p.get('sid')! } : {}),
-  };
-}
 
 /** Mulligan: the one archetype a session answered, so L12's "for each of 2 archetypes" can count it. */
 function soleArchetype(
@@ -77,11 +51,6 @@ function soleArchetype(
   );
   return ids.size === 1 && !ids.has('') ? [...ids][0] : undefined;
 }
-
-export const drillOfPath = (path: string): DrillId | null => {
-  const seg = path.split('/').filter(Boolean);
-  return seg[1] && isDrillId(seg[1]) ? seg[1] : null;
-};
 
 const newSid = (): string => {
   const a = new Uint32Array(2);
@@ -110,11 +79,22 @@ export interface DrillRunProps {
   clock?: () => Date;
 }
 
-export default function DrillRun({ path, clock = () => new Date() }: DrillRunProps) {
+/** One set after another: "Again" deals new items without leaving the page. */
+export default function DrillRun(props: DrillRunProps) {
+  const [round, setRound] = useState(0);
+  return <Run key={round} {...props} round={round} again={() => setRound(round + 1)} />;
+}
+
+function Run({
+  path,
+  clock = () => new Date(),
+  round,
+  again,
+}: DrillRunProps & { round: number; again: () => void }) {
   const drill = drillOfPath(path);
   const search = useSearch();
   const q = useMemo(() => queryOf(search), [search]);
-  const [sid] = useState(() => q.sid ?? newSid());
+  const [sid] = useState(() => (round === 0 ? q.sid : undefined) ?? newSid());
   const count = q.count ?? DEFAULT_COUNT;
   const [factor, setFactor] = useState<number | null>(() => factorOfPercent(q.timer));
   const [phase, setPhase] = useState<Phase>({ k: 'loading' });
@@ -368,7 +348,7 @@ export default function DrillRun({ path, clock = () => new Date() }: DrillRunPro
         summary={s}
         archetypeName={archetypeName}
         dropped={droppedNote(loaded?.dropped ?? 0)}
-        again={() => navigate(`/drills/${drill}`)}
+        again={again}
       />,
     );
   }

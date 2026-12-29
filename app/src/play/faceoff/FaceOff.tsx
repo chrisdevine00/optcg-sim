@@ -146,7 +146,9 @@ export function FaceOff({
     const from = was.current;
     was.current = panel;
     if (panel) {
-      document.getElementById('fo-panel-h')?.focus();
+      // On a small phone the list is below the card: focus alone would leave the page scrolled past it.
+      document.getElementById('fo-panel-h')?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
       return;
     }
     const back = fromWays.current

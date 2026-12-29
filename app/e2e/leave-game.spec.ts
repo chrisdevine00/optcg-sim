@@ -199,7 +199,7 @@ test('watching and the tutorial have nothing to lose: no question', async ({ pag
   await expect(page.getByTestId('welcome')).toBeVisible();
   await page.goto('./tutorial?restart=1');
   await expect(page.getByTestId('tutorial-card')).toBeVisible({ timeout: 20_000 });
-  await page.getByRole('button', { name: 'Leave tutorial' }).click();
+  await page.getByRole('button', { name: 'Leave', exact: true }).click();
   // (A tutorial begun answers Home's question.)
   await expect(page.getByTestId('play')).toBeVisible();
 });

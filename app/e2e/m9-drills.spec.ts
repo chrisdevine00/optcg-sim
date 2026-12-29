@@ -15,20 +15,41 @@ const titleOf = async (page: Page) =>
     .replace(/^[✓✗◌]\s*/, '')
     .trim();
 
-test('the drill list and each start screen', async ({ page }, info) => {
+test('the drills: one is picked, its options are kept, and Play starts it', async ({
+  page,
+}, info) => {
   await page.goto('drills');
   await expect(page.getByRole('heading', { level: 1, name: 'Drills' })).toBeFocused();
-  await expect(page.getByRole('listitem').filter({ hasText: 'Mulligan trainer' })).toBeVisible();
+  const side = page.getByTestId('side-mine');
+  await expect(side).toContainText('Mulligan trainer');
+  await expect(page.getByRole('radio')).toHaveCount(4);
   await axe(page, info, 'drills-home');
-  await page.getByRole('link', { name: 'Lethal puzzles' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Lethal puzzles' })).toBeFocused();
-  await expect(page.getByLabel('Time allowed')).toHaveValue('');
-  await expect(page.getByLabel('Items', { exact: true })).toHaveValue('10');
-  const options = await page.getByLabel('Time allowed').locator('option').allInnerTexts();
-  expect(options).toEqual(['Untimed', '50%', '100%', '200%', '400%', '1000%']);
+  await page.getByRole('radio', { name: /^Mulligan trainer/ }).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page).toHaveURL(/drills\/lethal$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Lethal puzzles' })).toBeAttached();
+  await expect(side).toContainText('8 of 10 passes');
+  await page.getByRole('button', { name: 'Options' }).click();
+  await expect(page.getByRole('heading', { name: 'Options' })).toBeFocused();
+  const time = page.getByLabel('Time allowed');
+  await expect(time).toHaveValue('');
+  expect(await time.locator('option').allInnerTexts()).toEqual([
+    'Untimed',
+    '50%',
+    '100%',
+    '200%',
+    '400%',
+    '1000%',
+  ]);
+  const boards = page.getByRole('radiogroup', { name: 'Boards', exact: true });
+  await expect(boards.getByRole('radio', { name: '10' })).toBeChecked();
   await axe(page, info, 'lethal-start');
-  await page.getByRole('button', { name: 'Start' }).click();
-  await expect(page).toHaveURL(/drills\/lethal\/run\?/);
+  await boards.getByText('5', { exact: true }).click();
+  await page.getByTestId('play').click();
+  await expect(page).toHaveURL(/drills\/lethal\/run\?.*count=5/);
+  // The next visit starts from them.
+  await page.goto('drills/lethal');
+  await expect(page.getByTestId('play')).toHaveAttribute('href', /count=5/);
 });
 
 test('mulligan: keep or redraw, answers in words, Esc asks before leaving, summary', async ({

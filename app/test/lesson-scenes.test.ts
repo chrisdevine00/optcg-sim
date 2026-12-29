@@ -11,7 +11,7 @@ import {
 } from '@optcg/engine';
 import { idOf } from '../src/lines/franky.ts';
 import { lessonCardIds } from '../src/lines/index.ts';
-import { LineRunner } from '../src/lines/runner.ts';
+import { lastDuel, LineRunner, shortBy } from '../src/lines/runner.ts';
 import { LESSONS } from '../src/learn/lessons.ts';
 import { SCENE_IDS } from '../src/lessons/ids.ts';
 import { C, SCENES, T } from '../src/lessons/scenes.ts';
@@ -387,4 +387,36 @@ it('the short list the pages load names the same scenes', () => {
       ]),
     ),
   );
+});
+
+describe('what the verdict says', () => {
+  it('is short: a fact to look closer at, and one line for having won', () => {
+    for (const { key, scene } of ALL) {
+      expect(scene.won, key).toBeTruthy();
+      for (const t of [scene.won!, scene.fact].filter((x) => x !== undefined))
+        expect(t.split(/\s+/).length, `${key}: ${t}`).toBeLessThanOrEqual(10);
+    }
+  });
+
+  it('has the numbers of the battle that decided it, from the engine', async () => {
+    const { r } = runner('L04/ties');
+    await run(r, [hit(L, T.OARS)]);
+    expect(r.duel).toEqual({ mine: 5000, theirs: 7000, attacking: true, hit: false });
+    expect(shortBy(r.duel)).toBe(2000);
+    r.restart();
+    expect(r.duel).toBeNull();
+    await run(r, [hit(L, T.ELMY)]);
+    expect(r.duel).toEqual({ mine: 5000, theirs: 5000, attacking: true, hit: true });
+    expect(shortBy(r.duel)).toBe(0);
+  });
+
+  it('has no numbers where no battle explains it', async () => {
+    const { r } = runner('L04/ties');
+    // The Leader was hit, which is not the aim: the numbers would say "well done".
+    await run(r, [hit(L)]);
+    expect(r.missed).not.toBeNull();
+    expect(r.duel).toBeNull();
+    expect(lastDuel([], () => [], 'p1')).toBeNull();
+    expect(shortBy(null)).toBe(0);
+  });
 });

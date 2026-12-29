@@ -9,6 +9,20 @@ export async function shot(page: Page, info: TestInfo, name: string, fullPage = 
 
 /** A screenshot, then axe (WCAG 2.2 AA and best practice) must find nothing. */
 export async function axe(page: Page, info: TestInfo, name: string, fullPage = false) {
+  // A card that is being replaced fades out in 260 ms (faceoff.css, fo-out). Halfway its words are
+  // nobody's to read, and a slow machine scans just then: what is checked is the page it leaves.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          document
+            .getAnimations()
+            .filter(
+              (x) => (x as CSSAnimation).animationName === 'fo-out' && x.playState === 'running',
+            ).length,
+      ),
+    )
+    .toBe(0);
   await shot(page, info, name, fullPage);
   const r = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])

@@ -27,33 +27,32 @@
 .g-step {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  flex: 1;
+  gap: 14px;
   min-height: 0;
 }
 .g-pips {
   display: flex;
-  gap: 4px;
+  gap: 5px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .g-pips li {
-  flex: 1;
-  height: 5px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-3);
+  flex: 0 1 36px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-line-strong);
 }
 .g-pips li[data-state='done'] {
   background: var(--color-success);
 }
 .g-pips li[data-state='now'] {
-  background: var(--color-primary);
+  background: var(--color-text);
 }
 .g-text {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   min-height: 0;
 }
 .guide .g-text:focus,
@@ -69,16 +68,19 @@
 }
 .guide .g-title {
   padding: 0;
-  font: var(--weight-display) 24px/1.1 var(--font-display);
-  text-wrap: balance;
+  color: var(--color-text-muted);
+  font: var(--weight-semibold) var(--text-md) / 1.3 var(--font-ui);
+  text-transform: none;
 }
 .g-more {
   display: grid;
   gap: 8px;
   color: var(--color-text-muted);
+  line-height: 1.5;
 }
+/* The aim leads. */
 .g-prompt {
-  font: var(--weight-semibold) var(--text-lg) / 1.4 var(--font-ui);
+  font: var(--weight-semibold) 26px/1.25 var(--font-ui);
   text-wrap: pretty;
 }
 .g-prompt .keys {
@@ -88,64 +90,149 @@
   font: var(--weight-regular) var(--text-sm) / var(--leading-sm) var(--font-ui);
 }
 .g-notice {
-  padding: 8px 10px;
-  border-radius: var(--radius-3);
-  background: color-mix(in srgb, var(--color-warning) 14%, var(--color-surface-1));
   color: var(--color-warning-text);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-semibold);
 }
-.g-good {
-  display: grid;
-  grid-template-columns: auto 1fr;
+.g-tip {
+  display: flex;
   gap: 10px;
-  align-items: start;
-  color: var(--color-success-text);
-  font: var(--weight-semibold) var(--text-lg) / 1.4 var(--font-ui);
+  align-items: flex-start;
 }
-.tick {
-  width: 22px;
-  height: 22px;
-  fill: currentColor;
-}
-.g-after {
-  color: var(--color-text-subtle);
-  font-size: var(--text-sm);
+.g-tip svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--color-warning-text);
 }
 .g-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px 18px;
   align-items: center;
 }
+.g-actions:empty {
+  display: none;
+}
 .g-actions .btn {
-  min-height: 40px;
+  min-height: 48px;
+  padding-inline: 20px;
+  border-radius: var(--radius-3);
+  font: italic var(--weight-display) var(--text-xl) / 1 var(--font-display);
+  text-transform: uppercase;
 }
 .g-actions .btn.primary {
-  flex: 1 0 100%;
-  min-height: 46px;
-  font-size: var(--text-lg);
+  min-width: 120px;
+  min-height: 52px;
+  font-size: var(--text-2xl);
 }
-.g-open {
-  display: none;
+/* What leads elsewhere is words. */
+.g-open,
+.g-foot button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: var(--weight-regular) var(--text-md) / 1 var(--font-ui);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .g-open:hover,
+  .g-foot button:hover {
+    color: var(--color-accent-text);
+  }
+}
+.g-foot {
+  display: flex;
+  gap: 20px;
+}
+
+/* ---------- What it came to ---------- */
+.g-verdict {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.g-word {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: italic var(--weight-display) 56px/1 var(--font-display);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.good .g-word {
+  color: var(--color-success-text);
+}
+.not-yet .g-word {
+  color: var(--color-warning-text);
+}
+.tick {
+  flex: none;
+  width: 0.72em;
+  height: 0.72em;
+  fill: currentColor;
+}
+.g-duel {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  font: var(--weight-bold) 44px/1.1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.g-duel b {
+  font-weight: inherit;
+}
+.g-duel .mine {
+  color: var(--color-accent-text);
+}
+.g-duel .theirs {
+  color: var(--color-opponent-text);
+}
+.g-line {
+  font-size: var(--text-lg);
+  line-height: 1.45;
 }
 
 /* ---------- Beside the mat ---------- */
-.guide.side .g-step {
-  flex: none;
+.guide.side {
+  padding: 24px 22px 64px;
 }
-/* (The card opens under the words, which stay where they are.) */
-.guide.side .guide-card {
-  margin-top: auto;
+.guide.side .g-foot {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 10px;
+}
+/* The narrowest: "Not yet" and two powers of five digits still fit. */
+.guide.side {
+  container-type: inline-size;
+}
+@container (max-width: 270px) {
+  .g-word {
+    font-size: 48px;
+  }
+  .g-duel {
+    font-size: 36px;
+  }
 }
 /* Where a card and all the words do not both fit, the background to the step folds. */
 @media (max-height: 700px) {
-  .guide.reading .g-more,
-  .guide.reading .g-after {
+  .guide.side {
+    padding-top: 16px;
+  }
+  .guide.side .g-prompt {
+    font-size: 22px;
+  }
+  .guide.reading .g-more {
     display: none;
   }
 }
-.guide.top.reading .g-more,
-.guide.top.reading .g-after {
+.guide.top.reading .g-more {
   display: none;
 }
 
@@ -202,39 +289,60 @@
   line-height: 1.5;
 }
 
-/* ---------- Over the mat, a tablet held upright ---------- */
+/* ---------- Over the mat: the words and the button, and under them what leads elsewhere ---------- */
+.guide:not(.side) .g-step {
+  display: grid;
+  flex: 1;
+  grid-template: 1fr auto / minmax(0, 1fr) auto;
+  gap: 0 18px;
+}
+.guide:not(.side) .g-text {
+  grid-area: 1 / 1;
+}
+.guide:not(.side) .g-actions {
+  grid-area: 1 / 2;
+  align-self: start;
+}
+.guide:not(.side) .g-pips {
+  grid-area: 2 / 1;
+  align-self: center;
+  width: 40%;
+}
+.guide:not(.side) .g-foot {
+  grid-area: 2 / 1 / 3 / 3;
+  justify-self: end;
+}
+.guide:not(.side) .g-text {
+  gap: 4px;
+}
+
+/* ---------- A tablet held upright ---------- */
 .guide.top {
   flex-direction: row;
   gap: 16px;
+  padding: 16px 24px 4px;
 }
-.guide.top .g-step {
-  display: grid;
-  grid-template: auto 1fr / minmax(0, 1fr) auto;
-  gap: 10px 18px;
+.guide.top :is(.g-word, .g-duel) {
+  font-size: 36px;
 }
-.guide.top .g-pips {
+.guide.top .g-verdict {
+  grid-template-columns: auto auto 1fr;
+  gap: 6px 22px;
+  align-items: center;
+}
+.guide.top .g-line {
   grid-column: 1 / -1;
 }
-.guide.top .g-actions {
-  flex-direction: row-reverse;
-  align-content: center;
-  justify-content: flex-start;
-  width: 208px;
+.guide.top.reading .g-prompt {
+  font-size: 20px;
 }
-.guide.top.reading .g-actions {
-  gap: 6px;
-  width: 136px;
-}
-/* The two short ones share a row, so a third still fits. */
-.guide.top.reading .g-actions > .btn:not(.primary, .g-keep, .g-leave) {
-  order: 1;
-}
-.guide.top .g-text {
-  gap: 6px;
+.guide.top.reading .g-foot {
+  gap: 12px;
 }
 .guide.top .guide-card {
   flex: 0 0 44%;
   grid-template: auto 1fr / auto minmax(0, 1fr);
+  margin-bottom: 10px;
   padding: 8px;
 }
 .guide.top .guide-card-art {
@@ -246,129 +354,123 @@
 .guide.top .guide-card-words {
   grid-column: 2;
 }
-.guide.top.reading .g-title {
-  font-size: 20px;
-}
-
-/* (The position gives its room to what a move cost: it is on the mat.) */
-.guide.top .g-step.not-yet .g-more {
-  display: none;
-}
-
-.guide:not(.side) .g-text:has(.g-tip) {
-  gap: 4px;
-}
-.guide.top .g-text:has(.g-tip) .g-title {
-  font-size: 20px;
-}
 
 /* ---------- A phone ---------- */
 .guide:is(.phone, .line) {
-  padding: 6px 12px;
+  padding: 8px 14px 0;
 }
-.guide.phone .g-step,
-.guide.line .g-step {
-  display: grid;
-  grid-template: auto 1fr / minmax(0, 1fr) auto;
-  gap: 7px 12px;
+.guide:is(.phone, .line) .g-step {
+  gap: 0 12px;
 }
-.guide:is(.phone, .line) .g-pips {
-  grid-column: 1 / -1;
+.guide:is(.phone, .line) .g-prompt {
+  font-size: 16px;
+  line-height: 22px;
 }
-.guide.line .g-pips {
-  display: none;
+.guide:is(.phone, .line) :is(.g-fact, .g-notice, .g-tip, .g-line, .g-more, .g-prompt .keys) {
+  font-size: var(--text-sm);
+  line-height: 18px;
 }
-.guide:is(.phone, .line) .g-actions {
-  flex-direction: column;
-  flex-wrap: nowrap;
-  align-items: stretch;
-  align-self: start;
-  gap: 4px;
+.guide:is(.phone, .line) .g-tip {
+  gap: 6px;
+}
+.guide:is(.phone, .line) .g-tip svg {
+  width: 16px;
+  height: 16px;
+}
+.guide:is(.phone, .line) .g-actions .btn {
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 14px;
+  font-size: var(--text-lg);
 }
 .guide:is(.phone, .line) .g-actions .btn.primary {
-  flex: none;
-  min-width: 84px;
+  min-width: 76px;
 }
-.guide:is(.phone, .line) .g-open {
-  display: block;
+.guide:is(.phone, .line) .g-pips {
+  width: 26%;
 }
-.guide:is(.phone, .line)
-  .g-step:not(.open)
-  :is(.g-title, .g-more, .g-after, .g-actions > .btn:not(.primary, .g-open, .g-keep)) {
-  display: none;
+.guide:is(.phone, .line) :is(.g-open, .g-foot button) {
+  min-height: 32px;
+  font-size: var(--text-sm);
 }
-.guide:is(.phone, .line) .g-step.not-yet:not(.open) .g-prompt {
-  display: none;
+.guide:is(.phone, .line) .g-foot {
+  gap: 16px;
 }
-.guide:is(.phone, .line) :is(.g-prompt, .g-good) {
-  font-size: 15px;
+/* A little off the mat: the opponent's DON!! deck shows no more than its edge there, and is a button. */
+.guide.phone .g-foot {
+  margin-bottom: 4px;
+}
+.guide.phone .g-foot button {
+  min-height: 28px;
+}
+/* The least a phone leaves holds two lines of the aim and two under it. */
+.guide.phone:not(.tall) {
+  padding-top: 6px;
+}
+.guide.phone:not(.tall) .g-text {
+  gap: 2px;
+}
+.guide.phone:not(.tall) .g-prompt {
   line-height: 20px;
 }
-.guide:is(.phone, .line) .g-notice {
-  padding: 0;
-  background: none;
+.guide:is(.phone, .line) :is(.g-word, .g-duel) {
+  font-size: 22px;
 }
+.guide:is(.phone, .line) .g-verdict {
+  grid-template-columns: auto auto 1fr;
+  gap: 2px 12px;
+  align-items: center;
+}
+.guide:is(.phone, .line) .g-line {
+  grid-column: 1 / -1;
+}
+/* The least a phone leaves (place.ts): what the hint or a refusal says takes the aim's place. */
+.guide.phone:not(.tall) .g-step:not(.open) .g-text:has(.g-tip, .g-notice) :is(.g-fact),
+.guide.phone:not(.tall) .g-step:not(.open) .g-text:has(.g-notice) .g-tip {
+  display: none;
+}
+
+/* One line is all there is: the aim, its button, and the rest behind "Look closer". */
 .guide.line {
   padding-block: 0;
 }
-.guide.line .g-step:not(.open) :is(.g-prompt, .g-notice, .g-good p) {
+.guide.line .g-step:not(.open) {
+  grid-template: 1fr / minmax(0, 1fr) auto auto;
+  align-items: center;
+}
+.guide.line
+  .g-step:not(.open)
+  :is(.g-pips, .keys, .g-fact, .g-tip, .g-hint, .g-foot button:not(.g-open), .g-duel, .g-line) {
+  display: none;
+}
+.guide.line .g-step:not(.open) .g-foot {
+  grid-area: 1 / 3;
+}
+.guide.line .g-step:not(.open) .g-text:has(.g-notice) .g-prompt {
+  display: none;
+}
+.guide.line .g-step:not(.open) :is(.g-prompt, .g-notice) {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   line-height: 28px;
 }
-/* One line is all there is: its buttons stand side by side and no taller, and the hint is under More. */
-.guide.line .g-step:not(.open) .g-actions {
-  flex-direction: row;
-  gap: 8px;
-}
-.guide.line .g-step:not(.open) .g-actions > .btn {
+.guide.line .g-step:not(.open) :is(.g-actions .btn, .g-open) {
   min-height: 0;
   height: 26px;
-  margin-top: 1px;
   padding-block: 0;
 }
-/* Opened on what a scene came to: how it began has had its turn, and the buttons need the room. */
-.guide.line .g-step.not-yet.open .g-more,
-.guide.line .g-step:not(.open) :is(.g-keep, .g-tip) {
-  display: none;
-}
-/* A tall phone has room to spare over the mat: the position is told there too, three lines of it. */
-.guide.phone.tall.tall .g-step:not(.open, .not-yet, .good) .g-more {
-  display: grid;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-}
-.guide.phone.tall .g-step:not(.open) .g-more > :first-child {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-}
-.guide.phone.tall .g-step:not(.open) .g-more > :nth-child(n + 2) {
-  display: none;
-}
-.guide.phone.tall .g-text {
-  gap: 6px;
-}
-/* "More": the whole text, over the opponent's side until it is closed. */
-.guide:is(.phone, .line):has(.g-step.open) {
+
+/* "Look closer" on a strip: the whole text, over the opponent's side until it is closed. */
+.guide:not(.side):has(.g-step.open) {
   height: auto !important;
+  min-height: var(--guide-h);
   max-height: var(--guide-most);
   overflow-y: auto;
-  padding-block: 8px 14px;
   box-shadow: 0 18px 40px var(--c-black-60);
 }
-.guide:is(.phone, .line) .g-step.open {
-  display: flex;
-}
-.guide:is(.phone, .line) .g-step.open :is(.g-pips, .g-text) {
-  flex: none;
-}
-.guide:is(.phone, .line) .g-step.open .g-actions {
-  flex-direction: row;
-  flex-wrap: wrap;
+.guide:not(.side) .g-step.open .g-text {
+  padding-bottom: 6px;
 }
 
 /* What the keyboard opens over the mat's edge (the log, the choices) opens beside the guide, not under it. */
@@ -395,52 +497,47 @@
   }
 }
 
-/* ---------- Well done: over the middle of the mat, and gone in under two seconds ---------- */
-.g-burst {
-  display: none;
+/* ---------- The verdict lands: the word like the home's plate, the powers from their two sides ---------- */
+.fx .g-word {
+  transform-origin: 0 50%;
+  animation: g-slam 420ms var(--ease-pop) backwards;
 }
-.fx .g-burst {
-  display: block;
-  position: fixed;
-  left: var(--mat-x);
-  top: var(--mat-y);
-  z-index: 75;
-  pointer-events: none;
-  color: var(--color-primary);
-  font: 800 clamp(44px, 9vw, 88px) / 1 var(--font-display);
-  text-align: center;
-  text-shadow: 0 4px 18px var(--c-black-60);
-  animation: g-burst 1500ms var(--ease-enter) both;
+.fx .g-duel .mine {
+  animation: g-from 240ms 200ms var(--ease-enter) backwards;
+  --from: -28px;
 }
-.g-burst span::after {
-  content: attr(data-t);
+.fx .g-duel .theirs {
+  animation: g-from 240ms 200ms var(--ease-enter) backwards;
+  --from: 28px;
 }
-@keyframes g-burst {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(1.7) rotate(-6deg);
-    filter: blur(8px);
-  }
-  18%,
-  72% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1) rotate(-3deg);
-    filter: none;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -70%) scale(1) rotate(-3deg);
-  }
+.fx .g-duel > span {
+  animation: g-from 160ms 420ms var(--ease-enter) backwards;
+  --from: 0;
+}
+.fx .not-yet .g-duel {
+  animation: g-nudge 360ms 480ms var(--ease-standard) 1;
 }
 .fx .g-notice {
   animation: g-nudge 360ms var(--ease-standard) 1;
 }
+@keyframes g-slam {
+  from {
+    opacity: 0;
+    transform: scale(1.7) rotate(-4deg);
+  }
+}
+@keyframes g-from {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+}
 @keyframes g-nudge {
   25% {
-    transform: translateX(-5px);
+    transform: translateX(-6px);
   }
   55% {
-    transform: translateX(4px);
+    transform: translateX(5px);
   }
   80% {
     transform: translateX(-2px);
@@ -455,19 +552,4 @@
 :root[data-motion='reduced'] .play [data-tutorial-lit] {
   animation: none;
   outline-width: 6px !important;
-}
-
-/* A tip, once it is asked for. */
-.g-tip {
-  padding: 8px 10px;
-  border-radius: var(--radius-3);
-  background: var(--color-surface-3);
-  color: var(--color-text);
-}
-.guide:is(.phone, .line) .g-tip {
-  padding: 0;
-  background: none;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
 }

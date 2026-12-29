@@ -124,5 +124,5 @@ test('the eight steps from the keyboard with the keys the step text names', asyn
     await page.keyboard.press('Enter');
   }
   await expect(page.getByRole('heading', { name: /Tutorial complete in \d+ min/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Play your first full game' })).toBeFocused();
+  await expect(page.getByRole('link', { name: 'Play your first full game' })).toBeFocused();
 });

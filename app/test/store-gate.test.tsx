@@ -85,7 +85,7 @@ describe('the gate', () => {
       ['/progress', 'Progress'],
       ['/settings', 'Settings'],
       ['/drills/lethal/run', 'Drills'],
-      ['/learn/L05', 'Lesson'],
+      ['/learn/L05/play', 'Lesson'],
       ['/friends/game/abc', 'Friend game'],
     ] as const) {
       const html = gate(path);
@@ -141,7 +141,7 @@ describe('storeWanted and the route table', () => {
       '/drills',
       '/drills/lethal',
       '/drills/lethal/run',
-      '/learn/L05',
+      '/learn/L05/play',
     ])
       expect(storeWanted(p), p).toBe(true);
     for (const p of [
@@ -151,6 +151,8 @@ describe('storeWanted and the route table', () => {
       '/meta/matchups',
       '/learn',
       '/learn/',
+      '/learn/L05',
+      '/learn/L05/done',
       '/rules',
       '/rules/cr/7-1-4-1/show',
       '/about',
@@ -168,6 +170,8 @@ describe('storeWanted and the route table', () => {
       '/meta',
       '/meta/matchups',
       '/learn',
+      '/learn/L05',
+      '/learn/L05/play',
       '/drills',
       '/drills/lethal',
       '/drills/lethal/run',

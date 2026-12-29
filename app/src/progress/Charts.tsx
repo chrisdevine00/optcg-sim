@@ -29,7 +29,7 @@ export function AccuracyChart({
   passPercent: number | null;
 }) {
   const all = [...untimed, ...timed].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
-  if (all.length === 0) return <p className="subtle">No {name} sessions yet.</p>;
+  if (all.length === 0) return <p>Not played yet</p>;
   const idx = new Map(all.map((p, i) => [p, i]));
   const x = (p: AccuracyPoint) =>
     PAD + (all.length <= 1 ? (W - 2 * PAD) / 2 : (idx.get(p)! * (W - 2 * PAD)) / (all.length - 1));
@@ -67,11 +67,16 @@ export function AccuracyChart({
         ))}
       </svg>
       <p className="subtle pg-key" aria-hidden="true">
-        <span className="pg-swatch" /> Untimed <span className="pg-swatch dashed" /> Timed{' '}
+        <span>
+          <span className="pg-swatch" /> Untimed
+        </span>
+        <span>
+          <span className="pg-swatch dashed" /> Timed
+        </span>
         {passPercent !== null && (
-          <>
+          <span>
             <span className="pg-swatch dotted" /> Pass line {Math.round(passPercent)}%
-          </>
+          </span>
         )}
       </p>
       <details className="pg-table">

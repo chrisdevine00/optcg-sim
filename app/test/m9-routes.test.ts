@@ -18,8 +18,7 @@ const PAGES: Record<M9Page, () => Promise<{ default: (p: { path: string }) => Re
   'meta-guide': () => import('../src/meta/GuideRoute.tsx'),
   learn: () => import('../src/learn/LearnRoute.tsx'),
   'learn-play': () => import('../src/lessons/SceneRoute.tsx'),
-  drills: () => import('../src/drills/DrillsHome.tsx'),
-  'drill-start': () => import('../src/drills/DrillStart.tsx'),
+  drills: () => import('../src/drills/DrillsRoute.tsx'),
   'drill-run': () => import('../src/drills/DrillRun.tsx'),
   rules: () => import('../src/rules/RulesRoute.tsx'),
   'rules-entry': () => import('../src/rules/RuleEntry.tsx'),
@@ -34,9 +33,11 @@ const PATHS: [string, M9Page, boolean][] = [
   ['/meta/matchups', 'meta-matchups', false],
   ['/meta/OP17-039', 'meta-guide', false],
   ['/learn', 'learn', false],
+  ['/learn/L10-counter-or-take', 'learn', false],
+  ['/learn/L10-counter-or-take/done', 'learn', false],
   ['/learn/L10-counter-or-take/play', 'learn-play', true],
   ['/drills', 'drills', false],
-  ['/drills/mulligan', 'drill-start', false],
+  ['/drills/mulligan', 'drills', false],
   ['/drills/lethal/run', 'drill-run', true],
   ['/rules', 'rules', false],
   ['/rules/cr/7-1-4-1', 'rules-entry', false],
@@ -58,8 +59,7 @@ describe('M9 routes', () => {
   });
 
   it('leaves the existing routes alone', () => {
-    for (const p of ['/', '/play', '/learn/L10-counter-or-take', '/reviews', '/decks', '/nope'])
-      expect(m9Route(p)).toBeNull();
+    for (const p of ['/', '/play', '/reviews', '/decks', '/nope']) expect(m9Route(p)).toBeNull();
     expect(m9Route('/drills/lethal/other')).toBeNull();
   });
 

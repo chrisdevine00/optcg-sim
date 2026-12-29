@@ -41,6 +41,10 @@ export interface BoardLesson {
   intro: string;
   /** What the line was worth, shown when the lesson is done. */
   outro: string;
+  /** What the board does not show, said beside the aim. */
+  fact?: string | undefined;
+  /** What did it, in a few words: `outro` is then a press away. */
+  won?: string;
   scenario: Omit<ScenarioSpec, 'cards'>;
   /** The opponent attacks the Leader with its Leader on its turn (a defence lesson). */
   attacks?: boolean;

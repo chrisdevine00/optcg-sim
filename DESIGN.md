@@ -1,20 +1,20 @@
 ---
 name: OPTCG Sim (working name)
-description: The whole app is the playmat. Royal navy, printed line work, type set like the power on a card.
+description: A table you sit down at. Black ground, big cards, few words, one gold thing to do next.
 colors:
-  bg: "#06102a"
-  mat: "#0c2a66"
-  mat-zone: "#103376"
-  mat-line: "#7d9fe0"
-  mat-rule: "#a9bcec"
-  surface-1: "#0a1a40"
-  surface-2: "#0f224f"
-  surface-3: "#17306a"
-  line: "#24407f"
-  line-strong: "#86a2dc"
-  text: "#f2f5ff"
-  text-muted: "#bccaea"
-  text-subtle: "#a6b6df"
+  bg: "#0b0e12"
+  mat: "#11161d"
+  mat-zone: "#18202a"
+  mat-line: "#2a3441"
+  mat-rule: "#7d899a"
+  surface-1: "#141920"
+  surface-2: "#1b212a"
+  surface-3: "#242b36"
+  line: "#2a323d"
+  line-strong: "#7d899a"
+  text: "#e8ecf1"
+  text-muted: "#aeb7c3"
+  text-subtle: "#96a0ad"
   primary: "#ffd84a"
   primary-hover: "#ffe58a"
   on-primary: "#1a1300"
@@ -28,13 +28,23 @@ colors:
   warning: "#f2c94c"
   on-warning: "#1c1300"
   attack: "#ff6b7a"
+  hit: "#ff3b4e"
+  lose: "#c8283e"
+  on-lose: "#ffffff"
   success: "#5fd49a"
+  success-text: "#6edca6"
+  danger-text: "#ff8f9a"
   don: "#b7a3ff"
   plate: "#06080b"
   plate-text: "#ffffff"
   focus: "#f4f7fb"
   focus-gap: "#06080b"
 typography:
+  hero:
+    fontFamily: "'Barlow Condensed', 'Arial Narrow', 'Inter Variable', sans-serif"
+    fontSize: "76px"
+    fontWeight: 800
+    lineHeight: "72px"
   display:
     fontFamily: "'Barlow Condensed', 'Arial Narrow', 'Inter Variable', sans-serif"
     fontSize: "32px"
@@ -48,18 +58,17 @@ typography:
     lineHeight: "28px"
     letterSpacing: "0.005em"
   body-lg:
-    fontFamily: "'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontFamily: "'Inter Variable', 'Inter', system-ui, sans-serif"
     fontSize: "16px"
     fontWeight: 400
     lineHeight: "24px"
   body:
-    fontFamily: "'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontFamily: "'Inter Variable', 'Inter', system-ui, sans-serif"
     fontSize: "14px"
     fontWeight: 400
     lineHeight: "20px"
-    fontFeature: "'tnum' 1"
   body-sm:
-    fontFamily: "'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontFamily: "'Inter Variable', 'Inter', system-ui, sans-serif"
     fontSize: "13px"
     fontWeight: 400
     lineHeight: "18px"
@@ -69,14 +78,8 @@ typography:
     fontWeight: 800
     lineHeight: 1
     letterSpacing: "0.02em"
-  label:
-    fontFamily: "'Barlow Condensed', 'Arial Narrow', 'Inter Variable', sans-serif"
-    fontSize: "13px"
-    fontWeight: 800
-    lineHeight: "16px"
-    letterSpacing: "0.06em"
   numeric:
-    fontFamily: "'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontFamily: "'Inter Variable', 'Inter', system-ui, sans-serif"
     fontSize: "28px"
     fontWeight: 700
     lineHeight: "32px"
@@ -86,6 +89,7 @@ rounded:
   "2": "6px"
   "3": "8px"
   "4": "12px"
+  around-cards: "14px"
   pill: "999px"
 spacing:
   "0-5": "2px"
@@ -104,304 +108,238 @@ components:
     backgroundColor: "transparent"
     textColor: "{colors.text}"
     typography: "{typography.button}"
-    rounded: "{rounded.pill}"
-    padding: "0 14px"
-    height: "36px"
-  button-hover:
-    backgroundColor: "{colors.surface-3}"
+    rounded: "{rounded.3}"
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
     typography: "{typography.button}"
-    rounded: "{rounded.pill}"
-    padding: "0 14px"
-    height: "36px"
+    rounded: "{rounded.3}"
   button-primary-hover:
     backgroundColor: "{colors.primary-hover}"
-  button-sentence:
-    rounded: "{rounded.4}"
-  button-small:
-    padding: "0 10px"
-    height: "28px"
-  button-disabled:
-    backgroundColor: "transparent"
-    textColor: "{colors.text-subtle}"
-  input:
-    backgroundColor: "{colors.bg}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.2}"
-    padding: "0 10px"
-    height: "36px"
-  chip:
-    backgroundColor: "{colors.surface-3}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.1}"
-    padding: "0 7px"
-    height: "22px"
-  chip-outline:
-    backgroundColor: "transparent"
-    textColor: "{colors.text-muted}"
-  nav-link:
-    textColor: "{colors.text-muted}"
-    rounded: "{rounded.2}"
-    padding: "6px 10px"
-  nav-link-current:
-    backgroundColor: "{colors.surface-3}"
-    textColor: "{colors.text}"
-  zone:
-    backgroundColor: "transparent"
+  button-danger:
+    backgroundColor: "{colors.lose}"
+    textColor: "{colors.on-lose}"
     rounded: "{rounded.3}"
-  zone-empty:
-    backgroundColor: "{colors.mat-zone}"
-    rounded: "{rounded.3}"
-  zone-label:
-    textColor: "{colors.text}"
-    typography: "{typography.label}"
-    padding: "0 6px"
-  rail-panel:
-    backgroundColor: "{colors.surface-1}"
-    textColor: "{colors.text}"
-  prompt-floating:
-    backgroundColor: "{colors.surface-2}"
-    rounded: "{rounded.3}"
-    width: "340px"
+  segmented-on:
+    backgroundColor: "{colors.text}"
+    textColor: "{colors.bg}"
+  chip-on:
+    backgroundColor: "{colors.text}"
+    textColor: "{colors.bg}"
+    rounded: "{rounded.pill}"
 ---
 
-# Design System: OPTCG Sim (working name)
+# Design system: OPTCG Sim (working name)
 
-Recorded from the shipped code on 2026-12-11 (slice 7). Source of truth for values: `app/src/styles/tokens.css`. The frontmatter above mirrors the dark `:root`, which is the Playmat world. **The light theme (`data-theme="light"`) is the older light theme and was not redesigned**; nothing in this document describes it.
+Two sources, one job each:
+
+- **Values:** `app/src/styles/tokens.css`. The list above copies its dark `:root`.
+- **Pictures:** the [Figma kit](https://www.figma.com/design/rzQazGYVgalj7XLAbEOJjo), which is private. Its first page says which pattern to use, and "Routes and states" links every address in the app to its drawings. Look there before drawing or building a screen.
+
+What the code does not do yet is listed at the end. Where this file and the code differ on a value, the code is right.
 
 ## Overview
 
-**Creative North Star: "The Playmat"**
+**The app is a table you sit down at, not a dashboard.** The cards are the picture. Words name things and then stop. One gold button says what to do next.
 
-The whole app is the playmat, not a window that contains one. Royal navy ground, pale-blue printed line work, zone names printed on the mat, and numbers and headings set like the power on a card: heavy, italic, uppercase. Places are drawn as printed zones; cards and Leader art are the only things with real presence on top of them.
-
-It should feel like a game you want to play, at a table, handling cards. It refuses the dashboard look: grey panels and cards of text.
-
-**Key Characteristics:**
-- Navy on navy: a brighter mat, darker chrome around it, pale line work between.
-- One heavy italic uppercase voice for anything that names a thing or a move; plain Inter for sentences.
-- Only controls look pressable. Everything else is a word or a printed line.
-- Straw yellow appears once per screen, on the one thing to do next.
-- Card art leads. It loads at runtime; the repo ships three official images and no other Bandai art or logos.
-- Desktop first (1280x720 and 1920x1080), then iPad. WCAG 2.2 AA. American English.
-
-**Open items (not decisions):**
-- **Light theme.** Not redesigned; it still has the earlier look.
-- **Name and logo.** "OPTCG Sim" is a working name. No logo exists.
-- **Light theme.** Not redesigned.
+- Black and gray ground. Blue is you, orange is the other player.
+- Heavy italic capitals name a thing or a move. Plain Inter says a sentence.
+- Spacing and size show what belongs together. Lines and boxes are the last resort.
+- Nothing on a screen repeats what a card or a button already shows.
+- Desktop, iPad both ways up, and phone. WCAG 2.2 AA. American English.
 
 ## Colors
 
-Navy throughout; three signal colors with fixed jobs, and none of them carries meaning without a word or an icon beside it.
+- **Gold** (`primary`): the one button that confirms or moves things on. One on a screen. Also the wordmark's ring.
+- **Blue** (`accent`, `accent-text`): you, your side, and what you can do. Never links, chips or decoration.
+- **Orange** (`opponent`, `opponent-text`): the other player.
+- **White** (`text`): links, the chosen part of a segmented choice, a chip that is on.
+- **Red** (`lose`): a button that deletes something or loses the game. `attack` and `hit` are for the attack line and a hit; `danger-text` is for words.
+- **Green** (`success`): done, won, saved.
+- **Ground:** `bg` for pages and the menu, `mat` for the board, `surface-1` to `surface-3` for panels, raised things and what is under the pointer.
+- **Card colors** (`--c-*`, `keyword/*`): keyword boxes in the game use the colors printed on the cards.
 
-### Primary
-- **Straw Yellow** (`primary`, hover `primary-hover`, text on it `on-primary`): the one call to action on a screen. Filled pill or the End turn button. Also the ring of the wordmark.
+**One gold.** Two gold buttons on a screen means the screen has not decided.
 
-### Secondary
-- **Pale Cyan** (`accent`, `accent-hover`, `on-accent`; as text `accent-text`): you, and what you can do. The legal-move ring, the selection ring, the primary action in a card's action bar, "YOU" in the event log, links.
+**The coach's pick** is a yellow ring with a glow (`warning`), and only after the player asks for a hint. What is merely legal keeps a still blue ring.
 
-### Tertiary
-- **Opponent Orange** (`opponent`, `on-opponent`; as text `opponent-text`): the opponent and their actions. "OPP" in the event log.
-- **Spotlight Yellow** (`warning`, `on-warning`): the coach's pick, shown only after a hint is asked for: a 3px ring with a soft glow. The same token marks low-deck and 0-Life warnings, always with words.
-- **Status:** `attack` (hits, lethal), `success` (attack fails, you survive), `don` (DON!! tokens). Always with an icon and words.
+**Numbers on card art** sit on opaque dark plates (`plate`).
 
-### Neutral
-- **Mat Navy** (`mat`): the playmat and the page body.
-- **Chrome Navy** (`bg`): the app header, the rail, the turn strip, input wells. The darkest step.
-- **Zone Fill** (`mat-zone`): the faint fill of an empty zone.
-- **Printed Line** (`mat-line` for zone outlines on the mat; `mat-rule` for line work on pages and the header rule). Decorative, never the only boundary of a control.
-- **Rail Panels** (`surface-1` log and coach, `surface-2` prompts and popovers, `surface-3` hover, pressed and current).
-- **Lines** (`line` dividers; `line-strong` control boundaries, at least 3:1).
-- **Text** (`text`, `text-muted`, `text-subtle`). `text-subtle` is the lowest step allowed and stays at or above 4.5:1 on every surface.
-- **Card Plates** (`plate`, `plate-text`): opaque, the same in every theme, for numbers that sit on card art.
+**Color is never alone.** A word, number, icon or shape says the same thing.
 
-### Named Rules
-**The One Straw Rule.** One straw-yellow button per screen. Straw is never the legal-move color.
+**Checked pairs.** Every text and control pair is in `scripts/contrast.ts`, which runs in the build. Add a new pair there first.
 
-**The Cyan Is You Rule.** Legal moves, your selection and your name are pale cyan. The opponent is orange. Neither is used for anything else.
+## Type
 
-**The Asked-For Spotlight Rule.** The yellow glow ring appears only on the coach's pick, and only after the player asks for a hint. What is merely legal holds still in cyan.
+Barlow Condensed 800 italic, in capitals, for names, titles and buttons. Inter for everything else, with tabular numerals.
 
-**The Never Alone Rule.** Color never carries meaning by itself: a word, an icon or a glyph is always with it.
+| Use | Size |
+| --- | --- |
+| A Leader's name on a stage | 76/72 |
+| Page title | 40/48, or 32/40 on a phone and in panels |
+| Section title | 24/32, 20/28 |
+| Button | 18 in the game, 16 on pages, 24 large |
+| Sentence | 16/24, 14/20 |
+| Small | 13/18, 12/16 at the least |
+| Battle power | 28/32, 44/48 on a stage |
 
-**The Checked Pairs Rule.** Every text and control pair is in `scripts/contrast.ts`, which runs in the build. A new pair is added there before it ships.
+A full sentence is never in the display font.
 
-## Typography
+## Words
 
-**Display Font:** Barlow Condensed, 800 italic uppercase (owner approved, 2026-12-12; `--font-display`)
-**Body Font:** Inter Variable (with Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif)
-**Numerals:** Inter, tabular everywhere; open 6 and 9 (`ss01`) on badges and battle numbers
+- A short title and about five words. Then cut again.
+- No text that explains a screen on the screen. Explaining is Training's job.
+- A card that asks for something uses its own keyword and exact words, for that step only. No card names on buttons.
+- Whose turn: "Your turn" or "Opp turn", with "Turn 7 · Main" small beneath.
+- An error says what happened, what is safe, and the way out.
 
-Two families, self-hosted from `@fontsource` (OFL 1.1). Only the 800 and 800 italic Latin files of Barlow Condensed ship. Fraunces is gone.
+## Kinds of screen
 
-**Character:** Two voices. The display voice shouts a name or a move the way a card prints its power. The plain voice says a sentence and gets out of the way.
+Pick one of these before anything else.
 
-### Hierarchy
-- **Display** (800 italic uppercase, 32px/40px, +0.005em): page titles (`h1`).
-- **Headline** (800 italic uppercase, 20px/28px, +0.005em): section and panel titles (`h2`).
-- **Wordmark** (800 italic uppercase, 26px/1, +0.01em).
-- **Button** (800 italic uppercase, 16px/1, +0.02em; 14px on small buttons).
-- **Label** (800 italic uppercase, 13px/16px, +0.06em): zone names printed on the mat. Setup column names are the same voice at 16px, +0.08em.
-- **Body large** (400, 16px/24px): coach and explanation prose, ledes. Max 68ch.
-- **Body** (400, 14px/20px): default UI text.
-- **Body small** (400, 13px/18px): log lines, secondary labels.
-- **Caption** (12px/16px): the floor. No text is smaller than 12px.
-- **Numeric** (700 tabular, 28px/32px battle power; 40px results; 20px DON!! count; card badges scale with the card).
-
-At 1600x900 and up the UI steps grow by about 1px (13/14/15/17/22) and battle numbers to 36px.
-
-### Named Rules
-**The Card Power Rule.** Anything that names a place, a move or a player is 800 italic uppercase. Tight tracking (-0.01em) at 14px and above; open tracking (+0.06em to +0.08em) at 12 to 13px.
-
-**The Plain Sentence Rule.** A full sentence is never set in the display voice. A sentence inside a button is plain case, upright, 400.
+| Kind | For | Drawn on |
+| --- | --- | --- |
+| Two sides | Choosing or showing a game between two players: home, who plays, Watch, the ending | Menu and home |
+| One side and a panel | One card is the subject, with something to read or pick: a deck, a guide, a review, the pickers | Decks, cards and meta |
+| One floor | One question that is nobody's side: first visit, joining a group, sealed, not found | Sealed, friends and watch |
+| Grid | Decks or cards to look through | Decks, cards and meta |
+| List or table | Things compared by words or numbers. On a phone a table becomes two-line rows | Games and progress |
+| The mat | A game | The board |
+| Guide and mat | A lesson, a drill, a rule. Beside the mat, or above it on a tall screen | Training |
+| Message | Nothing to show: empty, loading, offline, broken | Settings and messages |
 
 ## Layout
 
-- Designed at 1280x720 (compact, the default) and 1920x1080 (roomy, from 1600x900 up), then iPad both ways up. Phone portrait is out of scope.
-- 4px grid. Spacing steps: 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64.
-- App header: 56px tall, chrome navy, a 2px printed rule (`mat-rule`) under it.
-- Pages: 32px by 40px padding, max width 1200px.
-- Board: the mat fills the space left of a 320px rail (400px roomy); 8px gaps and 16px margins (12px and 24px roomy). Card width is computed at runtime; every badge and radius on a card scales from it. When the rail does not fit beside the board it stacks below it.
-- Targets: 24px minimum, 36px controls (40px roomy), 44px for touch.
+- 4 px grid. Steps: 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64.
+- Page margins: 72 on desktop, 32 on iPad, 16 on a phone.
+- The board and the two-sided screens look at shape before width: taller than wide is upright.
+- Two sides stack on a tall screen, yours on top. A panel goes under its card.
+- Touch targets are 44 px. The smallest target anywhere is 24.
+- The mat's layout moves for one thing only: the side panel, 336 wide on desktop and 264 on a sideways iPad. On a tall screen or a phone it is a sheet from the bottom.
 
-## Elevation & Depth
+## Corners, lines, depth
 
-The mat is flat. Zones, panels and setup columns are printed, not raised, and carry no shadow. Only things a hand could pick up have depth: cards, and what floats above the mat to ask a question.
+- 8 px: buttons, tags, empty places. 12: the bar, rows. 14: areas that hold cards. Round: chips and switches only.
+- On the mat: 2.5 px for a selected card, 1.5 for one you can play, 1 for a button.
+- Focus is a two-tone ring, 2 px light with a dark gap, so it reads on any art.
+- Shadows are for what a hand could pick up: cards, the hand, and what floats to ask a question. The hand's shadow is big and soft.
+- Order, bottom to top: board, raised card, attack line, bar, popover, dock, dragged card, dialog, message. Use the `--z-*` names.
 
-### Shadow Vocabulary
-- **Card at rest** (`0 1px 2px rgb(0 0 0 / 0.45)`).
-- **Raised card, popover, action bar** (`0 4px 12px rgb(0 0 0 / 0.5)`).
-- **Prompt on the board, preview, dialog** (`0 12px 32px rgb(0 0 0 / 0.6)`).
-- **Card in the hand of the pointer** (`0 18px 40px rgb(0 0 0 / 0.65)`).
+## Motion
 
-### Motion
-- Effects have presence without being intense. A carried card is drawn with perspective: pitched back 9° at rest, leaning into its motion, 1.1 in size over a long shadow, flat again over the spot it will land on. A card selected on the board tips back the same way and rises 8px.
-- What you can act on has a still ring and a pool of light in the hint color. The coach's pick is a spotlight: the other cards dim to half brightness.
-- Moments are large and brief: a hit washes that half of the board in the attack color and floats its words at 38px; K.O. at 52px; the turn is a 56px band across the board, straw yellow for yours.
-- Durations: 120ms feedback, 200ms panels and turning a card, 240ms card travel, 320ms large panels.
-- Easing: things arrive on an ease-out (`cubic-bezier(0.2, 0, 0, 1)` standard, `cubic-bezier(0, 0, 0.2, 1)` enter), leave on `cubic-bezier(0.4, 0, 1, 1)`, travel on `cubic-bezier(0.3, 0, 0.2, 1)`. Arrivals on the board (a card landing, a DON!! landing, a lock-on) use a small overshoot, `cubic-bezier(0.34, 1.56, 0.64, 1)`. Nothing is linear.
-- Only transform, opacity and box-shadow animate. A loop never moves a control; it only glows.
-- All effects sit under the root `.fx` class, which is present only when Effects is Full and motion is not reduced. Reduced motion sets travel and panel durations to 0 and lengthens the pacing dwell (800ms, 1200ms after an attack) so the opponent's moves stay followable.
-- CSS and the browser animation API only. No animation library.
+- 120 ms feedback, 200 panels, 240 a card moving, 320 large panels, 420 the VS slam.
+- Motion shows where a thing went, or that a press landed.
+- A carried card tips back and leans into its movement, over a long shadow, and lies flat where it will land.
+- Things arrive on an ease-out and leave on an ease-in. Landing may overshoot a little. Use the `--ease-*` names.
+- The home's rays start at the middle of each card and travel with it, turning 18° in 30 seconds. Going to a list and back takes 520 ms: the seam sweeps, the card glides, the list slides in. A picked deck is dealt over the last one.
+- A loop may glow. It never moves a control.
+- Only transform, opacity and shadow move. CSS and the browser's animation API; no library.
+- With Effects on Calm or reduced motion, all of it is still, and the pauses on the opponent's moves get longer: 800 ms, 1200 after an attack.
 
-### Named Rules
-**The Printed Mat Rule.** A place is a line on the mat. If it has a shadow, it is a card or it is asking you something.
+## Parts
 
-**The Calm Rule.** Everything new works with Effects set to Calm and with reduced motion: state is still shown, without travel, tilt or loops.
+**Only controls look pressable.** Who did it, a zone's name or a phase is a word, never a filled tag.
 
-## Shapes
+**Buttons.** Gold confirms or moves on. Outline is for still deciding, backing out, or equal choices. Red deletes or loses. 8 px corners, display font.
 
-- **Zones:** 1.5px solid line, softly rounded corners (8px), no fill, or the faint zone fill when empty.
-- **Buttons:** full pills (999px). A button that carries a sentence squares up to 12px.
-- **Inputs and nav links:** 6px.
-- **Chips and small plates:** 4px.
-- **Floating prompts and popovers:** 8px with a 1px line.
-- **Cards:** radius is 4.5% of the card's width.
-- **Rings:** legal is a 2px cyan outline 3px off the card; selected is 3px cyan; the coach's pick is 3px yellow, 4px off, with a glow; keyboard focus is a two-tone ring (2px light, with a dark gap) so it reads on any art.
+**Play plate.** The gold plate tilted 6° across the seam. One word: Play, Go, Read, Next, Again. "VS" is the same plate after the press.
 
-## Components
+**Corner tabs.** The two bottom corners of the home and Watch, cut on the seam's slant. The whole tab is the target. White under the pointer or while its list is open.
 
-### Buttons
-Only controls look pressable; a button is the only filled pill on a screen.
-- **Shape:** pill (999px), 36px tall (28px small), 0 14px padding, display voice.
-- **Primary:** straw fill, dark text. One per screen.
-- **Secondary:** transparent with a 1px `line-strong` outline; hover fills with `surface-3`.
-- **Sentence button:** a second line (a plain-case sentence, 400 upright) squares the corners to 12px.
-- **Disabled:** `text-subtle` text, `line` outline, no fill.
-- **Focus:** the two-tone ring, 6px out.
+**Deck row.** The Leader's card, name, build and record. Hover lights the row, grows a bar in the side's color and lifts the card. Chosen keeps the bar and a tint of that color.
 
-### Zones
-- **Style:** 1.5px `mat-line` outline, 8px corners. Empty zones take the faint `mat-zone` fill.
-- **Name:** printed in the Label voice, in `text`, inside or on the zone's line. A zone name is never a plate or a tab.
-- **Setup columns** are zones too: a 1.5px `mat-rule` line with the name on the line, no fill.
+**Deck tile and card tile.** The card is the tile. A deck has Play and Edit under it. A card shows how many are in your deck, and is dimmed when the format does not allow it.
 
-### Event log
-- Who did it ("YOU", "OPP") is a word in the display voice, cyan or orange, with no fill. Log text is Body small; turn dividers are 12px semibold in `text-subtle` over a `line` rule.
+**Segmented choice.** Two to four options that are all worth seeing. More than that is a drop-down.
 
-### Card action bar and prompts
-- **Action bar:** attached to the selected card; `surface-2`, 1px `line-strong`, 8px corners, raised shadow. Its first action is filled cyan (it is your move), the rest `surface-3`.
-- **Prompt on the board:** beside the card or zone it concerns; `surface-2`, 1px cyan line, 8px corners, 340px wide.
+**Long lists.** A list that can pass a dozen entries has a "Find" box that filters as you type.
 
-### Inputs / Fields
-- **Style:** 36px tall, chrome-navy well, 1px `line-strong`, 6px corners.
-- **Focus:** the ring sits 2px out so it never crosses the label above.
+**Tabs.** Decks, Meta and Cards are three tabs of one place. The menu itself is Play, Decks and Learn, with My games and the gear at the right. Nothing else goes in it.
 
-### Navigation
-- Header links are plain Inter 500 in `text-muted`; hover is `text`; the current page gets a `surface-3` fill with 6px corners.
-- The menu is Play, Decks and Learn, with My games and a gear for Settings at the right. The wordmark goes Home. Nothing else goes in the menu.
+**Chips.** They narrow a list. White when on.
 
-### Wordmark
-- "OPTCG SIM" in the display voice at 20px, preceded by an 18px circle with a 2px straw line. This is a wordmark for a working name, not a logo.
+**The bar.** Everything the game asks, one ask at a time, between the two sides. No fill at rest; a raised, see-through sheet while the attack line crosses it. Whose turn on the left, the ask or the last move in the middle, buttons and three upright dots on the right. Two effects waiting are pages in the bar.
 
-### Card art
-- Card and Leader art loads at runtime and leads every screen it appears on. Numbers on art sit on opaque dark plates.
-- The repo ships three official images only: the deck card back, the DON!! card back and the DON!! card front. No other Bandai art, and no Bandai logos, ever.
-- On Home the two Leader cards are the art.
+**Defending.** Just the number: red with a minus, green with a plus or +0. Buttons: Take the hit, Block, Counter, Block + Counter. "Take the hit" is red when it loses the game.
 
-### Words
-- A page intro is one line. Detail goes behind a details control (`shell/More.tsx`): a text link as the summary, muted body text, 68ch at most.
-- A tile says its name and its state; what explains it opens on request.
+**Counts.** On the outer edge of a pile, 13.7% of the card's height in from its end. 32 px high with a 20 px number. The trash has an eye beside the number. No count on hands, and none on an empty pile, except a red 0 for Life.
 
-### Lists of decks and cards
-- Lists that can pass a dozen entries get a "Find" box that filters as you type, never a system dropdown.
-- In the builder a card row is a 30px thumbnail, "×n", then the name over its number.
+**Changed cards.** The printed cost or power stays, with the new number beside it: a numbered die for cost. Frozen is a tint and a snowflake.
 
-### Steps, crumbs and choice marks
-- A plan is numbered steps: a printed zone per step, the number in a 36px ring in the display voice, the title, a few words, and the step's action at the right.
-- A page reached from another section carries a breadcrumb above its title (Home › Train › deck), small and muted, the current page in the text color.
-- Radio and checkbox marks in Settings are drawn, not the browser's: 20px, a 2px ring in the text color, a cyan center when chosen.
+**Card detail.** Opens over the opponent's trash and deck, off the cards in play. Corners resize it, and all of it scrolls as one. A tap that selects a card never opens a detail over the board.
 
-### Deck insight
-- A playstyle tag is a small outlined pill (1.5px mat line, 12px semibold), two at most per deck: the pace first, then one trait. It carries its meaning as a tooltip.
-- The cost curve is nine bars in the accent color in a printed zone: the count above each bar, the cost below on a mat line, an empty cost as a 2px stub. One line in words sits beside its title.
+**Side panel.** Reading while you play: coach, event log, a card, a review.
 
-### Pack opening
-- A sealed pack is a drawn wrapper: crimped straw strip, navy body, a straw band with the set code in the display voice. Opened, the strip is gone and the top edge is ragged.
-- The rip is 1.1 seconds (shake, the strip tears away). Then one card in hand at 240px, its name in the display voice, rarity in words, Rare or better ringed in straw yellow. Cards turn in 260 ms. Under Calm and reduced motion nothing moves.
+**Dialogs.** Only to stop a loss: giving up, leaving, deleting. A choice in the game goes in the bar.
 
-### Versus intro
-- Before a game: the screen split on a slant, your side on the mat color with an accent rule below, theirs on the dark with the opponent's orange above. Leader card, who plays it, the Leader's name in the display voice, the deck's name, up to four fact pills. "VS" on a straw yellow plate, turned 6°.
-- 3.2 seconds, or until Skip, any key or a click. Under Calm and reduced motion it is the same screen, still.
+**The ending.** The words run across the middle of the card. "Return to board" is there. When you lose, your own Leader is large and faded.
 
-### Setup
-- Watch has its own setup (`play/setup/SetupFlow.tsx`): the summary first (a printed zone, one line per choice with a "Change" text link, the straw start button), then numbered steps, then the summary again. One column, 640px at most, centered.
-- Play has no setup page: the face-off is where a game is chosen and started.
+**Pack.** The sealed pack is torn open, then the cards come one at a time. The pack in the Figma kit is a gray stand-in; the app's own pack is the design.
 
-### Home, the face-off
-- This deck against that deck: the screen split on the versus intro's slant, a Leader card on each side, the Leaders' names in the display voice, and one straw button, "Play", between them (`play/faceoff/`). `/play` is the same screen.
-- The rays start at the middle of each card and travel with it, turning 18° in 30 seconds. Going to a list and back takes 520 ms: the seam sweeps, the card glides, the list slides in solid. A picked deck is dealt over the last one. Calm and reduced motion: all of it is still.
-- Rows: hover lights the row, grows a bar in the side's color and lifts the card; pressed, the row gives; chosen, it keeps the bar and a tint. The outline buttons fill with the text color.
-- The bottom corners are slanted tabs in the display voice; the whole tab is the target.
-- "Change deck" and "Change opponent" are outline buttons under their Leader. The list opens on the other side, so the Leader being chosen stays large beside it. "Done" is then the one straw button.
-- A row is the Leader's card as a small thumbnail, the Leader and build, and your record with it.
-- What few people need (two on this device, a friend, sealed, Watch) sits behind "Other ways to play"; the game's options behind the opponent's list.
-- First run shows only the welcome question until it is answered.
+**Loading.** Shapes of what is coming when the layout is known; a spinner only when it is not.
 
-### The library
-- Decks, Meta and Cards are one place with three tabs under the menu (`decks/LibraryTabs.tsx`). The menu keeps Decks current on all three.
-- A deck is its Leader's card with "Play" and "Edit" under it. The card opens the deck.
+**Icons.** Phosphor, across the whole app.
 
-## Do's and Don'ts
+**Wordmark.** "OPTCG SIM" in the display font after an 18 px gold ring. It is a working name, not a logo.
 
-### Do:
-- **Do** draw a place as a printed zone: 1.5px line, 8px corners, its name printed in the Label voice.
-- **Do** keep one straw-yellow button per screen, on the next thing to do.
-- **Do** use pale cyan for the player and their legal moves, orange for the opponent, each with a word or icon.
-- **Do** set names, moves and headings in 800 italic uppercase, and sentences in plain Inter.
-- **Do** let card and Leader art carry the screen; put words beside it, one line where a paragraph stood.
-- **Do** put every new text and control color pair into `scripts/contrast.ts`.
-- **Do** make every effect work under Effects "Calm" and reduced motion.
-- **Do** take every value from `tokens.css`.
+**Card art** loads at runtime. The repo ships three official images (the deck back, the DON!! back and the DON!! front) and the OP-18 pack art. No other Bandai art, and no logos.
 
-### Don't:
-- **Don't** build the dashboard look: grey panels and cards of text.
-- **Don't** fill or raise anything that is not a control: who-did-it tags, zone names and setup columns are words or printed lines. (Number plates on card art and on piles are the exception; they are there for legibility over art.)
-- **Don't** use straw yellow for legal moves, or the yellow glow ring for anything but an asked-for hint.
-- **Don't** let color carry meaning alone.
-- **Don't** set a sentence in the display voice.
-- **Don't** commit card faces, other Bandai art or Bandai logos. Three shipped images, nothing else.
-- **Don't** add an animation library, animate layout properties, or loop a control's position.
-- **Don't** install or reference a new display face until the owner approves one.
-- **Don't** treat the light theme as part of this system.
+## Training
+
+**The stage** (`Stage`, `Side`, `Spot` and `Plate` in `app/src/stage/`). Learn, drills and every ending use the home's face-off: two halves, the slanted seam, one gold plate. The left half is yours, in blue. The right half is a question or what comes next: neutral black, never the opponent's orange. A question is set in Inter, a name in the display font (`Name`, with `ask` for a question).
+
+**A list on the stage.** The chosen card grows on the left with the list beside it, or under it when upright. Picking changes the card at once. The gold button moves beside the card, so there is still one. Back, Escape and "Learn" close the list.
+
+**Marks.** A lesson's scenes are short bars (`Pips`): gray to do, white the next one, green done, always with words for a screen reader. "Done", "Read" and "Passed" have a check (`Mark`). "Not passed yet" has none.
+
+**The ending** (`Finish`). What you finished is on the left: a card stamped "Done" in a white outline (`Stamp`), a fan of cards for a stage of the course (`Fan`), or a drill's score (`Score`). What comes next is on the right. The plate between says "Next", "Play" or "Again", and has the focus, so Enter goes on.
+
+**The guide** (`Step` in `app/src/guide/`). Beside the mat, or above it when upright; never on it. In order: what to do, one hint, "Look closer", then "Start over" and "Leave" as plain links. The explanation shows only when the guide is beside the mat. Above the mat it is behind "Look closer".
+
+**The verdict.** "Nice!" in green with a check, or "Not yet" in yellow with a circled cross. Then the two powers, yours blue and theirs orange, with <, = or > between, and one line of ten words at most. The powers show only when that battle explains the result.
+
+**The course, on Progress.** Four strips of small cards: full color with a check when done, ringed when next, dimmed otherwise. A card without its picture is not dimmed. The heading counts lessons and scenes.
+
+**Motion.** The plate slams and says "Go", the stamp and the verdict slam once, and the count goes up by one. With Effects on Calm or reduced motion, nothing moves.
+
+## Do and don't
+
+| Do | Don't |
+| --- | --- |
+| Let the cards be the picture | Build a dashboard of gray panels |
+| Group with spacing and size | Put a line around everything |
+| One gold button | Gold for decoration, or for something finished |
+| Blue for you, orange for them | Blue links, chips or tabs |
+| Put a new color pair in `contrast.ts` | Write a color, layer or timing by hand |
+| Draw empty, loading, error, the longest name and a phone | Call a screen done from its happy path |
+
+## To add a screen
+
+1. Find its kind above.
+2. Copy the nearest set of drawings in Figma: desktop, iPad, phone.
+3. Use the parts. If one is missing, make it with all its states first.
+4. Cut the words.
+5. Draw the hard cases.
+6. Add it to "Routes and states".
+
+## Where the code is behind
+
+These are proposals from the Figma round of 2026-12-28, not shipped, ranked by how much a player would notice. The full list is on the kit's "Foundations" page.
+
+Noticed right away:
+
+1. The coach cannot be opened from the playmat. Proposed: a side panel, opened from the game menu.
+2. Buttons have two shapes: older pages (Learn, Settings, Rules, Drills, About, sealed) still draw pills. Proposed: 8 px corners everywhere.
+3. Links have two looks: blue on those pages, white and underlined on the new ones. Proposed: white and underlined everywhere.
+4. 26 system drop-downs in 11 files. Proposed: a segmented choice for two to four options, one drop-down part for the rest.
+5. The game menu has 13 lines. Proposed: four groups.
+6. Watch setup is a form in a box. Proposed: the home, with two AIs.
+7. The mat's Rewind, End turn, Roll, Stage and Trash words are in Inter. The approved design has the display font.
+
+Noticed on some pages or screens: 16 breakpoint widths (proposed: 560, 860, 1100 and 1600), a paragraph under most settings, a box around the page title, blue filter chips, the speed choices, row and button hover, the phone's corner tabs, and 11 px text.
+
+Only in the code: fixed `--c-*` colors, no name for the 14 px corner or the 420 ms slam, `--z-modal` used in two rules but never defined, and layers written by hand.
+
+## Deferred by the owner
+
+**The light theme** is hidden and unused. Do not design for it, and do not remove its code for now.
