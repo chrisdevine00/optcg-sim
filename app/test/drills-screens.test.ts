@@ -39,12 +39,12 @@ describe('answers, drill by drill', () => {
     const keep = items.find((i) => /^Keep/.test(ai.explainMulliganItem(i, cards, lists).claim))!;
     const right = answerFor(ai, { item: keep }, { kind: 'mulligan', redraw: false }, cards, lists);
     expect(right).toMatchObject({ correct: true, title: 'Correct' });
-    expect(right.lines).toEqual(['You chose Keep.', 'The guide says Keep.']);
+    expect(right.lines).toEqual(['The guide says Keep.']);
     expect(right.explanation?.certainty).toBe('any-hand');
     expect(right.archetype).toBeTruthy();
     const wrong = answerFor(ai, { item: keep }, { kind: 'mulligan', redraw: true }, cards, lists);
     expect(wrong).toMatchObject({ correct: false, title: 'Not this time' });
-    expect(wrong.lines[1]).toBe('The guide says Keep.');
+    expect(wrong.lines).toEqual(['You chose Redraw.', 'The guide says Keep.']);
     const shown = answerFor(ai, { item: keep }, { kind: 'shown' }, cards, lists);
     expect(shown).toMatchObject({ correct: false, title: 'Answer shown' });
   });
@@ -109,7 +109,7 @@ describe('screens', () => {
   it('the mulligan item: Keep then Redraw, one class, nothing pre-focused, the hand read by the heading', async () => {
     const item = ((await loadBank('mulligan', ai, cards)) as MulliganItem[])[0]!;
     const html = renderToStaticMarkup(
-      createElement(MulliganItemScreen, { ai, item, cards, onAnswer: () => undefined, ...common }),
+      createElement(MulliganItemScreen, { item, cards, onAnswer: () => undefined, ...common }),
     );
     const buttons = [
       ...html.matchAll(/<button type="button" class="([^"]*drill-answer[^"]*)">([^<]*)/g),
@@ -117,7 +117,7 @@ describe('screens', () => {
     expect(buttons.map((b) => b[2]!.trim())).toEqual(['Keep', 'Redraw']);
     expect(buttons[0]![1]).toBe(buttons[1]![1]);
     expect(html).not.toMatch(/autofocus/i);
-    expect(html).toMatch(/<h1 id="page-title" tabindex="-1">/);
+    expect(html).toMatch(/<h1 id="page-title" class="drill-ask" tabindex="-1">/);
     expect(html).toContain('Item 3 of 10');
     expect(html).toMatch(/You go (first|second)\./);
     expect(html).not.toMatch(/btn primary/);
@@ -128,6 +128,7 @@ describe('screens', () => {
     const html = renderToStaticMarkup(
       createElement(ChooseLineScreen, {
         item: don,
+        mine: 'Enel',
         onSubmit: () => undefined,
         onBoard: () => undefined,
         ...common,

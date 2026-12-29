@@ -211,7 +211,7 @@ export function LeaveDialog({ onStay, onLeave }: { onStay(): void; onLeave(): vo
         <h2 id="leave-title">Leave drill?</h2>
         <p>Your session is saved up to here.</p>
         <p>
-          <button type="button" className="btn" ref={stay} onClick={onStay}>
+          <button type="button" className="btn primary" ref={stay} onClick={onStay}>
             Keep going
           </button>{' '}
           <button type="button" className="btn" onClick={onLeave}>

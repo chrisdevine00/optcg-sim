@@ -9,17 +9,17 @@ export async function shot(page: Page, info: TestInfo, name: string, fullPage = 
 
 /** A screenshot, then axe (WCAG 2.2 AA and best practice) must find nothing. */
 export async function axe(page: Page, info: TestInfo, name: string, fullPage = false) {
-  // A card that is being replaced fades out in 260 ms (faceoff.css, fo-out). Halfway its words are
-  // nobody's to read, and a slow machine scans just then: what is checked is the page it leaves.
+  // A card that is being replaced stays until the next one's picture is in or has failed, then fades
+  // out in 260 ms (faceoff.css, fo-out). Halfway its words are nobody's to read, and a slow machine
+  // scans just then. So wait until it is gone: a wait for the fade alone ends before it has begun.
   await expect
     .poll(() =>
       page.evaluate(
         () =>
-          document
-            .getAnimations()
-            .filter(
-              (x) => (x as CSSAnimation).animationName === 'fo-out' && x.playState === 'running',
-            ).length,
+          [...document.querySelectorAll('.fo-card[data-last]')].filter((el) => {
+            const css = getComputedStyle(el);
+            return css.visibility !== 'hidden' && Number(css.opacity) > 0;
+          }).length,
       ),
     )
     .toBe(0);

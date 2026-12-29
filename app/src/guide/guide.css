@@ -43,6 +43,9 @@
   border-radius: 3px;
   background: var(--color-line-strong);
 }
+.g-pips.many {
+  gap: 3px;
+}
 .g-pips li[data-state='done'] {
   background: var(--color-success);
 }
@@ -55,13 +58,11 @@
   gap: 12px;
   min-height: 0;
 }
-.guide .g-text:focus,
-.guide .drill-prompt:focus {
+.guide .g-text:focus {
   outline: none;
   box-shadow: none;
 }
-.guide.keys .g-text:focus-visible,
-.guide.keys .drill-prompt:focus-visible {
+.guide.keys .g-text:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 4px;
   border-radius: var(--radius-1);
@@ -149,6 +150,7 @@
 .g-foot {
   display: flex;
   gap: 20px;
+  white-space: nowrap;
 }
 
 /* ---------- What it came to ---------- */
@@ -396,6 +398,22 @@
 .guide:is(.phone, .line) .g-foot {
   gap: 16px;
 }
+/* Ten bars and four links do not fit side by side. */
+@media (max-width: 560px) {
+  .g-pips.many li {
+    display: none;
+  }
+  .g-pips.many::after {
+    content: attr(data-count);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .guide:is(.phone, .line) .g-step:has(.many) .g-foot {
+    gap: 12px;
+  }
+}
 /* A little off the mat: the opponent's DON!! deck shows no more than its edge there, and is a button. */
 .guide.phone .g-foot {
   margin-bottom: 4px;
@@ -469,13 +487,23 @@
   overflow-y: auto;
   box-shadow: 0 18px 40px var(--c-black-60);
 }
+.guide:is(.phone, .line) .g-step.open {
+  flex: none;
+}
 .guide:not(.side) .g-step.open .g-text {
+  min-height: auto;
   padding-bottom: 6px;
 }
 
 /* What the keyboard opens over the mat's edge (the log, the choices) opens beside the guide, not under it. */
 .play:has(.guide.side) .rail.mat-rail.keys:focus-within {
   translate: -340px;
+}
+
+/* Under a guide on a phone the piles are narrower than the padding every `.empty` has (app.css), which
+   pushed an empty Trash past the screen's edge. In a game at that size they are wide enough. */
+.play:has(.guide) .z .slot.empty {
+  padding: 0;
 }
 
 /* ---------- What the lesson points at ---------- */

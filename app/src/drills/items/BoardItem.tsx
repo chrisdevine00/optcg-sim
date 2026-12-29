@@ -2,7 +2,7 @@
  * A drill item on the real board (lethal, counter or take it, DON!! allocation). The board is the
  * ordinary `Game` over a `GameController` restored from the item (`materialise`), judged by the
  * controller's puzzle judge: the item ends when `puzzleState()` says solved or failed, and the
- * drill's own bar rides in the decision panel's slot. The AI seat's cards never reach this screen:
+ * drill's words are in the lessons' guide, beside or above the mat. The AI seat's cards never reach this screen:
  * the player sees what their own view shows ("4 cards in their hand, up to +2000 each").
  */
 import {
@@ -20,17 +20,17 @@ import type { SessionRecord } from '../../session/index.ts';
 import { itemCardIds, hasNoLethal, materialise } from '../materialise.ts';
 import type { DrillAi } from '../load.ts';
 import type { DrillEntry } from '../session.ts';
-import type { ItemTimer } from '../timer.ts';
 import type { BoardItem } from '../types.ts';
-import { useGuide } from '../../guide/Guide.tsx';
-import { ItemBar } from '../ItemBar.tsx';
+import { Step, useGuide } from '../../guide/Guide.tsx';
+import { itemWords, type BarProps } from '../ItemBar.tsx';
+import { Clock, TimeAllowed } from '../Timer.tsx';
 
 export type BoardOutcome = 'solved' | 'failed';
 
 export const PROMPT: Record<BoardItem['drill'], string> = {
-  lethal: 'Find lethal, or declare none.',
+  lethal: 'Find lethal, or none.',
   counter: 'They attack. Counter it, or take it.',
-  don: 'Spend your DON!! well: the fewest left unused wins.',
+  don: 'Leave as little DON!! unused as you can.',
 };
 
 export function BoardItemScreen({
@@ -51,22 +51,13 @@ export function BoardItemScreen({
   load,
   onReady,
   aiPort,
-}: {
+}: BarProps & {
   ai: DrillAi;
   entry: DrillEntry;
-  index: number;
-  total: number;
-  note: string | null;
-  timer: ItemTimer;
-  factor: number | null;
-  onFactor?: ((f: number | null) => void) | undefined;
   onOutcome(o: BoardOutcome): void;
   onNoLethal?: () => void;
   /** DON!!: swap the board for the list of lines (only an item with lines has one). */
   onChooseLine?: () => void;
-  onShow(): void;
-  onSkip(): void;
-  onLeave(): void;
   /** The session's card loader: loads what is missing and returns the shared map. */
   load(ids: string[]): Promise<Map<string, Card>>;
   /** Tests: the controller once it is built. */
@@ -182,48 +173,54 @@ export function BoardItemScreen({
     return () => cancelAnimationFrame(frame);
   }, [ctl, asked, item.drill]);
 
-  const slot = (): ReactNode => (
-    <div className="drill-slot" data-testid="drill-slot">
-      <p className="drill-prompt" id="drill-prompt" tabIndex={-1}>
-        <b>{PROMPT[item.drill]}</b>
-        {header && <span className="drill-header"> {header}</span>}
-      </p>
-      <ItemBar
-        drill={item.drill}
-        index={index}
-        total={total}
-        note={note}
-        timer={timer}
-        factor={factor}
-        onFactor={onFactor}
-        onShow={onShow}
-        onSkip={onSkip}
-        onLeave={onLeave}
-      >
-        {declare && (
-          <button type="button" className="btn small" aria-keyshortcuts="N" onClick={declare}>
+  const text = useRef<HTMLDivElement>(null);
+  const timed = factor !== null;
+  const step = (): ReactNode => (
+    <Step
+      label="Drill"
+      title={`${itemWords(index, total)}${note ? `. ${note}` : ''}`}
+      titleId="drill-item"
+      titleTestId="drill-progress"
+      textId="drill-prompt"
+      textRef={text}
+      pips={{ n: total, at: index, done: false }}
+      prompt={PROMPT[item.drill]}
+      fact={
+        (header || timed) && (
+          <>
+            <Clock drill={item.drill} timer={timer} factor={factor} />
+            {header && <span className="drill-header">{header}</span>}
+          </>
+        )
+      }
+      more={<TimeAllowed drill={item.drill} timer={timer} factor={factor} onFactor={onFactor} />}
+      next={
+        declare && (
+          <button type="button" className="btn" aria-keyshortcuts="N" onClick={declare}>
             No lethal <kbd>N</kbd>
           </button>
-        )}
-        {onChooseLine && (
-          <button type="button" className="btn small" onClick={onChooseLine}>
-            Choose a line
-          </button>
-        )}
-      </ItemBar>
-    </div>
+        )
+      }
+      hint={onChooseLine && { label: 'Choose a line', onClick: onChooseLine }}
+      ways={[
+        { label: 'Show answer', onClick: onShow },
+        { label: 'Skip', onClick: onSkip },
+      ]}
+      leave={{ label: 'Leave', onClick: onLeave }}
+      attrs={{ 'data-testid': 'drill-slot' }}
+    />
   );
-  const guide = useGuide(slot);
+  const guide = useGuide(step);
 
   if (error)
     return (
-      <main className="page page-full drill" id="main" aria-labelledby="page-title">
+      <main className="page page-full drill floor" id="main" aria-labelledby="page-title">
         <h1 id="page-title" tabIndex={-1}>
           This item could not be set up
         </h1>
         <p role="alert">{error}</p>
         <p>
-          <button type="button" className="btn" onClick={onSkip}>
+          <button type="button" className="btn primary" onClick={onSkip}>
             Skip it
           </button>{' '}
           <button type="button" className="btn" onClick={onLeave}>
@@ -235,7 +232,7 @@ export function BoardItemScreen({
   if (!ctl)
     return (
       <main
-        className="page page-full drill"
+        className="page page-full drill floor"
         id="main"
         aria-busy="true"
         aria-labelledby="page-title"

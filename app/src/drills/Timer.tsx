@@ -44,24 +44,45 @@ export function useItemTimer(
   return timer;
 }
 
-export function TimerView({
+interface TimeProps {
+  drill: DrillId;
+  timer: ItemTimer;
+  factor: number | null;
+}
+
+/** What is left, while the item is timed. */
+export function Clock({ drill, timer, factor }: TimeProps) {
+  const limit = limitSeconds(drill, factor);
+  const left = timer.remaining();
+  if (limit === null || left === null) return null;
+  const over = timer.over;
+  return (
+    <span className="drill-clock">
+      <span className="drill-timer-bar" aria-hidden="true">
+        <span
+          className={over ? 'drill-timer-fill over' : 'drill-timer-fill'}
+          style={{ width: `${Math.round((left / limit) * 100)}%` }}
+        />
+      </span>
+      <span data-testid="drill-timer">
+        {over ? 'Over time' : `${clockWords(left)} left`}
+        {timer.paused ? ' · paused' : ''}
+      </span>
+    </span>
+  );
+}
+
+/** The time allowed, and Pause: behind "Look closer". */
+export function TimeAllowed({
   drill,
   timer,
   factor,
   onFactor,
-}: {
-  drill: DrillId;
-  timer: ItemTimer;
-  factor: number | null;
-  onFactor?: ((f: number | null) => void) | undefined;
-}) {
+}: TimeProps & { onFactor?: ((f: number | null) => void) | undefined }) {
   const [, setBeat] = useState(0);
-  const limit = limitSeconds(drill, factor);
-  const left = timer.remaining();
-  const over = timer.over;
   return (
-    <div className="drill-timer">
-      <label className="drill-timer-pick">
+    <div className="drill-time">
+      <label>
         <span>Time allowed</span>
         <select
           className="input"
@@ -77,40 +98,25 @@ export function TimerView({
           ))}
         </select>
       </label>
-      <span className="sr-only" id="drill-timer-words">
-        {limitWords(drill, factor)}. Time never ends an item.
-        {onFactor ? '' : ' The time allowed is fixed once you have answered an item.'}
-        {timer.everPaused && factor !== null
-          ? ' You paused on this item, so it will not count for the timed badge.'
-          : ''}
-      </span>
-      {limit !== null && left !== null && (
-        <>
-          <span className="drill-timer-bar" aria-hidden="true">
-            <span
-              className={over ? 'drill-timer-fill over' : 'drill-timer-fill'}
-              style={{ width: `${Math.round((left / limit) * 100)}%` }}
-            />
-          </span>
-          <span className="drill-timer-num" data-testid="drill-timer">
-            {over ? 'Over time' : `${clockWords(left)} left`}
-            {timer.paused ? ' · paused' : ''}
-            {timer.everPaused && !timer.paused ? ' · not counted for the badge' : ''}
-          </span>
-          <button
-            type="button"
-            className="btn small"
-            aria-pressed={timer.paused}
-            onClick={() => {
-              if (timer.paused) timer.start();
-              else timer.pause();
-              setBeat((n) => n + 1);
-            }}
-          >
-            {timer.paused ? 'Resume' : 'Pause'}
-          </button>
-        </>
+      {factor !== null && (
+        <button
+          type="button"
+          className="btn"
+          aria-pressed={timer.paused}
+          onClick={() => {
+            if (timer.paused) timer.start();
+            else timer.pause();
+            setBeat((n) => n + 1);
+          }}
+        >
+          {timer.paused ? 'Resume' : 'Pause'}
+        </button>
       )}
+      <p id="drill-timer-words">
+        {limitWords(drill, factor)}. Time never ends an item.
+        {onFactor ? '' : ' It is fixed once you have answered one.'}
+        {timer.everPaused && factor !== null ? ' Paused: this one will not count as timed.' : ''}
+      </p>
     </div>
   );
 }

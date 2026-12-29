@@ -170,8 +170,13 @@ function Run({
           });
           return;
         }
-        // The cards of the hands in the picked mulligan items (a game's own hand may hold cards no list has).
-        await ensure(picked.flatMap((e) => (e.item.drill === 'mulligan' ? e.item.hand : [])));
+        // The cards of the hands in the picked mulligan items (a game's own hand may hold cards no list has),
+        // and the Leaders the lists of lines name.
+        await ensure(
+          picked.flatMap(({ item }) =>
+            item.drill === 'mulligan' ? item.hand : item.drill === 'don' ? [item.mine] : [],
+          ),
+        );
         if (!live) return;
         setLoaded({ ai, entries: picked, lists, dropped });
         setPhase({ k: 'item', i: 0, mode: 'board' });
@@ -286,7 +291,7 @@ function Run({
   if (!drill)
     return (
       <main
-        className="page page-full drill"
+        className="page page-full drill floor"
         id="main"
         data-path={path}
         aria-labelledby="page-title"
@@ -316,7 +321,7 @@ function Run({
   if (phase.k === 'loading' || phase.k === 'error' || phase.k === 'empty')
     return shell(
       <main
-        className="page page-full drill"
+        className="page page-full drill floor"
         id="main"
         aria-busy={phase.k === 'loading'}
         aria-labelledby="page-title"
@@ -331,8 +336,12 @@ function Run({
         {phase.k !== 'loading' && <p role="alert">{phase.message}</p>}
         {phase.k !== 'loading' && (
           <p>
-            <button type="button" className="btn" onClick={() => navigate(`/drills/${drill}`)}>
-              Back to the start screen
+            <button
+              type="button"
+              className="btn primary"
+              onClick={() => navigate(`/drills/${drill}`)}
+            >
+              Back to the drill
             </button>
           </p>
         )}
@@ -380,7 +389,7 @@ function Run({
   if (e.item.drill === 'mulligan')
     return shell(
       <MulliganItemScreen
-        ai={loaded.ai}
+        key={e.item.id}
         item={e.item}
         cards={pool}
         {...common}
@@ -390,7 +399,9 @@ function Run({
   if (e.item.drill === 'don' && phase.mode === 'lines' && 'lines' in e.item)
     return shell(
       <ChooseLineScreen
+        key={e.item.id}
         item={e.item as DonItem}
+        mine={pool.get((e.item as DonItem).mine)?.name ?? (e.item as DonItem).mine}
         {...common}
         onSubmit={(lineId) => answer({ kind: 'line', lineId })}
         onBoard={() => setPhase({ k: 'item', i: phase.i, mode: 'board' })}
@@ -398,6 +409,7 @@ function Run({
     );
   return shell(
     <BoardItemScreen
+      key={e.item.id}
       ai={loaded.ai}
       entry={e}
       load={ensure}
