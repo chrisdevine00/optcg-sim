@@ -244,6 +244,8 @@ Pick one of these before anything else.
 
 **Play plate.** The gold plate tilted 6° across the seam. One word: Play, Go, Read, Next, Again. "VS" is the same plate after the press.
 
+**Versions.** While a side of the home is being changed, the Leader's printings are a row of small cards under the large one: a bar in the side's color under the one it wears. One press deals it in. The row's place is held when there is only one.
+
 **Corner tabs.** The two bottom corners of the home and Watch, cut on the seam's slant. The whole tab is the target. White under the pointer or while its list is open.
 
 **Deck row.** The Leader's card, name, build and record. Hover lights the row, grows a bar in the side's color and lifts the card. Chosen keeps the bar and a tint of that color.

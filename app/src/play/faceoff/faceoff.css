@@ -363,7 +363,7 @@
 /* ---------- Changing: that side grows, the other becomes the list ---------- */
 .fo[data-changing] {
   --panel-w: clamp(360px, 35.5vw, 600px);
-  --card-w: clamp(150px, min(27.8vw, (100dvh - 200px) * 0.716), 520px);
+  --card-w: clamp(150px, min(27.8vw, (100dvh - 310px) * 0.716), 520px);
 }
 .fo[data-changing='mine'] .fo-stage {
   grid-template-columns: minmax(0, 1fr) var(--panel-w);
@@ -375,9 +375,11 @@
   display: none;
 }
 .fo[data-changing] .fo-side {
-  flex-direction: row;
+  display: grid;
+  grid-template: 'card words' auto 'versions .' auto / auto minmax(0, 1fr);
+  align-content: center;
   align-items: center;
-  gap: clamp(20px, 2.8vw, 48px);
+  gap: 18px clamp(20px, 2.8vw, 48px);
   padding: var(--space-6) clamp(24px, 4.4vw, 72px);
   text-align: left;
 }
@@ -385,11 +387,14 @@
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
 }
 .fo[data-changing] .fo-side.theirs {
-  flex-direction: row-reverse;
+  grid-template: 'words card' auto '. versions' auto / minmax(0, 1fr) auto;
   text-align: right;
 }
+.fo[data-changing] .fo-spot {
+  grid-area: card;
+}
 .fo[data-changing] .fo-words {
-  flex: 1;
+  grid-area: words;
   align-items: flex-start;
 }
 .fo[data-changing] .theirs .fo-words {
@@ -400,6 +405,66 @@
 }
 .fo[data-changing] .fo-actions {
   justify-content: inherit;
+}
+
+/* ---------- The Leader's printings, under its card ---------- */
+.fo-versions {
+  grid-area: versions;
+  /* As wide as the card, whatever is in it. */
+  width: 0;
+  min-width: 100%;
+  --version: clamp(54px, 4vw, 72px);
+  min-height: calc(var(--version) * 1.397 + 9px);
+  align-items: flex-start;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  --seat: var(--color-accent);
+}
+.theirs .fo-versions {
+  --seat: var(--color-opponent);
+}
+.fo-versions label {
+  position: relative;
+  flex: 0 1 var(--version);
+  min-width: 44px;
+  padding-bottom: 9px;
+  cursor: pointer;
+}
+.fo-versions .fo-thumb {
+  display: block;
+  width: 100%;
+}
+/* Too small for the words a card has while its picture is on the way. */
+.fo-versions .face[data-art='loading'] > :not(.face-art) {
+  visibility: hidden;
+}
+/* The bar of the list's rows, lying down: half under the pointer, whole under the one it wears. */
+.fo-versions label::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--seat);
+  transform: scaleX(0);
+}
+.fo-versions label:has(input:checked)::after {
+  transform: none;
+}
+.fo-versions label:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+@media (hover: hover) {
+  .fo-versions label:hover:not(:has(input:checked))::after {
+    transform: scaleX(0.55);
+  }
+  .fo-versions label:hover .fo-thumb {
+    transform: translateY(-5px) rotate(-3deg);
+    box-shadow: 0 8px 18px var(--c-black-60);
+  }
 }
 
 .fo-panel {
@@ -808,7 +873,18 @@
   }
   .fo[data-changing] .fo-side {
     order: -1;
-    padding: var(--space-6) clamp(16px, 6.8vw, 80px);
+    grid-template-areas: 'card words' 'versions versions';
+    row-gap: 14px;
+    padding: var(--space-6) clamp(16px, 6.8vw, 80px) var(--space-4);
+  }
+  .fo[data-changing] .fo-side.theirs {
+    grid-template-areas: 'words card' 'versions versions';
+  }
+  .fo-versions {
+    justify-content: flex-start;
+  }
+  .theirs .fo-versions {
+    justify-content: flex-end;
   }
   .fo-panel {
     padding-top: var(--space-6);
@@ -919,7 +995,10 @@
 .fx .fo[data-changing] .fo-name {
   animation: fo-say 300ms var(--ease-enter) backwards;
 }
-.fx :is(.fo-row, .fo-row::before, .fo-thumb, .fo-row-text, .fo-seg span, .fo-tab::before) {
+.fx :is(.fo-row, .fo-thumb, .fo-row-text, .fo-seg span),
+.fx .fo-row::before,
+.fx .fo-tab::before,
+.fx .fo-versions label::after {
   transition:
     transform 160ms var(--ease-enter),
     background-color var(--dur-fast) var(--ease-enter);
@@ -930,6 +1009,13 @@
 }
 .fx .fo-seg label:active span {
   transform: scale(0.95);
+}
+.fx .fo-versions label:active .fo-thumb {
+  transform: scale(0.92);
+  transition-duration: 40ms;
+}
+.fx .fo-versions {
+  animation: fo-rise 320ms var(--ease-enter) backwards;
 }
 .fx .fo-tab:hover svg {
   transform: translateY(-3px);
@@ -987,6 +1073,11 @@
 @keyframes fo-say {
   from {
     transform: translateX(calc(var(--from, 1) * 28px));
+  }
+}
+@keyframes fo-rise {
+  from {
+    transform: translateY(100%) scale(0.8);
   }
 }
 @keyframes fo-up {
