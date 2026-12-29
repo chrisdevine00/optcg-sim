@@ -15,6 +15,16 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 - **Unchanged:** the mat, how saved progress is stored, how a lesson is passed, the addresses. Matchup plans, My games and reviews keep their pages.
 - **Rejected:** dimming the mat's bar during a verdict (it changes the playmat); a second yellow button in the lists.
 
+## 2026-12-28 — DESIGN.md describes the design we have, and Figma holds the pictures
+
+- **Context:** the owner asked for a full design system to use as the app changes. `DESIGN.md` still described the navy playmat, pill buttons and printed zone lines, which the owner has replaced since (black, 8 px corners, fewer lines, the face-off home).
+- **Decision:** `DESIGN.md` is written again and is shorter. Values come from `tokens.css`; pictures come from the private Figma kit, whose "Routes and states" page links every address to its drawings. The file says which kind of screen to use, what each part is for, and how few words to use.
+- **Decision, honesty about the code:** what the code does not do yet has its own section, ranked by what a player would notice. Those are proposals, not decisions.
+- **Light theme:** still deferred by the owner. Nothing is designed for it and nothing is removed.
+- **Not settled by the owner:** they approved the home, the pickers and the menu pages, and the playmat's rules. The other screens in Figma are drawn from those and wait for their look.
+- **Also:** `.impeccable/design.json`, the copy that design tools read, says the same.
+- **Rejected:** copying the drawings or sizes of every screen into the file (two places to keep right); keeping the old text beside the new (git has it).
+
 ## 2026-12-28 — Every official starter deck is in the list of decks
 
 - **Context:** the owner wants all the starter decks in the decks list. Until now it had two, ST-21 and ST-22, in approximate counts made for the tutorial.
