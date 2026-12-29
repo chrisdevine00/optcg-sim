@@ -466,7 +466,9 @@ test('progress after two sessions names a lesson; exported and imported into a f
   try {
     await p2.goto('progress');
     await expect(p2.getByRole('heading', { level: 1, name: 'Progress' })).toBeFocused();
-    await expect(p2.getByText('No Mulligan trainer sessions yet.')).toBeVisible();
+    await expect(
+      p2.locator('.pg-drill', { hasText: 'Mulligan trainer' }).getByText('Not played yet'),
+    ).toBeVisible();
     await p2.goto('settings');
     await p2.getByLabel('Import a file').setInputFiles(file);
     await expect(p2.getByTestId('settings-status')).toContainText(/Imported|progress/i);

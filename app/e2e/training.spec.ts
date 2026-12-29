@@ -214,6 +214,64 @@ test.describe('the smallest phone: one line of guide', () => {
   });
 });
 
+for (const [name, size, whole] of [
+  ['iPad upright', { width: 834, height: 1107 }, true],
+  ['iPad mini upright', { width: 744, height: 1045 }, true],
+  ['iPhone, full screen', { width: 402, height: 874 }, true],
+  ['iPhone', { width: 402, height: 714 }, true],
+  // (Cards would be too small to tap: the row runs off the mat's edge, as it does in a game.)
+  ['iPhone, low', { width: 393, height: 659 }, false],
+] as const)
+  test.describe(`the opponent's top row, ${name}`, () => {
+    test.use({ viewport: size, hasTouch: true, isMobile: true });
+    for (const path of ['learn/L04/play', 'learn/L27/play?scene=leave-one-up'])
+      test(`is in view under the guide: ${path}`, async ({ page }) => {
+        await open(page, path);
+        const guide = await box(page.locator('.guide'));
+        const row = page.locator(
+          '.board .z:is(.dondeck, .trash, .deck, .life)[data-zone="opp-row"]',
+        );
+        const boxes = await row.evaluateAll((els) =>
+          els.map((e) => ({ y: e.getBoundingClientRect().y, h: e.getBoundingClientRect().height })),
+        );
+        expect(boxes).toHaveLength(4);
+        for (const b of boxes)
+          if (whole) expect(b.y).toBeGreaterThanOrEqual(guide.y + guide.height);
+          else expect(b.y + b.h - guide.y - guide.height).toBeGreaterThanOrEqual(b.h * 0.25);
+      });
+  });
+
+test('Learn starts a new player at lesson 1, and goes on at the first lesson not done', async ({
+  page,
+}) => {
+  await serveArt(page);
+  await page.goto('./learn');
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toHaveText(/^Lesson 1,/);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const passed = { passedAt: '2026-12-01T10:00:00.000Z', source: 'tutorial' };
+        const open = indexedDB.open('optcg-sim');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const t = open.result.transaction('progress', 'readwrite');
+          t.objectStore('progress').put(
+            { v: 1, sessions: [], lessons: { L01: passed, L02: passed, L05: passed } },
+            'v1',
+          );
+          t.oncomplete = () => {
+            open.result.close();
+            resolve();
+          };
+        };
+      }),
+  );
+  await page.reload();
+  await expect(title).toHaveText(/^Lesson 3,/);
+  await expect(page.getByTestId('learn-total')).toHaveText(/3 of 27/i);
+});
+
 test('what was played is kept: after a reload, on the lesson, in Learn and in Progress', async ({
   page,
 }) => {

@@ -11,6 +11,8 @@ Learn, drills, the tutorial's end and Progress have the look and the motion of t
 
 **Checked:** every unit test (60,345 passed); the browser suite at 720p (581 passed; the 4 that failed were corrected and pass), with training, Learn, home and the playmat run again on the final code; types, lint, contrast; sizes (first load 88.1 KB of 100, Play 220.8 of 227, Learn 97.3); Lighthouse for Learn 100. Looked at every new screen at desktop, iPad both ways and iPhone sizes, all 36 scenes at five sizes, by mouse, finger and keyboard, with reduced motion, and with progress saved before the change. With `main` (ae0b1f46) merged in.
 
+**After Home base's look (2026-12-29):** upright, the opponent's whole top row shows under the guide (on a low phone window, as much as in a game); the lower part of Progress has the new look; the footer's space before "About" shows in Safari. Run again on that code: the app's unit tests (2112), and the browser tests for training, Progress, drills, tutorial, home and the playmat.
+
 **Not checked:** a real iPhone or iPad, VoiceOver, the 1080p browser run.
 
 **Open:**

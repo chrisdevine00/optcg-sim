@@ -32,11 +32,28 @@ describe('the guide beside the mat', () => {
     expect(at.rect.y + at.rect.h).toBeLessThanOrEqual(h - safe.bottom);
     // What it takes is what the mat is told to leave, on one side only.
     if (at.shape === 'side') expect(at.safe).toEqual({ ...safe, right: safe.right + at.rect.w });
-    else expect(at.safe).toEqual({ ...safe, top: safe.top + at.rect.h });
+    else {
+      expect({ ...at.safe, top: 0 }).toEqual({ ...safe, top: 0 });
+      expect(at.safe.top).toBeGreaterThanOrEqual(safe.top + at.rect.h);
+    }
     // The mat still has a layout, with its bar and cards clear of the guide.
     const mat = computeMat(w, h, at.safe);
     expect(mat).not.toBeNull();
     expect(mat!.card.w).toBeGreaterThan(30);
+  });
+
+  it('leaves the opponent’s whole back row in view, and on a low phone what a game shows of it', () => {
+    for (const [name, w, h, safe] of WINDOWS) {
+      const at = placeGuide(w, h, safe);
+      if (at.shape === 'side') continue;
+      const { opp, card } = computeMat(w, h, at.safe)!;
+      const from = safe.top + at.rect.h;
+      const low = ['iPhone SE', 'iPhone in Safari'].includes(name);
+      for (const pile of [opp.donDeck, opp.trash]) {
+        if (low) expect(pile.y + pile.h - from, name).toBeGreaterThanOrEqual(0.28 * card.h);
+        else expect(pile.y, name).toBeGreaterThanOrEqual(from);
+      }
+    }
   });
 
   it('takes more room only while no card gets smaller for it', () => {
@@ -45,11 +62,14 @@ describe('the guide beside the mat', () => {
       const least = { side: 264, top: 156, phone: 112, line: 0 }[at.shape];
       const taken = at.shape === 'side' ? at.rect.w : at.rect.h;
       if (at.shape === 'line' || taken <= least) continue;
+      // (Above the mat the row between moves with the cards: 2 px of a card is that rounding.)
       const inset =
         at.shape === 'side'
           ? { ...safe, right: safe.right + least }
-          : { ...safe, top: safe.top + least };
-      expect(computeMat(w, h, at.safe)!.card.w, name).toBe(computeMat(w, h, inset)!.card.w);
+          : { ...at.safe, top: at.safe.top - (taken - least) };
+      expect(computeMat(w, h, at.safe)!.card.w, name).toBeGreaterThanOrEqual(
+        computeMat(w, h, inset)!.card.w - (at.shape === 'side' ? 0 : 2),
+      );
     }
   });
 });

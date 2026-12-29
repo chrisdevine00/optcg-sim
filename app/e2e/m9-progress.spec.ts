@@ -112,7 +112,9 @@ test('progress with nothing yet: the course comes first, honestly', async ({ pag
     'href',
     /\/learn\/L01/,
   );
-  await expect(page.getByText('No Counter or take it sessions yet.')).toBeVisible();
+  await expect(
+    page.locator('.pg-drill', { hasText: 'Counter or take it' }).getByText('Not played yet'),
+  ).toBeVisible();
   await expect(page.getByText('No counted games yet.')).toBeVisible();
   await axe(page, info, 'progress-empty');
 });

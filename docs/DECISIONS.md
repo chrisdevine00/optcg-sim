@@ -11,6 +11,7 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 - **Decision, the verdict:** "Nice!" or "Not yet" with the battle's two powers, from the engine's own Damage Step (`lastDuel`). The numbers are left out when the last battle does not explain the result. The word is in the guide; the big one over the mat is gone.
 - **Decision, color:** the question's side is navy, not the opponent's orange: a lesson is not an opponent.
 - **Decision, options kept:** a drill's options are remembered on the device (`optcg.drills.v1`). What a link asks for wins over them.
+- **Decision, the whole mat upright:** upright, the mat runs the opponent's back row off its top edge. Under a guide that read as covered, so the guide stops higher than the edge the mat is given and the whole row shows between them (`guide/place.ts`). The mat's own code is unchanged; its cards are about 10% smaller there. On a low phone window (an iPhone SE, or 393 x 659) cards would fall under the mat's least size, so the row shows as much as in a game.
 - **Unchanged:** the mat, how saved progress is stored, how a lesson is passed, the addresses. Matchup plans, My games and reviews keep their pages.
 - **Rejected:** dimming the mat's bar during a verdict (it changes the playmat); a second yellow button in the lists.
 

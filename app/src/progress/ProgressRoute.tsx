@@ -35,7 +35,7 @@ import {
   winRates,
   type RateRow,
 } from './derive.ts';
-import { codeOf, isDrillRule, ruleWords } from './exit.ts';
+import { codeOf, isDrillRule } from './exit.ts';
 import { nextUnfinished, recommend } from './recommend.ts';
 import { exportProgressOnly } from './store.ts';
 import { useProgressData } from './useProgressData.ts';
@@ -281,14 +281,18 @@ export default function ProgressRoute({ path }: { path: string }) {
               const series = accuracySeries(input.progress, d);
               return (
                 <div className="pg-drill" key={d}>
+                  <div className="pg-thumb" aria-hidden="true">
+                    <Picture pic={FACES[codeOf(DRILL_LESSON[d])]!.card} cards={cards} />
+                  </div>
                   <h3>
                     <Link to={`/drills/${d}`}>{DRILL_NAMES[d]}</Link>
                   </h3>
-                  <p className="subtle">
-                    {isDrillRule(rule)
-                      ? `To pass ${codeOf(DRILL_LESSON[d])}: ${ruleWords(rule)}, untimed.`
-                      : ''}
-                  </p>
+                  {isDrillRule(rule) && (
+                    <p>
+                      {rule.n} of {rule.of} passes
+                      {rule.perArchetype ? `, with each of ${rule.perArchetype} decks` : ''}
+                    </p>
+                  )}
                   <AccuracyChart
                     id={`pg-table-${d}`}
                     name={DRILL_NAMES[d]}
