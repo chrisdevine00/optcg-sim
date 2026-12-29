@@ -73,10 +73,10 @@ test('a first visit never shows the side panel before the mat', async ({ page })
   });
   await startGame(page, LATE);
   await expect(page.locator('.mat-bar')).toHaveCount(1);
-  expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([
-    'neither',
-    'mat',
-  ]);
+  const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+  // (A quick load has the mat in its very first frame, with nothing before it.)
+  expect(seen).not.toContain('side panel');
+  expect(seen.at(-1)).toBe('mat');
 });
 
 test('a game opens on the mat; Settings says On; Off there lasts', async ({ page }) => {

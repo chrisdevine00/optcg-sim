@@ -350,6 +350,8 @@
 }
 .board.mat .slot.empty {
   position: absolute;
+  /* (Every `.empty` has padding, app.css: more than a small phone's pile is wide.) */
+  padding: 0;
   border: 0;
   border-radius: 8px;
   background: var(--c-white-04);

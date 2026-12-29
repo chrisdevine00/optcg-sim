@@ -7,7 +7,7 @@
 
 ## Where everything stands (2026-12-29)
 
-**Live:** the new home and menu, the 42 starter deck choices, the touch and card detail fixes, the update job's fix, the training redesign and `DESIGN.md` (pull request 28). **In a pull request:** the drills' guide during a run.
+**Live:** the new home and menu, the 42 starter deck choices, the touch and card detail fixes, the update job's fix, the training redesign and `DESIGN.md` (pull request 28), and the drills' guide during a run (pull request 29). **On a branch, not merged:** `claude/empty-trash-fix`, an empty Trash that stays on the shortest phone windows.
 
 **Branches and working copies, tidied (owner, 2026-12-28: "reconcile all the sessions and branches").** Every branch whose commits are all in `main` was removed, here and on GitHub, with the old working copies. To bring one back, on the owner's Mac:
 - `.git/branches-before-cleanup-2026-12-28.txt` and `.git/remote-branches-before-cleanup-2026-12-28.txt`: each branch and its commit.
@@ -21,7 +21,7 @@
 - [ ] A try on a real iPhone and iPad: home, starter decks, training, quick taps after a drag.
 - [ ] Whether they like the home's motion (d1c2edaa).
 
-## Drills, during a run (2026-12-29, in the pull request of `claude/training-drills`)
+## Drills, during a run (2026-12-29, merged as pull request 29)
 
 The three board drills have the lessons' guide; the hand (mulligan), the list of lines, the answer and "Leave drill?" have the same look (DECISIONS 2026-12-29). The mat is unchanged. A new test in `m9-drills` checks, for all four drills at four phone and two iPad sizes, that nothing in a drill's guide runs past its edge or lies on another control, timed, open and closed.
 
@@ -30,7 +30,7 @@ The three board drills have the lessons' guide; the hand (mulligan), the list of
 **Not checked:** a real iPhone or iPad, VoiceOver, the 1080p browser run. The reference picture `09-drill-mulligan` was made again on GitHub (run 52485399206); no other picture changed.
 
 **Open:**
-- [ ] In a game on the shortest phone windows (375 x 553), an empty Trash runs 2 px past the screen's edge: the general `.empty` rule (`app.css`) pads it. Under a guide this is fixed. In games it needs a line in the mat's styles, which this work may not touch.
+- [x] In a game on the shortest phone windows (375 x 553), an empty Trash ran 2 px past the screen's edge. Fixed in the mat's styles with the owner's yes (2026-12-29, DECISIONS).
 - [ ] For the owner: the time menu says 50%, 100%; seconds would say it directly.
 
 ## Training on the home's stage (2026-12-29, merged as pull request 28)
