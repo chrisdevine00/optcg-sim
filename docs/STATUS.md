@@ -26,7 +26,7 @@ Home is the face-off: your deck against the next opponent, and Play. The menu is
 
 **Open:**
 - [ ] Merge, once GitHub's checks pass.
-- [ ] The Linux reference pictures of the changed screens, made again on GitHub (`visual-baseline.yml` on the branch).
+- [x] The Linux reference pictures, made again on GitHub (run 52439003680) and read: ten screens at two sizes changed, all from the new menu and pages; the boards and the playmat still match. Reading them found the deck piles' numbers turned gray on the board by the Cards page's `.count` rule: fixed, with a test (`m4b-fix`). On phones the seam and Play stood 32 px below where the decks meet: fixed, with a test (`slice8-home`).
 - [ ] A look on a real iPad.
 
 ## The card detail by mouse, and three messages in the bar (2026-12-28, on `claude/mat-detail-only`, in a pull request)
