@@ -33,6 +33,7 @@ Learn, drills, the tutorial's end and Progress have the look and the motion of t
 
 **Open:**
 - [ ] The owner's look.
+- [x] `m11d-drills` failed on GitHub twice: its contrast check met the last drill's card halfway through its fade (reproduced by holding the fade at 200 and 250 ms; clean once it is gone). The shared check (`m9-support.ts`) now waits for a leaving card.
 - [x] Reference pictures made again on GitHub (run 52460411827) and compared: `11-progress` changed as meant; `01-board-explore` at 1080p was taken too, a difference in smoothing nobody can see. The playmat's pictures still match.
 - [x] On a small phone, Home's lists of decks opened scrolled past the card. Fixed as in Learn, with a test (`slice8-home`).
 
