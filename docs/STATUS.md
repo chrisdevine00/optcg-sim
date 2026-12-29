@@ -21,7 +21,7 @@
 - [ ] A try on a real iPhone and iPad: home, starter decks, training, quick taps after a drag.
 - [x] Whether they like the home's motion (d1c2edaa): "Looks good" (2026-12-29).
 
-## A Leader's version on Home (2026-12-29, on `claude/leader-versions`, not pushed)
+## A Leader's version on Home (2026-12-29, on `claude/leader-versions`, pull request open)
 
 While a side is being changed, its Leader's printings are under the large card (DECISIONS 2026-12-29). Also fixed: the bar beside a list row and the corner tabs now move, as they were meant to.
 
@@ -30,7 +30,7 @@ While a side is being changed, its Leader's printings are under the large card (
 **Not checked:** a real iPhone or iPad, the full browser suite, the reference pictures.
 
 **Open:**
-- [ ] The owner's look, then their yes to push.
+- [ ] The owner’s yes to merge.
 - [ ] Two sides with the same Leader share one version in a game: a game keeps one per card number.
 
 ## Drills, during a run (2026-12-29, merged as pull request 29)
