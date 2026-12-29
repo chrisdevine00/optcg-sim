@@ -305,7 +305,12 @@ test('with reduced motion the face-off is still', async ({ page }) => {
     () =>
       document.getAnimations().filter((a) => {
         const el = (a.effect as KeyframeEffect | null)?.target;
-        return el?.closest('.fo') && (a.effect!.getComputedTiming().duration as number) > 0;
+        // A card's picture fades in when it arrives, in place: that is no motion (accessibility.md §7).
+        const arrives =
+          el?.tagName === 'IMG' && (a as CSSTransition).transitionProperty === 'opacity';
+        return (
+          !arrives && el?.closest('.fo') && (a.effect!.getComputedTiming().duration as number) > 0
+        );
       }).length,
   );
   expect(moving).toBe(0);
