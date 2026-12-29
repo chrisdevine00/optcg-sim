@@ -852,12 +852,10 @@
   .fo-stage {
     grid-template: 1fr 1fr auto / minmax(0, 1fr);
   }
-  /* The seam is between the two decks: the line of links under them is not part of it. */
-  .fo-line {
-    bottom: 57px;
-  }
+  /* The seam is between the two decks, however tall the links under them are. */
+  .fo-line,
   .fo-play {
-    top: calc(50% - 28px);
+    grid-row: 1 / 3;
   }
   .fo-side.theirs {
     padding-bottom: var(--space-6);

@@ -293,6 +293,26 @@ test('the rays stay centered on the cards, through a list and back, and nothing 
   await expect(play(page)).toBeEnabled();
 });
 
+for (const [width, height] of [
+  [390, 844],
+  [375, 667],
+  [834, 1194],
+] as const)
+  test(`the seam and Play are where the two decks meet at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await answered(page);
+    await page.goto('./');
+    await expect(play(page)).toBeEnabled({ timeout: 20_000 });
+    const off = () =>
+      page.evaluate(() => {
+        const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+        const middle = (s: string) => box(s).top + box(s).height / 2;
+        const meet = box('.fo-side.mine').bottom;
+        return Math.max(...['.fo-line', '.fo-play'].map((s) => Math.abs(middle(s) - meet)));
+      });
+    await expect.poll(off).toBeLessThan(1.5);
+  });
+
 test('with reduced motion the face-off is still', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await answered(page);
