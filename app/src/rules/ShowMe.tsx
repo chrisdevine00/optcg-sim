@@ -264,7 +264,49 @@ export function ShowCard({ runner, onLeave }: { runner: ShowRunner; onLeave: () 
       textRef={textRef}
       pips={{ n: runner.steps.length, at: runner.done, done: finished }}
       attrs={{ 'data-testid': 'show-card', 'data-demo': demo.id }}
-      more={<p>{demo.say[0]}</p>}
+      told
+      more={
+        <>
+          {!finished && <p>{demo.say[0]}</p>}
+          <div>
+            <>
+              Rule:{' '}
+              {demo.rules
+                .filter((r) => !r.startsWith('item/'))
+                .map((r, i) => (
+                  <span key={r}>
+                    {i > 0 && ', '}
+                    <RuleLink cr={r}>CR {r}</RuleLink>
+                  </span>
+                ))}
+              {demo.rulings?.map((r) => (
+                <span key={r}>
+                  {', '}
+                  <a
+                    className="rule-link"
+                    href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/rules/${r}`}
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    {r}
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </span>
+              ))}
+              {finished && lesson && (
+                <>
+                  {' '}
+                  This belongs to{' '}
+                  <Link to={`/learn/${lesson.id}`}>
+                    {lesson.code} · {lesson.title}
+                  </Link>
+                  .
+                </>
+              )}
+            </>
+          </div>
+        </>
+      }
       prompt={
         <>
           {runner.current?.desc}.
@@ -273,45 +315,7 @@ export function ShowCard({ runner, onLeave }: { runner: ShowRunner; onLeave: () 
       }
       notice={runner.notice}
       noticeId="show-notice"
-      good={finished ? demo.say[1] : null}
-      goodId="show-done"
-      after={
-        <>
-          Rule:{' '}
-          {demo.rules
-            .filter((r) => !r.startsWith('item/'))
-            .map((r, i) => (
-              <span key={r}>
-                {i > 0 && ', '}
-                <RuleLink cr={r}>CR {r}</RuleLink>
-              </span>
-            ))}
-          {demo.rulings?.map((r) => (
-            <span key={r}>
-              {', '}
-              <a
-                className="rule-link"
-                href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/rules/${r}`}
-                target="_blank"
-                rel="noopener"
-              >
-                {r}
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            </span>
-          ))}
-          {finished && lesson && (
-            <>
-              {' '}
-              This belongs to{' '}
-              <Link to={`/learn/${lesson.id}`}>
-                {lesson.code} · {lesson.title}
-              </Link>
-              .
-            </>
-          )}
-        </>
-      }
+      verdict={finished ? { ok: true, word: 'Got it!', line: demo.say[1], id: 'show-done' } : null}
       next={
         finished && (
           <button type="button" className="btn primary" ref={backRef} onClick={onLeave}>
@@ -319,11 +323,7 @@ export function ShowCard({ runner, onLeave }: { runner: ShowRunner; onLeave: () 
           </button>
         )
       }
-      actions={
-        <button type="button" className="btn small" onClick={() => runner.restart()}>
-          Run it again
-        </button>
-      }
+      ways={[{ label: 'Run it again', onClick: () => runner.restart() }]}
       leave={{ label: 'Leave', onClick: onLeave }}
     />
   );

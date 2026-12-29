@@ -12,7 +12,7 @@ const answered = (page: Page) =>
       localStorage.setItem('optcg.welcome.v1', JSON.stringify('know-rules'));
   });
 
-const INTROS = ['watch', 'sealed', 'train', 'drills'];
+const INTROS = ['watch', 'sealed', 'train'];
 const REVIEWED = ['', 'play', 'train', 'train/franky-base', 'sealed', 'watch', 'decks', 'settings'];
 
 test('each page intro is one line, and its detail opens from a details control', async ({

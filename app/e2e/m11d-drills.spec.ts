@@ -22,30 +22,30 @@ test('Franky guide to the filtered drills hub, start screens and runs, by keyboa
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/drills\?leader=OP18-021$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Drills' })).toBeFocused();
-  await expect(page.getByTestId('drills-leader')).toContainText('Practicing with');
+  await expect(page.getByTestId('drill-only')).toContainText('With Franky');
   await axe(page, info, 'm11d-hub');
+  // Every drill keeps the Leader's archetype.
   for (const name of [
     'Mulligan trainer',
     'Lethal puzzles',
-    'Counter or take it',
     'DON!! allocation',
-  ])
-    await expect(page.getByRole('link', { name, exact: true })).toHaveAttribute(
-      'href',
-      /\?leader=OP18-021$/,
-    );
+    'Counter or take it',
+  ]) {
+    await page.getByRole('radio', { name: new RegExp(`^${name}`) }).focus();
+    await page.keyboard.press('Space');
+    await expect(page.getByTestId('side-mine')).toContainText(name);
+    await expect(page.getByTestId('play')).toHaveAttribute('href', new RegExp(FRANKY));
+  }
 
-  // The start screen has the Leader's archetype chosen already.
-  const counter = page.getByRole('link', { name: 'Counter or take it', exact: true });
-  await counter.focus();
+  await page.getByRole('button', { name: 'Options' }).focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByLabel('Archetype')).toHaveValue(FRANKY);
+  await expect(page.getByLabel('Deck type')).toHaveValue(FRANKY);
   // M11C-R8: the three Luffy Leaders are told apart by colour, as on the Meta tiles.
   await expect(
-    page.getByLabel('Archetype').locator('option', { hasText: 'Luffy (Green/Purple)' }),
+    page.getByLabel('Deck type').locator('option', { hasText: 'Luffy (Green/Purple)' }),
   ).toHaveCount(1);
   await axe(page, info, 'm11d-start');
-  const start = page.getByRole('button', { name: 'Start' });
+  const start = page.getByTestId('play');
   await start.focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(new RegExp(`drills/counter/run\\?.*archetype=${FRANKY}`));

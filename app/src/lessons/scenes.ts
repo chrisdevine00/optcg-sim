@@ -104,6 +104,10 @@ interface Parts {
   tip: string;
   /** What to remember. */
   outro: string;
+  /** What the board does not show, as what is coming, in ten words at most. */
+  fact?: string;
+  /** What did it, in ten words at most. */
+  won: string;
   scenario: Scene['scenario'];
   foe?: FoeScript;
   done: (v: ProjectedView) => boolean;
@@ -116,6 +120,8 @@ const scene = (p: Parts): Scene => ({
   title: p.title,
   intro: p.intro,
   outro: p.outro,
+  fact: p.fact,
+  won: p.won,
   scenario: p.scenario,
   foe: p.foe ?? {},
   // Every window is the player's to see and to decide.
@@ -143,6 +149,7 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'K.O. A.O. and play a Character this turn.',
       tip: 'Usopp costs 2. That leaves 1 DON!! to give to your Leader: 6000.',
       outro: 'A DON!! pays for a card or adds 1000 power. It does one of them each turn.',
+      won: 'One DON!!, one job each turn.',
       scenario: mine(
         { hand: [C.USOPP, C.STUSSY], ...don(3) },
         { characters: [rested(T.AO)], ...don(0) },
@@ -161,6 +168,7 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'K.O. Little Oars Jr.',
       tip: 'Each DON!! adds 1000. Which of your cards gets to 7000 with two?',
       outro: 'Before you give a DON!!, count what it reaches. 1000 short is the same as nothing.',
+      won: 'Both on the right card.',
       scenario: mine(
         { characters: [C.JINBE], ...don(2) },
         { characters: [rested(T.OARS)], life: many(T.VISTA, 3) },
@@ -179,6 +187,7 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'K.O. one of their Characters with your Leader.',
       tip: 'An attack hits when its power is the same or higher.',
       outro: 'The attacker wins a tie. And only rested Characters can be attacked.',
+      won: 'Ties go to the attacker.',
       scenario: mine({}, { characters: [rested(T.ELMY), rested(T.OARS), T.DECALVAN] }),
       done: (v) => !theyHave(v, T.ELMY),
       missed: (v) =>
@@ -194,6 +203,7 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'Hit their Leader twice this turn.',
       tip: 'A Character cannot attack on the turn it is played. Who can already?',
       outro: 'A new Character waits a turn. The one that is ready is where DON!! turns into a hit.',
+      won: 'The DON!! went to the one that was ready.',
       scenario: mine(
         { characters: [C.JINBE], hand: [C.USOPP], ...don(2) },
         { life: many(T.VISTA, 3) },
@@ -214,6 +224,8 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'Keep both of your Life cards.',
       tip: 'Sentomaru has [Blocker]. Tap him, then press Block.',
       outro: 'A [Blocker] takes the attack in place of its target, even if it does not survive.',
+      fact: 'A.O. is attacking your Leader with 6000.',
+      won: 'The [Blocker] took the attack.',
       scenario: theirs(
         { characters: [C.SENTOMARU], life: many(C.BONNEY, 2) },
         { characters: [T.AO] },
@@ -229,6 +241,8 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'Stop the attack with one card.',
       tip: 'You must end higher than 6000. A tie still hits.',
       outro: 'Defending, you need to be higher: 1000 more than it takes to tie.',
+      fact: 'A.O. is attacking your Leader with 6000.',
+      won: 'Defending, you need to be higher.',
       scenario: theirs(
         { hand: [C.JINBE, C.VEGAPUNK, C.USOPP], life: many(C.BONNEY, 3) },
         { characters: [T.AO] },
@@ -251,6 +265,8 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'Take the hit and K.O. Decalvan Brothers with it.',
       tip: 'When the Life card is turned up, press Use Trigger and pick them.',
       outro: 'A [Trigger] is free, but the card goes to the trash instead of to your hand.',
+      fact: 'Their Leader attacks. Your top Life card has a [Trigger].',
+      won: 'The [Trigger] was free.',
       scenario: theirs(
         { life: [C.WHIP, C.BONNEY, C.BONNEY] },
         { characters: [T.DECALVAN, rested(T.OARS)] },
@@ -268,6 +284,8 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'End their turn with 1 Life left.',
       tip: 'One hit from Newgate costs 2 Life. Keep Sentomaru for that one.',
       outro: 'Look at every attack that is coming before you spend your Blocker on the first.',
+      fact: 'Elmy attacks, then Newgate with [Double Attack].',
+      won: 'You blocked the hit that counts double.',
       scenario: theirs(
         { characters: [C.SENTOMARU], life: many(C.BONNEY, 2) },
         { characters: [T.ELMY, T.NEWGATE] },
@@ -287,6 +305,7 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'Win this turn.',
       tip: 'You need two hits. Which card in your hand can attack at once?',
       outro: '[Rush] attacks on the turn it is played.',
+      won: '[Rush] attacks at once.',
       scenario: mine({ hand: [C.CHOPPER, C.LUFFY], ...don(5) }, { life: [T.VISTA] }),
       done: won,
       missed: (v) =>
@@ -302,6 +321,8 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'Win this turn.',
       tip: 'Zoro costs 4. Give him the other 2, and he has [Rush].',
       outro: '[DON!! x2] means: while this card has 2 DON!! on it.',
+      fact: 'Zoro: “[DON!! x2] gains [Rush]”.',
+      won: 'Two DON!! switched [Rush] on.',
       scenario: mine({ hand: [C.ZORO], ...don(6) }, { life: [T.VISTA] }),
       done: won,
       missed: (v) =>
@@ -317,6 +338,7 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'K.O. one of them with your Leader.',
       tip: 'Their DON!! adds power only on their own turn.',
       outro: 'Read the number on the card now, not the one you remember.',
+      won: 'Read the number it has now.',
       scenario: mine({}, { characters: [rested(T.ELMY, 2), rested(T.AO)] }),
       done: (v) => !theyHave(v, T.ELMY),
       missed: (v) =>
@@ -330,6 +352,8 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'K.O. the strongest Character that Mole Pistol can reach.',
       tip: 'Take 5000 from each: who ends at 2000 or less?',
       outro: 'Effects read the power a card has now. 7000 less 5000 is 2000, and that is in reach.',
+      fact: 'Mole Pistol: 5000 less, then K.O. at 2000 or less.',
+      won: '7000 less 5000 is 2000: in reach.',
       scenario: mine(
         { leader: C.LEADER, characters: [rested(C.CHOPPER)], hand: [C.PISTOL], ...don(4) },
         { characters: [T.AO, T.OARS, T.JOZU] },
@@ -351,6 +375,8 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       tip: 'Give Robin 2 DON!! and attack their Leader. Her effect picks a Character.',
       outro:
         'Attacks reach the Leader and rested Characters. An effect reaches what its text says.',
+      fact: 'Read what Robin does.',
+      won: 'An effect reaches what its text says.',
       scenario: mine({ characters: [C.ROBIN], ...don(2) }, { characters: [T.DECALVAN] }),
       done: (v) => !theyHave(v, T.DECALVAN),
       missed: (v) =>
@@ -364,6 +390,8 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'Hit their Leader twice this turn.',
       tip: 'Jinbe has 4000 and needs 1000 more. Your Leader does not.',
       outro: '“Leader or Character” leaves the choice to you. “Characters” never means a Leader.',
+      fact: 'Dawn Whip: +1000, and a small Blocker cannot block.',
+      won: 'The +1000 went where it was needed.',
       scenario: mine(
         { characters: [C.JINBE], hand: [C.WHIP], ...don(2) },
         { characters: [T.VISTA], life: many(T.VISTA, 2) },
@@ -382,6 +410,8 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'Set up, end your turn, and keep Usopp alive.',
       tip: 'Read Usopp: with 2 DON!! on him he has 5000 on their turn.',
       outro: 'DON!! adds no power on their turn, but it still switches on [DON!! x2].',
+      fact: 'Decalvan Brothers will attack Usopp with 4000.',
+      won: '[DON!! x2] works on their turn too.',
       scenario: mine(
         { characters: [rested(C.USOPP)], ...don(2) },
         { characters: [T.DECALVAN], ...don(2) },
@@ -398,6 +428,8 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'Play a Character, end your turn, and keep your last Life.',
       tip: 'Jinbe costs 2. The DON!! left over pays for Guard Point on their turn.',
       outro: 'A DON!! you leave active can pay for a [Counter] Event on their turn.',
+      fact: 'A.O. will attack with 6000. Guard Point costs 1.',
+      won: 'One active DON!! paid for the [Counter].',
       scenario: mine(
         { hand: [C.JINBE, C.ROBIN, C.GUARD], life: [C.BONNEY], ...don(3) },
         { characters: [T.AO], ...don(3) },
@@ -419,6 +451,8 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       tip: 'You can take one hit. Which card do you need in hand to stop the other?',
       outro:
         'Cards in hand are your shield. Before you play one, count what is left to defend with.',
+      fact: 'Two attacks of 6000 are coming.',
+      won: 'The card you kept saved you.',
       scenario: mine(
         { hand: [C.CHOPPER, C.USOPP, C.USOPP], life: [C.BONNEY], ...don(6) },
         { characters: [T.AO, T.AO], ...don(4) },
@@ -437,6 +471,8 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'Lose no Life this turn.',
       tip: '+1000 is enough against 5000. Save the +2000.',
       outro: 'Pay with the smallest Counter that works, and keep the big one.',
+      fact: 'Elmy attacks with 5000, then Ace with 6000.',
+      won: 'The smallest Counter that works.',
       scenario: theirs(
         { hand: [C.JINBE, C.USOPP], life: many(C.BONNEY, 3) },
         { characters: [T.ELMY, T.ACE] },
@@ -456,6 +492,8 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       tip: 'A Counter costs you a card. A hit gives you one.',
       outro:
         'With Life to spare, a plain hit is a card. Counter when the hit costs more than that.',
+      fact: 'Elmy attacks your Leader with 5000.',
+      won: 'A plain hit is a card for you.',
       scenario: theirs(
         { hand: [C.USOPP, C.ZORO], life: many(C.BONNEY, 5) },
         { characters: [T.ELMY] },
@@ -473,6 +511,8 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'Survive.',
       tip: '4000 against your 5000 Leader fails on its own.',
       outro: 'Compare the numbers before you spend anything. Some attacks fail by themselves.',
+      fact: 'Decalvan Brothers attack with 4000, then Ace with 6000.',
+      won: 'You spent nothing on a failing attack.',
       scenario: theirs({ hand: [C.USOPP], life: [] }, { characters: [T.DECALVAN, T.ACE] }),
       foe: { attacks: [{ from: T.DECALVAN }, { from: T.ACE }] },
       done: theyPlayed,
@@ -491,6 +531,7 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'K.O. both, and play Chopper.',
       tip: 'Your Leader ties 5000 without help. Jinbe is 1000 short.',
       outro: 'Give DON!! only where it changes what happens. The rest builds your board.',
+      won: 'No DON!! did nothing.',
       scenario: mine(
         { characters: [C.JINBE], hand: [C.CHOPPER], ...don(5) },
         { characters: [rested(T.ELMY), rested(T.ELMY)] },
@@ -507,6 +548,8 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'Play Usopp and K.O. Little Oars Jr.',
       tip: 'Give your Leader 1. Pay for Usopp. Then move the 2 rested DON!! to Zoro.',
       outro: 'Rested DON!! has paid already. An effect that gives it out uses it a second time.',
+      fact: 'Your Leader can give out rested DON!!.',
+      won: 'Two DON!! did two jobs.',
       scenario: mine(
         { characters: [C.ZORO], hand: [C.USOPP], ...don(3) },
         { characters: [rested(T.OARS)] },
@@ -527,6 +570,8 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'Block one attack so that the other gives you a card.',
       tip: '[Banish] trashes the Life card. You never get it.',
       outro: 'A normal hit hands you the Life card. A [Banish] hit does not, so block that one.',
+      fact: 'Elmy attacks, then Strawberry with [Banish].',
+      won: 'You blocked the hit that gives nothing.',
       scenario: theirs(
         { characters: [C.SENTOMARU], life: many(C.BONNEY, 4) },
         { characters: [T.ELMY, T.STRAWBERRY] },
@@ -546,6 +591,8 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'Get through their turn, then win on yours.',
       tip: 'You have 2 Life for two hits. Zoro wins the game, if he is still in your hand.',
       outro: 'Life is there to be spent. Spend it before you spend the card that wins.',
+      fact: 'Two attacks of 5000 come first.',
+      won: 'You spent Life, not the winning card.',
       scenario: theirs(
         { hand: [C.ZORO], life: many(C.BONNEY, 2), costArea: { active: 0, rested: 4 } },
         { characters: [T.ELMY, T.ELMY], life: [T.VISTA], ...don(3) },
@@ -568,6 +615,7 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'Attack where it does the most.',
       tip: 'At 5 Life a hit hands them a card. Ace attacks you again next turn.',
       outro: 'Early on, removing an attacker does more than the first Life card.',
+      won: 'One attacker less next turn.',
       scenario: mine({ ...don(1) }, { characters: [rested(T.ACE)], life: many(T.VISTA, 5) }),
       done: (v) => !theyHave(v, T.ACE),
       missed: (v) =>
@@ -583,6 +631,7 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'Win this turn.',
       tip: 'Vista stops one attack. Make sure both of yours would hit.',
       outro: 'One Blocker stops one attack. Send more attacks that must be answered.',
+      won: 'One Blocker stops only one attack.',
       scenario: mine({ characters: [C.JINBE], ...don(1) }, { characters: [T.VISTA], life: [] }),
       foe: { blocks: true },
       done: won,
@@ -598,6 +647,7 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'Win this turn.',
       tip: '2 Life takes three hits. Bring each attacker to 5000, and no higher.',
       outro: 'To win you need one hit more than they have Life.',
+      won: '2 Life takes three hits.',
       scenario: mine({ characters: [C.JINBE, C.USOPP], ...don(3) }, { life: many(T.VISTA, 2) }),
       done: won,
       missed: (v) =>
@@ -610,6 +660,7 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'Win this turn.',
       tip: 'Robin with 2 DON!! K.O.s Vista as she attacks. Send her first.',
       outro: 'Take out the Blocker with the attack that hits, then finish.',
+      won: 'Blocker first, then the win.',
       scenario: mine(
         { characters: [C.ROBIN], ...don(2) },
         { characters: [T.VISTA], life: [T.VISTA] },
@@ -629,6 +680,8 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'Win this turn.',
       tip: 'They can get to 7000. A tie is enough for you.',
       outro: 'Count their hand, add 2000 a card, and attack over the total.',
+      fact: 'A Character’s Counter is 2000 at most.',
+      won: 'Even their best card was not enough.',
       scenario: mine({ hand: [C.USOPP], ...don(2) }, { life: [], hand: [T.ACE] }),
       foe: { counters: true },
       done: won,
@@ -643,6 +696,7 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'Win this turn.',
       tip: 'Their card stops one attack. You need two more that hit.',
       outro: 'One card stops one attack. Three that must be answered beat it.',
+      won: 'One card stops only one attack.',
       scenario: mine(
         { characters: [C.JINBE, C.USOPP], ...don(3) },
         { life: [T.VISTA], hand: [T.ACE] },
@@ -660,6 +714,8 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'Win before they do.',
       tip: 'You need three hits. Luffy has [Rush]: 5 DON!!, and 1 for Jinbe.',
       outro: 'When both sides are low, whoever finds the extra attack first wins.',
+      fact: 'Two attackers come next turn.',
+      won: 'The extra attack won the race.',
       scenario: mine(
         { characters: [C.JINBE], hand: [C.CHOPPER, C.LUFFY], life: [C.BONNEY], ...don(6) },
         { characters: [rested(T.AO), rested(T.ACE)], life: many(T.VISTA, 2) },
@@ -675,6 +731,7 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'K.O. Little Oars Jr. and hit their Leader too.',
       tip: 'Zoro with 2 DON!! has [Rush] and 7000 power.',
       outro: 'A [Rush] card adds to your board and answers theirs in one turn. That is tempo.',
+      won: 'One turn, two jobs: that is tempo.',
       scenario: mine({ hand: [C.ZORO, C.CHOPPER], ...don(6) }, { characters: [rested(T.OARS)] }),
       done: (v) => !theyHave(v, T.OARS) && theirLife(v) < 4,
       missed: (v) =>
@@ -693,6 +750,7 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'K.O. both with one attack.',
       tip: 'With 2 DON!! Robin has 6000, and her effect picks another Character.',
       outro: 'One card that deals with two puts you a card ahead.',
+      won: 'One card for two: you are ahead.',
       scenario: mine(
         { characters: [C.ROBIN], ...don(2) },
         { characters: [rested(T.ELMY), T.DECALVAN] },
@@ -709,6 +767,8 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'End their turn with as many cards as you can.',
       tip: 'Three cards to save one is a bad trade.',
       outro: 'Count the cards on both sides of a trade before you pay for it.',
+      fact: 'Jozu is attacking Jinbe with 8000.',
+      won: 'One card lost, not three.',
       scenario: theirs(
         { characters: [rested(C.JINBE)], hand: [C.USOPP, C.USOPP, C.VEGAPUNK] },
         { characters: [T.JOZU] },
@@ -730,6 +790,7 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'K.O. both.',
       tip: 'Your Leader can attack one of them. Which one can only an effect reach?',
       outro: 'Attack what is rested. Keep removal for what an attack cannot reach.',
+      won: 'The attack and the card each did one.',
       scenario: mine(
         { characters: [rested(C.CHOPPER)], hand: [C.PISTOL], ...don(4) },
         { characters: [rested(T.ELMY), T.ACE] },
@@ -746,6 +807,7 @@ export const SCENES: Readonly<Record<string, readonly Scene[]>> = {
       aim: 'Win this turn.',
       tip: 'Play Dawn Whip before you attack, and pick Vista.',
       outro: 'Deal with the Blocker first, then attack.',
+      won: 'No Blocker, no problem.',
       scenario: mine({ hand: [C.WHIP], ...don(2) }, { characters: [T.VISTA], life: [] }),
       foe: { blocks: true },
       done: won,

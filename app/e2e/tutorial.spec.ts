@@ -99,6 +99,7 @@ test.describe('a full pointer run', () => {
     expect([...requests].filter((o) => o !== app && !art.test(o))).toEqual([]);
 
     // The exported JSON is the run, with the schema field.
+    await page.getByRole('button', { name: 'Your times' }).click();
     const dl = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export JSON' }).click();
     const file = await dl;
@@ -112,7 +113,7 @@ test.describe('a full pointer run', () => {
     expect(log.totalActiveMs).toBeGreaterThan(0);
 
     // The first-game preset.
-    await page.getByRole('button', { name: 'Play your first full game' }).click();
+    await page.getByRole('link', { name: 'Play your first full game' }).click();
     await expect(page.getByTestId('first-game-note')).toContainText('Your first full game');
     await expect(page.getByTestId('side-mine')).toHaveAttribute('data-deck', 'tutorial:st21');
     await expect(page.getByTestId('side-theirs')).toHaveAttribute('data-deck', 'tutorial:st22');

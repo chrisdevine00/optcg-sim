@@ -155,9 +155,16 @@ describe('screens', () => {
           onNext: () => undefined,
         }),
       );
-    expect(mk('Correct', true)).toContain('✓');
-    expect(mk('Not this time', false)).toContain('✗');
-    expect(mk('Answer shown', false)).toContain('◌');
+    const said = ['Correct', 'Not this time', 'Answer shown'].map((t, i) => mk(t, i === 0));
+    const heads = said.map((h) => /<h1[^>]*>(.*?)<\/h1>/.exec(h)![1]!);
+    expect(heads.map((h) => h.replace(/<[^>]+>/g, ''))).toEqual([
+      'Correct',
+      'Not this time',
+      'Answer shown',
+    ]);
+    const shapes = heads.map((h) => [...h.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]).join());
+    expect(shapes[0]).not.toBe('');
+    expect(shapes[0]).not.toBe(shapes[1]);
     const sum = (right: number) =>
       renderToStaticMarkup(
         createElement(SummaryScreen, {
@@ -178,7 +185,7 @@ describe('screens', () => {
           again: () => undefined,
         }),
       );
-    expect(sum(8)).toContain('8 of 10: passed');
-    expect(sum(7)).toContain('7 of 10: not yet');
+    expect(sum(8)).toMatch(/8 of 10.*Passed/s);
+    expect(sum(7)).toMatch(/7 of 10.*Not passed yet/s);
   });
 });

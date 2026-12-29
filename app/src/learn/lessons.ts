@@ -79,3 +79,25 @@ export function parseLessons(text: string): Lesson[] {
 export const LESSONS: readonly Lesson[] = parseLessons(raw);
 
 export const lessonById = (id: string): Lesson | undefined => LESSONS.find((l) => l.id === id);
+
+/** The lesson a path names: by id (`/learn/L10-counter-or-take`, `/learn/L10-.../done`) or by code. */
+export const lessonOfPath = (path: string): Lesson | undefined => {
+  const id = decodeURIComponent(path.split('/')[2] ?? '');
+  return lessonById(id) ?? LESSONS.find((l) => l.code === id);
+};
+
+export const stagesOf = (
+  lessons: readonly Lesson[] = LESSONS,
+): { name: string; lessons: Lesson[] }[] => {
+  const out: { name: string; lessons: Lesson[] }[] = [];
+  for (const l of lessons) {
+    const last = out.at(-1);
+    if (last && last.name === l.stage) last.lessons.push(l);
+    else out.push({ name: l.stage, lessons: [l] });
+  }
+  return out;
+};
+
+/** "Stage 1 — First game (rules)" as a heading: "First game". */
+export const stageTitle = (name: string): string =>
+  name.replace(/^Stage \d+\s*[—–:-]\s*/, '').replace(/\s*\(.*\)$/, '');

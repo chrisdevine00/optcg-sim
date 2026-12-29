@@ -86,7 +86,7 @@ test.describe('leave and continue', () => {
     await next(page);
     await expect(card(page)).toHaveAttribute('data-step', 't4-attack');
 
-    await page.getByRole('button', { name: 'Leave tutorial' }).click();
+    await page.getByRole('button', { name: 'Leave', exact: true }).click();
     await expect(page.getByTestId('play')).toBeVisible();
     const saved = await page.evaluate((k) => JSON.parse(window.localStorage.getItem(k)!), PROGRESS);
     expect(saved).toMatchObject({ step: 3 });

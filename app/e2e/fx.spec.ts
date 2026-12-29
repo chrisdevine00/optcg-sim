@@ -117,8 +117,8 @@ test('the tutorial: a progress bar, and a completed step says so, big', async ({
   await expect(page.getByTestId('tutorial-done')).toBeVisible();
   await expect(card).toHaveAttribute('data-done', '');
   await expect(card.locator('.g-pips li[data-state="done"]')).toHaveCount(1);
-  // The big "well done" is decoration and never blocks the Next button.
-  await expect(page.locator('.g-burst')).toHaveAttribute('aria-hidden', 'true');
+  // The big word is in the guide: nothing lies on the mat, nor on the Next button.
+  await expect(card.locator('.g-word')).toHaveText('Nice!');
   await page.getByTestId('tutorial-next').click();
   await expect(card).toHaveAttribute('data-step', 't2-first-turn');
 });

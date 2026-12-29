@@ -1,19 +1,16 @@
 /**
- * `/learn/:lessonId` (M8 WP6, grown in M9 WP6; learning-ui §8.2): one page per lesson, opened from the
- * hub, from an explanation's "Lesson:" link or from the Progress "Work on" card. Playing comes first: the
- * lesson's card, one line, the next thing to do, and its scenes. What there is to read is folded under
- * them (open on a lesson that has only words): the idea, the worked example(s) as real `Explanation`s at
- * Learner verbosity, "Show me" where a rules demo names the lesson (L01 to L07, L25 to L27), how it is
- * passed, and the rules and sources it cites. Everything is untimed.
+ * What there is to read of a lesson, in the stage's list (LearnRoute.tsx): its scenes, each to play
+ * again, "Show me" where a rules demo names the lesson (L01 to L07, L25 to L27), then its text, the
+ * worked examples as real `Explanation`s, how it is passed, and the rules and sources it cites. A lesson
+ * that is only words ends in "Got it". Fetched when it is opened: the stage itself stays small.
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ExplanationView } from '../play/coach/ExplanationView.tsx';
 import { DRILL_NAMES } from '../drills/types.ts';
 import { resolveTag } from '../meta/guides.ts';
 import { lessonInfo, type LessonInfo } from '../progress/derive.ts';
 import { ruleWords } from '../progress/exit.ts';
 import { appProgress } from '../progress/store.ts';
-import { useProgressData } from '../progress/useProgressData.ts';
 import { DEMOS } from '../rules/demos/index.ts';
 import { linkTerms, resolveRule, type GlossaryTerm, type RulesData } from '../rules/index.ts';
 import { useRules } from '../rules/RuleEntry.tsx';
@@ -21,12 +18,8 @@ import { RuleLink } from '../rules/RuleLink.tsx';
 import { Link } from '../router.tsx';
 import { examplesFor } from './examples.ts';
 import { SCENE_IDS, sceneKey } from '../lessons/ids.ts';
-import { FACES, nextAct } from './course.ts';
-import { stageTitle } from './LearnRoute.tsx';
-import { LessonArt, useFaces } from './LessonArt.tsx';
-import { LESSONS, lessonById, type Lesson } from './lessons.ts';
-import { StatusChip } from './StatusChip.tsx';
-import './learn.css';
+import { Mark } from '../stage/Stage.tsx';
+import type { Lesson } from './lessons.ts';
 
 /** The rule numbers a lesson's `Rules:` line cites. */
 export interface RuleRefs {
@@ -50,12 +43,6 @@ export function ruleRefs(rules: string): RuleRefs {
   }
   return { cr, rulings, items };
 }
-
-/** The lesson a path names: by id (`L10-counter-or-take`) or by code (`L10`). */
-export const lessonOfPath = (path: string): Lesson | undefined => {
-  const id = decodeURIComponent(path.slice('/learn/'.length));
-  return lessonById(id) ?? LESSONS.find((l) => l.code === id);
-};
 
 /** Demos whose `lesson` names this one, by code or by id. */
 export const demosForLesson = (l: Lesson) =>
@@ -99,7 +86,7 @@ function passWords(info: LessonInfo): string {
   if (r.kind === 'games')
     return `Finish ${r.finish} games against Rookie and win ${r.wins} to pass it. ${info.detail}.`;
   if (r.kind === 'scenes') return 'Play every scene to pass it.';
-  return 'There is nothing to play here yet, so it is marked read, not passed.';
+  return '';
 }
 
 function Scenes({ lesson, played }: { lesson: Lesson; played: Record<string, string> }) {
@@ -107,18 +94,22 @@ function Scenes({ lesson, played }: { lesson: Lesson; played: Record<string, str
   if (!scenes) return null;
   return (
     <section aria-labelledby="lesson-scenes">
-      <h2 id="lesson-scenes">On the mat</h2>
-      <ol className="ln-scenes">
+      <h3 id="lesson-scenes">On the mat</h3>
+      <ul className="tr-lines" data-testid="lesson-scenes">
         {scenes.map((s) => {
           const done = played[sceneKey(lesson.code, s.id)] !== undefined;
           return (
             <li key={s.id} data-scene={s.id} data-done={done ? '' : undefined}>
-              <Link to={`/learn/${lesson.id}/play?scene=${s.id}`}>{s.title}</Link>
-              <span className="subtle">{done ? 'Played' : 'Not played yet'}</span>
+              <b>{s.title}</b>
+              {done && <Mark ok>Done</Mark>}
+              <Link to={`/learn/${lesson.id}/play?scene=${s.id}`}>
+                {done ? 'Play again' : 'Play'}
+                <span className="sr-only">: {s.title}</span>
+              </Link>
             </li>
           );
         })}
-      </ol>
+      </ul>
     </section>
   );
 }
@@ -136,8 +127,8 @@ function RulesAndSources({ lesson, rules }: { lesson: Lesson; rules: RulesData |
   const sources = tags.map((t) => resolveTag(t));
   if (!lesson.rules && sources.length === 0) return null;
   return (
-    <section aria-labelledby="lesson-rules">
-      <h2 id="lesson-rules">Rules and sources</h2>
+    <details className="fo-more">
+      <summary>Rules and sources</summary>
       {lesson.rules && <p>Cited: {lesson.rules}</p>}
       {(cr.length > 0 || rulings.length > 0 || items.length > 0) && (
         <ul className="lesson-refs" aria-label="Open in the rules reference">
@@ -160,7 +151,7 @@ function RulesAndSources({ lesson, rules }: { lesson: Lesson; rules: RulesData |
       )}
       {sources.length > 0 && (
         <>
-          <h3 className="lesson-h3">Sources</h3>
+          <h4>Sources</h4>
           <ul className="lesson-refs">
             {sources.map((s) => (
               <li key={s.tag}>
@@ -178,151 +169,122 @@ function RulesAndSources({ lesson, rules }: { lesson: Lesson; rules: RulesData |
           </ul>
         </>
       )}
-    </section>
+    </details>
   );
 }
 
-export default function LessonRoute({ path }: { path: string }) {
-  const lesson = lessonOfPath(path);
-  const id = decodeURIComponent(path.slice('/learn/'.length));
-  const data = useProgressData();
+export default function Read({
+  lesson,
+  info,
+  played,
+  onRead,
+}: {
+  lesson: Lesson;
+  info: LessonInfo;
+  /** The scenes played, by their key. */
+  played: Record<string, string>;
+  /** Its mark was changed: it was read, or no longer is. */
+  onRead: (read: boolean) => void;
+}) {
   const { data: rules } = useRules();
-  const cards = useFaces();
-  const [said, setSaid] = useState('');
+  const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    document.title = lesson ? `${lesson.title} · OPTCG Sim` : 'Lesson · OPTCG Sim';
-    document.getElementById('page-title')?.focus();
-  }, [lesson]);
-
-  if (!lesson)
-    return (
-      <main className="page" id="main" aria-labelledby="page-title" data-path={path}>
-        <h1 id="page-title" tabIndex={-1}>
-          Lesson not found
-        </h1>
-        <p>
-          There is no lesson “{id}”. <Link to="/learn">Back to Learn</Link>
-        </p>
-      </main>
-    );
-
-  const info = lessonInfo(lesson.code, data.input);
   const examples = examplesFor(lesson.code);
   const demos = demosForLesson(lesson);
   const { rule } = info;
-  const reading = rule.kind === 'none';
   const read = info.status === 'read';
-  const act = nextAct(lesson, info);
-  const mark = async (read: boolean) => {
+  const mark = async (on: boolean) => {
     setBusy(true);
+    setFailed(false);
     try {
       const store = appProgress();
-      if (read) await store.markRead(lesson.code);
+      if (on) await store.markRead(lesson.code);
       else await store.unmarkRead(lesson.code);
-      data.reload();
-      setSaid(
-        read ? `${lesson.title}: marked as read.` : `${lesson.title}: no longer marked read.`,
-      );
+      onRead(on);
     } catch {
-      setSaid('That could not be saved. Nothing was changed.');
+      setFailed(true);
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <main className="page lesson" id="main" aria-labelledby="page-title" data-path={path}>
-      <nav aria-label="Breadcrumb" className="crumbs">
-        <Link to="/learn">Learn</Link> <span aria-hidden="true">›</span>{' '}
-        <span>{stageTitle(lesson.stage)}</span>
-      </nav>
-      <header className="ln-head">
-        <LessonArt code={lesson.code} cards={cards} />
-        <div>
-          <h1 id="page-title" tabIndex={-1}>
-            {lesson.title}
-          </h1>
-          <p className="lede">{FACES[lesson.code]?.line}</p>
-          <p>
-            {data.ready ? (
-              <StatusChip status={info.status} />
-            ) : (
-              <span className="subtle">Checking your progress…</span>
-            )}{' '}
-            <span className="subtle">{passWords(info)}</span>
-          </p>
-          <p className="ln-acts">
-            {reading ? (
-              <button
-                type="button"
-                className={read ? 'btn' : 'btn primary'}
-                disabled={busy || !data.ready}
-                onClick={() => void mark(!read)}
-              >
-                {read ? 'Marked as read: undo' : 'Mark as read'}
-              </button>
-            ) : (
-              <Link className="btn primary" to={act.to}>
-                {act.label}
-              </Link>
-            )}
-            {rule.kind === 'drill' && !act.to.startsWith('/drills') && (
-              <Link className="btn" to={`/drills/${rule.drill}`}>
-                Drill: {DRILL_NAMES[rule.drill]}
-              </Link>
-            )}
-          </p>
-        </div>
-      </header>
-      <p className="sr-only" role="status">
-        {said}
-      </p>
-
-      <Scenes lesson={lesson} played={data.input.progress.scenes ?? {}} />
-
+    <>
+      <Scenes lesson={lesson} played={played} />
       {demos.length > 0 && (
         <section aria-labelledby="lesson-show">
-          <h2 id="lesson-show">Show me</h2>
-          <ul className="lesson-refs">
+          <h3 id="lesson-show">Show me</h3>
+          <ul className="tr-lines">
             {demos.map((d) => (
               <li key={d.id}>
-                <Link to={`/rules/${d.id}/show`}>{d.title}</Link>
+                <b>{d.title}</b>
+                <Link to={`/rules/${d.id}/show`}>
+                  Play<span className="sr-only">: {d.title}</span>
+                </Link>
               </li>
             ))}
           </ul>
         </section>
       )}
-
-      <details className="ln-read" open={reading}>
-        <summary>Read about it</summary>
-        <section aria-labelledby="lesson-idea">
-          <h2 id="lesson-idea">The idea</h2>
-          <Idea text={untagged(lesson.concept)} glossary={rules?.glossary ?? []} />
-        </section>
-        {examples.length > 0 && (
-          <section aria-labelledby="lesson-example">
-            <h2 id="lesson-example">
-              {examples.length === 1 ? 'Worked example' : 'Worked examples'}
-            </h2>
-            {examples.map((ex) => (
-              <div className="lesson-example" key={ex.id}>
-                <h3 className="lesson-h3">{ex.title}</h3>
-                <p className="subtle">{ex.position}</p>
-                <ExplanationView
-                  ex={ex.explanation}
-                  context={ex.explanation.conceptId === 'mulligan' ? 'guide' : 'review'}
-                  verbosity="learner"
-                  idPrefix={`lesson-${ex.id}`}
-                  evidenceLabel={`Why it works: ${ex.title}`}
-                  headingLevel={4}
-                />
-              </div>
-            ))}
-          </section>
+      <section aria-labelledby="lesson-idea">
+        <h3 id="lesson-idea">The idea</h3>
+        <Idea text={untagged(lesson.concept)} glossary={rules?.glossary ?? []} />
+        {rule.kind !== 'none' && <p className="fo-small">{passWords(info)}</p>}
+        {rule.kind === 'drill' && (
+          <p>
+            <Link to={`/drills/${rule.drill}`}>Drill: {DRILL_NAMES[rule.drill]}</Link>
+          </p>
         )}
-        <RulesAndSources lesson={lesson} rules={rules} />
-      </details>
-    </main>
+      </section>
+      {examples.length > 0 && (
+        <section aria-labelledby="lesson-example">
+          <h3 id="lesson-example">
+            {examples.length === 1 ? 'Worked example' : 'Worked examples'}
+          </h3>
+          {examples.map((ex) => (
+            <div className="tr-example" key={ex.id}>
+              <h4>{ex.title}</h4>
+              <p className="fo-small">{ex.position}</p>
+              <ExplanationView
+                ex={ex.explanation}
+                context={ex.explanation.conceptId === 'mulligan' ? 'guide' : 'review'}
+                verbosity="learner"
+                idPrefix={`lesson-${ex.id}`}
+                evidenceLabel={`Why it works: ${ex.title}`}
+                headingLevel={4}
+              />
+            </div>
+          ))}
+        </section>
+      )}
+      <RulesAndSources lesson={lesson} rules={rules} />
+      {rule.kind === 'none' && (
+        <p className="tr-got">
+          {read ? (
+            <>
+              <Mark ok>Read</Mark>
+              <button
+                type="button"
+                className="linklike"
+                disabled={busy}
+                onClick={() => void mark(false)}
+              >
+                Undo
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="btn primary"
+              disabled={busy}
+              onClick={() => void mark(true)}
+            >
+              Got it
+            </button>
+          )}
+        </p>
+      )}
+      <p role="alert">{failed ? 'That could not be saved. Nothing was changed.' : ''}</p>
+    </>
   );
 }

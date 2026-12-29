@@ -46,7 +46,7 @@ test('Train from Decks: the app shows where you are, and a hard matchup is one c
 test('mulligan drill: any card of the hand can be read before deciding', async ({ page }, info) => {
   await serveArt(page);
   await page.goto('drills/mulligan?archetype=OP18-021-franky&deck=training%3Afranky-base');
-  await page.getByRole('button', { name: 'Start' }).click();
+  await page.getByTestId('play').click();
   const cards = page.locator('.drill-hand .drill-card-btn');
   await expect(cards).toHaveCount(5, { timeout: 20_000 });
   await axe(page, info, 'mulligan-hand');

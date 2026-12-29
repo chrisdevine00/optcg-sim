@@ -4,14 +4,18 @@
  */
 import { useEffect, useRef } from 'react';
 import { ExplanationView } from '../play/coach/ExplanationView.tsx';
+import { FACES } from '../learn/course.ts';
+import { useFaces } from '../learn/faces.ts';
+import { lessonInfo } from '../progress/derive.ts';
+import { codeOf } from '../progress/exit.ts';
+import { useProgressData } from '../progress/useProgressData.ts';
 import { Link } from '../router.tsx';
+import { Finish } from '../stage/Finish.tsx';
+import { CheckIcon, CrossIcon, Mark, Score } from '../stage/Stage.tsx';
 import type { AnswerView } from './answers.ts';
-import type { Summary } from './session.ts';
+import { EXIT, type Summary } from './session.ts';
 import type { DrillId } from './types.ts';
-import { DRILL_LESSON, DRILL_NAMES } from './types.ts';
-
-const SHAPE = (a: AnswerView): string =>
-  a.title === 'Correct' ? '✓' : a.title === 'Answer shown' ? '◌' : '✗';
+import { DRILL_LESSON, DRILL_NAMES, DRILL_SLUGS } from './types.ts';
 
 export function AnswerScreen({
   view,
@@ -51,7 +55,7 @@ export function AnswerScreen({
         ref={head}
         className={view.correct ? 'drill-right' : 'drill-wrong'}
       >
-        <span aria-hidden="true">{SHAPE(view)} </span>
+        {view.correct ? <CheckIcon /> : view.title === 'Answer shown' ? null : <CrossIcon />}
         {view.title}
       </h1>
       {view.lines.map((l, i) => (
@@ -88,6 +92,7 @@ export function AnswerScreen({
   );
 }
 
+/** The set's result against the lesson's exit, and what comes next: another drill, or this one again. */
 export function SummaryScreen({
   drill,
   summary,
@@ -101,47 +106,73 @@ export function SummaryScreen({
   dropped: string | null;
   again(): void;
 }) {
-  const head = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    head.current?.focus();
-  }, []);
-  const mark = summary.passed === null ? '◌' : summary.passed ? '✓' : '✗';
+  const cards = useFaces();
+  const data = useProgressData();
+  const { passed, timed } = summary;
+  const best = lessonInfo(codeOf(DRILL_LESSON[drill]), data.input).best;
+  const next = DRILL_SLUGS[(DRILL_SLUGS.indexOf(drill) + 1) % DRILL_SLUGS.length]!;
   return (
-    <main className="page page-full drill" id="main" aria-labelledby="page-title">
-      <h1 id="page-title" tabIndex={-1} ref={head}>
-        {DRILL_NAMES[drill]}: summary
-      </h1>
-      <p className="drill-score" data-testid="drill-score">
-        <span aria-hidden="true">{mark} </span>
-        <b>{summary.headline}</b>
-        {archetypeName ? ` (${archetypeName})` : ''}
-      </p>
-      <p>{summary.detail}</p>
-      {summary.shown > 0 && (
-        <p>
-          You asked to see {summary.shown === 1 ? '1 answer' : `${summary.shown} answers`}; those
-          counted as not correct.
+    <Finish
+      path={`/drills/${drill}`}
+      title={`${DRILL_NAMES[drill]}, ${summary.headline}`}
+      cards={cards}
+      spot={
+        <Score
+          note={
+            passed === null ? (
+              <span className="fo-small">Practice</span>
+            ) : (
+              <Mark ok={passed}>{passed ? 'Passed' : 'Not passed yet'}</Mark>
+            )
+          }
+        >
+          {`${summary.correct} of ${summary.n}`}
+        </Score>
+      }
+      name={DRILL_NAMES[drill]}
+      line={
+        <>
+          {archetypeName && `${archetypeName}. `}
+          {EXIT[drill].needed} of {EXIT[drill].of} passes it.
+          {summary.shown > 0 &&
+            ` ${summary.shown === 1 ? '1 answer' : `${summary.shown} answers`} shown: not counted.`}
+          {timed && (
+            <span className="tr-note" data-testid="drill-timed">
+              {timed.line}
+            </span>
+          )}
+          {dropped && <span className="tr-note">{dropped}</span>}
+        </>
+      }
+      next={{
+        pic: FACES[codeOf(DRILL_LESSON[next])]!.card,
+        who: 'Next up',
+        name: DRILL_NAMES[next],
+      }}
+      way={
+        passed
+          ? { plate: 'Next', label: `Next: ${DRILL_NAMES[next]}`, to: `/drills/${next}` }
+          : {
+              plate: 'Again',
+              label: 'Again: another set',
+              to: `/drills/${drill}`,
+              onClick: (e) => {
+                e.preventDefault();
+                again();
+              },
+            }
+      }
+      left={
+        <p className="fo-tab">
+          <Link to="/drills">{best ? `Best: ${best.correct} of ${best.n}` : 'All drills'}</Link>
         </p>
-      )}
-      {summary.timed && (
-        <p data-testid="drill-timed">
-          <span aria-hidden="true">{summary.timed.passed ? '✓ ' : '◌ '}</span>
-          {summary.timed.line}
+      }
+      right={
+        <p className="fo-tab tr-right">
+          <Link to={`/learn/${DRILL_LESSON[drill]}`}>Back to the lesson</Link>
         </p>
-      )}
-      {dropped && <p className="subtle">{dropped}</p>}
-      <p className="drill-next">
-        <button type="button" className="btn primary" onClick={again}>
-          Another set
-        </button>{' '}
-        <Link className="btn" to={`/learn/${DRILL_LESSON[drill]}`}>
-          Back to the lesson
-        </Link>{' '}
-        <Link className="btn" to="/drills">
-          All drills
-        </Link>
-      </p>
-    </main>
+      }
+    />
   );
 }
 

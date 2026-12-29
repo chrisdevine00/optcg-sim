@@ -4,7 +4,7 @@
  * player's Leader, at least six per drill for each of the two practised Leaders.
  */
 import { describe, expect, it } from 'vitest';
-import { queryOf } from '../src/drills/DrillRun.tsx';
+import { queryOf } from '../src/drills/query.ts';
 import { filterEntries } from '../src/drills/session.ts';
 import { archetypeIdOf } from '../src/meta/model.ts';
 import type { DrillItem } from '../src/drills/types.ts';

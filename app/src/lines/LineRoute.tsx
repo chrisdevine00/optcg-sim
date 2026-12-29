@@ -220,18 +220,23 @@ function LessonCard({
         'data-stage': runner.stage,
         'data-done': done ? '' : undefined,
       }}
+      told
       more={
-        <>
-          {runner.stage === 0 && <p>{lesson.intro}</p>}
-          <p>{stage?.why}</p>
-        </>
+        done ? undefined : (
+          <>
+            {runner.stage === 0 && <p>{lesson.intro}</p>}
+            <p>{stage?.why}</p>
+          </>
+        )
       }
       prompt={stage?.prompt}
       notice={runner.notice}
       noticeId="line-notice"
-      good={done ? lesson.outro : null}
-      goodId="line-done"
-      burst={done ? 'Got it!' : null}
+      verdict={
+        done
+          ? { ok: true, word: 'Got it!', duel: runner.duel, line: lesson.outro, id: 'line-done' }
+          : null
+      }
       next={
         done && (
           <button
@@ -249,17 +254,8 @@ function LessonCard({
           </button>
         )
       }
-      actions={
-        <button
-          type="button"
-          className="btn small"
-          data-testid="line-restart"
-          onClick={() => runner.restart()}
-        >
-          Start again
-        </button>
-      }
-      leave={{ label: 'Leave lesson', onClick: onLeave }}
+      ways={[{ label: 'Start over', testId: 'line-restart', onClick: () => runner.restart() }]}
+      leave={{ label: 'Leave', onClick: onLeave }}
     />
   );
 }

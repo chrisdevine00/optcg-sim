@@ -10,7 +10,6 @@ export type M9Page =
   | 'learn'
   | 'learn-play'
   | 'drills'
-  | 'drill-start'
   | 'drill-run'
   | 'rules'
   | 'rules-entry'
@@ -38,12 +37,12 @@ export function m9Route(rawPath: string): M9Match | null {
       if (seg.length === 2) return some(a === 'matchups' ? 'meta-matchups' : 'meta-guide');
       return null;
     case 'learn':
-      if (seg.length === 1) return some('learn');
-      // `/learn/<lesson>/play`: its scenes on the mat, full-screen; `/learn/:id` is the lesson page.
-      return seg.length === 3 && b === 'play' ? some('learn-play', true) : null;
+      // `/learn/<lesson>/play`: its scenes on the mat, full-screen. The rest is one stage: the next
+      // lesson, `/learn/<lesson>`, and `/learn/<lesson>/done`.
+      return seg.length === 3 && b === 'play' ? some('learn-play', true) : some('learn');
     case 'drills':
-      if (seg.length === 1) return some('drills');
-      if (seg.length === 2) return some('drill-start');
+      // (`/drills/<drill>` is the same page with that drill on it.)
+      if (seg.length <= 2) return some('drills');
       if (seg.length === 3 && b === 'run') return some('drill-run', true);
       return null;
     case 'rules':

@@ -8,10 +8,12 @@ import type { FlagKind } from '@optcg/ai';
 import type { GameMeta } from '../store/types.ts';
 import { useEffect, useMemo, useState } from 'react';
 import { DRILL_LESSON, DRILL_NAMES, DRILL_SLUGS } from '../drills/types.ts';
-import { drillWords } from '../learn/course.ts';
-import { LESSONS } from '../learn/lessons.ts';
+import { FACES } from '../learn/course.ts';
+import { useFaces } from '../learn/faces.ts';
+import { LESSONS, stagesOf, stageTitle, type Lesson } from '../learn/lessons.ts';
 import { SCENE_IDS } from '../lessons/ids.ts';
-import { StatusChip } from '../learn/StatusChip.tsx';
+import { CheckIcon, Picture } from '../stage/Stage.tsx';
+import { Icon } from '../art/Icon.tsx';
 import { Link } from '../router.tsx';
 import { download } from '../tutorial/timing.ts';
 import { useHome } from '../decks/homeDeck.ts';
@@ -29,11 +31,12 @@ import {
   lessonInfo,
   lethalFoundAlone,
   ratePercent,
+  STATUS_WORD,
   winRates,
   type RateRow,
 } from './derive.ts';
 import { codeOf, isDrillRule, ruleWords } from './exit.ts';
-import { recommend } from './recommend.ts';
+import { nextUnfinished, recommend } from './recommend.ts';
 import { exportProgressOnly } from './store.ts';
 import { useProgressData } from './useProgressData.ts';
 import './progress.css';
@@ -48,6 +51,8 @@ export const FLAG_WORD: Record<FlagKind, string> = {
   target: 'Poor attack ordering',
   mulligan: 'Mulligan',
 };
+
+const SCENES_IN_ALL = Object.values(SCENE_IDS).reduce((n, s) => n + s.length, 0);
 
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
 const rateWords = (r: RateRow) =>
@@ -133,8 +138,6 @@ function DeckMatchups({ games }: { games: readonly { meta: GameMeta }[] }) {
   );
 }
 
-const SCENES_IN_ALL = Object.values(SCENE_IDS).reduce((n, s) => n + s.length, 0);
-
 export default function ProgressRoute({ path }: { path: string }) {
   const data = useProgressData();
   const [today] = useState(() => Date.now());
@@ -155,6 +158,9 @@ export default function ProgressRoute({ path }: { path: string }) {
   const infos = useMemo(() => LESSONS.map((l) => lessonInfo(l.code, input)), [input]);
   const done = infos.filter((i) => isDone(i.status)).length;
   const scenes = infos.reduce((n, i) => n + (i.scenes?.done ?? 0), 0);
+  const infoOf = (l: Lesson) => infos[LESSONS.indexOf(l)]!;
+  const next = LESSONS.find((l) => l.code === rec.lesson) ?? nextUnfinished(input)[0];
+  const cards = useFaces();
 
   const exportProgress = async () => {
     try {
@@ -183,13 +189,15 @@ export default function ProgressRoute({ path }: { path: string }) {
       data-path={path}
       aria-busy={!data.ready || undefined}
     >
-      <h1 id="page-title" tabIndex={-1}>
+      <p className="pg-back">
+        <Link to="/reviews">
+          <Icon name="left" size={16} />
+          My games
+        </Link>
+      </p>
+      <h1 id="page-title" className="sr-only" tabIndex={-1}>
         Progress
       </h1>
-      <p className="subtle">
-        Kept in this browser only, and included when you export. Games and flags are read from your
-        saved games, never copied.
-      </p>
       <p className="sr-only" role="status">
         {said}
       </p>
@@ -198,21 +206,24 @@ export default function ProgressRoute({ path }: { path: string }) {
         <p role="status">Loading your progress…</p>
       ) : (
         <>
-          <section className="pg-card" aria-labelledby="pg-work">
-            <h2 id="pg-work">{rec.kind === 'done' ? rec.title : `Work on: ${rec.title}`}</h2>
-            <p>{rec.reason}</p>
-            {rec.supporting.map((s) => (
-              <p className="subtle" key={s}>
-                {s}
-              </p>
-            ))}
-            {rec.lesson && rec.lessonId && (
-              <p>
-                <Link className="btn primary" to={`/learn/${rec.lessonId}`}>
-                  {rec.title}: open the lesson
-                </Link>
-              </p>
+          <section className="pg-work" aria-labelledby="pg-work">
+            {rec.lesson && (
+              <div className="pg-card" aria-hidden="true">
+                <Picture pic={FACES[rec.lesson]!.card} cards={cards} />
+              </div>
             )}
+            <div>
+              {rec.kind !== 'done' && <p className="pg-on">Work on</p>}
+              <h2 id="pg-work">{rec.title}</h2>
+              <p className="subtle">{[rec.reason, ...rec.supporting].join(' ')}</p>
+              {rec.lesson && rec.lessonId && (
+                <p>
+                  <Link className="btn primary" to={`/learn/${rec.lessonId}`}>
+                    Start the lesson
+                  </Link>
+                </p>
+              )}
+            </div>
             {rec.others.length > 0 && (
               <details className="pg-others">
                 <summary>Other suggestions</summary>
@@ -228,34 +239,39 @@ export default function ProgressRoute({ path }: { path: string }) {
           </section>
 
           <section aria-labelledby="pg-course">
-            <h2 id="pg-course">Course</h2>
-            <p>
-              {done} of {LESSONS.length} lessons passed or read, {scenes} of {SCENES_IN_ALL} scenes
-              played. <Link to="/learn">Open Learn</Link>
-            </p>
-            <table className="pg-grid">
-              <caption className="sr-only">Lessons in teaching order, with their status</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Lesson</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Practice</th>
-                </tr>
-              </thead>
-              <tbody>
-                {LESSONS.map((l, i) => (
-                  <tr key={l.id}>
-                    <th scope="row">
-                      <Link to={`/learn/${l.id}`}>{l.title}</Link>
-                    </th>
-                    <td>
-                      <StatusChip status={infos[i]!.status} />
-                    </td>
-                    <td>{drillWords(infos[i]!)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <h2 id="pg-course">
+              Course{' '}
+              <span>
+                {done} of {LESSONS.length} done, {scenes} of {SCENES_IN_ALL} scenes
+              </span>
+            </h2>
+            {stagesOf().map((st) => (
+              <div className="pg-stage" key={st.name}>
+                <h3>{stageTitle(st.name)}</h3>
+                <p>
+                  {st.lessons.filter((l) => isDone(infoOf(l).status)).length} of {st.lessons.length}
+                </p>
+                <ul>
+                  {st.lessons.map((l) => {
+                    const { status } = infoOf(l);
+                    return (
+                      <li
+                        key={l.id}
+                        data-state={isDone(status) ? 'done' : l === next ? 'now' : 'todo'}
+                      >
+                        <Link to={`/learn/${l.id}`} title={l.title}>
+                          <Picture pic={FACES[l.code]!.card} cards={cards} />
+                          <span className="sr-only">
+                            {l.title}: {STATUS_WORD[status]}
+                          </span>
+                          {isDone(status) && <CheckIcon />}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
           </section>
 
           <section aria-labelledby="pg-drills">
@@ -347,6 +363,7 @@ export default function ProgressRoute({ path }: { path: string }) {
 
           <section aria-labelledby="pg-data">
             <h2 id="pg-data">Your data</h2>
+            <p>Kept in this browser only. Nothing is sent anywhere.</p>
             <p>
               <button type="button" className="btn" onClick={() => void exportProgress()}>
                 Export progress only

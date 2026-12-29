@@ -1,15 +1,16 @@
-/** A lesson's card, as decoration: the art says nothing the words beside it do not. */
+/** The lessons' cards, for the pictures on the stage and in its lists. */
 import type { Card } from '@optcg/cards';
 import { loadSet } from '@optcg/cards/browser';
 import { useEffect, useState } from 'react';
-import { CardFace } from '../art/index.ts';
 import { FACES } from './course.ts';
 
 const NONE: ReadonlyMap<string, Card> = new Map();
 
 /** The lessons' cards, from their own sets only (`ST22-004` is in the file `ST-22`). */
 export async function loadFaces(): Promise<ReadonlyMap<string, Card>> {
-  const wanted = new Set(Object.values(FACES).map((f) => f.card));
+  const wanted = new Set(
+    Object.values(FACES).flatMap((f) => [f.card, f.right].filter((c) => c.includes('-'))),
+  );
   const sets = [...new Set([...wanted].map((id) => id.replace(/^([A-Z]+)(\d+)-.*$/, '$1-$2')))];
   const files = await Promise.all(sets.map((s) => loadSet(s)));
   return new Map(
@@ -32,35 +33,4 @@ export function useFaces(): ReadonlyMap<string, Card> {
     };
   }, []);
   return cards;
-}
-
-/** `onShown` marks the page's main picture (CardFace); `load` holds the others back until it is there. */
-export function LessonArt({
-  code,
-  cards,
-  load = true,
-  onShown,
-}: {
-  code: string;
-  cards: ReadonlyMap<string, Card>;
-  load?: boolean;
-  onShown?: () => void;
-}) {
-  const card = cards.get(FACES[code]?.card ?? '');
-  return (
-    <span className="ln-art" aria-hidden="true">
-      {card && <CardFace card={card} plates={false} load={load} onShown={onShown} />}
-    </span>
-  );
-}
-
-/** One mark per scene, filled as they are played. */
-export function Pips({ done, of }: { done: number; of: number }) {
-  return (
-    <span className="ln-pips" aria-hidden="true">
-      {Array.from({ length: of }, (_, i) => (
-        <i key={i} className={i < done ? 'on' : undefined} />
-      ))}
-    </span>
-  );
 }

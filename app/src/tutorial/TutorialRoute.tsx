@@ -9,7 +9,10 @@ import type { Card } from '@optcg/cards';
 import type { ProjectedView } from '@optcg/engine';
 import { Footer } from '../Footer.tsx';
 import { Header } from '../Header.tsx';
-import { navigate } from '../router.tsx';
+import { useFaces } from '../learn/faces.ts';
+import { Link, navigate } from '../router.tsx';
+import { Finish, Stamp } from '../stage/Finish.tsx';
+import { Menu, Spot } from '../stage/Stage.tsx';
 import { Game } from '../play/game/Game.tsx';
 import { loadCards } from '../play/setup/decks.ts';
 import { loadProfile, saveProfile } from '../play/coach/profile.ts';
@@ -19,12 +22,10 @@ import { SCENARIOS_T } from './steps.ts';
 import { download, exportName, minutesWords, timingStore, toCsv, toJson } from './timing.ts';
 import { loadProgress, STEP_COUNT, TUTORIAL_LESSONS } from './progress.ts';
 import { TUTORIAL_ZONES, type TutorialZone } from './types.ts';
-import { CONTENT_META } from './copy.ts';
 import { Step, useGuide, useKeyboard, useStepFocus } from '../guide/Guide.tsx';
 import { RuleLink } from '../rules/RuleLink.tsx';
 import '../play/play.css';
 import { Confetti } from '../shell/Confetti.tsx';
-import './tutorial.css';
 
 /** Every card id the eight scenarios and the two decks name. */
 function wantedIds(): string[] {
@@ -267,7 +268,17 @@ function StepCard({ runner, onLeave }: { runner: TutorialRunner; onLeave: () => 
         'data-step': step.id,
         'data-done': done ? '' : undefined,
       }}
-      more={<p>{runner.text('intro')}</p>}
+      told
+      more={
+        <>
+          {!done && <p>{runner.text('intro')}</p>}
+          {runner.rule() && (
+            <p>
+              <TutorialRule rule={runner.rule()} onOpen={() => runner.explained()} />
+            </p>
+          )}
+        </>
+      }
       prompt={
         <>
           {step.visit && runner.lastZone ? (
@@ -285,13 +296,15 @@ function StepCard({ runner, onLeave }: { runner: TutorialRunner; onLeave: () => 
       }
       notice={runner.notice}
       noticeId="tutorial-notice"
-      good={done ? runner.text('done') : null}
-      goodId="tutorial-done"
-      burst={done ? (runner.isLast ? 'You won!' : 'Nice!') : null}
-      after={
-        runner.rule() ? (
-          <TutorialRule rule={runner.rule()} onOpen={() => runner.explained()} />
-        ) : null
+      verdict={
+        done
+          ? {
+              ok: true,
+              word: runner.isLast ? 'You won!' : 'Nice!',
+              line: runner.text('done'),
+              id: 'tutorial-done',
+            }
+          : null
       }
       next={
         done && (
@@ -306,81 +319,76 @@ function StepCard({ runner, onLeave }: { runner: TutorialRunner; onLeave: () => 
           </button>
         )
       }
-      actions={
-        runner.index > 0 && (
-          <button type="button" className="btn small" onClick={() => runner.back()}>
-            Back
-          </button>
-        )
-      }
-      leave={{ label: 'Leave tutorial', onClick: onLeave }}
+      ways={runner.index > 0 ? [{ label: 'Back', onClick: () => runner.back() }] : []}
+      leave={{ label: 'Leave', onClick: onLeave }}
     />
   );
 }
 
 function Completion({ runner }: { runner: TutorialRunner }) {
   const log = useMemo(() => runner.tracker.snapshot(), [runner]);
-  const first = useRef<HTMLButtonElement>(null);
+  const cards = useFaces();
   useEffect(() => {
     document.title = 'Tutorial complete · OPTCG Sim';
-    first.current?.focus();
   }, []);
-  const play = () => {
+  /** On the way out: whether the next game is the first one, explained in full. */
+  const leave = (firstGame: boolean) => () => {
     runner.dispose();
     const p = loadProfile();
-    saveProfile({ ...p, firstGame: true });
-    navigate('/play?preset=first');
+    if (firstGame || p.firstGame === undefined) saveProfile({ ...p, firstGame });
   };
-  const home = () => {
-    runner.dispose();
-    const p = loadProfile();
-    if (p.firstGame === undefined) saveProfile({ ...p, firstGame: false });
-    navigate('/');
-  };
+  const minutes = minutesWords(log.totalActiveMs);
   return (
     <div className="shell">
       <Header />
-      <main className="page tut-done" id="main">
+      <Finish
+        path="/tutorial"
+        title={`Tutorial complete in ${minutes}`}
+        cards={cards}
+        spot={
+          <Spot pic={ST21_LEADER} cards={cards}>
+            <Stamp />
+          </Spot>
+        }
+        name="Tutorial"
+        line={`${minutes}. ${TUTORIAL_LESSONS.length} lessons done.`}
+        next={{ pic: ST22_LEADER, who: 'Next up', name: 'Your first full game' }}
+        way={{
+          plate: 'Play',
+          label: 'Play your first full game',
+          to: '/play?preset=first',
+          onClick: leave(true),
+        }}
+        left={
+          <p className="fo-tab">
+            <Link to="/" onClick={leave(false)}>
+              Back to Home
+            </Link>
+          </p>
+        }
+        right={
+          <Menu label="Your times">
+            <li>
+              <button
+                type="button"
+                onClick={() => download(exportName(log, 'json'), toJson(log), 'application/json')}
+              >
+                Export JSON
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => download(exportName(log, 'csv'), toCsv(log), 'text/csv')}
+              >
+                Export CSV
+              </button>
+            </li>
+          </Menu>
+        }
+      >
         <Confetti pieces={110} />
-        <p className="tut-trophy" aria-hidden="true">
-          ★
-        </p>
-        <h1 tabIndex={-1}>Tutorial complete in {minutesWords(log.totalActiveMs)}</h1>
-        <p role="status">
-          You have the basics: the zones, DON!! and power, attacking, defending, Triggers, your
-          Leader’s ability and how a game is won. The next game uses the same two decks.
-        </p>
-        <p className="lessons">
-          The first {TUTORIAL_LESSONS.length} lessons are marked done on this device.
-        </p>
-        <p className="row">
-          <button type="button" className="btn primary big" ref={first} onClick={play}>
-            Play your first full game
-          </button>
-          <button type="button" className="btn big" onClick={home}>
-            Back to Home
-          </button>
-        </p>
-        <p className="muted small">
-          How long each step took stays on this device. Export it to send to the person running the
-          session:{' '}
-          <button
-            type="button"
-            className="btn small"
-            onClick={() => download(exportName(log, 'json'), toJson(log), 'application/json')}
-          >
-            Export JSON
-          </button>{' '}
-          <button
-            type="button"
-            className="btn small"
-            onClick={() => download(exportName(log, 'csv'), toCsv(log), 'text/csv')}
-          >
-            Export CSV
-          </button>
-        </p>
-        <p className="muted small">Words as of {CONTENT_META.asOf}.</p>
-      </main>
+      </Finish>
       <Footer />
     </div>
   );

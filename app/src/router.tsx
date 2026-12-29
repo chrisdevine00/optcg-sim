@@ -3,8 +3,10 @@ import { useSyncExternalStore, type AnchorHTMLAttributes, type MouseEvent } from
 /** Path routes under the Vite base (`/optcg-sim/`); GitHub Pages serves index.html as 404.html. */
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-const listeners = new Set<() => void>();
-const subscribe = (fn: () => void) => {
+type Heard = (e?: PopStateEvent) => void;
+const listeners = new Set<Heard>();
+/** Told of every change of the address; with the event when the browser's Back or Forward made it. */
+export const subscribe = (fn: Heard) => {
   listeners.add(fn);
   window.addEventListener('popstate', fn);
   return () => {
@@ -33,6 +35,12 @@ export function navigate(to: string) {
   window.history.pushState(null, '', BASE + to);
   for (const fn of listeners) fn();
   window.scrollTo(0, 0);
+}
+
+/** Another address for the entry of the history the page is on. It stays where it is scrolled to. */
+export function replace(to: string, state: unknown = window.history.state) {
+  window.history.replaceState(state, '', BASE + to);
+  for (const fn of listeners) fn();
 }
 
 type Go = () => void;

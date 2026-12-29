@@ -372,7 +372,6 @@ export const AUDIT_ROUTES: AuditEntry[] = [
   { name: 'meta-leader', path: '/meta/OP17-039', heading: /./ },
   { name: 'meta-matchups', path: '/meta/matchups', heading: /./ },
   { name: 'drills', path: '/drills', heading: /./ },
-  { name: 'drill-start', path: '/drills/mulligan', heading: /./ },
   {
     name: 'drill-mulligan',
     path: '/drills/mulligan/run',
