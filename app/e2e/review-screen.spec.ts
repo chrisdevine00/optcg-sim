@@ -157,8 +157,8 @@ test.describe('the review screen from the post-game button and from History', ()
       .first()
       .click();
     await expect(page).toHaveURL(/\/learn\/L15-lethal-math$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lethal math');
-    await page.getByText('Read about it').click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Lesson \d+, Lethal math\./);
+    await page.getByRole('button', { name: 'Read about it' }).click();
     await expect(page.getByRole('heading', { name: 'The idea' })).toBeVisible();
     await axe(page, info, 'lesson');
 

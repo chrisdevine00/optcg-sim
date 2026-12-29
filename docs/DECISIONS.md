@@ -2,6 +2,18 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-28 — Training on the home's stage (owner)
+
+- **Context:** the owner asked for training to get "the same interactive and design touch that the homepage just went through", with no approvals asked. The playmat stays as it is in games.
+- **Decision, one stage:** Learn is the home's face-off: a lesson's card, the question it answers, and Play between them. The course and a lesson's text are lists beside the large card, as decks are on Home. The separate lesson page is gone; `/learn/<lesson>` is the same stage with that lesson on it, so old links work. Drills use the same stage, with their options as a list; the start page of each drill is gone, its address is not. Design: `docs/superpowers/specs/2026-12-28-training-stage-design.md`.
+- **Decision, one ending:** a lesson, a stage of the course, the tutorial and a drill all end on that stage: what was finished on the left, what comes next on the right, one press between them. That button has the focus, so Enter goes on.
+- **Decision, the guide says less:** what to do, a hint, and "Look closer" for the rest. The explanation is always in sight only beside the mat (tutorial, "Show me", deck lines); above the mat it is folded, because there it ran onto the mat.
+- **Decision, the verdict:** "Nice!" or "Not yet" with the battle's two powers, from the engine's own Damage Step (`lastDuel`). The numbers are left out when the last battle does not explain the result. The word is in the guide; the big one over the mat is gone.
+- **Decision, color:** the question's side is navy, not the opponent's orange: a lesson is not an opponent.
+- **Decision, options kept:** a drill's options are remembered on the device (`optcg.drills.v1`). What a link asks for wins over them.
+- **Unchanged:** the mat, how saved progress is stored, how a lesson is passed, the addresses. Matchup plans, My games and reviews keep their pages.
+- **Rejected:** dimming the mat's bar during a verdict (it changes the playmat); a second yellow button in the lists.
+
 ## 2026-12-28 — Every official starter deck is in the list of decks
 
 - **Context:** the owner wants all the starter decks in the decks list. Until now it had two, ST-21 and ST-22, in approximate counts made for the tutorial.

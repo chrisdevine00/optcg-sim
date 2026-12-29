@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { ExplanationView } from '../play/coach/ExplanationView.tsx';
 import { DRILL_NAMES } from '../drills/types.ts';
 import { resolveTag } from '../meta/guides.ts';
-import { lessonInfo, type LessonInfo } from '../progress/derive.ts';
+import type { LessonInfo } from '../progress/derive.ts';
 import { ruleWords } from '../progress/exit.ts';
 import { appProgress } from '../progress/store.ts';
 import { DEMOS } from '../rules/demos/index.ts';

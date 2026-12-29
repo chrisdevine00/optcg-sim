@@ -400,3 +400,18 @@
   color: var(--color-text-muted);
   text-decoration: none;
 }
+
+/* A row is its radio button: a press and the focus are where the row is. */
+.tr .fo-row {
+  position: relative;
+}
+.tr .fo-row input.sr-only {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  clip: auto;
+  clip-path: none;
+  opacity: 0;
+  cursor: pointer;
+}

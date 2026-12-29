@@ -93,6 +93,35 @@ for (const [name, size] of SCREENS)
     });
   });
 
+for (const [name, size] of SCREENS)
+  test(`${name}: the pages that explain as they go keep their words off the mat`, async ({
+    browser,
+  }, info) => {
+    const touch = name !== 'desktop';
+    const ctx = await browser.newContext({ viewport: size, hasTouch: touch, isMobile: touch });
+    const page = await ctx.newPage();
+    await serveArt(page);
+    for (const path of [
+      'tutorial?restart=1',
+      'rules/block-before-counter/show',
+      'train/franky-base/lines/free-stage',
+    ]) {
+      await page.goto(`${info.project.use.baseURL!}${path}`);
+      await expect(page.locator('.guide .g-prompt')).toBeVisible({ timeout: 30_000 });
+      const over = await page.locator('.guide .g-text').evaluate((el) => {
+        const last = [...el.children].at(-1)!.getBoundingClientRect().bottom;
+        return last - document.querySelector('.guide .g-pips')!.getBoundingClientRect().top;
+      });
+      // Beside the mat the marks come first; above it the words end before them.
+      if (!(await page.locator('.guide.side').count())) expect(over, path).toBeLessThanOrEqual(0);
+      const spill = await page
+        .locator('.guide .g-text')
+        .evaluate((el) => el.scrollHeight - el.clientHeight);
+      expect(spill, path).toBeLessThanOrEqual(1);
+    }
+    await ctx.close();
+  });
+
 for (const [name, size] of SCREENS.filter(([, s]) => s.width > 500))
   test(`${name}: a card opens in the guide, the next replaces it, and it closes`, async ({
     browser,

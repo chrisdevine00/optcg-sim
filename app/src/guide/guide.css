@@ -403,6 +403,16 @@
 .guide.phone .g-foot button {
   min-height: 28px;
 }
+/* The least a phone leaves holds two lines of the aim and two under it. */
+.guide.phone:not(.tall) {
+  padding-top: 6px;
+}
+.guide.phone:not(.tall) .g-text {
+  gap: 2px;
+}
+.guide.phone:not(.tall) .g-prompt {
+  line-height: 20px;
+}
 .guide:is(.phone, .line) :is(.g-word, .g-duel) {
   font-size: 22px;
 }

@@ -93,7 +93,7 @@ test('mulligan hands are dealt from the exact list', async ({ page }) => {
   await serveArt(page);
   await page.goto('train/franky-base');
   await page.getByRole('link', { name: 'Mulligan trainer' }).click();
-  await expect(page.getByTestId('drill-deck')).toContainText('Franky · Standard');
+  await expect(page.getByTestId('drill-only')).toContainText('Hands from Franky · Standard');
   await page.goto(
     'drills/mulligan/run?archetype=OP18-021-franky&deck=training%3Afranky-base&source=bank&count=5&sid=e2e-own',
   );

@@ -17,6 +17,7 @@ import type { Card } from '@optcg/cards';
 import { CardFace } from '../art/index.ts';
 import type { Pic } from '../learn/course.ts';
 import { fly, look, settle } from '../play/faceoff/fly.ts';
+import { focusLateHeading } from '../shell/RouteFocus.tsx';
 import { usePanel } from '../play/faceoff/usePanel.ts';
 import '../play/faceoff/faceoff.css';
 import './stage.css';
@@ -285,8 +286,10 @@ export function Stage({
   busy?: boolean;
   children: ReactNode;
 }) {
-  // Opened by its address, it is announced too; the end of a lesson has its plate in focus already.
+  // This page is fetched after its route, and opened by its address it is announced too. (The end of a
+  // lesson moves the focus on to its plate.)
   useEffect(() => {
+    focusLateHeading();
     if (document.activeElement === document.body)
       document.getElementById('page-title')?.focus({ preventScroll: true });
   }, []);

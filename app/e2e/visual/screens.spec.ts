@@ -197,7 +197,7 @@ const SCREENS: Screen[] = [
     name: '11-progress',
     show: async (page) => {
       await page.goto('./learn');
-      await expect(page.getByRole('heading', { level: 1, name: 'Learn' })).toBeFocused();
+      await expect(page.getByRole('heading', { level: 1, name: /^Lesson 1,/ })).toBeFocused();
       await put(page, {
         progress: [
           {

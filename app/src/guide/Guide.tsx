@@ -300,7 +300,7 @@ export interface Way {
 /**
  * One step of a lesson: what to do, then what came of it, and the way on. The aim is the largest thing
  * there is, and the verdict takes its place. What a player may want to know besides is behind "Look
- * closer"; `told` keeps it in sight wherever there is room, for the pages that explain as they go.
+ * closer"; `told` keeps it in sight beside the mat, for the pages that explain as they go.
  */
 export function Step({
   label,
@@ -352,15 +352,14 @@ export function Step({
 }) {
   const shape = useContext(Shape);
   const beside = shape === 'side';
-  const small = shape === 'phone' || shape === 'line';
   // Opened for one step: the next is folded again.
   const byItself = shape === 'line' && !!verdict;
   const place = `${title}|${pips.at}|${verdict ? verdict.word : ''}|${byItself}`;
   const [set, setSet] = useState<{ place: string; open: boolean } | null>(null);
   const open = set?.place === place ? set.open : byItself;
-  const shown = open || (told && !small);
+  const shown = open || (told && beside);
   useStepSound(pips.at, pips.done, verdict && !verdict.ok ? place : (notice ?? null));
-  const closer = (more || shape === 'line') && !(told && !small) && (
+  const closer = (more || shape === 'line') && !(told && beside) && (
     <button
       type="button"
       className="g-open"
