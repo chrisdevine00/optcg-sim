@@ -5,6 +5,7 @@
  */
 import {
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -40,6 +41,7 @@ import {
   sealedPoolOf,
   type DeckOption,
 } from '../setup/decks.ts';
+import { fly, look, settle } from './fly.ts';
 import { deckWords, homeLine, kaido, opening, rivalName, suggestOpponent } from './model.ts';
 import { DeckPanel, OptionsPanel, type Options } from './Panel.tsx';
 import { usePanel } from './usePanel.ts';
@@ -122,7 +124,16 @@ export function FaceOff({
   const playable = checks.every((c) => !c.unavailable.length && !c.problems.length);
 
   // ---- the lists ----
-  const { panel, open, close } = usePanel();
+  const page = useRef<HTMLElement>(null);
+  const seen = useRef<ReturnType<typeof look>>(null);
+  const { panel, open, close } = usePanel(() => {
+    seen.current = look(page.current);
+  });
+  useLayoutEffect(() => {
+    fly(page.current, seen.current);
+    seen.current = null;
+  }, [panel]);
+  useEffect(() => settle, []);
   const opener = useRef<HTMLElement | null>(null);
   /** The list was opened from Other ways to play, which is not on the page while a list is. */
   const fromWays = useRef(false);
@@ -308,6 +319,7 @@ export function FaceOff({
 
   return (
     <main
+      ref={page}
       className="fo"
       id="main"
       data-panel={panel ?? undefined}
@@ -373,6 +385,7 @@ export function FaceOff({
   );
 }
 
+const noop = () => undefined;
 const NO_CARDS: ReadonlyMap<string, Card> = new Map();
 
 /** One player: the Leader, whose it is, the deck, and why it cannot be played when it cannot. */
@@ -410,16 +423,11 @@ function Side({
       data-testid={`side-${seat}`}
       data-deck={deck?.id}
     >
-      <span className="fo-card" aria-hidden="true">
-        {deck && leader && (
-          <DeckArt id={deck.id}>
-            <CardFace card={leader} plates={false} />
-          </DeckArt>
-        )}
-      </span>
+      <Spot id={deck?.id} leader={leader} failed={check.unavailable.length > 0} />
       <div className="fo-words">
         <p className="fo-who">{who}</p>
         <p
+          key={deck?.id}
           className="fo-name"
           data-long={name.length > 13 || undefined}
           style={{ '--len': longest } as CSSProperties}
@@ -457,6 +465,53 @@ function Side({
   );
 }
 
+/**
+ * The Leader's card on its rays, which are drawn from the middle of the card and go where it goes.
+ * Another deck: its card is dealt over the last one, and the rays take a short turn.
+ */
+function Spot({
+  id,
+  leader,
+  failed,
+}: {
+  id: string | undefined;
+  leader: Card | undefined;
+  failed: boolean;
+}) {
+  type Dealt = { id: string; leader: Card };
+  const [dealt, setDealt] = useState<{ now?: Dealt; last?: Dealt; turns: number }>({ turns: 0 });
+  // The last card stays until the next one is here to be dealt.
+  if (failed && dealt.now) setDealt({ turns: dealt.turns });
+  else if (id && leader && !failed && (dealt.now?.id !== id || dealt.now.leader !== leader))
+    setDealt(
+      dealt.now && dealt.now.id !== id
+        ? { now: { id, leader }, last: dealt.now, turns: dealt.turns + 1 }
+        : { ...dealt, now: { id, leader } },
+    );
+  const face = (d: Dealt, last = false) => (
+    <span
+      key={d.id}
+      className="fo-card"
+      data-last={last || undefined}
+      data-dealt={(!last && dealt.turns > 0) || undefined}
+    >
+      <DeckArt id={d.id}>
+        {/* (The page's own picture: asked for ahead of the list's.) */}
+        <CardFace card={d.leader} plates={false} onShown={noop} />
+      </DeckArt>
+    </span>
+  );
+  return (
+    <span className="fo-spot" aria-hidden="true">
+      <span className="fo-rays" style={{ '--turns': dealt.turns } as CSSProperties}>
+        <i />
+      </span>
+      {dealt.last && face(dealt.last, true)}
+      {dealt.now ? face(dealt.now) : <span className="fo-card" />}
+    </span>
+  );
+}
+
 function FirstGame() {
   const mat = usePlaymatMode();
   return (
@@ -484,8 +539,8 @@ function Foot({ games, children }: { games: GameSummary[] | null; children: Reac
       <div className="fo-foot-line">
         <OfflineLine />
         {line && (
-          <p data-testid="home-line">
-            {line.text} <Link to={line.link.to}>{line.link.label}</Link>
+          <p data-testid="home-line" className="fo-tab">
+            {line.text && <span>{line.text}</span>} <Link to={line.link.to}>{line.link.label}</Link>
           </p>
         )}
       </div>
@@ -550,7 +605,7 @@ function Ways({
       <button
         ref={ref}
         type="button"
-        className="fo-ways-btn"
+        className="fo-ways-btn fo-tab"
         aria-expanded={open}
         aria-controls="fo-ways"
         onClick={() => setOpen(!open)}

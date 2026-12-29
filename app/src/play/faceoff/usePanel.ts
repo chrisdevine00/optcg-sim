@@ -2,7 +2,7 @@
  * Which list is open on the face-off. An open list is one entry of the browser's history, so Back
  * closes it and stays on the page; the game options take that entry's place, not one of their own.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export type Panel = 'mine' | 'theirs' | 'options';
 
@@ -11,27 +11,39 @@ function read(): Panel | null {
   return p === 'mine' || p === 'theirs' || p === 'options' ? p : null;
 }
 
-export function usePanel(): {
+/** `before` runs while the page is still as it was. */
+export function usePanel(before: () => void): {
   panel: Panel | null;
   open: (p: Panel) => void;
   close: () => void;
 } {
   const [panel, setPanel] = useState<Panel | null>(read);
+  const last = useRef(before);
   useEffect(() => {
-    const on = () => setPanel(read());
+    last.current = before;
+  });
+  useEffect(() => {
+    const on = () => {
+      last.current();
+      setPanel(read());
+    };
     window.addEventListener('popstate', on);
     return () => window.removeEventListener('popstate', on);
   }, []);
   return {
     panel,
     open(p) {
+      before();
       if (read()) window.history.replaceState({ panel: p }, '');
       else window.history.pushState({ panel: p }, '');
       setPanel(p);
     },
     close() {
       if (read()) window.history.back();
-      else setPanel(null);
+      else {
+        before();
+        setPanel(null);
+      }
     },
   };
 }

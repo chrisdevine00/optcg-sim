@@ -255,3 +255,58 @@ for (const size of [
     });
     expect(bad).toEqual([]);
   });
+
+test('the rays stay centered on the cards, through a list and back, and nothing is left behind', async ({
+  page,
+}) => {
+  await answered(page);
+  await page.goto('./');
+  await expect(play(page)).toBeEnabled({ timeout: 20_000 });
+  /** How far the middle of the rays is from the middle of their card, at worst. */
+  const off = () =>
+    page.evaluate(() =>
+      Math.max(
+        ...[...document.querySelectorAll('.fo-spot')].map((spot) => {
+          const mid = (el: Element) => {
+            const r = el.getBoundingClientRect();
+            return [r.left + r.width / 2, r.top + r.height / 2] as const;
+          };
+          const [a, b] = [mid(spot.querySelector('.fo-rays')!), mid(spot)];
+          return Math.hypot(a[0] - b[0], a[1] - b[1]);
+        }),
+      ),
+    );
+  expect(await off()).toBeLessThan(1.5);
+  await page.getByRole('button', { name: 'Change opponent' }).click();
+  expect(await off()).toBeLessThan(1.5);
+  await row(page, 'OP17-058-kaido#1').click();
+  await expect(page.locator('.fo-card[data-dealt]')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/ against Kaido/);
+  expect(await off()).toBeLessThan(1.5);
+  await expect(page.locator('.fo-gone')).toHaveCount(0);
+  // Closed while it is still opening: the page is whole.
+  await page.getByRole('button', { name: 'Change deck' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.fo-gone')).toHaveCount(0);
+  await expect(mine(page)).toBeVisible();
+  await expect(play(page)).toBeEnabled();
+});
+
+test('with reduced motion the face-off is still', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await answered(page);
+  await page.goto('./');
+  await expect(play(page)).toBeEnabled({ timeout: 20_000 });
+  await page.getByRole('button', { name: 'Change deck' }).click();
+  await expect(page.getByTestId('panel')).toBeVisible();
+  await expect(page.locator('.fo-gone')).toHaveCount(0);
+  const moving = await page.evaluate(
+    () =>
+      document.getAnimations().filter((a) => {
+        const el = (a.effect as KeyframeEffect | null)?.target;
+        return el?.closest('.fo') && (a.effect!.getComputedTiming().duration as number) > 0;
+      }).length,
+  );
+  expect(moving).toBe(0);
+});

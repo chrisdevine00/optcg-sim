@@ -371,6 +371,9 @@ Only controls look pressable; a button is the only filled pill on a screen.
 
 ### Home, the face-off
 - This deck against that deck: the screen split on the versus intro's slant, a Leader card on each side, the Leaders' names in the display voice, and one straw button, "Play", between them (`play/faceoff/`). `/play` is the same screen.
+- The rays start at the middle of each card and travel with it, turning 18° in 30 seconds. Going to a list and back takes 520 ms: the seam sweeps, the card glides, the list slides in solid. A picked deck is dealt over the last one. Calm and reduced motion: all of it is still.
+- Rows: hover lights the row, grows a bar in the side's color and lifts the card; pressed, the row gives; chosen, it keeps the bar and a tint. The outline buttons fill with the text color.
+- The bottom corners are slanted tabs in the display voice; the whole tab is the target.
 - "Change deck" and "Change opponent" are outline buttons under their Leader. The list opens on the other side, so the Leader being chosen stays large beside it. "Done" is then the one straw button.
 - A row is the Leader's card as a small thumbnail, the Leader and build, and your record with it.
 - What few people need (two on this device, a friend, sealed, Watch) sits behind "Other ways to play"; the game's options behind the opponent's list.

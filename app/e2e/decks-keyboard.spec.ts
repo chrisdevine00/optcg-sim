@@ -245,7 +245,14 @@ test.describe('the builder by keyboard', () => {
     await page.goto('./play');
     // Play is enabled once the cards load, and its colors fade in: scan it settled.
     await expect(page.getByTestId('play')).toBeEnabled({ timeout: 20_000 });
-    await page.evaluate(() => Promise.allSettled(document.getAnimations().map((x) => x.finished)));
+    await page.evaluate(() =>
+      Promise.allSettled(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+          .map((x) => x.finished),
+      ),
+    );
     await axe(page, info, 'wp7-setup', true);
   });
 });
