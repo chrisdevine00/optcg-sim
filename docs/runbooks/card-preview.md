@@ -36,6 +36,8 @@ A corrected record on a scripted card fails that card's test (its text hash) unt
 
 Cards that are not previews join the decks of the seeded tests. If `server/test/leaks.test.ts` then fails because a game no longer reaches its position ("expected kind 'choose'"), find a new seed and action count for that row; do not loosen the check.
 
+The tournament-deck job writes nothing under 10 events or 500 decklists and says so in its run summary. If it stays held back, the organizers' decklists are probably private; the file keeps its last lists.
+
 ## When a card's source catches up
 
 `cards:update` lists where optcgapi or Limitless differ from a preview record. Once a card is `listed` and a source has it: delete the preview file; where the source is wrong, write a normal override (`cards/overrides/<ID>.json`); run step 5.

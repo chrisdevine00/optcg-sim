@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 import { RATIO, type Rect } from '../board/layout.ts';
 import { DockBody } from '../game/Dock.tsx';
 import { cardMoves } from '../game/moves.ts';
-import { dragDist, LONG_PRESS } from '../game/press.ts';
+import { dragDist, dragged, inTime, LONG_PRESS } from '../game/press.ts';
 import type { G } from '../game/ui.ts';
 import './mat-hold.css';
 
@@ -83,7 +83,7 @@ export function MatHold({ g }: { g: G }) {
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
-    let press: { id: number; x: number; y: number } | null = null;
+    let press: { id: number; x: number; y: number; t: number } | null = null;
     /** The finger or pen that has held a card, until it lifts: it does nothing else. */
     let spent: number | null = null;
     /** What it is: a finger, or the side of the hand, comes down while a pen is still held. */
@@ -124,7 +124,7 @@ export function MatHold({ g }: { g: G }) {
       const el = t.closest<HTMLElement>('.bc[data-handle], [data-hold]');
       const id = el?.dataset.hold ?? el?.dataset.handle;
       if (!id) return;
-      press = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      press = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp };
       t.addEventListener('touchend', lost, { once: true });
       t.addEventListener('touchcancel', lost, { once: true });
       timer = setTimeout(() => {
@@ -134,8 +134,12 @@ export function MatHold({ g }: { g: G }) {
       }, LONG_PRESS);
     };
     const move = (e: PointerEvent) => {
-      if (e.pointerId === spent) e.stopPropagation();
-      else if (
+      if (e.pointerId === spent) {
+        if (!press || !dragged(e, press)) return e.stopPropagation();
+        // The page was busy: this was a drag before the timer rang.
+        spent = null;
+        end();
+      } else if (
         press?.id === e.pointerId &&
         // Past this it is a drag or a scroll.
         Math.hypot(e.clientX - press.x, e.clientY - press.y) >= dragDist(e.pointerType)
@@ -143,10 +147,12 @@ export function MatHold({ g }: { g: G }) {
         end();
     };
     const up = (e: PointerEvent) => {
+      // (The page was busy: it was a tap before the timer rang.)
+      const tap = e.pointerId === press?.id && inTime(e, press.t);
       if (e.pointerId === press?.id) end();
       if (e.pointerId !== spent) return;
       spent = null;
-      if (e.type === 'pointerup') swallow = setTimeout(noSwallow, CLICK_MS);
+      if (e.type === 'pointerup' && !tap) swallow = setTimeout(noSwallow, CLICK_MS);
       else stopIfDone();
     };
     const click = (e: Event) => {

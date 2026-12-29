@@ -13,7 +13,15 @@
  * legality as they are, unless an override has verified it since the snapshot. For a day when upstream's
  * printings are wanted and its texts are not (December 2026: 296 texts had lost their line breaks).
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isReleased, todayUtc, type Calendar, type Product } from '../src/release.ts';
@@ -32,7 +40,7 @@ import {
   withoutArtOverrides,
   type Override,
 } from './overrides.ts';
-import { guard, type Guarded } from './guard.ts';
+import { guard, sameManifest, unflattened, type Guarded } from './guard.ts';
 import { applyPreviews, dateCards, dropPlaceholder, loadPreviews } from './preview.ts';
 import {
   API_BASE,
@@ -400,18 +408,30 @@ async function main() {
     guarded = report;
     // A kept card still follows today's ban list and calendar.
     dateCards(cards, run.products);
-    for (const card of cards.values())
-      card.legality = {
-        standard: standardLegality(card.id, card.block, run.fmt),
-        extra: extraLegality(card.id, run.fmt),
-      };
+    // A copy, so that the diff still compares with the snapshot as it was.
+    for (const [id, card] of cards)
+      cards.set(id, {
+        ...card,
+        legality: {
+          standard: standardLegality(card.id, card.block, run.fmt),
+          extra: extraLegality(card.id, run.fmt),
+        },
+      });
     for (const [what, ids] of [
       ['Kept as they were', g.kept],
       ['New but unreadable, left out', g.skipped],
       ['Scripted text held for a person', g.heldText],
     ] as const)
       if (ids.length) log(`${what}: ${ids.length} (${ids.slice(0, 20).join(', ')})`);
-    if (g.degraded) log(`NEW CARDS ONLY: ${g.degraded}.`);
+    if (g.degraded) {
+      log(`NEW CARDS ONLY: ${g.degraded}.`);
+      // With nothing new there is no pull request to say it: the run's summary does.
+      if (process.env.GITHUB_STEP_SUMMARY)
+        appendFileSync(
+          process.env.GITHUB_STEP_SUMMARY,
+          `New cards only: ${g.degraded}. Changes to cards we have, errata too, were not taken.\n`,
+        );
+    }
   }
 
   const byKind = new Map<Issue['kind'], number>();
@@ -477,7 +497,10 @@ async function main() {
     return;
   }
   const partial = !!guarded?.degraded || run.down.length > 0;
-  write(cards, run.setNames, run.fmt, run.fetched, printingCount, summary, run.limitless, partial);
+  write(cards, run.setNames, run.fmt, run.fetched, printingCount, summary, run.limitless, {
+    partial,
+    guarding,
+  });
 }
 
 function write(
@@ -488,8 +511,11 @@ function write(
   printingCount: number,
   repairs: Record<string, number>,
   limitless: LimitlessReport[],
-  /** A source was down or broken: the manifest keeps what it said of the sources. */
-  partial = false,
+  /**
+   * `partial`: a source was down or broken, so the manifest keeps what it said of the sources.
+   * `guarding`: the scheduled job, which changes nothing when only our own notes would.
+   */
+  opts: { partial: boolean; guarding: boolean },
 ) {
   const bySet = new Map<string, Card[]>();
   for (const c of cards.values()) bySet.set(c.set, [...(bySet.get(c.set) ?? []), c]);
@@ -504,22 +530,36 @@ function write(
       (p) => [p.code, p.name],
     ),
   );
+  const setFile = (code: string) => join(DATA, 'sets', `${code}.json`);
+  const before = new Map(
+    (old?.sets ?? [])
+      .filter((s) => existsSync(setFile(s.code)))
+      .map((s) => [s.code, readFileSync(setFile(s.code), 'utf8')]),
+  );
+  let touched = false;
   rmSync(join(DATA, 'sets'), { recursive: true, force: true });
   mkdirSync(join(DATA, 'sets'), { recursive: true });
   const sets: SetSummary[] = [];
+  const nameOf = (code: string): string => {
+    const had = oldNames.get(code);
+    const now = setNames.get(code) ?? calendarNames.get(code) ?? had ?? code;
+    return opts.guarding && had !== undefined ? unflattened(had, now) : now;
+  };
   for (const code of [...bySet.keys()].sort((a, b) => setOrder(a) - setOrder(b))) {
     const list = bySet.get(code)!.sort((a, b) => (a.id < b.id ? -1 : 1));
     const prefix = /^[A-Z]+/.exec(code)![0];
     const summary: SetSummary = {
       code,
-      name: setNames.get(code) ?? calendarNames.get(code) ?? oldNames.get(code) ?? code,
+      name: nameOf(code),
       kind: KIND[prefix] ?? 'promo',
       cardCount: list.length,
       block: fmt.blocksByProduct[code]?.block ?? null,
     };
     sets.push(summary);
     const file: SetFile = { set: summary, cards: list };
-    writeFileSync(join(DATA, 'sets', `${code}.json`), `${JSON.stringify(file, null, 1)}\n`);
+    const text = `${JSON.stringify(file, null, 1)}\n`;
+    if (before.get(code) !== text) touched = true;
+    writeFileSync(setFile(code), text);
   }
   const boosters = sets.filter((s) => s.kind === 'booster').map((s) => s.code);
   const fromLimitless = limitless.filter((p) => p.fromLimitless.length).map((p) => p.code);
@@ -542,11 +582,15 @@ function write(
     sets,
     repairs,
   };
-  if (partial && old) {
+  if (opts.partial && old) {
     manifest.source = old.source;
     manifest.repairs = old.repairs;
   }
-  writeFileSync(join(DATA, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+  const unchanged = opts.guarding && !touched && old && sameManifest(old, manifest);
+  writeFileSync(
+    join(DATA, 'manifest.json'),
+    `${JSON.stringify(unchanged ? old : manifest, null, 2)}\n`,
+  );
   console.log(
     `\nWrote ${cards.size} cards in ${sets.length} set files; newest set ${manifest.newestSet}.`,
   );

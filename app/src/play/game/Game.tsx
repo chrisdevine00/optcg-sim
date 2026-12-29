@@ -72,13 +72,14 @@ import { cardName, num, opponent, other, statusSummary, winnerWords } from './te
 import { NO_STAGING, type G, type Staging, type UiMode } from './ui.ts';
 import { confirmWaste, unpayable, UNPAYABLE_NOTE } from './unpayable.ts';
 import { CardDock, type DockState } from './Dock.tsx';
+import { loadMoves, moves as dockMoves, toDock } from './dockPointer.ts';
 import { BoardFx } from './Fx.tsx';
 import type EndScreen from '../intro/EndScreen.tsx';
 import { introWanted } from '../intro/wanted.ts';
 import { endReason, useEnding } from './ending.ts';
 import { useBoardDrag, type DragSource, type DropSpot } from './drag.tsx';
 import { boundsOf, useBeside } from './beside.ts';
-import { dragDist, LONG_PRESS } from './press.ts';
+import { dragDist, dragged, inTime, LONG_PRESS } from './press.ts';
 import { ArtChoiceContext } from '../../art/index.ts';
 import type { DialogState } from './Dialogs.tsx';
 import { comboChip, combosFor, combosNow, ownTurn, turnPlan } from '../../train/combos.ts';
@@ -816,6 +817,10 @@ export function Game({
   /** An Event [Counter] that can be used now; on the mat also before the block, which it then sends. */
   const eventCounter = (h: string): boolean =>
     matOn && Mat ? !!Mat.counterEvent(g, h) : !!legal.activate.get(h)?.length;
+  const hasCounterText = (h: string): boolean => {
+    const def = cardOf(h)?.card;
+    return def?.category === 'Event' && !!def.effectText?.includes('[Counter]');
+  };
   const deco = (h: string): CardDeco => {
     const c = index.get(h);
     const out: CardDeco = { chips: [] };
@@ -1081,7 +1086,8 @@ export function Game({
       c.owner === me &&
       c.zone === 'hand' &&
       !ctl.handHidden() &&
-      eventCounter(h)
+      // (On the mat one that cannot be used is selected too: the bar says why.)
+      (eventCounter(h) || (matOn && hasCounterText(h)))
     ) {
       setUi(
         ui.kind === 'selected' && ui.handle === h
@@ -2093,7 +2099,7 @@ export function Game({
     const board = boardEl;
     if (!board || matOn) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    let press: { x: number; y: number; id: number } | null = null;
+    let press: { x: number; y: number; t: number; id: number } | null = null;
     let fired = false;
     const stop = () => {
       clearTimeout(timer);
@@ -2106,32 +2112,42 @@ export function Game({
       if (!h || el.closest('.drag-layer')) return;
       stop();
       fired = false;
-      press = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      press = { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId };
       timer = setTimeout(() => {
-        press = null;
         fired = true;
         openMenuRef.current(h, false);
       }, LONG_PRESS);
     };
     const move = (e: PointerEvent) => {
-      if (
-        press &&
-        e.pointerId === press.id &&
+      if (!press || e.pointerId !== press.id) return;
+      // The page was busy: this was a drag before the timer rang.
+      if (fired && dragged(e, press)) {
+        fired = false;
+        setKept0(null);
+        stop();
+      } else if (
+        !fired &&
         Math.hypot(e.clientX - press.x, e.clientY - press.y) > dragDist(e.pointerType)
       )
         stop();
     };
-    const up = () => {
+    const up = (e: PointerEvent) => {
+      // (Or a tap.)
+      const tap = press?.id === e.pointerId && inTime(e, press.t);
       stop();
       if (!fired) return;
       fired = false;
+      if (tap) return;
       // The lift after a long press is not also a tap on the card.
       const swallow = (e: MouseEvent) => {
         e.stopPropagation();
         e.preventDefault();
       };
       window.addEventListener('click', swallow, { capture: true, once: true });
-      setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 500);
+      // (No click comes when the finger moved: the next press is a tap of its own.)
+      const off = () => window.removeEventListener('click', swallow, { capture: true });
+      window.addEventListener('pointerdown', off, { capture: true, once: true });
+      setTimeout(off, 500);
     };
     const menu = (e: Event) => {
       if (fired || press) e.preventDefault();
@@ -2153,11 +2169,25 @@ export function Game({
 
   // ---------------- Preview dock timing (board.md §3.12) ----------------
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const onPreview = (h: string | null, how: 'hover' | 'focus') => {
+  /** What the timer does, while it runs. */
+  const hoverNext = useRef<(() => void) | null>(null);
+  const hoverStop = () => {
     clearTimeout(hoverTimer.current);
+    hoverNext.current = null;
+  };
+  const hoverIn = (run: () => void, ms: number) => {
+    hoverStop();
+    hoverNext.current = run;
+    hoverTimer.current = setTimeout(() => {
+      hoverNext.current = null;
+      run();
+    }, ms);
+  };
+  const onPreview = (h: string | null, how: 'hover' | 'focus') => {
+    hoverStop();
     if (drag.dragging) return;
     if (h === null) {
-      hoverTimer.current = setTimeout(
+      hoverIn(
         () =>
           setDock((d) =>
             d.pinned || d.how !== 'hover' ? d : { handle: null, pinned: false, how },
@@ -2169,7 +2199,7 @@ export function Game({
     if (!index.get(h)?.view.card) return;
     // On the mat a tap (which hovers and focuses the card) must not open a preview over the board.
     if (matOn && (how === 'hover' ? input.touch.current : !input.keys)) return;
-    hoverTimer.current = setTimeout(
+    hoverIn(
       () => {
         // (A pen that hovered for a moment is on the glass by now: that is a press.)
         if (matOn && how === 'hover' && input.touch.current) return;
@@ -2505,26 +2535,38 @@ export function Game({
       : Mat!.matDock(L.mat!, clears.card, drawer?.open);
 
   // WCAG 1.4.13 hoverable (M10 W5-1): a hover preview stays open while the pointer is inside its box, so
-  // the pointer can travel from the card onto it. The dock itself takes no pointer events (it sits over
-  // the log and must not eat a click meant for a button under it), so the box is tested here, on the
-  // pointer's position; leaving the box starts the usual 150 ms close.
+  // the pointer can travel from the card onto it: while it comes nearer, nothing closes the preview or
+  // puts another card's in its place. The dock itself takes no pointer events (it sits over the log and
+  // must not eat a click meant for a button under it), so the box is tested here, on the pointer's
+  // position; leaving the box starts the usual 150 ms close.
   const pointerInDock = useRef(false);
+  const dockAway = useRef(Infinity);
+  // (The pointer is after a card on the board: the preview gives way.)
+  const aiming = ['target', 'confirm', 'don', 'count'].includes(ui.kind);
+  useEffect(() => void loadMoves(), [shown]);
   // Re-subscribed on every render, so the handler always sees the current box and preview timer.
   useEffect(() => {
-    const box = shown && !keptShown ? dockRect : null;
     const move = (e: PointerEvent) => {
-      const now =
-        !!box &&
-        e.clientX >= box.x &&
-        e.clientX <= box.x + box.w &&
-        e.clientY >= box.y &&
-        e.clientY <= box.y + box.h;
-      if (now) clearTimeout(hoverTimer.current);
+      const away = shown && !keptShown ? toDock(e) : Infinity;
+      if (away === 0) hoverStop();
       else if (pointerInDock.current) onPreview(null, 'hover');
-      pointerInDock.current = now;
+      else if (
+        away < dockAway.current &&
+        hoverNext.current &&
+        !aiming &&
+        !dockMoves?.dockCovers(legal.picks)
+      )
+        hoverIn(hoverNext.current, 300);
+      dockAway.current = away;
+      pointerInDock.current = away === 0;
     };
+    const wheel = (e: WheelEvent) => shown && dockMoves?.wheelDock(e, shown, toDock(e));
     window.addEventListener('pointermove', move);
-    return () => window.removeEventListener('pointermove', move);
+    window.addEventListener('wheel', wheel, { passive: false });
+    return () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('wheel', wheel);
+    };
   });
 
   const lines = ctl.logLines();
@@ -3160,6 +3202,13 @@ export function Game({
                   wantFocus={keptFocus}
                   onFocused={() => setKeptFocus(false)}
                   rect={dockRect}
+                  corners={!aiming}
+                  onKeep={() => {
+                    hoverStop();
+                    setKept0({ handle: shown, sel: false });
+                    setKeptFocus(false);
+                    setDock({ handle: null, pinned: false, how: 'hover' });
+                  }}
                   section={
                     stack && {
                       minimized: sections.details === 'min' || stack.detailsMax <= BAR_H,

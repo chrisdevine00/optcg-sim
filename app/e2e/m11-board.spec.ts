@@ -6,23 +6,10 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import meta from '../../docs/research/meta-lists.json' with { type: 'json' };
-import { serveArt, startGame } from './game-support.ts';
+import { landed, serveArt, startGame } from './game-support.ts';
 
 const LATE = 'scenario=late&seed=7&speed=step';
 const box = async (page: Page, sel: string) => (await page.locator(sel).first().boundingBox())!;
-/**
- * Every card lands with fx-card-in (play/fx.css, 320 ms on --ease-pop): it scales and overshoots, so
- * a Leader is up to 1.5 px off its place before it settles. Read boxes once the cards have landed.
- */
-const landed = (page: Page) =>
-  page.locator('.board').evaluate((board) =>
-    Promise.allSettled(
-      board
-        .getAnimations({ subtree: true })
-        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-        .map((a) => a.finished),
-    ),
-  );
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 test.describe('M11 board', () => {

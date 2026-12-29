@@ -1571,10 +1571,7 @@ function defenceContent(g: G): Content {
         reason: hidden ? 'reveal your hand first' : 'Stage a lit hand card',
         onClick: commit,
       },
-      // After an Event [Counter] the attack may already fail: say so (M4a-09).
-      primary: hits
-        ? takeBtn
-        : { ...takeBtn, label: 'Done · the attack fails', sub: 'no more Counters' },
+      primary: hits ? takeBtn : { ...takeBtn, sub: 'no more Counters' },
     };
   } else if (hits) {
     foot = {
@@ -1846,8 +1843,12 @@ export function toggleCounter(g: G, handle: string) {
  * A block decision whose Counters are not known yet (a friend game's only) is answered by itself: the
  * Counters are asked for after it.
  */
-export const takeLabel = (g: G, known: boolean): string =>
-  !known && g.view.decision?.kind === 'block' ? 'No block' : 'Take the hit';
+export function takeLabel(g: G, known: boolean): string {
+  if (!known && g.view.decision?.kind === 'block') return 'No block';
+  // After an Event [Counter] the attack may already fail (M4a-09): there is no hit to take.
+  const n = defenceNumbers(g, { blocker: null, counters: [] });
+  return n.hits && n.need > 0 ? 'Take the hit' : 'Done · the attack fails';
+}
 
 export function commitDefence(g: G, s: Staging) {
   const me = g.me;

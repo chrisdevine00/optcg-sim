@@ -12,7 +12,7 @@ import { Arrows } from '../arrows.tsx';
 import type { GameController } from '../game/controller.ts';
 import { activateAbilities } from '../game/moves.ts';
 import { endReason } from '../game/ending.ts';
-import { winnerWords } from '../game/text.ts';
+import { eventCounterAbility, winnerWords } from '../game/text.ts';
 import type { G } from '../game/ui.ts';
 import { confirmWaste } from '../game/unpayable.ts';
 import {
@@ -119,6 +119,20 @@ export function counterEvent(g: G, h: string): Action[] | null {
   const sim = g.ctl.session.simulate(g.me, [block]);
   const a = own(sim.view.actions);
   return a && [block, a];
+}
+
+/** Why it cannot be used, from the engine: before the block, as it will be after it. */
+function counterWhy(g: G, h: string): string {
+  const { ctl, me, staging } = g;
+  const block = g.legal.kind === 'block';
+  if (block && ctl.friend) return 'Counters come after the block.';
+  const card = g.cardOf(h)?.card?.id ?? '';
+  const why = ctl.session.whyNot(
+    me,
+    { type: 'activate', card: h, ability: eventCounterAbility(card)?.id ?? '' },
+    block ? [{ type: 'block', blocker: staging.blocker, player: me }] : [],
+  );
+  return why?.text ?? 'Not now.';
 }
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -653,10 +667,11 @@ function defend(g: G, x: BarExtras, head: Head): BarView {
       printedEffect(def, ability?.type === 'activate' ? ability.ability : undefined) ??
       def?.effectText ??
       '';
+    const why = go ? null : counterWhy(g, h);
     return {
       ...head,
-      title: `${g.nameOf(h)}. ${text}`,
-      message: <CardWords text={text} />,
+      title: `${g.nameOf(h)}. ${why ?? text}`,
+      message: why ?? <CardWords text={text} />,
       card: h,
       buttons: [
         line({
@@ -664,14 +679,14 @@ function defend(g: G, x: BarExtras, head: Head): BarView {
           key: 'Esc',
           onClick: () => g.setUi({ kind: 'idle' }),
           id: 'cancel-btn',
+          autoFocus: !go,
         }),
         gold({
           label: 'Use',
           key: 'Enter',
           id: 'use-btn',
           disabled: !go,
-          reason: 'not now',
-          autoFocus: true,
+          autoFocus: !!go,
           onClick: () => go && confirmWaste(g, h, ability, () => g.ctl.actSequence(go)),
         }),
       ],
@@ -820,7 +835,26 @@ function choose(g: G, head: Head): BarView {
           ...short.map((o, i) => line({ ...o, id: `option-${i}`, autoFocus: i === 0 })),
         ],
       };
-    return { ...base, buttons: none, options };
+    // DON!! that go back to their deck: the player chooses, and is told what the rested ones save.
+    const from = (at: string) =>
+      picks.some(([, { choice: c }]) => typeof c === 'object' && 'from' in c && c.from === at);
+    const hint = from('costRested') && from('costActive') && (
+      <span className="bar-hint">Return rested ones first to keep active DON!!</span>
+    );
+    return {
+      ...base,
+      ...(hint
+        ? {
+            message: (
+              <>
+                {text} {hint}
+              </>
+            ),
+          }
+        : {}),
+      buttons: none,
+      options,
+    };
   }
 
   const { chosen, min, ready } = pickState(g);

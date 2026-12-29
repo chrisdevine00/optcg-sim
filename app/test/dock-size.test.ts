@@ -1,6 +1,7 @@
 /** The card detail pulled bigger by a corner (owner, 2026-12-27). */
 import { describe, expect, it } from 'vitest';
-import { CORNERS, fill, placed, pulled } from '../src/play/game/dockSize.ts';
+import { pulled } from '../src/play/game/dockMoves.ts';
+import { CORNERS, fill, placed } from '../src/play/game/dockSize.ts';
 
 const page = { x: 0, y: 20, w: 1000, h: 700 };
 const box = { x: 300, y: 200, w: 320, h: 300 };

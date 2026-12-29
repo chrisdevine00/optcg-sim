@@ -134,3 +134,19 @@ push keeps the saved screenshots and axe.
   (`maxDiffPixelRatio` 0.002, in `playwright.config.ts`).
 - `app/test/visual-support.test.ts` guards the harness per push: every `IMAGE_SOURCES` origin is aborted,
   and `__visual__` holds only spec-named PNG files under 600 KB.
+
+## Browser tests on a slow machine
+
+GitHub's machines are several times slower than a Mac. What failed at random there (DECISIONS 2026-12-28), and how to write it instead:
+
+- **A place on the board:** read it after `startGame`, which waits for the cards to land. After a move, or a hand that is shown, use `settledBox` (`app/e2e/support/drag.ts`).
+- **A finger:** use `drag(…, { touch: true })`. It does not wait for the page between points; one that does is held still by a slow page, which is a long press.
+- **What fails only on GitHub:** record it there. A throwaway branch with its own `ci.yml` can be started by `gh workflow run ci.yml --ref <branch>`; have it run the one test many times and upload what it logs. Chromium on Linux and on a Mac do not treat a finger alike.
+- **Something the game does by itself** (the opponent's turn): it goes on while a test waits. Hold it until the test is ready, as `leave-game.spec.ts` holds the AI's script.
+- **Two places that are compared:** read them in one `page.evaluate`. After the window changes, wait for the new layout first; it comes about 0.1 s later.
+- **Something that is shown briefly:** start `page.waitForFunction` before the press that causes it; it looks on every frame.
+- **An answer from a worker:** wait for its mark (`blunder-status`), not for a time, and start the game with `aibudget=iterations`.
+- **A page that opens saved data:** name its heading; the first one on the page is a stand-in.
+- **What is spoken:** `#announce-assertive` empties itself after a second. Record it; do not read it once.
+
+To see such a failure here, slow the page: `Emulation.setCPUThrottlingRate` over a CDP session (page only, not its workers), or start Chrome through `taskpolicy -b` (everything, on the Mac's slow cores). A page that stops now and then (a loop of up to 0.9 s, at random moments, from an init script) finds more than one that is slow all the time. A finger heard of late: give `Input.dispatchTouchEvent` a `timestamp`.

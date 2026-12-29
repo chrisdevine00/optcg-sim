@@ -5,7 +5,7 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
-## The official starter decks (2026-12-28, on `claude/starter-decks-1fbd05`, built on `claude/menu-and-home` bcff6b90, not pushed)
+## The official starter decks (2026-12-28, on `claude/starter-decks-1fbd05`, in a pull request with the new home)
 
 Every official English starter deck out so far, ST-01 to ST-38 (42 choices, one per Leader), as a group of its own in the lists of decks, playable by both sides (DECISIONS 2026-12-28). The lists and their sources: `docs/research/starter-decks.json`. Searching and grouping are in `app/src/decks/deck-filter.tsx`, for any list of decks.
 
@@ -13,9 +13,10 @@ Every official English starter deck out so far, ST-01 to ST-38 (42 choices, one 
 
 **Open:**
 - [ ] The owner's choice: buttons for each kind of deck in Home's lists too, or the heading alone as now.
-- [ ] The owner's yes to a pull request.
+- [ ] Merge, once GitHub's checks pass.
+- [ ] A look on a real iPad and iPhone.
 
-## A simpler menu and a home you play from (2026-12-28, on `claude/menu-and-home`, not pushed)
+## A simpler menu and a home you play from (2026-12-28, in the pull request of `claude/starter-decks-1fbd05`)
 
 Home is the face-off: your deck against the next opponent, and Play. The menu is Play, Decks and Learn, with My games and a gear. Meta and Cards are tabs of Decks; Reviews is My games (DECISIONS 2026-12-28). Design: `docs/superpowers/specs/2026-12-28-menu-and-home-design.md`; the owner approved the Figma screens the same day.
 
@@ -24,17 +25,38 @@ Home is the face-off: your deck against the next opponent, and Play. The menu is
 **Not checked:** a real iPad. The nightly iPad test "by default the mat fills the screen" fails here as it does on `main` (run 52306879705): it is not of this branch.
 
 **Open:**
-- [ ] The owner's look in the preview, then the push and the pull request.
-- [ ] The Linux reference pictures of the changed screens, made again on GitHub (`visual-baseline.yml` on the branch) once it is pushed.
+- [ ] Merge, once GitHub's checks pass.
+- [ ] The Linux reference pictures of the changed screens, made again on GitHub (`visual-baseline.yml` on the branch).
 - [ ] A look on a real iPad.
 
-## Browser tests that failed at random (2026-12-28, on `claude/flaky-tests-standalone`, in a pull request)
+## The card detail by mouse, and three messages in the bar (2026-12-28, on `claude/mat-detail-only`, in a pull request)
 
-`blunder`, `m9-progress` "Mark as read", `hidden-differential` and `dice` "a turned tablet" (DECISIONS 2026-12-28). In the game, only the coach changed, and only for games that ask for searches that are the same on every machine (the tests').
+The wheel scrolls the detail of the card under the mouse, its corners can be pulled from there, and the chosen size is kept in this browser. The mat's bar says why an Event [Counter] cannot be used, that an attack already fails, and which DON!! are better returned (DECISIONS 2026-12-28).
+
+**Checked**, with `main` merged in: `detail-hover.spec.ts` with a real mouse wheel and a corner pulled from hover, at desktop, iPad and iPhone sizes, in Chromium and in WebKit; on the old build it fails (10 of 11; the eleventh guards what must not change). The whole browser suite, 1,088 passed and two failed, both timing faults of keyboard tests that the old build has too: `tutorial-keyboard` "the eight steps", at step 5, where the test sends five keys in 22 ms (2 of 20 there), and `review-m8-keyboard` "History, Enter, N" (10 of 100 there, 4 of 100 here). Friend play's pages 57, app unit tests 1,988 and the blunder warning's 8, server tests 249, the iPad test in WebKit 4 of 4, types, lint. By finger in real Safari on an iPhone 17 Pro in the iOS Simulator, before the merge. Play 224.3 KB of 227 (GitHub counts about 0.4 more). **Not checked:** a real iPhone or iPad, Safari on an iPad Simulator.
 
 **Open:**
 - [ ] Merge, once GitHub's checks pass.
-- [ ] The tests that drag by finger (`drag-feel`, `playmat`) are on `claude/mystifying-yonath-7672e9`.
+- [ ] The screen-reader scripts walk the side panel only; none walks the mat yet.
+- [ ] In Playwright's WebKit, "Try again" on the mat that did not load does not bring it (`chunk-failures`, which CI runs in Chromium only; the same on the old build, and for a hint that did not load). To be looked at in real Safari.
+
+## Browser tests by finger that failed at random (2026-12-28, on `claude/mystifying-yonath-7672e9`, in a pull request)
+
+`drag-feel`, `playmat`, `m11-board`, `card-size` and `leave-game` (DECISIONS 2026-12-28, three entries). Three faults in the game came out of it, all by finger:
+
+- after a quick drag, Chromium gave the next tap no click (its fling); the board now claims a drag's moves, and so does a thrown pack card;
+- on a busy page a quick tap or drag was taken for a long press;
+- a tap just after a held card was ignored.
+
+`blunder`, `m9-progress`, `hidden-differential` and `dice` "a turned tablet" were corrected apart, and are on `main`.
+
+**Checked on GitHub's machine, on a throwaway branch:** the tests that lost a tap, 40 runs each, and the whole browser suite, none failed. **Checked here:** 152 runs with the page stopped at random or slowed, none failed; the new tests fail on the old build. **Not checked:** a real iPhone or iPad.
+
+**Open:**
+- [ ] Merge, once GitHub's checks pass.
+- [ ] `dice` "you roll, the AI rolls" is corrected in a pull request of its own (`claude/dice-words-test`).
+- [ ] Two tests that can still fail on a very slow machine, as before: `slice6-drag-mirror` "a card with nowhere to go" (reads a card's place while the hand lands) and `slice16-versus` "left alone" (6 seconds of real time).
+- [ ] The owner's look on a real iPad and iPhone.
 
 ## Friend play's server tests on slow machines (2026-12-28, on `main`; the longer wait in a pull request)
 
@@ -75,7 +97,7 @@ The Linux reference pictures of Settings were made again and read (run 522344972
 - [ ] The owner listens and says what to change. (Sound starts off: decided by the owner.)
 - [ ] Merge, on the owner's yes.
 
-## Card update workflow (2026-12-24, in a pull request)
+## Card update workflow (2026-12-24, on `main`)
 
 Design: `docs/superpowers/specs/2026-12-24-card-update-workflow-design.md`; plan: `docs/superpowers/plans/2026-12-24-card-update-workflow.md`; runbook: `docs/runbooks/card-preview.md`.
 
@@ -83,8 +105,9 @@ Design: `docs/superpowers/specs/2026-12-24-card-update-workflow-design.md`; plan
 
 **Open:**
 - [x] The EB-06 trial (`docs/research/eb06-preview-trial.md`): 3 cards in, scripted and tested.
-- [ ] Owner: merge the pull request.
-- [ ] Owner: allow Actions to create pull requests (Settings, Actions, General).
+- [x] Merged (chrisdevine00/optcg-sim#7).
+- [x] Actions may create pull requests.
+- [ ] 2026-12-28, on `claude/update-job-noise-fix`: the job no longer proposes lost punctuation, note-only changes or a thin meta (DECISIONS). Not pushed. chrisdevine00/optcg-sim#19 and #21 should be closed unmerged.
 - [ ] Owner: the two scheduled Claude tasks and the sites they may reach (runbook).
 
 ## Training on the mat (2026-12-27, on `claude/training-redesign-673f83`, PR open)

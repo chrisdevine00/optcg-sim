@@ -46,7 +46,8 @@ export interface SessionPort {
   exportRecord(): SessionRecord;
 
   // Questions about a move
-  whyNot(player: PlayerId, intent: Intent): Reason | null;
+  /** `after`: once `player` has done these (a game on this device only). */
+  whyNot(player: PlayerId, intent: Intent, after?: Action[]): Reason | null;
   /** Null when it is not known what the action would do. */
   preview(player: PlayerId, viewAction: Action): Preview | null;
   simulate(player: PlayerId, staged: Action[]): Simulation;

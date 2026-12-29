@@ -11,7 +11,14 @@
  * Requests are at least 7 s apart (the API allows 50 per 5 minutes) and slow down further when the
  * rate-limit header says fewer than 5 remain.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SCRIPTED_IDS } from '../cards/effects/index.ts';
@@ -19,9 +26,11 @@ import {
   candidate,
   DEFAULTS,
   frequency,
+  heldBack,
   labelBuilds,
   report,
   tally,
+  toAdd,
   type EventData,
   type LimitlessStanding,
   type LimitlessTournament,
@@ -29,6 +38,7 @@ import {
   type Options,
 } from '../cards/scripts/meta.ts';
 import { readSnapshot } from '../cards/scripts/update.ts';
+import { extraPlan } from '../app/src/train/plans.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const API = 'https://play.limitlesstcg.com/api';
@@ -37,6 +47,8 @@ const CACHE = join(ROOT, '.cache/meta');
 const META = join(ROOT, 'docs/research/meta-lists.json');
 const FREQ = join(ROOT, 'cards/data/play-frequency.json');
 const MIN_GAP_MS = 7000;
+/** The deck whose matchup plans the training needs against every archetype. */
+const FRANKY = 'OP18-021-franky';
 
 const args = process.argv.slice(2);
 const flag = (f: string) => args.includes(f);
@@ -156,10 +168,27 @@ async function main() {
   const cand = candidate(current, t, lookup, opts, today);
   labelBuilds(cand.meta, lookup);
   const freq = frequency(t, opts, today, snapshot);
-  const body = report({
+  const written = guides();
+  const s3 = readFileSync(join(ROOT, 'docs/design/usability/S3-list.txt'), 'utf8');
+  const held = heldBack(t);
+  const details = report({
     cand,
     t,
-    guides: guides(),
+    guides: written,
+    toAdd: toAdd({
+      cand,
+      guides: written,
+      hasFrankyPlan: (id) => !!extraPlan(FRANKY, id),
+      s3List: s3,
+      extras: new Set(
+        (
+          JSON.parse(readFileSync(join(ROOT, 'docs/research/extra-lists.json'), 'utf8')) as {
+            archetypes: { leaderId: string }[];
+          }
+        ).archetypes.map((a) => a.leaderId),
+      ),
+      lookup,
+    }),
     playbooks: new Set(
       readdirSync(join(ROOT, 'ai/playbooks'))
         .filter((f) => /^[A-Z]+\d*-\d{3}\.json$/.test(f))
@@ -170,7 +199,11 @@ async function main() {
     today,
   });
 
-  const write = flag('--write');
+  const body = held ? `# Meta update held back\n\n${held}\n\n${details}` : details;
+  // Too little to go on: the committed files stay, and the run summary says why.
+  const write = flag('--write') && !held;
+  if (held && process.env.GITHUB_STEP_SUMMARY)
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${held}\n`);
   const out = write ? null : join(CACHE, 'out');
   if (out) mkdirSync(out, { recursive: true });
   writeFileSync(

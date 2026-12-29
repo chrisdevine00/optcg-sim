@@ -769,6 +769,16 @@ function Cards({
     gsap.set(el, { x: dx, y: dy, rotation: (dx / d.w) * 9 * d.swing, scale: 1.03 });
     lean(flipOf(at), clamp(v.y / 110, -9, 9), clamp(v.x / 110, -9, 9));
   };
+  // Chromium gives no click to the tap after a fling. The card's moves are ours, so there is none
+  // (`play/game/drag.tsx` has the same). React's own `onTouchMove` cannot say so: it is passive.
+  useEffect(() => {
+    const el = pile.current;
+    const noFling = (e: TouchEvent) => {
+      if (press.current?.moved && e.cancelable) e.preventDefault();
+    };
+    el?.addEventListener('touchmove', noFling, { passive: false });
+    return () => el?.removeEventListener('touchmove', noFling);
+  }, []);
   const onUp = (e: ReactPointerEvent<HTMLButtonElement>, cancelled = false) => {
     const d = drag.current;
     const el = e.currentTarget;

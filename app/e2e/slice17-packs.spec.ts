@@ -7,6 +7,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { serveArt, showCards } from './game-support.ts';
 import { axe } from './m9-support.ts';
+import { drag, mid } from './support/drag.ts';
 
 const moving = (page: Page) =>
   page.evaluate(
@@ -214,6 +215,34 @@ test('a card let go of outside the pile is let go of: it does not follow the mou
   await page.mouse.up();
   await expect(card).not.toHaveClass(/held/);
   await expect.poll(async () => Math.abs(await left())).toBeLessThan(1);
+});
+
+test.describe('by finger', () => {
+  test.use({ hasTouch: true });
+  // Chromium takes the click from the tap that follows a fling. (On Linux, now and then; not in a
+  // Mac's Chromium, so this asks what prevents it: no move of a thrown card is left to the browser.)
+  test('a card thrown at speed is no fling, and the next tap counts', async ({ page }) => {
+    await packs(page);
+    await openPack(page).click();
+    await showCards(page);
+    await page.waitForTimeout(700);
+    await page.evaluate(() => {
+      const moves: boolean[] = [];
+      Object.assign(window, { moves });
+      window.addEventListener('touchmove', (e) => {
+        if (document.querySelector('.pk-card.held')) moves.push(e.defaultPrevented);
+      });
+    });
+    const at = mid((await opening(page).locator('.pk-card').boundingBox())!);
+    const d = await drag(page, at, { x: at.x - 150, y: 5 }, { touch: true });
+    await d.up();
+    await expect(count(page)).toHaveText('Card 2 of 12');
+    const moves = await page.evaluate(() => (window as unknown as { moves: boolean[] }).moves);
+    expect(moves.length).toBeGreaterThan(3);
+    expect(moves).not.toContain(false);
+    await page.getByRole('button', { name: 'Previous card' }).tap();
+    await expect(count(page)).toHaveText('Card 1 of 12');
+  });
 });
 
 test('the last two cards are the foils, each in its own finish; the first ten have none', async ({

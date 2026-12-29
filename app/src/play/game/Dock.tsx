@@ -11,8 +11,10 @@
  * only, board.md PD-9): the same list the bar shows (`moves.ts`). In a passing preview they are
  * words, since it takes no pointer; in one that stays they are buttons.
  *
- * One that stays can be made bigger by its corners (owner, 2026-12-27; dockSize.ts), or by a button in
- * its title bar, and everything under that bar scrolls as one.
+ * Both can be made bigger by their corners (owner, 2026-12-27 and 28; dockSize.ts): a passing one stays
+ * from then on. One that stays has a button for it too. All of a card's text scrolls as one: with the
+ * mouse on the card or on its preview the wheel scrolls it (dockPointer.ts), and an arrow at the foot
+ * says that there is more.
  */
 import {
   useEffect,
@@ -27,7 +29,8 @@ import { CardFace } from '../../art/index.ts';
 import { Icon } from '../../art/Icon.tsx';
 import { SCRIPTED } from '../../cards/scripts.ts';
 import type { Rect } from '../board/layout.ts';
-import { CORNERS, fill, placed, pulled, type Corner } from './dockSize.ts';
+import { moves as dockMoves } from './dockPointer.ts';
+import { CORNERS, fill, placed, savedSize, saveSize, type Corner } from './dockSize.ts';
 import type { CardMove } from './moves.ts';
 import { SectionButton } from '../rail/Rail.tsx';
 import { num } from './text.ts';
@@ -252,8 +255,8 @@ export function DockBody({
   );
 }
 
-/** The size the player last gave it: the next card opens at it. */
-let lastSize: { w: number; h: number } | null = null;
+/** The size the player last gave it: every card opens at it. */
+let lastSize = savedSize();
 
 export function CardDock({
   g,
@@ -261,6 +264,8 @@ export function CardDock({
   pinned,
   rect,
   onClose,
+  onKeep,
+  corners,
   wantFocus = false,
   onFocused,
   moves = [],
@@ -283,6 +288,10 @@ export function CardDock({
   /** Where the preview docks: its place in the rail (layout.ts `dock`). */
   rect: Rect;
   onClose: () => void;
+  /** A passing preview was pulled by a corner: it stays. */
+  onKeep: () => void;
+  /** It can be pulled now (not while the pointer is after something on the board). */
+  corners: boolean;
   /** The keyboard asked for the preview (I, Enter on a card): focus moves into it, once. */
   wantFocus?: boolean;
   onFocused?: () => void;
@@ -296,10 +305,11 @@ export function CardDock({
   const page = g.L.mat?.page ?? { x: 0, y: 0, w: g.L.W, h: g.L.H };
   const key = `${g.ctl.focusDecision} ${page.w} ${page.h}`;
   const [own, setOwn] = useState<{ key: string; box: Rect } | null>(null);
+  // (In the side panel a passing one keeps to its place there, so that it never covers the board.)
   const box =
-    !pinned || minimized
+    minimized || (section && !pinned)
       ? null
-      : own?.key === key
+      : pinned && own?.key === key
         ? own.box
         : lastSize && placed(lastSize, rect, page);
   const resize = (to: Rect | null) => {
@@ -315,15 +325,30 @@ export function CardDock({
     onFocused?.();
   });
   useLayoutEffect(() => {
+    if (scroller.current) scroller.current.scrollTop = 0;
+  }, [handle]);
+  useLayoutEffect(() => {
     const el = ref.current;
     const inner = scroller.current;
-    if (!el || !inner || !section || minimized || box) return;
-    const measure = () =>
-      section.onWant(Math.ceil(inner.scrollHeight + el.offsetHeight - inner.clientHeight));
+    if (!el || !inner) return;
+    const more = () =>
+      el.toggleAttribute(
+        'data-more',
+        inner.scrollHeight - inner.clientHeight - inner.scrollTop > 2,
+      );
+    const measure = () => {
+      more();
+      if (section && !minimized && !box)
+        section.onWant(Math.ceil(inner.scrollHeight + el.offsetHeight - inner.clientHeight));
+    };
     measure();
     const ro = new ResizeObserver(measure);
     for (const x of [el, ...inner.children]) ro.observe(x);
-    return () => ro.disconnect();
+    inner.addEventListener('scroll', more);
+    return () => {
+      ro.disconnect();
+      inner.removeEventListener('scroll', more);
+    };
   });
   if (!c?.card) return null;
   const card = c.card;
@@ -339,12 +364,18 @@ export function CardDock({
       // As tall as the card's text needs, up to its place's height: a short card covers less.
       style={
         box
-          ? { left: box.x, top: box.y, width: box.w, height: box.h }
+          ? {
+              left: box.x,
+              top: box.y,
+              width: box.w,
+              // (A passing one is no taller than its text, so it covers less.)
+              [pinned ? 'height' : 'maxHeight']: box.h,
+            }
           : { left: rect.x, top: rect.y, width: rect.w, maxHeight: rect.h }
       }
       tabIndex={-1}
       // Passing (hover, focus): never a Tab stop (M3-30), nothing focusable inside, and
-      // (pointer-events: none) it never takes a click from what is under it; Game.tsx keeps it open
+      // (pointer-events: none, but for its corners) it never takes a click from what is under it; Game.tsx keeps it open
       // while the pointer is inside its box (WCAG 1.4.13 hoverable, M10 W5-1). Kept (the card was
       // clicked): a non-modal dialog; the card's text is its description, so it is read on open.
       {...(pinned
@@ -379,7 +410,10 @@ export function CardDock({
               className="dock-btn"
               aria-label={box ? 'Normal size' : 'Larger'}
               title={box ? 'Normal size' : 'Larger'}
-              onClick={() => resize(box ? null : placed({ w: 720, h: 600 }, rect, page, page.h))}
+              onClick={() => {
+                resize(box ? null : placed({ w: 720, h: 600 }, rect, page, page.h));
+                saveSize(lastSize);
+              }}
             >
               <Icon name="corners" size={16} />
             </button>
@@ -413,8 +447,11 @@ export function CardDock({
           dock={ref}
         />
       </div>
+      <span className="dock-more" aria-hidden="true">
+        <Icon name="right" size={14} />
+      </span>
       {/* (For a pointer only: the button in the title bar does it for the keys.) */}
-      {pinned &&
+      {(pinned || corners) &&
         !minimized &&
         CORNERS.map((corner) => (
           <div
@@ -432,9 +469,14 @@ export function CardDock({
               const p = pull.current;
               if (p?.corner !== corner) return;
               const [dx, dy] = [e.clientX - p.x, e.clientY - p.y];
-              if (dx || dy) resize(pulled(p.from, corner, dx, dy, page));
+              if (!dockMoves || (!dx && !dy)) return;
+              if (!pinned) onKeep();
+              resize(dockMoves.pulled(p.from, corner, dx, dy, page));
             }}
-            onLostPointerCapture={() => (pull.current = null)}
+            onLostPointerCapture={() => {
+              pull.current = null;
+              saveSize(lastSize);
+            }}
           />
         ))}
     </div>

@@ -1882,6 +1882,27 @@ body:has(.play) {
 .dock-scroll:focus {
   outline: none;
 }
+/* There is more text below (Dock.tsx): an arrow over the last line, which fades. */
+.dock-more {
+  display: none;
+  position: absolute;
+  inset: auto 0 5px;
+  z-index: 1;
+  width: 32px;
+  height: 20px;
+  margin: 0 auto;
+  place-items: center;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 10px;
+  background: var(--color-surface-3);
+  pointer-events: none;
+}
+.dock-more svg {
+  transform: rotate(90deg);
+}
+.dock[data-more] .dock-more {
+  display: grid;
+}
 /* The corners it is made bigger by: 44 px for a finger, half of it outside the box. */
 .dock-corner {
   position: absolute;
@@ -1889,6 +1910,11 @@ body:has(.play) {
   width: 44px;
   height: 44px;
   touch-action: none;
+  pointer-events: auto;
+}
+/* (Less of one that passes, which lies over what can be clicked: dockPointer.ts.) */
+.dock:not(.pinned) .dock-corner {
+  clip-path: inset(8px);
 }
 .dock-corner.nw {
   left: -22px;
@@ -2034,6 +2060,13 @@ body:has(.play) {
 .dock-moves-h {
   color: var(--color-text-muted);
   font-weight: var(--weight-semibold);
+}
+/* (An ability's words can be longer than the detail is wide.) */
+.btn.dock-move {
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  text-align: left;
 }
 span.dock-move {
   padding: 2px 8px;
@@ -2347,15 +2380,10 @@ span.dock-move[data-off] {
   color: var(--color-on-warning);
 }
 
-/* The kept preview scrolls, with a shadow at its foot that shows there is more (M3-29). */
+/* The kept preview scrolls by itself (M3-29). */
 .dock.pinned .dock-scroll {
   overflow: hidden auto;
   overscroll-behavior: contain;
-  background:
-    linear-gradient(transparent, var(--color-surface-2) 70%) center bottom / 100% 32px no-repeat
-      local,
-    radial-gradient(farthest-side at 50% 100%, var(--c-black-55), transparent) center bottom / 100%
-      12px no-repeat scroll;
 }
 .btn.hide-hand,
 #hide-hand {
@@ -2963,22 +2991,15 @@ span.dock-move[data-off] {
   border-bottom: 1px solid var(--color-line);
   border-radius: var(--radius-4) var(--radius-4) 0 0;
 }
-/* A passing preview takes no pointer, so it cannot scroll: text past its box fades out instead of
-   stopping mid-line. Click the card and the preview stays, with text that scrolls. */
-.dock:not(.pinned) {
-  overflow: hidden;
-}
-.dock:not(.pinned)::after {
+/* Text past the detail's box fades out instead of stopping mid-line, under the arrow. */
+.dock[data-more]::after {
   content: '';
   position: absolute;
   inset: auto 0 0;
-  height: 28px;
+  height: 44px;
   border-radius: 0 0 var(--radius-4) var(--radius-4);
-  background: linear-gradient(transparent, var(--color-surface-2));
+  background: linear-gradient(transparent, var(--color-surface-2) 55%);
   pointer-events: none;
-}
-.dock:not(.pinned) .dock-text {
-  padding-bottom: 28px;
 }
 .dock-bar .dock-btn {
   display: inline-grid;
