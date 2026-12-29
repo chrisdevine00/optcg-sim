@@ -1,35 +1,34 @@
-/**
- * The size a player gives the card detail by pulling a corner (owner, 2026-12-27). The corner across
- * from the one that is pulled stays where it is, and the box stays in the window.
- */
+/** The size a player gives the card detail by pulling a corner (owner, 2026-12-27; dockMoves.ts). */
 import type { Rect } from '../board/layout.ts';
 
 export const CORNERS = ['nw', 'ne', 'sw', 'se'] as const;
 export type Corner = (typeof CORNERS)[number];
 
-const MIN = { w: 240, h: 160 };
-const EDGE = 4;
+export const MIN = { w: 240, h: 160 };
+export const EDGE = 4;
 const RATIO = 88 / 63;
 /** The title bar and the space round the scan. */
 const CHROME = 56;
-const between = (lo: number, x: number, hi: number) => Math.round(Math.max(lo, Math.min(x, hi)));
+export const between = (lo: number, x: number, hi: number) =>
+  Math.round(Math.max(lo, Math.min(x, hi)));
 
-export function pulled(r: Rect, corner: Corner, dx: number, dy: number, page: Rect): Rect {
-  const west = corner.endsWith('w');
-  const north = corner.startsWith('n');
-  const right = r.x + r.w;
-  const foot = r.y + r.h;
-  const w = between(
-    MIN.w,
-    west ? r.w - dx : r.w + dx,
-    west ? right - page.x - EDGE : page.x + page.w - EDGE - r.x,
-  );
-  const h = between(
-    MIN.h,
-    north ? r.h - dy : r.h + dy,
-    north ? foot - page.y - EDGE : page.y + page.h - EDGE - r.y,
-  );
-  return { x: west ? right - w : r.x, y: north ? foot - h : r.y, w, h };
+const KEY = 'optcg.detail.v1';
+/** The size kept in this browser, or null: the usual one. */
+export function savedSize(): { w: number; h: number } | null {
+  try {
+    const s = JSON.parse(window.localStorage.getItem(KEY)!);
+    return s.w > 0 && s.h > 0 ? { w: s.w, h: s.h } : null;
+  } catch {
+    return null;
+  }
+}
+export function saveSize(s: { w: number; h: number } | null) {
+  try {
+    if (s) window.localStorage.setItem(KEY, JSON.stringify(s));
+    else window.localStorage.removeItem(KEY);
+  } catch {
+    // Storage blocked: it lasts for this page only.
+  }
 }
 
 /** A box of that size at the end of the window its usual `place` is at, at most `maxH` high. */

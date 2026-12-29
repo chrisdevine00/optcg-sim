@@ -31,27 +31,32 @@ async function playAndAim(page: Page) {
   await expect(page.locator('#confirm-attack')).toBeVisible();
 }
 
-test('by default the mat fills the screen, and a card is played and an attack declared by taps', async ({
-  page,
-}) => {
-  // As an iPad reports it: Playwright's WebKit emulates touch but answers 0 here.
-  await page.addInitScript(() =>
-    Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5 }),
-  );
-  await startGame(page, LATE);
-  await expect(page.locator('.mat-bar').getByTestId('end-turn')).toBeVisible();
-  await expect(page.locator('.small-screen')).toHaveCount(0);
-  const size = await page.evaluate(() => ({
-    x: 0,
-    y: 0,
-    width: window.innerWidth,
-    height: window.innerHeight,
-  }));
-  expect(await box(page.locator('.board'))).toEqual(size);
-  const rail = await box(page.locator('.rail'));
-  expect(Math.max(rail.width, rail.height)).toBeLessThanOrEqual(1);
-  await playAndAim(page);
-  expect(inside(await box(page.locator('#confirm-attack')), size)).toBe(true);
+test.describe('on a first visit', () => {
+  // Nothing stored: the project's settings would turn playmat mode off (playwright.config.ts).
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('by default the mat fills the screen, and a card is played and an attack declared by taps', async ({
+    page,
+  }) => {
+    // As an iPad reports it: Playwright's WebKit emulates touch but answers 0 here.
+    await page.addInitScript(() =>
+      Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5 }),
+    );
+    await startGame(page, LATE);
+    await expect(page.locator('.mat-bar').getByTestId('end-turn')).toBeVisible();
+    await expect(page.locator('.small-screen')).toHaveCount(0);
+    const size = await page.evaluate(() => ({
+      x: 0,
+      y: 0,
+      width: window.innerWidth,
+      height: window.innerHeight,
+    }));
+    expect(await box(page.locator('.board'))).toEqual(size);
+    const rail = await box(page.locator('.rail'));
+    expect(Math.max(rail.width, rail.height)).toBeLessThanOrEqual(1);
+    await playAndAim(page);
+    expect(inside(await box(page.locator('#confirm-attack')), size)).toBe(true);
+  });
 });
 
 test('with the side panel the board loads, fits, and a card is played and an attack declared by taps', async ({
