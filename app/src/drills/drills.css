@@ -7,27 +7,55 @@
   max-width: 1000px;
   margin: 0 auto;
 }
-.drill h1:focus,
-.drills h1:focus {
-  outline: none;
+.drill .btn {
+  min-height: 48px;
+  padding-inline: 20px;
+  border-radius: var(--radius-3);
 }
-.drill h1:focus-visible,
-.drills h1:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 4px;
+/* One question, nobody's side: it stands in the middle, with what leads elsewhere at its foot. */
+.drill.floor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  max-width: none;
+  padding: 20px clamp(16px, 4vw, 48px) 8px;
+  text-align: center;
 }
+.drill.floor > p {
+  margin: 8px 0 0;
+}
+.drill-ask {
+  margin: auto 0 0;
+  font: var(--weight-semibold) clamp(24px, 3.4vw, 40px) / 1.2 var(--font-ui);
+  letter-spacing: 0;
+  text-transform: none;
+  text-wrap: balance;
+}
+.drill-seat {
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+}
+.drill-seat b {
+  color: var(--color-text);
+}
+/* The hand, as big as the window allows: five in a row, or three over two. */
 .drill-hand {
-  list-style: none;
+  --card-w: min(200px, (100vw - 160px) / 5, (100dvh - 330px) * 63 / 88);
+  --card-h: calc(var(--card-w) * 88 / 63);
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  justify-content: center;
+  gap: 16px;
+  margin: 28px 0;
   padding: 0;
-  margin: var(--space-4) 0;
+  list-style: none;
 }
 .drill-card {
-  width: 140px;
-  aspect-ratio: 600 / 838;
   position: relative;
+  width: var(--card-w);
+  height: var(--card-h);
 }
 .drill-card .face {
   position: absolute;
@@ -35,70 +63,153 @@
 }
 .drill-answers {
   display: flex;
-  gap: var(--space-4);
-  margin: var(--space-4) 0;
+  justify-content: center;
+  gap: 16px;
 }
-.drill-answer {
-  min-width: 140px;
-  min-height: 48px;
+.drill .drill-answer {
+  min-width: 150px;
+  min-height: 56px;
+  font-size: var(--text-xl);
 }
+@media (max-aspect-ratio: 1/1) and (max-width: 640px) {
+  .drill-hand {
+    --card-w: min(140px, (100vw - 60px) / 3, (100dvh - 290px) / 2 * 63 / 88);
+    gap: 10px 12px;
+    margin: 16px 0;
+  }
+  .drill .drill-answer {
+    flex: 1;
+    min-width: 0;
+  }
+  .drill-answers {
+    align-self: stretch;
+    gap: 12px;
+  }
+}
+/* Lines to choose from are rows, as in every list: the chosen one has the bar and the tint. */
 .drill-lines {
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-2);
-  padding: var(--space-3) var(--space-4);
   display: grid;
-  gap: var(--space-2);
+  gap: 4px;
+  width: min(100%, 680px);
+  min-width: 0;
+  margin: 24px 0;
+  padding: 0;
+  border: 0;
+  text-align: left;
 }
 .drill-line {
-  display: flex;
-  gap: var(--space-3);
-  align-items: flex-start;
-  min-height: 24px;
-  line-height: var(--leading-md);
-}
-.drill-bar {
-  display: grid;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
-}
-.drill-slot .drill-bar {
-  margin-top: var(--space-2);
-}
-.drill-bar-head {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
+  min-height: 56px;
+  padding: 10px 16px 10px 20px;
+  border-radius: 10px;
+  font-size: var(--text-lg);
+  line-height: 1.35;
+  cursor: pointer;
 }
-.drill-bar-actions {
+.drill-line input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.drill-line::before {
+  content: '';
+  position: absolute;
+  inset: 10px auto 10px 0;
+  width: 5px;
+  border-radius: 3px;
+  background: var(--color-line-strong);
+}
+.drill-line:has(input:checked) {
+  background: color-mix(in srgb, var(--color-accent) 24%, var(--color-surface-1));
+}
+.drill-line:has(input:checked)::before {
+  background: var(--color-accent);
+}
+.drill-line:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .drill-line:hover:not(:has(input:checked)) {
+    background: var(--color-surface-3);
+  }
+}
+.drill-foot {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(40px, 1fr) auto;
+  align-items: center;
+  gap: 0 20px;
+  align-self: stretch;
+  margin-top: auto;
+  padding-top: 16px;
+  text-align: left;
+}
+.drill-foot > .drill-progress {
+  grid-column: 1 / -1;
+}
+.drill-foot .g-pips {
+  max-width: 400px;
+}
+.drill-progress {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-}
-.drill-progress,
-.drill-prompt {
+  gap: 4px 20px;
   margin: 0;
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-}
-.drill-header {
   color: var(--color-text-muted);
 }
-.drill-timer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
+@media (max-width: 560px) {
+  .drill-foot .g-foot {
+    gap: 12px;
+  }
+  .drill-foot .g-foot button {
+    font-size: var(--text-sm);
+  }
 }
-.drill-timer-pick {
+/* On a phone the clock is words in the same line as what is known, so that both fit above the links. */
+.guide:is(.phone, .line) .drill-clock {
+  display: inline;
+}
+.guide:is(.phone, .line) .drill-timer-bar {
+  display: none;
+}
+.guide:is(.phone, .line) .drill-clock:has(+ .drill-header)::after {
+  content: ' · ';
+}
+/* On a phone the opened guide gives the time allowed the whole width, under the answer's button. */
+.guide.phone .g-step.open:has(.drill-time) .g-text {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+.guide.phone .g-step.open:has(.drill-time) .g-actions {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  z-index: 1;
+}
+.guide.phone .g-step.open:has(.g-actions .btn):has(.drill-time) :is(.g-title, .g-prompt, .g-fact) {
+  margin-right: 132px;
+}
+/* No keyboard, no keys. */
+@media (hover: none) {
+  .drill kbd,
+  .guide kbd {
+    display: none;
+  }
+}
+/* The clock and the time allowed: in the guide, and at a page's foot. */
+.drill-clock {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-}
-.drill-timer-pick .input {
-  width: auto;
-  min-height: 28px;
+  gap: 10px;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
 }
 .drill-timer-bar {
   width: 96px;
@@ -110,10 +221,55 @@
 .drill-timer-fill {
   display: block;
   height: 100%;
-  background: var(--color-accent-text);
+  background: var(--color-text);
 }
 .drill-timer-fill.over {
   background: var(--color-warning-text);
+}
+.drill-time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.drill-time label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text);
+}
+.drill-time .input {
+  width: auto;
+  min-height: 44px;
+  border-radius: var(--radius-3);
+}
+.drill-time .btn {
+  font: italic var(--weight-display) var(--text-lg) / 1 var(--font-display);
+  text-transform: uppercase;
+  min-height: 44px;
+  border-radius: var(--radius-3);
+}
+.drill-time p {
+  flex-basis: 100%;
+  margin: 0;
+}
+/* Over the page until it is closed, so that nothing on it moves. */
+.drill-more {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 100%;
+  display: grid;
+  gap: 8px;
+  width: min(100%, 460px);
+  padding: 16px;
+  border-radius: var(--radius-4);
+  background: var(--color-surface-2);
+  box-shadow: 0 18px 40px var(--c-black-60);
+  color: var(--color-text-muted);
+}
+.drill-more > p {
+  margin: 0;
 }
 /* The answer's word, as the verdict beside the mat (guide/guide.css). */
 .drill-right,
@@ -150,8 +306,43 @@
   margin: 0 0 var(--space-1);
   font-size: var(--text-lg);
 }
-.drill-next {
-  margin-top: var(--space-6);
+/* The way on stays in sight under a long answer. */
+.drill .drill-next {
+  position: sticky;
+  bottom: 0;
+  margin: var(--space-4) 0 0;
+  padding: 12px 0;
+  background: var(--color-mat);
+}
+.drill-next .btn.primary {
+  min-width: 150px;
+  min-height: 56px;
+  font-size: var(--text-xl);
+}
+/* The answer reads down: what it was, why, and the next time. */
+.drill .ex .why-claim {
+  margin: 20px 0 8px;
+  font: italic var(--weight-display) 26px/1.15 var(--font-display);
+}
+.drill .ex {
+  max-width: 720px;
+  font-size: var(--text-md);
+  line-height: 1.55;
+}
+/* What the answer rests on is words here, not boxes round words. */
+.drill .ex .chip.outline {
+  max-width: 100%;
+  height: auto;
+  font-size: var(--text-md);
+  line-height: inherit;
+  white-space: normal;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+}
+.drill .ex a {
+  color: var(--color-text);
 }
 .drill-scrim {
   position: fixed;
@@ -164,10 +355,17 @@
 .drill-dialog {
   background: var(--color-surface-1, var(--color-bg));
   color: var(--color-text);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-3);
+  border-radius: var(--radius-4);
   padding: var(--space-6);
   max-width: 420px;
+  box-shadow: 0 18px 40px var(--c-black-60);
+}
+.drill-dialog .btn + .btn {
+  margin-left: 8px;
+}
+.drill-dialog .btn {
+  min-height: 48px;
+  border-radius: var(--radius-3);
 }
 @media (prefers-reduced-motion: no-preference) {
   .drill-timer-fill {
@@ -188,9 +386,6 @@
 .drill-card-btn:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 3px;
-}
-.drill-read-hint {
-  margin: var(--space-2) 0 0;
 }
 .drill-root:has(> .fo) {
   min-height: 100dvh;

@@ -306,6 +306,7 @@ export function Step({
   label,
   title,
   titleId,
+  titleTestId,
   textId,
   textRef,
   pips,
@@ -327,6 +328,7 @@ export function Step({
   label: string;
   title: string;
   titleId: string;
+  titleTestId?: string;
   textId: string;
   textRef: RefObject<HTMLDivElement | null>;
   /** The steps, and the one in hand. */
@@ -375,16 +377,7 @@ export function Step({
       aria-label={label}
       {...attrs}
     >
-      <ol className="g-pips" aria-hidden="true">
-        {Array.from({ length: pips.n }, (_, i) => (
-          <li
-            key={i}
-            data-state={
-              i < pips.at || (i === pips.at && pips.done) ? 'done' : i === pips.at ? 'now' : 'todo'
-            }
-          />
-        ))}
-      </ol>
+      <Pips {...pips} />
       <div
         id={textId}
         className="g-text"
@@ -393,7 +386,7 @@ export function Step({
         role="group"
         aria-labelledby={titleId}
       >
-        <h2 id={titleId} className={shown ? 'g-title' : 'sr-only'}>
+        <h2 id={titleId} className={shown ? 'g-title' : 'sr-only'} data-testid={titleTestId}>
           {title}
         </h2>
         {verdict ? (
@@ -449,6 +442,19 @@ export function Step({
     </section>
   );
 }
+
+/** The steps as short bars: green done, white the one in hand. Ten or more are a count on a phone. */
+export const Pips = ({ n, at, done = false }: { n: number; at: number; done?: boolean }) => (
+  <ol
+    className={n >= 10 ? 'g-pips many' : 'g-pips'}
+    data-count={`${at + 1} of ${n}`}
+    aria-hidden="true"
+  >
+    {Array.from({ length: n }, (_, i) => (
+      <li key={i} data-state={i < at || (i === at && done) ? 'done' : i === at ? 'now' : 'todo'} />
+    ))}
+  </ol>
+);
 
 /** "5000 < 7000": yours, then theirs. */
 const Numbers = ({ mine, theirs }: { mine: number; theirs: number }) => (

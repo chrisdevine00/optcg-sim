@@ -7,7 +7,7 @@
 
 ## Where everything stands (2026-12-29)
 
-**Live:** the new home and menu, the 42 starter deck choices, the touch and card detail fixes, the update job's fix. **In this pull request:** the training redesign and the design system's `DESIGN.md`.
+**Live:** the new home and menu, the 42 starter deck choices, the touch and card detail fixes, the update job's fix. the training redesign and `DESIGN.md` (pull request 28).
 
 **Branches and working copies, tidied (owner, 2026-12-28: "reconcile all the sessions and branches").** Every branch whose commits are all in `main` was removed, here and on GitHub, with the old working copies. To bring one back, on the owner's Mac:
 - `.git/branches-before-cleanup-2026-12-28.txt` and `.git/remote-branches-before-cleanup-2026-12-28.txt`: each branch and its commit.
@@ -21,7 +21,15 @@
 - [ ] A try on a real iPhone and iPad: home, starter decks, training, quick taps after a drag.
 - [ ] Whether they like the home's motion (d1c2edaa).
 
-## Training on the home's stage (2026-12-29, in the pull request of `claude/training-stage`)
+## Drills, during a run (2026-12-29, on `claude/training-drills`, not pushed)
+
+The three board drills have the lessons' guide; the hand (mulligan), the list of lines, the answer and "Leave drill?" have the same look (DECISIONS 2026-12-29). The mat is unchanged. A new test in `m9-drills` checks, for all four drills at four phone and two iPad sizes, that nothing in a drill's guide runs past its edge or lies on another control, timed, open and closed.
+
+**Checked:** types, lint, build and sizes (first load 88.2 KB of 100, Play 220.8 of 227); the app's unit tests (2,112); the browser tests at 720p for drills, training, Progress, the main deck, the training settings, the playmat's default and the audit (165). Looked at in Safari's engine at desktop, iPad both ways and iPhone sizes, first items only; all 20 lethal items of one run measured at three phone sizes.
+
+**Not checked:** a real iPhone or iPad, VoiceOver, the 1080p browser run, the reference pictures (they are taken on GitHub; `09-drill-mulligan` changes on purpose and must be made again).
+
+## Training on the home's stage (2026-12-29, merged as pull request 28)
 
 Learn, drills, the tutorial's end and Progress have the look and the motion of the new home: a card, a question and one Play; lists beside the card; "Nice!" or "Not yet" with the two powers; one ending for everything, with the next thing one press away (DECISIONS 2026-12-28). Design: `docs/superpowers/specs/2026-12-28-training-stage-design.md`. The stage is `app/src/stage/`; the guide beside the mat is `app/src/guide/`. The mat is unchanged.
 

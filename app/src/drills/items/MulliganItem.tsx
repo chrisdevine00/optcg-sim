@@ -7,9 +7,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { Card } from '@optcg/cards';
 import { CardFace, cardLabel } from '../../art/index.ts';
 import type { MulliganItem as Item } from '../types.ts';
-import type { ItemTimer } from '../timer.ts';
-import { ItemBar } from '../ItemBar.tsx';
-import type { DrillAi } from '../load.ts';
+import { ItemFoot, type BarProps } from '../ItemBar.tsx';
 
 // The inspector opens only when a card is pressed, so the drill does not carry it.
 const Inspector = lazy(() =>
@@ -22,30 +20,12 @@ export const handWords = (item: Item, cards: ReadonlyMap<string, Card>): string 
 export function MulliganItemScreen({
   item,
   cards,
-  index,
-  total,
-  note,
-  timer,
-  factor,
-  onFactor,
   onAnswer,
-  onShow,
-  onSkip,
-  onLeave,
-}: {
-  ai: DrillAi;
+  ...bar
+}: BarProps & {
   item: Item;
   cards: ReadonlyMap<string, Card>;
-  index: number;
-  total: number;
-  note: string | null;
-  timer: ItemTimer;
-  factor: number | null;
-  onFactor?: ((f: number | null) => void) | undefined;
   onAnswer(redraw: boolean): void;
-  onShow(): void;
-  onSkip(): void;
-  onLeave(): void;
 }) {
   const head = useRef<HTMLHeadingElement>(null);
   /** The hand's one Tab stop: the card last focused in this item, the first card at the start. */
@@ -69,8 +49,8 @@ export function MulliganItemScreen({
   const theirs = item.theirs ? cards.get(item.theirs) : undefined;
   const seat = item.first ? 'You go first' : 'You go second';
   return (
-    <main className="page page-full drill" id="main" aria-labelledby="page-title">
-      <h1 id="page-title" tabIndex={-1} ref={head}>
+    <main className="page page-full drill floor" id="main" aria-labelledby="page-title">
+      <h1 id="page-title" className="drill-ask" tabIndex={-1} ref={head}>
         Keep or redraw?{' '}
         <span className="sr-only">
           {seat}. Your hand: {handWords(item, cards)}.
@@ -78,10 +58,7 @@ export function MulliganItemScreen({
       </h1>
       <p className="drill-seat">
         <b>{seat}</b> with {mine?.name ?? item.mine}
-        {theirs ? `, against ${theirs.name}` : ''}.
-      </p>
-      <p className="subtle drill-read-hint">
-        Press a card to read it. The arrow keys move between cards.
+        {theirs ? `, against ${theirs.name}` : ''}
       </p>
       <ul className="drill-hand" aria-label="Your hand">
         {item.hand.map((id, i) => {
@@ -153,17 +130,10 @@ export function MulliganItemScreen({
           />
         </Suspense>
       )}
-      <ItemBar
+      <ItemFoot
         drill="mulligan"
-        index={index}
-        total={total}
-        note={note}
-        timer={timer}
-        factor={factor}
-        onFactor={onFactor}
-        onShow={onShow}
-        onSkip={onSkip}
-        onLeave={onLeave}
+        {...bar}
+        more={<p>Press a card to read it. The arrow keys move between cards.</p>}
       />
     </main>
   );

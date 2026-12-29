@@ -98,7 +98,7 @@ test('lethal: the board, "No lethal", the answer with the line or the bound, sum
   await page.goto('drills/lethal/run?source=bank&count=5&sid=e2e-l1');
   const noLethal = page.getByRole('button', { name: /^No lethal/ });
   await expect(noLethal).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText('Find lethal, or declare none.')).toBeVisible();
+  await expect(page.getByText('Find lethal, or none.')).toBeVisible();
   // The header counts their hand and names no card.
   await expect(page.getByTestId('drill-slot')).toContainText(
     /cards? in their hand, up to \+\d+ each|no cards in their hand/,
@@ -190,3 +190,69 @@ test('the DON!! board: Submit turn is judged by the ledger', async ({ page }) =>
     ).toBeVisible({ timeout: 2000 });
   }).toPass({ timeout: 60_000 });
 });
+
+for (const [size, viewport] of [
+  ['a small iPhone', { width: 375, height: 667 }],
+  ['an iPhone', { width: 402, height: 714 }],
+  ['an iPhone, full screen', { width: 402, height: 874 }],
+  ['the narrowest phone', { width: 360, height: 740 }],
+  ['an iPad upright', { width: 834, height: 1107 }],
+  ['an iPad sideways', { width: 1194, height: 790 }],
+] as const)
+  test.describe(size, () => {
+    test.use({ viewport, hasTouch: true, isMobile: true });
+    for (const drill of ['counter', 'lethal', 'don', 'mulligan'] as const)
+      test(`${drill}: nothing in the guide runs past its edge, timed, open or closed`, async ({
+        page,
+      }, info) => {
+        test.skip(info.project.name !== '720p', 'sets its own sizes: one run is enough');
+        await page.goto(`drills/${drill}/run?source=bank&count=10&timer=1000&sid=e2e-edge`);
+        const board = drill !== 'mulligan';
+        const root = page.locator(board ? '.guide' : '.drill.floor');
+        await expect(root).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByTestId('drill-timer')).toBeVisible();
+        /** What sticks out of the guide (the page, for a hand), or lies on another of its controls. */
+        const out = () =>
+          root.evaluate((el) => {
+            const edge = el.getBoundingClientRect();
+            const seen = [...el.querySelectorAll<HTMLElement>('button, select, p, span, .g-prompt')]
+              .filter((e) => !e.closest('.sr-only, .drill-card') && e.checkVisibility())
+              .map((e) => ({ e, r: e.getBoundingClientRect() }))
+              .filter(({ r }) => r.width > 1 && r.height > 1);
+            const name = (e: HTMLElement) => (e.textContent ?? '').trim().slice(0, 30);
+            const bad = seen
+              .filter(
+                ({ r }) =>
+                  r.left < edge.left - 1 ||
+                  r.right > edge.right + 1 ||
+                  r.bottom > Math.min(edge.bottom, window.innerHeight) + 1,
+              )
+              .map(({ e }) => `past the edge: ${name(e)}`);
+            const links = seen.filter(({ e }) => e.matches('button, select'));
+            for (const [i, a] of links.entries())
+              for (const b of links.slice(i + 1))
+                if (
+                  !a.e.closest('.drill-more') === !b.e.closest('.drill-more') &&
+                  Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 1 &&
+                  Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 1
+                )
+                  bad.push(`on each other: ${name(a.e)}, ${name(b.e)}`);
+            if (document.documentElement.scrollWidth > window.innerWidth)
+              bad.push('scrolls sideways');
+            return bad;
+          });
+        await expect.poll(out).toEqual([]);
+        await page.getByRole('button', { name: 'Look closer' }).click();
+        await expect(page.getByLabel('Time allowed')).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+        await expect.poll(out).toEqual([]);
+        await page.getByRole('button', { name: 'Close', exact: true }).click();
+        await expect(page.getByLabel('Time allowed')).toHaveCount(0);
+        // The next item starts closed, whatever was open on this one.
+        await page.getByRole('button', { name: 'Look closer' }).click();
+        await page.getByRole('button', { name: 'Skip' }).click();
+        await expect(page.getByTestId('drill-progress')).toContainText('Item 2 of 10');
+        await expect(page.getByRole('button', { name: 'Look closer' })).toBeVisible();
+        await expect.poll(out).toEqual([]);
+      });
+  });

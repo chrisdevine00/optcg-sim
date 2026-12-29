@@ -5,35 +5,20 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { DonItem } from '../types.ts';
-import type { ItemTimer } from '../timer.ts';
-import { ItemBar } from '../ItemBar.tsx';
+import { ItemFoot, type BarProps } from '../ItemBar.tsx';
 
 export function ChooseLineScreen({
   item,
-  index,
-  total,
-  note,
-  timer,
-  factor,
-  onFactor,
+  mine,
   onSubmit,
   onBoard,
-  onShow,
-  onSkip,
-  onLeave,
-}: {
+  ...bar
+}: BarProps & {
   item: DonItem;
-  index: number;
-  total: number;
-  note: string | null;
-  timer: ItemTimer;
-  factor: number | null;
-  onFactor?: ((f: number | null) => void) | undefined;
+  /** Your Leader's name. */
+  mine: string;
   onSubmit(lineId: string): void;
   onBoard(): void;
-  onShow(): void;
-  onSkip(): void;
-  onLeave(): void;
 }) {
   const [picked, setPicked] = useState<string | null>(null);
   const head = useRef<HTMLHeadingElement>(null);
@@ -41,16 +26,15 @@ export function ChooseLineScreen({
     head.current?.focus();
   }, [item.id]);
   return (
-    <main className="page page-full drill" id="main" aria-labelledby="page-title">
-      <h1 id="page-title" tabIndex={-1} ref={head}>
-        Which line spends your DON!! best?
+    <main className="page page-full drill floor" id="main" aria-labelledby="page-title">
+      <h1 id="page-title" className="drill-ask" tabIndex={-1} ref={head}>
+        Which line leaves the least DON!! unused?
       </h1>
       <p className="drill-seat">
-        Your turn {item.scenario.turn} with {item.mine}. Pick one; the fewest DON!! left unused is
-        right.
+        Turn {item.scenario.turn}, with {mine}
       </p>
       <fieldset className="drill-lines">
-        <legend>Lines for this turn</legend>
+        <legend className="sr-only">Lines for this turn</legend>
         {item.lines.map((l) => (
           <label key={l.id} className="drill-line">
             <input
@@ -67,29 +51,17 @@ export function ChooseLineScreen({
       <div className="drill-answers">
         <button
           type="button"
-          className="btn drill-answer"
+          className="btn primary drill-answer"
           disabled={picked === null}
           onClick={() => picked && onSubmit(picked)}
         >
           Submit line
         </button>
-      </div>
-      <ItemBar
-        drill="don"
-        index={index}
-        total={total}
-        note={note}
-        timer={timer}
-        factor={factor}
-        onFactor={onFactor}
-        onShow={onShow}
-        onSkip={onSkip}
-        onLeave={onLeave}
-      >
-        <button type="button" className="btn small" onClick={onBoard}>
-          Play it on the board
+        <button type="button" className="btn drill-answer" onClick={onBoard}>
+          Play it
         </button>
-      </ItemBar>
+      </div>
+      <ItemFoot drill="don" {...bar} />
     </main>
   );
 }

@@ -18,6 +18,8 @@ here and released as patch versions.
   When you finish, the next lesson is one press away.
 - A lesson tells you at a glance how it went: "Nice!" or "Not yet", with the two powers that met.
   Instructions are shorter; "Look closer" has the rest.
+- Drills look like the lessons while you play them, too: bigger hands to judge, one clear instruction,
+  and the time allowed under "Look closer". On a phone, nothing runs off the instructions any more.
 - Drills start from the same screen, remember your options, and end with your result and what to try
   next. Progress shows the course as cards that light up as you finish them.
 - A new home you play from: your deck against the next opponent, with one Play button between them.

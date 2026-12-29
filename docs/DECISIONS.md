@@ -2,6 +2,15 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-29 — A drill's run has the lessons' guide
+
+- **Context:** the same request from the owner. The start and the end of a drill had the new look; the run between them did not, and on a phone its time menu ran off the strip and onto the mat.
+- **Decision, board drills:** counter, lethal and DON!! use the lessons' guide (`Step`), in the same order: what to do, the one answer that is not on the mat ("No lethal", "Choose a line"), "Look closer", then Show answer, Skip and Leave as links. That answer is not yellow, because "Submit turn" on the mat is.
+- **Decision, the time allowed:** the menu and Pause are behind "Look closer". The clock itself is always in sight in a timed run (where the guide has only one line, "Look closer" shows it).
+- **Decision, ten or more boards on a phone:** "1 of 10" instead of ten bars, which do not fit beside the links.
+- **Decision, a hand and a list of lines:** they have no mat, so they stand in the middle of the page with the same links at the foot. Keep and Redraw stay alike, so neither looks like the answer.
+- **Unchanged:** the mat, the questions, the keys (N, K, R), what counts as right or as timed.
+
 ## 2026-12-28 — Training on the home's stage (owner)
 
 - **Context:** the owner asked for training to get "the same interactive and design touch that the homepage just went through", with no approvals asked. The playmat stays as it is in games.
