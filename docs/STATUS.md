@@ -27,7 +27,7 @@ The three board drills have the lessons' guide; the hand (mulligan), the list of
 
 **Checked:** types, lint, build and sizes (first load 88.2 KB of 100, Play 220.8 of 227); the app's unit tests (2,112); the browser tests at 720p for drills, training, Progress, the main deck, the training settings, the playmat's default and the audit (170). Looked at in Safari's engine at desktop, iPad both ways and iPhone sizes, first items only; all 20 lethal items of one run measured at three phone sizes.
 
-**Not checked:** a real iPhone or iPad, VoiceOver, the 1080p browser run, the reference pictures (they are taken on GitHub; `09-drill-mulligan` changes on purpose and must be made again).
+**Not checked:** a real iPhone or iPad, VoiceOver, the 1080p browser run. The reference picture `09-drill-mulligan` was made again on GitHub (run 52485399206); no other picture changed.
 
 **Open:**
 - [ ] In a game on the shortest phone windows (375 x 553), an empty Trash runs 2 px past the screen's edge: the general `.empty` rule (`app.css`) pads it. Under a guide this is fixed. In games it needs a line in the mat's styles, which this work may not touch.
