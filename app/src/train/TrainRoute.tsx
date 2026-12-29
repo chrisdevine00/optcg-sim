@@ -15,8 +15,8 @@ import { TRAINING_DECKS, trainingSpec, type TrainingDeck } from '../decks/traini
 import { Spans } from '../meta/GuideRoute.tsx';
 import { loadGuides, spansText } from '../meta/guides.ts';
 import type { Guide } from '../meta/types.ts';
-import { MainDeckButton } from '../decks/MainDeckControls.tsx';
-import { useMainDeck } from '../decks/mainDeck.ts';
+import { FavoriteButton } from '../decks/FavoriteButton.tsx';
+import { useHome } from '../decks/homeDeck.ts';
 import { PreviewButton } from '../decks/PreviewButton.tsx';
 import { deckById, loadCards } from '../play/setup/decks.ts';
 import { DeckTags } from '../decks/DeckTags.tsx';
@@ -76,8 +76,8 @@ export default function TrainRoute({ path }: { path: string }) {
     typeof window === 'undefined' ? 'pirate' : readTier(),
   );
   const storeReady = useStoreReady();
-  const main = useMainDeck();
-  // The main deck first; the others in the file's order.
+  const main = useHome().deck;
+  // The home screen's deck first; the others in the file's order.
   const listed = [...TRAINING_DECKS].sort((a, b) => Number(b.id === main) - Number(a.id === main));
 
   useEffect(() => {
@@ -146,10 +146,7 @@ export default function TrainRoute({ path }: { path: string }) {
           {listed.map((d) => (
             <li key={d.id}>
               <Link className="train-deck" to={`/train/${slugOf(d)}`}>
-                <b>
-                  {d.name}
-                  {d.id === main && <span className="chip train-main">Main deck</span>}
-                </b>
+                <b>{d.name}</b>
                 <span className="subtle">
                   {d.leader} · {d.note}
                 </span>
@@ -196,7 +193,7 @@ export default function TrainRoute({ path }: { path: string }) {
 
       <p className="train-list">
         <PreviewButton deck={deckById(deck.id)} label="Preview the list" className="btn" />{' '}
-        <MainDeckButton deckId={deck.id} />{' '}
+        <FavoriteButton deckId={deck.id} title={deck.name} words />{' '}
         <button
           type="button"
           className="btn"

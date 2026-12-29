@@ -49,7 +49,7 @@ test('a new build shows the update prompt off the game screen, and Reload swaps 
 
     // Never on the game screen.
     await page.goto('./play');
-    await expect(page.locator('h1')).toHaveText('New game');
+    await expect(page.getByRole('heading', { level: 1, name: / against / })).toBeAttached();
     await expect(page.locator('.update-prompt')).toHaveCount(0);
 
     // Back on a page, the waiting build is offered again; accepting reloads into it.

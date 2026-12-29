@@ -5,15 +5,28 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
-## The official starter decks (2026-12-28, on `claude/starter-decks-1fbd05`, not pushed)
+## The official starter decks (2026-12-28, on `claude/starter-decks-1fbd05`, built on `claude/menu-and-home` bcff6b90, not pushed)
 
 Every official English starter deck out so far, ST-01 to ST-38 (42 choices, one per Leader), as a group of its own in the lists of decks, playable by both sides (DECISIONS 2026-12-28). The lists and their sources: `docs/research/starter-decks.json`. Searching and grouping are in `app/src/decks/deck-filter.tsx`, for any list of decks.
 
 **Checked:** each deck has a Leader and 50 known cards within the copy limits, and every card plays fully; 42 Pirate games, each deck on both seats, with no error; CI's selection of unit tests (19,036 passed, and the one that failed, a missing name in the bundle table, passes since); the deck, setup, watch, training and friends page browser specs at 720p, with the starter decks at phone, iPad and desktop sizes. **Not checked:** a real iPad or iPhone.
 
 **Open:**
-- [ ] Build on `claude/menu-and-home`, which replaces the setup page and the Decks page: add the starter decks to its lists.
+- [ ] The owner's choice: buttons for each kind of deck in Home's lists too, or the heading alone as now.
 - [ ] The owner's yes to a pull request.
+
+## A simpler menu and a home you play from (2026-12-28, on `claude/menu-and-home`, not pushed)
+
+Home is the face-off: your deck against the next opponent, and Play. The menu is Play, Decks and Learn, with My games and a gear. Meta and Cards are tabs of Decks; Reviews is My games (DECISIONS 2026-12-28). Design: `docs/superpowers/specs/2026-12-28-menu-and-home-design.md`; the owner approved the Figma screens the same day.
+
+**Checked:** app unit tests 2011; the browser specs at 720p and 1080p and the mat keyboard ones (what failed was corrected and run again, not the whole suite a second time); friend play, both suites; the update prompt; contrast; sizes (first load 87.4 KB of 100, Play 223.3 of 227). Looked at beside the Figma at 1440, 1211, 1180 and 820 wide.
+
+**Not checked:** a real iPad. The nightly iPad test "by default the mat fills the screen" fails here as it does on `main` (run 52306879705): it is not of this branch.
+
+**Open:**
+- [ ] The owner's look in the preview, then the push and the pull request.
+- [ ] The Linux reference pictures of the changed screens, made again on GitHub (`visual-baseline.yml` on the branch) once it is pushed.
+- [ ] A look on a real iPad.
 
 ## Browser tests that failed at random (2026-12-28, on `claude/flaky-tests-standalone`, in a pull request)
 

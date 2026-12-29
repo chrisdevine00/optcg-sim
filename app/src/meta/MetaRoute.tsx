@@ -1,81 +1,30 @@
 /**
- * `/meta` (M9 WP1, learning-ui §5.1): the fourteen archetypes as tiles, with where the numbers come
- * from. The tiles are links in a list; arrows move across them, Enter opens a guide, M opens the
- * matchup grid. Dates, shares and tiers are read from `meta-lists.json`; "today" is read once here and
- * handed to the pure staleness check.
+ * `/meta` (design 2026-12-28): the tournament decks by their share of the lists, with your record
+ * against each, its guide and a game against it. Where the numbers come from is under the table; a
+ * deck's tier, dates and card automation are on its guide. M opens the matchup grid.
  */
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import type { Card } from '@optcg/cards';
-import { useArt, useFaceMode } from '../art/index.ts';
-import { DECKS, loadCards } from '../play/setup/decks.ts';
+import { useEffect, useMemo } from 'react';
+import { LibraryTabs } from '../decks/LibraryTabs.tsx';
+import { recordsAgainst } from '../play/faceoff/model.ts';
 import { Link, navigate } from '../router.tsx';
-import {
-  automationLine,
-  colorsOf,
-  colorWords,
-  countingMethod,
-  filterByColor,
-  gridMove,
-  header,
-  SORT_LABELS,
-  sortTiles,
-  tileLabel,
-  tileLists,
-  tiles,
-  type MoveKey,
-  type SortKey,
-} from './model.ts';
-import { staleness } from './stale.ts';
+import { useGames } from '../store/useGames.ts';
+import { recordWords } from '../train/model.ts';
+import { colorWords, countingMethod, header, tiles } from './model.ts';
 import './meta.css';
 
-const ALL = tiles();
-
-function LeaderArt({ card }: { card: Card | undefined }) {
-  const art = useArt(card?.artworks[0]);
-  // "Card faces" reaches the Meta tiles too: Full card shows the whole Leader card (2026-11-28).
-  const faces = useFaceMode();
-  return (
-    <span className="meta-tile-art" aria-hidden="true" data-faces={faces}>
-      {art.src && (
-        <img src={art.src} alt="" loading="lazy" onLoad={art.onLoad} onError={art.onError} />
-      )}
-    </span>
-  );
-}
-
-const MOVE_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End']);
+const DECKS = tiles().sort((a, b) => b.metaShare - a.metaShare);
 
 export default function MetaRoute({ path }: { path: string }) {
-  const [sort, setSort] = useState<SortKey>('share');
-  const [color, setColor] = useState<string | null>(null);
-  const [cards, setCards] = useState<ReadonlyMap<string, Card> | null>(null);
-  const [today] = useState(() => new Date());
-  const [cur, setCur] = useState(0);
-  const list = useRef<HTMLUListElement>(null);
-
-  // Leader art and the automation count need the cards of each deck's first list.
+  const games = useGames();
+  const recs = useMemo(() => (games ? recordsAgainst(games) : null), [games]);
   useEffect(() => {
-    let live = true;
-    const ids = new Set(ALL.map((t) => t.leaderId));
-    for (const d of DECKS) if (d.id.endsWith('#1')) for (const c of d.spec.main) ids.add(c);
-    void loadCards(ids).then((loaded) => live && setCards(loaded));
-    return () => {
-      live = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    document.title = 'Meta Explorer · OPTCG Sim';
+    document.title = 'Meta · OPTCG Sim';
     document.getElementById('page-title')?.focus();
   }, []);
 
-  const all = useMemo(() => (cards ? tiles(cards) : ALL), [cards]);
-  const shown = useMemo(() => sortTiles(filterByColor(all, color), sort), [all, color, sort]);
-  const current = Math.min(cur, Math.max(0, shown.length - 1));
-
   // M opens the matchup grid, unless the player is typing or choosing in a control.
   useEffect(() => {
-    const onKey = (e: globalThis.KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() !== 'm' || e.ctrlKey || e.metaKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
       if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
@@ -86,139 +35,70 @@ export default function MetaRoute({ path }: { path: string }) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const onKeyDown = (e: KeyboardEvent<HTMLUListElement>) => {
-    if (!MOVE_KEYS.has(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
-    const links = [
-      ...(list.current?.querySelectorAll<HTMLAnchorElement>('a.meta-tile-link') ?? []),
-    ];
-    const at = links.indexOf(document.activeElement as HTMLAnchorElement);
-    if (at < 0) return;
-    e.preventDefault();
-    const pos = links.map((a) => {
-      const r = a.closest('li')!.getBoundingClientRect();
-      return { x: Math.round(r.left), y: Math.round(r.top) };
-    });
-    const to = gridMove(pos, at, e.key as MoveKey);
-    setCur(to);
-    links[to]?.focus();
-  };
-
-  const colors = colorsOf(all);
   return (
-    <main className="page meta" id="main" aria-labelledby="page-title" data-path={path}>
-      <h1 id="page-title" tabIndex={-1}>
-        Meta Explorer
+    <main className="page lib meta" id="main" aria-labelledby="page-title" data-path={path}>
+      <h1 id="page-title" className="sr-only" tabIndex={-1}>
+        Meta
       </h1>
-      <p className="lede">{header()}</p>
-      <details className="meta-how">
-        <summary>How this is counted</summary>
-        <p>{countingMethod()}</p>
-      </details>
-      <div className="meta-controls">
-        <div>
-          <label htmlFor="meta-sort">Sort by</label>
-          <select
-            id="meta-sort"
-            className="input"
-            value={sort}
-            onChange={(e) => {
-              setSort(e.target.value as SortKey);
-              setCur(0);
-            }}
-          >
-            {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => (
-              <option key={k} value={k}>
-                {SORT_LABELS[k]}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="meta-color">Color</label>
-          <select
-            id="meta-color"
-            className="input"
-            value={color ?? ''}
-            onChange={(e) => {
-              setColor(e.target.value || null);
-              setCur(0);
-            }}
-          >
-            <option value="">All colors</option>
-            {colors.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </div>
-        <Link className="btn" to="/meta/matchups" aria-keyshortcuts="M">
-          Matchup grid <kbd>M</kbd>
+      <LibraryTabs current="meta" />
+      <div className="meta-top">
+        <p className="muted">{DECKS.length} decks, by share of tournament lists.</p>
+        <Link to="/meta/matchups" aria-keyshortcuts="M">
+          Matchup grid
         </Link>
       </div>
-      <p role="status" className="subtle">
-        {shown.length} {shown.length === 1 ? 'deck' : 'decks'}, sorted by{' '}
-        {SORT_LABELS[sort].toLowerCase()}
-        {color ? `, ${color} only` : ''}. Arrow keys move between decks, Enter opens a guide.
-      </p>
-      <ul className="meta-tiles" ref={list} onKeyDown={onKeyDown} aria-label="Archetypes">
-        {shown.map((t, i) => {
-          const st = staleness(tileLists(t), today);
-          const first = cards?.get(t.leaderId);
-          return (
-            <li key={t.archetypeId} className="meta-tile">
-              <LeaderArt card={first} />
-              <div className="meta-tile-body">
-                <h2 className="meta-tile-name">
+      <table className="meta-decks">
+        <caption className="sr-only">Tournament decks</caption>
+        <thead>
+          <tr>
+            <th scope="col">Leader</th>
+            <th scope="col">Color</th>
+            <th scope="col" className="num">
+              Share
+            </th>
+            <th scope="col">Your record</th>
+            <th scope="col">
+              <span className="sr-only">Links</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {DECKS.map((t) => (
+            <tr key={t.archetypeId}>
+              <th scope="row">{t.name}</th>
+              <td>
+                {t.colors.map((c) => (
+                  <i key={c} className={`meta-dot opt-${c.toLowerCase()}`} aria-hidden="true" />
+                ))}
+                {colorWords(t.colors)}
+              </td>
+              <td className="num">{t.metaShare}%</td>
+              <td className="muted">{recs ? recordWords(recs.get(t.archetypeId)) : ''}</td>
+              <td className="meta-links">
+                <Link
+                  to={`/meta/${t.leaderId}`}
+                  aria-label={`${t.guide ? 'Guide' : 'Guide pending'}: ${t.name}`}
+                >
+                  {t.guide ? 'Guide' : 'Guide pending'}
+                </Link>
+                {t.deckId && (
                   <Link
-                    className="meta-tile-link"
-                    to={`/meta/${t.leaderId}`}
-                    tabIndex={i === current ? 0 : -1}
-                    aria-label={tileLabel(t)}
-                    onFocus={() => setCur(i)}
+                    to={`/play?p2=${encodeURIComponent(t.deckId)}`}
+                    aria-label={`Play against it: ${t.name}`}
                   >
-                    {t.name}
+                    Play against it
                   </Link>
-                </h2>
-                <p className="meta-tile-facts" aria-hidden="true">
-                  <span className="num">{t.leaderId}</span> · {colorWords(t.colors)}
-                  <br />
-                  {t.tier ? (
-                    <span title={t.tierSource ?? undefined}>Tier {t.tier} (opmetagame)</span>
-                  ) : (
-                    <span>No tier</span>
-                  )}
-                  <br />
-                  <span className="num">{t.metaShare}%</span> of lists
-                  {t.metaSharePostBan !== null && (
-                    <>
-                      , <span className="num">{t.metaSharePostBan}%</span> since the ban
-                    </>
-                  )}
-                </p>
-                <p className="meta-tile-more">
-                  {!t.guide && (
-                    <>
-                      <span>Guide pending</span>
-                      <br />
-                    </>
-                  )}
-                  <span className={st.stale ? 'meta-stale' : undefined}>
-                    {st.stale ? '⚠ ' : ''}
-                    {st.label}
-                  </span>
-                  <br />
-                  {cards ? (
-                    automationLine(t)
-                  ) : (
-                    <span className="subtle">Checking card automation…</span>
-                  )}
-                </p>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <details className="meta-how">
+        <summary>How this is counted</summary>
+        <p>{header()}</p>
+        <p>{countingMethod()}</p>
+      </details>
     </main>
   );
 }

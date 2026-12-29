@@ -10,6 +10,7 @@ import {
 } from '@optcg/cards';
 import { loadSet, manifest } from '@optcg/cards/browser';
 import { retryArt, useArtStatus } from '../art/index.ts';
+import { LibraryTabs } from '../decks/LibraryTabs.tsx';
 import { Inspector } from './Inspector.tsx';
 import { META_IDS } from './meta.ts';
 import { SCRIPTED } from './scripts.ts';
@@ -293,22 +294,21 @@ export default function CardBrowser() {
         : `${results.length} card${results.length === 1 ? '' : 's'} in ${scopeLabel}`;
 
   return (
-    <main className="browser" id="main" aria-labelledby="browser-title">
+    <main className="browser lib" id="main" aria-labelledby="browser-title">
       <div className="results-head">
+        <h1 id="browser-title" className="sr-only">
+          Cards
+        </h1>
+        <LibraryTabs current="cards" />
         <div className="results-bar">
-          <h1 id="browser-title" className="browser-title">
-            Cards
-          </h1>
           <div className="search">
-            <label htmlFor="f-search" className="search-label">
-              Search cards
-            </label>
             <input
               ref={search}
               id="f-search"
               className="input"
               type="search"
-              placeholder="Name, number or text"
+              aria-label="Search cards"
+              placeholder={`Search ${manifest.cardCount.toLocaleString('en-US')} cards`}
               value={filters.query}
               aria-keyshortcuts="/"
               aria-describedby="search-scope"
@@ -319,7 +319,7 @@ export default function CardBrowser() {
           </div>
           <button
             type="button"
-            className="btn small filters-toggle"
+            className="btn filters-toggle"
             aria-expanded={filtersOpen}
             aria-controls="filters"
             onClick={() => {
@@ -349,34 +349,7 @@ export default function CardBrowser() {
               </>
             )}
           </p>
-          <span className="subtle small keys">
-            <kbd>/</kbd> search · <kbd>↓</kbd> to results · <kbd>Enter</kbd> inspect
-          </span>
         </div>
-        {pending === 0 && failedHere.length === 0 && cov.all.total > 0 && (
-          <p className="coverage" data-testid="coverage">
-            <b>{cov.all.fully.toLocaleString('en')}</b>{' '}
-            {filters.automatedOnly
-              ? // With the filter on the count is what the list shows (M10 WP7): "463 automated of 2,799 cards".
-                `automated of ${cov.all.total.toLocaleString('en')} ${cov.all.total === 1 ? 'card' : 'cards'}`
-              : `of ${cov.all.total.toLocaleString('en')} ${cov.all.total === 1 ? 'card here plays' : 'cards here play'} fully`}
-            : {cov.all.scripted.toLocaleString('en')} with a scripted effect,{' '}
-            {cov.all.noScriptNeeded.toLocaleString('en')} with no effect to script.
-            {filters.automatedOnly && ' Automated only is on, so the list shows just those.'}
-            {cov.meta.total > 0 && (
-              <>
-                {' '}
-                Meta-list cards:{' '}
-                {cov.meta.fully === cov.meta.total
-                  ? cov.meta.total === 1
-                    ? 'the 1 plays fully'
-                    : `all ${cov.meta.total} play fully`
-                  : `${cov.meta.fully} of ${cov.meta.total} play fully`}
-                .
-              </>
-            )}
-          </p>
-        )}
         {chips.length > 0 && (
           <div className="chips-bar" role="group" aria-label="Active filters">
             {chips.map((c) => (
@@ -628,6 +601,30 @@ export default function CardBrowser() {
             Hides cards whose effect does not happen in play. Cards with no effect text stay.
           </p>
         </>
+        {pending === 0 && failedHere.length === 0 && cov.all.total > 0 && (
+          <p className="coverage" data-testid="coverage">
+            <b>{cov.all.fully.toLocaleString('en')}</b>{' '}
+            {filters.automatedOnly
+              ? // With the filter on the count is what the list shows (M10 WP7): "463 automated of 2,799 cards".
+                `automated of ${cov.all.total.toLocaleString('en')} ${cov.all.total === 1 ? 'card' : 'cards'}`
+              : `of ${cov.all.total.toLocaleString('en')} ${cov.all.total === 1 ? 'card here plays' : 'cards here play'} fully`}
+            : {cov.all.scripted.toLocaleString('en')} with a scripted effect,{' '}
+            {cov.all.noScriptNeeded.toLocaleString('en')} with no effect to script.
+            {filters.automatedOnly && ' Automated only is on, so the list shows just those.'}
+            {cov.meta.total > 0 && (
+              <>
+                {' '}
+                Meta-list cards:{' '}
+                {cov.meta.fully === cov.meta.total
+                  ? cov.meta.total === 1
+                    ? 'the 1 plays fully'
+                    : `all ${cov.meta.total} play fully`
+                  : `${cov.meta.fully} of ${cov.meta.total} play fully`}
+                .
+              </>
+            )}
+          </p>
+        )}
         <button
           type="button"
           className="btn small filters-done"

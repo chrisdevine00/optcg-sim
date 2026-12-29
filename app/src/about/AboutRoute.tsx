@@ -4,6 +4,7 @@
  * `<h1>` that takes focus on route change. The page reads `version.json` once, lazily (no store).
  */
 import { useEffect, useState } from 'react';
+import { manifest } from '@optcg/cards/browser';
 import { Link } from '../router.tsx';
 import { FRIENDS_URL } from '../friends/config.ts';
 import { staleness } from '../meta/stale.ts';
@@ -105,7 +106,8 @@ export function AboutView({
               <div>
                 <dt>Cards through</dt>
                 <dd>
-                  {version.cardsThrough}, {version.cardCount.toLocaleString('en-GB')} cards
+                  {version.cardsThrough}, {version.cardCount.toLocaleString('en-US')} cards (
+                  {manifest.verifiedCount} verified by hand), from optcgapi.com
                 </dd>
               </div>
               <div>

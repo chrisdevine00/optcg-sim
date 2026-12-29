@@ -113,13 +113,10 @@ test.describe('a full pointer run', () => {
 
     // The first-game preset.
     await page.getByRole('button', { name: 'Play your first full game' }).click();
-    await expect(page.getByTestId('first-game-note')).toContainText('Set for your first game');
-    await expect(page.getByTestId('setup-row-mine')).toHaveAttribute('data-value', 'tutorial:st21');
-    await expect(page.getByTestId('setup-row-theirs')).toHaveAttribute(
-      'data-value',
-      'tutorial:st22',
-    );
-    await expect(page.getByTestId('setup-row-opponent')).toHaveAttribute('data-value', 'rookie');
+    await expect(page.getByTestId('first-game-note')).toContainText('Your first full game');
+    await expect(page.getByTestId('side-mine')).toHaveAttribute('data-deck', 'tutorial:st21');
+    await expect(page.getByTestId('side-theirs')).toHaveAttribute('data-deck', 'tutorial:st22');
+    await expect(page.getByTestId('side-theirs')).toContainText('Rookie AI');
     expect(await timingRuns(page)).toHaveLength(1);
   });
 });

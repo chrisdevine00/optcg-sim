@@ -75,17 +75,12 @@ test('Watch the AI opens with the intro too, naming both sides', async ({ page }
   await expect(page.locator('.mat-bar')).toBeVisible({ timeout: 15_000 });
 });
 
-test('a game started from setup opens with the intro', async ({ page }) => {
+test('Play on the face-off is the versus already: no second one', async ({ page }) => {
   await serveArt(page);
-  await page.addInitScript(() =>
-    window.localStorage.setItem('optcg.welcome.v1', JSON.stringify('know-rules')),
-  );
   await page.goto('./play');
-  await page
-    .getByRole('button', { name: /^Start/ })
-    .first()
-    .click();
-  await expect(page.getByTestId('versus')).toBeVisible({ timeout: 30_000 });
+  await page.getByTestId('play').click({ timeout: 20_000 });
+  await expect(page.locator('#decision')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('versus')).toHaveCount(0);
 });
 
 for (const how of ['reduced motion', 'Calm'] as const)

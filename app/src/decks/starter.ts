@@ -14,8 +14,19 @@ export const starterLabel = (d: StarterOption): string => {
   );
 };
 
+/** "ST-01 · Straw Hat Crew · Red": the product and its color, for a line under the Leader's name. */
+export function starterBuild(d: StarterOption): string {
+  const colors = d.colors.join('/');
+  return d.name.toLowerCase().includes(colors.toLowerCase()) ? d.name : `${d.name} · ${colors}`;
+}
+
+/** What a search reads: "ST-15", "ST15" and "15" all find it, as do its name, Leader and colors. */
+export const starterText = (d: StarterOption): string =>
+  `${d.set} ${d.set.replace('-', '')} ${d.product} ${d.leaderName} ${d.leader} ${d.colors.join(' ')} starter`;
+
 /** The archetype value of the starter decks in the pickers, and the start of their ids. */
 export const STARTER = 'starter';
+export const isStarterDeck = (d: DeckOption): d is StarterOption => d.archetype === STARTER;
 export const isStarter = (id: string): boolean => id.startsWith(`${STARTER}:`);
 
 export interface StarterOption extends DeckOption {

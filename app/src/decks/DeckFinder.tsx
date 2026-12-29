@@ -22,7 +22,7 @@ import { DeckKinds, GROUP_TITLES, useDeckFilter, type FinderGroup } from './deck
 import { deckTitle } from './names.ts';
 import { inStandard, standardWords } from './legality.ts';
 import { PreviewButton } from './PreviewButton.tsx';
-import type { StarterOption } from './starter.ts';
+import { starterText, type StarterOption } from './starter.ts';
 import type { SavedDeck } from './store.ts';
 import { TRAINING_DECKS } from './training.ts';
 import './deck-finder.css';
@@ -138,8 +138,7 @@ export function finderRows(
               : { text: 'Not Standard-legal' },
           }
         : {}),
-      // "ST-15", "ST15" and "15" all find it.
-      text: `${d.set} ${d.set.replace('-', '')} ${d.product} ${d.leaderName} ${d.leader} ${d.colors.join(' ')} starter`,
+      text: starterText(d),
       option: d,
       facts: (
         <>

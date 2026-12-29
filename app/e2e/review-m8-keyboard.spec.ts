@@ -52,8 +52,8 @@ test('History, Enter, N, Enter for Study, Esc, Practice, solved, Practised', asy
   page,
 }, info) => {
   test.setTimeout(180_000);
-  await load(page, Object.values(planted()));
-  // History: Tab to the newest game's "Review." link (the missed lethal), Enter.
+  await load(page, Object.values(planted()), './reviews?all=1');
+  // Every game: Tab to the newest game's "Review." link (the missed lethal), Enter.
   await expect(page.getByTestId('history-table')).toBeVisible();
   await tabTo(page, (a) => /\bReview\.$/.test(a.text));
   await page.keyboard.press('Enter');

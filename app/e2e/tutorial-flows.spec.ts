@@ -87,13 +87,13 @@ test.describe('leave and continue', () => {
     await expect(card(page)).toHaveAttribute('data-step', 't4-attack');
 
     await page.getByRole('button', { name: 'Leave tutorial' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'OPTCG Sim' })).toBeVisible();
+    await expect(page.getByTestId('play')).toBeVisible();
     const saved = await page.evaluate((k) => JSON.parse(window.localStorage.getItem(k)!), PROGRESS);
     expect(saved).toMatchObject({ step: 3 });
 
     await page.reload();
-    const cont = page.getByTestId('continue-tutorial');
-    await expect(cont).toHaveText('Continue the tutorial (step 4 of 8)');
+    const cont = page.getByRole('link', { name: 'Continue the tutorial, step 4 of 8' });
+    await expect(cont).toBeVisible();
     await cont.click();
     await expect(card(page)).toHaveAttribute('data-step', 't4-attack', { timeout: 20_000 });
     await expect(page.locator('#tutorial-text')).toBeFocused({ timeout: 5000 });
@@ -131,27 +131,21 @@ test.describe('leave and continue', () => {
 });
 
 test.describe('home and the first question', () => {
-  test('Home asks once; "I’m new: teach me" starts the tutorial; "I know the rules" opens Setup', async ({
+  test('Home asks once; "No, teach me" starts the tutorial; "Yes, start a game" is the first game', async ({
     page,
   }, info) => {
     await page.goto('./');
     const q = page.getByTestId('welcome');
-    await expect(
-      q.getByRole('heading', { name: 'Have you played One Piece Card Game before?' }),
-    ).toBeVisible();
+    await expect(q.getByRole('heading', { name: 'Have you played before?' })).toBeVisible();
     await check(page, info, 'home-question');
-    await q.getByRole('button', { name: /I know the rules/ }).click();
-    await expect(page).toHaveURL(/\/play\?opp=pirate/);
-    await expect(page.getByTestId('setup-row-opponent')).toHaveAttribute('data-value', 'pirate');
+    await q.getByRole('button', { name: 'Yes, start a game' }).click();
+    await expect(page.getByTestId('play')).toBeEnabled({ timeout: 20_000 });
     await page.goto('./');
     await expect(page.getByTestId('welcome')).toHaveCount(0);
-    // Not answered yet on a clean profile: "I'm new" goes to step 1.
+    // Not answered yet on a clean profile: "No, teach me" goes to step 1.
     await page.evaluate(() => window.localStorage.clear());
     await page.reload();
-    await page
-      .getByTestId('welcome')
-      .getByRole('button', { name: /I’m new: teach me/ })
-      .click();
+    await page.getByTestId('welcome').getByRole('button', { name: 'No, teach me' }).click();
     await expect(card(page)).toHaveAttribute('data-step', 't1-zones', { timeout: 20_000 });
   });
 });

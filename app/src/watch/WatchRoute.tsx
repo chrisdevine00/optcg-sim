@@ -23,18 +23,14 @@ import type { PlayerId } from '@optcg/engine';
 import { Footer } from '../Footer.tsx';
 import { Header } from '../Header.tsx';
 import { navigate } from '../router.tsx';
-import { getMainDeck } from '../decks/mainDeck.ts';
+import { getHome } from '../decks/homeDeck.ts';
 import { deckTitle } from '../decks/names.ts';
 import { GameController, type GameConfig } from '../play/game/controller.ts';
 import { Game } from '../play/game/Game.tsx';
 import { loadMatAhead } from '../play/mat/loadMat.ts';
 import { SetupFlow } from '../play/setup/SetupFlow.tsx';
-import {
-  DeckPicker,
-  TURN_TIME_PIRATE,
-  TURN_TIME_ROOKIE,
-  TURN_TIME_WARLORD,
-} from '../play/setup/Setup.tsx';
+import { DeckPicker } from '../play/setup/DeckPicker.tsx';
+import { TURN_TIME_PIRATE, TURN_TIME_ROOKIE, TURN_TIME_WARLORD } from '../play/setup/choice.ts';
 import { DECKS, deckById, loadCards } from '../play/setup/decks.ts';
 import {
   choiceFromQuery,
@@ -131,7 +127,7 @@ export default function WatchRoute() {
   const [initial] = useState(() =>
     choiceFromQuery(
       window.location.search,
-      { a: deckById(getMainDeck())?.id ?? DECKS[0]!.id, b: defaultB() },
+      { a: deckById(getHome().deck)?.id ?? DECKS[0]!.id, b: defaultB() },
       (id) => !!deckById(id),
     ),
   );

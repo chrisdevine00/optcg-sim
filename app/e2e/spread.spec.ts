@@ -157,7 +157,7 @@ test('a page heading takes focus without a ring', async ({ page }) => {
     localStorage.setItem('optcg.welcome.v1', JSON.stringify('know-rules')),
   );
   await page.goto('./');
-  await page.locator('.home-more a').first().click();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Learn' }).click();
   const h1 = page.locator('h1').first();
   await expect(h1).toBeFocused();
   expect(await h1.evaluate((e) => getComputedStyle(e).outlineStyle)).toBe('none');

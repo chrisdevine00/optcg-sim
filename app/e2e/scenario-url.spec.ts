@@ -25,7 +25,7 @@ test.describe('scenario URLs are validated (review M3-43)', () => {
     );
     await expect(page.getByText(/Couldn’t start the game/)).toBeVisible();
     await expect(page.getByText(/needs "mode": "ai" or "hotseat"/)).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'New game' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: / against / })).toBeAttached();
   });
 
   test('an unreadable spec says so too', async ({ page }) => {

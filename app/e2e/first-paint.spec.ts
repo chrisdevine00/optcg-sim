@@ -92,7 +92,7 @@ test('with the database held: Home, Cards and the Play gate paint; after release
 
   // Home: the h1 and the nav, with the open request pending.
   await page.goto('./');
-  await expect(page.getByRole('heading', { level: 1, name: 'OPTCG Sim' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
   await expect.poll(() => held(page)).toBe(1);
   // No "Saving is off" notice while the answer is not known.
@@ -107,14 +107,14 @@ test('with the database held: Home, Cards and the Play gate paint; after release
   await page.goto('./play');
   await expect(page.getByRole('heading', { level: 1, name: 'Play' })).toBeFocused();
   await expect(gateStatus(page)).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'New game' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1, name: / against / })).toHaveCount(0);
   await expect(page.locator('#decision')).toHaveCount(0);
   await expect(page).toHaveTitle('Play · OPTCG Sim');
   expect(await held(page)).toBe(1);
 
-  // Released: Play proceeds to Setup, the status goes, no storage notice.
+  // Released: Play proceeds to the face-off, the status goes, no storage notice.
   await release(page);
-  await expect(page.getByRole('heading', { name: 'New game' })).toBeVisible();
+  await expect(page.getByTestId('play')).toBeVisible();
   await expect(gateStatus(page)).toHaveCount(0);
   await expect(page.getByTestId('storage-notice')).toHaveCount(0);
 

@@ -34,22 +34,27 @@ async function aiTurns(
 }
 
 test.describe('M5b: the Warlord and Emperor AIs', () => {
-  test('Setup offers Warlord (the default) and Emperor, with the time each takes', async ({
+  test('the opponent list offers every level, Pirate first, and says what each does', async ({
     page,
   }) => {
     once();
     await page.goto('./play');
-    await page.getByRole('button', { name: 'Change: Opponent', exact: true }).click();
-    await page.getByText('About the opponents').click();
-    const radio = (name: RegExp) => page.getByRole('radio', { name });
-    await expect(radio(/Warlord AI/)).toBeChecked();
-    await expect(radio(/Emperor AI/)).not.toBeChecked();
+    await page.getByRole('button', { name: 'Change opponent' }).click();
+    const radio = (name: string) => page.getByRole('radio', { name, exact: true });
+    await expect(radio('Pirate')).toBeChecked();
+    const said = new Set<string>();
+    for (const name of ['Rookie', 'Pirate', 'Warlord', 'Emperor']) {
+      await page.locator('.fo-level').getByText(name, { exact: true }).click();
+      await expect(radio(name)).toBeChecked();
+      said.add(await page.locator('.fo-level .fo-small').innerText());
+      await expect(page.getByTestId('side-theirs')).toContainText(`${name} AI`);
+    }
+    expect(said.size).toBe(4);
+    // In full, under Game options.
+    await page.getByRole('button', { name: 'Game options' }).click();
+    await page.getByText('About the levels').click();
     await expect(page.getByText(/more than twice the thinking time/)).toBeVisible();
     await expect(page.getByText(/never sees your hidden cards/)).toBeVisible();
-    await radio(/Emperor AI/).check();
-    await expect(radio(/Emperor AI/)).toBeChecked();
-    await radio(/Pirate AI/).check();
-    await expect(radio(/Pirate AI/)).toBeChecked();
   });
 
   test('a game vs Warlord plays to completion, and its moves explain themselves', async ({

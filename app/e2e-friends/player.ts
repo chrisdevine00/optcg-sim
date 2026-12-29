@@ -148,7 +148,7 @@ export class Player {
   async history(name: string): Promise<string[]> {
     const page = await this.context.newPage();
     await serveArt(page);
-    await page.goto('reviews');
+    await page.goto('reviews?all=1');
     await expect(page.getByTestId('history-table')).toBeVisible();
     const rows = page.getByTestId('history-table').locator('tbody tr');
     const found = await rows.filter({ hasText: `vs ${name}` }).allInnerTexts();

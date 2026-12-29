@@ -51,7 +51,7 @@ export const M7_STEPS: readonly StepDef[] = [
     title: 'Leave the tutorial and resume',
     do: 'Press Next to step 4; Leave tutorial; on Home, the "Continue the tutorial" link; Enter',
     expect:
-      'Leave tutorial goes to Home, which offers "Continue the tutorial (step 4 of 8)"; Enter on it reopens step 4 with focus on its step text (resumes at the start of the step, not mid-step)',
+      'Leave tutorial goes to Home, which offers "Continue the tutorial, step 4 of 8"; Enter on it reopens step 4 with focus on its step text (resumes at the start of the step, not mid-step)',
   },
   {
     id: 'H1',
@@ -298,9 +298,9 @@ export async function runM7(p: Pass) {
     if (!link)
       await p.assist(
         'focus moved to "Continue the tutorial" (Tab did not reach it)',
-        '[data-testid="continue-tutorial"]',
+        'a:has-text("Continue the tutorial")',
       );
-    p.note(`Home offers: ${await text(p, '[data-testid="continue-tutorial"]')}`);
+    p.note(`Home offers: ${await text(p, 'a:has-text("Continue the tutorial")')}`);
     await p.press('Enter');
     await p.reached('step 4 reopened with focus on its step text', stepTextFocused(p, 4));
     p.note(`Step text: ${await text(p, '#tutorial-text')}`);

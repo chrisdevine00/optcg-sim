@@ -13,6 +13,11 @@ here and released as patch versions.
 
 ### Added
 
+- A new home you play from: your deck against the next opponent, with one Play button between them.
+  Change either side from a list beside the Leader; your pick is there next time. Star a deck to keep
+  it at the top.
+- A shorter menu: Play, Decks and Learn, with My games and Settings at the right. Meta and Cards are
+  now under Decks. Reviews is now My games, with your last games and what to work on.
 - Games start with a roll of the dice. Tap your die, or pick it up and flick it, and it tumbles across
   the mat; your opponent rolls theirs. The higher roll chooses who goes first, a tie is rolled again,
   and only then are the hands drawn. It works against the AI, on one device and with friends. Skip

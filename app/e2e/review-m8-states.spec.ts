@@ -30,7 +30,7 @@ test('Overview: the E06 game, a DON!! flag can be practised (M9 WP7)', async ({ 
 });
 
 test('History with six games, then the empty History', async ({ page }, info) => {
-  await load(page, Object.values(planted()));
+  await load(page, Object.values(planted()), './reviews?all=1');
   await expect(page.getByTestId('history-table').getByRole('row')).toHaveCount(8);
   await axe(page, info, 'history');
   await page.goto('./reviews?mode=delete');
@@ -212,7 +212,7 @@ test('stale: a game from another version is read-only, with the reason', async (
   await expect(page.locator('#play-from-btn')).toBeDisabled();
   await expect(page.locator('#practice-btn')).toBeDisabled();
   await axe(page, info, 'stale');
-  await page.goto('./reviews');
+  await page.goto('./reviews?all=1');
   await expect(page.getByText('Read-only: older version')).toBeVisible();
   await axe(page, info, 'history-stale');
 });

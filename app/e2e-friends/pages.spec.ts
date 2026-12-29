@@ -119,7 +119,6 @@ test.describe('the link', () => {
     expect(server.addresses.map(String)).toEqual([`wss://friends.test/group?k=${SECRET}`]);
     expect(server.toGroup).toEqual([{ t: 'join', name: 'ana' }]);
     expect(await kept(page)).toEqual({ secret: SECRET, token: 'tok', name: 'Ana' });
-    await expect(page.getByRole('navigation').getByRole('link', { name: 'Friends' })).toBeVisible();
   });
 
   test('leaves it too when it is opened in a page that is running', async ({ page }) => {
@@ -155,7 +154,12 @@ test.describe('the group', () => {
     await expect(row(page, 'Cleo')).toBeVisible();
     await page.getByRole('link', { name: 'About' }).click();
     await expect(title(page)).toContainText('About');
-    await page.getByRole('navigation').getByRole('link', { name: 'Friends' }).click();
+    await page.evaluate(() =>
+      localStorage.setItem('optcg.welcome.v1', JSON.stringify('know-rules')),
+    );
+    await page.getByRole('navigation').getByRole('link', { name: 'Play' }).click();
+    await page.getByRole('button', { name: 'Other ways to play' }).click();
+    await page.getByRole('link', { name: 'Play a friend' }).click();
     // A new connection, so the last one was given up.
     await expect(row(page, 'Ben')).toBeVisible();
     expect(server.addresses).toHaveLength(2);
@@ -646,7 +650,7 @@ test.describe('the end of a game', () => {
     await expect(over(page)).toBeVisible();
     await expect(review(page)).toBeVisible();
     // Loading another page is not leaving.
-    await page.goto('reviews');
+    await page.goto('reviews?all=1');
     await expect(rows(page)).toHaveCount(1);
     await expect(rows(page)).toContainText('Franky · Standard');
     await expect(rows(page).getByRole('link', { name: /, vs Ben, .*Review\.$/ })).toBeVisible();
@@ -664,7 +668,7 @@ test.describe('the end of a game', () => {
     await expect(review(page)).toBeVisible();
     await page.getByRole('button', { name: 'Leave the game (Home)' }).click();
     await expect.poll(() => heard('saved')).toBe(2);
-    await page.goto('reviews');
+    await page.goto('reviews?all=1');
     await expect(rows(page)).toHaveCount(1);
     expect(await rows(page).innerText()).toBe(first);
   });
@@ -694,7 +698,7 @@ test.describe('the end of a game', () => {
     await openAtTheEnd(page);
     server.finish('rules');
     await expect(review(page)).toBeVisible();
-    await page.goto('reviews');
+    await page.goto('reviews?all=1');
     await fillStore(page);
     await page.goto('friends/game/g1');
     await expect(over(page)).toBeVisible();
@@ -751,7 +755,7 @@ test.describe('the end of a game', () => {
     await expect(review(page)).toBeVisible();
     await leave(page).click();
     await expect.poll(() => heard('saved')).toBe(1);
-    await page.goto('reviews');
+    await page.goto('reviews?all=1');
     await expect(rows(page)).toContainText('Unfinished against');
     await page.getByLabel('Result').selectOption('draw');
     await expect(main(page)).toContainText('No games match these filters.');
@@ -778,7 +782,7 @@ test.describe('the end of a game', () => {
     await page.getByRole('button', { name: 'Back to the board' }).click();
     await leave(page).click();
     await expect.poll(() => heard('saved')).toBe(1);
-    await page.goto('reviews');
+    await page.goto('reviews?all=1');
     await expect(rows(page)).toHaveCount(1);
     await expect(rows(page)).toContainText('Unfinished against');
   });
@@ -793,7 +797,7 @@ test.describe('the end of a game', () => {
     await expect(review(page)).toHaveCount(0);
     await leave(page).click();
     await expect(page).toHaveURL(/\/friends$/);
-    await page.goto('reviews');
+    await page.goto('reviews?all=1');
     await expect(page.getByTestId('history-empty')).toBeVisible();
     expect(heard('saved')).toBe(0);
   });
@@ -831,7 +835,7 @@ test.describe('the end of a game', () => {
       await expect(see(page)).toHaveCount(0);
       expect(await kept(page)).not.toHaveProperty('game');
       await expect.poll(() => heard('saved')).toBe(1);
-      await page.goto('reviews');
+      await page.goto('reviews?all=1');
       await expect(rows(page)).toHaveCount(1);
       await expect(rows(page)).toContainText('Franky · Standard');
     });
@@ -901,7 +905,7 @@ test.describe('the end of a game', () => {
     await see(page).click();
     await expect(review(page)).toBeVisible();
     expect(await kept(page)).toMatchObject({ game: { id: 'g1', seenEnd: true } });
-    await page.goto('reviews');
+    await page.goto('reviews?all=1');
     await expect(rows(page)).toHaveCount(1);
   });
 
@@ -1064,7 +1068,7 @@ test.describe('every other page', () => {
     await asAna(page, { game: { id: 'g1', rival: 'Ben' } });
     await page.addInitScript(() => localStorage.setItem('optcg.intro.v1', 'off'));
     await page.goto('play');
-    await expect(title(page)).toContainText('New game');
+    await expect(title(page)).toContainText(' against ');
     await expect(main(page)).not.toContainText(/friend/i);
     await page.goto('play?p1=OP17-039-rocks%231&seed=42&first=me&opp=rookie&start=1');
     await expect(page.locator('#decision')).toBeVisible();

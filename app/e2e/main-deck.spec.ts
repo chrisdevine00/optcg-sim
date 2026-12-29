@@ -1,58 +1,41 @@
 /**
- * Franky as the main deck, and training for one deck and its matchups (owner, 2026-12-04): Home's
- * card, Setup's default, the Settings picker and "Make this my main deck"; a matchup's own page;
- * mulligan hands dealt from the exact list; the by-matchup table on Progress.
+ * Your deck, and training for one deck and its matchups (owner, 2026-12-04; the deck is picked on Home
+ * since 2026-12-28): a matchup's own page; mulligan hands dealt from the exact list; the by-matchup
+ * table on Progress.
  */
 import { expect, test } from '@playwright/test';
 import { serveArt } from './game-support.ts';
 import { axe } from './m9-support.ts';
 
-test('the main deck: Home, Setup, Settings and the button on a deck', async ({ page }) => {
+test('the deck picked on Home is the deck everywhere; an address still wins', async ({ page }) => {
   await serveArt(page);
-  // Home shows the deck once the first-run question is answered (slice 8).
   await page.addInitScript(() =>
     localStorage.setItem('optcg.welcome.v1', JSON.stringify('know-rules')),
   );
+  const mine = page.getByTestId('side-mine');
+  await page.goto('./play');
+  await expect(mine).toHaveAttribute('data-deck', 'training:franky-base');
+  await page.getByRole('button', { name: 'Change deck' }).click();
+  await page.locator('.fo-row[data-deck="OP17-039-rocks#1"]').click();
   await page.goto('./');
-  const card = page.getByTestId('home-main');
-  await expect(card).toContainText('Franky · Standard');
-  await expect(page.getByTestId('home-main-record')).toContainText('Not played yet');
-  await expect(card.getByRole('link', { name: 'Train this deck' })).toHaveAttribute(
-    'href',
-    /\/train\/franky-base$/,
-  );
-
-  // A new game opens with it.
-  await page.goto('./play');
-  await expect(page.getByTestId('setup-row-mine')).toHaveAttribute(
-    'data-value',
-    'training:franky-base',
-  );
-
-  // Settings changes it, and the choice is announced.
-  await page.goto('./settings');
-  await page.locator('select[name="main-deck"]').selectOption('OP17-039-rocks#1');
-  await page.goto('./play');
-  await expect(page.getByTestId('setup-row-mine')).toHaveAttribute(
-    'data-value',
-    'OP17-039-rocks#1',
-  );
-  // A deck named in the address still wins.
+  await expect(mine).toHaveAttribute('data-deck', 'OP17-039-rocks#1');
   await page.goto('./play?p1=training%3Aluffy-gp');
-  await expect(page.getByTestId('setup-row-mine')).toHaveAttribute(
-    'data-value',
-    'training:luffy-gp',
-  );
-
-  // "Make this my main deck" on a training deck's page; Train then lists it first.
-  await page.goto('train/franky-gp-pudding');
-  await page.getByRole('button', { name: 'Make this my main deck' }).click();
-  await expect(page.getByTestId('main-deck-is')).toBeVisible();
-  await page.goto('train');
-  await expect(page.locator('.train-deck').first()).toContainText('Franky · Sanji & Pudding tech');
-  await expect(page.locator('.train-deck').first()).toContainText('Main deck');
+  await expect(mine).toHaveAttribute('data-deck', 'training:luffy-gp');
   await page.goto('./');
-  await expect(page.getByTestId('home-main')).toContainText('Franky · Sanji & Pudding tech');
+  await expect(mine).toHaveAttribute('data-deck', 'OP17-039-rocks#1');
+
+  // A training deck's page has the star.
+  await page.goto('train/franky-gp-pudding');
+  const star = page.getByRole('button', { name: /^Favorite: Franky/ });
+  await star.click();
+  await expect(star).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('decks');
+  await expect(page.locator('.deck-tile[data-deck="training:franky-gp-pudding"]')).toBeVisible();
+  await expect(
+    page
+      .locator('.deck-tile[data-deck="training:franky-gp-pudding"]')
+      .getByRole('button', { name: /^Favorite: / }),
+  ).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('a matchup page: the plan, this list’s note, the cards, their lists and the record', async ({
@@ -120,10 +103,8 @@ test('mulligan hands are dealt from the exact list', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 });
 
-test('Progress shows the main deck by matchup', async ({ page }) => {
+test('Progress shows your deck by matchup', async ({ page }) => {
   await page.goto('progress');
-  await expect(
-    page.getByRole('heading', { level: 3, name: 'Your main deck by matchup' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 3, name: 'Your deck by matchup' })).toBeVisible();
   await expect(page.getByTestId('pg-main-none')).toBeVisible();
 });

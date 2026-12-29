@@ -40,7 +40,7 @@ export const M8_STEPS: readonly StepDef[] = [
   {
     id: 'R4',
     title: 'History: the row sentence, Enter, and the same review from the store',
-    do: 'Shift+Tab to the "Reviews" link in the main navigation; Enter; Tab to the game\'s Review link; Enter',
+    do: 'Shift+Tab to the "My games" link in the main navigation; Enter; Tab to "Every game"; Enter; Tab to the game\'s Review link; Enter',
     expect:
       'History is a table; the game\'s link is read as one sentence ("Lost to …, Rookie, …, 9 turns, 1 severe flag. Review."); Enter opens the review from the store; a polite "Review. 1 flag." (no progress: the review is whole)',
   },
@@ -156,13 +156,17 @@ export async function runM8(p: Pass) {
   // R4 -----------------------------------------------------------------------------------------
   await p.step(...stepArgs(M8_STEPS, 'R4'), async () => {
     if (!(await p.reached('the review (R4)', reviewed))) return 'not reached';
-    // The main navigation's "Reviews" link is the way to History from a review opened after a game.
-    const nav = (f: Focus) => f.tag === 'a' && /^Reviews$/.test(f.name);
+    // The main navigation's "My games" link is the way to History from a review opened after a game.
+    const nav = (f: Focus) => f.tag === 'a' && /^My games$/.test(f.name);
     if (!(await p.until('Shift+Tab', nav, 40)))
       await p.assist(
-        'Shift+Tab did not reach the "Reviews" link in the main navigation',
-        'nav[aria-label="Main"] a:has-text("Reviews")',
+        'Shift+Tab did not reach the "My games" link in the main navigation',
+        'nav[aria-label="Main"] a:has-text("My games")',
       );
+    await p.press('Enter');
+    await page.getByTestId('last-games').waitFor({ timeout: 15_000 });
+    if (!(await p.until('Tab', (f) => /^Every game$/.test(f.name), 40)))
+      await p.assist('Tab did not reach "Every game"', 'a:has-text("Every game")');
     await p.press('Enter');
     await page.getByTestId('history-table').waitFor({ timeout: 15_000 });
     const link = (f: Focus) => /Review\.$/.test(f.name);

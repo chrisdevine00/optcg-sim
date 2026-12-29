@@ -9,16 +9,20 @@ import type { Card } from '@optcg/cards';
 import { useArt, useFaceMode } from '../art/index.ts';
 import { Inspector } from '../cards/Inspector.tsx';
 import { PreviewButton } from '../decks/PreviewButton.tsx';
-import { deckById, loadCards } from '../play/setup/decks.ts';
+import { DECKS, deckById, loadCards } from '../play/setup/decks.ts';
 import { Link } from '../router.tsx';
 import { cardIdsIn, loadGuides } from './guides.ts';
+import { staleness } from './stale.ts';
 import {
   archetypeIdOf,
+  automationLine,
   displayName,
   metaAsOf,
   pendingArchetype,
   recordOwner,
   shortName,
+  tileLists,
+  tiles,
 } from './model.ts';
 import type { Guide, GuideBlock, GuideMatchup, Span } from './types.ts';
 import './meta.css';
@@ -175,6 +179,39 @@ function MatchupRows({ guide, matchups }: { guide: Guide; matchups: readonly Gui
   );
 }
 
+/** The deck in the tournament lists: tier, share, how old the lists are, and whether its cards all play. */
+function DeckFacts({ leaderId }: { leaderId: string }) {
+  const [cards, setCards] = useState<ReadonlyMap<string, Card>>();
+  const [today] = useState(() => new Date());
+  useEffect(() => {
+    let live = true;
+    const list = DECKS.find((d) => d.id === `${archetypeIdOf(leaderId)}#1`);
+    void loadCards(list?.spec.main ?? []).then(
+      (c) => live && setCards(c),
+      () => undefined, // the line about the cards stays out, then
+    );
+    return () => {
+      live = false;
+    };
+  }, [leaderId]);
+  const t = tiles(cards).find((x) => x.leaderId === leaderId);
+  if (!t) return null;
+  const st = staleness(tileLists(t), today);
+  return (
+    <p className="subtle" data-testid="guide-facts">
+      {t.tier ? (
+        <span title={t.tierSource ?? undefined}>Tier {t.tier} (opmetagame)</span>
+      ) : (
+        'No tier'
+      )}{' '}
+      · {t.metaShare}% of lists
+      {t.metaSharePostBan !== null && `, ${t.metaSharePostBan}% since the ban`} ·{' '}
+      <span className={st.stale ? 'meta-stale' : undefined}>{st.label}</span>
+      {cards && ` · ${automationLine(t)}`}
+    </p>
+  );
+}
+
 export default function GuideRoute({ path }: { path: string }) {
   const key = decodeURIComponent(path.replace(/^\/meta\//, ''));
   const [guides, setGuides] = useState<Guide[] | null>(null);
@@ -235,11 +272,12 @@ export default function GuideRoute({ path }: { path: string }) {
     return (
       <main className="page meta" id="main" aria-labelledby="page-title" data-path={path}>
         <p className="subtle">
-          <Link to="/meta">← Meta Explorer</Link>
+          <Link to="/meta">← Meta</Link>
         </p>
         <h1 id="page-title" tabIndex={-1}>
           {pending.name}: guide pending
         </h1>
+        <DeckFacts leaderId={pending.leaderId} />
         <p>
           This deck joined the meta list in the refresh of {metaAsOf()} ({pending.metaShare}% of
           lists). Its archetype guide and the AI&apos;s playbook for it are not written yet. You can
@@ -264,7 +302,7 @@ export default function GuideRoute({ path }: { path: string }) {
           Guide not found
         </h1>
         <p>
-          There is no guide for “{key}”. <Link to="/meta">Back to the Meta Explorer</Link>
+          There is no guide for “{key}”. <Link to="/meta">Back to Meta</Link>
         </p>
       </main>
     );
@@ -274,7 +312,7 @@ export default function GuideRoute({ path }: { path: string }) {
   return (
     <main className="page meta meta-guide" id="main" aria-labelledby="page-title" data-path={path}>
       <p className="subtle">
-        <Link to="/meta">← Meta Explorer</Link> · <Link to="/meta/matchups">Matchup grid</Link>
+        <Link to="/meta">← Meta</Link> · <Link to="/meta/matchups">Matchup grid</Link>
       </p>
       <h1 id="page-title" tabIndex={-1}>
         {guide.title}
@@ -282,6 +320,7 @@ export default function GuideRoute({ path }: { path: string }) {
       <p className="subtle">
         {guide.colors.join(' and ')} · as of {guide.asOf} · confidence: {guide.confidence}
       </p>
+      <DeckFacts leaderId={guide.leaderId} />
       <div className="meta-actions">
         <Link className="btn primary" to={play('p1', deck)}>
           Play this deck

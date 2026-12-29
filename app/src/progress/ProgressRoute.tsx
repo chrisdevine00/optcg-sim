@@ -14,7 +14,8 @@ import { SCENE_IDS } from '../lessons/ids.ts';
 import { StatusChip } from '../learn/StatusChip.tsx';
 import { Link } from '../router.tsx';
 import { download } from '../tutorial/timing.ts';
-import { DEFAULT_MAIN, useMainDeck } from '../decks/mainDeck.ts';
+import { useHome } from '../decks/homeDeck.ts';
+import { DEFAULT_MAIN } from '../decks/mainDeck.ts';
 import { deckTitle } from '../decks/names.ts';
 import { deckById } from '../play/setup/decks.ts';
 import { matchupRows, played } from '../train/model.ts';
@@ -84,16 +85,15 @@ function RateTable({ caption, first, rows }: { caption: string; first: string; r
   );
 }
 
-/** The main deck's record against each deck it has met (owner, 2026-12-04; BACKLOG §18). */
-function MainDeckMatchups({ games }: { games: readonly { meta: GameMeta }[] }) {
-  const main = useMainDeck();
-  const deck = deckById(main) ?? deckById(DEFAULT_MAIN);
+/** The home screen's deck: its record against each deck it has met (owner, 2026-12-04; BACKLOG §18). */
+function DeckMatchups({ games }: { games: readonly { meta: GameMeta }[] }) {
+  const deck = deckById(useHome().deck) ?? deckById(DEFAULT_MAIN);
   if (!deck) return null;
   const rows = matchupRows(games, deck.id);
   const slug = deck.id.startsWith('training:') ? deck.id.replace(/^training:/, '') : null;
   return (
     <>
-      <h3>Your main deck by matchup</h3>
+      <h3>Your deck by matchup</h3>
       <p className="subtle">
         {deckTitle(deck)}. {slug ? <Link to={`/train/${slug}`}>Train this deck</Link> : null}
       </p>
@@ -104,7 +104,7 @@ function MainDeckMatchups({ games }: { games: readonly { meta: GameMeta }[] }) {
         </p>
       ) : (
         <table className="pg-grid" data-testid="pg-main">
-          <caption className="sr-only">Your main deck’s record by opposing deck</caption>
+          <caption className="sr-only">Your deck’s record by opposing deck</caption>
           <thead>
             <tr>
               <th scope="col">Against</th>
@@ -297,16 +297,14 @@ export default function ProgressRoute({ path }: { path: string }) {
                 <RateTable caption="Win rate by AI tier" first="Tier" rows={rates.byTier} />
               </>
             )}
-            <MainDeckMatchups games={data.input.games} />
+            <DeckMatchups games={data.input.games} />
             {rates.excludedNote && <p className="subtle">{rates.excludedNote}.</p>}
           </section>
 
           <section aria-labelledby="pg-flags">
             <h2 id="pg-flags">Flags</h2>
             {flags.games === 0 ? (
-              <p>
-                No reviewed games yet. Review a game from Reviews and its flags are counted here.
-              </p>
+              <p>No reviewed games yet. Review one from My games and its flags are counted here.</p>
             ) : (
               <>
                 <p>
