@@ -22,7 +22,9 @@ Home is the face-off: your deck against the next opponent, and Play. The menu is
 
 **Checked:** app unit tests 2011; the browser specs at 720p and 1080p and the mat keyboard ones (what failed was corrected and run again, not the whole suite a second time); friend play, both suites; the update prompt; contrast; sizes (first load 87.4 KB of 100, Play 223.3 of 227). Looked at beside the Figma at 1440, 1211, 1180 and 820 wide.
 
-**Not checked:** a real iPad. The nightly iPad test "by default the mat fills the screen" fails here as it does on `main` (run 52306879705): it is not of this branch.
+**The motion** (d1c2edaa: the rays, the sliding list, hover and press, the corner tabs) is what the owner asked for on 2026-12-28; they have not yet said whether they like the result. The starter decks were tried with it at desktop, iPad and iPhone sizes: every row fits, and picking one shows it.
+
+**Not checked:** a real iPad. The nightly iPad test "by default the mat fills the screen" (run 52306879705) was corrected on `main` after that run (0d273507); in Safari's engine here, both ways up, it passes 6 of 6.
 
 **Open:**
 - [ ] Merge, once GitHub's checks pass.
