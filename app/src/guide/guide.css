@@ -500,12 +500,6 @@
   translate: -340px;
 }
 
-/* Under a guide on a phone the piles are narrower than the padding every `.empty` has (app.css), which
-   pushed an empty Trash past the screen's edge. In a game at that size they are wide enough. */
-.play:has(.guide) .z .slot.empty {
-  padding: 0;
-}
-
 /* ---------- What the lesson points at ---------- */
 .play [data-tutorial-lit] {
   outline: 4px solid var(--color-warning) !important;

@@ -160,6 +160,7 @@ here and released as patch versions.
 
 ### Fixed
 
+- On the shortest phone screens, an empty Trash no longer runs past the edge of the playmat.
 - When an effect said to choose exactly 2 or more cards, one of them could never be chosen. Every card
   that fits can be chosen now.
 - At Step pace the opponent answers when you attack after its turn; the game used to wait forever.

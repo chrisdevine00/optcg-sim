@@ -168,6 +168,21 @@ for (const [name, size] of SCREENS) {
   });
 }
 
+test('the shortest phone window: an empty pile is no wider than its place', async ({ page }) => {
+  const size = { width: 375, height: 553 };
+  await matGame(page, plain(), size);
+  const trash = page.locator('.z.trash');
+  await expect(trash.locator('.slot.empty')).toHaveCount(2);
+  for (const z of await trash.all()) {
+    const place = await box(z);
+    const drawn = await box(z.locator('.slot.empty'));
+    expect(inside(drawn, place)).toBe(true);
+    // (Sideways only: at this height the opponent's back row is partly above the window.)
+    expect(drawn.x).toBeGreaterThanOrEqual(0);
+    expect(drawn.x + drawn.width).toBeLessThanOrEqual(size.width);
+  }
+});
+
 test('DON!! are pulled from their pile: the further left, the more', async ({ page }) => {
   await matGame(page, plain());
   const toks = page.locator('[data-zid="costArea"] .tok:not(.r)');

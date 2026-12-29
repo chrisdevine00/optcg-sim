@@ -2,6 +2,12 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-29 — An empty pile on the mat has no padding (owner)
+
+- **Context:** the general `.empty` rule (`app.css`) gives 32 px of padding, so an empty pile could not be narrower than 64 px. At 375 x 553 the piles are 55 px wide: an empty Trash ran 2 px past the screen's edge, and an empty Stage was wider than its place. The owner had asked for no change to the mat, and said yes to this one.
+- **Decision:** `.board.mat .slot.empty` sets the padding to 0. The guide's own rule for the same thing is gone, as the mat's covers it. Measured at nine sizes from 375 x 553 to 1920 x 1080: only the shortest changes; everywhere else the piles are where they were.
+- **Rejected:** changing the general `.empty` rule, which other pages use for their "nothing here" text.
+
 ## 2026-12-29 — A drill's run has the lessons' guide
 
 - **Context:** the same request from the owner. The start and the end of a drill had the new look; the run between them did not, and on a phone its time menu ran off the strip and onto the mat.
