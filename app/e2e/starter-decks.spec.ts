@@ -36,7 +36,7 @@ for (const [size, width, height] of SIZES) {
     await expect(tiles).toHaveCount(42);
     // Newest first, and each says its Leader, number, product and color.
     const first = tiles.first();
-    await expect(first.getByRole('heading')).toHaveText('Mr.0(Crocodile)');
+    await expect(first.getByRole('heading')).toHaveText('Mr.0 (Crocodile)');
     await expect(first).toContainText('ST-38 · Baroque Works · Blue/Black');
     await expect(first.locator('.deck-status')).toHaveCount(0);
     expect(await noSidewaysScroll(page)).toBe(true);

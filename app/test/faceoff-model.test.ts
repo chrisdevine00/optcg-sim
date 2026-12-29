@@ -143,6 +143,8 @@ describe('the lists', () => {
     });
     expect(words('starter:st15').build).toBe('ST-15 · RED Edward.Newgate');
     expect(words('starter:st10-ST10-001').name).toBe('Trafalgar Law');
+    expect(words('starter:st36').name).toBe('Eustass "Captain" Kid');
+    expect(words('starter:st38').name).toBe('Mr.0 (Crocodile)');
   });
   it('search reads the Leader, the build and the card number, every word of it', () => {
     const r = opponentRows([mine]);

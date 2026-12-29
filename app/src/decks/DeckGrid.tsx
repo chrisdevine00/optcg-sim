@@ -47,7 +47,7 @@ export function DeckGrid({
           type="search"
           className="input"
           aria-label="Find a deck"
-          placeholder="Leader, color, ST number or event"
+          placeholder="Leader, color or ST number"
           value={find}
           onChange={(e) => setFind(e.target.value)}
         />

@@ -93,13 +93,16 @@ export function deckWords(
       cards?.get(d.leader)?.name ?? ARCHETYPES.find((a) => a.leaderId === d.leader)?.name;
     return leader ? { name: short(leader), build: d.name } : { name: d.name, build: '' };
   }
-  if (isStarterDeck(d)) return { name: short(d.leaderName), build: starterBuild(d) };
+  if (isStarterDeck(d)) return { name: spaced(short(d.leaderName)), build: starterBuild(d) };
   const [first, ...rest] = deckTitle(d).split(' · ');
   // "Tutorial deck ST-21 · Monkey.D.Luffy": the product is the build.
   if (d.archetype === 'tutorial') return { name: short(rest.join(' · ')), build: first! };
   return { name: short(first!), build: rest.join(' · ') };
 }
 const short = (name: string): string => name.replace(/^Monkey\.D\./, '');
+/** Eustass "Captain" Kid, Mr.0 (Crocodile): the cards print these as one word, too long for a line. */
+const spaced = (name: string): string =>
+  name.replace(/(\S)("[^"]+")(\S)/, '$1 $2 $3').replace(/(\S)\(/, '$1 (');
 
 // ---- the lists ----
 
