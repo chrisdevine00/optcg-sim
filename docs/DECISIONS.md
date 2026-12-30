@@ -6,6 +6,7 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 
 - **Context:** CI run 52608134578 failed twice on code whose pull request had passed. Both tests were right: the app had two older bugs that show on a slow computer.
 - **"Reload to update":** the browser starts a waiting service worker only when the old one has no request left to answer, so slow card pictures held the update (no reload in 25 s with pictures that never came). **Decision:** the page tells the old worker to `let-go`; it aborts its picture downloads and takes no more. A worker from before this change does not know the message, so the page also reloads by itself after 2 s.
+- **Referrer:** giving `fetch` an abort signal makes a new request, which loses the page's "no referrer" rule; the worker states `no-referrer` itself. `m10-privacy.spec.ts` caught it on the pull request, before it shipped.
 - **Counter drill:** the focus was kept off "Take the hit" for 200 ms by the clock; with the processor six times slower the bar took it later and kept it. **Decision:** no clock. The question takes the focus back when the bar takes it, once, and stops at the player's first key or press.
 - **Rejected:** longer waits in the tests, which would have hidden both.
 

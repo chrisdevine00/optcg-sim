@@ -86,10 +86,10 @@ sw.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (req.destination === 'image' && IMAGE_HOSTS.includes(url.host)) {
     if (leaving.signal.aborted) return;
+    // Options on a fetch drop the page's own "no referrer" from the request, so it is said again here.
+    const options = { signal: leaving.signal, referrerPolicy: 'no-referrer' } as const;
     event.respondWith(
-      caches
-        .open(IMAGE_CACHE)
-        .then((cache) => cacheFirstLru(req, cache, (r) => fetch(r, { signal: leaving.signal }))),
+      caches.open(IMAGE_CACHE).then((cache) => cacheFirstLru(req, cache, (r) => fetch(r, options))),
     );
     return;
   }
