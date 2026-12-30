@@ -184,6 +184,43 @@ test('a Leader’s version is picked under its card, and Home, the list and the 
   await expect(page.locator('.board img[src*="OP18-021_p1"]').first()).toBeAttached();
 });
 
+test('two sides with the same Leader each wear their own version, on Home and in the game', async ({
+  page,
+}) => {
+  await answered(page);
+  await page.addInitScript(() => {
+    localStorage.removeItem('optcg.intro.v1'); // (The other tests run without the opening.)
+    localStorage.setItem(
+      'optcg.home.v1',
+      JSON.stringify({ deck: 'training:franky-base', opponent: 'training:franky-base' }),
+    );
+  });
+  await page.goto('./');
+  await expect(play(page)).toBeEnabled({ timeout: 20_000 });
+  const alt = /OP18-021_p1/;
+  const card = (seat: string) =>
+    page.getByTestId(`side-${seat}`).locator('.fo-card:not([data-last]) img');
+  await page.getByRole('button', { name: 'Change deck' }).click();
+  await mine(page).locator('.fo-versions label').nth(1).click();
+  await expect(card('mine')).toHaveAttribute('src', alt);
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(card('mine')).toHaveAttribute('src', alt);
+  await expect(card('theirs')).toHaveAttribute('src', /OP18-021/);
+  await expect(card('theirs')).not.toHaveAttribute('src', alt);
+  await play(page).click();
+  await expect(page.locator('#decision')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('.board [data-card="OP18-021"] img[src*="OP18-021"]')).toHaveCount(2);
+  await expect(page.locator('.board [data-card="OP18-021"] img[src*="OP18-021_p1"]')).toHaveCount(
+    1,
+  );
+  // A game from a link has its own opening, with the same two.
+  await page.goto('./play?p1=training%3Afranky-base&p2=training%3Afranky-base&seed=7&start=1');
+  const vs = page.getByTestId('versus');
+  await expect(vs.locator('.vs-side.a img')).toHaveAttribute('src', alt, { timeout: 30_000 });
+  await expect(vs.locator('.vs-side.b img')).toHaveAttribute('src', /OP18-021/);
+  await expect(vs.locator('.vs-side.b img')).not.toHaveAttribute('src', alt);
+});
+
 test('the card stays put from a Leader with versions to one without', async ({ page }) => {
   await answered(page);
   await page.goto('./');

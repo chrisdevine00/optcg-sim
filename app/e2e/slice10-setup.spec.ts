@@ -13,7 +13,7 @@ test('Play: the options are behind the opponent, and reach the game', async ({ p
   await page.getByRole('button', { name: 'Change opponent' }).click();
   await page.getByRole('button', { name: 'Game options' }).click();
   await expect(page.getByRole('heading', { level: 2, name: 'Game options' })).toBeFocused();
-  await expect(page.getByRole('switch', { name: 'Skip empty windows' })).toBeChecked();
+  await expect(page.getByRole('switch', { name: 'Skip steps where you can’t act' })).toBeChecked();
   await page.getByText('I choose', { exact: true }).click();
   await page.getByRole('switch', { name: 'Skip to my decisions' }).check();
   await page.getByLabel(/^Seed/).fill('4x2');

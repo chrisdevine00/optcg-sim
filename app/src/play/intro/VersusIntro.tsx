@@ -68,7 +68,9 @@ export function VersusIntro({
       </h1>
       {sides.map((s, k) => (
         <section key={k} className={`vs-side ${k ? 'b' : 'a'}`} aria-label={s.who}>
-          <span className="vs-card">{s.leader && <CardFace card={s.leader} tile />}</span>
+          <span className="vs-card">
+            {s.leader && <CardFace card={s.leader} side={k ? 'p2' : 'p1'} tile />}
+          </span>
           <div className="vs-words">
             <p className="vs-who">{s.who}</p>
             <p

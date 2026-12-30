@@ -5,9 +5,9 @@
 **Run the app:** `npm install && npm run dev` then open http://localhost:5173/optcg-sim/ and go to `/cards` for the card browser
 **Deployed:** https://chrisdevine00.github.io/optcg-sim/ (release 1.1.0; each deploy builds exactly the commit whose CI passed and checks the live `version.json` names it)
 
-## Where everything stands (2026-12-29)
+## Where everything stands (2026-12-30)
 
-**Live:** the new home and menu, the 42 starter deck choices, the touch and card detail fixes, the update job's fix, the training redesign and `DESIGN.md` (pull request 28), and the drills' guide during a run (pull request 29). **Merged:** an empty Trash that stays on the shortest phone windows (pull request 30). **On a branch, not merged:** `claude/slow-device-fixes`, "Reload to update" with slow pictures and the counter drill's focus (DECISIONS 2026-12-29); `claude/end-phase-order`, on top of it: the End Phase in the rule book's order (ENGINE_VERSION 0.5.24).
+**Live:** the new home and menu, the 42 starter deck choices, the touch and card detail fixes, the update job's fix, the training redesign and `DESIGN.md` (pull request 28), and the drills' guide during a run (pull request 29). Also live: an empty Trash that stays on the shortest phone windows (30), a Leader's version on Home (31), and "Reload to update" with slow pictures and the counter drill's focus (32). **On the way:** the End Phase in the rule book's order (33, ENGINE_VERSION 0.5.24) and each side's own art (`claude/own-leader-art`, below).
 
 **Branches and working copies, tidied (owner, 2026-12-28: "reconcile all the sessions and branches").** Every branch whose commits are all in `main` was removed, here and on GitHub, with the old working copies. To bring one back, on the owner's Mac:
 - `.git/branches-before-cleanup-2026-12-28.txt` and `.git/remote-branches-before-cleanup-2026-12-28.txt`: each branch and its commit.
@@ -21,7 +21,15 @@
 - [ ] A try on a real iPhone and iPad: home, starter decks, training, quick taps after a drag.
 - [x] Whether they like the home's motion (d1c2edaa): "Looks good" (2026-12-29).
 
-## A Leader's version on Home (2026-12-29, on `claude/leader-versions`, pull request open)
+## Each side wears its own art (2026-12-30, `claude/own-leader-art`)
+
+Two sides with the same Leader each keep their own version, on Home, in the opening, in the game and at its end; a version picked for the opponent no longer changes your cards (DECISIONS 2026-12-30). "Skip empty windows" is now "Skip steps where you can’t act". The owner asked for it to be fixed, merged and put live (2026-12-30).
+
+**Checked:** types, lint, sizes (Play 221.2 KB of 227); the app's unit tests (2,117); 186 browser tests at 720p (Home, setup, the opening, sealed, the playmat, board states, training) and Home at 1080p. Safari on a simulated 11-inch iPad, both ways up: the row of versions shows whole and a tap changes the card.
+
+**Not checked:** a real iPhone or iPad.
+
+## A Leader's version on Home (2026-12-29, merged as pull request 31)
 
 While a side is being changed, its Leader's printings are under the large card (DECISIONS 2026-12-29). Also fixed: the bar beside a list row and the corner tabs now move, as they were meant to.
 
@@ -30,8 +38,8 @@ While a side is being changed, its Leader's printings are under the large card (
 **Not checked:** a real iPhone or iPad, the full browser suite, the reference pictures.
 
 **Open:**
-- [ ] The owner’s yes to merge.
-- [ ] Two sides with the same Leader share one version in a game: a game keeps one per card number.
+- [x] The owner’s yes to merge ("push it live", 2026-12-29).
+- [x] Two sides with the same Leader shared one version in a game: fixed 2026-12-30, above.
 
 ## Drills, during a run (2026-12-29, merged as pull request 29)
 

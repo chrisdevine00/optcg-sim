@@ -186,7 +186,7 @@ export function DockBody({
       }}
     >
       {/* The bare scan (or the chosen face): its values are listed beside it, never on it. */}
-      <CardFace card={card} plates={false} />
+      <CardFace card={card} side={c.owner} plates={false} />
     </div>
   );
 

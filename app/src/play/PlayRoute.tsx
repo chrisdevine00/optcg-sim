@@ -12,12 +12,14 @@ import type { PlayerId } from '@optcg/engine';
 import type { SessionRecord } from '../session/index.ts';
 import type { GameMeta } from '../store/types.ts';
 import { Footer } from '../Footer.tsx';
+import { GameArt } from '../art/index.ts';
 import { Header } from '../Header.tsx';
 import { navigate } from '../router.tsx';
 import { GameController, type GameConfig, type Speed } from './game/controller.ts';
 import { Game } from './game/Game.tsx';
 import { loadMatAhead } from './mat/loadMat.ts';
 import { getHome } from '../decks/homeDeck.ts';
+import { theirArt } from '../decks/theirArt.ts';
 import { hasReady, takeReady, vsOver } from './handoff.ts';
 import { fromUrl, type SetupChoice } from './setup/choice.ts';
 import { archetypeOf, SEALED, deckById, deckByLeader, loadCards } from './setup/decks.ts';
@@ -153,12 +155,11 @@ export async function startGame(choice: SetupChoice): Promise<GameController> {
   config.myDeck = mineDeck.spec.main;
   const opened = parseSealedDeckId(choice.myDeck);
   const event = opened ? sealedEvent(opened.eventId) : undefined;
-  config.art = {
-    ...savedDeck(choice.theirDeck)?.art,
-    // A sealed event's round: the printings you opened.
-    ...(event ? poolArt(event, cards) : {}),
-    ...savedDeck(choice.myDeck)?.art,
-  };
+  // A sealed event's round: the printings you opened.
+  const pool = event ? poolArt(event, cards) : {};
+  const mineArt = { ...pool, ...savedDeck(choice.myDeck)?.art };
+  const theirs = { ...pool, ...theirArt(theirDeck.id, theirDeck.spec.leader) };
+  config.art = { p1: mineArt, p2: theirs, any: { ...theirs, ...mineArt } };
   const chooser: PlayerId | undefined =
     choice.first === 'me' ? 'p1' : choice.first === 'opp' ? 'p2' : undefined;
   const ctl = new GameController(
@@ -352,19 +353,21 @@ export default function PlayRoute() {
     const tier = ctl.config.tier;
     return (
       <Suspense fallback={<main className="vs" id="main" aria-busy="true" />}>
-        <VersusIntro
-          sides={[
-            side(mine, hot ? ctl.config.names.p1 : 'You'),
-            side(
-              theirs,
-              hot ? ctl.config.names.p2 : `${tier[0]!.toUpperCase()}${tier.slice(1)} AI`,
-            ),
-          ]}
-          onDone={() => {
-            setIntro(null);
-            ctl.start();
-          }}
-        />
+        <GameArt art={ctl.config.art}>
+          <VersusIntro
+            sides={[
+              side(mine, hot ? ctl.config.names.p1 : 'You'),
+              side(
+                theirs,
+                hot ? ctl.config.names.p2 : `${tier[0]!.toUpperCase()}${tier.slice(1)} AI`,
+              ),
+            ]}
+            onDone={() => {
+              setIntro(null);
+              ctl.start();
+            }}
+          />
+        </GameArt>
       </Suspense>
     );
   }

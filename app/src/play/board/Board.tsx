@@ -196,6 +196,7 @@ export function Board({ rootRef, ...b }: BoardProps) {
         roomy={roomy}
         label={label}
         zone={zone}
+        owner={owner}
         donLive={ownersTurn(owner)}
         glyph={d.glyph ?? null}
         legal={d.legal ?? false}
@@ -524,6 +525,7 @@ export function Board({ rootRef, ...b }: BoardProps) {
           turned={!pm}
           className="lface"
           style={{ ['--rank' as string]: rank }}
+          owner={p}
           donLive={ownersTurn(p)}
           glyph={d.glyph ?? null}
           legal={d.legal ?? false}
@@ -632,7 +634,7 @@ export function Board({ rootRef, ...b }: BoardProps) {
                 ['--card-h' as string]: `${pile.h}px`,
               }}
             >
-              <TrashFace def={trashDef} stacked={L.stacked} />
+              <TrashFace def={trashDef} owner={p} stacked={L.stacked} />
             </span>
           ) : (
             <span className="slot empty inner" />
@@ -1136,10 +1138,10 @@ export function Board({ rootRef, ...b }: BoardProps) {
   );
 }
 
-function TrashFace({ def, stacked }: { def: Card; stacked: boolean }) {
+function TrashFace({ def, owner, stacked }: { def: Card; owner: PlayerId; stacked: boolean }) {
   return (
     <span className={`trash-inner ${stacked ? 'stacked' : ''}`}>
-      <CardFaceLazy def={def} />
+      <CardFace card={def} side={owner} plates={false} />
     </span>
   );
 }
@@ -1165,10 +1167,6 @@ export function lifeName(
   if (up.length === 0) return `${base}, face down`;
   const names = up.map((c) => cards.get(c.card!)?.name ?? c.card!).join(', ');
   return `${base}, ${up.length} face-up: ${names}`;
-}
-
-function CardFaceLazy({ def }: { def: Card }) {
-  return <CardFace card={def} plates={false} />;
 }
 
 function leaderName(view: ProjectedView, p: PlayerId, cards: ReadonlyMap<string, Card>): string {

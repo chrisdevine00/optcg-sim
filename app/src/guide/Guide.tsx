@@ -175,7 +175,7 @@ function CardReader({
         : { 'aria-hidden': true })}
     >
       <div className="guide-card-art">
-        <CardFace card={card} plates={false} />
+        <CardFace card={card} side={c.owner} plates={false} />
       </div>
       <div className="guide-card-facts">
         <h3>{card.name}</h3>

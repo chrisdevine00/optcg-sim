@@ -9,7 +9,7 @@
  */
 import type { CSSProperties, KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import type { Card } from '@optcg/cards';
-import type { ViewCard } from '@optcg/engine';
+import type { PlayerId, ViewCard } from '@optcg/engine';
 import { CardFace } from '../../art/index.ts';
 import { Icon } from '../../art/Icon.tsx';
 import type { CardDeco } from '../board/Board.tsx';
@@ -30,6 +30,8 @@ export interface MatCardProps {
   k?: number;
   zone: MatCardZone;
   theirs?: boolean;
+  /** Whose card it is: their choice of art. */
+  owner: PlayerId;
   /** Lying on its side: rested, or a Life card. */
   lying?: boolean;
   /** A hand's card: its lean in degrees, and how far it rises when it is looked at. */
@@ -146,7 +148,7 @@ export function MatCard(p: MatCardProps) {
           )}
           <span className="bc-face">
             {/* (A card whose picture shows has them printed: mat.css hides the plates there.) */}
-            {def ? <CardFace card={def} /> : <span className="face back-face" />}
+            {def ? <CardFace card={def} side={p.owner} /> : <span className="face back-face" />}
           </span>
           <span className="mc-ring" />
           {changed && !inHand && (

@@ -2,6 +2,15 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-30 — Each side wears its own art (owner)
+
+- **Context:** a game kept one printing per card number, so two sides with the same Leader shared one. The opening showed no saved deck's art at all. The owner asked for this to be fixed.
+- **Decision, in a game:** `config.art` has a map for each seat, and a card is drawn with its owner's (`CardFace`'s `side`, `GameArt`). It covers every card, not only Leaders, and the opening and the ending too. A card shown as nobody's uses both maps, yours first.
+- **Decision, on Home:** a version picked on the opponent's side is kept by deck in this browser (`optcg.theirArt.v1`, `decks/theirArt.ts`). It no longer changes your default art or a saved deck.
+- **Decision, the same Leader:** when you change yours, the opponent's keeps the version it had.
+- **Also:** the option "Skip empty windows" now says "Skip steps where you can’t act".
+- **Rejected:** two maps for Leaders only, which would leave the same bug for every other card.
+
 ## 2026-12-29 — The End Phase order follows CR 6-6-1 exactly (owner; ENGINE_VERSION 0.5.23 to 0.5.24)
 
 - **Context:** the owner asked whether turns follow the rule book. Compared with Comprehensive Rules v1.2.2 (2026-12-24), one order was wrong: delayed "at the end of this turn" effects were queued together with the [End of Your Turn] effects. They ran before the opponent's [End of Your Opponent's Turn] effects (no English card has one yet), and before effects that an [End of Your Turn] effect had set off.
@@ -24,7 +33,7 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 - **Decision:** while a side is being changed, its Leader's printings stand under the large card, for both players; one press deals the card in that art (`play/faceoff/Versions.tsx`). The place of the row is held for a Leader with one printing, so the card does not move between decks.
 - **Decision, where a choice is kept:** with the deck, for a deck of your own; everywhere, for a ready-made list, which cannot keep one. `saveDeckArt` leaves the deck's date alone, so the deck does not jump to the top of the open list.
 - **No row for a sealed deck:** it wears the printings its packs held.
-- **Known limit:** a game keeps one printing per card number, so two sides with the same Leader share one, yours first.
+- **Known limit (fixed 2026-12-30, above):** a game keeps one printing per card number, so two sides with the same Leader share one, yours first.
 - **Fixed with it:** the bar beside a list row and the corner tabs were to move and snapped instead: a pseudo-element inside `:is()` matches nothing.
 - **Rejected:** a separate page or a dialog for the art (the card is already large here).
 

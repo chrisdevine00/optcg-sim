@@ -1,4 +1,4 @@
-import { createContext, useContext, useSyncExternalStore } from 'react';
+import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react';
 import type { Artwork, Card } from '@optcg/cards';
 
 /**
@@ -11,7 +11,25 @@ import type { Artwork, Card } from '@optcg/cards';
  */
 export const ArtChoiceContext = createContext<Readonly<Record<string, string>> | null>(null);
 
-type ArtMap = Readonly<Record<string, string>>;
+export type ArtMap = Readonly<Record<string, string>>;
+
+/**
+ * In a game each side draws its own cards from its own choices: the two maps by the owner's seat.
+ * `ArtChoiceContext` is for a card that belongs to nobody (a name in the log).
+ */
+const SideArtContext = createContext<Readonly<Record<string, ArtMap>> | null>(null);
+
+export const GameArt = ({
+  art,
+  children,
+}: {
+  art: Readonly<Record<string, ArtMap>> | undefined;
+  children: ReactNode;
+}) => (
+  <SideArtContext.Provider value={art ?? null}>
+    <ArtChoiceContext.Provider value={art?.any ?? null}>{children}</ArtChoiceContext.Provider>
+  </SideArtContext.Provider>
+);
 export const DEFAULT_ART_KEY = 'optcg.art.v1';
 const NONE: ArtMap = {};
 let defaults: ArtMap | null = null;
@@ -68,8 +86,10 @@ export const firstArt = (card: Card): Artwork | undefined =>
     ? card.artworks[0]
     : (card.artworks.find((a) => a.imageUrls.full) ?? card.artworks[0]);
 
-export function useChosenArtwork(card: Card): Artwork | undefined {
-  const deck = useContext(ArtChoiceContext)?.[card.id];
+export function useChosenArtwork(card: Card, side?: string): Artwork | undefined {
+  const any = useContext(ArtChoiceContext);
+  const sides = useContext(SideArtContext);
+  const deck = ((side && sides?.[side]) || any)?.[card.id];
   const mine = useDefaultArts()[card.id];
   const find = (id: string | undefined) =>
     id ? card.artworks.find((a) => a.artworkId === id) : undefined;

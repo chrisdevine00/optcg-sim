@@ -23,7 +23,7 @@ here and released as patch versions.
 - Drills start from the same screen, remember your options, and end with your result and what to try
   next. Progress shows the course as cards that light up as you finish them.
 - Change your Leader's art on Home: press Change deck or Change opponent and pick a version under the
-  card.
+  card. Each side keeps its own, even when both have the same Leader.
 - A new home you play from: your deck against the next opponent, with one Play button between them.
   Change either side from a list beside the Leader; your pick is there next time. Star a deck to keep
   it at the top.

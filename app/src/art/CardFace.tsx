@@ -86,6 +86,7 @@ const LEGAL_WORDS: Record<string, string> = {
 export function CardFace({
   card,
   artwork: artworkProp,
+  side,
   load = true,
   tile = false,
   plates = true,
@@ -94,6 +95,8 @@ export function CardFace({
 }: {
   card: Card;
   artwork?: Artwork | undefined;
+  /** Whose card it is, in a game: that side's choice of art is drawn. */
+  side?: string | undefined;
   load?: boolean;
   tile?: boolean;
   /** False on the board, which draws live values on its own plates (board.md §2.3). */
@@ -106,7 +109,7 @@ export function CardFace({
   /** Overrides the "Card faces" setting. */
   mode?: FaceMode;
 }) {
-  const chosen = useChosenArtwork(card);
+  const chosen = useChosenArtwork(card, side);
   const artwork = artworkProp ?? chosen;
   const setting = useFaceMode();
   const faces: FaceMode = mode ?? setting;

@@ -134,10 +134,11 @@ export interface GameConfig {
   /** Search budgets: `ms` in play (the default), `iterations` for tests that must repeat. */
   aiBudgets?: 'iterations' | 'ms';
   /**
-   * Chosen artworks (card number → artwork id) from the saved decks in this game: cosmetic, read by
-   * the board, hand and previews (M11). The human's deck wins where both decks name a card.
+   * Chosen artworks (card number → artwork id) in this game: cosmetic, read by the board, hand and
+   * previews (M11). Each side has its own; `any` is for a card shown as nobody's, where the human's
+   * deck wins if both name it.
    */
-  art?: Record<string, string>;
+  art?: Record<PlayerId | 'any', Record<string, string>>;
   /** Tests: an in-process stand-in for the worker. */
   aiPort?: (cards: Card[], game: GameInfo) => AiPort;
   /**
