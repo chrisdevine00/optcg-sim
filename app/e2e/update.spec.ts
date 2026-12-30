@@ -69,6 +69,47 @@ test('a new build shows the update prompt off the game screen, and Reload swaps 
   }
 });
 
+test('Reload to update works while the page still waits for its pictures', async ({
+  page,
+  context,
+}, info) => {
+  test.skip(info.project.name !== '720p', 'rewrites the served sw.js; one resolution only');
+  // Pictures that never come: the browser keeps the old worker for as long as it waits for them.
+  let held = 0;
+  await context.route(
+    (u) => u.hostname !== 'localhost',
+    () => {
+      held++;
+    },
+  );
+  await page.goto('./decks');
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, {
+    timeout: 15_000,
+  });
+  const { build } = (await (await page.request.get('./version.json')).json()) as { build: string };
+  const original = readFileSync(SW, 'utf8');
+  const NEXT = 'e2e0000next1';
+  writeFileSync(SW, original.split(build).join(NEXT));
+  try {
+    await page.evaluate(async () => {
+      const reg = await navigator.serviceWorker.getRegistration();
+      await reg!.update();
+    });
+    await page.goto('./cards');
+    const reload = page.getByRole('button', { name: 'Reload to update' });
+    await expect(reload).toBeVisible({ timeout: 20_000 });
+    await expect.poll(() => held, { timeout: 15_000 }).toBeGreaterThan(0);
+    await Promise.all([page.waitForEvent('load', { timeout: 20_000 }), reload.click()]);
+    await expect
+      .poll(() => page.evaluate(() => caches.keys()), { timeout: 15_000 })
+      .not.toContain(`optcg-shell-${build}`);
+    expect(await page.evaluate(() => caches.keys())).toContain(`optcg-shell-${NEXT}`);
+    await expect(page.locator('.update-prompt')).toHaveCount(0);
+  } finally {
+    writeFileSync(SW, original);
+  }
+});
+
 test('the app shell works offline once installed', async ({ context, page }) => {
   await page.goto('./cards');
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, {

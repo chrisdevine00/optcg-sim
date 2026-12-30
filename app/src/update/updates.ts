@@ -20,13 +20,26 @@ export function subscribeUpdates(fn: () => void): () => void {
   };
 }
 
-/** Tell the waiting worker to take over, then reload once it controls the page. */
+/** How long the new worker has to take over before the page reloads without waiting for it. */
+const TAKE_OVER_MS = 2000;
+
+/**
+ * Tell the waiting worker to take over, then reload once it controls the page. The browser keeps the
+ * old worker until its downloads end, and slow pictures could take minutes: it is told to let go of
+ * them. (One from before it knew how: the page reloads anyway, so the button always does something.)
+ */
 export function applyUpdate(): void {
   const w = waiting;
   if (!w) return;
-  navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), {
-    once: true,
-  });
+  let gone = false;
+  const reload = () => {
+    if (gone) return;
+    gone = true;
+    window.location.reload();
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', reload, { once: true });
+  window.setTimeout(reload, TAKE_OVER_MS);
+  navigator.serviceWorker.controller?.postMessage({ type: 'let-go' });
   w.postMessage({ type: 'skip-waiting' });
 }
 

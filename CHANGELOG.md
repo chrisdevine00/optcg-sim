@@ -162,6 +162,9 @@ here and released as patch versions.
 
 ### Fixed
 
+- "Reload to update" works while card pictures are still loading. On a slow connection it did nothing.
+- On a slow device, the counter drill no longer moves the focus to "Take the hit", where Enter would
+  have answered for you.
 - On the shortest phone screens, an empty Trash no longer runs past the edge of the playmat.
 - When an effect said to choose exactly 2 or more cards, one of them could never be chosen. Every card
   that fits can be chosen now.

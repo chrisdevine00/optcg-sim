@@ -22,6 +22,8 @@ const scope = new URL(sw.registration.scope);
 const shellUrls = __SHELL_FILES__.map((f) => new URL(f, scope).href);
 const shellSet = new Set(shellUrls);
 const INDEX = new URL('index.html', scope).href;
+/** The player has accepted an update: this worker lets go of its downloads (`let-go`). */
+const leaving = new AbortController();
 
 sw.addEventListener('install', (event) => {
   event.waitUntil(
@@ -38,7 +40,11 @@ sw.addEventListener('install', (event) => {
 });
 
 sw.addEventListener('message', (event) => {
-  if ((event.data as { type?: string } | null)?.type === 'skip-waiting') void sw.skipWaiting();
+  const type = (event.data as { type?: string } | null)?.type;
+  if (type === 'skip-waiting') void sw.skipWaiting();
+  // The browser starts the next worker only when this one has nothing left to answer: slow pictures
+  // would hold it up for minutes.
+  if (type === 'let-go') leaving.abort();
 });
 
 sw.addEventListener('activate', (event) => {
@@ -79,8 +85,11 @@ sw.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (req.destination === 'image' && IMAGE_HOSTS.includes(url.host)) {
+    if (leaving.signal.aborted) return;
+    // Options on a fetch drop the page's own "no referrer" from the request, so it is said again here.
+    const options = { signal: leaving.signal, referrerPolicy: 'no-referrer' } as const;
     event.respondWith(
-      caches.open(IMAGE_CACHE).then((cache) => cacheFirstLru(req, cache, (r) => fetch(r))),
+      caches.open(IMAGE_CACHE).then((cache) => cacheFirstLru(req, cache, (r) => fetch(r, options))),
     );
     return;
   }

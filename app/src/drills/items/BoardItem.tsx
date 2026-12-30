@@ -156,21 +156,31 @@ export function BoardItemScreen({
   );
   useEffect(() => {
     if (!ctl || item.drill !== 'counter') return;
-    // The bar takes it a moment after the board is drawn: it is brought back in the same frame.
-    const until = performance.now() + 200;
-    let frame = 0;
-    const hold = () => {
+    // The bar takes it a moment after the board is drawn, on a slow device a long moment: it is given
+    // back once, unless the player has pressed something by then.
+    const prompt = () => document.getElementById('drill-prompt');
+    const owed = () => {
       const kind = ctl.view().decision?.kind;
-      const at = document.activeElement;
-      if (
-        (kind === 'block' || kind === 'counter') &&
-        (!at || at === document.body || at.closest('#decision'))
-      )
-        document.getElementById('drill-prompt')?.focus({ preventScroll: true });
-      if (performance.now() < until) frame = requestAnimationFrame(hold);
+      return kind === 'block' || kind === 'counter';
     };
-    hold();
-    return () => cancelAnimationFrame(frame);
+    const stop = () => {
+      document.removeEventListener('focusin', onFocus);
+      window.removeEventListener('keydown', stop, true);
+      window.removeEventListener('pointerdown', stop, true);
+    };
+    const onFocus = (e: FocusEvent) => {
+      const to = e.target as Element | null;
+      if (!to?.closest('#decision') || !owed()) return;
+      if (to.matches('[data-autofocus]')) stop();
+      prompt()?.focus({ preventScroll: true });
+    };
+    document.addEventListener('focusin', onFocus);
+    window.addEventListener('keydown', stop, true);
+    window.addEventListener('pointerdown', stop, true);
+    const at = document.activeElement;
+    if (owed() && (!at || at === document.body || at.closest('#decision')))
+      prompt()?.focus({ preventScroll: true });
+    return stop;
   }, [ctl, asked, item.drill]);
 
   const text = useRef<HTMLDivElement>(null);

@@ -7,7 +7,7 @@
 
 ## Where everything stands (2026-12-29)
 
-**Live:** the new home and menu, the 42 starter deck choices, the touch and card detail fixes, the update job's fix, the training redesign and `DESIGN.md` (pull request 28), and the drills' guide during a run (pull request 29). **On a branch, not merged:** `claude/empty-trash-fix`, an empty Trash that stays on the shortest phone windows.
+**Live:** the new home and menu, the 42 starter deck choices, the touch and card detail fixes, the update job's fix, the training redesign and `DESIGN.md` (pull request 28), and the drills' guide during a run (pull request 29). **Merged:** an empty Trash that stays on the shortest phone windows (pull request 30). **On a branch, not merged:** `claude/slow-device-fixes`, "Reload to update" with slow pictures and the counter drill's focus (DECISIONS 2026-12-29).
 
 **Branches and working copies, tidied (owner, 2026-12-28: "reconcile all the sessions and branches").** Every branch whose commits are all in `main` was removed, here and on GitHub, with the old working copies. To bring one back, on the owner's Mac:
 - `.git/branches-before-cleanup-2026-12-28.txt` and `.git/remote-branches-before-cleanup-2026-12-28.txt`: each branch and its commit.
