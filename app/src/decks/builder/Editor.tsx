@@ -537,7 +537,7 @@ export function Editor({ deck, cards }: { deck: SavedDeck; cards: Map<string, Ca
                           {leader ? (n ? `, ${n} in the deck` : '') : ', Leader'}
                         </span>
                         <span aria-hidden="true">
-                          <CardFace card={c} artwork={artworkIn(c, deck.art)} tile plates={false} />
+                          <CardFace card={c} artwork={artworkIn(c, deck.art)} tile plates="text" />
                           {previewLabel(c, todayUtc()) && <i className="b-soon">Preview</i>}
                           {leader && n > 0 && <b className="b-n">{n}</b>}
                         </span>

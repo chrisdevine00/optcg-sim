@@ -249,6 +249,10 @@
   font: var(--weight-bold) 18px/31px var(--font-ui);
   text-align: center;
 }
+/* (Under the power, on a card without its picture.) */
+.face[data-art='text'] ~ .b-n {
+  top: 24%;
+}
 .b-soon {
   position: absolute;
   inset: auto 0 0;

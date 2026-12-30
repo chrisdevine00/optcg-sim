@@ -89,7 +89,7 @@ export function CardFace({
   side,
   load = true,
   tile = false,
-  plates = true,
+  plates: wanted = true,
   onShown,
   mode,
 }: {
@@ -99,8 +99,11 @@ export function CardFace({
   side?: string | undefined;
   load?: boolean;
   tile?: boolean;
-  /** False on the board, which draws live values on its own plates (board.md §2.3). */
-  plates?: boolean;
+  /**
+   * False on the board, which draws live values on its own plates (board.md §2.3). 'text': only on a card
+   * without its picture, which has them printed.
+   */
+  plates?: boolean | 'text';
   /**
    * For the one picture a page waits for, which is asked for ahead of the others: called once it is on
    * the card, or once the card shows as text for want of it.
@@ -116,6 +119,7 @@ export function CardFace({
   const art = useArt(artwork, load);
   const focus = card.artFocus;
   const showText = !art.src && !art.waiting;
+  const plates = wanted === 'text' ? showText : wanted;
   const settled = art.loaded || showText;
   useEffect(() => {
     if (settled) onShown?.();

@@ -223,6 +223,26 @@ test.describe('by finger, on a phone', () => {
     await expect(page.locator(MINE)).toHaveCount(3);
   });
 
+  test('in a defense each Counter card in the hand says its number, as a tag on its top edge', async ({
+    page,
+  }) => {
+    await openMat(page, attacked(), phone);
+    await expect(decision(page)).toHaveAttribute('data-kind', 'block', { timeout: 15_000 });
+    const tags = page.locator('.mc-counter');
+    await expect(tags.first()).toBeVisible();
+    for (const tag of await tags.all()) {
+      const look = await tag.evaluate((el) => {
+        const s = getComputedStyle(el);
+        const card = el.closest('.mc')!.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        return { position: s.position, filled: s.backgroundColor, down: r.top - card.top };
+      });
+      expect(look.position).toBe('absolute');
+      expect(look.filled).not.toBe('rgba(0, 0, 0, 0)');
+      expect(look.down).toBeLessThan(16);
+    }
+  });
+
   test('a second finger calls the drag off', async ({ page }) => {
     await matGame(page, plain(), phone);
     const from = await settledBox(page.locator(HAND).first());

@@ -162,7 +162,12 @@
   align-items: center;
   gap: 3px;
 }
-.mc-kws .mc-counter {
+.mc-kws .kwbox {
+  font-size: max(11px, calc(var(--card-w) * 0.085));
+  line-height: 1.5;
+  box-shadow: 0 2px 6px var(--c-black-55);
+}
+.mc-counter {
   position: absolute;
   left: 50%;
   top: -11px;
