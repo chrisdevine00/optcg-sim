@@ -2,10 +2,12 @@ export {
   ArtChoiceContext,
   artworkIn,
   firstArt,
+  GameArt,
   printingsOf,
   setDefaultArt,
   useChosenArtwork,
   useDefaultArts,
+  type ArtMap,
 } from './artChoice.tsx';
 export { CardFace, cardLabel, useArt } from './CardFace.tsx';
 export { IMAGE_HOSTS, IMAGE_SOURCES, imageCandidates } from './sources.ts';

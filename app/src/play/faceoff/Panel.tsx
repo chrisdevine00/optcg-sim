@@ -9,11 +9,11 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { CardFace } from '../../art/index.ts';
-import { DeckArt } from '../../decks/DeckArt.tsx';
+import { ArtChoiceContext, CardFace } from '../../art/index.ts';
+import { theirArt, useTheirArts } from '../../decks/theirArt.ts';
 import { getFavorites } from '../../decks/favorites.ts';
 import { useStarters, useStartersState } from '../../decks/starter.ts';
-import { savedDecks, subscribeDecks } from '../../decks/store.ts';
+import { savedDeck, savedDecks, subscribeDecks } from '../../decks/store.ts';
 import { Link } from '../../router.tsx';
 import type { GameSummary } from '../../store/types.ts';
 import { recordWords, type Tier } from '../../train/model.ts';
@@ -81,6 +81,7 @@ export function DeckPanel({
       ? [{ title: 'Favorites', rows: fav }, { title: 'Every deck', rows: rest }, ...official(more)]
       : [{ rows: rest }, ...official(more)];
   }, [seat, saved, favorites, starters]);
+  useTheirArts();
   const recs = useMemo(
     () => (games ? (seat === 'mine' ? recordsWith(games) : recordsAgainst(games)) : null),
     [games, seat],
@@ -239,6 +240,7 @@ function DeckRow({
 }) {
   const { deck } = row;
   const leader = load?.cards.get(deck.leader);
+  const art = group === 'theirs' ? theirArt(row.id, deck.leader) : (savedDeck(row.id)?.art ?? null);
   const words = deckWords(deck, load?.cards);
   const problems =
     load && row.id.startsWith('saved:')
@@ -256,9 +258,9 @@ function DeckRow({
       />
       <span className="fo-thumb" aria-hidden="true">
         {leader && (
-          <DeckArt id={row.id}>
+          <ArtChoiceContext.Provider value={art}>
             <CardFace card={leader} plates={false} />
-          </DeckArt>
+          </ArtChoiceContext.Provider>
         )}
       </span>
       <span className="fo-row-text">
@@ -374,7 +376,7 @@ export function OptionsPanel({
           checked={options.autoSkip}
           onChange={(autoSkip) => onChange({ ...options, autoSkip })}
         >
-          Skip empty windows
+          Skip steps where you can’t act
         </Switch>
         {!hot && (
           <Switch

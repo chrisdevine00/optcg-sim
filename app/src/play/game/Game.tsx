@@ -80,7 +80,7 @@ import { endReason, useEnding } from './ending.ts';
 import { useBoardDrag, type DragSource, type DropSpot } from './drag.tsx';
 import { boundsOf, useBeside } from './beside.ts';
 import { dragDist, dragged, inTime, LONG_PRESS } from './press.ts';
-import { ArtChoiceContext } from '../../art/index.ts';
+import { GameArt } from '../../art/index.ts';
 import type { DialogState } from './Dialogs.tsx';
 import { comboChip, combosFor, combosNow, ownTurn, turnPlan } from '../../train/combos.ts';
 import { activateAbilities, cardMoves, mainMoves } from './moves.ts';
@@ -2299,7 +2299,7 @@ export function Game({
     const main = taken ? winner : me;
     const side = (p: PlayerId) => {
       const leader = cards.get(view.zones[p].leader[0]?.card ?? '');
-      return { leader, name: leader?.name ?? names.player[p] };
+      return { leader, name: leader?.name ?? names.player[p], side: p };
     };
     return {
       tone: main === winner ? ('win' as const) : ('loss' as const),
@@ -2874,7 +2874,7 @@ export function Game({
   };
 
   return (
-    <ArtChoiceContext.Provider value={ctl.config.art ?? null}>
+    <GameArt art={ctl.config.art}>
       <main
         className={`play ${L.density} ${!matOn && L.rail.decW < 320 ? 'narrow-rail' : ''}${hintsOn ? '' : ' no-hints'}`}
         style={style}
@@ -3389,7 +3389,7 @@ export function Game({
         )}
         <Announcer polite={ctl.polite} assertive={ctl.assertive} />
       </main>
-    </ArtChoiceContext.Provider>
+    </GameArt>
   );
 }
 

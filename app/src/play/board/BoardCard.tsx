@@ -10,7 +10,7 @@
  */
 import type { CSSProperties, KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import type { Card } from '@optcg/cards';
-import type { ViewCard } from '@optcg/engine';
+import type { PlayerId, ViewCard } from '@optcg/engine';
 import { Icon } from '../../art/Icon.tsx';
 import { CardFace, useFaceMode } from '../../art/index.ts';
 import { num } from '../game/text.ts';
@@ -55,6 +55,8 @@ export interface BoardCardProps {
   turned?: boolean;
   className?: string;
   style?: CSSProperties;
+  /** Whose card it is: their choice of art. */
+  owner: PlayerId;
   /** Given DON!! add power on the owner's turn only (CR 6-5-5-2); off-turn badges are outlined. */
   donLive?: boolean;
   glyph?: Glyph | null;
@@ -200,7 +202,11 @@ export function BoardCard(p: BoardCardProps) {
         </span>
       )}
       <span className="bc-face" aria-hidden="true">
-        {def ? <CardFace card={def} plates={false} /> : <span className="face back-face" />}
+        {def ? (
+          <CardFace card={def} side={p.owner} plates={false} />
+        ) : (
+          <span className="face back-face" />
+        )}
         {/* Over a whole card's print: a changed cost as a die, and frost on one that does not refresh. */}
         {clean && showStats && c.cost !== null && cDir && (
           <span key={c.cost} className="mc-die num">

@@ -1897,7 +1897,7 @@ function triggerContent(g: G): Content {
             data-hold="life"
             style={{ ['--card-w' as string]: '96px', ['--card-h' as string]: '134px' }}
           >
-            <CardFace card={card} />
+            <CardFace card={card} side={g.me} />
           </div>
           <div>
             <p className="dec-lead" data-testid="life-card">

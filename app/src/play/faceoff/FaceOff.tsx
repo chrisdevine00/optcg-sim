@@ -14,9 +14,10 @@ import {
   type ReactNode,
 } from 'react';
 import type { Artwork, Card } from '@optcg/cards';
-import { artworkIn, CardFace, useDefaultArts } from '../../art/index.ts';
+import { artworkIn, CardFace, useDefaultArts, type ArtMap } from '../../art/index.ts';
 import { usePlaymatMode } from '../../art/playmatMode.ts';
 import { DEFAULT_MAIN } from '../../decks/mainDeck.ts';
+import { theirArt, useTheirArts } from '../../decks/theirArt.ts';
 import { getHome, pickDeck, pickOpponent, pickTier } from '../../decks/homeDeck.ts';
 import { inStandard } from '../../decks/legality.ts';
 import { isStarterDeck } from '../../decks/starter.ts';
@@ -44,7 +45,7 @@ import { fly, look, settle } from './fly.ts';
 import { deckWords, homeLine, kaido, opening, rivalName, suggestOpponent } from './model.ts';
 import { DeckPanel, OptionsPanel, type Options } from './Panel.tsx';
 import { usePanel } from './usePanel.ts';
-import { Versions } from './Versions.tsx';
+import { Versions, type Worn } from './Versions.tsx';
 import './faceoff.css';
 
 type Loaded = { key: string; cards: ReadonlyMap<string, Card>; unavailable: ReadonlySet<string> };
@@ -225,6 +226,17 @@ export function FaceOff({
     opener.current = from;
     open(seat);
   };
+  // (A version chosen here, or in another tab, is drawn at once.)
+  useDefaultArts();
+  useTheirArts();
+  const wornBy = (d: DeckOption, own: ArtMap): Worn | undefined => {
+    const leader = cards.get(d.leader);
+    return leader && { deckId: d.id, leader, art: artworkIn(leader, own) };
+  };
+  const worn = [
+    wornBy(mine, savedDeck(mine.id)?.art ?? {}),
+    settled ? wornBy(theirs, theirArt(theirs.id, theirs.leader)) : undefined,
+  ] as const;
   const side = (seat: 'mine' | 'theirs') => {
     const k = seat === 'mine' ? 0 : 1;
     const deck = k ? theirs : mine;
@@ -244,6 +256,8 @@ export function FaceOff({
         }
         check={checks[k]}
         changing={changing === seat}
+        art={worn[k]?.art}
+        theirs={worn[1]}
         onRetry={() => setAttempt((n) => n + 1)}
       >
         {changing === seat ? (
@@ -402,6 +416,8 @@ function Side({
   note,
   check,
   changing,
+  art,
+  theirs,
   onRetry,
   children,
 }: {
@@ -416,13 +432,14 @@ function Side({
   note: string | undefined;
   check: { unavailable: string[]; problems: string[] };
   changing: boolean;
+  /** The version of the Leader this side wears. */
+  art: Artwork | undefined;
+  theirs: Worn | undefined;
   onRetry: () => void;
   children: ReactNode;
 }) {
   const longest = Math.max(...name.split(/[\s]+/).map((w) => w.length), 1);
   const more = check.problems.length - 1;
-  useDefaultArts(); // (A choice made here, or in another tab, is drawn at once.)
-  const art = deck && leader ? artworkIn(leader, savedDeck(deck.id)?.art ?? {}) : undefined;
   return (
     <section
       className={`fo-side ${seat}`}
@@ -468,7 +485,7 @@ function Side({
           {children}
         </div>
       </div>
-      {changing && <Versions deck={deck} leader={leader} shown={art} />}
+      {changing && <Versions seat={seat} theirs={theirs} deck={deck} leader={leader} shown={art} />}
     </section>
   );
 }

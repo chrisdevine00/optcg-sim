@@ -108,6 +108,7 @@ export function MatBoard({ rootRef, ...b }: MatBoardProps) {
         size={c}
         zone={zone}
         theirs={owner !== me}
+        owner={owner}
         label={cardAccessibleName(v, {
           cards: b.cards,
           owner: whose(owner),
@@ -496,12 +497,12 @@ export function MatBoard({ rootRef, ...b }: MatBoardProps) {
               {z.trash.length > 1 && z.trash[1]?.card && b.cards.get(z.trash[1].card) && (
                 // (What lies under it shows while the new one is on its way.)
                 <span className={`trash-under${theirs ? ' over' : ''}`}>
-                  <CardFace card={b.cards.get(z.trash[1].card)!} plates={false} />
+                  <CardFace card={b.cards.get(z.trash[1].card)!} side={p} plates={false} />
                 </span>
               )}
               <span className="trash-face">
                 <span className={`trash-in${theirs ? ' over' : ''}`}>
-                  <CardFace card={def} plates={false} />
+                  <CardFace card={def} side={p} plates={false} />
                 </span>
               </span>
               <Count n={z.trash.length} side={inner} theirs={theirs} eye />

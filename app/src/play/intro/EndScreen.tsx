@@ -14,6 +14,8 @@ import './versus.css';
 export interface EndSide {
   leader: Card | undefined;
   name: string;
+  /** The seat whose choice of art it wears. */
+  side: string;
 }
 
 export default function EndScreen({
@@ -72,14 +74,18 @@ export default function EndScreen({
           {why}
         </p>
         <div className="ve-card">
-          <span className="ve-face">{main.leader && <CardFace card={main.leader} />}</span>
+          <span className="ve-face">
+            {main.leader && <CardFace card={main.leader} side={main.side} />}
+          </span>
           <h2 className={`ve-words${words.length > 10 ? ' long' : ''}`} id="ve-words">
             {words}
           </h2>
         </div>
       </div>
       <div className="ve-other" aria-hidden="true">
-        <span className="ve-small">{other.leader && <CardFace card={other.leader} tile />}</span>
+        <span className="ve-small">
+          {other.leader && <CardFace card={other.leader} side={other.side} tile />}
+        </span>
       </div>
       {tone === 'win' && fxOn() && <Confetti />}
       <button ref={button} type="button" className="ve-back" onClick={onDone}>
