@@ -122,6 +122,13 @@ export function saveDeck(d: SavedDeck): void {
   );
 }
 
+/** The printing this deck draws of a card. Only its looks: the deck keeps its place in the lists. */
+export function saveDeckArt(id: string, cardId: string, artworkId: string): void {
+  modify((all) =>
+    all.map((d) => (d.id === id ? { ...d, art: { ...d.art, [cardId]: artworkId } } : d)),
+  );
+}
+
 export function deleteDeck(id: string): void {
   modify((all) => all.filter((d) => d.id !== id));
 }
