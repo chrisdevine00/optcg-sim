@@ -68,6 +68,7 @@
 }
 .card-words p {
   margin: 0;
+  white-space: pre-line;
 }
 .card-words p + p {
   margin-top: 16px;

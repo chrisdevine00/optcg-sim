@@ -71,6 +71,8 @@ export interface G {
   openingSpread?: boolean;
   whyText: (text: string | null) => void;
   openInspector: (handle: string) => void;
+  /** Show a card's details, or put them away (null), without moving the focus: a finger holds it. */
+  showCard: (handle: string | null) => boolean;
   onNewGame: () => void;
   onHome: () => void;
   /** This screen can use playmat mode, so its menu has the switch. */

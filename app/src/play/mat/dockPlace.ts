@@ -1,19 +1,37 @@
 import type { Rect } from '../board/layout.ts';
 import type { MatRects } from '../board/matLayout.ts';
 
+const EDGE = 12;
+/** (Any narrower and its words are a column of three.) */
+const LEAST = 300;
+
 /**
- * The mat's card preview: on the side of the bar its card is not on, at the end away from it (a phone
- * has room for one end only), and clear of Watch's open drawer.
+ * A card's details on the mat: over the opponent's side, at the end away from the card, and never over
+ * the bar, whose answers may be needed next. A long text gets width before it gets a scroll. Clear of
+ * Watch's open drawer.
  */
-export function matDock({ page, bar }: MatRects, card: DOMRect | null, drawer = false): Rect {
-  const w = Math.min(320, page.w - 16);
-  const right = !drawer && (!card || card.x + card.width / 2 < page.x + page.w / 2);
-  const under = !!card && card.y + card.height / 2 < bar.y;
-  const y = under ? bar.y + bar.h + 6 : page.y + 8;
+export function matDock(
+  { page, bar, shape }: MatRects,
+  card: DOMRect | null,
+  { drawer = false, long = false }: { drawer?: boolean | undefined; long?: boolean } = {},
+): Rect {
+  const right = !drawer && !!card && card.x + card.width / 2 < page.x + page.w / 2;
+  const theirs = !!card && card.y + card.height / 2 < bar.y;
+  // (A card on that side stays in sight beside it.)
+  const room = !theirs
+    ? Infinity
+    : right
+      ? page.x + page.w - EDGE - (card.x + card.width) - 8
+      : card.x - 8 - page.x - EDGE;
+  const w = Math.min(
+    Math.max(LEAST, Math.min(room, shape === 'wide' ? (long ? 512 : 352) : 400)),
+    page.w - 2 * EDGE,
+  );
+  const y = page.y + EDGE;
   return {
-    x: right ? page.x + page.w - w - 8 : page.x + 8,
+    x: right ? page.x + page.w - w - EDGE : page.x + EDGE,
     y,
     w,
-    h: (under ? page.y + page.h - 8 : bar.y - 6) - y,
+    h: bar.y - 6 - y,
   };
 }

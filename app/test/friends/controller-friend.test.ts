@@ -1172,6 +1172,7 @@ describe('what the decision panel says', () => {
       nameOf: (h) => cardOf(h)?.card?.name ?? 'a card',
       whyText: nothing,
       openInspector: nothing,
+      showCard: () => false,
       looked: [],
       onNewGame: nothing,
       onHome: nothing,

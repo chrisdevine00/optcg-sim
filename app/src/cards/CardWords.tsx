@@ -51,10 +51,22 @@ export function splitLine(line: string): { tags: string; words: string } {
   return { tags, words: rest };
 }
 
+/** (Some cards are written on one line: an effect that starts with its timing starts a line.) */
+export const effectLines = (text: string): string[] =>
+  text
+    .split(/\n|(?<=[.)])(?<!K\.O\.)\s*(?=\[[^\]]+\])/)
+    .reduce<string[]>((all, part, i) => {
+      const word = /^\[([^\]]+)\]/.exec(part)?.[1];
+      const starts = word && /timing|don/.test(toneOf(word) ?? '');
+      const own = i === 0 || starts || text.includes(`\n${part}`);
+      return own ? [...all, part] : [...all.slice(0, -1), `${all.at(-1)} ${part}`];
+    }, [])
+    .filter((l) => l.trim());
+
 /** The whole text, for reading: each effect's keywords stand over its words. */
 export function CardText({ card }: { card: Card }) {
   const lines = [
-    ...card.effectText.split('\n'),
+    ...effectLines(card.effectText),
     ...(card.triggerText
       ? `[Trigger] ${card.triggerText.replace(/^\[Trigger\]\s*/, '')}`
       : ''
@@ -72,7 +84,8 @@ export function CardText({ card }: { card: Card }) {
                 <CardWords text={tags} />{' '}
               </span>
             )}
-            <CardWords text={words} />
+            {/* A choice of effects is a list. */}
+            <CardWords text={words.replace(/ +• */g, '\n• ')} />
           </p>
         );
       })}

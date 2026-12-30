@@ -122,7 +122,7 @@ export function MatBar({
   const words = (
     <span className={`bar-words${long ? ' long' : ''}`}>
       {v.message}
-      {v.log && v.message !== null && <Icon name="right" size="0.85em" />}
+      {(v.log || v.card) && v.message !== null && <Icon name="right" size="0.85em" />}
     </span>
   );
   return (
@@ -194,9 +194,9 @@ export function MatBar({
             <button
               type="button"
               className="mat-last bar-card"
-              aria-label="Show the card"
-              onClick={() => v.card !== 'life' && g.openInspector(v.card!)}
+              onClick={() => g.openInspector(v.card!)}
             >
+              <span className="sr-only">Show the card: </span>
               {words}
             </button>
           ) : (

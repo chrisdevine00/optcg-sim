@@ -52,7 +52,7 @@ export interface BarView {
   message?: ReactNode;
   /** The message is the last move, and opens the log. */
   log?: boolean;
-  /** The message is a card's text: cut off, a tap opens the card. */
+  /** The card the message names, or whose text it is: a press on it opens the card's details. */
   card?: string | undefined;
   /** Over or under the other power in a battle. */
   number?: number;
@@ -548,7 +548,8 @@ function main(g: G, x: BarExtras, head: Head, last: Last): BarView {
     return {
       ...head,
       title: `Attack with ${g.nameOf(ui.attacker)}`,
-      message: 'Attack',
+      message: `${g.nameOf(ui.attacker)} attacks`,
+      card: ui.attacker,
       buttons: [
         cancel(idle),
         ...(legal.activate.has(ui.attacker)
@@ -583,7 +584,8 @@ function main(g: G, x: BarExtras, head: Head, last: Last): BarView {
       return {
         ...head,
         title: `${g.nameOf(ui.handle)}, ${cost} DON!!${why ? `. ${why.text}` : ''}`,
-        message: `${cost} DON!!`,
+        message: `${g.nameOf(ui.handle)} · ${cost} DON!!`,
+        card: ui.handle,
         buttons: [
           cancel(idle),
           gold({

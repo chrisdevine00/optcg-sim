@@ -4,7 +4,8 @@
  *
  * Reading a card: tap it and it is here; tap another and that one is. It goes with a second tap, a tap
  * anywhere else on the mat, ✕, Escape, or the next move. The mouse and the keyboard's focus show a card
- * for as long as they are on it. A phone has no room for this: there a card is held, as in a game.
+ * for as long as they are on it. A phone has no room for this: there it is a sheet under the task, as in a
+ * game, for a card that is held, or tapped when it has nothing to do.
  */
 import {
   createContext,
@@ -16,11 +17,9 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { CardFace } from '../art/index.ts';
 import { Icon } from '../art/Icon.tsx';
-import { num } from '../play/game/text.ts';
 import type { G } from '../play/game/ui.ts';
-import { CardWords } from '../play/mat/cardWords.tsx';
+import { CardDock, DockBody, isLong, stateOf } from '../play/game/Dock.tsx';
 import { useStepSound } from '../sound/index.ts';
 import { placeGuide } from './place.ts';
 import type { Guide, Placement } from './types.ts';
@@ -78,6 +77,7 @@ function Frame({
 }) {
   const kept = useSyncExternalStore(reading.subscribe, reading.get);
   const [, again] = useReducer((n: number) => n + 1, 0);
+  const small = at.shape === 'phone' || at.shape === 'line';
 
   // A move, or another board, puts the card away.
   const moves = g.ctl.session.actionCount;
@@ -86,7 +86,7 @@ function Frame({
   useEffect(() => {
     const click = (e: MouseEvent) => {
       const t = e.target as Element;
-      if (!t.closest('.board')) return;
+      if (small || !t.closest('.board')) return;
       const h = t.closest<HTMLElement>('.bc[data-handle]')?.dataset.handle ?? null;
       reading.read(h === reading.card ? null : h);
     };
@@ -106,65 +106,82 @@ function Frame({
       document.removeEventListener('focusin', again);
       window.removeEventListener('keydown', key, true);
     };
-  }, [reading]);
+  }, [reading, small]);
 
   const on = (h: string) =>
     !!document.querySelector(`.board [data-handle="${h}"]:is(:hover, :focus)`);
   const faceUp = (h: string | null) => (h && g.cardOf(h)?.card ? h : null);
   const pass = passing && on(passing) ? faceUp(passing) : null;
   const card = pass ?? faceUp(kept);
-  const small = at.shape === 'phone' || at.shape === 'line';
   const { x, y, w, h } = at.rect;
   const { bar } = g.L.mat!;
   const keys = useKeyboard();
   return (
-    <aside
-      className={`guide ${at.shape}${at.rect.h >= 150 ? ' tall' : ''}${card && !small ? ' reading' : ''}${keys ? ' keys' : ''}`}
-      aria-label="Lesson guide"
-      style={{
-        left: x,
-        top: y,
-        width: w,
-        height: h,
-        ['--guide-h' as string]: `${h}px`,
-        ['--guide-most' as string]: `${bar.y - y - 8}px`,
-      }}
-    >
-      <Shape value={at.shape}>{children}</Shape>
-      {card && !small && (
-        <CardReader g={g} handle={card} kept={card === kept} onClose={() => reading.read(null)} />
+    <>
+      <aside
+        className={`guide ${at.shape}${at.rect.h >= 150 ? ' tall' : ''}${card && !small ? ' reading' : ''}${keys ? ' keys' : ''}`}
+        aria-label="Lesson guide"
+        style={{
+          left: x,
+          top: y,
+          width: w,
+          height: h,
+          ['--guide-h' as string]: `${h}px`,
+          ['--guide-most' as string]: `${bar.y - y - 8}px`,
+        }}
+      >
+        <Shape value={at.shape}>{children}</Shape>
+        {card && !small && (
+          <CardReader
+            g={g}
+            handle={card}
+            kept={card === kept}
+            artW={
+              at.shape === 'top'
+                ? Math.min(100, Math.floor(((h - 28) * 63) / 88))
+                : isLong(g, card)
+                  ? 104
+                  : 132
+            }
+            onClose={() => reading.read(null)}
+          />
+        )}
+      </aside>
+      {/* A phone: over the cards, under the task. */}
+      {small && faceUp(kept) && (
+        <CardDock
+          g={g}
+          handle={kept!}
+          pinned
+          rect={at.rect}
+          section={null}
+          corners={false}
+          sheet={y + h + 8}
+          under={y + h}
+          long={isLong(g, kept!)}
+          onKeep={() => undefined}
+          onClose={() => reading.read(null)}
+        />
       )}
-    </aside>
+    </>
   );
 }
 
-/** One card with its live numbers and its words. */
+/** One card as a game shows it (play/game/Dock.tsx), in the guide's own room. */
 function CardReader({
   g,
   handle,
   kept,
+  artW,
   onClose,
 }: {
   g: G;
   handle: string;
   kept: boolean;
+  artW: number;
   onClose: () => void;
 }) {
-  const c = g.cardOf(handle)!;
-  const card = c.card!;
-  const now = Object.values(g.view.zones[c.owner])
-    .flat()
-    .find((v) => v.handle === handle);
-  const don = now?.don ?? 0;
-  const facts = [
-    card.cost !== null && `Cost ${now?.cost ?? card.cost}`,
-    c.power !== null &&
-      `Power ${num(c.power)}${card.power !== null && c.power !== card.power ? ` (printed ${num(card.power)})` : ''}`,
-    card.counter !== null && `Counter +${num(card.counter)}`,
-    card.life !== null && `Life ${card.life}`,
-    don > 0 && `${don} DON!! on it`,
-    now?.rested && 'Rested',
-  ].filter(Boolean);
+  const card = g.cardOf(handle)!.card!;
   return (
     <div
       className="guide-card"
@@ -174,39 +191,27 @@ function CardReader({
         ? { role: 'dialog', 'aria-label': `Card details: ${card.name}` }
         : { 'aria-hidden': true })}
     >
-      <div className="guide-card-art">
-        <CardFace card={card} side={c.owner} plates={false} />
+      <div className="dock-bar">
+        <div className="dock-title">
+          <h3 className="dock-name">{card.name}</h3>
+          <p className="dock-state">{stateOf(g, handle)}</p>
+        </div>
+        {/* (A mouse press here leaves the focus, and with it the selected card, alone.) */}
+        <button
+          type="button"
+          className="dock-btn dock-close"
+          aria-label="Close card details"
+          style={kept ? undefined : { visibility: 'hidden' }}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={onClose}
+        >
+          <Icon name="close" size={20} />
+        </button>
       </div>
-      <div className="guide-card-facts">
-        <h3>{card.name}</h3>
-        <p>{facts.join(' · ')}</p>
-      </div>
-      {/* (A mouse press here leaves the focus, and with it the selected card, alone.) */}
-      <button
-        type="button"
-        className="iconbtn guide-card-x"
-        aria-label="Close card details"
-        style={kept ? undefined : { visibility: 'hidden' }}
-        onMouseDown={(e) => e.preventDefault()}
-        onClick={onClose}
-      >
-        <Icon name="close" size={18} />
-      </button>
-      <div className="guide-card-words">
-        {card.effectText ? (
-          card.effectText.split('\n').map((t, i) => (
-            <p key={i}>
-              <CardWords text={t} />
-            </p>
-          ))
-        ) : (
-          <p className="subtle">No effect.</p>
-        )}
-        {card.triggerText && (
-          <p>
-            <CardWords text={`[Trigger] ${card.triggerText}`} />
-          </p>
-        )}
+      <div className="dock-scroll" key={handle} tabIndex={kept ? 0 : -1}>
+        <div className="dock-in">
+          <DockBody g={g} handle={handle} artW={artW} />
+        </div>
       </div>
     </div>
   );

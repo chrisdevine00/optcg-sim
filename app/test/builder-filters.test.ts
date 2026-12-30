@@ -2,7 +2,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Card, SetFile } from '@optcg/cards';
-import { splitLine } from '../src/cards/CardWords.tsx';
+import { effectLines, splitLine } from '../src/cards/CardWords.tsx';
 import { changes, findCards, resultLine, START, whyNothing } from '../src/decks/builder/filters.ts';
 import { mostOf } from '../src/decks/model.ts';
 
@@ -71,6 +71,18 @@ describe('the most copies', () => {
 });
 
 describe('a line of card text', () => {
+  it('starts anew where an effect does, though the card is written on one line', () => {
+    expect(effectLines(cards.get('EB01-034')!.effectText).map((l) => splitLine(l).tags)).toEqual([
+      '[Blocker]',
+      "[On Your Opponent's Attack][Once Per Turn]",
+    ]);
+    // No word is lost, on any card, and no name in brackets starts a line of its own.
+    for (const c of cards.values()) {
+      const flat = (t: string) => t.replace(/\s+/g, '');
+      expect(flat(effectLines(c.effectText).join(' ')), c.id).toBe(flat(c.effectText));
+    }
+    expect(effectLines('Draw 1 card. [Nami] gains [Rush].')).toHaveLength(1);
+  });
   it('has the keywords it opens with over its words', () => {
     expect(splitLine('[On Play] / [When Attacking] Draw 1 card.')).toEqual({
       tags: '[On Play]/[When Attacking]',

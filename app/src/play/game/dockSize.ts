@@ -8,7 +8,7 @@ export const MIN = { w: 240, h: 160 };
 export const EDGE = 4;
 const RATIO = 88 / 63;
 /** The title bar and the space round the scan. */
-const CHROME = 56;
+const CHROME = 92;
 export const between = (lo: number, x: number, hi: number) =>
   Math.round(Math.max(lo, Math.min(x, hi)));
 
@@ -54,6 +54,6 @@ export function fill({ w, h }: Rect): { look: 'beside' | 'below' | ''; art: numb
   const art = (most: number, high: number) =>
     between(110, Math.min(most, ((h - CHROME) * high) / RATIO), 600);
   if (w >= 520) return { look: 'beside', art: art(w * 0.45, 1) };
-  if (h > w * 1.2) return { look: 'below', art: art(w - 26, 0.62) };
+  if (h > w * 1.2) return { look: 'below', art: art(w - 32, 0.62) };
   return { look: '', art: art(w * 0.4, 1) };
 }
