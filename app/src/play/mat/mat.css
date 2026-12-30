@@ -162,43 +162,7 @@
   align-items: center;
   gap: 3px;
 }
-.mc-kws .kwbox {
-  font-size: max(11px, calc(var(--card-w) * 0.085));
-  line-height: 1.5;
-  box-shadow: 0 2px 6px var(--c-black-55);
-}
-.kwbox {
-  display: inline-block;
-  padding: 0 6px;
-  border-radius: 4px;
-  font-weight: 700;
-  font-style: normal;
-  font-size: 0.86em;
-  line-height: 1.32;
-  white-space: nowrap;
-  color: var(--kw-on);
-}
-.kwbox.timing {
-  background: var(--kw-timing);
-}
-.kwbox.limit {
-  background: var(--kw-limit);
-}
-.kwbox.don {
-  background: var(--kw-don);
-  box-shadow: 0 0 0 1px var(--c-white-35);
-}
-.kwbox.ability {
-  background: var(--kw-ability);
-}
-.kwbox.counter {
-  background: var(--kw-counter);
-}
-.kwbox.trigger {
-  background: var(--kw-trigger);
-  color: var(--kw-on-trigger);
-}
-.mc-counter {
+.mc-kws .mc-counter {
   position: absolute;
   left: 50%;
   top: -11px;

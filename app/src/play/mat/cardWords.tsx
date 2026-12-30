@@ -1,40 +1,7 @@
-/**
- * A card's own words, as the bar asks with them: the printed keywords in the boxes and colors they have
- * on the card, all of them, in the printed order.
- */
+/** The printed line of one of a card's effects, as the bar asks with it. */
 import { SCRIPTS, type Ability, type Card } from '@optcg/cards';
-import { Fragment } from 'react';
 
-/** The printed keyword boxes, by color. A bracketed card name ([Nami]) is none of them. */
-const TONES: [RegExp, string][] = [
-  [
-    /^(On Play|When Attacking|Activate: ?Main|Main|On K\.O\.|On Block|Your Turn|Opponent's Turn|On Your Opponent's Attack|End of Your Turn|End of Your Opponent's Turn)$/,
-    'timing',
-  ],
-  [/^Once Per Turn$/, 'limit'],
-  [/^DON!! ?[x×−-]/, 'don'],
-  [/^(Blocker|Rush|Rush: Character|Double Attack|Banish|Unblockable)$/, 'ability'],
-  [/^Counter$/, 'counter'],
-  [/^Trigger$/, 'trigger'],
-];
-
-export function CardWords({ text }: { text: string }) {
-  return (
-    <>
-      {text.split(/(\[[^\]]+\])/).map((part, i) => {
-        const word = /^\[([^\]]+)\]$/.exec(part)?.[1];
-        const tone = word && TONES.find(([re]) => re.test(word))?.[1];
-        return tone ? (
-          <span key={i} className={`kwbox ${tone}`}>
-            {word.replace(/^Activate:Main$/, 'Activate: Main')}
-          </span>
-        ) : (
-          <Fragment key={i}>{part}</Fragment>
-        );
-      })}
-    </>
-  );
-}
+export { CardWords } from '../../cards/CardWords.tsx';
 
 const PRINTED: Record<string, RegExp> = {
   onPlay: /\[On Play\]/,

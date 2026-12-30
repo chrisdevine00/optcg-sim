@@ -129,6 +129,17 @@ export function saveDeckArt(id: string, cardId: string, artworkId: string): void
   );
 }
 
+/** No deck keeps a printing of its own for this card: all of them draw the player's default. */
+export function forgetDeckArt(cardId: string): void {
+  modify((all) =>
+    all.map((d) => {
+      if (!(cardId in d.art)) return d;
+      const { [cardId]: _was, ...art } = d.art;
+      return { ...d, art };
+    }),
+  );
+}
+
 export function deleteDeck(id: string): void {
   modify((all) => all.filter((d) => d.id !== id));
 }

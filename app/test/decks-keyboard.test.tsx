@@ -13,7 +13,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { Card, SetFile } from '@optcg/cards';
 import { parseDeckText } from '@optcg/cards';
-import { Editor } from '../src/decks/DecksRoute.tsx';
+import { Editor } from '../src/decks/builder/Editor.tsx';
 import { cycleArt, isGridKey, moveFocus, sanitizeJsonDeck } from '../src/decks/keys.ts';
 import type { SavedDeck } from '../src/decks/store.ts';
 import { DECKS } from '../src/play/setup/decks.ts';
@@ -181,15 +181,14 @@ describe('the builder has few Tab stops (M6-3, N-2)', () => {
   const stops = tabStops(html);
   const at = (id: string) => stops.findIndex((s) => s.id === id);
 
-  it('Tab order is search, filters, the grid, then the deck pane, within 12 stops to the deck', () => {
+  it('Tab order is search, filters, the grid, then the deck, within 12 stops to the deck', () => {
     const search = at('deck-search');
-    const name = at('deck-name');
+    const row = stops.findIndex((s) => /data-deckrow=/.test(s.attrs));
     expect(search).toBeGreaterThanOrEqual(0);
-    expect(name).toBeGreaterThan(search);
-    // From the search box to the deck name, both counted. Before M10 this was 127.
-    expect(name - search + 1).toBeLessThanOrEqual(12);
-    const filters = stops.slice(search + 1, name).filter((s) => s.tag !== 'a');
-    expect(filters.some((s) => s.tag === 'select')).toBe(true);
+    // From the search box to the deck list, both counted. Before M10 this was 127.
+    expect(row).toBeGreaterThan(search);
+    expect(row - search + 1).toBeLessThanOrEqual(12);
+    expect(stops[search + 1]!.attrs).toContain('aria-haspopup="dialog"');
   });
 
   it('the card grid is exactly one stop, and so is the deck list', () => {
@@ -208,7 +207,7 @@ describe('the builder has few Tab stops (M6-3, N-2)', () => {
     const skips = stops.filter((s) => /skip-link/.test(s.attrs));
     expect(skips).toHaveLength(2);
     expect(html).toContain('Skip to the deck');
-    expect(html).toContain('Skip to the card grid');
+    expect(html).toContain('Skip to the cards');
     expect(stops.length).toBeLessThan(25);
   });
 
@@ -219,7 +218,7 @@ describe('the builder has few Tab stops (M6-3, N-2)', () => {
   });
 
   it('the counting helper sees a tile with tabindex 0 (so a revert is caught)', () => {
-    const leaky = html.replace(/(<li[^>]*?)tabindex="-1"([^>]*data-tile=)/g, '$1tabindex="0"$2');
+    const leaky = html.replace(/(<button[^>]*data-tile=[^>]*?)tabindex="-1"/g, '$1tabindex="0"');
     expect(tabStops(leaky).filter((s) => /data-tile=/.test(s.attrs)).length).toBeGreaterThan(1);
   });
 });

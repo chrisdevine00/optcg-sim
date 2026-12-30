@@ -7,6 +7,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import type { Card } from '@optcg/cards';
 import { CardFace } from '../art/index.ts';
 import { deckWords, recordsWith } from '../play/faceoff/model.ts';
+import type { DeckOption } from '../play/setup/decks.ts';
 import { Link } from '../router.tsx';
 import { useGames } from '../store/useGames.ts';
 import { recordWords } from '../train/model.ts';
@@ -40,6 +41,21 @@ export function DeckGrid({
   }, [favorites, rows]);
   const { find, setFind, only, setOnly, found, shown, groups } = useDeckFilter(ordered);
 
+  const rowOf = new Map(rows.map((r) => [r.id, r]));
+  const actions = (d: DeckOption) => (
+    <>
+      <Link className="btn primary" to={`/play?p1=${encodeURIComponent(d.id)}`}>
+        Play
+      </Link>
+      {edit(rowOf.get(d.id)!)}
+    </>
+  );
+  const words = (d: DeckOption) =>
+    [deckWords(d, cards ?? undefined).build, recs ? recordWords(recs.get(d.id)) : '']
+      .filter(Boolean)
+      .join(' · ');
+  const among = shown.flatMap((r) => r.option ?? []);
+
   return (
     <>
       <div className="lib-bar">
@@ -62,7 +78,7 @@ export function DeckGrid({
       <ul className="deck-grid" aria-label="Decks">
         {shown.map((r) => {
           const leader = r.leader ? cards?.get(r.leader) : undefined;
-          const words = r.option
+          const said = r.option
             ? deckWords(r.option, cards ?? undefined)
             : { name: r.name, build: '' };
           const title = r.option ? deckTitle(r.option) : r.name;
@@ -78,17 +94,23 @@ export function DeckGrid({
               data-deck={r.id}
             >
               {r.option ? (
-                <PreviewButton deck={r.option} className="deck-tile-art">
+                <PreviewButton
+                  deck={r.option}
+                  className="deck-tile-art"
+                  among={among}
+                  words={words}
+                  actions={actions}
+                >
                   {face}
                 </PreviewButton>
               ) : (
                 <span className="deck-tile-art" />
               )}
               <div className="deck-tile-top">
-                <h2>{words.name}</h2>
+                <h2>{said.name}</h2>
                 {r.option && <FavoriteButton deckId={r.id} title={title} />}
               </div>
-              <p>{words.build || ' '}</p>
+              <p>{said.build || ' '}</p>
               {r.group === 'starter' && r.status && !r.status.ok && (
                 <p className="deck-status">{r.status.text}</p>
               )}

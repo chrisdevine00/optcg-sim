@@ -1,0 +1,95 @@
+/* A card's text and numbers (CardWords.tsx): one look on the site, in a game and in training. */
+.kwbox {
+  font-size: max(11px, calc(var(--card-w) * 0.085));
+  line-height: 1.5;
+  box-shadow: 0 2px 6px var(--c-black-55);
+}
+.kwbox {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-weight: 700;
+  font-style: normal;
+  font-size: 0.86em;
+  line-height: 1.32;
+  white-space: nowrap;
+  color: var(--kw-on);
+}
+.kwbox.timing {
+  background: var(--kw-timing);
+}
+.kwbox.limit {
+  background: var(--kw-limit);
+}
+.kwbox.don {
+  background: var(--kw-don);
+  box-shadow: 0 0 0 1px var(--c-white-35);
+}
+.kwbox.ability {
+  background: var(--kw-ability);
+}
+.kwbox.counter {
+  background: var(--kw-counter);
+}
+.kwbox.trigger {
+  background: var(--kw-trigger);
+  color: var(--kw-on-trigger);
+}
+.card-nums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 0;
+}
+.card-nums > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.card-nums dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
+}
+.card-nums dd {
+  margin: 0;
+  font: var(--weight-bold) 30px/36px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.card-nums [data-tone='up'] dd {
+  color: var(--color-success-text);
+}
+.card-nums [data-tone='down'] dd {
+  color: var(--color-danger-text);
+}
+.card-words {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  overflow-wrap: anywhere;
+}
+.card-words p {
+  margin: 0;
+}
+.card-words p + p {
+  margin-top: 16px;
+}
+.card-none {
+  color: var(--color-text-muted);
+}
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 5px;
+}
+.card-tags .kwbox {
+  padding: 0 8px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.card-name {
+  margin: 0;
+  font: italic var(--weight-display) 40px/1 var(--font-display);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}

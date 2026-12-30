@@ -820,215 +820,20 @@ p.count {
   }
 }
 
-/* ---------- Inspector ---------- */
-.inspector {
-  width: min(880px, 94vw);
-  max-height: 90vh;
-  padding: 0;
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-4);
-  background: var(--color-surface-2);
-  color: var(--color-text);
-  box-shadow: var(--elev-3);
+/* ---------- A window over the page ---------- */
+/* The page behind it never moves: at the end of the window's scroll a swipe would go on to the page, and
+   the window would seem stuck (owner, 2026-12-30). A finger only: hiding a mouse's scroll bar would shift
+   the page, and there `overscroll-behavior` does it. */
+@media (pointer: coarse) {
+  html:has(dialog:modal),
+  html:has(dialog:modal) body {
+    overflow: hidden;
+  }
 }
-/* The sticky header and footer never hide content scrolled into view (M1-38, WCAG 2.4.11). */
-.inspector {
-  scroll-padding-top: 96px;
-  scroll-padding-bottom: 64px;
-}
-.inspector::backdrop {
-  background: var(--color-scrim);
-}
-.inspector-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--color-line);
-  position: sticky;
-  top: 0;
-  background: var(--color-surface-2);
-}
-.card-nav {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.inspector-title {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0 var(--space-3);
-}
-.inspector-foot {
-  position: sticky;
-  bottom: 0;
-  justify-content: flex-end;
-  padding: var(--space-2) var(--space-4);
-  border-top: 1px solid var(--color-line);
-  background: var(--color-surface-2);
-}
-.inspector-head h2 {
-  margin: 0;
-  overflow-wrap: break-word;
-  min-width: 0;
-  font: var(--weight-display) var(--text-2xl) / var(--leading-2xl) var(--font-display);
-}
-.inspector-body {
-  display: grid;
-  grid-template-columns: 240px 1fr;
-  gap: var(--space-5);
-  padding: var(--space-4);
-}
-.scan {
-  width: 240px;
-  aspect-ratio: 600 / 838;
-  border-radius: 11px;
-  overflow: hidden;
-  background: var(--color-plate);
-}
-.scan img {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-.scan-text {
-  padding: var(--space-4);
-  color: var(--color-plate-text);
-  font-size: var(--text-sm);
-}
-.scan-text-name {
-  font: var(--weight-semibold) var(--text-lg) / var(--leading-lg) var(--font-ui);
-}
-.art-switch {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-  font-size: var(--text-sm);
-}
-/* Every printing of the card: look, then use it in the deck or everywhere. */
-.printings-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
-  gap: var(--space-2);
-  max-height: 232px;
-  padding: 3px;
-  margin: var(--space-2) -3px;
-  overflow-y: auto;
-}
-.printing {
-  position: relative;
-  display: block;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background: none;
-  cursor: pointer;
-}
-.printing-scan {
-  display: block;
-  aspect-ratio: 600 / 838;
-  border-radius: 4px;
-  overflow: hidden;
-  background: var(--color-plate);
-}
-.printing-scan img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.printing[aria-pressed='true'] {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 1px;
-}
-.printing-used {
-  position: absolute;
-  right: 2px;
-  bottom: 2px;
-  display: grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font-size: 11px;
-  font-weight: 700;
-}
-.printings-use {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+dialog:modal {
+  overscroll-behavior: contain;
 }
 
-.inspector-info {
-  min-width: 0;
-}
-.badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.kind {
-  color: var(--color-text-muted);
-  margin: var(--space-3) 0;
-}
-.stats {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 4px var(--space-4);
-  margin: 0 0 var(--space-3);
-  font-size: var(--text-sm);
-}
-.stats dt {
-  color: var(--color-text-muted);
-}
-.stats dd {
-  margin: 0;
-}
-.keywords {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  font-size: var(--text-sm);
-}
-.text {
-  font-size: var(--text-md);
-  line-height: var(--leading-md);
-  border-top: 1px solid var(--color-line);
-  padding-top: var(--space-2);
-}
-.text p {
-  margin: 0 0 var(--space-2);
-}
-.trigger {
-  border-left: 3px solid var(--band-yellow);
-  padding-left: var(--space-2);
-}
-.fixes {
-  font-size: var(--text-sm);
-  margin: var(--space-3) 0;
-}
-.fixes summary {
-  cursor: pointer;
-  color: var(--color-text-muted);
-  min-height: var(--target-min);
-}
-.fixes ul {
-  margin: var(--space-2) 0 0;
-  padding-left: var(--space-5);
-}
-.provenance {
-  margin-top: var(--space-3);
-}
-
-/* Inspector at narrow widths and high zoom (M1-30, WCAG 1.4.10): one column, nothing sticky, the whole
-   dialog scrolls, so the card text is always reachable and never squeezed. */
 @media (max-width: 560px) {
   /* The menu and the wordmark do not fit at 320 CSS px: the menu takes a line of its own (WCAG 1.4.10). */
   .app-header {
@@ -1048,41 +853,6 @@ p.count {
     font-size: var(--text-md);
     white-space: nowrap;
   }
-  .inspector {
-    scroll-padding: 0;
-    width: calc(100vw - 16px);
-    max-width: none;
-    max-height: calc(100vh - 16px);
-    max-height: calc(100dvh - 16px);
-    border-radius: var(--radius-3);
-  }
-  .inspector-head,
-  .inspector-foot {
-    position: static;
-  }
-  .inspector-head {
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-3);
-  }
-  .inspector-head h2 {
-    font-size: var(--text-xl);
-    line-height: var(--leading-xl);
-  }
-  .inspector-body {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
-    padding: var(--space-3);
-  }
-  .inspector-art {
-    min-width: 0;
-  }
-  .scan {
-    width: min(200px, 100%);
-  }
-  .inspector-foot {
-    justify-content: space-between;
-    padding: var(--space-2) var(--space-3);
-  }
 }
 
 /* ---------- Roomy density (1920x1080) ---------- */
@@ -1096,15 +866,6 @@ p.count {
   }
   .face-tile .face-chip-word {
     display: inline;
-  }
-  .inspector {
-    width: min(1040px, 92vw);
-  }
-  .inspector-body {
-    grid-template-columns: 320px 1fr;
-  }
-  .scan {
-    width: 320px;
   }
 }
 

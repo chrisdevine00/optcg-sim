@@ -6,7 +6,7 @@
  */
 import type { Card } from '@optcg/cards';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Inspector } from '../cards/Inspector.tsx';
+import { InDeck, Inspector } from '../cards/Inspector.tsx';
 import { deckTitle } from '../decks/names.ts';
 import { PreviewButton } from '../decks/PreviewButton.tsx';
 import { trainingSpec, type TrainingDeck } from '../decks/training.ts';
@@ -141,6 +141,11 @@ export function Matchup({
   );
   const nameOf = (id: string) => cards.get(id)?.name ?? id;
   const shown = open ? cards.get(open) : undefined;
+  const copies = deck.main.reduce((n, [k, id]) => (id === open ? n + k : n), 0);
+  const toCard = (d: number) => {
+    const id = named[named.indexOf(open ?? '') + d];
+    return open && id && cards.has(id) ? () => setOpen(id) : undefined;
+  };
   const arch = encodeURIComponent(deck.archetypeId);
 
   return (
@@ -318,6 +323,9 @@ export function Matchup({
       {shown && (
         <Inspector
           card={shown}
+          slot={copies > 0 && <InDeck n={copies} whose="your deck" />}
+          onPrev={toCard(-1)}
+          onNext={toCard(1)}
           onClose={() => {
             setOpen(null);
             opener.current?.focus();

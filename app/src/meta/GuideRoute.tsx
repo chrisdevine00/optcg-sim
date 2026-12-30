@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Card } from '@optcg/cards';
 import { useArt, useFaceMode } from '../art/index.ts';
-import { Inspector } from '../cards/Inspector.tsx';
+import { InDeck, Inspector } from '../cards/Inspector.tsx';
 import { PreviewButton } from '../decks/PreviewButton.tsx';
 import { DECKS, deckById, loadCards } from '../play/setup/decks.ts';
 import { Link } from '../router.tsx';
@@ -308,6 +308,11 @@ export default function GuideRoute({ path }: { path: string }) {
     );
 
   const deck = `${archetypeIdOf(guide.leaderId)}#1`;
+  const inList = open ? (deckById(deck)?.spec.main ?? []).filter((id) => id === open.id).length : 0;
+  const toCard = (d: number) => {
+    const c = open && cards.get(defining[defining.indexOf(open.id) + d] ?? '');
+    return c ? () => setOpen(c) : undefined;
+  };
   const play = (side: 'p1' | 'p2', id: string) => `/play?${side}=${encodeURIComponent(id)}`;
   return (
     <main className="page meta meta-guide" id="main" aria-labelledby="page-title" data-path={path}>
@@ -493,6 +498,9 @@ export default function GuideRoute({ path }: { path: string }) {
       {open && (
         <Inspector
           card={open}
+          slot={inList > 0 && <InDeck n={inList} />}
+          onPrev={toCard(-1)}
+          onNext={toCard(1)}
           onClose={() => {
             setOpen(null);
             opener.current?.focus();
