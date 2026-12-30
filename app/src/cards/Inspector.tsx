@@ -121,7 +121,12 @@ export function DetailsWindow({
     // No close() on cleanup: StrictMode's second run would fire `close` and unmount the window.
     if (!d.open) d.showModal();
     // Focus starts on Close (board.md §3.12), not on the first navigation button.
-    closeBtn.current?.focus({ preventScroll: true });
+    // (Safari rings it after a tap too; under a finger there is nothing to show.)
+    const touch = matchMedia('(pointer: coarse)').matches;
+    closeBtn.current?.focus({
+      preventScroll: true,
+      ...(touch ? { focusVisible: false } : {}),
+    } as FocusOptions);
   }, []);
   useEffect(() => {
     ref.current!.scrollTop = 0;

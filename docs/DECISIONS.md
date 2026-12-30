@@ -2,6 +2,17 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-30 — One details view for every card, and a deck builder built on it (owner)
+
+- **Context:** the owner asked that any card open its details when pressed, that the count of a card be easy to read against its − and +, and that the details have one order everywhere. They reported that details often would not scroll on a phone, and sometimes would not open at all. Design: `docs/superpowers/specs/2026-12-30-deck-builder-and-card-details-design.md`; Figma sections 9 to 12, approved.
+- **Decision, the order:** name, what the card is here (copies, or "Their Character · Rested"), numbers, words. The versions are under the picture and one press uses one. The site's window is `cards/Inspector.tsx`, also used for a whole deck; the game's and training's is `Dock.tsx` (`DockBody`).
+- **Why it would not scroll, and the fix:** the site's window had a second scroller inside it, moved the page behind, and scrolled its Close away. In a game a held card's words ran past the edge and vanished when the finger lifted. **Rule: one window, one scroller; the page behind is still; the name and Close stay in view.**
+- **Why it would not open, and the fix:** the builder's cards had no press of their own; a card of yours with a move only selected it; training on a phone showed nothing. **Rule: holding any card opens its details and lifting keeps them. A card with nothing to do opens at a tap. A selected card's name is in the bar, and pressing it opens them.**
+- **On a phone** the game's details are a sheet. It closes from its ✕, from a press above it, and by itself when the game asks something.
+- **The builder:** the grid shows a count and no − +; the details and the deck's rows have them, the number between the two. Whole-deck actions are in one ⋮ menu. + stops at the most a deck may hold; an imported list can still be over, and says so.
+- **Dropped from the details:** the "Verified" and "Automated" marks and the list of data repairs. Only what is wrong with a card is said. The list of moves in the game's panel is gone too: the bar has them.
+- **Rejected:** a 0 to 4 choice for copies (the owner preferred − and +); − and + on every card of the grid (it was not clear which card they belonged to).
+
 ## 2026-12-30 — Each side wears its own art (owner)
 
 - **Context:** a game kept one printing per card number, so two sides with the same Leader shared one. The opening showed no saved deck's art at all. The owner asked for this to be fixed.

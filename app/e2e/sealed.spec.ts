@@ -96,7 +96,10 @@ test('open packs, build a deck, and play the first round', async ({ page }, info
   await expect(page.getByRole('link', { name: 'Play round 2' })).toBeVisible();
   // Their deck can be read once the round is played: 40 cards.
   await r1.getByRole('button', { name: /^Their deck/ }).click();
-  await expect(page.getByRole('dialog').getByTestId('pv-facts')).toContainText('40');
+  const theirs = page.getByRole('dialog').locator('.pv-n');
+  await expect(theirs.first()).toBeVisible();
+  const n = (await theirs.allTextContents()).map((t) => parseInt(t, 10));
+  expect(n.reduce((a, b) => a + b, 0)).toBe(40);
   await page.keyboard.press('Escape');
 
   // Between rounds the deck can be changed.

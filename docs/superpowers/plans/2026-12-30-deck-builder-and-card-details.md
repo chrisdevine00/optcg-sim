@@ -14,10 +14,10 @@
 
 ## Tasks
 
-- [ ] 1. `cards/CardWords.tsx`, `cards/CardFacts.tsx` (`CardText`, `Numbers`), shared by the site and the game. Unit tests: tags on their own line, trigger, no effect.
-- [ ] 2. `cards/Inspector.tsx`, `cards/Printings.tsx`, `cards/details.css`; scroll lock for every modal window. Tests: `e2e/details.spec.ts` (swipe to the end, page still, close in view, versions).
-- [ ] 3. `decks/DeckPreview.tsx` on the same window; "4 in this deck" in deck, guide and matchup.
-- [ ] 4. `decks/builder/*`: header, menu, filters, grid, rows, tabs. Pure parts in `decks/builder/filters.ts` with unit tests.
-- [ ] 5. Game: `Dock.tsx` body, sheet, `matDock`, `MatHold` opens and keeps, name in the bar.
-- [ ] 6. Training: the same body in `Guide.tsx`; the sheet on phones; drills.
-- [ ] 7. Update old tests to the new rules; full unit, browser and size checks; Safari in the simulator; look at every screen.
+- [x] 1. `cards/CardWords.tsx`, `cards/CardFacts.tsx` (`CardText`, `Numbers`), shared by the site and the game. Unit tests: tags on their own line, trigger, no effect.
+- [x] 2. `cards/Inspector.tsx`, `cards/Printings.tsx`, `cards/details.css`; scroll lock for every modal window. Tests: `e2e/details.spec.ts` (swipe to the end, page still, close in view, versions).
+- [x] 3. `decks/DeckPreview.tsx` on the same window; "4 in this deck" in deck, guide and matchup.
+- [x] 4. `decks/builder/*`: header, menu, filters, grid, rows, tabs. Pure parts in `decks/builder/filters.ts` with unit tests.
+- [x] 5. Game: `Dock.tsx` body, sheet, `matDock`, `MatHold` opens and keeps, name in the bar.
+- [x] 6. Training: the same body in `Guide.tsx`; the sheet on phones; drills.
+- [x] 7. Update old tests to the new rules; full unit, browser and size checks; Safari in the simulator; look at every screen.

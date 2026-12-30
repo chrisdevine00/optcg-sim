@@ -54,9 +54,6 @@ test('a deck preview shows its cost curve and its tags', async ({ page }, info) 
   expect(heights.indexOf(Math.max(...heights))).toBe(counts.indexOf(Math.max(...counts)));
   await expect(curve).toContainText(/Average cost \d\.\d/);
   await expect(bars.first().locator('.sr-only')).toHaveText(/^Cost 0: \d+ cards?$/);
-  await expect(pv.locator('.pv-head').getByTestId('deck-tags')).toBeVisible();
-  // The curve is there in the grid view too.
-  await pv.getByRole('button', { name: 'Grid' }).click();
-  await expect(curve).toBeVisible();
+  await expect(pv.getByTestId('deck-tags')).toBeVisible();
   await axe(page, info, 'deck-preview-insight');
 });

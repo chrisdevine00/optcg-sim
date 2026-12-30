@@ -11,6 +11,7 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { IMAGE_SOURCES } from '../src/art/sources.ts';
 import { nextDecision, playMainPhase, resolveChoose, startGame } from './game-support.ts';
+import { importDeck } from './support/builder.ts';
 
 test.use({ serviceWorkers: 'allow' });
 
@@ -119,13 +120,7 @@ test('every request across the app goes to the app or an art host; no cookie; st
   }
 
   // The builder: import, which autosaves.
-  await page.goto('./decks');
-  await page.getByRole('button', { name: 'New deck' }).click();
-  await expect(page.locator('.builder')).toBeVisible({ timeout: 20_000 });
-  await page.getByRole('button', { name: 'Import', exact: true }).click();
-  await page.locator('#import-text').fill(ROCKS);
-  await page.getByRole('button', { name: /^Import \d+ cards$/ }).click();
-  await expect(page.locator('#import-text')).toHaveCount(0);
+  await importDeck(page, ROCKS);
 
   // A drill item, Meta, Rules.
   await page.goto('./drills/mulligan/run?source=bank&count=5&sid=e2e-m10-privacy');

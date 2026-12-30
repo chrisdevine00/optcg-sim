@@ -21,6 +21,17 @@
 - [ ] A try on a real iPhone and iPad: home, starter decks, training, quick taps after a drag.
 - [x] Whether they like the home's motion (d1c2edaa): "Looks good" (2026-12-29).
 
+## Card details and the deck builder (2026-12-30, `claude/own-leader-art`, preview only)
+
+Pressing a card opens its details everywhere, in one order, and they scroll; the deck builder and its filters are new (DECISIONS 2026-12-30). Built on the owner's "build everything in preview". **Nothing is pushed: it waits for their yes.** Plan: `docs/superpowers/plans/2026-12-30-deck-builder-and-card-details.md`.
+
+**Checked:** types, lint, contrast, sizes (Play 222.6 KB of 227); the app's unit tests (2,120); every browser test at 720p except the reference pictures (failures were old wording, moved to the new design, or timing on a loaded Mac; each passes run again). `details.spec.ts` drives a real finger input in Chromium: windows scroll to their end on a phone, any card opens in a game, the longest text reads to its end at 320 x 568. Safari on a simulated 11-inch iPad: hold, tap and the name in the bar each open a card. Safari on a simulated iPhone: a card's window opens, drags and closes.
+
+**Not checked:** a real iPhone or iPad, the 1080p browser run, friend play's own browser tests, the reference pictures (`12-builder` and others will change and need GitHub's run).
+
+**Open:**
+- [ ] The owner's look at the preview, then their yes to push.
+
 ## Each side wears its own art (2026-12-30, `claude/own-leader-art`)
 
 Two sides with the same Leader each keep their own version, on Home, in the opening, in the game and at its end; a version picked for the opponent no longer changes your cards (DECISIONS 2026-12-30). "Skip empty windows" is now "Skip steps where you can’t act". The owner asked for it to be fixed, merged and put live (2026-12-30).
