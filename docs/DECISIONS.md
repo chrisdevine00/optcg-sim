@@ -11,6 +11,14 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 - **Also:** the option "Skip empty windows" now says "Skip steps where you can’t act".
 - **Rejected:** two maps for Leaders only, which would leave the same bug for every other card.
 
+## 2026-12-29 — The End Phase order follows CR 6-6-1 exactly (owner; ENGINE_VERSION 0.5.23 to 0.5.24)
+
+- **Context:** the owner asked whether turns follow the rule book. Compared with Comprehensive Rules v1.2.2 (2026-12-24), one order was wrong: delayed "at the end of this turn" effects were queued together with the [End of Your Turn] effects. They ran before the opponent's [End of Your Opponent's Turn] effects (no English card has one yet), and before effects that an [End of Your Turn] effect had set off.
+- **Decision:** `endTriggers` (`flow.ts`) queues only the two keywords (CR 6-6-1-1). `endExpire` then takes one player at a time, the turn player first: their delayed effects resolve, then their "until the end of the turn" effects end (CR 6-6-1-2 (1), (2)). LF-R2 still holds: a delayed effect comes after every [End of Your Turn] effect. This replaces the last part of M4a-10b and of LF-R2.
+- **Versions:** a recorded game could play out differently, so ENGINE_VERSION goes up. The goldens were re-recorded; their hashes are unchanged.
+- **Rules v1.2.2:** compared line by line with v1.2.1, which the digest is based on. Two edits only: a corrected cross-reference (5-1-2-4), and "cannot be activated" added for an invalid effect (8-2-1-1). Nothing about turns or battles changed.
+- **Rejected:** leaving it until a card needs it (the second case needs no new card); a new step in the turn frame (an existing step does it, with no new state).
+
 ## 2026-12-29 — Two bugs of slow devices, found by a failed run on `main`
 
 - **Context:** CI run 52608134578 failed twice on code whose pull request had passed. Both tests were right: the app had two older bugs that show on a slow computer.

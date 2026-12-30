@@ -162,6 +162,9 @@ here and released as patch versions.
 
 ### Fixed
 
+- The End Phase follows the rule book's order: "at the end of this turn" effects now wait until every
+  [End of Your Turn] effect, and anything it set off, has finished. A saved game
+  still replays, unless this order changed what happened in it; then it opens read-only.
 - "Reload to update" works while card pictures are still loading. On a slow connection it did nothing.
 - On a slow device, the counter drill no longer moves the focus to "Take the hit", where Enter would
   have answered for you.
