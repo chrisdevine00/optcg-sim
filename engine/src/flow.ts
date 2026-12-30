@@ -300,11 +300,8 @@ function runTurn(d: Draft, f: Extract<Frame, { f: 'turn' }>): void {
       return;
     case 'endTriggers':
       setPhase(d, 'end');
-      // 6-6-1-1, 8-6-1: a player's [End of Your Turn] (or [End of Your Opponent's Turn]) effects are
-      // activated at once, one batch per player, the turn player's first. "At the end of this turn"
-      // delayed effects resolve after ALL of that player's [End of Your Turn] effects (official
-      // ST-23 to ST-28 Q&A for ST24-005, LF-R2), so they are a later batch of the same player,
-      // still before the other player's effects.
+      // 6-6-1-1: every [End of Your Turn] effect, the turn player's, then every [End of Your
+      // Opponent's Turn] effect; one batch per player, who orders their own.
       f.step = 'endExpire';
       for (const q of [p, other(p)]) {
         const w = q === p ? 'endOfYourTurn' : 'endOfOpponentsTurn';
@@ -316,13 +313,18 @@ function runTurn(d: Draft, f: Extract<Frame, { f: 'turn' }>): void {
           w,
           d.s.nextMod++,
         );
-        fireDelayed(d, q, d.s.nextMod++);
       }
       return;
     case 'endExpire':
-      // 6-6-1-2: "until the end of the turn / End Phase" effects end, turn player's first; this
-      // includes "until the end of your opponent's next End Phase" for the non-turn player (RL-11).
-      expireModifiers(d, (m) => endsAtEndPhase(s, m), '6-6-1-2');
+      // 6-6-1-2: once all of that is resolved, and what it set off, (1) the turn player's delayed "at
+      // the end of this turn" effects resolve and their "until the end of the turn / End Phase"
+      // effects end, then (2) the same for the other player, whose "until the end of your opponent's
+      // next End Phase" ends here (RL-11). Delayed effects made to wait are resolved before this step
+      // runs again, so a player's modifiers end only after them.
+      for (const q of [p, other(p)]) {
+        if (fireDelayed(d, q, d.s.nextMod++)) return;
+        expireModifiers(d, (m) => m.controller === q && endsAtEndPhase(s, m), '6-6-1-2');
+      }
       f.step = 'endThisTurn';
       return;
     case 'endThisTurn':
@@ -1918,14 +1920,14 @@ export function attackMatch(
 }
 
 /**
- * A delayed effect's registration point: "at the end of this turn" (CR 6-6-1-1). `controller`'s
- * delayed effects of this turn form the End Phase batch after the [End of Your Turn] one (see `endTriggers`).
+ * A delayed effect's registration point: "at the end of this turn" (CR 6-6-1-2). `controller`'s
+ * delayed effects of this turn form one End Phase batch (see `endExpire`). False when there are none.
  */
-function fireDelayed(d: Draft, controller: PlayerId, batch: number): void {
+function fireDelayed(d: Draft, controller: PlayerId, batch: number): boolean {
   const now = d.s.delayed.filter(
     (x) => !x.at && x.turn === d.s.turn && x.controller === controller,
   );
-  if (now.length === 0) return;
+  if (now.length === 0) return false;
   d.s.delayed = d.s.delayed.filter((x) => !now.includes(x));
   d.s.pending = [
     ...d.s.pending,
@@ -1941,6 +1943,7 @@ function fireDelayed(d: Draft, controller: PlayerId, batch: number): void {
       ...(x.b ? { b: x.b } : {}),
     })),
   ];
+  return true;
 }
 
 /**

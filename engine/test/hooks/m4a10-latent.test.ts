@@ -2,7 +2,7 @@
  * M4a-10: engine gaps that no scripted card reaches yet, pinned with planted scripts so an M4b
  * script cannot hit them first.
  *  (a) one removal event over several Characters gets one replacement offer (QA-OP15 OP15-069);
- *  (b) the End Phase timings and delayed effects are one batch per player (CR 6-6-1-1, 8-6-1);
+ *  (b) both players' End Phase timings come before any delayed effect (CR 6-6-1-1, then 6-6-1-2);
  *  (c) a created delayed effect does not depend on its source (negated by then or not).
  */
 import { describe, expect, it } from 'vitest';
@@ -145,17 +145,50 @@ describe('M4a-10b and c: the End Phase', () => {
   };
 
   // LF-R2 (official ST-23 to ST-28 Q&A, ST24-005): a delayed "at the end of this turn" effect
-  // resolves after the turn player's [End of Your Turn] effects, so there is nothing to order.
-  it("(b) the delayed effect comes after the turn player's [End of Your Turn] one, with no order choice", () => {
+  // resolves after the turn player's [End of Your Turn] effects, so there is nothing to order. It is
+  // left for CR 6-6-1-2, so the opponent's [End of Your Opponent's Turn] (6-6-1-1-2) comes first too.
+  it("(b) CR 6-6-1-1 then 6-6-1-2: a delayed effect waits for both players' End Phase effects", () => {
     const g = position();
     expectDecision(g, 'main', 'p2');
-    // The opponent's [End of Your Opponent's Turn] follows both of the turn player's.
-    expect(activated(g).slice(-3)).toEqual(['mine', 'later', 'theirs']);
+    expect(activated(g).slice(-3)).toEqual(['mine', 'theirs', 'later']);
   });
 
-  it("(b) the turn player's effects all come before the opponent's", () => {
-    const g = position();
-    expect(activated(g).at(-1)).toBe('theirs');
+  it('(b) CR 6-6-1-2: what an [End of Your Turn] effect sets off resolves before a delayed effect', () => {
+    const g = game(
+      { leader: KAIDO, characters: [BLUE, V.c1] },
+      { leader: PLAIN_PURPLE, characters: [V.c2] },
+    );
+    const sweep = { do: { ko: { from: 'characters', owner: 'opponent' } } } as const;
+    g.state = withAbilities(g.state, BLUE, [
+      { id: 'mine', kind: 'auto', when: ['endOfYourTurn'], effect: [sweep] },
+    ]);
+    g.state = withAbilities(g.state, V.c1, [delay('later')]);
+    g.state = withAbilities(g.state, V.c2, [
+      { id: 'ko', kind: 'auto', when: ['onKO'], effect: [{ do: { draw: 1 } }] },
+    ]);
+    g.act({ type: 'activate', card: g.find('p1', 'characters', V.c1), ability: 'later' });
+    g.act({ type: 'endTurn' });
+    expect(activated(g).slice(-3)).toEqual(['mine', 'ko', 'later']);
+  });
+
+  it('(b) CR 6-6-1-2 (1): a delayed effect resolves before its player\'s "until the end of the turn" effects end', () => {
+    const g = game({ leader: KAIDO, characters: [V.c1] }, { leader: PLAIN_PURPLE });
+    g.state = withAbilities(g.state, V.c1, [delay('later')]);
+    const src = g.find('p1', 'characters', V.c1);
+    g.act({ type: 'activate', card: src, ability: 'later' });
+    op(g, {
+      op: 'modifier',
+      mod: {
+        kind: 'power',
+        target: src,
+        amount: 1000,
+        controller: 'p1',
+        duration: { kind: 'untilEndOfTurn', turn: 3 },
+      },
+    });
+    g.act({ type: 'endTurn' });
+    const at = (t: string) => g.events.findLastIndex((e) => e.type === t);
+    expect(at('ModifierExpired')).toBeGreaterThan(at('EffectActivated'));
   });
 
   it('(c) a delayed effect still resolves when its source was negated after it was created', () => {
