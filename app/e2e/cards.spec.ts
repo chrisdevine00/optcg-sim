@@ -200,15 +200,9 @@ test.describe('card browser', () => {
     await expect(dialog).toBeVisible();
     await expect(page).toHaveURL(/card=OP17-087/);
     await expect(page).toHaveTitle('Nico Robin (OP17-087) · Cards · OPTCG Sim');
-    await expect(dialog.getByText('✓ Verified')).toBeVisible();
-    // M4b: OP17-087 is scripted, so it carries no "not automated" warning (Atmos below does).
-    await expect(dialog.getByText('⚠ Effect not automated', { exact: true })).toHaveCount(0);
-    await expect(dialog.getByText(/In a game this card plays for its stats/)).toHaveCount(0);
+    // Only what is wrong with a card is said (owner, 2026-12-30): this one plays fully.
+    await expect(dialog.locator('.cd-warn')).toHaveCount(0);
     await expect(dialog.getByLabel('Card text')).toContainText('−3000 power during this turn');
-    await dialog.getByText(/Repairs to the upstream data/).click();
-    await expect(dialog.locator('.fixes li', { hasText: 'Corrected by hand' })).toContainText(
-      'poser',
-    );
     await expectNoAxeViolations(page);
     // Back closes the inspector instead of leaving the page (M1-13).
     await page.goBack();
@@ -222,14 +216,13 @@ test.describe('card browser', () => {
     await expect(unscripted).toBeVisible();
     if (UNSCRIPTED) {
       // An unscripted card with an effect carries the per-card warning.
-      await expect(unscripted.getByText('⚠ Effect not automated', { exact: true })).toBeVisible();
-      await expect(unscripted.getByText(/In a game this card plays for its stats/)).toBeVisible();
+      await expect(unscripted.locator('.cd-warn')).toBeVisible();
     } else {
-      await expect(unscripted.getByText('Effect not automated')).toHaveCount(0);
+      await expect(unscripted.locator('.cd-warn')).toHaveCount(0);
     }
     await page.keyboard.press('PageDown');
     await expect(page.getByRole('dialog', { name: next.name })).toBeVisible();
-    await page.getByRole('button', { name: '◂ Previous' }).click();
+    await page.getByRole('button', { name: 'Previous' }).click();
     await expect(page.getByRole('dialog', { name: card.name })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(tile(page, card.id)).toBeFocused();
@@ -339,17 +332,15 @@ test.describe('card browser', () => {
           scrollWidth: d.scrollWidth,
           clientWidth: d.clientWidth,
           dialog: d.getBoundingClientRect(),
-          head: r('.inspector-head'),
-          info: r('.inspector-info'),
-          text: r('.text'),
-          headSticky: getComputedStyle(d.querySelector('.inspector-head')!).position,
+          head: r('.cd-head'),
+          info: r('.cd-text'),
+          text: r('.card-words'),
         };
       });
       expect(m.scrollWidth).toBeLessThanOrEqual(m.clientWidth);
       expect(m.dialog.right).toBeLessThanOrEqual(w);
       expect(m.info.width).toBeGreaterThanOrEqual(250);
       expect(m.text.width).toBeGreaterThanOrEqual(250);
-      expect(m.headSticky).toBe('static');
       expect(m.head.height).toBeLessThan(m.dialog.height / 2);
       const text = dialog.getByLabel('Card text');
       await text.scrollIntoViewIfNeeded();
@@ -555,17 +546,17 @@ test.describe('card browser', () => {
       await page.getByRole('checkbox', { name: 'Automated only' }).uncheck();
       await expect(status(page)).toHaveText(`${before} cards in ${SET}`);
 
-      // A scripted card says so in words; a card with no effect says that instead.
+      // A card that plays fully says nothing of it; a card with no effect says that.
       await page.goto('./cards?q=OP17-039');
       await tile(page, 'OP17-039').click();
       const dlg = page.getByRole('dialog');
-      await expect(dlg.getByText('✓ Effect automated')).toBeVisible();
-      await expect(dlg.getByText('Effect not automated')).toHaveCount(0);
+      await expect(dlg.getByLabel('Card text')).toContainText('OP17-039');
+      await expect(dlg.locator('.cd-warn')).toHaveCount(0);
       await page.screenshot({ path: `.cache/m4b/inspector-scripted-${w}x${h}.png` });
       await expectNoAxeViolations(page);
       await page.goto('./cards?q=OP08-099');
       await tile(page, 'OP08-099').click();
-      await expect(page.getByRole('dialog').getByText('No effect to automate')).toBeVisible();
+      await expect(page.getByRole('dialog').getByText('No effect.')).toBeVisible();
       await page.screenshot({ path: `.cache/m4b/inspector-vanilla-${w}x${h}.png` });
       await expectNoAxeViolations(page);
     });

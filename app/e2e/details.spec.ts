@@ -5,7 +5,8 @@
  * move; the name and Close stay in view.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { swipe } from './support/finger.ts';
+import { press, spotOn, swipe } from './support/finger.ts';
+import { matGame } from './support/mat.ts';
 
 const phone = { viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true };
 
@@ -28,7 +29,10 @@ const at = (page: Page) =>
 
 /** Swipes the open window to its end and past it, from the card, then from the words. */
 async function readsToTheEnd(page: Page) {
-  await expect(page.locator('dialog.cd[open]').last()).toBeVisible();
+  // (With its words in: a deck's cards load after its window opens.)
+  await expect(
+    page.locator('dialog.cd[open] .cd-text li, dialog.cd[open] .cd-id').first(),
+  ).toBeVisible();
   const start = await at(page);
   expect(start.inner).toEqual([]);
   for (let i = 0; i < 8 && (await at(page)).left > 1; i++)
@@ -105,5 +109,125 @@ test.describe('on a computer', () => {
     expect(one!.width).toBeLessThanOrEqual(912);
     await page.keyboard.press('Escape');
     await expect(page.locator('dialog.cd')).toHaveCount(0);
+  });
+});
+
+// ---------- In a game and in training ----------
+
+const HAND = '.mc[data-zone="hand"]';
+const LONGEST = 'OP05-096';
+/** A game in which the longest Event is in hand, and each side has a Character with much to read. */
+const long =
+  'scenario=json:' +
+  Buffer.from(
+    JSON.stringify({
+      mode: 'ai',
+      seed: 3,
+      turn: 5,
+      activePlayer: 'p1',
+      firstPlayer: 'p1',
+      p1: {
+        leader: 'OP12-081',
+        life: Array(3).fill('OP01-010'),
+        deck: Array(10).fill('OP01-010'),
+        costArea: { active: 4, rested: 0 },
+        hand: [LONGEST, 'OP01-012'],
+        characters: ['EB01-034', 'OP01-023'],
+      },
+      p2: {
+        leader: 'ST04-001',
+        life: Array(3).fill('OP01-010'),
+        hand: [],
+        deck: Array(10).fill('OP01-010'),
+        costArea: { active: 4, rested: 0 },
+        characters: ['EB01-034'],
+      },
+    }),
+  ).toString('base64url') +
+  '&speed=4';
+
+const sheet = (page: Page) => page.locator('.dock.sheet');
+const words = (page: Page) =>
+  page.locator('.dock-scroll').evaluate((e) => ({
+    top: Math.round(e.scrollTop),
+    left: Math.round(e.scrollHeight - e.clientHeight - e.scrollTop),
+  }));
+async function hold(page: Page, sel: string) {
+  const f = await press(page, await spotOn(page.locator(sel).first()));
+  await expect(page.locator('.dock.pinned')).toBeVisible();
+  await f.up();
+  await page.waitForTimeout(150);
+  await expect(page.locator('.dock.pinned')).toBeVisible();
+}
+
+test.describe('details under a finger, in a game', () => {
+  test.use(phone);
+
+  test('any card held opens them; the lift leaves them; a press above closes them', async ({
+    page,
+  }) => {
+    await matGame(page, long, phone.viewport);
+    for (const sel of [
+      HAND,
+      '.mc[data-zone="my-chars"]',
+      '.mc[data-zone="opp-chars"]',
+      '.bc-leader[data-zone="my-row"]',
+      '.bc-leader[data-zone="opp-row"]',
+    ]) {
+      await hold(page, sel);
+      const b = await sheet(page).boundingBox();
+      expect(b!.width).toBe(390);
+      expect(Math.round(b!.y + b!.height)).toBe(664);
+      await page.touchscreen.tap(195, 20);
+      await expect(sheet(page), sel).toHaveCount(0);
+    }
+    await expect(page.getByTestId('end-turn')).toBeVisible();
+  });
+
+  test('a card with nothing to do opens at a tap; one with a move says its name, which opens', async ({
+    page,
+  }) => {
+    await matGame(page, long, phone.viewport);
+    await page.locator('.mc[data-zone="opp-chars"]').first().tap();
+    await expect(sheet(page)).toBeVisible();
+    await sheet(page).getByRole('button', { name: 'Close (Escape)' }).tap();
+    await expect(sheet(page)).toHaveCount(0);
+    await page.locator(HAND).last().tap();
+    await expect(sheet(page)).toHaveCount(0);
+    await page.getByRole('button', { name: /^Show the card: / }).tap();
+    await expect(sheet(page)).toBeVisible();
+  });
+
+  test('the longest text reads to its end on the smallest phone', async ({ page }) => {
+    await matGame(page, long, { width: 320, height: 568 });
+    await hold(page, `${HAND}[data-card="${LONGEST}"]`);
+    expect((await words(page)).left).toBeGreaterThan(20);
+    const mat = await page.evaluate(() => window.scrollY);
+    for (let i = 0; i < 6 && (await words(page)).left > 1; i++)
+      await swipe(page, { x: 160, y: 480 }, { x: 0, y: -260 });
+    expect((await words(page)).left).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => window.scrollY)).toBe(mat);
+    await expect(sheet(page).getByRole('button', { name: 'Close (Escape)' })).toBeInViewport();
+  });
+
+  test('they get out of the way when the game asks something', async ({ page }) => {
+    await matGame(page, 'scenario=late&seed=7&speed=1', phone.viewport);
+    await page.getByTestId('end-turn').tap();
+    const f = await press(page, await spotOn(page.locator('.bc-leader[data-zone="my-row"]')));
+    await expect(sheet(page)).toBeVisible();
+    await f.up();
+    await expect(sheet(page)).toHaveCount(0, { timeout: 30_000 });
+    await expect(page.locator('#decision')).not.toHaveAttribute('data-kind', 'waiting');
+  });
+
+  test('training: the sheet leaves the task in view and its Hint in reach', async ({ page }) => {
+    await page.goto('learn/L04/play');
+    await expect(page.locator('.mat-bar')).toBeVisible({ timeout: 20_000 });
+    await page.locator('.board .bc[data-card="ST22-013"]').first().tap();
+    await expect(sheet(page)).toBeVisible();
+    const task = (await page.locator('.guide').boundingBox())!;
+    expect((await sheet(page).boundingBox())!.y).toBeGreaterThanOrEqual(task.y + task.height);
+    await page.getByRole('button', { name: 'Hint' }).tap();
+    await expect(page.locator('.guide')).toBeVisible();
   });
 });

@@ -136,17 +136,21 @@ test('two players on one iPad: the hand is hidden until it is tapped, and again 
   await expect(page.locator(HAND)).toHaveCount(0);
 });
 
-test('a card held shows whole, and the lift does nothing else', async ({ page }) => {
+test('a card held opens its details, and the lift leaves them open and does nothing else', async ({
+  page,
+}) => {
   for (const [, size] of SCREENS) {
     await matGame(page, LATE, size);
     const card = page.locator(`${HAND}[data-glyph="play"]`).first();
     const f = await press(page, await spotOn(card), 'real');
-    const held = page.locator('.mat-hold');
+    const held = page.locator('.dock.pinned');
     await expect(held).toBeVisible();
-    expect(inside(await box(held.locator('.face')), { x: 0, y: 0, ...size })).toBe(true);
     await f.up();
-    await expect(held).toHaveCount(0);
     await page.waitForTimeout(100);
+    await expect(held).toBeVisible();
+    expect(inside(await box(held), { x: 0, y: 0, ...size })).toBe(true);
+    await held.getByRole('button', { name: 'Close (Escape)' }).tap();
+    await expect(held).toHaveCount(0);
     await expect(page.locator('.mc.selected')).toHaveCount(0);
     await expect(page.getByTestId('end-turn')).toBeVisible();
   }
@@ -158,7 +162,7 @@ test('nothing hidden is shown by holding it', async ({ page }) => {
     for (const l of await page.locator(sel).all()) {
       const f = await press(page, await spotOn(l), 'real');
       await page.waitForTimeout(600);
-      await expect(page.locator('.mat-hold'), sel).toHaveCount(0);
+      await expect(page.locator('.dock'), sel).toHaveCount(0);
       await f.cancel();
     }
 });

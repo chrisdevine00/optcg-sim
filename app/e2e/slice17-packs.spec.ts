@@ -85,9 +85,9 @@ test('each of the six packs is opened by its button, then its cards turn forward
       // The card in hand can be read.
       await page.waitForTimeout(700);
       await opening(page).locator('.pk-card').click();
-      await expect(page.locator('dialog.inspector')).toBeVisible();
+      await expect(page.locator('dialog.cd')).toBeVisible();
       await page.keyboard.press('Escape');
-      await expect(page.locator('dialog.inspector')).toBeHidden();
+      await expect(page.locator('dialog.cd')).toBeHidden();
       if (info.project.name === '720p') await axe(page, info, 'pack-opening');
       // From the card itself too: the keys go on working once it has been thrown aside.
       await opening(page).locator('.pk-card').focus();

@@ -29,7 +29,7 @@ test('a deck is found among more than thirty by typing, opens, and plays', async
   const kaido = tiles.first();
   await expect(kaido.getByRole('heading')).toHaveText('Kaido');
   await kaido.getByRole('button', { name: /^Preview: Kaido/ }).click();
-  await expect(page.getByRole('dialog').getByTestId('pv-facts')).toContainText('50 cards');
+  await expect(page.getByRole('dialog').getByTestId('pv-facts')).toContainText('Characters');
   await page.keyboard.press('Escape');
   await page.getByLabel('Find a deck').fill('zzzz');
   await expect(page.getByText('No deck matches “zzzz”.')).toBeVisible();
@@ -56,12 +56,12 @@ test('Edit opens a copy in the builder, and its deck rows show a thumbnail', asy
   await page.getByLabel('Find a deck').fill('kaido maria');
   await page.getByRole('button', { name: /^Edit a copy: Kaido/ }).click();
   await expect(page).toHaveURL(/\/decks\/[^/:]+$/);
-  const row = page.locator('.deck-group li').first();
+  const row = page.locator('.b-rows > li').first();
   await expect(row).toBeVisible({ timeout: 20_000 });
-  await expect(row.locator('.deck-thumb .face')).toBeVisible();
-  await expect(row.locator('.deck-n')).toHaveText(/^×\d$/);
-  expect(await page.locator('.deck-group li .deck-thumb').count()).toBe(
-    await page.locator('.deck-group li').count(),
+  await expect(row.locator('.b-thumb .face')).toBeVisible();
+  await expect(row.locator('output')).toHaveText(/^\d$/);
+  expect(await page.locator('.b-rows > li .b-thumb').count()).toBe(
+    await page.locator('.b-rows > li').count(),
   );
   await axe(page, info, 'builder-rows');
   // The copy is among the decks, ready to play.

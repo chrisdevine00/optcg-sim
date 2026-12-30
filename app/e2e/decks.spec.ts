@@ -2,8 +2,9 @@
  * M6 deck builder (flows F17): import a tournament list, see it pass, export it unchanged, break it
  * and see why, keep it across a reload, then play with it. Setup and the builder share one check.
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { serveArt } from './game-support.ts';
+import { deckCheck, deckMenu, importDeck, legalDeck, newDeck } from './support/builder.ts';
 
 const ROCKS = [
   '1 OP17-039',
@@ -23,16 +24,6 @@ const ROCKS = [
   '4 OP17-118',
 ].join('\n');
 
-async function importDeck(page: Page, text: string) {
-  await page.goto('./decks');
-  await page.getByRole('button', { name: 'New deck', exact: true }).click();
-  await expect(page.locator('.builder')).toBeVisible({ timeout: 20_000 });
-  await page.getByRole('button', { name: 'Import', exact: true }).click();
-  await page.locator('#import-text').fill(text);
-  await page.getByRole('button', { name: /^Import \d+ cards$/ }).click();
-  await expect(page.locator('#import-text')).toHaveCount(0);
-}
-
 test.describe('M6: deck builder', () => {
   test.beforeEach(async ({ page }) => {
     await serveArt(page);
@@ -42,10 +33,9 @@ test.describe('M6: deck builder', () => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await importDeck(page, ROCKS);
-    await expect(page.getByLabel('Deck checks').locator('li.fail')).toHaveCount(0);
-    await expect(page.getByLabel('Deck checks')).toContainText('50 cards (50)');
-    await expect(page.locator('.deck-cov')).toContainText('Automated: 50 of 50 cards (100%)');
-    await page.getByRole('button', { name: 'Export' }).click();
+    await legalDeck(page);
+    await expect(deckCheck(page)).toContainText('Legal in Standard');
+    await deckMenu(page, 'Export');
     await page.getByLabel('4xOP01-016').check();
     const out = await page.locator('#export-text').inputValue();
     expect(out).toBe(ROCKS.replace(/^(\d+) /gm, '$1x'));
@@ -54,9 +44,8 @@ test.describe('M6: deck builder', () => {
   });
 
   test('an import with an unknown ID suggests the card its name matches', async ({ page }) => {
-    await page.goto('./decks');
-    await page.getByRole('button', { name: 'New deck', exact: true }).click();
-    await page.getByRole('button', { name: 'Import', exact: true }).click();
+    await newDeck(page);
+    await deckMenu(page, 'Import a list');
     await page.locator('#import-text').fill('1xOP17-039\n4 OP17-999 Charlotte Linlin');
     await expect(page.getByRole('button', { name: /^Import 0 cards$/ })).toBeDisabled();
     await expect(page.getByText('Fix or drop line 2 first')).toBeVisible();
@@ -65,26 +54,28 @@ test.describe('M6: deck builder', () => {
     await expect(page.getByRole('button', { name: 'Import 4 cards' })).toBeEnabled();
   });
 
-  test('a fifth copy fails with its rule; Play is blocked with the reason, and the face-off agrees', async ({
+  test('+ stops at four; a list with five fails with its rule, Play says why, and the face-off agrees', async ({
     page,
   }) => {
     await importDeck(page, ROCKS);
-    await page
-      .getByRole('button', { name: /^Add one .* OP17-040$/ })
-      .first()
-      .click();
-    const checks = page.getByLabel('Deck checks');
-    await expect(checks.locator('li.fail')).toHaveCount(2);
-    await expect(checks).toContainText('5 copies of OP17-040; the limit is 4 per card number');
-    await expect(page.getByRole('link', { name: 'Play with this deck' })).toHaveAttribute(
+    const row = page.locator('.b-rows li', { hasText: 'Charlotte Linlin' }).first();
+    await expect(row.getByRole('button', { name: /^Add one / })).toHaveAttribute(
       'aria-disabled',
       'true',
     );
-    await expect(page.locator('.foot-why')).toContainText('Fix 2 problems first');
+    await importDeck(page, ROCKS.replace('4 OP17-040', '5 OP17-040'));
+    const check = deckCheck(page);
+    await expect(check).toContainText('51 of 50 Take out 1');
+    await expect(check).toContainText('5 copies of OP17-040; the limit is 4 per card number');
+    // Play stays in reach of the keyboard, says why it cannot, and goes to the reason.
+    const play = page.locator('#main').getByRole('link', { name: 'Play', exact: true });
+    await expect(play).toHaveAttribute('aria-disabled', 'true');
+    await play.click({ force: true });
+    await expect(check).toBeFocused();
     // The deck is saved: it survives a reload, and the face-off refuses to start with it.
     const url = page.url();
     await page.reload();
-    await expect(page.getByLabel('Deck checks').locator('li.fail')).toHaveCount(2);
+    await expect(deckCheck(page)).toContainText('5 copies of OP17-040');
     const id = url.split('/decks/')[1]!;
     await page.goto(`./play?p1=saved:${id}&opp=rookie`);
     await expect(page.getByTestId('deck-problems-mine')).toHaveText(
@@ -102,65 +93,60 @@ test.describe('M6: deck builder', () => {
     await page.locator('body').press('/');
     await expect(page.locator('#deck-search')).toBeFocused();
     await page.locator('#deck-search').fill('OP17-040');
-    const tile = page.locator('.btile').first();
-    await tile.getByRole('button', { name: /^Remove one/ }).focus();
+    await page.locator('.b-card').first().focus();
     await page.keyboard.press('-');
-    await expect(page.getByRole('status').filter({ hasText: 'Removed' })).toContainText(
-      '3 of 4 copies. Deck 49 of 50.',
-    );
+    await expect(page.getByRole('status').filter({ hasText: 'Removed' })).toContainText('49');
+    await expect(deckCheck(page)).toContainText('Add 1 more');
     await page.keyboard.press('+');
-    await expect(page.getByLabel('Deck checks').locator('li.fail')).toHaveCount(0);
+    await legalDeck(page);
   });
 
-  test('Play with this deck starts a game with it', async ({ page }) => {
+  test('Play starts a game with it', async ({ page }) => {
     test.setTimeout(90_000);
     await importDeck(page, ROCKS);
-    await page.getByRole('link', { name: 'Play with this deck' }).click();
+    await page.locator('#main').getByRole('link', { name: 'Play', exact: true }).click();
     await expect(page.getByTestId('side-mine')).toHaveAttribute('data-deck', /^saved:/);
     await page.getByTestId('play').click();
     await expect(page.locator('#decision')).toBeVisible({ timeout: 20_000 });
   });
 
   test.describe('review M6 fixes', () => {
-    const focusTag = (page: Page) => page.evaluate(() => document.activeElement?.tagName ?? '');
-
     test('M6-2: focus stays on a control after −, last copy removed, Leader choice and dialog close', async ({
       page,
     }) => {
       await importDeck(page, ROCKS);
-      // A tile's − at 0 copies keeps focus (aria-disabled, not disabled).
+      const menu = page.getByRole('button', { name: 'Deck menu' });
+      // − at the last copy keeps the details open, and the focus on it.
       await page.locator('#deck-search').fill('OP17-042');
-      const minus = page
-        .locator('.btile')
-        .first()
-        .getByRole('button', { name: /^Remove one/ });
+      await page.locator('.b-card').first().click();
+      const minus = page.locator('.cd-slot').getByRole('button', { name: /^Remove one/ });
       await minus.click();
       await expect(minus).toHaveAttribute('aria-disabled', 'true');
-      expect(await focusTag(page)).toBe('BUTTON');
-      // The last copy removed from the deck list: focus moves to the list's heading.
-      await page.locator('#deck-search').fill('');
+      await expect(minus).toBeFocused();
+      await page.keyboard.press('+');
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.b-card').first()).toBeFocused();
+      // The last copy removed from the deck list: the next row has the focus.
       await page
-        .getByRole('button', { name: /^Add one .* OP17-042$/ })
-        .first()
-        .click();
-      await page
-        .locator('.deck-group li', { hasText: 'OP17-042' })
+        .locator('.b-rows li', { has: page.locator('[data-card="OP17-042"]') })
         .getByRole('button', { name: /^Remove one/ })
         .click();
-      await expect(page.locator('.deck-list-title')).toBeFocused();
-      // Import closed with Esc: focus returns to Import, and the pasted text is kept.
-      await page.getByRole('button', { name: 'Import', exact: true }).click();
+      await expect(page.locator('[data-deckrow]:focus')).toHaveCount(1);
+      // Import closed with Esc: focus returns to the menu, and the pasted text is kept.
+      await deckMenu(page, 'Import a list');
       await expect(page.locator('#import-text')).toBeFocused();
       await page.locator('#import-text').fill('1xOP17-039');
       await page.keyboard.press('Escape');
-      await expect(page.getByRole('button', { name: 'Import', exact: true })).toBeFocused();
-      await page.getByRole('button', { name: 'Import', exact: true }).click();
+      await expect(menu).toBeFocused();
+      await deckMenu(page, 'Import a list');
       await expect(page.locator('#import-text')).toHaveValue('1xOP17-039');
       await page.keyboard.press('Escape');
       // Change Leader, then choose one: focus goes to search both times.
-      await page.getByRole('button', { name: 'Change Leader' }).click();
+      await deckMenu(page, 'Change Leader');
       await expect(page.locator('#deck-search')).toBeFocused();
-      await page.getByRole('button', { name: /^Choose .* OP17-039 as Leader$/ }).click();
+      await page.locator('#deck-search').fill('OP17-039');
+      await page.locator('.b-card').first().click();
+      await page.getByRole('button', { name: 'Choose this Leader' }).click();
       await expect(page.locator('#deck-search')).toBeFocused();
     });
 
@@ -171,9 +157,7 @@ test.describe('M6: deck builder', () => {
       await serveArt(other);
       await importDeck(other, ROCKS);
       await other.close();
-      await page.goto('./decks');
-      await page.getByRole('button', { name: 'New deck', exact: true }).click();
-      await expect(page.locator('.builder')).toBeVisible({ timeout: 20_000 });
+      await newDeck(page);
       const n = await page.evaluate(
         () => (JSON.parse(localStorage.getItem('optcg.decks.v1') ?? '[]') as unknown[]).length,
       );
@@ -224,19 +208,20 @@ test.describe('M6: deck builder', () => {
       await expect(page.getByTestId('play')).toBeDisabled();
     });
 
-    test('M6-13: delete asks inline; Keep it and Esc return focus; Delete deck removes it', async ({
+    test('M6-13: delete asks first; Keep it and Esc return focus; Delete deck removes it', async ({
       page,
     }) => {
       await importDeck(page, ROCKS);
-      await page.getByRole('button', { name: 'Delete', exact: true }).click();
+      const menu = page.getByRole('button', { name: 'Deck menu' });
+      await deckMenu(page, 'Delete deck');
       // Focus starts on the safe choice; Esc cancels (review N-3).
       await expect(page.getByRole('button', { name: 'Keep it' })).toBeFocused();
       await page.keyboard.press('Escape');
-      await expect(page.getByRole('button', { name: 'Delete', exact: true })).toBeFocused();
-      await page.getByRole('button', { name: 'Delete', exact: true }).click();
+      await expect(menu).toBeFocused();
+      await deckMenu(page, 'Delete deck');
       await page.getByRole('button', { name: 'Keep it' }).click();
-      await expect(page.getByRole('button', { name: 'Delete', exact: true })).toBeFocused();
-      await page.getByRole('button', { name: 'Delete', exact: true }).click();
+      await expect(menu).toBeFocused();
+      await deckMenu(page, 'Delete deck');
       await page.getByRole('button', { name: 'Delete deck' }).click();
       await expect(page).toHaveURL(/\/decks$/);
       await expect(page.locator('.deck-tile').first()).toBeVisible();

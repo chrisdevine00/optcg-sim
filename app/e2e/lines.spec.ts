@@ -379,16 +379,16 @@ test('Spandam is an opponent: its matchup page, the tech list’s note, and a ga
   await expect(page.locator('#coach-combos')).toBeVisible();
 });
 
-test('a selected card’s preview lists its moves, and they work from there', async ({ page }) => {
+test('a selected card’s details are to read; its moves are in the bar beside it', async ({
+  page,
+}) => {
   // (A game on the side panel: lessons are on the mat, which has its bar.)
   await startGame(page, 'scenario=late');
   await page.locator('[data-zone="hand"][data-glyph="play"]').first().click();
   const dock = page.locator('.dock.pinned');
-  await expect(dock).toBeVisible();
-  const moves = dock.getByTestId('dock-moves');
-  await expect(moves).toContainText('You can');
-  await expect(page.getByRole('menuitem', { name: /Play/ })).toBeVisible();
+  await expect(dock.locator('.dock-state')).toHaveText('In your hand');
+  await expect(dock.locator('.card-nums')).toContainText('Cost');
   const played = await page.locator('.bc.selected[data-zone="hand"]').getAttribute('data-handle');
-  await moves.getByRole('button', { name: /Play · rest \d+ DON!!/ }).click();
+  await page.getByRole('menuitem', { name: /Play/ }).click();
   await expect(page.locator(`[data-zone="hand"][data-handle="${played}"]`)).toHaveCount(0);
 });

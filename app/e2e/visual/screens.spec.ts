@@ -13,6 +13,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { nextDecision, chooseAttack, withDeck } from '../game-support.ts';
+import { importDeck, legalDeck } from '../support/builder.ts';
 import { planted } from '../review-m8-support.ts';
 import { prepare, settle, skipReason } from './support.ts';
 
@@ -221,14 +222,8 @@ const SCREENS: Screen[] = [
   {
     name: '12-builder',
     show: async (page) => {
-      await page.goto('./decks');
-      await page.getByRole('button', { name: 'New deck' }).click();
-      await expect(page.locator('.builder')).toBeVisible({ timeout: 20_000 });
-      await page.getByRole('button', { name: 'Import', exact: true }).click();
-      await page.locator('#import-text').fill(ROCKS);
-      await page.getByRole('button', { name: /^Import \d+ cards$/ }).click();
-      await expect(page.locator('#import-text')).toHaveCount(0);
-      await expect(page.getByLabel('Deck checks')).toContainText('50 cards (50)');
+      await importDeck(page, ROCKS);
+      await legalDeck(page);
     },
   },
   {

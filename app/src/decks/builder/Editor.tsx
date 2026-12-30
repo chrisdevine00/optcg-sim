@@ -139,6 +139,14 @@ export function Editor({ deck, cards }: { deck: SavedDeck; cards: Map<string, Ca
     tiles()[i]?.focus();
   };
 
+  /** Down, pressed before the results of the last letters are drawn: into them once they are. */
+  const into = useRef(false);
+  useEffect(() => {
+    if (!into.current || asked !== f) return;
+    into.current = false;
+    gridRef.current?.querySelector<HTMLElement>('[data-tile="0"]')?.focus();
+  }, [asked, f]);
+
   const add = (id: string) => {
     const c = cards.get(id);
     if (!c) return;
@@ -314,10 +322,12 @@ export function Editor({ deck, cards }: { deck: SavedDeck; cards: Map<string, Ca
               ref={leaderBtn}
               type="button"
               className="b-leader"
-              aria-label={`Leader: ${kept.name}. Read this card.`}
               onClick={() => setOpen({ from: 'leader', ids: [kept.id], at: 0 })}
             >
-              <CardFace card={kept} artwork={artworkIn(kept, deck.art)} tile />
+              <span className="sr-only">Leader: {kept.name}. Read this card.</span>
+              <span aria-hidden="true">
+                <CardFace card={kept} artwork={artworkIn(kept, deck.art)} tile />
+              </span>
             </button>
           )}
           <div className="b-title">
@@ -406,13 +416,16 @@ export function Editor({ deck, cards }: { deck: SavedDeck; cards: Map<string, Ca
                 placeholder={leader ? 'Find a card' : 'Find a Leader'}
                 autoComplete="off"
                 value={f.query}
-                onChange={(e) => change({ ...f, query: e.target.value })}
+                onChange={(e) => {
+                  into.current = false;
+                  change({ ...f, query: e.target.value });
+                }}
                 onKeyDown={(e) => {
                   // Down goes from the search box straight to the results.
-                  if (e.key === 'ArrowDown' && shownCards.length > 0) {
-                    e.preventDefault();
-                    focusTile(activeTile);
-                  }
+                  if (e.key !== 'ArrowDown') return;
+                  e.preventDefault();
+                  if (asked !== f) into.current = true;
+                  else if (shownCards.length > 0) focusTile(activeTile);
                 }}
               />
             </label>

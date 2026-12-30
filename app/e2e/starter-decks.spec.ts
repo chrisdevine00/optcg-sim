@@ -51,8 +51,8 @@ for (const [size, width, height] of SIZES) {
     await expect(tiles).toHaveCount(1);
     await expect(tiles.locator('.deck-status')).toHaveText('Not Standard-legal');
     await tiles.getByRole('button', { name: /^Preview: ST-15/ }).click();
-    const preview = page.getByRole('dialog', { name: 'ST-15 · RED Edward.Newgate' });
-    await expect(preview.getByTestId('pv-facts')).toContainText('50 cards');
+    const preview = page.getByRole('dialog', { name: 'Edward.Newgate' });
+    await expect(preview.getByTestId('pv-facts')).toContainText('Characters');
     await expect(preview.getByTestId('starter-note')).toContainText(
       'different cards have rotated out',
     );
@@ -140,10 +140,10 @@ test('Edit copies a deck that has left Standard as Extra Regulation', async ({ p
   await page.getByRole('searchbox', { name: 'Find a deck' }).fill('st01');
   await page.getByRole('button', { name: 'Edit a copy: ST-01 · Straw Hat Crew' }).click();
   await expect(page).toHaveURL(/\/decks\/[^/:]+$/);
-  await expect(page.getByLabel('Deck checks')).toContainText('Extra Regulation', {
+  await expect(page.locator('#deck-check')).toContainText('Extra Regulation', {
     timeout: 20_000,
   });
-  await expect(page.getByLabel('Deck checks').locator('li.fail')).toHaveCount(0);
+  await expect(page.locator('#deck-check')).toHaveAttribute('data-ok', 'true');
 });
 
 test('without the lists the rest works, and a link to a starter deck starts no other game', async ({

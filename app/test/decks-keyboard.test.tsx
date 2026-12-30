@@ -76,7 +76,7 @@ describe('A cycles the art of the focused card', () => {
   it('with alternates: the next art, wrapping, and a polite line "Art 2 of 3"', () => {
     const one = cycleArt(deck(), alt)!;
     expect(one.deck.art[alt.id]).toBe(alt.artworks[1]!.artworkId);
-    expect(one.line).toBe(`${alt.name}: art 2 of ${alt.artworks.length}.`);
+    expect(one.line).toBe(`${alt.name}: version 2 of ${alt.artworks.length}.`);
     let d = one.deck;
     for (let i = 2; i <= alt.artworks.length; i++) d = cycleArt(d, alt)!.deck;
     expect(d.art[alt.id]).toBe(alt.artworks[0]!.artworkId);

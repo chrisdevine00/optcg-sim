@@ -205,9 +205,7 @@ test.describe('2026-12-05: more than one Counter, and a card can be read while d
     await expect(page.locator('.log-row').filter({ hasText: 'Attack fails' })).toHaveCount(1);
   });
 
-  test('pointing at a card while defending opens its preview, with what the card can do', async ({
-    page,
-  }) => {
+  test('pointing at a card while defending opens its details', async ({ page }) => {
     await attacked(page);
     await page.keyboard.down('r');
     await expect(page.getByRole('menu', { name: /^Defense for / })).toBeVisible();
@@ -215,7 +213,7 @@ test.describe('2026-12-05: more than one Counter, and a card can be read while d
     await card.hover();
     const dock = page.locator('.dock');
     await expect(dock).toBeVisible();
-    await expect(dock.getByTestId('dock-moves')).toContainText('Add to the Counter: +1000');
+    await expect(dock.locator('.card-nums')).toContainText('+1000');
     // The preview covers neither the card it shows, nor the two cards of the battle, nor the bar.
     const box = (await dock.boundingBox())!;
     const clear = async (sel: string) => {
@@ -230,13 +228,12 @@ test.describe('2026-12-05: more than one Counter, and a card can be read while d
     expect(await clear('[data-zone="my-row"].bc-leader')).toBe(true);
     expect(await clear('[data-zone="opp-row"].bc-leader')).toBe(true);
     expect(await clear('.actionbar')).toBe(true);
-    // Staging the card changes the move it lists; the opponent's Leader can be read too.
+    // The opponent's Leader can be read too.
     await card.click();
     await page.locator('[data-zone="hand"][data-glyph="pick"]').first().hover();
-    await expect(dock.getByTestId('dock-moves')).toContainText('Take out of the Counter (+1000)');
+    await expect(dock.locator('.dock-state')).toHaveText('In your hand');
     await page.locator('[data-zone="opp-row"].bc-leader').hover();
     await expect(dock).toContainText('Leader');
-    await expect(dock.getByTestId('dock-moves')).toHaveCount(0);
     await page.keyboard.up('r');
   });
 });
