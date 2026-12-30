@@ -9,6 +9,7 @@ import type { AiTier } from '@optcg/ai';
 import { COLORS, type Card } from '@optcg/cards';
 import { deckIssues, deckSizeFor } from '@optcg/engine';
 import { ArtChoiceContext, CardFace, cardLabel } from '../art/index.ts';
+import { Copies } from '../cards/Copies.tsx';
 import { Inspector } from '../cards/Inspector.tsx';
 import { PreviewButton } from '../decks/PreviewButton.tsx';
 import { deckById, loadCards } from '../play/setup/decks.ts';
@@ -146,6 +147,19 @@ export default function SealedRoute({ path }: { path: string }) {
   const art = useMemo(() => (e && cards.size > 0 ? poolArt(e, cards) : null), [e, cards]);
   const finished = !!e && e.started && games !== null && next === null;
   const shown = open ? cards.get(open) : undefined;
+  /** The deck is being built: from the last pack until the rounds, and between two of them. */
+  const building =
+    !!e && e.opened >= e.packs.length && flipping === null && (!e.started || editing);
+  const pooled = e && open ? poolOf(e).filter((id) => id === open).length : 0;
+  /** One copy more or less of the card whose details are open. */
+  const setCopies = (d: 1 | -1) => {
+    const at = e!.deck.lastIndexOf(open!);
+    const deck = d > 0 ? [...e!.deck, open!] : e!.deck.filter((_, i) => i !== at);
+    saveSealedEvent({ ...e!, deck });
+    say(
+      `${d > 0 ? 'Added' : 'Removed'} ${shown!.name}. Deck ${deck.length} of ${deckSizeFor('sealed')}.`,
+    );
+  };
 
   return (
     <ArtChoiceContext.Provider value={art}>
@@ -260,7 +274,7 @@ export default function SealedRoute({ path }: { path: string }) {
           />
         )}
 
-        {e && e.opened >= e.packs.length && flipping === null && (!e.started || editing) && (
+        {e && building && (
           <Builder
             e={e}
             cards={cards}
@@ -372,6 +386,26 @@ export default function SealedRoute({ path }: { path: string }) {
         {shown && (
           <Inspector
             card={shown}
+            versions={false}
+            acts={building}
+            slot={
+              pooled > 0 && (
+                <>
+                  {building && (
+                    <Copies
+                      name={shown.name}
+                      n={e!.deck.filter((id) => id === shown.id).length}
+                      most={pooled}
+                      onAdd={() => setCopies(1)}
+                      onRemove={() => setCopies(-1)}
+                    />
+                  )}
+                  <p>
+                    <b>{pooled}</b> in your packs
+                  </p>
+                </>
+              )
+            }
             onClose={() => {
               setOpen(null);
               opener.current?.focus();

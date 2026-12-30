@@ -1,0 +1,391 @@
+/* A card's details, and a whole deck's (Inspector.tsx, DeckPreview.tsx). The window is the one thing that
+   scrolls: nothing inside it may have an overflow of its own. */
+.cd {
+  --pad: 32px;
+  --gap: 40px;
+  /* The card, as wide as leaves the versions under it in a window of the usual height. */
+  --high: min(100dvh - 48px, 718px);
+  --art: min(368px, (var(--high) - 190px) * 0.716);
+  width: min(912px, calc(100vw - 48px));
+  max-width: none;
+  height: var(--high);
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  box-shadow: var(--elev-3);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding: 100px 0 var(--pad);
+}
+.cd::backdrop {
+  background: var(--color-scrim);
+}
+.cd-in {
+  display: grid;
+  grid-template:
+    'art head' auto
+    'art types' auto
+    'art slot' auto
+    'art nums' auto
+    'art text' 1fr
+    / var(--art) minmax(0, 1fr);
+  column-gap: var(--gap);
+  min-height: 100%;
+  padding: 0 var(--pad) var(--pad);
+}
+.cd-in p {
+  margin: 0;
+}
+.cd-art {
+  grid-area: art;
+  position: sticky;
+  top: var(--pad);
+  align-self: start;
+  margin-top: var(--pad);
+}
+.cd-head {
+  grid-area: head;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: var(--pad) 0 2px;
+  background: var(--color-surface-2);
+}
+.cd-head h2 {
+  min-width: 0;
+  padding: 6px 0 4px;
+}
+.cd-nav {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  margin-right: -11px;
+}
+.cd-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.cd-btn:hover:not([aria-disabled]) {
+  background: var(--color-surface-3);
+}
+.cd-btn[aria-disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+.cd-types {
+  grid-area: types;
+  color: var(--color-text-muted);
+}
+.cd-slot {
+  grid-area: slot;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 24px;
+  color: var(--color-text-muted);
+}
+.cd-slot .btn {
+  min-width: 72px;
+  min-height: 44px;
+  border-radius: 8px;
+}
+.cd-slot .star {
+  width: 44px;
+  height: 44px;
+}
+.cd-slot b {
+  color: var(--color-text);
+}
+.cd-nums {
+  grid-area: nums;
+  margin-top: 24px;
+}
+.cd-text {
+  grid-area: text;
+  margin-top: 24px;
+}
+.cd-warn {
+  width: fit-content;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--color-warning);
+  color: var(--color-on-warning);
+  font-weight: var(--weight-medium);
+}
+.cd-warn + .cd-warn {
+  margin-top: 6px;
+}
+.cd-warn + .card-words {
+  margin-top: 16px;
+}
+.cd-text .cd-id {
+  margin-top: 24px;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* ---------- The card, and its versions ---------- */
+.cd .scan {
+  width: 100%;
+  aspect-ratio: 600 / 838;
+  border-radius: 4.5% / 3.2%;
+  overflow: hidden;
+  background: var(--color-plate);
+}
+.scan img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.scan-text {
+  padding: var(--space-4);
+  color: var(--color-plate-text);
+  font-size: var(--text-sm);
+}
+.scan-text-name {
+  font: var(--weight-semibold) var(--text-lg) / var(--leading-lg) var(--font-ui);
+}
+.printings-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.printing {
+  position: relative;
+  width: 54px;
+  padding: 0 0 9px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.printing-scan {
+  display: block;
+  aspect-ratio: 600 / 838;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--color-plate);
+  transition: transform var(--dur-fast);
+}
+.printing-scan img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* The bar of Home's versions: half under the pointer, whole under the one in use. */
+.printing::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transition: transform var(--dur-fast);
+}
+.printing[aria-pressed='true']::after {
+  transform: none;
+}
+@media (hover: hover) {
+  .printing:hover:not([aria-pressed='true'])::after {
+    transform: scaleX(0.55);
+  }
+  .printing:hover .printing-scan {
+    transform: translateY(-3px);
+  }
+}
+.printings-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 12px;
+  min-height: 44px;
+  color: var(--color-text-muted);
+}
+.printings-all {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ---------- − 4 + ---------- */
+.copies {
+  flex: none;
+  display: inline-grid;
+  grid-template-columns: 44px 40px 44px;
+  align-items: center;
+  border-radius: 8px;
+}
+.copies output {
+  color: var(--color-text);
+  font: var(--weight-bold) var(--text-lg) / 1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.copies output.danger {
+  color: var(--color-danger-text);
+}
+.copies button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+  /* Quick presses are presses, not a zoom. */
+  touch-action: manipulation;
+}
+.copies button:hover:not([aria-disabled]) {
+  background: var(--color-surface-3);
+}
+.copies button[aria-disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+.copies i {
+  position: relative;
+  width: 20px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.copies i.plus::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: currentColor;
+  transform: rotate(90deg);
+}
+.cd .copies {
+  background: var(--color-bg);
+}
+
+/* ---------- An iPad held upright ---------- */
+@media (max-width: 900px) {
+  .cd {
+    --art: 280px;
+    --gap: 32px;
+    --high: min(100dvh - 32px, 620px);
+    width: min(770px, calc(100vw - 32px));
+  }
+}
+
+/* ---------- A phone: the whole screen ---------- */
+@media (max-width: 640px) {
+  .cd {
+    --pad: 16px;
+    --art: min(208px, 55vw);
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+    scroll-padding: 72px 0 84px;
+  }
+  .cd-in {
+    grid-template:
+      'head head' auto
+      'scan nums' auto
+      'versions versions' auto
+      'note note' auto
+      'text text' auto
+      'types types' 1fr
+      'slot slot' auto
+      / var(--art) minmax(0, 1fr);
+    column-gap: 20px;
+    padding: 0 max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
+  }
+  .cd-head {
+    align-items: center;
+    padding: calc(8px + env(safe-area-inset-top)) 0 8px;
+  }
+  .cd-head .card-name {
+    font-size: 27px;
+  }
+  /* (The card is beside the numbers here, and its versions go across under both.) */
+  .cd-art {
+    display: contents;
+  }
+  .cd .scan {
+    grid-area: scan;
+    margin-top: 4px;
+  }
+  .cd-nums {
+    margin-top: 4px;
+  }
+  .cd-nums .card-nums {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .printings {
+    grid-area: versions;
+  }
+  .printings-list,
+  .printings-name {
+    justify-content: flex-start;
+  }
+  .cd-text {
+    margin-top: 20px;
+  }
+  .cd-types {
+    margin-top: 16px;
+  }
+  .cd-slot {
+    grid-area: note;
+    margin-top: 16px;
+  }
+  .cd.acts .cd-slot {
+    grid-area: slot;
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    margin: 12px -16px calc(-1 * max(16px, env(safe-area-inset-bottom)));
+    padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+    background: var(--color-surface-2);
+    box-shadow: 0 -1px 0 var(--color-line);
+  }
+}
+/* ---------- A phone on its side ---------- */
+@media (max-height: 480px) and (min-width: 641px) {
+  .cd {
+    --pad: 16px;
+    --high: calc(100dvh - 16px);
+    --art: 200px;
+    --gap: 24px;
+  }
+  .cd-head .card-name {
+    font-size: 27px;
+  }
+}

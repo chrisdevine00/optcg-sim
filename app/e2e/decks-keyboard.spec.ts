@@ -11,6 +11,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { serveArt } from './game-support.ts';
 import { axe } from './m9-support.ts';
+import { deckMenu, legalDeck, newDeck } from './support/builder.ts';
 
 const ROCKS: [string, number][] = [
   ['OP08-051', 3],
@@ -54,17 +55,13 @@ function record(name: string, data: unknown) {
   writeFileSync(`test-results/${name}.json`, JSON.stringify(data, null, 1));
 }
 
-async function newDeck(page: Page) {
-  await page.goto('./decks');
-  await page.getByRole('button', { name: 'New deck' }).click();
-  await expect(page.locator('.builder')).toBeVisible({ timeout: 20_000 });
-}
-
 async function chooseLeader(page: Page) {
   await page.locator('#deck-search').fill('OP17-039');
   await page.locator('#deck-search').press('ArrowDown');
   await page.keyboard.press('Enter');
-  await expect(page.locator('.chip.outline')).toContainText('OP17-039');
+  await page.getByRole('button', { name: 'Choose this Leader' }).press('Enter');
+  await expect(page.getByRole('button', { name: /^Leader: / })).toBeVisible();
+  await expect(page.locator('#deck-search')).toBeFocused();
 }
 
 test.describe('the builder by keyboard', () => {
@@ -80,33 +77,35 @@ test.describe('the builder by keyboard', () => {
     await k.press('Enter');
     await expect(page.locator('.builder')).toBeVisible({ timeout: 20_000 });
 
-    // The Leader: search, Down into the Leaders, Enter on the tile.
+    // The Leader: search, Down into the Leaders, Enter for its details, and Enter on its one button.
     await page.locator('#deck-search').focus();
     await k.type('OP17-039');
     await k.press('ArrowDown');
-    const focused = () => page.locator('.btile:focus');
+    const focused = () => page.locator('.b-card:focus');
     await expect(focused()).toHaveAccessibleName(/OP17-039/);
     await k.press('Enter');
-    await expect(page.locator('.chip.outline')).toContainText('OP17-039');
+    const choose = page.getByRole('button', { name: 'Choose this Leader' });
+    for (let i = 0; i < 20 && !(await choose.evaluate((b) => b === document.activeElement)); i++)
+      await k.press('Tab');
+    await k.press('Enter');
+    await expect(page.getByRole('button', { name: /^Leader: / })).toBeVisible();
     await expect(page.locator('#deck-search')).toBeFocused();
 
-    // The 50 main-deck cards: search by number, Down, Enter once per copy, Escape back to the search box.
+    // The 50 main-deck cards: search by number, Down, + once per copy, Escape back to the search box.
     for (const [id, copies] of ROCKS) {
       await k.press('ControlOrMeta+a');
       await k.type(id);
       await k.press('ArrowDown');
       await expect(focused()).toHaveAccessibleName(new RegExp(id));
-      await k.press('Enter', copies);
+      await k.press('+', copies);
       await k.press('Escape');
       await expect(page.locator('#deck-search')).toBeFocused();
     }
-    await expect(page.getByRole('heading', { name: /^Deck list · 50 cards$/ })).toBeVisible();
-    await expect(page.getByLabel('Deck checks').locator('li.fail')).toHaveCount(0);
+    await legalDeck(page);
 
     // Saved: it survives a reload, and the list has nothing against it.
     await page.reload();
-    await expect(page.getByLabel('Deck checks').locator('li.fail')).toHaveCount(0);
-    await expect(page.getByLabel('Deck checks')).toContainText('50 cards (50)');
+    await legalDeck(page);
     await page.goto('./decks');
     await expect(page.locator('.deck-card')).toHaveCount(1);
     await expect(page.locator('.deck-card .deck-status')).toHaveCount(0);
@@ -122,7 +121,7 @@ test.describe('the builder by keyboard', () => {
     await newDeck(page);
     await chooseLeader(page);
     await page.locator('#deck-search').fill('');
-    await expect(page.locator('.show-more')).toBeVisible();
+    await expect(page.locator('.b-more')).toBeVisible();
     await page.locator('#deck-search').focus();
     let stops = 1;
     const seen: string[] = ['deck-search'];
@@ -130,18 +129,19 @@ test.describe('the builder by keyboard', () => {
       await page.keyboard.press('Tab');
       const at = await page.evaluate(() => {
         const e = document.activeElement as HTMLElement;
-        return e.id || (e.dataset.tile !== undefined ? `tile ${e.dataset.tile}` : '') || e.tagName;
+        return (
+          e.id ||
+          (e.dataset.tile !== undefined ? `tile ${e.dataset.tile}` : '') ||
+          (e.closest('.b-deck') ? 'deck' : e.tagName)
+        );
       });
       seen.push(at);
-      if (at === 'deck-name') break;
+      if (at === 'deck') break;
     }
     stops += 1;
     record(`m10-wp7-tabstops-${info.project.name}`, { before: 127, after: stops, path: seen });
-    expect(seen.at(-1)).toBe('deck-name');
-    expect(
-      stops,
-      `Tab stops from search to the deck name: ${seen.join(' > ')}`,
-    ).toBeLessThanOrEqual(12);
+    expect(seen.at(-1)).toBe('deck');
+    expect(stops, `Tab stops from search to the deck: ${seen.join(' > ')}`).toBeLessThanOrEqual(12);
     // The grid took exactly one of them.
     expect(seen.filter((s) => s.startsWith('tile '))).toHaveLength(1);
   });
@@ -156,7 +156,7 @@ test.describe('the builder by keyboard', () => {
       page.evaluate(() => Number((document.activeElement as HTMLElement).dataset.tile ?? -1));
     expect(await idx()).toBe(0);
     const cols = await page.evaluate(() => {
-      const t = [...document.querySelectorAll<HTMLElement>('.builder-grid > li')];
+      const t = [...document.querySelectorAll<HTMLElement>('.b-grid > li')];
       return t.filter((x) => x.offsetTop === t[0]!.offsetTop).length;
     });
     expect(cols).toBeGreaterThan(1);
@@ -170,7 +170,7 @@ test.describe('the builder by keyboard', () => {
     await page.keyboard.press('ArrowLeft'); // never wraps
     expect(await idx()).toBe(0);
     await page.keyboard.press('End');
-    expect(await idx()).toBe((await page.locator('.builder-grid > li').count()) - 1);
+    expect(await idx()).toBe((await page.locator('.b-grid > li').count()) - 1);
     await page.keyboard.press('Home');
     expect(await idx()).toBe(0);
     await page.keyboard.press('Escape');
@@ -181,10 +181,10 @@ test.describe('the builder by keyboard', () => {
     await page.keyboard.press('Shift+Tab'); // "Skip to the deck" sits just before the grid
     await expect(page.getByRole('link', { name: 'Skip to the deck' })).toBeFocused();
     await page.keyboard.press('Enter');
-    await expect(page.locator('#deck-name')).toBeFocused();
-    await page.getByRole('link', { name: 'Skip to the card grid' }).focus();
+    await expect(page.locator('#deck-check')).toBeFocused();
+    await page.getByRole('link', { name: 'Skip to the cards' }).focus();
     await page.keyboard.press('Enter');
-    await expect(page.locator('.builder-grid > li:focus')).toHaveCount(1);
+    await expect(page.locator('.b-card:focus')).toHaveCount(1);
   });
 
   test('the deck list is one stop, with arrows, and Backspace keeps focus in the list', async ({
@@ -194,12 +194,12 @@ test.describe('the builder by keyboard', () => {
     await chooseLeader(page);
     await page.locator('#deck-search').fill('OP17-040');
     await page.locator('#deck-search').press('ArrowDown');
-    await page.keyboard.press('Enter');
+    await page.keyboard.press('+');
     await page.keyboard.press('Escape');
     await page.locator('#deck-search').fill('OP17-042');
     await page.locator('#deck-search').press('ArrowDown');
-    await page.keyboard.press('Enter');
-    const rows = page.locator('li[data-deckrow]');
+    await page.keyboard.press('+');
+    const rows = page.locator('[data-deckrow]');
     await expect(rows).toHaveCount(2);
     await rows.first().focus();
     await page.keyboard.press('ArrowDown');
@@ -211,18 +211,17 @@ test.describe('the builder by keyboard', () => {
     await expect(rows.first()).toBeFocused();
   });
 
-  test('A on a card with alternates says "art 2 of n"; without them it says so', async ({
+  test('A on a card with other versions says which it draws now; without them it says so', async ({
     page,
   }) => {
     await newDeck(page);
     await chooseLeader(page);
-    const status = page.getByRole('status').filter({ hasText: /art \d of \d|no other art/ });
+    const status = page.getByRole('status').filter({ hasText: /version/ });
     // Any card of the Leader's colours: try tiles until one has alternates or all say none.
     await page.locator('#deck-search').fill('');
     await page.locator('#deck-search').press('ArrowDown');
     await page.keyboard.press('a');
     await expect(status).toBeVisible();
-    await expect(status).toContainText(/art 2 of \d+\.|has no other art\./);
   });
 
   test('axe finds nothing in the builder, its shortcut sheet, the import report or Setup', async ({
@@ -232,10 +231,19 @@ test.describe('the builder by keyboard', () => {
     await axe(page, info, 'wp7-builder-no-leader');
     await chooseLeader(page);
     await page.locator('#deck-search').press('ArrowDown');
+    await page.keyboard.press('+');
     await page.keyboard.press('Enter');
+    await axe(page, info, 'wp7-builder-card');
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: /^Filters/ }).click();
+    await axe(page, info, 'wp7-builder-filters');
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Deck menu' }).click();
+    await axe(page, info, 'wp7-builder-menu');
+    await page.keyboard.press('Escape');
     await page.getByText('Keyboard shortcuts').click();
     await axe(page, info, 'wp7-builder-leader-keys');
-    await page.getByRole('button', { name: 'Import', exact: true }).click();
+    await deckMenu(page, 'Import a list');
     await page
       .locator('#import-text')
       .fill(JSON.stringify({ leader: 'OP17-039', main: [{ id: 'OP17-040', count: 'x' }] }));

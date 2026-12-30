@@ -9,6 +9,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { nextDecision, serveArt, startGame } from './game-support.ts';
+import { deckMenu, newDeck } from './support/builder.ts';
 
 // The longest lines the AI's effects print (review m5a-rr1: 720p-mid-2.png, 720p-mid-4.png), plus
 // the same shapes at the lengths a long card name gives them.
@@ -171,9 +172,8 @@ test.describe('the JSON importer names what it skips (M6-11)', () => {
     page,
   }) => {
     await serveArt(page);
-    await page.goto('./decks');
-    await page.getByRole('button', { name: 'New deck' }).click();
-    await page.getByRole('button', { name: 'Import', exact: true }).click();
+    await newDeck(page);
+    await deckMenu(page, 'Import a list');
     const json = JSON.stringify({
       leader: 'OP17-039',
       main: [

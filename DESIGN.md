@@ -250,7 +250,7 @@ Pick one of these before anything else.
 
 **Deck row.** The Leader's card, name, build and record. Hover lights the row, grows a bar in the side's color and lifts the card. Chosen keeps the bar and a tint of that color.
 
-**Deck tile and card tile.** The card is the tile. A deck has Play and Edit under it. A card shows how many are in your deck, and is dimmed when the format does not allow it.
+**Deck tile and card tile.** The card is the tile. A deck has Play and Edit under it. In the builder a card shows how many are in your deck.
 
 **Segmented choice.** Two to four options that are all worth seeing. More than that is a drop-down.
 
@@ -268,7 +268,11 @@ Pick one of these before anything else.
 
 **Changed cards.** The printed cost or power stays, with the new number beside it: a numbered die for cost. Frozen is a tint and a snowflake.
 
-**Card detail.** Opens over the opponent's trash and deck, off the cards in play. Corners resize it, and all of it scrolls as one. A tap that selects a card never opens a detail over the board.
+**Card detail.** One order everywhere: name, what the card is here (copies in a deck, or "Their Character · Rested"), numbers, words. On the site the versions are under the picture, and one press uses one. One window, one scroller: the page behind is still, and the name and ✕ stay in view. Say what is wrong with a card, never that it is fine.
+
+**Opening a card.** On the site, a press on any card. In a game, hold any card: the details open and stay after the lift. A card with nothing to do opens at a tap; a card with a move is selected, and its name in the bar opens it. A tap that selects a card never opens a detail over the board. In a game the details lie over the opponent's side, off the cards in play; corners resize them with a mouse. On a phone they are a sheet, which leaves when the game asks something.
+
+**Copies.** Minus, number, plus, 44 px each, the number always between the two. In the details and in the deck's rows, never on the grid, which shows the count as a tag with a flat right edge.
 
 **Side panel.** Reading while you play: coach, event log, a card, a review.
 

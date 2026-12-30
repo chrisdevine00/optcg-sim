@@ -37,6 +37,22 @@ export const MAX_COPIES = copyLimitFor('standard') ?? 4;
 export const countOf = (main: readonly string[], id: string) =>
   main.reduce((n, x) => (x === id ? n + 1 : n), 0);
 
+/**
+ * The most copies of a card this deck may hold: the engine is asked, since a card can say "any number".
+ */
+export function mostOf(d: Pick<SavedDeck, 'leader' | 'format'>, id: string): number {
+  const over = Array.from({ length: MAX_COPIES + 1 }, () => id);
+  const issues = deckIssues({ leader: d.leader ?? '', main: over }, () => PROBE, d.format);
+  return issues.some((i) => i.code === 'copies') ? MAX_COPIES : DECK_SIZE;
+}
+/** (Any card will do: the limit goes by the card's number.) */
+const PROBE = {
+  category: 'Leader',
+  colors: [],
+  types: [],
+  legality: { standard: { status: 'legal' }, extra: { status: 'legal' } },
+} as unknown as Card;
+
 /** Add one copy (always allowed: an over-limit deck is shown as invalid, never silently refused). */
 export function addCopy(d: SavedDeck, id: string): SavedDeck {
   return { ...d, main: [...d.main, id] };

@@ -1,72 +1,36 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { todayUtc } from '@optcg/cards';
+/**
+ * A card's details (owner, 2026-12-30; docs/superpowers/specs/2026-12-30-deck-builder-and-card-details-design.md):
+ * one window wherever a card is pressed on the site. The name, what can be done with the card here, its
+ * numbers and its text; the card and its versions beside them.
+ *
+ * The window is the only thing that scrolls, from anywhere on it, and the name and Close stay in view.
+ * A warning shows only when something is wrong with the card.
+ */
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { automation, todayUtc, type Card } from '@optcg/cards';
+import {
+  artworkIn,
+  IMAGE_SOURCES,
+  retryArt,
+  useArt,
+  useChosenArtwork,
+  useDefaultArts,
+} from '../art/index.ts';
+import { Icon } from '../art/Icon.tsx';
+import { CardText, Numbers, printedNumbers } from './CardWords.tsx';
 import { previewLabel } from './preview-label.ts';
-import { automation, type Card, type TextFix } from '@optcg/cards';
-import { manifest } from '@optcg/cards/browser';
-import { IMAGE_SOURCES, retryArt, useArt, useChosenArtwork } from '../art/index.ts';
-import { printingLabel, Printings, type DeckArt } from './Printings.tsx';
+import { Printings, type DeckArt } from './Printings.tsx';
 import { SCRIPTED, SCRIPTED_ANY } from './scripts.ts';
+import './details.css';
 
-const MINUS = '−';
-const num = (n: number | null) => (n === null ? '—' : String(n).replace('-', MINUS));
-
-const setNames = new Map(manifest.sets.map((x) => [x.code, x.name]));
-
-/** Bold the bracketed timing and keyword words ("[On Play]") so abilities scan quickly. */
-function richText(text: string): ReactNode[] {
-  return text
-    .split('\n')
-    .map((line, i) => (
-      <p key={i}>
-        {line
-          .split(/(\[[^\]]+\])/)
-          .map((part, j) => (/^\[[^\]]+\]$/.test(part) ? <b key={j}>{part}</b> : part))}
-      </p>
-    ));
-}
-
-const FIX_LABEL: Record<TextFix['kind'], string> = {
-  sign: 'Minus sign restored',
-  cleanup: 'Upstream note removed',
-  trigger: '[Trigger] marker restored',
-  override: 'Corrected by hand',
-};
-const FIELD_LABEL: Record<string, string> = {
-  effectText: 'effect text',
-  triggerText: 'trigger text',
-  name: 'name',
-  types: 'types',
-  attributes: 'attribute',
-  cost: 'cost',
-  power: 'power',
-  counter: 'counter',
-  life: 'life',
-  colors: 'color',
-  category: 'category',
-};
-/** Field values in words: `["Special"]` reads "Special", `[]` reads "none". */
-function words(v: string): string {
-  if (!v) return '(empty)';
-  try {
-    const parsed: unknown = JSON.parse(v);
-    if (Array.isArray(parsed)) return parsed.length ? parsed.join(' / ') : 'none';
-    if (parsed === null) return 'none';
-  } catch {
-    // plain text
-  }
-  return v;
-}
-
-const STATUS: Record<string, string> = {
-  legal: 'Legal',
-  banned: 'Banned',
-  restricted: 'Restricted',
-  rotated: 'Rotated',
-  unknown: 'Unknown',
-};
-
-function FullScan({ card, artIndex }: { card: Card; artIndex: number }) {
-  const art = useArt(card.artworks[artIndex]);
+export function FullScan({
+  card,
+  art: artwork,
+}: {
+  card: Card;
+  art: Card['artworks'][number] | undefined;
+}) {
+  const art = useArt(artwork);
   const host = new URL(IMAGE_SOURCES.optcgapi.base).host;
   return (
     <div className="scan" data-art={art.src ? (art.loaded ? 'image' : 'loading') : 'text'}>
@@ -78,6 +42,7 @@ function FullScan({ card, artIndex }: { card: Card; artIndex: number }) {
           width={600}
           height={838}
           decoding="async"
+          draggable={false}
           onLoad={art.onLoad}
           onError={art.onError}
         />
@@ -86,15 +51,13 @@ function FullScan({ card, artIndex }: { card: Card; artIndex: number }) {
           <p className="scan-text-name">{card.name}</p>
           {art.failed ? (
             <>
-              <p role="status">
-                Couldn't load the card image ({host} didn't respond). The card is shown as text.
-              </p>
+              <p role="status">Couldn't load the card image ({host} didn't respond).</p>
               <button type="button" className="btn small" onClick={retryArt}>
                 Retry images
               </button>
             </>
           ) : (
-            <p>This printing has no image. The card is shown as text.</p>
+            <p>This version has no image.</p>
           )}
         </div>
       )}
@@ -102,258 +65,223 @@ function FullScan({ card, artIndex }: { card: Card; artIndex: number }) {
   );
 }
 
-interface Props {
-  card: Card;
-  /** Position in the current results, for "Card 3 of 40". */
-  position?: { index: number; total: number };
-  onPrev?: (() => void) | undefined;
-  onNext?: (() => void) | undefined;
-  /** In the deck builder: the printing this deck draws, and how to change it. */
-  deckArt?: DeckArt | undefined;
-  onClose: () => void;
+/** What is wrong with it, or nothing. */
+export function cardWarnings(card: Card): string[] {
+  const { status, reason, bannedWith } = card.legality.standard;
+  const preview = previewLabel(card, todayUtc());
+  return [
+    preview,
+    status === 'banned' ? `Banned${reason ? ` ${reason}` : ''}` : null,
+    status === 'rotated' ? 'Rotated out of Standard' : null,
+    bannedWith?.length ? `Can’t share a deck with ${bannedWith.join(', ')}` : null,
+    SCRIPTED_ANY && automation(card, SCRIPTED) === 'not-automated'
+      ? 'Effect not automated: in a game it plays for its numbers and keywords only'
+      : null,
+  ].filter((w): w is string => !!w);
 }
 
-/**
- * Card inspector (board.md §3.12, wireframe 10 "inspect"): the full scan with its watermark, every field
- * in words, the full text, the repairs made to upstream text, and verification and automation status.
- * PageUp/PageDown or the buttons move through the current results; the arrow keys are left for artwork.
- */
-export function Inspector({ card, position, onPrev, onNext, deckArt, onClose }: Props) {
-  const ref = useRef<HTMLDialogElement>(null);
-  // It opens on the printing drawn everywhere else on the page.
-  const drawn = useChosenArtwork(card);
-  const [art, setArt] = useState<{ id: string; index: number } | null>(null);
-  const artIndex =
-    art?.id === card.id ? art.index : Math.max(0, drawn ? card.artworks.indexOf(drawn) : 0);
-  const setArtIndex = (index: number) => setArt({ id: card.id, index });
-  const preview = previewLabel(card, todayUtc());
-  const auto = automation(card, SCRIPTED);
+/** "4 in this deck": what a card is to the deck being read. */
+export const InDeck = ({ n, whose = 'this deck' }: { n: number; whose?: string }) => (
+  <p>
+    <b>{n}</b> in {whose}
+  </p>
+);
 
+/** The window itself: a card's details, and a whole deck's (decks/DeckPreview.tsx). */
+export function DetailsWindow({
+  label,
+  className = '',
+  top,
+  onPrev,
+  onNext,
+  steps = false,
+  at,
+  onClose,
+  onKeyDown,
+  children,
+}: {
+  /** The id of its heading. */
+  label: string;
+  className?: string;
+  /** What scrolls back to the top when it changes. */
+  top: string;
+  steps?: boolean;
+  onPrev?: (() => void) | undefined;
+  onNext?: (() => void) | undefined;
+  /** "Card 3 of 40", said and not shown. */
+  at?: string | undefined;
+  onClose: () => void;
+  onKeyDown?: (e: KeyboardEvent) => void;
+  children: (close: ReactNode) => ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const d = ref.current!;
+    // No close() on cleanup: StrictMode's second run would fire `close` and unmount the window.
     if (!d.open) d.showModal();
     // Focus starts on Close (board.md §3.12), not on the first navigation button.
-    closeBtn.current?.focus();
+    // (Safari rings it after a tap too; under a finger there is nothing to show.)
+    const touch = matchMedia('(pointer: coarse)').matches;
+    closeBtn.current?.focus({
+      preventScroll: true,
+      ...(touch ? { focusVisible: false } : {}),
+    } as FocusOptions);
   }, []);
-
-  const artwork = card.artworks[artIndex];
-  const legal = card.legality.standard;
-  const legalText =
-    legal.status === 'banned'
-      ? `Banned${legal.reason ? ` ${legal.reason}` : ''}`
-      : `${STATUS[legal.status]}${legal.reason && legal.status !== 'unknown' ? ` (${legal.reason})` : legal.status === 'unknown' ? ' (block not known)' : ''}`;
+  useEffect(() => {
+    ref.current!.scrollTop = 0;
+  }, [top]);
+  const step = (
+    label: string,
+    icon: 'left' | 'right',
+    go: (() => void) | undefined,
+    key: string,
+  ) => (
+    <button
+      type="button"
+      className="cd-btn"
+      aria-label={label}
+      title={label}
+      aria-keyshortcuts={key}
+      // (Not `disabled`: at the last card the focus would be lost.)
+      aria-disabled={go ? undefined : true}
+      onClick={go}
+    >
+      <Icon name={icon} size={22} />
+    </button>
+  );
   return (
     <dialog
       ref={ref}
-      className="inspector"
-      aria-labelledby="inspector-title"
-      onClose={onClose}
+      className={`cd ${className}`}
+      aria-labelledby={label}
+      // A window opened from this one is inside it: its close is not this one's.
+      onClose={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) ref.current!.close();
       }}
       onKeyDown={(e) => {
-        if (e.key === 'PageDown' && onNext) {
+        // (Keys pressed in a window inside this one are that window's.)
+        if ((e.target as Element).closest('dialog') !== ref.current) return;
+        const go = e.key === 'PageDown' ? onNext : e.key === 'PageUp' ? onPrev : undefined;
+        if (go) {
           e.preventDefault();
-          onNext();
-        } else if (e.key === 'PageUp' && onPrev) {
-          e.preventDefault();
-          onPrev();
-        }
+          e.stopPropagation();
+          go();
+        } else onKeyDown?.(e);
       }}
     >
-      <header className="inspector-head">
-        <div className="inspector-title">
-          <h2 id="inspector-title">{card.name}</h2>
-          <span className="muted num">{card.id}</span>
-        </div>
-        <button
-          ref={closeBtn}
-          type="button"
-          className="iconbtn"
-          aria-label="Close"
-          onClick={() => ref.current!.close()}
-        >
-          ✕
-        </button>
-      </header>
-      <div className="inspector-body">
-        <div className="inspector-art">
-          <FullScan card={card} artIndex={artIndex} />
-          {artwork && <p className="subtle small">{printingLabel(card, artwork)}</p>}
-          {artwork && (
-            <Printings
-              card={card}
-              shown={artwork}
-              onShow={(a) => setArtIndex(card.artworks.indexOf(a))}
-              deck={deckArt}
-            />
-          )}
-        </div>
-        <div className="inspector-info">
-          <div className="badges">
-            {card.verified ? (
-              <span className="chip success">✓ Verified</span>
-            ) : (
-              <span className="chip outline">Not verified</span>
+      <div className="cd-in">
+        {children(
+          <div className="cd-nav">
+            {steps && (
+              <>
+                {step('Previous', 'left', onPrev, 'PageUp')}
+                {step('Next', 'right', onNext, 'PageDown')}
+              </>
             )}
-            {preview && <span className="chip warning">{preview}</span>}
-            {SCRIPTED_ANY && auto === 'not-automated' && (
-              <span className="chip warning">⚠ Effect not automated</span>
-            )}
-            {SCRIPTED_ANY && auto === 'scripted' && (
-              <span className="chip outline">✓ Effect automated</span>
-            )}
-            {SCRIPTED_ANY && auto === 'keywords' && (
-              <span className="chip outline">✓ Keywords only, plays fully</span>
-            )}
-            {SCRIPTED_ANY && auto === 'vanilla' && (
-              <span className="chip outline">No effect to automate</span>
-            )}
-            {!SCRIPTED_ANY && (auto === 'not-automated' || auto === 'keywords') && (
-              <span className="chip outline">Effect not automated</span>
-            )}
-            {card.textFixes.length > 0 && (
-              <span className="chip outline">
-                {card.textFixes.length} repair{card.textFixes.length > 1 ? 's' : ''}
+            <button
+              ref={closeBtn}
+              type="button"
+              className="cd-btn"
+              aria-label="Close"
+              title="Close"
+              onClick={() => ref.current!.close()}
+            >
+              <Icon name="close" size={24} />
+            </button>
+            {at && (
+              <span className="sr-only" aria-live="polite">
+                {at}
               </span>
             )}
-          </div>
-          <p className="kind">
-            {card.category} · {card.colors.join('/')}
-            {card.types.length > 0 && <> · {card.types.join(' / ')}</>}
-            {card.attributes.length > 0 && <> · {card.attributes.join('/')}</>}
-          </p>
-          <dl className="stats">
-            {card.category === 'Leader' ? (
-              <>
-                <dt>Life</dt>
-                <dd className="num">{num(card.life)}</dd>
-              </>
-            ) : (
-              <>
-                <dt>Cost</dt>
-                <dd className="num">{num(card.cost)}</dd>
-              </>
-            )}
-            <dt>Power</dt>
-            <dd className="num">{num(card.power)}</dd>
-            <dt>Counter</dt>
-            <dd className="num">{card.counter === null ? '—' : `+${card.counter}`}</dd>
-            <dt>Rarity</dt>
-            <dd>{card.rarity}</dd>
-            <dt>Set</dt>
-            <dd>
-              {card.set === 'P' ? 'Promotion' : `${card.set} · ${setNames.get(card.set) ?? ''}`} ·
-              block {card.block ?? 'not known'}
-            </dd>
-            <dt>Standard</dt>
-            <dd>
-              {legalText}
-              {legal.bannedWith?.length
-                ? `; may not share a deck with ${legal.bannedWith.join(', ')}`
-                : ''}
-            </dd>
-          </dl>
-          {card.keywords.length > 0 && (
-            <p className="keywords">
-              Printed keywords:{' '}
-              {card.keywords.map((k) => (
-                <span key={k} className="chip outline">
-                  {k}
-                </span>
-              ))}
-            </p>
-          )}
-          <section className="text" aria-label="Card text">
-            {card.effectText
-              ? richText(card.effectText)
-              : !card.triggerText && <p className="muted">No effect.</p>}
-            {card.triggerText && (
-              <div className="trigger">{richText(`[Trigger] ${card.triggerText}`)}</div>
-            )}
-          </section>
-          {!SCRIPTED_ANY && auto !== 'vanilla' && (
-            <p className="muted small">
-              Card effects aren't automated yet; the game engine comes later.
-            </p>
-          )}
-          {SCRIPTED_ANY && auto === 'not-automated' && (
-            <p className="notice warning-notice">
-              <b>Effect not automated.</b> In a game this card plays for its stats
-              {card.keywords.length ? ' and its printed keywords' : ''}; its effect will not happen.
-            </p>
-          )}
-          {card.textFixes.length > 0 && (
-            <details className="fixes">
-              <summary>Repairs to the upstream data ({card.textFixes.length})</summary>
-              <ul>
-                {card.textFixes.map((f, i) => (
-                  <li key={i}>
-                    <b>{FIX_LABEL[f.kind]}</b> in the {FIELD_LABEL[f.field] ?? f.field}:{' '}
-                    <q>{words(f.from)}</q> →{' '}
-                    <q>{f.kind === 'cleanup' && !f.to ? 'removed' : words(f.to)}</q>
-                    {f.source && (
-                      <>
-                        {' '}
-                        <a href={f.source} target="_blank" rel="noreferrer">
-                          source
-                        </a>
-                      </>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
-          <p className="subtle small provenance">
-            {card.verified ? (
-              <>
-                Verified {card.verifiedBy[0]?.date} against{' '}
-                {card.verifiedBy.map((s, i) => (
-                  <span key={s.url}>
-                    {i > 0 && ' and '}
-                    <a href={s.url} target="_blank" rel="noreferrer">
-                      {new URL(s.url).host}
-                    </a>
-                  </span>
-                ))}
-                .
-              </>
-            ) : (
-              <>Text from {new URL(card.sourceUrl).host.replace(/^www\./, '')}, not verified.</>
-            )}{' '}
-            <a href={card.sourceUrl} target="_blank" rel="noreferrer">
-              Upstream record
-            </a>
-          </p>
-        </div>
+          </div>,
+        )}
       </div>
-      {position && (
-        <footer className="inspector-foot card-nav" role="group" aria-label="Browse results">
-          <button
-            type="button"
-            className="btn small"
-            onClick={onPrev}
-            disabled={!onPrev}
-            aria-keyshortcuts="PageUp"
-          >
-            ◂ Previous
-          </button>
-          <span className="small muted num" aria-live="polite">
-            {position.index + 1} of {position.total}
-          </span>
-          <button
-            type="button"
-            className="btn small"
-            onClick={onNext}
-            disabled={!onNext}
-            aria-keyshortcuts="PageDown"
-          >
-            Next ▸
-          </button>
-        </footer>
-      )}
     </dialog>
+  );
+}
+
+export interface InspectorProps {
+  card: Card;
+  /** Position in the current results, for "Card 3 of 40". */
+  position?: { index: number; total: number } | undefined;
+  onPrev?: (() => void) | undefined;
+  onNext?: (() => void) | undefined;
+  /** What the card is to the page it was opened from: "4 in this deck", or − 4 +. */
+  slot?: ReactNode;
+  /** The slot is something to press: on a phone it stays at the foot of the screen. */
+  acts?: boolean;
+  /** False where the version is not the player's to choose (a sealed pack). */
+  versions?: boolean;
+  /** In a deck of the player's own: the printing it draws, and how to change it. */
+  deckArt?: DeckArt | undefined;
+  onKeyDown?: (e: KeyboardEvent) => void;
+  onClose: () => void;
+}
+
+export function Inspector({
+  card,
+  position,
+  onPrev,
+  onNext,
+  slot,
+  acts = false,
+  versions = true,
+  deckArt,
+  onKeyDown,
+  onClose,
+}: InspectorProps) {
+  const drawn = useChosenArtwork(card);
+  useDefaultArts();
+  const artwork = deckArt
+    ? artworkIn(card, deckArt.chosen ? { [card.id]: deckArt.chosen } : {})
+    : drawn;
+  const warnings = cardWarnings(card);
+  return (
+    <DetailsWindow
+      label="inspector-title"
+      className={acts ? 'acts' : ''}
+      top={card.id}
+      steps={!!(onPrev || onNext)}
+      onPrev={onPrev}
+      onNext={onNext}
+      at={position && `${card.name}, ${position.index + 1} of ${position.total}`}
+      onClose={onClose}
+      {...(onKeyDown ? { onKeyDown } : {})}
+    >
+      {(nav) => (
+        <>
+          <header className="cd-head">
+            <h2 id="inspector-title" className="card-name">
+              {card.name}
+            </h2>
+            {nav}
+          </header>
+          {card.types.length > 0 && <p className="cd-types">{card.types.join(' / ')}</p>}
+          <div className="cd-art">
+            <FullScan card={card} art={artwork} />
+            {versions && artwork && <Printings card={card} shown={artwork} deck={deckArt} />}
+          </div>
+          {slot && <div className="cd-slot">{slot}</div>}
+          <div className="cd-nums">
+            <Numbers of={printedNumbers(card)} />
+          </div>
+          <section className="cd-text" aria-label="Card text">
+            {warnings.map((w) => (
+              <p key={w} className="cd-warn">
+                {w}
+              </p>
+            ))}
+            <div className="card-words">
+              <CardText card={card} />
+            </div>
+            <p className="cd-id">{card.id}</p>
+          </section>
+        </>
+      )}
+    </DetailsWindow>
   );
 }

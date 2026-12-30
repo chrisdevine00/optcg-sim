@@ -1,0 +1,694 @@
+/* The deck builder (Editor.tsx). On a computer and an iPad the cards and the deck scroll by themselves;
+   on a phone the page does, with one of the two on it. */
+.shell:has(> .builder) {
+  height: 100%;
+}
+.builder {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) 376px;
+  column-gap: 40px;
+  width: 100%;
+  max-width: 1760px;
+  margin: 0 auto;
+  padding: 16px clamp(24px, 5vw, 72px) 0;
+}
+.b-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.b-head > .cd-btn:first-child {
+  margin: 0 -4px 0 0;
+}
+.b-leader {
+  flex: none;
+  width: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+.b-leader .face,
+.b-card .face {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 63 / 88;
+}
+.b-title {
+  flex: 1;
+  min-width: 0;
+}
+.b-title h1 {
+  margin: 0;
+  overflow: hidden;
+  font: italic var(--weight-display) 32px/1.1 var(--font-display);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.b-title p {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.b-title .input {
+  max-width: 320px;
+}
+.builder .btn {
+  min-height: 44px;
+  border-radius: 8px;
+}
+.btn.disabled {
+  border-color: var(--color-line);
+  background: var(--color-surface-2);
+  color: var(--color-text-subtle);
+  cursor: default;
+}
+.b-error {
+  grid-column: 1 / -1;
+}
+.b-tabs {
+  display: none;
+}
+
+/* ---------- ⋮ ---------- */
+.deck-menu {
+  position: relative;
+}
+.deck-menu-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: var(--z-popover);
+  width: 256px;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--color-surface-2);
+  box-shadow: var(--elev-3);
+}
+.deck-menu-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--color-text);
+  font: var(--weight-medium) var(--text-md) / 1.3 var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.deck-menu-list button:is(:hover, :focus-visible) {
+  background: var(--color-surface-3);
+}
+.deck-menu-list button.danger {
+  color: var(--color-danger-text);
+}
+.deck-menu-list button:disabled {
+  background: none;
+  color: var(--color-text-subtle);
+  cursor: default;
+}
+
+/* ---------- The cards ---------- */
+.b-cards,
+.b-deck {
+  grid-row: 3;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.b-find {
+  display: flex;
+  gap: 8px;
+}
+.b-find .btn {
+  min-height: 44px;
+  white-space: nowrap;
+}
+.b-search {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.b-search .input {
+  height: 44px;
+  padding-left: 40px;
+  /* (At 16 px and more an iPhone does not zoom into it.) */
+  font-size: var(--text-lg);
+}
+.b-search svg {
+  position: absolute;
+  left: 13px;
+  top: 13px;
+  width: 18px;
+  height: 18px;
+}
+.b-search svg,
+.b-check svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.b-choose,
+.b-count {
+  margin: 12px 0 0;
+  color: var(--color-text-muted);
+}
+.b-choose b {
+  color: var(--color-text);
+}
+.b-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.b-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-text);
+  font: var(--weight-medium) var(--text-md) / 1 var(--font-ui);
+  cursor: pointer;
+}
+.b-chips button:hover {
+  background: var(--color-surface-3);
+}
+.b-scroll {
+  flex: 1;
+  min-height: 0;
+  margin-inline: -8px;
+  padding: 16px 8px 24px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.b-scroll .skip-link:not(:focus) {
+  clip-path: inset(50%);
+}
+.b-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.b-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--dur-fast);
+}
+@media (hover: hover) {
+  .b-card:hover {
+    transform: translateY(-3px);
+  }
+}
+.b-card.bad .face {
+  outline: 3px solid var(--color-attack);
+}
+/* How many are in the deck: a tag at the card's edge, flat where they meet (owner, 2026-12-30). */
+.b-n {
+  position: absolute;
+  top: 10%;
+  right: 0;
+  z-index: 2;
+  min-width: 30px;
+  padding: 0 9px;
+  border-radius: 6px 0 0 6px;
+  background: var(--c-black, #000);
+  color: #fff;
+  font: var(--weight-bold) 18px/31px var(--font-ui);
+  text-align: center;
+}
+/* (Under the power, on a card without its picture.) */
+.face[data-art='text'] ~ .b-n {
+  top: 24%;
+}
+.b-soon {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  background: var(--color-warning);
+  color: var(--color-on-warning);
+  font: var(--weight-semibold) var(--text-xs) / 20px var(--font-ui);
+  text-align: center;
+}
+.b-more {
+  display: flex;
+  margin: 24px auto 0;
+  min-height: 44px;
+}
+.b-none {
+  padding: 48px 0;
+  text-align: center;
+}
+.b-none h2 {
+  margin: 0;
+  text-transform: none;
+  font: var(--weight-semibold) var(--text-xl) / var(--leading-xl) var(--font-ui);
+}
+.b-none p {
+  margin: 8px 0 20px;
+  color: var(--color-text-muted);
+}
+.b-none .btn {
+  min-height: 44px;
+}
+
+/* ---------- The deck ---------- */
+.b-check {
+  padding: 10px 8px;
+  outline-offset: 0;
+}
+.b-check p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  margin: 0;
+  color: var(--color-warning-text);
+}
+.b-check b {
+  color: var(--color-text);
+  font-size: var(--text-lg);
+}
+.b-check svg {
+  width: 18px;
+  height: 18px;
+}
+.b-check[data-ok='true'] svg {
+  color: var(--color-success-text);
+}
+.b-check[data-ok='true'] p {
+  color: var(--color-text-muted);
+}
+.b-check ul {
+  max-height: 25vh;
+  margin: 8px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  color: var(--color-text-muted);
+}
+.b-check li + li {
+  margin-top: 4px;
+}
+.b-deck .b-scroll {
+  padding-top: 0;
+}
+.b-empty {
+  margin: 16px 0;
+  color: var(--color-text-muted);
+}
+.b-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.b-rows li {
+  display: flex;
+  align-items: center;
+}
+.b-rows li.bad {
+  background: color-mix(in srgb, var(--color-attack) 14%, transparent);
+}
+.b-row {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 28px 36px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 3px 4px 3px 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--color-text);
+  font: var(--weight-semibold) var(--text-md) / var(--leading-md) var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .b-row:hover:enabled {
+    background: var(--color-surface-2);
+  }
+}
+.b-cost {
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.b-thumb .face {
+  width: 36px;
+  height: 50px;
+  border-radius: 3px;
+}
+.b-name {
+  overflow-wrap: anywhere;
+}
+.b-stats-only,
+.b-keys {
+  margin-top: 20px;
+  color: var(--color-text-muted);
+}
+.b-stats-only summary,
+.b-keys summary {
+  min-height: 32px;
+  cursor: pointer;
+}
+.b-stats-only p {
+  margin: 4px 0;
+}
+@media (hover: none) {
+  .b-keys {
+    display: none;
+  }
+}
+
+/* ---------- Delete ---------- */
+.b-delete {
+  width: min(420px, calc(100vw - 32px));
+  padding: 24px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+.b-delete::backdrop {
+  background: var(--color-scrim);
+}
+.b-delete h2 {
+  margin: 0;
+  text-transform: none;
+  overflow-wrap: anywhere;
+  font: var(--weight-semibold) var(--text-xl) / var(--leading-xl) var(--font-ui);
+}
+.b-delete p {
+  margin: 8px 0 20px;
+}
+.b-delete div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.b-delete .btn {
+  min-height: 44px;
+}
+
+/* ---------- Filters ---------- */
+.filters-panel {
+  inset: var(--top) var(--right) auto auto;
+  width: 420px;
+  max-height: calc(100dvh - var(--top) - 16px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  box-shadow: var(--elev-3);
+  overflow: hidden auto;
+}
+/* (The cards it changes stay in sight.) */
+.filters-panel::backdrop {
+  background: transparent;
+}
+.filters-in {
+  padding: 12px 20px 12px;
+}
+.filters-in header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: -10px;
+}
+.filters-in h2 {
+  flex: 1;
+  margin: 0;
+  font: italic var(--weight-display) 24px/1 var(--font-display);
+  text-transform: uppercase;
+}
+.filters-clear {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.filters-in fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.filters-in legend {
+  padding: 12px 0 8px;
+  color: var(--color-text-muted);
+}
+.filters-chips div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.filters-chips button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-text);
+  font: var(--weight-medium) var(--text-md) / 1 var(--font-ui);
+  cursor: pointer;
+}
+.filters-chips button.n {
+  min-width: 44px;
+  padding: 0 8px;
+}
+.filters-chips button:hover {
+  background: var(--color-surface-3);
+}
+.filters-chips button[aria-pressed='true'] {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+.filters-only {
+  margin-top: 8px;
+}
+.filters-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.filters-switch + .filters-switch {
+  border-top: 1px solid var(--color-line);
+}
+.filters-switch span {
+  display: block;
+}
+.filters-switch b {
+  font-weight: var(--weight-semibold);
+}
+.filters-switch span span {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.filters-switch i {
+  flex: none;
+  width: 44px;
+  height: 26px;
+  padding: 3px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 13px;
+}
+.filters-switch i::before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+  transition: transform var(--dur-fast);
+}
+.filters-switch[aria-checked='true'] i {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+.filters-switch[aria-checked='true'] i::before {
+  background: var(--color-on-primary);
+  transform: translateX(18px);
+}
+.filters-show {
+  display: none;
+}
+
+/* ---------- An iPad held upright ---------- */
+@media (max-width: 1180px) {
+  .builder {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    column-gap: 24px;
+    padding-inline: 32px;
+  }
+  .b-grid {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
+  .b-n {
+    min-width: 26px;
+    padding: 0 7px;
+    font-size: 16px;
+    line-height: 26px;
+  }
+}
+
+/* ---------- A phone ---------- */
+@media (max-width: 760px) {
+  .shell:has(> .builder) {
+    height: auto;
+  }
+  .builder {
+    display: block;
+    padding: 8px 16px 24px;
+  }
+  .b-head {
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .b-head > .cd-btn:first-child {
+    margin-left: -10px;
+  }
+  .b-leader {
+    width: 40px;
+  }
+  .b-title h1 {
+    font-size: 24px;
+  }
+  .b-format {
+    display: none;
+  }
+  .b-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 10px;
+    background: var(--color-surface-2);
+  }
+  .b-tabs button {
+    min-height: 44px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--color-text);
+    font: var(--weight-semibold) var(--text-md) / 1 var(--font-ui);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .b-tabs button[aria-pressed='true'] {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+  .builder[data-pane='cards'] .b-deck,
+  .builder[data-pane='deck'] .b-cards {
+    display: none;
+  }
+  /* The search stays in reach on the way down; the page is the one thing that scrolls. */
+  .b-find {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    margin-inline: -16px;
+    padding: 12px 16px;
+    background: var(--color-mat);
+  }
+  .b-choose,
+  .b-count,
+  .b-chips {
+    margin: 0 0 12px;
+  }
+  .b-scroll {
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .b-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .b-check {
+    padding-inline: 0;
+  }
+  .b-check ul {
+    max-height: none;
+  }
+  .filters-panel {
+    inset: 0;
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+    overscroll-behavior: contain;
+  }
+  .filters-panel[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .filters-in {
+    flex: 1;
+    padding: max(12px, env(safe-area-inset-top)) 16px 16px;
+  }
+  .filters-show {
+    position: sticky;
+    bottom: 0;
+    display: block;
+    padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+    background: var(--color-surface-2);
+    box-shadow: 0 -1px 0 var(--color-line);
+  }
+  .filters-show .btn {
+    width: 100%;
+    min-height: 48px;
+  }
+}

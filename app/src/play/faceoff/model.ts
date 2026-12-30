@@ -100,6 +100,7 @@ export function deckWords(
   return { name: short(first!), build: rest.join(' · ') };
 }
 const short = (name: string): string => name.replace(/^Monkey\.D\./, '');
+export const shortName = short;
 /** Eustass "Captain" Kid, Mr.0 (Crocodile): the cards print these as one word, too long for a line. */
 const spaced = (name: string): string =>
   name.replace(/(\S)("[^"]+")(\S)/, '$1 $2 $3').replace(/(\S)\(/, '$1 (');

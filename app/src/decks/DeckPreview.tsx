@@ -1,12 +1,15 @@
 /**
- * A deck before it is chosen (owner, 2026-12-04): its name, what it is built for, where it comes
- * from, and every card with its count, as a list or as a grid of cards. A card opens the inspector.
+ * A whole deck, in the window a card's details have (owner, 2026-12-30): its Leader and versions, its
+ * name, what can be done with it here, how many of each kind, and every card, which opens its own
+ * details. What it is built for and where it comes from follow the list.
  * Loaded on demand (PreviewButton.tsx), so the routes that offer it do not carry it.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { builtFor, ownCards, type Card } from '@optcg/cards';
-import { CardFace, cardLabel } from '../art/index.ts';
-import { Inspector } from '../cards/Inspector.tsx';
+import { ArtChoiceContext, artworkIn, CardFace, useDefaultArts } from '../art/index.ts';
+import { Numbers } from '../cards/CardWords.tsx';
+import { DetailsWindow, FullScan, InDeck, Inspector } from '../cards/Inspector.tsx';
+import { Printings } from '../cards/Printings.tsx';
 import {
   archetypeLists,
   DECKS,
@@ -14,68 +17,54 @@ import {
   loadCardsReport,
   type DeckOption,
 } from '../play/setup/decks.ts';
-import { DeckArt } from './DeckArt.tsx';
 import { DeckTags } from './DeckTags.tsx';
 import { costCurve, curveWords } from './insight.ts';
 import { groupByCost } from './model.ts';
 import { FavoriteButton } from './FavoriteButton.tsx';
+import { deckWords } from '../play/faceoff/model.ts';
 import { deckTitle } from './names.ts';
 import { STARTER, type StarterOption } from './starter.ts';
 import StarterNote from './StarterNote.tsx';
+import { saveDeckArt, savedDecks, subscribeDecks } from './store.ts';
 import './deck-preview.css';
-
-export type DeckView = 'list' | 'grid';
-export const VIEW_KEY = 'optcg.deckView.v1';
-
-function readView(): DeckView {
-  try {
-    return window.localStorage.getItem(VIEW_KEY) === 'grid' ? 'grid' : 'list';
-  } catch {
-    return 'list';
-  }
-}
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-/** "Character · 6000 power · Counter +1000": a list row's facts, in words. */
-function facts(card: Card): string {
-  return [
-    card.category,
-    card.power !== null ? `${card.power} power` : null,
-    card.counter ? `Counter +${card.counter}` : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
-}
-
-export function DeckPreview({
-  deck,
-  onClose,
-  onChoose,
-  chooseLabel = 'Choose this deck',
-}: {
+export interface DeckPreviewProps {
   deck: DeckOption;
   onClose: () => void;
   /** Present where the preview can pick the deck (Setup); absent where it only shows it. */
   onChoose?: (() => void) | undefined;
   chooseLabel?: string;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const closeBtn = useRef<HTMLButtonElement>(null);
-  const [view, setView] = useState<DeckView>(readView);
+  /** The decks beside it, for Previous and Next (the Decks page). */
+  among?: readonly DeckOption[] | undefined;
+  /** "Standard · 7 won, 4 lost", under the name. */
+  words?: ((deck: DeckOption) => string) | undefined;
+  /** What can be done with it here: Play and Edit. */
+  actions?: ((deck: DeckOption) => ReactNode) | undefined;
+}
+
+export function DeckPreview({
+  deck: first,
+  onClose,
+  onChoose,
+  chooseLabel = 'Choose this deck',
+  among,
+  words,
+  actions,
+}: DeckPreviewProps) {
+  const [deck, setDeck] = useState(first);
+  const at = among ? among.findIndex((d) => d.id === deck.id) : -1;
+  const to = (d: DeckOption | undefined) => (at >= 0 && d ? () => setDeck(d) : undefined);
+  const saved = useSyncExternalStore(subscribeDecks, savedDecks, savedDecks);
+  const own = saved.find((d) => d.id === deck.id);
+  useDefaultArts();
   const [load, setLoad] = useState<{
     id: string;
     cards: Map<string, Card>;
     unavailable: Set<string>;
   } | null>(null);
-  const [open, setOpen] = useState<{ index: number; from: HTMLElement | null } | null>(null);
-
-  useEffect(() => {
-    const d = ref.current!;
-    // No close() on cleanup: StrictMode's second run would fire `close` and unmount the dialog.
-    if (!d.open) d.showModal();
-    closeBtn.current?.focus();
-  }, []);
+  const [open, setOpen] = useState<{ index: number; from: HTMLElement } | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -88,12 +77,11 @@ export function DeckPreview({
   }, [deck]);
 
   const cards = load?.id === deck.id ? load.cards : null;
-  const groups = useMemo(
-    () => (cards ? groupByCost(deck.spec.main, (id) => cards.get(id)) : []),
+  // One entry per different card, cheapest first: the list's order and its details'.
+  const rows = useMemo(
+    () => (cards ? groupByCost(deck.spec.main, (id) => cards.get(id)).flatMap((g) => g.rows) : []),
     [cards, deck],
   );
-  // One entry per different card, cheapest first: the grid's order and the inspector's.
-  const rows = useMemo(() => groups.flatMap((g) => g.rows), [groups]);
   const leader = cards?.get(deck.spec.leader);
   const curve = useMemo(
     () => (cards ? costCurve(deck.spec.main, (id) => cards.get(id)) : []),
@@ -108,272 +96,186 @@ export function DeckPreview({
     const index = DECKS.filter((d) => d.archetype === deck.archetype).findIndex(
       (d) => d.id === deck.id,
     );
-    const own = ownCards(lists, (id) => cards.get(id))[index];
-    return own ? builtFor(own, lists.length) : '';
+    const mine = ownCards(lists, (id) => cards.get(id))[index];
+    return mine ? builtFor(mine, lists.length) : '';
   }, [cards, deck]);
 
-  const total = deck.spec.main.length;
   const by = (category: Card['category']) =>
     deck.spec.main.filter((id) => cards?.get(id)?.category === category).length;
   const cover = cards ? deckCoverage(deck, cards) : null;
-
-  const pick = (v: DeckView) => {
-    setView(v);
-    try {
-      window.localStorage.setItem(VIEW_KEY, v);
-    } catch {
-      // Storage blocked: the choice lasts for this page only.
-    }
-  };
-
-  const inspect = (index: number, from: HTMLElement) => setOpen({ index, from });
-  const shown = open ? rows[open.index]?.card : undefined;
+  const counts = (['Character', 'Event', 'Stage'] as const)
+    .map((k) => ({ label: by(k) === 1 ? k : `${k}s`, value: String(by(k)) }))
+    .filter((k) => k.value !== '0');
+  const shown = open ? rows[open.index] : undefined;
   const title = deckTitle(deck);
+  const sealed = deck.id.startsWith('sealed:');
+  const { name, build } = deckWords(deck, cards ?? undefined);
+  const line = words?.(deck) ?? build;
 
   return (
-    <DeckArt id={deck.id}>
-      <dialog
-        ref={ref}
-        className="pv"
-        aria-labelledby="pv-title"
-        // The inspector is a dialog inside this one: its own close must not close the preview.
-        onClose={(e) => {
-          if (e.target === e.currentTarget) onClose();
-        }}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) ref.current!.close();
-        }}
+    <ArtChoiceContext.Provider value={own?.art ?? null}>
+      <DetailsWindow
+        label="pv-title"
+        className="acts pv"
+        top={deck.id}
+        steps={!!among && among.length > 1}
+        onPrev={to(among?.[at - 1])}
+        onNext={to(among?.[at + 1])}
+        at={among && at >= 0 ? `${title}, ${at + 1} of ${among.length}` : undefined}
+        onClose={onClose}
       >
-        <div className="pv-head">
-          <div className="pv-heading">
-            <h2 id="pv-title">{title}</h2>
-            {cards && (
-              <DeckTags main={deck.spec.main} lookup={(id) => cards.get(id)} deckId={deck.id} />
-            )}
-            {about && <p className="pv-about">{about}</p>}
-            {cards && deck.archetype === STARTER && (
-              <StarterNote deck={deck as StarterOption} cards={cards} />
-            )}
-            <p className="pv-source subtle small">
-              {deck.url ? (
-                <a href={deck.url} target="_blank" rel="noreferrer">
-                  {deck.source}
-                </a>
-              ) : (
-                deck.source
-              )}
-            </p>
-          </div>
-          <button
-            ref={closeBtn}
-            type="button"
-            className="iconbtn"
-            aria-label="Close"
-            onClick={() => ref.current!.close()}
-          >
-            ×
-          </button>
-        </div>
-
-        <div className="pv-bar">
-          <p className="pv-facts" data-testid="pv-facts">
-            {cards ? (
-              <>
-                <strong>{plural(total, 'card')}</strong>
-                {' · '}
-                {plural(by('Character'), 'Character')}
-                {' · '}
-                {plural(by('Event'), 'Event')}
-                {' · '}
-                {plural(by('Stage'), 'Stage')}
-                {cover && (
-                  <>
-                    {' · '}
-                    {cover.notAutomated === 0
-                      ? 'every card plays fully'
-                      : `${cover.fully} of ${cover.total} different cards play fully`}
-                  </>
-                )}
-              </>
-            ) : (
-              'Loading cards…'
-            )}
-          </p>
-          <div className="pv-view" role="group" aria-label="View">
-            <button
-              type="button"
-              className="pv-opt"
-              aria-pressed={view === 'list'}
-              onClick={() => pick('list')}
-            >
-              List
-            </button>
-            <button
-              type="button"
-              className="pv-opt"
-              aria-pressed={view === 'grid'}
-              onClick={() => pick('grid')}
-            >
-              Grid
-            </button>
-          </div>
-        </div>
-
-        <div className="pv-body" data-view={view} tabIndex={-1}>
-          {load && load.unavailable.size > 0 && (
-            <p className="pv-note" role="status">
-              The data for {plural(load.unavailable.size, 'card')} did not load. Check the
-              connection and open the preview again.
-            </p>
-          )}
-          {leader && (
-            <section className="pv-leader" aria-label="Leader">
-              <span className="pv-leader-face">
-                <CardFace card={leader} tile />
-              </span>
-              <p>
-                <span className="subtle small">Leader</span>
-                <strong>{leader.name}</strong>
-                <span className="subtle small">
-                  {leader.id} · {leader.colors.join(' and ')} · {leader.life} Life · {leader.power}{' '}
-                  power
-                </span>
-              </p>
-            </section>
-          )}
-
-          {cards && (
-            <figure className="pv-curve" data-testid="pv-curve">
-              <figcaption>
-                <span className="pv-curve-h">Cost curve</span>
-                <span className="subtle small">{curveWords(curve)}</span>
-              </figcaption>
-              <ol aria-label="Cards by cost">
-                {curve.map((b) => (
-                  <li key={b.label} data-count={b.count}>
-                    <span className="sr-only">
-                      Cost {b.label}: {plural(b.count, 'card')}
-                    </span>
-                    <span className="pv-curve-n" aria-hidden="true">
-                      {b.count || ''}
-                    </span>
-                    <span
-                      className="pv-curve-bar"
-                      aria-hidden="true"
-                      style={{ height: `${(b.count / tallest) * 100}%` }}
+        {(nav) => (
+          <>
+            <header className="cd-head">
+              <h2 id="pv-title" className="card-name">
+                {name}
+              </h2>
+              {nav}
+            </header>
+            {line && <p className="cd-types">{line}</p>}
+            <div className="cd-art">
+              {leader && (
+                <>
+                  <FullScan card={leader} art={artworkIn(leader, own?.art ?? {})} />
+                  {!sealed && (
+                    <Printings
+                      card={leader}
+                      shown={artworkIn(leader, own?.art ?? {})!}
+                      deck={
+                        own && {
+                          chosen: own.art[leader.id],
+                          onChoose: (a) => saveDeckArt(own.id, leader.id, a),
+                        }
+                      }
                     />
-                    <span className="pv-curve-c" aria-hidden="true">
-                      {b.label}
-                    </span>
+                  )}
+                </>
+              )}
+            </div>
+            <div className="cd-slot">
+              {onChoose && (
+                <button type="button" className="btn primary" onClick={onChoose}>
+                  {chooseLabel}
+                </button>
+              )}
+              {actions?.(deck)}
+              <FavoriteButton deckId={deck.id} title={title} />
+            </div>
+            <div className="cd-nums" data-testid="pv-facts">
+              {cards ? <Numbers of={counts} /> : <p>Loading cards…</p>}
+            </div>
+            <section className="cd-text" aria-label="Cards">
+              {load && load.unavailable.size > 0 && (
+                <p className="cd-warn" role="status">
+                  The data for {plural(load.unavailable.size, 'card')} did not load. Check the
+                  connection and open the preview again.
+                </p>
+              )}
+              <ul className="pv-rows">
+                {rows.map((r, index) => (
+                  <li key={r.id}>
+                    <button
+                      type="button"
+                      className="pv-row"
+                      disabled={!r.card}
+                      onClick={(e) => setOpen({ index, from: e.currentTarget })}
+                    >
+                      <b className="pv-cost">
+                        <span className="sr-only">Cost </span>
+                        {r.card?.cost ?? ''}
+                      </b>
+                      <span className="pv-thumb" aria-hidden="true">
+                        {r.card && <CardFace card={r.card} tile plates={false} />}
+                      </span>
+                      <span className="pv-name">{r.card?.name ?? `Unknown card ${r.id}`}</span>
+                      <b className="pv-n">
+                        {r.count}
+                        <span className="sr-only"> {r.count === 1 ? 'copy' : 'copies'}</span>
+                      </b>
+                    </button>
                   </li>
                 ))}
-              </ol>
-            </figure>
-          )}
-
-          {cards && view === 'list' && (
-            <div className="pv-list">
-              {groups.map((g) => (
-                <section key={g.label} aria-label={g.label}>
-                  <h3>
-                    {g.label}
-                    <span className="subtle">
-                      {' · '}
-                      {plural(
-                        g.rows.reduce((s, r) => s + r.count, 0),
-                        'card',
-                      )}
-                    </span>
-                  </h3>
-                  <ul>
-                    {g.rows.map((r) => {
-                      const index = rows.indexOf(r);
-                      return (
-                        <li key={r.id}>
-                          <button
-                            type="button"
-                            className="pv-row"
-                            onClick={(e) => inspect(index, e.currentTarget)}
-                            disabled={!r.card}
-                          >
-                            <span className="pv-n">{r.count} ×</span>
-                            <span className="pv-name">{r.card?.name ?? 'Unknown card'}</span>
-                            <span className="pv-id subtle">{r.id}</span>
-                            <span className="pv-facts-row subtle">
-                              {r.card ? facts(r.card) : ''}
-                            </span>
-                          </button>
+              </ul>
+              {cards && (
+                <div className="pv-more">
+                  <DeckTags main={deck.spec.main} lookup={(id) => cards.get(id)} deckId={deck.id} />
+                  {about && <p>{about}</p>}
+                  {deck.archetype === STARTER && (
+                    <StarterNote deck={deck as StarterOption} cards={cards} />
+                  )}
+                  {cover && cover.notAutomated > 0 && (
+                    <p>
+                      {cover.fully} of {cover.total} different cards play fully.
+                    </p>
+                  )}
+                  <figure className="pv-curve" data-testid="pv-curve">
+                    <figcaption>
+                      <span className="pv-curve-h">Cost curve</span>
+                      <span className="subtle small">{curveWords(curve)}</span>
+                    </figcaption>
+                    <ol aria-label="Cards by cost">
+                      {curve.map((b) => (
+                        <li key={b.label} data-count={b.count}>
+                          <span className="sr-only">
+                            Cost {b.label}: {plural(b.count, 'card')}
+                          </span>
+                          <span className="pv-curve-n" aria-hidden="true">
+                            {b.count || ''}
+                          </span>
+                          <span
+                            className="pv-curve-bar"
+                            aria-hidden="true"
+                            style={{ height: `${(b.count / tallest) * 100}%` }}
+                          />
+                          <span className="pv-curve-c" aria-hidden="true">
+                            {b.label}
+                          </span>
                         </li>
-                      );
-                    })}
-                  </ul>
-                </section>
-              ))}
-            </div>
-          )}
-
-          {cards && view === 'grid' && (
-            <ul className="pv-grid">
-              {rows.map((r, index) => (
-                <li key={r.id}>
-                  {/* The name is the hidden text, not an aria-label: the card face is drawn text. */}
-                  <button
-                    type="button"
-                    className="pv-tile"
-                    onClick={(e) => inspect(index, e.currentTarget)}
-                    disabled={!r.card}
-                  >
-                    {r.card ? <CardFace card={r.card} tile /> : <span className="pv-unknown" />}
-                    <span className="sr-only">
-                      {r.card
-                        ? cardLabel(r.card, [plural(r.count, 'copy', 'copies')])
-                        : `Unknown card ${r.id}, ${plural(r.count, 'copy', 'copies')}`}
-                    </span>
-                    <span className="pv-count" aria-hidden="true">
-                      ×{r.count}
-                    </span>
-                  </button>
-                  <span className="pv-tile-name" aria-hidden="true">
-                    {r.card?.name ?? r.id}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        <div className="pv-foot">
-          <span className="pv-foot-main">
-            <FavoriteButton deckId={deck.id} title={title} words />
-          </span>
-          {onChoose && (
-            <button type="button" className="btn primary" onClick={onChoose}>
-              {chooseLabel}
-            </button>
-          )}
-        </div>
-
-        {shown && open && (
-          <Inspector
-            card={shown}
-            position={{ index: open.index, total: rows.length }}
-            onPrev={open.index > 0 ? () => setOpen({ ...open, index: open.index - 1 }) : undefined}
-            onNext={
-              open.index < rows.length - 1
-                ? () => setOpen({ ...open, index: open.index + 1 })
-                : undefined
-            }
-            onClose={() => {
-              const from = open.from;
-              setOpen(null);
-              // Back to the row or tile that opened the card, when it is still on the page.
-              if (from?.isConnected) from.focus();
-              else closeBtn.current?.focus();
-            }}
-          />
+                      ))}
+                    </ol>
+                  </figure>
+                  <p className="pv-source small">
+                    {deck.url ? (
+                      <a href={deck.url} target="_blank" rel="noreferrer">
+                        {deck.source}
+                      </a>
+                    ) : (
+                      deck.source
+                    )}
+                  </p>
+                </div>
+              )}
+            </section>
+            {shown?.card && open && (
+              <Inspector
+                card={shown.card}
+                slot={<InDeck n={shown.count} />}
+                versions={!sealed}
+                deckArt={
+                  own && {
+                    chosen: own.art[shown.id],
+                    onChoose: (a) => saveDeckArt(own.id, shown.id, a),
+                  }
+                }
+                position={{ index: open.index, total: rows.length }}
+                onPrev={
+                  open.index > 0 ? () => setOpen({ ...open, index: open.index - 1 }) : undefined
+                }
+                onNext={
+                  open.index < rows.length - 1
+                    ? () => setOpen({ ...open, index: open.index + 1 })
+                    : undefined
+                }
+                onClose={() => {
+                  setOpen(null);
+                  open.from.focus();
+                }}
+              />
+            )}
+          </>
         )}
-      </dialog>
-    </DeckArt>
+      </DetailsWindow>
+    </ArtChoiceContext.Provider>
   );
 }
 

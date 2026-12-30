@@ -52,7 +52,7 @@ test('after Redraw the new hand is laid out large and the game waits for Play', 
 
   // A card of the new hand can be read.
   await laidOut(page).first().click();
-  await expect(page.locator('dialog.inspector, .dock')).toBeVisible();
+  await expect(page.locator('dialog.cd, .dock')).toBeVisible();
   await page.keyboard.press('Escape');
 
   // Play starts the game.

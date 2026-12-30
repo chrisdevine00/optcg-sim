@@ -60,7 +60,7 @@ test('a matchup page: the plan, this list’s note, the cards, their lists and t
   // A card the plan names opens the inspector, and focus comes back to it.
   const luffy = page.getByRole('button', { name: /Monkey\.D\.Luffy OP18-118/ });
   await luffy.click();
-  await expect(page.locator('dialog.inspector')).toBeVisible();
+  await expect(page.locator('dialog.cd')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(luffy).toBeFocused();
 
@@ -75,7 +75,7 @@ test('a matchup page: the plan, this list’s note, the cards, their lists and t
     .first()
     .getByRole('button', { name: /^Preview: Sabo · / })
     .click();
-  await expect(page.getByRole('dialog').getByTestId('pv-facts')).toContainText('50 cards');
+  await expect(page.getByRole('dialog').getByTestId('pv-facts')).toContainText('Characters');
   await page.keyboard.press('Escape');
   await axe(page, info, 'train-matchup', true);
 

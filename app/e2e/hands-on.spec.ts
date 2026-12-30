@@ -109,9 +109,10 @@ test('the start of my turn, in table order, and the AI waits for me', async ({ p
       await page.locator('#chore-one').click();
       continue;
     }
+    // (The bar may come between the two looks, and the panel then goes: look again, do not wait for it.)
     const kind = await page
       .locator('#decision')
-      .getAttribute('data-kind')
+      .getAttribute('data-kind', { timeout: 1000 })
       .catch(() => null);
     if (kind && kind !== 'waiting' && kind !== 'none' && kind !== 'main') {
       const b = page

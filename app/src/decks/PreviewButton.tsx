@@ -5,6 +5,7 @@
 import { lazy, Suspense, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { DeckOption } from '../play/setup/decks.ts';
+import type { DeckPreviewProps } from './DeckPreview.tsx';
 import { deckTitle } from './names.ts';
 
 const DeckPreview = lazy(() => import('./DeckPreview.tsx'));
@@ -17,7 +18,8 @@ export function PreviewButton({
   where,
   className = 'btn small',
   children,
-}: {
+  ...more
+}: Pick<DeckPreviewProps, 'among' | 'words' | 'actions'> & {
   deck: DeckOption | undefined;
   /** Where the preview can also pick the deck. */
   onChoose?: (() => void) | undefined;
@@ -62,6 +64,7 @@ export function PreviewButton({
         createPortal(
           <Suspense fallback={null}>
             <DeckPreview
+              {...more}
               deck={deck}
               onClose={close}
               chooseLabel={chooseLabel}

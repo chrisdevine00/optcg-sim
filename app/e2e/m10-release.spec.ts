@@ -14,6 +14,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import pkg from '../package.json' with { type: 'json' };
 import { nextDecision, playMainPhase, resolveChoose, serveArt, startGame } from './game-support.ts';
+import { importDeck, legalDeck } from './support/builder.ts';
 
 const SHOTS = '.cache/m10wp6';
 
@@ -90,16 +91,6 @@ const ROCKS = [
   '4 OP17-056',
   '4 OP17-118',
 ].join('\n');
-
-async function importDeck(page: Page, text: string) {
-  await page.goto('./decks');
-  await page.getByRole('button', { name: 'New deck' }).click();
-  await expect(page.locator('.builder')).toBeVisible({ timeout: 20_000 });
-  await page.getByRole('button', { name: 'Import', exact: true }).click();
-  await page.locator('#import-text').fill(text);
-  await page.getByRole('button', { name: /^Import \d+ cards$/ }).click();
-  await expect(page.locator('#import-text')).toHaveCount(0);
-}
 
 test.describe('About', () => {
   test('takes focus on its heading, shows the real version line, passes axe', async ({
@@ -431,7 +422,7 @@ test.describe('Content-Security-Policy', () => {
 
     // The builder.
     await importDeck(page, ROCKS);
-    await expect(page.getByLabel('Deck checks')).toContainText('50 cards (50)');
+    await legalDeck(page);
 
     // A drill item.
     await page.goto('./drills/mulligan/run?source=bank&count=5&sid=e2e-m10-csp');

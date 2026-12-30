@@ -71,7 +71,7 @@ import { legalOf } from './legal.ts';
 import { cardName, num, opponent, other, statusSummary, winnerWords } from './text.ts';
 import { NO_STAGING, type G, type Staging, type UiMode } from './ui.ts';
 import { confirmWaste, unpayable, UNPAYABLE_NOTE } from './unpayable.ts';
-import { CardDock, type DockState } from './Dock.tsx';
+import { CardDock, isLong, type DockState } from './Dock.tsx';
 import { loadMoves, moves as dockMoves, toDock } from './dockPointer.ts';
 import { BoardFx } from './Fx.tsx';
 import type EndScreen from '../intro/EndScreen.tsx';
@@ -83,7 +83,7 @@ import { dragDist, dragged, inTime, LONG_PRESS } from './press.ts';
 import { GameArt } from '../../art/index.ts';
 import type { DialogState } from './Dialogs.tsx';
 import { comboChip, combosFor, combosNow, ownTurn, turnPlan } from '../../train/combos.ts';
-import { activateAbilities, cardMoves, mainMoves } from './moves.ts';
+import { activateAbilities, mainMoves } from './moves.ts';
 import { choreZones, clickDoes, describeRun, type Chore } from './chores.ts';
 import { useHandsOn } from '../handsOn.ts';
 import { lazyPiece, PieceBoundary } from '../piece.tsx';
@@ -374,6 +374,8 @@ export function Game({
   const view = ctl.view();
   const me = ctl.me;
   const opp = other(me);
+  /** A phone, or a guide with no room for a card: a card's details are a sheet. */
+  const small = L.mat?.shape === 'phone';
   const mine = ctl.myDecision();
   const hintsOn = useHintOutlines();
   // Legal moves come from the seat's own actions, limited while veiled (ctl.actions).
@@ -474,6 +476,13 @@ export function Game({
   for (const c of view.looking ?? [])
     index.set(c.handle, { view: c, owner: view.player, zone: 'looking' });
   const cardOf = (h: string) => {
+    // The Life card a damage decision is about: it is on no pile yet.
+    if (h === 'life') {
+      const card = ctl.curtainFor ? undefined : cards.get(ctl.pendingLifeCard() ?? '');
+      if (!card) return null;
+      const { cost, counter, power } = card;
+      return { card, counter, playCost: cost, power, owner: me, zone: 'life' as const };
+    }
     const x = index.get(h);
     if (!x) return null;
     const card = x.view.card ? cards.get(x.view.card) : undefined;
@@ -523,12 +532,25 @@ export function Game({
 
   /** Keep a card's preview open and move focus into it (I, Details, a link in a dialog). */
   const openInspector = (h: string) => {
+    if (!cardOf(h)?.card) return;
     if (guide) return guide.read(h);
     // Asked for: the section comes back if it was removed or minimized.
     if (sections.details !== 'open') setSections({ details: 'open' });
     rememberFocus();
     setKept0({ handle: h, sel: false });
     setKeptFocus(true);
+  };
+
+  /** Show a card's details under a finger that holds it, or put them away. */
+  const showCard = (h: string | null): boolean => {
+    if (h !== null && (ctl.curtainFor || !cardOf(h)?.card)) return false;
+    if (guide) guide.read(h);
+    else {
+      if (h) rememberFocus();
+      setKept0(h ? { handle: h, sel: false } : null);
+      setDock({ handle: null, pinned: false, how: 'hover' });
+    }
+    return true;
   };
 
   // Cards an effect is showing this player (a search of the deck's top cards, a choice from a
@@ -583,6 +605,7 @@ export function Game({
     nameOf,
     whyText: (t) => setWhy(t ? { text: t, at: null } : null),
     openInspector,
+    showCard,
     onNewGame: () => leave(onNewGame),
     onHome: () => leave(onHome),
     matSwitch,
@@ -619,7 +642,8 @@ export function Game({
 
   // A pinned inspector whose card left the rendered view (a reveal ended) closes, and focus
   // returns to the hand veil, so the keyboard never dead-ends (review M3-27).
-  const faceUp = (h: string) => !!index.get(h)?.view.card;
+  const faceUp = (h: string) =>
+    h === 'life' ? !!cardOf(h) : !ctl.curtainFor && !!index.get(h)?.view.card;
   if (dock.handle !== null && !faceUp(dock.handle))
     setDock({ handle: null, pinned: false, how: 'hover' });
   // The action bar's card: the selection, or the attacker while its attack is aimed and confirmed.
@@ -1005,7 +1029,9 @@ export function Game({
       const d = deco(h);
       if (!d.legal && !d.selected) {
         ctl.config.tutorial.onStray?.(h);
-        showRefusal(h);
+        // (A phone's guide has no room for the card beside its words: the press shows the card.)
+        if (guide && small) openMenu(h, viaKey);
+        else showRefusal(h);
         return;
       }
     }
@@ -1108,8 +1134,9 @@ export function Game({
   };
 
   const openMenu = (h: string, viaKey: boolean) => {
-    // (A lesson's guide shows every card that is tapped.)
-    if (guide) return;
+    // (A lesson's guide shows every card that is tapped, but for a phone's, which would cover the
+    // cards at every move: there it is one that has nothing to do, as in a game.)
+    if (guide) return small ? guide.read(h) : undefined;
     const c = index.get(h);
     if (!c) return;
     // Any face-up card: its detail view; a face-down card has nothing to show. (A card of yours
@@ -2532,7 +2559,7 @@ export function Game({
     ? null
     : stack
       ? { ...L.dock, h: stack.detailsMax }
-      : Mat!.matDock(L.mat!, clears.card, drawer?.open);
+      : Mat!.matDock(L.mat!, clears.card, { drawer: drawer?.open, long: isLong(g, shown) });
 
   // WCAG 1.4.13 hoverable (M10 W5-1): a hover preview stays open while the pointer is inside its box, so
   // the pointer can travel from the card onto it: while it comes nearer, nothing closes the preview or
@@ -3198,7 +3225,8 @@ export function Game({
                   g={g}
                   handle={shown}
                   pinned={keptShown}
-                  moves={cardMoves(g, shown, moveHooks)}
+                  sheet={small ? 56 : null}
+                  long={isLong(g, shown)}
                   wantFocus={keptFocus}
                   onFocused={() => setKeptFocus(false)}
                   rect={dockRect}

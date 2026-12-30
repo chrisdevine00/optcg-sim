@@ -20,10 +20,10 @@ test('the six training decks, and one deck against the meta', async ({ page }, i
 
   // The list, in the preview: every card with its count, once the data has loaded.
   await page.getByRole('button', { name: /^Preview the list/ }).click();
-  const preview = page.getByRole('dialog', { name: 'Franky · Sanji Blocker tech' });
-  await expect(preview.getByTestId('pv-facts')).toContainText('50 cards');
+  const preview = page.getByRole('dialog', { name: 'Franky' });
+  await expect(preview.getByTestId('pv-facts')).toContainText('Characters');
   await expect(preview.locator('.pv-row')).toHaveCount(16);
-  await expect(preview.locator('.pv-row').filter({ hasText: 'PRB02-012' })).toContainText('2 ×');
+  await expect(preview.locator('.pv-row').filter({ hasText: 'Sanji' })).toContainText('2 copies');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: /^Preview the list/ })).toBeFocused();
 

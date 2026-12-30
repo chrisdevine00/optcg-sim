@@ -238,57 +238,45 @@
   display: none;
 }
 
-/* ---------- The card being read ---------- */
+/* ---------- The card being read (play/game/Dock.tsx has its look): under the task, over the way on ---------- */
 .guide-card {
   position: relative;
-  display: grid;
-  grid-template: auto 1fr / 104px minmax(0, 1fr);
-  gap: 10px 12px;
+  display: flex;
+  flex-direction: column;
   min-height: 0;
-  padding: 10px;
-  border-radius: var(--radius-4);
-  background: var(--color-surface-2);
-  overflow-y: auto;
+}
+.guide-card .dock-bar {
+  padding: 0 0 10px;
+}
+.guide-card .dock-close {
+  margin-right: -8px;
+}
+.guide-card .dock-scroll {
+  overflow: hidden auto;
   overscroll-behavior: contain;
 }
-.guide-card-art {
-  position: relative;
-  width: 104px;
-  aspect-ratio: 63 / 88;
-  --card-w: 104px;
-  --card-h: 145px;
+.guide-card .dock-in {
+  padding: 0 0 4px;
 }
-.guide-card-art .face {
-  position: absolute;
-  inset: 0;
+.guide.side.reading {
+  gap: 18px;
 }
-.guide-card-facts {
-  display: grid;
-  gap: 6px;
-  align-content: start;
-  padding-right: 26px;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
+.guide.side.reading .g-step {
+  display: contents;
 }
-.guide-card-facts h3 {
-  color: var(--color-text);
-  font: var(--weight-bold) var(--text-lg) / 1.2 var(--font-ui);
+.guide.side.reading .guide-card {
+  order: 1;
 }
-.guide-card-x {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 44px;
-  height: 44px;
+.guide.side.reading .g-actions {
+  order: 2;
 }
-.guide-card-words {
-  grid-column: 1 / -1;
-  display: grid;
-  gap: 6px;
-  align-content: start;
-  font-size: var(--text-sm);
-  line-height: 1.5;
+.guide.side .dock-in .dock-text {
+  font-size: var(--text-lg);
+  line-height: 24px;
+}
+.guide.side .guide-card .card-nums dd {
+  font-size: 26px;
+  line-height: 32px;
 }
 
 /* ---------- Over the mat: the words and the button, and under them what leads elsewhere ---------- */
@@ -341,20 +329,27 @@
 .guide.top.reading .g-foot {
   gap: 12px;
 }
+/* (The card has the strip's whole height, beside its name.) */
 .guide.top .guide-card {
-  flex: 0 0 44%;
-  grid-template: auto 1fr / auto minmax(0, 1fr);
-  margin-bottom: 10px;
-  padding: 8px;
+  flex: 0 0 52%;
+  margin-bottom: 8px;
+  padding-left: 116px;
 }
-.guide.top .guide-card-art {
-  grid-row: 1 / 3;
-  --card-w: 88px;
-  --card-h: 123px;
-  width: 88px;
+.guide.top .guide-card .dock-art {
+  position: absolute;
+  left: 0;
+  top: 0;
 }
-.guide.top .guide-card-words {
-  grid-column: 2;
+.guide.top .guide-card .dock-bar {
+  padding-bottom: 4px;
+}
+.guide.top .guide-card .dock-in {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.guide.top .guide-card .card-nums {
+  flex-flow: row wrap;
+  gap: 0 16px;
 }
 
 /* ---------- A phone ---------- */

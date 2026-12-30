@@ -201,7 +201,7 @@ test.describe('by finger', () => {
             timestamp: t + ms / 1000,
           });
         await touch('touchStart', 0);
-        const preview = page.locator('.mat-hold, .dock.pinned');
+        const preview = page.locator('.dock.pinned');
         await expect(preview).toBeVisible();
         if (what === 'drag') {
           for (let i = 1; i <= 8; i++) await touch('touchMove', i * 16, i * 20);

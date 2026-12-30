@@ -150,9 +150,9 @@ test.describe('minimize and remove', () => {
     const leader = page.locator('.bc-leader[data-zone="my-row"]').first();
     await leader.click();
     await page.getByRole('button', { name: 'Minimize the card details' }).click();
-    await expect(details(page).locator('.dock-bar-name')).toBeVisible();
+    await expect(details(page).locator('.dock-name')).toBeVisible();
     await expect(details(page).locator('.dock-text')).toBeHidden();
-    expect((await details(page).boundingBox())!.height).toBeLessThanOrEqual(36);
+    expect((await details(page).boundingBox())!.height).toBeLessThanOrEqual(48);
     await leader.focus();
     await page.keyboard.press('i');
     await expect(details(page).locator('.dock-text')).toBeVisible();

@@ -162,3 +162,40 @@ export async function spotOn(l: Locator): Promise<Pt> {
     .toBe(true);
   return at!;
 }
+
+/** A swipe of the browser's own touch input, by `by` from `from`; resolves when the scrolling is over. */
+export async function swipe(page: Page, from: Pt, by: Pt) {
+  const s = await page.context().newCDPSession(page);
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', p?: Pt) =>
+    s.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [p] : [] });
+  await send('touchStart', from);
+  for (let i = 1; i <= 10; i++) {
+    await send('touchMove', { x: from.x + (by.x * i) / 10, y: from.y + (by.y * i) / 10 });
+    await frame(page);
+  }
+  await send('touchEnd');
+  // Until nothing moves for a few frames.
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        const tops = () =>
+          [
+            window.scrollY,
+            ...[...document.querySelectorAll('dialog, .dock-scroll, .shell')].map(
+              (e) => e.scrollTop,
+            ),
+          ].join();
+        let was = tops();
+        let still = 0;
+        const look = () => {
+          const now = tops();
+          still = now === was ? still + 1 : 0;
+          was = now;
+          if (still > 8) done();
+          else requestAnimationFrame(look);
+        };
+        requestAnimationFrame(look);
+      }),
+  );
+  await s.detach();
+}

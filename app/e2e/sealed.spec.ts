@@ -32,7 +32,7 @@ test('open packs, build a deck, and play the first round', async ({ page }, info
   await expect(page.locator('.sealed-pack').first().locator('.sealed-tile')).toHaveCount(12);
   // A card of the pack opens the inspector.
   await page.locator('.sealed-pack .sealed-face').first().click();
-  await expect(page.locator('dialog.inspector')).toBeVisible();
+  await expect(page.locator('dialog.cd')).toBeVisible();
   await page.keyboard.press('Escape');
   await axe(page, info, 'sealed-packs');
   await page.getByRole('button', { name: 'Skip to the full pool' }).click();
@@ -96,7 +96,10 @@ test('open packs, build a deck, and play the first round', async ({ page }, info
   await expect(page.getByRole('link', { name: 'Play round 2' })).toBeVisible();
   // Their deck can be read once the round is played: 40 cards.
   await r1.getByRole('button', { name: /^Their deck/ }).click();
-  await expect(page.getByRole('dialog').getByTestId('pv-facts')).toContainText('40 cards');
+  const theirs = page.getByRole('dialog').locator('.pv-n');
+  await expect(theirs.first()).toBeVisible();
+  const n = (await theirs.allTextContents()).map((t) => parseInt(t, 10));
+  expect(n.reduce((a, b) => a + b, 0)).toBe(40);
   await page.keyboard.press('Escape');
 
   // Between rounds the deck can be changed.

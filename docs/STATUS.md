@@ -7,7 +7,7 @@
 
 ## Where everything stands (2026-12-30)
 
-**Live:** the new home and menu, the 42 starter deck choices, the touch and card detail fixes, the update job's fix, the training redesign and `DESIGN.md` (pull request 28), and the drills' guide during a run (pull request 29). Also live: an empty Trash that stays on the shortest phone windows (30), a Leader's version on Home (31), and "Reload to update" with slow pictures and the counter drill's focus (32). **On the way:** the End Phase in the rule book's order (33, ENGINE_VERSION 0.5.24) and each side's own art (`claude/own-leader-art`, below).
+**Live:** the new home and menu, the 42 starter deck choices, the touch and card detail fixes, the update job's fix, the training redesign and `DESIGN.md` (pull request 28), and the drills' guide during a run (pull request 29). Also live: an empty Trash that stays on the shortest phone windows (30), a Leader's version on Home (31), and "Reload to update" with slow pictures and the counter drill's focus (32), the End Phase in the rule book's order (33, ENGINE_VERSION 0.5.24) and each side's own art (34, below).
 
 **Branches and working copies, tidied (owner, 2026-12-28: "reconcile all the sessions and branches").** Every branch whose commits are all in `main` was removed, here and on GitHub, with the old working copies. To bring one back, on the owner's Mac:
 - `.git/branches-before-cleanup-2026-12-28.txt` and `.git/remote-branches-before-cleanup-2026-12-28.txt`: each branch and its commit.
@@ -20,6 +20,19 @@
 - [ ] The two scheduled sessions for card releases, and which sites they may read.
 - [ ] A try on a real iPhone and iPad: home, starter decks, training, quick taps after a drag.
 - [x] Whether they like the home's motion (d1c2edaa): "Looks good" (2026-12-29).
+
+## Card details and the deck builder (2026-12-30, pull request 35)
+
+Pressing a card opens its details everywhere, in one order, and they scroll; the deck builder and its filters are new (DECISIONS 2026-12-30). Built on the owner's "build everything in preview". The owner then asked for it to be put live ("Put it live", 2026-12-30): pull request 35. Plan: `docs/superpowers/plans/2026-12-30-deck-builder-and-card-details.md`.
+
+**Checked:** types, lint, contrast, sizes (Play 222.6 KB of 227); the app's unit tests (2,120); every browser test at 720p except the reference pictures (failures were old wording, moved to the new design, or timing on a loaded Mac; each passes run again). `details.spec.ts` drives a real finger input in Chromium: windows scroll to their end on a phone, any card opens in a game, the longest text reads to its end at 320 x 568. Safari on a simulated 11-inch iPad: hold, tap and the name in the bar each open a card. Safari on a simulated iPhone: a card's window opens, drags and closes.
+
+**Not checked:** a real iPhone or iPad, the 1080p browser run, friend play's own browser tests on a computer here.
+
+**Reference pictures:** `02-inspector` and `12-builder` were made again on GitHub (run 52849294711). Comparing them found two faults before release, both fixed: the Counter tags over the hand had lost their look, and a card without its picture had no numbers in the builder.
+
+**Open:**
+- [x] The owner's look at the preview, then their yes to push (2026-12-30).
 
 ## Each side wears its own art (2026-12-30, `claude/own-leader-art`)
 

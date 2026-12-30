@@ -54,7 +54,7 @@ export function cycleArt(d: SavedDeck, card: Card): { deck: SavedDeck; line: str
   const next = (cur + 1) % n;
   return {
     deck: { ...d, art: { ...d.art, [card.id]: list[next]!.artworkId } },
-    line: `${card.name}: art ${next + 1} of ${n}.`,
+    line: `${card.name}: version ${next + 1} of ${n}.`,
   };
 }
 

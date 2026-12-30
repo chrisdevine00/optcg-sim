@@ -68,7 +68,7 @@ test('without dragging: a button makes it larger, and normal again', async ({ pa
 
 for (const [name, size] of [
   ['iPad', { width: 834, height: 1107 }],
-  ['iPhone', { width: 393, height: 659 }],
+  ['iPad on its side', { width: 1194, height: 790 }],
 ] as const) {
   test.describe(name, () => {
     test.use({ hasTouch: true, isMobile: true });
@@ -87,3 +87,5 @@ for (const [name, size] of [
     });
   });
 }
+
+// (On a phone it is a sheet the width of the screen: details.spec.ts.)

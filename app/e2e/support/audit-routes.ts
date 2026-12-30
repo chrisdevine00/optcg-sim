@@ -8,6 +8,7 @@
  */
 import type { Page, TestInfo } from '@playwright/test';
 import { chooseAttack } from '../game-support.ts';
+import { deckMenu, importDeck } from './builder.ts';
 
 export interface AuditEntry {
   /** Unique, kebab-case: used in file names and the report. */
@@ -162,11 +163,9 @@ async function builder(page: Page) {
 }
 
 async function builderWithDeck(page: Page) {
-  await builder(page);
-  await page.getByRole('button', { name: 'Import', exact: true }).click();
-  await page.locator('#import-text').fill(ROCKS);
-  await page.getByRole('button', { name: /^Import \d+ cards$/ }).click();
-  await page.locator('#import-text').waitFor({ state: 'detached' });
+  const { serveArt } = await game();
+  await serveArt(page);
+  await importDeck(page, ROCKS);
 }
 
 async function review(page: Page) {
@@ -472,7 +471,7 @@ export const AUDIT_ROUTES: AuditEntry[] = [
     own: true,
     setup: async (page) => {
       await builder(page);
-      await page.getByRole('button', { name: 'Import', exact: true }).click();
+      await deckMenu(page, 'Import a list');
       await page.locator('#import-text').waitFor();
     },
   },
@@ -484,7 +483,7 @@ export const AUDIT_ROUTES: AuditEntry[] = [
     own: true,
     setup: async (page) => {
       await builderWithDeck(page);
-      await page.getByRole('button', { name: 'Export' }).click();
+      await deckMenu(page, 'Export');
       await page.locator('#export-text').waitFor();
     },
   },
