@@ -27,7 +27,7 @@ The owner plays in a browser on their Mac and reports oddities here.
 
 | Report | State |
 | --- | --- |
-| After a game's end, looking at cards on the mat's last board shook it again, each time | Fixed on the branch, not live |
+| After a game's end, looking at cards on the mat's last board shook it again, each time | Live (2026-12-31, pull request 37) |
 
 **The shake after the end:** `mat/hits.ts` showed the last hit whenever the game *was* over, and the board is drawn again each time a card is looked at. It now shows as the game ends, once. The side panel's board (`Fx.tsx`) was right already. A test plays a won and a lost game to the end and looks at three cards; it fails without the fix, and passes in Chromium and WebKit.
 
