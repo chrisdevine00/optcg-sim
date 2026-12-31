@@ -2,14 +2,14 @@
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
   type RefObject,
 } from 'react';
+import type { Rect } from '../board/layout.ts';
 import type { Safe } from '../board/matLayout.ts';
-import { MOVED } from '../game/beside.ts';
 
 const NONE: Safe = { top: 0, right: 0, bottom: 0, left: 0 };
 const same = (a: Safe, b: Safe) =>
@@ -75,49 +75,35 @@ export function useInsetProbe(on: boolean, store: (s: Safe) => void) {
   }, [on, store]);
 }
 
-const sameBox = (a: DOMRect | null, b: DOMRect | null) =>
-  a === b ||
-  (!!a && !!b && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height);
-
 /**
- * Where the card `handle` and the floating prompt are, for the preview that keeps clear of both. Read
- * once they are drawn, not while they are: the prompt may be leaving, or the board turning. Again when
- * the prompt takes its place (beside.ts) or changes its size.
+ * Where the card `handle` lies on the mat, for the preview that keeps clear of it. Its place comes from
+ * the card's own style (MatCard.tsx), not from where it is drawn: a card is on the move while the board
+ * shakes from a hit or a hand makes room, and in Safari it has moved again by the next look, also within
+ * one step of the page. Following it there drew the game again and again until React gave the mat up.
  */
-export function usePreviewClears(
-  board: HTMLElement | null,
-  handle: string | null,
-): { card: DOMRect | null; prompt: DOMRect | null } {
-  const [at, setAt] = useState<{ card: DOMRect | null; prompt: DOMRect | null }>({
-    card: null,
-    prompt: null,
+export function useCardPlace(board: HTMLElement | null, handle: string | null): Rect | null {
+  const watch = useCallback(
+    (changed: () => void) => {
+      if (!board || handle === null) return () => undefined;
+      const seen = new MutationObserver(changed);
+      seen.observe(board, { subtree: true, childList: true, attributeFilter: ['style'] });
+      return () => seen.disconnect();
+    },
+    [board, handle],
+  );
+  const at = useSyncExternalStore(watch, () => {
+    if (!board || handle === null) return '';
+    const el = board.querySelector<HTMLElement>(`.mc[data-handle="${CSS.escape(handle)}"]`);
+    return el ? [el.style.width, el.style.height, el.style.transform].join('|') : '';
   });
-  useLayoutEffect(() => {
-    if (!board || handle === null) return;
-    const prompt = document.querySelector('#decision.floating');
-    const read = () => {
-      const now = {
-        card: document.querySelector(`[data-handle="${handle}"]`)?.getBoundingClientRect() ?? null,
-        prompt: prompt?.getBoundingClientRect() ?? null,
-      };
-      setAt((old) => (sameBox(old.card, now.card) && sameBox(old.prompt, now.prompt) ? old : now));
-    };
-    read();
-    board.addEventListener(MOVED, read);
-    const size = new ResizeObserver(read);
-    // (MOVED is sent as the prompt's new place is worked out: it is not there yet.)
-    const place = new MutationObserver(read);
-    if (prompt) {
-      size.observe(prompt);
-      place.observe(prompt, { attributeFilter: ['style'] });
-    }
-    return () => {
-      board.removeEventListener(MOVED, read);
-      size.disconnect();
-      place.disconnect();
-    };
-  });
-  return at;
+  return useMemo(() => {
+    if (at === '') return null;
+    const [width, height, transform] = at.split('|');
+    const w = parseFloat(width!);
+    const h = parseFloat(height!);
+    const middle = new DOMMatrixReadOnly(transform);
+    return { x: middle.e - w / 2, y: middle.f - h / 2, w, h };
+  }, [at]);
 }
 
 /**

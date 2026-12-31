@@ -3,8 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { layoutOnMat } from '../src/play/board/matLayout.ts';
 import { matDock } from '../src/play/mat/dockPlace.ts';
 
-const box = (x: number, y: number, width: number, height: number) =>
-  ({ x, y, width, height, right: x + width, bottom: y + height }) as DOMRect;
+const box = (x: number, y: number, w: number, h: number) => ({ x, y, w, h });
 const NO_EDGE = { top: 0, right: 0, bottom: 0, left: 0 };
 
 describe('the card preview on the mat', () => {

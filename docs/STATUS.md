@@ -21,6 +21,14 @@
 - [ ] A try on a real iPhone and iPad: home, starter decks, training, quick taps after a drag.
 - [x] Whether they like the home's motion (d1c2edaa): "Looks good" (2026-12-29).
 
+## The mat after a hit (2026-12-30, on `claude/mat-after-hit`)
+
+A hit taken while a card's details were open dropped the game from the mat to the side panel in Safari's engine (the owner's report). Fixed; DECISIONS 2026-12-30.
+
+**Checked:** the fault repeated in WebKit at every such hit (18 of 18 runs), none in 12 after the fix; new tests for both engines, which fail without it; types, lint, the app's unit tests, the mat's and details' browser tests at 720p.
+
+**Not checked:** a real iPad or iPhone.
+
 ## Card details and the deck builder (2026-12-30, pull request 35)
 
 Pressing a card opens its details everywhere, in one order, and they scroll; the deck builder and its filters are new (DECISIONS 2026-12-30). Built on the owner's "build everything in preview". The owner then asked for it to be put live ("Put it live", 2026-12-30): pull request 35. Plan: `docs/superpowers/plans/2026-12-30-deck-builder-and-card-details.md`.
