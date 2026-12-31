@@ -1060,8 +1060,7 @@ export const PLATE = {
   ],
 };
 
-/** The end of a game, and right or wrong in lessons (owner, 2026-12-31): no thuds, booms or bells. */
-const tap = (n, at, o = {}) => T(C('cardPlace' + n), { at, trim: 1, hp: 250, ...o });
+/** The end of a game, and right or wrong in lessons (owner, 2026-12-31): no thuds or booms. */
 const crash = (at, o = {}) => T(CF, { at, trim: 1, dur: 2, out: 1.7, hp: 300, ...o });
 export const ENDS = {
   win: {
@@ -1229,56 +1228,98 @@ export const ENDS = {
     ],
   },
   step: {
-    chips: [1, 3, 4].map((n) => one(C('chipsStack' + n), {}, { len: 0.35, out: 0.1 })),
-    snaps: [
+    // The first stroke of an electric door bell, let ring
+    bell: [
       {
-        L: [tap(2, 0, { g: -3 }), tap(3, 0.11, { rate: 1.15 })],
-        len: 0.45,
-        out: 0.12,
-        room: [0.3, -22],
+        L: [T('quiz/doorbell', { from: 0.31, dur: 0.62, in: 0.004, out: 0.45, hp: 250 })],
+        len: 0.62,
+        out: 0.3,
+        room: [0.6, -20],
       },
     ],
-    flick: [
-      {
-        L: [swing('Swish 1', 0.13, { rate: 1.1, g: -2 }), tap(4, 0.13, { rate: 1.15 })],
-        len: 0.45,
-        out: 0.12,
-        room: [0.35, -21],
-      },
-    ],
-    shine: [
+    // One bright note on a glockenspiel
+    ting: [
       {
         L: [
-          swing('Swish 6', 0.12, { rate: 1.2, g: -4 }),
-          T(CM, { at: 0.12, from: 0.03, dur: 0.6, in: 0.01, out: 0.5, hp: 2500 }),
+          T('quiz/glockC7', { trim: 1, dur: 0.8, out: 0.6 }),
+          T('quiz/glockC6', { trim: 1, dur: 0.8, out: 0.6, g: -8 }),
         ],
-        len: 0.75,
-        out: 0.35,
-        room: [0.5, -19],
+        len: 0.8,
+        out: 0.4,
       },
+    ],
+    // Two quick notes, the second higher, like a quiz show
+    double: [
+      {
+        L: [
+          T('quiz/glockC6', { trim: 1, dur: 0.5, out: 0.35 }),
+          T('quiz/glockC6', { at: 0.12, trim: 1, dur: 0.85, rate: 1.335, out: 0.6, g: 1 }),
+        ],
+        len: 0.9,
+        out: 0.4,
+      },
+    ],
+    // The whole ding-dong
+    dingDong: [
+      { L: [T('quiz/dingdong', { trim: 1, dur: 1.1, out: 0.7, hp: 200 })], len: 1.1, out: 0.5 },
     ],
   },
   notYet: {
-    slide: [1, 2].map((n) =>
-      one(C('cardShove' + n), { rate: 0.85, hp: 150 }, { len: 0.45, out: 0.2 }),
-    ),
-    fall: [
+    // One flat buzz
+    buzz: [
       {
-        L: [air('Swish 1', { rate: 0.95, to: 0.45, in: 0.03 })],
+        L: [T('quiz/buzzer2', { from: 0.3, dur: 0.5, in: 0.008, out: 0.05, hp: 120 })],
         len: 0.55,
-        out: 0.25,
-        room: [0.4, -20],
+        out: 0.05,
+        room: [0.3, -22],
       },
     ],
-    taps: [
+    // Two short ones: "eh-eh"
+    double: [
       {
         L: [
-          T(I('Wood_light_000'), { rate: 0.95 }),
-          T(I('Wood_light_002'), { at: 0.14, rate: 0.75 }),
+          T('quiz/buzzer2', { from: 0.3, dur: 0.15, in: 0.006, out: 0.03, hp: 120 }),
+          T('quiz/buzzer2', { at: 0.22, from: 0.5, dur: 0.3, in: 0.006, out: 0.05, hp: 120 }),
         ],
-        len: 0.45,
-        out: 0.15,
-        room: [0.35, -21],
+        len: 0.56,
+        out: 0.05,
+        room: [0.3, -22],
+      },
+    ],
+    // Lower and rounder, like a game show
+    show: [
+      {
+        L: [
+          T('quiz/buzzer2', {
+            from: 0.25,
+            dur: 0.6,
+            rate: 0.62,
+            in: 0.01,
+            out: 0.08,
+            hp: 90,
+            lp: 3500,
+          }),
+          T('quiz/buzzer', {
+            from: 0.05,
+            dur: 0.6,
+            rate: 0.8,
+            in: 0.01,
+            out: 0.08,
+            hp: 120,
+            g: -6,
+          }),
+        ],
+        len: 0.65,
+        out: 0.07,
+        room: [0.3, -22],
+      },
+    ],
+    // A parking ticket machine
+    machine: [
+      {
+        L: [T('quiz/ticket', { from: 0.3, dur: 0.5, in: 0.01, out: 0.06, hp: 100 })],
+        len: 0.55,
+        out: 0.05,
       },
     ],
   },

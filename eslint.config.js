@@ -62,7 +62,7 @@ const noDynamicEngine = {
 };
 
 // The tutorial's timing log never leaves the browser (usability-plan §7.1): no beacon anywhere in
-// the app, and no `fetch` outside the art loader and the service worker.
+// the app, and no `fetch` outside the art loader, the service worker and the sound player.
 const noBeacon = {
   object: 'navigator',
   property: 'sendBeacon',
@@ -70,7 +70,8 @@ const noBeacon = {
 };
 const noFetch = {
   name: 'fetch',
-  message: 'fetch is allowed only in app/src/art/ and the service worker (usability-plan §7.1).',
+  message:
+    'fetch is allowed only in app/src/art/, the service worker and the sound player (usability-plan §7.1).',
 };
 
 export default tseslint.config(
@@ -184,7 +185,8 @@ export default tseslint.config(
     },
   },
   {
-    files: ['app/src/art/**/*.{ts,tsx}', 'app/src/sw.ts'],
+    // (The sound player fetches the game's own recordings, from this site alone.)
+    files: ['app/src/art/**/*.{ts,tsx}', 'app/src/sw.ts', 'app/src/sound/player.ts'],
     rules: { 'no-restricted-globals': 'off' },
   },
   {

@@ -365,7 +365,7 @@ A Playwright script measures every interactive element's box in each mode at bot
 - **No flashing.** Nothing flashes more than three times in any second (WCAG 2.3.1). Attention cues (lethal available, a new decision) are static outlines or icons. Any pulse lasts at least 2 s per cycle, stops after three cycles, and is off under reduced motion. Damage feedback never uses full-screen colour flashes.
 - **Opponent speed** is separate from reduced motion: one control, Step · 0.5× · 1× · 2× · 4× (§3.13), in the decision panel during AI turns and in Settings. Reduced motion does not slow the game down; it removes movement.
 - **Auto-moving content** (AI playback) can be paused, stepped and slowed (WCAG 2.2.2).
-- **Sound effects** ([sound.md](sound.md)) are off until the player turns them on, in Settings or in a game's menu, and stop at once when turned off. None lasts more than 1.8 s, and nothing plays by itself when a page opens. They never carry information that is not also shown and announced. They play as ambient sound, beside a screen reader or the player's music.
+- **Sound effects** ([sound.md](sound.md)) are off until the player turns them on, in Settings or in a game's menu, and stop at once when turned off. The longest, the crowd at a won game, lasts 3.2 s, and nothing plays by itself when a page opens. They never carry information that is not also shown and announced. They play as ambient sound, beside a screen reader or the player's music.
 
 ## 8. Timing (WCAG 2.2.1, 2.2.2)
 

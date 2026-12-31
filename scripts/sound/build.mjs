@@ -1,6 +1,6 @@
 /**
  * Builds the candidate sounds from the recordings listed in docs/research/sound-sources.md:
- * node scripts/sound/build.mjs <folder with wav/kenney, wav/second, wav/vcsl and wav/crowd>, each recording
+ * node scripts/sound/build.mjs <folder with wav/kenney, wav/second, wav/vcsl, wav/crowd and wav/quiz>, each recording
  * decoded to a 44.1 kHz 32-bit float WAV (afconvert -f WAVE -d LEF32@44100). Writes build/out/*.wav.
  */
 import fs from 'node:fs';

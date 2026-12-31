@@ -15,6 +15,7 @@ export type { Tray } from './MatTray.tsx';
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../../art/Icon.tsx';
+import { fxOn } from '../../art/effects.ts';
 import type { Rect } from '../board/layout.ts';
 import { num } from '../game/text.ts';
 import type { G } from '../game/ui.ts';
@@ -27,6 +28,9 @@ const READ_MS = 480;
 const SWAP_MS = 800;
 /** How long the number of an attack that failed stays. */
 const HELD_MS = 1000;
+
+/** How long the name plate of a turn takes across the mat (mat.css, `turn-sweep`). */
+const PLATE_MS = 1350;
 
 const at = (r: Rect) => ({ left: r.x, top: r.y, width: r.w, height: r.h });
 const QUESTIONS = ['block', 'counter', 'trigger', 'optional', 'choose', 'order'];
@@ -117,6 +121,21 @@ export function MatBar({
     return () => clearTimeout(t);
   }, [focusSignal]);
 
+  // A turn starts: its name sweeps across the mat (owner, 2026-12-31). Not for a turn gone back to,
+  // nor with Effects "Calm" or reduced motion: the bar says whose turn it is.
+  const [plate, setPlate] = useState<{ turn: number; label: string; tone: string } | null>(null);
+  const [turn, setTurn] = useState(view.turn.number);
+  if (turn !== view.turn.number) {
+    setTurn(view.turn.number);
+    const starts = view.turn.number > turn && !view.result && fxOn();
+    setPlate(starts ? { turn: view.turn.number, label: v.label, tone: v.tone } : null);
+  }
+  useEffect(() => {
+    if (!plate) return;
+    const t = setTimeout(() => setPlate(null), PLATE_MS);
+    return () => clearTimeout(t);
+  }, [plate]);
+
   const thinking = !g.mine && !view.result && (g.ctl.thinking || !!g.ctl.considering);
   const long = (v.title.length ?? 0) > (shape === 'phone' ? 95 : 130);
   const words = (
@@ -128,6 +147,16 @@ export function MatBar({
   return (
     <>
       <div className={`bar-sheet ${shape}`} style={at(bar)} aria-hidden="true" />
+      {plate && (
+        <div
+          key={plate.turn}
+          className={`mat-turn ${plate.tone} ${shape}`}
+          style={{ top: bar.y - 5, height: bar.h + 10 }}
+          aria-hidden="true"
+        >
+          {plate.label}
+        </div>
+      )}
       <section
         id="decision"
         ref={box}

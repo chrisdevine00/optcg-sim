@@ -1,6 +1,6 @@
-# Sound recordings: candidates
+# Sound recordings: sources and licenses
 
-Checked 2026-12-30. The owner said yes to Kenney’s four packs and VCSL that day; both are downloaded and match GitHub’s checksums. The second list waits for their yes. Every item is CC0 1.0 (public domain): it may be changed and redistributed, in a public repository too, and no credit is required. We credit them anyway.
+Checked 2026-12-30. The owner said yes to Kenney’s four packs and VCSL that day; both are downloaded and match GitHub’s checksums. They said yes to the second, third and fourth lists on 2026-12-31. Every item in this table is CC0 1.0 (public domain): it may be changed and redistributed, in a public repository too, and no credit is required. We credit them anyway.
 
 | Source | What | Files | Download | License seen at |
 | --- | --- | --- | --- | --- |
@@ -218,3 +218,26 @@ The stadium recording is the only one that is not public domain: a sound made fr
 | `stadium.ogg` | `b1877f08d1c85b1e239cdc4d64b1cc9de1a0dc7ef53e80cc1d110078a5f7d58a` |
 | `sighs4.ogg` | `ecb54ee8d48d1207955c27d523efd05bcbfb70554fc5526f572658afe072a7ef` |
 | `sighs3.ogg` | `34a24d0ceff444588965dd75874d6d96ad5deeb7f3ae851d6c47104003835b44` |
+
+## Fourth list: a ding and a buzzer
+
+The owner said yes on 2026-12-31. The build reads them from `wav/quiz/`.
+
+| File | By | License | Saved as |
+| --- | --- | --- | --- |
+| Commons, `Doorbell-classic-dingdong.ogg` | its uploader | public domain | `dingdong` |
+| Commons, `Sound Effect - Door Bell.ogg` | Amada44 | CC0 1.0 | `doorbell` |
+| Commons, `Buzzer.ogg` | BlastOButter42 (own work) | public domain | `buzzer` |
+| Commons, `Buzzer.wav` | David Pride | CC0 1.0 | `buzzer2` |
+| Commons, `Buzzing parking ticket aparatus 02.ogg` | stephan (pdsounds.org) | public domain | `ticket` |
+| VCSL, `Glockenspiel/glock_loud_C6_01.wav`, `glock_loud_C7_01.wav` | Versilian Studios | CC0 1.0 | `glockC6`, `glockC7` |
+
+| Saved as | SHA-256 |
+| --- | --- |
+| `dingdong.ogg` | `54b6fd6860ef46cfd89f813f9b0e2acc0be581322ec1aafdbe5167e03322415d` |
+| `doorbell.ogg` | `3a00855408e16a823176c25052bc801b2f70023c382e75fa11d7d913609daa80` |
+| `buzzer.ogg` | `ff58f3f57c358c70105f62f2c5a2fd40c2645a1434b62edbeeca97462b3ecd4d` |
+| `buzzer2.wav` | `3c901dc53dec5b47baeb2ac67532c6eb34245aea8c1a5494fb43c41d8017863d` |
+| `glockC7.wav` | `d9410b4cd52c1b5eb458098d9f8e7685d6dc12d512ee32db378f19d04f2b1f4b` |
+| `glockC6.wav` | `7ca228de549d54770f90bb125e23edcd1dc06cec2b9e1f452661720262f0ecd0` |
+| `ticket.ogg` | `0ffc0be5e382eed6f746593d82bfcc81d7105312bd4f53931bbb8c1c039685da` |

@@ -37,7 +37,7 @@ const forget = (page: Page) =>
   });
 const player = (page: Page) => {
   const got: string[] = [];
-  page.on('request', (r) => /\/player-[\w-]+\.js/.test(r.url()) && got.push(r.url()));
+  page.on('request', (r) => /\/player-[\w-]+\.js|\.m4a$/.test(r.url()) && got.push(r.url()));
   return got;
 };
 
@@ -57,7 +57,7 @@ test('off until it is turned on in Settings: a sample then, and it is remembered
   await expect(group.getByRole('radio', { name: 'Off' })).toBeChecked();
   expect(fetched).toEqual([]);
   await group.getByRole('radio', { name: 'On', exact: true }).check();
-  await expect.poll(() => heard(page)).toEqual(['myTurn']);
+  await expect.poll(() => heard(page)).toEqual(['turn']);
   await page.reload();
   await expect(group.getByRole('radio', { name: 'On', exact: true })).toBeChecked();
   // Nothing is played for opening the page again.
@@ -106,7 +106,7 @@ for (const board of ['mat', 'classic'] as const) {
     expect(fetched).toEqual([]);
 
     await flip();
-    await expect.poll(() => heard(page)).toEqual(['myTurn']);
+    await expect.poll(() => heard(page)).toEqual(['turn']);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(700);
     await forget(page);
@@ -199,6 +199,37 @@ for (const how of ['missing', 'refused'] as const) {
     await leader.click();
     await expect(leader).toHaveAccessibleName(/6000 power, 1 DON!!/);
     expect(await heard(page)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+}
+
+for (const motion of ['full', 'reduced'] as const) {
+  test(`mat: the name plate of a turn, ${motion} motion`, async ({ page }) => {
+    const errors = await listen(page, true);
+    await page.emulateMedia({ reducedMotion: motion === 'full' ? 'no-preference' : 'reduce' });
+    await page.addInitScript(() => {
+      const w = window as unknown as { plates: string[] };
+      w.plates = [];
+      new MutationObserver((l) => {
+        for (const m of l)
+          for (const n of m.addedNodes)
+            if (n instanceof HTMLElement && n.matches('.mat-turn'))
+              w.plates.push(`${n.classList[1]}: ${n.textContent}`);
+      }).observe(document, { childList: true, subtree: true });
+    });
+    const plates = () => page.evaluate(() => (window as unknown as { plates: string[] }).plates);
+    await matGame(page, 'scenario=full&speed=4');
+    expect(await nextDecision(page)).toBe('main');
+    // Opening a game in progress is no turn's start.
+    expect(await plates()).toEqual([]);
+    await page.locator('#endturn-btn').click();
+    if (motion === 'full') {
+      await expect.poll(plates).toEqual(['opp: Opp turn']);
+      // It is gone by itself, and is never in the way of a press.
+      await expect(page.locator('.mat-turn')).toHaveCount(0, { timeout: 5000 });
+    }
+    await expect.poll(() => heard(page)).toContain('turn');
+    if (motion === 'reduced') expect(await plates()).toEqual([]);
     expect(errors).toEqual([]);
   });
 }

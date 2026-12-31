@@ -1,13 +1,14 @@
 /**
  * Sound effects (docs/design/sound.md): the switch, the browser's audio, and `cue`, which plays one.
- * This half is part of the game's page; the sounds and what plays them (player.ts) are fetched only
+ * This half is part of the game's page; the recordings and what plays them (player.ts) are fetched only
  * while sound is on. Nothing here can stop a game: without audio every cue is simply not heard.
  */
 import type { GameEvent, PlayerId } from '@optcg/engine';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import type { GameController } from '../play/game/controller.ts';
 import type { Chore } from '../play/game/chores.ts';
-import type { Cue } from './synth.ts';
+import { onDice, type DiceMoment } from '../play/dice/moments.ts';
+import type { Cue } from './cues.ts';
 
 /** What a player has who never touched the switch. To have sound on for everyone, change this line. */
 export const SOUND_DEFAULT = false;
@@ -30,6 +31,7 @@ export type Heard =
     }
   | { k: 'byHand'; chore: Chore['kind'] }
   | { k: 'over'; won: boolean }
+  | { k: 'dice'; m: DiceMoment }
   /** A puzzle or a drill: right or not. */
   | { k: 'judged'; good: boolean };
 
@@ -79,7 +81,7 @@ export function switchSound(next: boolean) {
   // (In the press itself: a browser starts audio for nothing less.)
   wake();
   // The sounds may still be on their way: the sample waits for them.
-  cue('myTurn', 4000);
+  cue('turn', 4000);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -98,6 +100,7 @@ function wake() {
       const session = (navigator as { audioSession?: { type: string } }).audioSession;
       if (session) session.type = 'ambient';
       audio = new AudioContext();
+      tell((p, ctx) => p.open(ctx));
     }
     if (audio.state !== 'running') audio.resume().catch(() => undefined);
   } catch {
@@ -163,10 +166,12 @@ export function useGameSound(ctl: GameController) {
   const heard = useSound();
   useEffect(() => {
     if (!heard) return;
-    return ctl.listen((m) => {
+    const hear = (m: Heard) => {
       const until = performance.now() + 400;
       tell((p, ctx) => p.hear(ctx, m, until));
-    });
+    };
+    const quiet = [ctl.listen(hear), onDice((m) => hear({ k: 'dice', m }))];
+    return () => quiet.forEach((off) => off());
   }, [ctl, heard]);
 }
 

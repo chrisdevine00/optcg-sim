@@ -117,6 +117,23 @@ export const CREDITS: readonly Credit[] = [
     hosts: [],
   },
   {
+    id: 'sounds',
+    name: 'Sound effects: Kenney, Ben Burnes, VCSL and others',
+    url: 'https://github.com/chrisdevine00/optcg-sim/blob/main/docs/research/sound-sources.md',
+    role: 'The recordings the sound effects are cut and mixed from: cards, dice and impacts by Kenney, swishes by Ben Burnes (Abstraction), drums and cymbals from the Versilian Community Sample Library, crowds by stephan (pdsounds.org) and Amada44, a door bell by Amada44 and a buzzer by David Pride. The page linked here lists each one.',
+    terms: 'All are in the public domain or under CC0 1.0, which asks for no credit.',
+    hosts: [],
+  },
+  {
+    id: 'stadium',
+    name: 'The crowd heard when you lose: Beeld en Geluid',
+    url: 'https://commons.wikimedia.org/wiki/File:Wielerstadion_Amsterdam,_afkeurende_reacties_bij_een_wielerwedstrijd_-_SoundCloud_-_Beeld_en_Geluid.ogg',
+    role: '“Wielerstadion Amsterdam, afkeurende reacties bij een wielerwedstrijd”, by the Netherlands Institute for Sound and Vision (Beeld en Geluid). We cut it to under three seconds, faded it and changed its level.',
+    terms:
+      'Creative Commons Attribution-ShareAlike 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). Our cut of it is under the same license.',
+    hosts: ['commons.wikimedia.org', 'creativecommons.org'],
+  },
+  {
     id: 'inter',
     name: 'Inter',
     url: 'https://github.com/rsms/inter',
