@@ -21,6 +21,16 @@
 - [ ] A try on a real iPhone and iPad: home, starter decks, training, quick taps after a drag.
 - [x] Whether they like the home's motion (d1c2edaa): "Looks good" (2026-12-29).
 
+## Bug hunt (from 2026-12-31, on `claude/bug-hunt-78236e`)
+
+The owner plays in a browser on their Mac and reports oddities here.
+
+| Report | State |
+| --- | --- |
+| After a game's end, looking at cards on the mat's last board shook it again, each time | Fixed on the branch, not live |
+
+**The shake after the end:** `mat/hits.ts` showed the last hit whenever the game *was* over, and the board is drawn again each time a card is looked at. It now shows as the game ends, once. The side panel's board (`Fx.tsx`) was right already. A test plays a won and a lost game to the end and looks at three cards; it fails without the fix, and passes in Chromium and WebKit.
+
 ## The mat after a hit (2026-12-30, on `claude/mat-after-hit`)
 
 A hit taken while a card's details were open dropped the game from the mat to the side panel in Safari's engine (the owner's report). Fixed; DECISIONS 2026-12-30.
