@@ -5,7 +5,7 @@
  */
 import fs from 'node:fs';
 import { SR, load, db, peak, loudest, lead, clip, bands } from './dsp.mjs';
-import { REAL, DICE, BATTLE, HIT, PLATE, PUNCH, AIR, VOICE, LOUD } from './recipes.mjs';
+import { REAL, DICE, BATTLE, HIT, ENDS, PLATE, PUNCH, AIR, VOICE, LOUD } from './recipes.mjs';
 const S = process.argv[2],
   O = S + '/build/out';
 fs.rmSync(O, { recursive: true, force: true });
@@ -51,15 +51,19 @@ function layer([f, o]) {
   const rate = o.rate ?? 1;
   x = x.slice(s, o.dur ? s + Math.round(o.dur * rate * SR) : undefined);
   if (o.rev) x = x.slice().reverse();
-  if (rate !== 1) {
-    const n = Math.floor(x.length / rate) - 1,
+  // `to`: the speed (and so the pitch) glides there from `rate`.
+  const to = o.to ?? rate;
+  if (rate !== 1 || to !== 1) {
+    const n = Math.floor((2 * x.length) / (rate + to)) - 2,
       y = new Float32Array(n);
-    const z = rate > 1 ? biquad(x, 'lp', Math.min(20000, 20000 / rate)) : x;
+    const top = Math.max(rate, to);
+    const z = top > 1 ? biquad(x, 'lp', 20000 / top) : x;
+    let at = 0;
     for (let i = 0; i < n; i++) {
-      const p = i * rate,
-        k = p | 0,
-        t = p - k;
-      y[i] = z[k] * (1 - t) + (z[k + 1] || 0) * t;
+      const k = at | 0,
+        t = at - k;
+      y[i] = (z[k] ?? 0) * (1 - t) + (z[k + 1] ?? 0) * t;
+      at += rate + ((to - rate) * i) / n;
     }
     x = y;
   }
@@ -202,6 +206,8 @@ function wav(f, x) {
     b.writeInt16LE(Math.round(Math.max(-1, Math.min(1, x[i])) * 32767), 44 + 2 * i);
   fs.writeFileSync(f, b);
 }
+/** Sets that hold several choices for one moment share its level. */
+const LEVEL = { 'v-voice': 'v', 'h-hit': 'hit', 'p-hit': 'hit', 't-turn': 'turn' };
 const rows = [];
 const all = {
   ...Object.fromEntries(Object.entries(REAL).map(([k, v]) => ['c-' + k, v])),
@@ -209,6 +215,7 @@ const all = {
   ...Object.fromEntries(Object.entries(BATTLE).map(([k, v]) => ['b-' + k, v])),
   'h-hit': HIT,
   't-turn': PLATE,
+  ...Object.fromEntries(Object.entries(ENDS).map(([k, v]) => ['e-' + k, v])),
   'p-hit': PUNCH,
   'b-air': { attack: AIR },
   'v-voice': Object.fromEntries(
@@ -220,16 +227,7 @@ for (const [set, cues] of Object.entries(all))
     takes.forEach((t, i) => {
       let x;
       try {
-        x = make(
-          set === 'v-voice'
-            ? 'v'
-            : set === 'h-hit' || set === 'p-hit'
-              ? 'hit'
-              : set === 't-turn'
-                ? 'turn'
-                : cue,
-          t,
-        );
+        x = make(LEVEL[set] ?? (set.startsWith('e-') ? set.slice(2) : cue), t);
       } catch (e) {
         console.log('BAD', set, cue, i, e.message);
         return;

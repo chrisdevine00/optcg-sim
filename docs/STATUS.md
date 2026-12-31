@@ -27,11 +27,9 @@ The owner asked for real recordings for real-life sounds and arcade battle sound
 
 **Chosen (2026-12-31):** Fighter for attack, counter, K.O., card effect and Trigger; Drums for the Blocker; Table for all cards and dice; no announcer. A hit on a Leader sounds the same for either side and is never a thud or an explosion.
 
-**Turn starts (owner, 2026-12-31):** a sliding name plate with one sound for either side. The mat has no turn banner today. Three plate styles in the game's own lettering and five sounds are on the page.
+**Also chosen (2026-12-31):** the attack is its swish only, without the punch (`b-air`). A turn starts with a name plate on the mat, which has no turn banner today: the full sweep across the midline, with the "in and out" sound (`inOut`), the same for either side.
 
-**Hits, round two:** the slashes sounded clunky and not joined to the attack. Five punches and one reworked slash replace them, each swing running straight into the blow, with an attack that has no punch of its own.
-
-**Waiting on the owner:** which hit, which attack, which plate and turn sound; and what they want for the game's end, and right or wrong in lessons and puzzles. Nothing in the app has changed yet: it still plays the old computed sounds.
+**Waiting on the owner:** which hit (five punches and a reworked slash), and which sound for a win, a loss, right and not quite; options for all five are on the page. Nothing in the app has changed yet: it still plays the old computed sounds.
 
 ## The mat after a hit (2026-12-30, on `claude/mat-after-hit`)
 

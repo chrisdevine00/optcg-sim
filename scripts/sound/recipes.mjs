@@ -52,10 +52,10 @@ export const LOUD = {
   trigger: -15,
   myTurn: -15,
   theirTurn: -17,
-  step: -18,
-  notYet: -20,
-  win: -12,
-  loss: -13.5,
+  step: -20,
+  notYet: -22,
+  win: -14,
+  loss: -16,
 };
 export const REAL = {
   // Playing cards, as recorded at a table
@@ -1058,4 +1058,181 @@ export const PLATE = {
       room: [0.4, -20],
     },
   ],
+};
+
+/** The end of a game, and right or wrong in lessons (owner, 2026-12-31): no thuds, booms or bells. */
+const tap = (n, at, o = {}) => T(C('cardPlace' + n), { at, trim: 1, hp: 250, ...o });
+const crash = (at, o = {}) => T(CF, { at, trim: 1, dur: 2, out: 1.7, hp: 300, ...o });
+export const ENDS = {
+  win: {
+    // A swell that opens into a bright crash
+    crash: [
+      {
+        L: [
+          T(CF, { rev: 1, on: 0.6, dur: 0.6, in: 0.4, out: 0.02, hp: 500, g: -6 }),
+          swing('Swish 2', 0.6, { g: -4, rate: 0.6 }),
+          crash(0.6),
+        ],
+        len: 2.5,
+        out: 1.2,
+        room: [1.2, -17],
+      },
+    ],
+    // Three punches, each harder, and the crash
+    combo: [
+      {
+        L: [0, 0.17, 0.52]
+          .flatMap((at, k) => [
+            fist(`medium_00${k + 1}`, at + 0.05, { g: k * 2 - 5 }),
+            smack(at + 0.048, { g: k * 2 - 6 }),
+            glove(k + 1, at + 0.05, { g: k * 2 - 6 }),
+          ])
+          .concat([
+            swing('Swish 1', 0.55, { g: -4, rate: 0.7, dur: 0.28 }),
+            crash(0.56, { g: -4 }),
+          ]),
+        drive: 2,
+        len: 2.3,
+        out: 1.2,
+        room: [0.9, -18],
+      },
+    ],
+    // Slashes left and right, and the crash
+    flourish: [
+      {
+        L: [
+          air('Swish 1', { in: 0.03, g: -4 }),
+          air('Swish 6', { at: 0.2, in: 0.03, rate: 1.1, g: -3 }),
+          swing('Swish 2', 0.62, { rate: 0.8, dur: 0.25 }),
+          T(R('knifeSlice'), { on: 0.66, hp: 300, in: 0.05, g: -3 }),
+          crash(0.64, { g: -3 }),
+        ],
+        len: 2.3,
+        out: 1.2,
+        room: [1, -18],
+      },
+    ],
+    // The deck riffled and squared, with a shimmer
+    cards: [
+      {
+        L: [
+          T(C('cardFan2'), { from: 0.4, dur: 0.72, in: 0.1, hp: 200 }),
+          tap(4, 0.74, { g: 2 }),
+          T(CM, { at: 0.72, from: 0.03, dur: 1.4, in: 0.02, out: 1.2, hp: 1500, g: -5 }),
+        ],
+        len: 2.1,
+        out: 1,
+        room: [0.9, -18],
+      },
+    ],
+  },
+  loss: {
+    // A long swing that slows and sinks
+    sink: [
+      {
+        L: [
+          air('Swish 3', { rate: 0.9, to: 0.35, in: 0.05, out: 0.3 }),
+          air('Swish 2', { at: 0.12, rate: 0.7, to: 0.3, in: 0.08, out: 0.3, g: -4 }),
+        ],
+        len: 1.5,
+        out: 0.6,
+        room: [1.2, -14],
+      },
+    ],
+    // The hand laid down, card after card, slower and slower
+    laid: [
+      {
+        L: [0, 0.16, 0.36, 0.62, 0.98].map((at, k) =>
+          T(C('cardSlide' + [1, 3, 5, 6, 2][k]), {
+            at,
+            trim: 1,
+            hp: 120,
+            rate: 1 - k * 0.05,
+            g: -k,
+          }),
+        ),
+        len: 1.5,
+        out: 0.3,
+        room: [0.7, -18],
+      },
+    ],
+    // A cymbal played backward that is cut off, then one card down
+    cut: [
+      {
+        L: [
+          T(CM, { rev: 1, dur: 0.9, in: 0.5, out: 0.02, hp: 300, rate: 0.7, g: -2 }),
+          T(C('cardPlace1'), { on: 1.02, hp: 180, rate: 0.85 }),
+        ],
+        len: 1.4,
+        out: 0.2,
+        room: [0.8, -18],
+      },
+    ],
+    // A dark cymbal dying away
+    fade: [
+      {
+        L: [
+          T(CM, { trim: 1, rate: 0.5, to: 0.4, dur: 1.9, in: 0.04, out: 1.7, lp: 3500 }),
+          air('Swish 3', { rate: 0.5, to: 0.35, in: 0.1, g: -5 }),
+        ],
+        len: 1.9,
+        out: 1,
+        room: [1.2, -16],
+      },
+    ],
+  },
+  step: {
+    chips: [1, 3, 4].map((n) => one(C('chipsStack' + n), {}, { len: 0.35, out: 0.1 })),
+    snaps: [
+      {
+        L: [tap(2, 0, { g: -3 }), tap(3, 0.11, { rate: 1.15 })],
+        len: 0.45,
+        out: 0.12,
+        room: [0.3, -22],
+      },
+    ],
+    flick: [
+      {
+        L: [swing('Swish 1', 0.13, { rate: 1.1, g: -2 }), tap(4, 0.13, { rate: 1.15 })],
+        len: 0.45,
+        out: 0.12,
+        room: [0.35, -21],
+      },
+    ],
+    shine: [
+      {
+        L: [
+          swing('Swish 6', 0.12, { rate: 1.2, g: -4 }),
+          T(CM, { at: 0.12, from: 0.03, dur: 0.6, in: 0.01, out: 0.5, hp: 2500 }),
+        ],
+        len: 0.75,
+        out: 0.35,
+        room: [0.5, -19],
+      },
+    ],
+  },
+  notYet: {
+    slide: [1, 2].map((n) =>
+      one(C('cardShove' + n), { rate: 0.85, hp: 150 }, { len: 0.45, out: 0.2 }),
+    ),
+    fall: [
+      {
+        L: [air('Swish 1', { rate: 0.95, to: 0.45, in: 0.03 })],
+        len: 0.55,
+        out: 0.25,
+        room: [0.4, -20],
+      },
+    ],
+    taps: [
+      {
+        L: [
+          T(I('Wood_light_000'), { rate: 0.95 }),
+          T(I('Wood_light_002'), { at: 0.14, rate: 0.75 }),
+        ],
+        len: 0.45,
+        out: 0.15,
+        room: [0.35, -21],
+      },
+    ],
+  },
 };
