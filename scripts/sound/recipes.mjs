@@ -42,6 +42,7 @@ export const LOUD = {
   diceSettle: -22,
   attack: -18,
   hit: -15,
+  turn: -23,
   hitThem: -13.5,
   hitMe: -13,
   block: -15,
@@ -871,4 +872,72 @@ export const HIT = {
     out: 0.3,
     room: [0.5, -18],
   })),
+};
+/** The start of a turn (owner, 2026-12-31): nothing aggressive, and it goes with something seen. */
+const soft = { len: 1.1, out: 0.6 };
+export const TURN = {
+  // Air moving toward you, or away
+  waveMine: [
+    {
+      L: [
+        air('Twirl Smol 3', { from: 0.1, trim: 0, dur: 0.7, in: 0.25, out: 0.4, rate: 0.9 }),
+        T(CM, { from: 0.3, dur: 1, in: 0.4, out: 0.6, hp: 3500, g: -14 }),
+      ],
+      ...soft,
+      room: [1, -14],
+    },
+  ],
+  waveTheirs: [
+    {
+      L: [
+        air('Twirl Smol 3', {
+          from: 0.1,
+          trim: 0,
+          dur: 0.75,
+          in: 0.2,
+          out: 0.45,
+          rate: 0.6,
+          lp: 1600,
+        }),
+      ],
+      ...soft,
+      room: [1, -14],
+    },
+  ],
+  // A player's knuckles on the table: "go ahead"
+  tapMine: [
+    {
+      L: [
+        T(I('Wood_light_000'), { rate: 0.8 }),
+        T(I('Wood_light_002'), { at: 0.15, rate: 0.95, g: 1 }),
+        T(C('cardSlide7'), { at: 0.24, trim: 1, g: -7 }),
+      ],
+      len: 0.7,
+      out: 0.25,
+      room: [0.4, -20],
+    },
+  ],
+  tapTheirs: [
+    { L: [T(I('Wood_light_003'), { rate: 0.62 })], len: 0.5, out: 0.2, room: [0.4, -18] },
+  ],
+  // A plate slid across the table, with a faint shimmer when it is yours
+  plateMine: [
+    {
+      L: [
+        T(C('cardSlide8'), { trim: 1, rate: 0.9 }),
+        T(CM, { at: 0.12, from: 0.4, dur: 1.1, in: 0.12, out: 0.9, hp: 2500, g: -9 }),
+      ],
+      len: 1.2,
+      out: 0.7,
+      room: [0.8, -17],
+    },
+  ],
+  plateTheirs: [
+    {
+      L: [T(C('cardSlide8'), { trim: 1, rate: 0.72, lp: 3000 })],
+      len: 0.6,
+      out: 0.25,
+      room: [0.5, -18],
+    },
+  ],
 };

@@ -5,7 +5,7 @@
  */
 import fs from 'node:fs';
 import { SR, load, db, peak, loudest, lead, clip, bands } from './dsp.mjs';
-import { REAL, DICE, BATTLE, HIT, VOICE, LOUD } from './recipes.mjs';
+import { REAL, DICE, BATTLE, HIT, TURN, VOICE, LOUD } from './recipes.mjs';
 const S = process.argv[2],
   O = S + '/build/out';
 fs.rmSync(O, { recursive: true, force: true });
@@ -181,6 +181,7 @@ const all = {
   ...Object.fromEntries(Object.entries(DICE).map(([k, v]) => ['d-' + k, v])),
   ...Object.fromEntries(Object.entries(BATTLE).map(([k, v]) => ['b-' + k, v])),
   'h-hit': HIT,
+  't-turn': TURN,
   'v-voice': Object.fromEntries(
     Object.entries(VOICE).map(([k, f]) => [k, [{ L: [[f, { trim: 1 }]], len: 1.6, out: 0.1 }]]),
   ),
@@ -190,7 +191,10 @@ for (const [set, cues] of Object.entries(all))
     takes.forEach((t, i) => {
       let x;
       try {
-        x = make(set === 'v-voice' ? 'v' : set === 'h-hit' ? 'hit' : cue, t);
+        x = make(
+          set === 'v-voice' ? 'v' : set === 'h-hit' ? 'hit' : set === 't-turn' ? 'turn' : cue,
+          t,
+        );
       } catch (e) {
         console.log('BAD', set, cue, i, e.message);
         return;

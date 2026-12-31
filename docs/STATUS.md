@@ -27,7 +27,7 @@ The owner asked for real recordings for real-life sounds and arcade battle sound
 
 **Chosen (2026-12-31):** Fighter for attack, counter, K.O., card effect and Trigger; Drums for the Blocker; Table for all cards and dice; no announcer. A hit on a Leader sounds the same for either side and is a slash or swish, never a thud or an explosion: six options are on the page.
 
-**Waiting on the owner:** which hit, and what they want for turn starts, the game's end, and right or wrong in lessons and puzzles (none of the options fit). Nothing in the app has changed yet: it still plays the old computed sounds.
+**Waiting on the owner:** which hit; which start of a turn (not aggressive, something seen with something heard: wave of light, tap on the table, or sliding name plate; the mat has no turn banner today); and what they want for the game's end, and right or wrong in lessons and puzzles (none of the options fit). Nothing in the app has changed yet: it still plays the old computed sounds.
 
 ## The mat after a hit (2026-12-30, on `claude/mat-after-hit`)
 
