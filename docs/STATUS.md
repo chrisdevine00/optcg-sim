@@ -21,6 +21,12 @@
 - [ ] A try on a real iPhone and iPad: home, starter decks, training, quick taps after a drag.
 - [x] Whether they like the home's motion (d1c2edaa): "Looks good" (2026-12-29).
 
+## New sound effects (2026-12-31, on `claude/real-sound-effects-eb7a31`)
+
+The owner asked for real recordings for real-life sounds and arcade battle sounds for the rest, with options. Three battle sets (arcade fighter, war drums, steel and storm), two card sets and two dice sets are made from CC0 recordings (`docs/research/sound-sources.md`, `scripts/sound/`). They are on a private listening page: https://claude.ai/artifact/2LBDHtNFnzp1MwW8EV4AEm
+
+**Waiting on the owner:** which set, or which sound for each moment. Nothing in the app has changed yet: it still plays the old computed sounds.
+
 ## The mat after a hit (2026-12-30, on `claude/mat-after-hit`)
 
 A hit taken while a card's details were open dropped the game from the mat to the side panel in Safari's engine (the owner's report). Fixed; DECISIONS 2026-12-30.
