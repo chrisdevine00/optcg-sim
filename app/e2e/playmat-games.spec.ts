@@ -7,7 +7,15 @@ import { expect, test, type Page } from '@playwright/test';
 import { nextDecision, serveArt } from './game-support.ts';
 import { settledBox } from './support/drag.ts';
 import { press, spotOn } from './support/finger.ts';
-import { box, hit, inside, matGame, openMat, SCREENS } from './support/mat.ts';
+import {
+  box,
+  hit,
+  inside,
+  matGame,
+  openMat,
+  SCREENS,
+  takeHitsWhileReading,
+} from './support/mat.ts';
 
 const LATE = 'scenario=late&seed=7&speed=4';
 const FILLER = 'ST05-007';
@@ -260,4 +268,21 @@ test('Watch: the bar plays, stops and steps, and the reasons open over the mat',
     await bar.locator('#pause-btn').click();
     await expect(bar.locator('#play-btn')).toBeVisible();
   }
+});
+
+test('a hit while a card is being read leaves the game on the mat', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => {
+    window.localStorage.setItem('optcg.playmat.v1', 'on');
+    // As in Safari: a card on the shaking board is somewhere else each time it is measured, also
+    // within one step of the page. (Chromium holds it still there; ipad-smoke.spec.ts has WebKit.)
+    const real = Element.prototype.getBoundingClientRect;
+    let n = 0;
+    Element.prototype.getBoundingClientRect = function () {
+      const r = real.call(this);
+      const shakes = this.matches('.mc') && this.closest('[data-hit]');
+      return shakes ? new DOMRect(r.x + (++n % 7), r.y, r.width, r.height) : r;
+    };
+  });
+  await takeHitsWhileReading(page);
 });

@@ -52,7 +52,7 @@ import {
   useCloseCorner,
   useInputKind,
   useInsetProbe,
-  usePreviewClears,
+  useCardPlace,
   useSafeInsets,
 } from '../mat/viewport.ts';
 import { usePlaymatMode } from '../../art/playmatMode.ts';
@@ -2554,12 +2554,12 @@ export function Game({
   // The preview's one place is in the rail, never over the board (layout.ts `dock`). `h` is the most
   // it may take; it is as tall as the card's text needs up to that (rail/stack.ts). With no rail it
   // is over the opponent's side, at the end away from its card.
-  const clears = usePreviewClears(boardEl, matOn ? shown : null);
+  const cardAt = useCardPlace(boardEl, matOn ? shown : null);
   const dockRect = !shown
     ? null
     : stack
       ? { ...L.dock, h: stack.detailsMax }
-      : Mat!.matDock(L.mat!, clears.card, { drawer: drawer?.open, long: isLong(g, shown) });
+      : Mat!.matDock(L.mat!, cardAt, { drawer: drawer?.open, long: isLong(g, shown) });
 
   // WCAG 1.4.13 hoverable (M10 W5-1): a hover preview stays open while the pointer is inside its box, so
   // the pointer can travel from the card onto it: while it comes nearer, nothing closes the preview or
