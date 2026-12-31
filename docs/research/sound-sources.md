@@ -188,3 +188,21 @@ In github.com/lavenderdotpet/CC0-Public-Domain-Sounds:
 - `Membranophones/Struck Membranophones/Tom 2/Mallet/TomL_HitM_v4_rr2_Mid.wav` (542 KB)
 - `Membranophones/Struck Membranophones/Tom 2/Mallet/TomL_RollM_v1_rr1_Mid.wav` (1751 KB)
 - `Membranophones/Struck Membranophones/Tom 2/Mallet/TomL_RollM_v2_rr1_Mid.wav` (1591 KB)
+
+## Third list: a crowd for the end of a game (Wikimedia Commons)
+
+The owner asked for an audience cheer for a win and something else for a loss (2026-12-31). Commons’ robots.txt allows its file pages and its audio. License read on each file’s own page. Waiting for the owner’s yes; nothing downloaded.
+
+| File on Commons | By | License | Size | For |
+| --- | --- | --- | --- | --- |
+| `Clapping hurray.ogg` | starlite (pdsounds.org) | public domain | 223 KB | win |
+| `Applause ii.ogg` | thore (pdsounds.org) | public domain | 334 KB | win |
+| `Slow starting applause.ogg` | stephan (pdsounds.org) | public domain | 1.35 MB | win |
+| `Fireworks end of act applause.ogg` | stephan (pdsounds.org) | public domain | 1.37 MB | win |
+| `Sound Effects - Applause after a concert.ogg` | Amada44 | CC0 1.0 | 1.71 MB | win |
+| `277021 sandermotions applause-2.wav` | Sandermotions (Freesound) | CC0 1.0 | 1.16 MB | win |
+| `Wielerstadion Amsterdam, afkeurende reacties bij een wielerwedstrijd - SoundCloud - Beeld en Geluid.ogg` | Beeld en Geluid | **CC BY-SA 3.0** | 7.77 MB | loss |
+| `Four sighs.ogg` | ezwa (pdsounds.org) | public domain | 287 KB | loss |
+| `Three sighs.ogg` | ezwa (pdsounds.org) | public domain | 170 KB | loss |
+
+The stadium recording is the only one that is not public domain: a sound made from it needs a credit with the license, and that sound file itself stays CC BY-SA 3.0. The app’s code and the other sounds are not affected.
