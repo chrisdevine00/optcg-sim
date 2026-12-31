@@ -28,8 +28,11 @@ The owner plays in a browser on their Mac and reports oddities here.
 | Report | State |
 | --- | --- |
 | After a game's end, looking at cards on the mat's last board shook it again, each time | Live (2026-12-31, pull request 37) |
+| The changed power on an opponent's rested card (9000 on Luffy ST30-012) read the opposite way to its print | Fixed on the branch, not live |
 
 **The shake after the end:** `mat/hits.ts` showed the last hit whenever the game *was* over, and the board is drawn again each time a card is looked at. It now shows as the game ends, once. The side panel's board (`Fx.tsx`) was right already. A test plays a won and a lost game to the end and looks at three cards; it fails without the fix, and passes in Chromium and WebKit.
+
+**The turned badge:** the numbers added to an opponent's card are turned round to read level, and on a rested card that left them against its print. There they now read as the print does, like on your own rested cards. The rule is one for all three marks (changed power, changed cost, gained keyword). A test measures the angle of the power on both sides, standing and rested.
 
 ## The mat after a hit (2026-12-30, on `claude/mat-after-hit`)
 
