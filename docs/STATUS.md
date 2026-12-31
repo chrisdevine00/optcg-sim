@@ -36,7 +36,7 @@ The owner plays in a browser on their Mac and reports oddities here.
 
 ## A card lost to fast typing in the deck builder (2026-12-31, on `claude/lucid-zhukovsky-e862f1`)
 
-Down and + pressed right after a search could put the + in the search box and add no card. Fixed: Down now goes to the new results at once (DECISIONS 2026-12-31). On its branch, not pushed: waits on the owner.
+Down and + pressed right after a search could put the + in the search box and add no card. Fixed: Down now goes to the new results at once (DECISIONS 2026-12-31). Pull request open (owner, 2026-12-31); not live.
 
 **Checked:** the test that failed 8 of 16 runs passes 32 of 32, unchanged; a new test with no time between the keys fails without the fix (4 of 4) and passes 32 of 32; the deck specs at 720p and 1080p (52 passed with one review spec, 12 skipped by design); types, lint and `npm test` (60,355).
 
