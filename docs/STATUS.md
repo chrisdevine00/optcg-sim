@@ -25,9 +25,13 @@
 
 The owner asked for real recordings for real-life sounds and arcade battle sounds for the rest, with options. Three battle sets (arcade fighter, war drums, steel and storm), two card sets and two dice sets are made from CC0 recordings (`docs/research/sound-sources.md`, `scripts/sound/`). They are on a private listening page: https://claude.ai/artifact/2LBDHtNFnzp1MwW8EV4AEm
 
-**Chosen (2026-12-31):** Fighter for attack, counter, K.O., card effect and Trigger; Drums for the Blocker; Table for all cards and dice; no announcer. A hit on a Leader sounds the same for either side and is a slash or swish, never a thud or an explosion: six options are on the page.
+**Chosen (2026-12-31):** Fighter for attack, counter, K.O., card effect and Trigger; Drums for the Blocker; Table for all cards and dice; no announcer. A hit on a Leader sounds the same for either side and is never a thud or an explosion.
 
-**Waiting on the owner:** which hit; which start of a turn (not aggressive, something seen with something heard: wave of light, tap on the table, or sliding name plate; the mat has no turn banner today); and what they want for the game's end, and right or wrong in lessons and puzzles (none of the options fit). Nothing in the app has changed yet: it still plays the old computed sounds.
+**Turn starts (owner, 2026-12-31):** a sliding name plate with one sound for either side. The mat has no turn banner today. Three plate styles in the game's own lettering and five sounds are on the page.
+
+**Hits, round two:** the slashes sounded clunky and not joined to the attack. Five punches and one reworked slash replace them, each swing running straight into the blow, with an attack that has no punch of its own.
+
+**Waiting on the owner:** which hit, which attack, which plate and turn sound; and what they want for the game's end, and right or wrong in lessons and puzzles. Nothing in the app has changed yet: it still plays the old computed sounds.
 
 ## The mat after a hit (2026-12-30, on `claude/mat-after-hit`)
 

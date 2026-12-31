@@ -5,7 +5,7 @@
  */
 import fs from 'node:fs';
 import { SR, load, db, peak, loudest, lead, clip, bands } from './dsp.mjs';
-import { REAL, DICE, BATTLE, HIT, TURN, VOICE, LOUD } from './recipes.mjs';
+import { REAL, DICE, BATTLE, HIT, PLATE, PUNCH, AIR, VOICE, LOUD } from './recipes.mjs';
 const S = process.argv[2],
   O = S + '/build/out';
 fs.rmSync(O, { recursive: true, force: true });
@@ -116,8 +116,35 @@ function room(x, [t, wet]) {
 }
 const weigh = (x) => loudest(biquad(x, 'hp', 180)); // roughly what a phone or tablet speaker gives back
 const CEIL = 0.93;
+/** Where a sound is loudest, in seconds (over 15 ms). */
+function loudAt(x) {
+  const n = Math.round(0.015 * SR);
+  let e = 0,
+    m = 0,
+    at = 0;
+  for (let i = 0; i < x.length; i++) {
+    e += x[i] * x[i] - (i >= n ? x[i - n] * x[i - n] : 0);
+    if (e > m) {
+      m = e;
+      at = i - n / 2;
+    }
+  }
+  return Math.max(0, at) / SR;
+}
 function make(cue, t) {
-  const ls = t.L.map((l) => [Math.round((l[1].at ?? 0) * SR), layer(l)]);
+  const ls = t.L.map((l) => {
+    let x = layer(l);
+    let a = Math.round((l[1].at ?? 0) * SR);
+    // `on`: the loudest moment of this layer falls at that time, so a swish leads right into a blow.
+    if (l[1].on !== undefined) {
+      a = Math.round((l[1].on - loudAt(x)) * SR);
+      if (a < 0) {
+        x = fade(x.slice(-a), Math.min(l[1].in ?? 0.002, l[1].on), 0);
+        a = 0;
+      }
+    }
+    return [a, x];
+  });
   let n = Math.max(...ls.map(([a, x]) => a + x.length)),
     x = new Float32Array(n);
   for (const [a, y] of ls) for (let i = 0; i < y.length; i++) x[a + i] += y[i];
@@ -129,7 +156,7 @@ function make(cue, t) {
   }
   if (t.room) x = room(x, t.room);
   x = biquad(x, 'hp', 35);
-  const s = Math.max(0, Math.round((lead(x, 0.03) - 0.003) * SR));
+  const s = t.whole ? 0 : Math.max(0, Math.round((lead(x, 0.03) - 0.003) * SR));
   x = x.slice(s, s + Math.round((t.len ?? 9) * SR));
   // level: half full-range, half small-speaker loudness; then a soft ceiling
   const want = LOUD[cue] ?? -14,
@@ -181,7 +208,9 @@ const all = {
   ...Object.fromEntries(Object.entries(DICE).map(([k, v]) => ['d-' + k, v])),
   ...Object.fromEntries(Object.entries(BATTLE).map(([k, v]) => ['b-' + k, v])),
   'h-hit': HIT,
-  't-turn': TURN,
+  't-turn': PLATE,
+  'p-hit': PUNCH,
+  'b-air': { attack: AIR },
   'v-voice': Object.fromEntries(
     Object.entries(VOICE).map(([k, f]) => [k, [{ L: [[f, { trim: 1 }]], len: 1.6, out: 0.1 }]]),
   ),
@@ -192,7 +221,13 @@ for (const [set, cues] of Object.entries(all))
       let x;
       try {
         x = make(
-          set === 'v-voice' ? 'v' : set === 'h-hit' ? 'hit' : set === 't-turn' ? 'turn' : cue,
+          set === 'v-voice'
+            ? 'v'
+            : set === 'h-hit' || set === 'p-hit'
+              ? 'hit'
+              : set === 't-turn'
+                ? 'turn'
+                : cue,
           t,
         );
       } catch (e) {

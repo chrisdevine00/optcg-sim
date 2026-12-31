@@ -42,7 +42,7 @@ export const LOUD = {
   diceSettle: -22,
   attack: -18,
   hit: -15,
-  turn: -23,
+  turn: -20,
   hitThem: -13.5,
   hitMe: -13,
   block: -15,
@@ -873,71 +873,189 @@ export const HIT = {
     room: [0.5, -18],
   })),
 };
-/** The start of a turn (owner, 2026-12-31): nothing aggressive, and it goes with something seen. */
-const soft = { len: 1.1, out: 0.6 };
-export const TURN = {
-  // Air moving toward you, or away
-  waveMine: [
+/**
+ * Hits, second round (owner, 2026-12-31): punches that land, not swords; the swish must run into the
+ * blow (`on`) and start softly. Still no boom: the bodies are cut at 120 Hz or more.
+ */
+const rush = (n, on, o = {}) =>
+  T(W(n), { on, in: 0.09, out: 0.05, dur: on / (o.rate ?? 1) + 0.12, hp: 200, ...o });
+/** A swing that swells: a swish played backward rises for its whole length and stops at the blow. */
+const swing = (n, on, o = {}) =>
+  T(W(n), { rev: 1, on, dur: on + 0.05, in: on * 0.6, out: 0.03, hp: 200, ...o });
+const fist = (n, on, o = {}) => T(I(`Punch_${n}`), { on, hp: 130, ...o });
+const smack = (on, o = {}) => T(R('chop'), { on, hp: 500, ...o });
+const glove = (n, on, o = {}) => T(R('bookPlace' + n), { on, hp: 250, ...o });
+const crisp = (n, on, o = {}) => T(C('cardPlace' + n), { on, hp: 1800, ...o });
+export const PUNCH = {
+  // Straight to the contact: sharp and dry
+  jab: three((i) => ({
+    L: [
+      fist(`medium_00${i}`, 0.03, { rate: 1.1 }),
+      smack(0.028, { g: -1, rate: [1.1, 1.2, 1][i] }),
+      glove(i + 1, 0.03, { g: -3, rate: 1.15 }),
+      crisp(2 + i, 0.028, { g: -8 }),
+    ],
+    drive: 2,
+    len: 0.4,
+    out: 0.15,
+    room: [0.35, -21],
+  })),
+  // The film punch: the swish swells and is cut off by the blow
+  film: three((i) => ({
+    L: [
+      swing(['Swish 2', 'Swish 6', 'Swish 1'][i], 0.155, { g: -2 }),
+      swing('Classic Swish 1', 0.15, { rate: [0.9, 0.8, 1][i], g: -5 }),
+      fist(`medium_00${i + 1}`, 0.17, { g: 1 }),
+      fist(`heavy_00${i}`, 0.17, { g: -3, hp: 160 }),
+      smack(0.168, { g: 0 }),
+      glove(i + 1, 0.17, { g: -2 }),
+    ],
+    drive: 2.5,
+    len: 0.6,
+    out: 0.25,
+    room: [0.5, -19],
+  })),
+  // A big hook: more weight and a longer swing
+  hook: three((i) => ({
+    L: [
+      swing(['Swish 3', 'Swish 2', 'Swish 3'][i], 0.235, { rate: [0.75, 0.8, 0.7][i], g: -1 }),
+      fist(`heavy_00${i + 1}`, 0.25, { g: 0, hp: 120, rate: 0.95 }),
+      fist(`medium_00${i + 2}`, 0.25, { g: 0, rate: 0.85 }),
+      smack(0.248, { g: -1, rate: 0.8, hp: 350 }),
+      glove(i + 1, 0.25, { g: -2, rate: 0.8 }),
+    ],
+    drive: 3,
+    len: 0.8,
+    out: 0.35,
+    room: [0.7, -18],
+  })),
+  // Two fast ones, the second the harder
+  oneTwo: three((i) => ({
+    L: [
+      fist(`medium_00${i}`, 0.03, { g: -4, rate: 1.2 }),
+      smack(0.028, { g: -5, rate: 1.25 }),
+      swing('Swish 1', 0.155, { rate: 1.1, g: -4, dur: 0.14, in: 0.05 }),
+      fist(`medium_00${i + 2}`, 0.17, { g: 1 }),
+      smack(0.168, { g: 0 }),
+      glove(3 - i, 0.17, { g: -1 }),
+    ],
+    drive: 2.5,
+    len: 0.6,
+    out: 0.25,
+    room: [0.45, -20],
+  })),
+  // The film punch with a gritty crunch in it
+  crunch: three((i) => ({
+    L: [
+      swing(['Swish 6', 'Swish 1', 'Swish 2'][i], 0.135, { g: -2 }),
+      fist(`medium_00${i}`, 0.15, { g: 1 }),
+      smack(0.148, { g: -2 }),
+      T(`kenney/kenney_impactsounds__Audio__footstep_snow_00${i}`, { on: 0.17, g: -2, rate: 1.3 }),
+      T(I(`Plank_medium_00${i + 1}`), { on: 0.15, hp: 250, g: -4, rate: 1.2 }),
+    ],
+    drive: 2.5,
+    len: 0.55,
+    out: 0.2,
+    room: [0.4, -20],
+  })),
+  // The sword again, put right: one swing that runs into the cut
+  slash: three((i) => ({
+    L: [
+      rush(['Swish 2', 'Swish 6', 'Swish 1'][i], 0.13, { rate: 0.9, g: -2, in: 0.11 }),
+      T(R(i % 2 ? 'knifeSlice2' : 'knifeSlice'), {
+        on: 0.18,
+        hp: 300,
+        in: 0.05,
+        rate: [0.95, 0.9, 1.05][i],
+      }),
+      smack(0.17, { g: -7 }),
+    ],
+    len: 0.7,
+    out: 0.25,
+    room: [0.5, -19],
+  })),
+};
+/** The attack without its punch, so that the hit is the only blow. */
+export const AIR = three((i) => ({
+  L: [
+    rush(['Swish 1', 'Swish 2', 'Swish 6'][i], 0.12, {
+      rate: [1.05, 0.95, 1][i],
+      dur: 0.4,
+      out: 0.2,
+    }),
+    rush('Slash', 0.13, { g: -3, dur: 0.3, out: 0.15 }),
+  ],
+  len: 0.45,
+  out: 0.15,
+  room: [0.4, -20],
+}));
+/**
+ * The turn's name plate (owner, 2026-12-31): one sound for either side, not aggressive. The plate
+ * is there at 0.15 s and leaves at 0.97 s; `whole` keeps the quiet start, so the sounds keep that time.
+ */
+const STOP = 0.15;
+export const PLATE = {
+  // Air only: the plate rushes in and eases to a stop
+  whoosh: [1, 2].map((i) => ({
+    L: [
+      swing(i > 1 ? 'Swish 6' : 'Swish 2', STOP, { rate: 0.8 }),
+      T(W(i > 1 ? 'Swish 2' : 'Swish 3'), { on: STOP, in: 0.02, hp: 200, rate: 0.8, g: -5 }),
+    ],
+    whole: true,
+    len: 0.8,
+    out: 0.35,
+    room: [0.6, -18],
+  })),
+  // The same rush, and a card snapped down as it stops
+  snap: [1, 2].map((i) => ({
+    L: [
+      swing(i > 1 ? 'Swish 6' : 'Swish 2', STOP, { rate: 0.9, g: -3 }),
+      T(C('cardPlace' + (i + 1)), { on: STOP, hp: 250, g: 1 }),
+      T(I('Wood_light_000'), { on: STOP, g: -8, rate: 1.1 }),
+    ],
+    whole: true,
+    len: 0.55,
+    out: 0.2,
+    room: [0.4, -20],
+  })),
+  // In and out: a second, lighter pass as the plate leaves
+  inOut: [
     {
       L: [
-        air('Twirl Smol 3', { from: 0.1, trim: 0, dur: 0.7, in: 0.25, out: 0.4, rate: 0.9 }),
-        T(CM, { from: 0.3, dur: 1, in: 0.4, out: 0.6, hp: 3500, g: -14 }),
+        swing('Swish 2', STOP, { rate: 0.9 }),
+        T(W('Swish 6'), { on: 1.03, in: 0.06, hp: 250, rate: 0.95, g: -5 }),
       ],
-      ...soft,
-      room: [1, -14],
+      whole: true,
+      len: 1.4,
+      out: 0.3,
+      room: [0.5, -19],
     },
   ],
-  waveTheirs: [
+  // A soft cymbal swell that opens as the plate stops
+  shine: [
     {
       L: [
-        air('Twirl Smol 3', {
-          from: 0.1,
-          trim: 0,
-          dur: 0.75,
-          in: 0.2,
-          out: 0.45,
-          rate: 0.6,
-          lp: 1600,
-        }),
+        T(CM, { rev: 1, on: STOP, dur: STOP, in: 0.18, out: 0.02, hp: 900, g: -3 }),
+        swing('Swish 2', STOP, { g: -5 }),
+        T(CM, { at: STOP, from: 0.05, dur: 0.9, in: 0.01, out: 0.8, hp: 1500, g: -8 }),
       ],
-      ...soft,
-      room: [1, -14],
+      whole: true,
+      len: 1.1,
+      out: 0.5,
+      room: [0.8, -18],
     },
   ],
-  // A player's knuckles on the table: "go ahead"
-  tapMine: [
+  // A hand of cards fanned open, closed with a tap
+  fan: [
     {
       L: [
-        T(I('Wood_light_000'), { rate: 0.8 }),
-        T(I('Wood_light_002'), { at: 0.15, rate: 0.95, g: 1 }),
-        T(C('cardSlide7'), { at: 0.24, trim: 1, g: -7 }),
+        T(C('cardFan2'), { from: 0.95, dur: 0.17, in: 0.05, out: 0.03, hp: 250 }),
+        T(C('cardPlace4'), { on: 0.17, hp: 250, g: 0 }),
       ],
-      len: 0.7,
-      out: 0.25,
-      room: [0.4, -20],
-    },
-  ],
-  tapTheirs: [
-    { L: [T(I('Wood_light_003'), { rate: 0.62 })], len: 0.5, out: 0.2, room: [0.4, -18] },
-  ],
-  // A plate slid across the table, with a faint shimmer when it is yours
-  plateMine: [
-    {
-      L: [
-        T(C('cardSlide8'), { trim: 1, rate: 0.9 }),
-        T(CM, { at: 0.12, from: 0.4, dur: 1.1, in: 0.12, out: 0.9, hp: 2500, g: -9 }),
-      ],
-      len: 1.2,
-      out: 0.7,
-      room: [0.8, -17],
-    },
-  ],
-  plateTheirs: [
-    {
-      L: [T(C('cardSlide8'), { trim: 1, rate: 0.72, lp: 3000 })],
+      whole: true,
       len: 0.6,
-      out: 0.25,
-      room: [0.5, -18],
+      out: 0.2,
+      room: [0.4, -20],
     },
   ],
 };
