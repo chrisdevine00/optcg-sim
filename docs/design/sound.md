@@ -35,7 +35,7 @@ Added at the owner's request, 2026-12-27; since 2026-12-31 they are recordings, 
 | `turn` | a turn starts, either player’s | a swish in, a lighter one out | 1 | 1.3 s |
 | `win` | the game is won | a big crowd cheers | 1 | 3.2 s |
 | `loss` | the game is lost | a stadium crowd jeers | 1 | 2.6 s |
-| `step` | a lesson step done, a drill or puzzle right | a door bell, one stroke | 1 | 0.6 s |
+| `step` | a lesson step done, a drill or puzzle right | a door bell that stays bright | 1 | 0.9 s |
 | `notYet` | a step missed, a drill or puzzle wrong | a buzzer | 1 | 0.6 s |
 
 No sound of its own: resting to attack, to block or to pay (the attack, block or card is heard), a failed attack, passing, DON!! placed at the start of a turn, the effect of a Counter or a [Trigger] (already heard), who won the dice roll, and opening packs. A lost lesson or puzzle plays `notYet`, not `loss`.

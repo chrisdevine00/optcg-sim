@@ -31,7 +31,7 @@ The owner asked for real recordings for real-life sounds and arcade battle sound
 
 **Last picks (2026-12-31):** Crunch for a hit, Big crowd for a win, Stadium jeers for a loss (CC BY-SA 3.0, credited on the About page). For right and wrong the owner asked for "a ding" and "a buzzer": four of each are on the page.
 
-**Built:** all 23 sounds are in the game (`docs/design/sound.md`), the dice, the shuffle and the deal too, and the turn's name plate is on the mat. The ding (`e-step.bell`) and the buzzer (`e-notYet.buzz`) are placeholders until the owner picks; to change one, edit `CHOSEN` in `scripts/sound/ship.mjs`.
+**Built:** all 23 sounds are in the game (`docs/design/sound.md`), the dice, the shuffle and the deal too, and the turn's name plate is on the mat. The owner then picked the bell and the flat buzzer, with one change to the bell: "it gets lower too quickly. it should remain bright." Its high ring died in a tenth of a second and left a low hum; now a glockenspiel tuned to that ring goes on in its place (`e-step.brightFull`). To change a sound, edit `CHOSEN` in `scripts/sound/ship.mjs`.
 
 **Checked:** types, lint, contrast and sizes (Play 222.7 KB of 227); the app's unit tests; at 720p, the browser tests of sound, the mat, the dice, effects, privacy, updates, settings, the tutorial, training and the accessibility audit. New tests cover the files, the dice's sounds, offline, and the plate with full and reduced motion.
 
@@ -40,7 +40,7 @@ The owner asked for real recordings for real-life sounds and arcade battle sound
 **Not checked:** how it sounds (the owner's ears decide); a real iPad or iPhone; the engine's, AI's and server's own tests, whose code did not change; the rest of the browser tests.
 
 **Open:**
-- [ ] The owner's pick of a ding and a buzzer.
+- [ ] The owner's ears on the brighter bell.
 - [ ] The owner's yes to push and open a pull request.
 
 ## Bug hunt (from 2026-12-31, on `claude/bug-hunt-78236e`)

@@ -1062,6 +1062,19 @@ export const PLATE = {
 
 /** The end of a game, and right or wrong in lessons (owner, 2026-12-31): no thuds or booms. */
 const crash = (at, o = {}) => T(CF, { at, trim: 1, dur: 2, out: 1.7, hp: 300, ...o });
+/**
+ * The door bell's high ring, 3951.5 Hz, dies in a tenth of a second and leaves a hum at 743 Hz. Here
+ * the hum is thinned, and real glockenspiel bars tuned to the ring go on in its place: one at the same
+ * pitch, softly again as the first dies, and one an octave below. (The file named C7 sounds at
+ * 4243.5 Hz and C6 at 2111 Hz, as measured.)
+ */
+const AGAIN = 395 / 3951.5 + 0.05 / 0.9312; // whole waves later, or the two would cancel out
+const ring = (low) => [
+  T('quiz/doorbell', { from: 0.31, dur: 0.35, in: 0.004, out: 0.28, hp: 2200 }),
+  T('quiz/glockC7', { trim: 1, dur: 1.1, out: 0.6, rate: 0.9312, g: -1 }),
+  T('quiz/glockC7', { at: AGAIN, from: 0.05, dur: 0.95, in: 0.12, out: 0.6, rate: 0.9312, g: -10 }),
+  T('quiz/glockC6', { trim: 1, dur: 1.15, out: 0.6, rate: 0.9359, g: low }),
+];
 export const ENDS = {
   win: {
     // A room full of friends: one group cheer laid over itself a little higher and lower, with claps
@@ -1237,6 +1250,10 @@ export const ENDS = {
         room: [0.6, -20],
       },
     ],
+    // The same stroke kept bright (owner: "it gets lower too quickly"): see `ring`
+    bright: [{ L: ring(-7), len: 1.15, out: 0.5, room: [0.6, -20] }],
+    // With more of the octave below: as bright, less thin
+    brightFull: [{ L: ring(0), len: 1.15, out: 0.5, room: [0.6, -20] }],
     // One bright note on a glockenspiel
     ting: [
       {

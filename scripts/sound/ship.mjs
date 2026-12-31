@@ -29,7 +29,7 @@ const CHOSEN = {
   turn: 't-turn.inOut',
   win: 'e-win.crowd',
   loss: 'e-loss.stadium',
-  step: 'e-step.bell',
+  step: 'e-step.brightFull',
   notYet: 'e-notYet.buzz',
 };
 const made = path.join(process.argv[2], 'build/out');

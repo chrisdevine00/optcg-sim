@@ -82,7 +82,7 @@ Terms: Used without a license, in an unofficial, non-commercial fan tool, by the
 
 https://github.com/chrisdevine00/optcg-sim/blob/main/docs/research/sound-sources.md
 
-The recordings the sound effects are cut and mixed from: cards, dice and impacts by Kenney, swishes by Ben Burnes (Abstraction), drums and cymbals from the Versilian Community Sample Library, crowds by stephan (pdsounds.org) and Amada44, a door bell by Amada44 and a buzzer by David Pride. The page linked here lists each one.
+The recordings the sound effects are cut and mixed from: cards, dice and impacts by Kenney, swishes by Ben Burnes (Abstraction), drums, cymbals and a glockenspiel from the Versilian Community Sample Library, crowds by stephan (pdsounds.org) and Amada44, a door bell by Amada44 and a buzzer by David Pride. The page linked here lists each one.
 
 Terms: All are in the public domain or under CC0 1.0, which asks for no credit.
 

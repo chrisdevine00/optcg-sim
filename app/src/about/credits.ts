@@ -120,7 +120,7 @@ export const CREDITS: readonly Credit[] = [
     id: 'sounds',
     name: 'Sound effects: Kenney, Ben Burnes, VCSL and others',
     url: 'https://github.com/chrisdevine00/optcg-sim/blob/main/docs/research/sound-sources.md',
-    role: 'The recordings the sound effects are cut and mixed from: cards, dice and impacts by Kenney, swishes by Ben Burnes (Abstraction), drums and cymbals from the Versilian Community Sample Library, crowds by stephan (pdsounds.org) and Amada44, a door bell by Amada44 and a buzzer by David Pride. The page linked here lists each one.',
+    role: 'The recordings the sound effects are cut and mixed from: cards, dice and impacts by Kenney, swishes by Ben Burnes (Abstraction), drums, cymbals and a glockenspiel from the Versilian Community Sample Library, crowds by stephan (pdsounds.org) and Amada44, a door bell by Amada44 and a buzzer by David Pride. The page linked here lists each one.',
     terms: 'All are in the public domain or under CC0 1.0, which asks for no credit.',
     hosts: [],
   },
