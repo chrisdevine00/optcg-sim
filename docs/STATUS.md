@@ -25,7 +25,9 @@
 
 The owner asked for real recordings for real-life sounds and arcade battle sounds for the rest, with options. Three battle sets (arcade fighter, war drums, steel and storm), two card sets and two dice sets are made from CC0 recordings (`docs/research/sound-sources.md`, `scripts/sound/`). They are on a private listening page: https://claude.ai/artifact/2LBDHtNFnzp1MwW8EV4AEm
 
-**Waiting on the owner:** which set, or which sound for each moment. Nothing in the app has changed yet: it still plays the old computed sounds.
+**Chosen (2026-12-31):** Fighter for attack, counter, K.O., card effect and Trigger; Drums for the Blocker; Table for all cards and dice; no announcer. A hit on a Leader sounds the same for either side and is a slash or swish, never a thud or an explosion: six options are on the page.
+
+**Waiting on the owner:** which hit, and what they want for turn starts, the game's end, and right or wrong in lessons and puzzles (none of the options fit). Nothing in the app has changed yet: it still plays the old computed sounds.
 
 ## The mat after a hit (2026-12-30, on `claude/mat-after-hit`)
 

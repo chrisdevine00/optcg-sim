@@ -5,7 +5,7 @@
  */
 import fs from 'node:fs';
 import { SR, load, db, peak, loudest, lead, clip, bands } from './dsp.mjs';
-import { REAL, DICE, BATTLE, VOICE, LOUD } from './recipes.mjs';
+import { REAL, DICE, BATTLE, HIT, VOICE, LOUD } from './recipes.mjs';
 const S = process.argv[2],
   O = S + '/build/out';
 fs.rmSync(O, { recursive: true, force: true });
@@ -146,7 +146,7 @@ function make(cue, t) {
     return o;
   };
   let g = 1;
-  for (let k = 0; k < 5; k++) {
+  for (let k = 0; k < 12; k++) {
     x = at(g);
     const off = want - (db(loudest(x)) + db(weigh(x))) / 2;
     if (Math.abs(off) < 0.2) break;
@@ -180,6 +180,7 @@ const all = {
   ...Object.fromEntries(Object.entries(REAL).map(([k, v]) => ['c-' + k, v])),
   ...Object.fromEntries(Object.entries(DICE).map(([k, v]) => ['d-' + k, v])),
   ...Object.fromEntries(Object.entries(BATTLE).map(([k, v]) => ['b-' + k, v])),
+  'h-hit': HIT,
   'v-voice': Object.fromEntries(
     Object.entries(VOICE).map(([k, f]) => [k, [{ L: [[f, { trim: 1 }]], len: 1.6, out: 0.1 }]]),
   ),
@@ -189,7 +190,7 @@ for (const [set, cues] of Object.entries(all))
     takes.forEach((t, i) => {
       let x;
       try {
-        x = make(set === 'v-voice' ? 'v' : cue, t);
+        x = make(set === 'v-voice' ? 'v' : set === 'h-hit' ? 'hit' : cue, t);
       } catch (e) {
         console.log('BAD', set, cue, i, e.message);
         return;

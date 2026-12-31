@@ -41,6 +41,7 @@ export const LOUD = {
   diceHit: -19,
   diceSettle: -22,
   attack: -18,
+  hit: -15,
   hitThem: -13.5,
   hitMe: -13,
   block: -15,
@@ -782,3 +783,92 @@ export const TODAY = [
   'step',
   'notYet',
 ];
+/**
+ * A hit on either Leader (owner, 2026-12-31): slashes and swishes only, no thud and no explosion, and
+ * the same whoever is hit. Everything is cut below 180 Hz or higher, so that no low body is left.
+ */
+const cut = (n, o) => T(R('knifeSlice' + (n > 1 ? 2 : '')), { trim: 1, hp: 250, ...o });
+const air = (n, o) => T(W(n), { trim: 1, hp: 180, ...o });
+export const HIT = {
+  // One fast cut
+  clean: three((i) => ({
+    L: [
+      air(['Swish 1', 'Swish 6', 'Classic Swish 2'][i], { rate: [1.25, 1.35, 1.2][i], g: -2 }),
+      cut(1 + (i % 2), { at: 0.06, rate: [1, 0.95, 1.08][i] }),
+    ],
+    len: 0.75,
+    out: 0.15,
+    room: [0.4, -20],
+  })),
+  // A big sword: slower and deeper
+  heavy: three((i) => ({
+    L: [
+      air(['Swish 2', 'Swish 3', 'Swish 2'][i], { rate: [0.75, 0.8, 0.7][i] }),
+      cut(2 - (i % 2), { at: 0.12, rate: [0.62, 0.58, 0.66][i] }),
+      cut(1 + (i % 2), { at: 0.13, rate: 0.85, g: -6 }),
+    ],
+    drive: 2,
+    len: 0.85,
+    out: 0.35,
+    room: [0.8, -17],
+  })),
+  // Two cuts, one across the other
+  double: three((i) => ({
+    L: [
+      air('Slash', { rate: 1.1, g: -1 }),
+      cut(1, { at: 0.03, rate: [1.15, 1.2, 1.1][i], g: -3 }),
+      air(['Swish 1', 'Swish 6', 'Swish 4'][i], { at: 0.15, rate: 1.1, g: -1 }),
+      cut(2, { at: 0.19, rate: [0.88, 0.92, 0.84][i] }),
+    ],
+    len: 0.7,
+    out: 0.25,
+    room: [0.5, -19],
+  })),
+  // A cut that leaves the blade ringing
+  ring: three((i) => ({
+    L: [
+      air(['Swish 1', 'Swish 6', 'Swish 2'][i], { rate: 1.25, g: -3 }),
+      cut(1 + (i % 2), { at: 0.05, rate: 0.9 }),
+      T(K('Big Knife - Tap ' + (3 - (i % 2) * 2)), {
+        at: 0.07,
+        rate: [0.75, 0.8, 0.7][i],
+        hp: 500,
+        dur: 0.9,
+        out: 0.8,
+        g: -6,
+      }),
+    ],
+    len: 1,
+    out: 0.6,
+    room: [0.8, -18],
+  })),
+  // Air alone: a rush that ends in a crack
+  wind: three((i) => ({
+    L: [
+      air(['Combo 1', 'Swish 3', 'Twirl Smol 3'][i], {
+        trim: 0,
+        from: [0.12, 0, 0.1][i],
+        dur: 0.28,
+        in: 0.15,
+        rate: 1.2,
+        g: -4,
+      }),
+      air('Slash', { at: 0.2, rate: [1, 0.92, 1.08][i], g: 2 }),
+      air(['Swish 1', 'Swish 2', 'Swish 6'][i], { at: 0.2, rate: 1.5, g: 0 }),
+    ],
+    drive: 3,
+    len: 0.65,
+    out: 0.25,
+    room: [0.6, -17],
+  })),
+  // A flurry: three quick cuts, the last the strongest
+  flurry: [0, 1].map((i) => ({
+    L: [0, 0.09, 0.2].flatMap((at, k) => [
+      air(['Slash', 'Swish 4', 'Swish 1'][k], { at, rate: 1.3 - k * 0.12, g: k * 2 - 6 }),
+      cut(1 + ((k + i) % 2), { at: at + 0.03, rate: 1.3 - k * 0.17, g: k * 2.5 - 5 }),
+    ]),
+    len: 0.8,
+    out: 0.3,
+    room: [0.5, -18],
+  })),
+};
