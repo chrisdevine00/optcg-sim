@@ -162,6 +162,7 @@ here and released as patch versions.
 
 ### Fixed
 
+- After a game ends, looking at cards on the playmat no longer replays the last hit and its shake.
 - The End Phase follows the rule book's order: "at the end of this turn" effects now wait until every
   [End of Your Turn] effect, and anything it set off, has finished. A saved game
   still replays, unless this order changed what happened in it; then it opens read-only.
