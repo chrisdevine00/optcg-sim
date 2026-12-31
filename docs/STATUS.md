@@ -34,6 +34,14 @@ The owner plays in a browser on their Mac and reports oddities here.
 
 **The turned badge:** the numbers added to an opponent's card are turned round to read level, and on a rested card that left them against its print. There they now read as the print does, like on your own rested cards. The rule is one for all three marks (changed power, changed cost, gained keyword). A test measures the angle of the power on both sides, standing and rested.
 
+## A card lost to fast typing in the deck builder (2026-12-31, on `claude/lucid-zhukovsky-e862f1`)
+
+Down and + pressed right after a search could put the + in the search box and add no card. Fixed: Down now goes to the new results at once (DECISIONS 2026-12-31). On its branch, not pushed: waits on the owner.
+
+**Checked:** the test that failed 8 of 16 runs passes 32 of 32, unchanged; a new test with no time between the keys fails without the fix (4 of 4) and passes 32 of 32; the deck specs at 720p and 1080p (52 passed with one review spec, 12 skipped by design); types, lint and `npm test` (60,355).
+
+**Not checked:** Safari, and the rest of the browser tests (CI runs them).
+
 ## The mat after a hit (2026-12-30, on `claude/mat-after-hit`)
 
 A hit taken while a card's details were open dropped the game from the mat to the side panel in Safari's engine (the owner's report). Fixed; DECISIONS 2026-12-30.

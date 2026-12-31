@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-31 — Down in the deck builder's search draws its results within the key press
+
+- **Context:** a search, Down and + typed quickly sometimes added nothing. The letters are drawn first and their results a moment later, and Down waited for those results before it moved. A + in that moment went into the search box ("OP17-042+"), so the card was lost and the search found nothing. The browser test failed 8 of 16 runs; a fast typist could meet the same.
+- **Decision:** when results are still due, Down draws them at once (`flushSync` in `intoResults`, `Editor.tsx`) and moves to the first card in the same key press. Typing itself is as before: letters first, results after.
+- **Tests:** `decks-keyboard.spec.ts` sends the letters, Down and + with no moment in between; it fails every time without the fix. The test that failed by chance is unchanged.
+- **Rejected:** a wait in the test (it would hide a real fault); keeping the keys pressed in between and playing them back (more to go wrong); drawing the results with every letter (typing would be slower).
+
 ## 2026-12-30 — The preview on the mat goes by where a card lies, not where it is drawn
 
 - **Context:** the owner took a hit in playmat mode and the side panel came back, with the mode still On until it was turned off and on. In Safari's engine it happened at every hit taken while a card's details were open. The preview measured its card after every drawing and drew again if the card had moved. The hit shakes the board, and Safari moves it on between two looks within one step, so it never ended; React stopped it after 50 rounds and the mat counted as broken. Chromium holds the board still within a step, so no test saw it.

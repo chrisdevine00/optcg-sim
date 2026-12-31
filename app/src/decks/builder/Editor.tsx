@@ -14,6 +14,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { todayUtc, type Card } from '@optcg/cards';
 import { ArtChoiceContext, artworkIn, CardFace, useDefaultArts } from '../../art/index.ts';
 import { Icon } from '../../art/Icon.tsx';
@@ -118,8 +119,10 @@ export function Editor({ deck, cards }: { deck: SavedDeck; cards: Map<string, Ca
     () => groupByCost(deck.main, lookup).flatMap((g) => g.rows),
     [deck.main, lookup],
   );
-  // (The letters of a search are drawn before its results.)
-  const asked = useDeferredValue(f);
+  // The letters of a search are drawn before its results, unless Down has asked for these at once.
+  const [atOnce, setAtOnce] = useState<BuilderFilters | null>(null);
+  const later = useDeferredValue(f);
+  const asked = atOnce === f ? f : later;
   const results = useMemo(
     () => findCards(cards, asked, deck, leader),
     [cards, asked, leader, deck.format, deck.allowPreview], // eslint-disable-line react-hooks/exhaustive-deps
@@ -139,13 +142,14 @@ export function Editor({ deck, cards }: { deck: SavedDeck; cards: Map<string, Ca
     tiles()[i]?.focus();
   };
 
-  /** Down, pressed before the results of the last letters are drawn: into them once they are. */
-  const into = useRef(false);
-  useEffect(() => {
-    if (!into.current || asked !== f) return;
-    into.current = false;
-    gridRef.current?.querySelector<HTMLElement>('[data-tile="0"]')?.focus();
-  }, [asked, f]);
+  /**
+   * Down from the search box: to the results of what it says now. They are drawn within the key press,
+   * so that the next key, however soon, is the card's and not one more letter of the search.
+   */
+  const intoResults = () => {
+    if (asked !== f) flushSync(() => setAtOnce(f));
+    focusTile(activeTile);
+  };
 
   const add = (id: string) => {
     const c = cards.get(id);
@@ -416,16 +420,12 @@ export function Editor({ deck, cards }: { deck: SavedDeck; cards: Map<string, Ca
                 placeholder={leader ? 'Find a card' : 'Find a Leader'}
                 autoComplete="off"
                 value={f.query}
-                onChange={(e) => {
-                  into.current = false;
-                  change({ ...f, query: e.target.value });
-                }}
+                onChange={(e) => change({ ...f, query: e.target.value })}
                 onKeyDown={(e) => {
                   // Down goes from the search box straight to the results.
                   if (e.key !== 'ArrowDown') return;
                   e.preventDefault();
-                  if (asked !== f) into.current = true;
-                  else if (shownCards.length > 0) focusTile(activeTile);
+                  intoResults();
                 }}
               />
             </label>
