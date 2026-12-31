@@ -40,8 +40,9 @@ The owner asked for real recordings for real-life sounds and arcade battle sound
 **Not checked:** how it sounds (the owner's ears decide); a real iPad or iPhone; the engine's, AI's and server's own tests, whose code did not change; the rest of the browser tests.
 
 **Open:**
-- [ ] The owner's ears on the brighter bell.
-- [ ] The owner's yes to push and open a pull request.
+- [x] The brighter bell, and a pull request: "Yes, open it" (2026-12-31).
+- [ ] The owner's yes to merge.
+- [ ] A listen on a real iPad and iPhone.
 
 ## Bug hunt (from 2026-12-31, on `claude/bug-hunt-78236e`)
 
