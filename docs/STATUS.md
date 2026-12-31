@@ -33,7 +33,9 @@ The owner asked for real recordings for real-life sounds and arcade battle sound
 
 **Built:** all 23 sounds are in the game (`docs/design/sound.md`), the dice, the shuffle and the deal too, and the turn's name plate is on the mat. The ding (`e-step.bell`) and the buzzer (`e-notYet.buzz`) are placeholders until the owner picks; to change one, edit `CHOSEN` in `scripts/sound/ship.mjs`.
 
-**Checked:** types, lint, contrast and sizes (Play 223.7 KB of 227); the app's unit tests; at 720p, the browser tests of sound, the mat, the dice, effects, privacy, updates, settings, the tutorial, training and the accessibility audit. New tests cover the files, the dice's sounds, offline, and the plate with full and reduced motion.
+**Checked:** types, lint, contrast and sizes (Play 222.7 KB of 227); the app's unit tests; at 720p, the browser tests of sound, the mat, the dice, effects, privacy, updates, settings, the tutorial, training and the accessibility audit. New tests cover the files, the dice's sounds, offline, and the plate with full and reduced motion.
+
+**Not from this work:** `decks-keyboard.spec.ts` "the deck list is one stop" fails about half the time, on `main` too (8 of 16 runs): the second card added by keyboard sometimes does not arrive.
 
 **Not checked:** how it sounds (the owner's ears decide); a real iPad or iPhone; the engine's, AI's and server's own tests, whose code did not change; the rest of the browser tests.
 
