@@ -46,3 +46,55 @@ export const inside = (a: Box, b: Box) =>
   a.y >= b.y - 0.5 &&
   a.x + a.width <= b.x + b.width + 0.5 &&
   a.y + a.height <= b.y + b.height + 0.5;
+
+/**
+ * The opponent attacks a Leader with five Life while the pointer rests on that Leader, so its details
+ * are open as the hit shakes the board (2026-12-30: the mat fell back to the side panel there).
+ */
+export async function takeHitsWhileReading(page: Page) {
+  const many = (id: string, n: number) => Array.from({ length: n }, () => id);
+  const spec = {
+    ...{ mode: 'ai', seed: 9, turn: 4, activePlayer: 'p2', firstPlayer: 'p1' },
+    p1: {
+      leader: 'ST01-001',
+      life: many('OP01-012', 5),
+      // (With a Counter in hand the hit is asked about.)
+      hand: many('OP01-012', 4),
+      deck: many('OP01-012', 20),
+    },
+    p2: {
+      leader: 'ST04-001',
+      life: many('OP01-012', 3),
+      hand: [],
+      characters: many('OP01-025', 2),
+      deck: many('OP01-012', 20),
+    },
+  };
+  const scene = Buffer.from(JSON.stringify(spec)).toString('base64url');
+  await startGame(page, `scenario=json:${scene}&speed=3`);
+  /** What the mat says of the player's Life, or that the mat is gone. */
+  const life = () =>
+    page.evaluate(
+      () => [...document.querySelectorAll('.board.mat .life-n')].at(-1)?.textContent ?? 'no mat',
+    );
+  const take = page.locator('#take-hit');
+  const answers = page.locator('#take-hit, #trigger-hand');
+  await expect(take).toBeVisible();
+  await page.locator('.mc[data-zone="my-row"].bc-leader').hover();
+  await expect(page.locator('.dock')).toBeVisible();
+  // (The Life card is shown first, and leaves when it is added to the hand. By the keyboard's click,
+  // so the pointer stays on the Leader.)
+  await expect
+    .poll(
+      async () => {
+        await answers.evaluateAll((all) => all.forEach((b) => (b as HTMLElement).click()));
+        return life();
+      },
+      { timeout: 20_000 },
+    )
+    .toMatch(/^[0-4]$|no mat/);
+  expect(await life()).not.toBe('no mat');
+  await expect(page.locator('.board')).not.toHaveAttribute('data-hit');
+  await expect(page.locator('.mat-bar')).toHaveCount(1);
+  await expect(page.locator('.board.mat')).toHaveCount(1);
+}

@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-30 — The preview on the mat goes by where a card lies, not where it is drawn
+
+- **Context:** the owner took a hit in playmat mode and the side panel came back, with the mode still On until it was turned off and on. In Safari's engine it happened at every hit taken while a card's details were open. The preview measured its card after every drawing and drew again if the card had moved. The hit shakes the board, and Safari moves it on between two looks within one step, so it never ended; React stopped it after 50 rounds and the mat counted as broken. Chromium holds the board still within a step, so no test saw it.
+- **Decision:** the preview takes the card's place from the card's own style, where it will rest (`useCardPlace` in `app/src/play/mat/viewport.ts`), and follows changes of that style. A shake or a flight no longer moves the preview either.
+- **Tests:** `ipad-smoke.spec.ts` takes the hit in WebKit (nightly); `playmat-games.spec.ts` does it in Chromium with a card that measures differently at each look.
+- **Rejected:** measuring once a frame (the preview would shake with the board); bringing a broken mat back by itself (it would hide the next fault like this one).
+
 ## 2026-12-30 — One details view for every card, and a deck builder built on it (owner)
 
 - **Context:** the owner asked that any card open its details when pressed, that the count of a card be easy to read against its − and +, and that the details have one order everywhere. They reported that details often would not scroll on a phone, and sometimes would not open at all. Design: `docs/superpowers/specs/2026-12-30-deck-builder-and-card-details-design.md`; Figma sections 9 to 12, approved.

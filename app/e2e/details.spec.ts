@@ -212,12 +212,26 @@ test.describe('details under a finger, in a game', () => {
 
   test('they get out of the way when the game asks something', async ({ page }) => {
     await matGame(page, 'scenario=late&seed=7&speed=1', phone.viewport);
-    await page.getByTestId('end-turn').tap();
-    const f = await press(page, await spotOn(page.locator('.bc-leader[data-zone="my-row"]')));
-    await expect(sheet(page)).toBeVisible();
-    await f.up();
-    await expect(sheet(page)).toHaveCount(0, { timeout: 30_000 });
-    await expect(page.locator('#decision')).not.toHaveAttribute('data-kind', 'waiting');
+    await hold(page, '.bc-leader[data-zone="my-row"]');
+    // The page says when they closed: the opponent asks about a second after the turn ends, sooner than
+    // a slow machine can hold a card and look. (End turn is under the sheet: a key's click.)
+    const closedAt = await page.evaluate(() => {
+      const kind = () => document.querySelector('#decision')?.getAttribute('data-kind');
+      document.querySelector<HTMLElement>('[data-testid="end-turn"]')!.click();
+      return new Promise<string[]>((done) => {
+        const seen: string[] = [];
+        const look = () => {
+          const open = !!document.querySelector('.dock.sheet');
+          const now = `${open ? 'open' : 'closed'} ${kind()}`;
+          if (seen.at(-1) !== now) seen.push(now);
+          if (open) requestAnimationFrame(look);
+          else done(seen);
+        };
+        look();
+      });
+    });
+    expect(closedAt).toContain('open waiting');
+    expect(closedAt.at(-1)).toMatch(/^closed (?!waiting|none)/);
   });
 
   test('training: the sheet leaves the task in view and its Hint in reach', async ({ page }) => {

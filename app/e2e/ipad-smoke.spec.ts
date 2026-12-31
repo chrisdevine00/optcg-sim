@@ -7,7 +7,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { startGame } from './game-support.ts';
-import { box, inside } from './support/mat.ts';
+import { box, inside, takeHitsWhileReading } from './support/mat.ts';
 
 test.skip(!process.env.IPAD, 'IPAD=1 runs the iPad smoke test (WebKit)');
 
@@ -74,4 +74,9 @@ test('with the side panel the board loads, fits, and a card is played and an att
   if (vh > vw)
     expect((await page.locator('.rail').boundingBox())!.y).toBeCloseTo(board.y + board.height, 0);
   await playAndAim(page);
+});
+
+test('on the mat, a hit while a card is being read leaves the game there', async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem('optcg.playmat.v1', 'on'));
+  await takeHitsWhileReading(page);
 });
