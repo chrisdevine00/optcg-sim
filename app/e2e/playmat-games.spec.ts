@@ -286,3 +286,43 @@ test('a hit while a card is being read leaves the game on the mat', async ({ pag
   });
   await takeHitsWhileReading(page);
 });
+
+for (const [how, active, turn] of [
+  ['won', 'p1', 3],
+  ['lost', 'p2', 4],
+] as const)
+  test(`a game that is ${how}: the last hit shows once, not again as cards are looked at`, async ({
+    page,
+  }) => {
+    const side = (leader: string, more: object) => ({
+      ...{ leader, life: [], hand: [], characters: many('OP01-025', 2) },
+      ...{ deck: many('OP01-012', 20), ...more },
+    });
+    const spec = json({
+      ...{ mode: 'ai', seed: 9, turn, activePlayer: active, firstPlayer: 'p1' },
+      // (With a Counter in hand the hit is asked about.)
+      p1: side('ST01-001', { hand: many('OP01-012', 4) }),
+      p2: side('ST04-001', {}),
+    });
+    await openMat(page, spec, { width: 1440, height: 900 });
+    await nextDecision(page);
+    const board = page.locator('.board.mat');
+    // Every start of a hit: the board is marked with `data-hit` for as long as one shows.
+    await board.evaluate((b) => {
+      const w = window as unknown as { hits: number };
+      w.hits = 0;
+      new MutationObserver((all) => {
+        w.hits += all.filter((m) => m.oldValue === null).length;
+      }).observe(b, { attributeFilter: ['data-hit'], attributeOldValue: true });
+    });
+    const hits = () => page.evaluate(() => (window as unknown as { hits: number }).hits);
+    await playOn(page);
+    await expect(board).toHaveAttribute('data-lost', how === 'won' ? 'them' : 'me');
+    await expect(board).not.toHaveAttribute('data-hit');
+    expect(await hits()).toBe(1);
+    for (const sel of [THEIR_LEADER, MY_LEADER, `${HAND} >> nth=0`]) {
+      await page.locator(sel).hover();
+      await expect(page.locator('.dock')).toBeVisible();
+      expect(await hits(), sel).toBe(1);
+    }
+  });

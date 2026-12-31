@@ -30,6 +30,18 @@ The owner asked for real recordings for real-life sounds and arcade battle sound
 **Also chosen (2026-12-31):** the attack is its swish only, without the punch (`b-air`). A turn starts with a name plate on the mat, which has no turn banner today: the full sweep across the midline, with the "in and out" sound (`inOut`), the same for either side.
 
 **Waiting on the owner:** which hit (five punches and a reworked slash), and which sound for a win, a loss, right and not quite; options for all five are on the page. For a win the owner wants an audience cheer and for a loss something different: four of each were made again from real crowds (Wikimedia Commons, public domain and CC0; two losing options use a CC BY-SA 3.0 stadium recording, which needs a credit). Nothing in the app has changed yet: it still plays the old computed sounds.
+## Bug hunt (from 2026-12-31, on `claude/bug-hunt-78236e`)
+
+The owner plays in a browser on their Mac and reports oddities here.
+
+| Report | State |
+| --- | --- |
+| After a game's end, looking at cards on the mat's last board shook it again, each time | Live (2026-12-31, pull request 37) |
+| The changed power on an opponent's rested card (9000 on Luffy ST30-012) read the opposite way to its print | Fixed on the branch, not live |
+
+**The shake after the end:** `mat/hits.ts` showed the last hit whenever the game *was* over, and the board is drawn again each time a card is looked at. It now shows as the game ends, once. The side panel's board (`Fx.tsx`) was right already. A test plays a won and a lost game to the end and looks at three cards; it fails without the fix, and passes in Chromium and WebKit.
+
+**The turned badge:** the numbers added to an opponent's card are turned round to read level, and on a rested card that left them against its print. There they now read as the print does, like on your own rested cards. The rule is one for all three marks (changed power, changed cost, gained keyword). A test measures the angle of the power on both sides, standing and rested.
 
 ## The mat after a hit (2026-12-30, on `claude/mat-after-hit`)
 

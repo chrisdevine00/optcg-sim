@@ -23,6 +23,7 @@ export function useHits(
     trash: Record<PlayerId, number>;
     chars: Map<string, { owner: PlayerId; at: Rect }>;
     turn: number;
+    over: boolean;
   } | null>(null);
   useLayoutEffect(() => {
     const chars = new Map<string, { owner: PlayerId; at: Rect }>();
@@ -37,10 +38,14 @@ export function useHits(
       trash: { p1: view.zones.p1.trash.length, p2: view.zones.p2.trash.length },
       chars,
       turn: view.turn.number,
+      over: !!view.result,
     };
     seen.current = now;
     if (!board || !was || now.turn < was.turn) return;
     const me = view.player;
+    // The hit that ends the game takes no Life card. It shows as the game ends, and not again: the last
+    // board is still drawn anew each time a card is looked at.
+    const ended = now.over && !was.over ? view.result : undefined;
     const add = (cls: string, ms: number) => {
       const n = document.createElement('div');
       n.className = cls;
@@ -51,9 +56,9 @@ export function useHits(
     };
     for (const p of ['p1', 'p2'] as const) {
       const mine = p === me;
-      const over = view.result && 'winner' in view.result && view.result.winner !== p;
+      const beaten = !!ended && 'winner' in ended && ended.winner !== p;
       const lost = was.life[p] > now.life[p];
-      if (lost || (over && view.result && /Leader|life/i.test(view.result.reason))) {
+      if (lost || (beaten && /Leader|life/i.test(ended.reason))) {
         const leader = board.querySelector<HTMLElement>(
           `.mc[data-handle="${CSS.escape(view.zones[p].leader[0]?.handle ?? '')}"]`,
         );
