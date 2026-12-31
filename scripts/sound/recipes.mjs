@@ -1065,119 +1065,166 @@ const tap = (n, at, o = {}) => T(C('cardPlace' + n), { at, trim: 1, hp: 250, ...
 const crash = (at, o = {}) => T(CF, { at, trim: 1, dur: 2, out: 1.7, hp: 300, ...o });
 export const ENDS = {
   win: {
-    // A swell that opens into a bright crash
-    crash: [
+    // A room full of friends: one group cheer laid over itself a little higher and lower, with claps
+    friends: [
       {
         L: [
-          T(CF, { rev: 1, on: 0.6, dur: 0.6, in: 0.4, out: 0.02, hp: 500, g: -6 }),
-          swing('Swish 2', 0.6, { g: -4, rate: 0.6 }),
-          crash(0.6),
+          T('crowd/hurray', { from: 6.1, dur: 3, in: 0.12, out: 1, hp: 150 }),
+          T('crowd/hurray', {
+            from: 6.3,
+            at: 0.05,
+            dur: 2.9,
+            rate: 0.92,
+            in: 0.15,
+            out: 1,
+            hp: 150,
+            g: -3,
+          }),
+          T('crowd/hurray', {
+            from: 6.0,
+            at: 0.09,
+            dur: 2.7,
+            rate: 1.08,
+            in: 0.15,
+            out: 1,
+            hp: 200,
+            g: -4,
+          }),
+          T('crowd/concert', { from: 30, dur: 3.2, in: 0.35, out: 1.6, hp: 300, g: -11 }),
         ],
-        len: 2.5,
-        out: 1.2,
-        room: [1.2, -17],
-      },
-    ],
-    // Three punches, each harder, and the crash
-    combo: [
-      {
-        L: [0, 0.17, 0.52]
-          .flatMap((at, k) => [
-            fist(`medium_00${k + 1}`, at + 0.05, { g: k * 2 - 5 }),
-            smack(at + 0.048, { g: k * 2 - 6 }),
-            glove(k + 1, at + 0.05, { g: k * 2 - 6 }),
-          ])
-          .concat([
-            swing('Swish 1', 0.55, { g: -4, rate: 0.7, dur: 0.28 }),
-            crash(0.56, { g: -4 }),
-          ]),
-        drive: 2,
-        len: 2.3,
-        out: 1.2,
+        len: 3.2,
+        out: 1.3,
         room: [0.9, -18],
       },
     ],
-    // Slashes left and right, and the crash
-    flourish: [
+    // Thousands outdoors: two fireworks crowds, calls and whistles, the rumble taken out
+    crowd: [
       {
         L: [
-          air('Swish 1', { in: 0.03, g: -4 }),
-          air('Swish 6', { at: 0.2, in: 0.03, rate: 1.1, g: -3 }),
-          swing('Swish 2', 0.62, { rate: 0.8, dur: 0.25 }),
-          T(R('knifeSlice'), { on: 0.66, hp: 300, in: 0.05, g: -3 }),
-          crash(0.64, { g: -3 }),
+          T('crowd/fireworks', { from: 12.9, dur: 3.4, in: 0.25, out: 1.4, hp: 450 }),
+          T('crowd/slow', { from: 10.4, dur: 3.4, in: 0.25, out: 1.4, hp: 400, g: -1 }),
+          T('crowd/slow', { from: 8.55, at: 0.25, dur: 1, in: 0.05, out: 0.3, hp: 500, g: -4 }),
+          T('crowd/concert', { from: 0.2, dur: 3.4, in: 0.3, out: 1.6, hp: 300, g: -9 }),
         ],
-        len: 2.3,
-        out: 1.2,
+        len: 3.4,
+        out: 1.4,
+        room: [1.2, -18],
+      },
+    ],
+    // The cymbal crash, and the crowd goes up with it
+    crashCheer: [
+      {
+        L: [
+          crash(0.06, { g: -3 }),
+          T('crowd/hurray', { from: 6.2, at: 0.1, dur: 2.8, in: 0.12, out: 1, hp: 150, g: -1 }),
+          T('crowd/hurray', {
+            from: 6.4,
+            at: 0.16,
+            dur: 2.7,
+            rate: 0.93,
+            in: 0.15,
+            out: 1,
+            hp: 150,
+            g: -4,
+          }),
+          T('crowd/slow', { from: 10.4, at: 0.05, dur: 3.1, in: 0.25, out: 1.4, hp: 400, g: -5 }),
+          T('crowd/concert', { from: 0.2, at: 0.05, dur: 3.1, in: 0.25, out: 1.4, hp: 300, g: -9 }),
+        ],
+        len: 3.2,
+        out: 1.3,
         room: [1, -18],
       },
     ],
-    // The deck riffled and squared, with a shimmer
-    cards: [
+    // A concert hall applauding, one "woo" over it
+    applause: [
       {
         L: [
-          T(C('cardFan2'), { from: 0.4, dur: 0.72, in: 0.1, hp: 200 }),
-          tap(4, 0.74, { g: 2 }),
-          T(CM, { at: 0.72, from: 0.03, dur: 1.4, in: 0.02, out: 1.2, hp: 1500, g: -5 }),
+          T('crowd/concert', { from: 0.1, dur: 3.2, in: 0.2, out: 1.4, hp: 180 }),
+          T('crowd/doelen', { from: 1.6, dur: 3.2, in: 0.2, out: 1.4, hp: 180, g: -3 }),
+          T('crowd/hurray', { from: 10.3, at: 0.45, dur: 1, in: 0.05, out: 0.25, hp: 200, g: -5 }),
         ],
-        len: 2.1,
-        out: 1,
-        room: [0.9, -18],
+        len: 3.2,
+        out: 1.4,
       },
     ],
   },
   loss: {
-    // A long swing that slows and sinks
-    sink: [
+    // A crowd let down: voices from the fireworks crowd, slowed so they sink
+    aww: [
       {
         L: [
-          air('Swish 3', { rate: 0.9, to: 0.35, in: 0.05, out: 0.3 }),
-          air('Swish 2', { at: 0.12, rate: 0.7, to: 0.3, in: 0.08, out: 0.3, g: -4 }),
-        ],
-        len: 1.5,
-        out: 0.6,
-        room: [1.2, -14],
-      },
-    ],
-    // The hand laid down, card after card, slower and slower
-    laid: [
-      {
-        L: [0, 0.16, 0.36, 0.62, 0.98].map((at, k) =>
-          T(C('cardSlide' + [1, 3, 5, 6, 2][k]), {
-            at,
-            trim: 1,
-            hp: 120,
-            rate: 1 - k * 0.05,
-            g: -k,
+          T('crowd/fireworks', {
+            from: 13.4,
+            dur: 1.9,
+            rate: 0.95,
+            to: 0.6,
+            in: 0.12,
+            out: 0.9,
+            hp: 350,
+            lp: 3500,
           }),
-        ),
-        len: 1.5,
-        out: 0.3,
-        room: [0.7, -18],
-      },
-    ],
-    // A cymbal played backward that is cut off, then one card down
-    cut: [
-      {
-        L: [
-          T(CM, { rev: 1, dur: 0.9, in: 0.5, out: 0.02, hp: 300, rate: 0.7, g: -2 }),
-          T(C('cardPlace1'), { on: 1.02, hp: 180, rate: 0.85 }),
-        ],
-        len: 1.4,
-        out: 0.2,
-        room: [0.8, -18],
-      },
-    ],
-    // A dark cymbal dying away
-    fade: [
-      {
-        L: [
-          T(CM, { trim: 1, rate: 0.5, to: 0.4, dur: 1.9, in: 0.04, out: 1.7, lp: 3500 }),
-          air('Swish 3', { rate: 0.5, to: 0.35, in: 0.1, g: -5 }),
+          T('crowd/hurray', {
+            from: 10.3,
+            dur: 1.5,
+            rate: 0.7,
+            to: 0.45,
+            in: 0.1,
+            out: 0.7,
+            hp: 120,
+            lp: 2500,
+            g: -7,
+          }),
+          T('crowd/slow', {
+            from: 11,
+            dur: 1.9,
+            rate: 0.85,
+            to: 0.55,
+            in: 0.12,
+            out: 0.9,
+            hp: 300,
+            lp: 3000,
+            g: -4,
+          }),
         ],
         len: 1.9,
-        out: 1,
-        room: [1.2, -16],
+        out: 0.8,
+        room: [0.9, -16],
+      },
+    ],
+    // The stadium's displeasure, rising quickly and dying off (CC BY-SA 3.0)
+    stadium: [
+      {
+        L: [T('crowd/stadium', { from: 50.6, dur: 2.8, in: 0.2, out: 1.5, hp: 120 })],
+        len: 2.8,
+        out: 1.5,
+      },
+    ],
+    // The same crowd, sinking as it goes (CC BY-SA 3.0)
+    stadiumSink: [
+      {
+        L: [
+          T('crowd/stadium', {
+            from: 77.6,
+            dur: 2.2,
+            rate: 1.05,
+            to: 0.6,
+            in: 0.15,
+            out: 1.2,
+            hp: 100,
+          }),
+        ],
+        len: 2.2,
+        out: 1.2,
+        room: [0.8, -20],
+      },
+    ],
+    // One person letting out a breath
+    sigh: [
+      {
+        L: [T('crowd/sighs3', { from: 6.22, dur: 0.95, in: 0.01, out: 0.25, hp: 100 })],
+        len: 1.2,
+        out: 0.2,
+        room: [0.4, -22],
       },
     ],
   },

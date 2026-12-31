@@ -29,7 +29,7 @@ The owner asked for real recordings for real-life sounds and arcade battle sound
 
 **Also chosen (2026-12-31):** the attack is its swish only, without the punch (`b-air`). A turn starts with a name plate on the mat, which has no turn banner today: the full sweep across the midline, with the "in and out" sound (`inOut`), the same for either side.
 
-**Waiting on the owner:** which hit (five punches and a reworked slash), and which sound for a win, a loss, right and not quite; options for all five are on the page. Nothing in the app has changed yet: it still plays the old computed sounds.
+**Waiting on the owner:** which hit (five punches and a reworked slash), and which sound for a win, a loss, right and not quite; options for all five are on the page. For a win the owner wants an audience cheer and for a loss something different: four of each were made again from real crowds (Wikimedia Commons, public domain and CC0; two losing options use a CC BY-SA 3.0 stadium recording, which needs a credit). Nothing in the app has changed yet: it still plays the old computed sounds.
 
 ## The mat after a hit (2026-12-30, on `claude/mat-after-hit`)
 

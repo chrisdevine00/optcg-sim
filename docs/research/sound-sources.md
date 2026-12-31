@@ -191,7 +191,7 @@ In github.com/lavenderdotpet/CC0-Public-Domain-Sounds:
 
 ## Third list: a crowd for the end of a game (Wikimedia Commons)
 
-The owner asked for an audience cheer for a win and something else for a loss (2026-12-31). Commons’ robots.txt allows its file pages and its audio. License read on each file’s own page. Waiting for the owner’s yes; nothing downloaded.
+The owner asked for an audience cheer for a win and something else for a loss (2026-12-31). Commons’ robots.txt allows its file pages and its audio. License read on each file’s own page. The owner said yes; all nine downloaded 2026-12-31. The build reads them from `wav/crowd/` as `hurray`, `hall`, `slow`, `fireworks`, `concert`, `doelen`, `stadium`, `sighs4` and `sighs3`, in the order below. `hall` and `sighs4` are not used in any option.
 
 | File on Commons | By | License | Size | For |
 | --- | --- | --- | --- | --- |
@@ -206,3 +206,15 @@ The owner asked for an audience cheer for a win and something else for a loss (2
 | `Three sighs.ogg` | ezwa (pdsounds.org) | public domain | 170 KB | loss |
 
 The stadium recording is the only one that is not public domain: a sound made from it needs a credit with the license, and that sound file itself stays CC BY-SA 3.0. The app’s code and the other sounds are not affected.
+
+| Saved as | SHA-256 |
+| --- | --- |
+| `hurray.ogg` | `9f117453621c3e3921a3ce61d281a51e59a3cf9cd1c2559e8ce489230f1c4e65` |
+| `hall.ogg` | `f7380c91e1ecadc1ef66f08f3ae9f155b59f84970f96050dec070df2d11bde3c` |
+| `slow.ogg` | `6851e0c0e7f4953bcfcbd9f4c9b425ecfd2896e142332bc1607c214aef6cec68` |
+| `fireworks.ogg` | `27c6275168a2ea1577ac110f965422f49bf00f06e36d6558c57c787d575bc38c` |
+| `concert.ogg` | `a9bed3afd89d66c3ce13edb9f2be2a548ab87a2cc70827624905be90044f8e72` |
+| `doelen.wav` | `81d52260cee58e0f284a0236c9d4a0e40463df182ea869ee14da70bfa6258b5e` |
+| `stadium.ogg` | `b1877f08d1c85b1e239cdc4d64b1cc9de1a0dc7ef53e80cc1d110078a5f7d58a` |
+| `sighs4.ogg` | `ecb54ee8d48d1207955c27d523efd05bcbfb70554fc5526f572658afe072a7ef` |
+| `sighs3.ogg` | `34a24d0ceff444588965dd75874d6d96ad5deeb7f3ae851d6c47104003835b44` |
