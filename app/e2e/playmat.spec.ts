@@ -292,6 +292,44 @@ test('a sixth Character: who leaves is chosen, or it is all taken back', async (
   await expect(page.locator('[data-zid="costArea"] .tok:not(.r)')).not.toHaveCount(4);
 });
 
+test('a changed power reads as its card lies: level on a standing one, with the print on a rested one', async ({
+  page,
+}) => {
+  // ST30-001: on the other player's turn its Luffys have 3000 more (the owner's report, 2026-12-31).
+  const luffy = 'ST30-012';
+  const two = (don: number) => [
+    { card: luffy, rested: true, don },
+    { card: luffy, don },
+  ];
+  await matGame(page, plain({ characters: two(1) }, { leader: 'ST30-001', characters: two(0) }));
+  /** How far the number and its card are turned on the screen, clockwise. */
+  const turned = (zone: string) =>
+    page.locator(`.mc[data-zone="${zone}"]`).evaluateAll((all) =>
+      all.map((mc) => {
+        const of = (n: Element | null) => {
+          let m = new DOMMatrix();
+          for (; n; n = n.parentElement)
+            m = new DOMMatrix(getComputedStyle(n).transform).multiply(m);
+          return (Math.round((Math.atan2(m.b, m.a) * 180) / Math.PI) + 360) % 360;
+        };
+        const text = mc.querySelector('.mc-pow .mc-txt')!;
+        return { says: text.textContent, number: of(text), card: of(mc.querySelector('.bc-face')) };
+      }),
+    );
+  await expect
+    .poll(() => turned('opp-chars'))
+    .toEqual([
+      { says: '9000', number: 270, card: 270 },
+      { says: '9000', number: 0, card: 180 },
+    ]);
+  await expect
+    .poll(() => turned('my-chars'))
+    .toEqual([
+      { says: '7000', number: 90, card: 90 },
+      { says: '7000', number: 0, card: 0 },
+    ]);
+});
+
 test('the hit that would lose the game is asked about, in red', async ({ page }) => {
   await openMat(page, attacked({ life: [] }));
   await nextDecision(page);

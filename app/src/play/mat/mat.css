@@ -118,8 +118,8 @@
 .mc-txt {
   display: inline-block;
 }
-/* (Their side is turned round; its numbers are not.) */
-.theirs .mc-txt {
+/* (Their side is turned round; its numbers are not. On a rested card they read as its print does.) */
+.theirs:not(.lying) .mc-txt {
   transform: rotate(180deg);
 }
 /* The picture has its cost and power printed. Without one, the plates say them. */
