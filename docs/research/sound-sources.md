@@ -1,11 +1,12 @@
 # Sound recordings: candidates
 
-Checked 2026-12-30. Nothing here is downloaded until the owner says yes. Every item is CC0 1.0 (public domain): it may be changed and redistributed, in a public repository too, and no credit is required. We credit them anyway.
+Checked 2026-12-30. The owner said yes to Kenney’s four packs and VCSL that day; both are downloaded and match GitHub’s checksums. The second list waits for their yes. Every item is CC0 1.0 (public domain): it may be changed and redistributed, in a public repository too, and no credit is required. We credit them anyway.
 
 | Source | What | Files | Download | License seen at |
 | --- | --- | --- | --- | --- |
 | Kenney (kenney.nl), four packs: Casino Audio, Impact Sounds, RPG Audio, Voiceover Pack: Fighter | cards, dice, impacts, blades and pages, an announcer | 279 | 3.0 MB | the `License.txt` of each pack, in github.com/lavenderdotpet/CC0-Public-Domain-Sounds |
-| BigSoundBank (Joseph Sardin and others) | punches, whooshes, swords, whips, bells, gongs, dice, page turns | 59 | about 32 MB | each sound’s own page |
+| Second list: Ben Burnes (abstractionmusic.com), five recorded packs | whooshes, a big chair mat flexed for booms and thunder, kitchen knives, page turns | 97 | 34 MB | each pack’s `_README.txt`: "public domain (Creative Commons 0)", in the same GitHub collection |
+| Second list: Kenney, Sci-fi Sounds, only its explosions | explosions | 7 | 0.3 MB | the pack’s `License.txt` |
 | Versilian Community Sample Library (VCSL) | orchestral drums, gong, cymbals, anvil | 53 | about 70 MB | github.com/sgossner/VCSL (`LICENSE`, CC0-1.0) |
 
 These are the originals. The game would carry only short, compressed cuts of the ones chosen.
@@ -13,78 +14,124 @@ These are the originals. The game would carry only short, compressed cuts of the
 ## How they are fetched
 
 - **Kenney** refuses Claude’s agents on its own site (robots.txt), so the packs come from GitHub. The 364 files checked, these four packs and Music Jingles, are byte for byte the same in two separate GitHub copies (`lavenderdotpet/CC0-Public-Domain-Sounds`, `Mcamento8/open-game-sfx-index`). The pack pages on kenney.nl were not used as proof.
-- **BigSoundBank** and **GitHub** allow it. No account is needed.
+- **GitHub** allows it. No account is needed.
 
 ## Not used
 
+- **BigSoundBank** (Joseph Sardin): CC0, and first on this list, but its robots.txt and `ai.txt` ask assistants and scripts not to fetch the audio, by any route. A person may, from each sound’s page. No audio was taken. If the owner downloads any by hand, credit "Joseph Sardin - BigSoundBank.com".
 - OpenGameArt and Freesound: their robots.txt refuses Claude’s agents.
 - `sfx-kit`, `plinkfx`, `foleykit`: every sound is synthesized by code, which is what we are replacing.
 - Kenney’s Digital Audio and Music Jingles, and other “retro” packs: electronic or 8-bit in character.
 - Sonniss GDC bundles: reported not to allow the files to be passed on. Mixkit, Pixabay: licenses of their own, not CC0.
 
-## BigSoundBank, file by file
+## Second list, file by file
 
-| Sound | Author | Length | WAV | Page |
-| --- | --- | --- | --- | --- |
-| punch | charlesdu76 | 00:03 | 476 KB | https://bigsoundbank.com/punch-s0105.html |
-| sword that cuts | Joseph SARDIN | 00:01 | 35 KB | https://bigsoundbank.com/sword-that-cuts-s0127.html |
-| sword through the air | Joseph SARDIN | 00:01 | 21 KB | https://bigsoundbank.com/sword-through-the-air-s0128.html |
-| sword | Joseph SARDIN | 00:01 | 84 KB | https://bigsoundbank.com/sword-s0129.html |
-| glass burst | Joseph SARDIN | 00:02 | 157 KB | https://bigsoundbank.com/glass-burst-s0148.html |
-| whoosh 1 | Joseph SARDIN | 00:11 | 1.0 MB | https://bigsoundbank.com/whoosh-1-s0572.html |
-| whoosh 2 | Joseph SARDIN | 00:13 | 1.2 MB | https://bigsoundbank.com/whoosh-2-s0573.html |
-| two dice on wooden table | Joseph SARDIN | 00:28 | 2.6 MB | https://bigsoundbank.com/two-dice-on-wooden-table-s0581.html |
-| four dice on wooden table | Joseph SARDIN | 00:23 | 2.1 MB | https://bigsoundbank.com/four-dice-on-wooden-table-s0582.html |
-| four dice in hand | Joseph SARDIN | 00:13 | 1.2 MB | https://bigsoundbank.com/four-dice-in-hand-s0583.html |
-| punches 3 | Joseph SARDIN | 00:06 | 546 KB | https://bigsoundbank.com/punches-3-s0806.html |
-| gong sweet | Joseph SARDIN | 00:13 | 1.8 MB | https://bigsoundbank.com/gong-sweet-s1482.html |
-| gong strong 1 | Joseph SARDIN | 00:15 | 2.1 MB | https://bigsoundbank.com/gong-strong-1-s1483.html |
-| gong strong 2 | Joseph SARDIN | 00:15 | 2.1 MB | https://bigsoundbank.com/gong-strong-2-s1484.html |
-| gong very strong | Joseph SARDIN | 00:14 | 1.9 MB | https://bigsoundbank.com/gong-very-strong-s1485.html |
-| falling sheet steel bar 1 | Joseph SARDIN | 00:02 | 145 KB | https://bigsoundbank.com/falling-sheet-steel-bar-1-s1771.html |
-| falling sheet steel bar 2 | Joseph SARDIN | 00:02 | 225 KB | https://bigsoundbank.com/falling-sheet-steel-bar-2-s1772.html |
-| falling sheet steel bar 3 | Joseph SARDIN | 00:02 | 224 KB | https://bigsoundbank.com/falling-sheet-steel-bar-3-s1773.html |
-| falling sheet steel bar 5 | Joseph SARDIN | 00:03 | 295 KB | https://bigsoundbank.com/falling-sheet-steel-bar-5-s1775.html |
-| whoosh 3 | Joseph SARDIN | 00:01 | 258 KB | https://bigsoundbank.com/whoosh-3-s1795.html |
-| whoosh 4 | Joseph SARDIN | 00:02 | 293 KB | https://bigsoundbank.com/whoosh-4-s1796.html |
-| whoosh 5 | Joseph SARDIN | 00:01 | 152 KB | https://bigsoundbank.com/whoosh-5-s1797.html |
-| whoosh 10 | Joseph SARDIN | 00:01 | 131 KB | https://bigsoundbank.com/whoosh-10-s1798.html |
-| whoosh 6 | Joseph SARDIN | 00:01 | 147 KB | https://bigsoundbank.com/whoosh-6-s1799.html |
-| whoosh 7 | Joseph SARDIN | 00:01 | 251 KB | https://bigsoundbank.com/whoosh-7-s1800.html |
-| whoosh 8 | Joseph SARDIN | 00:01 | 228 KB | https://bigsoundbank.com/whoosh-8-s1801.html |
-| whoosh 9 | Joseph SARDIN | 00:01 | 110 KB | https://bigsoundbank.com/whoosh-9-s1802.html |
-| explosion 1 | Joseph SARDIN | 00:01 | 31 KB | https://bigsoundbank.com/explosion-1-s1807.html |
-| explosion 2 | Joseph SARDIN | 00:01 | 47 KB | https://bigsoundbank.com/explosion-2-s1808.html |
-| boxing bell 1 | Joseph SARDIN | 00:07 | 873 KB | https://bigsoundbank.com/boxing-bell-1-s1926.html |
-| boxing bell 2 | Joseph SARDIN | 00:10 | 1.3 MB | https://bigsoundbank.com/boxing-bell-2-s1927.html |
-| boxing bell 3 | Joseph SARDIN | 00:01 | 140 KB | https://bigsoundbank.com/boxing-bell-3-s1928.html |
-| boomerang or stick passage | Joseph SARDIN | 00:04 | 1.2 MB | https://bigsoundbank.com/boomerang-or-stick-passage-s2032.html |
-| pages that turn 3 | Joseph SARDIN | 00:02 | 157 KB | https://bigsoundbank.com/pages-that-turn-3-s2210.html |
-| pages that turn 4 | Joseph SARDIN | 00:02 | 262 KB | https://bigsoundbank.com/pages-that-turn-4-s2211.html |
-| pages that turn 5 | Joseph SARDIN | 00:02 | 250 KB | https://bigsoundbank.com/pages-that-turn-5-s2212.html |
-| pages that turn 6 | Joseph SARDIN | 00:01 | 141 KB | https://bigsoundbank.com/pages-that-turn-6-s2213.html |
-| pages that turn 7 | Joseph SARDIN | 00:02 | 171 KB | https://bigsoundbank.com/pages-that-turn-7-s2214.html |
-| pages that turn 8 | Joseph SARDIN | 00:02 | 157 KB | https://bigsoundbank.com/pages-that-turn-8-s2215.html |
-| pages that turn 9 | Joseph SARDIN | 00:02 | 170 KB | https://bigsoundbank.com/pages-that-turn-9-s2216.html |
-| drum roll 1 s | Joseph SARDIN | 00:03 | 847 KB | https://bigsoundbank.com/drum-roll-1-s-s2400.html |
-| body fall 2 | Joseph SARDIN | 00:02 | 217 KB | https://bigsoundbank.com/body-fall-2-s2453.html |
-| body fall 4 | Joseph SARDIN | 00:02 | 165 KB | https://bigsoundbank.com/body-fall-4-s2455.html |
-| body fall 5 | Joseph SARDIN | 00:03 | 291 KB | https://bigsoundbank.com/body-fall-5-s2456.html |
-| punch 4 | Joseph SARDIN | 00:01 | 121 KB | https://bigsoundbank.com/punch-4-s2459.html |
-| punch 5 | Joseph SARDIN | 00:01 | 121 KB | https://bigsoundbank.com/punch-5-s2460.html |
-| punch 6 | Joseph SARDIN | 00:01 | 126 KB | https://bigsoundbank.com/punch-6-s2461.html |
-| punch 7 | Joseph SARDIN | 00:01 | 96 KB | https://bigsoundbank.com/punch-7-s2462.html |
-| punch 8 | Joseph SARDIN | 00:01 | 134 KB | https://bigsoundbank.com/punch-8-s2463.html |
-| punch 9 | Joseph SARDIN | 00:01 | 104 KB | https://bigsoundbank.com/punch-9-s2464.html |
-| punch 10 | Joseph SARDIN | 00:01 | 126 KB | https://bigsoundbank.com/punch-10-s2465.html |
-| punch 11 | Joseph SARDIN | 00:01 | 93 KB | https://bigsoundbank.com/punch-11-s2466.html |
-| punch 12 | Joseph SARDIN | 00:01 | 126 KB | https://bigsoundbank.com/punch-12-s2467.html |
-| punch 13 | Joseph SARDIN | 00:01 | 107 KB | https://bigsoundbank.com/punch-13-s2468.html |
-| thunder | Joseph SARDIN | 00:23 | 3.2 MB | https://bigsoundbank.com/thunder-s2718.html |
-| whip crack 2 | Joseph SARDIN | 00:03 | 292 KB | https://bigsoundbank.com/whip-crack-2-s2950.html |
-| whip crack 3 | Joseph SARDIN | 00:02 | 282 KB | https://bigsoundbank.com/whip-crack-3-s2951.html |
-| whip crack 4 | Joseph SARDIN | 00:03 | 288 KB | https://bigsoundbank.com/whip-crack-4-s2952.html |
-| thunder 2 | Joseph SARDIN & Axeline T. | 00:06 | 708 KB | https://bigsoundbank.com/thunder-2-s3113.html |
+In github.com/lavenderdotpet/CC0-Public-Domain-Sounds:
+
+- `Micro Pack - Chairmat/Chair Roll 1.wav` (517 KB)
+- `Micro Pack - Chairmat/Chair Roll 2.wav` (775 KB)
+- `Micro Pack - Chairmat/Chair Roll 3.wav` (465 KB)
+- `Micro Pack - Chairmat/Fake Thunder 1.wav` (1998 KB)
+- `Micro Pack - Chairmat/Fake Thunder 2.wav` (2725 KB)
+- `Micro Pack - Chairmat/Multi Woom 1.wav` (421 KB)
+- `Micro Pack - Chairmat/Multi Woom 2.wav` (711 KB)
+- `Micro Pack - Chairmat/Multi Woom 3.wav` (410 KB)
+- `Micro Pack - Chairmat/Tapping 1.wav` (842 KB)
+- `Micro Pack - Chairmat/Tapping 2.wav` (549 KB)
+- `Micro Pack - Chairmat/The World's Largest DJ.wav` (472 KB)
+- `Micro Pack - Chairmat/Woom 1.wav` (293 KB)
+- `Micro Pack - Chairmat/Woom 2.wav` (158 KB)
+- `Micro Pack - Chairmat/Woom 3.wav` (226 KB)
+- `Micro Pack - Chairmat/Woom 4.wav` (363 KB)
+- `Micro Pack - Chairmat/Woom 5.wav` (282 KB)
+- `Micro Pack - Chairmat/Woom 6.wav` (454 KB)
+- `Micro Pack - Kitchen Knives/Big Knife - Scrape 1.wav` (145 KB)
+- `Micro Pack - Kitchen Knives/Big Knife - Scrape 2.wav` (165 KB)
+- `Micro Pack - Kitchen Knives/Big Knife - Scrape 3.wav` (359 KB)
+- `Micro Pack - Kitchen Knives/Big Knife - Scrape 4.wav` (346 KB)
+- `Micro Pack - Kitchen Knives/Big Knife - Scrape 5.wav` (326 KB)
+- `Micro Pack - Kitchen Knives/Big Knife - Scrape 6.wav` (273 KB)
+- `Micro Pack - Kitchen Knives/Big Knife - Scrape 7.wav` (282 KB)
+- `Micro Pack - Kitchen Knives/Big Knife - Scrape 8.wav` (320 KB)
+- `Micro Pack - Kitchen Knives/Big Knife - Scrape 9.wav` (372 KB)
+- `Micro Pack - Kitchen Knives/Big Knife - Sheath 1.wav` (260 KB)
+- `Micro Pack - Kitchen Knives/Big Knife - Sheath 2.wav` (237 KB)
+- `Micro Pack - Kitchen Knives/Big Knife - Tap 1.wav` (442 KB)
+- `Micro Pack - Kitchen Knives/Big Knife - Tap 2.wav` (233 KB)
+- `Micro Pack - Kitchen Knives/Big Knife - Tap 3.wav` (138 KB)
+- `Micro Pack - Kitchen Knives/Big Knife - Unsheath 1.wav` (331 KB)
+- `Micro Pack - Kitchen Knives/Big Knife - Unsheath 2.wav` (270 KB)
+- `Micro Pack - Kitchen Knives/Serrated Knife - Scrape 1.wav` (288 KB)
+- `Micro Pack - Kitchen Knives/Serrated Knife - Scrape 2.wav` (246 KB)
+- `Micro Pack - Kitchen Knives/Serrated Knife - Scrape 3.wav` (265 KB)
+- `Micro Pack - Kitchen Knives/Serrated Knife - Scrape 4.wav` (270 KB)
+- `Micro Pack - Kitchen Knives/Serrated Knife - Scrape 5.wav` (306 KB)
+- `Micro Pack - Kitchen Knives/Small Knife - Scrape 1.wav` (72 KB)
+- `Micro Pack - Kitchen Knives/Small Knife - Scrape 2.wav` (161 KB)
+- `Micro Pack - Kitchen Knives/Small Knife - Scrape 3.wav` (143 KB)
+- `Micro Pack - Kitchen Knives/Small Knife - Scrape 4.wav` (157 KB)
+- `Micro Pack - Kitchen Knives/Small Knife - Scrape 5.wav` (152 KB)
+- `Micro Pack - Kitchen Knives/Small Knife - Scrape 6.wav` (137 KB)
+- `Micro Pack - Kitchen Knives/Small Knife - Sheath 1.wav` (178 KB)
+- `Micro Pack - Kitchen Knives/Small Knife - Unsheath 1.wav` (161 KB)
+- `Micro Pack - Kitchen Knives/Small Knife - Unsheath 2.wav` (210 KB)
+- `Micro Pack - Kitchen Knives/Unpleasant Scraping 1.wav` (264 KB)
+- `Micro Pack - Kitchen Knives/Unpleasant Scraping 2.wav` (685 KB)
+- `Micro Pack - Kitchen Knives/Unpleasant Scraping 3.wav` (1051 KB)
+- `Micro Pack - Organic Wooshes/Classic Swish 1.wav` (64 KB)
+- `Micro Pack - Organic Wooshes/Classic Swish 2.wav` (58 KB)
+- `Micro Pack - Organic Wooshes/Classic Swish 3.wav` (87 KB)
+- `Micro Pack - Organic Wooshes/Combo 1.wav` (105 KB)
+- `Micro Pack - Organic Wooshes/Combo 2.wav` (189 KB)
+- `Micro Pack - Organic Wooshes/Combo 3.wav` (363 KB)
+- `Micro Pack - Organic Wooshes/Combo 4.wav` (143 KB)
+- `Micro Pack - Organic Wooshes/Gentle Swish.wav` (84 KB)
+- `Micro Pack - Organic Wooshes/Slash.wav` (26 KB)
+- `Micro Pack - Organic Wooshes/Swish 1.wav` (61 KB)
+- `Micro Pack - Organic Wooshes/Swish 2.wav` (89 KB)
+- `Micro Pack - Organic Wooshes/Swish 3.wav` (111 KB)
+- `Micro Pack - Organic Wooshes/Swish 4.wav` (35 KB)
+- `Micro Pack - Organic Wooshes/Swish 5.wav` (55 KB)
+- `Micro Pack - Organic Wooshes/Swish 6.wav` (96 KB)
+- `Micro Pack - Organic Wooshes/Thunk 1.wav` (51 KB)
+- `Micro Pack - Organic Wooshes/Thunk 2.wav` (51 KB)
+- `Micro Pack - Organic Wooshes/Twirl 1.wav` (447 KB)
+- `Micro Pack - Organic Wooshes/Twirl 2.wav` (270 KB)
+- `Micro Pack - Organic Wooshes/Twirl 3.wav` (304 KB)
+- `Micro Pack - Organic Wooshes/Twirl 4.wav` (492 KB)
+- `Micro Pack - Organic Wooshes/Twirl But Ben Hits Himself Halfway Through.wav` (574 KB)
+- `Micro Pack - Organic Wooshes/Twirl Smol 1.wav` (184 KB)
+- `Micro Pack - Organic Wooshes/Twirl Smol 2.wav` (185 KB)
+- `Micro Pack - Organic Wooshes/Twirl Smol 3.wav` (236 KB)
+- `Micro Pack - Organic Wooshes/Twirl Smol 4.wav` (230 KB)
+- `Micro Pack - Organic Wooshes/Twirl Smol 5.wav` (244 KB)
+- `Micro Pack - Organic Wooshes/Twirl Smol 6.wav` (339 KB)
+- `Micro Pack - Organic Wooshes/Whistle 1.wav` (135 KB)
+- `Micro Pack - Organic Wooshes/Whistle 2.wav` (39 KB)
+- `Micro Pack - Organic Wooshes/Whistle 3.wav` (33 KB)
+- `Micro Pack - Organic Wooshes/Whistle 4.wav` (133 KB)
+- `Micro Pack - Organic Wooshes/Whistle 5.wav` (94 KB)
+- `Micro Pack - Organic Wooshes/Whistle 6.wav` (78 KB)
+- `Micro Pack - Paper Cutter/Floppy Paper.wav` (418 KB)
+- `Micro Pack - Paper Cutter/Paper Flutter 2.wav` (619 KB)
+- `Micro Pack - Paper Cutter/Paper Flutter 3.wav` (281 KB)
+- `Micro Pack - Paper Cutter/Paper Flutter.wav` (227 KB)
+- `bb - Books, Paper, Writing (Jan 2021)/Page Turn 1.wav` (592 KB)
+- `bb - Books, Paper, Writing (Jan 2021)/Page Turn 2.wav` (565 KB)
+- `bb - Books, Paper, Writing (Jan 2021)/Page Turn 3.wav` (507 KB)
+- `bb - Books, Paper, Writing (Jan 2021)/Page Turn Fast.wav` (1228 KB)
+- `bb - Books, Paper, Writing (Jan 2021)/Riffle Pages 1.wav` (1296 KB)
+- `bb - Books, Paper, Writing (Jan 2021)/Riffle Pages 2.wav` (306 KB)
+- `bb - Books, Paper, Writing (Jan 2021)/Riffle Pages 3.wav` (270 KB)
+- `bb - Books, Paper, Writing (Jan 2021)/Riffle Turn Page 1.wav` (885 KB)
+- `bb - Books, Paper, Writing (Jan 2021)/Riffle Turn Page 2.wav` (933 KB)
+- `sci-fi-sounds/Audio/explosionCrunch_000.ogg` (28 KB)
+- `sci-fi-sounds/Audio/explosionCrunch_001.ogg` (47 KB)
+- `sci-fi-sounds/Audio/explosionCrunch_002.ogg` (47 KB)
+- `sci-fi-sounds/Audio/explosionCrunch_003.ogg` (54 KB)
+- `sci-fi-sounds/Audio/explosionCrunch_004.ogg` (77 KB)
+- `sci-fi-sounds/Audio/lowFrequency_explosion_000.ogg` (14 KB)
+- `sci-fi-sounds/Audio/lowFrequency_explosion_001.ogg` (9 KB)
 
 ## VCSL, file by file
 
