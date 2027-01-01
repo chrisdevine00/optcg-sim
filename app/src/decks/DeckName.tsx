@@ -3,7 +3,7 @@
  * and obvious"). Enter or leaving keeps the new name; Escape, or nothing typed, keeps the old one.
  */
 import { useEffect, useRef, useState } from 'react';
-import { cleanDeckName, MAX_NAME } from '@optcg/cards';
+import { cleanDeckName, MAX_NAME } from '@optcg/cards/deckcode';
 import { Icon } from '../art/Icon.tsx';
 
 /** The field, there only while the name is being changed. */

@@ -3,8 +3,8 @@
  * link becomes a plain list, so that there is one report and one way to fix a line; what came with it
  * (name, format, art) is kept beside the list.
  */
-import { cleanDeckName, readPaste, type Card, type CodedDeck, type Paste } from '@optcg/cards';
-import { exportDeckText } from '@optcg/cards';
+import { exportDeckText, type Card } from '@optcg/cards';
+import { cleanDeckName, readPaste, type CodedDeck, type Paste } from '@optcg/cards/deckcode';
 import { issuesOf } from './model.ts';
 import type { SavedDeck } from './store.ts';
 

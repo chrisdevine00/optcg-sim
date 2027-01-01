@@ -4,7 +4,8 @@
  * deck", and a deck that has cards is never written over: what is saved is a new one.
  */
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
-import { cleanDeckName, MAX_CARDS, MAX_NAME, parseDeckText, type Card } from '@optcg/cards';
+import { parseDeckText, type Card } from '@optcg/cards';
+import { cleanDeckName, MAX_CARDS, MAX_NAME } from '@optcg/cards/deckcode';
 import { CardFace } from '../art/index.ts';
 import { verdictOf } from './builder/filters.ts';
 import { formatOf, jsonName, knownArt, take, type Draft } from './importing.ts';

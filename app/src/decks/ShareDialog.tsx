@@ -3,13 +3,8 @@
  * builder, or one of the other lists. Copy, and Download for what is a file.
  */
 import { useEffect, useRef, useState } from 'react';
-import {
-  encodeDeckCode,
-  exportDeckJson,
-  exportDeckText,
-  limitlessLink,
-  type Card,
-} from '@optcg/cards';
+import { exportDeckJson, exportDeckText, type Card } from '@optcg/cards';
+import { encodeDeckCode, limitlessLink } from '@optcg/cards/deckcode';
 import type { SavedDeck } from './store.ts';
 
 type Kind = 'link' | 'compact' | 'limitless-link' | 'limitless' | 'count' | 'json';

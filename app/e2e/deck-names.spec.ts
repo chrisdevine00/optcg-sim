@@ -20,8 +20,8 @@ test('a new deck goes by its Leader until it is named; a name of the player’s 
 }) => {
   await newDeck(page);
   await expect(title(page)).toHaveText('New deck');
-  await choose(page, 'OP01-001');
-  await expect(title(page)).toHaveText('Roronoa Zoro deck');
+  await choose(page, 'OP18-021');
+  await expect(title(page)).toHaveText('Franky deck');
   await deckMenu(page, 'Change Leader');
   await choose(page, 'OP17-039');
   await expect(title(page)).toHaveText('Rocks.D.Xebec deck');
@@ -31,7 +31,7 @@ test('a new deck goes by its Leader until it is named; a name of the player’s 
   await expect(title(page)).toHaveText('Friday deck');
   await expect(page.getByRole('button', { name: 'Rename: Friday deck' })).toBeFocused();
   await deckMenu(page, 'Change Leader');
-  await choose(page, 'OP01-001');
+  await choose(page, 'OP18-021');
   await expect(title(page)).toHaveText('Friday deck');
   await page.reload();
   await expect(title(page)).toHaveText('Friday deck');
