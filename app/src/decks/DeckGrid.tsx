@@ -11,12 +11,14 @@ import type { DeckOption } from '../play/setup/decks.ts';
 import { Link } from '../router.tsx';
 import { useGames } from '../store/useGames.ts';
 import { recordWords } from '../train/model.ts';
+import { DeckName } from './DeckName.tsx';
 import { DeckArt } from './DeckArt.tsx';
 import { DeckKinds, useDeckFilter } from './deck-filter.tsx';
 import type { FinderRow } from './DeckFinder.tsx';
 import { FavoriteButton } from './FavoriteButton.tsx';
 import { getFavorites } from './favorites.ts';
 import { deckTitle } from './names.ts';
+import { renameDeck } from './store.ts';
 import { PreviewButton } from './PreviewButton.tsx';
 
 export function DeckGrid({
@@ -33,6 +35,7 @@ export function DeckGrid({
 }) {
   // As they were when the page opened: a press on a star does not move the deck from under it.
   const [favorites] = useState(getFavorites);
+  const [renaming, setRenaming] = useState<string | null>(null);
   const games = useGames();
   const recs = useMemo(() => (games ? recordsWith(games) : null), [games]);
   const ordered = useMemo(() => {
@@ -107,10 +110,19 @@ export function DeckGrid({
                 <span className="deck-tile-art" />
               )}
               <div className="deck-tile-top">
-                <h2>{said.name}</h2>
+                <h2>{r.group === 'yours' && !said.build ? r.sub : said.name}</h2>
                 {r.option && <FavoriteButton deckId={r.id} title={title} />}
               </div>
-              <p>{said.build || ' '}</p>
+              {r.group === 'yours' ? (
+                <DeckName
+                  name={r.name}
+                  editing={renaming === r.id}
+                  onEditing={(on) => setRenaming(on ? r.id : null)}
+                  onRename={(name) => renameDeck(r.id, name)}
+                />
+              ) : (
+                <p>{said.build || ' '}</p>
+              )}
               {r.group === 'starter' && r.status && !r.status.ok && (
                 <p className="deck-status">{r.status.text}</p>
               )}

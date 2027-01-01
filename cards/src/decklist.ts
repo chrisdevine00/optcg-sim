@@ -51,6 +51,9 @@ const COMMENT = /\s+(?:#|\/\/).*$/;
 /** No line can add more cards than a deck holds (review M6-10: a huge count froze the tab). */
 const MAX_LINE_COUNT = 50;
 
+/** Longer than any card's line. */
+const MAX_LINE = 200;
+
 const norm = (s: string) =>
   s
     .toLowerCase()
@@ -71,12 +74,14 @@ export function parseDeckText(
   const out: ParsedDeck = { leader: null, main: [], lines: [] };
   text.split(/\r?\n/).forEach((raw, i) => {
     const line = i + 1;
-    if (BLANK.test(raw)) return;
-    const body = raw
+    // (A run of spaces is one: thousands of them, in a stranger's list, held these patterns up for a minute.)
+    const plain = raw.replace(/\s+/g, ' ');
+    if (BLANK.test(plain)) return;
+    const body = plain
       .replace(COMMENT, '')
       .replace(LEADER_PREFIX, '')
       .replace(TRAILING_COUNT, '$2 $1');
-    const m = LINE.exec(body);
+    const m = body.length > MAX_LINE ? null : LINE.exec(body);
     if (!m) {
       out.lines.push({
         line,

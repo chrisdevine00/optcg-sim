@@ -35,9 +35,9 @@ test.describe('M6: deck builder', () => {
     await importDeck(page, ROCKS);
     await legalDeck(page);
     await expect(deckCheck(page)).toContainText('Legal in Standard');
-    await deckMenu(page, 'Export');
-    await page.getByLabel('4xOP01-016').check();
-    const out = await page.locator('#export-text').inputValue();
+    await deckMenu(page, 'Share');
+    await page.getByLabel('OPTCGSim').check();
+    const out = await page.locator('#share-text').inputValue();
     expect(out).toBe(ROCKS.replace(/^(\d+) /gm, '$1x'));
     await page.getByRole('button', { name: 'Close' }).click();
     expect(errors).toEqual([]);
@@ -45,13 +45,13 @@ test.describe('M6: deck builder', () => {
 
   test('an import with an unknown ID suggests the card its name matches', async ({ page }) => {
     await newDeck(page);
-    await deckMenu(page, 'Import a list');
+    await deckMenu(page, 'Import a deck');
     await page.locator('#import-text').fill('1xOP17-039\n4 OP17-999 Charlotte Linlin');
-    await expect(page.getByRole('button', { name: /^Import 0 cards$/ })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Save deck' })).toBeDisabled();
     await expect(page.getByText('Fix or drop line 2 first')).toBeVisible();
     await page.getByRole('button', { name: 'Use OP17-049' }).click();
     await expect(page.locator('#import-text')).toHaveValue('1xOP17-039\n4xOP17-049');
-    await expect(page.getByRole('button', { name: 'Import 4 cards' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Save deck' })).toBeEnabled();
   });
 
   test('+ stops at four; a list with five fails with its rule, Play says why, and the face-off agrees', async ({
@@ -133,12 +133,12 @@ test.describe('M6: deck builder', () => {
         .click();
       await expect(page.locator('[data-deckrow]:focus')).toHaveCount(1);
       // Import closed with Esc: focus returns to the menu, and the pasted text is kept.
-      await deckMenu(page, 'Import a list');
+      await deckMenu(page, 'Import a deck');
       await expect(page.locator('#import-text')).toBeFocused();
       await page.locator('#import-text').fill('1xOP17-039');
       await page.keyboard.press('Escape');
       await expect(menu).toBeFocused();
-      await deckMenu(page, 'Import a list');
+      await deckMenu(page, 'Import a deck');
       await expect(page.locator('#import-text')).toHaveValue('1xOP17-039');
       await page.keyboard.press('Escape');
       // Change Leader, then choose one: focus goes to search both times.

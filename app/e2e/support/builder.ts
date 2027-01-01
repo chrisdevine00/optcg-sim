@@ -15,9 +15,9 @@ export async function newDeck(page: Page) {
 /** A new deck with this list in it. */
 export async function importDeck(page: Page, text: string) {
   await newDeck(page);
-  await deckMenu(page, 'Import a list');
+  await deckMenu(page, 'Import a deck');
   await page.locator('#import-text').fill(text);
-  await page.getByRole('button', { name: /^Import \d+ cards$/ }).click();
+  await page.getByRole('button', { name: 'Save deck' }).click();
   await expect(page.locator('#import-text')).toHaveCount(0);
 }
 

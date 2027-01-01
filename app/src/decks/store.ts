@@ -8,6 +8,8 @@ export interface SavedDeck {
   /** `saved:<random>`; the prefix keeps it apart from the meta lists' ids in Setup. */
   id: string;
   name: string;
+  /** The app gave it its name, and may give it another with another Leader. Absent once the player did. */
+  autoName?: boolean;
   leader: string | null;
   main: string[];
   format: 'standard' | 'extra';
@@ -35,6 +37,7 @@ function clean(x: unknown): SavedDeck | null {
   return {
     id: d.id,
     name: typeof d.name === 'string' ? d.name : 'Untitled deck',
+    ...(d.autoName === true ? { autoName: true } : {}),
     leader: isId(d.leader) ? d.leader : null,
     main: Array.isArray(d.main) ? d.main.filter(isId) : [],
     format: FORMATS.has(d.format as string) ? (d.format as SavedDeck['format']) : 'standard',
@@ -99,12 +102,16 @@ export function subscribeDecks(fn: () => void): () => void {
   };
 }
 
+/** A deck's name before it has a Leader. */
+export const NEW_DECK = 'New deck';
+
 const newId = () => `saved:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
 export function createDeck(init: Partial<Omit<SavedDeck, 'id' | 'updatedAt'>> = {}): SavedDeck {
   const d: SavedDeck = {
     id: newId(),
-    name: init.name ?? 'New deck',
+    name: init.name ?? NEW_DECK,
+    ...((init.autoName ?? init.name === undefined) ? { autoName: true } : {}),
     leader: init.leader ?? null,
     main: init.main ?? [],
     format: init.format ?? 'standard',
@@ -136,6 +143,17 @@ export function forgetDeckArt(cardId: string): void {
       if (!(cardId in d.art)) return d;
       const { [cardId]: _was, ...art } = d.art;
       return { ...d, art };
+    }),
+  );
+}
+
+/** The player names a deck: from now on the name is theirs. */
+export function renameDeck(id: string, name: string): void {
+  modify((all) =>
+    all.map((d) => {
+      if (d.id !== id) return d;
+      const { autoName: _was, ...rest } = d;
+      return { ...rest, name };
     }),
   );
 }

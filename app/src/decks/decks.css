@@ -9,18 +9,82 @@
 .import-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-4);
-  max-height: 60vh;
+  gap: var(--space-4) var(--space-6);
+}
+.import-body.one {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Import and Share: what they end with stays in view, and what is between scrolls. */
+.deck-io[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: 90dvh;
+}
+.deck-io .deck-dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+}
+.deck-io .deck-dialog-foot {
+  flex-wrap: wrap;
+}
+.deck-io :is(.btn, .iconbtn) {
+  min-height: 44px;
+}
+.deck-io .iconbtn {
+  min-width: 44px;
+}
+.deck-dialog-head h2:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.import-end {
+  display: flex;
+  gap: var(--space-3);
+  margin-left: auto;
 }
 .import-text {
   height: 300px;
   padding: 8px 10px;
-  font: var(--text-sm) / 1.5 var(--font-mono, ui-monospace, monospace);
+  font: var(--text-lg) / 1.4 var(--font-mono, ui-monospace, monospace);
   resize: vertical;
 }
+.import-text + [hidden] + .btn {
+  margin-top: var(--space-2);
+}
 .import-report {
+  min-width: 0;
   min-height: 0;
-  overflow-y: auto;
+}
+.import-deck {
+  display: flex;
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+.import-deck .field {
+  flex: 1;
+}
+.import-deck .input {
+  height: 44px;
+  font-size: var(--text-lg);
+}
+.import-leader {
+  flex: none;
+  width: 76px;
+}
+.import-leader .face {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 63 / 88;
+}
+.import-verdict {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+}
+.import-problem {
+  margin: 0 0 var(--space-3);
+  overflow-wrap: anywhere;
 }
 .import-summary {
   margin: 0 0 var(--space-2);
@@ -28,16 +92,16 @@
 }
 .import-lines {
   list-style: none;
-  margin: 0;
+  margin: var(--space-2) 0 0;
   padding: 0;
   font-size: var(--text-sm);
 }
 .import-lines li {
   display: grid;
-  grid-template-columns: 4.5em minmax(0, 1fr);
+  grid-template-columns: 4em minmax(0, 1fr);
   gap: var(--space-2);
-  padding: 3px 0;
-  border-top: 1px solid var(--color-line);
+  padding: 4px 0;
+  overflow-wrap: anywhere;
 }
 .import-lines li.bad .import-n {
   color: var(--color-danger-text);
@@ -48,6 +112,7 @@
 }
 .import-fixes {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
   margin-top: 4px;
 }
@@ -56,16 +121,89 @@
   color: var(--color-warning-text);
   font-size: var(--text-xs);
 }
-.export-formats {
+.share-kinds {
   display: flex;
   flex-direction: column;
-  gap: 4px;
   margin-bottom: var(--space-3);
+}
+.field .share-kind {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  margin: 0;
+  color: var(--color-text);
+  font: var(--text-md) / 1.3 var(--font-ui);
+}
+.share-other {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.share-text {
+  height: 132px;
+}
+.share-text.wrap {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+/* ---------- A deck's name and its pencil (DeckName.tsx) ---------- */
+.deck-name {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 44px;
+}
+.deck-name > :first-child {
+  min-width: 0;
+}
+.deck-name button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+/* (On a tile the line is as high as the other tiles' lines.) */
+.deck-tile .deck-name {
+  min-height: 0;
+}
+.deck-tile .deck-name button {
+  margin-block: -12px;
+}
+/* (Nor does the field: what is under it must not move when a press there ends it.) */
+.deck-tile .deck-name-input {
+  position: relative;
+  margin-block: -12px;
+}
+/* A press on the name is a press on the pencil. */
+.deck-name button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.deck-name:hover button {
+  color: var(--color-text);
+}
+.deck-name-input {
+  height: 44px;
+  font-size: var(--text-lg);
 }
 
 @media (max-width: 960px) {
   .import-body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .import-text {
+    height: 112px;
   }
 }
 
@@ -162,6 +300,10 @@ span.deck-tile-art {
   }
 }
 @media (max-width: 480px) {
+  /* (Import and New deck side by side, under the search.) */
+  .lib-bar:has(> .btn + .btn) .input {
+    flex-basis: 100%;
+  }
   .deck-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-8) var(--space-4);

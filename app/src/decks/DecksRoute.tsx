@@ -1,20 +1,36 @@
 /**
  * Decks (flows F17): `/decks` lists every deck; `/decks/<id>` is the builder (builder/Editor.tsx).
  */
-import { useSyncExternalStore, type ReactNode } from 'react';
+import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { deckTitle } from './names.ts';
-import { Link, navigate, usePath } from '../router.tsx';
+import { Link, navigate, replace, usePath } from '../router.tsx';
 import { useAllCards } from './allCards.ts';
 import { Editor } from './builder/Editor.tsx';
 import { finderRows, type FinderRow } from './DeckFinder.tsx';
 import { DeckGrid } from './DeckGrid.tsx';
+import { ImportDialog } from './ImportDialog.tsx';
+import { EMPTY, type Draft } from './importing.ts';
 import { LibraryTabs } from './LibraryTabs.tsx';
 import { copyOf } from './legality.ts';
+import { deckPath } from './naming.ts';
 import { useStarters } from './starter.ts';
 import { createDeck, savedDecks, subscribeDecks, type SavedDeck } from './store.ts';
 import './decks.css';
 
-export const deckPath = (id: string) => `/decks/${id.replace(/^saved:/, '')}`;
+/** `/decks/import#d=<code>` opens a shared deck to look at. (No saved deck's id is a word like this.) */
+const IMPORT = '/decks/import';
+
+const onHash = (fn: () => void) => {
+  window.addEventListener('hashchange', fn);
+  return () => window.removeEventListener('hashchange', fn);
+};
+/** What a link carries. Another link opened in the same tab changes only this. */
+const useLinked = () =>
+  useSyncExternalStore(
+    onHash,
+    () => /^#d=(.+)$/s.exec(window.location.hash)?.[1],
+    () => undefined,
+  );
 
 function useDecks(): readonly SavedDeck[] {
   return useSyncExternalStore(subscribeDecks, savedDecks, savedDecks);
@@ -22,6 +38,7 @@ function useDecks(): readonly SavedDeck[] {
 
 export default function DecksRoute() {
   const path = usePath();
+  if (path === IMPORT) return <DeckList linked />;
   const m = /^\/decks\/(.+)$/.exec(path);
   if (m) return <Builder key={m[1]} id={`saved:${m[1]}`} />;
   return <DeckList />;
@@ -32,11 +49,20 @@ export default function DecksRoute() {
 // ------------------------------------------------------------------------------------------------
 
 /** Every deck the app holds: the Leaders' cards (DeckGrid.tsx), and New deck. */
-function DeckList() {
+function DeckList({ linked = false }: { linked?: boolean }) {
   const decks = useDecks();
   const { cards } = useAllCards();
   const starters = useStarters();
   const newDeck = (init?: Partial<SavedDeck>) => navigate(deckPath(createDeck(init).id));
+  const code = useLinked();
+  const [importing, setImporting] = useState(false);
+  const [draft, setDraft] = useState<Draft>(EMPTY);
+  const importBtn = useRef<HTMLButtonElement>(null);
+  const closeImport = () => {
+    if (linked) replace('/decks');
+    setImporting(false);
+    requestAnimationFrame(() => importBtn.current?.focus());
+  };
   const edit = (r: FinderRow): ReactNode => {
     if (r.group === 'yours')
       return (
@@ -67,11 +93,38 @@ function DeckList() {
         cards={cards ?? null}
         edit={edit}
         head={
-          <button type="button" className="btn primary" onClick={() => newDeck()}>
-            New deck
-          </button>
+          <>
+            <button
+              ref={importBtn}
+              type="button"
+              className="btn"
+              onClick={() => setImporting(true)}
+            >
+              Import
+            </button>
+            <button type="button" className="btn primary" onClick={() => newDeck()}>
+              New deck
+            </button>
+          </>
         }
       />
+      {(linked || importing) && (
+        <ImportDialog
+          // Another link is another deck.
+          key={linked ? code : ''}
+          cards={cards}
+          draft={draft}
+          onDraft={setDraft}
+          link={linked ? code : undefined}
+          onClose={closeImport}
+          onSave={(d) => {
+            const to = deckPath(createDeck(d).id);
+            // Back does not open the link again.
+            if (linked) replace(to);
+            else navigate(to);
+          }}
+        />
+      )}
     </main>
   );
 }

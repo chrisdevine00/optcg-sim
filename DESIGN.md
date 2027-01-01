@@ -250,7 +250,9 @@ Pick one of these before anything else.
 
 **Deck row.** The Leader's card, name, build and record. Hover lights the row, grows a bar in the side's color and lifts the card. Chosen keeps the bar and a tint of that color.
 
-**Deck tile and card tile.** The card is the tile. A deck has Play and Edit under it. In the builder a card shows how many are in your deck.
+**Deck tile and card tile.** The card is the tile. A deck has Play and Edit under it, and your own has a pencil by its name. In the builder a card shows how many are in your deck.
+
+**A name that can be changed.** The name with a pencil after it; a press on either opens a field in its place. Enter or leaving keeps it, Escape or an empty field does not.
 
 **Segmented choice.** Two to four options that are all worth seeing. More than that is a drop-down.
 

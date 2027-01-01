@@ -471,8 +471,10 @@ export const AUDIT_ROUTES: AuditEntry[] = [
     own: true,
     setup: async (page) => {
       await builder(page);
-      await deckMenu(page, 'Import a list');
-      await page.locator('#import-text').waitFor();
+      await deckMenu(page, 'Import a deck');
+      // A deck to look at, with a line to fix.
+      await page.locator('#import-text').fill('1xOP17-039\n4xOP17-040\n4xOP99-001');
+      await page.locator('.import-deck').waitFor();
     },
   },
   {
@@ -483,8 +485,8 @@ export const AUDIT_ROUTES: AuditEntry[] = [
     own: true,
     setup: async (page) => {
       await builderWithDeck(page);
-      await deckMenu(page, 'Export');
-      await page.locator('#export-text').waitFor();
+      await deckMenu(page, 'Share');
+      await page.locator('#share-text').waitFor();
     },
   },
   { name: 'cards', path: '/cards', heading: /./ },

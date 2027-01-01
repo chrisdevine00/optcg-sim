@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./browser": "./src/browser.ts",
+    "./deckcode": "./src/deckcode.ts",
     "./data/*": "./data/*"
   }
 }

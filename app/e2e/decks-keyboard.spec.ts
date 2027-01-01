@@ -272,7 +272,7 @@ test.describe('the builder by keyboard', () => {
     await page.keyboard.press('Escape');
     await page.getByText('Keyboard shortcuts').click();
     await axe(page, info, 'wp7-builder-leader-keys');
-    await deckMenu(page, 'Import a list');
+    await deckMenu(page, 'Import a deck');
     await page
       .locator('#import-text')
       .fill(JSON.stringify({ leader: 'OP17-039', main: [{ id: 'OP17-040', count: 'x' }] }));
