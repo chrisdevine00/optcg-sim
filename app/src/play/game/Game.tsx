@@ -3272,7 +3272,7 @@ export function Game({
                   }}
                 />
               )}
-              {/* (The mat shows its own hits, and has no turn banner: mat/hits.ts.) */}
+              {/* (The mat shows its own hits and turns: mat/hits.ts, mat/MatBar.tsx.) */}
               {!matOn && (
                 <BoardFx
                   view={view}

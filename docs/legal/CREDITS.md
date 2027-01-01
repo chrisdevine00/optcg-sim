@@ -78,6 +78,22 @@ The deck card back and the DON!! card back, shown on face-down cards, and the DO
 
 Terms: Used without a license, in an unofficial, non-commercial fan tool, by the owner’s decision (docs/DECISIONS.md, 2026-11-30). They will be removed on request.
 
+## Sound effects: Kenney, Ben Burnes, VCSL and others
+
+https://github.com/chrisdevine00/optcg-sim/blob/main/docs/research/sound-sources.md
+
+The recordings the sound effects are cut and mixed from: cards, dice and impacts by Kenney, swishes by Ben Burnes (Abstraction), drums, cymbals and a glockenspiel from the Versilian Community Sample Library, crowds by stephan (pdsounds.org) and Amada44, a door bell by Amada44 and a buzzer by David Pride. The page linked here lists each one.
+
+Terms: All are in the public domain or under CC0 1.0, which asks for no credit.
+
+## The crowd heard when you lose: Beeld en Geluid
+
+https://commons.wikimedia.org/wiki/File:Wielerstadion_Amsterdam,_afkeurende_reacties_bij_een_wielerwedstrijd_-_SoundCloud_-_Beeld_en_Geluid.ogg
+
+“Wielerstadion Amsterdam, afkeurende reacties bij een wielerwedstrijd”, by the Netherlands Institute for Sound and Vision (Beeld en Geluid). We cut it to under three seconds, faded it and changed its level.
+
+Terms: Creative Commons Attribution-ShareAlike 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). Our cut of it is under the same license.
+
 ## Inter
 
 https://github.com/rsms/inter

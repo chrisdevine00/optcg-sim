@@ -3,7 +3,7 @@
  * nothing piles up or is saved up, and no audio at all is no error.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Cue } from '../src/sound/synth.ts';
+import type { Cue } from '../src/sound/cues.ts';
 
 type Handler = (e: { key?: string; newValue?: string | null }) => void;
 const store = new Map<string, string>();
@@ -15,12 +15,15 @@ let clock: number;
 let audio: 'ok' | 'refuses' | 'none';
 let storage: 'ok' | 'blocked';
 let doc: { hidden: boolean };
+/** The recordings asked for, and whether they come. */
+let asked: string[];
+let net: 'ok' | 'offline';
 
 class FakeAudio {
   state = 'suspended';
   onstatechange: (() => void) | null = null;
   destination = {};
-  playing: { start: number; end: number; peak: number }[] = [];
+  playing: { start: number; end: number }[] = [];
   constructor() {
     if (audio === 'none') throw new Error('no audio');
     contexts.push(this);
@@ -39,22 +42,26 @@ class FakeAudio {
     this.state = 'closed';
     return Promise.resolve();
   }
-  createBuffer(_c: number, length: number) {
-    const b = { length, peak: 0, copyToChannel: (x: Float32Array) => (b.peak = Math.max(...x)) };
-    return b;
+  /** (A recording as long as the longest of its kind; the end of a game is the longest of all.) */
+  decodeAudioData(b: ArrayBuffer) {
+    const duration = new Uint8Array(b)[0]! / 10;
+    return Promise.resolve({ duration });
+  }
+  createWaveShaper() {
+    return { curve: null, connect: (x: unknown) => x };
   }
   createGain() {
-    return { gain: { setTargetAtTime: () => undefined }, connect: (x: unknown) => x };
+    return { gain: { value: 1, setTargetAtTime: () => undefined }, connect: (x: unknown) => x };
   }
   createBufferSource() {
     const { playing } = this;
     let v: (typeof playing)[number] | undefined;
     return {
-      buffer: null as { length: number; peak: number } | null,
+      buffer: null as { duration: number } | null,
       playbackRate: { value: 1 },
       connect: (x: unknown) => x,
       start(at: number) {
-        v = { start: at, end: at + this.buffer!.length / 44100, peak: this.buffer!.peak };
+        v = { start: at, end: at + this.buffer!.duration };
         playing.push(v);
       },
       stop: (at: number) => void (v!.end = at),
@@ -67,6 +74,7 @@ async function load() {
   handlers = {};
   contexts = [];
   heard = [];
+  asked = [];
   clock = 10_000;
   doc = { hidden: false };
   const on = {
@@ -90,6 +98,15 @@ async function load() {
   vi.stubGlobal('document', Object.assign(doc, on));
   vi.stubGlobal('navigator', { audioSession: { type: 'auto' } });
   vi.stubGlobal('AudioContext', FakeAudio);
+  vi.stubGlobal('fetch', (url: string) => {
+    asked.push(url);
+    if (net === 'offline') return Promise.reject(new TypeError('Failed to fetch'));
+    const s = /win|loss/.test(url) ? 25 : 5;
+    return Promise.resolve({
+      ok: true,
+      arrayBuffer: () => Promise.resolve(Uint8Array.of(s).buffer),
+    });
+  });
   vi.stubGlobal('performance', { now: () => clock });
   return import('../src/sound/index.ts');
 }
@@ -97,7 +114,7 @@ const press = () => handlers.pointerup?.forEach((h) => h({}));
 /** The player is loaded and its promises are done. */
 const settle = async () => {
   await import('../src/sound/player.ts');
-  for (let i = 0; i < 20; i++) await Promise.resolve();
+  for (let i = 0; i < 400; i++) await Promise.resolve();
 };
 const wait = (ms: number) => (clock += ms);
 
@@ -105,6 +122,7 @@ beforeEach(() => {
   store.clear();
   audio = 'ok';
   storage = 'ok';
+  net = 'ok';
 });
 
 describe('the switch', () => {
@@ -116,6 +134,7 @@ describe('the switch', () => {
     s.cue('ko');
     await settle();
     expect(contexts).toHaveLength(0);
+    expect(asked).toEqual([]);
     expect(heard).toEqual([]);
   });
 
@@ -123,7 +142,7 @@ describe('the switch', () => {
     const s = await load();
     s.switchSound(true);
     await settle();
-    expect(heard).toEqual(['myTurn']);
+    expect(heard).toEqual(['turn']);
     expect((navigator as unknown as { audioSession: { type: string } }).audioSession.type).toBe(
       'ambient',
     );
@@ -182,9 +201,9 @@ describe('however much happens', () => {
     return s;
   };
 
-  it('forty at once are a few, one after another, and never add up to clipping', async () => {
+  it('forty at once are a few, one after another, and never more than three together', async () => {
     const s = await ready();
-    const lots: Cue[] = ['attack', 'block', 'counter', 'hitMe', 'ko', 'trigger', 'draw', 'don'];
+    const lots: Cue[] = ['attack', 'block', 'counter', 'hit', 'ko', 'trigger', 'draw', 'don'];
     for (let i = 0; i < 40; i++) s.cue(lots[i % lots.length]!);
     await settle();
     expect(heard.length).toBeGreaterThan(0);
@@ -194,7 +213,7 @@ describe('however much happens', () => {
     for (let i = 1; i < t.length; i++) expect(t[i]! - t[i - 1]!).toBeGreaterThan(0.1);
     for (const { start } of playing) {
       const now = playing.filter((v) => v.start <= start && v.end > start);
-      expect(now.reduce((a, v) => a + v.peak, 0)).toBeLessThan(1);
+      expect(now.length).toBeLessThanOrEqual(3);
     }
     // And nothing was saved up.
     wait(5000);
@@ -228,13 +247,13 @@ describe('however much happens', () => {
     s.cue('step');
     await settle();
     wait(800);
-    s.cue('myTurn');
+    s.cue('turn');
     await settle();
     expect(heard).toEqual(['win']);
-    wait(1500);
-    s.cue('myTurn');
+    wait(1900);
+    s.cue('turn');
     await settle();
-    expect(heard).toEqual(['win', 'myTurn']);
+    expect(heard).toEqual(['win', 'turn']);
   });
 
   it('in the background there is no sound, and none is owed on the way back', async () => {
@@ -273,6 +292,53 @@ describe('however much happens', () => {
     press();
     await settle();
     expect(heard).toEqual(['ko']);
+  });
+});
+
+describe('the recordings', () => {
+  it('come when sound is turned on, each once; two takes of a sound take turns', async () => {
+    const s = await load();
+    s.switchSound(true);
+    await settle();
+    expect(asked.length).toBeGreaterThan(40);
+    expect(new Set(asked).size).toBe(asked.length);
+    const n = asked.length;
+    s.switchSound(false);
+    s.switchSound(true);
+    await settle();
+    expect(asked).toHaveLength(n);
+  });
+
+  it('offline: silence and no error, and they are asked for again', async () => {
+    const error = vi.spyOn(console, 'error');
+    net = 'offline';
+    const s = await load();
+    s.switchSound(true);
+    await settle();
+    expect(heard).toEqual([]);
+    net = 'ok';
+    wait(5000);
+    s.cue('ko');
+    await settle();
+    expect(heard).toEqual(['ko']);
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it('dice sound at each bounce, softer the lighter it is', async () => {
+    store.set('optcg.sound.v1', 'on');
+    await load();
+    press();
+    await settle();
+    const { hear } = await import('../src/sound/player.ts');
+    for (let i = 0; i < 4; i++) {
+      hear(
+        contexts[0]! as never,
+        { k: 'dice', m: { k: 'hit', player: 'p1', force: 0.5 } },
+        clock + 400,
+      );
+      wait(90);
+    }
+    expect(heard).toEqual(['diceHit', 'diceHit', 'diceHit', 'diceHit']);
   });
 });
 

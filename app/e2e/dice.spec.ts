@@ -375,9 +375,7 @@ test('a turned tablet keeps the dice on their own sides, also in the middle of a
   expect([Math.round(c.width), Math.round(c.height)]).toEqual([IPAD.height, IPAD.width]);
 });
 
-test('with the intro and the sound on, the dice make no sound yet, and the game after them does', async ({
-  page,
-}) => {
+test('with the intro and the sound on, the dice are heard, and then the game', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await serveArt(page);
@@ -395,13 +393,20 @@ test('with the intro and the sound on, the dice make no sound yet, and the game 
   await roll(page).click();
   await expect(words(page)).toContainText('You won the roll, 5 to 1', { timeout: 6000 });
   expect(await up(page)).toBe('5 1');
-  expect(await heard()).toEqual([]);
+  // Picked up, thrown, bouncing and still (the other die is thrown before or after a bounce);
+  // nothing of the game before it is shown.
+  const dice = await heard();
+  expect(dice.slice(0, 2)).toEqual(['dicePick', 'diceThrow']);
+  expect(dice).toEqual(expect.arrayContaining(['diceHit', 'diceSettle']));
+  expect(dice.filter((c) => !c.startsWith('dice'))).toEqual([]);
   await page.getByRole('button', { name: 'Go first' }).click();
   await deck(page, 45);
-  // The hands are the game's own first sound.
-  await expect.poll(heard).toEqual(['draw']);
+  // The decks are shuffled and the hands dealt: the game's own first sounds.
+  await expect
+    .poll(async () => (await heard()).filter((c) => !c.startsWith('dice')))
+    .toEqual(['shuffle', 'deal']);
   await page.getByRole('button', { name: 'Keep' }).click();
-  await expect.poll(heard, { timeout: 15_000 }).toContain('myTurn');
+  await expect.poll(heard, { timeout: 15_000 }).toContain('turn');
   expect(errors).toEqual([]);
 });
 

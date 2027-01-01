@@ -9,6 +9,16 @@ Newest first. One dated paragraph per decision: context, decision, alternatives 
 - **Tests:** `decks-keyboard.spec.ts` sends the letters, Down and + with no moment in between; it fails every time without the fix. The test that failed by chance is unchanged.
 - **Rejected:** a wait in the test (it would hide a real fault); keeping the keys pressed in between and playing them back (more to go wrong); drawing the results with every letter (typing would be slower).
 
+## 2026-12-31 — Recordings instead of computed sounds, and a name plate for the turn (owner)
+
+- **Context:** the owner found the sound effects "cheap computer tones" and asked for real sounds for what is real in life, fighting-game sounds for the rest, and options to choose from. They chose by ear on a private page over several rounds.
+- **Decision:** 23 sounds, 48 short recordings (`docs/design/sound.md`). `synth.ts` is gone. One sound for a hit and one for a turn, the same for either player. New: shuffle, deal, flip, a card's effect, and the dice.
+- **The turn's plate:** the mat had no sign that a turn starts. The owner wanted "a combination of visual effect and sound", and chose the full sweep.
+- **Licenses:** public domain or CC0, but for one: the crowd of a lost game is CC BY-SA 3.0, chosen by the owner knowing that it needs a credit. That one file stays under that license.
+- **Files:** M4A, because Chrome and Safari both play it with no added silence. Fetched only when sound is on, and kept for offline from then on. The service worker leaves them out of what it fetches ahead: most players have sound off.
+- **`fetch`:** the lint rule that keeps `fetch` out of the app now also allows the sound player, which asks only this site for its own files.
+- **Rejected:** one file holding every sound (one failure would silence all, and one change would fetch all again); BigSoundBank (its site asks AI assistants not to fetch); booms and thuds for a hit (the owner dislikes them).
+
 ## 2026-12-30 — The preview on the mat goes by where a card lies, not where it is drawn
 
 - **Context:** the owner took a hit in playmat mode and the side panel came back, with the mode still On until it was turned off and on. In Safari's engine it happened at every hit taken while a card's details were open. The preview measured its card after every drawing and drew again if the card had moved. The hit shakes the board, and Safari moves it on between two looks within one step, so it never ended; React stopped it after 50 rounds and the mat counted as broken. Chromium holds the board still within a step, so no test saw it.

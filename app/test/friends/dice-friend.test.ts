@@ -179,7 +179,7 @@ describe('the opening dice between friends', () => {
     // What comes after is heard as in any game.
     p2.act({ type: 'mulligan', redraw: false, player: 'p2' });
     room.take('p2');
-    expect(heard).toContain('theirTurn');
+    expect(heard).toContain('turn');
   });
 
   it('a roll whose answer was lost with the connection is the same roll afterwards', () => {
