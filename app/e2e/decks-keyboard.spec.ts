@@ -211,6 +211,35 @@ test.describe('the builder by keyboard', () => {
     await expect(rows.first()).toBeFocused();
   });
 
+  // Revert, failing this: leave Down to move the focus once the deferred results are drawn. A "+" typed
+  // before that went into the search box ("OP17-042+"), and the card was not added.
+  test('Down goes to the new results at once, however soon the next key comes', async ({
+    page,
+  }) => {
+    await newDeck(page);
+    await chooseLeader(page);
+    // The letters, Down and + in one task: the browser has no moment in between to draw the results.
+    const after = await page.evaluate(async () => {
+      const box = document.querySelector<HTMLInputElement>('#deck-search')!;
+      const press = (key: string) =>
+        document.activeElement!.dispatchEvent(
+          new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+        );
+      const value = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!;
+      value.set!.call(box, 'OP17-042');
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+      await Promise.resolve(); // React has the letters now, and not yet their results
+      press('ArrowDown');
+      const at = (document.activeElement as HTMLElement).dataset.card;
+      press('+');
+      return at;
+    });
+    expect(after).toBe('OP17-042');
+    await expect(page.locator('[data-deckrow]')).toHaveCount(1);
+    await expect(page.locator('[data-deckrow]')).toHaveAttribute('data-card', 'OP17-042');
+    await expect(page.locator('#deck-search')).toHaveValue('OP17-042');
+  });
+
   test('A on a card with other versions says which it draws now; without them it says so', async ({
     page,
   }) => {

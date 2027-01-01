@@ -2,6 +2,13 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2026-12-31 — Down in the deck builder's search draws its results within the key press
+
+- **Context:** a search, Down and + typed quickly sometimes added nothing. The letters are drawn first and their results a moment later, and Down waited for those results before it moved. A + in that moment went into the search box ("OP17-042+"), so the card was lost and the search found nothing. The browser test failed 8 of 16 runs; a fast typist could meet the same.
+- **Decision:** when results are still due, Down draws them at once (`flushSync` in `intoResults`, `Editor.tsx`) and moves to the first card in the same key press. Typing itself is as before: letters first, results after.
+- **Tests:** `decks-keyboard.spec.ts` sends the letters, Down and + with no moment in between; it fails every time without the fix. The test that failed by chance is unchanged.
+- **Rejected:** a wait in the test (it would hide a real fault); keeping the keys pressed in between and playing them back (more to go wrong); drawing the results with every letter (typing would be slower).
+
 ## 2026-12-31 — Recordings instead of computed sounds, and a name plate for the turn (owner)
 
 - **Context:** the owner found the sound effects "cheap computer tones" and asked for real sounds for what is real in life, fighting-game sounds for the rest, and options to choose from. They chose by ear on a private page over several rounds.
