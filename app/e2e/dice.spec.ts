@@ -393,10 +393,12 @@ test('with the intro and the sound on, the dice are heard, and then the game', a
   await roll(page).click();
   await expect(words(page)).toContainText('You won the roll, 5 to 1', { timeout: 6000 });
   expect(await up(page)).toBe('5 1');
-  // Picked up, thrown, bouncing and still (the other die is thrown before or after a bounce);
-  // nothing of the game before it is shown.
+  // Picked up, thrown, bouncing and still; nothing of the game before it is shown. (The other die is
+  // picked up in its own time: on a slow machine that is heard by itself, before the first throw.)
   const dice = await heard();
-  expect(dice.slice(0, 2)).toEqual(['dicePick', 'diceThrow']);
+  const upTo = dice.slice(0, dice.indexOf('diceThrow'));
+  expect(dice).toContain('diceThrow');
+  expect(['dicePick', 'dicePick,dicePick']).toContain(upTo.join());
   expect(dice).toEqual(expect.arrayContaining(['diceHit', 'diceSettle']));
   expect(dice.filter((c) => !c.startsWith('dice'))).toEqual([]);
   await page.getByRole('button', { name: 'Go first' }).click();
