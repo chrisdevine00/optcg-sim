@@ -83,7 +83,7 @@
   color: var(--color-text-muted);
 }
 .import-problem {
-  margin: 0;
+  margin: 0 0 var(--space-3);
   overflow-wrap: anywhere;
 }
 .import-summary {
@@ -177,6 +177,11 @@
   min-height: 0;
 }
 .deck-tile .deck-name button {
+  margin-block: -12px;
+}
+/* (Nor does the field: what is under it must not move when a press there ends it.) */
+.deck-tile .deck-name-input {
+  position: relative;
   margin-block: -12px;
 }
 /* A press on the name is a press on the pencil. */

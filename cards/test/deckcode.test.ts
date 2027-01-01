@@ -15,7 +15,7 @@ import {
   readPaste,
   type CodedDeck,
 } from '../src/deckcode.ts';
-import { groupDeck } from '../src/decklist.ts';
+import { groupDeck, parseDeckText } from '../src/decklist.ts';
 import type { Card, SetFile } from '../src/schema.ts';
 
 const byId = new Map<string, Card>();
@@ -194,6 +194,24 @@ describe('what was pasted', () => {
       kind: 'list',
       list: '1xOP01-001\n4xOP01-016\n2xP-001',
     });
+  });
+  it('a long list on one line, and text made to be slow, are read at once', () => {
+    const list = Array(40).fill('4  OP01-016');
+    const start = performance.now();
+    expect(readPaste(list.join(' '))).toEqual({ kind: 'list', list: list.join('\n') });
+    for (const t of [
+      `${list.join(' ')} Total`,
+      `${'1xOP01-001_a1111111111'.repeat(600)}!`,
+      `1${' '.repeat(19_000)}!`,
+      `deck${' '.repeat(19_000)}!`,
+      `${'1 '.repeat(9000)}!`,
+      'limitlesstcg.com/builder?'.repeat(700),
+      'https://'.repeat(2000),
+    ]) {
+      readPaste(t);
+      parseDeckText(t, () => undefined);
+    }
+    expect(performance.now() - start).toBeLessThan(1000);
   });
   it('too much text is refused', () => {
     expect(readPaste('x'.repeat(MAX_PASTE + 1))).toMatchObject({ kind: 'problem', why: 'long' });

@@ -150,7 +150,27 @@ test('a file is chosen with a button; one that is too big is refused', async ({ 
     buffer: Buffer.alloc(200_000, 'x'),
   });
   await expect(page.getByRole('alert')).toContainText('too big');
-  await expect(save(page)).toBeDisabled();
+  // What was there is still there.
+  await expect(page.locator('.import-deck')).toContainText('50 cards');
+  await expect(save(page)).toBeEnabled();
+  await file.setInputFiles({
+    name: 'long.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.alloc(30_000, 'x'),
+  });
+  await expect(page.getByRole('alert')).toContainText('too much text');
+  await expect(page.locator('.import-deck')).toContainText('50 cards');
+});
+
+test('another deck pasted over the first has a name of its own', async ({ page }) => {
+  await openImport(page);
+  await box(page).fill(LIST);
+  const name = page.getByRole('textbox', { name: 'Name' });
+  await name.fill('Mine');
+  await box(page).fill(LIST.replace('3xOP08-051', '2xOP08-051'));
+  await expect(name).toHaveValue('Mine');
+  await box(page).fill('1xOP01-001\n4xOP01-016');
+  await expect(name).toHaveValue('Roronoa Zoro deck');
 });
 
 test('damaged, newer, cut and unreadable addresses each say what to do', async ({ page }) => {

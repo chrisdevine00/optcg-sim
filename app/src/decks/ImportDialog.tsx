@@ -8,7 +8,7 @@ import { parseDeckText, type Card } from '@optcg/cards';
 import { cleanDeckName, MAX_CARDS, MAX_NAME } from '@optcg/cards/deckcode';
 import { CardFace } from '../art/index.ts';
 import { verdictOf } from './builder/filters.ts';
-import { formatOf, jsonName, knownArt, take, type Draft } from './importing.ts';
+import { formatOf, jsonName, knownArt, take, type Draft, type Taken } from './importing.ts';
 import { sanitizeJsonDeck } from './keys.ts';
 import { DECK_SIZE, issuesOf } from './model.ts';
 import { freeName, isUnnamed, suggestName } from './naming.ts';
@@ -48,17 +48,27 @@ export function ImportDialog({
   const [first] = useState(() => (link === undefined ? take(draft.text, draft) : take(link)));
   const [now, setNow] = useState<Draft>(first.draft);
   const [problem, setProblem] = useState(first.problem);
+  /** The problem is with a file or a paste that was not taken: the deck before it is still good. */
+  const [kept, setKept] = useState(first.kept ?? false);
+  const stop = !!problem && !kept;
   const [typed, setTyped] = useState<string | null>(null);
   /** With a link there is a deck to look at, not a box to fill. */
   const [box, setBox] = useState(link === undefined || first.problem !== undefined);
   const { text } = now;
 
-  const put = (r: ReturnType<typeof take>) => {
+  const put = (r: Taken) => {
     setNow(r.draft);
     setProblem(r.problem);
+    setKept(r.kept ?? false);
+    if (r.fresh) setTyped(null);
     onDraft(r.draft);
   };
-  const setText = (t: string) => put(take(t, now));
+  const refuse = (words: string) => {
+    setProblem(words);
+    setKept(!stop);
+  };
+  /** A line fixed or dropped with its button: the same deck, however much of it goes. */
+  const fix = (next: string[]) => put({ draft: { ...now, text: next.join('\n') }, fresh: false });
 
   useEffect(() => {
     const d = ref.current!;
@@ -78,7 +88,7 @@ export function ImportDialog({
   }, [cards]);
   // Parsing is cheap; it runs on every edit so the report is always current.
   // A JSON entry the parser would clamp or ignore is named first and left out (review M6-11).
-  const json = useMemo(() => sanitizeJsonDeck(problem ? '' : text), [problem, text]);
+  const json = useMemo(() => sanitizeJsonDeck(stop ? '' : text), [stop, text]);
   const parsed = useMemo(
     () => parseDeckText(cards ? json.text : '', (id) => cards?.get(id), byName),
     [json, cards, byName],
@@ -103,7 +113,7 @@ export function ImportDialog({
   const wrong = bad.length + skipped.length;
   const count = parsed.main.length;
   const any = !!parsed.leader || count > 0;
-  const blocker = problem
+  const blocker = stop
     ? null
     : bad[0]
       ? `Fix or drop line ${bad[0].line} first`
@@ -124,19 +134,19 @@ export function ImportDialog({
     const next = lines.slice();
     if (to === null) next.splice(n - 1, 1);
     else next[n - 1] = to;
-    setText(next.join('\n'));
+    fix(next);
   };
   const dropAll = () => {
     const gone = new Set(bad.map((l) => l.line));
-    setText(lines.filter((_, i) => !gone.has(i + 1)).join('\n'));
+    fix(lines.filter((_, i) => !gone.has(i + 1)));
   };
   const open = async (f: File | undefined) => {
     if (!f) return;
-    if (f.size > MAX_FILE) return setProblem('That file is too big to be a deck list.');
+    if (f.size > MAX_FILE) return refuse('That file is too big to be a deck list.');
     try {
-      put(take(await f.text()));
+      put(take(await f.text(), now));
     } catch {
-      setProblem('That file could not be read. Try again, or paste the list.');
+      refuse('That file could not be read. Try again, or paste the list.');
     }
   };
   const onDrop = (e: DragEvent) => {
@@ -179,8 +189,8 @@ export function ImportDialog({
               autoCapitalize="off"
               autoComplete="off"
               aria-describedby={problem ? 'import-problem' : undefined}
-              aria-invalid={problem ? true : undefined}
-              onChange={(e) => setText(e.target.value)}
+              aria-invalid={stop ? true : undefined}
+              onChange={(e) => put(take(e.target.value, now))}
               placeholder={'1xOP17-039\n4xOP17-040\n4 Nami OP01-016'}
             />
             <input
@@ -201,11 +211,12 @@ export function ImportDialog({
           </div>
         )}
         <div className="import-report">
-          {problem ? (
+          {problem && (
             <p id="import-problem" className="danger import-problem" role="alert">
               {problem}
             </p>
-          ) : !cards ? (
+          )}
+          {stop ? null : !cards ? (
             <p role="status">Loading cards…</p>
           ) : (
             <>
@@ -346,7 +357,7 @@ export function ImportDialog({
           <button
             type="button"
             className="btn primary"
-            disabled={!cards || !any || !!problem || !!blocker}
+            disabled={!cards || !any || stop || !!blocker}
             onClick={save}
           >
             Save deck

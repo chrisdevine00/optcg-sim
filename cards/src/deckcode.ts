@@ -211,9 +211,16 @@ export type Paste =
   | { kind: 'list'; list?: string }
   | { kind: 'problem'; why: 'damaged' | 'newer' | 'limitless' | 'page' | 'long' };
 
-const NUMBER = '[A-Za-z]{1,4}\\d{0,2}-\\d{3}(?:_\\w+)?';
-/** "1xOP01-001 4xOP01-016": a list whose line breaks were lost on the way. */
-const ONE_LINE = new RegExp(`^(?:\\d+\\s*[xX]?\\s*${NUMBER}[\\s,;]*){2,}$`);
+const NUMBER = '[A-Za-z]{1,4}\\d{0,2}-\\d{3}(?:_[A-Za-z]\\d{0,2})?';
+/** "4xOP01-016" within a line. (Every repeat has an end: a stranger's text must not make this slow.) */
+const ENTRY = new RegExp(`\\d{1,3}\\s{0,3}[xX]?\\s{0,3}${NUMBER}`, 'g');
+
+/** "1xOP01-001 4xOP01-016": a list whose line breaks were lost on the way, put back on lines. */
+function oneLine(words: string): string | null {
+  if (words.includes('\n') || /[^\s,;]/.test(words.replace(ENTRY, ''))) return null;
+  const entries = words.match(ENTRY) ?? [];
+  return entries.length > 1 ? entries.join('\n') : null;
+}
 
 /** What a paste or a file is. A code or a link may have other words around it. */
 export function readPaste(text: string): Paste {
@@ -230,11 +237,8 @@ export function readPaste(text: string): Paste {
   }
   const words = text.trim();
   if (words.startsWith('{')) return { kind: 'list' };
-  if (!words.includes('\n') && ONE_LINE.test(words))
-    return {
-      kind: 'list',
-      list: words.match(new RegExp(`\\d+\\s*[xX]?\\s*${NUMBER}`, 'g'))!.join('\n'),
-    };
+  const lines = oneLine(words);
+  if (lines) return { kind: 'list', list: lines };
   const address = /(?:https?:\/\/|\bonepiece\.limitlesstcg\.com\/)\S+/g;
   if (address.test(words) && !new RegExp(NUMBER).test(words.replace(address, '')))
     return { kind: 'problem', why: 'page' };

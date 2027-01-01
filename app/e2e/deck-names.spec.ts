@@ -68,6 +68,23 @@ test('a deck is renamed on the Decks page, where it stands', async ({ page }) =>
   await expect(tile.getByRole('link', { name: 'Edit: League night' })).toBeVisible();
 });
 
+test('a press on Edit right after typing a name keeps the name and opens the deck', async ({
+  page,
+}) => {
+  await importDeck(page, '1xOP17-039\n4xOP17-040');
+  await page.goto('./decks');
+  const tile = page.locator('.deck-card');
+  await tile.getByRole('button', { name: /^Rename: / }).click();
+  await field(page).fill('Quick');
+  const b = (await tile.getByRole('link', { name: /^Edit: / }).boundingBox())!;
+  // Near its lower edge, as a hurried finger does: nothing may move under it.
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height - 6);
+  await page.mouse.down();
+  await page.waitForTimeout(120);
+  await page.mouse.up();
+  await expect(title(page)).toHaveText('Quick');
+});
+
 test('the longest name stays inside the header and the tile, on a phone too', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await importDeck(page, '1xOP17-039\n4xOP17-040');

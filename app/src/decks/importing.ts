@@ -27,12 +27,35 @@ const WORDS: Record<Why, string> = {
   long: 'That is too much text for a deck list.',
 };
 
-/** A paste, a file or a link, read. With a problem, the text stays as it was. */
-export function take(text: string, before: Draft = EMPTY): { draft: Draft; problem?: string } {
+/** The same list with something changed in it, rather than another list: most of it is still there. */
+function edited(was: string, text: string): boolean {
+  const most = Math.min(was.length, text.length);
+  let head = 0;
+  while (head < most && was[head] === text[head]) head++;
+  let tail = 0;
+  while (tail < most - head && was.at(-1 - tail) === text.at(-1 - tail)) tail++;
+  return head + tail > was.length / 2;
+}
+
+export interface Taken {
+  draft: Draft;
+  problem?: string;
+  /** With a problem: it is about what was offered, and the deck from before is still there. */
+  kept?: boolean;
+  /** This is another deck than before, and has its own name. */
+  fresh: boolean;
+}
+
+/** A paste, a file or a link, read. */
+export function take(text: string, before: Draft = EMPTY): Taken {
   const p = readPaste(text);
-  if (p.kind === 'problem')
-    return { draft: { text: p.why === 'long' ? before.text : text }, problem: WORDS[p.why] };
-  if (p.kind === 'limitless') return { draft: { text: p.list, from: 'limitless' } };
+  if (p.kind === 'problem') {
+    const problem = WORDS[p.why];
+    return p.why === 'long'
+      ? { draft: before, problem, kept: true, fresh: false }
+      : { draft: { text }, problem, fresh: true };
+  }
+  if (p.kind === 'limitless') return { draft: { text: p.list, from: 'limitless' }, fresh: true };
   if (p.kind === 'code') {
     const { name, format, allowPreview, art } = p.deck;
     return {
@@ -41,10 +64,13 @@ export function take(text: string, before: Draft = EMPTY): { draft: Draft; probl
         with: { name, format, allowPreview, art },
         from: 'code',
       },
+      fresh: true,
     };
   }
-  // The player works on the list they have: what came with it stays, until the box is empty.
-  return { draft: { ...(text.trim() ? before : {}), text: p.list ?? text } };
+  const list = p.list ?? text;
+  // The player works on the list they have: what came with it stays.
+  const same = !list.trimStart().startsWith('{') && edited(before.text, list) && !!list.trim();
+  return { draft: { ...(same ? before : {}), text: list }, fresh: !same };
 }
 
 /** The name in this app's JSON. */
