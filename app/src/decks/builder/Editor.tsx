@@ -23,8 +23,9 @@ import { Inspector } from '../../cards/Inspector.tsx';
 import { previewLabel } from '../../cards/preview-label.ts';
 import { shortName } from '../../play/faceoff/model.ts';
 import { Link, navigate } from '../../router.tsx';
-import { ExportDialog } from '../ExportDialog.tsx';
+import { DeckName } from '../DeckName.tsx';
 import { ImportDialog } from '../ImportDialog.tsx';
+import { EMPTY, type Draft } from '../importing.ts';
 import { cycleArt, isGridKey, moveFocus } from '../keys.ts';
 import {
   addCopy,
@@ -37,7 +38,17 @@ import {
   mostOf,
   removeCopy,
 } from '../model.ts';
-import { deleteDeck, saveDeck, saveError, type SavedDeck } from '../store.ts';
+import { deckPath, isUnnamed, suggestName } from '../naming.ts';
+import { ShareDialog } from '../ShareDialog.tsx';
+import {
+  createDeck,
+  deleteDeck,
+  renameDeck,
+  saveDeck,
+  savedDecks,
+  saveError,
+  type SavedDeck,
+} from '../store.ts';
 import { DeckMenu, type MenuItem } from './DeckMenu.tsx';
 import { Filters } from './Filters.tsx';
 import {
@@ -46,6 +57,7 @@ import {
   FORMATS,
   resultLine,
   START,
+  verdictOf,
   whyNothing,
   type BuilderFilters,
 } from './filters.ts';
@@ -82,8 +94,8 @@ export function Editor({ deck, cards }: { deck: SavedDeck; cards: Map<string, Ca
   const [shown, setShown] = useState(PAGE);
   const [pane, setPane] = useState<'cards' | 'deck'>('cards');
   const [filters, setFilters] = useState(false);
-  const [dialog, setDialog] = useState<'import' | 'export' | 'delete' | null>(null);
-  const [draft, setDraft] = useState('');
+  const [dialog, setDialog] = useState<'import' | 'share' | 'delete' | null>(null);
+  const [draft, setDraft] = useState<Draft>(EMPTY);
   const [open, setOpen] = useState<Open | null>(null);
   const [renaming, setRenaming] = useState(false);
   const [said, setSaid] = useState('');
@@ -179,7 +191,17 @@ export function Editor({ deck, cards }: { deck: SavedDeck; cards: Map<string, Ca
     setSaid(r.line);
   };
   const chooseLeader = (c: Card) => {
-    update({ ...deck, leader: c.id });
+    // A deck that no one has named goes by its Leader.
+    const name = isUnnamed(deck)
+      ? {
+          name: suggestName(
+            c.name,
+            savedDecks().filter((d) => d.id !== deck.id),
+          ),
+          autoName: true,
+        }
+      : {};
+    update({ ...deck, ...name, leader: c.id });
     setChanging(false);
     setOpen(null);
     change(START);
@@ -257,21 +279,9 @@ export function Editor({ deck, cards }: { deck: SavedDeck; cards: Map<string, Ca
     } else if (!copyKeys(e, id, i) && e.key.toLowerCase() === 'a' && c) cycle(c);
   };
 
-  // ("Franky" is over it already: a copy of "Franky · Standard" keeps the rest.)
-  const own = kept ? `${shortName(kept.name)} · ` : '';
-  const named = own && deck.name.startsWith(own) ? deck.name.slice(own.length) : deck.name;
-  const wants = DECK_SIZE - deck.main.length;
   // The number of cards has the line's own words; everything else that is wrong is under it.
   const others = issues.filter((i) => i.code !== 'size');
-  const verdict = !deck.leader
-    ? 'Choose a Leader first'
-    : wants > 0
-      ? `Add ${wants} more`
-      : wants < 0
-        ? `Take out ${-wants}`
-        : legal
-          ? `Legal in ${FORMATS[deck.format]}`
-          : `Not legal in ${FORMATS[deck.format]}`;
+  const verdict = verdictOf(deck, legal);
   const playHref = (seat: 'p1' | 'p2') => `/play?${seat}=${encodeURIComponent(deck.id)}`;
 
   const items: MenuItem[] = [
@@ -303,8 +313,8 @@ export function Editor({ deck, cards }: { deck: SavedDeck; cards: Map<string, Ca
       on: deck.allowPreview === true,
       run: () => update({ ...deck, allowPreview: deck.allowPreview ? undefined : true }),
     },
-    { label: 'Import a list', run: () => setDialog('import') },
-    { label: 'Export', off: !deck.leader, run: () => setDialog('export') },
+    { label: 'Import a deck', run: () => setDialog('import') },
+    { label: 'Share', off: !deck.leader, run: () => setDialog('share') },
     { label: 'Play against it', off: !legal, run: () => navigate(playHref('p2')) },
     { label: 'Delete deck', danger: true, run: () => setDialog('delete') },
   ];
@@ -335,30 +345,23 @@ export function Editor({ deck, cards }: { deck: SavedDeck; cards: Map<string, Ca
             </button>
           )}
           <div className="b-title">
-            <h1>{kept ? shortName(kept.name) : 'New deck'}</h1>
-            {renaming ? (
-              <input
-                id="deck-name"
-                className="input"
-                aria-label="Deck name"
-                autoFocus
-                value={deck.name}
-                onFocus={(e) => e.currentTarget.select()}
-                onChange={(e) => update({ ...deck, name: e.target.value })}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === 'Escape') {
-                    setRenaming(false);
-                    focusSoon(() => menuBtn.current);
-                  }
-                }}
-                onBlur={() => setRenaming(false)}
-              />
-            ) : (
-              <p>
-                <span data-testid="deck-name">{named}</span>
-                <span className="b-format"> · {FORMATS[deck.format]}</span>
-              </p>
-            )}
+            <DeckName
+              as="h1"
+              name={deck.name}
+              editing={renaming}
+              onEditing={setRenaming}
+              onRename={(name) => {
+                renameDeck(deck.id, name);
+                setSaid(`The deck is called ${name} now.`);
+              }}
+            />
+            <p>
+              {kept && shortName(kept.name)}
+              <span className={kept && 'b-format'}>
+                {kept && ' · '}
+                {FORMATS[deck.format]}
+              </span>
+            </p>
           </div>
           <DeckMenu items={items} button={menuBtn} />
           <Link
@@ -734,24 +737,24 @@ export function Editor({ deck, cards }: { deck: SavedDeck; cards: Map<string, Ca
         {dialog === 'import' && (
           <ImportDialog
             cards={cards}
-            leader={deck.leader}
-            format={deck.format}
+            into={deck.main.length === 0 ? deck : undefined}
             draft={draft}
             onDraft={setDraft}
             onClose={closeDialog}
-            onImport={(d) => {
-              update({ ...deck, leader: d.leader, main: d.main });
+            onSave={(d) => {
+              if (deck.main.length > 0) return navigate(deckPath(createDeck(d).id));
+              const { autoName: _was, ...rest } = deck;
+              update({ ...rest, ...d });
               setChanging(false);
               closeDialog();
-              setDraft('');
+              setDraft(EMPTY);
               setSaid(`Imported ${d.main.length} cards.`);
             }}
           />
         )}
-        {dialog === 'export' && deck.leader && (
-          <ExportDialog
-            name={deck.name}
-            deck={{ leader: deck.leader, main: deck.main }}
+        {dialog === 'share' && deck.leader && (
+          <ShareDialog
+            deck={{ ...deck, leader: deck.leader }}
             cards={cards}
             onClose={closeDialog}
           />

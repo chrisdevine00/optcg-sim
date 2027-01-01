@@ -13,6 +13,12 @@ here and released as patch versions.
 
 ### Added
 
+- Import a deck from the Decks page: paste a list, a link or a deck code, or choose a file. You see the
+  deck and name it first, and it is always saved as a new one. Links from Limitless's deck builder work.
+- Share a deck as a link that opens it here with its name and art, as text for OPTCGSim, or as a
+  Limitless link.
+- A deck's name is now the title in the deck builder. Press it, or the pencil, to change it; on the Decks
+  page too. A new deck is named after its Leader until you name it.
 - Learn looks and plays like the new home: a lesson's card, the question it answers, and Play between
   them. All 27 lessons are in a list beside the card, and a lesson's text is there when you want it.
   When you finish, the next lesson is one press away.

@@ -3,7 +3,7 @@ import type { Card, CardCategory } from '@optcg/cards';
 import { manifest } from '@optcg/cards/browser';
 import { emptyFilters, filterCards, type CostFilter } from '../../cards/filters.ts';
 import { META_IDS } from '../../cards/meta.ts';
-import { fitsLeader, legalIn, playableOn } from '../model.ts';
+import { DECK_SIZE, fitsLeader, legalIn, playableOn } from '../model.ts';
 import type { SavedDeck } from '../store.ts';
 
 export interface BuilderFilters {
@@ -186,4 +186,16 @@ export function whyNothing(
     label: 'Clear the search',
     next: { ...f, query: '' },
   };
+}
+
+/** "Legal in Standard", or the one thing to do first. The builder and the import say the same. */
+export function verdictOf(
+  deck: Pick<SavedDeck, 'leader' | 'main' | 'format'>,
+  legal: boolean,
+): string {
+  const wants = DECK_SIZE - deck.main.length;
+  if (!deck.leader) return 'Choose a Leader first';
+  if (wants > 0) return `Add ${wants} more`;
+  if (wants < 0) return `Take out ${-wants}`;
+  return `${legal ? 'Legal' : 'Not legal'} in ${FORMATS[deck.format]}`;
 }

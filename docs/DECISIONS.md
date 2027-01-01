@@ -2,6 +2,17 @@
 
 Newest first. One dated paragraph per decision: context, decision, alternatives rejected.
 
+## 2027-01-01 — Deck codes that hold the whole deck, and a deck's name as its title (owner)
+
+- **Context:** the owner asked for "deck codes" to bring decks in and out, for themself, their friends (who also play on OPTCGSim) and others; and for renaming to be "easy and obvious". Design: `docs/superpowers/specs/2027-01-01-deck-codes-and-names-design.md`, approved with "Build it".
+- **No shared standard was found.** Players pass plain lists around. Limitless's builder has a link with the whole deck in it (`builder?i=2...`); its form was read from its own script and tried in its builder.
+- **Decision, our code:** `OPD1.` and the deck packed into letters (`cards/src/deckcode.ts`): about 100 to 250 characters, with name, format and art. It has a version and a checksum, so a cut or changed one is refused whole. In a link it is after `#`, which is not sent to a server. It ends in `E`, since chat apps drop a last `-` or `_` from a link.
+- **Decision, import:** a code or link becomes a plain list, so there is one parser, one report and one way to fix a line. It is shown first and always saved as a new deck; only a deck with no cards is filled. A list does not say its format: with a card that has rotated out it is saved as Extra Regulation.
+- **Decision, names:** the name is the builder's title and the Leader is under it, the other way round from 2026-12-30. `autoName` marks a name the app gave; the player's own is never changed.
+- **Limits for a stranger's text:** 20,000 characters, files of 100 KB, 250 cards, names of 60 characters without invisible or direction marks. Nothing pasted is ever fetched.
+- **Rejected:** a short code looked up on a server (friend play's server is not deployed, and it would hold other people's decks); Limitless's code inside our link (no name, its printings are not ours); reading a Limitless tournament page from its address (that site does not allow other sites to, and the address has no cards in it); QR codes and photos for now.
+- **Not checked:** OPTCGSim itself. Two guides show `1xOP01-001` lines and one says the Leader is first.
+
 ## 2026-12-31 — Down in the deck builder's search draws its results within the key press
 
 - **Context:** a search, Down and + typed quickly sometimes added nothing. The letters are drawn first and their results a moment later, and Down waited for those results before it moved. A + in that moment went into the search box ("OP17-042+"), so the card was lost and the search found nothing. The browser test failed 8 of 16 runs; a fast typist could meet the same.

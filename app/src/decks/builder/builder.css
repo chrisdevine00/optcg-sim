@@ -58,8 +58,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.b-title .deck-name {
+  min-height: 40px;
+}
 .b-title .input {
-  max-width: 320px;
+  max-width: 480px;
 }
 .builder .btn {
   min-height: 44px;
@@ -601,6 +604,19 @@
   }
   .b-leader {
     width: 40px;
+  }
+  .b-title .deck-name button {
+    width: 24px;
+  }
+  /* (The name is the player's own: two lines of it, not its first word.) */
+  .b-title .deck-name h1 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 20px;
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
   .b-title h1 {
     font-size: 24px;

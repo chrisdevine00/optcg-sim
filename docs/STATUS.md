@@ -21,6 +21,12 @@
 - [ ] A try on a real iPhone and iPad: home, starter decks, training, quick taps after a drag.
 - [x] Whether they like the home's motion (d1c2edaa): "Looks good" (2026-12-29).
 
+## Deck codes, import and names (2027-01-01, on `claude/deck-codes-e96df2`)
+
+Built, not pushed. Import on the Decks page (paste, file, our link, a Limitless link), Share in a deck's menu (our link, OPTCGSim, Limitless, the older formats), and a deck's name as the builder's title with a pencil, also on the Decks page. Design and plan: `docs/superpowers/specs/2027-01-01-deck-codes-and-names-design.md`, `docs/superpowers/plans/2027-01-01-deck-codes-and-names.md`.
+
+**Waiting on the owner:** a deck copied out of OPTCGSim pasted here, and one of ours pasted into it; a yes to push.
+
 ## New sound effects (2026-12-31, on `claude/real-sound-effects-eb7a31`)
 
 The owner asked for real recordings for real-life sounds and arcade battle sounds for the rest, with options. Three battle sets (arcade fighter, war drums, steel and storm), two card sets and two dice sets are made from CC0 recordings (`docs/research/sound-sources.md`, `scripts/sound/`). They are on a private listening page: https://claude.ai/artifact/2LBDHtNFnzp1MwW8EV4AEm

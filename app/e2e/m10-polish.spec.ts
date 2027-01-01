@@ -173,7 +173,7 @@ test.describe('the JSON importer names what it skips (M6-11)', () => {
   }) => {
     await serveArt(page);
     await newDeck(page);
-    await deckMenu(page, 'Import a list');
+    await deckMenu(page, 'Import a deck');
     const json = JSON.stringify({
       leader: 'OP17-039',
       main: [
@@ -188,7 +188,8 @@ test.describe('the JSON importer names what it skips (M6-11)', () => {
     await expect(report).toContainText('Entry 2: count “x” is not a number, skipped');
     await expect(report).toContainText('Entry 3: count 0 is less than 1, skipped');
     await expect(page.locator('.import-summary')).toContainText('2 problems');
-    await expect(page.getByRole('button', { name: 'Import 6 cards' })).toBeEnabled();
+    await expect(report).toContainText('6 cards');
+    await expect(page.getByRole('button', { name: 'Save deck' })).toBeEnabled();
   });
 });
 

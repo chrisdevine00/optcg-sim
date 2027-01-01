@@ -710,13 +710,15 @@ The screen design is in `learning-ui.md` ("Game Review"). This is the flow.
 
 3. **Coverage %.** A bar under the deck: **"Automated: 47 of 50 cards (94%) · 14 of 16 card names"**. Coverage is counted by copies (what you will draw) with names as the second figure. Unscripted cards carry the "Effect not automated" badge, and a disclosure lists them with what that means: "Plays for its power and Counter; its effect won't happen. Keywords like Blocker still work where listed." (ARCHITECTURE §2.4)
 
-4. **Import.**
-   **Player:** chooses Import and pastes text (or drops a .txt/.json file).
-   **System:** parses the common formats: `4xOP01-016`, `4 OP01-016`, `4 Nami OP01-016` (Limitless style), with or without a Leader line. It shows a line-by-line report: OK, "Unknown card ID", "Name doesn't match ID: using the ID", "5 copies: over the limit", "Not in Standard", "Colour doesn't match Leader". Nothing is applied until **"Import 50 cards"**. Lines with errors can be fixed inline or dropped. While an error remains, the button is disabled and says why ("Fix or drop line 9").
-   **SR (polite):** "Import: 17 lines read, 16 OK, 1 problem: line 9, unknown card ID OP17-999."
-   **Edge:** an import with no Leader asks for one; an import whose Leader is unknown is rejected with the reason.
+4. **Import** (owner, 2027-01-01).
+   **Player:** presses Import on the Decks page, or Import a deck in a deck's menu, and pastes, or chooses or drops a .txt/.json file. Opening a shared link starts at the next step.
+   **System:** reads the lists `4xOP01-016`, `4 OP01-016`, `4 Nami OP01-016`, this app's JSON, its deck codes and links, and links of Limitless's builder. A code or a link turns into its list. It shows the deck: Leader, **Name** (filled in), how many cards and whether it is legal, then each line: the card, or "Unknown card ID", "Name doesn't match ID: using the ID", "5 copies: over the limit" and so on. Lines with errors are fixed or dropped one by one or all at once. While one remains, **Save deck** is disabled and says why ("Fix or drop line 9 first").
+   **Save deck** makes a new deck and opens it. Only a deck with no cards is filled instead. A deck that is not legal can be saved.
+   **Edge:** a list with no Leader can be saved, and the builder asks for one. A damaged code, a newer one, a cut link and an address with no cards in it each say what to do.
 
-5. **Export.** Choose a format (the same three) and **Copy** or **Download**. A round trip of a tournament list must be lossless (PROMPT M6): the export of an imported list equals the input, normalised.
+5. **Share.** A link that opens the deck here (cards, format, name, art), text for OPTCGSim, a Limitless link (cards only), or the other lists; **Copy**, and **Download** for lists. A round trip of a tournament list must be lossless (PROMPT M6).
+
+   **Names.** The deck's name is the builder's title; a press on it or its pencil changes it there, and on the Decks page. A deck goes by its Leader ("Zoro deck") until the player names it.
 
 6. **Alt arts.** In the deck list, a card's art switcher (arrows on the card, or A on focus) cycles its artworks. This is cosmetic, stored locally (PROMPT "Art at runtime").
 

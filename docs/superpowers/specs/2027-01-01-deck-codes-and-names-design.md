@@ -1,6 +1,6 @@
 # Deck codes, import, and deck names: design
 
-**Status:** draft, waiting for the owner's yes (2027-01-01). Nothing is built.
+**Status:** approved by the owner (2027-01-01: "Build it") and built.
 
 ## Why
 
@@ -69,5 +69,5 @@ Unit: every format there and back, every starter and meta list, damaged, cut, to
 QR codes, photos, a public deck page, reading other sites' pages, OPTCGSim's own saved files, short codes from a server.
 
 ## Checked and not checked
-- **Checked:** a Limitless link built by hand opened the right three cards and counts in its builder. Its tournament pages' "Copy to Sim" gives `4xOP01-016` lines (read in the page's own script).
+- **Checked:** a Limitless link built by hand opened the right three cards and counts in its builder, and its own "Copy Import Link" gave the same code back. Its tournament pages' "Copy to Sim" gives `4xOP01-016` lines (read in the page's own script).
 - **Not checked:** OPTCGSim itself. Two guides show the same lines and one says the Leader goes first. One real copy in each direction by the owner settles it.

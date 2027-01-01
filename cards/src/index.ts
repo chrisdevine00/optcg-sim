@@ -121,3 +121,14 @@ export {
   type PackSlot,
   type PackSpec,
 } from './packs.ts';
+export {
+  cleanDeckName,
+  encodeDeckCode,
+  limitlessLink,
+  MAX_CARDS,
+  MAX_NAME,
+  MAX_PASTE,
+  readPaste,
+  type CodedDeck,
+  type Paste,
+} from './deckcode.ts';
