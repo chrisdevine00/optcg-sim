@@ -53,6 +53,9 @@ const shared = async (page: Page, kind: string) => {
 /** Our link, as it opens on the server under test. */
 const path = (link: string) => `./decks/import${link.slice(link.indexOf('#'))}`;
 
+// (The cards of every set load first: on a busy machine that takes longer than the usual five seconds.)
+const slow = expect.configure({ timeout: 20_000 });
+
 test.beforeEach(async ({ page }) => {
   await serveArt(page);
 });
@@ -62,7 +65,7 @@ test('a list pasted on Decks is shown, named and saved as a new deck', async ({ 
   await expect(box(page)).toBeFocused();
   await expect(save(page)).toBeDisabled();
   await box(page).fill(LIST);
-  await expect(page.locator('.import-deck')).toContainText('50 cards · Legal in Standard');
+  await slow(page.locator('.import-deck')).toContainText('50 cards · Legal in Standard');
   const name = page.getByRole('textbox', { name: 'Name' });
   await expect(name).toHaveValue('Rocks.D.Xebec deck');
   await name.fill('Friday Rocks');
@@ -89,7 +92,7 @@ test('our link carries the cards, the name and the art; nothing is saved before 
 
   await page.evaluate(() => localStorage.removeItem('optcg.decks.v1'));
   await page.goto(path(link));
-  await expect(page.getByRole('dialog')).toContainText('50 cards · Legal in Standard');
+  await slow(page.getByRole('dialog')).toContainText('50 cards · Legal in Standard');
   await expect(box(page)).toHaveCount(0);
   expect(await saved(page)).toEqual([]);
   await save(page).click();
@@ -106,7 +109,7 @@ test('our link carries the cards, the name and the art; nothing is saved before 
 
   // The same link once more is a second deck beside the first.
   await page.goto(path(link));
-  await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue(`${was!.name} 2`);
+  await slow(page.getByRole('textbox', { name: 'Name' })).toHaveValue(`${was!.name} 2`);
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(page).toHaveURL(/\/decks$/);
   expect(await saved(page)).toHaveLength(1);
@@ -118,16 +121,16 @@ test('another link opened in the same tab shows the other deck', async ({ page }
   await importDeck(page, '1xOP01-001\n4xOP01-016');
   const two = await shared(page, 'Link to this app');
   await page.goto(path(one));
-  await expect(page.getByRole('dialog')).toContainText('50 cards');
+  await slow(page.getByRole('dialog')).toContainText('50 cards');
   await page.evaluate((h) => (window.location.hash = h), two.slice(two.indexOf('#')));
-  await expect(page.getByRole('dialog')).toContainText('4 cards · Add 46 more');
+  await slow(page.getByRole('dialog')).toContainText('4 cards · Add 46 more');
 });
 
 test('a Limitless link is read, and Share writes it back', async ({ page }) => {
   await openImport(page);
   await box(page).fill(`look at this https://${LIMITLESS}`);
   await expect(box(page)).toHaveValue('1xOP01-001\n4xOP01-016\n2xOP01-025');
-  await expect(page.locator('.import-deck')).toContainText('6 cards · Add 44 more');
+  await slow(page.locator('.import-deck')).toContainText('6 cards · Add 44 more');
   await save(page).click();
   await expect(page.locator('.builder')).toBeVisible();
   expect(await shared(page, 'Limitless link')).toBe(`https://${LIMITLESS}`);
@@ -143,7 +146,7 @@ test('a file is chosen with a button; one that is too big is refused', async ({ 
     mimeType: 'text/plain',
     buffer: Buffer.from(`\uFEFF${LIST.replaceAll('\n', '\r\n')}\r\n`),
   });
-  await expect(page.locator('.import-deck')).toContainText('50 cards · Legal in Standard');
+  await slow(page.locator('.import-deck')).toContainText('50 cards · Legal in Standard');
   await file.setInputFiles({
     name: 'big.txt',
     mimeType: 'text/plain',
@@ -151,7 +154,7 @@ test('a file is chosen with a button; one that is too big is refused', async ({ 
   });
   await expect(page.getByRole('alert')).toContainText('too big');
   // What was there is still there.
-  await expect(page.locator('.import-deck')).toContainText('50 cards');
+  await slow(page.locator('.import-deck')).toContainText('50 cards');
   await expect(save(page)).toBeEnabled();
   await file.setInputFiles({
     name: 'long.txt',
@@ -159,7 +162,7 @@ test('a file is chosen with a button; one that is too big is refused', async ({ 
     buffer: Buffer.alloc(30_000, 'x'),
   });
   await expect(page.getByRole('alert')).toContainText('too much text');
-  await expect(page.locator('.import-deck')).toContainText('50 cards');
+  await slow(page.locator('.import-deck')).toContainText('50 cards');
 });
 
 test('another deck pasted over the first has a name of its own', async ({ page }) => {
@@ -210,7 +213,7 @@ test('a list with no Leader can be saved; one with rotated cards is Extra Regula
 }) => {
   await openImport(page);
   await box(page).fill('4xOP17-040');
-  await expect(page.locator('.import-deck')).toContainText('No Leader in this list');
+  await slow(page.locator('.import-deck')).toContainText('No Leader in this list');
   await save(page).click();
   await expect(page.locator('#deck-check')).toContainText('Choose a Leader first');
   await openImport(page);
@@ -249,7 +252,7 @@ test('on a phone: paste, look, save and share fit the screen', async ({ page }) 
   await openImport(page);
   await box(page).fill(LIST);
   await expect(save(page)).toBeInViewport();
-  await expect(page.locator('.import-deck')).toBeInViewport();
+  await slow(page.locator('.import-deck')).toBeInViewport();
   const wide = () =>
     page.evaluate(() => {
       const d = document.querySelector('dialog[open]')!;

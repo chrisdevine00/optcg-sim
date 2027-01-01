@@ -76,11 +76,15 @@ test('a press on Edit right after typing a name keeps the name and opens the dec
   const tile = page.locator('.deck-card');
   await tile.getByRole('button', { name: /^Rename: / }).click();
   await field(page).fill('Quick');
-  const b = (await tile.getByRole('link', { name: /^Edit: / }).boundingBox())!;
+  const edit = tile.getByRole('link', { name: /^Edit: / });
+  await edit.scrollIntoViewIfNeeded();
+  const b = (await edit.boundingBox())!;
   // Near its lower edge, as a hurried finger does: nothing may move under it.
   await page.mouse.move(b.x + b.width / 2, b.y + b.height - 6);
   await page.mouse.down();
-  await page.waitForTimeout(120);
+  await expect(field(page)).toHaveCount(0);
+  // (A pressed button gives by a pixel.)
+  expect(Math.abs((await edit.boundingBox())!.y - b.y)).toBeLessThan(3);
   await page.mouse.up();
   await expect(title(page)).toHaveText('Quick');
 });
