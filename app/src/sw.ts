@@ -5,7 +5,8 @@
  * - **App shell (M6b-6):** every file of this build (pages, chunks, per-set card data and effect
  *   scripts, styles, fonts) is precached into a cache named by the build id, so the app works offline
  *   and an update never mixes two builds' chunks. Pages are network-first with the cached shell as the
- *   offline fallback; hashed files are cache-first.
+ *   offline fallback; hashed files are cache-first. The sound effects are kept from their first use,
+ *   not before: most players have sound off.
  * - **Updates:** the first install takes control at once. A later build installs alongside and
  *   **waits**: the app shows an update prompt (never mid-game) and sends `skip-waiting` when the
  *   player accepts. The app never reloads by itself.
@@ -31,7 +32,9 @@ sw.addEventListener('install', (event) => {
       const cache = await caches.open(SHELL);
       // One file failing (a flaky network) must not abort the install; it is fetched on demand later.
       await Promise.allSettled(
-        shellUrls.map((u) => cache.add(new Request(u, { cache: 'reload' }))),
+        shellUrls
+          .filter((u) => !u.endsWith('.m4a'))
+          .map((u) => cache.add(new Request(u, { cache: 'reload' }))),
       );
       // First install: nothing to wait for. An update waits for the player (the update prompt).
       if (!sw.registration.active) await sw.skipWaiting();

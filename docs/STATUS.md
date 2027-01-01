@@ -21,6 +21,29 @@
 - [ ] A try on a real iPhone and iPad: home, starter decks, training, quick taps after a drag.
 - [x] Whether they like the home's motion (d1c2edaa): "Looks good" (2026-12-29).
 
+## New sound effects (2026-12-31, on `claude/real-sound-effects-eb7a31`)
+
+The owner asked for real recordings for real-life sounds and arcade battle sounds for the rest, with options. Three battle sets (arcade fighter, war drums, steel and storm), two card sets and two dice sets are made from CC0 recordings (`docs/research/sound-sources.md`, `scripts/sound/`). They are on a private listening page: https://claude.ai/artifact/2LBDHtNFnzp1MwW8EV4AEm
+
+**Chosen (2026-12-31):** Fighter for attack, counter, K.O., card effect and Trigger; Drums for the Blocker; Table for all cards and dice; no announcer. A hit on a Leader sounds the same for either side and is never a thud or an explosion.
+
+**Also chosen (2026-12-31):** the attack is its swish only, without the punch (`b-air`). A turn starts with a name plate on the mat, which has no turn banner today: the full sweep across the midline, with the "in and out" sound (`inOut`), the same for either side.
+
+**Last picks (2026-12-31):** Crunch for a hit, Big crowd for a win, Stadium jeers for a loss (CC BY-SA 3.0, credited on the About page). For right and wrong the owner asked for "a ding" and "a buzzer": four of each are on the page.
+
+**Built:** all 23 sounds are in the game (`docs/design/sound.md`), the dice, the shuffle and the deal too, and the turn's name plate is on the mat. The owner then picked the bell and the flat buzzer, with one change to the bell: "it gets lower too quickly. it should remain bright." Its high ring died in a tenth of a second and left a low hum; now a glockenspiel tuned to that ring goes on in its place (`e-step.brightFull`). To change a sound, edit `CHOSEN` in `scripts/sound/ship.mjs`.
+
+**Checked:** types, lint, contrast and sizes (Play 222.7 KB of 227); the app's unit tests; at 720p, the browser tests of sound, the mat, the dice, effects, privacy, updates, settings, the tutorial, training and the accessibility audit. New tests cover the files, the dice's sounds, offline, and the plate with full and reduced motion.
+
+**Not from this work:** `decks-keyboard.spec.ts` "the deck list is one stop" fails about half the time, on `main` too (8 of 16 runs): the second card added by keyboard sometimes does not arrive.
+
+**Not checked:** how it sounds (the owner's ears decide); a real iPad or iPhone; the engine's, AI's and server's own tests, whose code did not change; the rest of the browser tests.
+
+**Open:**
+- [x] The brighter bell, and a pull request: "Yes, open it" (2026-12-31).
+- [ ] The owner's yes to merge.
+- [ ] A listen on a real iPad and iPhone.
+
 ## Bug hunt (from 2026-12-31, on `claude/bug-hunt-78236e`)
 
 The owner plays in a browser on their Mac and reports oddities here.

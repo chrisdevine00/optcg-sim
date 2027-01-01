@@ -720,6 +720,43 @@
   color: var(--color-text);
   font: 400 16px/19px var(--font-ui);
 }
+/* The name plate of a turn that starts: one color from edge to edge, in from the left and out to the
+   right. It is over the bar, whose buttons can still be pressed through it. */
+.mat-turn {
+  position: absolute;
+  z-index: 36;
+  left: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--color-opponent);
+  color: var(--color-on-opponent);
+  font: italic 800 clamp(30px, 5.4vh, 44px) / 1 var(--font-display);
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: turn-sweep 1350ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+.mat-turn.you {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.mat-turn.phone {
+  font-size: 28px;
+}
+@keyframes turn-sweep {
+  0% {
+    clip-path: polygon(0 0, 0 0, -12% 100%, -12% 100%);
+  }
+  20%,
+  72% {
+    clip-path: polygon(0 0, 112% 0, 100% 100%, -12% 100%);
+  }
+  100% {
+    clip-path: polygon(112% 0, 112% 0, 100% 100%, 100% 100%);
+  }
+}
 .mat-bar .bar-btns {
   margin-right: 46px;
 }
